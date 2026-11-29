@@ -11395,3 +11395,13 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   skin→core затвор (вариант D) — цепочка, одна организация.
 
   Предыдущий коммит ветки: `4af29906`.
+
+- **lit-102:** P5/L-017 второй тест — меры Krakauer et al. (A*, A, nC)
+  реализованы на бинаризованных trace-JSON (literature/verify/
+  iti_krakauer.py, docs/LIT-ITI-FIRST-TEST.md): A* real >> shuffle
+  (~0.08 vs ~0.002), nC ~0.00-0.01 -> organismal-уклон по классификации
+  статьи; A~A* — colonial-компонента не выделяется на уровне клетки.
+  Пойман и исправлен баг MI (двойное /n). Caveats: median-split,
+  field[0] только, per-cell не per-organism.
+
+  Предыдущий коммит ветки: `0645af34`.
