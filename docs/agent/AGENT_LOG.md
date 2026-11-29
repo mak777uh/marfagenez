@@ -11148,3 +11148,12 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   Все — S8 DOI-аудит лит-агента: сверка атомов литературной карты с полными текстами (BioC XML/PMC, Wayback, arXiv, HAL, OCR-зеркала) append-батчами в `literature/map/inbox/s8-doi-audit-20261128-01.md`; находки оформлены probe-файлами (FAST-S2W-05 ×2, FAST-S2K-02 misattribution 29%/19%, DIP30-0007 Table-1 misattribution, quote-fidelity note Montévil-Mossio, A-0002 unverifiable у paywalled Kowald-Kirkwood). Предыдущий коммит ветки: `6ef53a9a`.
 
 - **861bj:** два послебатчевых фикса preflight: (1) `docs/UNREPRODUCIBLE.md` строка «живые числа»: 472 → 479 теста Rust — файл не входит в live-marker список `doc_numbers.py` (потому 861bf его не тронул), но `log_check.py` сверяет его с деревом по кешу числа тестов; после 861be дерево выросло 472→479, кеш обновился на гейтах c936/c937, расхождение всплыло (по прецеденту 861ba); (2) дополнение к 861bi: `977eb846` lit-56/57: S8 DOI audit — old-pole aging PMC546039 + protocell lipid dynamics PMC12113545; 10 atoms consistent — коммит прилетел между append'ом списка 861bi и его коммитом, в сгенерированный список не попал. Предыдущий коммит ветки: `f7180f7b`.
+
+- **861bk:** хвост батча S8 DOI-аудита лит-агента ($ 5 коммитов, финал «audit complete») — каждый коммит ветки после `ac5643de` назван:
+  - `5aa4e3ac` lit-58: s8-doi-audit group 10.1016/j.jtbi.2024.111958 (PMC12631733 efetch JATS) — 4 clean, WIN-L014-02 quote defect -> probe-20261129-0115
+  - `be31481b` lit-59: s8-doi-audit group 10.1128/JVI.80.1.20-26.2006 (PMC1317512 Wayback+PDF) — 6/6 clean
+  - `1005def9` lit-60: s8-doi-audit group 10.1016/S0921-8734(96)90005-3 (Kowald-Kirkwood, abstract-scope) — 6/6 clean
+  - `a798e1b1` lit-61: s8-doi-audit tail — 8 single-atom DOI groups verified, audit complete
+  - `53a819e4` lit-59/60 cleanup: remove duplicate sections — JVI group already lit-49, Kowald-Kirkwood already lit-51
+
+  lit-61 закрывает S8 DOI-аудит: 8 одноатомных DOI-групп сверены, аудит завершён; lit-58 отфиксировал quote defect WIN-L014-02 (probe-20261129-0115); lit-59/60-cleanup удалил дубли секций (JVI = lit-49, Kowald-Kirkwood = lit-51). Предыдущий коммит ветки: `ac5643de`.
