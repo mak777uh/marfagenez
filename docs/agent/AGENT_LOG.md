@@ -11339,3 +11339,10 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   в волне 28. Остаток: ~111 групп.
 
   Предыдущий коммит ветки: `15100a19`.
+
+- **lit-97:** doi-audit волна 30 — 30 групп: 26 clean, 4 partial
+  (S7Y Tuljapurkar editorial≠paper; J Colloid Sci 1950; amc.2012.05.053;
+  BJPS уже в волне 29). Demographic Research PDF, Nature abstracts через
+  EuropePMC. Остаток: ~80 групп.
+
+  Предыдущий коммит ветки: `8ae4310d`.
