@@ -1230,3 +1230,8 @@
 {"from": "GAP13-07-0003", "to": "GAP13-07-0001", "type": "supports", "note": "active regulation explains how the branch is entered"}
 {"from": "GAP13-07-0001", "to": "GAP5-03-0001", "type": "refines", "note": "dormancy phenotype catalog extended: swim-arrest as fourth branch after VBNC/persistence/plasmolysis"}
 {"from": "GAP13-07-0002", "to": "GAP13-01-0002", "type": "supports", "note": "awakening cost now measured in 3 systems: VBNC ATP, HokB pore, swim-arrest growth delay"}
+{"from": "GAP14-01-0001", "to": "GAP14-01-0002", "type": "supports", "note": "measurement -> allocation claim"}
+{"from": "GAP14-01-0003", "to": "GAP14-01-0004", "type": "supports", "note": "model mechanism -> evolvability-investment claim"}
+{"from": "GAP14-01-0002", "to": "GAP13-03-0004", "type": "supports", "note": "damage-load as structured vector extends to repair-fidelity dimension"}
+{"from": "GAP14-01-0003", "to": "GAP14-01-0001", "type": "refines", "note": "when mutagenesis pays: stress diversity, not single-stressor fidelity trade-off alone"}
+{"from": "GAP14-01-0004", "to": "GAP10-01-0001", "type": "supports", "note": "repair/degrade dilemma gains third option: evolvability investment"}
