@@ -253,3 +253,74 @@ L-037, обновление: damage-cost в ATP-единицах теперь ч
 (fusion/PA-memory). Открытый остаток L-037 без изменений:
 цена lesion-repair (ДНК/окисление) в ATP-единицах — пробел
 подтверждён двумя независимыми разведками.
+
+## 11. Дополнение lit-151..154: GAP13 — damage-load economics (L-037)
+
+Батчи GAP13-01..04 закрывают остаток L-037 с двух сторон:
+повреждение (damage) и граница (boundary) — теперь обе статьи
+имеют измеренные якоря.
+
+### 11.1 Цена пробуждения измерена дважды (GAP13-01, JARE 2024)
+
+- Ресусцитация VBNC — двухфазный процесс с энергетическим
+  счётом: запасённый ATP -> Preiss-Handler/salvage -> NAD+ ->
+  перезапуск метаболизма -> трансляция -> рост.
+- ATP-сток на входе в dormancy задаёт скорость выхода:
+  ΔrfaL сохраняет ATP (O-antigen дорог) -> короче lag;
+  в экспоненте разницы нет — экономия dormancy-специфична.
+- Потребление ATP в lag-фазе коррелирует с эффективностью:
+  lag_resuscitation ~ g(ATP_stock_at_entry) — вторая после
+  DnaK-ClpB (GAP9-02) зависимость цены пробуждения от состояния.
+
+### 11.2 Maturation — третья ось аллокации (GAP13-02)
+
+- Biophys J 2018: модель потоков белковых ресурсов
+  (self-replicator + maturation + degradation) — реаллокация
+  при не-летальном maturation-стрессе решается аналитически;
+  рост = валюта, в которой оплачивается стресс-ответ;
+  unoptimized chaperone upregulation воспроизведён.
+- Оси бюджета теперь: синтез + деградация + **maturation**
+  (скрытая статья цены повреждённого белка до статуса
+  "повреждение").
+
+### 11.3 Damage -> энергия: измеренный контур (GAP13-02/03)
+
+- npjAMD 2016: любой генотоксический стресс -> транзиентный
+  NAD+/ATP спад -> PARP-1/AMPK -> рост OXPHOS/FAO.
+  Вывод: damage-load имеет единую энергетическую цену —
+  больше выработки энергии — без дифференциации по типам
+  повреждений. Для бактерий аналог — stringent response.
+- Cell Systems 2018: damage fingerprints — unfolded dwell
+  time, а не стабильность, предсказывает окислительный урон;
+  DnaK = главный guardian -> стресс-ёмкость DnaK-лимитирована;
+  шапероны — протекторы, не рециклеры.
+- Structure 2015: charge-механизм — single oxidation event
+  дестабилизирует короткие высокозаряженные белки;
+  20 high-risk aging-белков идентифицированы; агрегаты
+  маркируют адрес повреждения.
+
+### 11.4 Boundary cost — вторая половина L-037 (GAP13-04)
+
+- Biophys J 2013 (B. subtilis): turnover стенки на таймскейле
+  элонгации; толщина/деформация постоянны при 3x росте ->
+  boundary-budget ОРТОГОНАЛЕН росту (можно нести при нулевом
+  росте); turnover может быть hydrolysis-driven (рециклинг).
+- mBio 2021 (mycobacteria): remodeling микомембраны при
+  голодании = synthesis+turnover; trehalose recycling снимает
+  energetic burden; без рециклинга -> ATP depletion,
+  futile cycling, redox stress; мутанты хуже в макрофагах —
+  цена границы измерена через выживание.
+
+### 11.5 Что изменилось в контуре L-037
+
+- damage-inflow — не скаляр, а ВЕКТОР: unfolded dwell time
+  (белки) + charge-susceptibility (классы) + wall/envelope
+  turnover (граница).
+- boundary-статья доказана отдельной от роста — L-037
+  "damage + boundary cost in one budget" получил обе
+  компоненты с измеренными ценами.
+- Механизм удешевления boundary найден: recycling building
+  blocks (trehalose dual-role: protectant + precursor).
+- Открытый остаток сузился: lesion-repair ATP cost в
+  бактериях (PARP — млекопитающее; нужен bacterial
+  RecA/SOS/base-excision энергетический учёт).

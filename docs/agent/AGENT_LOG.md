@@ -12066,3 +12066,6 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `19332ae6`.
+
+- **lit-155:** docs/LIT-ALLOCATION-ECONOMICS.md §11 — синтез GAP13-01..04: цена пробуждения (VBNC ATP->NAD+), maturation как третья ось аллокации, damage->OXPHOS/FAO контур (PARP/AMPK), damage fingerprints (dwell time + charge), boundary cost (wall turnover ортогонален росту; mycomembrane remodeling + trehalose recycling). L-037: обе компоненты (damage + boundary) имеют измеренные цены; остаток = bacterial lesion-repair ATP.
+  Предыдущий коммит ветки: `edf2ea94`.
