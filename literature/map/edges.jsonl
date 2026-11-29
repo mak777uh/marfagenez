@@ -1225,3 +1225,8 @@
 {"from": "GAP13-06-0001", "to": "GAP5-03-0001", "type": "refines", "note": "dormancy depth cost decomposed: ion pumps are the largest starving-cell budget line"}
 {"from": "GAP13-06-0002", "to": "GAP13-05-0001", "type": "supports", "note": "starvation mortality IS quantified — the quantified counterpart missing for lesion repair"}
 {"from": "GAP13-06-0003", "to": "GAP13-06-0002", "type": "supports", "note": "tunable depth follows from budget-determined mortality"}
+{"from": "GAP13-07-0001", "to": "GAP13-07-0002", "type": "supports", "note": "distinct dormancy branch -> its measured exit cost"}
+{"from": "GAP13-07-0002", "to": "GAP13-06-0002", "type": "supports", "note": "same pattern: dormancy exit penalty = delayed growth, parallel to starvation death-rate budget"}
+{"from": "GAP13-07-0003", "to": "GAP13-07-0001", "type": "supports", "note": "active regulation explains how the branch is entered"}
+{"from": "GAP13-07-0001", "to": "GAP5-03-0001", "type": "refines", "note": "dormancy phenotype catalog extended: swim-arrest as fourth branch after VBNC/persistence/plasmolysis"}
+{"from": "GAP13-07-0002", "to": "GAP13-01-0002", "type": "supports", "note": "awakening cost now measured in 3 systems: VBNC ATP, HokB pore, swim-arrest growth delay"}

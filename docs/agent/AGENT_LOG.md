@@ -12081,3 +12081,8 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `a6b28379`.
+
+- **lit-159:** GAP13-07 batch — 3 атома, карта 1431 -> 1434 ячейки, +5 рёбер. Источник: ISME J 2021 s41396-020-00764-2 (PMC7852544, abstract-level) — Bdellovibrio bacteriovorus prey-starvation -> swim-arrest: четвёртая ветка dormancy (после VBNC/persistence/plasmolysis), отличный от стационарной фазы регуляторный ландшафт под c-di-GMP (motility brakes, полярная локализация); swim-arrest дорог — fitness penalty = delayed growth, быстрая реактивация; активная регуляция dormancy обязательна (CRISPRi). Цена пробуждения измерена уже в трёх системах. DOI-флак при ingest — verified повторным прогоном. checks rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `7527639a`.
