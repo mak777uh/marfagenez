@@ -11966,3 +11966,13 @@ mu=0.15 h-1 — 'налог на медлительность' гипербол�
 map_ingest 2/2, рёбра +3. kg-цепочка rc=0.
 
   Предыдущий коммит ветки: `1c031771`.
+
+### lit-139: LIT-ALLOCATION-ECONOMICS.md §7 — дополнение GAP7/GAP8
+
+Документ синтеза дополнен секцией 7: trait-cost accounting в ATP
+(GAP7-03), membrane density/SA-V (GAP7-02), global constraint
+(GAP7-01), maintenance coefficient regulation (GAP8-01) и
+обновлённый статус L-037: framework exists, damage-cost term
+missing.
+
+  Предыдущий коммит ветки: `9d3b2d57`.

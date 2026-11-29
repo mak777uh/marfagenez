@@ -113,3 +113,29 @@
 стоков (production/degradation), (б) пороговую аллокацию при дефиците,
 (в) явную цену dormant-состояния для дочерних клеток, (г) кандидатов
 в μ(q)-формулу: Hill-кривая защиты и maintenance-член γ/(vm·c).
+
+## 7. Дополнение lit-137/138: GAP7-GAP8 (boundary cost и maintenance)
+
+Кампания продолжилась за boundary-стороной L-037:
+
+- **GAP7-03** (Annu Rev Biophys 2025): универсальная бухгалтерия цены
+  трейта в ATP-гидролизах — construction (direct+opportunity) + operating,
+  C_trait как доля бюджета; flagella 0.1-40%, nuclear envelope
+  6.8e9*V^0.54 ATP. **Boundary traits уже внутри бюджета** — L-037
+  сужается до «damage-cost не измерен в тех же единицах».
+- **GAP7-02** (Nat Commun 2025): консервативное отношение плотностей
+  cytoplasm:membrane; SA/V = f(psi_mem, psi_peri | kappa const) —
+  геометрическая форма boundary-цены.
+- **GAP7-01** (PNAS 2025): global constraint principle — вогнутость
+  кривой роста универсальна из аллокации; successive constraints =
+  формальное основание kinks.
+- **GAP8-01** (Microb Biotechnol 2025): maintenance coefficient mS —
+  регулируемая переменная (GSR её СНИЖАЕТ: 0.082 vs 0.066 mmol/g/h);
+  доля субстрата в maintenance ~27% при mu=0.03/h vs ~5% при 0.15/h —
+  гиперболический налог на медлительность.
+
+Итог по L-037 (обновление статуса): бюджетный фреймворк существует
+(ATP-единицы), boundary-цены измерены (0.1-40% бюджета), maintenance
+измерен в единицах субстрата и показан управляемым. Единственный
+истинный пробел — **damage-load cost в тех же единицах** (согласуется
+с A-0011). Статус: framework exists, damage-cost term missing.
