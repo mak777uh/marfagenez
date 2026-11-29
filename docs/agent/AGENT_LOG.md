@@ -11172,3 +11172,14 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `e4d32737` lit-64: doi-audit wave 3 — 7 groups (pone.0146407, evo.13659, elife.79919, pnas.2514057122, psyneuen.2022.105951, rsif.2017.0792, pnas.71.10.4135), 24 atoms all clean
 
   Предыдущий коммит ветки: `be715b92`.
+
+- **861bn:** волны 8-14 DOI-аудита лит-агента (7 коммитов) — каждый коммит ветки после `3924fd12` назван:
+  - `26970f76` lit-69: doi-audit wave 8 — 18 groups, 29 atoms all clean
+  - `db15dddd` lit-70: doi-audit wave 9 — 13 groups, 24 atoms all clean
+  - `5f92ff37` lit-71: doi-audit wave 10 — 12 groups, 12 atoms all clean
+  - `accdfff0` lit-72: doi-audit wave 11 — 6 groups, 18 atoms all clean
+  - `d8de5a74` lit-73: doi-audit wave 12 — 7 groups, 21 atoms all clean
+  - `b4e892ae` lit-74: doi-audit wave 13 — 5 groups, 14 atoms all clean
+  - `ad3126bd` lit-75: doi-audit wave 14 — 18 groups, 36 atoms all clean
+
+  Предыдущий коммит ветки: `3924fd12`.
