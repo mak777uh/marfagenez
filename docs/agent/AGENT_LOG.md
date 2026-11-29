@@ -11768,3 +11768,20 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   libleanshared в ldd. AGENT_STATE.md §2.0b (цикл 861cf–ci).
 
   Предыдущий коммит ветки: `d8f94d3d`.
+
+
+- **lit-128 (gap-fill, aging.damage_load):** 5 ячеек `GAP3-07-0001..0003`
+  (PNAS 2025 `10.1073/pnas.2526088123`, PMC12846797 — plasmid
+  mutation rates scale with copy number) и `GAP3-08-0001..0002`
+  (Nat Commun 2026 `10.1038/s41467-026-76566-5`, PMC13547322 —
+  ecDNA segregation plasticity). Пробел 'наследование n_t'
+  закрыт для счётных запasaов: random-subset наследование +
+  segregational drift; mu_eff = mu*c1 + c2*ln(PCN) —
+  логарифмическая отдача резерва; fidelity разделения —
+  пластичный признак (JQ1/EN2 perturbation). Для k-out-of-m
+  failed stock прямых работ нет — механика закрыта
+  плазмидными/экстрахромосомными аналогами. Рёбра +6.
+  map_ingest 5/5; kg-цепочка rc=0. Отчёты:
+  literature/dips/reports/gap3-plasmid.md, gap3-ecdna.md.
+
+  Предыдущий коммит ветки: `d8f94d3d`.

@@ -1,0 +1,3 @@
+{"from": "GAP3-07-0001", "to": "GAP3-03-0001", "type": "analogous", "note": "countable-stock inheritance (n_t) parallels volumetric failed-stock price: two faces of the same failed-stock budget"}
+{"from": "GAP3-07-0002", "to": "GAP3-07-0001", "type": "refines", "note": "log-scaling quantifies the payoff side of stochastic n_t inheritance"}
+{"from": "GAP3-07-0003", "to": "DIP4-0002", "type": "refines", "note": "supply-vs-fixation trade-off is the countable-stock version of the repair-vs-segregation conditions"}

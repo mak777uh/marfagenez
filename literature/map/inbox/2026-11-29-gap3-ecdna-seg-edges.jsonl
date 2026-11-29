@@ -1,0 +1,3 @@
+{"from": "GAP3-08-0001", "to": "GAP3-07-0001", "type": "refines", "note": "ecDNA adds a fidelity axis: not just how many copies inherit, but how evenly — controlled by active machinery"}
+{"from": "GAP3-08-0002", "to": "GAP3-08-0001", "type": "refines", "note": "plasticity of segregation mode = inheritance rule itself is a tunable trait under stress"}
+{"from": "GAP3-08-0002", "to": "GAP3-05-0003", "type": "analogous", "note": "active reconfiguration under stress parallels environmental rescue: external regime changes internal stock dynamics"}
