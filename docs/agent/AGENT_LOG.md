@@ -11621,3 +11621,14 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   LIT-P5-CANDIDATES.md §lit-119.
 
   Предыдущий коммит ветки: `0753148c`.
+
+
+- **lit-121:** P5 — решающий контроль shared vs independent
+  income в scarcity. iti_cross_lag.py (кондиционирование на
+  Elag=(E_{t-1},E_t)). Independent: frac>nul=0.55 (~null);
+  shared: 0.98. Весь кросс-эффект — environment-mediated
+  redundancy через общий драйвер; 2-лаг не обнуляет (energy
+  интегрирует историю). Прямого канала uA->B нет ни в одной
+  конфигурации. LIT-P5-CANDIDATES.md §lit-121.
+
+  Предыдущий коммит ветки: `f274ada5`.
