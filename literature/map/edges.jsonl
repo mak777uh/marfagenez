@@ -1140,3 +1140,13 @@
 {"from": "GAP5-04-0002", "to": "GAP5-02-0001", "type": "supports", "note": "spoT/relA mutants are genetic proof of the ppGpp allocation handle"}
 {"from": "GAP5-02-0002", "to": "GAP5-02-0001", "type": "refines", "note": "RpoS-independent stress activation = second parallel allocation channel under the same ppGpp handle"}
 {"from": "GAP5-03-0001", "to": "GAP3-02-0001", "type": "supports", "note": "dormancy-depth continuum supplies the population-level distribution behind aggresome-regulated dormancy depth"}
+{"from": "GAP6-01-0001", "to": "GAP5-02-0003", "type": "refines", "note": "sigmoidal dose-response with 3 regimes + IC50=307% is the quantitative form of ppGpp-style thresholded allocation"}
+{"from": "GAP6-01-0002", "to": "GAP6-01-0001", "type": "refines", "note": "iModulon/RpaB states are the regulatory implementation of the three physiological regimes"}
+{"from": "GAP6-02-0001", "to": "GAP5-02-0001", "type": "refines", "note": "ppGpp reallocating away from peptidoglycan/division = morphogenesis as another budget line item"}
+{"from": "GAP6-02-0002", "to": "GAP6-02-0001", "type": "supports", "note": "RelA OE phenocopy proves alarmone sufficiency for the budget switch"}
+{"from": "GAP6-03-0001", "to": "GAP5-02-0001", "type": "refines", "note": "growth restriction as defense = the same allocation dial pointed at antiviral resource denial"}
+{"from": "GAP6-03-0002", "to": "GAP6-03-0001", "type": "refines", "note": "Gp8 targets the allocation knob itself — arms race on the regulatory handle"}
+{"from": "GAP6-04-0001", "to": "GAP3-05-0001", "type": "refines", "note": "compartmental UPR trade-off extends the QC-fork idea: proteostasis subsystems compete for the same budget"}
+{"from": "GAP6-04-0002", "to": "GAP6-04-0001", "type": "supports", "note": "hsf-1 epistasis proves rebalancing direction, not generic stress boost"}
+{"from": "GAP6-04-0003", "to": "GAP6-04-0002", "type": "supports", "note": "antagonistic pleiotropy explains why the LET-607 optimum is development-tuned"}
+{"from": "GAP6-04-0001", "to": "FT-0004", "type": "supports", "note": "proteostasis budget trade-off is a concrete instance of maintenance-economics allocation"}
