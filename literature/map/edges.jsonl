@@ -1212,3 +1212,9 @@
 {"from": "GAP13-03-0001", "to": "GAP12-01-0002", "type": "supports", "note": "DnaK-limited stress capacity consistent with DnaK buffer findings"}
 {"from": "GAP13-03-0003", "to": "GAP13-02-0001", "type": "supports", "note": "second computable damage-susceptibility axis (charge) alongside maturation-stress fluxes"}
 {"from": "GAP13-03-0004", "to": "GAP10-01-0002", "type": "supports", "note": "high-risk classes = the failed-stock that aggregates; links to aggregate economics"}
+{"from": "GAP13-04-0001", "to": "GAP13-04-0004", "type": "supports", "note": "turnover-on-elongation-timescale -> orthogonal budget line claim"}
+{"from": "GAP13-04-0002", "to": "GAP13-04-0003", "type": "supports", "note": "measured energetic burden -> recycling as budget mechanism"}
+{"from": "GAP13-04-0003", "to": "GAP13-04-0002", "type": "refines", "note": "recycling explains how boundary cost stays affordable under starvation"}
+{"from": "GAP13-04-0001", "to": "GAP13-04-0003", "type": "supports", "note": "hydrolysis-driven turnover in B.subtilis = same recycling principle as trehalose reuse"}
+{"from": "GAP13-04-0002", "to": "GAP5-03-0001", "type": "supports", "note": "starved nonreplicating remodeling = dormancy-side boundary cost"}
+{"from": "GAP13-04-0004", "to": "GAP13-03-0004", "type": "supports", "note": "boundary and protein damage-loads are separate vector components of total load"}

@@ -12061,3 +12061,8 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `8c4907d7`.
+
+- **lit-154:** GAP13-04 batch — 4 атома, карта 1423 -> 1427 ячеек, +6 рёбер. Источники (abstract-level): (1) Biophys J 2013 bpj.2013.04.047 (PMC3672878) — стенка B. subtilis: turnover на таймскейле элонгации, толщина/деформация постоянны при 3x росте, гидролиз-driven turnover -> boundary-budget ортогонален росту (2 атома); (2) mBio 2021 mbio.02801-20 (PMC7845637) — микомембрана при голодании: remodeling = synthesis+turnover, trehalose recycling снимает energetic burden, без рециклинга -> ATP depletion/futile cycling/redox stress, мутанты хуже в макрофагах -> boundary cost измерен через выживание (2 атома). L-037: boundary-статья доказана эмпирически отдельной от роста; рециклинг = механизм удешевления. DOI-флак при ingest — все 4 verified повторным прогоном. checks rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `19332ae6`.
