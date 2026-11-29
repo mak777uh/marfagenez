@@ -1082,3 +1082,11 @@
 {"from": "DIP22-0010", "to": "DIP22-0009", "type": "refines", "note": "неравновесные аллостерические циклы хемотаксиса подтверждают механизм из 0009 совместными измерениями связывания, конформации и активности"}
 {"from": "DIP22-0011", "to": "B6-08-0001", "type": "refines", "note": "energy-relay прочность: три режима и область, где relay энергетически превосходит стандартную KPR — уточняет границу цены точности"}
 {"from": "DIP22-0012", "to": "B19-01-0003", "type": "refines", "note": "reset-циклы отбраковки в рибосоме — измеримая диссипативная цена механизма множественных возвратов aa-tRNA"}
+{"from": "GAP3-01-0001", "to": "FAST-S2N-01", "type": "refines", "note": "old-pole slowdown quantified at lineage level + linked to persistence heterogeneity"}
+{"from": "GAP3-01-0001", "to": "FAST-S2X-03", "type": "refines", "note": "aggregates at old pole (0.22 µm) = the damage load whose asymmetric inheritance drives persistence"}
+{"from": "GAP3-01-0003", "to": "GAP3-01-0001", "type": "refines", "note": "stability criterion quantifies which daughter arrests first"}
+{"from": "GAP3-01-0004", "to": "GAP3-01-0001", "type": "refines", "note": "aggregate marker predicts survival — failed stock as persistence correlate"}
+{"from": "GAP3-01-0006", "to": "GAP3-01-0001", "type": "refines", "note": "heterogeneity necessary but not sufficient — trigger required"}
+{"from": "GAP3-01-0002", "to": "FAST-S2N-01", "type": "refines", "note": "same asymmetry measured in hipA7 high-persistence strain"}
+{"from": "GAP3-01-0007", "to": "GAP3-01-0003", "type": "refines", "note": "sharper elongation decline = mechanism behind stability loss"}
+{"from": "GAP3-01-0005", "to": "GAP3-01-0001", "type": "refines", "note": "external damage load amplifies the asymmetric inheritance that produces persistence-relevant heterogeneity"}

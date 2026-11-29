@@ -11641,3 +11641,20 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   aggresome-dormancy) отмечены для probe-очереди. §5 карты.
 
   Предыдущий коммит ветки: `fce15b03`.
+
+
+- **lit-123 (gap-fill, aging.damage_load):** 7 ячеек `GAP3-01-0001..0007`
+  из AAC-2024 (doi:10.1128/aac.01313-24, PMC11963536, BioC JATS):
+  асимметричное разделение повреждений -> персистентность E. coli.
+  Измерения: hipA7 T2 23.843/24.573 мин; β²+σ²₁ old=0.988 vs
+  new=0.371; kill-curve 61.64% vs 45.45%; ΔT2 0.897->1.365 мин;
+  гетерогенность без триггера не даёт персистентов; старые дочерние
+  раньше арестуются. Доступ fulltext, 7/7 цитат дословные подстроки.
+  Рёбра +8 (refines к FAST-S2N-01, FAST-S2X-03). map_ingest 7/7;
+  kg-цепочка migrate+build+embeddings+regress+embeddings_fresh+
+  kg_edges+bridge_price+dip_reports — все rc=0 (1204 узла, 913 рёбер;
+  атомы — evidence-слой, узлы не выросли). Закрывает часть пробелов
+  §3.5 карты наследования (lineage vs clone). Отчёт:
+  literature/dips/reports/gap3-aac.md.
+
+  Предыдущий коммит ветки: `ccd9c547`.
