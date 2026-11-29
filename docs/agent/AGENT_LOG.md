@@ -11795,3 +11795,18 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
 - **861cj:** lab: регистрация validator profile `experiments-v1` 1.0.0 (lab/validators/profiles/experiments-v1-1.0.0.json): 11 проверок по прецедентам VAL-SUB-EXP-2026-4106-1-01 / VAL-SUB-EXP-2026-4107-1-01. Выполнение prerequisite (b) публикации EXP-2026-4108 v2 (stationary-коррекция exper).
 
   Предыдущий коммит ветки: `c1b309a8`
+
+
+- **lit-130 (map hygiene):** массовая реверификация `locator_status` —
+  73 атома были `unverified` (большинство — следствие сбоя OpenAlex
+  при ingest, не реальных дефектов). Скрипт C:\111\work\unv_patch.py
+  повторил критерий map_ingest (все DOI резолвятся в OpenAlex +
+  abstract-цитаты находятся): 68 атомов переведены в `verified`,
+  5 оставлены `unverified` честно (DIP30-0012, FAST-S7ZB-01/02/05 —
+  нет DOI; B26-01-0008 — DOI 10.5751/ES-00664-090208 не резолвится,
+  уже в пробах). Отчёт:
+  literature/verify/unverified-upgrade-20261129.json. Итог карты:
+  1339 verified / 5 unverified. kg-цепочка migrate+build+
+  embeddings rc=0 (узлы без изменений — статус evidence-слоя).
+
+  Предыдущий коммит ветки: `c1b309a8`.
