@@ -12006,3 +12006,8 @@ missing.
 
   Предыдущий коммит ветки: `1f3baad0`.
 
+- **lit-145:** GAP10 batch — 10 атомов, карта 1388 -> 1398 ячеек, +11 рёбер. Четыре источника: (1) Front Mol Biosci 2021 fmolb.2021.768888 — repair-vs-degrade как ATP-экономическая дилемма (2 атома, reliability.maintenance_economics); (2) PLoS Biol 2014 pbio.1001886 — фьюжн агрегатов -> асимметричная сегрегация повреждений, три режима по death-threshold d, Hsp16 как fusion-фактор (3 атома, aging.damage_load); (3) PLoS Biol 2018 pbio.2003853 — PA как эпигенетическая память, защита только при снятом стрессоре (2 атома, aging.damage_load); (4) PNAS 2026 pnas.2611560123 — SPD количественная экономика: maintenance flux <=0.15 mmol ATP/gDW/h, surcharge beta~1.8 -> 7.2 ATP/AA vs FBA 8.2 (3 атома, reliability.maintenance_economics). Все quotes verbatim, conditions заполнены при создании (урок M4). kg-цепочка: migrate -> build -> build_embeddings; regress/embeddings_fresh/kg check rc=0; map_contract нарушений нет; formula_units_ceiling rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `08cc4865`.
+

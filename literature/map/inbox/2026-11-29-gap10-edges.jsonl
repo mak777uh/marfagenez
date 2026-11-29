@@ -1,0 +1,11 @@
+{"from": "GAP10-01-0001", "to": "GAP3-05-0001", "type": "refines", "note": "repair-vs-degrade fork is ATP-economics: repair cheaper for repairable, degrade+replace for compromised"}
+{"from": "GAP10-01-0002", "to": "GAP10-01-0001", "type": "supports", "note": "evolution tunes both machines' amounts/activity — the fork is a controlled handle, not fixed pathway"}
+{"from": "GAP10-01-0002", "to": "GAP9-02-0003", "type": "supports", "note": "DnaK-ClpB disaggregase capacity is one side of the tuned fork; degradation is the other"}
+{"from": "GAP10-02-0001", "to": "GAP9-02-0002", "type": "supports", "note": "aggregation-as-state extends to inheritance: fused single-unit damage -> asymmetric birth"}
+{"from": "GAP10-02-0002", "to": "GAP10-02-0001", "type": "supports", "note": "three segregation regimes quantify when fusion-asymmetry is required vs dilution suffices"}
+{"from": "GAP10-02-0003", "to": "GAP10-02-0002", "type": "supports", "note": "Hsp16 fusion factor is the molecular knob behind regime switching; mortality cost measured"}
+{"from": "GAP10-03-0001", "to": "GAP10-02-0001", "type": "supports", "note": "E. coli PA memory = same asymmetric-inheritance physics plus functional benefit (heat resistance)"}
+{"from": "GAP10-03-0002", "to": "GAP10-03-0001", "type": "refines", "note": "sign of PA effect is context-dependent: protection only when stressor relieved — caveat for damage_load model"}
+{"from": "GAP10-04-0001", "to": "GAP8-01-0001", "type": "refines", "note": "maintenance flux 0.15 mmol ATP/gDW/h measured directly in starving state; 10x below growth-extrapolation"}
+{"from": "GAP10-04-0002", "to": "GAP4-02-0002", "type": "supports", "note": "same SPD paper: adds ATP-price accounting (beta~1.8 surcharge, 7.2 vs 8.2 ATP/AA)"}
+{"from": "GAP10-04-0003", "to": "GAP10-04-0001", "type": "supports", "note": "nonspecificity explains survival-regrowth trade-off mechanistically"}
