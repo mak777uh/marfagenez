@@ -1,0 +1,10 @@
+argv0=/root/f032-run-m1/core/target/release/exp_f032_capacity
+argv_rest=(none)
+started_utc=2026-11-29T15:46:27Z
+d07e32d7c6f409c053867ce3781aec39074be1c9515a6101a2e5ce66041fc7e6  core/target/release/exp_f032_capacity
+1e1d26b9f560dc6f640639b7bfeaff1c39f22c42aca9cfedf8abf210f10b5639  core/src/bin/exp_f032_capacity.rs
+rustc 1.85.0 (4d91de4e4 2025-02-17)
+cargo 1.85.0 (d73d2caf9 2024-12-31)
+Lake version 5.0.0-src+b35cb10 (Lean version 4.36.0-rc2)
+Python 3.14.4
+Linux DESKTOP-PE9BOJ5 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux

@@ -1,0 +1,33 @@
+# RUN id=H gamma=0.5 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=S gamma=0.5 cR=2 d=0.1 Cmin=0.5 dt=0.01 outcome=Starved t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=C gamma=2 cR=2 d=0.1 Cmin=0.5 dt=0.01 outcome=Collapse t_cross=4.620983 c_end=3.333333333333e-1 C_star=3.333333333333e-1 abs_err=9.215e-15
+# RUN id=C-cheap gamma=2 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=Collapse t_cross=4.620983 c_end=3.333333333333e-1 C_star=3.333333333333e-1 abs_err=9.215e-15
+# RUN id=bd-g0.99 gamma=0.99 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=5.025125628141e-1 C_star=5.025125628141e-1 abs_err=2.787e-14
+# RUN id=bd-g1.00 gamma=1 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=BoundaryAsymptotic t_cross=NA c_end=5.000000000000e-1 C_star=5.000000000000e-1 abs_err=2.776e-14
+# RUN id=bd-g1.01 gamma=1.01 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=Collapse t_cross=26.409293 c_end=4.975124378110e-1 C_star=4.975124378109e-1 abs_err=1.371e-14
+# RUN id=st-cR1.49 gamma=0.5 cR=1.49 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=st-cR1.50 gamma=0.5 cR=1.5 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=st-cR1.51 gamma=0.5 cR=1.51 d=0.1 Cmin=0.5 dt=0.01 outcome=Starved t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=ctl-fires-collapse gamma=2 cR=1 d=0 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=1.000000000000e0 C_star=1.000000000000e0 abs_err=0.000e0
+# RUN id=ctl-fires-starved gamma=0.5 cR=0 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=ctl-silent-capacity gamma=0.5 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=ctl-silent-starved gamma=0.5 cR=1 d=0.1 Cmin=0.5 dt=0.01 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=ctl-specific-collapse gamma=2 cR=0 d=0.1 Cmin=0.5 dt=0.01 outcome=Collapse t_cross=4.620983 c_end=3.333333333333e-1 C_star=3.333333333333e-1 abs_err=9.215e-15
+# RUN id=ctl-specific-starved gamma=0.5 cR=2 d=0.1 Cmin=0 dt=0.01 outcome=Starved t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.697e-14
+# RUN id=conv-H-dt0.02 gamma=0.5 cR=1 d=0.1 Cmin=0.5 dt=0.02 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.353e-14
+# RUN id=conv-H-dt0.005 gamma=0.5 cR=1 d=0.1 Cmin=0.5 dt=0.005 outcome=Alive t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=7.394e-14
+# RUN id=conv-H-dt0.0025 gamma=0.5 cR=1 d=0.1 Cmin=0.5 dt=0.0025 outcome=Alive t_cross=NA c_end=6.666666666668e-1 C_star=6.666666666667e-1 abs_err=1.480e-13
+# RUN id=conv-S-dt0.02 gamma=0.5 cR=2 d=0.1 Cmin=0.5 dt=0.02 outcome=Starved t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=3.353e-14
+# RUN id=conv-S-dt0.005 gamma=0.5 cR=2 d=0.1 Cmin=0.5 dt=0.005 outcome=Starved t_cross=NA c_end=6.666666666667e-1 C_star=6.666666666667e-1 abs_err=7.394e-14
+# RUN id=conv-S-dt0.0025 gamma=0.5 cR=2 d=0.1 Cmin=0.5 dt=0.0025 outcome=Starved t_cross=NA c_end=6.666666666668e-1 C_star=6.666666666667e-1 abs_err=1.480e-13
+# RUN id=conv-C-dt0.02 gamma=2 cR=2 d=0.1 Cmin=0.5 dt=0.02 outcome=Collapse t_cross=4.620984 c_end=3.333333333333e-1 C_star=3.333333333333e-1 abs_err=4.663e-15
+# RUN id=conv-C-dt0.005 gamma=2 cR=2 d=0.1 Cmin=0.5 dt=0.005 outcome=Collapse t_cross=4.620982 c_end=3.333333333334e-1 C_star=3.333333333333e-1 abs_err=1.849e-14
+# RUN id=conv-C-dt0.0025 gamma=2 cR=2 d=0.1 Cmin=0.5 dt=0.0025 outcome=Collapse t_cross=4.620981 c_end=3.333333333334e-1 C_star=3.333333333333e-1 abs_err=3.697e-14
+# GATE 1 H=Alive S=Starved C=Collapse C-cheap=Collapse -> PASS
+# GATE 2 abs_err(C*)<=1e-9 in primary/isolation -> PASS
+#   bd-g1.01 t_cross_measured=26.409293 t_cross_formula=26.409292
+# GATE 3 bd-g1.01 Collapse, t_cross matches formula (+/-0.02s) -> PASS
+# GATE 4 controls: fires/silent Alive, specific collapse/starved preserved -> PASS
+# GATE 5 dt-convergence: same outcomes, |C* diff|<=1e-7 -> PASS
+#   bd-g0.99=Alive bd-g1.00=BoundaryAsymptotic st-cR1.49=Alive st-cR1.50=Alive st-cR1.51=Starved
+# OUTCOME passed

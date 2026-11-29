@@ -12117,3 +12117,7 @@ missing.
 - **861cr:** kg/.embeddings_dirty выведен из git (runtime-маркер, закоммичен ошибочно в lit-152 8c4907d7 — отсюда красный embeddings_fresh в hosted 46272061728 и c971) + .gitignore. Файл ставится kg-сборкой и снимается tools/build_embeddings.py; в чекауте его быть не должно.
 
   Предыдущий коммит ветки: `504aaccb`.
+- **861cs:** интеграция SUB-EXP-2026-4108-1 (confirmatory EXP-2026-4108 v2, F-032; decision accepted DEC-f59e22a5605d4547, INT-179cca7538794c44): 10 файлов в results/experiments/EXP-2026-4108/ (trace.csv 50033 строки, run-summary, analysis.py/json, driver.rs, run.sh, environment.txt, design.md, prior-work-search.md, task-version.json) + docs/FINDING-EXP-2026-4108.md; NOT-CLAIMED.md FINDING 369->370. Прогон 5/5 gates PASS (outcome passed), binary sha d07e32d7, независимый репро побайтово идентичен (trace 7398d5fe).
+
+  Предыдущий коммит ветки: `35e60927`.
+

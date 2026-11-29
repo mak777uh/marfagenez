@@ -1,0 +1,104 @@
+{
+ "task_id": "EXP-2026-4108",
+ "task_version": 2,
+ "analysis": "independent recomputation from trace.csv (driver columns C_star/outcome not trusted)",
+ "cells": {
+  "H": {
+   "outcome_measured": "Alive",
+   "outcome_expected": "Alive",
+   "c_end": 0.6666666666667,
+   "c_star_closed": 0.6666666666666666,
+   "abs_err": 3.341771304121721e-14,
+   "upkeep_at_end": 0.6666666666667,
+   "affordable": true
+  },
+  "S": {
+   "outcome_measured": "Starved",
+   "outcome_expected": "Starved",
+   "c_end": 0.6666666666667,
+   "c_star_closed": 0.6666666666666666,
+   "abs_err": 3.341771304121721e-14,
+   "upkeep_at_end": 1.3333333333334,
+   "affordable": false
+  },
+  "C": {
+   "outcome_measured": "Collapse",
+   "outcome_expected": "Collapse",
+   "c_end": 0.3333333333333,
+   "c_star_closed": 0.3333333333333333,
+   "abs_err": 3.3306690738754696e-14,
+   "upkeep_at_end": 0.6666666666666,
+   "affordable": true,
+   "t_cross_measured": 4.620983,
+   "t_cross_formula": 4.620981203732968,
+   "t_cross_abs_err": 1.7962670320059715e-06
+  },
+  "C-cheap": {
+   "outcome_measured": "Collapse",
+   "outcome_expected": "Collapse",
+   "c_end": 0.3333333333333,
+   "c_star_closed": 0.3333333333333333,
+   "abs_err": 3.3306690738754696e-14,
+   "upkeep_at_end": 0.3333333333333,
+   "affordable": true
+  },
+  "bd-g1.01": {
+   "outcome": "Collapse",
+   "t_cross_measured": 26.409293,
+   "t_cross_formula": 26.409292026871796,
+   "abs_err": 9.731282055724932e-07
+  },
+  "bd-g1.00": {
+   "c_end": 0.5,
+   "asymptotic": true
+  },
+  "st-cR1.49": {
+   "c_end": 0.6666666666667,
+   "affordable": true,
+   "outcome": "Alive"
+  },
+  "st-cR1.50": {
+   "c_end": 0.6666666666667,
+   "affordable": true,
+   "outcome": "Alive"
+  },
+  "st-cR1.51": {
+   "c_end": 0.6666666666667,
+   "affordable": false,
+   "outcome": "Starved"
+  }
+ },
+ "gates": {
+  "gate1_primary_outcomes": true,
+  "gate2_capacity_abs_err_1e-9": true,
+  "gate3_crossing_time_0.02s": true,
+  "gate5_dt_convergence_1e-7": true
+ },
+ "scientific_outcome": "passed",
+ "convergence": {
+  "conv-H": {
+   "c_ends": [
+    0.6666666666667,
+    0.6666666666667,
+    0.6666666666668
+   ],
+   "spread": 9.992007221626409e-14
+  },
+  "conv-S": {
+   "c_ends": [
+    0.6666666666667,
+    0.6666666666667,
+    0.6666666666668
+   ],
+   "spread": 9.992007221626409e-14
+  },
+  "conv-C": {
+   "c_ends": [
+    0.3333333333333,
+    0.3333333333334,
+    0.3333333333334
+   ],
+   "spread": 9.997558336749535e-14
+  }
+ }
+}
