@@ -11658,3 +11658,18 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   literature/dips/reports/gap3-aac.md.
 
   Предыдущий коммит ветки: `ccd9c547`.
+
+
+- **lit-124 (gap-fill, aging.damage_load):** 3 ячейки `GAP3-02-0001..0003`
+  из mSystems 2026 `10.1128/msystems.00492-25` (phase-plastic
+  aggresomes as tunable regulators of dormancy depth; PMC13386906,
+  review — confidence medium, помечено как synthesis, не первичное
+  измерение). Тезис: материальное состояние failed stock
+  (liquid->gel) управляет глубиной dormancy и кинетикой
+  ресусцитации — failed stock получает физический регуляторный
+  смысл, аналог непрерывного λ(D). Рёбра +3 (refines/analogous к
+  GAP3-01-*). map_ingest 3/3; kg-цепочка migrate+build+embeddings —
+  все rc=0 (1204 узла, 913 рёбер; атомы — evidence-слой).
+  Отчёт: literature/dips/reports/gap3-msys.md.
+
+  Предыдущий коммит ветки: `d9c86ce1`.

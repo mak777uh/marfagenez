@@ -1090,3 +1090,6 @@
 {"from": "GAP3-01-0002", "to": "FAST-S2N-01", "type": "refines", "note": "same asymmetry measured in hipA7 high-persistence strain"}
 {"from": "GAP3-01-0007", "to": "GAP3-01-0003", "type": "refines", "note": "sharper elongation decline = mechanism behind stability loss"}
 {"from": "GAP3-01-0005", "to": "GAP3-01-0001", "type": "refines", "note": "external damage load amplifies the asymmetric inheritance that produces persistence-relevant heterogeneity"}
+{"from": "GAP3-02-0001", "to": "GAP3-01-0004", "type": "refines", "note": "aggresome as the material regulator behind the aggregate-persistence correlation measured in AAC-2024"}
+{"from": "GAP3-02-0002", "to": "GAP3-01-0003", "type": "analogous", "note": "dormancy-depth continuum ~ stability-criterion continuum: both grade failed-stock severity into arrest probability"}
+{"from": "GAP3-02-0003", "to": "GAP3-01-0006", "type": "refines", "note": "ATP-depletion trigger parallels the metabolic-arrest trigger required for persistence in AAC-2024"}
