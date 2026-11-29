@@ -835,17 +835,28 @@
         "parameters": "see body",
         "conditions": "see body"
       },
-      "epistemic": "hypothesis",
-      "provenance": "extracted",
-      "evidence": [],
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-RAF.md",
+          "strength": "strong"
+        }
+      ],
       "relations": [],
       "math": {
         "latex": "R' ⊆ R  есть RAF, если\n  ∀ r ∈ R': катализатор r ∈ (молекулы, порождённые R' из food set F)\n  все реагенты r строятся из F",
         "structure": "",
-        "units": {},
+        "units": {
+          "R_prime": "множество реакций",
+          "R": "множество реакций",
+          "F": "множество молекул (food set)",
+          "r": "реакция, шт"
+        },
         "checked": {
-          "kind": "none",
-          "ref": ""
+          "kind": "doc",
+          "ref": "docs/FORMULA-RAF.md"
         }
       },
       "created_at": "2026-11-20",
@@ -1076,9 +1087,15 @@
         "parameters": "see body",
         "conditions": "see body"
       },
-      "epistemic": "hypothesis",
-      "provenance": "extracted",
-      "evidence": [],
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-ADDER.md",
+          "strength": "strong"
+        }
+      ],
       "relations": [],
       "math": {
         "latex": "s_d = a·s_b + b        a = 0 (sizer), 1 (adder), 2 (timer)\ns_b' = (a/2)·s_b + b/2\nустойчивость распределения  ⟺  |a| < 2\nстационарная дисперсия      =  σ²/(1 − (a/2)²)",
@@ -1091,8 +1108,8 @@
           "sigma": "мкм"
         },
         "checked": {
-          "kind": "none",
-          "ref": ""
+          "kind": "doc",
+          "ref": "docs/FORMULA-ADDER.md"
         }
       },
       "created_at": "2026-11-20",
@@ -1908,9 +1925,15 @@
         "parameters": "see body",
         "conditions": "see body"
       },
-      "epistemic": "hypothesis",
-      "provenance": "extracted",
-      "evidence": [],
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/FORMULA-VIABILITY-GRAPH.md",
+          "strength": "strong"
+        }
+      ],
       "relations": [
         {
           "type": "derived_from",
@@ -1924,10 +1947,15 @@
       "math": {
         "latex": "граф процессов:      вершины P (процессы), рёбра — зависимости; |P| = 352, рёбер 5912 (пример L-086)\nвнутреннее ограничение выживания:  множество конфигураций, при которых\n      граф зависимостей остаётся самоподдерживающимся\n\nнаше:  q ≥ q_min, w ≥ 0 — грубая проекция этого множества на две оси",
         "structure": "",
-        "units": {},
+        "units": {
+          "P": "множество процессов, шт",
+          "q": "единицы состояния",
+          "q_min": "единицы состояния",
+          "w": "единицы состояния"
+        },
         "checked": {
-          "kind": "none",
-          "ref": ""
+          "kind": "literature",
+          "ref": "docs/FORMULA-VIABILITY-GRAPH.md"
         }
       },
       "created_at": "2026-11-20",
@@ -41084,11 +41112,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -41096,6 +41119,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -41119,8 +41147,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -41129,8 +41157,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -41154,8 +41182,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -41164,8 +41192,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -41309,8 +41337,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -41319,13 +41347,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -41334,8 +41362,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -43629,11 +43657,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -43641,6 +43664,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -43664,7 +43692,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -43674,7 +43702,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {

@@ -75,6 +75,16 @@ def main(argv: list[str]) -> int:
     for r in rows:
         a(f"| `{r['id']}` | {r['text']} | {r['units']} | {r['checked']} | {r['lit']} |")
     a("")
+    doc_checked = [r for r in rows if r["checked"] not in ("none", "run")]
+    if doc_checked:
+        a("## Проверки вида doc/literature (без прогона S3)")
+        a("")
+        a("Отдельной строкой: **run-verification через S3-formulas-v2 для этих записей НЕ проводилась**.")
+        a("Статус `doc`/`literature` означает проверку по документу верификации, а не прогон формулы.")
+        a("")
+        for r in doc_checked:
+            a(f"- `{r['id']}` — `{r['checked']}`; способ верификации и оговорки — в связанном docs-файле (см. `kg/migrate.py` CHECKED).")
+        a("")
     a("## Вывод")
     a("")
     a("Слой формул **не аудирован системно**: большинство записей не объявляют единицы и не имеют")

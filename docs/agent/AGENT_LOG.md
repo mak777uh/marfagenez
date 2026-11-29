@@ -11841,3 +11841,24 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   literature/dips/reports/gap4-*.md.
 
   Предыдущий коммит ветки: `d1dd7547`.
+
+### lit-133: CHECKED-записи doc/literature для F-010/F-015/F-031 (frontier 27->24)
+
+По `MSG-MAIN-KG-DOC-CHECKED-20261129-01`: в `kg/migrate.py` CHECKED
+добавлены три записи — `F-010` kind=doc ref=docs/FORMULA-RAF.md
+(наивный перебор RAF-подмножеств, 3 контрольные сети, отрицательный
+контроль R3), `F-015` kind=doc ref=docs/FORMULA-ADDER.md §дополнение
+(AR(1)-устойчивость |a|<2 и стационарная дисперсия sigma^2/(1-(a/2)^2):
+аналитика + 200k-шаговая численная проверка 9 значений a), `F-031`
+kind=literature ref=docs/FORMULA-VIABILITY-GRAPH.md (цитата verbatim
+из L-086: |P|=352, 5912 рёбер). Для F-010/F-031 добавлены записи
+UNITS (теоретико-множественные — единицы как категории), иначе
+инвариант «checked formula without units» не пропускал сборку.
+`tools/formula_records.py` дополнен секцией «Проверки вида
+doc/literature» с обязательной строкой: run-verification через
+S3-formulas-v2 НЕ проводилась. `FORMULA-RECORDS-AUDIT.md`
+перегенерирован: frontier без_evidence 27 -> 24, как предсказано
+main; оставшиеся 24 — кандидаты будущих S3-formulas-v2 раундов.
+kg-цепочка migrate->build->embeddings->checks rc=0.
+
+  Предыдущий коммит ветки: `7ab56386`.

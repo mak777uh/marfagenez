@@ -87,12 +87,23 @@ UNITS = {
     # Левенштейн — число правок (шт), энтропия Шеннона — биты, сложность Колмогорова — биты.
     "F-030": {"L": "шт (правок)", "H": "бит", "K": "бит", "novelty": "шт", "diversity": "бит",
               "complexity": "бит", "MODES": "множество метрик (не величина)"},
+    # F-010/F-031 — теоретико-множественные записи: все величины — множества/отношения,
+    # размерностей нет; единицы объявлены как категории, чтобы checked-запись была честной.
+    "F-010": {"R_prime": "множество реакций", "R": "множество реакций",
+              "F": "множество молекул (food set)", "r": "реакция, шт"},
+    "F-031": {"P": "множество процессов, шт", "q": "единицы состояния",
+              "q_min": "единицы состояния", "w": "единицы состояния"},
 }
 CHECKED = {
     "F-001": {"kind": "run", "ref": "FINDING-297"},
     "F-003": {"kind": "run", "ref": "FINDING-309"},
     "F-022": {"kind": "run", "ref": "EXP-CLOSURE-MEASURE"},
     "F-023": {"kind": "run", "ref": "EXP-PRICE-KINKS"},
+    # doc/literature checks per MSG-MAIN-KG-DOC-CHECKED-20261129-01:
+    # run-verification via S3-formulas-v2 was NOT performed for any of these.
+    "F-010": {"kind": "doc", "ref": "docs/FORMULA-RAF.md"},
+    "F-015": {"kind": "doc", "ref": "docs/FORMULA-ADDER.md"},
+    "F-031": {"kind": "literature", "ref": "docs/FORMULA-VIABILITY-GRAPH.md"},
     "F-024": {"kind": "none", "ref": ""},
     "F-025": {"kind": "none", "ref": ""},
     "F-029": {"kind": "none", "ref": ""},
