@@ -83,3 +83,6 @@ scratch/*.log
 
 # Кэш моделей эмбеддингов: производное, качается заново
 .cache/
+
+# runtime-маркер свежести эмбеддингов (kg.py build ставит, build_embeddings снимает) — НЕ коммитить
+kg/.embeddings_dirty
