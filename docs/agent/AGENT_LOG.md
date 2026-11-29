@@ -12074,3 +12074,5 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `269c3bc2`.
+
+- **lit-157:** docs/LIT-EXP-4107-INHERITANCE.md §6.3 — цена пробуждения: три измеренных якоря (DnaK-ClpB ёмкость GAP9-02, HokB pore conductance GAP11-02, VBNC ATP->NAD+ счёт GAP13-01/03); дизайн-кандидат (11) awakening_cost = f(ATP_stock, pore_conductance, chaperone_capacity) — trade-off «дешёвый вход vs дорогой выход» вычислим. Предыдущий коммит ветки: `3b00b0a8`.
