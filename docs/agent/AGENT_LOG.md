@@ -12105,3 +12105,11 @@ missing.
   Предыдущий коммит ветки: `3de4c148`.
 
 - **lit-164:** docs/LIT-ALLOCATION-ECONOMICS.md §11.7 — синтез GAP14-01 (третья статья damage-бюджета: fidelity/resistance/evolvability) и GAP15-01 (TPE-MI измеритель inflow + 150-мин константа восстановления); контур измерений замкнут: inflow -> fingerprints -> capacity -> recovery -> tipping -> dormancy -> наследование. Предыдущий коммит ветки: `3de4c148`.
+
+- **861cp:** kg-интеграция ячеек F-032 и C-009 (PROP-EXPER-4108-KG-CELLS-20261129-01, published rev 2): секция F-032 в docs/ELEPHANT-LITERATURE.md (порог gamma*=(C0-Cmin)/(tau*d*Cmin), upkeep cR<=E*(1+tau*gamma*d)/C0), UNITS+CHECKED в kg/migrate.py (doc-check docs/FORMULA-REPAIR-CAPACITY.md), C-009 в kg/claims.jsonl (preconfirmatory, preregistered 4108 v2, confirmatory result not yet claimed; evidence адаптирован к резолверу kg: formula F-032 + doc FORMULA-REPAIR-CAPACITY.md). Миграция: 1204→1206 узлов, 913→915 рёбер, формулы 31→32, claims 120→121; kg check --refs / regress / test_kg_reach / test_kg_edges все rc=0; embeddings пересобраны. §15 graph prerequisite для confirmatory EXP-2026-4108 v2 выполнен.
+
+  Предыдущий коммит ветки: `7de816f1`.
+
+- **861cq:** журнал для 861cp — AGENT_LOG.md не попал в коммит 861cp (git add без него), backlog log_check стал красным в preflight c970. Запись 861cp в журнале присутствовала с момента 861cp; этот коммит фиксирует файл. Урок: git add обязан включать docs/agent/AGENT_LOG.md вместе с остальными файлами записи.
+
+  Предыдущий коммит ветки: `ec1467d2`.
