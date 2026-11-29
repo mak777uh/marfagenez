@@ -81,6 +81,8 @@ def series_for(series, field):
         return None
     if field == "joint":
         raw = np.array([[series[s].get(k, np.nan) for k in UNI] for s in steps], float)
+    elif field == "joint_q":
+        raw = np.array([[series[s].get(k, np.nan) for k in UNI[:2]] for s in steps], float)
     else:
         raw = np.array([series[s].get(field, np.nan) for s in steps], float)
     inc = np.array([series[s].get("income", np.nan) for s in steps], float)
@@ -90,6 +92,9 @@ def series_for(series, field):
     rawj = raw[ok] if field != "joint" else None
     if field == "joint":
         S = joint_state(raw[ok])
+    elif field == "joint_q":
+        b0 = binarize(raw[ok][:,0]); b1 = binarize(raw[ok][:,1])
+        S = b0 * 2 + b1
     else:
         S = binarize(raw[ok])
     E = binarize(inc[ok])
@@ -100,7 +105,7 @@ def series_for(series, field):
 def scan(path, rng):
     cells = load(path)
     out = {}
-    for fld in UNI + ["joint"]:
+    for fld in UNI + ["joint", "joint_q"]:
         rows = []
         nullS_all = []
         nullE_all = []
