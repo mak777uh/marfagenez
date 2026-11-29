@@ -11206,3 +11206,8 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `d9bd8f68` lit-82: doi-audit wave 21 — 24 PMC groups, 19 atoms all clean
 
   Предыдущий коммит ветки: `053c4da4`.
+
+- **861bt:** интеграция SUB-EXP-2026-4106-1 (главный, INT-0a615ba869984c42): коммит ветки после `21691373` назван:
+  - `3771e48b` 861bs: интеграция результатов EXP-2026-4106 — 33 файла (32 в results/experiments/EXP-2026-4106/** + docs/FINDING-EXP-2026-4106.md), побайтовое воспроизведение подтверждено, VAL-SUB-EXP-2026-4106-1-01, decision accepted (DEC-ce9881ee761541ca)
+
+  Предыдущий коммит ветки: `21691373`.
