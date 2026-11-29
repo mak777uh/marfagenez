@@ -1220,3 +1220,8 @@
 {"from": "GAP13-04-0004", "to": "GAP13-03-0004", "type": "supports", "note": "boundary and protein damage-loads are separate vector components of total load"}
 {"from": "GAP13-05-0001", "to": "GAP13-02-0003", "type": "requires", "note": "bacterial ATP-cost of lesion repair is the missing piece next to the mammalian PARP/OXPHOS contour"}
 {"from": "GAP13-05-0001", "to": "GAP13-04-0002", "type": "requires", "note": "boundary remodeling cost measured; lesion-repair counterpart still unquantified in bacteria"}
+{"from": "GAP13-06-0001", "to": "GAP13-06-0002", "type": "supports", "note": "maintenance cost -> death-rate determination"}
+{"from": "GAP13-06-0001", "to": "GAP11-02-0001", "type": "supports", "note": "two measured dormancy-depth prices: pore ATP leak (HokB) and ion-homeostasis maintenance (plasmolysis)"}
+{"from": "GAP13-06-0001", "to": "GAP5-03-0001", "type": "refines", "note": "dormancy depth cost decomposed: ion pumps are the largest starving-cell budget line"}
+{"from": "GAP13-06-0002", "to": "GAP13-05-0001", "type": "supports", "note": "starvation mortality IS quantified — the quantified counterpart missing for lesion repair"}
+{"from": "GAP13-06-0003", "to": "GAP13-06-0002", "type": "supports", "note": "tunable depth follows from budget-determined mortality"}

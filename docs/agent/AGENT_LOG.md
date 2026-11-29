@@ -12076,3 +12076,8 @@ missing.
   Предыдущий коммит ветки: `269c3bc2`.
 
 - **lit-157:** docs/LIT-EXP-4107-INHERITANCE.md §6.3 — цена пробуждения: три измеренных якоря (DnaK-ClpB ёмкость GAP9-02, HokB pore conductance GAP11-02, VBNC ATP->NAD+ счёт GAP13-01/03); дизайн-кандидат (11) awakening_cost = f(ATP_stock, pore_conductance, chaperone_capacity) — trade-off «дешёвый вход vs дорогой выход» вычислим. Предыдущий коммит ветки: `3b00b0a8`.
+
+- **lit-158:** GAP13-06 batch — 3 атома, карта 1428 -> 1431 ячейка, +5 рёбер. Источник: Nature Physics 2024 s41567-024-02511-2 (PMC12442806, abstract-level) — плазмолиз голодающих бактерий = активный ATP-тратящий гомеостатический режим: ионный гомеостаз потребляет НАИБОЛЬШУЮ часть бюджета голодающей клетки и напрямую определяет death rates; модель предсказывает смертность; starvation medium тюнирует «выжить но не расти». Dormancy-depth maintenance cost измерен; μ_starvation ~ g(budget - plasmolysis_cost) — кандидат в формулу по аналогии с Q-021. DOI-флак при ingest — verified повторным прогоном. checks rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `a6b28379`.
