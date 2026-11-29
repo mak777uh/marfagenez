@@ -11469,3 +11469,16 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   Документировано в LIT-P5-CANDIDATES.md §A.6.
 
   Предыдущий коммит ветки: `3b989c3f`.
+
+- **lit-109:** P5/L-017 B.2 кандидат 1 — ITI на уровне формы-организма.
+  Новый core/examples/organ_iti_trace.rs (M запечатанных Organism,
+  шумный income+ремонт; results/organ-iti/, gitignored). Скрипт
+  literature/verify/iti_organ.py: унивариатные+joint 3-бит состояния,
+  alive-обрезка, нуль circular-shift + AR(1)-суррогат (контроль B.4).
+  Результат: форма — индивидуальность, A* значимо выше ОБОИХ нулей
+  (frac>AR1med=1.00 для q_skin — нелинейная предсказуемость через
+  гейт), nC~0 (доход не добавляет). Оговорки: u-noise внутренний,
+  organ-1 транзиент-артефакт, driven0 корректно пуст. Документировано
+  в LIT-ITI-SCAN.md §lit-109.
+
+  Предыдущий коммит ветки: `574b92ff`.

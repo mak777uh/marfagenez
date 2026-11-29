@@ -1,0 +1,78 @@
+{
+ "results/organ-iti/trace-organ-3-noisy.json": {
+  "q_skin": {
+   "orgs": 40,
+   "Astar_med": 0.6885283053245275,
+   "A_med": 0.6887051885032678,
+   "nC_med": 0.0003654831499912091,
+   "frac_Astar_gt_null": 0.35,
+   "frac_A_gt_null": 0.1,
+   "frac_Astar_gt_AR1med": 1.0
+  },
+  "q_core": {
+   "orgs": 40,
+   "Astar_med": 0.5950433734536933,
+   "A_med": 0.5952404207061023,
+   "nC_med": 0.0005533727957057935,
+   "frac_Astar_gt_null": 0.375,
+   "frac_A_gt_null": 0.15,
+   "frac_Astar_gt_AR1med": 0.9
+  },
+  "energy": {
+   "orgs": 40,
+   "Astar_med": 0.9942930872477919,
+   "A_med": 0.9947134067348669,
+   "nC_med": 0.0004998896316698298,
+   "frac_Astar_gt_null": 1.0,
+   "frac_A_gt_null": 0.15,
+   "frac_Astar_gt_AR1med": 1.0
+  },
+  "joint": {
+   "orgs": 40,
+   "Astar_med": 2.1549945266931942,
+   "A_med": 2.1605549683304277,
+   "nC_med": 0.008642074845725715,
+   "frac_Astar_gt_null": 1.0,
+   "frac_A_gt_null": 0.075,
+   "frac_Astar_gt_AR1med": NaN
+  }
+ },
+ "results/organ-iti/trace-organ-1-noisy.json": {
+  "q_skin": {
+   "orgs": 40,
+   "Astar_med": 0.9205030665045268,
+   "A_med": 0.9207885145055228,
+   "nC_med": 0.0004944584212002447,
+   "frac_Astar_gt_null": 1.0,
+   "frac_A_gt_null": 0.05,
+   "frac_Astar_gt_AR1med": 1.0
+  },
+  "q_core": {
+   "orgs": 40,
+   "Astar_med": 0.9418180484701467,
+   "A_med": 0.9420557168717069,
+   "nC_med": 0.0005116871939923665,
+   "frac_Astar_gt_null": 1.0,
+   "frac_A_gt_null": 0.15,
+   "frac_Astar_gt_AR1med": 1.0
+  },
+  "energy": {
+   "orgs": 40,
+   "Astar_med": 0.9942930872477919,
+   "A_med": 0.9945459576340718,
+   "nC_med": 0.0005020576508616149,
+   "frac_Astar_gt_null": 0.975,
+   "frac_A_gt_null": 0.125,
+   "frac_Astar_gt_AR1med": 1.0
+  },
+  "joint": {
+   "orgs": 40,
+   "Astar_med": 1.535289235275051,
+   "A_med": 1.535482573666151,
+   "nC_med": 0.0014803813402703128,
+   "frac_Astar_gt_null": 1.0,
+   "frac_A_gt_null": 0.05,
+   "frac_Astar_gt_AR1med": NaN
+  }
+ }
+}
