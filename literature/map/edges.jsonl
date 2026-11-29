@@ -1109,3 +1109,7 @@
 {"from": "GAP3-05-0002", "to": "GAP3-03-0001", "type": "refines", "note": "QC module failure produces the volumetrically-priced failed stock measured in mBio-2026"}
 {"from": "GAP3-05-0003", "to": "FAST-S2U-03", "type": "analogous", "note": "environmental rescue of failed stock ~ seed-bank external rescue stock: external parameter restores function without internal repair"}
 {"from": "GAP3-05-0003", "to": "GAP3-05-0001", "type": "analogous", "note": "environmental rescue is a third fate for failed stock alongside disaggregate/degrade"}
+{"from": "GAP3-06-0001", "to": "FAST-S2N-01", "type": "refines", "note": "rejuvenation reset at division is the population-level reading of old/new-pole asymmetry"}
+{"from": "GAP3-06-0002", "to": "GAP3-06-0001", "type": "refines", "note": "the dichotomy's branch (ii) is realized by division-coupled rejuvenation"}
+{"from": "GAP3-06-0002", "to": "GAP3-03-0003", "type": "analogous", "note": "negligible-senescence branch ~ enlargement compensation buffering damage cost"}
+{"from": "GAP3-06-0003", "to": "GAP3-05-0003", "type": "analogous", "note": "multi-level rejuvenation criteria ~ distinguishing real rescue from morphological/physiological proxy"}

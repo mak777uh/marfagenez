@@ -11739,3 +11739,20 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   literature/dips/reports/gap3-pnas.md, gap3-natmetab.md.
 
   Предыдущий коммит ветки: `1caec24d`.
+
+
+- **lit-127 (gap-fill, aging.damage_load):** 3 ячейки `GAP3-06-0001..0003`
+  из Phil Trans R Soc B 2026 `10.1098/rstb.2026.0005` (PMC13755914,
+  rejuvenation in invertebrates — review, confidence medium).
+  Пробел 'линия vs клон' получил литературную формулировку:
+  бессмертная clonal lineage = negligible senescence XOR
+  rejuvenation-reset при размножении; rejuvenation — событие
+  деления (asymmetric reset ageing state). Методологический
+  чек-лист multi-level rejuvenation. Рёбра +4 (FAST-S2N-01,
+  GAP3-03/05/06). Пробел 'наследование n_t' после повторного
+  поиска (copy number/ploidy/redundancy запросы) остаётся
+  подтверждённым белым пятном. map_ingest 3/3; kg-цепочка
+  migrate+build+embeddings rc=0. Отчёт:
+  literature/dips/reports/gap3-rej.md.
+
+  Предыдущий коммит ветки: `bb2cba1c`.
