@@ -12088,3 +12088,8 @@ missing.
   Предыдущий коммит ветки: `7527639a`.
 
 - **lit-160:** docs/LIT-ALLOCATION-ECONOMICS.md §11.6 — синтез GAP13-06/07: starvation-plasmolysis maintenance (наибольшая ATP-статья голодающей клетки, death rates из бюджета) + swim-arrest dormancy-ветка (c-di-GMP, цена выхода = delayed growth); каталог dormancy-фенотипов = 4 ветки с измеримыми ценами. Предыдущий коммит ветки: `6f4fc942`.
+
+- **lit-161:** mass locator_status upgrade — 68 атомов GAP4..GAP12 переведены unverified -> verified повторным прогоном критерия map_ingest (DOI resolve + abstract quote check); причина — тот же флак OpenAlex при ingest, что в lit-130. Осталось 4 структурных unverified (DIP30-0012 диссертация без DOI; FAST-S7ZB-01/02/05 второй источник MIT OCW без DOI). Карта: 1430 verified / 1434. checks rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `f7d37f4a`.
