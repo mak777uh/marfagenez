@@ -133,3 +133,23 @@ paper-search empty за 18 мс, lixplore/openalex JSON parse error;
 Два кандидата (AAC-2025 persistence-aging, mSystems-2026
 aggresome-dormancy) стоит внести в probe-очередь при следующем
 S8-раунде, если main подтвердит.
+
+
+## 6. Итог gap-кампании (lit-123..128, 29.11.2026)
+
+Пять пробелов §3 закрыты или получили якоря через 6 батчей
+(GAP3-01..08, 29 атомов, все с проверенными цитатами из полных
+текстов; atoms.jsonl = 1344 ячейки):
+
+| пробел §3 | статус | ключевые атомы |
+|---|---|---|
+| 2. rescue->repair | **закрыт** на молекулярном уровне | GAP3-04-0001..0004 (шаперонный конвейер, стадийная цена, repair-induced trap); GAP3-05-0001..0003 (QC-fork, environmental rescue) |
+| 3. цена failed stock | **частично** | GAP3-03-0001..0004 (цена объёмная: fraction of space; d~sqrt(N); enlargement buffer) — для непрерывного stock; дискретные модули открыты |
+| 4. наследование n_t | **закрыт для счётных аналогов** | GAP3-07-0001..0003 (random-subset + segregational drift; mu_eff~ln(PCN)); GAP3-08-0001..0002 (fidelity пластична). Прямых k-out-of-m работ нет |
+| 5. линия vs клон | **сформулирован** | GAP3-06-0001..0003 (rejuvenation = событие деления; дихотомия negligible-senescence XOR reset) |
+
+Дизайн-кандидаты для стохастического пилота EXP-2026-4107:
+(1) цена rescue = сумма по стадиям (GAP3-04-0002); (2) failed
+stock как доля объёма/счёта с ln-отдачей резерва (GAP3-03-0001,
+GAP3-07-0002); (3) fidelity наследования — отдельная ось (GAP3-08);
+(4) environmental rescue как внешний канал (GAP3-05-0003).
