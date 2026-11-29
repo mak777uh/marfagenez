@@ -324,3 +324,23 @@ L-037, обновление: damage-cost в ATP-единицах теперь ч
 - Открытый остаток сузился: lesion-repair ATP cost в
   бактериях (PARP — млекопитающее; нужен bacterial
   RecA/SOS/base-excision энергетический учёт).
+
+### 11.6 Дополнение lit-158/159: dormancy-экономика
+
+- **GAP13-06** (Nat Phys 2024, s41567-024-02511-2): плазмолиз
+  голодающих бактерий — активный ATP-тратящий гомеостатический
+  режим; ионный гомеостаз = НАИБОЛЬШАЯ статья бюджета
+  голодающей клетки и напрямую определяет death rates
+  (модель предсказывает смертность по условиям).
+  Кандидат в формулу: mu_starvation ~ g(ATP_budget -
+  maintenance_cost(plasmolysis)).
+- **GAP13-07** (ISME J 2021, s41396-020-00764-2): swim-arrest
+  Bdellovibrio — четвёртая ветка dormancy под c-di-GMP
+  (motility brakes, полярная локализация); цена выхода =
+  delayed growth — третья система с измеренной awakening
+  cost (после VBNC-ATP и HokB-pore).
+- Каталог dormancy-фенотипов теперь: VBNC, persistence/HokB,
+  starvation-plasmolysis, swim-arrest — у каждого своя
+  регуляторная ось ((p)ppGpp, HokB, ионные насосы, c-di-GMP)
+  и измеримая цена входа/выхода. «Сон» — управляемая
+  подпрограмма с dedicated effectors, не остановка.

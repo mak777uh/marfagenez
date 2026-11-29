@@ -12086,3 +12086,5 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `7527639a`.
+
+- **lit-160:** docs/LIT-ALLOCATION-ECONOMICS.md §11.6 — синтез GAP13-06/07: starvation-plasmolysis maintenance (наибольшая ATP-статья голодающей клетки, death rates из бюджета) + swim-arrest dormancy-ветка (c-di-GMP, цена выхода = delayed growth); каталог dormancy-фенотипов = 4 ветки с измеримыми ценами. Предыдущий коммит ветки: `6f4fc942`.
