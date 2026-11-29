@@ -1128,3 +1128,15 @@
 {"from": "GAP4-02-0003", "to": "FAST-S2U-03", "type": "analogous", "note": "protected ribosome reserve parallels the seed-bank reserve: kept intact while the rest is spent"}
 {"from": "GAP4-03-0001", "to": "GAP4-01-0002", "type": "refines", "note": "maintenance term gamma/(vm*c) is the quantitative form of the maintenance share in the energy budget"}
 {"from": "GAP4-03-0002", "to": "GAP4-01-0001", "type": "refines", "note": "allocation strategy as evolvable trait = the regulatory layer deciding budget splits"}
+{"from": "GAP5-01-0001", "to": "GAP5-01-0002", "type": "refines", "note": "degradation pathway quantified: half-life 22.8->51.2 min without Y-complex"}
+{"from": "GAP5-01-0004", "to": "GAP3-03-0001", "type": "refines", "note": "idle ribosome stock = active cost of un-disassembled reserve, complements volumetric failed-stock price"}
+{"from": "GAP5-01-0003", "to": "GAP5-02-0001", "type": "supports", "note": "two parallel stock-control loops mirror ppGpp's role as allocation handle"}
+{"from": "GAP5-02-0001", "to": "GAP4-01-0001", "type": "refines", "note": "ppGpp seesaw is the molecular implementation of growth<->stress reallocation in the unified budget"}
+{"from": "GAP5-02-0003", "to": "FT-0004", "type": "supports", "note": "thresholded allocation response — natural kinks in the maintenance-vs-growth rule"}
+{"from": "GAP5-03-0004", "to": "GAP3-04-0001", "type": "refines", "note": "DnaK-ClpB disaggregase is the gate for awakening, not just protein rescue"}
+{"from": "GAP5-03-0003", "to": "GAP3-02-0001", "type": "supports", "note": "protection-vs-recovery trade-off quantifies the price of dormancy depth set by aggresome state"}
+{"from": "GAP5-03-0002", "to": "GAP5-01-0002", "type": "supports", "note": "ribosome stock size at stress exit predicts recovery cost in both directions"}
+{"from": "GAP5-04-0001", "to": "GAP4-03-0001", "type": "refines", "note": "R/E partition is the proteome-level form of the rate-yield Pareto frontier"}
+{"from": "GAP5-04-0002", "to": "GAP5-02-0001", "type": "supports", "note": "spoT/relA mutants are genetic proof of the ppGpp allocation handle"}
+{"from": "GAP5-02-0002", "to": "GAP5-02-0001", "type": "refines", "note": "RpoS-independent stress activation = second parallel allocation channel under the same ppGpp handle"}
+{"from": "GAP5-03-0001", "to": "GAP3-02-0001", "type": "supports", "note": "dormancy-depth continuum supplies the population-level distribution behind aggresome-regulated dormancy depth"}
