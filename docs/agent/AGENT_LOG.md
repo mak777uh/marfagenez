@@ -11791,3 +11791,7 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   Только документация, kg-цепочка не требуется (атомы не менялись).
 
   Предыдущий коммит ветки: `a80a92c4`.
+
+- **861cj:** lab: регистрация validator profile `experiments-v1` 1.0.0 (lab/validators/profiles/experiments-v1-1.0.0.json): 11 проверок по прецедентам VAL-SUB-EXP-2026-4106-1-01 / VAL-SUB-EXP-2026-4107-1-01. Выполнение prerequisite (b) публикации EXP-2026-4108 v2 (stationary-коррекция exper).
+
+  Предыдущий коммит ветки: `c1b309a8`
