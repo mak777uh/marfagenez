@@ -1196,3 +1196,8 @@
 {"from": "GAP12-04-0002", "to": "GAP12-04-0001", "type": "supports", "note": "three-module architecture has trade-off AND synergy regimes — protection modules compete for shared components"}
 {"from": "GAP12-05-0001", "to": "GAP5-01-0001", "type": "supports", "note": "ribosome stock imbalance is itself a damage source: orphan r-proteins aggregate independent of pool size"}
 {"from": "GAP12-05-0002", "to": "GAP12-05-0001", "type": "supports", "note": "two cost channels (stock deficit + proteotoxicity) act in parallel — cost decomposition for ribosome stock"}
+{"from": "GAP13-01-0003", "to": "GAP9-02-0003", "type": "supports", "note": "second measured awakening-cost dependence: resuscitation lag correlates with ATP consumption during lag"}
+{"from": "GAP13-01-0001", "to": "GAP5-03-0001", "type": "refines", "note": "awakening cost decomposed: stored ATP -> NAD+ -> redox reboot -> translation -> growth"}
+{"from": "GAP13-01-0002", "to": "GAP13-01-0003", "type": "supports", "note": "ATP stock at dormancy entry sets lag duration; consumption-efficiency correlation closes the budget loop"}
+{"from": "GAP13-01-0001", "to": "GAP9-02-0003", "type": "supports", "note": "two measured awakening gates now: DnaK-ClpB disaggregation capacity AND stored-ATP/NAD+ reboot"}
+{"from": "GAP13-01-0001", "to": "GAP11-01-0001", "type": "supports", "note": "resuscitation lag = the recovery side of the proteostasis-collapse tipping point"}
