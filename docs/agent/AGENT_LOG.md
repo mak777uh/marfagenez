@@ -11157,3 +11157,9 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `53a819e4` lit-59/60 cleanup: remove duplicate sections — JVI group already lit-49, Kowald-Kirkwood already lit-51
 
   lit-61 закрывает S8 DOI-аудит: 8 одноатомных DOI-групп сверены, аудит завершён; lit-58 отфиксировал quote defect WIN-L014-02 (probe-20261129-0115); lit-59/60-cleanup удалил дубли секций (JVI = lit-49, Kowald-Kirkwood = lit-51). Предыдущий коммит ветки: `ac5643de`.
+
+- **861bl:** пост-аудитные волны DOI-аудита лит-агента (2 коммита) — каждый коммит ветки после `f95614d5` назван:
+  - `2bac2f43` lit-62: DOI audit wave S2/S7A/B2x — 11 групп, 56 атомов сверено с PMC JATS; 55 чисто, дефект FAST-S2V-02 (zero-state range) оформлен probe-вопросом probe-20261129-0130
+  - `63d05787` lit-63: doi-audit wave 2 — 5 групп (s43587, nature16550, rspb.2019.2070, pnas.96.18.10544, cdd.2016.65), 25 атомов, все чисто
+
+  Предыдущий коммит ветки: `f95614d5`.
