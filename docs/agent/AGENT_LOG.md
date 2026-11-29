@@ -11274,3 +11274,17 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   kg не затронут (migrate: nodes 1204 без diff).
 
   Предыдущий коммит ветки: `e9807e44`.
+
+- **lit-91:** P5 — docs/LIT-P5-CANDIDATES.md: (A) L-026 organization-multiplicity —
+  из полного текста Dittrich & Speroni di Fenizio (papers/, sha256 729aafad)
+  подтверждены решётка организаций (union∩intersection двух организаций =
+  организация) и собственный пример E. coli O1/O3/O4/O5 с общим food set —
+  паттерн «два organization-множества» дословно в статье; разрыв — в ядре
+  skin/core это цепочка-затвор, не параллельные организации; следующий шаг —
+  reaction-system запись ремонтной экономики и вычисление решётки.
+  (B) L-017 ITI-кандидаты: 601 trace-JSON + organ_trace как ряды; интервенции
+  под L-068 (repair/link_power/income/memory/knockout); контроли-суррогаты;
+  осторожность F-025 (нужен PID/графформализм, не ad-hoc сумма); дешёвый
+  первый тест — I(X_t;X_{t+1}) на существующих трассах. Только docs/, kg без diff.
+
+  Предыдущий коммит ветки: `a79666de`.
