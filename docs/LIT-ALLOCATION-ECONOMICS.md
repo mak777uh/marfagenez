@@ -344,3 +344,25 @@ L-037, обновление: damage-cost в ATP-единицах теперь ч
   регуляторная ось ((p)ppGpp, HokB, ионные насосы, c-di-GMP)
   и измеримая цена входа/выхода. «Сон» — управляемая
   подпрограмма с dedicated effectors, не остановка.
+
+### 11.7 Дополнение lit-162/163: третья статья + измеритель
+
+- **GAP14-01** (Proc R Soc B 2013 + PLoS Comp Biol 2017):
+  damage-бюджет получает ТРЕТЬЮ статью — fidelity /
+  resistance / evolvability. H2O2 напрямую отбирает mutS-
+  мутаторы в P. aeruginosa через trade-off точности репарации
+  и антиоксидантной защиты (повышенная каталаза);
+  stress-induced mutagenesis окупается только при
+  разнообразии стрессоров (second-order selection).
+- **GAP15-01** (Nat Commun 2017, PMC5589734 fulltext):
+  TPE-MI — прямой измеритель unfolded protein load
+  (экспонированные цистеиновые тиолы); константа
+  восстановления протеостаза ~150 мин после heat shock;
+  конечная QC-ёмкость переполняется детектируемо ДО
+  агрегатов (iPSC Huntington); протеомная карта
+  per-protein уязвимости — параллель charge-модели
+  GAP13-03-0003.
+- Слой измерений теперь: inflow (TPE-MI snapshot) ->
+  fingerprints (dwell time, charge) -> capacity
+  (DnaK-limited, finite reserve) -> recovery (150 мин)
+  -> tipping point -> dormancy economics -> наследование.

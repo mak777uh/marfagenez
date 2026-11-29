@@ -12103,3 +12103,5 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `3de4c148`.
+
+- **lit-164:** docs/LIT-ALLOCATION-ECONOMICS.md §11.7 — синтез GAP14-01 (третья статья damage-бюджета: fidelity/resistance/evolvability) и GAP15-01 (TPE-MI измеритель inflow + 150-мин константа восстановления); контур измерений замкнут: inflow -> fingerprints -> capacity -> recovery -> tipping -> dormancy -> наследование. Предыдущий коммит ветки: `3de4c148`.
