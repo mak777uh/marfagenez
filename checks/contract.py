@@ -212,6 +212,13 @@ def main() -> int:
         if "_archive" in path.parts:
             skipped += 1
             continue
+        if "experiments" in path.parts:
+            # Accepted lab bundles (`experiments/EXP-*`) are pinned by the lab
+            # integration chain: byte-identity in the blob store, not the
+            # model-run record contract. Their `run-plan.json` is a plan,
+            # not a recorded model run.
+            skipped += 1
+            continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception as e:
@@ -236,7 +243,7 @@ def main() -> int:
     print()
     print(f"Проверено: {checked}, нарушений: {bad}")
     if skipped:
-        print(f"Пропущено (results/_archive/, до контракта): {skipped}")
+        print(f"Пропущено (results/_archive/ до контракта + бандлы experiments/ lab): {skipped}")
     if bad:
         print()
         print("Нарушения — это не ошибка скрипта. Это результаты, записанные")

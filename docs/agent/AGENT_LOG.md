@@ -11239,3 +11239,11 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   migrate не изменил nodes.jsonl (1204), kg-цепочка не требовалась.
 
   Предыдущий коммит ветки: `26d1d32b`.
+
+- **861bw:** волны 24-26 DOI-аудита + contract.py для бандлов lab — коммиты ветки после `65cfae4c` названы:
+  - `1f6bc50d` lit-85: doi-audit wave 24 — 17 non-PMC groups, 18 atoms all clean
+  - `eb2f3e21` lit-86: doi-audit wave 25 — 47 PMC groups, 47 atoms; DIP10-0005 hbar/tau formula defect probed
+  - `26d1d32b` lit-87: doi-audit wave 26 — 50 non-PMC groups; 3 quote/formula probes filed
+  - этот коммит (861bw): checks/contract.py (бандлы experiments/EXP-* вне контракта записей прогонов), PROTOCOL.md, docs/FORMULA-TEMPLATE.md (обязательные поля формульных верификаций), lab/MAIN.md §14 (формульный протокол)
+
+  Предыдущий коммит ветки: `65cfae4c`.
