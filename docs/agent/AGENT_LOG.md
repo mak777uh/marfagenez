@@ -11594,3 +11594,15 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   смоделирована). LIT-P5-CANDIDATES.md §lit-117.
 
   Предыдущий коммит ветки: `7f94ac2c`.
+
+
+- **lit-118:** P5 — coupled energy budget (--couple k,
+  conserving diffusion в organ_iti_trace.rs). κ=0.3 + shared
+  income: cross-CMI mean не вырос (0.035), но frac пар >null
+  0.53->0.67 — слабый реальный cross-канал через резервуар.
+  Организменная индивидуальность держится: joint_q A*=1.165,
+  nC~0.005. L-026/L-017 цепочка закрыта: общий food + слабый
+  общий энергобюджет -> организации раздельны, формы индивидуальны.
+  LIT-P5-CANDIDATES.md §lit-118.
+
+  Предыдущий коммит ветки: `d84e69f6`.

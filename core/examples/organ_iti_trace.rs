@@ -40,8 +40,13 @@ fn main() {
     // (common food source, lit-115 L-026 condition); independent:
     // per-organism income (default, reproduces lit-109..111 traces).
     let pool_shared: bool = args.iter().any(|a| a == "--pool" && args.get(args.iter().position(|x| x==a).unwrap()+1).map(|s| s=="shared").unwrap_or(false));
+    // --couple k: energy diffusion coupling e_i += k*(mean(e)-e_i)
+    // after each step (conserving; models a shared energy budget,
+    // lit-117 caveat). 0 = independent buffers (default).
+    let couple: f64 = arg(&args, "--couple", 0.0);
     let tag = if noise == 0.0 && u_noise == 0.0 { "driven0" } else { "noisy" };
-    let tag = if pool_shared { format!("{}-sharedpool", tag) } else { tag.to_string() };
+    let mut tag = if pool_shared { format!("{}-sharedpool", tag) } else { tag.to_string() };
+    if couple > 0.0 { tag = format!("{}-c{}", tag, couple); }
 
     // params with margin above q_min=0.2: skin eq ~ u/d = 0.5, gate~0.5,
     // core repair ~0.04 vs decay -> q_core ~0.8. Income 1.0 - maint 0.3.
@@ -88,6 +93,16 @@ fn main() {
                 "{{\"org\":{},\"q_skin\":{:.6},\"q_core\":{:.6},\"energy\":{:.6},\"gate\":{:.6},\"income\":{:.6},\"alive\":{}}}",
                 i, o.skin.q, o.core.q, o.energy, gate, income, alive
             ));
+        }
+        if couple > 0.0 {
+            // conserving energy diffusion: pull each buffer toward the mean
+            let alive_e: Vec<f64> = organisms.iter().filter(|o| o.energy.is_finite()).map(|o| o.energy).collect();
+            if !alive_e.is_empty() {
+                let mean_e = alive_e.iter().sum::<f64>() / alive_e.len() as f64;
+                for o in organisms.iter_mut() {
+                    o.energy += couple * (mean_e - o.energy);
+                }
+            }
         }
         out.push_str("]}");
     }
