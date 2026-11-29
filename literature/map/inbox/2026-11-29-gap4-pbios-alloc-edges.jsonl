@@ -1,0 +1,3 @@
+{"from": "GAP4-01-0001", "to": "GAP3-03-0001", "type": "refines", "note": "volumetric failed-stock price gets a second currency: trait costs convert to growth-rate reduction via unified energy-proteome framework"}
+{"from": "GAP4-01-0002", "to": "FT-0004", "type": "refines", "note": "maintenance explicitly inside the energy budget here — tension with the 'boundary cost outside budget' gap worth flagging"}
+{"from": "GAP4-01-0003", "to": "GAP4-01-0002", "type": "refines", "note": "growth law quantifies the growth side of the same budget split"}

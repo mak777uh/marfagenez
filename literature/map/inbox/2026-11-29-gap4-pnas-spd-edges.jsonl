@@ -1,0 +1,4 @@
+{"from": "GAP4-02-0001", "to": "GAP3-05-0001", "type": "refines", "note": "SPD is the measured bulk execution of the degrade branch of the QC fork under starvation"}
+{"from": "GAP4-02-0002", "to": "GAP4-02-0001", "type": "refines", "note": "the survival-regrowth trade-off prices the SPD program"}
+{"from": "GAP4-02-0003", "to": "GAP3-07-0001", "type": "refines", "note": "sequestered ribosome reserve ~ protected reserve stock vs degraded failed stock — physical separation of fates"}
+{"from": "GAP4-02-0003", "to": "FAST-S2U-03", "type": "analogous", "note": "protected ribosome reserve parallels the seed-bank reserve: kept intact while the rest is spent"}

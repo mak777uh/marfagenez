@@ -1119,3 +1119,12 @@
 {"from": "GAP3-08-0001", "to": "GAP3-07-0001", "type": "refines", "note": "ecDNA adds a fidelity axis: not just how many copies inherit, but how evenly — controlled by active machinery"}
 {"from": "GAP3-08-0002", "to": "GAP3-08-0001", "type": "refines", "note": "plasticity of segregation mode = inheritance rule itself is a tunable trait under stress"}
 {"from": "GAP3-08-0002", "to": "GAP3-05-0003", "type": "analogous", "note": "active reconfiguration under stress parallels environmental rescue: external regime changes internal stock dynamics"}
+{"from": "GAP4-01-0001", "to": "GAP3-03-0001", "type": "refines", "note": "volumetric failed-stock price gets a second currency: trait costs convert to growth-rate reduction via unified energy-proteome framework"}
+{"from": "GAP4-01-0002", "to": "FT-0004", "type": "refines", "note": "maintenance explicitly inside the energy budget here — tension with the 'boundary cost outside budget' gap worth flagging"}
+{"from": "GAP4-01-0003", "to": "GAP4-01-0002", "type": "refines", "note": "growth law quantifies the growth side of the same budget split"}
+{"from": "GAP4-02-0001", "to": "GAP3-05-0001", "type": "refines", "note": "SPD is the measured bulk execution of the degrade branch of the QC fork under starvation"}
+{"from": "GAP4-02-0002", "to": "GAP4-02-0001", "type": "refines", "note": "the survival-regrowth trade-off prices the SPD program"}
+{"from": "GAP4-02-0003", "to": "GAP3-07-0001", "type": "refines", "note": "sequestered ribosome reserve ~ protected reserve stock vs degraded failed stock — physical separation of fates"}
+{"from": "GAP4-02-0003", "to": "FAST-S2U-03", "type": "analogous", "note": "protected ribosome reserve parallels the seed-bank reserve: kept intact while the rest is spent"}
+{"from": "GAP4-03-0001", "to": "GAP4-01-0002", "type": "refines", "note": "maintenance term gamma/(vm*c) is the quantitative form of the maintenance share in the energy budget"}
+{"from": "GAP4-03-0002", "to": "GAP4-01-0001", "type": "refines", "note": "allocation strategy as evolvable trait = the regulatory layer deciding budget splits"}

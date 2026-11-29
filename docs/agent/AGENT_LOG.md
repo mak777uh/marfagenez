@@ -11823,3 +11823,21 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   kg-цепочка migrate+build+embeddings rc=0.
 
   Предыдущий коммит ветки: `b99b4f36`.
+
+- **lit-132 (gap-fill, reliability.maintenance_economics):** 8 ячеек
+  `GAP4-01-0001..0003` (PLoS Biol 2026 `10.1371/journal.pbio.3003995`,
+  PMC13660896 — energy-proteome allocation bridge),
+  `GAP4-02-0001..0003` (PNAS 2026 `10.1073/pnas.2611560123`,
+  PMC13684143 — starvation proteolysis SPD), `GAP4-03-0001..0002`
+  (eLife 2023 `10.7554/elife.79815`, PMC10270689 — rate-yield
+  Pareto). Закрыт пласт «бюджет аллокации»: цена трейта в двух
+  валютах (энергия/протеом) с единым обменом на темп роста;
+  maintenance ЯВНО в бюджете (напряжение с L-037 отмечено);
+  growth law mu~phi_ribosome; SPD = массовая degrade-ветка QC-fork
+  с измеренным survival-lag trade-off; рибосомный резерв защищён
+  sequestration; rate-yield Pareto с maintenance-членом
+  gamma/(vm*c). Рёбра +9. map_ingest 8/8; DOI проверены вручную
+  (OpenAlex OK x3); kg-цепочка rc=0. Отчёты:
+  literature/dips/reports/gap4-*.md.
+
+  Предыдущий коммит ветки: `d1dd7547`.
