@@ -1178,3 +1178,10 @@
 {"from": "GAP10-04-0001", "to": "GAP8-01-0001", "type": "refines", "note": "maintenance flux 0.15 mmol ATP/gDW/h measured directly in starving state; 10x below growth-extrapolation"}
 {"from": "GAP10-04-0002", "to": "GAP4-02-0002", "type": "supports", "note": "same SPD paper: adds ATP-price accounting (beta~1.8 surcharge, 7.2 vs 8.2 ATP/AA)"}
 {"from": "GAP10-04-0003", "to": "GAP10-04-0001", "type": "supports", "note": "nonspecificity explains survival-regrowth trade-off mechanistically"}
+{"from": "GAP11-01-0001", "to": "GAP9-02-0003", "type": "supports", "note": "proteostasis-collapse tipping point = QC-overflow analog of dormancy depth continuum"}
+{"from": "GAP11-01-0001", "to": "GAP10-01-0001", "type": "supports", "note": "repair-vs-degrade dilemma is the microscopic fork inside chaperone-capacity overflow"}
+{"from": "GAP11-01-0002", "to": "GAP11-01-0001", "type": "supports", "note": "quantitative parameters (ku~0.4/d, Q10~2, -10x synthesis, -2 orders lifespan) instantiate the collapse model"}
+{"from": "GAP11-01-0003", "to": "GAP9-01-0002", "type": "supports", "note": "growth-slowing as load-shedding mirrors crowding-induced division arrest — same protective logic at different scales"}
+{"from": "GAP11-02-0001", "to": "GAP11-02-0002", "type": "supports", "note": "potential-dependent pore sizing is the mechanism behind two-regime dormancy entry/exit"}
+{"from": "GAP11-02-0001", "to": "GAP5-03-0001", "type": "supports", "note": "HokB ATP leak gives molecular implementation of dormancy-depth continuum endpoint"}
+{"from": "GAP11-02-0001", "to": "GAP9-02-0003", "type": "supports", "note": "ATP as dormancy biomarker now has a physical channel: pore conductance sets the drain rate"}
