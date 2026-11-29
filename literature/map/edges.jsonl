@@ -1185,3 +1185,14 @@
 {"from": "GAP11-02-0001", "to": "GAP11-02-0002", "type": "supports", "note": "potential-dependent pore sizing is the mechanism behind two-regime dormancy entry/exit"}
 {"from": "GAP11-02-0001", "to": "GAP5-03-0001", "type": "supports", "note": "HokB ATP leak gives molecular implementation of dormancy-depth continuum endpoint"}
 {"from": "GAP11-02-0001", "to": "GAP9-02-0003", "type": "supports", "note": "ATP as dormancy biomarker now has a physical channel: pore conductance sets the drain rate"}
+{"from": "GAP12-01-0001", "to": "GAP4-01-0001", "type": "supports", "note": "FoldME formalizes chaperone-vs-translational-machinery as coupled allocation axes determining growth"}
+{"from": "GAP12-01-0002", "to": "GAP12-01-0001", "type": "supports", "note": "nonspecific-web regulation is the mechanism-level statement behind system-level chaperone balance"}
+{"from": "GAP12-02-0001", "to": "GAP12-01-0001", "type": "supports", "note": "protein burden quantifies the cost side of the folding-vs-biosynthesis balance (30% threshold)"}
+{"from": "GAP12-02-0002", "to": "GAP12-02-0001", "type": "supports", "note": "chaperones buffer the burden — QC capacity is the shock absorber of the allocation budget"}
+{"from": "GAP12-02-0002", "to": "GAP10-01-0002", "type": "supports", "note": "evolution tuned both repair and degradation machines; burden buffering is the repair side of that tuning"}
+{"from": "GAP12-03-0001", "to": "GAP12-02-0002", "type": "supports", "note": "DnaK buffering resistance-mutant fitness = chaperone subsidy extends to genotype quality, not just burden"}
+{"from": "GAP12-04-0001", "to": "GAP12-02-0002", "type": "supports", "note": "eta_bc metric formalizes chaperone benefit-per-cost; ATP dependence links energy state to QC efficiency"}
+{"from": "GAP12-04-0001", "to": "GAP11-02-0001", "type": "supports", "note": "ATP-dependent refolding explains why HokB ATP leak breaks QC — energy drain disables the repair channel"}
+{"from": "GAP12-04-0002", "to": "GAP12-04-0001", "type": "supports", "note": "three-module architecture has trade-off AND synergy regimes — protection modules compete for shared components"}
+{"from": "GAP12-05-0001", "to": "GAP5-01-0001", "type": "supports", "note": "ribosome stock imbalance is itself a damage source: orphan r-proteins aggregate independent of pool size"}
+{"from": "GAP12-05-0002", "to": "GAP12-05-0001", "type": "supports", "note": "two cost channels (stock deficit + proteotoxicity) act in parallel — cost decomposition for ribosome stock"}

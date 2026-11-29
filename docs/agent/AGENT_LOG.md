@@ -12032,3 +12032,9 @@ missing.
 - **861cn:** AGENT_LOG: восстановлен parent sha `b03a38df` в записи 861cm — unquoted heredoc съел backticks при записи; чеки c966 это не ловят (backlog пуст), но контракт строки обязателен. Заодно: дубль FAST-S2M-04|GAP8-01-0001 из 861cm подтверждён зелёным c966 (map_duplicates rc=0).
 
   Предыдущий коммит ветки: `$PARENT`.
+
+- **lit-149:** GAP12 batch — 9 атомов, карта 1403 -> 1412 ячеек, +11 рёбер. Пять источников: (1) PNAS 2017 pnas.1705524114 FoldME — шапероны как система, баланс folding-vs-biosynthesis определяет термочувствительность роста (2 атома, abstract-level, reliability.maintenance_economics); (2) eLife 2018 elife.29845 — protein burden: трансляция 30-50% энергии, 30% лишнего белка -> рибосомы разрушаются, шапероны буферизируют (2 атома); (3) mBio 2021 mbio.00123-21 — DnaK буферизирует фитнес-цену rpoB-мутаций резистентности, RpoB уходит в insoluble без DnaK (1 атом); (4) PLoS Comp Biol 2026 pcbi.1014729 — HSR-модель с ATP-зависимостью (MM-кинетика), метрика eta_bc benefit-to-cost, трёхмодульная архитектура с trade-off/синергией (2 атома); (5) eLife 2019 elife.43002 — RPAS: orphan r-proteins агрегируют -> протеотоксичность независима от дефицита рибосом, быстрые клетки чувствительнее (2 атома, aging.damage_load). map_contract нарушений нет; map_duplicates --strict: необъявленных дублей нет. kg-цепочка: migrate -> build -> build_embeddings; regress/embeddings_fresh/kg check rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `f513d00f`.
+
