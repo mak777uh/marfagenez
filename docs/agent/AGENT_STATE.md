@@ -26,6 +26,33 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 
 ---
 
+## §2.0b Состояние на 2026-11-29 (цикл 861cf–ch): правило §15 + EXP-2026-4108, prerequisite выполнен
+
+- **Правило (запрос владельца):** lab/MAIN.md §15 — тщательный поиск перед
+  каждым экспериментом: научный граф (kg/nodes.jsonl, docs/INSIGHTS.md,
+  формулы, Q-NNN) + научные работы (EuropePMC, lit-каналы) по существу
+  дизайна; при находке — ячейка в научный граф и явное решение
+  (репликация/изменение дизайна/обоснование новизны); без секции поиска —
+  changes_requested.
+- **EXP-2026-4108 (F-032 compartment):** proposal exper reviewed=published →
+  task/v1 v1 (task_version_sha256 da8b2815…, base fce15b03, ready=1).
+  Prerequisite main выполнен: core/src/bin/exp_f032_capacity.rs (861cg) —
+  RK4, q=1/q_decay=0/repair_scale=0, 25 прогонов; 5/5 gates PASS: H=Alive,
+  S=Starved, C=Collapse (t_cross=4.621s), C-cheap=Collapse,
+  abs_err(C*)≤1.5e-13, t_cross(γ=1.01)=26.4093s == закрытая форма,
+  bd-g1.00=BoundaryAsymptotic, контроли fires/silent/specific сходятся.
+  Confirmatory у exper открыт.
+- **Доска:** integrated=172, submitted=35, manual_review=1 (S3-formulas-lean
+  legacy), ready=1 (EXP-2026-4108), cancelled=5, audit_chain_ok=true.
+- **Гейт-фикс 861ch:** гейт c959 упал на preflight doc_numbers —
+  README live:bin_files 13→14 (новый бин exp_f032_capacity.rs). Этот
+  коммит также закрывает drift agents-секции (861cg тронул core/).
+  Контрольный прогон — гейт c960.
+- **Следующее:** гейт c960 на tip → пуш 2be68fe8..tip → hosted;
+  confirmatory 4108 у exper; разбор старых proposals DQ6-V3/DQ5-CLOSEOUT
+  (4103/4102); решение S3-formulas-lean (manual_review, механизма в CLI нет).
+
+
 ## §2.0b Состояние на 2026-11-29 (цикл 861cb–cd): двухконтурная приёмка формул ЗАКРЫТА
 
 - **Доска:** integrated=172 (4106, 4107, S-Q021-MU-Q-1, S3-formulas-v2-1),

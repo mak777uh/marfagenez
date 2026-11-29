@@ -11713,3 +11713,11 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   evidence-слой). Отчёт: literature/dips/reports/gap3-mbio.md.
 
   Предыдущий коммит ветки: `90a94119`.
+
+- **861ch:** гейт-фикс c959 (preflight doc_numbers): README live:bin_files
+  13→14 — новый бинарник exp_f032_capacity.rs (861cg) сделал дерево 14.
+  AGENT_STATE.md §2.0b — состояние цикла 861cf–ch (закрывает drift
+  agents-секции: 861cf правило §15, 861cg prerequisite driver 4108).
+  Контрольный прогон — гейт c960.
+
+  Предыдущий коммит ветки: `b302b286`.

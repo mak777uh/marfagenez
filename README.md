@@ -549,7 +549,7 @@ marfagenez/
 | Rust `#[test]`-атрибуты | <!-- live:tests -->479<!-- /live --> |
 | Файлы Rust-тестов | <!-- live:test_files -->43<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
-| Бинарники `core/src/bin` | <!-- live:bin_files -->13<!-- /live --> |
+| Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->61<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->311<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->338<!-- /live --> |
