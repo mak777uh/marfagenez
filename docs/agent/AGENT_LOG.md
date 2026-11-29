@@ -11288,3 +11288,14 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   первый тест — I(X_t;X_{t+1}) на существующих трассах. Только docs/, kg без diff.
 
   Предыдущий коммит ветки: `a79666de`.
+
+- **lit-92:** первый ITI-скрининг — docs/LIT-ITI-FIRST-TEST.md +
+  literature/verify/iti_first_test.py. I(X_t;X_{t+1}) на по-клеточных
+  trace-JSON (6 бинов) vs shuffled/AR(1): единственный сигнал —
+  oscillation memory_level 0.412 vs 0.093/0.184; energy/random/remember
+  не отличают живое от суррогатов (AR(1) > real — артефакт квантильных
+  бинов). Зафиксировано: это скрининг, не мера Krakauer; следующий шаг —
+  полная формальная мера (α/β/γ), больше кадров, density-оценка MI.
+  kg не затронут.
+
+  Предыдущий коммит ветки: `dfca7511`.
