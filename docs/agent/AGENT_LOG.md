@@ -11211,3 +11211,9 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `3771e48b` 861bs: интеграция результатов EXP-2026-4106 — 33 файла (32 в results/experiments/EXP-2026-4106/** + docs/FINDING-EXP-2026-4106.md), побайтовое воспроизведение подтверждено, VAL-SUB-EXP-2026-4106-1-01, decision accepted (DEC-ce9881ee761541ca)
 
   Предыдущий коммит ветки: `21691373`.
+
+- **861bu:** волна 22 DOI-аудита + проведение бандла EXP-2026-4106 через контракты results/ — коммиты ветки после `6201423b` названы:
+  - `fda16ee0` lit-83: doi-audit wave 22 — 62 non-PMC groups, 59 atoms all clean
+  - этот коммит (861bu): checks/results_allowlist.py (новый класс «бандл принятого эксперимента», experiments/EXP-*), checks/hash_version.py (бандлы вне контракта версий хешей), PROTOCOL.md, NOT-CLAIMED.md 365→366, AGENT_STATE.md
+
+  Предыдущий коммит ветки: `6201423b`.

@@ -97,6 +97,11 @@ def classify(results_dir: Path, version: str) -> tuple[list[str], list[tuple[str
             # They are history, not evidence -- the same rule `contract.py`
             # applies -- so versioning them would say something we cannot check.
             continue
+        if "experiments" in Path(rel).parts:
+            # Accepted lab bundles are pinned by the integration chain
+            # (byte-identity in the blob store), not by the model-run hash
+            # contract: run-plan.json is a plan, not a recorded run.
+            continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):

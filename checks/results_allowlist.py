@@ -50,6 +50,11 @@ ALLOW = [
 def classify(rel: str, path: pathlib.Path | None = None) -> str | None:
     # Result records have a schema contract, not just a filename convention.
     # Old records remain readable for historical analysis but are not citable.
+    if re.match(r"experiments/EXP-[^/]+/", rel):
+        # Accepted experiment bundles (lab integration, INT-*): provenance is
+        # the submission chain and byte-identity in the blob store, so the
+        # model-run record schema does not apply to these files.
+        return "бандл принятого эксперимента (lab)"
     if re.search(r"run-[^/]+\.json$", rel):
         if "_archive" in pathlib.PurePosixPath(rel).parts:
             return LEGACY_LABEL
@@ -109,6 +114,8 @@ def selftest() -> int:
             "EXP-X/run-dirty.json": {"schema": CURRENT_SCHEMA, "model_commit": "abc123+dirty"},
             "EXP-X/run-v2-nopin.json": {"schema": CURRENT_SCHEMA},
             "EXP-X/summary.json": {},
+            "experiments/EXP-X/run-plan.json": {"schema": "marfagenez.experiment-plan.v1"},
+            "experiments/EXP-X/primary/raw.csv": None,
             "EXP-X/trace-sequential-n40.json": {},
             "capacity/exp99-rows.json": {},
             "capacity/rows.json": {},
