@@ -12038,3 +12038,7 @@ missing.
 
   Предыдущий коммит ветки: `f513d00f`.
 
+- **lit-150:** docs/LIT-ALLOCATION-ECONOMICS.md §10 — синтез GAP11–GAP12: QC-экономика (FoldME, protein burden, DnaK buffer, ATP-HSR модель с eta_bc) + tipping point + HokB-утечка; контур damage->QC->dormancy->awakening->наследование замкнут; L-037 остаток = lesion-repair cost подтверждён пробелом.
+
+  Предыдущий коммит ветки: `276012d7`.
+
