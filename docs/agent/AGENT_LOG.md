@@ -11583,3 +11583,14 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   LIT-ITI-SCAN.md §lit-116.
 
   Предыдущий коммит ветки: `2be68fe8`.
+
+
+- **lit-117:** P5/L-026 — cross-CMI в реальном sim. --pool shared
+  в organ_iti_trace.rs (общий income-шок); iti_cross.py считает
+  I(S_B';S_A|S_B,E) по 60 парам. Результат: cross-CMI~0.035 =
+  уровень нуля и при shared, и при independent pool — контуры
+  поведенчески запечатаны, COT-прогноз подтверждён в sim.
+  Оговорка: общий шок, не общий бюджет (depletion-связь не
+  смоделирована). LIT-P5-CANDIDATES.md §lit-117.
+
+  Предыдущий коммит ветки: `7f94ac2c`.
