@@ -1,0 +1,3546 @@
+{
+  "P6": {
+    "independence_test": null,
+    "landmarks": [
+      {
+        "applied_n": 141,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 141,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1198,
+        "stratum": "[600,700)",
+        "unconditional_applied_fraction": 0.11769616026711185
+      },
+      {
+        "applied_n": 94,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 94,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1199,
+        "stratum": "[700,800)",
+        "unconditional_applied_fraction": 0.07839866555462886
+      },
+      {
+        "applied_n": 71,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 71,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1204,
+        "stratum": "[800,900)",
+        "unconditional_applied_fraction": 0.058970099667774084
+      },
+      {
+        "applied_n": 54,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 54,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1199,
+        "stratum": "[900,1000)",
+        "unconditional_applied_fraction": 0.045037531276063386
+      },
+      {
+        "applied_n": 0,
+        "cohort": "primary",
+        "collapse_given_applied": null,
+        "collapsed_among_applied_n": 0,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 4440,
+        "stratum": "0",
+        "unconditional_applied_fraction": 0.0
+      },
+      {
+        "applied_n": 360,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 360,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 360,
+        "stratum": "1",
+        "unconditional_applied_fraction": 1.0
+      },
+      {
+        "applied_n": 98,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 98,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 809,
+        "stratum": "[600,700)",
+        "unconditional_applied_fraction": 0.1211372064276885
+      },
+      {
+        "applied_n": 67,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 67,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 801,
+        "stratum": "[700,800)",
+        "unconditional_applied_fraction": 0.08364544319600499
+      },
+      {
+        "applied_n": 54,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 54,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 779,
+        "stratum": "[800,900)",
+        "unconditional_applied_fraction": 0.0693196405648267
+      },
+      {
+        "applied_n": 35,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 35,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 811,
+        "stratum": "[900,1000)",
+        "unconditional_applied_fraction": 0.04315659679408138
+      },
+      {
+        "applied_n": 0,
+        "cohort": "deferred",
+        "collapse_given_applied": null,
+        "collapsed_among_applied_n": 0,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 2946,
+        "stratum": "0",
+        "unconditional_applied_fraction": 0.0
+      },
+      {
+        "applied_n": 254,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 254,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 254,
+        "stratum": "1",
+        "unconditional_applied_fraction": 1.0
+      }
+    ],
+    "note": "collapse_given_applied is stratified by t_erase bin and by survival_of_both_arms_to_erase; unconditional_applied_fraction is descriptive and is not required to be independent",
+    "role": "descriptive_landmark_only"
+  },
+  "analyzer_sha256": "00ec8c1cb2467f3a0bdb5a7e4254408796c303f0cc4881e6845cadf60986e674",
+  "analyzer_version": "we-analyze-1.0.0",
+  "artifacts": {
+    "controls.csv": "2cf55f31519245ca2047506ebb3472cf297e4d3555a727ed3bf9f7b3e5c6cfb5",
+    "distribution.csv": "d39f233984ad2ab57d06fa83f441fe47d439a02c5a6d0af0ff6461127486f228",
+    "landmarks.csv": "21a6e12070409b0b17780faeadbf33874ddb9f2b0392d184e0baa4633ed2d44e",
+    "per_seed.csv": "d2728bf48dd059548e0cd989798793930b64b52d913de085aa162c4ba55b72e8",
+    "predictions.csv": "fea08dee48d2fa28f2926d71d18c8a358b18c8cc0bee91cc80d06d7368cb12b1"
+  },
+  "base_commit": "1b92597666107d720ca21d4e05a6ca16c5a17e81",
+  "bootstrap": {
+    "deferred_seed": 20261129,
+    "draws": 2000,
+    "interval": "two-sided percentile 95%; primary P3 requires lower>0",
+    "method": "seed-cluster: resample seeds with replacement; within each selected seed resample pairs with replacement; identical (seed,pair) multiplicities for every cell and both arms",
+    "primary_seed": 20261128,
+    "unidentified_policy": "any unidentified point or bootstrap T90 is void; no horizon substitution and no partial CI"
+  },
+  "controls": {
+    "P1_conditional_collapse_erase600": true,
+    "P4_sham_base_canonical_projection": true,
+    "P6_exact_collapse_among_erand_applied": true,
+    "T90_identifiable": true,
+    "event_qde_equal": true,
+    "full_ledger": true,
+    "schema_and_grid": true,
+    "silent_paired_life_identity": true,
+    "state_hash": true,
+    "task_payload": true
+  },
+  "decision_scope": "primary_plus_deferred_confirmation",
+  "deferred": {
+    "bootstrap": {
+      "draws": 2000,
+      "invalid_by_cell": {
+        "base": 0,
+        "erand": 0,
+        "erase221": 0,
+        "erase600": 0,
+        "sham600": 0,
+        "silent": 0
+      },
+      "invalid_draws": 0,
+      "seed": 20261129,
+      "status": "identified"
+    },
+    "ci95_bootstrap": {
+      "base": [
+        -100.753125,
+        -31.125
+      ],
+      "erand": [
+        -100.25625000000001,
+        -29.746875000000017
+      ],
+      "erase221": [
+        -59.125,
+        -6.746875000000017
+      ],
+      "erase600": [
+        -81.38125,
+        -25.375
+      ],
+      "sham600": [
+        -100.753125,
+        -31.125
+      ],
+      "silent": [
+        0.0,
+        0.0
+      ]
+    },
+    "cohort": "deferred",
+    "confirmation_directions": {
+      "P2_erase600_shift": true,
+      "P3_erase221_primary": true,
+      "P5_base_replication": true
+    },
+    "control_details": {
+      "P1": {
+        "applied": 430,
+        "eligible_lifeA_ge_600": 430,
+        "violations": 0
+      },
+      "P4": {
+        "checked": 3200,
+        "violations": 0
+      },
+      "P6": {
+        "applied": 254,
+        "violations": 0
+      },
+      "manifest_errors": [],
+      "silent": {
+        "checked": 3200,
+        "violations": 0
+      },
+      "validation_error_count": 0,
+      "validation_errors": []
+    },
+    "controls": {
+      "P1_conditional_collapse_erase600": true,
+      "P4_sham_base_canonical_projection": true,
+      "P6_exact_collapse_among_erand_applied": true,
+      "T90_identifiable": true,
+      "event_qde_equal": true,
+      "full_ledger": true,
+      "schema_and_grid": true,
+      "silent_paired_life_identity": true,
+      "state_hash": true
+    },
+    "descriptive_primary_rule": {
+      "outcome": "passed",
+      "reason": "all instrument controls hold and the sole primary contrast P3 is confirmed",
+      "role": "descriptive_only_not_used_in_primary_or_final_confirmation_gate"
+    },
+    "distribution": [
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -4.625,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.5,
+        "value_B": 93.125
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -13.125,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 206.75,
+        "value_B": 219.875
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -29.25,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 408.5,
+        "value_B": 437.75
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -60.875,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 684.125,
+        "value_B": 745.0
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -70.25,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 912.125,
+        "value_B": 982.375
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.024062500000000264,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47281250000000036,
+        "value_B": 0.4968750000000006
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.02375000000000027,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25625000000000014,
+        "value_B": 0.2800000000000004
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.018125000000000224,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13406250000000006,
+        "value_B": 0.15218750000000028
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.016875000000000154,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.07125000000000004,
+        "value_B": 0.08812500000000019
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.010312500000000106,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04156250000000004,
+        "value_B": 0.05187500000000014
+      },
+      {
+        "cell": "base",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -4.625,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.5,
+        "value_B": 93.125
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -13.125,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 206.75,
+        "value_B": 219.875
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -29.25,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 408.5,
+        "value_B": 437.75
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -54.625,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 699.25,
+        "value_B": 753.875
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -31.625,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 954.625,
+        "value_B": 986.25
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.024062500000000264,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47281250000000036,
+        "value_B": 0.4968750000000006
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.02375000000000027,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25625000000000014,
+        "value_B": 0.2800000000000004
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.018125000000000224,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13406250000000006,
+        "value_B": 0.15218750000000028
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.01218750000000017,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.07718750000000003,
+        "value_B": 0.0893750000000002
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.00687500000000011,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.045937500000000034,
+        "value_B": 0.052812500000000144
+      },
+      {
+        "cell": "erase600",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -4.625,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.5,
+        "value_B": 93.125
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -13.125,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 206.75,
+        "value_B": 219.875
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -20.25,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 420.5,
+        "value_B": 440.75
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -37.0,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 732.625,
+        "value_B": 769.625
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -17.25,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 980.25,
+        "value_B": 997.5
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.024062500000000264,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47281250000000036,
+        "value_B": 0.4968750000000006
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.015312500000000284,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.26812500000000017,
+        "value_B": 0.28343750000000045
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.00968750000000021,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.1468750000000001,
+        "value_B": 0.1565625000000003
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.006875000000000173,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.08562500000000003,
+        "value_B": 0.09250000000000021
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.004062500000000108,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04968750000000004,
+        "value_B": 0.053750000000000145
+      },
+      {
+        "cell": "erase221",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -4.625,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.5,
+        "value_B": 93.125
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -13.125,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 206.75,
+        "value_B": 219.875
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -29.25,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 408.5,
+        "value_B": 437.75
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -60.875,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 684.125,
+        "value_B": 745.0
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -70.25,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 912.125,
+        "value_B": 982.375
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.024062500000000264,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47281250000000036,
+        "value_B": 0.4968750000000006
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.02375000000000027,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25625000000000014,
+        "value_B": 0.2800000000000004
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.018125000000000224,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13406250000000006,
+        "value_B": 0.15218750000000028
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.016875000000000154,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.07125000000000004,
+        "value_B": 0.08812500000000019
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.010312500000000106,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04156250000000004,
+        "value_B": 0.05187500000000014
+      },
+      {
+        "cell": "sham600",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -4.625,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.5,
+        "value_B": 93.125
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -13.125,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 206.75,
+        "value_B": 219.875
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -29.25,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 408.5,
+        "value_B": 437.75
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -60.625,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 684.375,
+        "value_B": 745.0
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -55.375,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 930.125,
+        "value_B": 985.5
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.024062500000000264,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47281250000000036,
+        "value_B": 0.4968750000000006
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.02375000000000027,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25625000000000014,
+        "value_B": 0.2800000000000004
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.018125000000000224,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13406250000000006,
+        "value_B": 0.15218750000000028
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.01593750000000016,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.07218750000000003,
+        "value_B": 0.08812500000000019
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": -0.009375000000000112,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04343750000000003,
+        "value_B": 0.052812500000000144
+      },
+      {
+        "cell": "erand",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 93.125,
+        "value_B": 93.125
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 221.125,
+        "value_B": 221.125
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 444.125,
+        "value_B": 444.125
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 771.75,
+        "value_B": 771.75
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 1014.125,
+        "value_B": 1014.125
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.4993750000000006,
+        "value_B": 0.4993750000000006
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.2862500000000004,
+        "value_B": 0.2862500000000004
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.16000000000000028,
+        "value_B": 0.16000000000000028
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.09437500000000018,
+        "value_B": 0.09437500000000018
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.055625000000000126,
+        "value_B": 0.055625000000000126
+      },
+      {
+        "cell": "silent",
+        "cohort": "deferred",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      }
+    ],
+    "expected_rows": 19200,
+    "landmarks": [
+      {
+        "applied_n": 98,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 98,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 809,
+        "stratum": "[600,700)",
+        "unconditional_applied_fraction": 0.1211372064276885
+      },
+      {
+        "applied_n": 67,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 67,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 801,
+        "stratum": "[700,800)",
+        "unconditional_applied_fraction": 0.08364544319600499
+      },
+      {
+        "applied_n": 54,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 54,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 779,
+        "stratum": "[800,900)",
+        "unconditional_applied_fraction": 0.0693196405648267
+      },
+      {
+        "applied_n": 35,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 35,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 811,
+        "stratum": "[900,1000)",
+        "unconditional_applied_fraction": 0.04315659679408138
+      },
+      {
+        "applied_n": 0,
+        "cohort": "deferred",
+        "collapse_given_applied": null,
+        "collapsed_among_applied_n": 0,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 2946,
+        "stratum": "0",
+        "unconditional_applied_fraction": 0.0
+      },
+      {
+        "applied_n": 254,
+        "cohort": "deferred",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 254,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 254,
+        "stratum": "1",
+        "unconditional_applied_fraction": 1.0
+      }
+    ],
+    "mean_delta_t90": {
+      "base": -60.875,
+      "erand": -60.625,
+      "erase221": -37.0,
+      "erase600": -54.625,
+      "sham600": -60.875,
+      "silent": 0.0
+    },
+    "predictions": {
+      "P2_erase600_shift": {
+        "ci95": [
+          -2.128125,
+          30.503124999999983
+        ],
+        "direction": "greater",
+        "draw_key": "P2_erase600_minus_base",
+        "estimate": 6.25,
+        "holds": false,
+        "p_directional": 0.053973013493253376,
+        "p_holm": 0.053973013493253376
+      },
+      "P3_erase221_primary": {
+        "ci95": [
+          10.496875,
+          60.00312499999998
+        ],
+        "direction": "greater",
+        "draw_key": "P3_erase221_minus_base",
+        "estimate": 23.875,
+        "holds": true,
+        "p_directional": 0.00399800099950025,
+        "p_holm": null
+      },
+      "P5_base_replication": {
+        "ci95": [
+          -100.753125,
+          -31.125
+        ],
+        "direction": "less",
+        "draw_key": "P5_base",
+        "estimate": -60.875,
+        "holds": true,
+        "p_directional": 0.0004997501249375312,
+        "p_holm": 0.0009995002498750624
+      }
+    },
+    "rows": 19200,
+    "secondary_holm": {
+      "adjusted_p": {
+        "P2_erase600_shift": 0.053973013493253376,
+        "P5_base_replication": 0.0009995002498750624
+      },
+      "alpha": 0.05,
+      "family": [
+        "P2_erase600_shift",
+        "P5_base_replication"
+      ],
+      "raw_p": {
+        "P2_erase600_shift": 0.053973013493253376,
+        "P3_erase221_primary": 0.00399800099950025,
+        "P5_base_replication": 0.0004997501249375312
+      }
+    },
+    "sensitivity": {
+      "applied_erase_rows": 2204,
+      "applied_erase_rows_with_nonzero_wear_before": 2204,
+      "erase_event_changes_wear": true
+    }
+  },
+  "generated_utc": "2026-11-29T07:12:03Z",
+  "grid": {
+    "cells": [
+      "base",
+      "erase600",
+      "erase221",
+      "sham600",
+      "erand",
+      "silent"
+    ],
+    "deferred_seed_base": 5513,
+    "deferred_seeds": 8,
+    "expected_deferred_rows": 19200,
+    "expected_primary_rows": 28800,
+    "horizon": 5000,
+    "pairs": 400,
+    "primary_seed_base": 5501,
+    "primary_seeds": 12
+  },
+  "holm_alpha": 0.05,
+  "instrument_gate": true,
+  "limitations": [
+    "Standalone R/wear-erase model only; not a live-core or closure result.",
+    "Inference is limited to the tested model, seeds, pairs, and pinned driver artifacts.",
+    "T90 is a KM quantile, not the horizon and not a pointwise life difference.",
+    "P6 is descriptive conditional-on-applied landmark reporting, not an independence test.",
+    "P3 is the sole primary scientific contrast; P2/P5 are secondary with Holm adjustment.",
+    "Deferred cohorts are confirmation only and never enter primary estimates or bootstrap."
+  ],
+  "outcome": "passed",
+  "primary": {
+    "bootstrap": {
+      "draws": 2000,
+      "invalid_by_cell": {
+        "base": 0,
+        "erand": 0,
+        "erase221": 0,
+        "erase600": 0,
+        "sham600": 0,
+        "silent": 0
+      },
+      "invalid_draws": 0,
+      "seed": 20261128,
+      "status": "identified"
+    },
+    "ci95_bootstrap": {
+      "base": [
+        -67.08541666666666,
+        -28.412500000000023
+      ],
+      "erand": [
+        -67.25625,
+        -28.164583333333344
+      ],
+      "erase221": [
+        -32.75,
+        -5.997916666666678
+      ],
+      "erase600": [
+        -62.085416666666674,
+        -23.5
+      ],
+      "sham600": [
+        -67.08541666666666,
+        -28.412500000000023
+      ],
+      "silent": [
+        0.0,
+        0.0
+      ]
+    },
+    "cohort": "primary",
+    "control_details": {
+      "P1": {
+        "applied": 644,
+        "eligible_lifeA_ge_600": 644,
+        "violations": 0
+      },
+      "P4": {
+        "checked": 4800,
+        "violations": 0
+      },
+      "P6": {
+        "applied": 360,
+        "violations": 0
+      },
+      "manifest_errors": [],
+      "silent": {
+        "checked": 4800,
+        "violations": 0
+      },
+      "validation_error_count": 0,
+      "validation_errors": []
+    },
+    "controls": {
+      "P1_conditional_collapse_erase600": true,
+      "P4_sham_base_canonical_projection": true,
+      "P6_exact_collapse_among_erand_applied": true,
+      "T90_identifiable": true,
+      "event_qde_equal": true,
+      "full_ledger": true,
+      "schema_and_grid": true,
+      "silent_paired_life_identity": true,
+      "state_hash": true
+    },
+    "distribution": [
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -5.833333333333329,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.91666666666667,
+        "value_B": 94.75
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -16.583333333333314,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 204.83333333333334,
+        "value_B": 221.41666666666666
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -28.833333333333314,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 404.4166666666667,
+        "value_B": 433.25
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -40.5,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 678.8333333333334,
+        "value_B": 719.3333333333334
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -78.58333333333337,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 891.9166666666666,
+        "value_B": 970.5
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47458333333333386,
+        "value_B": 0.501666666666667
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25416666666666704,
+        "value_B": 0.2812500000000002
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.020208333333333273,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13291666666666688,
+        "value_B": 0.15312500000000015
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.012708333333333294,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.06729166666666678,
+        "value_B": 0.08000000000000007
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.009374999999999988,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.03750000000000007,
+        "value_B": 0.046875000000000056
+      },
+      {
+        "cell": "base",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -5.833333333333329,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.91666666666667,
+        "value_B": 94.75
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -16.583333333333314,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 204.83333333333334,
+        "value_B": 221.41666666666666
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -28.833333333333314,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 404.4166666666667,
+        "value_B": 433.25
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -43.5,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 684.5,
+        "value_B": 728.0
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -58.83333333333337,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 919.6666666666666,
+        "value_B": 978.5
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47458333333333386,
+        "value_B": 0.501666666666667
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25416666666666704,
+        "value_B": 0.2812500000000002
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.020208333333333273,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13291666666666688,
+        "value_B": 0.15312500000000015
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.010416666666666616,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.07104166666666678,
+        "value_B": 0.0814583333333334
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.006458333333333309,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04187500000000008,
+        "value_B": 0.04833333333333339
+      },
+      {
+        "cell": "erase600",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -5.833333333333329,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.91666666666667,
+        "value_B": 94.75
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -16.583333333333314,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 204.83333333333334,
+        "value_B": 221.41666666666666
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -15.75,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 420.0,
+        "value_B": 435.75
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -14.666666666666629,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 711.0,
+        "value_B": 725.6666666666666
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -26.916666666666742,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 952.4166666666666,
+        "value_B": 979.3333333333334
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.026874999999999816,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.4747916666666672,
+        "value_B": 0.501666666666667
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.015208333333333213,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.2677083333333337,
+        "value_B": 0.2829166666666669
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.0079166666666666,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.14750000000000021,
+        "value_B": 0.15541666666666681
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.004999999999999949,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.07750000000000012,
+        "value_B": 0.08250000000000007
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.002916666666666637,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04583333333333341,
+        "value_B": 0.04875000000000005
+      },
+      {
+        "cell": "erase221",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -5.833333333333329,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.91666666666667,
+        "value_B": 94.75
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -16.583333333333314,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 204.83333333333334,
+        "value_B": 221.41666666666666
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -28.833333333333314,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 404.4166666666667,
+        "value_B": 433.25
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -40.5,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 678.8333333333334,
+        "value_B": 719.3333333333334
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -78.58333333333337,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 891.9166666666666,
+        "value_B": 970.5
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47458333333333386,
+        "value_B": 0.501666666666667
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25416666666666704,
+        "value_B": 0.2812500000000002
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.020208333333333273,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13291666666666688,
+        "value_B": 0.15312500000000015
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.012708333333333294,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.06729166666666678,
+        "value_B": 0.08000000000000007
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.009374999999999988,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.03750000000000007,
+        "value_B": 0.046875000000000056
+      },
+      {
+        "cell": "sham600",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -5.833333333333329,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 88.91666666666667,
+        "value_B": 94.75
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -16.583333333333314,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 204.83333333333334,
+        "value_B": 221.41666666666666
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -28.833333333333314,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 404.4166666666667,
+        "value_B": 433.25
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -41.08333333333326,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 678.8333333333334,
+        "value_B": 719.9166666666666
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -69.33333333333326,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 909.0833333333334,
+        "value_B": 978.4166666666666
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.47458333333333386,
+        "value_B": 0.501666666666667
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.02708333333333318,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.25416666666666704,
+        "value_B": 0.2812500000000002
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.020208333333333273,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.13291666666666688,
+        "value_B": 0.15312500000000015
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.012291666666666631,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.06854166666666678,
+        "value_B": 0.08083333333333341
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": -0.007708333333333317,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.04020833333333341,
+        "value_B": 0.047916666666666725
+      },
+      {
+        "cell": "erand",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.75,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 94.75,
+        "value_B": 94.75
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.5,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 223.0,
+        "value_B": 223.0
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.25,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 438.25,
+        "value_B": 438.25
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.1,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 734.25,
+        "value_B": 734.25
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": 0.05,
+        "metric": "quantile",
+        "time": null,
+        "value_A": 998.9166666666666,
+        "value_B": 998.9166666666666
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 221,
+        "value_A": 0.5043750000000004,
+        "value_B": 0.5043750000000004
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 400,
+        "value_A": 0.28479166666666683,
+        "value_B": 0.28479166666666683
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 600,
+        "value_A": 0.15645833333333345,
+        "value_B": 0.15645833333333345
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 800,
+        "value_A": 0.08458333333333339,
+        "value_B": 0.08458333333333339
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 1000,
+        "value_A": 0.050833333333333376,
+        "value_B": 0.050833333333333376
+      },
+      {
+        "cell": "silent",
+        "cohort": "primary",
+        "difference_A_minus_B": 0.0,
+        "identified": true,
+        "level": null,
+        "metric": "survival",
+        "time": 5000,
+        "value_A": 0.0,
+        "value_B": 0.0
+      }
+    ],
+    "expected_rows": 28800,
+    "landmarks": [
+      {
+        "applied_n": 141,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 141,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1198,
+        "stratum": "[600,700)",
+        "unconditional_applied_fraction": 0.11769616026711185
+      },
+      {
+        "applied_n": 94,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 94,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1199,
+        "stratum": "[700,800)",
+        "unconditional_applied_fraction": 0.07839866555462886
+      },
+      {
+        "applied_n": 71,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 71,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1204,
+        "stratum": "[800,900)",
+        "unconditional_applied_fraction": 0.058970099667774084
+      },
+      {
+        "applied_n": 54,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 54,
+        "dimension": "t_erase_bin",
+        "scheduled_n": 1199,
+        "stratum": "[900,1000)",
+        "unconditional_applied_fraction": 0.045037531276063386
+      },
+      {
+        "applied_n": 0,
+        "cohort": "primary",
+        "collapse_given_applied": null,
+        "collapsed_among_applied_n": 0,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 4440,
+        "stratum": "0",
+        "unconditional_applied_fraction": 0.0
+      },
+      {
+        "applied_n": 360,
+        "cohort": "primary",
+        "collapse_given_applied": 1.0,
+        "collapsed_among_applied_n": 360,
+        "dimension": "survival_to_erase",
+        "scheduled_n": 360,
+        "stratum": "1",
+        "unconditional_applied_fraction": 1.0
+      }
+    ],
+    "mean_delta_t90": {
+      "base": -40.5,
+      "erand": -41.083333333333336,
+      "erase221": -14.666666666666666,
+      "erase600": -43.5,
+      "sham600": -40.5,
+      "silent": 0.0
+    },
+    "predictions": {
+      "P2_erase600_shift": {
+        "ci95": [
+          -4.083333333333329,
+          15.839583333333302
+        ],
+        "direction": "greater",
+        "draw_key": "P2_erase600_minus_base",
+        "estimate": -3.0,
+        "holds": false,
+        "p_directional": 0.14592703648175911,
+        "p_holm": 0.14592703648175911
+      },
+      "P3_erase221_primary": {
+        "ci95": [
+          14.414583333333331,
+          45.168749999999996
+        ],
+        "direction": "greater",
+        "draw_key": "P3_erase221_minus_base",
+        "estimate": 25.833333333333336,
+        "holds": true,
+        "p_directional": 0.0004997501249375312,
+        "p_holm": null
+      },
+      "P5_base_replication": {
+        "ci95": [
+          -67.08541666666666,
+          -28.412500000000023
+        ],
+        "direction": "less",
+        "draw_key": "P5_base",
+        "estimate": -40.5,
+        "holds": true,
+        "p_directional": 0.0004997501249375312,
+        "p_holm": 0.0009995002498750624
+      }
+    },
+    "rows": 28800,
+    "secondary_holm": {
+      "adjusted_p": {
+        "P2_erase600_shift": 0.14592703648175911,
+        "P5_base_replication": 0.0009995002498750624
+      },
+      "alpha": 0.05,
+      "family": [
+        "P2_erase600_shift",
+        "P5_base_replication"
+      ],
+      "raw_p": {
+        "P2_erase600_shift": 0.14592703648175911,
+        "P3_erase221_primary": 0.0004997501249375312,
+        "P5_base_replication": 0.0004997501249375312
+      }
+    },
+    "sensitivity": {
+      "applied_erase_rows": 3286,
+      "applied_erase_rows_with_nonzero_wear_before": 3286,
+      "erase_event_changes_wear": true
+    }
+  },
+  "primary_decision": {
+    "frozen_before_deferred": true,
+    "outcome": "passed",
+    "reason": "all instrument controls hold and the sole primary contrast P3 is confirmed"
+  },
+  "raw_sha256": {
+    "deferred": "f09fe3a45e69cafb6f634c8acc5bb6d501edb71ca9144b97232d8aabb2ec5add",
+    "primary": "3e5ea9049d6139c3cd9257f061949705d8ccabb988527c2dc739cd03982cc70d"
+  },
+  "reason": "all instrument controls hold and the sole primary contrast P3 is confirmed; deferred directions confirmed without tuning",
+  "schema": "analysis-wear-erase/v1",
+  "scientific_outcome": "passed",
+  "secondary_family": [
+    "P2_erase600_shift",
+    "P5_base_replication"
+  ],
+  "survival_distribution": [
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -5.833333333333329,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.91666666666667,
+      "value_B": 94.75
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -16.583333333333314,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 204.83333333333334,
+      "value_B": 221.41666666666666
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -28.833333333333314,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 404.4166666666667,
+      "value_B": 433.25
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -40.5,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 678.8333333333334,
+      "value_B": 719.3333333333334
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -78.58333333333337,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 891.9166666666666,
+      "value_B": 970.5
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47458333333333386,
+      "value_B": 0.501666666666667
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25416666666666704,
+      "value_B": 0.2812500000000002
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.020208333333333273,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13291666666666688,
+      "value_B": 0.15312500000000015
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.012708333333333294,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.06729166666666678,
+      "value_B": 0.08000000000000007
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.009374999999999988,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.03750000000000007,
+      "value_B": 0.046875000000000056
+    },
+    {
+      "cell": "base",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -5.833333333333329,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.91666666666667,
+      "value_B": 94.75
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -16.583333333333314,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 204.83333333333334,
+      "value_B": 221.41666666666666
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -28.833333333333314,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 404.4166666666667,
+      "value_B": 433.25
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -43.5,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 684.5,
+      "value_B": 728.0
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -58.83333333333337,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 919.6666666666666,
+      "value_B": 978.5
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47458333333333386,
+      "value_B": 0.501666666666667
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25416666666666704,
+      "value_B": 0.2812500000000002
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.020208333333333273,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13291666666666688,
+      "value_B": 0.15312500000000015
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.010416666666666616,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.07104166666666678,
+      "value_B": 0.0814583333333334
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.006458333333333309,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04187500000000008,
+      "value_B": 0.04833333333333339
+    },
+    {
+      "cell": "erase600",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -5.833333333333329,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.91666666666667,
+      "value_B": 94.75
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -16.583333333333314,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 204.83333333333334,
+      "value_B": 221.41666666666666
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -15.75,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 420.0,
+      "value_B": 435.75
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -14.666666666666629,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 711.0,
+      "value_B": 725.6666666666666
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -26.916666666666742,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 952.4166666666666,
+      "value_B": 979.3333333333334
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.026874999999999816,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.4747916666666672,
+      "value_B": 0.501666666666667
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.015208333333333213,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.2677083333333337,
+      "value_B": 0.2829166666666669
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.0079166666666666,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.14750000000000021,
+      "value_B": 0.15541666666666681
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.004999999999999949,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.07750000000000012,
+      "value_B": 0.08250000000000007
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.002916666666666637,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04583333333333341,
+      "value_B": 0.04875000000000005
+    },
+    {
+      "cell": "erase221",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -5.833333333333329,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.91666666666667,
+      "value_B": 94.75
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -16.583333333333314,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 204.83333333333334,
+      "value_B": 221.41666666666666
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -28.833333333333314,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 404.4166666666667,
+      "value_B": 433.25
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -40.5,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 678.8333333333334,
+      "value_B": 719.3333333333334
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -78.58333333333337,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 891.9166666666666,
+      "value_B": 970.5
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47458333333333386,
+      "value_B": 0.501666666666667
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25416666666666704,
+      "value_B": 0.2812500000000002
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.020208333333333273,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13291666666666688,
+      "value_B": 0.15312500000000015
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.012708333333333294,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.06729166666666678,
+      "value_B": 0.08000000000000007
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.009374999999999988,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.03750000000000007,
+      "value_B": 0.046875000000000056
+    },
+    {
+      "cell": "sham600",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -5.833333333333329,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.91666666666667,
+      "value_B": 94.75
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -16.583333333333314,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 204.83333333333334,
+      "value_B": 221.41666666666666
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -28.833333333333314,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 404.4166666666667,
+      "value_B": 433.25
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -41.08333333333326,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 678.8333333333334,
+      "value_B": 719.9166666666666
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -69.33333333333326,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 909.0833333333334,
+      "value_B": 978.4166666666666
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47458333333333386,
+      "value_B": 0.501666666666667
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.02708333333333318,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25416666666666704,
+      "value_B": 0.2812500000000002
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.020208333333333273,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13291666666666688,
+      "value_B": 0.15312500000000015
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.012291666666666631,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.06854166666666678,
+      "value_B": 0.08083333333333341
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": -0.007708333333333317,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04020833333333341,
+      "value_B": 0.047916666666666725
+    },
+    {
+      "cell": "erand",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 94.75,
+      "value_B": 94.75
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 223.0,
+      "value_B": 223.0
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 438.25,
+      "value_B": 438.25
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 734.25,
+      "value_B": 734.25
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 998.9166666666666,
+      "value_B": 998.9166666666666
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.5043750000000004,
+      "value_B": 0.5043750000000004
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.28479166666666683,
+      "value_B": 0.28479166666666683
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.15645833333333345,
+      "value_B": 0.15645833333333345
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.08458333333333339,
+      "value_B": 0.08458333333333339
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.050833333333333376,
+      "value_B": 0.050833333333333376
+    },
+    {
+      "cell": "silent",
+      "cohort": "primary",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -4.625,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.5,
+      "value_B": 93.125
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -13.125,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 206.75,
+      "value_B": 219.875
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -29.25,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 408.5,
+      "value_B": 437.75
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -60.875,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 684.125,
+      "value_B": 745.0
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -70.25,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 912.125,
+      "value_B": 982.375
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.024062500000000264,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47281250000000036,
+      "value_B": 0.4968750000000006
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.02375000000000027,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25625000000000014,
+      "value_B": 0.2800000000000004
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.018125000000000224,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13406250000000006,
+      "value_B": 0.15218750000000028
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.016875000000000154,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.07125000000000004,
+      "value_B": 0.08812500000000019
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.010312500000000106,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04156250000000004,
+      "value_B": 0.05187500000000014
+    },
+    {
+      "cell": "base",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -4.625,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.5,
+      "value_B": 93.125
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -13.125,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 206.75,
+      "value_B": 219.875
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -29.25,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 408.5,
+      "value_B": 437.75
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -54.625,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 699.25,
+      "value_B": 753.875
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -31.625,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 954.625,
+      "value_B": 986.25
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.024062500000000264,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47281250000000036,
+      "value_B": 0.4968750000000006
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.02375000000000027,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25625000000000014,
+      "value_B": 0.2800000000000004
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.018125000000000224,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13406250000000006,
+      "value_B": 0.15218750000000028
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.01218750000000017,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.07718750000000003,
+      "value_B": 0.0893750000000002
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.00687500000000011,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.045937500000000034,
+      "value_B": 0.052812500000000144
+    },
+    {
+      "cell": "erase600",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -4.625,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.5,
+      "value_B": 93.125
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -13.125,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 206.75,
+      "value_B": 219.875
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -20.25,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 420.5,
+      "value_B": 440.75
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -37.0,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 732.625,
+      "value_B": 769.625
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -17.25,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 980.25,
+      "value_B": 997.5
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.024062500000000264,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47281250000000036,
+      "value_B": 0.4968750000000006
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.015312500000000284,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.26812500000000017,
+      "value_B": 0.28343750000000045
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.00968750000000021,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.1468750000000001,
+      "value_B": 0.1565625000000003
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.006875000000000173,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.08562500000000003,
+      "value_B": 0.09250000000000021
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.004062500000000108,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04968750000000004,
+      "value_B": 0.053750000000000145
+    },
+    {
+      "cell": "erase221",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -4.625,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.5,
+      "value_B": 93.125
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -13.125,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 206.75,
+      "value_B": 219.875
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -29.25,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 408.5,
+      "value_B": 437.75
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -60.875,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 684.125,
+      "value_B": 745.0
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -70.25,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 912.125,
+      "value_B": 982.375
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.024062500000000264,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47281250000000036,
+      "value_B": 0.4968750000000006
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.02375000000000027,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25625000000000014,
+      "value_B": 0.2800000000000004
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.018125000000000224,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13406250000000006,
+      "value_B": 0.15218750000000028
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.016875000000000154,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.07125000000000004,
+      "value_B": 0.08812500000000019
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.010312500000000106,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04156250000000004,
+      "value_B": 0.05187500000000014
+    },
+    {
+      "cell": "sham600",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -4.625,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 88.5,
+      "value_B": 93.125
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -13.125,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 206.75,
+      "value_B": 219.875
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -29.25,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 408.5,
+      "value_B": 437.75
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -60.625,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 684.375,
+      "value_B": 745.0
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -55.375,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 930.125,
+      "value_B": 985.5
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.024062500000000264,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.47281250000000036,
+      "value_B": 0.4968750000000006
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.02375000000000027,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.25625000000000014,
+      "value_B": 0.2800000000000004
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.018125000000000224,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.13406250000000006,
+      "value_B": 0.15218750000000028
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.01593750000000016,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.07218750000000003,
+      "value_B": 0.08812500000000019
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": -0.009375000000000112,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.04343750000000003,
+      "value_B": 0.052812500000000144
+    },
+    {
+      "cell": "erand",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.75,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 93.125,
+      "value_B": 93.125
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.5,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 221.125,
+      "value_B": 221.125
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.25,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 444.125,
+      "value_B": 444.125
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.1,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 771.75,
+      "value_B": 771.75
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": 0.05,
+      "metric": "quantile",
+      "time": null,
+      "value_A": 1014.125,
+      "value_B": 1014.125
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 221,
+      "value_A": 0.4993750000000006,
+      "value_B": 0.4993750000000006
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 400,
+      "value_A": 0.2862500000000004,
+      "value_B": 0.2862500000000004
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 600,
+      "value_A": 0.16000000000000028,
+      "value_B": 0.16000000000000028
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 800,
+      "value_A": 0.09437500000000018,
+      "value_B": 0.09437500000000018
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 1000,
+      "value_A": 0.055625000000000126,
+      "value_B": 0.055625000000000126
+    },
+    {
+      "cell": "silent",
+      "cohort": "deferred",
+      "difference_A_minus_B": 0.0,
+      "identified": true,
+      "level": null,
+      "metric": "survival",
+      "time": 5000,
+      "value_A": 0.0,
+      "value_B": 0.0
+    }
+  ],
+  "t90_convention": "first KM time survival <=0.10; deaths before censors at tied times",
+  "task_id": "EXP-2026-4106",
+  "task_payload_error": null,
+  "task_payload_sha256": "c7c49febf82125b58b789d2e13be7910defcadaa4b87414d3ca53bcf56a09323",
+  "task_version": 7,
+  "task_version_sha256": "d703910de178681875103c3def856d91f4f096a0909416b4e08a3860a15dbb8c"
+}

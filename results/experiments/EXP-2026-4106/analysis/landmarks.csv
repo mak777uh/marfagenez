@@ -1,0 +1,13 @@
+cohort,dimension,stratum,scheduled_n,applied_n,collapsed_among_applied_n,collapse_given_applied,unconditional_applied_fraction
+primary,t_erase_bin,"[600,700)",1198,141,141,1.0,0.11769616026711185
+primary,t_erase_bin,"[700,800)",1199,94,94,1.0,0.07839866555462886
+primary,t_erase_bin,"[800,900)",1204,71,71,1.0,0.058970099667774084
+primary,t_erase_bin,"[900,1000)",1199,54,54,1.0,0.045037531276063386
+primary,survival_to_erase,0,4440,0,0,,0.0
+primary,survival_to_erase,1,360,360,360,1.0,1.0
+deferred,t_erase_bin,"[600,700)",809,98,98,1.0,0.1211372064276885
+deferred,t_erase_bin,"[700,800)",801,67,67,1.0,0.08364544319600499
+deferred,t_erase_bin,"[800,900)",779,54,54,1.0,0.0693196405648267
+deferred,t_erase_bin,"[900,1000)",811,35,35,1.0,0.04315659679408138
+deferred,survival_to_erase,0,2946,0,0,,0.0
+deferred,survival_to_erase,1,254,254,254,1.0,1.0

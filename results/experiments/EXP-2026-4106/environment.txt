@@ -1,0 +1,34 @@
+base_commit=1b92597666107d720ca21d4e05a6ca16c5a17e81
+cells=6
+deferred_seed_base=5513
+deferred_seeds=8
+driver_path=/root/exp-4106-v6-20261129T0522Z/core/target/release/exp_wear_erase
+driver_sha256=2e7b8f9c70317bc7427fb1a76faeffbab6cd5009e7560926f38d25f6b2e4bba1
+driver_source_path=/root/exp-4106-v6-20261129T0522Z/core/src/bin/exp_wear_erase.rs
+driver_source_sha256=fe42bab1639e5e01046a12dac21ef44566c3c2d881608960d913ba4efd2c4edc
+horizon=5000
+machine=x86_64
+no_unseeded_random=True
+os=Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43
+paired_rng=True
+pairs=400
+platform=Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43
+primary_seed_base=5501
+primary_seeds=12
+processor=unknown
+started_utc=2026-11-29T07:00:29Z
+task_id=EXP-2026-4106
+task_payload_path=/root/exp-4106-v7-task.json
+task_payload_sha256=c7c49febf82125b58b789d2e13be7910defcadaa4b87414d3ca53bcf56a09323
+task_version=7
+task_version_sha256=d703910de178681875103c3def856d91f4f096a0909416b4e08a3860a15dbb8c
+toolchain.bash=GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+Copyright (C) 2025 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+This is free software; you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+toolchain.cargo=cargo 1.100.0-nightly (514c56dd7 2026-08-19)
+toolchain.python=3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+toolchain.python_executable=/usr/bin/python3
+toolchain.rust=rustc 1.100.0-nightly (8925ea358 2026-08-20)

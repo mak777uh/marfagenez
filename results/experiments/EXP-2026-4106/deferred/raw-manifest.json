@@ -1,0 +1,64 @@
+{
+  "argv": {
+    "deferred": [
+      "exp_wear_erase",
+      "--seeds",
+      "0",
+      "--deferred",
+      "8",
+      "--seed-base",
+      "5513",
+      "--pairs",
+      "400"
+    ]
+  },
+  "base_commit": "1b92597666107d720ca21d4e05a6ca16c5a17e81",
+  "cohort": "deferred",
+  "cohorts": {
+    "deferred": {
+      "driver_rc": 0,
+      "raw_csv": {
+        "path": "deferred/raw.csv",
+        "rows": 19200,
+        "sha256": "f09fe3a45e69cafb6f634c8acc5bb6d501edb71ca9144b97232d8aabb2ec5add",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "steps_csv": {
+        "reason": "the 4106 CSV carries event snapshots and state_hash, not step rows",
+        "rows": null,
+        "sha256": null,
+        "status": "not_emitted_by_contract"
+      },
+      "validation_controls": {
+        "event_qde_equal": true,
+        "full_ledger": true,
+        "schema_and_grid": true,
+        "state_hash": true
+      },
+      "validation_error_count": 0,
+      "validation_errors": []
+    }
+  },
+  "driver": {
+    "path": "/root/exp-4106-v6-20261129T0522Z/core/target/release/exp_wear_erase",
+    "sha256": "2e7b8f9c70317bc7427fb1a76faeffbab6cd5009e7560926f38d25f6b2e4bba1",
+    "source_path": "/root/exp-4106-v6-20261129T0522Z/core/src/bin/exp_wear_erase.rs",
+    "source_sha256": "fe42bab1639e5e01046a12dac21ef44566c3c2d881608960d913ba4efd2c4edc"
+  },
+  "driver_rcs": {
+    "deferred": 0
+  },
+  "grid": {
+    "deferred_seed_base": 5513,
+    "deferred_seeds": 8,
+    "horizon": 5000,
+    "pairs": 400,
+    "primary_seed_base": 5501,
+    "primary_seeds": 12
+  },
+  "schema": "run-wear-erase/v1",
+  "task_id": "EXP-2026-4106",
+  "task_payload_sha256": "c7c49febf82125b58b789d2e13be7910defcadaa4b87414d3ca53bcf56a09323",
+  "task_version": 7,
+  "task_version_sha256": "d703910de178681875103c3def856d91f4f096a0909416b4e08a3860a15dbb8c"
+}

@@ -1,0 +1,19 @@
+{
+  "claimed": {
+    "attempt_id": "EXP-2026-4106-a2",
+    "expires_at": "2026-11-29T08:59:47Z",
+    "lease_epoch": 2,
+    "lease_id": "LEASE-5b30885987e2",
+    "task_id": "EXP-2026-4106",
+    "task_version_sha256": "d703910de178681875103c3def856d91f4f096a0909416b4e08a3860a15dbb8c",
+    "version": 7,
+    "write_scope": [
+      "results/experiments/EXP-2026-4106/**",
+      "docs/FINDING-EXP-2026-4106.md"
+    ]
+  },
+  "messages": {
+    "awaiting_ack": 0,
+    "unread": 0
+  }
+}
