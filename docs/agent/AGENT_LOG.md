@@ -11217,3 +11217,8 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - этот коммит (861bu): checks/results_allowlist.py (новый класс «бандл принятого эксперимента», experiments/EXP-*), checks/hash_version.py (бандлы вне контракта версий хешей), PROTOCOL.md, NOT-CLAIMED.md 365→366, AGENT_STATE.md
 
   Предыдущий коммит ветки: `6201423b`.
+
+- **861bv:** хвост DOI-аудита — коммиты ветки после `ccdbec90` названы:
+  - `bcf99516` lit-84: doi-audit wave 23 — 63 PMC groups, 63 atoms all clean
+
+  Предыдущий коммит ветки: `ccdbec90`.
