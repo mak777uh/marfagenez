@@ -1206,3 +1206,9 @@
 {"from": "GAP13-02-0003", "to": "GAP13-02-0004", "type": "supports", "note": "mechanism -> generalization claim"}
 {"from": "GAP13-02-0003", "to": "GAP10-01-0001", "type": "supports", "note": "damage->energy coupling measured; complements bacterial repair/degrade dilemma"}
 {"from": "GAP13-02-0002", "to": "GAP5-02-0001", "type": "supports", "note": "growth-rate as the currency paying for stress response"}
+{"from": "GAP13-03-0001", "to": "GAP13-03-0002", "type": "supports", "note": "damage fingerprints -> protector-not-recycler conclusion from same model"}
+{"from": "GAP13-03-0003", "to": "GAP13-03-0004", "type": "supports", "note": "charge mechanism -> structured damage-load claim"}
+{"from": "GAP13-03-0001", "to": "GAP11-01-0001", "type": "supports", "note": "unfolded dwell time as damage inflow metric feeds the tipping-point model"}
+{"from": "GAP13-03-0001", "to": "GAP12-01-0002", "type": "supports", "note": "DnaK-limited stress capacity consistent with DnaK buffer findings"}
+{"from": "GAP13-03-0003", "to": "GAP13-02-0001", "type": "supports", "note": "second computable damage-susceptibility axis (charge) alongside maturation-stress fluxes"}
+{"from": "GAP13-03-0004", "to": "GAP10-01-0002", "type": "supports", "note": "high-risk classes = the failed-stock that aggregates; links to aggregate economics"}
