@@ -11419,3 +11419,17 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   синергетический colonial-сигнал). Caveat: гладкие ряды, слабый нуль.
 
   Предыдущий коммит ветки: `b17b46e7`.
+
+- **lit-105:** DOI-аудит, волна 33 — повторный проход по 8 группам,
+  появившимся после роста atoms.jsonl. Все clean (18 строк атомов):
+  Biophys J 2000 скан через Wayback PDF (B24-01-0004, ΔΠ=RTΔOsm
+  Eq.(2)+Table 3); MCP 2011 JATS (DIP49-0007, ~20h/~24h HeLa);
+  MBC 2020 JATS (B7-03-0001/0002, 0.8-8 fJ/s/um2, 0.12 pJ/um2);
+  PRE 2010 Ge-Qian через arXiv:0911.3984 abstract (W4-0001..3/0013,
+  entropy balance, Q_hk); JVI 2006 уже покрыта lit-49 — подтверждено
+  повторно; arXiv 2412.08380 HTML (DIP30-0004..7, PAS/PAR/GAN,
+  eps=0.7584 Table 1); eLife 23971+50260 JATS (B18, DIP49-0012).
+  Дефектов нет, новых probes не требуется. Вместе с регенерированными
+  PROBE-TRIAGE/VERDICTS.
+
+  Предыдущий коммит ветки: `b9e5439c`.
