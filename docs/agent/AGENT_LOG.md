@@ -11222,3 +11222,20 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `bcf99516` lit-84: doi-audit wave 23 — 63 PMC groups, 63 atoms all clean
 
   Предыдущий коммит ветки: `ccdbec90`.
+
+- **861bw:** хвост DOI-аудита, волны 24-26 (3 коммита) — каждый коммит ветки после `bcf99516` назван:
+  - `1f6bc50d` lit-85: doi-audit wave 24 — 17 non-PMC groups, 18 atoms all clean
+  - `eb2f3e21` lit-86: doi-audit wave 25 — 47 PMC groups, 47 atoms all clean; DIP10-0005 formula defect probed (probe-20261129-1600)
+  - `26d1d32b` lit-87: doi-audit wave 26 — 50 non-PMC groups, 48 atoms; B26-01-0008 defect + B8-04-0001/DIP30-0001 paraphrase-quotes probed (probe-20261129-1615); W4-0012 partial (MDPI bot-block)
+
+  Предыдущий коммит ветки: `bcf99516`.
+
+- **lit-88:** L-037 (P2 приоритетов main): три готовых запроса + три уточняющих через OpenAlex;
+  ближайшие кандидаты проверены по полному тексту — bioRxiv 10.1101/446302 (22 с.,
+  «membrane» только в списке литературы) и Front. Aging 10.3389/fragi.2024.1376060
+  (PMC11137231, SAI-обзор: деградация и везикулы обсуждаются раздельно, единого бюджета нет).
+  Пересечение «повреждение + цена границы» подтверждено пустым — линия наша.
+  Правка только docs/ELEPHANT-LITERATURE.md (запись L-037 + журнал §F);
+  migrate не изменил nodes.jsonl (1204), kg-цепочка не требовалась.
+
+  Предыдущий коммит ветки: `26d1d32b`.
