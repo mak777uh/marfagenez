@@ -11682,3 +11682,18 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   без секции поиска — `changes_requested`.
 
   Предыдущий коммит ветки: `90a94119`.
+
+- **861cg:** EXP-2026-4108 prerequisite — main-owned driver
+  core/src/bin/exp_f032_capacity.rs (F-032: раздельно коллапс
+  ремонтной способности и её upkeep cR*C; RK4 фиксированный шаг,
+  q=1/q_decay=0/repair_scale=0, 25 прогонов: primary H/S/C +
+  isolation C-cheap, boundary γ∈{0.99,1.00,1.01}, stationary
+  cR∈{1.49,1.50,1.51}, 6 контролей, dt-convergence). Локальная
+  проверка: 5/5 gates PASS — H=Alive, S=Starved, C=Collapse
+  (t_cross=4.621s), C-cheap=Collapse, abs_err(C*)≤1.5e-13,
+  t_cross(γ=1.01)=26.4093s == закрытая форма, bd-g1.00=
+  BoundaryAsymptotic, контроли fires/silent/specific все сходятся;
+  CSV trace 50 034 строки / 11M (бюджет 64M). Confirmatory для
+  exper открыт.
+
+  Предыдущий коммит ветки: `d7532fa4`.
