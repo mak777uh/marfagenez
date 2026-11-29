@@ -12002,3 +12002,7 @@ missing.
 
   Предыдущий коммит ветки: `ca45e5eb`.
 
+- **lit-144:** docs/LIT-ALLOCATION-ECONOMICS.md §8 — синтез GAP9 (crowding/confinement + агрегация как bistable switch): failed stock как активная защита (FtsZ-секвестрация), глубина dormancy через ATP/DnaK-ClpB, кроудинг как пороговый switch; статус L-037 подтверждён (damage-cost в ATP-единицах — реальный пробел после разведки). +2 открытых вопроса (sequestration vs degradation, excluded-volume в модели).
+
+  Предыдущий коммит ветки: `1f3baad0`.
+
