@@ -9,7 +9,7 @@ import json, sys
 import numpy as np
 from collections import Counter
 
-MIN_STEPS = 200
+MIN_STEPS = 80
 NSHIFT = 6
 
 def load(path):

@@ -11606,3 +11606,18 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   LIT-P5-CANDIDATES.md §lit-118.
 
   Предыдущий коммит ветки: `d84e69f6`.
+
+
+- **lit-119:** P5 — scarcity regime + поправка к lit-118.
+  κ-sweep в non-binding был вакуумным (energy~612, coupling
+  не связан). Настоящий тест (binding energy, shared income,
+  u-noise=0.4): cross-CMI=0.053 frac>nul=1.00 при ЛЮБОМ κ —
+  включая κ=0! Общий драйвер создаёт межорганизменную
+  корреляцию через лаговую доходную историю (redundancy через
+  E, не прямой канал). κ добавляет мало; κ=1 вредит (alive
+  0.80). Individuality неуязвима: joint_q A*=1.10, nC~0.006.
+  Вывод: запечатанность ломается scarcity+общим драйвером
+  статистически, не прямым coupling — граница L-026-паттерна.
+  LIT-P5-CANDIDATES.md §lit-119.
+
+  Предыдущий коммит ветки: `0753148c`.
