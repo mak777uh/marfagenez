@@ -1235,3 +1235,9 @@
 {"from": "GAP14-01-0002", "to": "GAP13-03-0004", "type": "supports", "note": "damage-load as structured vector extends to repair-fidelity dimension"}
 {"from": "GAP14-01-0003", "to": "GAP14-01-0001", "type": "refines", "note": "when mutagenesis pays: stress diversity, not single-stressor fidelity trade-off alone"}
 {"from": "GAP14-01-0004", "to": "GAP10-01-0001", "type": "supports", "note": "repair/degrade dilemma gains third option: evolvability investment"}
+{"from": "GAP15-01-0001", "to": "GAP15-01-0002", "type": "supports", "note": "probe capability -> measured recovery dynamics"}
+{"from": "GAP15-01-0003", "to": "GAP15-01-0001", "type": "supports", "note": "finite QC overflow detected by the same probe"}
+{"from": "GAP15-01-0001", "to": "GAP13-03-0001", "type": "supports", "note": "experimental readout for the damage-fingerprint predictions"}
+{"from": "GAP15-01-0002", "to": "GAP11-01-0001", "type": "supports", "note": "measured QC recovery timescale parameterizes the tipping-point dynamics"}
+{"from": "GAP15-01-0004", "to": "GAP13-03-0003", "type": "supports", "note": "experimental vulnerability map parallels charge-susceptibility computation"}
+{"from": "GAP15-01-0003", "to": "GAP12-01-0002", "type": "supports", "note": "finite QC reserve = the protein-burden threshold measured directly"}

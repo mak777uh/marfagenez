@@ -21,6 +21,10 @@ KG = ROOT / "kg"
 UNITS = {
     # F-001: lambda и delta входят только произведением alpha = lambda*delta (1/с²);
     # по данным о смертности наблюдаемо только произведение, не множители.
+    # F-032: стационарная ёмкость ремонта (EXP-2026-4108 v2, SUB-S3-formulas-v2-1).
+    # E — поток энергии (мощность), не запас; cR — цена поддержания единицы ёмкости.
+    "F-032": {"C0": "RU", "Cmin": "RU", "tau": "с", "gamma": "1/с", "d": "1",
+              "E": "энергия/с (мощность, не запас)", "cR": "энергия/(с·RU)", "cR*C": "энергия/с"},
     "F-001": {"H": "1", "T": "s", "mu": "1/s", "lambda": "1/с", "delta": "1/с", "mu0": "1/s",
               "alpha": "1/с²", "t": "s"},
     # F-004 размерно недоопределена, пока не объявлено, что такое n и p; каноническая
@@ -104,6 +108,8 @@ CHECKED = {
     "F-010": {"kind": "doc", "ref": "docs/FORMULA-RAF.md"},
     "F-015": {"kind": "doc", "ref": "docs/FORMULA-ADDER.md"},
     "F-031": {"kind": "literature", "ref": "docs/FORMULA-VIABILITY-GRAPH.md"},
+    # F-032: doc-check по docs/FORMULA-REPAIR-CAPACITY.md; Lean-воспроизведение — SUB-S3-formulas-v2-1.
+    "F-032": {"kind": "doc", "ref": "docs/FORMULA-REPAIR-CAPACITY.md"},
     "F-024": {"kind": "none", "ref": ""},
     "F-025": {"kind": "none", "ref": ""},
     "F-029": {"kind": "none", "ref": ""},
