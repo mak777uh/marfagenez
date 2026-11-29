@@ -1,0 +1,8 @@
+{"from": "GAP7-01-0001", "to": "GAP7-01-0002", "type": "refines", "note": "concavity theorem underlies the successive-constraints envelope"}
+{"from": "GAP7-01-0002", "to": "FT-0004", "type": "supports", "note": "successive constraints = formal basis for kinks in price/maintenance curves"}
+{"from": "GAP7-02-0001", "to": "GAP5-04-0001", "type": "refines", "note": "membrane compartment partition extends R/E split to three compartments with conserved density ratio"}
+{"from": "GAP7-02-0002", "to": "GAP7-02-0001", "type": "supports", "note": "SA/V prediction operationalizes membrane real estate as budget line"}
+{"from": "GAP7-02-0002", "to": "FT-0004", "type": "refines", "note": "boundary cost has a concrete geometric form: SA/V ~ f(proteome partition)"}
+{"from": "GAP7-03-0001", "to": "GAP4-01-0001", "type": "refines", "note": "ATP trait accounting is the evolutionary counterpart of the energy-proteome unified currency"}
+{"from": "GAP7-03-0002", "to": "GAP3-03-0001", "type": "refines", "note": "trait costs up to 40% of budget calibrate the magnitude of stock/boundary prices"}
+{"from": "GAP7-03-0003", "to": "GAP7-03-0001", "type": "supports", "note": "net-fitness/drift threshold is how trait costs translate to evolutionary fate"}

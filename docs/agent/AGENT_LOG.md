@@ -11927,3 +11927,26 @@ EXP-2026-4107 фазе наследования.
 - **861ck:** closeout D-Q5/D-Q6: VAL-SUB-EXP-2026-4103-1-01 (8/8 checks rc=0: побайтовое воспроизведение 9/9 raw + 4/4 analysis из воркспейса dq6-run-a2d) → DEC-34caa37d accepted → INT-6c34c325 integrated (docs/FINDING-EXP-2026-4103.md, head_after 24814abc); VAL-SUB-EXP-2026-4102-1-01 (91/91 блобов, анализ 1.0.3 побайтово из blob-store, binary/runs not performed) → DEC-40b513bc needs_work (version-fence v2/v3, задача ready для v3-closeout); docs/FINDING-EXP-2026-4102.md + tools/dq5 (runner b6fccfc0, analyzer 1.0.3 c41efa19 из бандла exper) сохранены; proposal DQ5-CLOSEOUT закрыт.
 
   Предыдущий коммит ветки: `b51948e9`
+
+### lit-137: GAP7 batch — 7 атомов, 'boundary cost' и trait-учёт в ATP
+
+Три источника (EuropePMC JATS, цитаты verbatim, DOI в OpenAlex):
+`GAP7-01-*` (PNAS 2025 `10.1073/pnas.2515031122`, PMC12519149 —
+global constraint principle: монотонность/вогнутость кривой роста
+универсальны как следствие аллокации; successive constraints =
+огибающая режимов), `GAP7-02-*` (Nat Commun 2025
+`10.1038/s41467-025-67553-3`, PMC12749242 — консервативное
+отношение плотностей cytoplasm:membrane, psi_cyto 75-85%,
+SA/V = f(psi_mem, psi_peri | kappa const) — boundary как
+геометрическая бюджетная строка), `GAP7-03-*` (Annu Rev Biophys
+2025 `10.1146/annurev-biophys-070524-090334`, PMC12921477 —
+универсальная бухгалтерия цены трейта в ATP-гидролизах:
+construction+operating+opportunity, C_trait как доля бюджета,
+flagella 0.1-40%, nuclear envelope 6.8e9*V^0.54 ATP — прямое
+попадание в L-037: boundary traits уже внутри бюджета в
+эволюционной литературе). map_ingest 7/7, рёбра +8.
+kg-цепочка rc=0. Промежуточный дефект: первый прогон отклонил
+вход — в генераторе atom() не было параметра domain, поля
+съехали; исправлено, kind theory->mechanism (KINDS).
+
+  Предыдущий коммит ветки: `b51948e9`.
