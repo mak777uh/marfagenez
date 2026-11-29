@@ -11324,3 +11324,10 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   Остаток непокрытых групп: ~154.
 
   Предыдущий коммит ветки: `9fee8c85`.
+
+- **lit-95:** doi-audit волна 28 — 20 непокрытых DOI-групп: 17 clean
+  (OpenAlex/HAL/EuropePMC/arXiv; housekeeping-heat paper через arXiv
+  cond-mat/0507420), 3 partial (FAST-S7ZC-01/02 composite quotes; W4-0021 ABAO;
+  ress.2025.112164 и B8-01-0001-b без доступа). Остаток: ~134 группы.
+
+  Предыдущий коммит ветки: `0289150e`.
