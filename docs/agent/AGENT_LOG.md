@@ -11433,3 +11433,16 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   PROBE-TRIAGE/VERDICTS.
 
   Предыдущий коммит ветки: `b9e5439c`.
+
+- **lit-106:** P5/L-017 — систематический ITI-скан всех 131 трассы
+  (literature/verify/iti_scan.py + iti_scan_results_{local,global0}.json,
+  docs/LIT-ITI-SCAN.md). Исправлены 3 дефекта методики lit-102..104:
+  обрезка серии на первом alive=false; E = локальное field[memory_cell]
+  вместо field[0]; fallback >=-сплит для потолочных распределений;
+  корректный нуль для A* (circular shift S, не E). Результат: ITI
+  определён только в 8 трассах с вариацией среды (123 — статичное поле
+  или константные состояния). Organismal-уклон подтверждён везде, где
+  сигнал есть (frac A*>null до 0.89); colonial A>A* только в random
+  и на уровне нуля — согласуется с lit-104.
+
+  Предыдущий коммит ветки: `3f95f74b`.

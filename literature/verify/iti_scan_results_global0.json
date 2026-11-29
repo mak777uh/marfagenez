@@ -1,0 +1,246 @@
+{
+ "results/EXP-22/trace-last.json": {},
+ "results/exp87/trace-last.json": {},
+ "results/exp99-probe/trace-proportional.json": {},
+ "results/exp99-probe/trace-sequential.json": {},
+ "results/feed-collapse/trace-last.json": {
+  "energy": {
+   "cells": 8,
+   "Astar_med": 0.8526554548752101,
+   "A_med": 0.0,
+   "nC_med": 0.0,
+   "frac_Astar_gt_null": 0.5
+  }
+ },
+ "results/frozen-ceiling/trace-stay.json": {},
+ "results/kmax-law/trace-last.json": {},
+ "results/oscillation/trace-sighted-1794434500.json": {
+  "energy": {
+   "cells": 18,
+   "Astar_med": 0.092243287175556,
+   "A_med": 0.09539654022032082,
+   "nC_med": 0.0,
+   "frac_Astar_gt_null": 0.4444444444444444
+  },
+  "memory_level": {
+   "cells": 4,
+   "Astar_med": 0.0001537454225960413,
+   "A_med": 0.00043572245698492027,
+   "nC_med": 0.0,
+   "frac_Astar_gt_null": 0.25
+  }
+ },
+ "results/oscillation/trace-sighted-1794434501.json": {
+  "energy": {
+   "cells": 38,
+   "Astar_med": 0.04725609418377148,
+   "A_med": 0.04442409877694348,
+   "nC_med": 0.0030988617360392444,
+   "frac_Astar_gt_null": 0.8947368421052632
+  },
+  "memory_level": {
+   "cells": 38,
+   "Astar_med": 0.08044565449348193,
+   "A_med": 0.08161348526173787,
+   "nC_med": 0.008811741487350113,
+   "frac_Astar_gt_null": 0.02631578947368421
+  }
+ },
+ "results/protocol-capacity/trace-proportional-n1-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n10-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n10-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n10-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n10-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n10-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-proportional-n100-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n100-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n100-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-proportional-n120-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n120-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n120-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n140-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n140-M2.0-r0.9-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n160-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n160-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n160-M3.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n180-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n20-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n20-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n20-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n20-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n20-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n20-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-proportional-n200-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n200-M4.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n220-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n240-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n30-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n40-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n40-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n40-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n40-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n40-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n40-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-proportional-n50-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n60-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n60-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n60-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n60-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n60-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-proportional-n80-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-proportional-n80-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n80-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n80-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-proportional-n80-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-proportional-n90-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n1-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n10-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n10-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n10-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n10-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n10-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-sequential-n100-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n100-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n100-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-sequential-n120-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n120-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n120-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n140-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n140-M2.0-r0.9-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n160-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n160-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n160-M3.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n180-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n20-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n20-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n20-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n20-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n20-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n20-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-sequential-n200-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n200-M4.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n220-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n240-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n30-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n40-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n40-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n40-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n40-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n40-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n40-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-sequential-n50-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n60-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n60-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n60-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n60-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n60-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-sequential-n80-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-sequential-n80-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n80-M2.0-r0.825-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n80-M2.0-r0.85-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-sequential-n80-M2.0-r0.875-t0.6-m0.55.json": {},
+ "results/protocol-capacity/trace-sequential-n90-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n10-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-shared-n120-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n140-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n160-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n20-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-shared-n20-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n200-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n220-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n240-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n30-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n40-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-shared-n40-M2.0-r0.8-t1.0-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n60-M2.0-r0.8-t0.6-m0.1.json": {},
+ "results/protocol-capacity/trace-shared-n60-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/protocol-capacity/trace-shared-n80-M2.0-r0.8-t0.6-m0.5.json": {},
+ "results/random/trace-random-1794419397.json": {
+  "energy": {
+   "cells": 22,
+   "Astar_med": 0.014854196411733939,
+   "A_med": 0.03314682992910728,
+   "nC_med": 0.016493707503530276,
+   "frac_Astar_gt_null": 0.09090909090909091
+  },
+  "memory_level": {
+   "cells": 22,
+   "Astar_med": 0.004193230433581732,
+   "A_med": 0.03441801337845857,
+   "nC_med": 0.02229106205680674,
+   "frac_Astar_gt_null": 0.09090909090909091
+  }
+ },
+ "results/remember/trace-remember-1794419397.json": {},
+ "results/sighted/trace-sighted-1794433856.json": {},
+ "results/sighted/trace-sighted-1794434500.json": {
+  "energy": {
+   "cells": 18,
+   "Astar_med": 0.092243287175556,
+   "A_med": 0.09539654022032082,
+   "nC_med": 0.0,
+   "frac_Astar_gt_null": 0.6111111111111112
+  },
+  "memory_level": {
+   "cells": 4,
+   "Astar_med": 0.0001537454225960413,
+   "A_med": 0.00043572245698492027,
+   "nC_med": 0.0,
+   "frac_Astar_gt_null": 0.25
+  }
+ },
+ "results/sighted/trace-sighted-1794434501.json": {
+  "energy": {
+   "cells": 38,
+   "Astar_med": 0.04725609418377148,
+   "A_med": 0.04442409877694348,
+   "nC_med": 0.0030988617360392444,
+   "frac_Astar_gt_null": 0.8947368421052632
+  },
+  "memory_level": {
+   "cells": 38,
+   "Astar_med": 0.08044565449348193,
+   "A_med": 0.08161348526173787,
+   "nC_med": 0.008811741487350113,
+   "frac_Astar_gt_null": 0.10526315789473684
+  }
+ },
+ "results/sighted/trace-sighted-1794434603.json": {
+  "energy": {
+   "cells": 38,
+   "Astar_med": 0.04725609418377148,
+   "A_med": 0.04442409877694348,
+   "nC_med": 0.0030988617360392444,
+   "frac_Astar_gt_null": 0.8421052631578947
+  },
+  "memory_level": {
+   "cells": 38,
+   "Astar_med": 0.08044565449348193,
+   "A_med": 0.08161348526173787,
+   "nC_med": 0.008811741487350113,
+   "frac_Astar_gt_null": 0.05263157894736842
+  }
+ },
+ "results/sighted/trace-sighted-1794435228.json": {
+  "energy": {
+   "cells": 20,
+   "Astar_med": 0.06863732859467517,
+   "A_med": 0.017827142090441558,
+   "nC_med": 0.0,
+   "frac_Astar_gt_null": 0.7
+  },
+  "memory_level": {
+   "cells": 20,
+   "Astar_med": 0.5928129298267428,
+   "A_med": 0.5299036080525678,
+   "nC_med": 0.0014260076864038246,
+   "frac_Astar_gt_null": 0.7
+  }
+ },
+ "results/sighted/trace-sighted-1794521085.json": {},
+ "results/sighted/trace-sighted-1794524986.json": {},
+ "results/stay/trace-stay-1794419397.json": {},
+ "results/stay/trace-stay-1794486690.json": {},
+ "results/stay/trace-stay-1794496477.json": {},
+ "results/stay/trace-stay-1794521130.json": {}
+}
