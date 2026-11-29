@@ -11482,3 +11482,16 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   в LIT-ITI-SCAN.md §lit-109.
 
   Предыдущий коммит ветки: `574b92ff`.
+
+- **861cb:** интеграция двух формульных сабмитов (двухконтурная приёмка
+  завершена): SUB-S3-formulas-v2-1 (exper; DEC-96477600c76b48d0,
+  VAL-SUB-S3-formulas-v2-1-01, formulas-v1/1.0.0, 7 checks: Lean exit 0
+  у main, F-032 репро 3 региона совпали) — в дереве docs/FORMULA-REPAIR-CAPACITY.md
+  (F-032), docs/FINDING-S3-FORMULAS-V2.md (+строка «Слону» по прецеденту 861by,
+  blob-store не тронут), UNITS-AUDIT §F-032 (слияние версий lit §20 + exper),
+  NOT-CLAIMED 367→368; SUB-S-Q021-MU-Q-1 (lit; DEC-cf5a6a7fa9294968,
+  VAL-SUB-S-Q021-MU-Q-1-01: μ(q) независимо воспроизведена main'ом —
+  closed form==CTMC, MC 9.56e-04, наклоны совпали) — артефакты уже в дереве
+  с lit-100 (4af29906), интеграция без конфликтов.
+
+  Предыдущий коммит ветки: ``4e3a6031` (861ca)`.
