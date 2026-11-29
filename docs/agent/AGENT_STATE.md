@@ -26,7 +26,7 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 
 ---
 
-## §2.0b Состояние на 2026-11-29 (цикл 861cf–ch): правило §15 + EXP-2026-4108, prerequisite выполнен
+## §2.0b Состояние на 2026-11-29 (цикл 861cf–ci): правило §15 + EXP-2026-4108, prerequisite выполнен
 
 - **Правило (запрос владельца):** lab/MAIN.md §15 — тщательный поиск перед
   каждым экспериментом: научный граф (kg/nodes.jsonl, docs/INSIGHTS.md,
@@ -47,7 +47,7 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 - **Гейт-фикс 861ch:** гейт c959 упал на preflight doc_numbers —
   README live:bin_files 13→14 (новый бин exp_f032_capacity.rs). Этот
   коммит также закрывает drift agents-секции (861cg тронул core/).
-  Контрольный прогон — гейт c960.
+  Контрольный прогон c960 оказался красным (test+build: чистый пин на cargo 1.85 не пробрасывает cargo:rustc-link-lib на цели своего пакета — ночной 1.100 пробрасывает, поэтому локальная сборка main была зелёной; воспроизведено в /tmp/t185 на git archive HEAD). Фикс 861ci: build.rs дублирует -lleanshared через cargo:rustc-link-arg после FFI.o; проверено на cargo 1.85 (rc=0, бинарь работает, 5/5 gates PASS, libleanshared в линке). Контрольный прогон — гейт c961.
 - **Следующее:** гейт c960 на tip → пуш 2be68fe8..tip → hosted;
   confirmatory 4108 у exper; разбор старых proposals DQ6-V3/DQ5-CLOSEOUT
   (4103/4102); решение S3-formulas-lean (manual_review, механизма в CLI нет).

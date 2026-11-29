@@ -11756,3 +11756,15 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   literature/dips/reports/gap3-rej.md.
 
   Предыдущий коммит ветки: `bb2cba1c`.
+
+- **861ci:** гейт-фикс c960 (разделы test+build: undefined lean-символы
+  при линке exp_f032_capacity в чистом пине). Причина: cargo 1.85
+  (гейт/пины/hosted) не пробрасывает cargo:rustc-link-lib от build script
+  на цели своего пакета; ночной cargo 1.100 (watcher) пробрасывает —
+  отсюда расхождение локальной сборки и гейта. Воспроизведено на git
+  archive HEAD + cargo 1.85 (rc=101, 6 undefined). Фикс: build.rs
+  дублирует -lleanshared через cargo:rustc-link-arg ПОСЛЕ FFI.o
+  (--as-needed порядок); проверено — rc=0, RUN_OK, 5/5 gates PASS,
+  libleanshared в ldd. AGENT_STATE.md §2.0b (цикл 861cf–ci).
+
+  Предыдущий коммит ветки: `d8f94d3d`.

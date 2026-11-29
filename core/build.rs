@@ -183,6 +183,13 @@ fn main() {
     // call from a test thread aborts. Passing the object path as a link argument
     // keeps the section.
     println!("cargo:rustc-link-arg={}", obj.display());
+    // Cargo 1.85 (gate pins, hosted CI) does not forward `rustc-link-lib` from a
+    // build script to the package's own targets, while the nightly toolchain does
+    // (that asymmetry made fresh pins fail to link `marfa_lean_boot`). `link-arg`
+    // reaches the final link command in every cargo checked. It must come AFTER
+    // the FFI object: with `-Wl,--as-needed` a shared library listed before the
+    // object that needs it would be dropped as unused.
+    println!("cargo:rustc-link-arg=-lleanshared");
 }
 
 /// Finds a Lean toolchain directory that has both the headers and the shared library.
