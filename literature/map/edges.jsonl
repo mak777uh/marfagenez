@@ -1218,3 +1218,5 @@
 {"from": "GAP13-04-0001", "to": "GAP13-04-0003", "type": "supports", "note": "hydrolysis-driven turnover in B.subtilis = same recycling principle as trehalose reuse"}
 {"from": "GAP13-04-0002", "to": "GAP5-03-0001", "type": "supports", "note": "starved nonreplicating remodeling = dormancy-side boundary cost"}
 {"from": "GAP13-04-0004", "to": "GAP13-03-0004", "type": "supports", "note": "boundary and protein damage-loads are separate vector components of total load"}
+{"from": "GAP13-05-0001", "to": "GAP13-02-0003", "type": "requires", "note": "bacterial ATP-cost of lesion repair is the missing piece next to the mammalian PARP/OXPHOS contour"}
+{"from": "GAP13-05-0001", "to": "GAP13-04-0002", "type": "requires", "note": "boundary remodeling cost measured; lesion-repair counterpart still unquantified in bacteria"}

@@ -12069,3 +12069,8 @@ missing.
 
 - **lit-155:** docs/LIT-ALLOCATION-ECONOMICS.md §11 — синтез GAP13-01..04: цена пробуждения (VBNC ATP->NAD+), maturation как третья ось аллокации, damage->OXPHOS/FAO контур (PARP/AMPK), damage fingerprints (dwell time + charge), boundary cost (wall turnover ортогонален росту; mycomembrane remodeling + trehalose recycling). L-037: обе компоненты (damage + boundary) имеют измеренные цены; остаток = bacterial lesion-repair ATP.
   Предыдущий коммит ветки: `edf2ea94`.
+
+- **lit-156:** GAP13-05 — gap-атом GAP13-05-0001: bacterial lesion-repair ATP cost — честно пустой пересечение после 12 OpenAlex-запросов и проверки EuropePMC/PMC полных текстов; ближайшие якоря (mammalian PARP-1/AMPK->OXPHOS; biofilm adaptive-repair IBM) в карте, bacterial ATP-учёт репарации не найден. Карта 1428 ячеек, +2 ребра (requires -> GAP13-02-0003, GAP13-04-0002). L-037 остаток теперь формально задокументирован как gap-ячейка. checks rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `269c3bc2`.
