@@ -1,0 +1,130 @@
+{
+  "analysis_version": "dq5-analysis-1.0.3",
+  "best_full": "m1",
+  "best_overall": "dose",
+  "configuration": {
+    "H": 1000,
+    "L": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "combined_control_model": "dose_mode",
+    "fires_calibration": {
+      "distribution": "Binomial(n=200,p_survival=exp(-exp(eta)))",
+      "eta": "-1.35-0.85*(L/0.3)-0.70*(v/0.008)^2",
+      "seed_rule": "20261127+seed*1009+L_index*101+v_index"
+    },
+    "folds": 12,
+    "gradient_tolerance": 0.0001,
+    "heldout_weighted_logloss_denominator": "sum n once per held-out cell across folds, independent of model count",
+    "likelihood": "binomial",
+    "line_search_roundoff_ulps": 8,
+    "link": "cloglog",
+    "max_iterations": 100,
+    "models": [
+      "m1",
+      "m2",
+      "m3",
+      "dose"
+    ],
+    "n": 200,
+    "no_unseeded_random": true,
+    "offset": "log(n)",
+    "optimizer": "Newton-Raphson with Armijo line search",
+    "seeds": [
+      4209,
+      4210,
+      4211,
+      4212,
+      4213,
+      4214,
+      4215,
+      4216,
+      4217,
+      4218,
+      4219,
+      4220
+    ],
+    "silent_shuffle_rule": "cyclic shift (seed-4209)%5 within each L block",
+    "step_tolerance": 1e-09,
+    "train_test_unit": "seed",
+    "v": [
+      0.001,
+      0.002,
+      0.004,
+      0.008,
+      0.016
+    ]
+  },
+  "control_details": {
+    "fires_best_full": "m2",
+    "fires_fold_wins": {
+      "m2": 12
+    },
+    "sham_DeltaAICc_dose": -5.60923189130699,
+    "sham_outcome": "insensitive_by_construction",
+    "silent_fold_wins": {
+      "dose": 12
+    },
+    "silent_stable_winner": true,
+    "specific_constant_DeltaAICc_dose": -4.377910928593337,
+    "specific_mode_AICc_margin_dose_minus_dose_mode": -2.020033081615111
+  },
+  "controls": {
+    "fires": true,
+    "sham": true,
+    "silent": false,
+    "specific": false
+  },
+  "decision_rule": {
+    "insensitive": "DeltaAICc_dose<=-4 OR best full model wins fewer than 3/12 folds",
+    "other": "inconclusive",
+    "passed_m2": "m2 beats every full alternative and dose-only by >=4 AICc and wins >=9/12 folds",
+    "refuted_quadratic": "m1 or m3 meets the same stable-win rule"
+  },
+  "fold_wins": {
+    "dose": 12
+  },
+  "heldout_weighted_logloss": {
+    "dose": 35.9116442261923,
+    "m1": 35.9138607228754,
+    "m2": 35.91452580392273,
+    "m3": 35.91474364780308
+  },
+  "inputs": {
+    "constant": {
+      "path": "/root/dq5-run-m1/results/experiments/EXP-2026-4109/raw/constant.csv",
+      "rows": 300,
+      "sha256": "2c853e47d70e5442f671a0751952a34cfca9aeb014f2b43d32fe698cc1594cd5"
+    },
+    "ramp": {
+      "path": "/root/dq5-run-m1/results/experiments/EXP-2026-4109/raw/ramp.csv",
+      "rows": 300,
+      "sha256": "af2551d123e32c70121ed4c869e219fd40f1fca6f0740c546b3cc87d93c39562"
+    },
+    "sham": {
+      "path": "/root/dq5-run-m1/results/experiments/EXP-2026-4109/raw/sham.csv",
+      "rows": 300,
+      "sha256": "186c4d641502c818c09fb313b79bacae1ec7eb21d831ed09c71c6e1611e99885"
+    }
+  },
+  "instrument_controls": {
+    "fires": true,
+    "silent": false
+  },
+  "limitations": [
+    "Скорость задаёт время набора той же конечной нагрузки; перенос на другие определения темпа не проверяется.",
+    "q0 варьируется для градуированного исхода и не является независимой биологической осью.",
+    "Synthetic fires calibration проверяет анализатор, но не является научным доказательством.",
+    "Cloglog GLM fitted без внешних библиотек; сходимость и градиенты сохраняются в fits.csv."
+  ],
+  "primary_endpoint": "DeltaAICc_dose",
+  "primary_value": -3.370575050532352,
+  "reported_scientific_classification": "insensitive_by_construction",
+  "scientific_outcome": "void",
+  "task": "EXP-2026-4102",
+  "validity": "void"
+}

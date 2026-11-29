@@ -1,0 +1,6 @@
+{
+  "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+  "lean": "Lean (version 4.36.0-rc2, x86_64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "python": "Python 3.14.4",
+  "rust": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+}

@@ -1,0 +1,21 @@
+{
+  "attempt_id": "EXP-2026-4109-a1",
+  "ended_utc": "2026-11-29T16:42:43Z",
+  "final_heartbeat": {
+    "finished_utc": "2026-11-29T16:42:44Z",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"expires_at\": \"2026-11-29T18:12:09Z\", \"messages\": {\"awaiting_ack\": 0, \"unread\": 13}, \"ok\": true}"
+  },
+  "heartbeat_count": 1,
+  "heartbeat_failure": null,
+  "heartbeat_interval_seconds": 60,
+  "lease_epoch": 1,
+  "lease_id": "LEASE-7178e083b018",
+  "runner_status": 1,
+  "scientific_evidence": "only analysis/summary.json determines the outcome",
+  "started_utc": "2026-11-29T16:42:09Z",
+  "task": "EXP-2026-4109",
+  "task_version_sha256": "ecf0333d4a6a79e2736cdb799146f90e02734c988feb03f24e9e58f2396116e3",
+  "version": 1
+}

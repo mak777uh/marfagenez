@@ -1,0 +1,6 @@
+Linux DESKTOP-PE9BOJ5 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux
+rustc 1.85.0 (4d91de4e4 2025-02-17)
+cargo 1.85.0 (d73d2caf9 2024-12-31)
+Python 3.14.4
+0060e29538f49274e529888cd3c805620638228e66f83dccc1a37907d04b631a  /root/dq5-run-m1/base/core/target/release/exp_dq5
+c41efa19158db4e0f4705da451ed75dfac42d3e9c4427893f3125215ea680824  /root/dq5-run-m1/tools/dq5_analyze.py

@@ -1,0 +1,174 @@
+{
+ "task_id": "EXP-2026-4109",
+ "version": 1,
+ "task_version_sha256": "ecf0333d4a6a79e2736cdb799146f90e02734c988feb03f24e9e58f2396116e3",
+ "base_commit": "12b08699",
+ "budget": {
+  "cpu_seconds": 5400,
+  "disk_bytes": 134217728,
+  "network_allowlist": [],
+  "ram_bytes": 536870912
+ },
+ "change_reason": "Преемник EXP-2026-4102 v3: задача 4102 в manual_review (max_attempts=1 исчерпан needs_work DEC-40b513bc по version-fence; выхода из manual_review средствами CP нет). Постановка D-Q5 не меняется. Base обновлён. Harness-adapter exper учтён (MSG-EXPER-4102-V3-HARNESS-CORRECTION-20261129-01): exact-base exp_dq5.rs печатает 9 колонок (dose=дискретная сумма, continuous_dose=замороженный аналитический интеграл); runner принимает 9 колонок, analyzer dq5-analysis-1.0.3 (c41efa19) остаётся побайтово неизменным (analysis dose из continuous_dose), actual-dose equality gates ramp/constant/sham. Wrapper перепинить на эту версию.",
+ "created_at": "2026-11-29T14:27:55Z",
+ "created_by": "main",
+ "department": "experiments",
+ "dependencies": [],
+ "id": "EXP-2026-4109",
+ "lease": {
+  "heartbeat_seconds": 60,
+  "max_attempts": 1,
+  "max_lease_seconds": 5400,
+  "ttl_seconds": 5400
+ },
+ "network_profile": "none",
+ "published_at": "2026-11-29T14:27:55Z",
+ "published_by": "main",
+ "schema": "task/v1",
+ "spec": {
+  "analysis_plan": "Для каждого cell×seed сохраняются successes и n=200. Подгонка биномиальных GLM с cloglog link и offset log(n); AICc, абсолютный held-out weighted log loss и seed-wise winners. Интеграл D — аналитический offset, не оценённый по данным. Подбор сетки, link или horizon по confirmatory данным запрещён.",
+  "axes": [
+   {
+    "name": "L",
+    "values": [
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5
+    ]
+   },
+   {
+    "name": "v",
+    "values": [
+     0.001,
+     0.002,
+     0.004,
+     0.008,
+     0.016
+    ]
+   }
+  ],
+  "controls": {
+   "fires": "Синтетическая калибровка с известным cloglog-моделью и m=2 при том же числе точек и n: анализ обязан восстановить m=2. Неспособность означает неисправность прибора, а не научный результат.",
+   "sham": "Повторить анализ на данных с одинаковым q0 во всех организмах ячейки; вывод о степени не должен зависеть от дисперсии начального состояния.",
+   "silent": "Перемешать метки v внутри блоков L и повторить подгонку; устойчивый winner не должен возникать.",
+   "specific": "Сравнить ramp с постоянной Lbar при одинаковом integral(D dt). Поскольку смертность линейна по D, dose-only должна объяснить оба режима; это прямой тест отсутствия независимой скоростной оси в текущем генераторе."
+  },
+  "expected_effect": "Ожидается, что dose-only модель не уступит лучшей полной: DeltaAICc=AICc(dose-only)-AICc(best full) будет не больше -4 либо разрыв будет меньше 4 при нестабильном winner. Это означает, что текущая модель не идентифицирует независимый показатель скорости. Квадратичная m=2 будет признана устойчивой только при DeltaAICc(full versus alternatives)>=4, победе над dose-only и согласии не менее 9 из 12 held-out seed folds; иначе результат — refuted_quadratic или insensitive_by_construction.",
+  "falsification": "Неидентифицируемость опровергнута, если полная модель устойчиво превосходит dose-only и m=2 выигрывает по заранее заданному правилу. Устойчивая победа m=1 или m=3 опровергает квадратичную гипотезу. Если полные модели не разделяются, показатель m не измерен.",
+  "hypothesis": "При фиксированной конечной нагрузке L и разной скорости её нарастания v градуированный исход содержит информацию о показателе m в члене v^m. Квадратичная форма m=2 будет лучше линейной и кубической с равным числом параметров и сохранит преимущество на held-out seeds.",
+  "kg_refs": [
+   "I-039",
+   "I-040",
+   "I-049",
+   "I-050",
+   "I-055",
+   "DIP31-0005",
+   "DIP34-0002",
+   "DIP34-0005",
+   "B16-01-0001",
+   "B16-01-0003",
+   "C-005"
+  ],
+  "limitations": [
+   "Скорость здесь задаёт время набора одной и той же нагрузки; результат не переносится на другие определения темпа.",
+   "q0 варьируется, чтобы получить градуированный исход; это источник шума, а не независимая биологическая ось.",
+   "Если данные зависят только от интеграла нагрузки, двухосевая формула не поддержана — это полноценный отрицательный результат.",
+   "Новый driver отсутствует в core; без main-owned реализации задача не готова к публикации."
+  ],
+  "mode": "experiment",
+  "no_unseeded_random": true,
+  "parameters": {
+   "H": 1000,
+   "L_values": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "decision_rule": "Insensitive_by_construction: dose-only выигрывает с DeltaAICc_dose<=-4 ИЛИ лучшая полная модель не стабильна в >=3 folds. Устойчивая m=2: ее AICc не больше AICc каждой из двух других степеней и dose-only минимум на 4, winner совпадает в >=9/12 folds. Иные случаи классифицируются отдельно, без выбора лучшей ячейки.",
+   "dose_matched_constant": "Если L<=v*H: dose=L*H-L^2/(2*v); иначе dose=v*H^2/2. В обоих случаях Lbar=dose/H и constant имеет тот же integral(D dt)=dose.",
+   "floor": 0.0002,
+   "lambda": 0.001,
+   "likelihood": "биномиальный successes~Binomial(n=200, p); cloglog link; offset log(n); AICc считается по этой likelihood, а не по нормальной аппроксимации p",
+   "organisms_per_cell_per_seed": 200,
+   "p": 2,
+   "primary_endpoint": "DeltaAICc_dose = AICc(dose-only)-min(AICc(m=1),AICc(m=2),AICc(m=3)); secondary — held-out weighted log loss",
+   "q0_range": [
+    0.45,
+    0.55
+   ],
+   "rate": 0.01,
+   "seed_roles": {
+    "confirmatory": "4209-4220: единственная выборка для научного вывода",
+    "development": "4201-4204: только unit/calibration проверки",
+    "pilot": "4205-4208: проверка невырожденности и работы анализа; параметры не подгоняются"
+   },
+   "train_test_unit": "один seed целиком: 11 seeds train, 1 seed test; 12 leave-one-seed-out folds; log loss взвешен по n",
+   "v_values": [
+    0.001,
+    0.002,
+    0.004,
+    0.008,
+    0.016
+   ]
+  },
+  "prior_results": [
+   "I-039: двухосевая форма собрана из литературы, но не проверена на совместных данных",
+   "I-049/I-050: на трёх градуированных точках формы 1/2/3 неразличимы; нужно пять и более скоростей",
+   "FINDING-316: sqrt-масштаб универсален и не является собственным результатом; связь с m=2 остаётся гипотезой",
+   "Аудит trace.rs: --damage/--damage0 и within-run ramp отсутствуют; rate в aging_mortality входит линейно",
+   "SUB-EXP-2026-4102-1 (needs_work, DEC-40b513bc): v2-бандл побайтово воспроизведён из blob-store 91/91; честный void insensitive_by_construction; version-fence (сабмит v2, задача v3) закрыл accepted формально.",
+   "HARNESS-ADAPTER: runner 977eb053114acdc4bf91be823d0ee56b2537d12d92b068a9150d15f4f3a915fc (9 колонок), wrapper 2393958d02a38237da966899af25158adaeb2299e2420fff5078442e4d32e5d9 (перепинить на 4109 v1), analyzer frozen c41efa19; PRE-RUN-HARNESS-CORRECTION.md exper-20261129/EXP-2026-4102-v3."
+  ],
+  "publication_prerequisites": [
+   "Main должен реализовать standalone ramp driver; trace.rs нельзя считать уже готовым.",
+   "Зарегистрировать experiments-v1 1.0.0 или заменить профиль.",
+   "Обновить base_commit и заполнить публикационные поля."
+  ],
+  "reproduce": "Сохранить все L×v×seed исходы, q0, времена смерти, конфигурацию, seed-реестр, AICc-таблицы и held-out предсказания. Запуск только после публикации и разрешения main.",
+  "seeds": [
+   4201,
+   4202,
+   4203,
+   4204,
+   4205,
+   4206,
+   4207,
+   4208,
+   4209,
+   4210,
+   4211,
+   4212,
+   4213,
+   4214,
+   4215,
+   4216,
+   4217,
+   4218,
+   4219,
+   4220
+  ],
+  "target_setup": "Standalone ramp driver с аддитивным повреждением D(t)=min(L,v*t), q0~Uniform(0.45,0.55), mortality=floor+rate*q^p+lambda*D(t), horizon H=1000. В каждой ячейке L×v оценивается p_survival на H. Этот генератор намеренно НЕ содержит механизма, в котором скорость действует независимо от интеграла D; поэтому эксперимент проверяет идентифицируемость, а не пытается доказать заранее выбранную степень. Кандидаты: cloglog(p)=b0-bL*L-bv*v^m, m=1,2,3. Контрольная dose-only модель: cloglog(p)=c0-cD*integral(D(t)dt). Для ramp и постоянной нагрузки Lbar площадь под D заранее вычисляется аналитически: если L<=v*H, ramp dose=L*H-L^2/(2*v); иначе ramp dose=v*H^2/2; constant Lbar=dose/H."
+ },
+ "tags": [
+  "D-Q5",
+  "I-039",
+  "I-049",
+  "rate-exponent",
+  "graduated-outcome"
+ ],
+ "title": "D-Q5: показатель скорости в двухосевом пороге на градуированном исходе (v3-closeout)",
+ "validators": [
+  {
+   "profile": "experiments-v1",
+   "version": "1.0.0"
+  }
+ ],
+ "write_scope": [
+  "results/experiments/EXP-2026-4109/**",
+  "docs/FINDING-EXP-2026-4109.md"
+ ]
+}

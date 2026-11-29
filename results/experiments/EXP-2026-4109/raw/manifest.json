@@ -1,0 +1,75 @@
+{
+  "commands": [
+    [
+      "--phase",
+      "confirmatory",
+      "--mode",
+      "ramp",
+      "--details"
+    ],
+    [
+      "--phase",
+      "confirmatory",
+      "--mode",
+      "constant",
+      "--details"
+    ],
+    [
+      "--phase",
+      "confirmatory",
+      "--mode",
+      "ramp",
+      "--sham",
+      "--details"
+    ]
+  ],
+  "disk_budget_bytes": 134217728,
+  "dose_semantics": {
+    "actual_discrete_dose": "driver sum over t=1..H; retained for audit and equal-dose mode control",
+    "adapter_reason": "v3 base driver emits actual discrete dose in dose and analytic reference in continuous_dose; frozen analyzer 1.0.3 requires analytic dose",
+    "analysis_dose": "preregistered continuous analytic integral from driver continuous_dose"
+  },
+  "driver": {
+    "path": "/root/dq5-run-m1/base/core/target/release/exp_dq5",
+    "sha256": "0060e29538f49274e529888cd3c805620638228e66f83dccc1a37907d04b631a"
+  },
+  "files": {
+    "raw/constant-combined.csv": {
+      "bytes": 4172725,
+      "sha256": "266c5a2137d8fa480fec586d2ef0176c3ac6c597239f721e85f1f7954af49aef"
+    },
+    "raw/constant-details.csv": {
+      "bytes": 3735168,
+      "sha256": "dd074d8e5b12b42cb3b1234fbe6ca9ac97c794e32a3a7eba0dfba9bdcabb1591"
+    },
+    "raw/constant.csv": {
+      "bytes": 17613,
+      "sha256": "2c853e47d70e5442f671a0751952a34cfca9aeb014f2b43d32fe698cc1594cd5"
+    },
+    "raw/ramp-combined.csv": {
+      "bytes": 3932665,
+      "sha256": "134ae0747930b83562555b519ea398d5f19e856b5ad66ee128b205eccf31f3af"
+    },
+    "raw/ramp-details.csv": {
+      "bytes": 3496284,
+      "sha256": "e989d80799d1286ddc52f07515427ceae3049902249ab87674f8a143c4332ae7"
+    },
+    "raw/ramp.csv": {
+      "bytes": 16437,
+      "sha256": "af2551d123e32c70121ed4c869e219fd40f1fca6f0740c546b3cc87d93c39562"
+    },
+    "raw/sham-combined.csv": {
+      "bytes": 2966772,
+      "sha256": "219ddfbe5571fb42c6df22d827c487876adace15afaa313358f5027a92d8a0fe"
+    },
+    "raw/sham-details.csv": {
+      "bytes": 2530775,
+      "sha256": "8429635e0fe4ac4af45464cfc98aeee288d972ac903de9ffc1f532249906bb0c"
+    },
+    "raw/sham.csv": {
+      "bytes": 16053,
+      "sha256": "186c4d641502c818c09fb313b79bacae1ec7eb21d831ed09c71c6e1611e99885"
+    }
+  },
+  "raw_total_bytes": 20889669
+}

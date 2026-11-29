@@ -12125,3 +12125,7 @@ missing.
 
   Предыдущий коммит ветки: `fd28ac75`.
 
+- **861cu:** интеграция SUB-EXP-2026-4109-1 (D-Q5 closeout, честный void, accepted DEC-fbe3419e96a142a8, INT-cd94b4a43efd4ba3): 37 файлов в results/experiments/EXP-2026-4109/ (raw 9 CSV, analysis 4, harness 9 c sha-верификацией, claim/lease-run/heartbeat, environment/toolchain, design.md, prior-work-search.md, driver-source.rs, task-version.json, submission/validation-response) + docs/FINDING-EXP-2026-4109.md; NOT-CLAIMED.md FINDING 370->371. Итог D-Q5: insensitive_by_construction (DeltaAICc_dose=-3.3706, fold wins dose 12/12, полные модели 0/12), validity=void по инструментальному silent-гейту замороженного анализатора (fires=true), научные контроли specific=false/sham=true; runner 977eb053 (9 колонок), analyzer c41efa19 frozen, wrapper 2393958d перепинен на 4109 v1 (aa32ecf9). Независимый репро: binary 0060e295, все raw/analysis побайтово. main-exec (exper простаивал с 10:27Z, claim LEASE-7178e083b018, §15 до прогона).
+
+  Предыдущий коммит ветки: `8bf8211b`.
+
