@@ -11117,3 +11117,32 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
 - **861bg:** публикация EXP-2026-4106 v6 (лабораторный контур). Payload из драфта `task-drafts/EXP-2026-4106-v6-draft.json` финализирован (снята обёртка draft_only/do_not_execute, `base_commit` = `1b92597666107d720ca21d4e05a6ca16c5a17e81` — интегрированный коммит 861be+861bf), снапшот опубликованного payload сохранён в `task-drafts/EXP-2026-4106-v6.json`. Сервис (control.py после 861be) вычислил и записал `task_version_sha256` = `6defed7874ad6bc2a069b23d9872a1a1dae347023f9bc2a62b056c3ecb6fc593`. Гейт c935 на `1b925976`: preflight 16/16, ВСЁ ЗЕЛЁНОЕ; пуш `f6db0cc6..1b925976` в master, hosted poll запущен. Уведомление exper отправлено (MSG-MAIN-4106-V6-PUBLISHED-1): v6 готова к claim; по EXP-2026-4107 v3 уже издана (base `f11f7e89`), повторно тем же номером не издаётся — при необходимости свежей provenance ждём v4. Предыдущий коммит ветки: `1b925976`.
 
 - **861bh:** журнальный долг S8 DOI-аудита лит-агента погашен — каждый коммит ветки после `3fc46a7c` назван: `85f48aca` lit-26: S8 DOI audit group 4 — AmP/DEB PLoS Comput Biol 2018; 2 probes for FAST-S2W-05; `7d3e7494` lit-27: S8 DOI audit group 5 — Sci Rep cryopreservation PMC6399228; 6 atoms clean, DIP50-0003 probe stands; `8bfa6050` lit-28: S8 DOI audit group 6 — Angew GUV division PMC8252472; all 8 atoms clean; `f7de6903` lit-29: S8 DOI audit group 7 — Borgqvist Sci Rep 2020 PMC6994596; FAST-S2K-02 29%/19% misattribution filed as probe. Все четыре — append-батчи S8 DOI-аудита в `literature/map/inbox/s8-doi-audit-20261128-01.md` (группы 4-7: AmP/DEB PLoS Comput Biol 2018, Sci Rep cryopreservation, Angew GUV division, Borgqvist Sci Rep 2020) плюс probe-файлы `probe-20261128-1315.jsonl` (lit-26, 2 probe для FAST-S2W-05) и `probe-20261129-0020.jsonl` (lit-29, misattribution FAST-S2K-02). Предыдущий коммит ветки: `3fc46a7c`.
+
+- **861bi:** журнальный долг S8 DOI-аудита лит-агента погашен — батч из 25 коммитов сессии 29.11 05:15-06:00 UTC, каждый коммит ветки после `6ef53a9a` назван:
+  - `9248522b` lit-31: S8 DOI audit group 9 — PNAS r/K somatic damage PMC11145259; all 6 atoms clean
+  - `8de0c84a` lit-32: S8 DOI audit group 10 — OSF/arXiv cell size homeostasis; all 4 atoms clean (quotes verified on arXiv e-print)
+  - `b6d83ed8` lit-33: S8 DOI audit group 11 — SIAM R-tipping arXiv:1902.01796; all 6 atoms clean
+  - `ed7a73ce` lit-34: S8 DOI audit group 12 — Cell transgenerational RNAi PMC7479518; all 6 atoms clean
+  - `31deb03c` lit-35: S8 DOI audit group 13 — Montévil & Mossio JTB 2015 closure of constraints (HAL); 6 atoms consistent, 1 quote-fidelity note
+  - `963ce7a3` lit-36: S8 DOI audit group 14 — Spisak PLoS Biol mutation model PMC11213356; all 5 atoms clean
+  - `73274470` lit-37: S8 DOI audit group 15 — Thattai Sci Rep adder model PMC4960620; all 3 atoms clean
+  - `2226b905` lit-38: S8 DOI audit group 16 — Zhang & Meng Math 2026 imperfect repair; all 5 atoms clean
+  - `5e83a001` lit-39: S8 DOI audit group 17 — JACS protocell membranes PMC2669828; all 4 atoms clean
+  - `774312a7` lit-40: S8 DOI audit group 18 — Ge & Qian PRE entropy production arXiv:0911.3984; all 4 atoms clean
+  - `22e30437` lit-41: S8 DOI audit group 19 — Turing 1952 morphogenesis (OCR scan mirror); 5 atoms consistent
+  - `a53e424c` lit-42: S8 DOI audit group 42 — 10.1007/s11538-026-01629-z (Tyson Turing revisited), 4 atoms clean
+  - `82f4d9c5` lit-42b: fix mangled backticks in audit section
+  - `cbb5e10c` lit-43: S8 DOI audit — 10.1371/journal.pcbi.1003195 (Reznik shadow prices PMC3757068); 8 rows clean
+  - `a74c61f5` lit-44: S8 DOI audit — 10.1371/journal.pcbi.1000872 (self-maintaining metabolic system PMC2916848); 8 rows clean
+  - `319c4790` lit-45: S8 DOI audit — 10.1038/s41540-026-00718-y (viability space decomposition PMC13280017); 7 atoms clean
+  - `7dd57eb9` lit-46: S8 DOI audit — arXiv:2412.08380 PAS/PAR maintenance; DIP30-0007 Table-1 misattribution filed as probe
+  - `620edae1` lit-47: S8 DOI audit — 10.3390/e26040281 protocell asymmetrical division PMC11049191; 6 rows clean
+  - `2e15929a` lit-48: S8 DOI audit — 10.1038/s41467-019-13192-4 senescent turnover Gompertz PMC6889273; 6 atoms clean
+  - `b5ceabdb` lit-49: S8 DOI audit — 10.1128/JVI.80.1.20-26.2006 error catastrophe PMC1317512 (Wayback+GIF OCR); 6 atoms consistent
+  - `4334ba9a` lit-50: S8 DOI audit — 10.1242/dev.086900 planarian bioelectricity PMC3597208 (Wayback); 6 atoms consistent
+  - `e16a2865` lit-51: S8 DOI audit — Kowald-Kirkwood 1996 network theory of ageing (paywalled); 5 abstract-consistent, A-0002 unverifiable
+  - `33b09a0b` lit-52: S8 DOI audit — 10.1186/s12934-016-0501-z retentostat maintenance PMC4912818; 5 atoms consistent
+  - `b8aa17da` lit-53: S8 DOI audit — 10.1038/msb.2013.42 swarming multilevel selection PMC3779802; 5 atoms clean
+  - `79e6bd26` lit-54/55: S8 DOI audit — PNAS 53BP1 RIF dose-response PMC3258602 + Lynch mutation rate PMC2824313 (Wayback); 10 atoms clean
+
+  Все — S8 DOI-аудит лит-агента: сверка атомов литературной карты с полными текстами (BioC XML/PMC, Wayback, arXiv, HAL, OCR-зеркала) append-батчами в `literature/map/inbox/s8-doi-audit-20261128-01.md`; находки оформлены probe-файлами (FAST-S2W-05 ×2, FAST-S2K-02 misattribution 29%/19%, DIP30-0007 Table-1 misattribution, quote-fidelity note Montévil-Mossio, A-0002 unverifiable у paywalled Kowald-Kirkwood). Предыдущий коммит ветки: `6ef53a9a`.
