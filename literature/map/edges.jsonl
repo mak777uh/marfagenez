@@ -1158,3 +1158,6 @@
 {"from": "GAP7-03-0001", "to": "GAP4-01-0001", "type": "refines", "note": "ATP trait accounting is the evolutionary counterpart of the energy-proteome unified currency"}
 {"from": "GAP7-03-0002", "to": "GAP3-03-0001", "type": "refines", "note": "trait costs up to 40% of budget calibrate the magnitude of stock/boundary prices"}
 {"from": "GAP7-03-0003", "to": "GAP7-03-0001", "type": "supports", "note": "net-fitness/drift threshold is how trait costs translate to evolutionary fate"}
+{"from": "GAP8-01-0001", "to": "GAP5-02-0001", "type": "supports", "note": "GSR lowering mS is the yeast analog of ppGpp reallocating toward stress proteome"}
+{"from": "GAP8-01-0002", "to": "GAP4-03-0001", "type": "refines", "note": "maintenance share gamma/(vm*c) has the same hyperbolic mu-dependence measured here (27%->5%)"}
+{"from": "GAP8-01-0001", "to": "GAP6-04-0002", "type": "supports", "note": "stress response as energy-saving investment mirrors LET-607 rebalancing logic"}
