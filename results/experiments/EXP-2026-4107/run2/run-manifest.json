@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "exp_b_unit",
+    "--seeds",
+    "1",
+    "--seed-base",
+    "5401",
+    "--steps-out",
+    "run2/steps.csv"
+  ],
+  "directory": "run2",
+  "driver_schedule_line": "schedule: t*=5;t**=10;t***=15;m=3;k=2;r0=R0/2",
+  "driver_sensitivity_line": "sensitivity: r0=0.05 need=0.01125 kD=0.3 need=0.057564627324851125",
+  "raw_csv": {
+    "bytes": 3737,
+    "path": "run2/raw.csv",
+    "rows": 12,
+    "sha256": "80f27cfeebbe461a166ce37def1b06023f8cab166ceb30eb74b9de0033febc55"
+  },
+  "returncode": 0,
+  "stderr": {
+    "bytes": 178,
+    "path": "run2/driver.stderr.log",
+    "rows": 2,
+    "sha256": "a24e375fb50fc6e395f723ebc3ba7df19fef507f5acab24d8ae8a6bebbb2410b"
+  },
+  "stdout_sha256": "80f27cfeebbe461a166ce37def1b06023f8cab166ceb30eb74b9de0033febc55",
+  "steps_csv": {
+    "bytes": 145889,
+    "path": "run2/steps.csv",
+    "rows": 480,
+    "sha256": "9b63d798f8cb692217302a67b7d273350711871f07d852e19e51b5bd3f4298df"
+  },
+  "task": "EXP-2026-4107"
+}

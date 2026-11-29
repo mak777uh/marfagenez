@@ -1,0 +1,2 @@
+{"finished_utc": "2026-11-29T08:29:39Z", "returncode": 0, "started_utc": "2026-11-29T08:29:39Z", "stderr": "", "stdout": "{\"expires_at\": \"2026-11-29T10:28:56Z\", \"messages\": {\"awaiting_ack\": 0, \"unread\": 0}, \"ok\": true}"}
+{"final": true, "finished_utc": "2026-11-29T08:29:39Z", "returncode": 0, "stderr": "", "stdout": "{\"expires_at\": \"2026-11-29T10:28:56Z\", \"messages\": {\"awaiting_ack\": 0, \"unread\": 0}, \"ok\": true}"}

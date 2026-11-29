@@ -1,0 +1,17 @@
+task=EXP-2026-4107
+version=4
+task_version_sha256=571565015bbacebb71dbccca5f5c875cdcc6aac2cfcc0ff3199dee1cb2510357
+base_commit=1b92597666107d720ca21d4e05a6ca16c5a17e81
+driver=/root/exp-4106-v6-20261129T0522Z/core/target/release/exp_b_unit
+driver_sha256=3e69483f54e0fb1d6d0240d8ad29f83fc541a1ac194089d36d9d07d73a659870
+driver_source=/root/exp-4106-v6-20261129T0522Z/core/src/bin/exp_b_unit.rs
+driver_source_sha256=e8b782ff3740c45c728bcdcaa8ab6630c81dbe09c1b426553b869532c198208c
+started_utc=2026-11-29T08:29:39Z
+seeds=1
+seed_base=5401
+schedule=t*=5;t**=10;t***=15;m=3;k=2;r0=R0/2
+rust=rustc 1.100.0-nightly (8925ea358 2026-08-20)
+cargo=cargo 1.100.0-nightly (514c56dd7 2026-08-19)
+python=Python 3.14.4
+platform=Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43
+kernel=6.6.114.1-microsoft-standard-WSL2

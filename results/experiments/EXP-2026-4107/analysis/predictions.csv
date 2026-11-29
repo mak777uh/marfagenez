@@ -1,0 +1,8 @@
+prediction,kind,holds
+P1_a_control_equals_b1_trajectory,scientific,1
+P2_a_b2_cost_equals_b2_trajectory,scientific,1
+P2c_a_b3_cost_equals_ghost_trajectory,scientific,1
+P2b_b2_equals_b1_recovery,scientific,1
+P3_b3_freezes_at_ko2,scientific,1
+P4_rescue_resumes_and_orders,scientific,1
+P5_d_ladder_abs_monotone,scientific,1

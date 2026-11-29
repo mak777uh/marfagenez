@@ -1,0 +1,3 @@
+schedule: t*=5;t**=10;t***=15;m=3;k=2;r0=R0/2
+sensitivity: r0=0.05 need=0.01125 kD=0.3 need=0.057564627324851125
+steps written: /root/exp-4107-v4-20261129T082939Z/run1/steps.csv

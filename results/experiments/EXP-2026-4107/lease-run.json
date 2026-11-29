@@ -1,0 +1,24 @@
+{
+  "attempt_id": "EXP-2026-4107-a1",
+  "base_commit": "1b92597666107d720ca21d4e05a6ca16c5a17e81",
+  "ended_utc": "2026-11-29T08:29:39Z",
+  "final_heartbeat": {
+    "finished_utc": "2026-11-29T08:29:39Z",
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\"expires_at\": \"2026-11-29T10:28:56Z\", \"messages\": {\"awaiting_ack\": 0, \"unread\": 0}, \"ok\": true}"
+  },
+  "heartbeat_count": 1,
+  "heartbeat_failure": null,
+  "heartbeat_interval_seconds": 60,
+  "lease_epoch": 1,
+  "lease_id": "LEASE-ac25fe6369e0",
+  "runner_status": 0,
+  "scientific_evidence": "only analysis/summary.json determines the scientific outcome",
+  "started_utc": "2026-11-29T08:29:39Z",
+  "task": "EXP-2026-4107",
+  "task_id": "EXP-2026-4107",
+  "task_version": 4,
+  "task_version_sha256": "571565015bbacebb71dbccca5f5c875cdcc6aac2cfcc0ff3199dee1cb2510357",
+  "version": 4
+}
