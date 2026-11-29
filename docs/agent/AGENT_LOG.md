@@ -11548,3 +11548,15 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   LIT-ITI-SCAN.md §lit-113.
 
   Предыдущий коммит ветки: `0206cc65`.
+
+
+- **lit-114:** P5/L-017 — colony-level ITI исправлен: lit-113 читал
+  memory_cell/memory_level (remembered position/static richness),
+  не позицию/состояние. Патч теперь по `cell` + mean energy.
+  Сгенерированы длинные sighted-трассы (1000 кадров, dense/sparse,
+  results/colony-iti/). Патчи самопредсказуемы (exc=1.00) но
+  A*~0.1 бит против ~1.2 у организма — индивидуальность затухает
+  с агрегацией; колониальная индивидуальность НЕ подтверждена.
+  LIT-ITI-SCAN.md §lit-114.
+
+  Предыдущий коммит ветки: `ac92be8b`.

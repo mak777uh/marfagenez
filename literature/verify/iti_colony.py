@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Colony-level ITI (L-017 extension): does a spatial PATCH of the field
 # have individuality beyond its members? Cell traces: sighted policy,
-# field positions = memory_cell (0..F-1), state var = memory_level.
+# field positions = `cell` (current position, 0..F-1), state var =
+# mean memory_level of occupants. (lit-113 used memory_cell = remembered
+# position; corrected here per trace.rs schema.)
 # Variants:
 #   patchW : window of W consecutive positions; S = W-bit joint of
 #            per-position mean memory_level (bin, empty pos -> 0 bit);
@@ -24,18 +26,25 @@ def load(path):
     for f in frames:
         pos_ml = {}
         pos_n = {}
+        pos_en = {}
+        pos_dn = {}
+        pos_damage = {}
         alive = 0
         tot = 0
         for s in f["samples"]:
             if not s.get("alive", True):
                 continue
             alive += 1
-            mc = s.get("memory_cell")
+            mc = s.get("cell")
             if isinstance(mc, int) and 0 <= mc < F:
                 pos_ml[mc] = pos_ml.get(mc, 0.0) + s.get("memory_level", 0.0)
+                pos_en[mc] = pos_en.get(mc, 0.0) + s.get("energy", 0.0)
+                pos_damage[mc] = pos_damage.get(mc, 0.0) + s.get("damage", 0.0)
                 pos_n[mc] = pos_n.get(mc, 0) + 1
         mean_ml = {p: pos_ml[p] / pos_n[p] for p in pos_ml}
-        per_step.append((f["step"], f.get("field", []), mean_ml, alive, len(f["samples"])))
+        mean_en = {p: pos_en[p] / pos_n[p] for p in pos_en}
+        mean_dmg = {p: pos_damage[p] / pos_n[p] for p in pos_damage}
+        per_step.append((f["step"], f.get("field", []), mean_ml, mean_en, mean_dmg, alive, len(f["samples"])))
     return F, per_step
 
 def mi(a, b, c=None):
@@ -78,10 +87,10 @@ def patch_series(F, steps, w, W):
     for j in range(W):
         p = (w + j) % F
         col = []
-        for _, fld, ml, alive, ns in steps:
+        for _, fld, ml, en, dmg, alive, ns in steps:
             col.append(ml.get(p, np.nan))
         cols.append(np.array(col, float))
-    for _, fld, ml, alive, ns in steps:
+    for _, fld, ml, en, dmg, alive, ns in steps:
         Es.append(np.mean([fld[(w + j) % F] for j in range(W)]) if fld else np.nan)
     Es = np.array(Es, float)
     ok = np.isfinite(np.array(cols)).all(axis=0) & np.isfinite(Es)
@@ -98,17 +107,15 @@ def scan_patch(path, W, rng):
         cols = []
         Es = []
         oksteps = []
-        for t, (st, fld, ml, alive, ns) in enumerate(steps):
+        for t, (st, fld, ml, en, dmg, alive, ns) in enumerate(steps):
             vals = []
-            good = True
             for j in range(W):
                 p = (w + j) % F
-                v = ml.get(p)
-                if v is None:
-                    good = False
-                    break
-                vals.append(v)
-            if good and fld:
+                v = en.get(p)
+                # empty position -> 0.0 (energy >= 0; occupied means
+                # are well above 0 in these regimes).
+                vals.append(0.0 if v is None else v)
+            if fld:
                 cols.append(vals)
                 Es.append(np.mean([fld[(w + j) % F] for j in range(W)]))
                 oksteps.append(t)
@@ -117,9 +124,10 @@ def scan_patch(path, W, rng):
         cols = np.array(cols).T  # W x T
         Es = np.array(Es, float)
         # binarize each position column across its own series
+        # constant columns are allowed: they contribute a fixed bit and
+        # only shrink the effective state space. Degeneracy is caught
+        # by the joint-S / E uniqueness checks below.
         bits = [binarize(cols[j]) for j in range(W)]
-        if any(b.std() == 0 for b in bits):
-            continue
         S = np.zeros(len(cols[0]), int)
         for j in range(W):
             S += bits[j] * (1 << j)
@@ -152,9 +160,9 @@ def scan_global(path, rng):
     ml_all = []
     alive_frac = []
     Es = []
-    for st, fld, ml, alive, ns in steps:
-        if ml:
-            ml_all.append(np.mean(list(ml.values())))
+    for st, fld, ml, en, dmg, alive, ns in steps:
+        if en:
+            ml_all.append(np.mean(list(en.values())))
         else:
             ml_all.append(np.nan)
         alive_frac.append(alive / max(1, ns))
