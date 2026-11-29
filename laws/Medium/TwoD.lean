@@ -8,8 +8,11 @@ import Medium.Convergence
   `B²/3`. The project's own medium is two-dimensional — cells on a `40×40` torus —
   and it reports a claim that can test the theory.
 
-  `CLAIMS.md` C-0007: *a boundary from the population's own shape gives a stable
-  disc — spread 8.48–8.56 for 400 000 steps.*
+  The project's own disc experiment, recorded under the old `CLAIMS.md`
+  numbering the registry has since outgrown (the ID no longer resolves;
+  the number survives here and in the git history of `docs/CLAIMS.md`):
+  *a boundary from the population's own shape gives a stable disc —
+  spread 8.48–8.56 for 400 000 steps.*
 
   Reading `check/form.py` resolves what looked like a contradiction. The boundary is
   **not** taken from the population's spread. Lines 17–22 take only the **centre**

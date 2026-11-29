@@ -11256,3 +11256,9 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   линия vs клон). Только docs/, kg не затронут (migrate: nodes 1204 без diff).
 
   Предыдущий коммит ветки: `38db62f3`.
+
+- **861bx:** журнал lit-88 + мост laws ↔ реестры в гейте — коммиты ветки после `d1cfce6e` названы:
+  - `38db62f3` lit-88: L-037 gap-check — damage+boundary budget intersection confirmed empty (пришёл между lit-87 и 861bw, назван здесь)
+  - этот коммит (861bx): checks/lean_refs.py (preflight: I-NNN из laws существуют в INSIGHTS.md, C-NNN — в kg claims/CLAIMS.md), run.sh (17 проверок), PROTOCOL.md; первый прогон поймал висячую ссылку `C-0007` в laws/Medium/TwoD.lean — заголовок исправлен (число 8.48–8.56 сохранено, старый ID снят)
+
+  Предыдущий коммит ветки: `d1cfce6e`.

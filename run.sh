@@ -607,6 +607,7 @@ run_preflight() {
   preflight_check litsearch_contract python3 checks/litsearch_contract.py
   preflight_check results_allowlist python3 checks/results_allowlist.py
   preflight_check hash_version python3 checks/hash_version.py
+  preflight_check lean_refs python3 checks/lean_refs.py
   preflight_check candidates_quarantine python3 checks/candidates_quarantine.py
   preflight_check guard_self_test python3 checks/guard_self_test.py
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
@@ -615,7 +616,7 @@ run_preflight() {
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
   fi
-  echo "PREFLIGHT_GREEN: 16 проверок"
+  echo "PREFLIGHT_GREEN: 17 проверок"
   return 0
 }
 
