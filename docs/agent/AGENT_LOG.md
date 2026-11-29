@@ -11721,3 +11721,21 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   Контрольный прогон — гейт c960.
 
   Предыдущий коммит ветки: `b302b286`.
+
+
+- **lit-126 (gap-fill, aging.damage_load):** 7 ячеек `GAP3-04-0001..0004`
+  (PNAS 2025 `10.1073/pnas.2422640122`, PMC11804706 — шаперонная
+  коллаборация Hsp90Ec/ClpB/DnaK) и `GAP3-05-0001..0003` (Nat Metab
+  2026 `10.1038/s42255-026-01566-0`, PMC13489956 — hypoxia rescue
+  HTRA2-/-). Закрыт пробел 'rescue->repair' на молекулярном уровне:
+  измерены failed->rescued конверсия (три-шаперонный конвейер,
+  стадийный порядок ClpB->Hsp90Ec, мультипликативная ATP-цена),
+  QC-fork disaggregate-vs-degrade, repair-induced sequestration
+  trap (избыток DnaK сам рождает failed stock), и environmental
+  rescue (hypoxia снимает протеотоксический триггер). Рёбра +9
+  (к FAST-S2U-03, DIP4-0002, FT-0004, GAP3-02/03/04/05).
+  map_ingest 7/7; kg-цепочка migrate+build+embeddings rc=0
+  (1204 узла, 913 рёбер — evidence-слой). Отчёты:
+  literature/dips/reports/gap3-pnas.md, gap3-natmetab.md.
+
+  Предыдущий коммит ветки: `1caec24d`.

@@ -1100,3 +1100,12 @@
 {"from": "GAP3-03-0002", "to": "GAP3-03-0001", "type": "refines", "note": "sequestration reduces effective volume fraction -> lowers measured price"}
 {"from": "GAP3-03-0003", "to": "GAP3-03-0001", "type": "analogous", "note": "enlargement compensation = dynamic capacity term missing from fixed-volume budget models"}
 {"from": "GAP3-03-0004", "to": "GAP3-03-0001", "type": "derives", "note": "sqrt-scaling explains why volumetric price grows sublinearly in failed-stock count"}
+{"from": "GAP3-04-0001", "to": "GAP3-02-0002", "type": "refines", "note": "aggresome maturation continuum (GAP3-02) gets a measured exit path: chaperone disaggregation rescues dormant aggregates"}
+{"from": "GAP3-04-0002", "to": "FT-0004", "type": "refines", "note": "rescue cost = sum over chaperone stages — concrete ATP price for boundary/repair outside simple budgets"}
+{"from": "GAP3-04-0004", "to": "GAP3-04-0002", "type": "refines", "note": "over-repair trap is an additional cost channel on top of stage-wise ATP price"}
+{"from": "GAP3-04-0003", "to": "GAP3-04-0001", "type": "refines", "note": "stage ordering defines which failed-stock states are rescuable"}
+{"from": "GAP3-05-0001", "to": "GAP3-04-0001", "type": "analogous", "note": "two independent rescue->repair routes: chaperone disaggregation (PNAS) vs CLPB resolubilization forked against degradation (NatMetab)"}
+{"from": "GAP3-05-0001", "to": "DIP4-0002", "type": "refines", "note": "degrade branch = active removal alternative to segregation in the repair-vs-segregation trade-off"}
+{"from": "GAP3-05-0002", "to": "GAP3-03-0001", "type": "refines", "note": "QC module failure produces the volumetrically-priced failed stock measured in mBio-2026"}
+{"from": "GAP3-05-0003", "to": "FAST-S2U-03", "type": "analogous", "note": "environmental rescue of failed stock ~ seed-bank external rescue stock: external parameter restores function without internal repair"}
+{"from": "GAP3-05-0003", "to": "GAP3-05-0001", "type": "analogous", "note": "environmental rescue is a third fate for failed stock alongside disaggregate/degrade"}

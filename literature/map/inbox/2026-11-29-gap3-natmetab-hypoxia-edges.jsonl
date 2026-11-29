@@ -1,0 +1,5 @@
+{"from": "GAP3-05-0001", "to": "GAP3-04-0001", "type": "analogous", "note": "two independent rescue->repair routes: chaperone disaggregation (PNAS) vs CLPB resolubilization forked against degradation (NatMetab)"}
+{"from": "GAP3-05-0001", "to": "DIP4-0002", "type": "refines", "note": "degrade branch = active removal alternative to segregation in the repair-vs-segregation trade-off"}
+{"from": "GAP3-05-0002", "to": "GAP3-03-0001", "type": "refines", "note": "QC module failure produces the volumetrically-priced failed stock measured in mBio-2026"}
+{"from": "GAP3-05-0003", "to": "FAST-S2U-03", "type": "analogous", "note": "environmental rescue of failed stock ~ seed-bank external rescue stock: external parameter restores function without internal repair"}
+{"from": "GAP3-05-0003", "to": "GAP3-05-0001", "type": "analogous", "note": "environmental rescue is a third fate for failed stock alongside disaggregate/degrade"}

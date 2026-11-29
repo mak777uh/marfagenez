@@ -1,0 +1,4 @@
+{"from": "GAP3-04-0001", "to": "GAP3-02-0002", "type": "refines", "note": "aggresome maturation continuum (GAP3-02) gets a measured exit path: chaperone disaggregation rescues dormant aggregates"}
+{"from": "GAP3-04-0002", "to": "FT-0004", "type": "refines", "note": "rescue cost = sum over chaperone stages — concrete ATP price for boundary/repair outside simple budgets"}
+{"from": "GAP3-04-0004", "to": "GAP3-04-0002", "type": "refines", "note": "over-repair trap is an additional cost channel on top of stage-wise ATP price"}
+{"from": "GAP3-04-0003", "to": "GAP3-04-0001", "type": "refines", "note": "stage ordering defines which failed-stock states are rescuable"}
