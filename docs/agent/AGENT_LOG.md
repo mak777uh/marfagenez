@@ -11189,3 +11189,8 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `7f1ad37c` lit-77: doi-audit wave 16 — 31 groups, 31 atoms all clean
 
   Предыдущий коммит ветки: `5512d9a2`.
+
+- **861bp:** волна 17 DOI-аудита лит-агента (1 коммит) — каждый коммит ветки после `8a6ae150` назван:
+  - `bbdd29b7` lit-78: doi-audit wave 17 — 48 groups, 48 atoms all clean
+
+  Предыдущий коммит ветки: `8a6ae150`.
