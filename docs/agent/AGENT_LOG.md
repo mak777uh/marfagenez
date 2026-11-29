@@ -11810,3 +11810,16 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   embeddings rc=0 (узлы без изменений — статус evidence-слоя).
 
   Предыдущий коммит ветки: `c1b309a8`.
+
+- **lit-131 (map hygiene):** исправлен DOI атома B26-01-0008 —
+  хранившийся 10.5751/ES-00664-090208 возвращал 404; верный
+  10.5751/ES-00659-090208 (Crossref+OpenAlex, транскозиция цифр).
+  locator_status -> verified (механически); дефект цитаты
+  (Pmax 1.2 vs Methods 0.5) зафиксирован в notes и остаётся
+  по probe-20261129-1615. Проверены оставшиеся 4 unverified:
+  DIP30-0012 (диссертация без DOI), FAST-S7ZB-01/02/05 (второй
+  источник — MIT OCW URL без DOI) — структурно неверифицируемы,
+  статус честный. Итог: 1340 verified / 4 unverified.
+  kg-цепочка migrate+build+embeddings rc=0.
+
+  Предыдущий коммит ветки: `b99b4f36`.
