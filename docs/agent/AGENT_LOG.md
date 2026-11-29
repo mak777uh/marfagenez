@@ -11353,3 +11353,16 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   Остаток: ~50 групп.
 
   Предыдущий коммит ветки: `80652442`.
+
+- **861bz:** интеграция SUB-EXP-2026-4107-1 (INT-24c2d70e1c5e421f) — коммиты ветки после `15100a19` названы:
+  - этот коммит (861bz): 36 файлов бандла EXP-2026-4107 (35 в results/experiments/EXP-2026-4107/** + docs/FINDING-EXP-2026-4107.md). 35 файлов побайтово из blob-store; строка «Слону» добавлена main в деревовую копию FINDING (precedent 861by), бандл/blob-store не тронут. Валидация VAL-SUB-EXP-2026-4107-1-01 (experiments-v1/1.0.0: 36/36 blobs, source/binary/raw/steps/run1/run2/analysis побайтово, summary.json полностью идентичен, 7 предсказаний k-out-of-m + 24 контроля true), решение accepted, воспроизведение main (repro-4107.sh: worktree base 1b925976, e8b782ff source, 3e69483f binary). Lab: claimed lit — см. lease-таблицу
+
+  Предыдущий коммит ветки: `15100a19`.
+
+- **lit-99:** doi-audit волна 32 — финальные 50 одиночных групп: 49 clean,
+  1 partial (B11-04-0001). Полные тексты: arXiv 2212.01244 (DIP34-0010),
+  bioRxiv 2020.12.13.422565 (DIP52-0011). **Массовый DOI-аудит ЗАКРЫТ:
+  0 непокрытых DOI-групп из 834.** Открытые partial/probe: ~20 групп
+  без доступа к полному тексту + probes probe-20261129-1600/1615/1700.
+
+  Предыдущий коммит ветки: `b0842e47`.
