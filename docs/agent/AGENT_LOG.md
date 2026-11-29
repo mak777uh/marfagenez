@@ -11315,3 +11315,12 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - этот коммит (861by): docs/FINDING-EXP-2026-4106.md — обязательная строка «Слону» (AUTONOMY.md §1.1a; гейт c950 провалился на finding_elephant_line без неё). 32 файла результатов бандла EXP-2026-4106 побайтово неизменны; blob-store артефакт не тронут; отклонение от идентичности — только эта строка в деревовой копии. Lab (без коммита): сняты legacy-инстансы -01/-02, изданы S-Q021-MU-Q (P1) и S3-formulas-v2 (P2) с budget, сообщение lit MSG-MAIN-LIT-PRIORITIES-20261129-03
 
   Предыдущий коммит ветки: `f9c1352d`.
+
+- **lit-94:** doi-audit волна 27 — 13 непокрытых DOI-групп (lit-93 был COT-решёткой):
+  10 clean (вкл. Orgel 1963+1970 correction через Wayback PDF, PMC12611352 JATS,
+  EuropePMC/OpenAlex abstracts), 3 partial без доступа к полному тексту
+  (jtbi.2005.07.007 quote f(f)=f; bf00623322 и Physica D 0167-2789 — нет аннотаций).
+  Скрипт literature/verify/doi_audit_helper.py (OpenAlex abstract + quote-match).
+  Остаток непокрытых групп: ~154.
+
+  Предыдущий коммит ветки: `9fee8c85`.
