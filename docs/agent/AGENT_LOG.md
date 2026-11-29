@@ -12051,3 +12051,8 @@ missing.
   Коммит включает kg-артефакты.
 
   Предыдущий коммит ветки: `ae74f504`.
+
+- **lit-152:** GAP13 продолжение — 4 атома, карта 1415 -> 1419 ячеек, +5 рёбер. Источники: (1) Biophys J 2018 bpj.2018.07.021 (PMC6127457, abstract-level) — coarse-grained модель потоков белковых ресурсов с maturation+degradation: не-летальный maturation-стресс (chloramphenicol/AcOH/paraquat) -> аналитически решаемая реаллокация, growth-rate как валюта цены стресса, unoptimized chaperone upregulation (2 атома); (2) npj Aging Mech Dis 2016 npjamd.2016.22 — DNA damage -> транзиентный NAD+/ATP спад -> PARP-1/AMPK -> УВЕЛИЧЕНИЕ OXPHOS/FAO: измеренная энергетическая цена повреждения ДНК и единый адаптивный контур для всех типов поражений (2 атома). DOI-резолв при ingest флакнул (0 из 2) — все 7 GAP13-атомов апгрейднуты до verified повторным прогоном критерия map_ingest (как lit-130). map_duplicates --strict: дублей нет; checks rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `0330055e`.

@@ -1201,3 +1201,8 @@
 {"from": "GAP13-01-0002", "to": "GAP13-01-0003", "type": "supports", "note": "ATP stock at dormancy entry sets lag duration; consumption-efficiency correlation closes the budget loop"}
 {"from": "GAP13-01-0001", "to": "GAP9-02-0003", "type": "supports", "note": "two measured awakening gates now: DnaK-ClpB disaggregation capacity AND stored-ATP/NAD+ reboot"}
 {"from": "GAP13-01-0001", "to": "GAP11-01-0001", "type": "supports", "note": "resuscitation lag = the recovery side of the proteostasis-collapse tipping point"}
+{"from": "GAP13-02-0001", "to": "GAP13-02-0002", "type": "supports", "note": "model prediction <-> wet-lab validation on three stressors"}
+{"from": "GAP13-02-0001", "to": "GAP12-01-0001", "type": "refines", "note": "allocation axes extended: synthesis + degradation + maturation as third flux"}
+{"from": "GAP13-02-0003", "to": "GAP13-02-0004", "type": "supports", "note": "mechanism -> generalization claim"}
+{"from": "GAP13-02-0003", "to": "GAP10-01-0001", "type": "supports", "note": "damage->energy coupling measured; complements bacterial repair/degrade dilemma"}
+{"from": "GAP13-02-0002", "to": "GAP5-02-0001", "type": "supports", "note": "growth-rate as the currency paying for stress response"}
