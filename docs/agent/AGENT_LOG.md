@@ -11986,3 +11986,9 @@ missing.
 дизайн-кандидата для стохастического пилота.
 
   Предыдущий коммит ветки: `9d7ee6f1`.
+
+- **lit-141:** GAP9 crowding/confinement batch — 5 атомов в reliability.maintenance_economics из 2 PMC-источников (NatCommun s41467-026-76492-6: GIP ~300 kPa, N:C +20%, crowding-induced division arrest; FrontMicrobiol fmicb.2026.1929318: агрегация как bistable switch, regrowth-delay body секвестрирует FtsZ, ATP как biomarker глубины dormancy, DnaK-ClpB capacity гейтит exit lag); +6 рёбер; карта 1383 -> 1388 ячеек.
+  kg-цепочка: migrate -> build -> build_embeddings; regress/embeddings_fresh/kg check rc=0.
+  Коммит включает kg-артефакты.
+
+  Предыдущий коммит ветки: `a955b24b`.

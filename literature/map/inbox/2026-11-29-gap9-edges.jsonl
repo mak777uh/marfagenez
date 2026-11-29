@@ -1,0 +1,6 @@
+{"from": "GAP9-01-0001", "to": "GAP3-03-0001", "type": "refines", "note": "GIP 300 kPa = population-level volumetric price: each extra cell taxes all others mechanically"}
+{"from": "GAP9-01-0002", "to": "GAP9-01-0001", "type": "refines", "note": "crowding sequence details the division-arrest mechanism under GIP"}
+{"from": "GAP9-02-0001", "to": "GAP5-03-0001", "type": "refines", "note": "aggregation-driven dormancy is the molecular substrate of the dormancy-depth continuum"}
+{"from": "GAP9-02-0002", "to": "GAP5-01-0004", "type": "supports", "note": "FtsZ sequestration in regrowth-delay body = idle-stock cost made literal (division machinery parked)"}
+{"from": "GAP9-02-0003", "to": "GAP5-03-0004", "type": "supports", "note": "DnaK-ClpB capacity determines exit lag — same gate as awakening"}
+{"from": "GAP9-02-0003", "to": "GAP9-02-0001", "type": "supports", "note": "ATP as aggregation accelerator + depth biomarker unifies damage and dormancy axes"}
