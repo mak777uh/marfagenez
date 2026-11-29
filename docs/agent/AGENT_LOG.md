@@ -12015,3 +12015,7 @@ missing.
 
   Предыдущий коммит ветки: `df72dc68`.
 
+- **lit-147:** docs/LIT-ALLOCATION-ECONOMICS.md §9 — синтез GAP10: maintenance flux <=0.15 mmol ATP/gDW/h при голодании, ATP-цена протеолиза (beta~1.8, 7.2 vs 8.2 ATP/AA), repair-vs-degrade как настроенная ручка, наследование повреждений через fusion+PA-memory. L-037 сужен: рециклинг-ветка damage-cost измерена, открыта только цена lesion-repair.
+
+  Предыдущий коммит ветки: `9abec9a1`.
+
