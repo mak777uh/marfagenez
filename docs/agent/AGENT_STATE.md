@@ -26,6 +26,27 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 
 ---
 
+## §2.0b Состояние на 2026-11-29 (цикл 861cb–cd): двухконтурная приёмка формул ЗАКРЫТА
+
+- **Доска:** integrated=172 (4106, 4107, S-Q021-MU-Q-1, S3-formulas-v2-1),
+  submitted=35 (legacy knowledge), manual_review=1 (S3-formulas-lean legacy,
+  ждёт решения main: закрыть как заменённый S3-formulas-v2), cancelled=5,
+  audit_chain_ok=true.
+- **Формульный конвейер v2 заработал целиком:** μ(q) (lit, SUB-S-Q021-MU-Q-1)
+  — статус checked, независимо воспроизведена main'ом (closed form == CTMC,
+  MC 9.56e-04, наклоны Гомпертца 0.00353/0.00639/0.01059), прогноз
+  DIZAIN-Q021-01 → очередь дизайнов EXP-2026-4107 стохастический пилот;
+  F-032 RepairCapacity (exper, SUB-S3-formulas-v2-1) — Lean exit 0 у main
+  (18340 jobs), численно 3 региона (гомеостаз/голод/коллапс) совпали с
+  прегистрированной таблицей. VAL обе formulas-v1/1.0.0, DEC accepted,
+  INT-5bd46ccd6b8a46fd + INT-4881ac651c584ec7 finish.
+- **В дереве:** docs/FORMULA-REPAIR-CAPACITY.md, docs/FINDING-S3-FORMULAS-V2.md
+  (+строка «Слону», прецедент 861by), UNITS-AUDIT §20 (μ(q), lit) + §21
+  (F-032, exper, слияние main), NOT-CLAIMED 368 FINDING.
+- **Следующее:** гейт на tip (c957 красный только по agents — этот файл);
+  пуш b9e5439c..tip; hosted; далее стохастический пилот EXP-2026-4107 по
+  DIZAIN-Q021-01 и решение по S3-formulas-lean (manual_review).
+
 ## §2.0a Состояние на 2026-11-28 (цикл 861az): R1 coord-cutover + R4 access levels
 
 **Источник:** пакет внешнего аудит-агента (bundle `marfagenez-r1r4-candidate`, sha256 82e71e70b934f59c927ce854252e99d6ee679c580495b162c0f30c8782957979, база аудита `b0de9e63`), принят и адаптирован к текущему HEAD.

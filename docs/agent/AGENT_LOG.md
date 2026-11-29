@@ -11530,3 +11530,9 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   одного организма. LIT-ITI-SCAN.md §lit-112.
 
   Предыдущий коммит ветки: `fcdf48c7`.
+
+- **861ce:** AGENT_STATE.md §2.0b — состояние цикла 861cb–cd (двухконтурная
+  приёмка формул закрыта: integrated=172, μ(q) checked + F-032 derived,
+  Lean exit 0 у main); фикс раздела agents гейта c957.
+
+  Предыдущий коммит ветки: `0206cc65` (lit-112).
