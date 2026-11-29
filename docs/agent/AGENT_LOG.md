@@ -11163,3 +11163,12 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - `63d05787` lit-63: doi-audit wave 2 — 5 групп (s43587, nature16550, rspb.2019.2070, pnas.96.18.10544, cdd.2016.65), 25 атомов, все чисто
 
   Предыдущий коммит ветки: `f95614d5`.
+
+- **861bm:** волны 3-7 DOI-аудита лит-агента (5 коммитов) — каждый коммит ветки после `be715b92` назван:
+  - `762c4b4c` lit-68: doi-audit wave 7 — 18 groups, 30 atoms all clean
+  - `233f3240` lit-67: doi-audit wave 6 — 9 groups, 23 atoms all clean
+  - `a525fa23` lit-66: doi-audit wave 5 — 8 groups; 21 clean, FAST-S2G-05 attribution defect probed
+  - `c6051457` lit-65: doi-audit wave 4 — 5 groups; 14 clean, DIP11-0003 quote defect probed, qre.3213 unreachable (abstract-only)
+  - `e4d32737` lit-64: doi-audit wave 3 — 7 groups (pone.0146407, evo.13659, elife.79919, pnas.2514057122, psyneuen.2022.105951, rsif.2017.0792, pnas.71.10.4135), 24 atoms all clean
+
+  Предыдущий коммит ветки: `be715b92`.
