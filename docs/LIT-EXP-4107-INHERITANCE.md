@@ -92,3 +92,23 @@ FAST-S2N-01…05 — уже в карте, полностью:
   inheritance, damage partitioning of discrete protein aggregates (IPOD/JUNQ).
 - Q-025/L-037 (повреждение+граница) остаётся пустым пересечением — наследственная
   фаза его не закрывает, а опирается на него.
+
+
+## 5. Повторный поиск по пробелам (lit-122, 29.11.2026, EuropePMC)
+
+Пробелы §3 перепроверены целевыми запросами (EuropePMC API;
+litsearch-каналы Windows-стороны в этот момент отдавали ошибку —
+paper-search empty за 18 мс, lixplore/openalex JSON parse error;
+зафиксировано как UNKNOWN для litsearch, PASS для EuropePMC).
+
+| пробел | запросы | итог |
+|---|---|---|
+| 3. Цена failed stock | "cost of maintaining redundant genes", "pseudogene cost maintenance genome", "redundant gene copy number inheritance" | прямых работ нет; ближайшее — обзорные/филогенетические, не измерения цены ношения неактивных модулей |
+| failed→rescued | "bacterial persistence resuscitation", "bacterial persistence dormant cell resuscitation" | два маргинальных кандидата: AAC 2025 "A link between aging and persistence" (10.1128/aac.01313-24) и mSystems 2026 "Phase-plastic aggresomes as tunable regulators of bacterial dormancy depth" (10.1128/msystems.00492-25) — агрегаты как регулятор глубины dormancy, косвенно про failed stock; не прямое «rescued→repair» |
+| 4. Наследование n_t | "damage partitioning protein aggregates inheritance asymmetric division", "protein aggregate inheritance asymmetric division yeast" | прямого нет; "Protein aggregation drives cell aging in a size-specific manner in E. coli" (mbio 2026, 10.1128/mbio.02050-25) — размер-зависимая сегрегация агрегатов, ближайший по механике |
+
+Вывод: пробелы подтверждены как реальные белые пятна, не как
+провал поиска — целевые запросы по EuropePMC дают обзорный шум.
+Два кандидата (AAC-2025 persistence-aging, mSystems-2026
+aggresome-dormancy) стоит внести в probe-очередь при следующем
+S8-раунде, если main подтвердит.

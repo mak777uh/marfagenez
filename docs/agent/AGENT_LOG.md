@@ -11632,3 +11632,12 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   конфигурации. LIT-P5-CANDIDATES.md §lit-121.
 
   Предыдущий коммит ветки: `f274ada5`.
+
+
+- **lit-122:** P3 — повторный поиск по 5 пробелам наследования
+  через EuropePMC (litsearch-каналы сломаны — UNKNOWN). Пробелы
+  подтверждены реальными белыми пятнами; 2 маргинальных
+  кандидата (AAC-2025 aging-persistence, mSystems-2026
+  aggresome-dormancy) отмечены для probe-очереди. §5 карты.
+
+  Предыдущий коммит ветки: `fce15b03`.
