@@ -11998,3 +11998,7 @@ missing.
 
   Предыдущий коммит ветки: `f4ba29ca`.
 
+- **lit-143:** фикс второго пункта MSG-MAIN-GATE-C964-FIX-20261129-01 — docs/FORMULA-UNITS-BASELINE.json: F-010/F-031 выведены из structural (единицы им назначены в lit-133 при добавлении CHECKED-записей), structural=[F-008,F-009,F-026], without_units 5->3, structural_reason обновлена. checks/formula_units_ceiling.py rc=0; checks/map_contract.py rc=0 (после lit-142). Оба lit-пункта гейта c964 закрыты.
+
+  Предыдущий коммит ветки: `ca45e5eb`.
+
