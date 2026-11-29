@@ -1093,3 +1093,10 @@
 {"from": "GAP3-02-0001", "to": "GAP3-01-0004", "type": "refines", "note": "aggresome as the material regulator behind the aggregate-persistence correlation measured in AAC-2024"}
 {"from": "GAP3-02-0002", "to": "GAP3-01-0003", "type": "analogous", "note": "dormancy-depth continuum ~ stability-criterion continuum: both grade failed-stock severity into arrest probability"}
 {"from": "GAP3-02-0003", "to": "GAP3-01-0006", "type": "refines", "note": "ATP-depletion trigger parallels the metabolic-arrest trigger required for persistence in AAC-2024"}
+{"from": "GAP3-03-0002", "to": "FAST-S2N-01", "type": "refines", "note": "FtsZ-ring interference by polar aggregates is a candidate mechanism for the off-center divisions underlying old/new-pole asymmetry"}
+{"from": "GAP3-03-0004", "to": "DIP4-0002", "type": "refines", "note": "sublinear volumetric price of failed stock changes the cost side of the repair-vs-segregation trade-off conditions"}
+{"from": "GAP3-03-0001", "to": "GAP3-02-0001", "type": "refines", "note": "aggresome material state (GAP3-02) determines how much volume failed stock occupies; volume-fraction is the measured price"}
+{"from": "GAP3-03-0001", "to": "GAP3-01-0006", "type": "refines", "note": "AAC-2024 persistence-aging link now has a candidate cost mechanism: volumetric failed-stock price"}
+{"from": "GAP3-03-0002", "to": "GAP3-03-0001", "type": "refines", "note": "sequestration reduces effective volume fraction -> lowers measured price"}
+{"from": "GAP3-03-0003", "to": "GAP3-03-0001", "type": "analogous", "note": "enlargement compensation = dynamic capacity term missing from fixed-volume budget models"}
+{"from": "GAP3-03-0004", "to": "GAP3-03-0001", "type": "derives", "note": "sqrt-scaling explains why volumetric price grows sublinearly in failed-stock count"}

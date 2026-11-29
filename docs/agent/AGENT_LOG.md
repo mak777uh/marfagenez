@@ -11697,3 +11697,19 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   exper открыт.
 
   Предыдущий коммит ветки: `d7532fa4`.
+
+
+- **lit-125 (gap-fill, aging.damage_load):** 4 ячейки `GAP3-03-0001..0004`
+  из mBio 2026 `10.1128/mbio.02050-25` (PMC12802146, size-specific
+  protein aggregation in E. coli; primary measurements,
+  confidence high/medium). Главный результат для пробела 'цена
+  failed stock': цена — объёмная (fraction of intracellular space),
+  не счётная; полярная сегрегация снижает цену, но FtsZ-интерференция
+  даёт внецентренные деления; увеличение клетки — защитный буфер
+  (защитно у бактерий, вредно у эукариот); d~sqrt(N) суб-линейная
+  цена. Рёбра +7 (к FAST-S2N-01, DIP4-0002, GAP3-01/02). Два отказа
+  первой партии (kind finding -> measurement) исправлены фиксом.
+  map_ingest 4/4; kg-цепочка migrate+build rc=0 (узлы без изменений —
+  evidence-слой). Отчёт: literature/dips/reports/gap3-mbio.md.
+
+  Предыдущий коммит ветки: `90a94119`.
