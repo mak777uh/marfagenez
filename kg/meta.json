@@ -1,12 +1,12 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-11-29T14:32:16+00:00",
+  "built_at": "2026-11-29T14:32:43+00:00",
   "counts": {
-    "total": 1204,
+    "total": 1206,
     "by_kind": {
-      "claim": 120,
-      "formula": 31,
+      "claim": 121,
+      "formula": 32,
       "experiment": 421,
       "definition": 10,
       "gap": 3,
@@ -14,35 +14,35 @@
       "evidence": 617
     },
     "by_epistemic": {
-      "established": 324,
-      "hypothesis": 811,
+      "established": 325,
+      "hypothesis": 812,
       "refuted": 68,
       "bounded": 1
     },
     "by_provenance": {
-      "verified_agent": 1084,
+      "verified_agent": 1086,
       "extracted": 120
     },
-    "edges": 913,
+    "edges": 915,
     "edges_by_type": {
       "qualifies": 3,
+      "stated_in": 35,
       "tested_in": 28,
-      "stated_in": 34,
       "extends": 2,
       "analogous_to": 3,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
       "supports": 1,
-      "derived_from": 17,
+      "derived_from": 18,
       "has_data": 421,
       "bridges": 6,
       "maps_to": 4,
       "generated_by": 391
     },
     "by_epistemic_statements": {
-      "established": 12,
-      "hypothesis": 147,
+      "established": 13,
+      "hypothesis": 148,
       "refuted": 1,
       "bounded": 1
     },
@@ -173,18 +173,18 @@
     {
       "id": "smert",
       "label": "Смерть",
-      "nodes": 6,
+      "nodes": 8,
       "hubs": [
+        "C-009",
         "F-001",
         "F-020",
-        "L-001",
-        "L-004"
+        "F-032"
       ]
     },
     {
       "id": "porog",
       "label": "Порог и критичность",
-      "nodes": 17,
+      "nodes": 19,
       "hubs": [
         "C-002",
         "C-004",
@@ -393,6 +393,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "fa1f7655f11b4535"
+    "graph": "6b9f7e4eb6cfedb6"
   }
 }

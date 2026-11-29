@@ -389,6 +389,58 @@
       }
     },
     {
+      "id": "C-009",
+      "text": "В модели F-032 коллапс от подавления способности и голод от непосильного upkeep способности — различные границы: Cmin может оставаться непересечённым, но cR*C*>E уже означает стационарную недоступность. Это не тождественно существующей оплате boundary repair done в Compartment.",
+      "context": {
+        "scope": "preconfirmatory graph cell for Q-021 and EXP-2026-4108 v2; коллапс способности и голод upkeep — различные границы",
+        "parameters": "H=(0.5,1), S=(0.5,2), C=(2,2), C-cheap=(2,1); standalone RK4; q=1, q_decay=0, repair_scale=0; no energy reservoir",
+        "conditions": "preregistered EXP-2026-4108 v2 (task_version_sha256=477beb67240ce92acf0b376099909cc37acd770b9317380cf4c11ed239abc89f); confirmatory result not yet claimed"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "formula",
+          "ref": "F-032",
+          "strength": "strong"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "strength": "preregistered task v2; no confirmatory result yet"
+        }
+      ],
+      "relations": [
+        {
+          "note": "The claim is the mechanistic separation tested by EXP-2026-4108.",
+          "target": "F-032",
+          "type": "derived_from"
+        }
+      ],
+      "data": {
+        "design_ref": "EXP-2026-4108",
+        "falsification": "Primary outcomes, independent C*, crossing time, or fires/silent/specific controls disagree with the frozen EXP-2026-4108 v2 gates.",
+        "lit_ref": [
+          "B9-03-0001",
+          "B8-05-0002",
+          "B6-02-0001",
+          "B7-05-0001",
+          "B10-01-0002",
+          "B11-07-0003"
+        ],
+        "prior_work_decision": "Narrow deterministic validation, not a new biological mechanism and not a replication of I-019's full transient dD/dt,dC/dt,dE/dt model.",
+        "question_ref": "Q-021",
+        "task_version_sha256": "477beb67240ce92acf0b376099909cc37acd770b9317380cf4c11ed239abc89f"
+      },
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "lines": [
+        "smert",
+        "porog"
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -1976,6 +2028,57 @@
           "FAST-S7A-04",
           "FAST-S7A-05"
         ]
+      }
+    },
+    {
+      "id": "F-032",
+      "kind": "formula",
+      "text": "Стационарная ёмкость ремонта: порог и доступность upkeep",
+      "context": {
+        "scope": "formula record from ELEPHANT-LITERATURE",
+        "parameters": "see body",
+        "conditions": "see body"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [],
+      "math": {
+        "latex": "dC/dt = (C0 - C)/tau - gamma*d*C\nстационар:  C* = C0/(1 + tau*gamma*d)\nпорог:      C* <= Cmin  равен  gamma* = (C0 - Cmin)/(tau*d*Cmin)\nupkeep:     cR*C доступен стационарно <=> cR <= E*(1 + tau*gamma*d)/C0",
+        "structure": "",
+        "units": {
+          "C0": "RU",
+          "Cmin": "RU",
+          "tau": "с",
+          "gamma": "1/с",
+          "d": "1",
+          "E": "энергия/с (мощность, не запас)",
+          "cR": "энергия/(с·RU)",
+          "cR*C": "энергия/с"
+        },
+        "checked": {
+          "kind": "doc",
+          "ref": "docs/FORMULA-REPAIR-CAPACITY.md"
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21",
+      "lines": [
+        "porog",
+        "smert"
+      ],
+      "data": {
+        "lines_provenance": {
+          "method": "declared in formula record",
+          "source": "docs/ELEPHANT-LITERATURE.md",
+          "checked_by": null
+        }
       }
     },
     {
@@ -41112,13 +41215,13 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -41147,13 +41250,13 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -41182,8 +41285,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -41192,8 +41295,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -41296,6 +41399,16 @@
       "type": "stated_in"
     },
     {
+      "from": "C-009",
+      "to": "F-032",
+      "type": "derived_from"
+    },
+    {
+      "from": "C-009",
+      "to": "F-032",
+      "type": "stated_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -41337,8 +41450,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -41347,18 +41460,18 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -43657,13 +43770,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -43692,12 +43805,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
