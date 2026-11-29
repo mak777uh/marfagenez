@@ -11247,3 +11247,12 @@ lit-10: L-033 -> fragment_read. Budin & Szostak 2011 PNAS 108:5249 (doi:10.1073/
   - этот коммит (861bw): checks/contract.py (бандлы experiments/EXP-* вне контракта записей прогонов), PROTOCOL.md, docs/FORMULA-TEMPLATE.md (обязательные поля формульных верификаций), lab/MAIN.md §14 (формульный протокол)
 
   Предыдущий коммит ветки: `65cfae4c`.
+
+- **lit-89:** P3 — prep-документ docs/LIT-EXP-4107-INHERITANCE.md: карта атомов
+  под фазу наследования EXP-2026-4107 (распределение повреждений DIP4-*/FAST-S7ZP-*/
+  FAST-S2K-*/FAST-S2N-*, старый полюс PMC546039, асимметричное деление L-052/DIP42-*,
+  lineage-эффекты FAST-S2E-*/DIP43-*/FAST-S2U-03). Зафиксированы 5 пробелов
+  (дискретный failed stock, rescue→repair, цена failed stock, наследование n_t,
+  линия vs клон). Только docs/, kg не затронут (migrate: nodes 1204 без diff).
+
+  Предыдущий коммит ветки: `38db62f3`.
