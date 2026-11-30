@@ -166,4 +166,78 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
         pred_map: dict[str, dict[str, Any]] = {}
         if disposition == "used":
             if not isinstance(predictions, list) or len(predictions) != len(arm_map):
-                raise CFError(f"{formula_id}: exactly one pr
+                raise CFError(f"{formula_id}: exactly one prediction is required for every arm")
+            for j, prediction in enumerate(predictions):
+                if not isinstance(prediction, dict):
+                    raise CFError(f"{formula_id}.predictions[{j}] must be an object")
+                arm_id = clean_text(prediction.get("arm_id"), f"{formula_id}.predictions[{j}].arm_id")
+                if arm_id not in arm_map or arm_id in pred_map:
+                    raise CFError(f"{formula_id}: prediction arm id is absent or duplicated: {arm_id}")
+                metric = clean_text(prediction.get("metric"), f"{formula_id}.predictions[{j}].metric")
+                unit = clean_text(prediction.get("unit"), f"{formula_id}.predictions[{j}].unit")
+                value = _finite_number(prediction.get("value"), f"{formula_id}.predictions[{j}].value")
+                uncertainty = _finite_number(prediction.get("uncertainty"), f"{formula_id}.predictions[{j}].uncertainty")
+                if uncertainty < 0:
+                    raise CFError("prediction uncertainty must be non-negative")
+                normalized_prediction = {
+                    "arm_id": arm_id, "condition": arm_map[arm_id]["condition"],
+                    "metric": metric, "value": value, "unit": unit,
+                    "uncertainty": uncertainty,
+                    "prediction": clean_text(prediction.get("prediction"), f"{formula_id}.predictions[{j}].prediction"),
+                    "falsifier": clean_text(prediction.get("falsifier"), f"{formula_id}.predictions[{j}].falsifier"),
+                }
+                pred_map[arm_id] = normalized_prediction
+                normalized_predictions.append(normalized_prediction)
+            if set(pred_map) != set(arm_map):
+                raise CFError(f"{formula_id}: predictions do not cover all experimental arms")
+        normalized_formulas.append({
+            "formula_id": formula_id,
+            "statement": statement.strip(),
+            "statement_sha256": sha256_bytes(" ".join(statement.split()).encode("utf-8")),
+            "knowledge_status": item["knowledge_status"],
+            "formal_status": item["formal_status"],
+            "empirical_status": item["empirical_status"],
+            "units": sorted(set(units)),
+            "parameter_ranges": ranges,
+            "preconditions": preconditions,
+            "lean_declarations": declarations,
+            "predictions": [
+                {"condition": p["condition"], "prediction": p["prediction"], "falsifier": p["falsifier"], "arm_id": p["arm_id"], "metric": p["metric"], "value": p["value"], "unit": p["unit"], "uncertainty": p["uncertainty"]}
+                for p in sorted(normalized_predictions, key=lambda x: x["arm_id"])
+            ],
+            "variables": variables,
+            "mechanism": item.get("mechanism", ""),
+            "disposition": disposition,
+            **({"exclusion_reason": item["exclusion_reason"].strip()} if disposition == "considered_but_excluded" else {}),
+        })
+        if disposition == "used":
+            predictions_by_formula[formula_id] = pred_map
+
+    falsifier = input_doc.get("falsifier")
+    if selection == "used":
+        if not isinstance(falsifier, dict) or falsifier.get("pre_registered") is not True:
+            raise CFError("used context requires a pre_registered falsifier object")
+        for field in ("metric", "criterion", "unit", "decision_rule"):
+            clean_text(falsifier.get(field), f"falsifier.{field}")
+        _finite_number(falsifier.get("threshold"), "falsifier.threshold")
+        if len(predictions_by_formula) > 1:
+            divergence = input_doc.get("distinguishability")
+            if not isinstance(divergence, dict):
+                raise CFError("multiple used formulas require an explicit distinguishability rule")
+            metric = clean_text(divergence.get("metric"), "distinguishability.metric")
+            unit = clean_text(divergence.get("unit"), "distinguishability.unit")
+            minimum = _finite_number(divergence.get("minimum_abs_difference"), "distinguishability.minimum_abs_difference")
+            if minimum <= 0:
+                raise CFError("minimum_abs_difference must be > 0")
+            formula_ids = sorted(predictions_by_formula)
+            separating_arms: set[str] = set()
+            for i, left_id in enumerate(formula_ids):
+                for right_id in formula_ids[i + 1:]:
+                    left, right = predictions_by_formula[left_id], predictions_by_formula[right_id]
+                    if set(left) != set(right):
+                        raise CFError("competing formulas have different prediction arms")
+                    for arm_id in left:
+                        a, b = left[arm_id], right[arm_id]
+                        if a["metric"] != metric or b["metric"] != metric or a["unit"] != unit or b["unit"] != unit:
+                            raise CFError("competing formula predictions must share the declared metric and unit")
+                        if abs(a["value"] - b["value"]
