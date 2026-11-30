@@ -96,7 +96,7 @@ P5 теперь создаёт отдельный query-plan item `parameter-ran
 - `test_closed_and_formalized_opportunities_do_not_reenter_backlog`
 - `test_default_backlog_path_is_bound_to_exact_snapshot_hash`
 
-Тестовый файл содержит 14 test methods после добавлений.
+Тестовый файл содержит 14 test methods после добавлений (historical: счёт scratch-среза внешнего агента).
 
 **Важно:** код и test files добавлены в ветку, но их выполнение на полном repository checkout здесь не подтверждено. Считать тесты зелёными нельзя до запуска команд раздела 5.
 

@@ -208,8 +208,8 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | судящая проверка | что решает |
 |---|---|
-| `cargo test --release` | 479 теста Rust |
-| `lake build` | 338 теорем в 68 файлах с теоремами (71 `.lean` всего: один — FFI без теорем) |
+| `cargo test --release` | 481 теста Rust |
+| `lake build` | 317 теорем в 67 файлах с теоремами (72 `.lean` всего) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/exp_division_threshold.py` | порог разделения через поток: пять плеч, три контроля, объявленные совпадения хэшей |

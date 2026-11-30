@@ -180,7 +180,7 @@ The existing Control Plane now exposes read-only `refinement_idle_snapshot()` an
 At the P2 tree used for this work, the formula nodes do not provide exact `math.statement` or `math.symbols` fields. They provide `math.latex`, `math.structure`, `math.units`, and `math.checked` (plus evidence/context/provenance). P3 preserves them as-is. P6 consequently generates formula-statement completion backlog items rather than pretending those strings are machine-checked Lean claims. Gap `required_test` is research context, not a theorem statement.
 
 ### Tests and verification status
-- Local syntax compilation and local P3–P6 test suite were run in the scratch implementation directory: 19 tests passed before the P6 Control Plane integration test file was added.
+- Local syntax compilation and local P3–P6 test suite were run in the scratch implementation directory: 19 tests passed before the P6 Control Plane integration test file was added (historical scratch-env count).
 - Draft 2020-12 schemas were syntax-checked locally; sample P3/P4/P5/P6 output validation was run against synthetic fixtures before the final schema files were uploaded. The complete branch schema/runtime pair must be validated again from the checked-out branch.
 - Repository test files for P3–P6 and idle-snapshot behavior have now been added, but they have NOT been executed against this branch's full service tree.
 - `python -m compileall` passed for scratch P3–P6 scripts; no real repository `run.sh all` or P0–P2 regression has run in this work.

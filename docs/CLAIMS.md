@@ -121,7 +121,7 @@ verus verus/integer_laws.rs
 
 ## Что проверено на входах (уровень B)
 
-### Rust — 479 теста
+### Rust — 481 теста
 
 | группа | что проверяет |
 |---|---|
@@ -197,7 +197,7 @@ cd core && cargo test --release --tests -- --test-threads=1
 | `Shape::Ball` из выводов | не сохраняет меру | `FINDING-transition-wrong.md` |
 | формула `min(σ√t, B/√3)` | неверна при `t=1` | `FINDING-transition-wrong.md` |
 | «оптимум заполнения 90%» | артефакт выборки | `ELIMINATED.md` п.9 |
-| 338 теорем в `medium` | ложные постановки | `ELIMINATED.md` п.10 |
+| 290 теорем в `medium` | ложные постановки | `ELIMINATED.md` п.10 |
 | `varianceF_bound` | ложна: `isFinite` не исключает underflow, контрпример `b = 2⁻⁵³⁷` | `LESSONS.md` урок 2 |
 | `fold_identifies`, `mean_le_of_all_le` | ложные постановки, исправлены | `LESSONS.md` урок 2 |
 | `Convergence2.fold_identifies` (второй раз) | `%` на `ℝ` не периодичен по `4B`; теперь явный `sorry`, не доказательство | `laws/Legacy/README.md` |
@@ -233,7 +233,7 @@ cd core && cargo test --release --tests -- --test-threads=1
 | Lean теорем и лемм (`Legacy`) | **27** | `grep -h '^theorem \|^lemma ' laws/Legacy/*.lean \| wc -l` |
 | Lean файлов | **56** `Medium` + 8 `Legacy` | `ls laws/Medium/*.lean \| wc -l` |
 | Lean `sorry` как тактика | **0** | `grep -rnE '^\s*(·\s*)?sorry\s*$' laws/ \| wc -l` |
-| Rust теста | **479** | `cd core && cargo test --release --tests -- --test-threads=1` |
+| Rust теста | **481** | `cd core && cargo test --release --tests -- --test-threads=1` |
 | Verus | **41 verified** | `verus verus/integer_laws.rs` |
 | docs FINDING | **148** | `ls docs/FINDING-*.md \| wc -l` |
 | checks (эксперименты) | **110** | `ls checks/exp*.py \| wc -l` |
