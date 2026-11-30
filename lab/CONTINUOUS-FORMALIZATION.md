@@ -1,0 +1,104 @@
+# Continuous Formalization — объединённый план реализации
+
+**Дата:** 2026-11-30  
+**Цель:** связать KG, формулы Lean, эксперименты и литературный поиск в один воспроизводимый цикл, используя существующий `lab/` и SQLite Control Plane.  
+**Ограничение:** изменения этой серии находятся в отдельной ветке; `master` не изменяется и ничего не сливается.
+
+## Архитектурное решение
+
+Не строить новый агентный runtime, очередь или бесконечный watcher. Источником истины остаются KG/литературная карта, версии task/submission и hash-chained `lab/state/control.db`. Событийный сигнал возникает только после main-owned `Integration.finish`, когда bundle уже прошёл intake, trusted validation, Decision и интеграцию.
+
+```text
+accepted integration
+  -> audit event (same SQLite transaction)
+  -> durable consumer cursor (at-least-once)
+  -> formula opportunity candidate
+  -> main publishes MATH task
+  -> formulas workcell / Lean steward
+  -> formula-context snapshot
+  -> experiment and formula-guided literature search
+  -> next accepted integration
+```
+
+Event payload не исполняет команды и не создаёт задачу напрямую. Consumer обязан делать обработку идемпотентной по `seq + event_hash`; ack — только после завершения действия. Ретроспективный replay — явный.
+
+## Научная модель статусов
+
+Не использовать один Claim State Machine вместо независимых осей:
+
+| Ось | Смысл | Примеры |
+|---|---|---|
+| opportunity | готовность рабочего процесса | hypothesis, data_pending, ready_for_formalization, formalized, closed |
+| knowledge | научное состояние | hypothesis, supported, contested, refuted, bounded, superseded |
+| formal | состояние Lean-артефакта/проверки | not_started, staged, compiles, proof_closed, axioms_reviewed, statement_reviewed, verified_in_model, blocked, technical_failure |
+| empirical | поддержка данными | not_evaluated, supported, contested, refuted, bounded, inconclusive |
+
+- `lake build` зелёный означает только компиляцию; отдельными проверками ловятся `sorry`, `admit`, `sorryAx`, недопустимые axioms, обходы kernel и statement drift.
+- Ошибка Lean, timeout, отсутствующая зависимость или сломанный environment — техническая/формальная проблема, не scientific refutation.
+- Научное `refuted` требует корректного контрпримера/эмпирического свидетельства при совпадающих объекте и условиях.
+- Неизвестный эмпирический порог моделируется параметром и явными условиями. Эксперимент оценивает параметр и область применимости, но не превращается в доказательство Lean.
+
+## Этапы внедрения
+
+### P0 — безопасный event spine (частично реализован этой веткой)
+- использовать audit log как transactional outbox; consumer cursor хранить в SQLite;
+- event `integration.finish` содержит task/version/department/bundle hash и paths;
+- чтение без ack, строгий ordered ack по seq/hash, at-least-once delivery;
+- one-shot CLI, без daemon/poll loop;
+- тесты migration, replay, idempotent ack, wrong-hash и ordering.
+**Acceptance:** event существует только при успешно завершённой Integration; re-init не повторяет миграцию; потеря consumer после чтения приводит к replay, а не потере события.
+
+### P1 — контракт mathematical opportunity
+- `formula-opportunity/v1`: provenance trigger, graph snapshot, exact statement, variables/units, assumptions/domain, evidence relations, readiness blockers и независимые статусы;
+- детектор анализирует новые интегрированные графовые bundles: количественные связи, пороги, балансы, монотонность, стационарные режимы, cross-formula implications и контрпримеры;
+- detector формирует candidate artifact; main решает, публиковать ли `MATH-*`.
+**Acceptance:** одинаковый event+snapshot даёт тот же opportunity id/hash; неподтверждённые кандидаты не становятся formula/claim в каноническом KG автоматически.
+
+### P2 — Lean trusted runner (блокирующий этап до включения автоматики)
+- отдельный registered profile `formulas-lean-v1` с pinned Lean/Mathlib, image digest и hashes trusted gate scripts;
+- runner строит чистый candidate overlay, не исполняет commands из bundle, запускает точные argv без shell и без secrets/network;
+- проверки: target build, полная зависимость, statement hash/diff, sorry/admit/sorryAx, пользовательские axioms, `#print axioms`, запрет `debug.skipKernelTC` и опасных escape hatches, dimension/definitions checks;
+- результат хранит toolchain, profile hash, source commit, candidate hash, logs и список аксиом;
+- независимый Lean steward проверяет смысл statement; main принимает Decision;
+- полный `run.sh all` остаётся final/CI gate; локальный targeted run — только ранняя обратная связь.
+**Acceptance:** негативные fixtures на каждый обход; одинаковый input даёт воспроизводимый result; actor не может подменить profile или получить секреты. До этого этапа автоматический Lean runner НЕ включать и профиль не регистрировать.
+
+### P3 — Lean index
+Генерируемый индекс связывает KG `F-*` с Lean declaration: full name, module/file, source commit, statement hash, Lean/Mathlib versions, dependencies, axioms, target build verdict, assumptions и empirical links. `formalizes`/`proves_under_assumptions`/`implements`/`empirically_supported_by` — разные связи, не `same_as`.
+
+### P4 — formula-aware experiments
+- каждый новый design содержит immutable `formula-context/v1`;
+- фиксирует `used / considered_but_excluded / none_applicable`;
+- считает предсказания на каждом плече, чувствительность и область, где альтернативы расходятся;
+- preregisters falsifier, контролы, измеряемые параметры и expected uncertainty;
+- проверяет прежние прогоны и литературу до постановки.
+**Acceptance:** context hash pinned в task; пересчёт предсказаний детерминирован; exclusion/no-applicability имеет объяснение; критерий опровержения задан до запуска.
+
+### P5 — formula-guided literature
+Из каждого opportunity формировать поисковые вопросы по переменным/единицам, механизму, условиям, альтернативным функциональным формам, predicted thresholds и ожидаемым counterexamples. Литературный результат сохраняет первоисточник, точную цитату, численное значение/единицу/объект/условия/locator и уровень доступа. Новые данные отдельно классифицируются как supports/refutes/qualifies/bounds.
+
+### P6 — main idle-time refinement и замкнутое планирование
+Когда нет срочных сообщений, review и integration, main выбирает математический backlog по научной ценности: точные готовые statements; мосты между формулами; high-impact dependency formulas; противоречия/контрпримеры; аудит assumptions/axioms. При исполнении под `main-exec` сохраняется полная submission/validation chain и независимый review; main не принимает свою работу единолично.
+
+## Метрики
+
+- интеграция → обработка event latency, replay и duplicate rate;
+- opportunity → published MATH task; доля кандидатов с точными units/assumptions;
+- targeted Lean duration и доля ненужных запусков;
+- доля proof results с независимым statement review;
+- formula-context coverage новых designs;
+- доля дизайнов, реально различающих competing predictions;
+- formula → new evidence cycles и time-to-counterexample;
+- main math backlog utilization без ухудшения waiting_main/review SLA.
+
+Количество закрытых `sorry`/теорем не является целевой функцией.
+
+## Не делать
+
+- не запускать `lake build` на каждую правку графа/литературную ячейку;
+- не создавать второй queue/service/event broker до измеренной потребности;
+- не ставить файловый watcher на raw `results/` в обход intake и integration;
+- не считать Lean compile error научным опровержением;
+- не превращать измеренную константу в аксиому/доказательство;
+- не снимать PROTECTED с `laws/`, `checks/`, `run.sh`, toolchain и build config;
+- не включать daemon/runner/profile, пока trusted sandbox и независимый verifier не готовы.

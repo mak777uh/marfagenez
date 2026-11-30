@@ -114,7 +114,7 @@ class TestSchemaMigration(Base):
         ).fetchone()[0]
         self.assertEqual(before, 6)
         self.cp.init()
-        self.assertEqual(self.cp.user_version(), 6)
+        self.assertEqual(self.cp.user_version(), 7)
         after = self.db().execute(
             "SELECT COUNT(*) FROM audit_events WHERE action='schema.migrate'"
         ).fetchone()[0]
