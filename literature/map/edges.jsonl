@@ -1261,3 +1261,15 @@
 {"from": "GAP16-03-0008", "to": "GAP16-01-0001", "type": "supports", "note": "marine ectotherms give an empirical predictability->strategy partition"}
 {"from": "GAP16-03-0008", "to": "GAP16-03-0005", "type": "supports", "note": "unpredictable environments make bet-hedging the costly fallback strategy"}
 {"from": "GAP16-03-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "adds the budget axis to the environment->information-strategy map"}
+{"from": "GAP16-04-0002", "to": "GAP16-04-0001", "type": "supports", "note": "immune plasticity-vs-bet-hedging partition instantiates the geometric-mean cost logic"}
+{"from": "GAP16-04-0004", "to": "GAP16-04-0003", "type": "supports", "note": "sensing/memory/delay costs are the price side of the feedforward trade-off"}
+{"from": "GAP16-04-0005", "to": "GAP16-04-0006", "type": "supports", "note": "inference payoff -> the still-unknown tracking cost"}
+{"from": "GAP16-04-0005", "to": "GAP16-03-0001", "type": "supports", "note": "real-time microbial inference is another cost-bounded predictor"}
+{"from": "GAP16-04-0007", "to": "GAP16-01-0002", "type": "supports", "note": "mistranslation noise is the random channel with a measured cost"}
+{"from": "GAP16-04-0007", "to": "GAP16-04-0003", "type": "refines", "note": "noise cost complements sensing cost in fluctuating environments"}
+{"from": "GAP16-04-0008", "to": "GAP16-03-0005", "type": "supports", "note": "nematode germ banking is an empirical intrinsic-cost bet-hedging case"}
+{"from": "GAP16-04-0008", "to": "GAP16-01-0001", "type": "supports", "note": "predictable vs stochastic environments partition bet-hedging cost"}
+{"from": "GAP16-04-0001", "to": "GAP16-03-0005", "type": "supports", "note": "immune bet-hedging shares geometric-mean cost logic with GRDS"}
+{"from": "GAP16-04-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "adds cross-variable predictability axis and feedforward cost to environment->strategy map"}
+{"from": "GAP16-04-0006", "to": "GAP16-03-0001", "type": "supports", "note": "tracking cost is the budget axis for microbial inference"}
+{"from": "GAP16-04-0008", "to": "GAP16-04-0001", "type": "supports", "note": "nematode empirical cost confirms the immune bet-hedging theory"}
