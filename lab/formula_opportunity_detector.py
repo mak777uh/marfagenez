@@ -527,6 +527,81 @@ def detect_opportunities(
     return opportunities
 
 
+def validate_opportunity_shape(opportunity: dict[str, Any]) -> None:
+    """Fail closed on the schema-critical parts before an artifact becomes durable."""
+    required = {
+        "schema", "id", "created_at", "created_by", "trigger",
+        "graph_snapshot_sha256", "base_commit", "opportunity_status",
+        "knowledge_status", "formal_status", "empirical_status",
+        "candidate", "evidence", "readiness", "missing_items",
+    }
+    allowed = required | {"links", "lean", "notes"}
+    if not isinstance(opportunity, dict) or not required <= set(opportunity) or set(opportunity) - allowed:
+        raise DetectorError("formula-opportunity has missing or unknown top-level fields")
+    if opportunity["schema"] != "formula-opportunity/v1":
+        raise DetectorError("unsupported formula-opportunity schema")
+    if not re.fullmatch(r"FO-[A-Za-z0-9._-]+", str(opportunity["id"])):
+        raise DetectorError("invalid formula-opportunity id")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(opportunity["graph_snapshot_sha256"])):
+        raise DetectorError("invalid graph_snapshot_sha256")
+    if not re.fullmatch(r"[0-9a-f]{7,40}", str(opportunity["base_commit"])):
+        raise DetectorError("invalid base_commit")
+    if opportunity["opportunity_status"] not in {
+            "hypothesis", "data_pending", "ready_for_formalization", "formalized", "closed"}:
+        raise DetectorError("invalid opportunity_status")
+    if opportunity["knowledge_status"] not in {
+            "hypothesis", "supported", "contested", "refuted", "bounded", "superseded"}:
+        raise DetectorError("invalid knowledge_status")
+    if opportunity["formal_status"] not in {
+            "not_started", "staged", "compiles", "proof_closed", "axioms_reviewed",
+            "statement_reviewed", "verified_in_model", "blocked", "technical_failure"}:
+        raise DetectorError("invalid formal_status")
+    if opportunity["empirical_status"] not in {
+            "not_evaluated", "supported", "contested", "refuted", "bounded", "inconclusive"}:
+        raise DetectorError("invalid empirical_status")
+    trigger = opportunity["trigger"]
+    if not isinstance(trigger, dict) or trigger.get("event_type") != "integration.finish":
+        raise DetectorError("invalid opportunity trigger")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(trigger.get("event_hash", ""))):
+        raise DetectorError("invalid trigger event_hash")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(trigger.get("bundle_sha256", ""))):
+        raise DetectorError("invalid trigger bundle_sha256")
+    if not isinstance(trigger.get("task_id"), str) or not trigger["task_id"]:
+        raise DetectorError("invalid trigger task_id")
+    candidate = opportunity["candidate"]
+    if not isinstance(candidate, dict) or not all(
+            isinstance(candidate.get(key), str) and candidate[key].strip()
+            for key in ("statement", "domain")):
+        raise DetectorError("candidate statement/domain must be non-empty strings")
+    if not isinstance(candidate.get("variables"), list) or not isinstance(candidate.get("assumptions"), list):
+        raise DetectorError("candidate variables/assumptions must be arrays")
+    for variable in candidate["variables"]:
+        if (not isinstance(variable, dict)
+                or not all(isinstance(variable.get(key), str) and variable[key]
+                           for key in ("symbol", "meaning", "unit_status"))
+                or variable["unit_status"] not in {"known", "dimensionless", "not_applicable", "unknown"}):
+            raise DetectorError("invalid candidate variable")
+    if not isinstance(opportunity["evidence"], list):
+        raise DetectorError("evidence must be an array")
+    for item in opportunity["evidence"]:
+        if (not isinstance(item, dict)
+                or not isinstance(item.get("ref"), str) or not item["ref"]
+                or item.get("kind") not in EVIDENCE_KINDS
+                or item.get("relation") not in KNOWN_RELATIONS):
+            raise DetectorError("invalid opportunity evidence item")
+    readiness = opportunity["readiness"]
+    readiness_fields = {
+        "exact_statement", "definitions_complete", "units_complete",
+        "assumptions_explicit", "ready_for_formalization",
+    }
+    if not isinstance(readiness, dict) or set(readiness) != readiness_fields or any(
+            not isinstance(readiness.get(key), bool) for key in readiness_fields):
+        raise DetectorError("invalid readiness object")
+    if (not isinstance(opportunity["missing_items"], list)
+            or any(not isinstance(item, str) or not item for item in opportunity["missing_items"])):
+        raise DetectorError("missing_items must be a string array")
+
+
 def _atomic_write(path: Path, payload: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_symlink():
@@ -606,6 +681,7 @@ def process_event(
         })
         if not dry_run:
             for opportunity in opportunities:
+                validate_opportunity_shape(opportunity)
                 target = out_root / "candidates" / f"{opportunity['id']}.json"
                 _atomic_write(
                     target,
@@ -629,6 +705,7 @@ def run_consumer(args: argparse.Namespace) -> dict[str, Any]:
     db_path = Path(args.db)
     cp = ControlPlane2(db_path)
     try:
+        cp.init()
         if args.dry_run and args.register:
             raise DetectorError("--dry-run cannot register or mutate an event cursor")
         if args.register:

@@ -246,7 +246,7 @@ class TestEventProcessing(unittest.TestCase):
             out = Path(tmp)
             candidate_ids = [
                 item["id"] for item in detect_opportunities(
-                    make_event(), {}, nodes_map(self.formula, self.claim, self.gap), "e" * 64
+                    make_event(), {}, nodes_map(self.formula, self.claim, self.gap), self.graph_sha
                 )
             ]
             cp = FakeControlPlane(out, candidate_ids)
