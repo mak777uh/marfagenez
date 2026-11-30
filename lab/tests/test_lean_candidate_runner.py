@@ -55,6 +55,16 @@ class TestRequestContract(unittest.TestCase):
             with self.assertRaisesRegex(RunnerFailure, "external pin"):
                 validate_request(path, "0" * 64)
 
+    def test_rejects_module_outside_project_libraries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            payload = request_payload()
+            payload["module"] = "IO.FS"
+            path = Path(tmp) / "request.json"
+            raw = json.dumps(payload).encode("utf-8")
+            path.write_bytes(raw)
+            with self.assertRaisesRegex(RunnerFailure, "Medium or Legacy"):
+                validate_request(path, hashlib.sha256(raw).hexdigest())
+
     def test_rejects_extra_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
             payload = request_payload()
