@@ -53,3 +53,8 @@
 - P2 remains unconfirmed: −3 ticks [−4.08333, 15.8396], Holm p=0.145927; the text explicitly says equivalence is not established.
 - No estimates, intervals, p-values, or underlying result artifacts were changed.
 - Validation: not executed here; run `bash run.sh preflight exp` and verify claim-bound text against the saved analysis artifacts.
+
+### A3 follow-up — avoid copying the warmed Cargo target into the failure probe (2026-11-30)
+
+- The constructor-failure probe runs in the exp lane after the main Rust build. It now removes the copied `core/target` before starting its isolated `--target-dir`, avoiding a needless duplicate of the warmed release build.
+- No source behavior or test assertion changed.

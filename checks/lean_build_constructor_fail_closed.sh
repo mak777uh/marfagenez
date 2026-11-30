@@ -14,6 +14,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/core" "$work/laws/Legacy" "$work/bin"
 cp -a "$ROOT/core/." "$work/core/"
+# The gate has already built core/target; do not duplicate it into this probe.
+rm -rf "$work/core/target"
 cp "$ROOT/laws/Legacy/FFI.lean" "$work/laws/Legacy/FFI.lean"
 
 cat > "$work/bin/gcc" <<'SH'
