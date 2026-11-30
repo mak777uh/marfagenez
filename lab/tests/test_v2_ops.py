@@ -374,6 +374,58 @@ class TestCancellation(Base):
         self.assertInvariants()
 
 
+class TestFormulaContextTaskContract(Base):
+    def _experiment_task(self, task_id, formula_context=None):
+        spec = {
+            "mode": "experiment",
+            "hypothesis": "testable threshold relation",
+            "controls": {
+                "fires": "positive control",
+                "silent": "negative control",
+                "specific": "specificity control",
+            },
+        }
+        if formula_context is not None:
+            spec["formula_context"] = formula_context
+        return make_task(
+            task_id, dept="experiments", spec=spec,
+            validators=[{"profile": "experiments-v1", "version": "1.0.0"}],
+        )
+
+    def test_legacy_experiment_task_without_formula_context_remains_valid(self):
+        result = self.cp.publish_task(self._experiment_task("EXP-2026-0901"))
+        self.assertEqual(result["task_id"], "EXP-2026-0901")
+
+    def test_new_experiment_task_pins_formula_context_reference(self):
+        context = {
+            "schema": "formula-context/v1",
+            "selection": "used",
+            "snapshot_sha256": "a" * 64,
+            "artifact_path": "inputs/formula-context.json",
+        }
+        result = self.cp.publish_task(
+            self._experiment_task("EXP-2026-0902", formula_context=context))
+        payload = self.db().execute(
+            "SELECT payload_json FROM task_versions WHERE task_id=? AND version=1",
+            ("EXP-2026-0902",),
+        ).fetchone()
+        task = json.loads(payload["payload_json"])
+        self.assertEqual(task["spec"]["formula_context"], context)
+        self.assertEqual(result["version"], 1)
+
+    def test_invalid_formula_context_selection_is_rejected(self):
+        context = {
+            "schema": "formula-context/v1",
+            "selection": "proven",
+            "snapshot_sha256": "a" * 64,
+            "artifact_path": "inputs/formula-context.json",
+        }
+        with self.assertRaisesRegex(BadRequest, "task/v1 validation failed"):
+            self.cp.publish_task(
+                self._experiment_task("EXP-2026-0903", formula_context=context))
+        self.assertInvariants()
+
+
 class TestValidationDecisionIntegration(Base):
     def _submit(self, task_id: str):
         self.cp.publish_task(make_task(task_id))
@@ -609,6 +661,11 @@ class TestValidationDecisionIntegration(Base):
         batch = self.cp.read_domain_events("formula-opportunity-detector")
         self.assertEqual(len(batch["events"]), 1)
         event = batch["events"][0]
+        # Delivery is at-least-once: a lost consumer acknowledgement replays
+        # the same immutable event instead of advancing or losing it.
+        replay = self.cp.read_domain_events("formula-opportunity-detector")
+        self.assertEqual(replay["events"], batch["events"])
+        self.assertEqual(replay["last_seq"], batch["last_seq"])
         self.assertEqual(event["action"], "integration.finish")
         self.assertEqual(event["details"]["task_id"], "KG-2026-0804")
         self.assertEqual(event["details"]["department"], "knowledge")
