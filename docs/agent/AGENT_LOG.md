@@ -12262,3 +12262,13 @@ missing.
 - `core/src/organ.rs`: keep negative energy negative through a repair request; add checked `Part::checked_new` and two regression tests.
 - `docs/QUESTIONS.md`: record the unresolved Chain/Division negative-energy semantics as Q-029; mark Q-027 answered consistently with the existing external-answer table.
 - No change to `master`; these edits are isolated on `audit/audit-merge-2026-11-30-rebased`.
+
+
+## 2026-11-30 — audit rebased changes A3/A4
+
+- Rebased onto current mainline `a5d81f55`; the mainline's revised `Learning.lean` already removed the three direct assumption-restatement placeholders, so no Learning source rewrite is carried forward.
+- Added strict Lean FFI selection: dev stubs remain available for ordinary builds; `MARFA_LEAN_STRICT=1` makes any fallback fatal. Cargo now reruns build.rs when `MARFA_LEAN_STRICT`, `PATH` or `HOME` changes.
+- Constructor source read/write and both GCC compilation outcomes fail closed. Added injected second-GCC-failure probe.
+- Added a narrow identity-alias detector with an automatic parser self-test; its historical allowlist is empty on current master.
+- Wired the strict environment into the FFI workflow, Rust test/build commands, and feature-enabled test-selection probe.
+- Added both new checks to `PROTOCOL.md`. Two added Organ tests move the documented Rust count from 481 to 483.

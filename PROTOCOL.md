@@ -208,7 +208,7 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | судящая проверка | что решает |
 |---|---|
-| `cargo test --release` | 481 теста Rust |
+| `cargo test --release` | 483 теста Rust |
 | `lake build` | 317 теорем в 67 файлах с теоремами (72 `.lean` всего) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
@@ -228,6 +228,8 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/tree_contract.py` | `checks/` не растёт без вызова, импорта или записи в `LEGACY.txt`; `probes/` не запускается гейтом и перечислен в `probes/INDEX.md` |
 | `checks/kg_edges.py` | новые рёбра графа не создают изолированных узлов; legacy-allowlist не расширяется молча (задача 4 аналитика) |
 | `checks/lean_ffi_feature.py` | lean-ffi opt-in: default-режим исключает bridge-тесты, feature включает их (задача 1 аналитика) |
+| `checks/lean_build_constructor_fail_closed.sh` | injected failure on the second GCC call must abort Lean FFI compilation |
+| `checks/lean_tautology.py` | reject new direct hypothesis-return identity proofs; run parser self-test on each Lean gate |
 | `checks/test_result_design.py` | юнит-тесты схемы v3 role/phase: несовместимая пара validation+confirmatory отклоняется (задача 3) |
 | `checks/test_kg_reach.py` | юнит-тесты достижимости conclusion→experiment→data→code, включая приоритет статусов (задача 4) |
 | `checks/test_kg_edges.py` | юнит-тесты гейта рёбер KG: dangling-рёбра и новые сироты — провал (задача 4) |

@@ -63,7 +63,7 @@ do_test() {
   # код 0 -- то есть ошибка сборки выглядела как успешный прогон нуля тестов.
   local out rc
   out=$(mktemp)
-  ( cd core && cargo test --release --tests ) >"$out" 2>&1
+  ( cd core && MARFA_LEAN_STRICT=1 cargo test --release --tests ) >"$out" 2>&1
   rc=$?
   grep -E '^test result' "$out" \
     | awk '{p+=$4; f+=$6; n++} END {print "библиотек: " n ", passed: " p ", failed: " f}'
@@ -79,7 +79,7 @@ do_build() {
   section "Rust: bins и examples"
   # Эксперименты вызывают release-бинарники из target/release. Собираем их
   # внутри pinned HEAD, иначе свежий клон может использовать старые бинарники.
-  ( cd core && cargo build --release --bins --examples )
+  ( cd core && MARFA_LEAN_STRICT=1 cargo build --release --bins --examples )
 }
 
 do_lean() {
@@ -121,6 +121,7 @@ PY
     echo "    FAIL: $sorry незакрытых sorry -- сборка зелёная, доказательство дырявое"
     rc=1
   fi
+  python3 checks/lean_tautology.py || rc=1
   return $rc
 }
 
@@ -198,6 +199,8 @@ exp_lane3() {
   run_timed "mde.py" python3 checks/mde.py --selftest || { echo "LANE3_FAIL mde.py"; bad=1; }
   echo "--- lean_ffi_feature.py ---"
   run_timed "lean_ffi_feature.py" python3 checks/lean_ffi_feature.py || { echo "LANE3_FAIL lean_ffi_feature.py"; bad=1; }
+  echo "--- lean_build_constructor_fail_closed.sh ---"
+  run_timed "lean_build_constructor_fail_closed.sh" bash checks/lean_build_constructor_fail_closed.sh || { echo "LANE3_FAIL lean_build_constructor_fail_closed.sh"; bad=1; }
   echo "--- rng_result_audit.py ---"
   run_timed "rng_result_audit.py" python3 tools/rng_result_audit.py || { echo "LANE3_FAIL rng_result_audit.py"; bad=1; }
   echo "--- test_result_design.py ---"
