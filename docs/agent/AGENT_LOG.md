@@ -12349,3 +12349,10 @@ missing.
 - **Finding:** Cargo only tracks environment variables explicitly declared by the build script; the new strict policy, Lean discovery and GCC discovery depend on `MARFA_LEAN_STRICT`, `HOME` and `PATH`.
 - **Change:** build.rs now emits `cargo:rerun-if-env-changed` for all three. `checks/lean_ffi_feature.py` checks those declarations before compiling/listing default and strict feature modes.
 - **Validation:** hosted gate pending on the follow-up commit; exact feature probe must run against a warmed target cache.
+
+
+### A9 follow-up — keep generated Markdown in sync with JSON (2026-11-30)
+
+- `tools/kg_reach.py::markdown` now renders the `new_isolated_ids` list and explains why source-bearing isolated conclusions have row status `no-link`.
+- `checks/test_kg_reach.py` asserts the Markdown retains a source-bearing isolated ID.
+- This prevents the normal `--write` regeneration from deleting the four-node orphan disclosure.

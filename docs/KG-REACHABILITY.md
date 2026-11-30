@@ -33,10 +33,11 @@ relation in the canonical literature/knowledge map.
 
 A node is reachable only if a directed path reaches an experiment, its result-data
 artifact, and then a code source/commit locator. Literature-only evidence does not
-count as an experimental code path. Isolated is a baseline orphan; new-isolated is
-a new conclusion node with no incident edge and no source. No-source and no-link
-identify separate repair jobs. The audit never treats a mechanically linked artifact
-as scientific support.
+count as an experimental code path. New-isolated counts all graph nodes outside the
+baseline with zero incident edges; a conclusion row with source evidence is classified
+as no-link, while source-less isolated conclusion rows are new-isolated. No-source
+and no-link identify separate repair jobs. The audit never treats a mechanically
+linked artifact as scientific support.
 
 Reproduce after python3 kg/migrate.py and python3 kg/kg.py build:
 
