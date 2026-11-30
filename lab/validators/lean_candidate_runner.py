@@ -367,10 +367,22 @@ def validate_package_cache(repo: Path, base: str) -> tuple[Path, str, dict[str, 
         if package.is_symlink() or not package.is_dir():
             raise RunnerFailure("environment_failure", "dependency_cache",
                                 f"pinned package cache missing: {name}")
+        git_dir = package / ".git"
+        if git_dir.is_symlink() or not git_dir.is_dir():
+            raise RunnerFailure("environment_failure", "dependency_cache",
+                                f"package {name} must have a local, non-symlink Git directory")
         actual = str(git(package, "rev-parse", "HEAD"))
         if actual != revision:
             raise RunnerFailure("environment_failure", "dependency_cache",
                                 f"package {name} is at {actual}, expected {revision}")
+        status_raw = run_checked([
+            "git", "-C", str(package), "-c", "core.fsmonitor=false",
+            "-c", "core.hooksPath=/dev/null", "status", "--porcelain=v1",
+            "--untracked-files=all",
+        ])
+        if status_raw.strip():
+            raise RunnerFailure("environment_failure", "dependency_cache",
+                                f"package {name} checkout is dirty")
         pins[name] = revision
     mathlib = package_cache / "mathlib"
     if not (mathlib / ".lake/build/lib/lean/Mathlib.olean").is_file():
@@ -478,7 +490,8 @@ def bwrap_command(bwrap: str, elan: Path, laws: Path,
             args.extend(["--symlink", os.readlink(p), path])
         else:
             args.extend(["--ro-bind", path, path])
-    args.extend(["--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"])
+    args.extend(["--dev", "/dev", "--proc", "/proc",
+                 "--size", str(1024 * 1024 * 1024), "--tmpfs", "/tmp"])
     args.extend(["--dir", "/tmp/home", "--dir", "/tmp/cache"])
     args.extend(["--dir", "/etc", "--dir", "/etc/ssl"])
     for path in ("/etc/ld.so.cache", "/etc/localtime", "/etc/nsswitch.conf",
@@ -682,6 +695,7 @@ def run_request(args: argparse.Namespace, request: dict[str, Any]) -> dict[str, 
             "bwrap_binary_sha256": bwrap_sha,
             "root_mounts": "system-runtime + pinned-elan + read-only-laws + read-only-pinned-packages",
             "writable_mounts": "laws/.lake/build and sandbox /tmp only",
+            "sandbox_tmpfs_limit_bytes": 1024 * 1024 * 1024,
             "limits": {
                 "wall_timeout_seconds": args.timeout_seconds,
                 "cpu_seconds": args.cpu_seconds,
