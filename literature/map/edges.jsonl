@@ -1717,3 +1717,25 @@
 {"from": "GAP17-03-0006", "to": "GAP17-03-0008", "type": "supports", "note": "MPN armoring parallels programmable coacervate boundaries"}
 {"from": "GAP17-03-0007", "to": "GAP17-03-0003", "type": "supports", "note": "in-situ lipid synthesis supports lipid-first boundary scenarios"}
 {"from": "GAP17-03-0001", "to": "GAP17-03-0007", "type": "supports", "note": "compartment niches can host in-situ boundary synthesis"}
+{"from": "GAP16-26-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "volatile eavesdropping shows environment->strategy: fast neighbor cues enable earlier defense than sender response"}
+{"from": "GAP16-26-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "HIPV priming is a low-cost readiness strategy selected when herbivore cues predict attack"}
+{"from": "GAP16-26-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "chemotype/neighbor history determines which volatile cues are reliable enough to act on"}
+{"from": "GAP16-26-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "constitutive VOCs let neighbors infer growth strategy and reallocate growth-defense investment"}
+{"from": "GAP16-26-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "pathogen-vector context selects antiviral priming over antiherbivore response"}
+{"from": "GAP16-26-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "VOCs are cross-scale encodings of stress type/intensity/time usable as distributed information"}
+{"from": "GAP16-26-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "beta-ocimene priming quantifies persistence and JA dependence of an airborne readiness strategy"}
+{"from": "GAP16-26-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "belowground fungal VOCs let roots classify friend/foe before contact"}
+{"from": "GAP16-26-0001", "to": "GAP16-12-0004", "type": "supports", "note": "different volatile classes have different release/perception timescales"}
+{"from": "GAP16-26-0002", "to": "GAP16-15-0001", "type": "supports", "note": "priming acts within early inducible-defense windows before attack"}
+{"from": "GAP16-26-0003", "to": "GAP16-11-0003", "type": "supports", "note": "reliable neighbor cues support pre-emptive acclimation/priming"}
+{"from": "GAP16-26-0004", "to": "GAP16-08-0001", "type": "supports", "note": "growth vs defense allocation tracks predictability/value of neighbor cues"}
+{"from": "GAP16-26-0005", "to": "GAP16-20-0009", "type": "supports", "note": "plants weight competing defensive priorities rather than respond fixedly"}
+{"from": "GAP16-26-0006", "to": "GAP16-04-0003", "type": "supports", "note": "VOC blends encode correlations among stress variables across scales"}
+{"from": "GAP16-26-0007", "to": "GAP16-09-0001", "type": "supports", "note": "priming is a memory-like readiness state carried until attack"}
+{"from": "GAP16-26-0008", "to": "GAP16-19-0007", "type": "supports", "note": "friend/foe VOC classification separates contamination, infection and mutualism cues"}
+{"from": "GAP16-26-0001", "to": "GAP16-26-0002", "type": "supports", "note": "earlier neighbor volatile release enables later JA/gossypol priming"}
+{"from": "GAP16-26-0003", "to": "GAP16-26-0007", "type": "supports", "note": "cue reliability and persistence both shape priming strength/duration"}
+{"from": "GAP16-26-0004", "to": "GAP16-26-0007", "type": "supports", "note": "constitutive growth cues and induced defense cues jointly set allocation"}
+{"from": "GAP16-26-0005", "to": "GAP16-26-0006", "type": "supports", "note": "specific volatile signals instantiate cross-scale stress encoding"}
+{"from": "GAP16-26-0006", "to": "GAP16-26-0007", "type": "supports", "note": "review framework contextualizes beta-ocimene priming as encoded stress information"}
+{"from": "GAP16-26-0008", "to": "GAP16-26-0002", "type": "supports", "note": "belowground friend/foe cues complement aboveground herbivore warning signals"}
