@@ -1992,3 +1992,29 @@
 {"from": "GAP17-07-0002", "to": "GAP17-07-0005", "type": "supports", "note": "boundary-geometry defects and VAC delivery jointly determine lumen position/timing"}
 {"from": "GAP17-07-0003", "to": "GAP17-07-0008", "type": "supports", "note": "dewetting liposomes and SLB/GUV reconstitution are complementary boundary fabrication modes"}
 {"from": "GAP17-07-0004", "to": "GAP17-07-0003", "type": "supports", "note": "lipid-vesicle access and liposome dewetting bracket protocell boundary origins"}
+{"from": "GAP17-08-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "membrane tension/lipid state is a measurable access gate for ions"}
+{"from": "GAP17-08-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "invagination reservoirs store boundary area against rupture"}
+{"from": "GAP17-08-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "membranotropism makes access a graded membrane-associated state"}
+{"from": "GAP17-08-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "ESCRT-III converts boundary state into fission or repair"}
+{"from": "GAP17-08-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "leaflet asymmetry is an access code exploited by virus"}
+{"from": "GAP17-08-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "metabolism writes leaflet asymmetry as a surface signal"}
+{"from": "GAP17-08-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "scramblase/flippase balance gates EV budding access"}
+{"from": "GAP17-08-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "EVs carry a charged/ionized boundary state to recipients"}
+{"from": "GAP17-08-0001", "to": "GAP17-05-0002", "type": "supports", "note": "mechanosensitive channels are boundary integrators of force and ions"}
+{"from": "GAP17-08-0001", "to": "GAP16-13-0004", "type": "supports", "note": "tension thresholding is precision-like gating of access"}
+{"from": "GAP17-08-0002", "to": "GAP17-07-0007", "type": "supports", "note": "invaginations are curvature-defined boundary geometries"}
+{"from": "GAP17-08-0002", "to": "GAP17-06-0008", "type": "supports", "note": "PM reservoirs support remodeling/repair under deformation"}
+{"from": "GAP17-08-0003", "to": "GAP17-05-0001", "type": "supports", "note": "lipid physical properties set selective boundary identity"}
+{"from": "GAP17-08-0003", "to": "GAP17-07-0001", "type": "supports", "note": "curvature/packing are membrane surface phase variables"}
+{"from": "GAP17-08-0004", "to": "GAP17-06-0008", "type": "supports", "note": "ESCRT-III repair/fission is boundary dynamics"}
+{"from": "GAP17-08-0004", "to": "GAP17-05-0002", "type": "supports", "note": "ESCRT sorts cargo by remodeling the boundary"}
+{"from": "GAP17-08-0005", "to": "GAP17-05-0001", "type": "supports", "note": "PS asymmetry defines which leaflet is 'self'"}
+{"from": "GAP17-08-0005", "to": "GAP16-24-0001", "type": "supports", "note": "virus hijacks homeostatic lipid maintenance for replication"}
+{"from": "GAP17-08-0006", "to": "GAP17-05-0001", "type": "supports", "note": "metabolic state is written into selective surface asymmetry"}
+{"from": "GAP17-08-0006", "to": "GAP16-24-0001", "type": "supports", "note": "asymmetry as metabolic sensor is adaptive homeostasis"}
+{"from": "GAP17-08-0007", "to": "GAP17-05-0002", "type": "supports", "note": "scramblases/flippases sort lipid access between leaflets"}
+{"from": "GAP17-08-0008", "to": "GAP17-05-0001", "type": "supports", "note": "EV surface charge/lipids encode donor boundary identity"}
+{"from": "GAP17-08-0001", "to": "GAP17-08-0003", "type": "supports", "note": "tension gating is one endpoint of the membranotropism continuum"}
+{"from": "GAP17-08-0002", "to": "GAP17-08-0004", "type": "supports", "note": "invagination reservoirs and ESCRT fission both manage boundary area/necks"}
+{"from": "GAP17-08-0005", "to": "GAP17-08-0007", "type": "supports", "note": "flippase-maintained asymmetry is opposed by scramblase-driven EV budding"}
+{"from": "GAP17-08-0006", "to": "GAP17-08-0008", "type": "supports", "note": "metabolic asymmetry is exported as EV surface/ion state"}
