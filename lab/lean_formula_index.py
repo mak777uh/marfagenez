@@ -143,3 +143,97 @@ def _header_end(masked: str, start: int, next_start: int) -> tuple[int, bool]:
             return start + i, True
     return next_start, False
 
+
+def parse_lean_declarations(path: str, source: bytes) -> tuple[list[dict[str, Any]], list[str]]:
+    try:
+        text = source.decode("utf-8", "strict")
+    except UnicodeDecodeError as exc:
+        raise CFError(f"Lean source is not UTF-8: {path}") from exc
+    masked = mask_lean_comments_and_strings(text)
+    imports = sorted({m.group(1).strip().split()[0] for m in IMPORT_RE.finditer(masked)})
+    matches = list(DECL_RE.finditer(masked))
+    declarations: list[dict[str, Any]] = []
+    for idx, match in enumerate(matches):
+        start = match.start()
+        stop = matches[idx + 1].start() if idx + 1 < len(matches) else len(masked)
+        header_end, has_body = _header_end(masked, start, stop)
+        raw_header = text[start:header_end].strip()
+        if not raw_header:
+            continue
+        namespace = _namespace_for_offset(masked, start)
+        raw_name = match.group("name")
+        public_name = raw_name if raw_name.startswith("_root_.") else f"{namespace}.{raw_name}" if namespace else raw_name
+        start_line = text.count("\n", 0, start) + 1
+        private = bool(re.search(r"\bprivate\b", match.group("prefix")))
+        # Lean mangles private declarations into implementation-scoped names.
+        # Do not pretend the source spelling is the real exported declaration name.
+        full_name = (
+            f"_private_source.{sha256_bytes((path + ':' + str(start_line) + ':' + raw_name).encode('utf-8'))[:16]}.{raw_name}"
+            if private else public_name
+        )
+        end_line = text.count("\n", 0, header_end) + 1
+        declarations.append({
+            "full_name": full_name,
+            "kind": match.group("kind"),
+            "module": path.removesuffix(".lean").replace("/", ".").removeprefix("laws."),
+            "file": path,
+            "line_start": start_line,
+            "line_end": end_line,
+            "private_source_declaration": private,
+            "has_body": has_body,
+            "statement_source": raw_header,
+            "statement_source_sha256": sha256_bytes(" ".join(raw_header.split()).encode("utf-8")),
+            # These fields intentionally remain unavailable until Lean itself exports them.
+            "lean_statement_sha256": None,
+            "axioms": None,
+            "declaration_dependencies": None,
+            "build_verdict": "not_run",
+            "semantic_status": "static_source_only",
+        })
+    return declarations, imports
+
+
+def parse_kg_nodes(raw: bytes) -> tuple[list[dict[str, Any]], str, list[dict[str, Any]]]:
+    digest = sha256_bytes(raw)
+    try:
+        text = raw.decode("utf-8", "strict")
+    except UnicodeDecodeError as exc:
+        raise CFError("kg/nodes.jsonl is not UTF-8") from exc
+    nodes: list[dict[str, Any]] = []
+    graph_nodes: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise CFError(f"kg/nodes.jsonl:{line_no}: invalid JSON: {exc}") from exc
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not isinstance(item.get("kind"), str):
+            raise CFError(f"kg/nodes.jsonl:{line_no}: expected object with string id and kind")
+        if item["id"] in seen:
+            raise CFError(f"kg/nodes.jsonl:{line_no}: duplicate node id {item['id']}")
+        seen.add(item["id"])
+        data = item.get("data") if isinstance(item.get("data"), dict) else {}
+        relations = item.get("relations") if isinstance(item.get("relations"), list) else []
+        label = item.get("text") or item.get("label") or item.get("title") or item["id"]
+        epistemic = item.get("epistemic")
+        knowledge_status = item.get("knowledge_status") or data.get("knowledge_status")
+        # Preserve the source epistemic label verbatim. Do not silently map
+        # project-specific labels such as "established" into schema enums.
+        if item["kind"] != "formula":
+            graph_node = {
+                "id": item["id"],
+                "kind": item["kind"],
+                "label": label,
+                "text": item.get("text"),
+                "status": item.get("status") or data.get("status"),
+                "epistemic": epistemic if isinstance(epistemic, str) else None,
+                "context": item.get("context") if isinstance(item.get("context"), dict) else {},
+                "formal_statement": data.get("formal_statement"),
+                "relations": relations,
+                "evidence": item.get("evidence") if isinstance(item.get("evidence"), list) else [],
+                "provenance": item.get("provenance") if isinstance(item.get("provenance"), str) else None,
+                "references": data.get("references") if isinstance(data.get("references"), list) else [],
+                "dependencies": data.get("dependencies") if isinstance(data.get("dependencies"), list) else [],
+  
