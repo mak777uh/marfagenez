@@ -1261,3 +1261,73 @@
 {"from": "GAP16-03-0008", "to": "GAP16-01-0001", "type": "supports", "note": "marine ectotherms give an empirical predictability->strategy partition"}
 {"from": "GAP16-03-0008", "to": "GAP16-03-0005", "type": "supports", "note": "unpredictable environments make bet-hedging the costly fallback strategy"}
 {"from": "GAP16-03-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "adds the budget axis to the environment->information-strategy map"}
+{"from": "GAP16-04-0002", "to": "GAP16-04-0001", "type": "supports", "note": "immune plasticity-vs-bet-hedging partition instantiates the geometric-mean cost logic"}
+{"from": "GAP16-04-0004", "to": "GAP16-04-0003", "type": "supports", "note": "sensing/memory/delay costs are the price side of the feedforward trade-off"}
+{"from": "GAP16-04-0005", "to": "GAP16-04-0006", "type": "supports", "note": "inference payoff -> the still-unknown tracking cost"}
+{"from": "GAP16-04-0005", "to": "GAP16-03-0001", "type": "supports", "note": "real-time microbial inference is another cost-bounded predictor"}
+{"from": "GAP16-04-0007", "to": "GAP16-01-0002", "type": "supports", "note": "mistranslation noise is the random channel with a measured cost"}
+{"from": "GAP16-04-0007", "to": "GAP16-04-0003", "type": "refines", "note": "noise cost complements sensing cost in fluctuating environments"}
+{"from": "GAP16-04-0008", "to": "GAP16-03-0005", "type": "supports", "note": "nematode germ banking is an empirical intrinsic-cost bet-hedging case"}
+{"from": "GAP16-04-0008", "to": "GAP16-01-0001", "type": "supports", "note": "predictable vs stochastic environments partition bet-hedging cost"}
+{"from": "GAP16-04-0001", "to": "GAP16-03-0005", "type": "supports", "note": "immune bet-hedging shares geometric-mean cost logic with GRDS"}
+{"from": "GAP16-04-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "adds cross-variable predictability axis and feedforward cost to environment->strategy map"}
+{"from": "GAP16-04-0006", "to": "GAP16-03-0001", "type": "supports", "note": "tracking cost is the budget axis for microbial inference"}
+{"from": "GAP16-04-0008", "to": "GAP16-04-0001", "type": "supports", "note": "nematode empirical cost confirms the immune bet-hedging theory"}
+{"from": "GAP16-05-0002", "to": "GAP16-05-0001", "type": "supports", "note": "turn-angle bias is the alternative chemotaxis strategy when run-time bias becomes inefficient under spatial constraints"}
+{"from": "GAP16-05-0001", "to": "GAP16-03-0004", "type": "supports", "note": "chemotaxis cost complements the E. coli optimal-chemotaxis measurement"}
+{"from": "GAP16-05-0003", "to": "GAP16-05-0004", "type": "supports", "note": "resistance costs motivate reversible MexT switching/reversion"}
+{"from": "GAP16-05-0004", "to": "GAP16-03-0005", "type": "refines", "note": "MexT switching is a regulatory bet-hedging-like response to antibiotic presence/absence"}
+{"from": "GAP16-05-0005", "to": "GAP16-05-0006", "type": "supports", "note": "fitness cost measurement is explained by dose-dependent efflux amplification and remodeling"}
+{"from": "GAP16-05-0005", "to": "GAP16-03-0001", "type": "supports", "note": "cefiderocol resistance cost is another resource/budget trade-off"}
+{"from": "GAP16-05-0006", "to": "GAP16-04-0004", "type": "supports", "note": "efflux dose and energy-metabolism remodeling are the paid response channel"}
+{"from": "GAP16-05-0007", "to": "GAP16-05-0003", "type": "supports", "note": "compensatory evolution explains persistence despite MexT resistance costs"}
+{"from": "GAP16-05-0007", "to": "GAP16-03-0005", "type": "refines", "note": "compensation reduces the intrinsic cost of resistance/bet-hedging strategies"}
+{"from": "GAP16-05-0008", "to": "GAP16-04-0008", "type": "supports", "note": "copy-number transient resistance is another empirical bet-hedging cost case"}
+{"from": "GAP16-05-0008", "to": "GAP16-03-0005", "type": "supports", "note": "high CNV gain/loss is fast reversible bet-hedging with cost"}
+{"from": "GAP16-05-0009", "to": "GAP16-05-0008", "type": "supports", "note": "growth-coupled switching maintains variation like CNV bet-hedging"}
+{"from": "GAP16-05-0009", "to": "GAP16-04-0007", "type": "refines", "note": "noisy gene expression/phenotypic switching complements mistranslation noise"}
+{"from": "GAP16-05-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "chemotaxis cost adds a budget column for the environment->strategy map"}
+{"from": "GAP16-05-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "compensatory evolution shows cost can be masked or repaid over time"}
+{"from": "GAP16-06-0002", "to": "GAP16-06-0001", "type": "supports", "note": "evolutionary-capacitor framing explains why flagellar number is constrained for fitness yet remains evolvable"}
+{"from": "GAP16-06-0001", "to": "GAP16-05-0005", "type": "supports", "note": "flagellar/motility cost parallels cefiderocol resistance cost as a paid phenotype"}
+{"from": "GAP16-06-0004", "to": "GAP16-06-0003", "type": "supports", "note": "active T6SS cost motivates biofilm repression"}
+{"from": "GAP16-06-0003", "to": "GAP16-05-0004", "type": "refines", "note": "T6SS repression is another conditional phenotypic switch to avoid cost"}
+{"from": "GAP16-06-0005", "to": "GAP16-06-0006", "type": "supports", "note": "MexT/QS variant is a concrete cooperation-cost and cheater case inside CoopAR logic"}
+{"from": "GAP16-06-0005", "to": "GAP16-05-0004", "type": "supports", "note": "MexT again links resistance regulator state to cooperation/QS cost"}
+{"from": "GAP16-06-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "public-goods access rule is a boundary seed: who may consume shared resistance/metabolite goods"}
+{"from": "GAP16-06-0006", "to": "GAP16-02-0003", "type": "supports", "note": "kin selection/policing are cost-masking mechanisms for cooperation"}
+{"from": "GAP16-06-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "mucin vs galactose shows environment-dependent fitness costs across the utilization network"}
+{"from": "GAP16-06-0007", "to": "GAP16-04-0006", "type": "refines", "note": "condition-dependent fitness contributions are the measured price side of tracking/utilization strategies"}
+{"from": "GAP16-06-0008", "to": "GAP16-05-0007", "type": "supports", "note": "phage resistance costs parallel AMR compensatory-evolution logic"}
+{"from": "GAP16-06-0008", "to": "GAP16-05-0008", "type": "supports", "note": "phage-driven resistance is another transient/costly resistance channel beside CNV"}
+{"from": "GAP16-06-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "flagellar number adds a phenotype-cost coordinate to environment->strategy map"}
+{"from": "GAP16-06-0006", "to": "GAP16-04-0001", "type": "supports", "note": "cheater/cooperator partitioning echoes diversified bet-hedging under uncertainty"}
+{"from": "GAP16-07-0002", "to": "GAP16-07-0001", "type": "supports", "note": "spatial retention is the physical mechanism that gates contribution-blind public-goods access"}
+{"from": "GAP16-07-0003", "to": "GAP16-07-0001", "type": "refines", "note": "private goods plus policing specify who pays and who is allowed to benefit"}
+{"from": "GAP16-07-0003", "to": "GAP16-07-0002", "type": "supports", "note": "policing exoproducts stabilize access rule inside structured communities"}
+{"from": "GAP16-07-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "surface accessibility is a literal boundary controlling consumption of mucin glycans"}
+{"from": "GAP16-07-0004", "to": "GAP16-06-0007", "type": "refines", "note": "capsule/surface access cost is part of the mucin fitness architecture"}
+{"from": "GAP16-07-0005", "to": "GAP16-06-0002", "type": "supports", "note": "viscosity-gated fleN access is evolutionary accessibility of the latent flagellar state"}
+{"from": "GAP16-07-0006", "to": "GAP-LIT-0002", "type": "supports", "note": "T6SS turns access to resources into enforced exclusion of competitors"}
+{"from": "GAP16-07-0006", "to": "GAP16-06-0004", "type": "refines", "note": "weaponized niche access complements T6SS cost/counterattack trade-off"}
+{"from": "GAP16-07-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "contribution-blind accessibility is the core access-rule seed"}
+{"from": "GAP16-07-0002", "to": "GAP16-06-0006", "type": "supports", "note": "biofilm retention stabilizes CoopAR public goods against cheaters"}
+{"from": "GAP16-07-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "environment selects whether latent costly phenotype becomes accessible"}
+{"from": "GAP16-07-0006", "to": "GAP16-07-0001", "type": "contradicts", "note": "T6SS enforcement contrasts contribution-blind access by making access exclusive"}
+{"from": "GAP16-08-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "cue reliability partitions plasticity vs bet hedging, giving the environment->information-strategy map its core axis"}
+{"from": "GAP16-08-0001", "to": "GAP16-01-0002", "type": "supports", "note": "predictable vs unpredictable environments select different mixtures of plasticity and stochasticity"}
+{"from": "GAP16-08-0002", "to": "GAP16-08-0001", "type": "supports", "note": "salinity cue operationalizes cue reliability in diapause-exit strategy"}
+{"from": "GAP16-08-0002", "to": "GAP16-08-0003", "type": "supports", "note": "trait decomposition predicts transcriptome and hatching differences across predictability regimes"}
+{"from": "GAP16-08-0003", "to": "GAP16-08-0001", "type": "supports", "note": "predictable regime shifts expression toward hatching readiness; unpredictable regime keeps eggs arrested"}
+{"from": "GAP16-08-0004", "to": "GAP16-08-0001", "type": "refines", "note": "responsive vs stochastic switching is the mechanistic split behind cue reliability"}
+{"from": "GAP16-08-0004", "to": "GAP16-03-0005", "type": "supports", "note": "stochastic bet-hedging pays maladaptation/diversity costs, responsive switching pays sensory and lag costs"}
+{"from": "GAP16-08-0005", "to": "GAP16-03-0001", "type": "refines", "note": "growth-adaptability trade-off budgets information strategy through proteome allocation"}
+{"from": "GAP16-08-0006", "to": "GAP16-08-0005", "type": "supports", "note": "nutrient-quality cues implement the growth-vs-preparation trade-off inferred from environment"}
+{"from": "GAP16-08-0006", "to": "GAP16-04-0005", "type": "analogous", "note": "microbes infer environmental state from nutrient cues, paralleling gut Bayesian-inference view"}
+{"from": "GAP16-08-0007", "to": "GAP16-08-0004", "type": "supports", "note": "yeast Q/NQ coexistence is empirical stochastic diversification under uncertain starvation regimes"}
+{"from": "GAP16-08-0007", "to": "GAP16-04-0008", "type": "analogous", "note": "bet-hedging sacrifices mean fitness for variance reduction across uncertain futures"}
+{"from": "GAP16-08-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "CsgD bistability allocates access to host-invasion vs environmental-persistence strategies"}
+{"from": "GAP16-08-0008", "to": "GAP16-08-0004", "type": "supports", "note": "Salmonella biofilm/SPI-1 split is a bistable bet-hedging response to lifecycle uncertainty"}
+{"from": "GAP16-08-0009", "to": "GAP16-08-0001", "type": "refines", "note": "bacterial memory stores prior environmental information across generations within a bounded regime"}
+{"from": "GAP16-08-0009", "to": "GAP16-07-0005", "type": "analogous", "note": "environment gates access to latent phenotypic states, here via inherited memory vs stationary reset"}
+{"from": "GAP16-08-0009", "to": "GAP-LIT-0001", "type": "supports", "note": "long-term host-environment inheritance is an information strategy distinct from plasticity and bet hedging"}

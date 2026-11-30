@@ -1,0 +1,21 @@
+{
+  "profile": "knowledge-v1",
+  "version": "1.0.0",
+  "description": "Профиль валидации submissions отдела knowledge (литература/карта): дословные цитаты с проверенными локаторами, дедупликация против существующих клеток, контракт карты (правки только сервисом map_ingest/map_correct), зелёная kg-цепочка, границы write-scope, соответствие base_commit.",
+  "checks": [
+    {"name": "intake_blobs_sha256", "description": "sha256 всех intake-блобов бандла совпадают с заявленными в submission"},
+    {"name": "write_scope_paths", "description": "все артефакты лежат строго внутри write_scope задачи"},
+    {"name": "base_commit_source_match", "description": "base_commit задачи является предком HEAD ветки, из которой сдан бандл"},
+    {"name": "atoms_jsonl_valid", "description": "новые атомы — валидный JSONL по контракту карты, обязательные поля заполнены"},
+    {"name": "quotes_verbatim_locators", "description": "цитаты дословные (full_text_examined), локаторы DOI/PMCID/OpenAlex проверены и промаркированы"},
+    {"name": "dedup_no_duplicates", "description": "клетки не дублируют существующие (сверка по DOI/source и содержанию)"},
+    {"name": "map_contract", "description": "карта правится только сервисом; checks map_contract зелёный"},
+    {"name": "kg_chain_regress", "description": "kg-цепочка зелёная: migrate -> build -> build_embeddings, regress/embeddings_fresh/kg check rc=0"},
+    {"name": "doc_links", "description": "перекрёстные ссылки (kg_ref, FINDING, источники) валидны; doc_links rc=0"},
+    {"name": "finding_doc_consistency", "description": "сопроводительный FINDING/ingest-документ согласован с числами и цитатами бандла"}
+  ],
+  "registered_by": "main",
+  "registered_at": "2026-11-30T01:52:00Z",
+  "precedents": ["SUB-LIT-S7-02-001", "SUB-LIT-S7-03-001", "SUB-LIT-S7-04-001"],
+  "note": "Профиль фиксирует фактические проверки knowledge-контура (практика партий lit и интеграционных циклов main: map_contract, kg-цепочка regress, verbatim-цитаты, дедуп). Превентивно закрывает дефект S7-публикаций 29.11: задачи декларировали knowledge-v1/1.0.0 без зарегистрированного файла (exper MSG-EXPER-S7-DEDUP-20261130-01). Допускается подмножество проверок, релевантное постановке задачи."
+}
