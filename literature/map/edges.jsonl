@@ -1560,3 +1560,26 @@
 {"from": "GAP17-01-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "metabolite self-assembly can create confined microenvironments that act as boundary precursors"}
 {"from": "GAP17-01-0008", "to": "DIP3-0002", "type": "supports", "note": "collectively autocatalytic chemistry lacks containment; metabolite assemblies may provide the missing boundary"}
 {"from": "GAP17-01-0008", "to": "P-0010", "type": "supports", "note": "boundary cost/repair gaps remain relevant because metabolite compartments also need maintenance under stress"}
+{"from": "GAP17-02-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "freeze/thaw selection makes membrane lipid composition an inherited boundary parameter independent of encoded information"}
+{"from": "GAP17-02-0001", "to": "P-0003", "type": "supports", "note": "vesicle growth/fusion under F/T cycles parallels fatty-acid vesicle growth and division mechanics"}
+{"from": "GAP17-02-0001", "to": "GAP17-01-0006", "type": "supports", "note": "like dithionite permeation, F/T growth/mixing reports boundary permeability and composition as functional parameters"}
+{"from": "GAP17-02-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "tentative parent-offspring Nile Red correlation suggests non-genetic heritability of membrane-bound aggregate state"}
+{"from": "GAP17-02-0002", "to": "GAP17-02-0001", "type": "supports", "note": "both report inherited compartment state without encoded genetic information"}
+{"from": "GAP17-02-0002", "to": "DIP3-0002", "type": "supports", "note": "vesicle heritability without informational polymers is an experimental analogue of compositional/analogue inheritance"}
+{"from": "GAP17-02-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "selection on turbidity tests whether physical boundary/aggregate properties are transmitted across generations"}
+{"from": "GAP17-02-0003", "to": "GAP17-02-0002", "type": "supports", "note": "both use serial transfer designs to distinguish inheritance-like transmission from carryover"}
+{"from": "GAP17-02-0003", "to": "GAP17-01-0005", "type": "supports", "note": "stable vesicle formation under protocol conditions remains a prerequisite for measuring selection response"}
+{"from": "GAP17-02-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "borate-bridged protolipids make boundary permeability/stability environmentally tunable before cells"}
+{"from": "GAP17-02-0004", "to": "GAP17-01-0004", "type": "supports", "note": "pH/ionic-strength-dependent protomembrane chemistry parallels environment-selected boundary precursors"}
+{"from": "GAP17-02-0004", "to": "GAP17-01-0005", "type": "requires", "note": "permeability claims require stable vesicle/film formation across prebiotic pH and salinity"}
+{"from": "GAP17-02-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "selection for less permeable membranes turns the boundary into an access rule for genes and metabolism"}
+{"from": "GAP17-02-0005", "to": "GAP17-01-0002", "type": "supports", "note": "protocell-level selection for genome stability extends the stochastic-corrector access logic to membrane permeability"}
+{"from": "GAP17-02-0005", "to": "DIP3-0002", "type": "supports", "note": "compartmentalization addresses parasite/genome stability problems of autocatalytic sets lacking boundaries"}
+{"from": "GAP17-02-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "permeability must first admit nutrients and later be reduced, so the access rule changes across protocell evolution"}
+{"from": "GAP17-02-0006", "to": "P-0004", "type": "supports", "note": "concentration gradients across the boundary couple compartment growth/division to internal metabolism"}
+{"from": "GAP17-02-0006", "to": "GAP17-02-0005", "type": "supports", "note": "reduced permeability coevolving with transport supports genome/metabolic stability"}
+{"from": "GAP17-02-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "membranes regulate nutrient/waste flow, making boundary access a condition for RNA-world stability"}
+{"from": "GAP17-02-0007", "to": "GAP17-02-0006", "type": "supports", "note": "nutrient-flow regulation is the same boundary function as gradient-driven transport in protocells"}
+{"from": "GAP17-02-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "vesicle boundaries control access to activated monomers and exclude parasites during early replication"}
+{"from": "GAP17-02-0008", "to": "GAP17-02-0005", "type": "supports", "note": "compartment selection for polymerases over parasites parallels protocell genome-stability selection"}
+{"from": "GAP17-02-0008", "to": "GAP17-02-0007", "type": "supports", "note": "lipid vesicle plus informational polymer matches the protocell definition of membrane-delimited compartment and heredity"}
