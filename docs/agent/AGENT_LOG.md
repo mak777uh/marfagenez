@@ -30,3 +30,10 @@
 - Added `checks/lean_tautology.py`: scans Lean theorem/lemma declarations for a proof consisting solely of a hypothesis whose proposition is identical to the conclusion; has an explicit three-entry allowlist and a self-test.
 - Wired the detector into the `lean` gate section. No KG claim evidence reference was found for the old theorem identifiers in the reviewed node registry.
 - Validation: not executed here. Required: `python3 checks/lean_tautology.py --selftest`, `bash run.sh lean reach preflight`.
+
+### A4 follow-up — repair detector escaping and declaration boundary (2026-11-30)
+
+- Corrected Python regex/newline escaping in `checks/lean_tautology.py`.
+- The parser now bounds each theorem declaration by the next theorem/lemma and permits the namespace terminator after the final declaration; its self-test includes that final-declaration case.
+- This follow-up corrects the detector implementation; it does not change the three placeholder declarations or the Lean model.
+- Validation still requires execution of the detector self-test and full Lean gate.

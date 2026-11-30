@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LAWS = ROOT / "laws"
-DECL_RE = re.compile(r"(?m)^\\s*(?:theorem|lemma)\\s+([A-Za-z_][A-Za-z0-9_']*)\\b")
+DECL_RE = re.compile(r"(?m)^\s*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)\b")
 IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'.]*")
 
 ALLOWLIST = {
@@ -34,7 +34,7 @@ def strip_comments(source: str) -> str:
                 out.extend("  ")
                 i += 2
             else:
-                out.append("\\n" if source[i] == "\\n" else " ")
+                out.append("\n" if source[i] == "\n" else " ")
                 i += 1
             continue
         if source.startswith("/-", i):
@@ -42,7 +42,7 @@ def strip_comments(source: str) -> str:
             out.extend("  ")
             i += 2
         elif source.startswith("--", i):
-            while i < len(source) and source[i] != "\\n":
+            while i < len(source) and source[i] != "\n":
                 out.append(" ")
                 i += 1
         else:
@@ -98,7 +98,7 @@ def binder_hypotheses(parameters: str) -> dict[str, str]:
         body = parameters[i + 1:j - 1].strip()
         if ":" in body:
             names, proposition = body.split(":", 1)
-            proposition = re.sub(r"\\s+", "", proposition)
+            proposition = re.sub(r"\s+", "", proposition)
             for name in names.split():
                 if IDENT_RE.fullmatch(name):
                     found[name] = proposition
@@ -121,10 +121,15 @@ def identity_aliases(source: str, path: str) -> list[tuple[str, str]]:
         colon = top_level_token(header, ":")
         if colon is None:
             continue
-        result_type = re.sub(r"\\s+", "", header[colon + 1:])
+        result_type = re.sub(r"\s+", "", header[colon + 1:])
         body = tail[assign + 2:].strip()
-        body_match = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_']*)", body)
+        body_match = re.match(r"([A-Za-z_][A-Za-z0-9_']*)\b", body)
         if not body_match:
+            continue
+        # A bare identifier is the whole proof. Permit only the namespace end
+        # after it, so a term that merely starts with the hypothesis is not flagged.
+        remainder = body[body_match.end():].strip()
+        if remainder and not re.fullmatch(r"end(?:\s+[A-Za-z_][A-Za-z0-9_.]*)?", remainder):
             continue
         hypothesis = body_match.group(1)
         if binder_hypotheses(header[:colon]).get(hypothesis) == result_type:
@@ -150,7 +155,7 @@ def scan(root: Path = LAWS) -> tuple[list[tuple[str, str, str]], set[tuple[str, 
 def selftest() -> int:
     good = "theorem derived (h : P) : Q := h"
     bad = "theorem identity (h : P) : P := h"
-    bad_multi = "theorem identity2 (x : Nat) (h : x = x) : x = x := h"
+    bad_multi = "theorem identity2 (x : Nat) (h : x = x) : x = x := h\nend Test"
     detected = identity_aliases(good, "Good.lean") == []
     detected = detected and identity_aliases(bad, "Bad.lean") == [("identity", "h")]
     detected = detected and identity_aliases(bad_multi, "Bad.lean") == [("identity2", "h")]
