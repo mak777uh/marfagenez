@@ -12,6 +12,7 @@ from lab.formula_opportunity_detector import (
     detect_opportunities,
     parse_nodes,
     process_event,
+    validate_opportunity_shape,
 )
 
 
@@ -138,6 +139,10 @@ class TestOpportunityGeneration(unittest.TestCase):
         self.assertEqual(item["opportunity_status"], "data_pending")
         self.assertEqual(item["knowledge_status"], "hypothesis")
         self.assertEqual(item["formal_status"], "not_started")
+        validate_opportunity_shape(item)
+        malformed = dict(item, formal_status="refuted")
+        with self.assertRaisesRegex(DetectorError, "invalid formal_status"):
+            validate_opportunity_shape(malformed)
         self.assertFalse(item["readiness"]["ready_for_formalization"])
         self.assertFalse(item["readiness"]["exact_statement"])
         self.assertIn("GAP-001", item["links"]["kg_node_ids"])
