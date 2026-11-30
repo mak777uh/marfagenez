@@ -160,4 +160,85 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
                 if isinstance(target, str) and target:
                     candidates.append(_candidate("contradiction_or_counterexample_review", [str(node_id), target], 96,
                         "The pinned KG contains an explicit contradiction/refutation relation; resolve scope, units and conditions before changing any status."))
-    
+    tion, dict) and relation.get("type") in {"contradicts", "refutes", "refuted_by"}:
+                target = relation.get("target")
+                if isinstance(target, str) and target:
+                    candidates.append(_candidate("contradiction_or_counterexample_review", [str(node_id), target], 96,
+                        "The pinned KG contains an explicit contradiction/refutation relation; resolve scope, units and conditions before changing any status."))
+    for formula_id, formula in formulas.items():
+        for relation in formula.get("relations", []):
+            if isinstance(relation, dict) and relation.get("type") in {"contradicts", "refutes", "refuted_by"}:
+                target = relation.get("target")
+                if isinstance(target, str) and target:
+                    candidates.append(_candidate("contradiction_or_counterexample_review", [formula_id, target], 96,
+                        "The pinned KG contains an explicit contradiction/refutation relation; resolve scope, units and conditions before changing any status."))
+
+    # A possible bridge is merely a review suggestion, based on explicit shared symbol IDs.
+    symbol_users: dict[str, set[str]] = {}
+    for formula_id, formula in formulas.items():
+        symbols = formula.get("math_symbols", {})
+        if isinstance(symbols, dict):
+            for symbol in symbols:
+                if isinstance(symbol, str):
+                    symbol_users.setdefault(symbol, set()).add(formula_id)
+    pair_counts: dict[tuple[str, str], set[str]] = {}
+    for symbol, users in symbol_users.items():
+        ordered = sorted(users)
+        for i, left in enumerate(ordered):
+            for right in ordered[i + 1:]:
+                pair_counts.setdefault((left, right), set()).add(symbol)
+    for (left, right), shared in pair_counts.items():
+        if len(shared) >= 2 and formulas[left].get("statement") and formulas[right].get("statement"):
+            candidates.append(_candidate("candidate_bridge_review", [left, right], 66 + min(8, len(shared)),
+                "Two exact formula nodes share at least two explicitly declared symbol IDs. This is only a prompt for a human bridge-theorem design, not evidence of a valid implication."))
+
+    # Static-only P3 index intentionally has no axiom/build verdict, so no Lean audit PASS/FAIL is inferred.
+    for declaration in declarations.values():
+        if declaration.get("axioms") is not None or declaration.get("build_verdict") not in {None, "not_run"}:
+            candidates.append(_candidate("lean_axiom_and_build_audit", [str(declaration.get("full_name"))], 72,
+                "Lean semantic metadata exists; independent steward should review the axiom closure and pinned build result."))
+
+    dedup: dict[str, dict[str, Any]] = {}
+    for candidate in candidates:
+        existing = dedup.get(candidate["candidate_id"])
+        if existing is None or candidate["priority_score"] > existing["priority_score"]:
+            dedup[candidate["candidate_id"]] = candidate
+    ranked = sorted(dedup.values(), key=lambda x: (-x["priority_score"], x["kind"], x["candidate_id"]))
+    return {
+        "schema": "math-refinement-backlog/v1",
+        "base_commit": index.get("base_commit"),
+        "lean_index_sha256": index.get("artifact_sha256"),
+        "ranked_candidates": ranked,
+        "queue_effects": "none",
+        "task_publication": "main_only_after_review",
+        "limitations": [
+            "This ranking is a deterministic triage heuristic, not scientific truth or an autonomous scheduler.",
+            "No task is created, claimed, published, assigned or integrated.",
+            "P3 static-only Lean index cannot support axiom closure or build verdict conclusions.",
+            "Bridge suggestions are not mathematical implications; a human must formulate and prove the exact statement.",
+            "The CLI asks the existing Control Plane for a read-only idle snapshot; the ranking function itself does not inspect queue state.",
+        ],
+    }
+
+
+def _read_idle_snapshot(db_path: Path) -> dict[str, Any]:
+    # Read-only Control Plane query. No alternate queue or scheduler is created.
+    try:
+        from lab.service.v2_ops import ControlPlane2
+    except ImportError as exc:
+        raise CFError("ControlPlane2 is unavailable; cannot prove main idleness") from exc
+    cp = ControlPlane2(db_path)
+    try:
+        return cp.refinement_idle_snapshot()
+    finally:
+        cp.close()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--index", type=Path, required=True)
+    parser.add_argument("--opportunities", type=Path, default=Path("lab/state/formula-opportunities/candidates"))
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--db", type=Path, default=Path(os.environ.get("LAB_DB", "lab/state/control.db")))
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("-
