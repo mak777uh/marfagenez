@@ -323,6 +323,227 @@ def set_mde(
     return n
 
 
+
+# --- B6 (PLAN-AUDIT-MERGE-2026-11-30): confirmatory design discipline -----
+#
+# The additions below extend the v3 record for confirmatory runs: environments
+# (the sweep's clustering axis), held-out environments, the ε-optimal set for
+# sweep optima, and log-BF evidence against a trivial predictor. They are
+# backward compatible: fields appear only when the corresponding setter is
+# called, so legacy fingerprints do not change and `save()` does not split
+# old records into second files.
+
+#: A confirmatory record created at or after this moment must obey the B6
+#: discipline (see checks/contract.py). Records written before it are legacy
+#: inputs: they are not rewritten and are not retroactively forced onto the
+#: new requirements — the same grandfather clause as role/phase.
+CONFIRMATORY_STRICT_SINCE = datetime(2026, 11, 30, 12, 30, tzinfo=timezone.utc)
+
+#: The trivial predictor is taken from the statement and is short: at most
+#: two lines of prose. A longer "predictor" is a model smuggled into the
+#: null, which would make the Bayes factor meaningless.
+LOG_BF_PREDICTOR_MAX = 240
+
+
+def set_environment(result: dict[str, Any], environment_id: str, regime: str) -> None:
+    """Declares the environment and the regime a run belongs to (B6).
+
+    The unit of replication stays the seed-world (DESIGN §9): seeds do not
+    become environments. Sweeps are clustered by environment, so a sweep
+    conclusion names its environment instead of pretending one seed's world
+    is the world. `set_mde_environments` is the MDE counterpart: the spread
+    that limits a sweep conclusion is the between-environment spread.
+    """
+    if not isinstance(environment_id, str) or not environment_id.strip():
+        raise ValueError("environment_id must be a non-empty string")
+    if not isinstance(regime, str) or not regime.strip():
+        raise ValueError("regime must be a non-empty string")
+    result["environment_id"] = environment_id
+    result["regime"] = regime
+
+
+def set_held_out(result: dict[str, Any], entries: list[dict[str, Any]]) -> None:
+    """Records the held-out environments of a confirmatory run (B6).
+
+    Each entry names one environment/size OUTSIDE the design window. A
+    confirmatory claim must survive a place it was not fitted to; a run
+    whose every environment sat inside the design window has only
+    rediscovered its own fitting set.
+    """
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(
+            "held_out needs at least one environment/size outside the design window"
+        )
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("held_out entries must be objects")
+        if not str(entry.get("environment_id") or "").strip():
+            raise ValueError("every held_out entry needs a non-empty environment_id")
+        if not str(entry.get("outside_window") or "").strip():
+            raise ValueError(
+                "every held_out entry needs outside_window: what places it "
+                "outside the design window"
+            )
+    result["held_out"] = entries
+
+
+def set_mde_environments(
+    result: dict[str, Any],
+    sigma: float,
+    effect: float,
+    power: float = 0.8,
+    alpha: float = 0.05,
+) -> int:
+    """Records the MDE of a sweep conclusion, clustered by environment (B6).
+
+    Same two-sample arithmetic as `set_mde`, but `sigma` is the spread
+    BETWEEN ENVIRONMENTS: seeds replicate one world, environments carry the
+    sweep claim. A sweep effect below `effect` at that spread is `void`, not
+    `failed` — the instrument could not see it.
+    """
+    n = arms_needed(sigma, effect, power=power, alpha=alpha)
+    result["mde"] = {
+        "sigma_between_environments": sigma,
+        "clustering": "environment",
+        "effect": effect,
+        "alpha": alpha,
+        "power": power,
+        "arms_needed": n,
+        "formula": "n = 2*(z_{alpha/2}+z_{power})^2*sigma^2/effect^2",
+        "rule": (
+            "a sweep effect smaller than `effect` at "
+            "`sigma_between_environments` and `arms_needed` is `void`, not "
+            "`failed`: seeds replicate a world, environments carry the claim"
+        ),
+    }
+    return n
+
+
+def set_optimal_set(
+    result: dict[str, Any],
+    entries: list[dict[str, Any]],
+    epsilon: float,
+    bootstrap: dict[str, Any] | None = None,
+) -> None:
+    """Records the ε-optimal set of a sweep optimum, with bootstrap (B6).
+
+    A single argmax point overstates what a sweep knows: neighbouring x
+    values are indistinguishable within noise, so the honest answer to
+    "which x is best" is the SET of x within epsilon of the best, and the
+    bootstrap says how often that set survives resampling. Entries beyond
+    epsilon of the best are rejected here: an entry that far away is not
+    part of the ε-optimal set, and keeping it would turn the set back into
+    a point with decoration.
+    """
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("optimal_set needs at least one entry")
+    if (isinstance(epsilon, bool) or not isinstance(epsilon, (int, float))
+            or not math.isfinite(epsilon) or epsilon < 0.0):
+        raise ValueError("epsilon must be a finite non-negative number")
+    metrics: list[float] = []
+    for entry in entries:
+        if not isinstance(entry, dict) or "x" not in entry or "metric" not in entry:
+            raise ValueError("every optimal_set entry needs x and metric")
+        metric = entry["metric"]
+        if (isinstance(metric, bool) or not isinstance(metric, (int, float))
+                or not math.isfinite(metric)):
+            raise ValueError("optimal_set metrics must be finite numbers")
+        metrics.append(float(metric))
+    best = max(metrics)
+    for entry, metric in zip(entries, metrics):
+        if best - metric > epsilon:
+            raise ValueError(
+                f"optimal_set entry {entry.get('x')!r} is {best - metric:.6g} "
+                f"behind the best — beyond epsilon {epsilon:.6g}; the set "
+                "must be ε-optimal"
+            )
+    if bootstrap is not None:
+        if not isinstance(bootstrap, dict):
+            raise ValueError("bootstrap must be an object")
+        resamples = bootstrap.get("resamples")
+        if isinstance(resamples, bool) or not isinstance(resamples, int) or resamples < 1:
+            raise ValueError("bootstrap.resamples must be a positive integer")
+        ci = bootstrap.get("ci")
+        ok = (
+            isinstance(ci, (list, tuple))
+            and len(ci) == 2
+            and all(
+                isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v)
+                for v in ci
+            )
+        )
+        if not ok or ci[0] > ci[1]:
+            raise ValueError("bootstrap.ci must be a finite ordered [lo, hi] pair")
+    payload: dict[str, Any] = {"epsilon": epsilon, "entries": entries}
+    if bootstrap is not None:
+        payload["bootstrap"] = bootstrap
+    result["optimal_set"] = payload
+
+
+def set_log_bf(
+    result: dict[str, Any],
+    predictor: str,
+    value: float,
+    observed: Any,
+    p_mechanism: float | None = None,
+    p_arithmetic_null: float | None = None,
+) -> None:
+    """Records the log Bayes factor against the best ≤2-line predictor (B6).
+
+    The predictor is taken from the statement — the strongest alternative a
+    reader could form in two lines of prose. A p-value cannot say how much
+    the data prefer the mechanism; the log-BF against that trivial
+    alternative can. This is the first gate of Q-022: a mechanism that does
+    not beat its own trivial predictor is not evidence of a mechanism.
+    `p_mechanism` / `p_arithmetic_null` may be attached as legacy
+    companions, but the Bayes factor is the field of record.
+    """
+    if not isinstance(predictor, str) or not predictor.strip():
+        raise ValueError("predictor must be a non-empty string")
+    if len(predictor) > LOG_BF_PREDICTOR_MAX:
+        raise ValueError(
+            f"predictor must be at most {LOG_BF_PREDICTOR_MAX} characters — "
+            "the trivial predictor from the statement is two lines, not a model"
+        )
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value)):
+        raise ValueError("log-BF value must be a finite number")
+    if (observed is None
+            or (isinstance(observed, str) and not observed.strip())
+            or (isinstance(observed, (dict, list)) and len(observed) == 0)):
+        raise ValueError("observed must record what was actually seen")
+    payload: dict[str, Any] = {
+        "predictor": predictor,
+        "value": float(value),
+        "observed": observed,
+    }
+    if p_mechanism is not None:
+        payload["p_mechanism"] = p_mechanism
+    if p_arithmetic_null is not None:
+        payload["p_arithmetic_null"] = p_arithmetic_null
+    result["log_bf"] = payload
+
+
+def q018_close_line(log_bf_gain_per_cycle: float, cycle_cost: float) -> bool:
+    """Q-018 stopping rule: a measurement line closes when its marginal
+    log-BF per cycle drops below the cost of the cycle.
+
+    Information bought per cycle is a quantity like any other: when a line
+    of experiments yields less log-BF than a cycle costs, the line is no
+    longer buying evidence and must close, whatever the last run showed.
+    """
+    for name, value in (
+        ("log_bf_gain_per_cycle", log_bf_gain_per_cycle),
+        ("cycle_cost", cycle_cost),
+    ):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value)):
+            raise ValueError(f"{name} must be a finite number")
+    return log_bf_gain_per_cycle < cycle_cost
+
+
+
 def add_condition(
     result: dict[str, Any],
     key: str,

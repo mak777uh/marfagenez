@@ -171,5 +171,148 @@ class ResultDesignTests(unittest.TestCase):
         self.assertFalse(any("§3:" in p for p in problems))
 
 
+    # --- B6 (PLAN-AUDIT-MERGE-2026-11-30): confirmatory design discipline ---
+
+    def strict_confirmatory_fixture(self, **overrides):
+        data = self.fixture("marfagenez.experiment-result.v3", "verification", "confirmatory")
+        data["created_at"] = "2026-12-01T00:00:00+00:00"
+        data["environment_id"] = "env-baseline-01"
+        data["regime"] = "resource-sweep"
+        data["held_out"] = [
+            {"environment_id": "env-poor-07", "outside_window": "half the baseline income"},
+        ]
+        data["log_bf"] = {
+            "predictor": "survival falls linearly in the intake deficit",
+            "value": 2.5,
+            "observed": "arms A/B contrast 0.31 at 30 seeds",
+        }
+        data.update(overrides)
+        return data
+
+    def test_strict_confirmatory_requires_b6_design_fields(self):
+        data = self.fixture("marfagenez.experiment-result.v3", "verification", "confirmatory")
+        data["created_at"] = "2026-12-01T00:00:00+00:00"
+        problems = contract_module.check_one(Path("strict.json"), data)
+        joined = "\n".join(problems)
+        for token in ("environment_id", "regime", "held_out", "log_bf"):
+            self.assertIn(token, joined)
+
+    def test_strict_confirmatory_complete_record_has_no_b6_violations(self):
+        data = self.strict_confirmatory_fixture()
+        problems = contract_module.check_one(Path("strict-ok.json"), data)
+        self.assertEqual(
+            [p for p in problems if p.startswith("confirmatory:")], []
+        )
+
+    def test_confirmatory_without_readable_timestamp_fails_closed(self):
+        data = self.strict_confirmatory_fixture(created_at="not-a-timestamp")
+        for field in ("environment_id", "regime", "held_out", "log_bf"):
+            data.pop(field, None)
+        problems = contract_module.check_one(Path("strict-ts.json"), data)
+        joined = "\n".join(problems)
+        self.assertIn("environment_id", joined)
+        self.assertIn("held_out", joined)
+
+    def test_legacy_confirmatory_created_before_cutoff_is_grandfathered(self):
+        data = self.fixture("marfagenez.experiment-result.v3", "verification", "confirmatory")
+        data["created_at"] = "2026-11-01T00:00:00+00:00"
+        problems = contract_module.check_one(Path("legacy-confirmatory.json"), data)
+        self.assertEqual([p for p in problems if p.startswith("confirmatory:")], [])
+
+    def test_argmax_is_forbidden_for_strict_confirmatory(self):
+        data = self.strict_confirmatory_fixture(argmax={"x": 0.42})
+        problems = contract_module.check_one(Path("argmax.json"), data)
+        self.assertTrue(any("argmax" in p for p in problems))
+
+    def test_optimal_set_without_bootstrap_violates_strict_confirmatory(self):
+        data = self.strict_confirmatory_fixture(optimal_set={
+            "epsilon": 0.1,
+            "entries": [{"x": 0.4, "metric": 3.34}, {"x": 0.5, "metric": 3.30}],
+        })
+        problems = contract_module.check_one(Path("no-bootstrap.json"), data)
+        self.assertTrue(any("bootstrap" in p for p in problems))
+
+    def test_optimal_set_entry_beyond_epsilon_is_reported(self):
+        data = self.strict_confirmatory_fixture(optimal_set={
+            "epsilon": 0.05,
+            "entries": [{"x": 0.4, "metric": 3.34}, {"x": 0.9, "metric": 2.10}],
+            "bootstrap": {"resamples": 200, "ci": [0.30, 0.50]},
+        })
+        problems = contract_module.check_one(Path("beyond-epsilon.json"), data)
+        self.assertTrue(any("ε-optimal" in p for p in problems))
+
+    def test_set_held_out_validates_entries(self):
+        item = result_module.new_result("TEST-HELDOUT", 1, {}, "selftest")
+        with self.assertRaises(ValueError):
+            result_module.set_held_out(item, [])
+        with self.assertRaises(ValueError):
+            result_module.set_held_out(
+                item, [{"environment_id": "env-x", "outside_window": " "}]
+            )
+        result_module.set_held_out(
+            item, [{"environment_id": "env-x", "outside_window": "poor regime"}]
+        )
+        self.assertEqual(item["held_out"][0]["environment_id"], "env-x")
+
+    def test_set_environment_requires_non_empty_strings(self):
+        item = result_module.new_result("TEST-ENV", 1, {}, "selftest")
+        with self.assertRaises(ValueError):
+            result_module.set_environment(item, "  ", "regime")
+        with self.assertRaises(ValueError):
+            result_module.set_environment(item, "env", None)
+        result_module.set_environment(item, "env-rich-01", "resource-sweep")
+        self.assertEqual(
+            (item["environment_id"], item["regime"]),
+            ("env-rich-01", "resource-sweep"),
+        )
+
+    def test_set_mde_environments_clusters_by_environment(self):
+        item = result_module.new_result("TEST-MDE-ENV", 1, {}, "selftest")
+        n = result_module.set_mde_environments(item, sigma=0.2, effect=0.1)
+        self.assertGreater(n, 0)
+        self.assertEqual(item["mde"]["clustering"], "environment")
+        self.assertIn("sigma_between_environments", item["mde"])
+
+    def test_set_optimal_set_rejects_entries_beyond_epsilon(self):
+        item = result_module.new_result("TEST-OPTSET", 1, {}, "selftest")
+        with self.assertRaises(ValueError):
+            result_module.set_optimal_set(
+                item,
+                [{"x": 1, "metric": 1.0}, {"x": 2, "metric": 0.2}],
+                epsilon=0.5,
+            )
+        result_module.set_optimal_set(
+            item,
+            [{"x": 1, "metric": 1.0}, {"x": 2, "metric": 0.9}],
+            epsilon=0.2,
+            bootstrap={"resamples": 100, "ci": [0.8, 1.0]},
+        )
+        self.assertEqual(len(item["optimal_set"]["entries"]), 2)
+
+    def test_set_log_bf_rejects_long_predictors_and_bad_values(self):
+        item = result_module.new_result("TEST-LOGBF", 1, {}, "selftest")
+        with self.assertRaises(ValueError):
+            result_module.set_log_bf(item, "x" * 241, 1.0, "observed")
+        with self.assertRaises(ValueError):
+            result_module.set_log_bf(item, "short", float("nan"), "observed")
+        with self.assertRaises(ValueError):
+            result_module.set_log_bf(item, "short", 1.0, "  ")
+        result_module.set_log_bf(
+            item,
+            "survival falls linearly in the intake deficit",
+            2.5,
+            "arms A/B contrast 0.31",
+            p_mechanism=0.01,
+        )
+        self.assertEqual(item["log_bf"]["value"], 2.5)
+        self.assertEqual(item["log_bf"]["p_mechanism"], 0.01)
+
+    def test_q018_close_line_stopping_rule(self):
+        self.assertTrue(result_module.q018_close_line(0.4, 1.0))
+        self.assertFalse(result_module.q018_close_line(2.0, 1.0))
+        with self.assertRaises(ValueError):
+            result_module.q018_close_line(float("nan"), 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()

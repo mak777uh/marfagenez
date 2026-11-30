@@ -14,6 +14,8 @@
 | **§4** | есть `verdict` из пяти |
 | **§5** | есть `hashes`, и они **не совпадают** (кроме групп, объявленных в `expected_coincident`) |
 | **§6** | есть `limitations` |
+| **B6** | confirmatory v3 (создан ≥ `CONFIRMATORY_STRICT_SINCE` в checks/result.py): `environment_id`/`regime`, `held_out` ≥ 1 среды вне окна дизайна, `log_bf` против лучшего ≤2-строчного предиктора постановки; свип-оптимум — `optimal_set` (ε-множество + bootstrap), точка argmax запрещена |
+
 
 ## Пять исходов, не два
 
@@ -36,6 +38,12 @@ from pathlib import Path
 
 from result_commit_test import run as run_commit_pin_tests
 
+import math
+
+import result as result_module
+from datetime import datetime, timezone
+
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 
@@ -46,6 +54,187 @@ PHASES = {"confirmatory", "exploratory"}
 
 VERDICTS = ("passed", "failed", "void", "insensitive by construction", "not applicable")
 CONTROL_TESTS = ("fires", "silent", "specific")
+
+
+
+def _created_at(data: dict) -> datetime | None:
+    raw = data.get("created_at")
+    if not isinstance(raw, str):
+        return None
+    try:
+        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _is_strict_confirmatory(data: dict) -> bool:
+    """A confirmatory v3 record that must obey the B6 design discipline.
+
+    Fail-closed: a confirmatory record without a readable `created_at`
+    cannot be placed on either side of the cutoff, so it is strict.
+    """
+    if data.get("schema") != SCHEMA_V3 or data.get("phase") != "confirmatory":
+        return False
+    created = _created_at(data)
+    if created is None:
+        return True
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    return created >= result_module.CONFIRMATORY_STRICT_SINCE
+
+
+def _check_environment(data: dict, strict: bool) -> list[str]:
+    out: list[str] = []
+    for field in ("environment_id", "regime"):
+        value = data.get(field)
+        if value is None:
+            if strict:
+                out.append(
+                    f"confirmatory: {field} is required — sweeps cluster by "
+                    "environment; a seed-world is not an environment (DESIGN §9)"
+                )
+            continue
+        if not isinstance(value, str) or not value.strip():
+            out.append(f"confirmatory: {field} must be a non-empty string")
+    return out
+
+
+def _check_held_out(data: dict, strict: bool) -> list[str]:
+    held = data.get("held_out")
+    if held is None:
+        if strict:
+            return [
+                "confirmatory: held_out is required — at least one "
+                "environment/size outside the design window"
+            ]
+        return []
+    if not isinstance(held, list) or not held:
+        return [
+            "confirmatory: held_out must be a non-empty list of environments "
+            "outside the design window"
+        ]
+    out: list[str] = []
+    for i, entry in enumerate(held, 1):
+        if not isinstance(entry, dict):
+            out.append(f"confirmatory: held_out[{i}] must be an object")
+            continue
+        if not str(entry.get("environment_id") or "").strip():
+            out.append(f"confirmatory: held_out[{i}].environment_id must be non-empty")
+        if not str(entry.get("outside_window") or "").strip():
+            out.append(
+                f"confirmatory: held_out[{i}].outside_window must say what "
+                "places this environment outside the design window"
+            )
+    return out
+
+
+def _check_optimal_set(data: dict, strict: bool) -> list[str]:
+    out: list[str] = []
+    if strict and "argmax" in data:
+        out.append(
+            "confirmatory: a bare argmax point is forbidden for a sweep "
+            "optimum — record optimal_set, the ε-optimal set with bootstrap"
+        )
+    opt = data.get("optimal_set")
+    if opt is None:
+        return out
+    if not isinstance(opt, dict):
+        out.append("confirmatory: optimal_set must be an object")
+        return out
+    eps = opt.get("epsilon")
+    if (isinstance(eps, bool) or not isinstance(eps, (int, float))
+            or not math.isfinite(eps) or eps < 0):
+        out.append("confirmatory: optimal_set.epsilon must be a finite non-negative number")
+        eps = None
+    entries = opt.get("entries")
+    if not isinstance(entries, list) or not entries:
+        out.append("confirmatory: optimal_set.entries must be a non-empty list")
+        entries = []
+    metrics: list[float] = []
+    for i, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict) or "x" not in entry or "metric" not in entry:
+            out.append(f"confirmatory: optimal_set.entries[{i}] needs x and metric")
+            continue
+        m = entry["metric"]
+        if isinstance(m, bool) or not isinstance(m, (int, float)) or not math.isfinite(m):
+            out.append(f"confirmatory: optimal_set.entries[{i}].metric must be a finite number")
+            continue
+        metrics.append(float(m))
+    if eps is not None and metrics:
+        best = max(metrics)
+        for i, entry in enumerate(entries, 1):
+            if isinstance(entry, dict):
+                m = entry.get("metric")
+                if (isinstance(m, (int, float)) and not isinstance(m, bool)
+                        and best - float(m) > eps):
+                    out.append(
+                        f"confirmatory: optimal_set.entries[{i}] is beyond "
+                        "epsilon of the best — the set must be ε-optimal"
+                    )
+    boot = opt.get("bootstrap")
+    if boot is None:
+        if strict:
+            out.append(
+                "confirmatory: optimal_set.bootstrap is required — an ε-set "
+                "without resampling is an argmax point in disguise"
+            )
+    elif not isinstance(boot, dict):
+        out.append("confirmatory: optimal_set.bootstrap must be an object")
+    else:
+        resamples = boot.get("resamples")
+        if isinstance(resamples, bool) or not isinstance(resamples, int) or resamples < 1:
+            out.append("confirmatory: optimal_set.bootstrap.resamples must be a positive integer")
+        ci = boot.get("ci")
+        ok_ci = (
+            isinstance(ci, (list, tuple))
+            and len(ci) == 2
+            and all(
+                isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v)
+                for v in ci
+            )
+        )
+        if not ok_ci:
+            out.append("confirmatory: optimal_set.bootstrap.ci must be a finite [lo, hi] pair")
+        elif ci[0] > ci[1]:
+            out.append("confirmatory: optimal_set.bootstrap.ci must be ordered [lo, hi]")
+    return out
+
+
+def _check_log_bf(data: dict, strict: bool) -> list[str]:
+    lb = data.get("log_bf")
+    if lb is None:
+        if strict:
+            return [
+                "confirmatory: log_bf is required — evidence is the log Bayes "
+                "factor against the best ≤2-line predictor from the statement "
+                "(the first gate of Q-022)"
+            ]
+        return []
+    if not isinstance(lb, dict):
+        return ["confirmatory: log_bf must be an object"]
+    out: list[str] = []
+    predictor = lb.get("predictor")
+    if not isinstance(predictor, str) or not predictor.strip():
+        out.append("confirmatory: log_bf.predictor must be a non-empty string")
+    elif len(predictor) > result_module.LOG_BF_PREDICTOR_MAX:
+        out.append(
+            "confirmatory: log_bf.predictor is longer than "
+            f"{result_module.LOG_BF_PREDICTOR_MAX} characters — the trivial "
+            "predictor taken from the statement is short"
+        )
+    value = lb.get("value")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        out.append("confirmatory: log_bf.value must be a finite number")
+    observed = lb.get("observed")
+    empty = (
+        observed is None
+        or (isinstance(observed, str) and not observed.strip())
+        or (isinstance(observed, (dict, list)) and len(observed) == 0)
+    )
+    if empty:
+        out.append("confirmatory: log_bf.observed must record what was actually seen")
+    return out
 
 
 def check_one(path: Path, data: dict) -> list[str]:
@@ -187,6 +376,18 @@ def check_one(path: Path, data: dict) -> list[str]:
     # §6 limitations
     if not data.get("limitations"):
         problems.append("§6: no limitations (what this does not prove)")
+
+    # B6 (PLAN-AUDIT-MERGE-2026-11-30): confirmatory design discipline.
+    # Legacy records are grandfathered — the fields are required only for
+    # records created at or after result_module.CONFIRMATORY_STRICT_SINCE —
+    # but whenever a new field is present on ANY record its shape is
+    # validated: a malformed held_out/optimal_set/log_bf is a defect at any
+    # age.
+    strict_confirmatory = _is_strict_confirmatory(data)
+    problems.extend(_check_environment(data, strict_confirmatory))
+    problems.extend(_check_held_out(data, strict_confirmatory))
+    problems.extend(_check_optimal_set(data, strict_confirmatory))
+    problems.extend(_check_log_bf(data, strict_confirmatory))
 
     return problems
 
