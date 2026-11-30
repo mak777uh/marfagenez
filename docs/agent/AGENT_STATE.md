@@ -984,3 +984,8 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 
 - B7: doc_numbers --write/--selftest — косметические счётчики пишутся точечно (число без склонения), словарь исходов/Lean-файлскчёт/история-в-предложении fail-closed; основы «провер…»/«наход…» с беглыми гласными; .githooks/pre-commit: письмо до чека, ре-стейдж уже-стейженного; склонения живых чисел (488 тестов, 71 проверка, 371 находка). Затронуты checks/, .githooks/, docs/.
 - Состояние синхронизировано с текущим HEAD.
+
+## Цикл 861dz (2026-11-30)
+
+- B8: checks/lean_axioms.py (grep-слой с baseline V1 + #print axioms через lake env lean, допуск propext/Classical.choice/Quot.sound; фолдинг переносов, прайм-имена), run.sh lean-lane + PROTOCOL (python-вставки, count==1, eol-адаптив). Затронуты checks/, run.sh, PROTOCOL.md, docs/.
+- Состояние синхронизировано с текущим HEAD.

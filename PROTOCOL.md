@@ -231,6 +231,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/lean_ffi_feature.py` | lean-ffi opt-in: default-режим исключает bridge-тесты, feature включает их (задача 1 аналитика) |
 | `checks/lean_build_constructor_fail_closed.sh` | injected failure on the second GCC call must abort Lean FFI compilation |
 | `checks/lean_tautology.py` | reject new direct hypothesis-return identity proofs; run parser self-test on each Lean gate |
+| `checks/lean_axioms.py` | audit of axioms (B8): grep layer — new `axiom`/`native_decide`/`admit` in code against the V1 baseline manifest is red; axiom layer — `#print axioms` of every theorem via `lake env lean`, only `propext`/`Classical.choice`/`Quot.sound` allowed, `sorryAx` included |
 | `checks/test_result_design.py` | юнит-тесты схемы v3 role/phase: несовместимая пара validation+confirmatory отклоняется (задача 3) |
 | `checks/test_kg_reach.py` | юнит-тесты достижимости conclusion→experiment→data→code, включая приоритет статусов (задача 4) |
 | `checks/test_kg_edges.py` | юнит-тесты гейта рёбер KG: dangling-рёбра и новые сироты — провал (задача 4) |

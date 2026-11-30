@@ -122,6 +122,7 @@ PY
     rc=1
   fi
   python3 checks/lean_tautology.py || rc=1
+  python3 checks/lean_axioms.py || rc=1
   return $rc
 }
 

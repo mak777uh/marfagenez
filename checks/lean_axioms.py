@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Audit of axioms: what our theorems actually rest on.
+
+`lake build` is green even with `sorry` - a warning, not an error - and the
+sorry counter in run.sh catches the hole it knows. But there are
+honest-looking ways to a green build that the sorry counter cannot see:
+
+* `axiom foo : P` declares P without a proof, and everything built on it
+  compiles green;
+* `native_decide` asks the compiler, not the kernel;
+* `admit` is sorry in tactic form, invisible to the sorry counter.
+
+This check is the third line of defence, in two layers (B8,
+PLAN-AUDIT-MERGE-2026-11-30):
+
+1. grep layer (fast, fail-closed): `axiom` / `native_decide` / `admit`
+   in CODE (comments stripped) against the baseline manifest
+   `checks/lean_axioms_baseline.json`; anything above the baseline is red.
+2. axiom layer: `#print axioms` for every `theorem`/`lemma` under
+   `laws/Medium` and `laws/Legacy`, through `lake env lean`; allowed are
+   only the three standard axioms of Lean - `propext`, `Classical.choice`,
+   `Quot.sound`. A proof resting on anything else (including `sorryAx`,
+   which is what `sorry` compiles to) is red.
+
+Run:
+
+    python3 checks/lean_axioms.py             # both layers (what the gate runs)
+    python3 checks/lean_axioms.py --selftest
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LAWS = ROOT / "laws"
+BASELINE = ROOT / "checks" / "lean_axioms_baseline.json"
+
+FORBIDDEN = {
+    "axiom": re.compile(r"\baxiom\b"),
+    "native_decide": re.compile(r"\bnative_decide\b"),
+    "admit": re.compile(r"\badmit\b"),
+}
+
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+NS_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_'.]*)")
+END_RE = re.compile(r"^\s*end\s+([A-Za-z_][A-Za-z0-9_'.]*)")
+DECL_RE = re.compile(
+    r"^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+"
+    r"([A-Za-z_][A-Za-z0-9_'.]*)"
+)
+
+# Names may carry prime apostrophes (variance_nonneg'), so the quoted name is
+# matched lazily up to the quote that is actually followed by the phrase.
+PRINT_DEP_RE = re.compile(r"^'(.+?)'\s+depends on axioms:\s*\[([^\]]*)\]")
+PRINT_NOAX_RE = re.compile(r"^'(.+?)'\s+does not depend on any axioms")
+# Lean 4.36 writes resolution failures as: Unknown constant `Name`
+UNKNOWN_RE = re.compile(r"Unknown constant `([^`]+)`")
+
+
+def law_files(laws_dir: Path) -> list[Path]:
+    return sorted(
+        p for p in laws_dir.rglob("*.lean")
+        if p.is_file() and ".lake" not in p.parts
+    )
+
+
+def strip_comments(source: str) -> str:
+    """Remove Lean line and nested block comments, preserving line breaks."""
+    out = []
+    i = 0
+    depth = 0
+    while i < len(source):
+        if depth:
+            if source.startswith("/-", i):
+                depth += 1
+                out.extend("  ")
+                i += 2
+            elif source.startswith("-/", i):
+                depth -= 1
+                out.extend("  ")
+                i += 2
+            else:
+                out.append("\n" if source[i] == "\n" else " ")
+                i += 1
+            continue
+        if source.startswith("/-", i):
+            depth = 1
+            out.extend("  ")
+            i += 2
+        elif source.startswith("--", i):
+            while i < len(source) and source[i] != "\n":
+                out.append(" ")
+                i += 1
+        else:
+            out.append(source[i])
+            i += 1
+    return "".join(out)
+
+
+def load_baseline(path: Path) -> dict[tuple[str, str], int]:
+    """The V1 manifest: which existing occurrences are decided, not fixed."""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("version") != 1:
+        raise SystemExit(f"unsupported baseline version: {data.get('version')!r}")
+    allowed: dict[tuple[str, str], int] = {}
+    for item in data.get("allowed", []):
+        allowed[(item["file"], item["kind"])] = int(item.get("count", 0))
+    return allowed
+
+
+def forbidden_counts(root: Path, files: list[Path]) -> dict[tuple[str, str], int]:
+    counts: dict[tuple[str, str], int] = {}
+    for f in files:
+        code = strip_comments(f.read_text(encoding="utf-8"))
+        for kind, rx in FORBIDDEN.items():
+            n = len(rx.findall(code))
+            if n:
+                counts[(f.relative_to(root).as_posix(), kind)] = n
+    return counts
+
+
+def grep_problems(root: Path, files: list[Path], baseline_path: Path) -> list[str]:
+    allowed = load_baseline(baseline_path)
+    problems: list[str] = []
+    for (rel, kind), n in sorted(forbidden_counts(root, files).items()):
+        base = allowed.get((rel, kind), 0)
+        if n > base:
+            problems.append(
+                f"{rel}: {n - base} new `{kind}` in code (baseline {base})"
+            )
+    return problems
+
+
+def decl_names(root: Path, files: list[Path]) -> list[str]:
+    """Full names of theorems: namespaces tracked, comments stripped."""
+    names: dict[str, None] = {}
+    for f in files:
+        stack: list[str] = []
+        for line in strip_comments(f.read_text(encoding="utf-8")).splitlines():
+            m = NS_RE.match(line)
+            if m:
+                stack.append(m.group(1))
+                continue
+            m = END_RE.match(line)
+            if m:
+                if stack and stack[-1] == m.group(1):
+                    stack.pop()
+                elif m.group(1) in stack:
+                    while stack and stack.pop() != m.group(1):
+                        pass
+                continue
+            m = DECL_RE.match(line)
+            if m:
+                full = ".".join(stack + [m.group(1)])
+                names.setdefault(full, None)
+    return list(names)
+
+
+def parse_print_output(text: str) -> tuple[dict[str, list[str]], list[str]]:
+    # Lean wraps long axiom lists across lines; fold a record while its
+    # bracket list is still open.
+    records: list[str] = []
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if records and "depends on axioms: [" in records[-1] and "]" not in records[-1]:
+            records[-1] += " " + line.strip()
+        else:
+            records.append(line)
+    seen: dict[str, list[str]] = {}
+    unknown: list[str] = []
+    for line in records:
+        line = line.strip()
+        m = PRINT_DEP_RE.match(line)
+        if m:
+            seen[m.group(1)] = [a.strip() for a in m.group(2).split(",") if a.strip()]
+            continue
+        m = PRINT_NOAX_RE.match(line)
+        if m:
+            seen[m.group(1)] = []
+            continue
+        m = UNKNOWN_RE.search(line)
+        if m:
+            unknown.append(m.group(1))
+    return seen, unknown
+
+
+def axiom_problems(root: Path, names: list[str]) -> list[str]:
+    if not names:
+        return ["no theorems found under laws/ - the axiom layer has nothing to check"]
+    problems: list[str] = []
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".lean", delete=False, encoding="utf-8"
+    ) as tf:
+        tf.write("import Medium\nimport Legacy\n")
+        for name in names:
+            tf.write(f"#print axioms {name}\n")
+        probe = Path(tf.name)
+    try:
+        proc = subprocess.run(
+            # str(probe), NOT probe.name: Path.name is the bare file name, and
+            # lean resolves it against cwd (laws/), where the probe is not.
+            ["lake", "env", "lean", str(probe)],
+            cwd=root / "laws",
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
+        text = proc.stdout + "\n" + proc.stderr
+        if proc.returncode != 0:
+            problems.append(f"lake env lean exited {proc.returncode}")
+        seen, unknown = parse_print_output(text)
+        for name in unknown:
+            problems.append(f"unknown constant for #print axioms: {name}")
+        for name in names:
+            if name not in seen:
+                problems.append(f"no #print axioms output for {name}")
+                continue
+            extra = [a for a in seen[name] if a not in ALLOWED_AXIOMS]
+            if extra:
+                problems.append(
+                    f"{name} rests on non-standard axioms: {', '.join(extra)}"
+                )
+        for line in text.splitlines():
+            low = line.lower()
+            if "error(" in low or "error:" in low or "warning:" in low:
+                print(f"    lean: {line.strip()[:160]}")
+    finally:
+        probe.unlink(missing_ok=True)
+    return problems
+
+
+def selftest() -> list[str]:
+    problems: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="leanax-") as temp:
+        root = Path(temp)
+        (root / "laws" / "Medium").mkdir(parents=True)
+        (root / "checks").mkdir(parents=True)
+        (root / "laws" / "Medium" / "A.lean").write_text(
+            "axiom foo : False\ntheorem t : True := trivial\n", encoding="utf-8")
+        (root / "laws" / "Medium" / "B.lean").write_text(
+            "theorem u : True := by admit\n", encoding="utf-8")
+        (root / "laws" / "Medium" / "C.lean").write_text(
+            "def v : Bool := native_decide (1 = 1)\n", encoding="utf-8")
+        (root / "laws" / "Medium" / "D.lean").write_text(
+            "-- axiom in a comment only: /- axiom in a block too -/\n"
+            "theorem w : True := trivial\n",
+            encoding="utf-8")
+        baseline_path = root / "checks" / "lean_axioms_baseline.json"
+        baseline_path.write_text(
+            json.dumps(
+                {"version": 1, "since": "2026-11-30T00:00Z", "allowed": []},
+                ensure_ascii=False,
+            ),
+            encoding="utf-8")
+        files = law_files(root / "laws")
+
+        probs = grep_problems(root, files, baseline_path)
+        joined = "\n".join(probs)
+        if "axiom" not in joined:
+            problems.append("grep layer did not flag an injected axiom")
+        if "admit" not in joined:
+            problems.append("grep layer did not flag an injected admit")
+        if "native_decide" not in joined:
+            problems.append("grep layer did not flag an injected native_decide")
+        if "D.lean" in joined:
+            problems.append("grep layer flagged words inside comments")
+
+        # baseline excuses exactly the known count, never more
+        baseline_path.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "since": "2026-11-30T00:00Z",
+                    "allowed": [
+                        {"file": "laws/Medium/A.lean", "kind": "axiom", "count": 1}
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8")
+        probs = grep_problems(root, files, baseline_path)
+        joined = "\n".join(probs)
+        if "laws/Medium/A.lean" in joined:
+            problems.append("grep layer ignored the baseline entry")
+        (root / "laws" / "Medium" / "A.lean").write_text(
+            "axiom foo : False\naxiom bar : False\n", encoding="utf-8")
+        files = law_files(root / "laws")
+        probs = grep_problems(root, files, baseline_path)
+        joined = "\n".join(probs)
+        if "1 new `axiom`" not in joined:
+            problems.append("grep layer did not count above the baseline")
+
+        # full names through namespaces
+        (root / "laws" / "Medium" / "E.lean").write_text(
+            "namespace Medium\ntheorem inner : True := trivial\nend Medium\n"
+            "theorem plain : True := trivial\n",
+            encoding="utf-8")
+        files = law_files(root / "laws")
+        names = decl_names(root, files)
+        if "Medium.inner" not in names:
+            problems.append("decl_names lost the namespace prefix")
+        if "plain" not in names:
+            problems.append("decl_names dropped a bare theorem")
+
+        # parser of #print axioms output (real Lean 4.36 format): wrapped
+        # axiom lists fold into one record; prime apostrophes survive
+        sample = (
+            "'Medium.long' depends on axioms: [propext,\n"
+            " Classical.choice,\n"
+            " Quot.sound]\n"
+            "'Medium.variance_nonneg'' does not depend on any axioms\n"
+            "error(lean.unknownIdentifier): Unknown constant `nope`\n"
+        )
+        seen, unknown = parse_print_output(sample)
+        if seen.get("Medium.long") != ["propext", "Classical.choice", "Quot.sound"]:
+            problems.append("parser did not fold a wrapped axiom list")
+        if seen.get("Medium.variance_nonneg'") != []:
+            problems.append("parser did not read the prime-name no-axioms line")
+        if unknown != ["nope"]:
+            problems.append("parser did not read the unknown-constant line")
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Audit of axioms under laws/")
+    parser.add_argument("--selftest", action="store_true",
+                        help="run a temporary-tree regression test")
+    args = parser.parse_args(argv)
+    if args.selftest:
+        problems = selftest()
+        if problems:
+            for problem in problems:
+                print(f"  WRONG {problem}")
+            print(f"РАСХОЖДЕНИЙ: {len(problems)}")
+            return 1
+        print("lean_axioms selftest passed")
+        return 0
+    files = law_files(LAWS)
+    problems = grep_problems(ROOT, files, BASELINE)
+    names = decl_names(ROOT, files)
+    print(f"теорем под #print axioms: {len(names)}")
+    problems += axiom_problems(ROOT, names)
+    for problem in problems:
+        print(f"  WRONG {problem}")
+    print()
+    if problems:
+        print(f"РАСХОЖДЕНИЙ: {len(problems)}")
+        return 1
+    print("Аудит аксиом чист: только propext, Classical.choice, Quot.sound.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

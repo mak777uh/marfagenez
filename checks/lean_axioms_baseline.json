@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "since": "2026-11-30T00:00Z",
+  "note": "B8 (PLAN-AUDIT-MERGE-2026-11-30): every axiom/native_decide/admit in code above the baseline count is red. The tree was clean when this manifest landed: the allowlist is empty on purpose, so the first new occurrence has to be decided here, not argued with.",
+  "allowed": []
+}
