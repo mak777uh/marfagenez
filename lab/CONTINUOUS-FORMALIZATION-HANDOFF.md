@@ -139,3 +139,63 @@ python3 -m unittest discover -s lab/tests -t .
 bash run.sh all
 ```
 Полный P2 acceptance требует отдельно end-to-end fixture-проекта с одной положительной теоремой и намеренными negative cases: statement drift, sorry/admit, user axiom, unsafe declaration, debug.skipKernelTC, изменённый trusted file, symlink/hardlink, path traversal, missing/corrupted .olean, отсутствующий bwrap/user namespace, timeout и filesystem exhaustion.
+
+
+## P3–P6 continuation — 2026-11-30
+
+### Branch and scope
+- Work is on `work/continuous-formalization-p3-p6-2026-11-30`, created from the exact P2 branch HEAD `36932ff4b3622dd2b4b5252e253a9c823fce29b4`.
+- This branch adds P3–P6 tools and docs. It does not change `master`, merge P2, open a PR, register a validator, publish a task, or start a daemon.
+- Operations are one-shot, immutable runtime artifacts plus main review. See `lab/CONTINUOUS-FORMALIZATION-P3-P6-OPERATIONS.md`.
+
+### P3 — pinned Lean/KG index
+Files: `lab/cf_common.py`, `lab/lean_formula_index.py`, `lab/lean-formula-links.json`, `lab/schemas/v1/lean-formula-index.schema.json`, `lab/schemas/v1/lean-formula-links.schema.json`.
+
+The indexer reads Lean files, KG nodes, toolchain and Lake manifest only from one pinned Git tree. It inventories declaration source headers and hashes, preserves actual KG formula fields including LaTeX/structure/units/check/evidence/provenance/epistemic/context, and captures Gap-specific `required_test` and missing relation notes without promoting them to theorem statements. Links are accepted only from an explicit manifest with relation `formalizes`, `proves_under_assumptions` or `implements`; no fuzzy name mapping and no `same_as`. Initial manifest is empty.
+
+This is a best-effort static parser, not Lean's elaborated environment. The source-header hash is not a canonical expression hash. Kernel statement/dependency/axiom/build fields remain null/not_run. Private declaration names are synthetic and un-linkable.
+
+Optional `lab/lean_index_export.py` plus `lean-index-export/v1` schema can capture local `#check` and `#print axioms` output only after an explicit `--run`. It may execute ordinary Lake build tooling, has no P2 sandbox guarantees and remains untrusted. A pretty-printed `#check` hash is not a kernel-expression hash; a failed parse remains null. This is not `validation/v1`.
+
+### P4 — formula-aware experiment context
+Files: `lab/formula_context_builder.py`, `lab/schemas/v1/formula-context-input.schema.json`, updated `formula-context.schema.json`.
+
+The builder requires an exact P3-pinned graph statement for any used formula, explicit variable definitions/units, parameter ranges, preconditions, predictions for every experimental arm (value, uncertainty, metric, unit, textual prediction and falsifier), fires/silent/specific controls, a preregistered global falsifier and sensitivity entries. Competing used formulas require common metric/unit, minimum difference, and at least one arm separating every pair beyond uncertainty. Formal/knowledge/empirical status axes remain separate. Lean declarations must already be explicitly steward-reviewed in the P3 link manifest.
+
+Output is immutable `formula-context/v1`; this tool does not publish an experiment task. Existing `task/v1` remains backward compatible; P4 has not introduced mandatory publication enforcement. Main must attach artifact path plus `snapshot_sha256` through the existing Control Plane.
+
+### P5 — formula-guided literature query plan
+Files: `lab/formula_literature_queries.py`, `formula-literature-query-plan.schema.json`.
+
+Queries are derived only from context-authored terms and split by mechanism, variable/range, predicted threshold/counterexample, assumptions, competing formulas, exclusions, contradictions and gaps. Output lists exact evidence-capture expectations (identifier, quote and locator, units/conditions, access level and support/refutation classification). No paper/DOI/quote/locator is fabricated, no web retrieval is performed and no literature map/evidence status is changed. Reviews can discover primary sources but cannot establish support.
+
+### P6 — mathematical backlog and idle gate
+Files: `lab/math_backlog.py`, `lab/service/v2_ops.py`, `lab/cli/main.py`, `math-refinement-backlog.schema.json`, `lab/tests/test_main_idle_snapshot.py`.
+
+The backlog prioritizes explicit P1 opportunities, missing exact formula statements, absent explicit Lean links, explicit graph dependency bottlenecks, gap notes, contradiction/refutation edges and carefully labelled possible bridges only from shared explicit symbol IDs. Each item requires main scientific review; `task_published=false`. The script has no queue publisher.
+
+The existing Control Plane now exposes read-only `refinement_idle_snapshot()` and CLI `python3 lab/cli/main.py refinement-idle`. The snapshot fails closed when DB schema <7, required tables are absent or audit chain fails. It blocks on unread/unacked non-expired unsuperseded messages to main/all; pending/review/integration task states; received/validating submissions; submitted/changes-requested proposals; started integrations; and active main/main-exec leases. Ready tasks and work claimed by other agents are reported as nonblocking. Snapshot is point-in-time, not a lock; main rechecks before actual work. The backlog only persists with a real `--require-idle` snapshot.
+
+### Actual KG observation affecting priorities
+At the P2 tree used for this work, the formula nodes do not provide exact `math.statement` or `math.symbols` fields. They provide `math.latex`, `math.structure`, `math.units`, and `math.checked` (plus evidence/context/provenance). P3 preserves them as-is. P6 consequently generates formula-statement completion backlog items rather than pretending those strings are machine-checked Lean claims. Gap `required_test` is research context, not a theorem statement.
+
+### Tests and verification status
+- Local syntax compilation and local P3–P6 test suite were run in the scratch implementation directory: 19 tests passed before the P6 Control Plane integration test file was added.
+- Draft 2020-12 schemas were syntax-checked locally; sample P3/P4/P5/P6 output validation was run against synthetic fixtures before the final schema files were uploaded. The complete branch schema/runtime pair must be validated again from the checked-out branch.
+- Repository test files for P3–P6 and idle-snapshot behavior have now been added, but they have NOT been executed against this branch's full service tree.
+- `python -m compileall` passed for scratch P3–P6 scripts; no real repository `run.sh all` or P0–P2 regression has run in this work.
+- No real P3 export, no Lean/Lake build, no P2 bwrap end-to-end, and no independent security red-team were run.
+- P2 trusted runner remains unregistered and blocked by the previously documented external trust roots/disk quota/authentication/red-team requirements.
+
+### Main agent commands
+```bash
+python3 -m unittest lab.tests.test_continuous_formalization_p3_p6 -v
+python3 -m unittest lab.tests.test_main_idle_snapshot -v
+python3 -m unittest discover -s lab/tests -t .
+python3 -m compileall -q lab
+bash run.sh all
+python3 lab/lean_formula_index.py --commit "$(git rev-parse HEAD)" --dry-run
+python3 lab/cli/main.py refinement-idle
+python3 lab/math_backlog.py --index lab/state/lean-index/index-<commit>.json --dry-run
+```
+Do not run the optional local Lean exporter unless its explicit untrusted execution warning is accepted. Do not register the P2 runner or claim proof-closed status until all P2 trust gates are independently closed.
