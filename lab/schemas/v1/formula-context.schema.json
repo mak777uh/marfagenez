@@ -143,11 +143,20 @@
             "minLength": 1
           },
           "statement": {
-            "type": "string",
-            "minLength": 1
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "statement_sha256": {
-            "$ref": "common.schema.json#/$defs/sha256"
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/sha256"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "knowledge_status": {
             "enum": [
@@ -286,9 +295,71 @@
             ]
           },
           "exclusion_reason": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
+          },
+          "source_latex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_math_structure": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "source_math_units": {
+            "type": "object"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "used"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            },
+            "then": {
+              "properties": {
+                "statement": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "statement_sha256": {
+                  "$ref": "common.schema.json#/$defs/sha256"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "considered_but_excluded"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            },
+            "then": {
+              "required": [
+                "exclusion_reason"
+              ]
+            }
+          }
+        ]
       }
     },
     "falsifier": {
