@@ -1362,3 +1362,17 @@
 {"from": "GAP16-10-0007", "to": "GAP16-10-0005", "type": "supports", "note": "seasonal thaw empirically partitions growers from dormant taxa via isotope labeling"}
 {"from": "GAP16-10-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "seasonal thaw is a predictable cue that selects which community members reactivate"}
 {"from": "GAP16-10-0007", "to": "GAP16-10-0004", "type": "supports", "note": "Arctic microbial phenology parallels crustacean seasonal synchronization under predictable cues"}
+{"from": "GAP16-11-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "cue number and redundancy are information-strategy variables under noise and host heterogeneity"}
+{"from": "GAP16-11-0001", "to": "GAP16-10-0002", "type": "supports", "note": "low cue reliability disfavors plasticity relative to bet-hedging or committed strategies"}
+{"from": "GAP16-11-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "internal states provide cue/memory information when external cues are unreliable or costly"}
+{"from": "GAP16-11-0002", "to": "GAP16-10-0001", "type": "supports", "note": "seed age as internal memory parallels seed-bank information storage"}
+{"from": "GAP16-11-0003", "to": "GAP16-11-0001", "type": "supports", "note": "reliable precursors select pre-emptive plasticity while unreliable timing selects bet-hedging or generalism"}
+{"from": "GAP16-11-0003", "to": "GAP16-08-0001", "type": "supports", "note": "predictability boundaries separate anticipatory acclimation from bet-hedging"}
+{"from": "GAP16-11-0004", "to": "GAP16-11-0001", "type": "supports", "note": "low cue reliability generates feedback-driven individuality resembling bet-hedging"}
+{"from": "GAP16-11-0004", "to": "GAP16-10-0005", "type": "supports", "note": "developmental specialization under uncertainty parallels the microbial activity spectrum"}
+{"from": "GAP16-11-0005", "to": "GAP16-11-0003", "type": "supports", "note": "coarse-grained expansion selects plastic generalism rather than specialist or fixed bet-hedging"}
+{"from": "GAP16-11-0005", "to": "GAP16-10-0002", "type": "supports", "note": "range expansion changes cue reliability just as seasonality versus unpredictability changes germination strategy"}
+{"from": "GAP16-11-0006", "to": "GAP16-11-0001", "type": "supports", "note": "regulated phenotypic heterogeneity is robustness when sensing is costly or cues unreliable"}
+{"from": "GAP16-11-0006", "to": "GAP16-10-0005", "type": "supports", "note": "continuous tolerance distribution parallels dormancy/activity-spectrum depth"}
+{"from": "GAP16-11-0007", "to": "GAP16-11-0002", "type": "supports", "note": "parental cues are transgenerational information that wanes as offspring gain own cues"}
+{"from": "GAP16-11-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "cue redundancy and parental-environment predictability determine whether TGP remains informative"}
