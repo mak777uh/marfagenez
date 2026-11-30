@@ -10,7 +10,7 @@ from lab.cf_common import CFError, sha256_bytes, canonical_json, write_immutable
 from lab.lean_formula_index import build_index, mask_lean_comments_and_strings, parse_lean_declarations, apply_lean_export
 from lab.formula_context_builder import build_context
 from lab.formula_literature_queries import build_plan
-from lab.math_backlog import build_backlog
+from lab.math_backlog import build_backlog, default_backlog_path
 
 
 class GitFixture:
@@ -145,6 +145,57 @@ class P4P5P6Tests(unittest.TestCase):
         self.assertIn("not a formal theorem statement", gap["rationale"])
         self.assertEqual(backlog["queue_effects"], "none")
         self.assertTrue(all(x["task_published"] is False for x in backlog["ranked_candidates"]))
+
+
+    def test_formula_context_requires_an_explicit_parameter_range_or_not_applicable_note(self):
+        bad = json.loads(json.dumps(self.input))
+        bad["formulas"][0]["parameter_ranges"] = []
+        with self.assertRaisesRegex(CFError, "parameter_ranges"):
+            build_context(bad, self.index, "a"*64)
+
+    def test_literature_plan_uses_formula_level_parameter_ranges(self):
+        context = build_context(self.input, self.index, "a"*64)
+        plan = build_plan(context, "b"*64)
+        range_queries = [
+            item for item in plan["queries"]
+            if item["purpose"] == "parameter-range-and-operational-definition"
+        ]
+        self.assertTrue(range_queries)
+        self.assertTrue(any('"a in [0.1,0.9]"' in item["query"] for item in range_queries))
+
+    def test_unreviewed_lean_link_is_a_backlog_item_not_an_accepted_link(self):
+        index = json.loads(json.dumps(self.index))
+        index["links"][0]["review_status"] = "unreviewed"
+        backlog = build_backlog(index, [])
+        pending = next(
+            item for item in backlog["ranked_candidates"]
+            if item["kind"] == "pending_lean_link_review"
+        )
+        self.assertEqual(pending["source_refs"], ["F-1", "Medium.linear"])
+        self.assertTrue(pending["requires_main_scientific_review"])
+        self.assertFalse(pending["task_published"])
+
+    def test_closed_and_formalized_opportunities_do_not_reenter_backlog(self):
+        opportunity = {
+            "schema": "formula-opportunity/v1",
+            "id": "FO-terminal",
+            "opportunity_status": "closed",
+            "links": {"kg_node_ids": ["GAP-1"]},
+            "missing_items": [],
+        }
+        backlog = build_backlog(self.index, [opportunity])
+        self.assertFalse(any(
+            item["kind"] in {"integrated_formula_opportunity", "data_completion_for_formula_opportunity"}
+            for item in backlog["ranked_candidates"]
+        ))
+
+    def test_default_backlog_path_is_bound_to_exact_snapshot_hash(self):
+        first = default_backlog_path(Path("repo"), self.commit, "a"*64)
+        replay = default_backlog_path(Path("repo"), self.commit, "a"*64)
+        changed = default_backlog_path(Path("repo"), self.commit, "b"*64)
+        self.assertEqual(first, replay)
+        self.assertNotEqual(first, changed)
+        self.assertIn("backlog-" + self.commit[:12] + "-aaaaaaaaaaaa.json", str(first))
 
 
 class ImmutableArtifactTests(unittest.TestCase):
