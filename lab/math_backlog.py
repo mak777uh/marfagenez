@@ -58,6 +58,7 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
         formula_id = link.get("formula_id")
         if not isinstance(formula_id, str) or not formula_id:
             continue
+        links_by_formula.setdefault(formula_id, []).append(link)
     linked_gap_ids = {node.get("id") for node in graph_nodes if node.get("kind") == "gap"}
     allowed_opportunity_statuses = {
         "hypothesis", "data_pending", "ready_for_formalization", "formalized", "closed"
