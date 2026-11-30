@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина:** `5f8674922a6d8ef917f96538985dfdc8a525f53b`
+**Текущая вершина:** при интеграции сверить фактический `git rev-parse HEAD`; последняя проверенная вершина перед этим обновлением — `b42f09fdec9ed32ef499625899eabb1aa1aa2630`.
 
 ## Что уже закоммичено
 
@@ -14,6 +14,8 @@
 | `2c4ff8703fbb1a5c8d5e3df4bbc2cbaad55c5895` | объединённый план, charter/main/workcell policies, Lean profile design-only |
 | `b907b6ccf63b2d4e4e8f5801df519df4744e77ea` | тесты replay-at-least-once и совместимости formula_context |
 | `5f8674922a6d8ef917f96538985dfdc8a525f53b` | минимальный schema diff без unrelated reformatting |
+| `136e47548764f216c53dd35038f74017a760e3d0` | handoff для интегрирующего агента |
+| `b42f09fdec9ed32ef499625899eabb1aa1aa2630` | require rationale for formula-context selection; update tests |
 
 ## Фактическая область изменений
 
@@ -48,7 +50,7 @@
 
 - JSON всех трёх schemas разобран повторно через JSON parser; это проверка синтаксиса JSON, не полноценная проверка JSON Schema implementation.
 - Добавлены tests для migration v7, integration event, replay-before-ack, wrong-hash/duplicate ack и formula_context legacy/new/invalid selection.
-- **Тесты не запускались:** Git clone в этой среде завершился DNS/network failure. Не заявлять, что unit suite или `run.sh all` зелёные.
+- **Тесты не запускались:** Git clone в этой среде завершился DNS/network failure. JSON-файлы schemas синтаксически разобраны, но полноценный JSON Schema validator и Python unittest не запускались. Не заявлять, что unit suite или `run.sh all` зелёные.
 - CI checks/workflow runs для ветки не появились: существующий `.github/workflows/gate.yml` запускает push gate только на `master` и `audit/**`, а текущая ветка имеет префикс `work/`. Это не означает, что gate прошёл.
 - На момент написания compare показывал ветку впереди master от указанной базы; перед интеграцией обязательно повторно получить актуальный master и сравнить ancestry/diff.
 
