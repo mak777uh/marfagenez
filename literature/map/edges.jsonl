@@ -2045,3 +2045,35 @@
 {"from": "GAP17-09-0006", "to": "GAP17-09-0007", "type": "supports", "note": "callose/SEL mechanisms are the engineering targets for PD connectivity"}
 {"from": "GAP17-09-0003", "to": "GAP17-09-0004", "type": "supports", "note": "melanoma gap junctions and BBB connexins share isoform/gating logic"}
 {"from": "GAP17-09-0001", "to": "GAP17-09-0005", "type": "supports", "note": "organelle MCS and intercellular TNTs are nested boundary access scales"}
+{"from": "GAP16-33-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "TGP separates cue-based anticipatory information from state-based carryover as environment-to-strategy channels"}
+{"from": "GAP16-33-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "killifish split-brood shows condition-transfer can dominate anticipatory maternal effects"}
+{"from": "GAP16-33-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "sperm epigenome encodes paternal environmental information for embryo decoding"}
+{"from": "GAP16-33-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "invasive Parthenium populations differ in transgenerational anticipation versus canalization"}
+{"from": "GAP16-33-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "plant defence priming is a memory strategy whose value depends on stress predictability and congruence"}
+{"from": "GAP16-33-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "epigenetic adaptation/epibreeding formalizes heritable environmental information for crops"}
+{"from": "GAP16-33-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "Astragalus physical dormancy is an environmental information strategy buffering recruitment"}
+{"from": "GAP16-33-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "pistachio germination/seedling vigor integrates temperature, parental and seed-mass information"}
+{"from": "GAP16-33-0001", "to": "GAP16-15-0002", "type": "supports", "note": "same snail system links parental predator cues to offspring reaction norms across generations"}
+{"from": "GAP16-33-0001", "to": "GAP16-11-0007", "type": "supports", "note": "meta-analytic heterogeneity in predator-induced TGP motivates separating information and state effects"}
+{"from": "GAP16-33-0001", "to": "GAP16-09-0005", "type": "supports", "note": "anticipatory parental effects require cyclically linked cues like predator risk and resources"}
+{"from": "GAP16-33-0002", "to": "GAP16-11-0007", "type": "supports", "note": "killifish result is a trait-specific case of weak/conditional anticipatory TGP"}
+{"from": "GAP16-33-0002", "to": "GAP16-15-0002", "type": "supports", "note": "maternal condition rather than cue matching can shape offspring life-history traits"}
+{"from": "GAP16-33-0003", "to": "GAP16-01-0002", "type": "supports", "note": "sperm layers add another non-genetic inheritance channel beside plasticity/random variation"}
+{"from": "GAP16-33-0003", "to": "GAP16-08-0009", "type": "supports", "note": "paternal environmental information persists as germline/embryonic memory analogous to bacterial host memory"}
+{"from": "GAP16-33-0003", "to": "GAP16-09-0003", "type": "supports", "note": "sperm RNA/chromatin carry-over parallels sporulation phenotypic memory"}
+{"from": "GAP16-33-0004", "to": "GAP16-10-0002", "type": "supports", "note": "Parthenium TGP links seed timing to seasonality and unpredictability"}
+{"from": "GAP16-33-0004", "to": "GAP16-15-0001", "type": "supports", "note": "population differences show developmental windows can remain plastic or canalized"}
+{"from": "GAP16-33-0004", "to": "GAP16-11-0007", "type": "supports", "note": "invasive TGP is heterogeneous and population-specific rather than uniformly anticipatory"}
+{"from": "GAP16-33-0005", "to": "GAP16-26-0007", "type": "supports", "note": "beta-ocimene priming is a within-plant volatile analogue of defence memory"}
+{"from": "GAP16-33-0005", "to": "GAP16-27-0002", "type": "supports", "note": "ascr#18 NILR1/chromatin priming is belowground defence memory"}
+{"from": "GAP16-33-0005", "to": "GAP16-09-0005", "type": "supports", "note": "transgenerational priming is adaptive when stress cues are cyclically predictive"}
+{"from": "GAP16-33-0006", "to": "GAP16-01-0001", "type": "supports", "note": "epialleles/epiQTL operationalize environmentally induced epigenetic variation"}
+{"from": "GAP16-33-0006", "to": "GAP16-08-0009", "type": "supports", "note": "IGC/TGC distinguish transient memory from stable inherited epigenetic states"}
+{"from": "GAP16-33-0006", "to": "GAP16-10-0001", "type": "supports", "note": "stress memory and dormancy/seed-bank strategies both spread recruitment under uncertainty"}
+{"from": "GAP16-33-0007", "to": "GAP16-10-0001", "type": "supports", "note": "Astragalus hardseededness is a seed-bank information-storage strategy"}
+{"from": "GAP16-33-0007", "to": "GAP16-10-0002", "type": "supports", "note": "physical dormancy buffers against transiently favorable but unsafe conditions"}
+{"from": "GAP16-33-0007", "to": "GAP16-11-0002", "type": "supports", "note": "maternal epigenetic state can act as internal cue for progeny dormancy"}
+{"from": "GAP16-33-0007", "to": "GAP16-04-0008", "type": "supports", "note": "seed dormancy/germ banking parallels cyst nematode bet-hedging"}
+{"from": "GAP16-33-0008", "to": "GAP16-10-0003", "type": "supports", "note": "temperature/seasonal germination cues align with rainfall-seasonality seed strategies"}
+{"from": "GAP16-33-0008", "to": "GAP16-15-0005", "type": "supports", "note": "early heterogeneous water/temperature treatments reveal seedling reaction norms"}
+{"from": "GAP16-33-0008", "to": "GAP16-11-0002", "type": "supports", "note": "seed weight/parent/field effects are internal and environmental cues for germination timing"}
