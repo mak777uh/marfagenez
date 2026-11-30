@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/lean-runner-result.schema.json",
+  "title": "Lean candidate runner prototype result",
+  "description": "Mechanical-only report from an unregistered runner prototype. It is not validation/v1 and cannot be used as a Control Plane acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_id",
+    "profile_id",
+    "profile_version",
+    "profile_registered",
+    "verdict",
+    "phase",
+    "base_commit",
+    "candidate_commit",
+    "candidate_tree_sha",
+    "runner_sha256",
+    "request_sha256",
+    "expected_statement_sha256",
+    "toolchain",
+    "sandbox",
+    "changed_files",
+    "axioms",
+    "checks",
+    "started_at",
+    "finished_at",
+    "logs_sha256",
+    "detail",
+    "mechanical_only"
+  ],
+  "properties": {
+    "schema": {
+      "const": "lean-runner-result/v1"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^LEAN-"
+    },
+    "profile_id": {
+      "const": "formulas-lean-v1-prototype"
+    },
+    "profile_version": {
+      "type": "string"
+    },
+    "profile_registered": {
+      "const": false
+    },
+    "verdict": {
+      "enum": [
+        "mechanical_passed",
+        "environment_failure",
+        "policy_violation",
+        "invalid_request",
+        "build_failure",
+        "statement_drift",
+        "axiom_policy_violation",
+        "timeout"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "candidate_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "candidate_tree_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "runner_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_statement_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "axioms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "rc"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rc": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "logs_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "detail": {
+      "type": "string"
+    },
+    "mechanical_only": {
+      "const": true
+    },
+    "logs_path": {
+      "type": "string"
+    }
+  }
+}
