@@ -2324,3 +2324,43 @@
 {"from": "GAP16-39-0006", "to": "GAP16-24-0006", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
 {"from": "GAP16-39-0006", "to": "GAP16-30-0005", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
 {"from": "GAP16-39-0006", "to": "GAP17-09-0001", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
+{"from": "GAP16-40-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "plant mechanoperception converts prestressed wall/turgor states into developmental and channel-mediated sensory information"}
+{"from": "GAP16-40-0001", "to": "GAP16-28-0001", "type": "supports", "note": "plant mechanoperception converts prestressed wall/turgor states into developmental and channel-mediated sensory information"}
+{"from": "GAP16-40-0001", "to": "GAP16-26-0001", "type": "supports", "note": "plant mechanoperception converts prestressed wall/turgor states into developmental and channel-mediated sensory information"}
+{"from": "GAP16-40-0001", "to": "GAP16-39-0006", "type": "supports", "note": "plant mechanoperception converts prestressed wall/turgor states into developmental and channel-mediated sensory information"}
+{"from": "GAP16-40-0001", "to": "GAP17-10-0006", "type": "supports", "note": "plant mechanoperception converts prestressed wall/turgor states into developmental and channel-mediated sensory information"}
+{"from": "GAP16-40-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "pathogen-derived mechanical strain is an early tensorial danger signal that primes distant plant defenses"}
+{"from": "GAP16-40-0002", "to": "GAP16-28-0001", "type": "supports", "note": "pathogen-derived mechanical strain is an early tensorial danger signal that primes distant plant defenses"}
+{"from": "GAP16-40-0002", "to": "GAP16-31-0004", "type": "supports", "note": "pathogen-derived mechanical strain is an early tensorial danger signal that primes distant plant defenses"}
+{"from": "GAP16-40-0002", "to": "GAP16-22-0002", "type": "supports", "note": "pathogen-derived mechanical strain is an early tensorial danger signal that primes distant plant defenses"}
+{"from": "GAP16-40-0002", "to": "GAP16-19-0001", "type": "supports", "note": "pathogen-derived mechanical strain is an early tensorial danger signal that primes distant plant defenses"}
+{"from": "GAP16-40-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "MscL encodes osmotic threat as membrane tension and tunes the emergency-valve threshold through lipid-loop electrostatics"}
+{"from": "GAP16-40-0003", "to": "GAP16-39-0005", "type": "supports", "note": "MscL encodes osmotic threat as membrane tension and tunes the emergency-valve threshold through lipid-loop electrostatics"}
+{"from": "GAP16-40-0003", "to": "GAP17-05-0001", "type": "supports", "note": "MscL encodes osmotic threat as membrane tension and tunes the emergency-valve threshold through lipid-loop electrostatics"}
+{"from": "GAP16-40-0003", "to": "GAP16-38-0007", "type": "supports", "note": "MscL encodes osmotic threat as membrane tension and tunes the emergency-valve threshold through lipid-loop electrostatics"}
+{"from": "GAP16-40-0003", "to": "GAP16-22-0002", "type": "supports", "note": "MscL encodes osmotic threat as membrane tension and tunes the emergency-valve threshold through lipid-loop electrostatics"}
+{"from": "GAP16-40-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "YnaI uses near-lytic threshold and hysteresis to turn transient tension into sustained pressure equilibration"}
+{"from": "GAP16-40-0004", "to": "GAP16-39-0005", "type": "supports", "note": "YnaI uses near-lytic threshold and hysteresis to turn transient tension into sustained pressure equilibration"}
+{"from": "GAP16-40-0004", "to": "GAP17-10-0006", "type": "supports", "note": "YnaI uses near-lytic threshold and hysteresis to turn transient tension into sustained pressure equilibration"}
+{"from": "GAP16-40-0004", "to": "GAP16-38-0008", "type": "supports", "note": "YnaI uses near-lytic threshold and hysteresis to turn transient tension into sustained pressure equilibration"}
+{"from": "GAP16-40-0004", "to": "GAP16-30-0003", "type": "supports", "note": "YnaI uses near-lytic threshold and hysteresis to turn transient tension into sustained pressure equilibration"}
+{"from": "GAP16-40-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Piezo2 converts membrane deformation into touch, proprioceptive and visceral signals that maintain homeostasis"}
+{"from": "GAP16-40-0005", "to": "GAP16-28-0001", "type": "supports", "note": "Piezo2 converts membrane deformation into touch, proprioceptive and visceral signals that maintain homeostasis"}
+{"from": "GAP16-40-0005", "to": "GAP16-31-0004", "type": "supports", "note": "Piezo2 converts membrane deformation into touch, proprioceptive and visceral signals that maintain homeostasis"}
+{"from": "GAP16-40-0005", "to": "GAP16-30-0004", "type": "supports", "note": "Piezo2 converts membrane deformation into touch, proprioceptive and visceral signals that maintain homeostasis"}
+{"from": "GAP16-40-0005", "to": "GAP16-22-0002", "type": "supports", "note": "Piezo2 converts membrane deformation into touch, proprioceptive and visceral signals that maintain homeostasis"}
+{"from": "GAP16-40-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "inner-ear TRP/TRPN channels tune mechanoelectrical transduction and ionic homeostasis rather than acting as a single MET sensor"}
+{"from": "GAP16-40-0006", "to": "GAP16-28-0001", "type": "supports", "note": "inner-ear TRP/TRPN channels tune mechanoelectrical transduction and ionic homeostasis rather than acting as a single MET sensor"}
+{"from": "GAP16-40-0006", "to": "GAP16-31-0004", "type": "supports", "note": "inner-ear TRP/TRPN channels tune mechanoelectrical transduction and ionic homeostasis rather than acting as a single MET sensor"}
+{"from": "GAP16-40-0006", "to": "GAP16-30-0004", "type": "supports", "note": "inner-ear TRP/TRPN channels tune mechanoelectrical transduction and ionic homeostasis rather than acting as a single MET sensor"}
+{"from": "GAP16-40-0006", "to": "GAP16-22-0002", "type": "supports", "note": "inner-ear TRP/TRPN channels tune mechanoelectrical transduction and ionic homeostasis rather than acting as a single MET sensor"}
+{"from": "GAP16-40-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "mechanical force becomes developmental information when sensors and adhesion complexes write it into transcription and tissue order"}
+{"from": "GAP16-40-0007", "to": "GAP16-28-0001", "type": "supports", "note": "mechanical force becomes developmental information when sensors and adhesion complexes write it into transcription and tissue order"}
+{"from": "GAP16-40-0007", "to": "GAP16-30-0004", "type": "supports", "note": "mechanical force becomes developmental information when sensors and adhesion complexes write it into transcription and tissue order"}
+{"from": "GAP16-40-0007", "to": "GAP16-32-0006", "type": "supports", "note": "mechanical force becomes developmental information when sensors and adhesion complexes write it into transcription and tissue order"}
+{"from": "GAP16-40-0007", "to": "GAP17-09-0001", "type": "supports", "note": "mechanical force becomes developmental information when sensors and adhesion complexes write it into transcription and tissue order"}
+{"from": "GAP16-40-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
+{"from": "GAP16-40-0008", "to": "GAP16-39-0005", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
+{"from": "GAP16-40-0008", "to": "GAP16-38-0008", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
+{"from": "GAP16-40-0008", "to": "GAP16-30-0005", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
+{"from": "GAP16-40-0008", "to": "GAP17-10-0006", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
