@@ -12332,3 +12332,12 @@ missing.
 - **Change:** recomputed the report from the committed nodes, graph edges and frozen legacy-isolation allowlist, using the exact traversal/status rules in `tools/kg_reach.py`; updated both JSON and its rendered Markdown companion.
 - **Knowledge safety:** no node, edge, claim text, epistemic status, literature cell or experiment artifact was changed. This is a derived audit snapshot only.
 - **Validation:** algorithm mirrored from `tools/kg_reach.py`; exact script rerun remains required on the integrated WSL checkout.
+
+
+## 2026-11-30 — A9 — make newly isolated KG nodes explicit
+
+- **Question:** which new graph nodes account for the four non-legacy isolates?
+- **Finding:** `L-109`, `L-110`, `L-111` and `L-112` are hypothesis-level literature-extract claim nodes. Each has source/artifact evidence references but no graph relations. They are properly reported as `no-link` conclusion rows; they are not evidence of a newly established unsupported claim.
+- **Change:** the reachability report now includes sorted `new_isolated_ids` and `legacy_isolated_still_isolated_ids`; docs name the four nodes and explain why evidence references are not auto-converted into support edges. Tests cover both new source-bearing isolated nodes and legacy isolates.
+- **Knowledge safety:** no evidence, relation, epistemic status or literature-map cell was added. An explicit relation needs steward review.
+- **Validation:** test additions are awaiting hosted gate.

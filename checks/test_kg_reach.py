@@ -60,6 +60,7 @@ class ReachabilityTests(unittest.TestCase):
         nodes = [self.node("C-legacy", "claim")]
         report = reach.reachability(nodes, [], legacy_ids=["C-legacy"])
         self.assertEqual(report["rows"][0]["status"], "isolated")
+        self.assertEqual(report["legacy_isolated_still_isolated_ids"], ["C-legacy"])
 
     def test_new_isolated_node_is_distinguished(self):
         nodes = [self.node("C-new", "claim")]
@@ -70,6 +71,8 @@ class ReachabilityTests(unittest.TestCase):
         nodes = [self.node("C-source", "claim", [{"kind": "paper", "ref": "paper.pdf"}])]
         report = reach.reachability(nodes, [])
         self.assertEqual(report["rows"][0]["status"], "no-link")
+        # A node may have source evidence and still be an isolated graph node.
+        self.assertEqual(report["new_isolated_ids"], ["C-source"])
 
     def test_node_without_source_but_with_incident_edge_is_no_source(self):
         nodes = [
