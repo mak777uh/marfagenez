@@ -55,13 +55,15 @@
 - `lab/schemas/v1/task.schema.json`, новые `formula-opportunity.schema.json` и `formula-context.schema.json`;
 - `lab/CHARTER.md`, `lab/MAIN.md`, три workcell ROLE.md;
 - `lab/CONTINUOUS-FORMALIZATION.md`;
-- `lab/validators/profiles/FORMULAS-LEAN-V1-DESIGN.md` (дизайн, не runnable profile).
+- lab/validators/profiles/FORMULAS-LEAN-V1-DESIGN.md (prototype contract, не зарегистрированный profile);
+- lab/validators/lean_candidate_runner.py, lab/validators/__init__.py, lab/tests/test_lean_candidate_runner.py;
+- lab/schemas/v1/lean-validation-request.schema.json, lab/schemas/v1/lean-runner-result.schema.json.
 
 ## Границы готовности — не считать сделанным
 
 1. P0 event spine реализован на уровне transactional audit event + durable cursor + one-shot CLI; полноценный trusted sandbox/validator runner остаётся отдельным незакрытым контуром.
 2. P1 detector реализован как one-shot consumer: сравнение pinned KG diff, opportunities для formula/claim↔formula/open Gap, runtime candidate artifacts + receipts, at-least-once ack after durable output. Он ещё не публикует MATH tasks и не меняет KG.
-3. P2 trusted Lean runner не реализован. `FORMULAS-LEAN-V1-DESIGN.md` — **не зарегистрированный профиль**, не добавлять его в task validators, пока sandbox/runner/негативные fixtures не готовы.
+3. P2: экспериментальный lab/validators/lean_candidate_runner.py и request/result schemas добавлены в отдельную P2-ветку, unit fixtures написаны, но не запускались. Prototype не зарегистрирован и не доверенный; не добавлять его в task validators, не выдавать через него validation/v1, пока не закрыты trust gaps (sandbox image, Lean/cache digests, disk quota, red-team, end-to-end).
 4. P3 Lean index не реализован.
 5. P4 schema и роль formula-context есть; генератор immutable snapshots, расчёт predictions/discrimination и обязательная проверка новых задач на уровне publisher/validator ещё не реализованы. Поле task schema намеренно optional для legacy compatibility.
 6. P5 formula-guided literature search не реализован.
@@ -92,7 +94,7 @@
 2. Текущий work branch уже содержит актуальный master как второго родителя merge-коммита. Перед интеграцией всё равно получить свежий remote master и сравнить ancestry/diff. Особое внимание: `lab/MAIN.md` (в нём объединены два набора правил), `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
 3. Интегрировать на свежей отдельной ветке/worktree без force push/reset/clean и без потери новых коммитов master.
 4. Запустить `python3 -m unittest lab.tests.test_v2_ops -v`, затем соответствующие тесты Control Plane и полный `bash run.sh all`; устранить регрессии, повторить gates.
-5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить candidate artifact hashes в event receipts, outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Ready допускается только для formula record с явным math.statement + typed structure + symbols, units и assumptions; Gap/claim link требует data.formal_statement. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
+5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить candidate artifact hashes в event receipts, outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Ready допускается только для formula record с явным math.statement + typed structure + symbols, units и assumptions; Gap/claim link требует data.formal_statement. P2 runner prototype находится в отдельной ветке work/continuous-formalization-p2-2026-11-30. До регистрации профиля закрыть перечисленные trust gaps, выполнить unit tests и end-to-end в pinned image, затем провести независимый red-team review; не включать fake profile ради зелёного статуса.
 6. Не создавать PR/merge автоматически от имени этой серии. Решение о включении в master остаётся у главного агента/владельца.
 
 ## Запуск P1 detector (main only)
@@ -102,3 +104,38 @@
 ## Где это помогает модели марфагенеза
 
 Сделан первый безопасный мост между принятыми результатами графа и будущей формализацией: новые научные данные могут быть доставлены детерминированному потребителю с provenance, а формульные возможности и контекст эксперимента теперь имеют явные контракты. Это пока не открывает новые теоремы автоматически, но подготавливает основу, чтобы формулы направляли следующий эксперимент и поиск контрпримеров без смешения доказательства с эмпирической поддержкой.
+
+
+## P2 — Lean runner prototype (2026-11-30)
+
+Рабочая ветка: work/continuous-formalization-p2-2026-11-30, основана на P1 branch HEAD f471ea7b488d54e8f134a329843d7a4bec713df3. Первый runner commit: 48d74aadacb3665f3a9767c200b2f4c3eec41e7c; последующие commits уточняют source policy, добавляют unit tests и схемы. Перед интеграцией брать фактический HEAD ветки через Git, не использовать этот промежуточный SHA как окончательную вершину.
+
+### Файлы
+- lab/validators/lean_candidate_runner.py — prototype runner; строго fail-closed; только Linux + Bubblewrap, без fallback.
+- lab/tests/test_lean_candidate_runner.py — input/path/diff/axiom/output fixtures.
+- lab/schemas/v1/lean-validation-request.schema.json и lean-runner-result.schema.json — схемы обмена, не Control Plane validation.
+- lab/validators/profiles/FORMULAS-LEAN-V1-DESIGN.md — обновлённый контракт и список блокирующих gaps.
+
+### Что runner проверяет
+- внешнюю SHA-256 привязку request bytes, точные ключи/поля и statement hash;
+- чистый trusted checkout на pinned base SHA, byte identity runner script, candidate ancestry и candidate tree SHA;
+- diff исключительно из обычных не-executable Lean blobs в laws/Medium / laws/Legacy, и наличие изменения source-файла проверяемого module;
+- прямые proof holes, user axioms, unsafe declarations и kernel bypass option в изменённых исходниках;
+- candidate overlay строится из base Git archive, затем накладываются только candidate Lean files;
+- Lean toolchain / Mathlib package Git revisions, Bubblewrap namespace isolation, no-network namespace и resource limits;
+- target type identity через example : (pinned statement) := @declaration; axioms транзитивного closure через Lean.collectAxioms.
+
+### Статус и обязательные ограничения
+- Runner не registered, не вызывает Control Plane и не пишет validation/v1. mechanical_passed означает только успех prototype checks, не научное доказательство/приёмку.
+- Требуются внешние доверенные digests Lean binary tree, prebuilt .olean cache и sandbox image; сейчас runner знает Lean version и Git revisions пакетов, но этого недостаточно для trust root.
+- Нет строгой aggregate disk quota на candidate build dir. Это не red-team verified security sandbox.
+- Bubblewrap command, Lean helper и сам runner не были исполнены в этой среде. Добавленные unit tests не запускались; CI на work/** текущим workflow не инициируется. Никаких PASS/green claims.
+- На актуальном master не включались профили и не менялись workflow. P2 branch основана на P1 branch; original P1 branch не переписывалась.
+
+### Команды проверки после получения ветки
+```bash
+python3 -m unittest lab.tests.test_lean_candidate_runner -v
+python3 -m unittest discover -s lab/tests -t .
+bash run.sh all
+```
+Полный P2 acceptance требует отдельно end-to-end fixture-проекта с одной положительной теоремой и намеренными negative cases: statement drift, sorry/admit, user axiom, unsafe declaration, debug.skipKernelTC, изменённый trusted file, symlink/hardlink, path traversal, missing/corrupted .olean, отсутствующий bwrap/user namespace, timeout и filesystem exhaustion.
