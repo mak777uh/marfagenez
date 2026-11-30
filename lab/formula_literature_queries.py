@@ -85,6 +85,16 @@ def build_plan(context: dict[str, Any], context_sha: str) -> dict[str, Any]:
                 base.append(mechanism.strip())
             add("primary-mechanism-study", [fid], base,
                 "Find primary studies measuring the mechanism stated in the pinned formula context.")
+            parameter_ranges = formula.get("parameter_ranges", [])
+            if (
+                not isinstance(parameter_ranges, list)
+                or not parameter_ranges
+                or any(not isinstance(value, str) or not value.strip() for value in parameter_ranges)
+            ):
+                raise CFError(f"{fid}.parameter_ranges must contain explicit ranges or an explicit not-applicable note")
+            for parameter_range in parameter_ranges:
+                add("parameter-range-and-operational-definition", [fid], [target_system, parameter_range],
+                    "Check the exact parameter range recorded in the immutable experiment context against primary measurements and operational definitions.")
             variables = formula.get("variables", [])
             for variable in variables:
                 if not isinstance(variable, dict):
