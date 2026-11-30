@@ -117,12 +117,12 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
         if source_formula is None:
             raise CFError(f"formula is absent from pinned graph/index: {formula_id}")
         statement = source_formula.get("statement")
-        if not isinstance(statement, str) or not statement.strip():
-            raise CFError(f"{formula_id} has no exact statement in pinned graph; it cannot enter a used context")
         disposition = item.get("disposition")
         expected_disposition = "used" if selection == "used" else "considered_but_excluded"
         if disposition != expected_disposition:
             raise CFError(f"{formula_id}: disposition must be {expected_disposition}")
+        if disposition == "used" and (not isinstance(statement, str) or not statement.strip()):
+            raise CFError(f"{formula_id} has no exact statement in pinned graph; it cannot enter a used context")
         if (not isinstance(item.get("knowledge_status"), str) or item.get("knowledge_status") not in KNOWLEDGE
                 or not isinstance(item.get("formal_status"), str) or item.get("formal_status") not in FORMAL
                 or not isinstance(item.get("empirical_status"), str) or item.get("empirical_status") not in EMPIRICAL):
@@ -192,8 +192,11 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
                 raise CFError(f"{formula_id}: predictions do not cover all experimental arms")
         normalized_formulas.append({
             "formula_id": formula_id,
-            "statement": statement.strip(),
-            "statement_sha256": sha256_bytes(" ".join(statement.split()).encode("utf-8")),
+            "statement": statement.strip() if isinstance(statement, str) and statement.strip() else None,
+            "statement_sha256": sha256_bytes(" ".join(statement.split()).encode("utf-8")) if isinstance(statement, str) and statement.strip() else None,
+            "source_latex": source_formula.get("latex"),
+            "source_math_structure": source_formula.get("math_structure"),
+            "source_math_units": source_formula.get("math_units", {}),
             "knowledge_status": item["knowledge_status"],
             "formal_status": item["formal_status"],
             "empirical_status": item["empirical_status"],
