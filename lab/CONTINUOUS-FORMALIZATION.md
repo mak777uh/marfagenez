@@ -108,3 +108,19 @@ Event payload не исполняет команды и не создаёт за
 - не превращать измеренную константу в аксиому/доказательство;
 - не снимать PROTECTED с `laws/`, `checks/`, `run.sh`, toolchain и build config;
 - не включать daemon/runner/profile, пока trusted sandbox и независимый verifier не готовы.
+
+
+## P3–P6 implementation status (2026-11-30)
+
+Implemented on `work/continuous-formalization-p3-p6-2026-11-30` as review-gated one-shot tooling:
+
+- P3 pinned Lean/KG inventory and explicit formula↔declaration link manifest, plus optional untrusted local Lean metadata export.
+- P4 strict formula-context authoring/validation with per-arm predictions, independent formal/empirical/knowledge statuses, variable units, preregistered falsifier, sensitivity and pairwise distinguishability.
+- P5 deterministic primary-literature query-plan generator; no network retrieval or literature-map mutation.
+- P6 ranked mathematical backlog built from explicit graph/opportunity records and an existing-Control-Plane read-only idle snapshot; no auto-published tasks or daemon.
+
+Operational commands, limitations and trust boundaries: `lab/CONTINUOUS-FORMALIZATION-P3-P6-OPERATIONS.md`. P3 begins with an empty link manifest and does not infer links. The 32 current KG formula records have LaTeX/structure/unit/check fields but no exact machine-readable statements/symbol definitions; P6 therefore promotes exact-statement extraction and symbol definitions as explicit backlog work. A formula's LaTeX and a Gap's `required_test` are not Lean theorem statements.
+
+P2 is still an unregistered runner prototype. Its external trust gaps are not resolved by P3–P6. P4 contexts are not yet enforced as a mandatory task-publication field; old task schema remains backward-compatible. P5 only emits queries; actual sources still pass normal literature validation. P6 idle snapshot is a point-in-time gate, not a mutex; main rechecks before work.
+
+New unit tests are in `lab/tests/test_continuous_formalization_p3_p6.py` and `lab/tests/test_main_idle_snapshot.py`. These have not yet been run inside the repository. Full regression and `bash run.sh all` remain outstanding.
