@@ -2404,3 +2404,43 @@
 {"from": "GAP17-11-0008", "to": "GAP16-30-0004", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
 {"from": "GAP17-11-0008", "to": "GAP17-09-0001", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
 {"from": "GAP17-11-0008", "to": "GAP17-10-0006", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
+{"from": "GAP16-41-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "maternal mRNA storage and localized translation create the anterior Bicoid source for a synthesis-diffusion-degradation gradient"}
+{"from": "GAP16-41-0001", "to": "GAP16-33-0001", "type": "supports", "note": "maternal mRNA storage and localized translation create the anterior Bicoid source for a synthesis-diffusion-degradation gradient"}
+{"from": "GAP16-41-0001", "to": "GAP16-41-0002", "type": "supports", "note": "maternal mRNA storage and localized translation create the anterior Bicoid source for a synthesis-diffusion-degradation gradient"}
+{"from": "GAP16-41-0001", "to": "GAP16-41-0004", "type": "supports", "note": "maternal mRNA storage and localized translation create the anterior Bicoid source for a synthesis-diffusion-degradation gradient"}
+{"from": "GAP16-41-0001", "to": "GAP17-11-0004", "type": "supports", "note": "maternal mRNA storage and localized translation create the anterior Bicoid source for a synthesis-diffusion-degradation gradient"}
+{"from": "GAP16-41-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "endocytic trafficking both shapes the extracellular Dpp field and encodes signaling duration into positional information"}
+{"from": "GAP16-41-0002", "to": "GAP16-41-0001", "type": "supports", "note": "endocytic trafficking both shapes the extracellular Dpp field and encodes signaling duration into positional information"}
+{"from": "GAP16-41-0002", "to": "GAP16-41-0003", "type": "supports", "note": "endocytic trafficking both shapes the extracellular Dpp field and encodes signaling duration into positional information"}
+{"from": "GAP16-41-0002", "to": "GAP16-41-0005", "type": "supports", "note": "endocytic trafficking both shapes the extracellular Dpp field and encodes signaling duration into positional information"}
+{"from": "GAP16-41-0002", "to": "GAP17-11-0004", "type": "supports", "note": "endocytic trafficking both shapes the extracellular Dpp field and encodes signaling duration into positional information"}
+{"from": "GAP16-41-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "ECM HSPG binding constrains Fgf8 diffusion so graded morphogen information is tuned extracellularly"}
+{"from": "GAP16-41-0003", "to": "GAP16-41-0002", "type": "supports", "note": "ECM HSPG binding constrains Fgf8 diffusion so graded morphogen information is tuned extracellularly"}
+{"from": "GAP16-41-0003", "to": "GAP16-41-0005", "type": "supports", "note": "ECM HSPG binding constrains Fgf8 diffusion so graded morphogen information is tuned extracellularly"}
+{"from": "GAP16-41-0003", "to": "GAP16-41-0008", "type": "supports", "note": "ECM HSPG binding constrains Fgf8 diffusion so graded morphogen information is tuned extracellularly"}
+{"from": "GAP16-41-0003", "to": "GAP17-11-0004", "type": "supports", "note": "ECM HSPG binding constrains Fgf8 diffusion so graded morphogen information is tuned extracellularly"}
+{"from": "GAP16-41-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "small cells and large sources reduce positional error, linking morphogen readout precision to tissue geometry"}
+{"from": "GAP16-41-0004", "to": "GAP16-41-0001", "type": "supports", "note": "small cells and large sources reduce positional error, linking morphogen readout precision to tissue geometry"}
+{"from": "GAP16-41-0004", "to": "GAP16-41-0005", "type": "supports", "note": "small cells and large sources reduce positional error, linking morphogen readout precision to tissue geometry"}
+{"from": "GAP16-41-0004", "to": "GAP16-41-0007", "type": "supports", "note": "small cells and large sources reduce positional error, linking morphogen readout precision to tissue geometry"}
+{"from": "GAP16-41-0004", "to": "GAP16-40-0007", "type": "supports", "note": "small cells and large sources reduce positional error, linking morphogen readout precision to tissue geometry"}
+{"from": "GAP16-41-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Hedgehog slope remains robust across flat and folded epithelia while source boundaries can move"}
+{"from": "GAP16-41-0005", "to": "GAP16-41-0002", "type": "supports", "note": "Hedgehog slope remains robust across flat and folded epithelia while source boundaries can move"}
+{"from": "GAP16-41-0005", "to": "GAP16-41-0004", "type": "supports", "note": "Hedgehog slope remains robust across flat and folded epithelia while source boundaries can move"}
+{"from": "GAP16-41-0005", "to": "GAP16-41-0006", "type": "supports", "note": "Hedgehog slope remains robust across flat and folded epithelia while source boundaries can move"}
+{"from": "GAP16-41-0005", "to": "GAP17-11-0004", "type": "supports", "note": "Hedgehog slope remains robust across flat and folded epithelia while source boundaries can move"}
+{"from": "GAP16-41-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "a temporal morphogen gradient during neural induction writes time-dependent positional information into organoid topology"}
+{"from": "GAP16-41-0006", "to": "GAP16-41-0005", "type": "supports", "note": "a temporal morphogen gradient during neural induction writes time-dependent positional information into organoid topology"}
+{"from": "GAP16-41-0006", "to": "GAP16-41-0007", "type": "supports", "note": "a temporal morphogen gradient during neural induction writes time-dependent positional information into organoid topology"}
+{"from": "GAP16-41-0006", "to": "GAP16-41-0008", "type": "supports", "note": "a temporal morphogen gradient during neural induction writes time-dependent positional information into organoid topology"}
+{"from": "GAP16-41-0006", "to": "GAP16-23-0001", "type": "supports", "note": "a temporal morphogen gradient during neural induction writes time-dependent positional information into organoid topology"}
+{"from": "GAP16-41-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "pre-existing apical geometry and tension bias Notch lateral inhibition before transcriptional feedback"}
+{"from": "GAP16-41-0007", "to": "GAP16-41-0004", "type": "supports", "note": "pre-existing apical geometry and tension bias Notch lateral inhibition before transcriptional feedback"}
+{"from": "GAP16-41-0007", "to": "GAP16-41-0008", "type": "supports", "note": "pre-existing apical geometry and tension bias Notch lateral inhibition before transcriptional feedback"}
+{"from": "GAP16-41-0007", "to": "GAP17-11-0007", "type": "supports", "note": "pre-existing apical geometry and tension bias Notch lateral inhibition before transcriptional feedback"}
+{"from": "GAP16-41-0007", "to": "GAP16-40-0007", "type": "supports", "note": "pre-existing apical geometry and tension bias Notch lateral inhibition before transcriptional feedback"}
+{"from": "GAP16-41-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
+{"from": "GAP16-41-0008", "to": "GAP16-41-0003", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
+{"from": "GAP16-41-0008", "to": "GAP16-41-0006", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
+{"from": "GAP16-41-0008", "to": "GAP16-41-0007", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
+{"from": "GAP16-41-0008", "to": "GAP17-09-0001", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
