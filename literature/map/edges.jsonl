@@ -2364,3 +2364,43 @@
 {"from": "GAP16-40-0008", "to": "GAP16-38-0008", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
 {"from": "GAP16-40-0008", "to": "GAP16-30-0005", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
 {"from": "GAP16-40-0008", "to": "GAP17-10-0006", "type": "supports", "note": "MscS-like channels diversify one force-from-lipid principle into distinct gating, desensitization and hysteresis programs"}
+{"from": "GAP17-11-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "gap-junction topology routes nucleotide danger signals as protected Wired or vulnerable Broadcast information"}
+{"from": "GAP17-11-0001", "to": "GAP16-22-0002", "type": "supports", "note": "gap-junction topology routes nucleotide danger signals as protected Wired or vulnerable Broadcast information"}
+{"from": "GAP17-11-0001", "to": "GAP17-09-0001", "type": "supports", "note": "gap-junction topology routes nucleotide danger signals as protected Wired or vulnerable Broadcast information"}
+{"from": "GAP17-11-0001", "to": "GAP16-40-0007", "type": "supports", "note": "gap-junction topology routes nucleotide danger signals as protected Wired or vulnerable Broadcast information"}
+{"from": "GAP17-11-0001", "to": "GAP17-08-0001", "type": "supports", "note": "gap-junction topology routes nucleotide danger signals as protected Wired or vulnerable Broadcast information"}
+{"from": "GAP17-11-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "pathological Cx43 plaques make vascular smooth muscle a multicellular signal network that resolvin D1 restrains"}
+{"from": "GAP17-11-0002", "to": "GAP17-11-0001", "type": "supports", "note": "pathological Cx43 plaques make vascular smooth muscle a multicellular signal network that resolvin D1 restrains"}
+{"from": "GAP17-11-0002", "to": "GAP16-38-0008", "type": "supports", "note": "pathological Cx43 plaques make vascular smooth muscle a multicellular signal network that resolvin D1 restrains"}
+{"from": "GAP17-11-0002", "to": "GAP16-30-0004", "type": "supports", "note": "pathological Cx43 plaques make vascular smooth muscle a multicellular signal network that resolvin D1 restrains"}
+{"from": "GAP17-11-0002", "to": "GAP16-31-0004", "type": "supports", "note": "pathological Cx43 plaques make vascular smooth muscle a multicellular signal network that resolvin D1 restrains"}
+{"from": "GAP17-11-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "membrane nanotubes are an ancient cross-kingdom conduit for metabolic, genetic and pathogenic information"}
+{"from": "GAP17-11-0003", "to": "GAP-LIT-0002", "type": "supports", "note": "membrane nanotubes are an ancient cross-kingdom conduit for metabolic, genetic and pathogenic information"}
+{"from": "GAP17-11-0003", "to": "GAP17-06-0001", "type": "supports", "note": "membrane nanotubes are an ancient cross-kingdom conduit for metabolic, genetic and pathogenic information"}
+{"from": "GAP17-11-0003", "to": "GAP16-19-0001", "type": "supports", "note": "membrane nanotubes are an ancient cross-kingdom conduit for metabolic, genetic and pathogenic information"}
+{"from": "GAP17-11-0003", "to": "GAP16-32-0006", "type": "supports", "note": "membrane nanotubes are an ancient cross-kingdom conduit for metabolic, genetic and pathogenic information"}
+{"from": "GAP17-11-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "cytonemes turn morphogen fields into directed contact-defined wires that tumors reuse for stromal control"}
+{"from": "GAP17-11-0004", "to": "GAP16-40-0007", "type": "supports", "note": "cytonemes turn morphogen fields into directed contact-defined wires that tumors reuse for stromal control"}
+{"from": "GAP17-11-0004", "to": "GAP17-09-0001", "type": "supports", "note": "cytonemes turn morphogen fields into directed contact-defined wires that tumors reuse for stromal control"}
+{"from": "GAP17-11-0004", "to": "GAP16-19-0001", "type": "supports", "note": "cytonemes turn morphogen fields into directed contact-defined wires that tumors reuse for stromal control"}
+{"from": "GAP17-11-0004", "to": "GAP17-10-0006", "type": "supports", "note": "cytonemes turn morphogen fields into directed contact-defined wires that tumors reuse for stromal control"}
+{"from": "GAP17-11-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Ephrin-Eph ligands encode bidirectional guidance and repair information across neural cell boundaries"}
+{"from": "GAP17-11-0005", "to": "GAP16-40-0007", "type": "supports", "note": "Ephrin-Eph ligands encode bidirectional guidance and repair information across neural cell boundaries"}
+{"from": "GAP17-11-0005", "to": "GAP17-09-0001", "type": "supports", "note": "Ephrin-Eph ligands encode bidirectional guidance and repair information across neural cell boundaries"}
+{"from": "GAP17-11-0005", "to": "GAP16-22-0002", "type": "supports", "note": "Ephrin-Eph ligands encode bidirectional guidance and repair information across neural cell boundaries"}
+{"from": "GAP17-11-0005", "to": "GAP16-30-0004", "type": "supports", "note": "Ephrin-Eph ligands encode bidirectional guidance and repair information across neural cell boundaries"}
+{"from": "GAP17-11-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "Eph-ephrin clustering and cis/trans competition tune adult neural plasticity and disorder risk"}
+{"from": "GAP17-11-0006", "to": "GAP17-11-0005", "type": "supports", "note": "Eph-ephrin clustering and cis/trans competition tune adult neural plasticity and disorder risk"}
+{"from": "GAP17-11-0006", "to": "GAP16-40-0007", "type": "supports", "note": "Eph-ephrin clustering and cis/trans competition tune adult neural plasticity and disorder risk"}
+{"from": "GAP17-11-0006", "to": "GAP16-30-0004", "type": "supports", "note": "Eph-ephrin clustering and cis/trans competition tune adult neural plasticity and disorder risk"}
+{"from": "GAP17-11-0006", "to": "GAP16-28-0001", "type": "supports", "note": "Eph-ephrin clustering and cis/trans competition tune adult neural plasticity and disorder risk"}
+{"from": "GAP17-11-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "Notch converts direct contact and mechanical pulling into single-use juxtacrine fate information"}
+{"from": "GAP17-11-0007", "to": "GAP16-40-0007", "type": "supports", "note": "Notch converts direct contact and mechanical pulling into single-use juxtacrine fate information"}
+{"from": "GAP17-11-0007", "to": "GAP17-09-0001", "type": "supports", "note": "Notch converts direct contact and mechanical pulling into single-use juxtacrine fate information"}
+{"from": "GAP17-11-0007", "to": "GAP16-30-0004", "type": "supports", "note": "Notch converts direct contact and mechanical pulling into single-use juxtacrine fate information"}
+{"from": "GAP17-11-0007", "to": "GAP16-28-0001", "type": "supports", "note": "Notch converts direct contact and mechanical pulling into single-use juxtacrine fate information"}
+{"from": "GAP17-11-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
+{"from": "GAP17-11-0008", "to": "GAP16-19-0001", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
+{"from": "GAP17-11-0008", "to": "GAP16-30-0004", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
+{"from": "GAP17-11-0008", "to": "GAP17-09-0001", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
+{"from": "GAP17-11-0008", "to": "GAP17-10-0006", "type": "supports", "note": "exosomal ncRNA transfer lets DRG neurons remotely reprogram spinal microglial inflammatory state"}
