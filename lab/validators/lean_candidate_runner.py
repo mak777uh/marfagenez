@@ -214,7 +214,7 @@ def check_source_policy(source: str, path: str) -> None:
         "debug.skipKernelTC": r"\bdebug\s*\.\s*skipKernelTC\b",
         "proof hole": r"\b(?:sorry|admit|sorryAx)\b",
         "user axiom": r"\baxiom\b",
-        "unsafe declaration": r"\bunsafe\s+(?:def|theorem|lemma|opaque)\b",
+        "unsafe declaration or use": r"\bunsafe\b",
     }
     for label, pattern in forbidden.items():
         if re.search(pattern, cleaned):
@@ -244,6 +244,7 @@ def parse_name_status_z(raw: bytes) -> list[tuple[str, str]]:
 def allowed_lean_path(path: str) -> bool:
     p = PurePosixPath(path)
     if (p.is_absolute() or ".." in p.parts or "\\" in path
+            or PurePosixPath(path).as_posix() != path
             or any(part.startswith(".") for part in p.parts)):
         return False
     return (
@@ -668,6 +669,10 @@ def run_request(args: argparse.Namespace, request: dict[str, Any]) -> dict[str, 
             f"import {request['module']}\n"
             "open Lean Elab Command\n"
             "elab \"#marfagenez_audit_axioms \" id:ident : command => do\n"
+            "  let targetInfo ← getConstInfo id.getId\n"
+            "  match targetInfo with\n"
+            "  | .thmInfo _ => pure ()\n"
+            "  | _ => throwError \"target declaration must be a theorem\"\n"
             "  if (← getEnv).hasUnsafe (.const id.getId []) then\n"
             "    throwError \"target declaration is unsafe\"\n"
             "  let axioms ← liftCoreM <| Lean.collectAxioms id.getId\n"
@@ -798,6 +803,8 @@ def main(argv: list[str] | None = None) -> int:
             1024 <= args.memory_mib <= 65536):
         parser.error("resource limits outside supported range")
     out = Path(args.out).absolute()
+    if out == out.with_suffix(".log"):
+        parser.error("--out must not use the .log suffix")
     try:
         request = validate_request(Path(args.request).absolute(), args.request_sha256)
     except RunnerFailure as exc:
