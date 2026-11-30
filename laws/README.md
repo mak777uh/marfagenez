@@ -1,6 +1,6 @@
 # laws/ — законы среды, доказанные в Lean 4
 
-**61 файл `Medium` и 7 файлов `Legacy`. 338 теорем. Сборка зелёная.**
+**62 файла `Medium` и 7 файлов `Legacy`. После удаления restatement-деклараций и добавления дискретного контракта ожидается 290 теорем `Medium` и 317 вместе с `Legacy`; сборка обязательна перед merge.**
 
 ---
 
@@ -21,7 +21,7 @@
 | **Lake** | `5.0.0-src+b35cb10` |
 | **Mathlib** | `2ddf59c8f14245864e6c0ed227a2dab76b9efea2` |
 
-**Не обновлять без полной пересборки и проверки 338 теорем.** Обновление Mathlib — 3 часа
+**Не обновлять без полной пересборки и проверки текущего корпуса (числа — в live-маркерах ниже).** Обновление Mathlib — 3 часа
 и ~10 ГБ. Версии зафиксированы в `lake-manifest.json`.
 
 ### Почему именно эти версии
@@ -61,13 +61,13 @@ lake build
 
 ```bash
 # файлов Medium
-ls Medium/*.lean | wc -l                                # 61
+ls Medium/*.lean | wc -l                                # 62
 
 # теоремы и леммы всего: Medium + Legacy
-grep -rhE '^(theorem|lemma) ' Medium/*.lean Legacy/*.lean | wc -l  # 338
+grep -rhE '^(theorem|lemma) ' Medium/*.lean Legacy/*.lean | wc -l  # 317 (expected after this series)
 
 # olean Medium
-ls .lake/build/lib/lean/Medium/*.olean | wc -l           # 61
+ls .lake/build/lib/lean/Medium/*.olean | wc -l           # 62
 ```
 
 ---
@@ -85,7 +85,7 @@ ls .lake/build/lib/lean/Medium/*.olean | wc -l           # 61
 | `Var(X+Y) = Var(X)+Var(Y)` — независимая создаёт | `Novelty.lean` |
 | граница Поповичу и Бхатиа–Дэвиса | `Compression.lean` |
 | `Var/w² → 1/12` при сужении окна | `Walls.lean` |
-| `B = k·mean` коллапсирует, `B = k·std` взрывается | `Feedback.lean` |
+| Для скалярных фиксированных точек `s = k·s` при `k > 1` остаётся только `s = 0`; это не теорема о траекториях | `Feedback.lean`, `Responding.lean` |
 | равные среды не дают границы | `Boundary.lean` |
 | `break_even` — материя сохраняется при равенстве дохода и расхода | `Matter.lean` |
 | `large_body_cannot_split` — большое тело не делится | `Structure.lean` |
@@ -117,7 +117,7 @@ ls .lake/build/lib/lean/Medium/*.olean | wc -l           # 61
 | `mean_le_of_all_le` | требовала `X ≥ 0`, но не имела этой гипотезы |
 | `coefficient_monotone` | использовала `div_le_div_iff`, которой нет в Mathlib |
 
-**Три тавтологии в `Learning.lean` ждут замены** (см. план).
+Тавтологические декларации удалены; динамические сравнения возвращать в Lean только после формализации переходов и целевой функции.
 
 ---
 
@@ -127,7 +127,7 @@ ls .lake/build/lib/lean/Medium/*.olean | wc -l           # 61
 Medium/
   Matter.lean          материя: break_even, clamp
   Boundary.lean        граница: equal_env_no_boundary
-  Learning.lean        обучение (содержит 3 тавтологии — ждут замены)
+  Learning.lean        обучение: доказательство монотонности tilt при снижении шума
   Learning2.lean       потолок скорости обучения
   Period.lean          лаг и период
   Structure.lean       структура: large_body_cannot_split
@@ -165,7 +165,7 @@ Medium/
   Growth.lean          рост
   Growing.lean         растущий ребёнок
   Matched.lean         совпадение
-  Choice.lean          выбор
+  Choice.lean          численные policy-эксперименты (переходная модель Lean ещё не задана)
   Effort.lean          усилие
   Teaching.lean        обучение
   Others.lean          другие дети
@@ -187,8 +187,7 @@ Medium/
 4. **В каждом отчёте — раздел «что это не доказывает».**
 5. **Не заполнять пробел правдоподобным числом.**
 
-**Теорема, которая доказывает гипотезу гипотезой, — не теорема.** Три такие найдены в
-`Learning.lean` и ждут замены.
+**Теорема, которая доказывает гипотезу гипотезой, — не теорема.** Premise-restatement декларации удалены; динамические сравнения должны вернуться после формализации переходов и целевой функции.
 
 ---
 
@@ -206,9 +205,9 @@ Medium/
 
 | Показатель | Значение |
 |---|---:|
-| Модули `Medium` | <!-- live:medium_files -->61<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->311<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->338<!-- /live --> |
+| Модули `Medium` | <!-- live:medium_files -->62<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->290<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->317<!-- /live --> |
 
 Обновить из дерева: `python3 tools/live_numbers.py --write`.
 Проверить: `python3 tools/live_numbers.py --check`.

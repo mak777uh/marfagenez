@@ -23,8 +23,17 @@ UNITS = {
     # по данным о смертности наблюдаемо только произведение, не множители.
     # F-032: стационарная ёмкость ремонта (EXP-2026-4108 v2, SUB-S3-formulas-v2-1).
     # E — поток энергии (мощность), не запас; cR — цена поддержания единицы ёмкости.
-    "F-032": {"C0": "RU", "Cmin": "RU", "tau": "с", "gamma": "1/с", "d": "1",
-              "E": "энергия/с (мощность, не запас)", "cR": "энергия/(с·RU)", "cR*C": "энергия/с"},
+    "F-032": {
+        "C0": "RU_C", "Cmin": "RU_C", "tau": "с", "gamma": "1/с", "d": "1",
+        "E": "энергия/с, optional capacity-upkeep model",
+        "cR": "энергия/(с·RU_C), optional capacity-upkeep price",
+        "cR*C": "энергия/с, optional capacity-upkeep",
+        "p_q": "энергия/RU_q, price per restored boundary integrity",
+        "done": "RU_q/шаг, restored boundary integrity per step",
+        "q_decay": "1/шаг, fraction per step", "repair_scale": "RU_q/(RU_C·шаг)",
+        "C": "RU_C", "q": "RU_q", "q_min": "RU_q",
+        "income": "энергия/шаг", "maintenance": "энергия/шаг"
+    },
     "F-001": {"H": "1", "T": "s", "mu": "1/s", "lambda": "1/с", "delta": "1/с", "mu0": "1/s",
               "alpha": "1/с²", "t": "s"},
     # F-004 размерно недоопределена, пока не объявлено, что такое n и p; каноническая

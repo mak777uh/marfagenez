@@ -546,13 +546,13 @@ marfagenez/
 
 | Показатель | Значение |
 |---|---:|
-| Rust `#[test]`-атрибуты | <!-- live:tests -->479<!-- /live --> |
+| Rust `#[test]`-атрибуты | <!-- live:tests -->481<!-- /live --> |
 | Файлы Rust-тестов | <!-- live:test_files -->43<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->61<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->311<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->338<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->62<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->290<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->317<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 ## Лицензия
