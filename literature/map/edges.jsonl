@@ -1273,3 +1273,18 @@
 {"from": "GAP16-04-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "adds cross-variable predictability axis and feedforward cost to environment->strategy map"}
 {"from": "GAP16-04-0006", "to": "GAP16-03-0001", "type": "supports", "note": "tracking cost is the budget axis for microbial inference"}
 {"from": "GAP16-04-0008", "to": "GAP16-04-0001", "type": "supports", "note": "nematode empirical cost confirms the immune bet-hedging theory"}
+{"from": "GAP16-05-0002", "to": "GAP16-05-0001", "type": "supports", "note": "turn-angle bias is the alternative chemotaxis strategy when run-time bias becomes inefficient under spatial constraints"}
+{"from": "GAP16-05-0001", "to": "GAP16-03-0004", "type": "supports", "note": "chemotaxis cost complements the E. coli optimal-chemotaxis measurement"}
+{"from": "GAP16-05-0003", "to": "GAP16-05-0004", "type": "supports", "note": "resistance costs motivate reversible MexT switching/reversion"}
+{"from": "GAP16-05-0004", "to": "GAP16-03-0005", "type": "refines", "note": "MexT switching is a regulatory bet-hedging-like response to antibiotic presence/absence"}
+{"from": "GAP16-05-0005", "to": "GAP16-05-0006", "type": "supports", "note": "fitness cost measurement is explained by dose-dependent efflux amplification and remodeling"}
+{"from": "GAP16-05-0005", "to": "GAP16-03-0001", "type": "supports", "note": "cefiderocol resistance cost is another resource/budget trade-off"}
+{"from": "GAP16-05-0006", "to": "GAP16-04-0004", "type": "supports", "note": "efflux dose and energy-metabolism remodeling are the paid response channel"}
+{"from": "GAP16-05-0007", "to": "GAP16-05-0003", "type": "supports", "note": "compensatory evolution explains persistence despite MexT resistance costs"}
+{"from": "GAP16-05-0007", "to": "GAP16-03-0005", "type": "refines", "note": "compensation reduces the intrinsic cost of resistance/bet-hedging strategies"}
+{"from": "GAP16-05-0008", "to": "GAP16-04-0008", "type": "supports", "note": "copy-number transient resistance is another empirical bet-hedging cost case"}
+{"from": "GAP16-05-0008", "to": "GAP16-03-0005", "type": "supports", "note": "high CNV gain/loss is fast reversible bet-hedging with cost"}
+{"from": "GAP16-05-0009", "to": "GAP16-05-0008", "type": "supports", "note": "growth-coupled switching maintains variation like CNV bet-hedging"}
+{"from": "GAP16-05-0009", "to": "GAP16-04-0007", "type": "refines", "note": "noisy gene expression/phenotypic switching complements mistranslation noise"}
+{"from": "GAP16-05-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "chemotaxis cost adds a budget column for the environment->strategy map"}
+{"from": "GAP16-05-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "compensatory evolution shows cost can be masked or repaid over time"}
