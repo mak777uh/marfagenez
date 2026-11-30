@@ -62,8 +62,7 @@ import Medium.Budget
 
 namespace Medium
 
-/!
-The table above is an empirical result for its specified simulation. This module
+/- The table above is an empirical result for its specified simulation. This module
 contains no Lean theorem proving the growth/product comparisons. The static
 sum-of-squares allocation result is proved separately in `Medium.Budget`.
 -/

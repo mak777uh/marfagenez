@@ -5454,14 +5454,14 @@ MODES:                   набор из нескольких метрик ди�
 непрерывная capacity-модель:
   dC/dt = (C0 - C)/tau - gamma*d*C
   C* = C0/(1 + tau*gamma*d)
-  capacity-upkeep (ОТДЕЛЬНАЯ гипотеза): c_R*C* <= E
-      <=> c_R <= E*(1 + tau*gamma*d)/C0
+  capacity-upkeep (ОТДЕЛЬНАЯ гипотеза): cR*C* <= E
+      <=> cR <= E*(1 + tau*gamma*d)/C0
 текущий Rust Compartment (дискретный ledger, другая цена):
   C_{n+1} = max(0, C_n + (C0-C_n)/tau - gamma*D*C_n)
-  q_{n+1} = min(1, (1-q_decay)*q_n + done_n)
-  energy charge = p_q*done_n, p_q = repair_cost (энергия / единицу целостности)
-  no capacity-upkeep term p_C*C_n is currently charged
-derived boundary requirement at q_min:
+  q_{n+1} = min(1, (1-q_decay)*q_n + doneₙ)
+  energy charge = p_q*doneₙ, p_q = repair_cost (энергия / единицу целостности)
+  член capacity-upkeep p_C*C_n в текущем Rust НЕ списывается
+выведенное граничное требование при q_min:
   C_min,derived = q_decay*q_min/repair_scale
 ```
 **Откуда.** `docs/FORMULA-REPAIR-CAPACITY.md`; формализация и Lean-воспроизведение — `SUB-S3-formulas-v2-1`.

@@ -21,11 +21,11 @@ No theorem here equates ℝ arithmetic with Rust f64 arithmetic.
 namespace Medium.CompartmentDiscrete
 
 /-- Raw explicit-Euler capacity update, before the max-zero clamp. -/
-def capacityStep (C0 tau gamma load C : ℝ) : ℝ :=
+noncomputable def capacityStep (C0 tau gamma load C : ℝ) : ℝ :=
   C + (C0 - C) / tau - gamma * load * C
 
 /-- Error multiplier for the explicit-Euler capacity update. -/
-def capacityErrorFactor (tau gamma load : ℝ) : ℝ :=
+noncomputable def capacityErrorFactor (tau gamma load : ℝ) : ℝ :=
   1 - 1 / tau - gamma * load
 
 /-- The exact error identity for the discrete capacity transition. -/
@@ -79,7 +79,7 @@ theorem boundary_floor_preserved (q qmin decay done : ℝ)
   nlinarith
 
 /-- Capacity required by boundary loss at qmin: decay*qmin/repairScale. -/
-def repairCapacityFloor (decay qmin repairScale : ℝ) : ℝ :=
+noncomputable def repairCapacityFloor (decay qmin repairScale : ℝ) : ℝ :=
   decay * qmin / repairScale
 
 /-- The repair-rate condition is equivalent to exceeding the derived capacity floor. -/

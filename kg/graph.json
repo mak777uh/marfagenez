@@ -1572,7 +1572,9 @@
           "y": "1",
           "w": "1",
           "l": "единицы потока",
-          "u": "единицы потока"
+          "u": "единицы потока",
+          "d": "дифференциал (оператор производной), 1",
+          "t": "с, время в производной d(wᵀx)/dt"
         },
         "checked": {
           "kind": "run",
@@ -1620,7 +1622,11 @@
           "q_min": "единицы состояния",
           "t": "с",
           "w": "единицы состояния",
-          "x": "единицы состояния"
+          "x": "единицы состояния",
+          "A_self": "множество действий самого организма (action set)",
+          "U": "множество внешних воздействий (uncertainty set)",
+          "f": "отображение динамики шага, 1",
+          "u": "внешнее воздействие, элемент U"
         },
         "checked": {
           "kind": "none",
@@ -1683,7 +1689,12 @@
           "I_env": "bit",
           "I_ind": "bit",
           "I_col": "bit",
-          "t": "шаг (шт)"
+          "t": "шаг (шт)",
+          "E": "1, случайная величина среды",
+          "M": "1, случайная величина памяти индивида",
+          "C": "1, случайная величина коллективных переменных",
+          "Y": "1, случайная величина выхода/будущего состояния",
+          "Z": "1, кортеж разбиения (E,M,C)"
         },
         "checked": {
           "kind": "none",
@@ -2050,7 +2061,7 @@
       ],
       "relations": [],
       "math": {
-        "latex": "непрерывная capacity-модель:\n  dC/dt = (C0 - C)/tau - gamma*d*C\n  C* = C0/(1 + tau*gamma*d)\n  capacity-upkeep (ОТДЕЛЬНАЯ гипотеза): c_R*C* <= E\n      <=> c_R <= E*(1 + tau*gamma*d)/C0\nтекущий Rust Compartment (дискретный ledger, другая цена):\n  C_{n+1} = max(0, C_n + (C0-C_n)/tau - gamma*D*C_n)\n  q_{n+1} = min(1, (1-q_decay)*q_n + done_n)\n  energy charge = p_q*done_n, p_q = repair_cost (энергия / единицу целостности)\n  no capacity-upkeep term p_C*C_n is currently charged\nderived boundary requirement at q_min:\n  C_min,derived = q_decay*q_min/repair_scale",
+        "latex": "непрерывная capacity-модель:\n  dC/dt = (C0 - C)/tau - gamma*d*C\n  C* = C0/(1 + tau*gamma*d)\n  capacity-upkeep (ОТДЕЛЬНАЯ гипотеза): cR*C* <= E\n      <=> cR <= E*(1 + tau*gamma*d)/C0\nтекущий Rust Compartment (дискретный ledger, другая цена):\n  C_{n+1} = max(0, C_n + (C0-C_n)/tau - gamma*D*C_n)\n  q_{n+1} = min(1, (1-q_decay)*q_n + doneₙ)\n  energy charge = p_q*doneₙ, p_q = repair_cost (энергия / единицу целостности)\n  член capacity-upkeep p_C*C_n в текущем Rust НЕ списывается\nвыведенное граничное требование при q_min:\n  C_min,derived = q_decay*q_min/repair_scale",
         "structure": "",
         "units": {
           "C0": "RU_C",
@@ -2069,7 +2080,11 @@
           "q": "RU_q",
           "q_min": "RU_q",
           "income": "энергия/шаг",
-          "maintenance": "энергия/шаг"
+          "maintenance": "энергия/шаг",
+          "D": "1, уровень повреждения (damage) в дискретном ledger — аналог непрерывного d",
+          "n": "индекс шага дискретного времени, 1",
+          "p_C": "энергия/(с·RU_C), цена capacity-upkeep в optional-модели (в текущем Rust НЕ списывается)",
+          "repair_cost": "энергия/RU_q, синоним p_q"
         },
         "checked": {
           "kind": "doc",
@@ -41224,6 +41239,11 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -41231,11 +41251,6 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -41264,12 +41279,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -41294,8 +41309,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -41304,8 +41319,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -41459,8 +41474,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -41469,8 +41484,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -41479,12 +41494,12 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -43779,6 +43794,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -43786,11 +43806,6 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -43819,12 +43834,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
