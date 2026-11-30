@@ -9,6 +9,7 @@ from pathlib import Path
 from lab.validators.lean_candidate_runner import (
     RunnerFailure,
     allowed_lean_path,
+    bwrap_command,
     check_source_policy,
     module_source_path,
     parse_axioms,
@@ -168,6 +169,25 @@ class TestGitDiffAndAxioms(unittest.TestCase):
                 "MARFA_AXIOMS_BEGIN::MARFA_AXIOMS_END "
                 "MARFA_AXIOMS_BEGIN::MARFA_AXIOMS_END"
             )
+
+
+class TestSandboxCommand(unittest.TestCase):
+    def test_requires_user_and_network_namespaces_and_clears_environment(self):
+        argv = bwrap_command(
+            "/usr/bin/bwrap",
+            Path("/tmp/elan"),
+            Path("/tmp/laws"),
+            Path("/tmp/packages"),
+            ["lake", "build"],
+        )
+        self.assertIn("--unshare-user", argv)
+        self.assertIn("--unshare-net", argv)
+        self.assertIn("--clearenv", argv)
+        self.assertIn("--cap-drop", argv)
+        self.assertIn("ALL", argv)
+        self.assertIn("HOME", argv)
+        self.assertNotIn("GITHUB_TOKEN", argv)
+        self.assertNotIn("OPENAI_API_KEY", argv)
 
 
 class TestSafeOutput(unittest.TestCase):
