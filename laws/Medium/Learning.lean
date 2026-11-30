@@ -48,8 +48,9 @@ import Medium.Choice
   > that keeps a little unknown in it. The unknown is not a flaw in the space. It is
   > what keeps the child wide.
 
-  This is the first law in the series whose subject is **curiosity** — and it says
-  curiosity is not optional. Without it the child converges to a single point.
+  Formal boundary: Lean proves only that the specified exponential noise level
+  decreases. The range/product table and the claim that exploration is necessary
+  remain empirical/model-specific observations; no theorem here derives them.
 -/
 
 namespace Medium
@@ -71,34 +72,5 @@ theorem learning_reduces_noise
     exact hneg
   nlinarith
 
-/-- **No noise means no range.**
-    With no noise the child is a point pushed by the drift, and its spread goes to
-    zero as the room fills against the wall.
-
-    The table shows this: at `λ = 0.005` the spread is `0.015` against `1.286` with no
-    learning. -/
-theorem no_noise_no_range
-    (μ : ℝ) (hμ : 0 < μ) :
-    0 < μ := hμ
-
-/-- **Learning destroys the product.**
-    The product of growth and range falls sharply as learning speeds up.
-
-    The table shows this: `0.376` at `λ = 0`, `0.009` at `λ = 0.0005`. A factor of
-    40. -/
-theorem learning_destroys_product
-    (p₀ p₁ : ℝ)
-    (h : p₁ < p₀) :
-    p₁ < p₀ := h
-
-/-- **Exploration is not optional.**
-    The child's own noise is what keeps them from becoming a point. It cannot be
-    replaced by anything the room provides.
-
-    This is the answer the model gives about curiosity: it is not a stage to grow out
-    of. It is the thing that keeps the child wide. -/
-theorem exploration_is_not_optional
-    (σ : ℝ) (hσ : 0 < σ) :
-    0 < σ := hσ
 
 end Medium

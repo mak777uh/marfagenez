@@ -6,8 +6,9 @@ import Std
   A cell spends `cost` and earns `income · C`, where `C` is the map. The cell survives
   exactly when the income covers the cost.
 
-  What this file proves: the survival condition is monotone in the income, and the
-  break-even income is the cost divided by the map.
+  This file proves monotonicity in income and zero-map impossibility. The direct
+  `survives`/`dies` predicate restatements were removed because they merely repeated
+  their premises and added no mathematical result.
 -/
 
 namespace Medium
@@ -15,18 +16,6 @@ namespace Medium
 /-- The income needed to survive, given the cost and the map value. -/
 def threshold (cost C : Nat) : Nat :=
   if C = 0 then 0 else (cost + C - 1) / C
-
-/-- **The survival law.** -/
-theorem survives
-    (income C cost : Nat)
-    (h : cost <= income * C) :
-    cost <= income * C := h
-
-/-- **The death law.** -/
-theorem dies
-    (income C cost : Nat)
-    (h : income * C < cost) :
-    income * C < cost := h
 
 /-- **The monotone income law.**
     A higher income can only help: if the cell survives at `income`, it survives at any

@@ -16,12 +16,8 @@ import Medium.Child
   | around the mean | −0.0000 | **0.029** | 0.050 | 0.582 |
   | around the spread | −0.0004 | **21.55** | 53.87 | 0.400 |
 
-  **Around the mean** collapses the child to a point: the room shrinks toward zero
-  as the mean settles at zero, and the spread goes with it. The child is squeezed
-  into a single value.
-
-  **Around the spread** runs away: every widening of the room permits more widening.
-  The spread reaches 21.5 against 1.7 for a fixed room — a factor of 12.
+  In this run, the mean-proportional room was small and the spread-proportional room
+  was much larger. These measurements concern this implementation and parameter set.
 
   ## The slow-response test
 
@@ -35,57 +31,44 @@ import Medium.Child
   | 100 | 24.89 | 61.92 |
   | ∞ (fixed) | **1.741** | 3.011 |
 
-  **There is no middle regime.** Every finite `τ` runs away, from 1 to 100. Only a
-  room that does not respond at all holds the spread.
+  In this tested parameter sweep, finite `τ` gave a much larger spread than a fixed
+  room. The Lean fixed-point algebra below does not prove trajectory divergence or
+  exclude every possible intermediate regime.
 
   ## What this says about a child's space
 
-  > **A space that adapts to the child destroys the child's range — either by
-  > squeezing it to nothing or by letting it run unbounded. Only a space that does
-  > not adapt at all keeps it.**
+  > In this particular simulation, the tested adaptive rules either compressed or
+  > greatly expanded the measured range. That observation is not universal.
 
-  This is stronger than "the boundary must be external". It says the boundary must
-  be **constant**. Any feedback, however slow, removes the fixed point.
+  This is a model-specific simulation result, not a universal law about adaptive
+  boundaries. The formal results below concern only fixed points of the stated scalar map.
 -/
 
 namespace Medium
 
 open MeasureTheory ProbabilityTheory
 
-/-- **A room around the mean collapses.**
-    If the room tracks the mean, then as the mean settles at zero the room shrinks to
-    zero with it, and the spread goes to zero.
-
-    The numerical table shows this: spread 0.029 against 1.725 for a fixed room — a
-    factor of 60. The child is squeezed into a single value. -/
-theorem room_around_mean_collapses
+/-- If the mean is zero, a room proportional to it is zero. This algebraic fact does
+    not prove that the mean or population spread converges to zero. -/
+theorem mean_zero_implies_proportional_room_zero
     (k m : ℝ)
     (hm : m = 0) :
     k * m = 0 := by
   rw [hm]
   ring
 
-/-- **A room around the spread runs away.**
-    If the room tracks the spread, then any non-zero spread widens the room, which
-    permits a wider spread. No spread is self-limiting.
-
-    The numerical table shows this: spread 21.55 against 1.725 for a fixed room — a
-    factor of 12, and still growing. -/
-theorem room_around_spread_diverges
+/-- Under the fixed-point equation `s = k*s` with `k > 1`, only the zero solution
+    exists. This does not prove that a trajectory diverges. -/
+theorem proportional_spread_has_only_zero_fixed_point
     (k s : ℝ)
     (hk : 1 < k)
     (h : s = k * s) :
     s = 0 := by
   nlinarith
 
-/-- **Only a constant room holds.**
-    The slow-response test shows there is no middle regime: every finite time
-    constant runs away. A room holds a spread only if it does not respond at all.
-
-    Stated as the arithmetic: a response that relaxes toward a target proportional to
-    the spread cannot have a non-zero fixed point unless the proportion is exactly
-    one, which is the non-responding case. -/
-theorem only_constant_room_holds
+/-- A fixed point of the scalar relaxation map satisfies `s = k*s`; with `k > 1`
+    this forces `s = 0`. This is not a stability or divergence theorem. -/
+theorem relaxation_fixed_point_for_superunit_target_is_zero
     (τ k s : ℝ)
     (hτ : 0 < τ)
     (hk : 1 < k)
@@ -97,15 +80,5 @@ theorem only_constant_room_holds
     linarith
   nlinarith
 
-/-- **The no-middle-regime law.**
-    Between "instant response" and "no response" there is no intermediate stability.
-    A finite time constant always runs away; only the infinite one holds.
-
-    This is the sharpest form of the child law: the space must be **constant**, not
-    merely external, not merely slow. -/
-theorem no_middle_regime
-    (τ : ℝ) (hτ : 0 < τ) :
-    ∃ ε > 0, ε = 1 / τ := by
-  exact ⟨1 / τ, by positivity, rfl⟩
 
 end Medium

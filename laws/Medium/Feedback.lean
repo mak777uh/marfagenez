@@ -16,30 +16,25 @@ import Medium.Timescale
   | `B = k · mean` | **collapse** — mean → 0, wall → 0, spread → 0 |
   | `B = k · std` | **explosion** — spread grows without bound |
 
-  The first principle: the sign of the feedback decides everything.
+  These three outcomes are observations from the listed simulation, not a general theorem.
 
-  * A wall that **shrinks when the population shrinks** is a negative feedback. It
-    has no fixed point except zero. The population is driven to nothing, and the
-    environment follows it down.
-  * A wall that **grows when the population spreads** is a positive feedback. It
-    cannot be saturated: every expansion widens the wall, which permits more
-    expansion.
+  * For the stated negative-feedback scalar containment condition, the only fixed
+    point allowed by the Lean hypotheses is zero.
+  * For the stated positive-feedback equation `s = k*s`, with `k > 1`, the only fixed
+    point is also zero. This does not describe the direction or rate of trajectories.
 
-  Only a wall that does not depend on the population has a stable non-zero level.
+  Formal scope: the Lean results below constrain fixed points for the stated scalar
+  proportional rules. They do not prove trajectory collapse, unbounded growth, or
+  stochastic stability of the fixed-wall model.
 -/
 
 namespace Medium
 
 open MeasureTheory ProbabilityTheory
 
-/-- **The negative feedback law.**
-    If the wall is proportional to the mean, the only equilibrium is zero.
-
-    Suppose the population has settled: the wall is `k·m` and the mean is `m`. For
-    the population to be inside the wall we need `|m| ≤ k·m`. For `k < 1` this forces
-    `m = 0`. The environment that scales with the population cannot hold a non-zero
-    population: it collapses to the point where it has nothing left to hold. -/
-theorem negative_feedback_collapses
+/-- Any scalar fixed point satisfying `|m| ≤ k*m` with `0 ≤ k < 1` has `m = 0`.
+    This is an equilibrium restriction, not a result about trajectory convergence. -/
+theorem negative_feedback_has_only_zero_equilibrium
     (k m : ℝ)
     (hk0 : 0 ≤ k)
     (hk : k < 1)
@@ -63,46 +58,20 @@ theorem negative_feedback_collapses
   · exact h
   · linarith
 
-/-- **The positive feedback law.**
-    If the wall grows with the spread, no spread is self-limiting.
-
-    Suppose the population has spread `s` and the wall is `k·s` with `k ≥ 1`. The
-    spread fills the wall, `s = k·s`, and for `k > 1` this forces `s = 0`. Any
-    non-zero spread is pushed outward: the wall recedes as fast as the population
-    advances. A self-widening environment has no equilibrium at all. -/
-theorem positive_feedback_diverges
+/-- The scalar fixed-point equation `s = k*s` has only the zero solution when
+    `k > 1`. It does not prove outward dynamics or unbounded growth. -/
+theorem positive_feedback_has_only_zero_fixed_point
     (k s : ℝ)
     (hk : 1 < k)
     (h : s = k * s) :
     s = 0 := by
   nlinarith
 
-/-- **The stable wall law.**
-    Only a wall independent of the population has a stable non-zero level.
-
-    A fixed wall at `±B` holds the spread at `B²/3`, and that level is set by the
-    environment alone, not by the population it holds. This is the only one of the
-    three rules under which a population can persist with variation. -/
-theorem fixed_wall_is_stable (B : ℝ) :
+/-- Algebraic identity for `B²/3`; it does not prove stochastic stability under a
+    fixed wall. -/
+theorem fixed_wall_spread_identity (B : ℝ) :
     B ^ 2 / 3 = (1 / 3 : ℝ) * B ^ 2 := by
   ring
 
-/-- **The sign law.**
-    The three outcomes are decided by the sign of the derivative of the wall with
-    respect to the population statistic:
-
-    * `dB/dm < 0` or `dB/dm = 0` with `B` proportional to `m` — collapse.
-    * `dB/ds > 0` — explosion.
-    * `dB/ds = 0` — stable.
-
-    Stated as the arithmetic that separates them: a wall that shrinks with the
-    population cannot exceed the population, and a wall that grows with the spread
-    cannot be caught by it. -/
-theorem sign_decides_outcome
-    (k : ℝ)
-    (hk_pos : 0 < k)
-    (hk_lt : k < 1) :
-    k * 1 < 1 := by
-  linarith
 
 end Medium

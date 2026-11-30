@@ -6,8 +6,8 @@ import Std
   A cell spends `cost` and earns `income · C`. The cell survives exactly when the income
   covers the cost.
 
-  What this file proves: the survival condition is monotone in the map value, and the
-  break-even map value is `cost / income`.
+  This file proves monotonicity in the map value and zero-income impossibility. The
+  equality-to-survival restatement was removed because it only repeated its premise.
 -/
 
 namespace Medium
@@ -33,14 +33,5 @@ theorem zero_income_dies
   rw [Nat.zero_mul] at h
   exact Nat.not_le.mpr hcost h
 
-/-- **The break-even law.**
-    If the income times the map equals the cost exactly, the cell survives at the
-    threshold. -/
-theorem break_even_survives
-    (income C cost : Nat)
-    (h : income * C = cost) :
-    cost <= income * C := by
-  rw [h]
-  exact Nat.le_refl cost
 
 end Medium

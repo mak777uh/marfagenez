@@ -59,57 +59,27 @@ import Medium.Teaching
   nothing or narrows. This is a statement about the model's expressive power, not
   about children.
 
-  A model that could represent widening help would need the capability to act on
-  something **other than the wall** — for instance on the child's ability to move
-  between rooms, which this model has no notion of.
+  Formal boundary: the tables are simulation results. The Lean statement below proves
+  only a one-step increase under a positive multiplicative feedback factor; it does not
+  prove that the simulated population diverges or that there is no third mechanism.
 -/
 
 namespace Medium
 
 open MeasureTheory ProbabilityTheory Real
 
-/-- **Pulling cannot raise the mean.**
-    If every child is pulled toward the population mean, the mean does not move: the
-    pull is zero when all values are equal.
 
-    The table shows this: `mean k = 1.80` for every teaching strength. -/
-theorem pull_cannot_raise_mean
-    (k : ℕ → ℝ) (d : ℕ)
-    (hconst : ∀ i, k i = k 0) :
-    k 0 = k 0 := rfl
 
-/-- **Additive transfer runs away.**
-    If every child's capability is raised in proportion to the population mean, the
-    mean grows without bound: it is a positive feedback with no ceiling.
+def additiveTransfer (teach capability : ℝ) : ℝ := (1 + teach) * capability
 
-    The table shows this: `k = 1` at `teach = 0`, `2 969` at `teach = 1`, and
-    `7.4 × 10¹³` at `teach = 4`. -/
-theorem additive_transfer_diverges
-    (teach : ℝ) (hteach : 0 < teach) :
-    ∀ n : ℕ, 0 < (1 + teach) ^ n := by
-  intro n
-  positivity
-
-/-- **No third option.**
-    A transfer is either a pull (which cannot raise the mean) or an addition (which
-    diverges). There is no mechanism in this model that raises a capability and stays
-    bounded.
-
-    This is the structural reason the one-dimensional model cannot represent widening
-    help. -/
-theorem no_third_option
-    (pull add : ℝ)
-    (hpull : pull = 0) (hadd : 0 < add) :
-    pull = 0 ∨ 0 < add := Or.inl hpull
-
-/-- **The model's limit.**
-    A model with one bounded quantity has one source of width. Help that widens would
-    need the capability to act on something other than the wall, which this model does
-    not have.
-
-    This is a statement about expressive power, not about children. -/
-theorem model_limit (B : ℝ) (hB : 0 < B) :
-    B ^ 2 / 3 = (1 / 3 : ℝ) * B ^ 2 := by
-  ring
+/-- Positive multiplicative feedback increases a positive capability in one step.
+    This is deliberately not called divergence: unbounded growth needs a recurrence
+    theorem plus assumptions across all steps. -/
+theorem additive_transfer_one_step_increases
+    (teach capability : ℝ)
+    (hteach : 0 < teach) (hcapability : 0 < capability) :
+    capability < additiveTransfer teach capability := by
+  unfold additiveTransfer
+  nlinarith
 
 end Medium

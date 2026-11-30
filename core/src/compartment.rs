@@ -7,7 +7,7 @@
 //!
 //! ```text
 //! capacity    c' = (C0 - c)/tau - gamma * D * c     relaxed toward C0, suppressed by the damage load
-//! boundary    q' = -decay * q + repair              repair is capped by capacity AND paid for
+//! boundary    q' = (1 - q_decay) * q + done         actual repair is capped AND paid for
 //! death       c <= c_min                            collapse: the repair system itself failed
 //!            q <= q_min, energy-bound               starvation: the border could not be paid for
 //!            q <= q_min, capacity-bound              fell apart: repair too weak by construction
@@ -17,9 +17,14 @@
 //!   (a) the stationary capacity is `C* = C0/(1 + tau*gamma*D)` exactly;
 //!   (b) the collapse floor is crossed at `gamma* = (C0 - Cmin)/(tau*D*Cmin) = 0.2`: below it the
 //!       compartment lives for every repair price, above it no price saves it;
-//!   (c) at `gamma = 0` a repair cheaper than `surplus/(decay*q_min) = 25` holds forever and
-//!       a dear one (`cR = 30`, cost `1.5/step` at the floor) starves: the SAME grid holds both
-//!       ways to die, and they are different cells.
+//!   (c) at `gamma = 0` a boundary-repair price `p_q` cheaper than `surplus/(decay*q_min) = 25`
+//!       holds under the stated stationary assumptions; `p_q = 30` costs `1.5/step` at the floor
+//!       and starves. This is NOT a capacity-upkeep price `c_R`.
+//!       The compartment distinguishes capacity collapse from energy starvation.
+//!
+//! Cost semantics: `repair_cost` prices one unit of restored boundary integrity (`done`). It is
+//! NOT a price for keeping repair capacity `c` available. The optional capacity-upkeep model
+//! `c_R * C*` in `laws/Medium/TwoDeaths.lean` is distinct and is not charged here.
 //!
 //! Nothing here touches `Life`, `organ` or `skin`: it is a small world of its own, measured on
 //! its own, and every number measured before keeps its bits.
@@ -41,7 +46,7 @@ pub struct CompartmentRules {
     pub q_decay: f64,
     /// Below this the boundary has fallen apart.
     pub q_min: f64,
-    /// Energy per unit of integrity repaired (`cR`).
+    /// Energy per unit of boundary integrity restored (`done`); not capacity upkeep.
     pub repair_cost: f64,
     /// Max repair per step per unit of capacity.
     pub repair_scale: f64,
@@ -50,6 +55,18 @@ pub struct CompartmentRules {
     /// Energy paid to exist, before any repair.
     pub maintenance: f64,
 }
+
+/// One explicit-Euler capacity step, before the non-negative clamp.
+#[inline]
+fn capacity_step_raw(c: f64, r: &CompartmentRules) -> f64 { c + (r.c0-c)/r.tau - r.gamma*r.damage_load*c }
+
+/// Boundary decay followed by the amount of integrity restored in this step.
+#[inline]
+fn boundary_step_raw(q: f64, q_decay: f64, done: f64) -> f64 { (1.0-q_decay)*q + done }
+
+/// Energy charge for restored boundary integrity only.
+#[inline]
+fn boundary_repair_energy_cost(repair_cost: f64, done: f64) -> f64 { repair_cost*done }
 
 /// The stationary capacity of `I-018`: `C0 / (1 + tau*gamma*D)`.
 pub fn stationary_capacity(c0: f64, tau: f64, gamma: f64, damage: f64) -> f64 {
@@ -68,8 +85,9 @@ pub fn collapse_gamma(c0: f64, c_min: f64, tau: f64, damage: f64) -> f64 {
     (c0 - c_min) / (tau * damage * c_min)
 }
 
-/// The affordable repair price of `I-019`: with surplus `s` per step, holding the border at
-/// integrity `q` costs `cR * decay * q`, so the binding price is `s / (decay * q)`.
+/// Affordable price per unit of restored boundary integrity `p_q`: with surplus `s`
+/// per step and boundary integrity `q`, the required flow is `q_decay*q`.
+/// The binding price is `s / (q_decay*q)`. This is not a capacity-upkeep price.
 pub fn affordable_repair(surplus: f64, q_decay: f64, q: f64) -> f64 {
     if q_decay <= 0.0 || q <= 0.0 {
         return f64::INFINITY;
@@ -77,7 +95,7 @@ pub fn affordable_repair(surplus: f64, q_decay: f64, q: f64) -> f64 {
     surplus / (q_decay * q)
 }
 
-/// How the compartment died. Two of the three are the two ways to die of `I-019`.
+/// How the compartment died: capacity collapse, energy-limited repair, or insufficient capacity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeathMode {
     /// Repair capacity collapsed under its own load (`I-018`).
@@ -126,16 +144,16 @@ impl Compartment {
             return;
         }
         // repair capacity: relaxed toward C0, suppressed by the damage load
-        self.c += (r.c0 - self.c) / r.tau - r.gamma * r.damage_load * self.c;
+        self.c = capacity_step_raw(self.c, r);
         if self.c < 0.0 {
             self.c = 0.0;
         }
         // the budget
         self.energy += r.income - r.maintenance;
         // the boundary decays by itself
-        self.q *= 1.0 - r.q_decay;
+        let decayed_q = boundary_step_raw(self.q, r.q_decay, 0.0);
         // repair: what is missing, what capacity allows, what energy pays for
-        let missing = (1.0 - self.q).max(0.0);
+        let missing = (1.0 - decayed_q).max(0.0);
         let cap = r.repair_scale * self.c;
         let affordable = if r.repair_cost > 0.0 {
             (self.energy / r.repair_cost).max(0.0)
@@ -151,11 +169,12 @@ impl Compartment {
             }
         }
         let done = missing.min(cap).min(affordable).max(0.0);
-        self.energy -= done * r.repair_cost;
+        // Only completed boundary repair is charged. There is no c_R * C upkeep term.
+        self.energy -= boundary_repair_energy_cost(r.repair_cost, done);
         if self.energy < 0.0 {
             self.energy = 0.0;
         }
-        self.q = (self.q + done).min(1.0);
+        self.q = boundary_step_raw(self.q, r.q_decay, done).min(1.0);
         if self.q >= 1.0 - 1e-12 {
             self.q = 1.0;
         }
@@ -248,7 +267,7 @@ mod tests {
         let r = rules(0.0, 30.0);
         let mut w = Compartment::born(&r, 1.0);
         w.run(&r, 4000);
-        assert_eq!(w.death, Some(DeathMode::Starved), "gamma=0, cR=30 must starve");
+        assert_eq!(w.death, Some(DeathMode::Starved), "gamma=0, p_q=30 must starve");
     }
 
     /// repair too weak by construction: the border falls with capacity and budget to spare.
@@ -271,10 +290,40 @@ mod tests {
         let r = rules(0.0, 20.0);
         let mut w = Compartment::born(&r, 1.0);
         w.run(&r, 8000);
-        assert!(w.alive(), "cR=20 must live (q* = 0.25), died {:?}", w.death);
+        assert!(w.alive(), "p_q=20 must live (q* = 0.25), died {:?}", w.death);
         let r = rules(0.0, 30.0);
         let mut w = Compartment::born(&r, 1.0);
         w.run(&r, 8000);
         assert_eq!(w.death, Some(DeathMode::Starved), "cR=30 must starve, died {:?}", w.death);
     }
+    #[test]
+    fn discrete_step_helpers_match_the_lean_contract() {
+        let r = rules(0.05, 1.0);
+        let c = 0.7;
+        let expected_c = c + (r.c0 - c) / r.tau - r.gamma * r.damage_load * c;
+        assert!((capacity_step_raw(c, &r) - expected_c).abs() < 1e-15);
+
+        let q = 0.6;
+        let done = 0.01;
+        let expected_q = (1.0 - r.q_decay) * q + done;
+        assert!((boundary_step_raw(q, r.q_decay, done) - expected_q).abs() < 1e-15);
+    }
+
+    #[test]
+    fn repair_cost_charges_restored_boundary_not_capacity_upkeep() {
+        let mut r = rules(0.0, 5.0);
+        r.income = 0.0;
+        r.maintenance = 0.0;
+        r.q_decay = 0.0;
+        let mut w = Compartment::born(&r, 10.0);
+        w.q = 0.8;
+        w.c = 1.0;
+        w.step(&r);
+
+        // 0.2 integrity is restored at 5 energy per integrity = 1 energy.
+        assert!((w.q - 1.0).abs() < 1e-12);
+        assert!((w.energy - 9.0).abs() < 1e-12);
+        assert!((boundary_repair_energy_cost(5.0, 0.2) - 1.0).abs() < 1e-15);
+    }
+
 }

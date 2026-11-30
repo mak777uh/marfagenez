@@ -63,6 +63,7 @@ import Medium.Timescale
 import Medium.TwoAxes
 import Medium.RepairRecords
 import Medium.RepairCapacity
+import Medium.CompartmentDiscrete
 import Medium.ChannelExponents
 import Medium.TwoDeaths
 import Medium.TwoD

@@ -6,11 +6,12 @@ import Mathlib
   The model of `I-018`: repair ability is a state `C` suppressed by the
   damage load, `dC/dt = (C0 - C) / tau - gamma * d * C`, with base capacity
   `C0`, relaxation time `tau`, suppression strength `gamma` and load `d`.
-  The insight claims a threshold, not a smooth speedup: below a critical
-  suppression the system holds a stationary capacity, at or above it the
-  capacity sinks under any viability floor and risk grows exponentially.
+  This module proves stationary algebra for the continuous-time rate equation.
+  It does NOT prove an exponential mortality law or discrete-time convergence of
+  the Rust `Compartment` update. The explicit-Euler recurrence is formalized in
+  `Medium.CompartmentDiscrete`.
 
-  What this file proves is the arithmetic of that threshold. The stationary
+  What this file proves is the arithmetic of the stationary threshold. The stationary
   capacity is `C0 / (1 + tau * gamma * d)`; it is positive, balances the
   differential equation's gain and loss, and falls monotonically in
   `gamma`. Given a viability floor `Cmin`, the critical strength

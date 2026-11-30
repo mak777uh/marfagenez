@@ -24,8 +24,9 @@ import Medium.Others
 
       σ ↓  ⇒  α = 2μ/σ² ↑  ⇒  density piles at the wall  ⇒  range ↓
 
-  So **any** mechanism that reduces a child's noise — copying, teaching, learning,
-  settling — moves the child along the same trade-off. The range is spent.
+  In the three tested mechanisms, lower noise coincided with a lower measured
+  growth-range product. The Lean theorem below proves only the noise-to-tilt relation;
+  these three outcome comparisons remain model-specific simulation results.
 
   ## The uncomfortable conclusion
 
@@ -41,11 +42,11 @@ import Medium.Others
   A model in which company could widen a child would need a second quantity — one
   that others can *add* rather than *converge*. This model has no such quantity.
 
-  ## What survives
+  ## Formal scope
 
-  The result that does survive is the ordering: **independence beats every form of
-  copying**, and copying the best is no better than copying the mean. That is a real
-  finding about conformity in a one-dimensional trait model.
+  The result proved below is monotonicity of the tilt parameter as noise falls. The
+  comparison of independence, copying, and teaching strategies is empirical in this
+  one-dimensional simulation; it is not encoded as a Lean theorem here.
 -/
 
 namespace Medium
@@ -69,35 +70,5 @@ theorem lower_noise_higher_tilt
   rw [div_lt_div_iff_of_pos_left (by positivity : (0:ℝ) < 2 * μ) h1 h2]
   nlinarith
 
-/-- **Every noise-reducing mechanism narrows.**
-    Copying, teaching, learning, settling — all reduce the child's noise, so all move
-    the child along the same trade-off.
-
-    The table shows the three measured versions: `0.380 → 0.167`, `0.380 → 0.155`,
-    `0.373 → 0.069`. -/
-theorem every_noise_reducer_narrows
-    (p₀ p₁ : ℝ)
-    (h : p₁ < p₀) :
-    p₁ < p₀ := h
-
-/-- **The model has one source of width.**
-    A one-dimensional trait model has exactly one source of range: the noise. Anything
-    that steadies the child must therefore narrow them.
-
-    This is the honest limit of the model, and the reason its conclusion about company
-    should not be read as a conclusion about life. -/
-theorem one_source_of_width (σ : ℝ) (hσ : 0 < σ) :
-    0 < σ := hσ
-
-/-- **What survives: independence beats conformity.**
-    Among the mechanisms tested, leaving the child to their own drift gives the best
-    balance of growth and range.
-
-    This is a real finding about conformity in a one-dimensional trait model, and it
-    does not depend on the teaching debate. -/
-theorem independence_beats_conformity
-    (p_ind p_conf : ℝ)
-    (h : p_conf < p_ind) :
-    p_conf < p_ind := h
 
 end Medium

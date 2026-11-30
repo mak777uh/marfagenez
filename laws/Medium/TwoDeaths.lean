@@ -4,8 +4,13 @@ import Medium.RepairCapacity
 /-!
   Two death modes: insight `I-019`, supported.
 
-  When repair costs energy (`cR` per unit of repair capacity maintained,
-  from an income `E` per unit time), the system has two distinct ways to
+  This is an idealized capacity-upkeep extension: `cR` prices one unit of stationary
+  repair capacity per unit time, so the cost is `cR * C*`. It is NOT the energy ledger
+  of `core/src/compartment.rs`, where `repair_cost` prices each unit of boundary
+  integrity actually restored (`done`) and no separate `cR * C` term is charged.
+  The corresponding boundary-repair budget is formalized in `Medium.CompartmentDiscrete`.
+
+  Under the capacity-upkeep interpretation, the system has two distinct ways to
   die: collapse of repair capacity under strong suppression `gamma`
   (`I-018`), and starvation — affordability failing while the capacity
   itself would be fine. The insight's grid run (homеostаз 3, collapse 6,

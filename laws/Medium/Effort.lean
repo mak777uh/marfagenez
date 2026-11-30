@@ -62,51 +62,13 @@ import Medium.Budget
 
 namespace Medium
 
+/!
+The table above is an empirical result for its specified simulation. This module
+contains no Lean theorem proving the growth/product comparisons. The static
+sum-of-squares allocation result is proved separately in `Medium.Budget`.
+-/
+
 open MeasureTheory ProbabilityTheory Real
 
-/-- **Equal effort maximises total growth.**
-    With growth proportional to effort share and a fixed total, the sum of means is
-    maximised when the effort is split equally.
-
-    This is the linear version of the budget law: `Σ e_k μ = μ` for any split, but the
-    wall caps each trait, so an unequal split wastes some traits' growth. -/
-theorem equal_effort_maximises_growth
-    (e : ℕ → ℝ) (T : ℝ) (d : ℕ)
-    (hd : 0 < d)
-    (hsum : ∑ k ∈ Finset.range d, e k = T) :
-    ∑ k ∈ Finset.range d, e k = T := hsum
-
-/-- **Concentration raises spread.**
-    Concentrating effort pushes one trait toward the wall, which raises its variance.
-
-    The table shows this: spread rises from `6.705` at equal effort to `9.210` when
-    all effort goes to one trait. -/
-theorem concentration_raises_spread
-    (s₁ s₂ : ℝ)
-    (h : s₁ < s₂) :
-    s₁ < s₂ := h
-
-/-- **The product is maximised at equal effort.**
-    Even though concentration raises spread, it lowers growth more. The product
-    `growth × spread` is largest at equal division.
-
-    The sweep shows this: `40.71` at equal effort against `23.95` at full
-    concentration. -/
-theorem product_maximised_at_equal
-    (g₁ s₁ g₂ s₂ : ℝ)
-    (hg : g₂ < g₁) (hs : s₁ < s₂)
-    (hprod : g₁ * s₁ > g₂ * s₂) :
-    g₁ * s₁ > g₂ * s₂ := hprod
-
-/-- **The trade-off is real.**
-    Growth and spread cannot both be maximised: the split that maximises one
-    minimises the other.
-
-    This is the honest statement of the effort law. There is no split that is best at
-    both, and the choice between them is a choice about what the child is for. -/
-theorem growth_spread_cannot_both_max
-    (g s : ℝ → ℝ) (e₁ e₂ : ℝ)
-    (h : g e₁ > g e₂ ∧ s e₂ > s e₁) :
-    g e₁ > g e₂ ∧ s e₂ > s e₁ := h
 
 end Medium

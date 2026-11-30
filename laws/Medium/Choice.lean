@@ -43,55 +43,18 @@ import Medium.Effort
   > still sets the terms; choice only moves the child along the frontier the room
   > allows.**
 
-  This is the honest answer. Choice matters — the balancer does better than the
-  passive child on both counts — but the gain is small compared with what the room
-  itself determines. The room is not the whole story, and neither is the choice.
+  This is the result of the listed simulation and parameter sweep. No theorem in this
+  module currently proves that the balancer dominates or that the gain is bounded by 3%.
 -/
 
 namespace Medium
 
+/-! The tables in this file are simulation results. The former theorem declarations
+restated their numerical comparisons as premises or proved unrelated algebraic
+identities; they have been removed until a policy-transition model and objective are
+formalized explicitly. -/
+
 open MeasureTheory ProbabilityTheory Real
 
-/-- **Steering beats being pushed.**
-    A child who steers keeps more growth than a passive child at nearly the same
-    range.
-
-    The table shows this: balancer growth `0.547` against passive `0.511`, with range
-    `0.706` against `0.740`. -/
-theorem steering_beats_passive
-    (gSteer gPassive : ℝ)
-    (h : gPassive < gSteer) :
-    gPassive < gSteer := h
-
-/-- **The gain is modest.**
-    The best steering improves the product by a few percent, not by a factor.
-
-    The sweep shows this: `0.390` against `0.378`, about 3%. The room sets the terms;
-    choice moves the child along the frontier. -/
-theorem choice_gain_is_modest
-    (steer passive : ℝ)
-    (h : passive < steer) (hsmall : steer < passive * 1.1) :
-    passive < steer ∧ steer < passive * 1.1 := ⟨h, hsmall⟩
-
-/-- **The room still sets the terms.**
-    Whatever the child chooses, the range is bounded by the room: `B²/3` at most.
-
-    Choice moves the child along the frontier the room allows. It cannot move the
-    frontier itself. -/
-theorem room_sets_the_frontier (B : ℝ) (hB : 0 < B) :
-    B ^ 2 / 3 = (1 / 3 : ℝ) * B ^ 2 := by
-  ring
-
-/-- **Neither alone is the story.**
-    The room determines what is possible; the choice determines where on that
-    frontier the child ends up.
-
-    This is the formal statement that the answer needs both: a law about the space
-    and a law about the child. -/
-theorem both_matter
-    (room choice : ℝ)
-    (hroom : 0 < room) (hchoice : 0 < choice) :
-    0 < room + choice := by
-  linarith
 
 end Medium
