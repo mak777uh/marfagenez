@@ -160,11 +160,6 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
                 if isinstance(target, str) and target:
                     candidates.append(_candidate("contradiction_or_counterexample_review", [str(node_id), target], 96,
                         "The pinned KG contains an explicit contradiction/refutation relation; resolve scope, units and conditions before changing any status."))
-    tion, dict) and relation.get("type") in {"contradicts", "refutes", "refuted_by"}:
-                target = relation.get("target")
-                if isinstance(target, str) and target:
-                    candidates.append(_candidate("contradiction_or_counterexample_review", [str(node_id), target], 96,
-                        "The pinned KG contains an explicit contradiction/refutation relation; resolve scope, units and conditions before changing any status."))
     for formula_id, formula in formulas.items():
         for relation in formula.get("relations", []):
             if isinstance(relation, dict) and relation.get("type") in {"contradicts", "refutes", "refuted_by"}:
