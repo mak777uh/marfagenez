@@ -63,6 +63,12 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
     allowed_opportunity_statuses = {
         "hypothesis", "data_pending", "ready_for_formalization", "formalized", "closed"
     }
+    declaration_items = index.get("declarations", [])
+    if not isinstance(declaration_items, list):
+        raise CFError("index.declarations must be an array")
+    declarations = {x.get("full_name"): x for x in declaration_items if isinstance(x, dict)}
+    candidates: list[dict[str, Any]] = []
+
     for opportunity in opportunities:
         if not isinstance(opportunity, dict) or opportunity.get("schema") != "formula-opportunity/v1":
             continue
@@ -116,9 +122,10 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
                 if has_latex else
                 "Formula node has no exact machine-readable statement or usable source expression; a human must resolve the source-level definition before formalization."
             )
-            blockers = ["exact math.statement or data.formal_statement missing"]
+            blockers: list[str] = []
             if has_latex:
                 blockers.append("math.latex is descriptive source text, not a parsed AST or Lean statement")
+            blockers.append("exact math.statement or data.formal_statement missing")
             if not units:
                 blockers.append("math.units is absent or empty; variable units require review")
             candidates.append(_candidate("formula_statement_completion", [formula_id], score, rationale, blockers))
