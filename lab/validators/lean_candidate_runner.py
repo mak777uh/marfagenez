@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import re
@@ -130,8 +131,8 @@ def validate_request(path: Path, expected_file_sha256: str) -> dict[str, Any]:
     return obj
 
 
-def strip_lean_comments(source: str) -> str:
-    """Remove nested Lean comments while preserving string literals."""
+def strip_lean_non_code(source: str) -> str:
+    """Blank nested comments and string literals while preserving line breaks."""
     out: list[str] = []
     i = 0
     block_depth = 0
@@ -163,7 +164,10 @@ def strip_lean_comments(source: str) -> str:
                 i += 1
             continue
         if in_string:
-            out.append(ch)
+            if ch == "\n":
+                out.append("\n")
+            else:
+                out.append(" ")
             if escaped:
                 escaped = False
             elif ch == "\\":
@@ -184,9 +188,24 @@ def strip_lean_comments(source: str) -> str:
             out.append(ch)
             if ch == '"':
                 in_string = True
+                out[-1] = " "
             i += 1
     return "".join(out)
 
+
+def module_source_path(module: str) -> str:
+    if module == "Medium":
+        return "laws/Medium.lean"
+    if module == "Legacy":
+        return "laws/Legacy.lean"
+    if module.startswith("Medium."):
+        suffix = module[len("Medium."):].replace(".", "/")
+        return f"laws/Medium/{suffix}.lean"
+    if module.startswith("Legacy."):
+        suffix = module[len("Legacy."):].replace(".", "/")
+        return f"laws/Legacy/{suffix}.lean"
+    raise RunnerFailure("invalid_request", "request",
+                        "module must be inside the Medium or Legacy library")
 
 def parse_name_status_z(raw: bytes) -> list[tuple[str, str]]:
     parts = raw.split(b"\0")
@@ -209,7 +228,8 @@ def parse_name_status_z(raw: bytes) -> list[tuple[str, str]]:
 
 def allowed_lean_path(path: str) -> bool:
     p = PurePosixPath(path)
-    if p.is_absolute() or ".." in p.parts or "\\" in path:
+    if (p.is_absolute() or ".." in p.parts or "\\" in path
+            or any(part.startswith(".") for part in p.parts)):
         return False
     return (
         (path.startswith("laws/Medium/") or path.startswith("laws/Legacy/") or
@@ -263,6 +283,7 @@ def inspect_trusted_root(repo: Path, request: dict[str, Any]) -> tuple[str, str]
 
 def inspect_candidate(repo: Path, request: dict[str, Any]) -> tuple[str, list[tuple[str, str]], list[tuple[str, str]]]:
     candidate = request["candidate_commit"]
+    target_path = module_source_path(request["module"])
     git(repo, "cat-file", "-e", f"{candidate}^{{commit}}")
     ancestry = subprocess.run(
         ["git", "-C", str(repo), "merge-base", "--is-ancestor",
@@ -301,11 +322,22 @@ def inspect_candidate(repo: Path, request: dict[str, Any]) -> tuple[str, list[tu
                                 f"candidate source exceeds size limit: {path}")
         blob = git(repo, "show", f"{candidate}:{path}", raw=True)
         source = blob.decode("utf-8", "strict")  # type: ignore[union-attr]
-        cleaned = strip_lean_comments(source)
-        if re.search(r"\bdebug\s*\.\s*skipKernelTC\b", cleaned):
-            raise RunnerFailure("policy_violation", "source_policy",
-                                f"candidate uses forbidden kernel option in {path}")
+        cleaned = strip_lean_non_code(source)
+        forbidden = {
+            "debug.skipKernelTC": r"\bdebug\s*\.\s*skipKernelTC\b",
+            "proof hole": r"\b(?:sorry|admit|sorryAx)\b",
+            "user axiom": r"\baxiom\b",
+            "unsafe declaration": r"\bunsafe\s+(?:def|theorem|lemma|opaque)\b",
+        }
+        for label, pattern in forbidden.items():
+            if re.search(pattern, cleaned):
+                raise RunnerFailure("policy_violation", "source_policy",
+                                    f"candidate contains forbidden {label} in {path}")
         sources.append((path, source))
+    changed_sources = {path for status, path in changes if status in {"A", "M"}}
+    if target_path not in changed_sources:
+        raise RunnerFailure("policy_violation", "candidate_diff",
+                            f"target module source must be changed by this candidate: {target_path}")
     return tree_sha, changes, sources
 
 
@@ -323,7 +355,8 @@ def validate_package_cache(repo: Path, base: str) -> tuple[Path, str, dict[str, 
     pins: dict[str, str] = {}
     for item in manifest.get("packages", []):
         name, revision = item.get("name"), item.get("rev")
-        if not isinstance(name, str) or not isinstance(revision, str) or not SHA_RE.fullmatch(revision):
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name)
+                or not isinstance(revision, str) or not SHA_RE.fullmatch(revision)):
             raise RunnerFailure("environment_failure", "dependency_cache", "manifest package pin is malformed")
         package = package_cache / name
         if package.is_symlink() or not package.is_dir():
@@ -367,7 +400,7 @@ def extract_base_laws(repo: Path, base: str, destination: Path) -> None:
     archive = git(repo, "archive", "--format=tar", base, "--", "laws", raw=True)
     total = 0
     try:
-        with tarfile.open(fileobj=__import__("io").BytesIO(archive), mode="r:") as tf:  # type: ignore[arg-type]
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tf:  # type: ignore[arg-type]
             for member in tf.getmembers():
                 p = PurePosixPath(member.name)
                 if p.is_absolute() or ".." in p.parts or not p.parts or p.parts[0] != "laws":
@@ -439,6 +472,7 @@ def bwrap_command(bwrap: str, elan: Path, laws: Path,
         else:
             args.extend(["--ro-bind", path, path])
     args.extend(["--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"])
+    args.extend(["--dir", "/tmp/home", "--dir", "/tmp/cache"])
     args.extend(["--dir", "/etc", "--dir", "/etc/ssl"])
     for path in ("/etc/ld.so.cache", "/etc/localtime", "/etc/nsswitch.conf",
                  "/etc/passwd", "/etc/group"):
@@ -468,7 +502,7 @@ def _set_limits(memory_mib: int, cpu_seconds: int) -> None:
         return
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 2))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (1024 * 1024 * 1024, 1024 * 1024 * 1024))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (256 * 1024 * 1024, 256 * 1024 * 1024))
     resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
     if hasattr(resource, "RLIMIT_NPROC"):
         resource.setrlimit(resource.RLIMIT_NPROC, (128, 128))
@@ -479,22 +513,30 @@ def _set_limits(memory_mib: int, cpu_seconds: int) -> None:
 
 def run_in_sandbox(argv: list[str], timeout_seconds: int,
                    memory_mib: int, cpu_seconds: int) -> tuple[int, str]:
-    proc = subprocess.Popen(
-        argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT, start_new_session=True,
-        preexec_fn=lambda: _set_limits(memory_mib, cpu_seconds),
-    )
-    try:
-        out, _ = proc.communicate(timeout=timeout_seconds)
-    except subprocess.TimeoutExpired:
+    # Capture to a file, not an unbounded PIPE: a hostile candidate must not be
+    # able to exhaust the trusted runner's RAM by flooding stdout.
+    with tempfile.TemporaryFile(mode="w+b") as output:
+        proc = subprocess.Popen(
+            argv, stdin=subprocess.DEVNULL, stdout=output,
+            stderr=subprocess.STDOUT, start_new_session=True,
+            preexec_fn=lambda: _set_limits(memory_mib, cpu_seconds),
+        )
+        timed_out = False
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        out, _ = proc.communicate()
-        text = out[-MAX_LOG_CAPTURE_BYTES:].decode("utf-8", "replace")
+            proc.wait(timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+        output.seek(0, os.SEEK_END)
+        size = output.tell()
+        output.seek(max(0, size - MAX_LOG_CAPTURE_BYTES))
+        text = output.read(MAX_LOG_CAPTURE_BYTES).decode("utf-8", "replace")
+    if timed_out:
         return 124, text + "\n[runner] wall timeout; sandbox process group killed\n"
-    text = out[-MAX_LOG_CAPTURE_BYTES:].decode("utf-8", "replace")
     return int(proc.returncode or 0), text
 
 
@@ -581,7 +623,7 @@ def run_request(args: argparse.Namespace, request: dict[str, Any]) -> dict[str, 
             raise RunnerFailure("environment_failure", "trusted_root", "repo-root is not a directory")
         _, runner_sha = inspect_trusted_root(repo, request)
         result["runner_sha256"] = runner_sha
-        tree_sha, changes, sources = inspect_candidate(repo, request)
+        tree_sha, changes, _sources = inspect_candidate(repo, request)
         result["candidate_tree_sha"] = tree_sha
         result["changed_files"] = [f"{status}:{path}" for status, path in changes]
         bwrap = shutil.which("bwrap")
@@ -603,8 +645,10 @@ def run_request(args: argparse.Namespace, request: dict[str, Any]) -> dict[str, 
             f"import {request['module']}\n"
             "open Lean Elab Command\n"
             "elab \"#marfagenez_audit_axioms \" id:ident : command => do\n"
+            "  if (← getEnv).hasUnsafe (.const id.getId []) then\n"
+            "    throwError \"target declaration is unsafe\"\n"
             "  let axioms ← liftCoreM <| Lean.collectAxioms id.getId\n"
-            "  let rendered := String.intercalate \",\" (axioms.map (fun name => name.toString))\n"
+            "  let rendered := String.intercalate \",\" ((axioms.map (fun name => name.toString)).toList)\n"
             "  logInfo m!\"MARFA_AXIOMS_BEGIN:{rendered}:MARFA_AXIOMS_END\"\n"
             f"#marfagenez_audit_axioms {request['declaration']}\n"
             f"example : ({request['expected_statement']}) := @{request['declaration']}\n"
@@ -612,9 +656,6 @@ def run_request(args: argparse.Namespace, request: dict[str, Any]) -> dict[str, 
         check_file.write_text(helper, encoding="utf-8")
         # Source files and all project configuration are read-only in the sandbox.
         # Only the fresh project build directory and sandbox /tmp are writable.
-        command_prefix = bwrap_command(
-            bwrap_path, elan, laws, package_cache, []
-        )
         result["toolchain"] = {
             "lean": lean_version,
             "lean_toolchain_pin": str(git(repo, "show", f"{request['base_commit']}:laws/lean-toolchain")),
