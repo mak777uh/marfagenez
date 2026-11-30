@@ -67,3 +67,8 @@ Lean source сдаётся как bundle artifact. `laws/` остаётся PROT
 ### Получение opportunities
 
 Main запускает lab/formula_opportunity_detector.py как one-shot consumer после регистрации event cursor. Candidate artifacts появляются только в lab/state/formula-opportunities/candidates/ (runtime, не канонический KG); receipts — в соседнем events/. Формульный steward рассматривает кандидаты, проверяет provenance/единицы/определения/предпосылки и, если есть точная постановка, просит main опубликовать обычную MATH-* задачу. Отсутствие полного AST/symbol definitions означает data_pending, а не ошибку и не разрешение додумать формулу.
+
+
+## Continuous Formalization P3/P4 rules
+
+Treat the P3 index as static source inventory unless a separate explicitly labelled Lean export exists; local Lean export remains untrusted. Never equate a pretty-printed type hash with a kernel expression hash. Do not promote formula LaTeX, untyped `math.structure`, or a Gap `required_test` into an exact formal statement. P4 `formula-context/v1` must pin the index/base commit and retain independent knowledge/formal/empirical statuses, explicit typed variables and units, parameter ranges, preconditions, arm-level numerical predictions and uncertainties, controls, falsifier and sensitivity. Competing formulas require a distinguishability criterion. Do not publish a task or change `laws/`/KG; main reviews and publishes through existing Control Plane.
