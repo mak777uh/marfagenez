@@ -2110,3 +2110,27 @@
 {"from": "GAP16-34-0005", "to": "GAP16-11-0007", "type": "supports", "note": "floral humidity shows cue reliability can be physiologically maintained despite environmental heterogeneity"}
 {"from": "GAP16-34-0006", "to": "GAP16-26-0006", "type": "supports", "note": "floral scent is a volatile information layer analogous to plant VOC stress signalling"}
 {"from": "GAP16-34-0008", "to": "GAP16-27-0001", "type": "supports", "note": "bracts advertise reward like belowground root volatiles advertise function to mutualists"}
+{"from": "GAP16-35-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "seed vigor is an internal life-cycle information state that environment and storage write into"}
+{"from": "GAP16-35-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "stage-specific transcription converts developmental and environmental history into germination strategy"}
+{"from": "GAP16-35-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "seed aging shows cumulative environmental damage becomes a viability/vigor information constraint"}
+{"from": "GAP16-35-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "floral microbes are environmental information that modifies reward and pollinator decisions"}
+{"from": "GAP16-35-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "floral trait divergence is genomic information assembled under pollinator selection"}
+{"from": "GAP16-35-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "floral morphology is a visual information channel advertising nectar but not pollen"}
+{"from": "GAP16-35-0001", "to": "GAP16-11-0007", "type": "supports", "note": "vigor integrates multiple internal cues rather than a single germination readout"}
+{"from": "GAP16-35-0001", "to": "GAP16-28-0006", "type": "supports", "note": "dormancy versus vigor is a gating decision under environmental uncertainty"}
+{"from": "GAP16-35-0001", "to": "GAP16-20-0004", "type": "supports", "note": "miRNA networks weight hormone, metabolic and stress cues across development"}
+{"from": "GAP16-35-0003", "to": "GAP16-34-0008", "type": "supports", "note": "beech masting/FRM parallels floral reward honesty: seed crop size signals predator satiation and regeneration"}
+{"from": "GAP16-35-0003", "to": "GAP16-28-0008", "type": "supports", "note": "ROS/redox and DNA-methylation states are noisy internal signals of aging"}
+{"from": "GAP16-35-0003", "to": "GAP16-11-0002", "type": "supports", "note": "when external storage cues are ambiguous, seeds rely on internal redox/epigenetic state"}
+{"from": "GAP16-35-0004", "to": "GAP16-34-0006", "type": "supports", "note": "floral microbes alter the same scent/nectar channels that pollinators and herbivores decode"}
+{"from": "GAP16-35-0004", "to": "GAP16-26-0001", "type": "supports", "note": "microbial VOC modification is a plant-emitted volatile information channel"}
+{"from": "GAP16-35-0004", "to": "GAP16-32-0004", "type": "supports", "note": "flowers act as engineered microbial hubs connecting aboveground and belowground networks"}
+{"from": "GAP16-35-0004", "to": "GAP16-28-0002", "type": "supports", "note": "vector identity and prior floral experience determine microbial eavesdropping success"}
+{"from": "GAP16-35-0005", "to": "GAP16-34-0003", "type": "supports", "note": "pollinator communities select floral trait combinations just as edaphic pollinators predict colour"}
+{"from": "GAP16-35-0005", "to": "GAP16-20-0009", "type": "supports", "note": "syndrome traits are weighted as combinations rather than independent cues"}
+{"from": "GAP16-35-0005", "to": "GAP16-11-0005", "type": "supports", "note": "generalist versus specialist pollination selects different genetic architectures"}
+{"from": "GAP16-35-0005", "to": "GAP16-28-0006", "type": "supports", "note": "alternative pollination syndromes act as premating barriers in signal space"}
+{"from": "GAP16-35-0006", "to": "GAP16-34-0007", "type": "supports", "note": "tube length/symmetry are whole-flower cues that may advertise nectar but mask pollen quality"}
+{"from": "GAP16-35-0006", "to": "GAP16-28-0003", "type": "supports", "note": "nectar-foraging constancy trades off against pollen-foraging information"}
+{"from": "GAP16-35-0006", "to": "GAP16-20-0009", "type": "supports", "note": "foragers must weight morphology against uncorrelated pollen rewards"}
+{"from": "GAP16-35-0006", "to": "GAP16-34-0001", "type": "supports", "note": "specialized morphology changes the colour/reward landscape bees learn"}
