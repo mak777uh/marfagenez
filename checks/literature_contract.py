@@ -24,8 +24,9 @@ Rules (each message names the record):
       unresolved is the phantom-citation class («Segura/Tomasik», Q-004/Q-020) and reddens the
       gate. The cache also remembers the registry bibliographic data from resolution time: if a
       block has changed since, the cache is stale and must be regenerated — title/year edits
-      may not bypass the resolver. Stored `title_match` below the threshold is printed as the
-      reconciliation triage queue (not red: the triage is a separate cycle, B5 phase 2).
+      may not bypass the resolver. Stored `title_match`/`year_match` below the threshold is
+      red: the locator must point at the paper the record claims, and the bibliographic entry
+      must be canonical (triage + tools/doi_cache_update.py --sync-registry).
 
 Usage:
     python3 checks/literature_contract.py
@@ -217,13 +218,14 @@ def check_legacy(records: dict, errs: list[str]) -> None:
 def check_doi_cache(records: dict, errs: list[str]) -> None:
     """R11: DOI hard-gate against the OFFLINE cache (see tools/doi_cache_update.py).
 
-    Hard rules: every registry DOI has a cache entry, that entry says `resolved`
-    (Crossref/EuropePMC found the DOI at cache-update time), and the cache is
-    fresh (the registry bibliographic block has not changed since resolution).
-    Soft (printed, not red): `title_match` below the threshold — the
-    reconciliation triage queue for the next cycle; legacy records mostly carry
-    Russian glosses in `bibliographic.title`, and adopting canonical titles is a
-    per-record decision, not an automatic rewrite.
+    Hard rules, all red: every registry DOI has a cache entry; the entry says
+    `resolved` (Crossref/EuropePMC found the DOI at cache-update time); the
+    cache is fresh (the registry bibliographic block has not changed since
+    resolution); and the recorded fuzzy title/year match clears the threshold.
+    A mismatch means either the locator points at a different paper than the
+    record claims, or the bibliographic entry is not canonical — both are
+    triaged by hand and then adopted via tools/doi_cache_update.py
+    --sync-registry.
     """
     if not CACHE.exists():
         errs.append("R11 нет literature/doi-cache.json — запусти python3 tools/doi_cache_update.py --write")
@@ -235,7 +237,7 @@ def check_doi_cache(records: dict, errs: list[str]) -> None:
         return
     entries = data.get("entries") or {}
     threshold = float(data.get("threshold_title", 0.75))
-    low: list[str] = []
+    resolved = 0
     for lid, block in sorted(records.items()):
         doi = ((block.get("locator") or {}).get("doi") or "").strip().lower()
         if not doi:
@@ -260,11 +262,15 @@ def check_doi_cache(records: dict, errs: list[str]) -> None:
                         f"перезапусти tools/doi_cache_update.py --write")
             continue
         match = rec.get("title_match")
-        if match is not None and float(match) < threshold:
-            low.append(f"{lid}({float(match):.2f})")
-    if low:
-        print(f"R11 (третья очередь, не красное): title_match < {threshold} у {len(low)} записей — "
-              f"триаж B5-2 (канонические заглавия/годы): {', '.join(low)}")
+        if match is None or float(match) < threshold or not rec.get("year_match"):
+            errs.append(f"{lid}: R11 заглавие/год не сходятся с резолвом {doi} "
+                        f"(title_match={match}, year_match={rec.get('year_match')}) — "
+                        f"локатор указывает не на ту работу, либо bibliographic не каноничен; "
+                        f"триаж: tools/doi_cache_update.py, затем --sync-registry")
+            continue
+        resolved += 1
+    print(f"R11: {resolved} записей с DOI резолвятся, заглавия/годы каноничны "
+          f"(порог title_match {threshold})")
 
 
 def run(registry: pathlib.Path, papers: pathlib.Path, baseline: pathlib.Path,
@@ -321,6 +327,7 @@ SELFTEST_CASES = [
     ("фантомный DOI не в кэше (Q-004/Q-020)", "doi_phantom", None, "R11"),
     ("DOI не резолвится в кэше", "doi_unresolved", None, "R11"),
     ("кэш устарел: bibliographic изменился", "doi_stale", None, "R11"),
+    ("title_match ниже порога (локатор не на ту работу)", "doi_lowmatch", None, "R11"),
 ]
 
 
@@ -378,6 +385,17 @@ def selftest() -> int:
                              "resolved_at": "2026-11-30T00:00:00Z"},
         }}, ensure_ascii=False), encoding="utf-8")
 
+    cache_low = tmp / "doi-cache-low.json"
+    cache_low.write_text(json.dumps({
+        "version": 2, "threshold_title": 0.75,
+        "entries": {
+            "10.1234/abcde": {"status": "resolved", "source": "crossref",
+                              "resolved_title": "A completely different paper", "resolved_year": 2025,
+                              "records": {"L-001": {"registry_title": "t", "registry_year": 2025,
+                                                    "title_match": 0.42, "year_match": True}},
+                              "resolved_at": "2026-11-30T00:00:00Z"},
+        }}, ensure_ascii=False), encoding="utf-8")
+
     total = 0
     bad = 0
     for name, prose, blk, want in SELFTEST_CASES:
@@ -418,12 +436,16 @@ def selftest() -> int:
             b = block()
             b["bibliographic"]["title"] = "changed after resolution"
             cases_text = registry([(name, "**полный текст**", b, 1)])
+        elif name == "title_match ниже порога (локатор не на ту работу)":
+            b = block()
+            cases_text = registry([(name, "**полный текст**", b, 1)])
         else:
             continue
 
         reg = tmp / f"registry-{total}.md"
         reg.write_text(cases_text, encoding="utf-8")
-        errors = run(reg, papers, tmp / "no-baseline.json", cache=cache)
+        use_cache = cache_low if name == "title_match ниже порога (локатор не на ту работу)" else cache
+        errors = run(reg, papers, tmp / "no-baseline.json", cache=use_cache)
         total += 1
         hit = any(want in e for e in errors)
         if not hit:

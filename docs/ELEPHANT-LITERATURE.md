@@ -75,7 +75,7 @@
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Накопление повреждения даёт экспоненциальный рост смертности",
+  "title": "Exponential increase in mortality with age is a generic property of a simple model system of damage accumulation and death",
   "year": 2020,
   "first_author": "Ledberg"
  },
@@ -302,7 +302,7 @@ Evolution 49(6): 1055.
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Порог доли удержания повреждения известен",
+  "title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
   "year": 2010,
   "first_author": "Chao"
  },
@@ -353,11 +353,18 @@ threshold**… the lineage **becomes mortal**».
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "28", "note": "manuscript incl. supp."}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "28",
+    "note": "manuscript incl. supp."
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Все кривые выживания — растяжения одной",
+  "title": "The temporal scaling of Caenorhabditis elegans ageing",
   "year": 2016,
   "first_author": "Stroustrup et al."
  },
@@ -575,12 +582,18 @@ decreasing side** of the fitness function». Пример там же: птиц�
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "article", "from": "1", "to": "full"}]
+  "reviewed_ranges": [
+   {
+    "type": "article",
+    "from": "1",
+    "to": "full"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Теория надёжности: отказ как выброс нагрузки",
-  "year": 1991,
+  "title": "New Developments in the Biodemography of Aging and Longevity",
+  "year": 2014,
   "first_author": "Gavrilov & Gavrilova"
  },
  "legacy": true,
@@ -696,8 +709,8 @@ decreasing side** of the fitness function». Пример там же: птиц�
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "DEB: правило κ и приоритет поддержания",
-  "year": null,
+  "title": "The Basic Dynamic Energy Budget Model and Some Implications",
+  "year": 2014,
   "first_author": null
  },
  "legacy": true,
@@ -747,7 +760,7 @@ decreasing side** of the fitness function». Пример там же: птиц�
  },
  "abstract_sha256": "58377eb9288b34600b4ff957c618cd8f475228280bf3e0f638fd20b01d107040",
  "bibliographic": {
-  "title": "Pirt и поддержание у микробов",
+  "title": "The maintenance energy of bacteria in growing cultures",
   "year": 1965,
   "first_author": "Pirt"
  },
@@ -847,11 +860,17 @@ mortality risk it poses is severe enough and its repair does not pose too large 
  },
  "inspection": {
   "scope": "partial",
-  "reviewed_ranges": [{"type": "chapter", "from": "Introduction", "to": "Introduction"}]
+  "reviewed_ranges": [
+   {
+    "type": "chapter",
+    "from": "Introduction",
+    "to": "Introduction"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Замкнутость ограничений — возможно, **их** определение нашего критерия",
+  "title": "Biological Autonomy",
   "year": 2015,
   "first_author": "Moreno & Mossio"
  },
@@ -904,8 +923,8 @@ mortality risk it poses is severe enough and its repair does not pose too large 
  },
  "abstract_sha256": "6d29472c384e934b26f93ba9227eab933d413369a66c8ebbc0c4af242e836b5a",
  "bibliographic": {
-  "title": "Химотон: три подсистемы и требование замкнутости",
-  "year": 1975,
+  "title": "The biological significance of Gánti’s work in 1971 and today",
+  "year": 2003,
   "first_author": "Gánti"
  },
  "legacy": true,
@@ -1011,11 +1030,17 @@ mortality risk it poses is severe enough and its repair does not pose too large 
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "article", "from": "1", "to": "full"}]
+  "reviewed_ranges": [
+   {
+    "type": "article",
+    "from": "1",
+    "to": "full"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Кожа как Markov blanket — и критика этой аналогии",
+  "title": "Life as we know it",
   "year": 2013,
   "first_author": "Friston"
  },
@@ -1073,7 +1098,7 @@ mortality risk it poses is severe enough and its repair does not pose too large 
  },
  "abstract_sha256": "199eeae1bfa96fc993131bdc900113ea6b6a5c7441f78e9608514594dad8271f",
  "bibliographic": {
-  "title": "Автономия как базовая организация",
+  "title": "Basic Autonomy as a Fundamental Step in the Synthesis of Life",
   "year": 2004,
   "first_author": "Ruiz-Mirazo & Moreno"
  },
@@ -1181,7 +1206,7 @@ mortality risk it poses is severe enough and its repair does not pose too large 
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Минимальная клетка: ограничение кинетическое, а не энергетическое",
+  "title": "A Simple Self-Maintaining Metabolic System: Robustness, Autocatalysis, Bistability",
   "year": 2010,
   "first_author": "Piedrafita et al."
  },
@@ -1282,11 +1307,17 @@ https://www.cell.com/cell/fulltext/S0092-8674(21)01488-4
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "10"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "10"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Модель Chao, восстановленная по тексту: порог `Πλ = 1/6`, и это **складка**",
+  "title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
   "year": 2010,
   "first_author": "Chao"
  },
@@ -1401,7 +1432,7 @@ https://www.cell.com/cell/fulltext/S0092-8674(21)01488-4
  },
  "abstract_sha256": "2875e9cc69fc532b616922ab01f3ee14eeb2b0e61bea88418d089064222d3c0f",
  "bibliographic": {
-  "title": "Замыкание ограничений: структура, а не баланс",
+  "title": "Biological organisation as closure of constraints",
   "year": 2015,
   "first_author": "Montévil & Mossio"
  },
@@ -1498,12 +1529,18 @@ https://www.cell.com/cell/fulltext/S0092-8674(21)01488-4
  },
  "inspection": {
   "scope": "partial",
-  "reviewed_ranges": [{"type": "page", "from": "1733", "to": "1742"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1733",
+    "to": "1742"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "RAF-множества: замыкание есть, универсальной доли нет",
-  "year": 2011,
+  "title": "Autocatalytic Sets and the Origin of Life",
+  "year": 2010,
   "first_author": "Hordijk"
  },
  "legacy": true,
@@ -1712,8 +1749,8 @@ https://www.cell.com/cell/fulltext/S0092-8674(21)01488-4
  },
  "abstract_sha256": "9b1b9827958823c46adda58d9eeb36586cdaa29a2ccb7eaf62980ab47af66f19",
  "bibliographic": {
-  "title": "Индивидуальность: единого теста нет",
-  "year": 2009,
+  "title": "Internal conflicts and the measurement of evolutionary individuality",
+  "year": 2025,
   "first_author": "Queller & Strassmann"
  },
  "legacy": true,
@@ -1756,11 +1793,17 @@ https://www.cell.com/cell/fulltext/S0092-8674(21)01488-4
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "22"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "22"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Assembly theory: сложность сборки, но не организация",
+  "title": "Assembly theory explains and quantifies selection and evolution",
   "year": 2023,
   "first_author": "Sharma et al."
  },
@@ -1870,8 +1913,8 @@ JACS 134:20812; Breuer et al. (2019) eLife; Pelletier et al. (2021) Cell 184:243
  },
  "abstract_sha256": "e74a7f37151fd86719ee98a12a10412a1790eed030f5271f93d25ffb46deac68",
  "bibliographic": {
-  "title": "Niche construction: обратная связь есть, скалярной меры нет",
-  "year": 1994,
+  "title": "Evolutionary consequences of niche construction and their implications for ecology",
+  "year": 1999,
   "first_author": "Jones"
  },
  "legacy": true,
@@ -1915,11 +1958,17 @@ Odling-Smee et al. (2013) Am Nat; Mitteroecker et al. (2016) PNAS.
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "9"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "9"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Cliff-edge, риск и оптимальность",
+  "title": "Don't Fall Off the Adaptation Cliff: When Asymmetrical Fitness Selects for Suboptimal Traits",
   "year": 2012,
   "first_author": "Vercken et al."
  },
@@ -2079,12 +2128,18 @@ bet-hedging оптимален, когда критерий **геометрич
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "742", "to": "755"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "742",
+    "to": "755"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Bet-hedging: критерий и три ловушки",
-  "year": 1966,
+  "title": "Bet‐hedging—a triple trade‐off between means, variances and correlations",
+  "year": 2012,
   "first_author": "Cohen"
  },
  "legacy": true,
@@ -2184,11 +2239,17 @@ bet-hedging оптимален, когда критерий **геометрич
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "359", "to": "378"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "359",
+    "to": "378"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Калибровка и sharpness — стандартные метрики",
+  "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
   "year": 2007,
   "first_author": "Gneiting & Raftery"
  },
@@ -2234,12 +2295,18 @@ proper scoring rules — единственные, где честно гово�
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "13"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "13"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Sizer / adder / timer: канон регуляции размера",
-  "year": 1968,
+  "title": "Modeling Cell Size Regulation: From Single-Cell-Level Statistics to Molecular Mechanisms and Population-Level Effects",
+  "year": 2018,
   "first_author": "Donachie"
  },
  "legacy": true,
@@ -2284,11 +2351,17 @@ doi:10.1146/annurev-biophys-070317-032955.
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "361", "to": "393"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "361",
+    "to": "393"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Chemical organization theory: формальное замыкание",
+  "title": "Chemical Organisation Theory",
   "year": 2007,
   "first_author": null
  },
@@ -2344,8 +2417,8 @@ doi:10.3390/systems12040111.
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "RAF: три разные задачи, и только две полиномиальны",
-  "year": 2004,
+  "title": "Autocatalytic sets and boundaries",
+  "year": 2015,
   "first_author": "Hordijk & Steel"
  },
  "legacy": true,
@@ -2393,7 +2466,7 @@ doi:10.3390/systems12040111.
  },
  "abstract_sha256": "f0e9968b01d6475413a6503830bad14cf56531d993aa0b9faa57a7627cf8deb4",
  "bibliographic": {
-  "title": "Экологическая стехиометрия: возврат вещества в среду",
+  "title": "THE STOICHIOMETRY OF CONSUMER-DRIVEN NUTRIENT RECYCLING: THEORY, OBSERVATIONS, AND CONSEQUENCES",
   "year": 1999,
   "first_author": "Elser & Urabe"
  },
@@ -2495,12 +2568,16 @@ doi:10.3390/systems12040111.
  },
  "inspection": {
   "scope": "partial",
-  "reviewed_ranges": [{"type": "abstract"}]
+  "reviewed_ranges": [
+   {
+    "type": "abstract"
+   }
+  ]
  },
  "abstract_sha256": "0b9ef7f96c02eadfa7ed26c8cd0b2766e43f1e151e0a6a468f7006e62c48d2d2",
  "bibliographic": {
-  "title": "Error catastrophe: известный отрицательный результат",
-  "year": 1963,
+  "title": "Towards a Network Theory of Ageing: A Model Combining the Free Radical Theory and the Protein Error Theory",
+  "year": 1994,
   "first_author": "Orgel"
  },
  "legacy": true,
@@ -2544,11 +2621,17 @@ doi:10.3390/systems12040111.
  },
  "inspection": {
   "scope": "full",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "19"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "19"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Интегральная обратная связь: среднее держится, дисперсия растёт",
+  "title": "Antithetic Integral Feedback Ensures Robust Perfect Adaptation in Noisy Biomolecular Networks",
   "year": 2016,
   "first_author": "Briat"
  },
@@ -2707,8 +2790,8 @@ doi:10.3390/systems12040111.
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "COT + потоки = LP, и «цена» как двойственная переменная",
-  "year": 2007,
+  "title": "What is flux balance analysis?",
+  "year": 2010,
   "first_author": null
  },
  "legacy": true,
@@ -2762,7 +2845,7 @@ doi:10.3390/systems12040111.
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Порог `Πλ = 1/6` **подтверждён локатором**",
+  "title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
   "year": 2010,
   "first_author": "Chao"
  },
@@ -2972,7 +3055,7 @@ damage d, which was conferred to it by its parent…»; параметр `a` —
 {
  "L": "L-055",
  "locator": {
-  "doi": "10.1196/annals.1297.094",
+  "doi": "10.1134/S0006297924020123",
   "arxiv": null,
   "arxiv_version": null,
   "openalex": null,
@@ -3001,8 +3084,8 @@ damage d, which was conferred to it by its parent…»; параметр `a` —
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "The Reliability Theory of Aging and Longevity",
-  "year": 2001,
+  "title": "Exploring Patterns of Human Mortality and Aging: A Reliability Theory Viewpoint",
+  "year": 2024,
   "first_author": "Гаврилов и Гаврилова"
  },
  "legacy": true,
@@ -3245,8 +3328,8 @@ of somatic damage associated with resource acquisition: damage protection or pre
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "An introduction to DEB models…",
-  "year": 1986,
+  "title": "The Basic Dynamic Energy Budget Model and Some Implications",
+  "year": 2014,
   "first_author": null
  },
  "legacy": true,
@@ -3340,12 +3423,12 @@ doi:10.1016/j.biosystems.2025.105567; препринт arXiv:2411.17012.
 {
  "L": "L-061",
  "locator": {
-  "doi": "10.4324/9781003528937-24",
+  "doi": null,
   "arxiv": null,
   "arxiv_version": null,
   "openalex": null,
   "pmid": null,
-  "url": "https://pubmed.ncbi.nlm.nih.gov/25752259/",
+  "url": "https://hal.science/hal-01151449",
   "none": false
  },
  "access": {
@@ -3493,8 +3576,8 @@ analogues**, and the objective is to minimise free energy consumption given a fr
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "COT как **структурная** рамка, независимая от кинетики",
-  "year": 2005,
+  "title": "Chemical Organization Theory: A Structural Framework for Analyzing Reaction Networks",
+  "year": 2026,
   "first_author": null
  },
  "legacy": true,
@@ -3523,7 +3606,7 @@ Framework for Analyzing Reaction Networks» (2026), doi:10.46793/match.96-3.0342
 {
  "L": "L-064",
  "locator": {
-  "doi": "10.1371/journal.pcbi.1003195",
+  "doi": null,
   "arxiv": "0808.0321",
   "arxiv_version": null,
   "openalex": null,
@@ -3553,7 +3636,7 @@ Framework for Analyzing Reaction Networks» (2026), doi:10.46793/match.96-3.0342
  "abstract_sha256": null,
  "bibliographic": {
   "title": "Flux networks in metabolic graphs",
-  "year": 2008,
+  "year": 2009,
   "first_author": null
  },
  "legacy": true,
@@ -3608,8 +3691,8 @@ Cellular Growth to Changes in Metabolite Pools» (2013), PLOS Comput Biol, doi:1
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Viability Theory",
-  "year": 1991,
+  "title": "A Survey of Viability Theory",
+  "year": 1990,
   "first_author": null
  },
  "legacy": true,
@@ -4213,7 +4296,7 @@ addition of lipids from the environment. **The membrane growth rate depends on t
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Критерий «когда реакционная сеть — метаболизм», поддерживающий рост и деление",
+  "title": "When Is a Reaction Network a Metabolism? Criteria for Simple Metabolisms That Support Growth and Division of Protocells",
   "year": 2021,
   "first_author": null
  },
@@ -4363,7 +4446,7 @@ doi:10.3389/fphy.2018.00064.
 {
  "L": "L-078",
  "locator": {
-  "doi": "10.1038/s41540-024-00383-z",
+  "doi": "10.1016/j.ceb.2016.02.004",
   "arxiv": null,
   "arxiv_version": null,
   "openalex": null,
@@ -4382,11 +4465,17 @@ doi:10.3389/fphy.2018.00064.
  },
  "inspection": {
   "scope": "partial",
-  "reviewed_ranges": [{"type": "section", "from": "abstract", "to": "model"}]
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract",
+    "to": "model"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Adder: клетка добавляет **постоянную** величину, а не тянется к размеру",
+  "title": "Adder and a coarse-grained approach to cell size homeostasis in bacteria",
   "year": 2016,
   "first_author": null
  },
@@ -4437,11 +4526,17 @@ sizer накапливает ошибку.
  },
  "inspection": {
   "scope": "partial",
-  "reviewed_ranges": [{"type": "page", "from": "1", "to": "10"}]
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "10"
+   }
+  ]
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Предсказание adder в числах: `CV² = ln 4 − 1`",
+  "title": "Statistical properties of dynamical models underlying cell size homeostasis",
   "year": 2023,
   "first_author": null
  },
@@ -4500,7 +4595,7 @@ doi:10.31219/osf.io/ea6yx; «Cell size distributions in lineages» (2024), arXiv
  },
  "abstract_sha256": null,
  "bibliographic": {
-  "title": "Нормальные формы трёх локальных бифуркаций",
+  "title": "KCC Analysis of the Normal Form of Typical Bifurcations in One-Dimensional Dynamical Systems: Geometrical Invariants of Saddle-Node, Transcritical, and Pitchfork Bifurcations",
   "year": 2017,
   "first_author": "MIT OCW"
  },
@@ -4653,7 +4748,7 @@ continuous bifurcations» (2024), arXiv:2405.19947.
 {
  "L": "L-083",
  "locator": {
-  "doi": "10.1162/106454600568375",
+  "doi": null,
   "arxiv": null,
   "arxiv_version": null,
   "openalex": null,
@@ -5862,7 +5957,7 @@ MODES:                   набор из нескольких метрик ди�
  "abstract_sha256": "af58bbfccf244c5807f18ac1617c73c00c5e1099c7a6f7f2846a4fd8f2ae4a71",
  "bibliographic": {
   "title": "Detecting autocatalytic, self-sustaining sets in chemical reaction systems",
-  "year": 2003,
+  "year": 2004,
   "first_author": "Wim Hordijk"
  },
  "legacy": false,
@@ -6348,7 +6443,7 @@ MODES:                   набор из нескольких метрик ди�
  "abstract_sha256": "54410c5bf7ced90fa118d38659b635a0aec2b75445df995b2a0b3709594606f5",
  "bibliographic": {
   "title": "Closure to efficient causation, computability and artificial life",
-  "year": 2009,
+  "year": 2010,
   "first_author": "María Luz Cárdenas"
  },
  "legacy": false,
@@ -6440,7 +6535,7 @@ MODES:                   набор из нескольких метрик ди�
  "abstract_sha256": "3c0d328dab7fd7e404f10d2d4dfcbb14859cbee4ef45e575bc78697ef456cf8a",
  "bibliographic": {
   "title": "Lipofuscin inhibits the proteasome by binding to surface motifs",
-  "year": 2010,
+  "year": 2011,
   "first_author": "Annika Höhn"
  },
  "legacy": false,

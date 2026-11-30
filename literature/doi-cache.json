@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated_at": "2026-11-30T10:31:58Z",
+ "updated_at": "2026-11-30T11:22:33Z",
  "threshold_title": 0.75,
  "entries": {
   "10.1371/journal.pone.0233384": {
@@ -10,13 +10,13 @@
    "resolved_year": 2020,
    "records": {
     "L-001": {
-     "registry_title": "Накопление повреждения даёт экспоненциальный рост смертности",
+     "registry_title": "Exponential increase in mortality with age is a generic property of a simple model system of damage accumulation and death",
      "registry_year": 2020,
-     "title_match": 0.055,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1371/journal.pgen.1001076": {
    "status": "resolved",
@@ -25,25 +25,25 @@
    "resolved_year": 2010,
    "records": {
     "L-005": {
-     "registry_title": "Порог доли удержания повреждения известен",
+     "registry_title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
      "registry_year": 2010,
-     "title_match": 0.066,
+     "title_match": 1.0,
      "year_match": true
     },
     "L-023": {
-     "registry_title": "Модель Chao, восстановленная по тексту: порог `Πλ = 1/6`, и это **складка**",
+     "registry_title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
      "registry_year": 2010,
-     "title_match": 0.07,
+     "title_match": 1.0,
      "year_match": true
     },
     "L-051": {
-     "registry_title": "Порог `Πλ = 1/6` **подтверждён локатором**",
+     "registry_title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
      "registry_year": 2010,
-     "title_match": 0.071,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/nature16550": {
    "status": "resolved",
@@ -52,13 +52,13 @@
    "resolved_year": 2016,
    "records": {
     "L-006": {
-     "registry_title": "Все кривые выживания — растяжения одной",
+     "registry_title": "The temporal scaling of Caenorhabditis elegans ageing",
      "registry_year": 2016,
-     "title_match": 0.089,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1159/000369011": {
    "status": "resolved",
@@ -67,13 +67,13 @@
    "resolved_year": 2014,
    "records": {
     "L-010": {
-     "registry_title": "Теория надёжности: отказ как выброс нагрузки",
-     "registry_year": 1991,
-     "title_match": 0.097,
-     "year_match": false
+     "registry_title": "New Developments in the Biodemography of Aging and Longevity",
+     "registry_year": 2014,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1080/23737867.2014.11414482": {
    "status": "resolved",
@@ -82,13 +82,13 @@
    "resolved_year": 2014,
    "records": {
     "L-012": {
-     "registry_title": "DEB: правило κ и приоритет поддержания",
-     "registry_year": null,
-     "title_match": 0.106,
-     "year_match": false
+     "registry_title": "The Basic Dynamic Energy Budget Model and Some Implications",
+     "registry_year": 2014,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1098/rspb.1965.0069": {
    "status": "resolved",
@@ -97,13 +97,13 @@
    "resolved_year": 1965,
    "records": {
     "L-013": {
-     "registry_title": "Pirt и поддержание у микробов",
+     "registry_title": "The maintenance energy of bacteria in growing cultures",
      "registry_year": 1965,
-     "title_match": 0.145,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1007/978-94-017-9837-2": {
    "status": "resolved",
@@ -112,13 +112,13 @@
    "resolved_year": 2015,
    "records": {
     "L-015": {
-     "registry_title": "Замкнутость ограничений — возможно, **их** определение нашего критерия",
+     "registry_title": "Biological Autonomy",
      "registry_year": 2015,
-     "title_match": 0.024,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1093/acprof:oso/9780198507260.003.0004": {
    "status": "resolved",
@@ -127,13 +127,13 @@
    "resolved_year": 2003,
    "records": {
     "L-016": {
-     "registry_title": "Химотон: три подсистемы и требование замкнутости",
-     "registry_year": 1975,
-     "title_match": 0.093,
-     "year_match": false
+     "registry_title": "The biological significance of Gánti’s work in 1971 and today",
+     "registry_year": 2003,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1098/rsif.2013.0475": {
    "status": "resolved",
@@ -142,13 +142,13 @@
    "resolved_year": 2013,
    "records": {
     "L-018": {
-     "registry_title": "Кожа как Markov blanket — и критика этой аналогии",
+     "registry_title": "Life as we know it",
      "registry_year": 2013,
-     "title_match": 0.185,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1162/1064546041255584": {
    "status": "resolved",
@@ -157,13 +157,13 @@
    "resolved_year": 2004,
    "records": {
     "L-019": {
-     "registry_title": "Автономия как базовая организация",
+     "registry_title": "Basic Autonomy as a Fundamental Step in the Synthesis of Life",
      "registry_year": 2004,
-     "title_match": 0.064,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1371/journal.pcbi.1000872": {
    "status": "resolved",
@@ -172,13 +172,13 @@
    "resolved_year": 2010,
    "records": {
     "L-021": {
-     "registry_title": "Минимальная клетка: ограничение кинетическое, а не энергетическое",
+     "registry_title": "A Simple Self-Maintaining Metabolic System: Robustness, Autocatalysis, Bistability",
      "registry_year": 2010,
-     "title_match": 0.085,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.jtbi.2015.02.029": {
    "status": "resolved",
@@ -187,9 +187,9 @@
    "resolved_year": 2015,
    "records": {
     "L-025": {
-     "registry_title": "Замыкание ограничений: структура, а не баланс",
+     "registry_title": "Biological organisation as closure of constraints",
      "registry_year": 2015,
-     "title_match": 0.109,
+     "title_match": 1.0,
      "year_match": true
     },
     "L-094": {
@@ -199,7 +199,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.3390/e12071733": {
    "status": "resolved",
@@ -208,13 +208,13 @@
    "resolved_year": 2010,
    "records": {
     "L-027": {
-     "registry_title": "RAF-множества: замыкание есть, универсальной доли нет",
-     "registry_year": 2011,
-     "title_match": 0.065,
+     "registry_title": "Autocatalytic Sets and the Origin of Life",
+     "registry_year": 2010,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1007/s10539-025-10001-9": {
    "status": "resolved",
@@ -223,13 +223,13 @@
    "resolved_year": 2025,
    "records": {
     "L-031": {
-     "registry_title": "Индивидуальность: единого теста нет",
-     "registry_year": 2009,
-     "title_match": 0.059,
-     "year_match": false
+     "registry_title": "Internal conflicts and the measurement of evolutionary individuality",
+     "registry_year": 2025,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/s41586-023-06600-9": {
    "status": "resolved",
@@ -238,13 +238,13 @@
    "resolved_year": 2023,
    "records": {
     "L-032": {
-     "registry_title": "Assembly theory: сложность сборки, но не организация",
+     "registry_title": "Assembly theory explains and quantifies selection and evolution",
      "registry_year": 2023,
-     "title_match": 0.354,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1073/pnas.96.18.10242": {
    "status": "resolved",
@@ -253,13 +253,13 @@
    "resolved_year": 1999,
    "records": {
     "L-034": {
-     "registry_title": "Niche construction: обратная связь есть, скалярной меры нет",
-     "registry_year": 1994,
-     "title_match": 0.331,
-     "year_match": false
+     "registry_title": "Evolutionary consequences of niche construction and their implications for ecology",
+     "registry_year": 1999,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1371/journal.pone.0034889": {
    "status": "resolved",
@@ -268,13 +268,13 @@
    "resolved_year": 2012,
    "records": {
     "L-035": {
-     "registry_title": "Cliff-edge, риск и оптимальность",
+     "registry_title": "Don't Fall Off the Adaptation Cliff: When Asymmetrical Fitness Selects for Suboptimal Traits",
      "registry_year": 2012,
-     "title_match": 0.18,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1111/j.1469-185x.2012.00225.x": {
    "status": "resolved",
@@ -283,13 +283,13 @@
    "resolved_year": 2012,
    "records": {
     "L-038": {
-     "registry_title": "Bet-hedging: критерий и три ловушки",
-     "registry_year": 1966,
-     "title_match": 0.286,
-     "year_match": false
+     "registry_title": "Bet‐hedging—a triple trade‐off between means, variances and correlations",
+     "registry_year": 2012,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1198/016214506000001437": {
    "status": "resolved",
@@ -298,13 +298,13 @@
    "resolved_year": 2007,
    "records": {
     "L-040": {
-     "registry_title": "Калибровка и sharpness — стандартные метрики",
+     "registry_title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
      "registry_year": 2007,
-     "title_match": 0.165,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1146/annurev-biophys-070317-032955": {
    "status": "resolved",
@@ -313,13 +313,13 @@
    "resolved_year": 2018,
    "records": {
     "L-041": {
-     "registry_title": "Sizer / adder / timer: канон регуляции размера",
-     "registry_year": 1968,
-     "title_match": 0.166,
-     "year_match": false
+     "registry_title": "Modeling Cell Size Regulation: From Single-Cell-Level Statistics to Molecular Mechanisms and Population-Level Effects",
+     "registry_year": 2018,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1007/s11538-006-9130-8": {
    "status": "resolved",
@@ -328,13 +328,13 @@
    "resolved_year": 2007,
    "records": {
     "L-042": {
-     "registry_title": "Chemical organization theory: формальное замыкание",
+     "registry_title": "Chemical Organisation Theory",
      "registry_year": 2007,
-     "title_match": 0.701,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1186/s13322-014-0006-2": {
    "status": "resolved",
@@ -343,13 +343,13 @@
    "resolved_year": 2015,
    "records": {
     "L-043": {
-     "registry_title": "RAF: три разные задачи, и только две полиномиальны",
-     "registry_year": 2004,
-     "title_match": 0.025,
-     "year_match": false
+     "registry_title": "Autocatalytic sets and boundaries",
+     "registry_year": 2015,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1890/0012-9658(1999)080[0735:tsocdn]2.0.co;2": {
    "status": "resolved",
@@ -358,13 +358,13 @@
    "resolved_year": 1999,
    "records": {
     "L-044": {
-     "registry_title": "Экологическая стехиометрия: возврат вещества в среду",
+     "registry_title": "THE STOICHIOMETRY OF CONSUMER-DRIVEN NUTRIENT RECYCLING: THEORY, OBSERVATIONS, AND CONSEQUENCES",
      "registry_year": 1999,
-     "title_match": 0.07,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1006/jtbi.1994.1089": {
    "status": "resolved",
@@ -373,13 +373,13 @@
    "resolved_year": 1994,
    "records": {
     "L-046": {
-     "registry_title": "Error catastrophe: известный отрицательный результат",
-     "registry_year": 1963,
-     "title_match": 0.115,
-     "year_match": false
+     "registry_title": "Towards a Network Theory of Ageing: A Model Combining the Free Radical Theory and the Protein Error Theory",
+     "registry_year": 1994,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.cels.2016.01.004": {
    "status": "resolved",
@@ -388,13 +388,13 @@
    "resolved_year": 2016,
    "records": {
     "L-047": {
-     "registry_title": "Интегральная обратная связь: среднее держится, дисперсия растёт",
+     "registry_title": "Antithetic Integral Feedback Ensures Robust Perfect Adaptation in Noisy Biomolecular Networks",
      "registry_year": 2016,
-     "title_match": 0.078,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/nbt.1614": {
    "status": "resolved",
@@ -403,13 +403,13 @@
    "resolved_year": 2010,
    "records": {
     "L-050": {
-     "registry_title": "COT + потоки = LP, и «цена» как двойственная переменная",
-     "registry_year": 2007,
-     "title_match": 0.156,
-     "year_match": false
+     "registry_title": "What is flux balance analysis?",
+     "registry_year": 2010,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1162/isal_a_00722": {
    "status": "resolved",
@@ -424,22 +424,22 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
-  "10.1196/annals.1297.094": {
+  "10.1134/s0006297924020123": {
    "status": "resolved",
    "source": "crossref",
-   "resolved_title": "The Reliability‐Engineering Approach to the Problem of Biological Aging",
-   "resolved_year": 2004,
+   "resolved_title": "Exploring Patterns of Human Mortality and Aging: A Reliability Theory Viewpoint",
+   "resolved_year": 2024,
    "records": {
     "L-055": {
-     "registry_title": "The Reliability Theory of Aging and Longevity",
-     "registry_year": 2001,
-     "title_match": 0.5,
-     "year_match": false
+     "registry_title": "Exploring Patterns of Human Mortality and Aging: A Reliability Theory Viewpoint",
+     "registry_year": 2024,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.30707/lib1.2ledder": {
    "status": "resolved",
@@ -448,13 +448,13 @@
    "resolved_year": 2014,
    "records": {
     "L-059": {
-     "registry_title": "An introduction to DEB models…",
-     "registry_year": 1986,
-     "title_match": 0.318,
-     "year_match": false
+     "registry_title": "The Basic Dynamic Energy Budget Model and Some Implications",
+     "registry_year": 2014,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.biosystems.2025.105567": {
    "status": "resolved",
@@ -469,22 +469,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
-  },
-  "10.4324/9781003528937-24": {
-   "status": "resolved",
-   "source": "crossref",
-   "resolved_title": "Closure of Constraints and the Individuation of Causal Systems in Biology",
-   "resolved_year": 2024,
-   "records": {
-    "L-061": {
-     "registry_title": "Biological Autonomy",
-     "registry_year": 2015,
-     "title_match": 0.152,
-     "year_match": false
-    }
-   },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1103/physrevlett.99.108101": {
    "status": "resolved",
@@ -499,7 +484,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.46793/match.96-3.03426": {
    "status": "resolved",
@@ -508,28 +493,13 @@
    "resolved_year": 2026,
    "records": {
     "L-063": {
-     "registry_title": "COT как **структурная** рамка, независимая от кинетики",
-     "registry_year": 2005,
-     "title_match": 0.136,
-     "year_match": false
+     "registry_title": "Chemical Organization Theory: A Structural Framework for Analyzing Reaction Networks",
+     "registry_year": 2026,
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
-  },
-  "10.1371/journal.pcbi.1003195": {
-   "status": "resolved",
-   "source": "crossref",
-   "resolved_title": "Flux Imbalance Analysis and the Sensitivity of Cellular Growth to Changes in Metabolite Pools",
-   "resolved_year": 2013,
-   "records": {
-    "L-064": {
-     "registry_title": "Flux networks in metabolic graphs",
-     "registry_year": 2008,
-     "title_match": 0.413,
-     "year_match": false
-    }
-   },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1137/0328044": {
    "status": "resolved",
@@ -538,13 +508,13 @@
    "resolved_year": 1990,
    "records": {
     "L-065": {
-     "registry_title": "Viability Theory",
-     "registry_year": 1991,
-     "title_match": 0.727,
+     "registry_title": "A Survey of Viability Theory",
+     "registry_year": 1990,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1007/s12064-020-00313-7": {
    "status": "resolved",
@@ -559,7 +529,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1007/s13194-023-00566-1": {
    "status": "resolved",
@@ -574,7 +544,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.tree.2020.02.004": {
    "status": "resolved",
@@ -589,7 +559,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1098/rspb.2019.2070": {
    "status": "resolved",
@@ -604,7 +574,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.3390/life15050724": {
    "status": "resolved",
@@ -619,7 +589,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/s41598-017-02799-6": {
    "status": "resolved",
@@ -634,7 +604,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.3390/life11090966": {
    "status": "resolved",
@@ -643,13 +613,13 @@
    "resolved_year": 2021,
    "records": {
     "L-075": {
-     "registry_title": "Критерий «когда реакционная сеть — метаболизм», поддерживающий рост и деление",
+     "registry_title": "When Is a Reaction Network a Metabolism? Criteria for Simple Metabolisms That Support Growth and Division of Protocells",
      "registry_year": 2021,
-     "title_match": 0.084,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.3389/fphy.2018.00064": {
    "status": "resolved",
@@ -664,22 +634,22 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
-  "10.1038/s41540-024-00383-z": {
+  "10.1016/j.ceb.2016.02.004": {
    "status": "resolved",
    "source": "crossref",
-   "resolved_title": "Mechanisms of cell size regulation in slow-growing Escherichia coli cells: discriminating models beyond the adder",
-   "resolved_year": 2024,
+   "resolved_title": "Adder and a coarse-grained approach to cell size homeostasis in bacteria",
+   "resolved_year": 2016,
    "records": {
     "L-078": {
-     "registry_title": "Adder: клетка добавляет **постоянную** величину, а не тянется к размеру",
+     "registry_title": "Adder and a coarse-grained approach to cell size homeostasis in bacteria",
      "registry_year": 2016,
-     "title_match": 0.056,
-     "year_match": false
+     "title_match": 1.0,
+     "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.31219/osf.io/ea6yx": {
    "status": "resolved",
@@ -688,13 +658,13 @@
    "resolved_year": 2023,
    "records": {
     "L-079": {
-     "registry_title": "Предсказание adder в числах: `CV² = ln 4 − 1`",
+     "registry_title": "Statistical properties of dynamical models underlying cell size homeostasis",
      "registry_year": 2023,
-     "title_match": 0.179,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1142/s0218127417501450": {
    "status": "resolved",
@@ -703,13 +673,13 @@
    "resolved_year": 2017,
    "records": {
     "L-080": {
-     "registry_title": "Нормальные формы трёх локальных бифуркаций",
+     "registry_title": "KCC Analysis of the Normal Form of Typical Bifurcations in One-Dimensional Dynamical Systems: Geometrical Invariants of Saddle-Node, Transcritical, and Pitchfork Bifurcations",
      "registry_year": 2017,
-     "title_match": 0.038,
+     "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.cnsns.2016.04.008": {
    "status": "resolved",
@@ -724,7 +694,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1002/cpa.3160320103": {
    "status": "resolved",
@@ -739,22 +709,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
-  },
-  "10.1162/106454600568375": {
-   "status": "resolved",
-   "source": "crossref",
-   "resolved_title": "Artificial Life: Discipline or Method? Report on a Debate Held at ECAL '99",
-   "resolved_year": 2000,
-   "records": {
-    "L-083": {
-     "registry_title": "Simulations, Realizations, and Theories of Life",
-     "registry_year": 1987,
-     "title_match": 0.172,
-     "year_match": false
-    }
-   },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1162/isal_a_00739": {
    "status": "resolved",
@@ -769,7 +724,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/s41540-026-00718-y": {
    "status": "resolved",
@@ -784,7 +739,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1162/artl_a_00165": {
    "status": "resolved",
@@ -799,7 +754,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/0303-2647(86)90008-0": {
    "status": "resolved",
@@ -814,7 +769,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/s41598-020-58444-2": {
    "status": "resolved",
@@ -829,7 +784,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1073/pnas.2400008121": {
    "status": "resolved",
@@ -844,7 +799,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/0303-2647(74)90031-8": {
    "status": "resolved",
@@ -859,7 +814,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.jtbi.2003.11.020": {
    "status": "resolved",
@@ -869,12 +824,12 @@
    "records": {
     "L-095": {
      "registry_title": "Detecting autocatalytic, self-sustaining sets in chemical reaction systems",
-     "registry_year": 2003,
+     "registry_year": 2004,
      "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1073/pnas.0708931105": {
    "status": "resolved",
@@ -889,7 +844,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1073/pnas.49.4.517": {
    "status": "resolved",
@@ -904,7 +859,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1186/s12859-019-2921-3": {
    "status": "resolved",
@@ -919,7 +874,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/270301a0": {
    "status": "resolved",
@@ -934,7 +889,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1007/bf00623322": {
    "status": "resolved",
@@ -949,7 +904,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.mbs.2023.108980": {
    "status": "resolved",
@@ -964,7 +919,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/s0921-8734(96)90005-3": {
    "status": "resolved",
@@ -979,7 +934,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1006/jtbi.2000.2121": {
    "status": "resolved",
@@ -994,7 +949,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1162/1064546041255548": {
    "status": "resolved",
@@ -1009,7 +964,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.jtbi.2009.11.010": {
    "status": "resolved",
@@ -1019,12 +974,12 @@
    "records": {
     "L-105": {
      "registry_title": "Closure to efficient causation, computability and artificial life",
-     "registry_year": 2009,
+     "registry_year": 2010,
      "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1096/fj.99-0843com": {
    "status": "resolved",
@@ -1039,7 +994,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1016/j.freeradbiomed.2010.12.011": {
    "status": "resolved",
@@ -1049,12 +1004,12 @@
    "records": {
     "L-107": {
      "registry_title": "Lipofuscin inhibits the proteasome by binding to surface motifs",
-     "registry_year": 2010,
+     "registry_year": 2011,
      "title_match": 1.0,
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1038/s41467-023-37930-x": {
    "status": "resolved",
@@ -1069,7 +1024,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   },
   "10.1371/journal.pone.0104658": {
    "status": "resolved",
@@ -1084,7 +1039,7 @@
      "year_match": true
     }
    },
-   "resolved_at": "2026-11-30T10:31:58Z"
+   "resolved_at": "2026-11-30T11:22:33Z"
   }
  }
 }
