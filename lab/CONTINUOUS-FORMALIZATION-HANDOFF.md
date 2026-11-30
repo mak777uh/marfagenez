@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина:** `c84bb886355a3221c1fcab30dfcd53c8839b60ac` (merge commit, first parent — рабочая ветка, second parent — актуальный master `c44f703a784f638e992738d0d382ce8eac7c8eb4`). При интеграции сверить фактический `git rev-parse HEAD`.
+**Текущая вершина:** брать из `git rev-parse HEAD`; при последней проверке ветка имела SHA `3c6d8c7169cbc293520d9ca83a4031b302478075`. Merge commit `c84bb886355a3221c1fcab30dfcd53c8839b60ac` включает актуальный на тот момент master `c44f703a784f638e992738d0d382ce8eac7c8eb4` вторым родителем.
 
 ## Что уже закоммичено
 
@@ -27,6 +27,8 @@
 | `f47ff13200d059968e80f406dc498ef4eaa6c334` | require explicit formal_statement for claim/Gap and reject symlink output directories |
 | `609baa862c28993908c1e445944460128a2cbb9d` | refresh P1 readiness and integration handoff |
 | `c84bb886355a3221c1fcab30dfcd53c8839b60ac` | merge latest master into work branch; preserve latest master rules and P1 sections |
+| `3c6d8c7169cbc293520d9ca83a4031b302478075` | record master reconciliation and current branch head |
+| `c84bb886355a3221c1fcab30dfcd53c8839b60ac` | merge latest master into work branch; preserve latest master rules and P1 sections |
 
 ## Актуальная база интеграции
 
@@ -35,7 +37,7 @@
 - `08e05ba3974d0e0d6ed95b80b6360d7cff67a49f` — lit-166 / GAP16b;
 - `c44f703a784f638e992738d0d382ce8eac7c8eb4` — правила самопостановки исполнителей и выбора оборудования в `lab/MAIN.md`.
 
-Актуальный master был включён **в рабочую ветку** merge-коммитом `c84bb886355a3221c1fcab30dfcd53c8839b60ac`; master не изменялся. Единственное пересечение изменений оказалось в `lab/MAIN.md`: merge сохраняет новые правила master и добавленные здесь разделы §16–17. Compare после merge: branch ahead 19 / behind 0, 16 изменённых путей. Не использовать исходный `aabd3df...` как актуальную точку интеграции.
+Актуальный master был включён **в рабочую ветку** merge-коммитом `c84bb886355a3221c1fcab30dfcd53c8839b60ac`; master не изменялся. Единственное пересечение изменений оказалось в `lab/MAIN.md`: merge сохраняет новые правила master и добавленные здесь разделы §16–17. Compare после merge и обновления handoff: branch ahead 20 / behind 0, 16 изменённых путей. Не использовать исходный `aabd3df...` как актуальную точку интеграции.
 
 ## Фактическая область изменений
 
