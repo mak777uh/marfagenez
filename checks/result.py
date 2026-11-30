@@ -81,6 +81,55 @@ ROLES = ("verification", "validation")
 PHASES = ("confirmatory", "exploratory")
 
 
+TOOLCHAIN_STRICT_SINCE = datetime(2026, 12, 1, 0, 0, tzinfo=timezone.utc)
+
+
+def _capture(command: list[str]) -> str:
+    """A command's stdout, trimmed; `"unknown"` when it cannot run.
+
+    Provenance, not a gate: a record stamped `unknown` says so honestly
+    instead of failing on a machine without the tool in PATH.
+    """
+    try:
+        out = subprocess.run(
+            command, capture_output=True, text=True, timeout=15, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    if out.returncode != 0 or not out.stdout.strip():
+        return "unknown"
+    return out.stdout.strip()
+
+
+def _toolchain() -> dict[str, str]:
+    """The tools a recorded hash is reproducible under (B4).
+
+    `compute_hash` is a fingerprint of a run, and a run means the same
+    thing only under the dynamics that produced it: the same
+    `hash_version`, the same RNG — and the same compilers. A record that
+    does not say which rustc/lean/verus produced it cannot be reproduced
+    by name, only by luck. `lean_toolchain` is the pin in
+    `laws/lean-toolchain`, read from the tree so the stamp does not
+    depend on the PATH.
+    """
+    pin_file = Path(__file__).resolve().parents[1] / "laws" / "lean-toolchain"
+    try:
+        lean_pin = pin_file.read_text(encoding="utf-8").strip() or "unknown"
+    except OSError:
+        lean_pin = "unknown"
+    verus = "unknown"
+    for line in _capture(["elan", "toolchain", "list"]).splitlines():
+        if "leanprover" in line:
+            verus = line.split()[0]
+            break
+    return {
+        "rustc": _capture(["rustc", "--version"]).splitlines()[0],
+        "lean": _capture(["lean", "--version"]).splitlines()[0],
+        "lean_toolchain": lean_pin,
+        "verus": verus,
+    }
+
+
 def validate_design_fields(role: str, phase: str) -> None:
     """Check role/phase semantics for a newly-created record."""
     if role not in ROLES:
@@ -207,6 +256,7 @@ def new_result(
         "run_id": f"run-{now.strftime('%Y-%m-%dT%H-%M-%S')}-{uuid.uuid4().hex[:12]}",
         "model_commit": _git_commit(),
         "hash_version": HASH_VERSION_PY,
+        "toolchain": _toolchain(),
         "seed": seed,
         "parameters": parameters,
         "arithmetic": {},

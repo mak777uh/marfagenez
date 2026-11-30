@@ -12460,3 +12460,8 @@ missing.
 
   Предыдущий коммит ветвы: `975a88627a78ff7f4961b47a74ad04eba4cd90b9`.
 
+
+- **861dx:** B4 — манифест результата получил toolchain-провенанс: new_result штампует rustc/lean/lean_toolchain/verus, срез TOOLCHAIN_STRICT_SINCE=2026-12-01T00:00Z (записи моложе среза обязаны нести поле, форма проверяется в любом возрасте); Trace получил export_every — compute_hash явно задокументирован как отпечаток ЭКСПОРТА, не динамики: одна динамика на двух stride = два экспорта с разными отпечатками, сравнение хэшей осмысленно только при равном export_every и hash_version; to_json пишет export_every; новый тест every_invariance (частота записи не меняет финальное состояние, поле и траекторию, камера выключена — то же самое; stride меняет отпечаток, не динамику); step_invariants парсит и строит export_every; живые числа синхронизированы: тесты 484->488, test_files 43->44 (README). Приёмка: cargo --release из core/ (every_invariance/step_invariants/hash_golden), дизайн-тесты, contract, hash_version, doc_numbers, protocol_checks, log_check — зелёные.
+
+  Предыдущий коммит ветвы: `76150d50e2e2ab2b7a5ac93e51cdd46d24dd67a1`.
+

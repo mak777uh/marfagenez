@@ -335,6 +335,7 @@ fn trace_from_json(input: &str) -> Trace {
         read_cost: root.get("read_cost").f64(),
         read_period: root.get("read_period").usize(),
         look_on_shortfall: root.get("look_on_shortfall").boolean(),
+        export_every: root.get("export_every").usize(),
     }
 }
 
@@ -347,7 +348,7 @@ fn trace_json_preserves_every_serialized_float_bit() {
             frames: vec![frame], hash, policy: "stay", seed: 1, rng_version: "test",
             read_budget: 0, share: "sequential", tiebreak: "left", look_order: "look_then_eat",
             birth_threshold: f64::INFINITY, birth_cost: 0.0, max_population: 0,
-            read_cost: 0.0, read_period: 1, look_on_shortfall: false,
+            read_cost: 0.0, read_period: 1, look_on_shortfall: false, export_every: 1,
         }
     }
     fn check_variant(base: &Frame, name: &str, mutate: impl FnOnce(&mut Frame)) {

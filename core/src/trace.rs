@@ -75,6 +75,13 @@ pub struct Frame {
 pub struct Trace {
     pub frames: Vec<Frame>,
     pub hash: u64,
+    /// The stride the frames below were taken at; `1` is every step.
+    ///
+    /// Recorded because `compute_hash` is a fingerprint of the **export**,
+    /// not of the dynamics: one dynamics exported at two strides is two
+    /// exports with two fingerprints (see `every_invariance.rs`). Two traces
+    /// that differ only in `export_every` are one arm, not two.
+    pub export_every: usize,
     pub policy: &'static str,
     pub seed: u64,
     /// Random generator algorithm/version used by the run.
@@ -169,6 +176,13 @@ impl Trace {
     /// The hash is FNV-1a over the bit patterns of every recorded number. It is not
     /// cryptographic; it is a fingerprint, and its job is to make "two arms that are
     /// secretly one arm" impossible to miss.
+    ///
+    /// The stride is part of the fingerprint: `record(life, steps, 1)` and
+    /// `record(life, steps, 7)` export one dynamics differently and hash
+    /// differently. "Two arms with the same hash are one arm" (AGENTS.md §5)
+    /// holds within one export stride; a comparison across strides says
+    /// nothing even when both sides carry the same `hash_version`. The stride
+    /// is recorded as `Trace::export_every` (B4, `every_invariance.rs`).
     pub fn compute_hash(frames: &[Frame]) -> u64 {
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
         let mut mix = |x: u64| {
@@ -358,6 +372,7 @@ impl Trace {
             self.look_on_shortfall
         ));
         out.push_str(&format!("  \"hash\": \"{:016x}\",\n", self.hash));
+        out.push_str(&format!("  \"export_every\": {},\n", self.export_every));
         out.push_str(&format!("  \"steps\": {},\n", self.frames.len()));
         out.push_str("  \"frames\": [\n");
         for (i, f) in self.frames.iter().enumerate() {
@@ -454,6 +469,7 @@ pub fn record(life: &mut Life, steps: usize, every: usize) -> Trace {
         read_cost,
         read_period,
         look_on_shortfall,
+        export_every: every,
     }
 }
 

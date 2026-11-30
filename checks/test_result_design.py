@@ -313,6 +313,41 @@ class ResultDesignTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             result_module.q018_close_line(float("nan"), 1.0)
 
+    # --- B4 (PLAN-AUDIT-MERGE-2026-11-30): toolchain provenance ---
+
+    def test_new_result_stamps_toolchain(self):
+        item = result_module.new_result("TEST-TOOLCHAIN", 1, {}, "selftest")
+        tc = item["toolchain"]
+        self.assertIn("rustc", tc)
+        self.assertIn("lean", tc)
+        for value in tc.values():
+            self.assertIsInstance(value, str)
+            self.assertTrue(value.strip())
+
+    def test_toolchain_shape_is_validated_at_any_age(self):
+        data = self.fixture("marfagenez.experiment-result.v3", "verification", "exploratory")
+        data["toolchain"] = 42
+        problems = contract_module.check_one(Path("toolchain-shape.json"), data)
+        self.assertTrue(any(p.startswith("toolchain:") for p in problems))
+
+    def test_strict_toolchain_is_required_after_the_cutoff(self):
+        data = self.fixture("marfagenez.experiment-result.v3", "verification", "exploratory")
+        data["created_at"] = "2026-12-02T00:00:00+00:00"
+        problems = contract_module.check_one(Path("toolchain-missing.json"), data)
+        self.assertTrue(any(p.startswith("toolchain:") for p in problems))
+
+    def test_strict_toolchain_complete_record_has_no_toolchain_violations(self):
+        data = self.fixture("marfagenez.experiment-result.v3", "verification", "exploratory")
+        data["created_at"] = "2026-12-02T00:00:00+00:00"
+        data["toolchain"] = {
+            "rustc": "rustc 1.100.0-nightly",
+            "lean": "Lean (version 4.36.0-rc2)",
+            "lean_toolchain": "leanprover/lean4:v4.36.0-rc2",
+            "verus": "leanprover--lean4---v4.36.0-rc2",
+        }
+        problems = contract_module.check_one(Path("toolchain-ok.json"), data)
+        self.assertEqual([p for p in problems if p.startswith("toolchain:")], [])
+
 
 if __name__ == "__main__":
     unittest.main()

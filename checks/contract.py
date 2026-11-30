@@ -14,6 +14,7 @@
 | **§4** | есть `verdict` из пяти |
 | **§5** | есть `hashes`, и они **не совпадают** (кроме групп, объявленных в `expected_coincident`) |
 | **§6** | есть `limitations` |
+| **B4** | записи, созданные ≥ `TOOLCHAIN_STRICT_SINCE` в checks/result.py, несут `toolchain` (rustc/lean/lean_toolchain/verus): записанный хэш воспроизводим только под toolchain, который его произвёл; форма поля проверяется в любом возрасте |
 | **B6** | confirmatory v3 (создан ≥ `CONFIRMATORY_STRICT_SINCE` в checks/result.py): `environment_id`/`regime`, `held_out` ≥ 1 среды вне окна дизайна, `log_bf` против лучшего ≤2-строчного предиктора постановки; свип-оптимум — `optimal_set` (ε-множество + bootstrap), точка argmax запрещена |
 
 
@@ -237,6 +238,46 @@ def _check_log_bf(data: dict, strict: bool) -> list[str]:
     return out
 
 
+def _is_strict_toolchain(data: dict) -> bool:
+    """A v3 record created at or after TOOLCHAIN_STRICT_SINCE.
+
+    Records without a readable `created_at` are legacy: the field is
+    stamped by `new_result`, and a record that cannot be placed on either
+    side of the cutoff is old by construction.
+    """
+    if data.get("schema") != SCHEMA_V3:
+        return False
+    created = _created_at(data)
+    if created is None:
+        return False
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=timezone.utc)
+    return created >= result_module.TOOLCHAIN_STRICT_SINCE
+
+
+def _check_toolchain(data: dict, strict: bool) -> list[str]:
+    tc = data.get("toolchain")
+    if tc is None:
+        if strict:
+            return [
+                "toolchain: required for records created at or after "
+                "TOOLCHAIN_STRICT_SINCE — a recorded hash is reproducible only "
+                "under the rustc/lean/verus that produced it"
+            ]
+        return []
+    if not isinstance(tc, dict) or not tc:
+        return ["toolchain: must be a non-empty object of version strings"]
+    out: list[str] = []
+    for key in ("rustc", "lean"):
+        value = tc.get(key)
+        if not isinstance(value, str) or not value.strip():
+            out.append(f"toolchain: {key} must be a non-empty version string")
+    for key, value in tc.items():
+        if not isinstance(key, str) or not isinstance(value, str) or not value.strip():
+            out.append("toolchain: every member must be a non-empty version string")
+    return out
+
+
 def check_one(path: Path, data: dict) -> list[str]:
     """Returns the list of contract violations for one result."""
     problems: list[str] = []
@@ -388,6 +429,7 @@ def check_one(path: Path, data: dict) -> list[str]:
     problems.extend(_check_held_out(data, strict_confirmatory))
     problems.extend(_check_optimal_set(data, strict_confirmatory))
     problems.extend(_check_log_bf(data, strict_confirmatory))
+    problems.extend(_check_toolchain(data, _is_strict_toolchain(data)))
 
     return problems
 

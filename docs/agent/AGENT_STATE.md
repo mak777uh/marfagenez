@@ -974,3 +974,8 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 - B3: core/src/organism.rs step_with валидирует World на входе (отказ без паники: смерть + stderr); core/tests/world_validation.rs под новый контракт.
 - Состояние синхронизировано с текущим HEAD.
 
+
+## Цикл 861dx (2026-11-30)
+
+- B4: toolchain-поле манифеста (TOOLCHAIN_STRICT_SINCE), export_every в Trace (экспорт≠динамика), тест every_invariance; затронуты core/src, core/tests, checks/, живые числа тестов в docs.
+- Состояние синхронизировано с текущим HEAD.
