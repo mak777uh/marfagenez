@@ -2294,3 +2294,33 @@
 {"from": "GAP17-10-0008", "to": "GAP16-24-0006", "type": "supports", "note": "metastatic breast cancer couples phospholipid composition to annexin repair, turning boundary integrity into a survival trait"}
 {"from": "GAP17-10-0008", "to": "GAP16-30-0004", "type": "supports", "note": "metastatic breast cancer couples phospholipid composition to annexin repair, turning boundary integrity into a survival trait"}
 {"from": "GAP17-10-0008", "to": "GAP17-09-0001", "type": "supports", "note": "metastatic breast cancer couples phospholipid composition to annexin repair, turning boundary integrity into a survival trait"}
+{"from": "GAP16-39-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "annexins decode Ca2+ plus acidic lipid geometry into transport, signaling and repair decisions"}
+{"from": "GAP16-39-0001", "to": "GAP17-05-0001", "type": "supports", "note": "annexins decode Ca2+ plus acidic lipid geometry into transport, signaling and repair decisions"}
+{"from": "GAP16-39-0001", "to": "GAP17-10-0001", "type": "supports", "note": "annexins decode Ca2+ plus acidic lipid geometry into transport, signaling and repair decisions"}
+{"from": "GAP16-39-0001", "to": "GAP16-31-0004", "type": "supports", "note": "annexins decode Ca2+ plus acidic lipid geometry into transport, signaling and repair decisions"}
+{"from": "GAP16-39-0001", "to": "GAP16-28-0006", "type": "supports", "note": "annexins decode Ca2+ plus acidic lipid geometry into transport, signaling and repair decisions"}
+{"from": "GAP16-39-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "membrane repair capacity is a damage-classified boundary integrity strategy whose failure drives neurodegeneration"}
+{"from": "GAP16-39-0002", "to": "GAP17-10-0002", "type": "supports", "note": "membrane repair capacity is a damage-classified boundary integrity strategy whose failure drives neurodegeneration"}
+{"from": "GAP16-39-0002", "to": "GAP17-10-0008", "type": "supports", "note": "membrane repair capacity is a damage-classified boundary integrity strategy whose failure drives neurodegeneration"}
+{"from": "GAP16-39-0002", "to": "GAP16-30-0004", "type": "supports", "note": "membrane repair capacity is a damage-classified boundary integrity strategy whose failure drives neurodegeneration"}
+{"from": "GAP16-39-0002", "to": "GAP16-22-0002", "type": "supports", "note": "membrane repair capacity is a damage-classified boundary integrity strategy whose failure drives neurodegeneration"}
+{"from": "GAP16-39-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "MG53 restores repair by reading PS at injury sites, showing boundary repair can be therapeutically re-enabled"}
+{"from": "GAP16-39-0003", "to": "GAP17-10-0003", "type": "supports", "note": "MG53 restores repair by reading PS at injury sites, showing boundary repair can be therapeutically re-enabled"}
+{"from": "GAP16-39-0003", "to": "GAP17-10-0005", "type": "supports", "note": "MG53 restores repair by reading PS at injury sites, showing boundary repair can be therapeutically re-enabled"}
+{"from": "GAP16-39-0003", "to": "GAP16-30-0007", "type": "supports", "note": "MG53 restores repair by reading PS at injury sites, showing boundary repair can be therapeutically re-enabled"}
+{"from": "GAP16-39-0003", "to": "GAP16-22-0002", "type": "supports", "note": "MG53 restores repair by reading PS at injury sites, showing boundary repair can be therapeutically re-enabled"}
+{"from": "GAP16-39-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "cancer makes PS externalization chronic, converting a clearance signal into an immunosuppressive tumor-host interface"}
+{"from": "GAP16-39-0004", "to": "GAP17-10-0006", "type": "supports", "note": "cancer makes PS externalization chronic, converting a clearance signal into an immunosuppressive tumor-host interface"}
+{"from": "GAP16-39-0004", "to": "GAP17-10-0008", "type": "supports", "note": "cancer makes PS externalization chronic, converting a clearance signal into an immunosuppressive tumor-host interface"}
+{"from": "GAP16-39-0004", "to": "GAP16-36-0007", "type": "supports", "note": "cancer makes PS externalization chronic, converting a clearance signal into an immunosuppressive tumor-host interface"}
+{"from": "GAP16-39-0004", "to": "GAP16-30-0004", "type": "supports", "note": "cancer makes PS externalization chronic, converting a clearance signal into an immunosuppressive tumor-host interface"}
+{"from": "GAP16-39-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "viruses read and rewrite the host phospholipid code to control infection-stage membrane states and infectivity"}
+{"from": "GAP16-39-0005", "to": "GAP16-25-0001", "type": "supports", "note": "viruses read and rewrite the host phospholipid code to control infection-stage membrane states and infectivity"}
+{"from": "GAP16-39-0005", "to": "GAP16-36-0003", "type": "supports", "note": "viruses read and rewrite the host phospholipid code to control infection-stage membrane states and infectivity"}
+{"from": "GAP16-39-0005", "to": "GAP17-05-0001", "type": "supports", "note": "viruses read and rewrite the host phospholipid code to control infection-stage membrane states and infectivity"}
+{"from": "GAP16-39-0005", "to": "GAP16-31-0004", "type": "supports", "note": "viruses read and rewrite the host phospholipid code to control infection-stage membrane states and infectivity"}
+{"from": "GAP16-39-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
+{"from": "GAP16-39-0006", "to": "GAP16-38-0008", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
+{"from": "GAP16-39-0006", "to": "GAP16-24-0006", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
+{"from": "GAP16-39-0006", "to": "GAP16-30-0005", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
+{"from": "GAP16-39-0006", "to": "GAP17-09-0001", "type": "supports", "note": "plant hypoxia couples oxygen-dependent protein stability to membrane sequestration, energy and calcium gates"}
