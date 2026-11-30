@@ -1485,7 +1485,7 @@ class V2OpsMixin:
             blockers = {
                 "main_messages": 0, "main_tasks": 0,
                 "pending_submissions": 0, "proposals": 0,
-                "integrations": 0, "main_leases": 0,
+                "integrations": 0, "main_leases": 0, "main_claims": 0, "claim_integrity": 0,
                 "schema": 1, "audit_chain": 0,
             }
             c.execute("COMMIT")
@@ -1533,6 +1533,14 @@ class V2OpsMixin:
             "SELECT COUNT(*) FROM leases WHERE state='active' "
             "AND agent_id IN ('main','main-exec')"
         ).fetchone()[0]
+        main_claims = c.execute(
+            "SELECT COUNT(*) FROM tasks WHERE status='claimed' "
+            "AND claimed_by IN ('main','main-exec')"
+        ).fetchone()[0]
+        claim_integrity = c.execute(
+            "SELECT COUNT(*) FROM tasks WHERE status='claimed' "
+            "AND (claimed_by IS NULL OR TRIM(claimed_by)='')"
+        ).fetchone()[0]
         blockers = {
             "main_messages": int(main_messages),
             "main_tasks": int(main_tasks),
@@ -1540,6 +1548,8 @@ class V2OpsMixin:
             "proposals": int(proposals),
             "integrations": int(integrations),
             "main_leases": int(main_leases),
+            "main_claims": int(main_claims),
+            "claim_integrity": int(claim_integrity),
             "schema": 0,
             "audit_chain": 0 if audit_ok else 1,
         }
@@ -1548,7 +1558,8 @@ class V2OpsMixin:
         ).fetchone()[0]
         worker_claimed = c.execute(
             "SELECT COUNT(*) FROM tasks WHERE status='claimed' "
-            "AND COALESCE(claimed_by,'') NOT IN ('main','main-exec')"
+            "AND claimed_by IS NOT NULL AND TRIM(claimed_by)<>'' "
+            "AND claimed_by NOT IN ('main','main-exec')"
         ).fetchone()[0]
         c.execute("COMMIT")
         return {
