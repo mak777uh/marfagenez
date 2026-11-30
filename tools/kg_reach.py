@@ -135,6 +135,10 @@ def markdown(report):
     lines.extend(f"- `{node_id}`" for node_id in report.get("new_isolated_ids", []))
     lines += [
         "",
+        "New isolated IDs can still carry source metadata. A conclusion node with source",
+        "evidence but no experimental path is classified as no-link, not source-less",
+        "new-isolated. A source reference is not itself a graph support relation.",
+        "",
         "A node is reachable only if a directed path reaches an experiment, its result-data",
         "artifact, and then a code source/commit locator. Literature-only evidence does not",
         "count as an experimental code path. New-isolated counts all graph nodes outside the",

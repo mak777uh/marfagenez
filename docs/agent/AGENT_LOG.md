@@ -12356,3 +12356,10 @@ missing.
 - `tools/kg_reach.py::markdown` now renders the `new_isolated_ids` list and explains why source-bearing isolated conclusions have row status `no-link`.
 - `checks/test_kg_reach.py` asserts the Markdown retains a source-bearing isolated ID.
 - This prevents the normal `--write` regeneration from deleting the four-node orphan disclosure.
+
+
+### A11 follow-up — preserve the source-reference distinction in generated prose (2026-11-30)
+
+- `tools/kg_reach.py::markdown` now explicitly states that a source reference is not itself a graph support relation and that source-bearing isolates receive `no-link`.
+- The test asserts this explanation survives `markdown(report)`.
+- The checked-in Markdown now matches the generator's prose contract.

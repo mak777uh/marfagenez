@@ -74,6 +74,7 @@ class ReachabilityTests(unittest.TestCase):
         # A node may have source evidence and still be an isolated graph node.
         self.assertEqual(report["new_isolated_ids"], ["C-source"])
         self.assertIn("`C-source`", reach.markdown(report))
+        self.assertIn("source evidence but no experimental path", reach.markdown(report))
 
     def test_node_without_source_but_with_incident_edge_is_no_source(self):
         nodes = [

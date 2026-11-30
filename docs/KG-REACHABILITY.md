@@ -26,10 +26,9 @@ New isolated graph-node IDs outside the frozen legacy list:
 - `L-111`
 - `L-112`
 
-These four nodes currently have source/evidence references but no graph relations; they
-therefore remain `no-link` conclusion rows rather than source-less `new-isolated` rows.
-Do not turn their evidence references into support edges without an explicit reviewed
-relation in the canonical literature/knowledge map.
+New isolated IDs can still carry source metadata. A conclusion node with source
+evidence but no experimental path is classified as no-link, not source-less
+new-isolated. A source reference is not itself a graph support relation.
 
 A node is reachable only if a directed path reaches an experiment, its result-data
 artifact, and then a code source/commit locator. Literature-only evidence does not
