@@ -1314,3 +1314,20 @@
 {"from": "GAP16-07-0002", "to": "GAP16-06-0006", "type": "supports", "note": "biofilm retention stabilizes CoopAR public goods against cheaters"}
 {"from": "GAP16-07-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "environment selects whether latent costly phenotype becomes accessible"}
 {"from": "GAP16-07-0006", "to": "GAP16-07-0001", "type": "contradicts", "note": "T6SS enforcement contrasts contribution-blind access by making access exclusive"}
+{"from": "GAP16-08-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "cue reliability partitions plasticity vs bet hedging, giving the environment->information-strategy map its core axis"}
+{"from": "GAP16-08-0001", "to": "GAP16-01-0002", "type": "supports", "note": "predictable vs unpredictable environments select different mixtures of plasticity and stochasticity"}
+{"from": "GAP16-08-0002", "to": "GAP16-08-0001", "type": "supports", "note": "salinity cue operationalizes cue reliability in diapause-exit strategy"}
+{"from": "GAP16-08-0002", "to": "GAP16-08-0003", "type": "supports", "note": "trait decomposition predicts transcriptome and hatching differences across predictability regimes"}
+{"from": "GAP16-08-0003", "to": "GAP16-08-0001", "type": "supports", "note": "predictable regime shifts expression toward hatching readiness; unpredictable regime keeps eggs arrested"}
+{"from": "GAP16-08-0004", "to": "GAP16-08-0001", "type": "refines", "note": "responsive vs stochastic switching is the mechanistic split behind cue reliability"}
+{"from": "GAP16-08-0004", "to": "GAP16-03-0005", "type": "supports", "note": "stochastic bet-hedging pays maladaptation/diversity costs, responsive switching pays sensory and lag costs"}
+{"from": "GAP16-08-0005", "to": "GAP16-03-0001", "type": "refines", "note": "growth-adaptability trade-off budgets information strategy through proteome allocation"}
+{"from": "GAP16-08-0006", "to": "GAP16-08-0005", "type": "supports", "note": "nutrient-quality cues implement the growth-vs-preparation trade-off inferred from environment"}
+{"from": "GAP16-08-0006", "to": "GAP16-04-0005", "type": "analogous", "note": "microbes infer environmental state from nutrient cues, paralleling gut Bayesian-inference view"}
+{"from": "GAP16-08-0007", "to": "GAP16-08-0004", "type": "supports", "note": "yeast Q/NQ coexistence is empirical stochastic diversification under uncertain starvation regimes"}
+{"from": "GAP16-08-0007", "to": "GAP16-04-0008", "type": "analogous", "note": "bet-hedging sacrifices mean fitness for variance reduction across uncertain futures"}
+{"from": "GAP16-08-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "CsgD bistability allocates access to host-invasion vs environmental-persistence strategies"}
+{"from": "GAP16-08-0008", "to": "GAP16-08-0004", "type": "supports", "note": "Salmonella biofilm/SPI-1 split is a bistable bet-hedging response to lifecycle uncertainty"}
+{"from": "GAP16-08-0009", "to": "GAP16-08-0001", "type": "refines", "note": "bacterial memory stores prior environmental information across generations within a bounded regime"}
+{"from": "GAP16-08-0009", "to": "GAP16-07-0005", "type": "analogous", "note": "environment gates access to latent phenotypic states, here via inherited memory vs stationary reset"}
+{"from": "GAP16-08-0009", "to": "GAP-LIT-0001", "type": "supports", "note": "long-term host-environment inheritance is an information strategy distinct from plasticity and bet hedging"}
