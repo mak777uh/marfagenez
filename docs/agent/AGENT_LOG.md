@@ -12435,3 +12435,7 @@ missing.
 
   Предыдущий коммит ветвы: `eca03d81d6f8fd0eaa64d59fe21ada6eebf12880`.
 
+- **861dt:** fix-forward красного гейта c1000 (T1 tree_contract): строка preflight для checks/lean_quote.py, заявленная в 861ds, в run.sh реально отсутствовала (заявка не сохранилась, коммит 861ds её не содержал) — гейт считал чек неподключённым. Строка добавлена после lean_refs, счётчик preflight обновлён. Прямой прогон tree_contract и lean_quote зелёные. journal 861dt
+
+  Предыдущий коммит ветвы: `74418ebf9d33deb24da4d857a2cf6ffd819177d6`.
+

@@ -959,3 +959,6 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 ### 861ds (30.11.2026)
 - Состояние синхронизировано с текущим HEAD: цикл 861ds (B2) добавил checks/lean_quote.py и строку в preflight run.sh (lean_refs + lean_quote, счётчик обновлён); backfill model_id/lean_quote в kg/claims.jsonl; kg/nodes.jsonl пересобран. Затронуты checks/, run.sh, kg/.
 
+
+### 861dt (30.11.2026)
+- Состояние синхронизировано с текущим HEAD: fix-forward 861ds — preflight-строка lean_quote в run.sh отсутствовала (заявка 861ds не сохранилась); добавлена после lean_refs, счётчик preflight обновлён. Затронуты run.sh, docs/agent/.
