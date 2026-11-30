@@ -1500,3 +1500,24 @@
 {"from": "GAP16-18-0008", "to": "GAP16-18-0009", "type": "supports", "note": "functional MHC diversity complements class-specific population differentiation under parasite selection"}
 {"from": "GAP16-18-0009", "to": "GAP-LIT-0001", "type": "refines", "note": "MHC differentiation tracks spatially heterogeneous pathogen information and local adaptation"}
 {"from": "GAP16-18-0009", "to": "GAP16-18-0008", "type": "supports", "note": "MHC-II versus MHC-I differentiation aligns with intracellular/extracellular pathogen information channels"}
+{"from": "GAP16-19-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "infection threat is an information cue that shifts life-history allocation independently of nutritional state"}
+{"from": "GAP16-19-0001", "to": "GAP16-18-0004", "type": "supports", "note": "terminal investment versus immunity is another measured life-history cost of perceived infection"}
+{"from": "GAP16-19-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "innate immune memory turns prior pneumonia exposure into a temporal information strategy with protective and maladaptive outcomes"}
+{"from": "GAP16-19-0002", "to": "GAP16-18-0007", "type": "supports", "note": "pneumonia monocyte memory is a concrete innate-memory mechanism alongside trained immunity"}
+{"from": "GAP16-19-0002", "to": "GAP16-18-0003", "type": "supports", "note": "post-infection regulatory capacity can narrow or skew, matching adaptive-bandwidth framing"}
+{"from": "GAP16-19-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "which immune cues count as evidence depends on theoretical lens; SNS paradigm can hide integrity/metabolic/symbiotic cues"}
+{"from": "GAP16-19-0003", "to": "GAP16-18-0001", "type": "supports", "note": "danger/integrity models parallel surveillance immunity's damage/homeostasis channel"}
+{"from": "GAP16-19-0003", "to": "GAP16-18-0002", "type": "supports", "note": "integrity model signal III is the same tissue-condition cue class as the Integrity model"}
+{"from": "GAP16-19-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "immune recognition diversity is an information strategy with multiple evolutionary implementations under ecological constraints"}
+{"from": "GAP16-19-0004", "to": "GAP16-18-0006", "type": "supports", "note": "diversification routes complement the innate/acquired allocation trade-off across animals"}
+{"from": "GAP16-19-0004", "to": "GAP16-18-0009", "type": "supports", "note": "MHC/local adaptation is one vertebrate solution within a broader design space"}
+{"from": "GAP16-19-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "parasite-benefiting behavior can arise from passive activation of host responses, not only parasite-designed signals"}
+{"from": "GAP16-19-0005", "to": "GAP16-19-0007", "type": "supports", "note": "host damage/response framing helps distinguish pathology from adaptive manipulation"}
+{"from": "GAP16-19-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "parasite endocrine manipulation rewrites host reproductive information cues at a fitness cost"}
+{"from": "GAP16-19-0006", "to": "GAP16-19-0005", "type": "supports", "note": "gelada endocrine effects are a candidate active manipulation contrasting with passive null model"}
+{"from": "GAP16-19-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "infection versus disease separates microbial presence from host-damage outcomes"}
+{"from": "GAP16-19-0007", "to": "GAP16-18-0004", "type": "supports", "note": "immunopathology and fever are host-generated environmental modifications with costs"}
+{"from": "GAP16-19-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "resource distribution changes foraging/overlap cues that set macroparasite encounter rates"}
+{"from": "GAP16-19-0008", "to": "GAP16-19-0001", "type": "supports", "note": "both link environmental/resource cues to infection-risk allocation and life-history outcomes"}
+{"from": "GAP16-19-0009", "to": "GAP-LIT-0001", "type": "refines", "note": "conspecific disease cues are a social information channel for infection-risk stress and immune priming"}
+{"from": "GAP16-19-0009", "to": "GAP16-19-0007", "type": "supports", "note": "null CORT result constrains assumptions that perceived infection risk automatically produces stress/disease shifts"}
