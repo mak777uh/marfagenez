@@ -121,6 +121,7 @@ PY
     echo "    FAIL: $sorry незакрытых sorry -- сборка зелёная, доказательство дырявое"
     rc=1
   fi
+  python3 checks/lean_tautology.py || rc=1
   return $rc
 }
 

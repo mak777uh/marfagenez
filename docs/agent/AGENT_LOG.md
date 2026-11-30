@@ -22,3 +22,11 @@
 - The normal gate's Rust test/build steps, the Lean-FFI feature probe and hosted serialized FFI step set strict mode. The explicit no-Lean stub test remains non-strict by design.
 - Added a PATH-shim regression script for failure on the second GCC invocation and wired it into the experiment audit lane.
 - Validation: not run in this environment. Required: `bash checks/lean_build_constructor_fail_closed.sh`, `bash checks/stub_links.sh`, `bash run.sh lean dispatcher build exp`.
+
+## 2026-11-30 — A4 — Learning identity theorems are placeholders, not laws
+
+- Renamed the three direct hypothesis restatements with a `placeholder_` prefix and rewrote their docstrings to state their exact evidential status.
+- Kept `learning_reduces_noise` unchanged; it is a substantive inequality proved from the exponential definition and positive parameters.
+- Added `checks/lean_tautology.py`: scans Lean theorem/lemma declarations for a proof consisting solely of a hypothesis whose proposition is identical to the conclusion; has an explicit three-entry allowlist and a self-test.
+- Wired the detector into the `lean` gate section. No KG claim evidence reference was found for the old theorem identifiers in the reviewed node registry.
+- Validation: not executed here. Required: `python3 checks/lean_tautology.py --selftest`, `bash run.sh lean reach preflight`.

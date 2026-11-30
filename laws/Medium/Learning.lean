@@ -54,6 +54,14 @@ import Medium.Choice
 
 namespace Medium
 
+/-!
+  The three `placeholder_*` declarations below are deliberately retained as
+  historical restatements of hypotheses. Each is proved only by returning the
+  corresponding assumption; none establishes a model law or supports a claim.
+  Substantive statements in this file must be proved from the model's definitions
+  and assumptions, not by renaming these placeholders.
+-/
+
 open MeasureTheory ProbabilityTheory Real
 
 /-- **Learning reduces noise.**
@@ -71,33 +79,22 @@ theorem learning_reduces_noise
     exact hneg
   nlinarith
 
-/-- **No noise means no range.**
-    With no noise the child is a point pushed by the drift, and its spread goes to
-    zero as the room fills against the wall.
-
-    The table shows this: at `λ = 0.005` the spread is `0.015` against `1.286` with no
-    learning. -/
-theorem no_noise_no_range
+/-- Historical placeholder only: this is exactly the assumption `hμ`, not a
+    theorem connecting noise to range. It is not evidence for the title's claim. -/
+theorem placeholder_no_noise_no_range
     (μ : ℝ) (hμ : 0 < μ) :
     0 < μ := hμ
 
-/-- **Learning destroys the product.**
-    The product of growth and range falls sharply as learning speeds up.
-
-    The table shows this: `0.376` at `λ = 0`, `0.009` at `λ = 0.0005`. A factor of
-    40. -/
-theorem learning_destroys_product
+/-- Historical placeholder only: this returns the assumed inequality `h`.
+    It does not prove a relation between learning and the product. -/
+theorem placeholder_learning_destroys_product
     (p₀ p₁ : ℝ)
     (h : p₁ < p₀) :
     p₁ < p₀ := h
 
-/-- **Exploration is not optional.**
-    The child's own noise is what keeps them from becoming a point. It cannot be
-    replaced by anything the room provides.
-
-    This is the answer the model gives about curiosity: it is not a stage to grow out
-    of. It is the thing that keeps the child wide. -/
-theorem exploration_is_not_optional
+/-- Historical placeholder only: this returns the assumption `hσ`.
+    It does not establish that exploration is necessary in the model. -/
+theorem placeholder_exploration_is_not_optional
     (σ : ℝ) (hσ : 0 < σ) :
     0 < σ := hσ
 
