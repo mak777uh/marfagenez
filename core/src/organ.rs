@@ -50,6 +50,11 @@ impl Part {
             return 0.0;
         }
         let missing = (1.0 - self.q).max(0.0);
+        // A repair request must not turn an exhausted negative balance into zero.
+        // Otherwise the later death check sees a rescued organism.
+        if *energy <= 0.0 {
+            return 0.0;
+        }
         let affordable = (*energy / self.cost).max(0.0);
         let done = (u * gate).min(missing).min(affordable).max(0.0);
         *energy = (*energy - done * self.cost).max(0.0);
@@ -525,6 +530,23 @@ mod tests {
     }
 
     const Q_MIN: f64 = 0.2;
+
+    #[test]
+    fn negative_energy_cannot_be_erased_by_a_repair_request() {
+        let part = Part::new(1.0, 0.0, 1.0);
+
+        // With no income, maintenance makes the balance negative before repair.
+        // A positive repair request used to clamp it back to zero and keep the
+        // organism alive; omitting the request already caused death.
+        for u_skin in [0.0, 0.01] {
+            let mut organism = Organism::new(part, part, Q_MIN, 0.1);
+            assert!(
+                !organism.step(u_skin, 0.0, 0.0, 1.0),
+                "negative energy must kill regardless of the repair request"
+            );
+            assert!(organism.energy < 0.0);
+        }
+    }
 
     fn u_core_of(need: f64) -> f64 {
         4.0 * need
