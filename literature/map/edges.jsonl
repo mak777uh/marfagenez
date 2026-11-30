@@ -1542,3 +1542,21 @@
 {"from": "GAP16-20-0008", "to": "GAP16-19-0008", "type": "supports", "note": "environmental resource/cue distribution changes host-parasite encounter and infection dynamics"}
 {"from": "GAP16-20-0009", "to": "GAP-LIT-0001", "type": "refines", "note": "signal weighting names the cross-domain rule for assigning causal influence to competing inputs"}
 {"from": "GAP16-20-0009", "to": "GAP16-13-0004", "type": "supports", "note": "context-dependent signal prioritization matches precision/constraint framing of adaptive coherence"}
+{"from": "GAP17-01-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "de novo protocell membranes break the membrane-heredity paradox, so a boundary precursor need not be inherited"}
+{"from": "GAP17-01-0001", "to": "P-0003", "type": "supports", "note": "vesicle growth from precursors and division without dilution parallels fatty-acid vesicle mechanics"}
+{"from": "GAP17-01-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "protocell-level selection makes the compartment an access boundary for monomers and division"}
+{"from": "GAP17-01-0002", "to": "B26-01-0005", "type": "supports", "note": "like the Dictyostelium allotype access rule, protocell fitness depends on who is allowed to consume shared resources"}
+{"from": "GAP17-01-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "membraneless coacervates show a boundary precursor based on selective enrichment rather than a bilayer"}
+{"from": "GAP17-01-0003", "to": "DIP3-0002", "type": "supports", "note": "RAF-style autocatalysis lacks a boundary; coacervate phase separation supplies a candidate container"}
+{"from": "GAP17-01-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "environment selects which protomembrane chemistry can serve as boundary precursor"}
+{"from": "GAP17-01-0004", "to": "DIP3-0002", "type": "supports", "note": "self-maintaining chemistry still needs a boundary; polyol/protomembrane models propose how that boundary chemistry arose"}
+{"from": "GAP17-01-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "environmental stability determines whether candidate early membranes can act as boundaries at all"}
+{"from": "GAP17-01-0005", "to": "P-0004", "type": "supports", "note": "stable vesicle formation is a prerequisite for growth/division coupled to area-volume imbalance"}
+{"from": "GAP17-01-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "dithionite permeation measures the access rule of an early membrane boundary directly"}
+{"from": "GAP17-01-0006", "to": "GAP17-01-0005", "type": "requires", "note": "quantitative permeability required stable vesicle formation across environments"}
+{"from": "GAP17-01-0006", "to": "GAP16-16-0008", "type": "supports", "note": "like bacterial membrane vesicles, early bilayers restrict access by physical barrier rather than by policy"}
+{"from": "GAP17-01-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "phosphorus chemistry couples heredity molecules and membrane precursors in one boundary precursor pathway"}
+{"from": "GAP17-01-0007", "to": "WIN-L075-01", "type": "supports", "note": "primitive membrane precursors are part of the criteria for metabolism supporting protocell growth and division"}
+{"from": "GAP17-01-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "metabolite self-assembly can create confined microenvironments that act as boundary precursors"}
+{"from": "GAP17-01-0008", "to": "DIP3-0002", "type": "supports", "note": "collectively autocatalytic chemistry lacks containment; metabolite assemblies may provide the missing boundary"}
+{"from": "GAP17-01-0008", "to": "P-0010", "type": "supports", "note": "boundary cost/repair gaps remain relevant because metabolite compartments also need maintenance under stress"}
