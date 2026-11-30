@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина на момент этого обновления:** 3fd86bcc4314f306d6c7bbf95485bcec4cc744f5; при интеграции сверить фактический git rev-parse HEAD.
+**Текущая вершина на момент этого обновления:** f47ff13200d059968e80f406dc498ef4eaa6c334; при интеграции сверить фактический git rev-parse HEAD.
 
 ## Что уже закоммичено
 
@@ -21,6 +21,10 @@
 | `a6d52cc86977a705d358c9d10dc64fe0fa8e0b9f` | deterministic graph hash in replay tests |
 | `7e7710a141703806e9ab27ccbc6029c073f346de` | payload validator, init-on-start, dry-run safety |
 | `57c290ebf1bdbc9ef33fb6aa66465b4d2a730e28` | test generated opportunity payload shape |
+| `3fd86bcc4314f306d6c7bbf95485bcec4cc744f5` | document P1 consumer in main/workcells/charter |
+| `d014efd791d5444c96152f7771e20bd55a9deab7` | prioritize Gap candidates, receipt SHA-256s, dry-run preview |
+| `d46ae09ab1b8f1493a3cc8b6097c92a26a3cdb48` | require exact statement + AST/symbols before readiness; positive readiness fixture |
+| `f47ff13200d059968e80f406dc498ef4eaa6c334` | require explicit formal_statement for claim/Gap and reject symlink output directories |
 
 ## Фактическая область изменений
 
@@ -62,10 +66,10 @@
 ## Инструкция интегрирующему агенту
 
 1. Не предполагать, что текущий master всё ещё равен базе ветки. Получить актуальный remote master и проверить его историю/diff.
-2. Сверить все пять коммитов и файлы с уже появившимися изменениями. Особое внимание: `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
+2. Сверить все коммиты этой ветки и изменённые файлы с уже появившимися изменениями. Особое внимание: `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
 3. Интегрировать на свежей отдельной ветке/worktree без force push/reset/clean и без потери новых коммитов master.
 4. Запустить `python3 -m unittest lab.tests.test_v2_ops -v`, затем соответствующие тесты Control Plane и полный `bash run.sh all`; устранить регрессии, повторить gates.
-5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить candidate artifact hashes в event receipts, outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
+5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить candidate artifact hashes в event receipts, outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Ready допускается только для formula record с явным math.statement + typed structure + symbols, units и assumptions; Gap/claim link требует data.formal_statement. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
 6. Не создавать PR/merge автоматически от имени этой серии. Решение о включении в master остаётся у главного агента/владельца.
 
 ## Запуск P1 detector (main only)
