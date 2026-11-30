@@ -79,7 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     wm.add_argument("--agent", required=True)
     wm.add_argument("--timeout", type=int, required=True)
 
-    cx = sub.add_parser("cancel", help="отмена задачи main (graceful)")
+    cx = sub.add_parser("cancel", help="отмена задачи main (graceful; manual_review закрывается сразу)")
     cx.add_argument("--task", required=True)
     cx.add_argument("--actor", default="main")
     cx.add_argument("--reason", default="")

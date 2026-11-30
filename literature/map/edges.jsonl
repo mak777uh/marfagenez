@@ -1249,3 +1249,15 @@
 {"from": "GAP16-02-0002", "to": "GAP16-02-0003", "type": "refines", "note": "strategy-type dependence refines the masking claim"}
 {"from": "GAP16-02-0001", "to": "GAP16-01-0001", "type": "supports", "note": "predictability-partitioned strategies have measurable-but-masked costs"}
 {"from": "GAP16-02-0003", "to": "GAP5-01-0001", "type": "supports", "note": "net-of-budget cost accounting parallels maintenance-economics framing"}
+{"from": "GAP16-03-0002", "to": "GAP16-03-0001", "type": "supports", "note": "resource cost formula instantiates the cost-information tradeoff"}
+{"from": "GAP16-03-0003", "to": "GAP16-03-0002", "type": "supports", "note": "fixed-budget allocation splits the same cost into maintenance vs operating terms"}
+{"from": "GAP16-03-0004", "to": "GAP16-03-0003", "type": "supports", "note": "E. coli comparison tests whether real sensing reaches the same-topology optimum"}
+{"from": "GAP16-03-0004", "to": "GAP16-03-0001", "type": "refines", "note": "derivative gain limit refines the generic cost-information tradeoff"}
+{"from": "GAP16-03-0005", "to": "GAP16-01-0002", "type": "supports", "note": "bet-hedging stochastic channel has intrinsic costs and a GRDS compensation mechanism"}
+{"from": "GAP16-03-0006", "to": "GAP16-03-0005", "type": "supports", "note": "history-dependent heterogeneity is a bet-hedging-like diversification strategy"}
+{"from": "GAP16-03-0006", "to": "GAP16-02-0002", "type": "refines", "note": "memory cost depends on strategy type and on stable-environment growth trade-off"}
+{"from": "GAP16-03-0007", "to": "GAP16-03-0006", "type": "supports", "note": "anticipatory effects are the intergenerational information channel of the same cost logic"}
+{"from": "GAP16-03-0007", "to": "GAP16-01-0003", "type": "refines", "note": "cue reliability and change rate set when anticipation beats within-generation plasticity"}
+{"from": "GAP16-03-0008", "to": "GAP16-01-0001", "type": "supports", "note": "marine ectotherms give an empirical predictability->strategy partition"}
+{"from": "GAP16-03-0008", "to": "GAP16-03-0005", "type": "supports", "note": "unpredictable environments make bet-hedging the costly fallback strategy"}
+{"from": "GAP16-03-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "adds the budget axis to the environment->information-strategy map"}
