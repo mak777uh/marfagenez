@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина:** при интеграции сверить фактический `git rev-parse HEAD`; последняя проверенная вершина перед этим обновлением — `b42f09fdec9ed32ef499625899eabb1aa1aa2630`.
+**Текущая вершина на момент этого обновления:** 57c290ebf1bdbc9ef33fb6aa66465b4d2a730e28; при интеграции сверить фактический git rev-parse HEAD.
 
 ## Что уже закоммичено
 
@@ -16,10 +16,15 @@
 | `5f8674922a6d8ef917f96538985dfdc8a525f53b` | минимальный schema diff без unrelated reformatting |
 | `136e47548764f216c53dd35038f74017a760e3d0` | handoff для интегрирующего агента |
 | `b42f09fdec9ed32ef499625899eabb1aa1aa2630` | require rationale for formula-context selection; update tests |
+| `b6bb0c9dc18de0e94aff411f203b147f2cb4bb6d` | one-shot KG opportunity detector |
+| `242efb044a232c8b941009c561e236e275b6193e` | detector regression tests |
+| `a6d52cc86977a705d358c9d10dc64fe0fa8e0b9f` | deterministic graph hash in replay tests |
+| `7e7710a141703806e9ab27ccbc6029c073f346de` | payload validator, init-on-start, dry-run safety |
+| `57c290ebf1bdbc9ef33fb6aa66465b4d2a730e28` | test generated opportunity payload shape |
 
 ## Фактическая область изменений
 
-- `lab/service/v2_ops.py`, `lab/cli/main.py`, `lab/tests/test_v2_ops.py`;
+- `lab/service/v2_ops.py`, `lab/cli/main.py`, `lab/tests/test_v2_ops.py`, `lab/formula_opportunity_detector.py`, `lab/tests/test_formula_opportunity_detector.py`;
 - `lab/schemas/v1/task.schema.json`, новые `formula-opportunity.schema.json` и `formula-context.schema.json`;
 - `lab/CHARTER.md`, `lab/MAIN.md`, три workcell ROLE.md;
 - `lab/CONTINUOUS-FORMALIZATION.md`;
@@ -27,8 +32,8 @@
 
 ## Границы готовности — не считать сделанным
 
-1. P0 event spine частично реализован: audit event пишется транзакционно при завершении Integration; cursor даёт at-least-once delivery и ordered ack. Отдельного detector consumer пока нет.
-2. P1 opportunity detector не реализован: schema и протокол есть, код, который читает события, дедуплицирует opportunity и готовит candidate artifact/proposal, ещё нужен.
+1. P0 event spine реализован на уровне transactional audit event + durable cursor + one-shot CLI; полноценный trusted sandbox/validator runner остаётся отдельным незакрытым контуром.
+2. P1 detector реализован как one-shot consumer: сравнение pinned KG diff, opportunities для formula/claim↔formula/open Gap, runtime candidate artifacts + receipts, at-least-once ack after durable output. Он ещё не публикует MATH tasks и не меняет KG.
 3. P2 trusted Lean runner не реализован. `FORMULAS-LEAN-V1-DESIGN.md` — **не зарегистрированный профиль**, не добавлять его в task validators, пока sandbox/runner/негативные fixtures не готовы.
 4. P3 Lean index не реализован.
 5. P4 schema и роль formula-context есть; генератор immutable snapshots, расчёт predictions/discrimination и обязательная проверка новых задач на уровне publisher/validator ещё не реализованы. Поле task schema намеренно optional для legacy compatibility.
@@ -50,7 +55,7 @@
 
 - JSON всех трёх schemas разобран повторно через JSON parser; это проверка синтаксиса JSON, не полноценная проверка JSON Schema implementation.
 - Добавлены tests для migration v7, integration event, replay-before-ack, wrong-hash/duplicate ack и formula_context legacy/new/invalid selection.
-- **Тесты не запускались:** Git clone в этой среде завершился DNS/network failure. JSON-файлы schemas синтаксически разобраны, но полноценный JSON Schema validator и Python unittest не запускались. Не заявлять, что unit suite или `run.sh all` зелёные.
+- **Тесты не запускались:** Git clone в этой среде завершился DNS/network failure. Новые detector tests закоммичены, но не исполнены. JSON-файлы schemas синтаксически разобраны, но полноценный JSON Schema validator и Python unittest не запускались. Не заявлять, что unit suite или `run.sh all` зелёные.
 - CI checks/workflow runs для ветки не появились: существующий `.github/workflows/gate.yml` запускает push gate только на `master` и `audit/**`, а текущая ветка имеет префикс `work/`. Это не означает, что gate прошёл.
 - На момент написания compare показывал ветку впереди master от указанной базы; перед интеграцией обязательно повторно получить актуальный master и сравнить ancestry/diff.
 
@@ -60,8 +65,12 @@
 2. Сверить все пять коммитов и файлы с уже появившимися изменениями. Особое внимание: `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
 3. Интегрировать на свежей отдельной ветке/worktree без force push/reset/clean и без потери новых коммитов master.
 4. Запустить `python3 -m unittest lab.tests.test_v2_ops -v`, затем соответствующие тесты Control Plane и полный `bash run.sh all`; устранить регрессии, повторить gates.
-5. Только после этого рассматривать P1 detector. P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
+5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
 6. Не создавать PR/merge автоматически от имени этой серии. Решение о включении в master остаётся у главного агента/владельца.
+
+## Запуск P1 detector (main only)
+
+Первый запуск: python3 lab/formula_opportunity_detector.py --register. Он начинает с текущего audit head. Обычный проход: python3 lab/formula_opportunity_detector.py --limit 20. Backfill исторических интеграций — только осознанно: --register --from-seq 0. Dry-run: python3 lab/formula_opportunity_detector.py --dry-run; он не регистрирует consumer, не пишет outputs и не подтверждает события.
 
 ## Где это помогает модели марфагенеза
 

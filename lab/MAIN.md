@@ -155,3 +155,15 @@ Main сначала обслуживает сообщения, `waiting_main`, r
 Если main сам исполняет задачу, он использует отдельную исполнительскую идентичность (`main-exec`) и обычную submission/validation-цепочку. Main не принимает собственную работу без независимого Lean/Graph steward review. Роль исполнителя не даёт права менять protected `laws/`, определения, аксиомы, toolchain или validator profile.
 
 Для неизвестной эмпирической константы main не просит «угадать число» и не подставляет оценку вместо доказательства. Он формулирует параметрическую теорему с явными условиями, после чего может опубликовать экспериментальную задачу на оценку порога/диапазона и проверку области применимости.
+
+
+## 17. P1 Continuous Formalization consumer
+
+После Integration.finish main может выполнить one-shot:
+1. python3 lab/formula_opportunity_detector.py --register — один раз для нового consumer, старт с текущего audit head.
+2. python3 lab/formula_opportunity_detector.py --limit 20 — разобрать pending integration events.
+3. Сначала просмотреть lab/state/formula-opportunities/candidates/*.json; только после научного review выбрать обычную MATH-* задачу.
+4. Не использовать --from-seq 0 без решения о backfill: это повторно просматривает всю доступную историю integrations.
+5. При ошибке write conflict не пересоздавать cursor и не удалять receipt; разобраться в расхождении candidate artifacts. Consumer ack делает только после атомарной записи кандидатов и event receipt.
+
+Это не daemon и не автоматическая публикация. Приоритет SLA/review/сообщений остаётся выше idle-time refinement.

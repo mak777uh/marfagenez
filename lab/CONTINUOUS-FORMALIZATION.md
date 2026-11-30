@@ -48,11 +48,15 @@ Event payload не исполняет команды и не создаёт за
 - тесты migration, replay, idempotent ack, wrong-hash и ordering.
 **Acceptance:** event существует только при успешно завершённой Integration; re-init не повторяет миграцию; потеря consumer после чтения приводит к replay, а не потере события.
 
-### P1 — контракт mathematical opportunity
-- `formula-opportunity/v1`: provenance trigger, graph snapshot, exact statement, variables/units, assumptions/domain, evidence relations, readiness blockers и независимые статусы;
-- детектор анализирует новые интегрированные графовые bundles: количественные связи, пороги, балансы, монотонность, стационарные режимы, cross-formula implications и контрпримеры;
-- detector формирует candidate artifact; main решает, публиковать ли `MATH-*`.
-**Acceptance:** одинаковый event+snapshot даёт тот же opportunity id/hash; неподтверждённые кандидаты не становятся formula/claim в каноническом KG автоматически.
+### P1 — detector mathematical opportunities (пилот реализован в ветке)
+
+- Контракт formula-opportunity/v1 и one-shot consumer lab/formula_opportunity_detector.py добавлены.
+- Consumer читает transactional integration.finish, сравнивает pinned head_before/head_after только если изменён kg/nodes.jsonl, и анализирует diff новых/изменённых node IDs.
+- Сейчас detector поднимает кандидатов по трём классам: новая/изменённая formula record; новый/изменённый claim с прямой ссылкой на formula; новый/изменённый открытый Gap с разрешаемыми endpoint/evidence references.
+- JSON candidates и event receipts атомарно сохраняются в игнорируемом runtime-каталоге lab/state/formula-opportunities/{candidates,events}/. Ack делается только после сохранения всех outputs. Доставка at-least-once; повторная обработка требует byte-identical artifacts.
+- При текущем KG, где нет Lean AST/symbol definition index, кандидат получает data_pending; это ожидаемый честный результат, не провал детектора. Он не меняет KG и не публикует MATH-задачу.
+- Main вручную запускает consumer: python3 lab/formula_opportunity_detector.py --register, затем python3 lab/formula_opportunity_detector.py; backfill только явной командой --register --from-seq 0.
+**Acceptance:** pinned graph diff, deterministic ID, idempotent writes/replay, schema-critical payload validation, no cursor ack after write conflict; tests покрывают Gap/formula/claim candidates, irrelevant events и no-ack on conflict. Полные tests/gates должны быть исполнены интегрирующим агентом.
 
 ### P2 — Lean trusted runner (блокирующий этап до включения автоматики)
 - отдельный registered profile `formulas-lean-v1` с pinned Lean/Mathlib, image digest и hashes trusted gate scripts;

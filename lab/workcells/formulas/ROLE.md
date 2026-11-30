@@ -62,3 +62,8 @@
 Статусы независимы: scientific/knowledge, formal (staged → compiles → proof_closed → axioms_reviewed → statement_reviewed → verified_in_model) и empirical (not_evaluated/supported/contested/refuted/bounded/inconclusive). `compiles` не равен `proof_closed`; `verified_in_model` не означает empirical support. Ошибка инструмента/компилятора — technical failure, не опровержение.
 
 Lean source сдаётся как bundle artifact. `laws/` остаётся PROTECTED; запрещено записывать туда напрямую. Изменения проверяются trusted runner на pinned canonical tree + ephemeral candidate overlay. Пока runner и профиль `formulas-lean-v1` не зарегистрированы и не воспроизводимы, Lean automation считается BLOCKED; не имитировать её `#check`-файлом.
+
+
+### Получение opportunities
+
+Main запускает lab/formula_opportunity_detector.py как one-shot consumer после регистрации event cursor. Candidate artifacts появляются только в lab/state/formula-opportunities/candidates/ (runtime, не канонический KG); receipts — в соседнем events/. Формульный steward рассматривает кандидаты, проверяет provenance/единицы/определения/предпосылки и, если есть точная постановка, просит main опубликовать обычную MATH-* задачу. Отсутствие полного AST/symbol definitions означает data_pending, а не ошибку и не разрешение додумать формулу.
