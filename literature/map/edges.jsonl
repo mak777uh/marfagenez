@@ -2134,3 +2134,43 @@
 {"from": "GAP16-35-0006", "to": "GAP16-28-0003", "type": "supports", "note": "nectar-foraging constancy trades off against pollen-foraging information"}
 {"from": "GAP16-35-0006", "to": "GAP16-20-0009", "type": "supports", "note": "foragers must weight morphology against uncorrelated pollen rewards"}
 {"from": "GAP16-35-0006", "to": "GAP16-34-0001", "type": "supports", "note": "specialized morphology changes the colour/reward landscape bees learn"}
+{"from": "GAP16-36-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "host-associated microbial communities convert diet, immunity and social/environmental history into host information strategies"}
+{"from": "GAP16-36-0001", "to": "GAP16-35-0004", "type": "supports", "note": "floral microbiome and host microbiomes share vector/filter/metabolite logic for microbial information"}
+{"from": "GAP16-36-0003", "to": "GAP16-35-0004", "type": "supports", "note": "floral microbiome and host microbiomes share vector/filter/metabolite logic for microbial information"}
+{"from": "GAP16-36-0004", "to": "GAP16-35-0004", "type": "supports", "note": "floral microbiome and host microbiomes share vector/filter/metabolite logic for microbial information"}
+{"from": "GAP16-36-0005", "to": "GAP16-35-0004", "type": "supports", "note": "floral microbiome and host microbiomes share vector/filter/metabolite logic for microbial information"}
+{"from": "GAP16-36-0006", "to": "GAP16-35-0004", "type": "supports", "note": "floral microbiome and host microbiomes share vector/filter/metabolite logic for microbial information"}
+{"from": "GAP16-36-0007", "to": "GAP16-35-0004", "type": "supports", "note": "floral microbiome and host microbiomes share vector/filter/metabolite logic for microbial information"}
+{"from": "GAP16-36-0001", "to": "GAP16-26-0001", "type": "supports", "note": "microbial metabolites can act as volatile/systemic information analogs of plant chemical cues"}
+{"from": "GAP16-36-0001", "to": "GAP16-20-0009", "type": "supports", "note": "immune sensing weights multiple metabolite cues through GPCR/AhR/FXR/TGR5"}
+{"from": "GAP16-36-0001", "to": "GAP16-28-0006", "type": "supports", "note": "metabolite sensing is signal detection under noisy microbial community variation"}
+{"from": "GAP16-36-0002", "to": "GAP16-28-0007", "type": "supports", "note": "milk/microbiome assembly integrates maternal, infant and microbial information across a developmental window"}
+{"from": "GAP16-36-0002", "to": "GAP16-11-0002", "type": "supports", "note": "persistent imprinting requires reliable cues; transient signaling is insufficient evidence"}
+{"from": "GAP16-36-0002", "to": "GAP16-20-0009", "type": "supports", "note": "milk components and microbial metabolites are weighted as parallel developmental cues"}
+{"from": "GAP16-36-0002", "to": "GAP16-32-0004", "type": "supports", "note": "milk acts as an engineered microbial habitat/niche constructor for the infant gut"}
+{"from": "GAP16-36-0003", "to": "GAP16-26-0001", "type": "supports", "note": "dietary and microbial chemical cues modulate skin outcomes like plant volatiles modulate neighbors"}
+{"from": "GAP16-36-0003", "to": "GAP16-28-0003", "type": "supports", "note": "disease context trades off constant microbial surveillance against opportunistic response"}
+{"from": "GAP16-36-0003", "to": "GAP16-20-0009", "type": "supports", "note": "probiotic/strain effects require weighting microbial identity against host and disease state"}
+{"from": "GAP16-36-0004", "to": "GAP16-20-0009", "type": "supports", "note": "skin outcomes require integrating diet, microbial community and metabolite evidence"}
+{"from": "GAP16-36-0004", "to": "GAP16-11-0005", "type": "supports", "note": "generalist versus specialist microbial metabolic capacity changes nutricosmetic response"}
+{"from": "GAP16-36-0004", "to": "GAP16-28-0006", "type": "supports", "note": "causal microbiome mediation is a detection problem with confounded endpoints"}
+{"from": "GAP16-36-0005", "to": "GAP16-34-0006", "type": "supports", "note": "gut-skin metabolite signaling parallels floral scent/nectar channels that can attract or repel"}
+{"from": "GAP16-36-0005", "to": "GAP16-28-0008", "type": "supports", "note": "pollutant/oxidative stress tests robustness of gut-skin information transfer"}
+{"from": "GAP16-36-0005", "to": "GAP16-32-0004", "type": "supports", "note": "IBD/AD show barrier organs as coupled engineered habitats"}
+{"from": "GAP16-36-0006", "to": "GAP16-31-0004", "type": "supports", "note": "microbial virulence signals and host mitochondrial responses form a threat-detection sequence"}
+{"from": "GAP16-36-0006", "to": "GAP16-28-0006", "type": "supports", "note": "strain-specific signaling means identical composition can yield different host responses"}
+{"from": "GAP16-36-0006", "to": "GAP16-20-0009", "type": "supports", "note": "vaginal host response integrates metabolite, virulence and mitochondrial cues"}
+{"from": "GAP16-36-0007", "to": "GAP16-34-0008", "type": "supports", "note": "CST/Lactobacillus dominance can be read as an honest state signal of vaginal health"}
+{"from": "GAP16-36-0007", "to": "GAP16-28-0007", "type": "supports", "note": "gut-vaginal communication combines personal signals with compartment network structure"}
+{"from": "GAP16-36-0007", "to": "GAP16-11-0002", "type": "supports", "note": "vaginal profiling as gut/systemic surrogate is only valid if cross-site cues are reliable"}
+{"from": "GAP16-36-0008", "to": "GAP16-34-0002", "type": "supports", "note": "bee gut-brain state, like pollinator constancy, is updated by recent microbial/social experience"}
+{"from": "GAP16-36-0008", "to": "GAP16-28-0002", "type": "supports", "note": "colony-level amplification is social information/eavesdropping on individual microbial state"}
+{"from": "GAP16-36-0008", "to": "GAP16-20-0009", "type": "supports", "note": "foraging/learning decisions weight microbial, nutritional and social cues"}
+{"from": "GAP16-36-0008", "to": "GAP16-32-0004", "type": "supports", "note": "hive/nest functions as an engineered microbial transmission habitat"}
