@@ -9,6 +9,7 @@ from pathlib import Path
 from lab.validators.lean_candidate_runner import (
     RunnerFailure,
     allowed_lean_path,
+    check_source_policy,
     module_source_path,
     parse_axioms,
     parse_name_status_z,
@@ -101,12 +102,21 @@ class TestLeanSourcePolicy(unittest.TestCase):
         self.assertIn("def harmless :=", cleaned)
         self.assertIn("set_option maxRecDepth", cleaned)
 
-    def test_code_level_forbidden_tokens_survive_scanning(self):
-        for token in ("by sorry", "by admit", "axiom newLaw : True",
-                      "set_option debug.skipKernelTC true",
-                      "unsafe theorem unsafeLaw : True := by trivial"):
-            with self.subTest(token=token):
-                self.assertIn(token.split()[0], strip_lean_non_code(token))
+    def test_code_level_forbidden_tokens_are_rejected(self):
+        for source in ("theorem t : True := by sorry",
+                       "theorem t : True := by admit",
+                       "axiom newLaw : True",
+                       "set_option debug.skipKernelTC true",
+                       "unsafe theorem unsafeLaw : True := by trivial"):
+            with self.subTest(source=source):
+                with self.assertRaises(RunnerFailure):
+                    check_source_policy(source, "laws/Medium/Test.lean")
+
+    def test_policy_ignores_forbidden_words_in_comments_and_strings(self):
+        check_source_policy(
+            '-- sorry\\n/- admit -/\\ndef message := "debug.skipKernelTC"',
+            "laws/Medium/Test.lean",
+        )
 
     def test_lean_path_allowlist(self):
         self.assertTrue(allowed_lean_path("laws/Medium/Model.lean"))
