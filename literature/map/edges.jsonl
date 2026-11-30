@@ -1862,3 +1862,29 @@
 {"from": "GAP16-30-0005", "to": "GAP16-30-0003", "type": "supports", "note": "recovery capacity is the latent property that impedance cycling tries to preserve"}
 {"from": "GAP16-30-0006", "to": "GAP16-30-0002", "type": "supports", "note": "latent profiles instantiate person-centered AL measurement beyond scalar sums"}
 {"from": "GAP16-30-0002", "to": "GAP16-30-0007", "type": "supports", "note": "AL-multimorbidity overlap is evidence that scalar AL needs conditional perturbation-response interpretation"}
+{"from": "GAP16-31-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "predator presence can increase movement/chemical signaling when it preserves communication under threat"}
+{"from": "GAP16-31-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "innate defensive choice integrates threat, reward and social hierarchy as an economic information strategy"}
+{"from": "GAP16-31-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "nocturnal flight calls are social navigation information that artificial light turns into collision risk"}
+{"from": "GAP16-31-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "predatory-sequence framework separates antipredator signals/defenses by information stage and context"}
+{"from": "GAP16-31-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "multimodal predator cues are gated so only chemoreception triggers costly defense"}
+{"from": "GAP16-31-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "escape is priced in aerobic scope/EPOC, making predation risk an energetic information constraint"}
+{"from": "GAP16-31-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "facultative flag waving advertises chemical defense only to predator-like cues"}
+{"from": "GAP16-31-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "playback shows predator identity, density, audience and experience tune reactive flight/vigilance"}
+{"from": "GAP16-31-0001", "to": "GAP16-28-0001", "type": "supports", "note": "audience/predator context changes signal conspicuousness like magpie alarm calling"}
+{"from": "GAP16-31-0001", "to": "GAP16-28-0006", "type": "supports", "note": "eavesdropping predators make signal detectability a signal-detection problem"}
+{"from": "GAP16-31-0001", "to": "GAP16-20-0009", "type": "supports", "note": "tail-flick/substrate-lick changes are weighting of motion vs chemical channels"}
+{"from": "GAP16-31-0002", "to": "GAP16-21-0006", "type": "supports", "note": "threat/reward decisions resemble sequential sampling under uncertainty"}
+{"from": "GAP16-31-0002", "to": "GAP16-21-0008", "type": "supports", "note": "arousal/vigilance and reward value tune escape vs approach trade-offs"}
+{"from": "GAP16-31-0002", "to": "GAP16-13-0004", "type": "supports", "note": "precision/vigilance determines whether defense is triggered"}
+{"from": "GAP16-31-0003", "to": "GAP16-29-0001", "type": "supports", "note": "flight calls are part of the migratory timing/navigation program"}
+{"from": "GAP16-31-0003", "to": "GAP16-28-0008", "type": "supports", "note": "artificial light is anthropogenic sensory pollution altering detection/collision"}
+{"from": "GAP16-31-0004", "to": "GAP16-28-0006", "type": "supports", "note": "predatory sequence formalizes when detection/deterrence/escape information matters"}
+{"from": "GAP16-31-0004", "to": "GAP16-28-0005", "type": "supports", "note": "public predation information can be contagious across species/context"}
+{"from": "GAP16-31-0005", "to": "GAP16-28-0006", "type": "supports", "note": "chemosensory gating is signal detection with modality-specific thresholds"}
+{"from": "GAP16-31-0005", "to": "GAP16-28-0003", "type": "supports", "note": "multimodal alertness vs costly defense mirrors vigilance/foraging trade-off"}
+{"from": "GAP16-31-0006", "to": "GAP16-24-0007", "type": "supports", "note": "escape EPOC is an energetic ledger cost of predation risk"}
+{"from": "GAP16-31-0006", "to": "GAP16-29-0007", "type": "supports", "note": "aerobic scope/refuelling parallels stopover energy carryover"}
+{"from": "GAP16-31-0007", "to": "GAP16-28-0006", "type": "supports", "note": "selective waving is an eavesdropping-aware deterrence signal"}
+{"from": "GAP16-31-0008", "to": "GAP16-28-0003", "type": "supports", "note": "baboons trade flight/vigilance against group size and risk like elk"}
+{"from": "GAP16-31-0005", "to": "GAP16-31-0001", "type": "supports", "note": "both show predator context can increase rather than decrease signaling/sampling"}
+{"from": "GAP16-31-0007", "to": "GAP16-31-0004", "type": "supports", "note": "facultative flag waving is a context-sequential defensive advertisement"}
