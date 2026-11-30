@@ -167,8 +167,8 @@
       "status": "reachable",
       "path": [
         "C-003",
-        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-        "DATA-aa3d045f0de690c5",
+        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+        "DATA-e5a539c66ffc14b4",
         "CODE-2086b76f911f8048"
       ],
       "degree": 9
@@ -396,8 +396,8 @@
       "status": "reachable",
       "path": [
         "F-022",
-        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-        "DATA-aa3d045f0de690c5",
+        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+        "DATA-e5a539c66ffc14b4",
         "CODE-2086b76f911f8048"
       ],
       "degree": 6
@@ -479,8 +479,8 @@
       "path": [
         "F-031",
         "F-022",
-        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-        "DATA-aa3d045f0de690c5",
+        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+        "DATA-e5a539c66ffc14b4",
         "CODE-2086b76f911f8048"
       ],
       "degree": 2

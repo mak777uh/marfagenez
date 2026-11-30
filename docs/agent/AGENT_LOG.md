@@ -12288,3 +12288,9 @@ missing.
 - Four non-legacy isolated nodes remain: `L-109`–`L-112`. Each is a hypothesis-level literature extraction with source/artifact metadata but no graph relations. No support edges were invented.
 - Reachability JSON now includes `new_isolated_ids` and `legacy_isolated_still_isolated_ids`. The Markdown renderer lists these IDs and explains why source-bearing isolates are `no-link`.
 - The report snapshot must be regenerated after every canonical KG rebuild; it is not a gate input or a source of scientific support.
+
+
+### A8 rebase correction — recompute rows from current master graph (2026-11-30)
+
+- Recomputed the complete row set, paths, degrees and statuses from current-master `kg/nodes.jsonl`, `kg/graph.json` and the frozen legacy-isolation file.
+- This replaces the first rebase attempt's reused row body; the final JSON and Markdown now come from the current-master graph contents, not just matching aggregate counts.
