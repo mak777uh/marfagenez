@@ -1376,3 +1376,17 @@
 {"from": "GAP16-11-0006", "to": "GAP16-10-0005", "type": "supports", "note": "continuous tolerance distribution parallels dormancy/activity-spectrum depth"}
 {"from": "GAP16-11-0007", "to": "GAP16-11-0002", "type": "supports", "note": "parental cues are transgenerational information that wanes as offspring gain own cues"}
 {"from": "GAP16-11-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "cue redundancy and parental-environment predictability determine whether TGP remains informative"}
+{"from": "GAP16-12-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "fluctuation timescale determines whether sensing, memory, noise, or dormancy is the favored information strategy"}
+{"from": "GAP16-12-0001", "to": "GAP16-11-0001", "type": "supports", "note": "timescale matching parallels cue reliability: fast reliable cues favor anticipation, fast noisy cues favor robustness"}
+{"from": "GAP16-12-0002", "to": "GAP16-11-0006", "type": "supports", "note": "amino-acid cue drives a regulated growth-viability split like toxin-tolerance heterogeneity"}
+{"from": "GAP16-12-0002", "to": "GAP16-09-0004", "type": "supports", "note": "quiescent subpopulation with lag is a growth-arrest memory state"}
+{"from": "GAP16-12-0003", "to": "GAP16-10-0005", "type": "supports", "note": "Mtb growth-arrest subpopulation is an instance of the microbial activity spectrum"}
+{"from": "GAP16-12-0003", "to": "GAP16-12-0002", "type": "supports", "note": "both allocate a reversible growth-arrest/quiescent fraction as bet-hedging against stress timing"}
+{"from": "GAP16-12-0004", "to": "GAP16-10-0006", "type": "supports", "note": "nutrient storage is a metabolic memory analogous to trehalose accumulation in dormancy"}
+{"from": "GAP16-12-0004", "to": "GAP16-12-0001", "type": "supports", "note": "memory timescale determines whether high-frequency fluctuations expand or constrain the thermal niche"}
+{"from": "GAP16-12-0005", "to": "GAP16-10-0001", "type": "supports", "note": "dry-year persistence is a community storage effect analogous to seed-bank storage"}
+{"from": "GAP16-12-0005", "to": "GAP16-12-0001", "type": "supports", "note": "community storage effect is population-scale memory of climate variability timescale"}
+{"from": "GAP16-12-0006", "to": "GAP16-10-0005", "type": "supports", "note": "dormancy potential and rapid turnover place soil bacteria on the activity spectrum"}
+{"from": "GAP16-12-0006", "to": "GAP16-12-0003", "type": "supports", "note": "repeated disturbance selects resistance/dormancy like growth-arrest antibiotic tolerance"}
+{"from": "GAP16-12-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "disturbance history acts as ecological memory that biases future response strategy"}
+{"from": "GAP16-12-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "phenotypic memory stored in nutrient quota links past thermal exposure to current performance"}
