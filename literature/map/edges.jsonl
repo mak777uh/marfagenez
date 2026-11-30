@@ -1940,3 +1940,29 @@
 {"from": "GAP17-05-0005", "to": "GAP17-05-0004", "type": "supports", "note": "Mg and glucose cases both show selectivity is species/pathway-defined"}
 {"from": "GAP17-05-0006", "to": "GAP17-05-0007", "type": "supports", "note": "K+ regulation and pore permeation are two scales of ion-selective boundary physics"}
 {"from": "GAP17-05-0008", "to": "GAP17-05-0001", "type": "supports", "note": "NPC mechanostat extends membrane identity into mechanically coupled nuclear boundary"}
+{"from": "GAP17-06-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "asymmetric protocell division makes boundary fission timing an inheritance/access problem"}
+{"from": "GAP17-06-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "chemical-energy membrane budding shows boundary division can precede protein machinery"}
+{"from": "GAP17-06-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "DEX-droplet artificial cells define boundary by phase separation and exchange rather than bilayer"}
+{"from": "GAP17-06-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "protoplast reproduction shows boundary inheritance can be physicochemical/environmental"}
+{"from": "GAP17-06-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "RanGAP1-driven NE reassembly rebuilds selective nuclear boundary after mitosis"}
+{"from": "GAP17-06-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "ESCRT-independent NE sealing reveals redundant boundary repair pathways"}
+{"from": "GAP17-06-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "NE rupture/reseal couples mechanical force and lipid composition to boundary integrity"}
+{"from": "GAP17-06-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "autophagosome biogenesis nucleates a new boundary from distributed donor membranes"}
+{"from": "GAP17-06-0001", "to": "GAP17-04-0004", "type": "supports", "note": "protocell growth-division models formalize boundary fission coupled to replication"}
+{"from": "GAP17-06-0001", "to": "GAP17-02-0005", "type": "supports", "note": "compartmentalization stabilizes early genetic systems during division"}
+{"from": "GAP17-06-0002", "to": "GAP17-03-0004", "type": "supports", "note": "membrane budding is a tunable protocell boundary interface"}
+{"from": "GAP17-06-0002", "to": "GAP16-24-0001", "type": "supports", "note": "fuel-controlled division is homeostatic coupling of chemical drive to boundary growth"}
+{"from": "GAP17-06-0003", "to": "GAP17-04-0006", "type": "supports", "note": "coacervate/LLPS droplets are programmable membrane-free compartments"}
+{"from": "GAP17-06-0003", "to": "GAP17-04-0001", "type": "supports", "note": "self-propagating chemical assemblages are selected for boundary identity"}
+{"from": "GAP17-06-0004", "to": "GAP17-02-0006", "type": "supports", "note": "compartmented reproduction confines parasites and maintains gradients"}
+{"from": "GAP17-06-0004", "to": "GAP17-03-0002", "type": "supports", "note": "permeability pressure can drive membrane takeover in protocell reproduction"}
+{"from": "GAP17-06-0005", "to": "GAP17-05-0001", "type": "supports", "note": "NE reassembly restores membrane thermodynamic identity barrier"}
+{"from": "GAP17-06-0005", "to": "GAP17-03-0001", "type": "supports", "note": "nuclear envelope is a compartment boundary sustained by niche-like ER/lamina coupling"}
+{"from": "GAP17-06-0006", "to": "GAP17-05-0008", "type": "supports", "note": "NE sealing parallels NPC gating as mechanically regulated boundary access"}
+{"from": "GAP17-06-0007", "to": "GAP17-05-0001", "type": "supports", "note": "rupture/reseal shows boundary identity depends on mechanics plus lipid state"}
+{"from": "GAP17-06-0007", "to": "GAP16-30-0007", "type": "supports", "note": "NE integrity is conditional regulatory capacity, not fixed property"}
+{"from": "GAP17-06-0008", "to": "GAP17-03-0001", "type": "supports", "note": "autophagosome is a de novo compartment boundary built from donor membranes"}
+{"from": "GAP17-06-0002", "to": "GAP17-06-0001", "type": "supports", "note": "chemical budding realizes the fission timing problem in protocell models"}
+{"from": "GAP17-06-0003", "to": "GAP17-06-0004", "type": "supports", "note": "artificial self-growth and protoplast reproduction are two boundary inheritance modes"}
+{"from": "GAP17-06-0005", "to": "GAP17-06-0006", "type": "supports", "note": "NE reassembly and sealing are coupled phases of boundary reconstruction"}
+{"from": "GAP17-06-0007", "to": "GAP17-06-0008", "type": "supports", "note": "NE rupture repair and autophagosome biogenesis both rebuild boundaries under stress"}
