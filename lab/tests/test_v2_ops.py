@@ -97,7 +97,7 @@ class Base(unittest.TestCase):
 
 class TestSchemaMigration(Base):
     def test_user_version_and_idempotent_init(self):
-        self.assertEqual(self.cp.user_version(), 6)
+        self.assertEqual(self.cp.user_version(), 7)
         tables = {r[0] for r in self.db().execute(
             "SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertIn("proposals", tables)
@@ -107,11 +107,12 @@ class TestSchemaMigration(Base):
         self.assertIn("validations", tables)
         self.assertIn("decisions", tables)
         self.assertIn("integrations", tables)
+        self.assertIn("event_cursors", tables)
         # Repeated init must not rewind schema version or replay migrations.
         before = self.db().execute(
             "SELECT COUNT(*) FROM audit_events WHERE action='schema.migrate'"
         ).fetchone()[0]
-        self.assertEqual(before, 5)
+        self.assertEqual(before, 6)
         self.cp.init()
         self.assertEqual(self.cp.user_version(), 6)
         after = self.db().execute(
@@ -601,9 +602,28 @@ class TestValidationDecisionIntegration(Base):
             self.cp.finish_integration(
                 integration_id, head_after, ["docs/FINDING.md"])
 
+        self.cp.register_event_consumer("formula-opportunity-detector", from_seq=0)
         finished = self.cp.finish_integration(
             integration_id, head_after, ["results/evidence.ndjson"])
         self.assertEqual(finished["status"], "integrated")
+        batch = self.cp.read_domain_events("formula-opportunity-detector")
+        self.assertEqual(len(batch["events"]), 1)
+        event = batch["events"][0]
+        self.assertEqual(event["action"], "integration.finish")
+        self.assertEqual(event["details"]["task_id"], "KG-2026-0804")
+        self.assertEqual(event["details"]["department"], "knowledge")
+        self.assertEqual(event["details"]["bundle_sha256"], submission["bundle_sha256"])
+        with self.assertRaises(Conflict):
+            self.cp.acknowledge_domain_event(
+                "formula-opportunity-detector", event["seq"], "0" * 64)
+        ack = self.cp.acknowledge_domain_event(
+            "formula-opportunity-detector", event["seq"], event["event_hash"])
+        self.assertEqual(ack["status"], "acked")
+        duplicate_ack = self.cp.acknowledge_domain_event(
+            "formula-opportunity-detector", event["seq"], event["event_hash"])
+        self.assertEqual(duplicate_ack["status"], "duplicate")
+        self.assertEqual(
+            self.cp.read_domain_events("formula-opportunity-detector")["events"], [])
         self.assertEqual(
             self.cp.finish_integration(
                 integration_id, head_after, ["results/evidence.ndjson"]

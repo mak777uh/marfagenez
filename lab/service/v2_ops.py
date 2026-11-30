@@ -272,6 +272,32 @@ class V2OpsMixin:
                 self._safe_rollback(c)
                 raise
 
+        v = c.execute("PRAGMA user_version").fetchone()[0]
+        if v < 7:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                c.execute(
+                    "CREATE TABLE IF NOT EXISTS event_cursors ("
+                    "consumer_id TEXT PRIMARY KEY, "
+                    "last_seq INTEGER NOT NULL CHECK (last_seq >= 0), "
+                    "updated_at TEXT NOT NULL)"
+                )
+                c.execute(
+                    "CREATE INDEX IF NOT EXISTS ix_audit_events_action_seq "
+                    "ON audit_events(action,seq)"
+                )
+                c.execute("PRAGMA user_version=7")
+                self._audit(
+                    c, "schema", "schema.migrate", "db", str(self.db_path),
+                    {"from": 6, "to": 7,
+                     "tables": ["event_cursors"],
+                     "event_source": "audit_events.integration.finish"},
+                )
+                c.execute("COMMIT")
+            except Exception:
+                self._safe_rollback(c)
+                raise
+
     @staticmethod
     def _validate_relative_projection_path(value: Any) -> str:
         if (not isinstance(value, str) or not value or value.startswith("/")
@@ -289,6 +315,153 @@ class V2OpsMixin:
             self._audit(c, "schema", "schema.migrate", "db", str(self.db_path),
                         {"from": from_v, "to": to_v})
             c.execute("COMMIT")
+        except Exception:
+            self._safe_rollback(c)
+            raise
+
+    # ---------------------------------------------- transactional event stream
+    @staticmethod
+    def _validate_event_consumer(consumer_id: Any) -> str:
+        if (not isinstance(consumer_id, str)
+                or not re.fullmatch(r"[a-z][a-z0-9._-]{0,63}", consumer_id)):
+            raise BadRequest("consumer_id должен быть lowercase id длиной 1..64")
+        return consumer_id
+
+    def register_event_consumer(self, consumer_id: str,
+                                from_seq: int | None = None,
+                                actor: str = "main") -> dict:
+        """Register a durable consumer; by default start at the current audit head.
+
+        Historical replay is explicit (from_seq=0). Re-registering never resets
+        an existing cursor, so deployment cannot silently replay old integrations.
+        """
+        if actor != "main":
+            raise BadRequest("регистрировать event consumer может только main")
+        consumer_id = self._validate_event_consumer(consumer_id)
+        if from_seq is not None and (
+                not isinstance(from_seq, int) or isinstance(from_seq, bool) or from_seq < 0):
+            raise BadRequest("from_seq должен быть неотрицательным integer")
+        c = self.connect()
+        now_iso, _ = self._now()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            existing = c.execute(
+                "SELECT last_seq FROM event_cursors WHERE consumer_id=?",
+                (consumer_id,),
+            ).fetchone()
+            if existing:
+                c.execute("COMMIT")
+                return {"status": "duplicate", "consumer_id": consumer_id,
+                        "last_seq": existing["last_seq"]}
+            head = c.execute(
+                "SELECT COALESCE(MAX(seq),0) FROM audit_events"
+            ).fetchone()[0]
+            initial = head if from_seq is None else from_seq
+            if initial > head:
+                raise BadRequest("from_seq не может быть впереди текущего audit head")
+            c.execute(
+                "INSERT INTO event_cursors(consumer_id,last_seq,updated_at) VALUES (?,?,?)",
+                (consumer_id, initial, now_iso),
+            )
+            self._audit(
+                c, actor, "event.consumer.register", "event_consumer", consumer_id,
+                {"last_seq": initial, "replay_history": from_seq == 0},
+            )
+            c.execute("COMMIT")
+            return {"status": "registered", "consumer_id": consumer_id,
+                    "last_seq": initial}
+        except Exception:
+            self._safe_rollback(c)
+            raise
+
+    def read_domain_events(self, consumer_id: str, limit: int = 20) -> dict:
+        """Read pending integration events without advancing the cursor.
+
+        Consumers must process an event idempotently, then acknowledge it. A
+        crash before acknowledgement intentionally causes a replay.
+        """
+        consumer_id = self._validate_event_consumer(consumer_id)
+        if (not isinstance(limit, int) or isinstance(limit, bool)
+                or limit < 1 or limit > 100):
+            raise BadRequest("limit должен быть integer в диапазоне 1..100")
+        c = self.connect()
+        cursor = c.execute(
+            "SELECT last_seq FROM event_cursors WHERE consumer_id=?",
+            (consumer_id,),
+        ).fetchone()
+        if cursor is None:
+            raise NotFound(f"event consumer не зарегистрирован: {consumer_id}")
+        rows = c.execute(
+            "SELECT seq,actor,action,entity,entity_id,event_hash,created_at,details_json "
+            "FROM audit_events WHERE seq>? AND action='integration.finish' "
+            "ORDER BY seq LIMIT ?",
+            (cursor["last_seq"], limit),
+        ).fetchall()
+        events = []
+        for row in rows:
+            try:
+                details = json.loads(row["details_json"])
+            except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise BadRequest(f"event {row['seq']} содержит некорректный JSON") from exc
+            events.append({
+                "seq": row["seq"], "actor": row["actor"], "action": row["action"],
+                "entity": row["entity"], "entity_id": row["entity_id"],
+                "event_hash": row["event_hash"], "created_at": row["created_at"],
+                "details": details,
+            })
+        return {"consumer_id": consumer_id, "last_seq": cursor["last_seq"],
+                "events": events}
+
+    def acknowledge_domain_event(self, consumer_id: str, seq: int,
+                                 event_hash: str) -> dict:
+        """Advance one cursor over exactly the next integration event (CAS)."""
+        consumer_id = self._validate_event_consumer(consumer_id)
+        if not isinstance(seq, int) or isinstance(seq, bool) or seq < 1:
+            raise BadRequest("seq должен быть положительным integer")
+        if not isinstance(event_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", event_hash):
+            raise BadRequest("event_hash должен быть lowercase SHA-256")
+        c = self.connect()
+        now_iso, _ = self._now()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            cursor = c.execute(
+                "SELECT last_seq FROM event_cursors WHERE consumer_id=?",
+                (consumer_id,),
+            ).fetchone()
+            if cursor is None:
+                raise NotFound(f"event consumer не зарегистрирован: {consumer_id}")
+            current = cursor["last_seq"]
+            if seq <= current:
+                previous = c.execute(
+                    "SELECT event_hash FROM audit_events "
+                    "WHERE seq=? AND action='integration.finish'", (seq,)
+                ).fetchone()
+                if previous and previous["event_hash"] == event_hash:
+                    c.execute("COMMIT")
+                    return {"status": "duplicate", "consumer_id": consumer_id,
+                            "last_seq": current}
+                raise Conflict("event уже пройден курсором с другим hash")
+            next_event = c.execute(
+                "SELECT seq,event_hash FROM audit_events "
+                "WHERE seq>? AND action='integration.finish' ORDER BY seq LIMIT 1",
+                (current,),
+            ).fetchone()
+            if (next_event is None or next_event["seq"] != seq
+                    or next_event["event_hash"] != event_hash):
+                raise Conflict("ack должен указывать на следующее непройденное событие")
+            c.execute(
+                "UPDATE event_cursors SET last_seq=?,updated_at=? "
+                "WHERE consumer_id=? AND last_seq=?",
+                (seq, now_iso, consumer_id, current),
+            )
+            if c.execute("SELECT changes()").fetchone()[0] != 1:
+                raise Conflict("event cursor изменён конкурентным consumer")
+            self._audit(
+                c, "event-consumer", "event.consumer.ack", "event",
+                str(seq), {"consumer_id": consumer_id, "event_hash": event_hash},
+            )
+            c.execute("COMMIT")
+            return {"status": "acked", "consumer_id": consumer_id, "last_seq": seq}
         except Exception:
             self._safe_rollback(c)
             raise
@@ -872,8 +1045,8 @@ class V2OpsMixin:
         c.execute("BEGIN IMMEDIATE")
         try:
             row = c.execute(
-                "SELECT i.*,s.task_id,s.task_version,t.current_version,"
-                "t.status AS task_status,tv.payload_json "
+                "SELECT i.*,s.task_id,s.task_version,s.bundle_sha256,"
+                "t.current_version,t.department,t.status AS task_status,tv.payload_json "
                 "FROM integrations i JOIN submissions s ON s.id=i.submission_id "
                 "JOIN tasks t ON t.id=s.task_id "
                 "JOIN task_versions tv ON tv.task_id=s.task_id AND tv.version=s.task_version "
@@ -920,8 +1093,11 @@ class V2OpsMixin:
             )
             self._audit(
                 c, actor, "integration.finish", "integration", integration_id,
-                {"submission_id": row["submission_id"], "head_before": row["head_before"],
-                 "head_after": head_after, "changed_files": changed_files},
+                {"submission_id": row["submission_id"], "task_id": row["task_id"],
+                 "task_version": row["task_version"], "department": row["department"],
+                 "bundle_sha256": row["bundle_sha256"],
+                 "head_before": row["head_before"], "head_after": head_after,
+                 "changed_files": changed_files},
             )
             c.execute("COMMIT")
             return {"status": "integrated", "integration_id": integration_id}
