@@ -12256,6 +12256,63 @@ missing.
   Предыдущий коммит ветки: `f3390bef`.
 
 
+## 2026-11-30 — audit rebased changes A1/A2
+
+- Applied to the current master line after it advanced to `a5d81f55`.
+- `core/src/organ.rs`: keep negative energy negative through a repair request; add checked `Part::checked_new` and two regression tests.
+- `docs/QUESTIONS.md`: record the unresolved Chain/Division negative-energy semantics as Q-029; mark Q-027 answered consistently with the existing external-answer table.
+- No change to `master`; these edits are isolated on `audit/audit-merge-2026-11-30-rebased`.
+
+
+## 2026-11-30 — audit rebased changes A3/A4
+
+- Rebased onto current mainline `a5d81f55`; the mainline's revised `Learning.lean` already removed the three direct assumption-restatement placeholders, so no Learning source rewrite is carried forward.
+- Added strict Lean FFI selection: dev stubs remain available for ordinary builds; `MARFA_LEAN_STRICT=1` makes any fallback fatal. Cargo now reruns build.rs when `MARFA_LEAN_STRICT`, `PATH` or `HOME` changes.
+- Constructor source read/write and both GCC compilation outcomes fail closed. Added injected second-GCC-failure probe.
+- Added a narrow identity-alias detector with an automatic parser self-test; its historical allowlist is empty on current master.
+- Wired the strict environment into the FFI workflow, Rust test/build commands, and feature-enabled test-selection probe.
+- Added both new checks to `PROTOCOL.md`. Two added Organ tests move the documented Rust count from 481 to 483.
+
+
+## 2026-11-30 — audit rebased changes A5/A6
+
+- Closure-world candidate C is described as a linear capacity ODE with stationary level `C*=C0/(1+tau*gamma*D)`; the gamma threshold is the crossing of exogenous Cmin, not an established bifurcation.
+- Q-027 is marked answered in its own entry, matching the existing answer table ("parameter pole, not a bifurcation"); Q-029 remains open.
+- EXP-4106 prose is constrained to the wear-erase/R model: P3 early contrast +25.8333 [14.4146,45.1687], directional p=0.00049975; P2 late contrast -3 [−4.08333,15.8396], Holm p=0.145927, with equivalence explicitly not established.
+- Experiment values and source artifacts were not modified.
+
+
+## 2026-11-30 — audit rebased changes A8/A9
+
+- Recomputed `kg/reachability-report.json` from current master `a5d81f55`: 1,206 nodes, 915 edges, 163 conclusion nodes; status counts: 6 reachable, 133 no-link, 11 no-source, 13 legacy isolated.
+- Four non-legacy isolated nodes remain: `L-109`–`L-112`. Each is a hypothesis-level literature extraction with source/artifact metadata but no graph relations. No support edges were invented.
+- Reachability JSON now includes `new_isolated_ids` and `legacy_isolated_still_isolated_ids`. The Markdown renderer lists these IDs and explains why source-bearing isolates are `no-link`.
+- The report snapshot must be regenerated after every canonical KG rebuild; it is not a gate input or a source of scientific support.
+
+
+### A8 rebase correction — recompute rows from current master graph (2026-11-30)
+
+- Recomputed the complete row set, paths, degrees and statuses from current-master `kg/nodes.jsonl`, `kg/graph.json` and the frozen legacy-isolation file.
+- This replaces the first rebase attempt's reused row body; the final JSON and Markdown now come from the current-master graph contents, not just matching aggregate counts.
+
+
+## 2026-11-30 — handoff report committed
+
+- Detailed integration report: `docs/agent/AUDIT-MERGE-REPORT-2026-11-30.md`.
+- Report records the exact rebased base/HEAD, five implementation commits, KG snapshot values, CI state, unresolved questions and required verification commands.
+- The candidate remains isolated; no PR or master merge was created.
+
+
+### Handoff report wording correction (2026-11-30)
+
+- Clarified that the five implementation commits are followed by separate report/log documentation commits; removed a branch-ahead count that would become stale when the report itself is committed.
+
+
 - **lit-186:** GAP-LIT-0002 batch — 8 атомов, карта 1599 -> 1607 ячеек на момент нашего приёма, +23 ребра (итоговый контракт: 1607 ячеек, 1585 рёбер). Тема: наследуемость и изменение параметра границы между поколениями — boundary/access rule как evolving parameter, а не только precursor: compositional selection мембран, tentative vesicle heritability, selection response с потерей heritability, borate-bridged protolipid chemistry, permeability/genome stability, gradient-driven transport, nutrient-flow regulation и compartment selection для RNA replication. Восемь полнотекстовых источников: (1) doi 10.1039/d5sc04710b — freeze/thaw compositional selection: phospholipid vesicle growth depends on lipid composition; more unsaturated acyl chains grow/fuse/mix better; selection on membrane lipid composition co-enriches encapsulated DNA even when selectively neutral (1 атом); (2) doi 10.3390/life14030284 — recursive-seeding DA:DN vesicles: Nile Red I640 parent-offspring correlation/autocorrelation only with Triton+EPS; tentative non-genetic heritability/history dependence without chemical-composition change (1 атом); (3) doi 10.1021/acs.langmuir.6c00275 — vesicle turbidity selection: FR protocol gives inheritance-like transmission of post-resuspension properties, selected lineages lose heritability, UU/FU responses mostly carryover (1 атом); (4) doi 10.3390/life16050714 — borate-bridged protolipids: ether-linked anchors + pH/ionic-strength-responsive borate–diol headgroups tune micelles/films/lamellar vesicles and permeability (1 атом); (5) doi 10.1098/rspb.2022.2327 — protocell encapsulation stabilizes genomes: mitigates inter-gene conflict, reduces parasitic genes, selection favors less permeable membranes limiting HGT/metabolic-gene loss (1 атом); (6) doi 10.1016/j.csbj.2021.04.030 — cellularity/compartments: boundary limits diffusion, maintains gradients for transport/metabolism, permeability first admits nutrients then decreases coevolving with transport (1 атом); (7) doi 10.1098/rsos.230623 — Directionality theory: protocell = membrane-delimited compartment + informational polymer; RNA-world stability contingent on regulating nutrient flow across permeability barriers (1 атом); (8) doi 10.3390/life16101633 — RNA-world case: primer extension inside lipid vesicles uses externally supplied activated nucleotides; compartment selection favors polymerases over parasites and extends error threshold vs spatial clustering (1 атом). DOI проверены при ingest `DOI проверено 8 из 8` после `LITSEARCH_CURL=/usr/bin/curl` (без repair); quotes verbatim full_text_examined (0 missing); GAP-LIT-0002 получает inheritance/changing-boundary ветвь: граница наследуема/изменяема через compositional selection, heritability loss under selection, pH-responsive protolipid chemistry и permeability coevolution.
 
   Предыдущий коммит ветки: `a5d81f55`.
+
+
+- **861dh:** merge audit/audit-merge-2026-11-30-rebased внешнего агента (7 коммитов, база a5d81f55) + 3 CI-фикса main. Organ: Part::step не зануляет отрицательный энергобаланс ремонтом (сохраняется последующая проверка смерти); Part::checked_new(q, decay, cost) с проверками 0<q<=1, 0<=decay<1, cost>=0; +2 регрессионных теста, счётчик Rust-тестов 481->483 (PROTOCOL/NOT-CLAIMED/README/docs). Lean FFI: fail-closed при MARFA_LEAN_STRICT=1 (ошибки чтения/записи FFI.c и повторной GCC-компиляции прерывают сборку), rerun-if-changed на MARFA_LEAN_STRICT/PATH/HOME, проба провала второго GCC (lean_build_constructor_fail_closed.sh). Детектор identity-alias доказательств (checks/lean_tautology.py с selftest, allowlist пуст на текущем master). KG reachability пересчитан по текущему графу: 1206 узлов, 915 рёбер, 163 узла-вывода, 6 достижимых, 133 no-link, 11 no-source, 13 legacy isolated; L-109..L-112 изолированы без фиктивных связей. EXP-4106/closure-world формулировки сужены (candidate C — линейная ODE, gamma-порог = пересечение Cmin, не бифуркация; контрасты P3 +25.8333 [14.4146,45.1687] p=0.00049975, P2 -3 [-4.08333,15.8396] Holm p=0.145927, эквивалентность не установлена), экспериментальные артефакты не тронуты. Q-029 открыт (семантика смерти отрицательной энергии в Chain/Division), Q-027 закрыт согласованно. CI-фиксы main по красному hosted-прогону ветки 46372825497 (разделы lean+exp): (1) проба конструктора копирует laws/lean-toolchain в tmp (elan-шим без default toolchain в hosted не резолвится, build.rs зовёт lean из ../laws/Legacy); (2) lean_tautology скипает laws/.lake (фолспозитив MathlibTest/TacticCheckInstancesReassoc.lean); (3) kg_reach-тест сравнивает whitespace-нормализованно (рендер хард-врапит фразу).
+
+  Предыдущий коммит ветки: `80cde455`.

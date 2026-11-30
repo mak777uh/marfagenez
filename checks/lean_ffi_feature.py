@@ -6,6 +6,7 @@ The Lean-backed tests are executed separately after the Lean toolchain is built.
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -14,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "core"
 FFI_PREFIX = "bridge::tests::"
+BUILD_RS = CORE / "build.rs"
 
 
 def list_tests(features: bool) -> tuple[int, str]:
@@ -27,8 +29,12 @@ def list_tests(features: bool) -> tuple[int, str]:
     if features:
         command += ["--features", "lean-ffi"]
     command += ["--", "--list"]
+    env = os.environ.copy()
+    if features:
+        # The real FFI target is a gate: a stub must not satisfy it.
+        env["MARFA_LEAN_STRICT"] = "1"
     result = subprocess.run(
-        command, cwd=CORE, text=True, stdout=subprocess.PIPE,
+        command, cwd=CORE, env=env, text=True, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT, check=False,
     )
     return result.returncode, result.stdout
@@ -43,6 +49,13 @@ def names(output: str) -> set[str]:
 
 
 def main() -> int:
+    build_script = BUILD_RS.read_text(encoding="utf-8")
+    for watched in ("MARFA_LEAN_STRICT", "PATH", "HOME"):
+        marker = f"cargo:rerun-if-env-changed={watched}"
+        if marker not in build_script:
+            print(f"FAIL: build.rs does not watch {watched}; cached stub selection may survive an environment change")
+            return 1
+
     code, output = list_tests(features=False)
     if code:
         print("FAIL: no-default-features targets did not compile/list")
