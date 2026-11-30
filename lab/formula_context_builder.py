@@ -95,4 +95,75 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
 
     formulas_in = input_doc["formulas"]
     if not isinstance(formulas_in, list):
-        raise CFError("formulas 
+        raise CFError("formulas must be a list")
+    if selection == "none_applicable" and formulas_in:
+        raise CFError("none_applicable requires an empty formulas list")
+    if selection == "used" and not formulas_in:
+        raise CFError("used requires at least one explicitly selected formula")
+    if selection == "considered_but_excluded" and not formulas_in:
+        raise CFError("considered_but_excluded requires the excluded formulas to be listed")
+
+    normalized_formulas: list[dict[str, Any]] = []
+    formula_ids_seen: set[str] = set()
+    predictions_by_formula: dict[str, dict[str, dict[str, Any]]] = {}
+    for i, item in enumerate(formulas_in):
+        if not isinstance(item, dict):
+            raise CFError(f"formulas[{i}] must be an object")
+        formula_id = clean_text(item.get("formula_id"), f"formulas[{i}].formula_id")
+        if formula_id in formula_ids_seen:
+            raise CFError(f"duplicate formula id {formula_id}")
+        formula_ids_seen.add(formula_id)
+        source_formula = formula_by_id.get(formula_id)
+        if source_formula is None:
+            raise CFError(f"formula is absent from pinned graph/index: {formula_id}")
+        statement = source_formula.get("statement")
+        if not isinstance(statement, str) or not statement.strip():
+            raise CFError(f"{formula_id} has no exact statement in pinned graph; it cannot enter a used context")
+        disposition = item.get("disposition")
+        expected_disposition = "used" if selection == "used" else "considered_but_excluded"
+        if disposition != expected_disposition:
+            raise CFError(f"{formula_id}: disposition must be {expected_disposition}")
+        if (not isinstance(item.get("knowledge_status"), str) or item.get("knowledge_status") not in KNOWLEDGE
+                or not isinstance(item.get("formal_status"), str) or item.get("formal_status") not in FORMAL
+                or not isinstance(item.get("empirical_status"), str) or item.get("empirical_status") not in EMPIRICAL):
+            raise CFError(f"{formula_id}: knowledge/formal/empirical statuses must be explicit and from their independent enums")
+        declarations = item.get("lean_declarations", [])
+        if not isinstance(declarations, list) or any(not isinstance(x, str) or x not in linked_declarations.get(formula_id, set()) for x in declarations):
+            raise CFError(f"{formula_id}: lean_declarations must be explicit steward-reviewed links in the pinned P3 manifest")
+        units = item.get("units", [])
+        ranges = item.get("parameter_ranges", [])
+        preconditions = item.get("preconditions", [])
+        if not isinstance(units, list) or any(not isinstance(x, str) or not x.strip() for x in units):
+            raise CFError(f"{formula_id}.units must be a list of explicit unit strings (use 'dimensionless' where appropriate)")
+        if not isinstance(ranges, list) or any(not isinstance(x, str) or not x.strip() for x in ranges):
+            raise CFError(f"{formula_id}.parameter_ranges must be a list of explicit ranges")
+        if not isinstance(preconditions, list) or any(not isinstance(x, str) or not x.strip() for x in preconditions):
+            raise CFError(f"{formula_id}.preconditions must be a list of explicit assumptions")
+        variables = item.get("variables", [])
+        if disposition == "used":
+            if not isinstance(variables, list) or not variables:
+                raise CFError(f"{formula_id}: used formula requires typed variable definitions")
+            variable_symbols: set[str] = set()
+            variable_units: set[str] = set()
+            for j, variable in enumerate(variables):
+                if not isinstance(variable, dict):
+                    raise CFError(f"{formula_id}.variables[{j}] must be an object")
+                symbol = clean_text(variable.get("symbol"), f"{formula_id}.variables[{j}].symbol")
+                clean_text(variable.get("definition"), f"{formula_id}.variables[{j}].definition")
+                unit = clean_text(variable.get("unit"), f"{formula_id}.variables[{j}].unit")
+                if symbol in variable_symbols:
+                    raise CFError(f"{formula_id}: duplicate variable symbol {symbol}")
+                variable_symbols.add(symbol)
+                variable_units.add(unit)
+            if not variable_units.issubset(set(units)):
+                raise CFError(f"{formula_id}: units list must include every variable unit")
+            if not preconditions:
+                raise CFError(f"{formula_id}: preconditions must state assumptions or explicitly say there are none")
+        else:
+            clean_text(item.get("exclusion_reason"), f"{formula_id}.exclusion_reason")
+        predictions = item.get("predictions", [])
+        normalized_predictions = []
+        pred_map: dict[str, dict[str, Any]] = {}
+        if disposition == "used":
+            if not isinstance(predictions, list) or len(predictions) != len(arm_map):
+                raise CFError(f"{formula_id}: exactly one pr
