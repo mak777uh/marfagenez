@@ -1390,3 +1390,21 @@
 {"from": "GAP16-12-0006", "to": "GAP16-12-0003", "type": "supports", "note": "repeated disturbance selects resistance/dormancy like growth-arrest antibiotic tolerance"}
 {"from": "GAP16-12-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "disturbance history acts as ecological memory that biases future response strategy"}
 {"from": "GAP16-12-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "phenotypic memory stored in nutrient quota links past thermal exposure to current performance"}
+{"from": "GAP16-13-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "prediction-error minimization adds a thermodynamic/free-energy branch: environmental lethality selects somatic Markov blankets as a surprise-reducing information strategy"}
+{"from": "GAP16-13-0001", "to": "GAP16-12-0003", "type": "supports", "note": "somatic-like growth arrest/buffering parallels Mtb growth-arrested bet-hedging against stress timing"}
+{"from": "GAP16-13-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "collective surprise minimization extends environment->information-strategy mapping to groups via distributed generative models"}
+{"from": "GAP16-13-0002", "to": "GAP16-13-0001", "type": "supports", "note": "group-level surprise minimization is the distributed analogue of a somatic Markov blanket buffering environmental uncertainty"}
+{"from": "GAP16-13-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "selectionist account derives information seeking from Fisher information about fitness consequences, grounding 'seek information' in selection"}
+{"from": "GAP16-13-0003", "to": "GAP16-11-0001", "type": "supports", "note": "maximizing information about reinforcement parallels cue reliability: reliable cues raise Fisher information about outcomes"}
+{"from": "GAP16-13-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "Precision Coefficient formalizes coherence-resource cost balance, an explicit price term for information-processing architecture"}
+{"from": "GAP16-13-0004", "to": "GAP16-13-0003", "type": "supports", "note": "precision/coherence tradeoff parallels Fisher-information maximization under resource constraints"}
+{"from": "GAP16-13-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "developmental generative inference maps organism-environment histories to cues, precision, habit, and action selection"}
+{"from": "GAP16-13-0005", "to": "GAP16-09-0004", "type": "supports", "note": "prior interactions sedimenting into habits parallels protein/molecular memory across growth arrest"}
+{"from": "GAP16-13-0005", "to": "GAP16-11-0001", "type": "supports", "note": "cue informativeness about viability-linked concerns parallels cue reliability determining plasticity vs bet-hedging"}
+{"from": "GAP16-13-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "nested control loops stage autonomy from homeostasis to anticipatory self-model, an explicit ladder of information strategies"}
+{"from": "GAP16-13-0006", "to": "GAP16-12-0004", "type": "supports", "note": "memory/self-model anticipation parallels phytoplankton nutrient-storage phenotypic memory of thermal history"}
+{"from": "GAP16-13-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "computational surface/cognitive light cone defines which environmental events are measurable, modelable, and affectable"}
+{"from": "GAP16-13-0007", "to": "GAP16-13-0001", "type": "supports", "note": "computational surface is the informational boundary underlying Markov-blanket protection from environmental uncertainty"}
+{"from": "GAP16-13-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "extended genotype as niche prediction makes inherited information a forecast about environmental statistics"}
+{"from": "GAP16-13-0008", "to": "GAP16-10-0001", "type": "supports", "note": "genotype-as-prediction parallels seed-bank/dormancy storage of environmental information across time"}
+{"from": "GAP16-13-0008", "to": "GAP16-13-0007", "type": "analogous", "note": "econiche inference under a generative model is analogous to a self's computational surface bounding measurable/modelable events"}
