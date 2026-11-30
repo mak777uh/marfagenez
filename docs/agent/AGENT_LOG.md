@@ -13,3 +13,12 @@
 - Validation domain: finite `0 < q <= 1`, finite `0 <= decay < 1`, finite `cost >= 0`.
 - Added boundary/rejection unit cases. No Chain/Division death behavior changed; Q-029 records the unresolved semantic question.
 - Validation: not run here; exact-head `bash run.sh test exp preflight` remains required.
+
+## 2026-11-30 — A3 — Lean FFI build is fail-closed in the gate
+
+- The optional stub remains available for ordinary development builds. Setting `MARFA_LEAN_STRICT=1` makes every `write_stub` fallback fatal.
+- The second GCC compile (after appending the runtime constructor) now fails the build on either a non-zero exit or process-spawn error; it can no longer continue with an object missing the constructor.
+- Toolchain discovery prefers `lean --print-prefix`; the compatibility scan fallback sorts roots and entries deterministically.
+- The normal gate's Rust test/build steps, the Lean-FFI feature probe and hosted serialized FFI step set strict mode. The explicit no-Lean stub test remains non-strict by design.
+- Added a PATH-shim regression script for failure on the second GCC invocation and wired it into the experiment audit lane.
+- Validation: not run in this environment. Required: `bash checks/lean_build_constructor_fail_closed.sh`, `bash checks/stub_links.sh`, `bash run.sh lean dispatcher build exp`.

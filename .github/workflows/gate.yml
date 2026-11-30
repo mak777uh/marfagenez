@@ -89,6 +89,8 @@ jobs:
 
       - name: Lean FFI tests (serialized)
         working-directory: core
+        env:
+          MARFA_LEAN_STRICT: "1"
         run: cargo test --release --no-default-features --lib --features lean-ffi -- --test-threads=1
 
       - name: Full repository gate

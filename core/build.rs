@@ -161,13 +161,14 @@ fn main() {
         .arg(&obj)
         .arg(format!("-I{}", inc_dir.display()))
         .output();
-    if let Ok(o) = gcc_out2 {
-        if !o.status.success() {
-            println!(
-                "cargo:warning=gcc (with constructor) failed: {}",
-                String::from_utf8_lossy(&o.stderr)
-            );
-        }
+    match gcc_out2 {
+        Ok(o) if o.status.success() => {}
+        Ok(o) => panic!(
+            "gcc (with constructor) failed (exit {}): {}",
+            o.status,
+            String::from_utf8_lossy(&o.stderr)
+        ),
+        Err(e) => panic!("cannot run gcc (with constructor): {e}"),
     }
 
     // 3. Link
@@ -197,6 +198,22 @@ fn main() {
 /// Looks in `<lean_dir>/../toolchains/*`, then in `~/.elan/toolchains/*`, and returns
 /// the first that has `include/lean/lean.h` and `lib/lean/libleanshared.so`.
 fn find_toolchain(lean_path: &Path) -> Option<PathBuf> {
+    // Prefer the prefix reported by the exact Lean executable selected above.
+    // This avoids accidentally pairing Lean with headers from another elan toolchain.
+    if let Ok(output) = Command::new(lean_path).arg("--print-prefix").output() {
+        if output.status.success() {
+            let prefix = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+            if !prefix.is_empty() {
+                let candidate = PathBuf::from(prefix);
+                if has_lean_runtime(&candidate) {
+                    return Some(candidate);
+                }
+            }
+        }
+    }
+
+    // Older Lean executables may not support --print-prefix. Keep the scan
+    // fallback, but sort both roots and entries so selection is reproducible.
     let mut roots: Vec<PathBuf> = Vec::new();
     if let Some(bin) = lean_path.parent() {
         if let Some(elan) = bin.parent() {
@@ -206,21 +223,25 @@ fn find_toolchain(lean_path: &Path) -> Option<PathBuf> {
     if let Ok(home) = env::var("HOME") {
         roots.push(PathBuf::from(home).join(".elan/toolchains"));
     }
+    roots.sort();
+    roots.dedup();
+
     for root in roots {
-        let entries = match std::fs::read_dir(&root) {
-            Ok(e) => e,
+        let mut entries: Vec<PathBuf> = match std::fs::read_dir(&root) {
+            Ok(entries) => entries.flatten().map(|entry| entry.path()).collect(),
             Err(_) => continue,
         };
-        for entry in entries.flatten() {
-            let p = entry.path();
-            if p.join("include/lean/lean.h").exists()
-                && p.join("lib/lean/libleanshared.so").exists()
-            {
-                return Some(p);
-            }
+        entries.sort();
+        if let Some(candidate) = entries.into_iter().find(|path| has_lean_runtime(path)) {
+            return Some(candidate);
         }
     }
     None
+}
+
+fn has_lean_runtime(root: &Path) -> bool {
+    root.join("include/lean/lean.h").is_file()
+        && root.join("lib/lean/libleanshared.so").is_file()
 }
 
 /// Finds `lean`, either on PATH or in the elan home.
@@ -242,6 +263,12 @@ fn find_lean() -> Option<PathBuf> {
 ///
 /// The crate then builds, and `bridge::available()` reports `false`.
 fn write_stub(out_dir: &Path) {
+    // The fallback remains useful for ordinary development builds, but a gate
+    // must never pass while silently replacing the real Lean bridge with zeros.
+    if env::var("MARFA_LEAN_STRICT").map(|value| value == "1").unwrap_or(false) {
+        panic!("MARFA_LEAN_STRICT=1: Lean FFI stub fallback is forbidden");
+    }
+
     // Every symbol that `bridge.rs` declares must be defined here, or the crate
     // fails to link when Lean is absent. That failure is not a skip: it is a
     // broken build on any machine without a Lean toolchain, which is exactly the
