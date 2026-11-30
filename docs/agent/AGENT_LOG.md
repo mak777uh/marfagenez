@@ -12272,3 +12272,11 @@ missing.
 - Added a narrow identity-alias detector with an automatic parser self-test; its historical allowlist is empty on current master.
 - Wired the strict environment into the FFI workflow, Rust test/build commands, and feature-enabled test-selection probe.
 - Added both new checks to `PROTOCOL.md`. Two added Organ tests move the documented Rust count from 481 to 483.
+
+
+## 2026-11-30 — audit rebased changes A5/A6
+
+- Closure-world candidate C is described as a linear capacity ODE with stationary level `C*=C0/(1+tau*gamma*D)`; the gamma threshold is the crossing of exogenous Cmin, not an established bifurcation.
+- Q-027 is marked answered in its own entry, matching the existing answer table ("parameter pole, not a bifurcation"); Q-029 remains open.
+- EXP-4106 prose is constrained to the wear-erase/R model: P3 early contrast +25.8333 [14.4146,45.1687], directional p=0.00049975; P2 late contrast -3 [−4.08333,15.8396], Holm p=0.145927, with equivalence explicitly not established.
+- Experiment values and source artifacts were not modified.
