@@ -1739,3 +1739,25 @@
 {"from": "GAP16-26-0005", "to": "GAP16-26-0006", "type": "supports", "note": "specific volatile signals instantiate cross-scale stress encoding"}
 {"from": "GAP16-26-0006", "to": "GAP16-26-0007", "type": "supports", "note": "review framework contextualizes beta-ocimene priming as encoded stress information"}
 {"from": "GAP16-26-0008", "to": "GAP16-26-0002", "type": "supports", "note": "belowground friend/foe cues complement aboveground herbivore warning signals"}
+{"from": "GAP16-27-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "root volatiles show belowground environment->signal strategy constrained by soil transport and cost"}
+{"from": "GAP16-27-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "conserved nematode pheromone becomes a plant priming cue"}
+{"from": "GAP16-27-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "sulfur metabolism couples nutrient status to immune/microbiome filtering"}
+{"from": "GAP16-27-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "PGPR/pathogen volatilomes let plant-microbe triad exchange readable chemical state"}
+{"from": "GAP16-27-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "nematode pheromones are interceptable/editable public signals across kingdoms"}
+{"from": "GAP16-27-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "quorum signals are decoded/sabotaged by plants as inter-kingdom information"}
+{"from": "GAP16-27-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "mycorrhizal VOCs mediate pre-contact symbiotic negotiation"}
+{"from": "GAP16-27-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "Trichoderma 6-PP integrates stress sensing and community-level volatile signaling"}
+{"from": "GAP16-27-0001", "to": "GAP16-12-0001", "type": "supports", "note": "soil transport and microbial transformation set volatile signal timescales"}
+{"from": "GAP16-27-0002", "to": "GAP16-18-0007", "type": "supports", "note": "ascr#18 priming parallels trained immunity/chromatin memory"}
+{"from": "GAP16-27-0003", "to": "GAP16-17-0003", "type": "supports", "note": "microbial S metabolism can be incidental or adaptive niche construction"}
+{"from": "GAP16-27-0004", "to": "GAP16-19-0007", "type": "supports", "note": "pathogen vs PGPR volatile signatures separate contamination/infection/benefit"}
+{"from": "GAP16-27-0005", "to": "GAP16-19-0005", "type": "supports", "note": "nematode cues show parasite/host signal interception and manipulation"}
+{"from": "GAP16-27-0006", "to": "GAP16-20-0006", "type": "supports", "note": "QS cross-talk mirrors multi-input bacterial regulatory hubs"}
+{"from": "GAP16-27-0007", "to": "GAP16-17-0001", "type": "supports", "note": "mycorrhizal VOC exchange is niche construction before contact"}
+{"from": "GAP16-27-0008", "to": "GAP16-16-0002", "type": "supports", "note": "6-PP couples fungal density/stress state to community signaling"}
+{"from": "GAP16-27-0001", "to": "GAP16-27-0003", "type": "supports", "note": "root volatile framework includes sulfur volatiles and nutrient tradeoffs"}
+{"from": "GAP16-27-0002", "to": "GAP16-27-0005", "type": "supports", "note": "ascr#18 is one ascaroside within broader nematode pheromone network"}
+{"from": "GAP16-27-0005", "to": "GAP16-27-0006", "type": "supports", "note": "ascarosides function as nematode quorum-like signaling molecules"}
+{"from": "GAP16-27-0004", "to": "GAP16-27-0006", "type": "supports", "note": "PGPR VOCs and QS signals both mediate plant-microbe recognition"}
+{"from": "GAP16-27-0007", "to": "GAP16-27-0008", "type": "supports", "note": "mycorrhizal and Trichoderma VOCs are parallel fungal belowground signals"}
+{"from": "GAP16-27-0003", "to": "GAP16-27-0007", "type": "supports", "note": "sulfur volatiles and mycorrhizal VOCs jointly structure rhizosphere info"}
