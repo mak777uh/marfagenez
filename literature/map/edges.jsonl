@@ -2469,3 +2469,43 @@
 {"from": "GAP16-42-0005", "to": "GAP16-42-0004", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
 {"from": "GAP16-42-0005", "to": "GAP16-41-0006", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
 {"from": "GAP16-42-0005", "to": "GAP17-11-0004", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
+{"from": "GAP16-43-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "map-and-compass/path-integration framing links inherited vector programs, social dance vectors and human cue integration"}
+{"from": "GAP16-43-0001", "to": "GAP16-29-0004", "type": "supports", "note": "map-and-compass/path-integration framing links inherited vector programs, social dance vectors and human cue integration"}
+{"from": "GAP16-43-0001", "to": "GAP16-29-0001", "type": "supports", "note": "map-and-compass/path-integration framing links inherited vector programs, social dance vectors and human cue integration"}
+{"from": "GAP16-43-0001", "to": "GAP16-43-0003", "type": "supports", "note": "map-and-compass/path-integration framing links inherited vector programs, social dance vectors and human cue integration"}
+{"from": "GAP16-43-0001", "to": "GAP16-43-0005", "type": "supports", "note": "map-and-compass/path-integration framing links inherited vector programs, social dance vectors and human cue integration"}
+{"from": "GAP16-43-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "landmark-free vector navigation under current drift extends clock-and-compass logic and cue-reliability signal detection"}
+{"from": "GAP16-43-0002", "to": "GAP16-29-0004", "type": "supports", "note": "landmark-free vector navigation under current drift extends clock-and-compass logic and cue-reliability signal detection"}
+{"from": "GAP16-43-0002", "to": "GAP16-43-0001", "type": "supports", "note": "landmark-free vector navigation under current drift extends clock-and-compass logic and cue-reliability signal detection"}
+{"from": "GAP16-43-0002", "to": "GAP16-43-0005", "type": "supports", "note": "landmark-free vector navigation under current drift extends clock-and-compass logic and cue-reliability signal detection"}
+{"from": "GAP16-43-0002", "to": "GAP16-28-0006", "type": "supports", "note": "landmark-free vector navigation under current drift extends clock-and-compass logic and cue-reliability signal detection"}
+{"from": "GAP16-43-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "waggle dance turns private path integration into a shareable location vector, linking social information sampling and navigational toolkit learning"}
+{"from": "GAP16-43-0003", "to": "GAP16-21-0002", "type": "supports", "note": "waggle dance turns private path integration into a shareable location vector, linking social information sampling and navigational toolkit learning"}
+{"from": "GAP16-43-0003", "to": "GAP16-21-0007", "type": "supports", "note": "waggle dance turns private path integration into a shareable location vector, linking social information sampling and navigational toolkit learning"}
+{"from": "GAP16-43-0003", "to": "GAP16-43-0001", "type": "supports", "note": "waggle dance turns private path integration into a shareable location vector, linking social information sampling and navigational toolkit learning"}
+{"from": "GAP16-43-0003", "to": "GAP16-43-0004", "type": "supports", "note": "waggle dance turns private path integration into a shareable location vector, linking social information sampling and navigational toolkit learning"}
+{"from": "GAP16-43-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "learning flights/walks build a toolkit by resolving uncertainty in guidance strategies, coupling exploration, memory decay and computational self-model"}
+{"from": "GAP16-43-0004", "to": "GAP16-43-0003", "type": "supports", "note": "learning flights/walks build a toolkit by resolving uncertainty in guidance strategies, coupling exploration, memory decay and computational self-model"}
+{"from": "GAP16-43-0004", "to": "GAP16-43-0001", "type": "supports", "note": "learning flights/walks build a toolkit by resolving uncertainty in guidance strategies, coupling exploration, memory decay and computational self-model"}
+{"from": "GAP16-43-0004", "to": "GAP16-21-0002", "type": "supports", "note": "learning flights/walks build a toolkit by resolving uncertainty in guidance strategies, coupling exploration, memory decay and computational self-model"}
+{"from": "GAP16-43-0004", "to": "GAP16-13-0007", "type": "supports", "note": "learning flights/walks build a toolkit by resolving uncertainty in guidance strategies, coupling exploration, memory decay and computational self-model"}
+{"from": "GAP16-43-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "human landmark/PI cue integration shows reliability-weighted cue competition and Bayesian-like combination under clutter"}
+{"from": "GAP16-43-0005", "to": "GAP16-43-0003", "type": "supports", "note": "human landmark/PI cue integration shows reliability-weighted cue competition and Bayesian-like combination under clutter"}
+{"from": "GAP16-43-0005", "to": "GAP16-43-0004", "type": "supports", "note": "human landmark/PI cue integration shows reliability-weighted cue competition and Bayesian-like combination under clutter"}
+{"from": "GAP16-43-0005", "to": "GAP16-28-0006", "type": "supports", "note": "human landmark/PI cue integration shows reliability-weighted cue competition and Bayesian-like combination under clutter"}
+{"from": "GAP16-43-0005", "to": "GAP16-13-0002", "type": "supports", "note": "human landmark/PI cue integration shows reliability-weighted cue competition and Bayesian-like combination under clutter"}
+{"from": "GAP16-43-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "entorhinal gateway integrates metric spatial, object and temporal cues that subserve human/animal navigation and memory"}
+{"from": "GAP16-43-0006", "to": "GAP16-43-0007", "type": "supports", "note": "entorhinal gateway integrates metric spatial, object and temporal cues that subserve human/animal navigation and memory"}
+{"from": "GAP16-43-0006", "to": "GAP16-43-0008", "type": "supports", "note": "entorhinal gateway integrates metric spatial, object and temporal cues that subserve human/animal navigation and memory"}
+{"from": "GAP16-43-0006", "to": "GAP16-43-0005", "type": "supports", "note": "entorhinal gateway integrates metric spatial, object and temporal cues that subserve human/animal navigation and memory"}
+{"from": "GAP16-43-0006", "to": "GAP16-13-0007", "type": "supports", "note": "entorhinal gateway integrates metric spatial, object and temporal cues that subserve human/animal navigation and memory"}
+{"from": "GAP16-43-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "retrospective grid coding supplies lookback error correction for path integration and cognitive-map consolidation"}
+{"from": "GAP16-43-0007", "to": "GAP16-43-0006", "type": "supports", "note": "retrospective grid coding supplies lookback error correction for path integration and cognitive-map consolidation"}
+{"from": "GAP16-43-0007", "to": "GAP16-43-0008", "type": "supports", "note": "retrospective grid coding supplies lookback error correction for path integration and cognitive-map consolidation"}
+{"from": "GAP16-43-0007", "to": "GAP16-43-0001", "type": "supports", "note": "retrospective grid coding supplies lookback error correction for path integration and cognitive-map consolidation"}
+{"from": "GAP16-43-0007", "to": "GAP16-13-0002", "type": "supports", "note": "retrospective grid coding supplies lookback error correction for path integration and cognitive-map consolidation"}
+{"from": "GAP16-43-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "visual/tactile deprivation dissociates cue-anchored versus self-motion spatial codes in MEC"}
+{"from": "GAP16-43-0008", "to": "GAP16-43-0006", "type": "supports", "note": "visual/tactile deprivation dissociates cue-anchored versus self-motion spatial codes in MEC"}
+{"from": "GAP16-43-0008", "to": "GAP16-43-0007", "type": "supports", "note": "visual/tactile deprivation dissociates cue-anchored versus self-motion spatial codes in MEC"}
+{"from": "GAP16-43-0008", "to": "GAP16-43-0005", "type": "supports", "note": "visual/tactile deprivation dissociates cue-anchored versus self-motion spatial codes in MEC"}
+{"from": "GAP16-43-0008", "to": "GAP16-28-0006", "type": "supports", "note": "visual/tactile deprivation dissociates cue-anchored versus self-motion spatial codes in MEC"}
