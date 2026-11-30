@@ -240,7 +240,7 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
                         a, b = left[arm_id], right[arm_id]
                         if a["metric"] != metric or b["metric"] != metric or a["unit"] != unit or b["unit"] != unit:
                             raise CFError("competing formula predictions must share the declared metric and unit")
-                        if abs(a["value"] - b["value"]ue"]) > minimum + a["uncertainty"] + b["uncertainty"]:
+                        if abs(a["value"] - b["value"]) > minimum + a["uncertainty"] + b["uncertainty"]:
                             separating_arms.add(arm_id)
             if not separating_arms:
                 raise CFError("non_discriminating_design: no arm separates competing predictions beyond the declared uncertainty and minimum difference")
