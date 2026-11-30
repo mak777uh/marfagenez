@@ -217,6 +217,11 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
 
 
 def _read_idle_snapshot(db_path: Path) -> dict[str, Any]:
+    # Direct-script invocation sets sys.path[0] to lab/, not the repository root.
+    # Add the existing project root so we can import the one authoritative service.
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
     # Read-only Control Plane query. No alternate queue or scheduler is created.
     try:
         from lab.service.v2_ops import ControlPlane2
