@@ -19,11 +19,11 @@ class MainIdleSnapshotTests(unittest.TestCase):
         self.cp.close()
         self.tmp.cleanup()
 
-    def _insert_task(self, task_id: str, status: str):
+    def _insert_task(self, task_id: str, status: str, claimed_by: str | None = None):
         c = self.cp.connect()
         c.execute(
-            "INSERT INTO tasks (id,department,status,current_version,created_at) VALUES (?,?,?,?,?)",
-            (task_id, "formulas", status, 1, "2026-11-30T00:00:00Z"),
+            "INSERT INTO tasks (id,department,status,current_version,created_at,claimed_by) VALUES (?,?,?,?,?,?)",
+            (task_id, "formulas", status, 1, "2026-11-30T00:00:00Z", claimed_by),
         )
 
     def test_empty_existing_control_plane_is_idle(self):
@@ -61,8 +61,10 @@ class MainIdleSnapshotTests(unittest.TestCase):
 
     def test_ready_task_and_worker_claim_do_not_count_as_main_review(self):
         self._insert_task("FORMULA-READY", "ready")
-        self._insert_task("FORMULA-CLAIMED", "claimed")
+        self._insert_task("FORMULA-CLAIMED", "claimed", "agent-b")
         snapshot = self.cp.refinement_idle_snapshot()
         self.assertTrue(snapshot["idle"])
         self.assertEqual(snapshot["nonblocking"]["ready_tasks"], 1)
         self.assertEqual(snapshot["nonblocking"]["worker_claimed_tasks"], 1)
+        self.assertEqual(snapshot["blockers"]["claim_integrity"], 0)
+        self.assertEqual(snapshot["blockers"]["main_claims"], 0)
