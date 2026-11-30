@@ -1695,3 +1695,25 @@
 {"from": "GAP16-25-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "satRNA tunes symptom/vector cues that gate transmission"}
 {"from": "GAP16-25-0008", "to": "GAP16-20-0001", "type": "supports", "note": "satRNA effects depend on conflicting olfactory/gustatory/visual cues"}
 {"from": "GAP16-25-0008", "to": "GAP16-25-0007", "type": "supports", "note": "satRNA modulates the same CMV attract-and-deter transmission logic"}
+{"from": "GAP17-03-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "niche-constructed compartments and inorganic membranes can precede inherited cellular boundaries"}
+{"from": "GAP17-03-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "membrane takeover shows access rules emerging from permeability changes"}
+{"from": "GAP17-03-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "compositional inheritance lets boundary information precede sequence heredity"}
+{"from": "GAP17-03-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "prototissue boundaries are tunable access interfaces for transport and signaling"}
+{"from": "GAP17-03-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "heterogeneous hybrid membranes make boundary composition a selectable access rule"}
+{"from": "GAP17-03-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "MPN armoring adds selective semipermeability and sacrificial protection to condensate boundaries"}
+{"from": "GAP17-03-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "organocatalytic lipid formation couples boundary synthesis to compartmentalization"}
+{"from": "GAP17-03-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "sticker-spacer coacervates provide programmable membraneless boundary chemistry"}
+{"from": "GAP17-03-0001", "to": "GAP17-01-0001", "type": "supports", "note": "compartment-first boundary can act before membrane heredity is established"}
+{"from": "GAP17-03-0002", "to": "GAP17-01-0006", "type": "supports", "note": "permeability trade-offs connect fatty-acid and phospholipid access rules"}
+{"from": "GAP17-03-0003", "to": "GAP17-02-0001", "type": "supports", "note": "compositional inheritance is a non-sequence route for boundary traits"}
+{"from": "GAP17-03-0004", "to": "GAP17-02-0006", "type": "supports", "note": "prototissue adhesion and pore gating extend compartmental access control"}
+{"from": "GAP17-03-0005", "to": "GAP17-02-0001", "type": "supports", "note": "membrane heterogeneity is an inherited/composable boundary trait"}
+{"from": "GAP17-03-0006", "to": "GAP17-02-0005", "type": "supports", "note": "MPN membranes show boundaries can be added/remodeled around condensates"}
+{"from": "GAP17-03-0007", "to": "GAP17-01-0008", "type": "supports", "note": "in-situ amphiphile synthesis links metabolism to boundary formation"}
+{"from": "GAP17-03-0008", "to": "GAP17-01-0003", "type": "supports", "note": "coacervate boundaries are membraneless compartment precursors"}
+{"from": "GAP17-03-0002", "to": "GAP17-03-0004", "type": "supports", "note": "permeability pressure motivates engineered pores/channels in prototissues"}
+{"from": "GAP17-03-0003", "to": "GAP17-03-0005", "type": "supports", "note": "compositional inheritance motivates heterogeneous membrane testing"}
+{"from": "GAP17-03-0004", "to": "GAP17-03-0006", "type": "supports", "note": "tunable interfaces motivate sacrificial semipermeable armoring"}
+{"from": "GAP17-03-0006", "to": "GAP17-03-0008", "type": "supports", "note": "MPN armoring parallels programmable coacervate boundaries"}
+{"from": "GAP17-03-0007", "to": "GAP17-03-0003", "type": "supports", "note": "in-situ lipid synthesis supports lipid-first boundary scenarios"}
+{"from": "GAP17-03-0001", "to": "GAP17-03-0007", "type": "supports", "note": "compartment niches can host in-situ boundary synthesis"}
