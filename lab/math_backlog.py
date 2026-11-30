@@ -51,7 +51,6 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
     if not isinstance(links, list):
         raise CFError("index.links must be an array")
     reviewed_link_statuses = {"steward_reviewed", "main_accepted"}
-    reviewed_link_ids: set[str] = set()
     links_by_formula: dict[str, list[dict[str, Any]]] = {}
     for link in links:
         if not isinstance(link, dict):
