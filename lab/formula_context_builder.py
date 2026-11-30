@@ -240,4 +240,114 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
                         a, b = left[arm_id], right[arm_id]
                         if a["metric"] != metric or b["metric"] != metric or a["unit"] != unit or b["unit"] != unit:
                             raise CFError("competing formula predictions must share the declared metric and unit")
-                        if abs(a["value"] - b["value"]
+                        if abs(a["value"] - b["value"]ue"]) > minimum + a["uncertainty"] + b["uncertainty"]:
+                            separating_arms.add(arm_id)
+            if not separating_arms:
+                raise CFError("non_discriminating_design: no arm separates competing predictions beyond the declared uncertainty and minimum difference")
+            divergence = {"metric": metric, "unit": unit, "minimum_abs_difference": minimum, "separating_arms": sorted(separating_arms)}
+        else:
+            divergence = None
+    else:
+        falsifier = None
+        divergence = None
+
+    sensitivity = input_doc.get("sensitivity", [])
+    if not isinstance(sensitivity, list):
+        raise CFError("sensitivity must be an array")
+    normalized_sensitivity = []
+    for i, item in enumerate(sensitivity):
+        if not isinstance(item, dict):
+            raise CFError(f"sensitivity[{i}] must be an object")
+        low = _finite_number(item.get("low_prediction"), f"sensitivity[{i}].low_prediction")
+        high = _finite_number(item.get("high_prediction"), f"sensitivity[{i}].high_prediction")
+        if low > high:
+            raise CFError(f"sensitivity[{i}]: low_prediction cannot exceed high_prediction")
+        normalized_sensitivity.append({
+            "parameter": clean_text(item.get("parameter"), f"sensitivity[{i}].parameter"),
+            "low": clean_text(item.get("low"), f"sensitivity[{i}].low"),
+            "high": clean_text(item.get("high"), f"sensitivity[{i}].high"),
+            "metric": clean_text(item.get("metric"), f"sensitivity[{i}].metric"),
+            "unit": clean_text(item.get("unit"), f"sensitivity[{i}].unit"),
+            "low_prediction": low,
+            "high_prediction": high,
+            "method": clean_text(item.get("method"), f"sensitivity[{i}].method"),
+        })
+    if selection == "used" and not normalized_sensitivity:
+        raise CFError("used context requires at least one explicit sensitivity entry")
+
+    def string_list(field: str) -> list[str]:
+        value = input_doc[field]
+        if not isinstance(value, list) or any(not isinstance(x, str) or not x.strip() for x in value):
+            raise CFError(f"{field} must be a list of non-empty strings")
+        return value
+
+    context = {
+        "schema": "formula-context/v1",
+        "created_at": input_doc["created_at"],
+        "base_commit": base_commit,
+        "question": clean_text(input_doc["question"], "question"),
+        "selection": selection,
+        "reason": clean_text(input_doc["reason"], "reason"),
+        "snapshot_sha256": "0" * 64,
+        "formulas": normalized_formulas,
+        "prior_experiments": string_list("prior_experiments"),
+        "contradictions": string_list("contradictions"),
+        "gaps": string_list("gaps"),
+        "formula_index_sha256": index_sha256,
+        "design_id": design_id,
+        "target_system": clean_text(input_doc["target_system"], "target_system"),
+        "arms": sorted(normalized_arms, key=lambda x: x["id"]),
+        "controls": controls,
+        "sensitivity": normalized_sensitivity,
+    }
+    if falsifier is not None:
+        context["falsifier"] = {
+            "metric": falsifier["metric"].strip(),
+            "criterion": falsifier["criterion"].strip(),
+            "threshold": float(falsifier["threshold"]),
+            "unit": falsifier["unit"].strip(),
+            "decision_rule": falsifier["decision_rule"].strip(),
+            "pre_registered": True,
+        }
+    if divergence is not None:
+        context["distinguishability"] = divergence
+    digest_input = dict(context)
+    digest_input.pop("snapshot_sha256", None)
+    context["snapshot_sha256"] = sha256_bytes(canonical_json(digest_input))
+    return context
+
+
+# Kept local to avoid a dependency on a JSON Schema runtime in the main pipeline.
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="formula-context-input/v1 JSON, authored with the experiment design")
+    parser.add_argument("--index", type=Path, required=True, help="pinned P3 lean-formula-index/v1 JSON")
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    try:
+        repo = args.repo.resolve()
+        index_raw = args.index.read_bytes()
+        index = json.loads(index_raw)
+        if not isinstance(index, dict) or index.get("schema") != "lean-formula-index/v1":
+            raise CFError("index must be lean-formula-index/v1")
+        context = build_context(load_json(args.input), index, sha256_bytes(index_raw))
+        payload = canonical_json(context) + b"\n"
+        output = args.output or repo / "lab/state/formula-context" / f"{context['design_id']}-{context['snapshot_sha256'][:12]}.json"
+        if not output.is_absolute():
+            output = repo / output
+        print(json.dumps({"schema": context["schema"], "design_id": context["design_id"], "snapshot_sha256": context["snapshot_sha256"], "formula_count": len(context["formulas"]), "selection": context["selection"], "discriminating_arms": (context.get("distinguishability") or {}).get("separating_arms", []), "output": str(output)}, ensure_ascii=False, indent=2))
+        if not args.dry_run:
+            write_immutable(output, payload, repo)
+        return 0
+    except (CFError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"formula_context_builder: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
