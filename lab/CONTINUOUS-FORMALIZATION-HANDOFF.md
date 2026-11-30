@@ -1,0 +1,66 @@
+# Handoff: Continuous Formalization
+
+**Дата:** 2026-11-30  
+**Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
+**База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
+**Текущая вершина:** `5f8674922a6d8ef917f96538985dfdc8a525f53b`
+
+## Что уже закоммичено
+
+| Commit | Назначение |
+|---|---|
+| `571d27bad62b4ded37265cbb2d59cfef4c69627c` | SQLite v7 event cursors, integration.finish event payload, one-shot CLI |
+| `630b94fd2c1a19fb020f55313be5298409765482` | `formula-opportunity/v1`, `formula-context/v1`, optional `task/v1.spec.formula_context` |
+| `2c4ff8703fbb1a5c8d5e3df4bbc2cbaad55c5895` | объединённый план, charter/main/workcell policies, Lean profile design-only |
+| `b907b6ccf63b2d4e4e8f5801df519df4744e77ea` | тесты replay-at-least-once и совместимости formula_context |
+| `5f8674922a6d8ef917f96538985dfdc8a525f53b` | минимальный schema diff без unrelated reformatting |
+
+## Фактическая область изменений
+
+- `lab/service/v2_ops.py`, `lab/cli/main.py`, `lab/tests/test_v2_ops.py`;
+- `lab/schemas/v1/task.schema.json`, новые `formula-opportunity.schema.json` и `formula-context.schema.json`;
+- `lab/CHARTER.md`, `lab/MAIN.md`, три workcell ROLE.md;
+- `lab/CONTINUOUS-FORMALIZATION.md`;
+- `lab/validators/profiles/FORMULAS-LEAN-V1-DESIGN.md` (дизайн, не runnable profile).
+
+## Границы готовности — не считать сделанным
+
+1. P0 event spine частично реализован: audit event пишется транзакционно при завершении Integration; cursor даёт at-least-once delivery и ordered ack. Отдельного detector consumer пока нет.
+2. P1 opportunity detector не реализован: schema и протокол есть, код, который читает события, дедуплицирует opportunity и готовит candidate artifact/proposal, ещё нужен.
+3. P2 trusted Lean runner не реализован. `FORMULAS-LEAN-V1-DESIGN.md` — **не зарегистрированный профиль**, не добавлять его в task validators, пока sandbox/runner/негативные fixtures не готовы.
+4. P3 Lean index не реализован.
+5. P4 schema и роль formula-context есть; генератор immutable snapshots, расчёт predictions/discrimination и обязательная проверка новых задач на уровне publisher/validator ещё не реализованы. Поле task schema намеренно optional для legacy compatibility.
+6. P5 formula-guided literature search не реализован.
+7. P6 idle-time scheduler/backlog selector не реализован. Правило main прописано, но его автоматическое исполнение не включено.
+8. Никакие автоматические научные статусы или Lean verdicts в KG не меняются.
+
+## Важные инварианты
+
+- Не делать научный `refuted` из ошибки компилятора, timeout или сбоя среды.
+- `compiles` не равно `proof_closed`; `verified_in_model` не равно empirical support.
+- Не закрывать `sorry` подстановкой экспериментальной оценки или аксиомой. Неизвестный порог — параметр/предпосылка; доказательство — условное.
+- `laws/` остаётся PROTECTED. Source передаётся через submission artifact и проверяется в candidate overlay; перенос — только main после независимого review.
+- Event consumer сначала идемпотентно обрабатывает событие по `seq + event_hash`, затем ack. Чтение само cursor не двигает.
+- Нельзя включать непрерывный polling daemon до измерения необходимости. CLI сейчас one-shot.
+- Полный `bash run.sh all` остаётся финальным интеграционным gate.
+
+## Проверки и ограничения этой серии
+
+- JSON всех трёх schemas разобран повторно через JSON parser; это проверка синтаксиса JSON, не полноценная проверка JSON Schema implementation.
+- Добавлены tests для migration v7, integration event, replay-before-ack, wrong-hash/duplicate ack и formula_context legacy/new/invalid selection.
+- **Тесты не запускались:** Git clone в этой среде завершился DNS/network failure. Не заявлять, что unit suite или `run.sh all` зелёные.
+- CI checks/workflow runs для ветки не появились: существующий `.github/workflows/gate.yml` запускает push gate только на `master` и `audit/**`, а текущая ветка имеет префикс `work/`. Это не означает, что gate прошёл.
+- На момент написания compare показывал ветку впереди master от указанной базы; перед интеграцией обязательно повторно получить актуальный master и сравнить ancestry/diff.
+
+## Инструкция интегрирующему агенту
+
+1. Не предполагать, что текущий master всё ещё равен базе ветки. Получить актуальный remote master и проверить его историю/diff.
+2. Сверить все пять коммитов и файлы с уже появившимися изменениями. Особое внимание: `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
+3. Интегрировать на свежей отдельной ветке/worktree без force push/reset/clean и без потери новых коммитов master.
+4. Запустить `python3 -m unittest lab.tests.test_v2_ops -v`, затем соответствующие тесты Control Plane и полный `bash run.sh all`; устранить регрессии, повторить gates.
+5. Только после этого рассматривать P1 detector. P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
+6. Не создавать PR/merge автоматически от имени этой серии. Решение о включении в master остаётся у главного агента/владельца.
+
+## Где это помогает модели марфагенеза
+
+Сделан первый безопасный мост между принятыми результатами графа и будущей формализацией: новые научные данные могут быть доставлены детерминированному потребителю с provenance, а формульные возможности и контекст эксперимента теперь имеют явные контракты. Это пока не открывает новые теоремы автоматически, но подготавливает основу, чтобы формулы направляли следующий эксперимент и поиск контрпримеров без смешения доказательства с эмпирической поддержкой.
