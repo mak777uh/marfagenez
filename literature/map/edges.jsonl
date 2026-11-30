@@ -1302,3 +1302,15 @@
 {"from": "GAP16-06-0008", "to": "GAP16-05-0008", "type": "supports", "note": "phage-driven resistance is another transient/costly resistance channel beside CNV"}
 {"from": "GAP16-06-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "flagellar number adds a phenotype-cost coordinate to environment->strategy map"}
 {"from": "GAP16-06-0006", "to": "GAP16-04-0001", "type": "supports", "note": "cheater/cooperator partitioning echoes diversified bet-hedging under uncertainty"}
+{"from": "GAP16-07-0002", "to": "GAP16-07-0001", "type": "supports", "note": "spatial retention is the physical mechanism that gates contribution-blind public-goods access"}
+{"from": "GAP16-07-0003", "to": "GAP16-07-0001", "type": "refines", "note": "private goods plus policing specify who pays and who is allowed to benefit"}
+{"from": "GAP16-07-0003", "to": "GAP16-07-0002", "type": "supports", "note": "policing exoproducts stabilize access rule inside structured communities"}
+{"from": "GAP16-07-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "surface accessibility is a literal boundary controlling consumption of mucin glycans"}
+{"from": "GAP16-07-0004", "to": "GAP16-06-0007", "type": "refines", "note": "capsule/surface access cost is part of the mucin fitness architecture"}
+{"from": "GAP16-07-0005", "to": "GAP16-06-0002", "type": "supports", "note": "viscosity-gated fleN access is evolutionary accessibility of the latent flagellar state"}
+{"from": "GAP16-07-0006", "to": "GAP-LIT-0002", "type": "supports", "note": "T6SS turns access to resources into enforced exclusion of competitors"}
+{"from": "GAP16-07-0006", "to": "GAP16-06-0004", "type": "refines", "note": "weaponized niche access complements T6SS cost/counterattack trade-off"}
+{"from": "GAP16-07-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "contribution-blind accessibility is the core access-rule seed"}
+{"from": "GAP16-07-0002", "to": "GAP16-06-0006", "type": "supports", "note": "biofilm retention stabilizes CoopAR public goods against cheaters"}
+{"from": "GAP16-07-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "environment selects whether latent costly phenotype becomes accessible"}
+{"from": "GAP16-07-0006", "to": "GAP16-07-0001", "type": "contradicts", "note": "T6SS enforcement contrasts contribution-blind access by making access exclusive"}
