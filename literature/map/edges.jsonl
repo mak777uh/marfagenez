@@ -2174,3 +2174,43 @@
 {"from": "GAP16-36-0008", "to": "GAP16-28-0002", "type": "supports", "note": "colony-level amplification is social information/eavesdropping on individual microbial state"}
 {"from": "GAP16-36-0008", "to": "GAP16-20-0009", "type": "supports", "note": "foraging/learning decisions weight microbial, nutritional and social cues"}
 {"from": "GAP16-36-0008", "to": "GAP16-32-0004", "type": "supports", "note": "hive/nest functions as an engineered microbial transmission habitat"}
+{"from": "GAP16-37-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "mitochondrial QC tiers convert organellar stress into tiered protect/adapt/remodel/signaling decisions"}
+{"from": "GAP16-37-0001", "to": "GAP16-22-0002", "type": "supports", "note": "mitochondrial QC tiers convert organellar stress into tiered protect/adapt/remodel/signaling decisions"}
+{"from": "GAP16-37-0001", "to": "GAP16-24-0006", "type": "supports", "note": "mitochondrial QC tiers convert organellar stress into tiered protect/adapt/remodel/signaling decisions"}
+{"from": "GAP16-37-0001", "to": "GAP16-30-0004", "type": "supports", "note": "mitochondrial QC tiers convert organellar stress into tiered protect/adapt/remodel/signaling decisions"}
+{"from": "GAP16-37-0001", "to": "GAP16-13-0006", "type": "supports", "note": "mitochondrial QC tiers convert organellar stress into tiered protect/adapt/remodel/signaling decisions"}
+{"from": "GAP16-37-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "import capacity is a boundary access gate whose state is titrated by cytosolic and matrix proteostasis"}
+{"from": "GAP16-37-0002", "to": "GAP16-22-0006", "type": "supports", "note": "import capacity is a boundary access gate whose state is titrated by cytosolic and matrix proteostasis"}
+{"from": "GAP16-37-0002", "to": "GAP16-24-0007", "type": "supports", "note": "import capacity is a boundary access gate whose state is titrated by cytosolic and matrix proteostasis"}
+{"from": "GAP16-37-0002", "to": "GAP16-30-0007", "type": "supports", "note": "import capacity is a boundary access gate whose state is titrated by cytosolic and matrix proteostasis"}
+{"from": "GAP16-37-0002", "to": "GAP17-09-0001", "type": "supports", "note": "import capacity is a boundary access gate whose state is titrated by cytosolic and matrix proteostasis"}
+{"from": "GAP16-37-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "HSF1 integrates distributed proteotoxic cues into a transcriptional folding-capacity strategy"}
+{"from": "GAP16-37-0003", "to": "GAP16-24-0004", "type": "supports", "note": "HSF1 integrates distributed proteotoxic cues into a transcriptional folding-capacity strategy"}
+{"from": "GAP16-37-0003", "to": "GAP16-30-0002", "type": "supports", "note": "HSF1 integrates distributed proteotoxic cues into a transcriptional folding-capacity strategy"}
+{"from": "GAP16-37-0003", "to": "GAP16-13-0005", "type": "supports", "note": "HSF1 integrates distributed proteotoxic cues into a transcriptional folding-capacity strategy"}
+{"from": "GAP16-37-0003", "to": "GAP16-28-0006", "type": "supports", "note": "HSF1 integrates distributed proteotoxic cues into a transcriptional folding-capacity strategy"}
+{"from": "GAP16-37-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "stress granules are reversible condensate storage/signaling hubs whose persistence marks allostatic burden"}
+{"from": "GAP16-37-0004", "to": "GAP16-22-0002", "type": "supports", "note": "stress granules are reversible condensate storage/signaling hubs whose persistence marks allostatic burden"}
+{"from": "GAP16-37-0004", "to": "GAP16-24-0006", "type": "supports", "note": "stress granules are reversible condensate storage/signaling hubs whose persistence marks allostatic burden"}
+{"from": "GAP16-37-0004", "to": "GAP16-30-0005", "type": "supports", "note": "stress granules are reversible condensate storage/signaling hubs whose persistence marks allostatic burden"}
+{"from": "GAP16-37-0004", "to": "GAP16-17-0004", "type": "supports", "note": "stress granules are reversible condensate storage/signaling hubs whose persistence marks allostatic burden"}
+{"from": "GAP16-37-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "SCST frames SG pathology as a state transition across temporal/spatial/compositional/physical thresholds"}
+{"from": "GAP16-37-0005", "to": "GAP16-24-0007", "type": "supports", "note": "SCST frames SG pathology as a state transition across temporal/spatial/compositional/physical thresholds"}
+{"from": "GAP16-37-0005", "to": "GAP16-30-0004", "type": "supports", "note": "SCST frames SG pathology as a state transition across temporal/spatial/compositional/physical thresholds"}
+{"from": "GAP16-37-0005", "to": "GAP16-28-0006", "type": "supports", "note": "SCST frames SG pathology as a state transition across temporal/spatial/compositional/physical thresholds"}
+{"from": "GAP16-37-0005", "to": "GAP16-31-0004", "type": "supports", "note": "SCST frames SG pathology as a state transition across temporal/spatial/compositional/physical thresholds"}
+{"from": "GAP16-37-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "ZNF598 decodes collided-ribosome information into ubiquitin marks that route splitting, degradation and repression"}
+{"from": "GAP16-37-0006", "to": "GAP16-22-0003", "type": "supports", "note": "ZNF598 decodes collided-ribosome information into ubiquitin marks that route splitting, degradation and repression"}
+{"from": "GAP16-37-0006", "to": "GAP16-24-0004", "type": "supports", "note": "ZNF598 decodes collided-ribosome information into ubiquitin marks that route splitting, degradation and repression"}
+{"from": "GAP16-37-0006", "to": "GAP16-30-0007", "type": "supports", "note": "ZNF598 decodes collided-ribosome information into ubiquitin marks that route splitting, degradation and repression"}
+{"from": "GAP16-37-0006", "to": "GAP16-20-0009", "type": "supports", "note": "ZNF598 decodes collided-ribosome information into ubiquitin marks that route splitting, degradation and repression"}
+{"from": "GAP16-37-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "DNAJC2 sets the collision/RQC threshold by titrating translation flux before quality-control overload"}
+{"from": "GAP16-37-0007", "to": "GAP16-22-0006", "type": "supports", "note": "DNAJC2 sets the collision/RQC threshold by titrating translation flux before quality-control overload"}
+{"from": "GAP16-37-0007", "to": "GAP16-24-0007", "type": "supports", "note": "DNAJC2 sets the collision/RQC threshold by titrating translation flux before quality-control overload"}
+{"from": "GAP16-37-0007", "to": "GAP16-30-0003", "type": "supports", "note": "DNAJC2 sets the collision/RQC threshold by titrating translation flux before quality-control overload"}
+{"from": "GAP16-37-0007", "to": "GAP16-28-0007", "type": "supports", "note": "DNAJC2 sets the collision/RQC threshold by titrating translation flux before quality-control overload"}
+{"from": "GAP16-37-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "plant ER LCC separates influx, capacity and clearance so stress recovery is a flux-allocation problem"}
+{"from": "GAP16-37-0008", "to": "GAP16-24-0006", "type": "supports", "note": "plant ER LCC separates influx, capacity and clearance so stress recovery is a flux-allocation problem"}
+{"from": "GAP16-37-0008", "to": "GAP16-30-0005", "type": "supports", "note": "plant ER LCC separates influx, capacity and clearance so stress recovery is a flux-allocation problem"}
+{"from": "GAP16-37-0008", "to": "GAP16-26-0006", "type": "supports", "note": "plant ER LCC separates influx, capacity and clearance so stress recovery is a flux-allocation problem"}
+{"from": "GAP16-37-0008", "to": "GAP16-32-0006", "type": "supports", "note": "plant ER LCC separates influx, capacity and clearance so stress recovery is a flux-allocation problem"}
