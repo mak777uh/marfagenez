@@ -207,6 +207,21 @@ def module_source_path(module: str) -> str:
     raise RunnerFailure("invalid_request", "request",
                         "module must be inside the Medium or Legacy library")
 
+def check_source_policy(source: str, path: str) -> None:
+    """Reject direct proof holes, user axioms, unsafe declarations and kernel bypasses."""
+    cleaned = strip_lean_non_code(source)
+    forbidden = {
+        "debug.skipKernelTC": r"\bdebug\s*\.\s*skipKernelTC\b",
+        "proof hole": r"\b(?:sorry|admit|sorryAx)\b",
+        "user axiom": r"\baxiom\b",
+        "unsafe declaration": r"\bunsafe\s+(?:def|theorem|lemma|opaque)\b",
+    }
+    for label, pattern in forbidden.items():
+        if re.search(pattern, cleaned):
+            raise RunnerFailure("policy_violation", "source_policy",
+                                f"candidate contains forbidden {label} in {path}")
+
+
 def parse_name_status_z(raw: bytes) -> list[tuple[str, str]]:
     parts = raw.split(b"\0")
     if parts and parts[-1] == b"":
@@ -322,17 +337,7 @@ def inspect_candidate(repo: Path, request: dict[str, Any]) -> tuple[str, list[tu
                                 f"candidate source exceeds size limit: {path}")
         blob = git(repo, "show", f"{candidate}:{path}", raw=True)
         source = blob.decode("utf-8", "strict")  # type: ignore[union-attr]
-        cleaned = strip_lean_non_code(source)
-        forbidden = {
-            "debug.skipKernelTC": r"\bdebug\s*\.\s*skipKernelTC\b",
-            "proof hole": r"\b(?:sorry|admit|sorryAx)\b",
-            "user axiom": r"\baxiom\b",
-            "unsafe declaration": r"\bunsafe\s+(?:def|theorem|lemma|opaque)\b",
-        }
-        for label, pattern in forbidden.items():
-            if re.search(pattern, cleaned):
-                raise RunnerFailure("policy_violation", "source_policy",
-                                    f"candidate contains forbidden {label} in {path}")
+        check_source_policy(source, path)
         sources.append((path, source))
     changed_sources = {path for status, path in changes if status in {"A", "M"}}
     if target_path not in changed_sources:
