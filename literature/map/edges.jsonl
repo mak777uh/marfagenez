@@ -1583,3 +1583,22 @@
 {"from": "GAP17-02-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "vesicle boundaries control access to activated monomers and exclude parasites during early replication"}
 {"from": "GAP17-02-0008", "to": "GAP17-02-0005", "type": "supports", "note": "compartment selection for polymerases over parasites parallels protocell genome-stability selection"}
 {"from": "GAP17-02-0008", "to": "GAP17-02-0007", "type": "supports", "note": "lipid vesicle plus informational polymer matches the protocell definition of membrane-delimited compartment and heredity"}
+{"from": "GAP16-21-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "action cost enters confidence and thereby sets the value of seeking more sensory evidence"}
+{"from": "GAP16-21-0001", "to": "GAP16-13-0003", "type": "supports", "note": "information seeking is functionally coupled to confidence rather than being a fixed strategy"}
+{"from": "GAP16-21-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "social information can substitute for personal exploration but may suppress the exploration that generates new information"}
+{"from": "GAP16-21-0002", "to": "GAP16-13-0003", "type": "supports", "note": "copy-when-uncertain is a confidence-dependent information-seeking strategy"}
+{"from": "GAP16-21-0002", "to": "GAP16-11-0004", "type": "supports", "note": "reliability/predictability of social cues determines whether learning shifts toward exploitation or exploration"}
+{"from": "GAP16-21-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "local and global uncertainty jointly set the explore/exploit balance during learning"}
+{"from": "GAP16-21-0003", "to": "GAP16-11-0004", "type": "supports", "note": "cue reliability and environmental predictability select between exploitation of learned regularities and exploration of alternatives"}
+{"from": "GAP16-21-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "habitat quality sets the spatio-temporal scale over which exploration pays for itself"}
+{"from": "GAP16-21-0004", "to": "GAP16-14-0002", "type": "supports", "note": "novel-environment settlement links dispersal/exploration to local resource mapping and exploitation"}
+{"from": "GAP16-21-0004", "to": "GAP16-13-0003", "type": "supports", "note": "exploration is treated as information acquisition whose value depends on future exploitation"}
+{"from": "GAP16-21-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "collective route improvement requires balancing exploitation of social information against exploration for innovations"}
+{"from": "GAP16-21-0005", "to": "GAP16-13-0003", "type": "supports", "note": "naïve individuals act as information generators that raise the group's expected surprise reduction"}
+{"from": "GAP16-21-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "trust decisions are preceded by Bayesian information sampling whose quantity is set by uncertainty and tolerance"}
+{"from": "GAP16-21-0006", "to": "GAP16-13-0003", "type": "supports", "note": "sampling until posterior uncertainty falls below tolerance is an explicit value-of-information rule"}
+{"from": "GAP16-21-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "resource ecology determines whether personal sampling or social information is the cheaper uncertainty-reducing strategy"}
+{"from": "GAP16-21-0007", "to": "GAP16-14-0002", "type": "supports", "note": "scarcity/depletion/monopolizability are spatial-ecological constraints on information use"}
+{"from": "GAP16-21-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "internal affective state tunes the patch-leaving explore/exploit threshold"}
+{"from": "GAP16-21-0008", "to": "GAP16-13-0003", "type": "supports", "note": "arousal/valence shift the effective value assigned to new versus known rewards"}
+{"from": "GAP16-21-0008", "to": "GAP16-11-0004", "type": "supports", "note": "mood is an internal state that modulates response to reward-rate uncertainty"}
