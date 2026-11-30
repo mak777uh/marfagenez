@@ -236,4 +236,48 @@ def main() -> int:
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--db", type=Path, default=Path(os.environ.get("LAB_DB", "lab/state/control.db")))
     parser.add_argument("--output", type=Path, default=None)
-    parser.add_argument("-
+    parser.add_argument("--require-idle", action="store_true", help="query the existing Control Plane and require zero main blockers before persistence")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    try:
+        repo = args.repo.resolve()
+        raw_index = args.index.read_bytes()
+        index = json.loads(raw_index)
+        candidates: list[dict[str, Any]] = []
+        op_dir = args.opportunities if args.opportunities.is_absolute() else repo / args.opportunities
+        if op_dir.exists():
+            if op_dir.is_symlink() or not op_dir.is_dir():
+                raise CFError("opportunities path must be a real directory")
+            for path in sorted(op_dir.glob("*.json")):
+                if path.is_symlink() or not path.is_file():
+                    raise CFError(f"unsafe opportunity artifact: {path}")
+                candidates.append(load_json(path))
+        backlog = build_backlog(index, candidates)
+        backlog["lean_index_sha256"] = sha256_bytes(raw_index)
+        idle_snapshot = None
+        if args.require_idle:
+            idle_snapshot = _read_idle_snapshot(args.db if args.db.is_absolute() else repo / args.db)
+            backlog["idle_snapshot"] = idle_snapshot
+        elif not args.dry_run:
+            raise CFError("refusing to persist backlog without --require-idle; a manual boolean is not an idle check")
+        payload_without_hash = dict(backlog)
+        backlog["backlog_sha256"] = sha256_bytes(canonical_json(payload_without_hash))
+        payload = canonical_json(backlog) + b"\n"
+        out = args.output or repo / "lab/state/math-backlog" / f"backlog-{str(index.get('base_commit', 'unknown'))[:12]}.json"
+        if not out.is_absolute():
+            out = repo / out
+        print(json.dumps({"schema": backlog["schema"], "candidate_count": len(backlog["ranked_candidates"]), "top": backlog["ranked_candidates"][:5], "idle_snapshot": idle_snapshot, "output": str(out)}, ensure_ascii=False, indent=2))
+        if not args.dry_run:
+            if not args.require_idle:
+                raise CFError("refusing to persist backlog without a live Control Plane idle snapshot")
+            if not idle_snapshot or idle_snapshot.get("idle") is not True:
+                raise CFError("main is not idle according to Control Plane; no backlog artifact written")
+            write_immutable(out, payload, repo)
+        return 0
+    except (CFError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"math_backlog: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
