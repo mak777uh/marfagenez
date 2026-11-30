@@ -623,11 +623,14 @@ def process_event(
 
 
 def run_consumer(args: argparse.Namespace) -> dict[str, Any]:
+    sys.path.insert(0, str(ROOT))
     from lab.service.v2_ops import ControlPlane2
 
     db_path = Path(args.db)
     cp = ControlPlane2(db_path)
     try:
+        if args.dry_run and args.register:
+            raise DetectorError("--dry-run cannot register or mutate an event cursor")
         if args.register:
             cp.register_event_consumer(args.consumer, from_seq=args.from_seq)
         elif args.from_seq is not None:
