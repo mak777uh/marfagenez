@@ -100,4 +100,95 @@ def build_plan(context: dict[str, Any], context_sha: str) -> dict[str, Any]:
             for prediction in formula.get("predictions", []):
                 if not isinstance(prediction, dict):
                     continue
-                add("predicted-thres
+                add("predicted-threshold-or-counterexample", [fid], [
+                    target_system,
+                    str(prediction.get("condition", "")),
+                    str(prediction.get("prediction", "")),
+                    str(prediction.get("falsifier", "")),
+                ], "Seek primary observations near the predicted boundary and conditions that could falsify it.")
+            for precondition in formula.get("preconditions", []):
+                add("assumption-boundary", [fid], [target_system, str(precondition)],
+                    "Test whether the stated precondition is actually satisfied in the biological/physical system.")
+
+        # Explicit cross-formula contrasts: never invent an alternative functional form.
+        if len(used) > 1:
+            for i, left in enumerate(used):
+                for right in used[i + 1:]:
+                    add("competing-formula-discrimination", [clean_text(left.get("formula_id"), "formula_id"), clean_text(right.get("formula_id"), "formula_id")], [
+                        target_system, left["statement"], right["statement"],
+                        str(context.get("distinguishability", {}).get("metric", "")),
+                    ], "Look for a primary study whose conditions separate the two explicitly listed predictions.")
+    else:
+        # A no-applicable / excluded context still produces a grounded gap-search plan.
+        add("research-question-gap", [], [target_system, question],
+            "Search primary research for definitions, mechanisms or measurements needed to decide formula applicability.")
+    for formula in excluded:
+        fid = clean_text(formula.get("formula_id"), "excluded formula_id")
+        add("excluded-formula-boundary", [fid], [target_system, clean_text(formula.get("statement"), f"{fid}.statement"), str(formula.get("exclusion_reason", ""))],
+            "Find primary evidence that tests the recorded reason for excluding this formula and identifies its boundary of applicability.")
+
+    for contradiction in context.get("contradictions", []):
+        add("contradiction-check", [], [target_system, str(contradiction)],
+            "Locate primary evidence that can resolve or bound the recorded contradiction.")
+    for gap in context.get("gaps", []):
+        add("gap-resolution", [], [target_system, str(gap)],
+            "Find primary observations or derivations addressing the explicitly recorded gap.")
+
+    # Stable de-duplication when the same query emerges from multiple formulas.
+    dedup: dict[str, dict[str, Any]] = {}
+    for item in queries:
+        existing = dedup.get(item["query_id"])
+        if existing:
+            existing["formula_ids"] = sorted(set(existing["formula_ids"]) | set(item["formula_ids"]))
+        else:
+            dedup[item["query_id"]] = item
+    ordered = sorted(dedup.values(), key=lambda x: (x["purpose"], x["query_id"]))
+    return {
+        "schema": "formula-literature-query-plan/v1",
+        "formula_context_sha256": context_sha,
+        "base_commit": context.get("base_commit"),
+        "question": question,
+        "target_system": target_system,
+        "source_policy": {
+            "support_requires_primary_study": True,
+            "reviews_may_only_be_used_for_reference_discovery": True,
+            "abstract_only_must_not_be_reported_as_full_text": True,
+            "no_result_is_created_by_query_generation": True,
+        },
+        "queries": ordered,
+        "limitations": [
+            "This artifact contains search prompts, not retrieved sources or evidence.",
+            "No DOI, PMID, author, publication, quotation, value or locator is inferred or invented.",
+            "Reviews may help discover primary sources but do not substitute for primary support.",
+            "All evidence must return through the existing literature map intake and validation path.",
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("context", type=Path)
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    try:
+        repo = args.repo.resolve()
+        raw = args.context.read_bytes()
+        context = json.loads(raw)
+        plan = build_plan(context, sha256_bytes(raw))
+        payload = canonical_json(plan) + b"\n"
+        output = args.output or repo / "lab/state/literature-query-plans" / f"{plan['formula_context_sha256'][:16]}.json"
+        if not output.is_absolute():
+            output = repo / output
+        print(json.dumps({"schema": plan["schema"], "query_count": len(plan["queries"]), "context_sha256": plan["formula_context_sha256"], "output": str(output)}, ensure_ascii=False, indent=2))
+        if not args.dry_run:
+            write_immutable(output, payload, repo)
+        return 0
+    except (CFError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"formula_literature_queries: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
