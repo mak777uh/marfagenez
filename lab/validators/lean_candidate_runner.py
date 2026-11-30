@@ -464,7 +464,8 @@ def build_candidate_overlay(repo: Path, base: str, candidate: str,
 def bwrap_command(bwrap: str, elan: Path, laws: Path,
                   package_cache: Path, command: list[str]) -> list[str]:
     args = [
-        bwrap, "--unshare-all", "--die-with-parent", "--new-session",
+        bwrap, "--unshare-all", "--unshare-user", "--unshare-net",
+        "--die-with-parent", "--new-session", "--clearenv",
         "--cap-drop", "ALL",
     ]
     # Bind only system runtime paths. Never expose /root, /home, /run or the host /tmp.
@@ -496,6 +497,9 @@ def bwrap_command(bwrap: str, elan: Path, laws: Path,
         "--setenv", "PATH", "/opt/elan/bin:/usr/bin:/bin",
         "--setenv", "XDG_CACHE_HOME", "/tmp/cache",
         "--setenv", "LANG", "C.UTF-8",
+        "--setenv", "LC_ALL", "C.UTF-8",
+        "--setenv", "TZ", "UTC",
+        "--setenv", "TMPDIR", "/tmp",
         "--chdir", "/workspace/laws",
         "--", *command,
     ])
@@ -669,8 +673,10 @@ def run_request(args: argparse.Namespace, request: dict[str, Any]) -> dict[str, 
             "package_revisions": package_pins,
         }
         result["sandbox"] = {
-            "kind": "bubblewrap-user-pid-net-ipc-uts-isolation",
-            "network": "unshared",
+            "kind": "bubblewrap-required-user-pid-net-ipc-uts-isolation",
+            "network": "unshared; explicit --unshare-net",
+            "user_namespace": "required; explicit --unshare-user (no try/fallback)",
+            "environment": "cleared; only HOME, ELAN_HOME, PATH, XDG_CACHE_HOME, LANG, LC_ALL, TZ, TMPDIR reintroduced",
             "bwrap_version": bwrap_version,
             "bwrap_binary_sha256": bwrap_sha,
             "root_mounts": "system-runtime + pinned-elan + read-only-laws + read-only-pinned-packages",
