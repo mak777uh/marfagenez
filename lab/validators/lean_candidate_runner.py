@@ -44,6 +44,7 @@ MAX_ARCHIVE_FILE_BYTES = 32 * 1024 * 1024
 MAX_ARCHIVE_TOTAL_BYTES = 1024 * 1024 * 1024
 MAX_LOG_CAPTURE_BYTES = 2 * 1024 * 1024
 LEAN_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$")
+MODULE_NAME_RE = re.compile(r"^(?:Medium|Legacy)(?:\.[A-Za-z_][A-Za-z0-9_']*)*$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 AXIOM_MARKER_RE = re.compile(r"MARFA_AXIOMS_BEGIN:(.*?):MARFA_AXIOMS_END", re.S)
@@ -112,9 +113,12 @@ def validate_request(path: Path, expected_file_sha256: str) -> dict[str, Any]:
     for field in ("base_commit", "candidate_commit"):
         if not isinstance(obj[field], str) or not SHA_RE.fullmatch(obj[field]):
             raise RunnerFailure("invalid_request", "request", f"{field} must be a full lowercase Git SHA")
-    for field in ("module", "declaration"):
-        if not isinstance(obj[field], str) or not LEAN_NAME_RE.fullmatch(obj[field]):
-            raise RunnerFailure("invalid_request", "request", f"{field} is not a restricted Lean name")
+    if not isinstance(obj["module"], str) or not MODULE_NAME_RE.fullmatch(obj["module"]):
+        raise RunnerFailure("invalid_request", "request",
+                            "module must be a restricted name in Medium or Legacy")
+    if not isinstance(obj["declaration"], str) or not LEAN_NAME_RE.fullmatch(obj["declaration"]):
+        raise RunnerFailure("invalid_request", "request",
+                            "declaration is not a restricted Lean name")
     statement = obj["expected_statement"]
     if not isinstance(statement, str) or not statement.strip():
         raise RunnerFailure("invalid_request", "request", "expected_statement must be a non-empty string")
