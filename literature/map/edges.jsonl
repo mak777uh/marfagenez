@@ -1425,3 +1425,18 @@
 {"from": "GAP16-14-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "long-lived dispersive larvae maintain a temporal portfolio of cohort-specific adaptive genotypes"}
 {"from": "GAP16-14-0007", "to": "GAP16-14-0006", "type": "supports", "note": "cohort portfolio effect parallels multiple-batch spawning risk spreading across generations"}
 {"from": "GAP16-14-0007", "to": "GAP16-12-0005", "type": "supports", "note": "overlapping cohorts storing adaptive genotypes parallels community storage effects under variability"}
+{"from": "GAP16-15-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "critical-window developmental commitment is not necessarily irreversible; later correction/reversal is part of the environment-to-phenotype information strategy"}
+{"from": "GAP16-15-0001", "to": "GAP16-11-0005", "type": "supports", "note": "brief critical windows constrain cue reliability/integration time, linking developmental commitment to cue-quality strategies"}
+{"from": "GAP16-15-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "parental environment can pre-condition offspring defenses via TGP, moving cue detection earlier than the offspring's own sensory capacity"}
+{"from": "GAP16-15-0002", "to": "GAP16-15-0001", "type": "supports", "note": "flattening of reaction norms by TGP is a form of developmental correction/commitment across generations"}
+{"from": "GAP16-15-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "predation-risk cues trigger maternally controlled wing polyphenism and morph-specific dispersal as an information-to-action strategy"}
+{"from": "GAP16-15-0003", "to": "GAP16-15-0002", "type": "supports", "note": "maternal programming of alate offspring parallels parental pre-conditioning of inducible defenses in the snail"}
+{"from": "GAP16-15-0003", "to": "GAP16-14-0004", "type": "supports", "note": "winged dispersal under predation risk parallels partial migration as a bet-hedging escape strategy"}
+{"from": "GAP16-15-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "organ identity and cue type determine whether development is canalized or plastic, so the same environment yields different commitment strategies"}
+{"from": "GAP16-15-0004", "to": "GAP16-15-0005", "type": "supports", "note": "stable meristem/auxin floral robustness versus JA/ABA leaf plasticity exemplifies the canalization-plasticity balance"}
+{"from": "GAP16-15-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "early temporal heterogeneity tunes the trade-off between developmental stability/canalization and plastic response"}
+{"from": "GAP16-15-0005", "to": "GAP16-15-0004", "type": "supports", "note": "decreased canalization may permit plasticity, whereas canalized modules such as floral size remain buffered"}
+{"from": "GAP16-15-0005", "to": "GAP16-12-0001", "type": "supports", "note": "the duration/timing of heterogeneous experience shapes whether buffering or plasticity is favored"}
+{"from": "GAP16-15-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "an environmental cue can commit polyphenism in trait-specific temporal modules rather than a single irreversible switch"}
+{"from": "GAP16-15-0006", "to": "GAP16-15-0003", "type": "analogous", "note": "trait-specific polyphenism parallels morph-specific dispersal/predation responses in aphids"}
+{"from": "GAP16-15-0006", "to": "GAP16-15-0004", "type": "supports", "note": "trait identity determines the timing and control of plastic commitment, as in organ-specific plasticity in Antirrhinum"}
