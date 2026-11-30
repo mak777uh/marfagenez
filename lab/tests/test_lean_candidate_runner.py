@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ from lab.validators.lean_candidate_runner import (
     allowed_lean_path,
     bwrap_command,
     check_source_policy,
+    inspect_candidate,
     module_source_path,
     parse_axioms,
     parse_name_status_z,
@@ -133,6 +135,89 @@ class TestLeanSourcePolicy(unittest.TestCase):
         self.assertEqual(module_source_path("Legacy"), "laws/Legacy.lean")
         with self.assertRaises(RunnerFailure):
             module_source_path("IO.FS")
+
+
+class TestCandidateGitInspection(unittest.TestCase):
+    def make_repo(self, root: Path) -> tuple[Path, str]:
+        repo = root / "repo"
+        repo.mkdir()
+        def git(*args: str) -> str:
+            proc = subprocess.run(
+                ["git", "-C", str(repo), *args],
+                check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True,
+            )
+            return proc.stdout.strip()
+        git("init", "--quiet")
+        git("config", "user.name", "Lean runner tests")
+        git("config", "user.email", "lean-runner-test@example.invalid")
+        target = repo / "laws/Medium/Test.lean"
+        target.parent.mkdir(parents=True)
+        target.write_text("namespace Medium.Test\nend Medium.Test\n", encoding="utf-8")
+        git("add", "laws/Medium/Test.lean")
+        git("commit", "--quiet", "-m", "base")
+        return repo, git("rev-parse", "HEAD")
+
+    def commit_candidate(self, repo: Path, source: str) -> str:
+        target = repo / "laws/Medium/Test.lean"
+        target.write_text(source, encoding="utf-8")
+        subprocess.run(["git", "-C", str(repo), "add", "laws/Medium/Test.lean"],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(["git", "-C", str(repo), "commit", "--quiet", "-m", "candidate"],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        proc = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                              check=True, stdout=subprocess.PIPE, text=True)
+        return proc.stdout.strip()
+
+    def test_accepts_changed_target_module_from_candidate_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, base = self.make_repo(Path(tmp))
+            candidate = self.commit_candidate(
+                repo,
+                "namespace Medium.Test\ntheorem identity : \\u2200 n : Nat, n = n := by intro n; rfl\nend Medium.Test\n",
+            )
+            request = request_payload()
+            request["base_commit"] = base
+            request["candidate_commit"] = candidate
+            tree_sha, changes, sources = inspect_candidate(repo, request)
+            self.assertEqual(len(tree_sha), 40)
+            self.assertIn(("M", "laws/Medium/Test.lean"), changes)
+            self.assertEqual(sources[0][0], "laws/Medium/Test.lean")
+
+    def test_rejects_symlinked_lean_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, base = self.make_repo(Path(tmp))
+            target = repo / "laws/Medium/Test.lean"
+            target.unlink()
+            target.symlink_to("/etc/passwd")
+            subprocess.run(["git", "-C", str(repo), "add", "laws/Medium/Test.lean"],
+                           check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            subprocess.run(["git", "-C", str(repo), "commit", "--quiet", "-m", "symlink"],
+                           check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            candidate = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                       check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+            request = request_payload()
+            request["base_commit"] = base
+            request["candidate_commit"] = candidate
+            with self.assertRaisesRegex(RunnerFailure, "regular non-executable"):
+                inspect_candidate(repo, request)
+
+    def test_rejects_candidate_that_does_not_change_target_module(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, base = self.make_repo(Path(tmp))
+            other = repo / "laws/Medium/Other.lean"
+            other.write_text("namespace Medium.Other\nend Medium.Other\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "laws/Medium/Other.lean"],
+                           check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            subprocess.run(["git", "-C", str(repo), "commit", "--quiet", "-m", "unrelated"],
+                           check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            candidate = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                       check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+            request = request_payload()
+            request["base_commit"] = base
+            request["candidate_commit"] = candidate
+            with self.assertRaisesRegex(RunnerFailure, "target module source"):
+                inspect_candidate(repo, request)
 
 
 class TestGitDiffAndAxioms(unittest.TestCase):
