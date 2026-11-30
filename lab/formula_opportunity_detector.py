@@ -324,7 +324,7 @@ def _make_opportunity(
 
     def explicit_statement(node: dict[str, Any]) -> str | None:
         data = node.get("data") or {}
-        value = data.get("formal_statement") or data.get("candidate_statement")
+        value = data.get("formal_statement")
         return value.strip() if isinstance(value, str) and value.strip() else None
 
     exact_statement: str | None = None
@@ -633,9 +633,12 @@ def validate_opportunity_shape(opportunity: dict[str, Any]) -> None:
 
 
 def _atomic_write(path: Path, payload: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_symlink():
         raise DetectorError(f"refusing symlink output: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise DetectorError(f"refusing symlink output directory: {parent}")
     if path.exists():
         if not path.is_file() or path.read_bytes() != payload:
             raise DetectorError(f"idempotency conflict: existing output differs: {path}")
