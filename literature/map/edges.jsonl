@@ -1440,3 +1440,23 @@
 {"from": "GAP16-15-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "an environmental cue can commit polyphenism in trait-specific temporal modules rather than a single irreversible switch"}
 {"from": "GAP16-15-0006", "to": "GAP16-15-0003", "type": "analogous", "note": "trait-specific polyphenism parallels morph-specific dispersal/predation responses in aphids"}
 {"from": "GAP16-15-0006", "to": "GAP16-15-0004", "type": "supports", "note": "trait identity determines the timing and control of plastic commitment, as in organ-specific plasticity in Antirrhinum"}
+{"from": "GAP16-16-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "bottlenecked reproduction is a demographic access rule that decides who may proliferate after cooperative colonization"}
+{"from": "GAP16-16-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "BRFC restricts access to proliferation/dispersal at foci of cooperation, purging public-goods cheaters"}
+{"from": "GAP16-16-0001", "to": "GAP16-07-0001", "type": "supports", "note": "generalizes public-goods access/exploitation beyond biofilms to cooperative colonization foci"}
+{"from": "GAP16-16-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "quorum sensing integrates chemical social cues with physical information (mass transfer, confinement, flow) before group action"}
+{"from": "GAP16-16-0002", "to": "GAP16-16-0004", "type": "supports", "note": "QS signal landscape underlies the access-control mechanisms that protect public goods"}
+{"from": "GAP16-16-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "an RpoA variant enables an environment-dependent switch between QS cooperation and cheating"}
+{"from": "GAP16-16-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "noncanonical cheaters exploit QS-coordinated public goods unless access is controlled"}
+{"from": "GAP16-16-0003", "to": "GAP16-16-0004", "type": "supports", "note": "RpoA cheater is an example of cheater burden that access-control mechanisms must offset"}
+{"from": "GAP16-16-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "partial privatization, policing, facultative production and kin recognition are explicit access rules for public goods"}
+{"from": "GAP16-16-0004", "to": "GAP16-07-0001", "type": "supports", "note": "extends the access-rule formulation to elastase as a QS public good with measurable burden"}
+{"from": "GAP16-16-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "contact-dependent C-signaling is a spatially restricted information channel for developmental commitment"}
+{"from": "GAP16-16-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "short-range signaling limits nonproducer access to cooperative signals compared with diffusion"}
+{"from": "GAP16-16-0005", "to": "GAP16-16-0004", "type": "supports", "note": "contact restriction parallels partial privatization and kin/relatedness discrimination"}
+{"from": "GAP16-16-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "segregation structures who receives public-good benefits and can preserve extreme cooperation"}
+{"from": "GAP16-16-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "strong segregation is an access rule keeping benefits inside homogeneous cooperators"}
+{"from": "GAP16-16-0006", "to": "GAP16-16-0007", "type": "supports", "note": "founder segregation parallels spatially bounded exploitation in biofilms"}
+{"from": "GAP16-16-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "exploitation range defines the spatial access boundary for diffusible public goods"}
+{"from": "GAP16-16-0007", "to": "GAP16-16-0005", "type": "supports", "note": "finite exploitation range parallels contact-dependent restriction of signal access"}
+{"from": "GAP16-16-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "vesicle cargo restricts access through limited diffusion and receptor-specific uptake"}
+{"from": "GAP16-16-0008", "to": "GAP16-16-0007", "type": "supports", "note": "particulate cargo parallels spatially bounded exploitation of diffusible matrix"}

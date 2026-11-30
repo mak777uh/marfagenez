@@ -1563,7 +1563,7 @@
       ],
       "relations": [],
       "math": {
-        "latex": "прямая:   max  cᵀv      при  S·v = 0,  l ≤ v ≤ u          (S — стехиометрия, v — потоки)\nдвойственная:  min  uᵀy⁺ + lᵀy⁻   при  Sᵀ·y ≥ c,  y свободна\ny — двойственные переменные (теневые цены);\n    физический смысл — химические потенциалы (L-062)\n\nинварианты: левое ядро S:  {w : wᵀS = 0}   →  wᵀv постоянно (L-064)",
+        "latex": "прямая:   max  cᵀv      при  S·v = 0,  l ≤ v ≤ u          (S — стехиометрия, v — потоки)\nдвойственная:  min  uᵀy⁺ + lᵀy⁻   при  Sᵀ·y ≥ c,  y свободна\ny — двойственные переменные (теневые цены);\n    физический смысл — химические потенциалы (L-062)\n\nинварианты состояния: левое ядро S: {w : wᵀS = 0}, ẋ = S·v\n                 → d(wᵀx)/dt = wᵀS·v = 0, то есть wᵀx сохраняется (L-064)\nсдвиг двойственных цен: Sᵀ(y + αw) = Sᵀy, то есть y не уникален вдоль w\nНЕ следует: wᵀv постоянно — это неверно для потока v",
         "structure": "",
         "units": {
           "S": "1",
@@ -1609,7 +1609,7 @@
       "evidence": [],
       "relations": [],
       "math": {
-        "latex": "K — множество ограничений (например, q ≥ q_min, w ≥ 0)\nV(K) = { x₀ ∈ K : ∃ траектория x(·), x(0)=x₀, x(t) ∈ K  ∀t ≥ 0 }        ядро выживания\nдискретная аппроксимация:   K₀ = K,  K_{i+1} = K_i ∩ F⁻¹(K_i)          (убывающая последовательность)\n\nграница выживания:   ∂V_α = ∂{ параметры : система остаётся в K навсегда }\nнаша «полоса»  →  проекция V(K) на ось alpha\nширина полосы  →  расстояние между границами ∂V по этой оси",
+        "latex": "K — множество ограничений (например, q ≥ q_min, w ≥ 0)\nV(K) = { x₀ ∈ K : ∃ траектория x(·), x(0)=x₀, x(t) ∈ K  ∀t ≥ 0 }        ядро выживания\nдискретная детерминированная аппроксимация:\n  K₀ = K, K_{i+1} = K_i ∩ F⁻¹(K_i)                       (убывающая последовательность)\nуправляемая/робастная версия:\n  K_{i+1} = {x ∈ K_i : ∃a ∈ A_self(x), ∀u ∈ U, f(x,a,u) ∈ K_i}\n\nграница выживания:   ∂V_α = ∂{ параметры : система остаётся в K навсегда }\nнаша «полоса»  →  проекция V(K) на ось alpha\nширина полосы  →  расстояние между границами ∂V по этой оси",
         "structure": "",
         "units": {
           "K": "множество состояний",
@@ -1676,7 +1676,7 @@
         }
       ],
       "math": {
-        "latex": "временная целостность:   I(X_t ; X_{t+1})\nразложение (схема):       I(X_t ; X_{t+1}) = I_env  + I_ind  + I_col\n  I_env — вклад среды (детерминизм извне),\n  I_ind — «индивидуальная» память/инерция (система предсказывает себя),\n  I_col — коллективная компонента (части предсказывают целое)\n\nиндивидуальность  ~  доля I_ind + I_col  в общей временной информации",
+        "latex": "временная целостность:   I(X_t ; X_{t+1})\nне аддитивная гипотеза без условий, а chain rule для выбранного разбиения Z=(E,M,C):\n  I(Y ; E,M,C) = I(Y ; E) + I(Y ; M | E) + I(Y ; C | E,M)\n  E — переменные среды; M — память/состояние самого индивида; C — коллективные переменные.\n  Это точная декомпозиция при заданном порядке, но не доказательство независимости/причинности вкладов.\n\nиндивидуальность  ~  доля I_ind + I_col  в общей временной информации",
         "structure": "",
         "units": {
           "X": "1",
@@ -1997,7 +1997,7 @@
         }
       ],
       "math": {
-        "latex": "граф процессов:      вершины P (процессы), рёбра — зависимости; |P| = 352, рёбер 5912 (пример L-086)\nвнутреннее ограничение выживания:  множество конфигураций, при которых\n      граф зависимостей остаётся самоподдерживающимся\n\nнаше:  q ≥ q_min, w ≥ 0 — грубая проекция этого множества на две оси",
+        "latex": "граф процессов:      вершины P (процессы), рёбра — зависимости; |P| = 352, рёбер 5912 (пример L-086)\nвнутреннее ограничение выживания:  множество конфигураций, при которых\n      граф зависимостей остаётся самоподдерживающимся\n\nнаше:  q ≥ q_min, w ≥ 0 — гипотеза грубой проекции этого множества на две оси (не выведенное равенство)",
         "structure": "",
         "units": {
           "P": "множество процессов, шт",
@@ -2050,17 +2050,26 @@
       ],
       "relations": [],
       "math": {
-        "latex": "dC/dt = (C0 - C)/tau - gamma*d*C\nстационар:  C* = C0/(1 + tau*gamma*d)\nпорог:      C* <= Cmin  равен  gamma* = (C0 - Cmin)/(tau*d*Cmin)\nupkeep:     cR*C доступен стационарно <=> cR <= E*(1 + tau*gamma*d)/C0",
+        "latex": "непрерывная capacity-модель:\n  dC/dt = (C0 - C)/tau - gamma*d*C\n  C* = C0/(1 + tau*gamma*d)\n  capacity-upkeep (ОТДЕЛЬНАЯ гипотеза): c_R*C* <= E\n      <=> c_R <= E*(1 + tau*gamma*d)/C0\nтекущий Rust Compartment (дискретный ledger, другая цена):\n  C_{n+1} = max(0, C_n + (C0-C_n)/tau - gamma*D*C_n)\n  q_{n+1} = min(1, (1-q_decay)*q_n + done_n)\n  energy charge = p_q*done_n, p_q = repair_cost (энергия / единицу целостности)\n  no capacity-upkeep term p_C*C_n is currently charged\nderived boundary requirement at q_min:\n  C_min,derived = q_decay*q_min/repair_scale",
         "structure": "",
         "units": {
-          "C0": "RU",
-          "Cmin": "RU",
+          "C0": "RU_C",
+          "Cmin": "RU_C",
           "tau": "с",
           "gamma": "1/с",
           "d": "1",
-          "E": "энергия/с (мощность, не запас)",
-          "cR": "энергия/(с·RU)",
-          "cR*C": "энергия/с"
+          "E": "энергия/с, optional capacity-upkeep model",
+          "cR": "энергия/(с·RU_C), optional capacity-upkeep price",
+          "cR*C": "энергия/с, optional capacity-upkeep",
+          "p_q": "энергия/RU_q, price per restored boundary integrity",
+          "done": "RU_q/шаг, restored boundary integrity per step",
+          "q_decay": "1/шаг, fraction per step",
+          "repair_scale": "RU_q/(RU_C·шаг)",
+          "C": "RU_C",
+          "q": "RU_q",
+          "q_min": "RU_q",
+          "income": "энергия/шаг",
+          "maintenance": "энергия/шаг"
         },
         "checked": {
           "kind": "doc",
@@ -41215,6 +41224,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -41222,11 +41236,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -41250,11 +41259,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -41262,6 +41266,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -41285,11 +41294,6 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -41297,6 +41301,11 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -41450,11 +41459,6 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -41464,8 +41468,8 @@
       "type": "tested_in"
     },
     {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
+      "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
@@ -41477,6 +41481,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -43770,6 +43779,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -43777,11 +43791,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -43805,17 +43814,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
