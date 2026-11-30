@@ -1836,3 +1836,29 @@
 {"from": "GAP17-04-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "enzymatic reconfiguration writes protocell structure from environmental cues"}
 {"from": "GAP17-04-0008", "to": "GAP16-17-0004", "type": "supports", "note": "protocell differentiation is programmable environmental engineering"}
 {"from": "GAP17-04-0008", "to": "GAP17-04-0006", "type": "supports", "note": "enzymatic reconfiguration implements programmable coacervate states"}
+{"from": "GAP16-30-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "aesthetic/agentic experience is an information strategy that recalibrates allostatic regulation"}
+{"from": "GAP16-30-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "allostatic-load indices are environment-to-physiology information strategies whose construct depends on measurement choices"}
+{"from": "GAP16-30-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "bioenergetic impedance organizes how energetic information constraints select adaptive vs maladaptive stress responses"}
+{"from": "GAP16-30-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "allostatic overload compresses chronic threat exposure into a measurable multisystem information burden"}
+{"from": "GAP16-30-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "recovery physiology treats restoration after perturbation as a testable information-capacity strategy"}
+{"from": "GAP16-30-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "latent AL profiles show physiological risk heterogeneity modulated by resilience as an adaptive information resource"}
+{"from": "GAP16-30-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "regulatory capacity is a conditional perturbation-response profile, not a scalar biomarker sum"}
+{"from": "GAP16-30-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "allostatic integrity is circular multisystem information flow whose failure entrenches chronic neuroinflammation"}
+{"from": "GAP16-30-0001", "to": "GAP16-24-0001", "type": "supports", "note": "active-inference/allostasis framework extends reflex-homeostatic-predictive regulation hierarchy"}
+{"from": "GAP16-30-0001", "to": "GAP16-13-0004", "type": "supports", "note": "precision recalibration across timescales parallels precision-as-coherence under constraint"}
+{"from": "GAP16-30-0002", "to": "GAP16-24-0007", "type": "supports", "note": "AL biomarker composites instantiate energetic-ledger accounting of predictable vs unpredictable costs"}
+{"from": "GAP16-30-0003", "to": "GAP16-24-0008", "type": "supports", "note": "bioenergetic impedance is a network-physiology version of allostatic triage under energy demand"}
+{"from": "GAP16-30-0003", "to": "GAP16-29-0007", "type": "supports", "note": "refuelling/recovery at stopovers parallels energetic throughput and reserve restoration"}
+{"from": "GAP16-30-0004", "to": "GAP16-24-0005", "type": "supports", "note": "cumulative HPA/SAM burden is the slow integral of anticipatory stress signaling"}
+{"from": "GAP16-30-0004", "to": "GAP16-24-0006", "type": "supports", "note": "perpetual activation prevents the phased recalibration/restoration program of homeostatic correction"}
+{"from": "GAP16-30-0005", "to": "GAP16-24-0006", "type": "supports", "note": "recovery trajectories test whether restoration phase completes after perturbation"}
+{"from": "GAP16-30-0006", "to": "GAP16-24-0002", "type": "supports", "note": "resilience moderating AL outcomes matches enactive/interoceptive allostatic adjustment"}
+{"from": "GAP16-30-0007", "to": "GAP16-20-0009", "type": "supports", "note": "constitutive choices of biomarkers/thresholds are signal-weighting decisions that change measured capacity"}
+{"from": "GAP16-30-0008", "to": "GAP16-24-0003", "type": "supports", "note": "allostatic integrity links interoceptive prediction to chronic inflammatory state"}
+{"from": "GAP16-30-0001", "to": "GAP16-30-0005", "type": "supports", "note": "arts-mediated recalibration is one route to restoring recovery capacity after allostatic load"}
+{"from": "GAP16-30-0007", "to": "GAP16-30-0002", "type": "supports", "note": "conditional-capacity critique explains heterogeneity and multimorbidity overlap in AL indices"}
+{"from": "GAP16-30-0007", "to": "GAP16-30-0004", "type": "supports", "note": "measurement architecture determines whether overload indices track viability-relevant burden"}
+{"from": "GAP16-30-0008", "to": "GAP16-30-0003", "type": "supports", "note": "failure of circular allostatic integrity can appear as locked-in bioenergetic impedance"}
+{"from": "GAP16-30-0005", "to": "GAP16-30-0003", "type": "supports", "note": "recovery capacity is the latent property that impedance cycling tries to preserve"}
+{"from": "GAP16-30-0006", "to": "GAP16-30-0002", "type": "supports", "note": "latent profiles instantiate person-centered AL measurement beyond scalar sums"}
+{"from": "GAP16-30-0002", "to": "GAP16-30-0007", "type": "supports", "note": "AL-multimorbidity overlap is evidence that scalar AL needs conditional perturbation-response interpretation"}
