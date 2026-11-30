@@ -402,6 +402,7 @@ class TestFormulaContextTaskContract(Base):
             "selection": "used",
             "snapshot_sha256": "a" * 64,
             "artifact_path": "inputs/formula-context.json",
+            "reason": "model predictions use the pinned formula snapshot",
         }
         result = self.cp.publish_task(
             self._experiment_task("EXP-2026-0902", formula_context=context))
@@ -419,6 +420,7 @@ class TestFormulaContextTaskContract(Base):
             "selection": "proven",
             "snapshot_sha256": "a" * 64,
             "artifact_path": "inputs/formula-context.json",
+            "reason": "invalid selection fixture",
         }
         with self.assertRaisesRegex(BadRequest, "task/v1 validation failed"):
             self.cp.publish_task(

@@ -129,7 +129,7 @@
         "kg_refs": { "type": "array", "items": { "type": "string" } },
         "formula_context": {
           "type": "object",
-          "required": ["schema", "selection", "snapshot_sha256", "artifact_path"],
+          "required": ["schema", "selection", "snapshot_sha256", "artifact_path", "reason"],
           "additionalProperties": true,
           "properties": {
             "schema": { "const": "formula-context/v1" },
