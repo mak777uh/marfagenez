@@ -317,3 +317,91 @@ def read_mapping(raw: bytes, formula_ids: set[str], declaration_names: set[str])
             raise CFError(f"links[{i}].review_status is invalid")
         review_note = link.get("review_note", "")
         if not isinstance(review_note, str):
+us not in {"unreviewed", "steward_reviewed", "main_accepted"}:
+            raise CFError(f"links[{i}].review_status is invalid")
+        review_note = link.get("review_note", "")
+        if not isinstance(review_note, str):
+            raise CFError(f"links[{i}].review_note must be a string")
+        links.append({
+            "formula_id": formula_id,
+            "declaration": declaration,
+            "relation": relation,
+            "assumptions": assumptions,
+            "review_status": review_status,
+            "review_note": review_note,
+        })
+    return sorted(links, key=lambda x: (x["formula_id"], x["declaration"])), digest
+
+
+def build_index(repo: Path, commit: str, manifest_path: str) -> dict[str, Any]:
+    assert_full_git_sha(commit)
+    run_git(repo, "cat-file", "-e", f"{commit}^{{commit}}")
+    tree = run_git(repo, "ls-tree", "-r", "--name-only", commit).splitlines()
+    lean_paths = sorted(p for p in tree if p.endswith(".lean") and (p.startswith("laws/Medium/") or p.startswith("laws/Legacy/")))
+    if not lean_paths:
+        raise CFError("pinned tree contains no laws/Medium or laws/Legacy Lean files")
+
+    declarations: list[dict[str, Any]] = []
+    imports_by_file: dict[str, list[str]] = {}
+    for path in lean_paths:
+        source = pinned_blob(repo, commit, path)
+        parsed, imports = parse_lean_declarations(path, source)
+        declarations.extend(parsed)
+        imports_by_file[path] = imports
+    declarations.sort(key=lambda x: (x["module"], x["line_start"], x["full_name"]))
+    name_counts: dict[str, int] = {}
+    for item in declarations:
+        name_counts[item["full_name"]] = name_counts.get(item["full_name"], 0) + 1
+    duplicates = sorted(name for name, count in name_counts.items() if count > 1)
+    if duplicates:
+        raise CFError(f"duplicate source declaration names: {', '.join(duplicates[:10])}")
+
+    kg_raw = pinned_blob(repo, commit, "kg/nodes.jsonl")
+    formulas, kg_sha, graph_nodes = parse_kg_nodes(kg_raw)
+    mapping_raw = pinned_blob(repo, commit, manifest_path)
+    public_declaration_names = {
+        x["full_name"] for x in declarations
+        if not x.get("private_source_declaration")
+    }
+    links, mapping_sha = read_mapping(mapping_raw, {x["formula_id"] for x in formulas}, public_declaration_names)
+
+    lean_toolchain = pinned_blob(repo, commit, "laws/lean-toolchain").decode("utf-8", "strict").strip()
+    lake_manifest_raw = pinned_blob(repo, commit, "laws/lake-manifest.json")
+    manifest = json.loads(lake_manifest_raw)
+    mathlib_revision = next((p.get("rev") for p in manifest.get("packages", []) if p.get("name") == "mathlib"), None)
+    return {
+        "schema": "lean-formula-index/v1",
+        "base_commit": commit,
+        "generated_from_git_tree_only": True,
+        "trust_status": "static_inventory_unverified",
+        "kg": {"path": "kg/nodes.jsonl", "sha256": kg_sha, "formula_count": len(formulas)},
+        "link_manifest": {"path": manifest_path, "sha256": mapping_sha},
+        "toolchain": {"lean": lean_toolchain, "mathlib_revision": mathlib_revision, "lake_manifest_sha256": sha256_bytes(lake_manifest_raw)},
+        "source_files": [
+            {"path": path, "git_blob_sha": run_git(repo, "rev-parse", f"{commit}:{path}"), "imports": imports_by_file[path]}
+            for path in lean_paths
+        ],
+        "declarations": declarations,
+        "formulas": formulas,
+        "graph_nodes": graph_nodes,
+        "links": links,
+        "unlinked_formula_ids": sorted({x["formula_id"] for x in formulas} - {x["formula_id"] for x in links}),
+        "unlinked_declarations": sorted({x["full_name"] for x in declarations if x["kind"] in {"theorem", "lemma"}} - {x["declaration"] for x in links}),
+        "limitations": [
+            "Static source inventory only; no Lean/Lake command was executed by this indexer.",
+            "statement_source_sha256 hashes exact source header text after whitespace folding; it is not a Lean-normalized expression hash.",
+            "lean_statement_sha256, declaration_dependencies, axioms and build_verdict remain unavailable/not_run.",
+            "A formula-to-declaration link is a typed research relation, not equivalence or proof that the graph statement is correct.",
+            "Only explicit links in the pinned manifest are emitted; no name-based fuzzy matching is performed.",
+            "Private source declarations receive synthetic inventory IDs because their Lean kernel names are compiler-mangled; they cannot be linked or passed to the optional public-declaration exporter.",
+        ],
+    }
+
+
+
+def apply_lean_export(index: dict[str, Any], export_doc: dict[str, Any], export_raw: bytes) -> dict[str, Any]:
+    if export_doc.get("schema") != "lean-index-export/v1":
+        raise CFError("Lean export artifact must be lean-index-export/v1")
+    if export_doc.get("base_commit") != index.get("base_commit"):
+        raise CFError("Lean export base_commit differs from index")
+    if export_doc.get("index_sha
