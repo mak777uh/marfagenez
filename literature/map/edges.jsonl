@@ -1624,3 +1624,26 @@
 {"from": "GAP16-22-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "scaRNA2 shows repair pathway choice can be controlled by a regulatory RNA"}
 {"from": "GAP16-22-0008", "to": "GAP16-22-0001", "type": "supports", "note": "DNA-PK inhibition shifts the temporal balance toward resection/ATM/HR"}
 {"from": "GAP16-22-0008", "to": "GAP16-22-0007", "type": "supports", "note": "RNA-level control parallels protein hubs that bias repair toward HR"}
+{"from": "GAP16-23-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "circadian clock converts predictable light-dark cycles into anticipatory DVM and seasonal timing"}
+{"from": "GAP16-23-0001", "to": "GAP16-12-0001", "type": "supports", "note": "internal oscillator matches response time to environmental fluctuation period"}
+{"from": "GAP16-23-0001", "to": "GAP16-10-0001", "type": "supports", "note": "seasonal timing via day-length measurement parallels dormancy/seasonality strategies"}
+{"from": "GAP16-23-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "feeding time is an information channel whose phase must match the internal clock"}
+{"from": "GAP16-23-0002", "to": "GAP16-20-0001", "type": "supports", "note": "metabolic and photic cues are integrated with circadian phase"}
+{"from": "GAP16-23-0002", "to": "GAP16-13-0003", "type": "supports", "note": "feeding-fasting cycles are active information seeking that feeds back to clocks"}
+{"from": "GAP16-23-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "clock period-photoperiod alignment has direct fitness consequences"}
+{"from": "GAP16-23-0003", "to": "GAP16-21-0001", "type": "supports", "note": "resonance between internal period and external cycle is a value-of-information result"}
+{"from": "GAP16-23-0003", "to": "GAP16-23-0001", "type": "supports", "note": "krill clock provides ecological timing; Drosophila shows measured fitness cost of mismatch"}
+{"from": "GAP16-23-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "seasonal photoperiod cue changes life-history predictions under warming"}
+{"from": "GAP16-23-0004", "to": "GAP16-12-0001", "type": "supports", "note": "developmental response time must match seasonal fluctuation timescale"}
+{"from": "GAP16-23-0004", "to": "GAP16-20-0001", "type": "supports", "note": "temperature and photoperiod are jointly weighted seasonal cues"}
+{"from": "GAP16-23-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "birds integrate long-term predictive and short-term fine-tuning cues with mismatch/carryover tradeoffs"}
+{"from": "GAP16-23-0005", "to": "GAP16-20-0001", "type": "supports", "note": "annual timing is multi-cue integration across timescales"}
+{"from": "GAP16-23-0005", "to": "GAP16-10-0001", "type": "supports", "note": "refractoriness/diapause-like shutoff parallels dormancy decisions"}
+{"from": "GAP16-23-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "plant clock- photoperiod system entrains metabolism to seasonal light cycles"}
+{"from": "GAP16-23-0006", "to": "GAP16-23-0007", "type": "supports", "note": "plant and cyanobacterial clocks are conserved predictive timing modules"}
+{"from": "GAP16-23-0006", "to": "GAP16-13-0003", "type": "supports", "note": "photoperiodic flowering is information-guided developmental commitment"}
+{"from": "GAP16-23-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "Kai clock schedules incompatible metabolic processes and counts photoperiod"}
+{"from": "GAP16-23-0007", "to": "GAP16-22-0002", "type": "supports", "note": "temporal partitioning resolves metabolic conflict analogous to signaling-dynamics fate choices"}
+{"from": "GAP16-23-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "hibernation uses circadian/circannual timing to minimize energy under scarcity"}
+{"from": "GAP16-23-0008", "to": "GAP16-10-0001", "type": "supports", "note": "torpor/hibernation extends dormancy strategies to endotherms with internal timers"}
+{"from": "GAP16-23-0008", "to": "GAP16-12-0001", "type": "supports", "note": "hourglass/threshold torpor timing matches bout duration to seasonal timescale"}
