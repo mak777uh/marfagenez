@@ -58,14 +58,15 @@ Event payload не исполняет команды и не создаёт за
 - Main вручную запускает consumer: python3 lab/formula_opportunity_detector.py --register, затем python3 lab/formula_opportunity_detector.py; backfill только явной командой --register --from-seq 0.
 **Acceptance:** pinned graph diff, deterministic ID, idempotent writes/replay, schema-critical payload validation, no cursor ack after write conflict; tests покрывают Gap/formula/claim candidates, irrelevant events и no-ack on conflict. Полные tests/gates должны быть исполнены интегрирующим агентом.
 
-### P2 — Lean trusted runner (блокирующий этап до включения автоматики)
-- отдельный registered profile `formulas-lean-v1` с pinned Lean/Mathlib, image digest и hashes trusted gate scripts;
-- runner строит чистый candidate overlay, не исполняет commands из bundle, запускает точные argv без shell и без secrets/network;
-- проверки: target build, полная зависимость, statement hash/diff, sorry/admit/sorryAx, пользовательские axioms, `#print axioms`, запрет `debug.skipKernelTC` и опасных escape hatches, dimension/definitions checks;
-- результат хранит toolchain, profile hash, source commit, candidate hash, logs и список аксиом;
-- независимый Lean steward проверяет смысл statement; main принимает Decision;
-- полный `run.sh all` остаётся final/CI gate; локальный targeted run — только ранняя обратная связь.
-**Acceptance:** негативные fixtures на каждый обход; одинаковый input даёт воспроизводимый result; actor не может подменить profile или получить секреты. До этого этапа автоматический Lean runner НЕ включать и профиль не регистрировать.
+### P2 — Lean trusted runner (prototype есть; этап остаётся блокирующим)
+- В отдельной ветке добавлен lab/validators/lean_candidate_runner.py: строгий request hash, pinned base/candidate commits, проверка ancestry и чистоты trusted checkout, ограничение candidate diff только Lean-файлами laws/Medium и laws/Legacy, проверка что source target module реально изменён кандидатом.
+- Добавлены request/result schemas и unit fixtures для входа, лексического фильтра, путей, diff parser, аксиом и безопасной записи артефактов.
+- Prototype собирает candidate overlay из git archive pinned base, применяет только разрешённые Lean blobs; запускает lake build и lake build Legacy через обязательный Bubblewrap без unsandboxed fallback; проверяет точный statement через Lean type checker и транзитивные axioms через Lean.collectAxioms.
+- В source-policy проверяются sorry, admit, sorryAx, axiom, unsafe declarations и debug.skipKernelTC; комментарии и строковые литералы не сканируются как код.
+- Prototype не подключён к Control Plane, не выдаёт validation/v1, не регистрируется как profile и не запускается автоматически.
+- Блокирующие trust gaps: не закреплён и не проверен digest sandbox image; не доказана целостность Lean binaries и prebuilt Mathlib .olean cache (Git revision пакета недостаточен); нет строгой общей disk quota/cgroup; Bubblewrap mount/userns поведение и атаки на границы не прошли independent red-team; unit tests и end-to-end на закреплённом образе не исполнены.
+- После закрытия trust gaps: pinned registered profile, trusted validation-service transport, negative fixtures, exact statement/type hash, axiom allowlist, provenance capture, independent Lean steward review; main отдельно принимает Decision. Полный run.sh all остаётся final integration gate.
+**Acceptance:** только после проверяемого sandbox/cache/toolchain trust root, независимого red-team, отрицательных и положительных fixtures, воспроизводимого end-to-end CI и аутентифицированного validation service. До этого автоматический runner НЕ включать и профиль не регистрировать.
 
 ### P3 — Lean index
 Генерируемый индекс связывает KG `F-*` с Lean declaration: full name, module/file, source commit, statement hash, Lean/Mathlib versions, dependencies, axioms, target build verdict, assumptions и empirical links. `formalizes`/`proves_under_assumptions`/`implements`/`empirically_supported_by` — разные связи, не `same_as`.
