@@ -1348,3 +1348,17 @@
 {"from": "GAP16-09-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "predictability of future environment chooses between within- versus transgenerational information strategies"}
 {"from": "FAST-S7-03-01", "to": "FAST-S7-03-02", "type": "supports", "note": "mortality-regime characterization and life-history optimization both treat adult mortality as the pricing parameter"}
 {"from": "FAST-S7-03-03", "to": "FAST-S7-03-02", "type": "supports", "note": "empirical state-dependent allocation switch instantiates the optimization trade-off derived in the mammal model"}
+{"from": "GAP16-10-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "dormancy and seed banks add a storage-effect information strategy to the environment-to-strategy map"}
+{"from": "GAP16-10-0001", "to": "GAP16-09-0003", "type": "supports", "note": "seed/spore dormancy carry-over parallels Bacillus spore memory across taxa"}
+{"from": "GAP16-10-0002", "to": "GAP16-08-0001", "type": "refines", "note": "seasonality versus unpredictability separates predictable cue-following from bet-hedging germination"}
+{"from": "GAP16-10-0002", "to": "GAP16-10-0001", "type": "supports", "note": "best-bet and bet-hedging are alternative germination strategies selected by predictability"}
+{"from": "GAP16-10-0003", "to": "GAP16-10-0002", "type": "supports", "note": "rainfall seasonality empirically tests predictable seasonal cues against fail-safe dormancy"}
+{"from": "GAP16-10-0003", "to": "GAP16-08-0001", "type": "supports", "note": "germination timing depends on reliable moisture cues rather than stochastic commitment"}
+{"from": "GAP16-10-0004", "to": "GAP16-10-0001", "type": "supports", "note": "crustacean diapause generalizes dormancy across taxa with cue, hormonal, and metabolic regulation"}
+{"from": "GAP16-10-0005", "to": "GAP16-10-0004", "type": "supports", "note": "the microbial activity spectrum parallels the crustacean diapause continuum from active to deeply dormant"}
+{"from": "GAP16-10-0005", "to": "GAP16-09-0004", "type": "supports", "note": "deep dormancy and growth arrest both set information storage by metabolic state"}
+{"from": "GAP16-10-0006", "to": "GAP16-09-0003", "type": "supports", "note": "trehalose is a molecular carry-over linking dormancy entry to resuscitation like spore molecules"}
+{"from": "GAP16-10-0006", "to": "GAP16-10-0005", "type": "supports", "note": "trehalose viability ties dormancy depth to deterministic reactivation cues"}
+{"from": "GAP16-10-0007", "to": "GAP16-10-0005", "type": "supports", "note": "seasonal thaw empirically partitions growers from dormant taxa via isotope labeling"}
+{"from": "GAP16-10-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "seasonal thaw is a predictable cue that selects which community members reactivate"}
+{"from": "GAP16-10-0007", "to": "GAP16-10-0004", "type": "supports", "note": "Arctic microbial phenology parallels crustacean seasonal synchronization under predictable cues"}
