@@ -174,7 +174,7 @@ Files: `lab/math_backlog.py`, `lab/service/v2_ops.py`, `lab/cli/main.py`, `math-
 
 The backlog prioritizes explicit P1 opportunities, missing exact formula statements, absent explicit Lean links, explicit graph dependency bottlenecks, gap notes, contradiction/refutation edges and carefully labelled possible bridges only from shared explicit symbol IDs. Each item requires main scientific review; `task_published=false`. The script has no queue publisher.
 
-The existing Control Plane now exposes read-only `refinement_idle_snapshot()` and CLI `python3 lab/cli/main.py refinement-idle`. The snapshot fails closed when DB schema <7, required tables are absent or audit chain fails. It blocks on unread/unacked non-expired unsuperseded messages to main/all; pending/review/integration task states; received/validating submissions; submitted/changes-requested proposals; started integrations; and active main/main-exec leases. Ready tasks and work claimed by other agents are reported as nonblocking. Snapshot is point-in-time, not a lock; main rechecks before actual work. The backlog only persists with a real `--require-idle` snapshot.
+The existing Control Plane now exposes read-only `refinement_idle_snapshot()` and CLI `python3 lab/cli/main.py refinement-idle`. The snapshot fails closed when DB schema <7, required tables are absent or audit chain fails. It blocks on unread/unacked non-expired unsuperseded messages to main/all; pending/review/integration task states; received/validating submissions; proposals in `submitted` state awaiting main review; started integrations; and active main/main-exec leases. Ready tasks and work claimed by other agents are reported as nonblocking. Snapshot is point-in-time, not a lock; main rechecks before actual work. The backlog only persists with a real `--require-idle` snapshot.
 
 ### Actual KG observation affecting priorities
 At the P2 tree used for this work, the formula nodes do not provide exact `math.statement` or `math.symbols` fields. They provide `math.latex`, `math.structure`, `math.units`, and `math.checked` (plus evidence/context/provenance). P3 preserves them as-is. P6 consequently generates formula-statement completion backlog items rather than pretending those strings are machine-checked Lean claims. Gap `required_test` is research context, not a theorem statement.
@@ -199,3 +199,6 @@ python3 lab/cli/main.py refinement-idle
 python3 lab/math_backlog.py --index lab/state/lean-index/index-<commit>.json --dry-run
 ```
 Do not run the optional local Lean exporter unless its explicit untrusted execution warning is accepted. Do not register the P2 runner or claim proof-closed status until all P2 trust gates are independently closed.
+
+
+P6 idle-gate hardening: `claimed` tasks owned by `main`/`main-exec` block; ownerless `claimed` tasks block as integrity faults; only tasks with a nonempty external owner are counted as nonblocking worker claims. Proposals in `changes_requested` wait for the author and do not block main; only `submitted` proposals awaiting main review block.
