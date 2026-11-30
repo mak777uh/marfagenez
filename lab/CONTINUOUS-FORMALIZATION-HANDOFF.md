@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина на момент этого обновления:** f47ff13200d059968e80f406dc498ef4eaa6c334; при интеграции сверить фактический git rev-parse HEAD.
+**Текущая вершина:** `c84bb886355a3221c1fcab30dfcd53c8839b60ac` (merge commit, first parent — рабочая ветка, second parent — актуальный master `c44f703a784f638e992738d0d382ce8eac7c8eb4`). При интеграции сверить фактический `git rev-parse HEAD`.
 
 ## Что уже закоммичено
 
@@ -25,6 +25,17 @@
 | `d014efd791d5444c96152f7771e20bd55a9deab7` | prioritize Gap candidates, receipt SHA-256s, dry-run preview |
 | `d46ae09ab1b8f1493a3cc8b6097c92a26a3cdb48` | require exact statement + AST/symbols before readiness; positive readiness fixture |
 | `f47ff13200d059968e80f406dc498ef4eaa6c334` | require explicit formal_statement for claim/Gap and reject symlink output directories |
+| `609baa862c28993908c1e445944460128a2cbb9d` | refresh P1 readiness and integration handoff |
+| `c84bb886355a3221c1fcab30dfcd53c8839b60ac` | merge latest master into work branch; preserve latest master rules and P1 sections |
+
+## Актуальная база интеграции
+
+После первоначального создания ветки master продвинулся на три коммита:
+- `76aca2bdccd41797a16afba2a63cab6198d85916` — lit-165 / GAP16;
+- `08e05ba3974d0e0d6ed95b80b6360d7cff67a49f` — lit-166 / GAP16b;
+- `c44f703a784f638e992738d0d382ce8eac7c8eb4` — правила самопостановки исполнителей и выбора оборудования в `lab/MAIN.md`.
+
+Актуальный master был включён **в рабочую ветку** merge-коммитом `c84bb886355a3221c1fcab30dfcd53c8839b60ac`; master не изменялся. Единственное пересечение изменений оказалось в `lab/MAIN.md`: merge сохраняет новые правила master и добавленные здесь разделы §16–17. Compare после merge: branch ahead 19 / behind 0, 16 изменённых путей. Не использовать исходный `aabd3df...` как актуальную точку интеграции.
 
 ## Фактическая область изменений
 
@@ -66,7 +77,7 @@
 ## Инструкция интегрирующему агенту
 
 1. Не предполагать, что текущий master всё ещё равен базе ветки. Получить актуальный remote master и проверить его историю/diff.
-2. Сверить все коммиты этой ветки и изменённые файлы с уже появившимися изменениями. Особое внимание: `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
+2. Текущий work branch уже содержит актуальный master как второго родителя merge-коммита. Перед интеграцией всё равно получить свежий remote master и сравнить ancestry/diff. Особое внимание: `lab/MAIN.md` (в нём объединены два набора правил), `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
 3. Интегрировать на свежей отдельной ветке/worktree без force push/reset/clean и без потери новых коммитов master.
 4. Запустить `python3 -m unittest lab.tests.test_v2_ops -v`, затем соответствующие тесты Control Plane и полный `bash run.sh all`; устранить регрессии, повторить gates.
 5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить candidate artifact hashes в event receipts, outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Ready допускается только для formula record с явным math.statement + typed structure + symbols, units и assumptions; Gap/claim link требует data.formal_statement. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
