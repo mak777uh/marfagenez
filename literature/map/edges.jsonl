@@ -1914,3 +1914,29 @@
 {"from": "GAP16-32-0004", "to": "GAP16-32-0006", "type": "supports", "note": "VOC signaling recruits the soil microbiome engineering layer"}
 {"from": "GAP16-32-0007", "to": "GAP16-32-0006", "type": "supports", "note": "SynComs instantiate microbiome engineering with rational assembly"}
 {"from": "GAP16-32-0008", "to": "GAP16-32-0001", "type": "supports", "note": "wetland restoration provides a chronosequence analogous to natural beaver engineering"}
+{"from": "GAP17-05-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "membrane as thermodynamic/Markov-blanket boundary defines what counts as inside vs outside"}
+{"from": "GAP17-05-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "plant transporters turn the plasma membrane into a state-dependent signal integrator/access rule"}
+{"from": "GAP17-05-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "MFSD2A defines a tissue-specific lysolipid access rule for the blood-brain barrier"}
+{"from": "GAP17-05-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "SLC2/SLC5 families split glucose access into facilitative, sodium-coupled, sensor and efflux modes"}
+{"from": "GAP17-05-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "magnesium access is selective for free Mg2+ species, not intact salt complexes"}
+{"from": "GAP17-05-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "extracellular K+ is read through ion-specific membrane/receptor mechanisms rather than generic salt"}
+{"from": "GAP17-05-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "hydrophobic pore ion permeation shows access can be gated by cooperative desolvation relays"}
+{"from": "GAP17-05-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "NPC mechanostat makes nuclear envelope permeability a mechanically rewritten access rule"}
+{"from": "GAP17-05-0001", "to": "GAP17-01-0001", "type": "supports", "note": "de novo lipid membranes are the physical substrate of selective boundary identity"}
+{"from": "GAP17-05-0001", "to": "GAP16-24-0001", "type": "supports", "note": "far-from-equilibrium membrane transport parallels homeostatic/allostatic regulation"}
+{"from": "GAP17-05-0002", "to": "GAP16-13-0004", "type": "supports", "note": "transporter signal integration is precision-weighted cellular decision-making"}
+{"from": "GAP17-05-0002", "to": "GAP17-04-0008", "type": "supports", "note": "stimulus-dependent transporter redistribution resembles reconfigurable protocell states"}
+{"from": "GAP17-05-0003", "to": "GAP17-03-0001", "type": "supports", "note": "BBB lysolipid transport is a specialized compartment access rule"}
+{"from": "GAP17-05-0003", "to": "GAP16-24-0003", "type": "supports", "note": "DHA/B BB lipid supply is interoceptive energy/resource allostasis at barrier"}
+{"from": "GAP17-05-0004", "to": "GAP16-17-0004", "type": "supports", "note": "nutrient transporters non-trophically modify resource access for cells/tissues"}
+{"from": "GAP17-05-0004", "to": "GAP17-01-0001", "type": "supports", "note": "selective solute uptake is an access rule layered on lipid boundary"}
+{"from": "GAP17-05-0005", "to": "GAP17-01-0001", "type": "supports", "note": "Mg2+ speciation shows boundary recognizes chemical species, not labels"}
+{"from": "GAP17-05-0005", "to": "GAP16-30-0007", "type": "supports", "note": "organ-delivery claims fail because capacity is conditional on transporter-recognized species"}
+{"from": "GAP17-05-0006", "to": "GAP16-24-0001", "type": "supports", "note": "K+ sensing/cotransport is homeostatic ion regulation across membrane"}
+{"from": "GAP17-05-0007", "to": "GAP17-03-0001", "type": "supports", "note": "hydrophobic pore is a minimal boundary whose access rule is physical not chemical lining"}
+{"from": "GAP17-05-0007", "to": "GAP16-24-0001", "type": "supports", "note": "ion permeation cooperativity maintains conductive homeostasis under desolvation cost"}
+{"from": "GAP17-05-0008", "to": "GAP17-03-0001", "type": "supports", "note": "NPC is a gated compartment boundary with force-dependent access"}
+{"from": "GAP17-05-0002", "to": "GAP17-05-0004", "type": "supports", "note": "transporter families instantiate solute-specific access with signaling readout"}
+{"from": "GAP17-05-0005", "to": "GAP17-05-0004", "type": "supports", "note": "Mg and glucose cases both show selectivity is species/pathway-defined"}
+{"from": "GAP17-05-0006", "to": "GAP17-05-0007", "type": "supports", "note": "K+ regulation and pore permeation are two scales of ion-selective boundary physics"}
+{"from": "GAP17-05-0008", "to": "GAP17-05-0001", "type": "supports", "note": "NPC mechanostat extends membrane identity into mechanically coupled nuclear boundary"}
