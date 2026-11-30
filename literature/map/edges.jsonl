@@ -1408,3 +1408,20 @@
 {"from": "GAP16-13-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "extended genotype as niche prediction makes inherited information a forecast about environmental statistics"}
 {"from": "GAP16-13-0008", "to": "GAP16-10-0001", "type": "supports", "note": "genotype-as-prediction parallels seed-bank/dormancy storage of environmental information across time"}
 {"from": "GAP16-13-0008", "to": "GAP16-13-0007", "type": "analogous", "note": "econiche inference under a generative model is analogous to a self's computational surface bounding measurable/modelable events"}
+{"from": "GAP16-14-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "spatial connectivity/fragmentation determines whether gene flow, plasticity, or dispersal is the favored information/adaptation strategy"}
+{"from": "GAP16-14-0001", "to": "GAP16-11-0005", "type": "analogous", "note": "connectivity effects on adaptive potential parallel coarse-grained landscape structure selecting plastic generalism"}
+{"from": "GAP16-14-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "fragmented habitats shift resource allocation between survival and reproduction, with plasticity selected only under unpredictability"}
+{"from": "GAP16-14-0002", "to": "GAP16-14-0001", "type": "supports", "note": "fragmentation/connectivity changes survival vs fecundity allocation, explaining why variation/plasticity may not predict fitness"}
+{"from": "GAP16-14-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "spatial grain (patch size) of environmental heterogeneity, not total variance, selects phenotypic plasticity"}
+{"from": "GAP16-14-0003", "to": "GAP16-11-0005", "type": "supports", "note": "fine-grained microhabitat heterogeneity parallels coarse-grained landscapes favoring plastic generalism"}
+{"from": "GAP16-14-0003", "to": "GAP16-12-0001", "type": "supports", "note": "grain/timescale of heterogeneity determines whether plasticity or bet-hedging is favored"}
+{"from": "GAP16-14-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "hydrologic connectivity and settlement success mediate partial migration as a bet-hedging dispersal strategy"}
+{"from": "GAP16-14-0004", "to": "GAP16-14-0006", "type": "supports", "note": "partial migration and multiple-batch spawning both spread risk across environments or cohorts"}
+{"from": "GAP16-14-0004", "to": "GAP16-12-0005", "type": "supports", "note": "metapopulation persistence via asynchronous cohorts parallels community storage effects"}
+{"from": "GAP16-14-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "larval competency window and settlement cues determine local retention versus long-distance dispersal"}
+{"from": "GAP16-14-0005", "to": "GAP16-14-0004", "type": "supports", "note": "settlement competency/cues mediate dispersal outcomes like hydrodynamic pathways in the goby"}
+{"from": "GAP16-14-0006", "to": "GAP16-10-0001", "type": "supports", "note": "multiple-batch spawning bet-hedging parallels seed-bank/dormancy risk spreading across time"}
+{"from": "GAP16-14-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "partitioning offspring among batches is temporal/spatial risk spreading that stabilizes geometric mean fitness"}
+{"from": "GAP16-14-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "long-lived dispersive larvae maintain a temporal portfolio of cohort-specific adaptive genotypes"}
+{"from": "GAP16-14-0007", "to": "GAP16-14-0006", "type": "supports", "note": "cohort portfolio effect parallels multiple-batch spawning risk spreading across generations"}
+{"from": "GAP16-14-0007", "to": "GAP16-12-0005", "type": "supports", "note": "overlapping cohorts storing adaptive genotypes parallels community storage effects under variability"}
