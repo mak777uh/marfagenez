@@ -50,40 +50,58 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
     links = index.get("links", [])
     if not isinstance(links, list):
         raise CFError("index.links must be an array")
-    linked_ids = {x.get("formula_id") for x in links if isinstance(x, dict)}
-    declaration_items = index.get("declarations", [])
-    if not isinstance(declaration_items, list):
-        raise CFError("index.declarations must be an array")
-    declarations = {x.get("full_name"): x for x in declaration_items if isinstance(x, dict)}
-    candidates: list[dict[str, Any]] = []
-
+    reviewed_link_statuses = {"steward_reviewed", "main_accepted"}
+    reviewed_link_ids: set[str] = set()
+    links_by_formula: dict[str, list[dict[str, Any]]] = {}
+    for link in links:
+        if not isinstance(link, dict):
+            continue
+        formula_id = link.get("formula_id")
+        if not isinstance(formula_id, str) or not formula_id:
+            continue
+    linked_gap_ids = {node.get("id") for node in graph_nodes if node.get("kind") == "gap"}
+    allowed_opportunity_statuses = {
+        "hypothesis", "data_pending", "ready_for_formalization", "formalized", "closed"
+    }
     for opportunity in opportunities:
         if not isinstance(opportunity, dict) or opportunity.get("schema") != "formula-opportunity/v1":
             continue
         candidate_id = opportunity.get("id") or "unknown-opportunity"
         readiness = opportunity.get("opportunity_status")
-        candidate_payload = opportunity.get("candidate") if isinstance(opportunity.get("candidate"), dict) else {}
+        if readiness not in allowed_opportunity_statuses:
+            raise CFError(f"opportunity {candidate_id}: invalid opportunity_status {readiness!r}")
+        # Terminal records must not re-enter the active research backlog.
+        if readiness in {"formalized", "closed"}:
+            continue
         links_payload = opportunity.get("links") if isinstance(opportunity.get("links"), dict) else {}
-        kind = "formula_opportunity"
         source_ids: list[str] = []
         for field in ("kg_node_ids", "formula_ids", "claim_ids"):
             refs = links_payload.get(field, [])
             if isinstance(refs, list):
                 source_ids.extend(x for x in refs if isinstance(x, str))
-        linked_gap_ids = {node.get("id") for node in graph_nodes if node.get("kind") == "gap"}
-        is_gap_opportunity = kind == "open_gap_bridge" or bool(linked_gap_ids.intersection(source_ids))
+        is_gap_opportunity = bool(linked_gap_ids.intersection(source_ids))
         if readiness == "ready_for_formalization":
             score = 98 if is_gap_opportunity else 92
             candidates.append(_candidate("integrated_formula_opportunity", [str(candidate_id), *map(str, source_ids)], score,
                 "P1 detector marked this pinned integration opportunity ready; main must recheck statement, units, assumptions and provenance."))
         else:
             candidates.append(_candidate("data_completion_for_formula_opportunity", [str(candidate_id), *map(str, source_ids)], 35,
-                "Opportunity remains data_pending; complete only the specific missing statement/definition/unit/assumption fields.",
+                f"Opportunity status is {readiness}; complete only the specific missing statement/definition/unit/assumption fields.",
                 blockers=list(opportunity.get("missing_items", [])) if isinstance(opportunity.get("missing_items"), list) else ["readiness fields not supplied"]))
 
     for formula_id, formula in formulas.items():
         statement = formula.get("statement")
-        if isinstance(statement, str) and statement.strip() and formula_id not in linked_ids:
+        formula_links = links_by_formula.get(formula_id, [])
+        pending_links = [
+            link for link in formula_links
+            if link.get("review_status") not in reviewed_link_statuses
+        ]
+        for link in pending_links:
+            declaration = link.get("declaration")
+            if isinstance(declaration, str) and declaration.strip():
+                candidates.append(_candidate("pending_lean_link_review", [formula_id, declaration], 72,
+                    "An explicit KG-to-Lean relation exists but is not steward-reviewed or main-accepted. Review its exact statement, assumptions and relation type before P4 may consume it."))
+        if isinstance(statement, str) and statement.strip() and not formula_links:
             candidates.append(_candidate("explicit_lean_link_review", [formula_id], 58,
                 "An exact graph statement has no explicit KG-to-Lean link. Check whether an existing declaration formalizes, proves under assumptions, or implements it; do not fuzzy-match names."))
         elif not isinstance(statement, str) or not statement.strip():
@@ -97,6 +115,15 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
                 "The KG contains a source-level formula expression but lacks complete explicit symbol/unit metadata; resolve the original definition before formalization."
                 if has_latex else
                 "Formula node has no exact machine-readable statement or usable source expression; a human must resolve the source-level definition before formalization."
+            )
+            blockers = ["exact math.statement or data.formal_statement missing"]
+            if has_latex:
+                blockers.append("math.latex is descriptive source text, not a parsed AST or Lean statement")
+            if not units:
+                blockers.append("math.units is absent or empty; variable units require review")
+            candidates.append(_candidate("formula_statement_completion", [formula_id], score, rationale, blockers))
+
+on."
             )
             blockers = ["exact math.statement or data.formal_statement missing"]
             if has_latex:
@@ -216,6 +243,24 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
     }
 
 
+
+def default_backlog_path(repo: Path, base_commit: Any, backlog_sha256: str) -> Path:
+    """Name an immutable backlog by both its graph base and exact snapshot hash.
+
+    The same input snapshot replays to the same path; a later idle snapshot or
+    changed ranking produces a different path rather than an immutable-write
+    conflict at a commit-only filename.
+    """
+    if (
+        not isinstance(backlog_sha256, str)
+        or len(backlog_sha256) != 64
+        or any(char not in "0123456789abcdef" for char in backlog_sha256)
+    ):
+        raise CFError("backlog_sha256 must be a lowercase SHA-256 digest")
+    base = base_commit[:12] if isinstance(base_commit, str) and base_commit else "unknown"
+    return repo / "lab/state/math-backlog" / f"backlog-{base}-{backlog_sha256[:12]}.json"
+
+
 def _read_idle_snapshot(db_path: Path) -> dict[str, Any]:
     # Direct-script invocation sets sys.path[0] to lab/, not the repository root.
     # Add the existing project root so we can import the one authoritative service.
@@ -268,7 +313,7 @@ def main() -> int:
         payload_without_hash = dict(backlog)
         backlog["backlog_sha256"] = sha256_bytes(canonical_json(payload_without_hash))
         payload = canonical_json(backlog) + b"\n"
-        out = args.output or repo / "lab/state/math-backlog" / f"backlog-{str(index.get('base_commit', 'unknown'))[:12]}.json"
+        out = args.output or default_backlog_path(repo, index.get("base_commit"), backlog["backlog_sha256"])
         if not out.is_absolute():
             out = repo / out
         print(json.dumps({"schema": backlog["schema"], "candidate_count": len(backlog["ranked_candidates"]), "top": backlog["ranked_candidates"][:5], "idle_snapshot": idle_snapshot, "output": str(out)}, ensure_ascii=False, indent=2))
