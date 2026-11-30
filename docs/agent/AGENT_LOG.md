@@ -37,3 +37,11 @@
 - The parser now bounds each theorem declaration by the next theorem/lemma and permits the namespace terminator after the final declaration; its self-test includes that final-declaration case.
 - This follow-up corrects the detector implementation; it does not change the three placeholder declarations or the Lean model.
 - Validation still requires execution of the detector self-test and full Lean gate.
+
+## 2026-11-30 — A5 — correct closure-world candidate C terminology
+
+- Replaced the unsupported phrase “bifurcation by gamma” with the fixed-D stationary solution `C*=C0/(1+tau*gamma*D)`.
+- Recorded that the ODE is linear in C, C=0 is not invariant for positive C0/tau, and the gamma threshold is an intersection with the exogenous Cmin.
+- Synchronized the Q-027 entry with the already-recorded answer table: “pole of the parameter, not a bifurcation.” The uploaded plan's “Q-027 open” note is stale relative to the repository.
+- F-032 numerical values and conclusions were not changed.
+- Validation: not executed here; run `bash run.sh preflight kg` and review claim-bound wording on the exact branch HEAD.
