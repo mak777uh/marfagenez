@@ -464,7 +464,8 @@ def build_candidate_overlay(repo: Path, base: str, candidate: str,
 def bwrap_command(bwrap: str, elan: Path, laws: Path,
                   package_cache: Path, command: list[str]) -> list[str]:
     args = [
-        bwrap, "--unshare-all", "--unshare-user", "--unshare-net",
+        bwrap, "--unshare-user", "--unshare-ipc", "--unshare-pid",
+        "--unshare-net", "--unshare-uts",
         "--die-with-parent", "--new-session", "--clearenv",
         "--cap-drop", "ALL",
     ]
