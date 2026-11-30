@@ -998,3 +998,8 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 
 - Честность гейта: log_check (--no-test-count побеждает тёплый кеш; код-спаны не юниты тестов), живой дрейф 481->488 (CLAIMS/LAWS/UNREPRODUCIBLE), AUDIT-VERIFY «на ту дату», tree_contract регистрирует данные чека по имени (lean_axioms_baseline.json), gate_recall_exam fail-closed на грязной инструментации, run.sh FIRST_FAIL_STEP предпочитает LANE._FAIL. Затронуты checks/, run.sh, docs/.
 - Состояние синхронизировано с текущим HEAD.
+
+## Цикл 861ec (30.11.2026)
+
+- Honest rerun экзамена recall: docs/agent/GATE-RECALL.md переписан живым прогоном на закоммиченном HEAD (ложно «пойманные» gap-классы вернулись в статус пробела; recall — живое число: recall 6/8 = 0.75). Затронуты docs/agent/.
+- Состояние синхронизировано с текущим HEAD.
