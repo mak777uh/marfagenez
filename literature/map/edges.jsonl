@@ -1647,3 +1647,26 @@
 {"from": "GAP16-23-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "hibernation uses circadian/circannual timing to minimize energy under scarcity"}
 {"from": "GAP16-23-0008", "to": "GAP16-10-0001", "type": "supports", "note": "torpor/hibernation extends dormancy strategies to endotherms with internal timers"}
 {"from": "GAP16-23-0008", "to": "GAP16-12-0001", "type": "supports", "note": "hourglass/threshold torpor timing matches bout duration to seasonal timescale"}
+{"from": "GAP16-24-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "allostasis is anticipatory regulation that adjusts set points before demand"}
+{"from": "GAP16-24-0001", "to": "GAP16-23-0001", "type": "supports", "note": "circadian prediction is a concrete allostatic set-point adjustment"}
+{"from": "GAP16-24-0001", "to": "GAP16-22-0002", "type": "supports", "note": "predictive set-point shifts parallel signaling dynamics that choose cell fate"}
+{"from": "GAP16-24-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "enactive allostasis ties prediction, interoception and niche-shaping to resilience"}
+{"from": "GAP16-24-0002", "to": "GAP16-13-0003", "type": "supports", "note": "free-energy/prediction-error framing links allostasis to information strategies"}
+{"from": "GAP16-24-0002", "to": "GAP16-24-0001", "type": "supports", "note": "active-inference account formalizes tier-3 predictive regulation"}
+{"from": "GAP16-24-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "energy allostasis shows how noisy interoceptive signals are weighted across timescales"}
+{"from": "GAP16-24-0003", "to": "GAP16-11-0004", "type": "supports", "note": "metabolic cue reliability/precision determines energy predictions"}
+{"from": "GAP16-24-0003", "to": "GAP16-12-0001", "type": "supports", "note": "fast and slow metabolic signals must be integrated across timescales"}
+{"from": "GAP16-24-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "informational stress is the price of sustained regulatory adjustment to demands"}
+{"from": "GAP16-24-0004", "to": "GAP16-21-0001", "type": "supports", "note": "attention/regulation under informational demand is a value-of-information problem"}
+{"from": "GAP16-24-0004", "to": "GAP16-11-0004", "type": "supports", "note": "uncertainty/salience/controllability determine whether demand becomes stress"}
+{"from": "GAP16-24-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "CAR is a measurable feedforward endocrine prediction of demand"}
+{"from": "GAP16-24-0005", "to": "GAP16-23-0001", "type": "supports", "note": "anticipatory cortisol parallels circadian/feedforward preparation"}
+{"from": "GAP16-24-0005", "to": "GAP16-24-0001", "type": "supports", "note": "CAR illustrates Tier-3 predictive pre-adjustment of physiology"}
+{"from": "GAP16-24-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "homeostatic correction phases coordinate organism-wide adaptive capacity after severe stress"}
+{"from": "GAP16-24-0006", "to": "GAP16-24-0001", "type": "supports", "note": "GC-GRα implements the systemic cost/coordination side of allostatic regulation"}
+{"from": "GAP16-24-0006", "to": "GAP16-22-0002", "type": "supports", "note": "phase-specific signaling resembles temporal dynamics that decide outcomes"}
+{"from": "GAP16-24-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "allostatic load is an energetic ledger for predictive regulation"}
+{"from": "GAP16-24-0007", "to": "GAP16-10-0001", "type": "supports", "note": "predictable vs unpredictable costs connect to dormancy/seasonality strategies"}
+{"from": "GAP16-24-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "allostatic triage allocates limited energy under anticipated demand"}
+{"from": "GAP16-24-0008", "to": "GAP16-24-0003", "type": "supports", "note": "energy allostasis and triage share interoceptive metabolic prediction"}
+{"from": "GAP16-24-0008", "to": "GAP16-21-0001", "type": "supports", "note": "false alarms show cost of over-precise predictive regulation"}
