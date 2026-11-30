@@ -126,7 +126,22 @@
           }
         },
         "prior_results": { "type": "array", "items": { "type": "string" } },
-        "kg_refs": { "type": "array", "items": { "type": "string" } }
+        "kg_refs": { "type": "array", "items": { "type": "string" } },
+        "formula_context": {
+          "type": "object",
+          "required": ["schema", "selection", "snapshot_sha256", "artifact_path", "reason"],
+          "additionalProperties": true,
+          "properties": {
+            "schema": { "const": "formula-context/v1" },
+            "selection": {
+              "enum": ["used", "considered_but_excluded", "none_applicable"]
+            },
+            "snapshot_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+            "artifact_path": { "type": "string", "minLength": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          },
+          "description": "Immutable formula-context/v1 snapshot; optional for legacy task/v1 compatibility."
+        }
       }
     },
     "spec_formulas": {

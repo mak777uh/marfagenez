@@ -120,3 +120,27 @@ Control Plane хранит Validation, Decision и Integration как отдел
 ## 14. Открытые параметры
 
 Retention rejected/late bundles; реализация sandbox (runtime, образы, UID policy); владелец реестра validator profiles; `waiting_main_timeout` и SLA main; классы полностью автономных задач; политика `.githooks`/автопуш; хранение токенов; граница verify_value ↔ новая гипотеза.
+
+
+## 15. Continuous Formalization и событийная маршрутизация
+
+- Единый цикл: **интегрированное свидетельство → opportunity candidate → formula workcell → Lean validation → experiment/literature → обновление KG**. Это расширение существующих workcells и SQLite Control Plane, не отдельная лаборатория и не вторая очередь.
+- Источник domain events — append-only `audit_events`: `integration.finish` записывается в той же транзакции, что перевод Integration в `integrated`. В payload закрепляются submission/task/version/department/bundle hash и фактические пути.
+- `event_cursors` (schema DB v7) — только потребительские курсоры; audit log остаётся источником истины. Доставка **at-least-once**: чтение не двигает курсор; обработчик обязан идемпотентно завершить действие и только затем ack по паре `seq + event_hash`. Ack принимает только следующее событие. Исторический replay начинается исключительно явным `from_seq=0`; обычная регистрация стартует с текущего audit head.
+- События не исполняют команды и не публикуют задачи от имени агента. Detector может создать candidate artifact/proposal; публикация новой `MATH-*`/`EXP-*` задачи и научное решение остаются за main. Нельзя наблюдать произвольные изменения `results/`/файловой системы как сигнал истины: сначала обычный intake, validation и main integration.
+- Не вводить постоянный daemon с бесконечным polling. Использовать короткие one-shot вызовы потребителя/координатора и durable cursor; частота вызова — решение оркестратора.
+- Жизненный цикл возможности, научный статус, формальная проверка и эмпирическая поддержка — независимые оси. Ошибка Lean, timeout, неверный импорт, statement drift и отсутствие данных не означают `refuted`. `refuted` — отдельный научный вывод с корректным контрпримером/свидетельством.
+- Эмпирическая оценка параметра не закрывает `sorry` и не становится доказательством. Неизвестный порог сначала оставляется параметром/условием в точном statement; Lean доказывает математическое следствие при явно заданных предпосылках, а эксперимент оценивает применимость и диапазон параметра.
+- `formula-context/v1` — immutable snapshot для нового дизайна эксперимента. Допустимы `used`, `considered_but_excluded`, `none_applicable`; последний также требует объяснения. В нём раздельно перечисляются формулы, предпосылки, единицы, предсказания, прошлые опыты, противоречия и пробелы.
+- `laws/` остаётся PROTECTED. Формульный исполнитель передаёт Lean source как артефакт submission; будущий trusted runner накладывает его на чистое candidate overlay поверх pinned canonical tree. Перенос в `laws/` — только main после независимой проверки и полного gate.
+- Полный `bash run.sh all` и CI остаются интеграционными воротами. Целевой Lean-run разрешается только после появления trusted runner, отдельного зарегистрированного профиля и независимой проверки statement/аксиом/дыр доказательства; простая команда `#check` сама по себе не является proof gate.
+
+
+## 16. P1 detector математических возможностей (пилот)
+
+- One-shot consumer: python3 lab/formula_opportunity_detector.py; default consumer ID formula-opportunity-detector. Первый запуск: --register (начинает с текущего audit head) либо явный backfill --register --from-seq 0.
+- Consumer читает только integration.finish; если bundle менял kg/nodes.jsonl, сравнивает pinned head_before и head_after, строит diff node IDs и обрабатывает только новые/изменённые формулы, claims со ссылками на формулы и открытые Gap. Другие интеграции получают receipt ignored_no_kg_nodes_change.
+- Кандидаты и receipts записываются атомарно в игнорируемую runtime-папку lab/state/formula-opportunities/. Для каждого события output пишется до ack. Повтор до ack сверяет байты и повторяет результат; конфликт с уже существующим отличающимся артефактом останавливает обработку и не двигает cursor.
+- Результат — formula-opportunity/v1, не claim/formula в каноническом KG. Пилот не меняет эпистемические статусы, не создаёт MATH-* задачи, не запускает Lean и не следит за raw results/. Решение о следующей задаче принимает main.
+- Текущие формулы содержат LaTeX и карту единиц, но обычно не типизированный AST и полные определения символов; поэтому detector честно ставит exact_statement=false/data_pending, пока это реально не заполнено. Эвристика не выдаёт отсутствие узла Lean за опровержение.
+- Тесты: python3 -m unittest lab.tests.test_formula_opportunity_detector -v. Прогон всего lab suite и bash run.sh all остаются обязательны перед интеграцией в master.

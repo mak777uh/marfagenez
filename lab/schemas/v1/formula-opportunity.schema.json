@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/formula-opportunity.schema.json",
+  "title": "Кандидат математической возможности formula-opportunity/v1",
+  "description": "Математическая возможность, обнаруженная из интегрированных свидетельств. Не является доказанной формулой или научным вердиктом.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "created_at",
+    "created_by",
+    "trigger",
+    "graph_snapshot_sha256",
+    "base_commit",
+    "opportunity_status",
+    "knowledge_status",
+    "formal_status",
+    "empirical_status",
+    "candidate",
+    "evidence",
+    "readiness",
+    "missing_items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "formula-opportunity/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^FO-[A-Za-z0-9._-]+$"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/rfc3339"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trigger": {
+      "type": "object",
+      "required": [
+        "event_seq",
+        "event_hash",
+        "event_type",
+        "task_id",
+        "task_version",
+        "bundle_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "event_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event_hash": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "event_type": {
+          "const": "integration.finish"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/task_id"
+        },
+        "task_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bundle_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      }
+    },
+    "graph_snapshot_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "base_commit": {
+      "$ref": "common.schema.json#/$defs/git_sha"
+    },
+    "opportunity_status": {
+      "enum": [
+        "hypothesis",
+        "data_pending",
+        "ready_for_formalization",
+        "formalized",
+        "closed"
+      ]
+    },
+    "knowledge_status": {
+      "enum": [
+        "hypothesis",
+        "supported",
+        "contested",
+        "refuted",
+        "bounded",
+        "superseded"
+      ]
+    },
+    "formal_status": {
+      "enum": [
+        "not_started",
+        "staged",
+        "compiles",
+        "proof_closed",
+        "axioms_reviewed",
+        "statement_reviewed",
+        "verified_in_model",
+        "blocked",
+        "technical_failure"
+      ]
+    },
+    "empirical_status": {
+      "enum": [
+        "not_evaluated",
+        "supported",
+        "contested",
+        "refuted",
+        "bounded",
+        "inconclusive"
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "statement",
+        "variables",
+        "assumptions",
+        "domain"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "symbol",
+              "meaning",
+              "unit_status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit_status": {
+                "enum": [
+                  "known",
+                  "dimensionless",
+                  "not_applicable",
+                  "unknown"
+                ]
+              },
+              "unit": {
+                "type": "string"
+              },
+              "domain": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_relation": {
+          "type": "string"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "kind",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "literature",
+              "experiment",
+              "simulation",
+              "analytical",
+              "formal",
+              "observation"
+            ]
+          },
+          "relation": {
+            "enum": [
+              "supports",
+              "refutes",
+              "qualifies",
+              "bounds",
+              "motivates",
+              "contradicts"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locator": {
+            "type": "string"
+          },
+          "snapshot_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "access_level": {
+            "enum": [
+              "metadata_only",
+              "abstract_read",
+              "fragment_read",
+              "full_text_examined",
+              "secondary_only",
+              "not_applicable"
+            ]
+          }
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "required": [
+        "exact_statement",
+        "definitions_complete",
+        "units_complete",
+        "assumptions_explicit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exact_statement": {
+          "type": "boolean"
+        },
+        "definitions_complete": {
+          "type": "boolean"
+        },
+        "units_complete": {
+          "type": "boolean"
+        },
+        "assumptions_explicit": {
+          "type": "boolean"
+        },
+        "ready_for_formalization": {
+          "type": "boolean"
+        }
+      }
+    },
+    "missing_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "formula_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kg_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experiment_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lean": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "declaration": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "commit": {
+          "$ref": "common.schema.json#/$defs/git_sha"
+        },
+        "statement_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "lean_version": {
+          "type": "string"
+        },
+        "mathlib_revision": {
+          "type": "string"
+        },
+        "axioms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

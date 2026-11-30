@@ -30,6 +30,21 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help="создать/мигрировать БД")
 
+    er = sub.add_parser("events-register", help="зарегистрировать event consumer")
+    er.add_argument("--consumer", required=True)
+    er.add_argument("--from-seq", type=int, default=None,
+                    help="явный replay cursor; по умолчанию начать с текущего audit head")
+
+    en = sub.add_parser("events-next", help="прочитать интеграционные события без ack")
+    en.add_argument("--consumer", required=True)
+    en.add_argument("--limit", type=int, default=20)
+
+    ea = sub.add_parser("events-ack", help="подтвердить ровно следующее событие")
+    ea.add_argument("--consumer", required=True)
+    ea.add_argument("--seq", type=int, required=True)
+    ea.add_argument("--event-hash", required=True)
+
+
     st = sub.add_parser("status", help="сводка очереди")
     st.add_argument("--json", action="store_true")
 
@@ -146,6 +161,12 @@ def run(args, cp) -> dict:
         return {"initialized": True, "user_version": cp.user_version()}
     if cmd == "status":
         return cp.status()
+    if cmd == "events-register":
+        return cp.register_event_consumer(args.consumer, from_seq=args.from_seq)
+    if cmd == "events-next":
+        return cp.read_domain_events(args.consumer, limit=args.limit)
+    if cmd == "events-ack":
+        return cp.acknowledge_domain_event(args.consumer, args.seq, args.event_hash)
     if cmd == "publish":
         return cp.publish_task(_json_file(args.file))
     if cmd == "claim":

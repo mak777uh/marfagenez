@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/formula-context.schema.json",
+  "title": "Снимок формульного контекста formula-context/v1",
+  "description": "Неизменяемый контекст формул, передаваемый в дизайн эксперимента. Статусы доказательства и эмпирической поддержки независимы.",
+  "type": "object",
+  "required": [
+    "schema",
+    "created_at",
+    "base_commit",
+    "question",
+    "selection",
+    "reason",
+    "formulas",
+    "prior_experiments",
+    "contradictions",
+    "gaps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "formula-context/v1"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/rfc3339"
+    },
+    "base_commit": {
+      "$ref": "common.schema.json#/$defs/git_sha"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selection": {
+      "enum": [
+        "used",
+        "considered_but_excluded",
+        "none_applicable"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "formulas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "statement",
+          "knowledge_status",
+          "formal_status",
+          "empirical_status",
+          "disposition"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "formula_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "knowledge_status": {
+            "enum": [
+              "hypothesis",
+              "supported",
+              "contested",
+              "refuted",
+              "bounded",
+              "superseded"
+            ]
+          },
+          "formal_status": {
+            "enum": [
+              "not_started",
+              "staged",
+              "compiles",
+              "proof_closed",
+              "axioms_reviewed",
+              "statement_reviewed",
+              "verified_in_model",
+              "blocked",
+              "technical_failure"
+            ]
+          },
+          "empirical_status": {
+            "enum": [
+              "not_evaluated",
+              "supported",
+              "contested",
+              "refuted",
+              "bounded",
+              "inconclusive"
+            ]
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parameter_ranges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lean_declarations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "predictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "condition",
+                "prediction",
+                "falsifier"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "condition": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "prediction": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "falsifier": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "disposition": {
+            "enum": [
+              "used",
+              "considered_but_excluded"
+            ]
+          }
+        }
+      }
+    },
+    "prior_experiments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
