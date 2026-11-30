@@ -989,3 +989,7 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 
 - B8: checks/lean_axioms.py (grep-слой с baseline V1 + #print axioms через lake env lean, допуск propext/Classical.choice/Quot.sound; фолдинг переносов, прайм-имена), run.sh lean-lane + PROTOCOL (python-вставки, count==1, eol-адаптив). Затронуты checks/, run.sh, PROTOCOL.md, docs/.
 - Состояние синхронизировано с текущим HEAD.
+## Цикл 861ea (30.11.2026)
+
+- B9 (экзамен recall гейта): checks/gate_recall_exam.py подкладывает 8 классов оплаченных дефектов (planted_defects.py — реестр SCENARIOS) и требует, чтобы назначенные чекеры краснели; поймано 6/8, два пробела (мутации формулировок, подмена контраста) задокументированы в docs/agent/GATE-RECALL.md с рекомендациями; lane run.sh recall по требованию (не в all), заглушка do_recall в dispatcher.py STUBS, PROTOCOL-строка; doc_numbers checks 73.
+- Состояние синхронизировано с текущим HEAD.

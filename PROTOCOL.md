@@ -232,6 +232,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/lean_build_constructor_fail_closed.sh` | injected failure on the second GCC call must abort Lean FFI compilation |
 | `checks/lean_tautology.py` | reject new direct hypothesis-return identity proofs; run parser self-test on each Lean gate |
 | `checks/lean_axioms.py` | audit of axioms (B8): grep layer — new `axiom`/`native_decide`/`admit` in code against the V1 baseline manifest is red; axiom layer — `#print axioms` of every theorem via `lake env lean`, only `propext`/`Classical.choice`/`Quot.sound` allowed, `sorryAx` included |
+| `checks/gate_recall_exam.py` | periodic gate recall exam (B9): replants the 8 paid-lesson defect classes into the live tree (energy laundering A1, tautology as law A4, provenance by label B4, order identity, capacity reads its own input §19, silent build degradation A3, right number for the wrong reason, contrast substitution A6) and requires the assigned checkers to go red; recall and the documented gaps are reported in `docs/agent/GATE-RECALL.md`; lane `recall` on demand, not in `all` |
 | `checks/test_result_design.py` | юнит-тесты схемы v3 role/phase: несовместимая пара validation+confirmatory отклоняется (задача 3) |
 | `checks/test_kg_reach.py` | юнит-тесты достижимости conclusion→experiment→data→code, включая приоритет статусов (задача 4) |
 | `checks/test_kg_edges.py` | юнит-тесты гейта рёбер KG: dangling-рёбра и новые сироты — провал (задача 4) |

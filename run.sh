@@ -551,6 +551,14 @@ do_agents() {
 # его следующим успехом. Проверка подменяет `do_*` заглушками и смотрит на
 # пару (баннер, код), поэтому ловит регрессию в самом `case`, а не только
 # в функциях.
+# B9: периодический экзамен recall (по требованию; НЕ в preflight и НЕ в `all`).
+# Подкладывает 8 классов оплаченных дефектов в живое дерево и требует, чтобы
+# назначенные чекеры краснели; отчёт — docs/agent/GATE-RECALL.md.
+do_recall() {
+  echo "=== B9: экзамен recall гейта ==="
+  python3 checks/gate_recall_exam.py --write
+}
+
 do_dispatcher() {
   echo "=== диспетчер и integrity: первый провал не теряется ==="
   local rc=0 code
@@ -945,6 +953,7 @@ case "$WHAT" in
   audit)  do_audit;  keep $? audit ;;
   export) do_export; keep $? export ;;
   agents) do_agents; keep $? agents ;;
+  recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
     preflight_rc=$?
@@ -975,7 +984,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab]"
+    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall]"
     exit 2
     ;;
 esac
