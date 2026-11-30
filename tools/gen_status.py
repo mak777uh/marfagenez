@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Генератор docs/STATUS.md — единый живой статус проекта (B1).
+
+Паспорта моделей лежат в docs/models/*.md. STATUS.md генерируется и пиннится к SHA
+текущего HEAD; исторические баннеры в docs/VISION.md, laws/README.md, GOAL.md и
+docs/WHERE-WE-ARE.md указывают сюда. Руками STATUS.md не редактировать.
+
+Запуск из корня репозитория: python3 tools/gen_status.py
+"""
+
+import datetime
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+MODELS = [
+    ("geometric", "контрольный старый мир (Child/Cycle/Room); законы измерены, контроль сохраняется"),
+    ("life", "основной цикл нового мира (Organism/Field/Memory); размножение off по умолчанию"),
+    ("skin", "граница как состояние; замкнутые циклы вещества (F-268/F-269), карман F-271"),
+    ("organ", "две части со связью; порядок skin-до-core; A1/A2 закрыты"),
+    ("form", "геометрия и экономия формы; сознательно не подключена к Life"),
+    ("dq", "расчётная линия: разделение и две величины; кода нет"),
+    ("closure-world", "design spec организационного замыкания; не реализовано (CW0-CW5)"),
+]
+
+
+def main() -> int:
+    sha = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines = []
+    lines.append("# STATUS.md — актуальный статус проекта (генерируется)")
+    lines.append("")
+    lines.append(
+        "**Не редактировать руками:** источник — `tools/gen_status.py`, паспорта моделей — "
+        "`docs/models/`. Исторические срезы: `docs/WHERE-WE-ARE.md`, `docs/VISION.md`, "
+        "`laws/README.md`, `GOAL.md` §1a."
+    )
+    lines.append("")
+    lines.append(f"- **HEAD:** `{sha}`")
+    lines.append(f"- **Сгенерировано:** {date} (UTC)")
+    lines.append("")
+    lines.append("## Модели")
+    lines.append("")
+    lines.append("| паспорт | статус |")
+    lines.append("|---|---|")
+    for name, status in MODELS:
+        lines.append(f"| [`{name}`](models/{name}.md) | {status} |")
+    lines.append("")
+    lines.append("## Как читать")
+    lines.append("")
+    lines.append(
+        "Паспорт фиксирует: назначение и вопрос, состояние, единицы, порядок шага, "
+        "начальные условия, входы, допущения, интеграционный статус, связанные проверки "
+        "и claims. Числа в паспортах — стабильные идентификаторы находок и вопросов, "
+        "не живые счётчики; живой счётчик один — SHA этого файла."
+    )
+    lines.append("")
+    out = ROOT / "docs" / "STATUS.md"
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"STATUS.md written, pinned to {sha}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
