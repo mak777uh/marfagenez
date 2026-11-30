@@ -80,6 +80,16 @@ The P6 CLI queries a new read-only method on the existing Control Plane. It fail
 - P6 is a one-shot triage artifact; the idle gate is a read-only snapshot, not a lock. No daemon or automatic scheduler is installed.
 - `laws/`, `kg/`, `literature/` and canonical results are not written by these tools.
 
+
+## Review-fix hardening on the audit branch
+
+- P6 treats only `steward_reviewed` and `main_accepted` links as accepted formula-to-Lean relations. Any explicit but unreviewed relation creates a `pending_lean_link_review` candidate and is still unavailable to P4.
+- P6 validates the opportunity status enum and does not requeue `formalized` or `closed` opportunities.
+- P4 requires at least one explicit `parameter_ranges` entry for every listed formula. When a numeric/range statement does not apply, record a concrete `not applicable: ...` explanation rather than leaving the field empty.
+- P5 now emits queries from the formula-level `parameter_ranges` entries that P4 actually writes. It also continues to use any optional variable-specific range.
+- P6's default backlog filename includes both the pinned graph commit and the exact `backlog_sha256`. Identical snapshots replay to the same path; changed idle snapshots create distinct immutable artifacts.
+
+
 ## Tests
 
 ```bash
