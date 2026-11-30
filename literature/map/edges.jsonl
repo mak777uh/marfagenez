@@ -1761,3 +1761,28 @@
 {"from": "GAP16-27-0004", "to": "GAP16-27-0006", "type": "supports", "note": "PGPR VOCs and QS signals both mediate plant-microbe recognition"}
 {"from": "GAP16-27-0007", "to": "GAP16-27-0008", "type": "supports", "note": "mycorrhizal and Trichoderma VOCs are parallel fungal belowground signals"}
 {"from": "GAP16-27-0003", "to": "GAP16-27-0007", "type": "supports", "note": "sulfur volatiles and mycorrhizal VOCs jointly structure rhizosphere info"}
+{"from": "GAP16-28-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "alarm calling shows environment->information strategy depends on audience/social setting and cost"}
+{"from": "GAP16-28-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "heterospecific alarm eavesdropping is gated by predator-experienced ecological context"}
+{"from": "GAP16-28-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "dynamic predator risk reallocates foraging/vigilance budget rather than binary flee/stay"}
+{"from": "GAP16-28-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "species diversity increases public predation information flow in communities"}
+{"from": "GAP16-28-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "heterospecific alarms can contagiously recruit alarm calling across species"}
+{"from": "GAP16-28-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "signal detection theory gives conditions for when eavesdropping is worth false-alarm cost"}
+{"from": "GAP16-28-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "collective foraging weights personal vs social visual information by environment structure"}
+{"from": "GAP16-28-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "anthropogenic noise degrades sensory information and forces compensatory detection effort"}
+{"from": "GAP16-28-0001", "to": "GAP16-20-0009", "type": "supports", "note": "social audience/context continuously weights the value of the same alarm signal"}
+{"from": "GAP16-28-0002", "to": "GAP16-20-0001", "type": "supports", "note": "giraffe integrates heterospecific alarm cue with internal risk state rather than fixed response"}
+{"from": "GAP16-28-0002", "to": "GAP16-19-0009", "type": "supports", "note": "predator-experienced animals use social cues as risk information channel"}
+{"from": "GAP16-28-0003", "to": "GAP16-12-0001", "type": "supports", "note": "wolf/lion risk fluctuates in time and space, matching vigilance to threat timescale"}
+{"from": "GAP16-28-0003", "to": "GAP16-04-0004", "type": "supports", "note": "vigilance/multitasking pays an information-processing cost inside activity budget"}
+{"from": "GAP16-28-0004", "to": "GAP16-21-0007", "type": "supports", "note": "community diversity changes whether social/public information is worth its cost"}
+{"from": "GAP16-28-0005", "to": "GAP16-19-0009", "type": "supports", "note": "heterospecific alarms act as public risk information across species"}
+{"from": "GAP16-28-0006", "to": "GAP16-08-0001", "type": "supports", "note": "eavesdropping evolves only when cue reliability/relevance make response better than personal detection"}
+{"from": "GAP16-28-0006", "to": "GAP16-04-0004", "type": "supports", "note": "false alarms and missed detections are explicit costs of sensory information strategies"}
+{"from": "GAP16-28-0007", "to": "GAP16-21-0007", "type": "supports", "note": "personal vs social information value depends on resource ecology and clustering"}
+{"from": "GAP16-28-0008", "to": "GAP16-20-0009", "type": "supports", "note": "noise lowers signal reliability and shifts weighting toward compensatory sampling"}
+{"from": "GAP16-28-0006", "to": "GAP16-28-0002", "type": "supports", "note": "SDT reliability/relevance framework explains predator-context gating of giraffe eavesdropping"}
+{"from": "GAP16-28-0006", "to": "GAP16-28-0005", "type": "supports", "note": "sender reliability and receiver vulnerability predict which species join alarm bouts"}
+{"from": "GAP16-28-0004", "to": "GAP16-28-0005", "type": "supports", "note": "higher community signaling creates substrate for contagious alarming"}
+{"from": "GAP16-28-0007", "to": "GAP16-28-0003", "type": "supports", "note": "agent foraging model formalizes same personal/social information trade-off seen in elk"}
+{"from": "GAP16-28-0008", "to": "GAP16-28-0002", "type": "supports", "note": "noise can mask heterospecific alarm cues just as it masks prey sounds"}
+{"from": "GAP16-28-0001", "to": "GAP16-28-0005", "type": "supports", "note": "audience-dependent alarm calling can propagate socially across conspecifics and heterospecifics"}
