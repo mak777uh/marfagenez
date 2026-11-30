@@ -9,19 +9,19 @@ The file lab/validators/lean_candidate_runner.py is an experimental implementati
 - Both base_commit and candidate_commit are full Git SHAs. The trusted checkout must be clean and exactly at base_commit; the candidate must descend from it.
 - The runner source itself must byte-match its committed blob in the trusted base.
 - Candidate diff is restricted to regular, non-executable .lean blobs inside laws/Medium/ or laws/Legacy/. The target module's source file must itself be changed by the candidate. Runner, profile, build config, toolchain and gate files are outside the allowed write set.
-- Changed source is lexically scanned (comments and strings excluded) for sorry, admit, sorryAx, new axiom, unsafe declarations and debug.skipKernelTC.
+- Changed source is lexically scanned (comments and strings excluded) for sorry, admit, sorryAx, new axiom, any unsafe token and debug.skipKernelTC.
 - The laws/ source overlay is extracted from the pinned base commit and only changed candidate Lean blobs are copied into it. Candidate files are never executed as host shell commands.
-- Bubblewrap is mandatory. There is no unsandboxed fallback. The child requires user, IPC, PID, network and UTS namespaces explicitly (not the optional userns-try mode), clears the inherited environment before adding a small allowlist, drops capabilities, sees a read-only source tree and package cache, and gets a separate writable build directory. The runner applies wall/CPU/address-space/file-size/file-descriptor/process limits and caps retained log output.
+- Bubblewrap is mandatory. There is no unsandboxed fallback. The child requires user, IPC, PID, network and UTS namespaces explicitly (not the optional userns-try mode), clears the inherited environment before adding a small allowlist, drops capabilities, sees a read-only source tree and package cache, and gets a separate writable build directory. The scratch /tmp tmpfs is capped at 1 GiB. The runner applies wall/CPU/address-space/file-size/file-descriptor/process limits and caps retained log output.
 - lake build and lake build Legacy run in the isolated candidate project.
-- A helper imports the target module, asks Lean's collectAxioms for the declaration's transitive axiom closure, rejects unsafe target declarations, and checks exact definitional type equality by elaborating example : (pinned statement) := @declaration.
+- A helper requires the target to be a Lean theorem declaration (ConstantInfo.thmInfo), asks Lean's collectAxioms for the declaration's transitive axiom closure, rejects unsafe target declarations, and checks exact definitional type equality by elaborating example : (pinned statement) := @declaration.
 - Output is a mechanical-only lean-runner-result/v1 report plus a log hash. It is not a Control Plane Validation record.
 
 ## Required inputs and trust roots before registration
 
 - A separately provisioned and independently verified Linux sandbox image digest; bubblewrap version/binary digest and user-namespace policy.
 - Externally anchored hashes for the Lean toolchain installation and the entire dependency/cache environment. A version string and Git package revisions alone do not establish binary or prebuilt .olean integrity.
-- A trusted package-cache construction procedure. The current prototype checks package Git revisions and requires the Mathlib build cache, but does not prove the integrity/provenance of prebuilt .olean files or of the host's Lean binaries. This is a blocking gap.
-- A hard total disk quota/cgroup policy for the candidate build tree. The prototype limits individual file size and process resources, but does not impose a strict aggregate disk quota.
+- A trusted package-cache construction procedure. The current prototype checks package Git revisions, rejects ordinary dirty package checkouts and requires the Mathlib build cache, but does not prove the integrity/provenance of prebuilt .olean files or of the host's Lean binaries. This is a blocking gap.
+- A hard total disk quota/cgroup policy for the candidate build tree. The prototype caps the sandbox scratch /tmp at 1 GiB and limits individual file size and process resources, but does not impose a strict aggregate disk quota on .lake/build.
 - An independent red-team review of namespace/mount behavior, symlink/hardlink/path handling, process/file-descriptor inheritance, output races, filesystem exhaustion, macro/plugin execution and kernel escape attempts.
 - Negative fixtures for every policy branch, positive fixtures for Medium and Legacy, deterministic replay tests and an end-to-end run on the exact target runner image.
 - An immutable profile manifest pinning runner source hash, gate hash, Lean/toolchain and dependency roots. The image/cache hash must come from trusted provisioning, not from the candidate.
