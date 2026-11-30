@@ -12294,3 +12294,10 @@ missing.
 
 - Recomputed the complete row set, paths, degrees and statuses from current-master `kg/nodes.jsonl`, `kg/graph.json` and the frozen legacy-isolation file.
 - This replaces the first rebase attempt's reused row body; the final JSON and Markdown now come from the current-master graph contents, not just matching aggregate counts.
+
+
+## 2026-11-30 — handoff report committed
+
+- Detailed integration report: `docs/agent/AUDIT-MERGE-REPORT-2026-11-30.md`.
+- Report records the exact rebased base/HEAD, five implementation commits, KG snapshot values, CI state, unresolved questions and required verification commands.
+- The candidate remains isolated; no PR or master merge was created.
