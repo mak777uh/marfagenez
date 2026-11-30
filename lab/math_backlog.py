@@ -88,4 +88,76 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
                 "An exact graph statement has no explicit KG-to-Lean link. Check whether an existing declaration formalizes, proves under assumptions, or implements it; do not fuzzy-match names."))
         elif not isinstance(statement, str) or not statement.strip():
             latex = formula.get("latex")
-            has_latex = isinstance(latex, str) 
+            has_latex = isinstance(latex, str) and bool(latex.strip())
+            units = formula.get("math_units") if isinstance(formula.get("math_units"), dict) else {}
+            score = 54 if has_latex and units else 48 if has_latex else 42
+            rationale = (
+                "The KG already contains a source-level math.latex expression and unit annotations, but not an exact machine-readable theorem statement. Preserve the original expression; have a steward define symbols, assumptions, scope and a typed AST before Lean formalization."
+                if has_latex and units else
+                "The KG contains a source-level formula expression but lacks complete explicit symbol/unit metadata; resolve the original definition before formalization."
+                if has_latex else
+                "Formula node has no exact machine-readable statement or usable source expression; a human must resolve the source-level definition before formalization."
+            )
+            blockers = ["exact math.statement or data.formal_statement missing"]
+            if has_latex:
+                blockers.append("math.latex is descriptive source text, not a parsed AST or Lean statement")
+            if not units:
+                blockers.append("math.units is absent or empty; variable units require review")
+            candidates.append(_candidate("formula_statement_completion", [formula_id], score, rationale, blockers))
+
+    # Count explicit graph references and relation records; no text similarity is used.
+    dependents: dict[str, set[str]] = {}
+    for source_node in graph_nodes:
+        source_id = source_node.get("id")
+        if not isinstance(source_id, str):
+            continue
+        dependencies = source_node.get("dependencies", [])
+        references = source_node.get("references", [])
+        relations = source_node.get("relations", [])
+        targets = (dependencies if isinstance(dependencies, list) else []) + (references if isinstance(references, list) else [])
+        targets += [r.get("target") for r in relations if isinstance(r, dict)] if isinstance(relations, list) else []
+        for target in targets:
+            if isinstance(target, str) and target in formulas and source_id != target:
+                dependents.setdefault(target, set()).add(source_id)
+    for formula_id, formula in formulas.items():
+        for relation in formula.get("relations", []) if isinstance(formula.get("relations", []), list) else []:
+            if isinstance(relation, dict) and isinstance(relation.get("target"), str):
+                dependents.setdefault(relation["target"], set()).add(formula_id)
+    for target, refs in dependents.items():
+        if target in formulas and len(refs) >= 2:
+            candidates.append(_candidate("high_dependency_formula_review", [target, *refs], min(90, 68 + 4 * len(refs)),
+                "Several explicit KG relations converge on this formula; review it as a dependency bottleneck. No theorem is generated automatically."))
+
+    # Open gaps and contradictions are emitted only from explicit graph records.
+    for node in graph_nodes:
+        node_id = node.get("id")
+        if node.get("kind") == "gap":
+            status = node.get("status")
+            gap_context = node.get("gap_context") if isinstance(node.get("gap_context"), dict) else {}
+            if status in {"closed", "resolved", "superseded", "refuted"}:
+                continue
+            has_statement = isinstance(node.get("formal_statement"), str) and bool(node["formal_statement"].strip())
+            if status is None:
+                score = 45
+                blockers = ["Gap status is absent; do not assume it is open"]
+                rationale = "A Gap node has no explicit status; verify whether it remains open before prioritizing resolution."
+            else:
+                required_test = gap_context.get("required_test")
+                missing_relation = gap_context.get("missing_relation")
+                score = 88 if has_statement else 70 if isinstance(required_test, str) and required_test.strip() else 62
+                blockers = [] if has_statement else ["explicit formal_statement not present"]
+                parts = ["An unresolved Gap exists in the pinned KG."]
+                if isinstance(missing_relation, str) and missing_relation.strip():
+                    parts.append(f"Recorded missing relation: {missing_relation.strip()}.")
+                if isinstance(required_test, str) and required_test.strip():
+                    parts.append(f"Existing required test: {required_test.strip()}.")
+                parts.append("These notes are research context only, not a formal theorem statement; main/steward must review scope, variables and falsifier.")
+                rationale = " ".join(parts)
+            candidates.append(_candidate("open_gap_bridge_review", [str(node_id)], score, rationale, blockers))
+        for relation in node.get("relations", []) if isinstance(node.get("relations", []), list) else []:
+            if isinstance(relation, dict) and relation.get("type") in {"contradicts", "refutes", "refuted_by"}:
+                target = relation.get("target")
+                if isinstance(target, str) and target:
+                    candidates.append(_candidate("contradiction_or_counterexample_review", [str(node_id), target], 96,
+                        "The pinned KG contains an explicit contradiction/refutation relation; resolve scope, units and conditions before changing any status."))
+    
