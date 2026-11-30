@@ -80,7 +80,7 @@
 |---|---|
 | 112 заголовков `L-NNN` vs 108 записей | `grep -oE 'L-[0-9]{3}' docs/ELEPHANT-LITERATURE.md \| sort -u \| wc -l` vs `python3 -c "import json;print(json.load(open('literature/coverage.json'))['records'])"` |
 | KG: 1206 узлов / 915 рёбер / 121 claims / 6 достижимых заключений | штатный генератор статистики `kg/kg.py` + `python3 checks/test_kg_reach.py`; зафиксировать вывод в отчёте |
-| CI PASS, 338 теорем, 0 sorry, 124 lab-теста | `gh run list --workflow gate.yml --limit 3`; `grep -rc 'theorem\|lemma' laws/ --include='*.lean'`; `grep -rn 'sorry' laws/ --include='*.lean'` |
+| CI PASS, число теорем (аудит: 338), 0 sorry, 124 lab-теста | `gh run list --workflow gate.yml --limit 3`; `grep -rc 'theorem\|lemma' laws/ --include='*.lean'`; `grep -rn 'sorry' laws/ --include='*.lean'` |
 | 15 draft PR, 39 веток, нет branch protection | `gh pr list --state open --json number,isDraft`; `gh api repos/mak777uh/marfagenez/branches --paginate --jq length`; `gh api repos/mak777uh/marfagenez/branches/master/protection` (404 = нет) |
 | `compute_hash` хэширует кадры и зависит от `every` | прочитать `core/src/trace.rs`; тест every-инвариантности (B4) |
 | Точный текст третьего потолка | `sed -n '1,80p' docs/MODEL-CEILINGS.md` |
