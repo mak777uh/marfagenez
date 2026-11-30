@@ -1521,3 +1521,24 @@
 {"from": "GAP16-19-0008", "to": "GAP16-19-0001", "type": "supports", "note": "both link environmental/resource cues to infection-risk allocation and life-history outcomes"}
 {"from": "GAP16-19-0009", "to": "GAP-LIT-0001", "type": "refines", "note": "conspecific disease cues are a social information channel for infection-risk stress and immune priming"}
 {"from": "GAP16-19-0009", "to": "GAP16-19-0007", "type": "supports", "note": "null CORT result constrains assumptions that perceived infection risk automatically produces stress/disease shifts"}
+{"from": "GAP16-20-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "conflicting directional cues are integrated by evidence accumulation across a whole signal, with latency cost"}
+{"from": "GAP16-20-0001", "to": "GAP16-11-0001", "type": "supports", "note": "multiple non-redundant cues are combined rather than treated as independent all-or-none triggers"}
+{"from": "GAP16-20-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "multifeature visual input is resolved by an additive algorithm with a neural convergence hub"}
+{"from": "GAP16-20-0002", "to": "GAP16-13-0005", "type": "supports", "note": "parallel feature pathways converging in the hindbrain exemplify generative/algorithmic integration of organism-environment input"}
+{"from": "GAP16-20-0002", "to": "GAP16-11-0004", "type": "supports", "note": "cue uncertainty is resolved through weighted feature combination rather than fixed winner-take-all"}
+{"from": "GAP16-20-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "mixed conspecific alarm cues change informational clarity and life-history allocation"}
+{"from": "GAP16-20-0003", "to": "GAP16-11-0007", "type": "supports", "note": "heterogeneous predator-induced plasticity extends to intraspecific chemical-cue mixtures"}
+{"from": "GAP16-20-0003", "to": "GAP16-19-0009", "type": "supports", "note": "social chemical cues can be null or maladaptive depending on informational composition"}
+{"from": "GAP16-20-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "prey weight direct predator cues above indirect heterospecific alarms by immediacy and reliability"}
+{"from": "GAP16-20-0004", "to": "GAP16-18-0001", "type": "supports", "note": "contextual cues modulate the strength and nature of defensive responses, paralleling immune contextual integration"}
+{"from": "GAP16-20-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "mycobacterial TCS networks integrate multiple inputs into diversified outputs"}
+{"from": "GAP16-20-0005", "to": "GAP16-16-0002", "type": "supports", "note": "bacterial signaling networks, like QS, convert chemical information into coordinated group outputs"}
+{"from": "GAP16-20-0005", "to": "GAP16-11-0006", "type": "supports", "note": "continuous regulatory heterogeneity can emerge from networked rather than insulated signaling"}
+{"from": "GAP16-20-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "bacteria manage specificity among many similar TCSs through cross-talk, hierarchy and phosphorelay"}
+{"from": "GAP16-20-0006", "to": "GAP16-09-0002", "type": "supports", "note": "autoregulatory signal memory parallels QS phenotypic memory through carry-over of regulatory state"}
+{"from": "GAP16-20-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "QS coordinates secretion systems and effectors as an integrated antifungal information strategy"}
+{"from": "GAP16-20-0007", "to": "GAP16-16-0004", "type": "supports", "note": "effector deployment is an access-controlled public good shaped by signaling context"}
+{"from": "GAP16-20-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "host-derived sulfur cues are integrated into QS repression for intestinal colonization"}
+{"from": "GAP16-20-0008", "to": "GAP16-19-0008", "type": "supports", "note": "environmental resource/cue distribution changes host-parasite encounter and infection dynamics"}
+{"from": "GAP16-20-0009", "to": "GAP-LIT-0001", "type": "refines", "note": "signal weighting names the cross-domain rule for assigning causal influence to competing inputs"}
+{"from": "GAP16-20-0009", "to": "GAP16-13-0004", "type": "supports", "note": "context-dependent signal prioritization matches precision/constraint framing of adaptive coherence"}
