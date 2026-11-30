@@ -1,21 +1,21 @@
 # KG reachability audit
 
-Conclusion nodes checked: 157.
+Conclusion nodes checked: 163.
 
 | Graph measure | Count |
 |---|---:|
-| Nodes after rebuild | 1191 |
-| Edges after rebuild | 907 |
+| Nodes after rebuild | 1206 |
+| Edges after rebuild | 915 |
 | Isolated before (frozen baseline) | 511 |
-| Isolated after rebuild | 110 |
+| Isolated after rebuild | 114 |
 | Baseline isolates still isolated | 110 |
-| New isolates | 0 |
-| Change vs baseline | -401 |
+| New isolates | 4 |
+| Change vs baseline | -397 |
 
 | Conclusion-path status | Nodes |
 |---|---:|
-| isolated | 15 |
-| no-link | 125 |
+| isolated | 13 |
+| no-link | 133 |
 | no-source | 11 |
 | reachable | 6 |
 

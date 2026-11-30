@@ -1,17 +1,17 @@
 {
   "schema": "marfagenez.kg-reachability.v1",
   "scope": "claim, formula and definition nodes; directed path to result data and code",
-  "graph_node_count": 1191,
-  "graph_edge_count": 907,
-  "isolated_count": 110,
+  "graph_node_count": 1206,
+  "graph_edge_count": 915,
+  "isolated_count": 114,
   "legacy_isolated_still_isolated": 110,
-  "new_isolated_count": 0,
+  "new_isolated_count": 4,
   "baseline_isolated_count": 511,
-  "isolation_delta_vs_baseline": -401,
-  "conclusion_count": 157,
+  "isolation_delta_vs_baseline": -397,
+  "conclusion_count": 163,
   "counts": {
-    "isolated": 15,
-    "no-link": 125,
+    "isolated": 13,
+    "no-link": 133,
     "no-source": 11,
     "reachable": 6
   },
@@ -49,8 +49,8 @@
       "status": "reachable",
       "path": [
         "C-003",
-        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-        "DATA-e5a539c66ffc14b4",
+        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+        "DATA-aa3d045f0de690c5",
         "CODE-2086b76f911f8048"
       ],
       "degree": 9
@@ -94,6 +94,14 @@
       "status": "no-link",
       "path": [],
       "degree": 4
+    },
+    {
+      "id": "C-009",
+      "text": "В модели F-032 коллапс от подавления способности и голод от непосильного upkeep способности — различные границы: Cmin может оставаться непересечённым, но cR*C*>E уже означает стационарную недоступность. Это не тождественно существующей оплате boundary repair done в Compartment.",
+      "epistemic": "hypothesis",
+      "status": "no-link",
+      "path": [],
+      "degree": 2
     },
     {
       "id": "F-001",
@@ -170,8 +178,8 @@
     {
       "id": "F-010",
       "text": "RAF",
-      "epistemic": "hypothesis",
-      "status": "isolated",
+      "epistemic": "established",
+      "status": "no-link",
       "path": [],
       "degree": 0
     },
@@ -210,8 +218,8 @@
     {
       "id": "F-015",
       "text": "Sizer / adder / timer",
-      "epistemic": "hypothesis",
-      "status": "isolated",
+      "epistemic": "established",
+      "status": "no-link",
       "path": [],
       "degree": 0
     },
@@ -270,8 +278,8 @@
       "status": "reachable",
       "path": [
         "F-022",
-        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-        "DATA-e5a539c66ffc14b4",
+        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+        "DATA-aa3d045f0de690c5",
         "CODE-2086b76f911f8048"
       ],
       "degree": 6
@@ -348,15 +356,23 @@
     {
       "id": "F-031",
       "text": "Внутреннее ограничение выживания из графа",
-      "epistemic": "hypothesis",
+      "epistemic": "established",
       "status": "reachable",
       "path": [
         "F-031",
         "F-022",
-        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-        "DATA-e5a539c66ffc14b4",
+        "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+        "DATA-aa3d045f0de690c5",
         "CODE-2086b76f911f8048"
       ],
+      "degree": 2
+    },
+    {
+      "id": "F-032",
+      "text": "Стационарная ёмкость ремонта: порог и доступность upkeep",
+      "epistemic": "established",
+      "status": "no-link",
+      "path": [],
       "degree": 2
     },
     {
@@ -441,7 +457,7 @@
     },
     {
       "id": "L-011",
-      "text": "Frailty и vitality: две системы с равным состоянием не равны — Скрытая переменная (хрупкость/жизненная сила) объясняет, почему смертность падает у",
+      "text": "Frailty и vitality: две системы с равным состоянием не равны — Скрытая гетерогенность frailty меняет динамику смертности: стандартные таблицы переоценивают ожидаемую продолжительность жизни и недооценивают индивидуальное старение; лица с равным возрастом неравны по скрытой переменной.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -449,7 +465,7 @@
     },
     {
       "id": "L-012",
-      "text": "DEB: правило κ и приоритет поддержания — Энергия делится: доля κ идёт на соматическое поддержание, остальное — на рост и",
+      "text": "DEB: правило κ и приоритет поддержания — Мобилизованный из резерва поток J_C делится: доля κ — на соматические нужды (поддержание структуры + рост), остаток — на maturation/reproduction; поддержание — расход на замену потерь метаболизма, пропорционален структуре W; резерв и maturity поддержания не требуют.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -553,7 +569,7 @@
     },
     {
       "id": "L-025",
-      "text": "Замыкание ограничений: структура, а не баланс — Замыкание — **причинная сеть взаимно поддерживающих ограничений**; формальное условие:",
+      "text": "Замыкание ограничений: структура, а не баланс — Биологическая организация — замыкание ограничений: причинная сеть взаимно поддерживающих ограничений, где каждое ограничение зависит хотя бы от одного другого и хотя бы одно другое зависит от него; замыкание ≠ баланс потоков.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -577,7 +593,7 @@
     },
     {
       "id": "L-028",
-      "text": "Viability: выживание — множество траекторий, а не мгновенный порог — Viability kernel — **наибольшее множество состояний**, из которых существует траектория,",
+      "text": "Viability: выживание — множество траекторий, а не мгновенный порог — Viability kernel V(f,D) — множество начальных состояний, из которых существует управление, удерживающее систему в допустимом множестве D для всех t∈N; равно объединению/наибольшему viability domain; вычисляется убывающей последовательностью Vk (условия сходимости — Saint-Pierre 1994).",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -625,7 +641,7 @@
     },
     {
       "id": "L-034",
-      "text": "Niche construction: обратная связь есть, скалярной меры нет — Записывают **ΔR** (разницу среды до и после), но универсальной меры «силы конструкции»",
+      "text": "Niche construction: обратная связь есть, скалярной меры нет — Ниша-конструкция — модификация распределения ресурсов организмами; двухлокусная модель показывает: даже слабая конструкция меняет отбор (фиксация deleterious аллелей, стабильные полиморфизмы там, где их не ждали). Записывают ΔR, но универсальной скалярной меры «силы конструкции» нет.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -665,7 +681,7 @@
     },
     {
       "id": "L-039",
-      "text": "Скалярная память: максимум смещён (winner's curse), стандарт — UCB — `E[max]` из `n` шумных чтений строго выше истинного среднего, смещение ≈ `σ·√(2 ln n)` и",
+      "text": "Скалярная память: максимум смещён (winner's curse), стандарт — UCB — Q-learning завышает action values из-за положительного смещения max по шумным оценкам — winner's curse, следует из неравенства Йенсена; double estimator (разделение выбора и оценки, иногда занижает) сходится там, где Q-learning проваливается. Альтернатива — UCB mean+k*sigma/sqrt(n) (Auer et al., вторые руки).",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -745,7 +761,7 @@
     },
     {
       "id": "L-049",
-      "text": "Один прибор: калибровка исследователя = калибровка организма — Лог-счёт по strictly proper rule эквивалентен информационному выигрышу; искажением его",
+      "text": "Один прибор: калибровка исследователя = калибровка организма — Log-score по strictly proper scoring rule — локально собственная мера точности вероятностных прогнозов; искажение (недооценка/переоценка) строго проигрывает по ожиданию — эквивалент информационному выигрышу по Кульбаку-Лейблеру.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -753,7 +769,7 @@
     },
     {
       "id": "L-050",
-      "text": "COT + потоки = LP, и «цена» как двойственная переменная — К организации добавляются ограничения потоков — задача становится **LP**; цена",
+      "text": "COT + потоки = LP, и «цена» как двойственная переменная — FBA: mass-balance Sv=0 + границы потоков + линейная целевая функция → решение LP; выход — распределение потоков v, оптимизирующее objective. Двойственная переменная и её изломы — утверждение синтеза, в прочитанном фрагменте не проверено.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -1177,7 +1193,7 @@
     },
     {
       "id": "L-103",
-      "text": "Self-maintenance and Self-reproduction in an Abstract Cell Model — Ono & Ikegami 2000 — самоподдержание и граница в минимальной модели (проверить, что именно содержит)",
+      "text": "Self-maintenance and Self-reproduction in an Abstract Cell Model — Ono & Ikegami 2000 — самоподдерживающаяся клетка в абстрактной модели: метаболический цикл производит самосборочную мембрану, и показаны два способа самовоспроизведения в зависимости от подвижности химикалий.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],
@@ -1218,6 +1234,38 @@
     {
       "id": "L-108",
       "text": "Damage dynamics and the role of chance in the timing of E. coli cell death — Damage dynamics and the role of chance in the timing of E. coli cell death (2023) — измеряемая динамика повреждения и насыщаемый ремонт",
+      "epistemic": "hypothesis",
+      "status": "no-link",
+      "path": [],
+      "degree": 0
+    },
+    {
+      "id": "L-109",
+      "text": "Evolution of Swarm Robotics Systems with Novelty Search — Evolution of Swarm Robotics Systems with Novelty Search (2013) — novelty search вознаграждает решения за новизну, а не за качество относительно предзаданной цели; отсутствие статической цели защищает от преждевременной сходимости",
+      "epistemic": "hypothesis",
+      "status": "no-link",
+      "path": [],
+      "degree": 0
+    },
+    {
+      "id": "L-110",
+      "text": "A Dynamic Energy Budget (DEB) Model for the Keystone Predator Pisaster ochraceus — A Dynamic Energy Budget (DEB) Model for the Keystone Predator Pisaster ochraceus (2014) — DEB-модель ключевого хищника: κ=0.58±0.07 на соматическую ветвь, shrinkage при голодании",
+      "epistemic": "hypothesis",
+      "status": "no-link",
+      "path": [],
+      "degree": 0
+    },
+    {
+      "id": "L-111",
+      "text": "Extreme Value Theory and Applications (NIST SP 866) — Наибольшее из n независимых наблюдений имеет CDF [F_X(x)]^n и при n→∞ сходится к одному из трёх доменов (Gumbel/Fréchet/Weibull); характерное наибольшее значение u_n определяется условием F_X(u_n)=1−1/n; константа нормировки для Gumbel-экстремумов записана как a_i=√(2 ln n).",
+      "epistemic": "hypothesis",
+      "status": "no-link",
+      "path": [],
+      "degree": 0
+    },
+    {
+      "id": "L-112",
+      "text": "Constraint closure: ограничения замыкаются во взаимозависимые сети — Ограничения — не лимиты, а организованные отношения, направляющие активность в сохраняющее непрерывность русло; constraint closure — сеть взаимозависимых ограничений — делает организацию самоподдерживающейся и устойчиво персистентной.",
       "epistemic": "hypothesis",
       "status": "no-link",
       "path": [],

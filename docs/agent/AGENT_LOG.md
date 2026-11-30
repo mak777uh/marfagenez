@@ -12323,3 +12323,12 @@ missing.
 - **Detector:** `checks/lean_tautology.py` now runs its self-test on every gate invocation, recognizes common `private/protected/noncomputable theorem` modifiers and tests comment stripping.
 - **Scope:** the detector intentionally catches a narrow syntactic identity-alias form (the conclusion is textually identical to a named hypothesis and the entire proof term is that hypothesis). It is not a Lean parser or a general tautology/semantic-equivalence checker.
 - **Validation:** not yet observed on hosted CI; run `bash run.sh lean exp` and check the current Actions run.
+
+
+## 2026-11-30 — A8 — refresh KG reachability snapshot from the committed graph
+
+- **Question:** is `kg/reachability-report.json` current with `kg/nodes.jsonl` and `kg/graph.json`?
+- **Finding:** the report described 1,191 nodes / 907 edges, while the committed graph contains 1,206 nodes / 915 edges.
+- **Change:** recomputed the report from the committed nodes, graph edges and frozen legacy-isolation allowlist, using the exact traversal/status rules in `tools/kg_reach.py`; updated both JSON and its rendered Markdown companion.
+- **Knowledge safety:** no node, edge, claim text, epistemic status, literature cell or experiment artifact was changed. This is a derived audit snapshot only.
+- **Validation:** algorithm mirrored from `tools/kg_reach.py`; exact script rerun remains required on the integrated WSL checkout.
