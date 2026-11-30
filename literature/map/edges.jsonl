@@ -1812,3 +1812,27 @@
 {"from": "GAP16-29-0008", "to": "GAP16-29-0004", "type": "supports", "note": "radical-pair conditions may underlie the magnetic compass used by naïve migrants"}
 {"from": "GAP16-29-0005", "to": "GAP16-29-0001", "type": "supports", "note": "phenological tracking is environmental integration of the timing programme"}
 {"from": "GAP16-29-0006", "to": "GAP16-29-0005", "type": "supports", "note": "weather cues and green-up cues jointly determine arrival timing"}
+{"from": "GAP17-04-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "experimental selection treats self-propagating chemical consortia as precellular compartments"}
+{"from": "GAP17-04-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "social protocell makes group cultural state an inheritable information strategy"}
+{"from": "GAP17-04-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "protocell reproducers vs genetic replicators define early compartment-information coupling"}
+{"from": "GAP17-04-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "compositional inheritance in protocells precedes template replication"}
+{"from": "GAP17-04-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "metabolite assemblies form boundary-like microenvironments before membranes"}
+{"from": "GAP17-04-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "coacervates store/write/read chemical state as protocell information"}
+{"from": "GAP17-04-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "heat-flow confinement acts as membrane-free access rule for protocell contents"}
+{"from": "GAP17-04-0001", "to": "GAP16-17-0001", "type": "supports", "note": "selecting chemical consortia is niche construction/evolution of prebiotic systems"}
+{"from": "GAP17-04-0001", "to": "GAP16-17-0004", "type": "supports", "note": "surface-associated consortia are environmental engineers of prebiotic niches"}
+{"from": "GAP17-04-0002", "to": "GAP16-21-0007", "type": "supports", "note": "group-level cultural inheritance changes cost/value of personal vs social information"}
+{"from": "GAP17-04-0003", "to": "GAP16-16-0002", "type": "supports", "note": "reproducer-replicator coordination parallels cell-cell communication/genome regulation"}
+{"from": "GAP17-04-0003", "to": "GAP16-19-0005", "type": "supports", "note": "replicator parasites vs host compartments mirrors parasite manipulation"}
+{"from": "GAP17-04-0004", "to": "GAP16-08-0001", "type": "supports", "note": "bistable protocell selection parallels plasticity vs bet-hedging under uncertainty"}
+{"from": "GAP17-04-0005", "to": "GAP16-17-0001", "type": "supports", "note": "metabolite assemblies actively construct confined functional niches"}
+{"from": "GAP17-04-0006", "to": "GAP16-20-0009", "type": "supports", "note": "chemical memory/state writing is signal weighting inside protocells"}
+{"from": "GAP17-04-0006", "to": "GAP16-16-0002", "type": "supports", "note": "protocell community signaling resembles quorum-like information exchange"}
+{"from": "GAP17-04-0007", "to": "GAP16-12-0001", "type": "supports", "note": "non-equilibrium heat flow sets timescale for protocell organization"}
+{"from": "GAP17-04-0004", "to": "GAP17-04-0003", "type": "supports", "note": "protocell growth-division model instantiates reproducer-replicator coordination"}
+{"from": "GAP17-04-0006", "to": "GAP17-04-0005", "type": "supports", "note": "programmable coacervates extend metabolite-assembly compartments into information processors"}
+{"from": "GAP17-04-0007", "to": "GAP17-04-0005", "type": "supports", "note": "heat-flow confinement can organize metabolite assemblies into proto-metabolism"}
+{"from": "GAP17-04-0001", "to": "GAP17-04-0004", "type": "supports", "note": "experimental selection framework motivates protocell models with evolvable dynamics"}
+{"from": "GAP17-04-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "enzymatic reconfiguration writes protocell structure from environmental cues"}
+{"from": "GAP17-04-0008", "to": "GAP16-17-0004", "type": "supports", "note": "protocell differentiation is programmable environmental engineering"}
+{"from": "GAP17-04-0008", "to": "GAP17-04-0006", "type": "supports", "note": "enzymatic reconfiguration implements programmable coacervate states"}

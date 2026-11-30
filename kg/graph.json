@@ -20227,7 +20227,7 @@
         "artifact_bytes": 269426,
         "artifact_sha256": "04f2f16f6aec551675de4bbf7ed447a11382ffd6a159606b5af3172025259b2a",
         "locator": {
-          "doi": "10.1196/annals.1297.094",
+          "doi": "10.1134/S0006297924020123",
           "arxiv": null,
           "arxiv_version": null,
           "openalex": null,
@@ -20585,12 +20585,12 @@
         "artifact_bytes": 588518,
         "artifact_sha256": "3aa97f2f76b3f8c53c8052ffabd06e81845f5acc0dde7b728dc86449a6d104e6",
         "locator": {
-          "doi": "10.4324/9781003528937-24",
+          "doi": null,
           "arxiv": null,
           "arxiv_version": null,
           "openalex": null,
           "pmid": null,
-          "url": "https://pubmed.ncbi.nlm.nih.gov/25752259/",
+          "url": "https://hal.science/hal-01151449",
           "none": false
         },
         "lines_provenance": {
@@ -20765,7 +20765,7 @@
         "artifact_bytes": 718600,
         "artifact_sha256": "e403fd94d8ba8d7e0f7f89abf14465276c53fe16367046af3bebd21c58e355ab",
         "locator": {
-          "doi": "10.1371/journal.pcbi.1003195",
+          "doi": null,
           "arxiv": "0808.0321",
           "arxiv_version": null,
           "openalex": null,
@@ -21546,7 +21546,7 @@
         "artifact_bytes": 79144,
         "artifact_sha256": "6648cd56606b7d3686bd7b65cc6c2925816517c5992c305c9b82d2a160924030",
         "locator": {
-          "doi": "10.1038/s41540-024-00383-z",
+          "doi": "10.1016/j.ceb.2016.02.004",
           "arxiv": null,
           "arxiv_version": null,
           "openalex": null,
@@ -21827,7 +21827,7 @@
         "artifact_bytes": null,
         "artifact_sha256": null,
         "locator": {
-          "doi": "10.1162/106454600568375",
+          "doi": null,
           "arxiv": null,
           "arxiv_version": null,
           "openalex": null,
@@ -41239,17 +41239,17 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -41314,12 +41314,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -41479,12 +41479,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -43794,17 +43794,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
