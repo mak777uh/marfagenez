@@ -1670,3 +1670,28 @@
 {"from": "GAP16-24-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "allostatic triage allocates limited energy under anticipated demand"}
 {"from": "GAP16-24-0008", "to": "GAP16-24-0003", "type": "supports", "note": "energy allostasis and triage share interoceptive metabolic prediction"}
 {"from": "GAP16-24-0008", "to": "GAP16-21-0001", "type": "supports", "note": "false alarms show cost of over-precise predictive regulation"}
+{"from": "GAP16-25-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "intrahost quasispecies make antigenic phenotype a population-level measurement"}
+{"from": "GAP16-25-0001", "to": "GAP16-19-0001", "type": "supports", "note": "antigenic diversity is an immune-evasion information strategy"}
+{"from": "GAP16-25-0001", "to": "GAP16-25-0006", "type": "supports", "note": "influenza intrahost variation exemplifies mutant-spectrum dynamics"}
+{"from": "GAP16-25-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "occult HBV persistence trades replication/antigen expression for stealth"}
+{"from": "GAP16-25-0002", "to": "GAP16-25-0004", "type": "supports", "note": "OBI equilibrium parallels reservoir persistence mechanisms"}
+{"from": "GAP16-25-0002", "to": "GAP16-25-0005", "type": "supports", "note": "cccDNA epigenetic restraint is latency-like transcriptional control"}
+{"from": "GAP16-25-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "HIV mutation/recombination generate the variant cloud that immune selection sculpts"}
+{"from": "GAP16-25-0003", "to": "GAP16-19-0001", "type": "supports", "note": "HIV immune escape is a host-parasite information arms race"}
+{"from": "GAP16-25-0003", "to": "GAP16-25-0004", "type": "supports", "note": "subtype differences include latency reservoir efficiency"}
+{"from": "GAP16-25-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "reservoir persistence is niche/context-dependent information retention"}
+{"from": "GAP16-25-0004", "to": "GAP16-25-0005", "type": "supports", "note": "epigenetic latency is one layer of reservoir regulation"}
+{"from": "GAP16-25-0004", "to": "GAP16-17-0001", "type": "supports", "note": "tissue compartmentalization makes persistence a constructed niche network"}
+{"from": "GAP16-25-0004", "to": "GAP16-21-0001", "type": "supports", "note": "clonal expansion under antigenic visibility is a selection/sampling process"}
+{"from": "GAP16-25-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "epigenetic LTR control is active information gating of viral transcription"}
+{"from": "GAP16-25-0005", "to": "GAP16-25-0004", "type": "supports", "note": "chromatin states help determine which proviruses persist"}
+{"from": "GAP16-25-0005", "to": "GAP16-13-0003", "type": "supports", "note": "host epigenetic regulation constrains viral expression like a predictive/control layer"}
+{"from": "GAP16-25-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "quasispecies make population-level information the evolutionary unit"}
+{"from": "GAP16-25-0006", "to": "GAP16-25-0001", "type": "supports", "note": "theory explains why consensus sequences miss antigenic diversity"}
+{"from": "GAP16-25-0006", "to": "GAP16-11-0004", "type": "supports", "note": "mutant spectra are noisy cues whose reliability depends on bottleneck/transmission sampling"}
+{"from": "GAP16-25-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "CMV writes attract/deter cues into the plant-vector channel"}
+{"from": "GAP16-25-0007", "to": "GAP16-20-0001", "type": "supports", "note": "attract vs deter is a cue-conflict integration problem for aphids"}
+{"from": "GAP16-25-0007", "to": "GAP16-19-0001", "type": "supports", "note": "vector manipulation is a host/parasite information strategy"}
+{"from": "GAP16-25-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "satRNA tunes symptom/vector cues that gate transmission"}
+{"from": "GAP16-25-0008", "to": "GAP16-20-0001", "type": "supports", "note": "satRNA effects depend on conflicting olfactory/gustatory/visual cues"}
+{"from": "GAP16-25-0008", "to": "GAP16-25-0007", "type": "supports", "note": "satRNA modulates the same CMV attract-and-deter transmission logic"}
