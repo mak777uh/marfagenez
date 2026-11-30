@@ -1,0 +1,1090 @@
+{
+ "version": 2,
+ "updated_at": "2026-11-30T10:31:58Z",
+ "threshold_title": 0.75,
+ "entries": {
+  "10.1371/journal.pone.0233384": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Exponential increase in mortality with age is a generic property of a simple model system of damage accumulation and death",
+   "resolved_year": 2020,
+   "records": {
+    "L-001": {
+     "registry_title": "Накопление повреждения даёт экспоненциальный рост смертности",
+     "registry_year": 2020,
+     "title_match": 0.055,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1371/journal.pgen.1001076": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "A Model for Damage Load and Its Implications for the Evolution of Bacterial Aging",
+   "resolved_year": 2010,
+   "records": {
+    "L-005": {
+     "registry_title": "Порог доли удержания повреждения известен",
+     "registry_year": 2010,
+     "title_match": 0.066,
+     "year_match": true
+    },
+    "L-023": {
+     "registry_title": "Модель Chao, восстановленная по тексту: порог `Πλ = 1/6`, и это **складка**",
+     "registry_year": 2010,
+     "title_match": 0.07,
+     "year_match": true
+    },
+    "L-051": {
+     "registry_title": "Порог `Πλ = 1/6` **подтверждён локатором**",
+     "registry_year": 2010,
+     "title_match": 0.071,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/nature16550": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The temporal scaling of Caenorhabditis elegans ageing",
+   "resolved_year": 2016,
+   "records": {
+    "L-006": {
+     "registry_title": "Все кривые выживания — растяжения одной",
+     "registry_year": 2016,
+     "title_match": 0.089,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1159/000369011": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "New Developments in the Biodemography of Aging and Longevity",
+   "resolved_year": 2014,
+   "records": {
+    "L-010": {
+     "registry_title": "Теория надёжности: отказ как выброс нагрузки",
+     "registry_year": 1991,
+     "title_match": 0.097,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1080/23737867.2014.11414482": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The Basic Dynamic Energy Budget Model and Some Implications",
+   "resolved_year": 2014,
+   "records": {
+    "L-012": {
+     "registry_title": "DEB: правило κ и приоритет поддержания",
+     "registry_year": null,
+     "title_match": 0.106,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1098/rspb.1965.0069": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The maintenance energy of bacteria in growing cultures",
+   "resolved_year": 1965,
+   "records": {
+    "L-013": {
+     "registry_title": "Pirt и поддержание у микробов",
+     "registry_year": 1965,
+     "title_match": 0.145,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1007/978-94-017-9837-2": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Biological Autonomy",
+   "resolved_year": 2015,
+   "records": {
+    "L-015": {
+     "registry_title": "Замкнутость ограничений — возможно, **их** определение нашего критерия",
+     "registry_year": 2015,
+     "title_match": 0.024,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1093/acprof:oso/9780198507260.003.0004": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The biological significance of Gánti’s work in 1971 and today",
+   "resolved_year": 2003,
+   "records": {
+    "L-016": {
+     "registry_title": "Химотон: три подсистемы и требование замкнутости",
+     "registry_year": 1975,
+     "title_match": 0.093,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1098/rsif.2013.0475": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Life as we know it",
+   "resolved_year": 2013,
+   "records": {
+    "L-018": {
+     "registry_title": "Кожа как Markov blanket — и критика этой аналогии",
+     "registry_year": 2013,
+     "title_match": 0.185,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1162/1064546041255584": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Basic Autonomy as a Fundamental Step in the Synthesis of Life",
+   "resolved_year": 2004,
+   "records": {
+    "L-019": {
+     "registry_title": "Автономия как базовая организация",
+     "registry_year": 2004,
+     "title_match": 0.064,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1371/journal.pcbi.1000872": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "A Simple Self-Maintaining Metabolic System: Robustness, Autocatalysis, Bistability",
+   "resolved_year": 2010,
+   "records": {
+    "L-021": {
+     "registry_title": "Минимальная клетка: ограничение кинетическое, а не энергетическое",
+     "registry_year": 2010,
+     "title_match": 0.085,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.jtbi.2015.02.029": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Biological organisation as closure of constraints",
+   "resolved_year": 2015,
+   "records": {
+    "L-025": {
+     "registry_title": "Замыкание ограничений: структура, а не баланс",
+     "registry_year": 2015,
+     "title_match": 0.109,
+     "year_match": true
+    },
+    "L-094": {
+     "registry_title": "Biological organisation as closure of constraints",
+     "registry_year": 2015,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.3390/e12071733": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Autocatalytic Sets and the Origin of Life",
+   "resolved_year": 2010,
+   "records": {
+    "L-027": {
+     "registry_title": "RAF-множества: замыкание есть, универсальной доли нет",
+     "registry_year": 2011,
+     "title_match": 0.065,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1007/s10539-025-10001-9": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Internal conflicts and the measurement of evolutionary individuality",
+   "resolved_year": 2025,
+   "records": {
+    "L-031": {
+     "registry_title": "Индивидуальность: единого теста нет",
+     "registry_year": 2009,
+     "title_match": 0.059,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/s41586-023-06600-9": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Assembly theory explains and quantifies selection and evolution",
+   "resolved_year": 2023,
+   "records": {
+    "L-032": {
+     "registry_title": "Assembly theory: сложность сборки, но не организация",
+     "registry_year": 2023,
+     "title_match": 0.354,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1073/pnas.96.18.10242": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Evolutionary consequences of niche construction and their implications for ecology",
+   "resolved_year": 1999,
+   "records": {
+    "L-034": {
+     "registry_title": "Niche construction: обратная связь есть, скалярной меры нет",
+     "registry_year": 1994,
+     "title_match": 0.331,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1371/journal.pone.0034889": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Don't Fall Off the Adaptation Cliff: When Asymmetrical Fitness Selects for Suboptimal Traits",
+   "resolved_year": 2012,
+   "records": {
+    "L-035": {
+     "registry_title": "Cliff-edge, риск и оптимальность",
+     "registry_year": 2012,
+     "title_match": 0.18,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1111/j.1469-185x.2012.00225.x": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Bet‐hedging—a triple trade‐off between means, variances and correlations",
+   "resolved_year": 2012,
+   "records": {
+    "L-038": {
+     "registry_title": "Bet-hedging: критерий и три ловушки",
+     "registry_year": 1966,
+     "title_match": 0.286,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1198/016214506000001437": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+   "resolved_year": 2007,
+   "records": {
+    "L-040": {
+     "registry_title": "Калибровка и sharpness — стандартные метрики",
+     "registry_year": 2007,
+     "title_match": 0.165,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1146/annurev-biophys-070317-032955": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Modeling Cell Size Regulation: From Single-Cell-Level Statistics to Molecular Mechanisms and Population-Level Effects",
+   "resolved_year": 2018,
+   "records": {
+    "L-041": {
+     "registry_title": "Sizer / adder / timer: канон регуляции размера",
+     "registry_year": 1968,
+     "title_match": 0.166,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1007/s11538-006-9130-8": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Chemical Organisation Theory",
+   "resolved_year": 2007,
+   "records": {
+    "L-042": {
+     "registry_title": "Chemical organization theory: формальное замыкание",
+     "registry_year": 2007,
+     "title_match": 0.701,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1186/s13322-014-0006-2": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Autocatalytic sets and boundaries",
+   "resolved_year": 2015,
+   "records": {
+    "L-043": {
+     "registry_title": "RAF: три разные задачи, и только две полиномиальны",
+     "registry_year": 2004,
+     "title_match": 0.025,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1890/0012-9658(1999)080[0735:tsocdn]2.0.co;2": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "THE STOICHIOMETRY OF CONSUMER-DRIVEN NUTRIENT RECYCLING: THEORY, OBSERVATIONS, AND CONSEQUENCES",
+   "resolved_year": 1999,
+   "records": {
+    "L-044": {
+     "registry_title": "Экологическая стехиометрия: возврат вещества в среду",
+     "registry_year": 1999,
+     "title_match": 0.07,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1006/jtbi.1994.1089": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Towards a Network Theory of Ageing: A Model Combining the Free Radical Theory and the Protein Error Theory",
+   "resolved_year": 1994,
+   "records": {
+    "L-046": {
+     "registry_title": "Error catastrophe: известный отрицательный результат",
+     "registry_year": 1963,
+     "title_match": 0.115,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.cels.2016.01.004": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Antithetic Integral Feedback Ensures Robust Perfect Adaptation in Noisy Biomolecular Networks",
+   "resolved_year": 2016,
+   "records": {
+    "L-047": {
+     "registry_title": "Интегральная обратная связь: среднее держится, дисперсия растёт",
+     "registry_year": 2016,
+     "title_match": 0.078,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/nbt.1614": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "What is flux balance analysis?",
+   "resolved_year": 2010,
+   "records": {
+    "L-050": {
+     "registry_title": "COT + потоки = LP, и «цена» как двойственная переменная",
+     "registry_year": 2007,
+     "title_match": 0.156,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1162/isal_a_00722": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Asymmetrical division in protocells",
+   "resolved_year": 2024,
+   "records": {
+    "L-052": {
+     "registry_title": "Asymmetrical division in protocells",
+     "registry_year": 2024,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1196/annals.1297.094": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The Reliability‐Engineering Approach to the Problem of Biological Aging",
+   "resolved_year": 2004,
+   "records": {
+    "L-055": {
+     "registry_title": "The Reliability Theory of Aging and Longevity",
+     "registry_year": 2001,
+     "title_match": 0.5,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.30707/lib1.2ledder": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The Basic Dynamic Energy Budget Model and Some Implications",
+   "resolved_year": 2014,
+   "records": {
+    "L-059": {
+     "registry_title": "An introduction to DEB models…",
+     "registry_year": 1986,
+     "title_match": 0.318,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.biosystems.2025.105567": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Studying organisational closure in biological systems with process-enablement graphs",
+   "resolved_year": 2025,
+   "records": {
+    "L-060": {
+     "registry_title": "Studying organisational closure in biological systems with process-enablement graphs",
+     "registry_year": 2025,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.4324/9781003528937-24": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Closure of Constraints and the Individuation of Causal Systems in Biology",
+   "resolved_year": 2024,
+   "records": {
+    "L-061": {
+     "registry_title": "Biological Autonomy",
+     "registry_year": 2015,
+     "title_match": 0.152,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1103/physrevlett.99.108101": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Duality, Thermodynamics, and the Linear Programming Problem in Constraint-Based Models of Metabolism",
+   "resolved_year": 2007,
+   "records": {
+    "L-062": {
+     "registry_title": "Duality, Thermodynamics, and the Linear Programming Problem in Constraint-Based Models of Metabolism",
+     "registry_year": 2007,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.46793/match.96-3.03426": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Chemical Organization Theory: A Structural Framework for Analyzing Reaction Networks",
+   "resolved_year": 2026,
+   "records": {
+    "L-063": {
+     "registry_title": "COT как **структурная** рамка, независимая от кинетики",
+     "registry_year": 2005,
+     "title_match": 0.136,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1371/journal.pcbi.1003195": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Flux Imbalance Analysis and the Sensitivity of Cellular Growth to Changes in Metabolite Pools",
+   "resolved_year": 2013,
+   "records": {
+    "L-064": {
+     "registry_title": "Flux networks in metabolic graphs",
+     "registry_year": 2008,
+     "title_match": 0.413,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1137/0328044": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "A Survey of Viability Theory",
+   "resolved_year": 1990,
+   "records": {
+    "L-065": {
+     "registry_title": "Viability Theory",
+     "registry_year": 1991,
+     "title_match": 0.727,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1007/s12064-020-00313-7": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The information theory of individuality",
+   "resolved_year": 2020,
+   "records": {
+    "L-067": {
+     "registry_title": "The information theory of individuality",
+     "registry_year": 2020,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1007/s13194-023-00566-1": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Adding causality to the information-theoretic perspective on individuality",
+   "resolved_year": 2024,
+   "records": {
+    "L-068": {
+     "registry_title": "Adding causality to the information-theoretic perspective on individuality",
+     "registry_year": 2024,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.tree.2020.02.004": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The Demographic Buffering Hypothesis: Evidence and Challenges",
+   "resolved_year": 2020,
+   "records": {
+    "L-070": {
+     "registry_title": "The Demographic Buffering Hypothesis: Evidence and Challenges",
+     "registry_year": 2020,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1098/rspb.2019.2070": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Bet-hedging across generations can affect the evolution of variance-sensitive strategies within generations",
+   "resolved_year": 2019,
+   "records": {
+    "L-072": {
+     "registry_title": "Bet-hedging across generations can affect the evolution of variance-sensitive strategies within generations",
+     "registry_year": 2019,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.3390/life15050724": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Protocell Dynamics: Modelling Growth and Division of Lipid Vesicles Driven by an Autocatalytic Reaction",
+   "resolved_year": 2025,
+   "records": {
+    "L-073": {
+     "registry_title": "Protocell Dynamics: Modelling Growth and Division of Lipid Vesicles Driven by an Autocatalytic Reaction",
+     "registry_year": 2025,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/s41598-017-02799-6": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Permeability-driven selection in a semi-empirical protocell model: the roots of prebiotic systems evolution",
+   "resolved_year": 2017,
+   "records": {
+    "L-074": {
+     "registry_title": "Permeability-driven selection in a semi-empirical protocell model: the roots of prebiotic systems evolution",
+     "registry_year": 2017,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.3390/life11090966": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "When Is a Reaction Network a Metabolism? Criteria for Simple Metabolisms That Support Growth and Division of Protocells",
+   "resolved_year": 2021,
+   "records": {
+    "L-075": {
+     "registry_title": "Критерий «когда реакционная сеть — метаболизм», поддерживающий рост и деление",
+     "registry_year": 2021,
+     "title_match": 0.084,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.3389/fphy.2018.00064": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Analysis of Cell Size Homeostasis at the Single-Cell and Population Level",
+   "resolved_year": 2018,
+   "records": {
+    "L-077": {
+     "registry_title": "Analysis of Cell Size Homeostasis at the Single-Cell and Population Level",
+     "registry_year": 2018,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/s41540-024-00383-z": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Mechanisms of cell size regulation in slow-growing Escherichia coli cells: discriminating models beyond the adder",
+   "resolved_year": 2024,
+   "records": {
+    "L-078": {
+     "registry_title": "Adder: клетка добавляет **постоянную** величину, а не тянется к размеру",
+     "registry_year": 2016,
+     "title_match": 0.056,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.31219/osf.io/ea6yx": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Statistical properties of dynamical models underlying cell size homeostasis",
+   "resolved_year": 2023,
+   "records": {
+    "L-079": {
+     "registry_title": "Предсказание adder в числах: `CV² = ln 4 − 1`",
+     "registry_year": 2023,
+     "title_match": 0.179,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1142/s0218127417501450": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "KCC Analysis of the Normal Form of Typical Bifurcations in One-Dimensional Dynamical Systems: Geometrical Invariants of Saddle-Node, Transcritical, and Pitchfork Bifurcations",
+   "resolved_year": 2017,
+   "records": {
+    "L-080": {
+     "registry_title": "Нормальные формы трёх локальных бифуркаций",
+     "registry_year": 2017,
+     "title_match": 0.038,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.cnsns.2016.04.008": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Defining universality classes for three different local bifurcations",
+   "resolved_year": 2016,
+   "records": {
+    "L-081": {
+     "registry_title": "Defining universality classes for three different local bifurcations",
+     "registry_year": 2016,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1002/cpa.3160320103": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "A theory for imperfect bifurcation via singularity theory",
+   "resolved_year": 1979,
+   "records": {
+    "L-082": {
+     "registry_title": "A theory for imperfect bifurcation via singularity theory",
+     "registry_year": 1979,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1162/106454600568375": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Artificial Life: Discipline or Method? Report on a Debate Held at ECAL '99",
+   "resolved_year": 2000,
+   "records": {
+    "L-083": {
+     "registry_title": "Simulations, Realizations, and Theories of Life",
+     "registry_year": 1987,
+     "title_match": 0.172,
+     "year_match": false
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1162/isal_a_00739": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Deriving The Intrinsic Viability Constraint of an Emergent Individual from First Principles",
+   "resolved_year": 2024,
+   "records": {
+    "L-086": {
+     "registry_title": "Deriving The Intrinsic Viability Constraint of an Emergent Individual from First Principles",
+     "registry_year": 2024,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/s41540-026-00718-y": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Matters of life and death in computational cell biology",
+   "resolved_year": 2026,
+   "records": {
+    "L-087": {
+     "registry_title": "Matters of life and death in computational cell biology",
+     "registry_year": 2026,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1162/artl_a_00165": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Minimal Conditions for Protocell Stationary Growth",
+   "resolved_year": 2015,
+   "records": {
+    "L-089": {
+     "registry_title": "Minimal Conditions for Protocell Stationary Growth",
+     "registry_year": 2015,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/0303-2647(86)90008-0": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "The “protocell”: A mathematical model of self-maintenance",
+   "resolved_year": 1986,
+   "records": {
+    "L-090": {
+     "registry_title": "The “protocell”: A mathematical model of self-maintenance",
+     "registry_year": 1986,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/s41598-020-58444-2": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Synergistic effects of repair, resilience and retention of damage determine the conditions for replicative ageing",
+   "resolved_year": 2020,
+   "records": {
+    "L-091": {
+     "registry_title": "Synergistic effects of repair, resilience and retention of damage determine the conditions for replicative ageing",
+     "registry_year": 2020,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1073/pnas.2400008121": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Balance between asymmetric allocation and repair of somatic damage in unicellular life forms as an ancient form of r/K selection",
+   "resolved_year": 2024,
+   "records": {
+    "L-092": {
+     "registry_title": "Balance between asymmetric allocation and repair of somatic damage in unicellular life forms as an ancient form of r/K selection",
+     "registry_year": 2024,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/0303-2647(74)90031-8": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Autopoiesis: The organization of living systems, its characterization and a model",
+   "resolved_year": 1974,
+   "records": {
+    "L-093": {
+     "registry_title": "Autopoiesis: The organization of living systems, its characterization and a model",
+     "registry_year": 1974,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.jtbi.2003.11.020": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Detecting autocatalytic, self-sustaining sets in chemical reaction systems",
+   "resolved_year": 2004,
+   "records": {
+    "L-095": {
+     "registry_title": "Detecting autocatalytic, self-sustaining sets in chemical reaction systems",
+     "registry_year": 2003,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1073/pnas.0708931105": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Asymmetric segregation of protein aggregates is associated with cellular aging and rejuvenation",
+   "resolved_year": 2008,
+   "records": {
+    "L-096": {
+     "registry_title": "Asymmetric segregation of protein aggregates is associated with cellular aging and rejuvenation",
+     "registry_year": 2008,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1073/pnas.49.4.517": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "THE MAINTENANCE OF THE ACCURACY OF PROTEIN SYNTHESIS AND ITS RELEVANCE TO AGEING",
+   "resolved_year": 1963,
+   "records": {
+    "L-097": {
+     "registry_title": "THE MAINTENANCE OF THE ACCURACY OF PROTEIN SYNTHESIS AND ITS RELEVANCE TO AGEING",
+     "registry_year": 1963,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1186/s12859-019-2921-3": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Stochastic modeling of aging cells reveals how damage accumulation, repair, and cell-division asymmetry affect clonal senescence and population fitness",
+   "resolved_year": 2019,
+   "records": {
+    "L-098": {
+     "registry_title": "Stochastic modeling of aging cells reveals how damage accumulation, repair, and cell-division asymmetry affect clonal senescence and population fitness",
+     "registry_year": 2019,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/270301a0": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Evolution of ageing",
+   "resolved_year": 1977,
+   "records": {
+    "L-099": {
+     "registry_title": "Evolution of ageing",
+     "registry_year": 1977,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1007/bf00623322": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Selforganization of matter and the evolution of biological macromolecules",
+   "resolved_year": 1971,
+   "records": {
+    "L-100": {
+     "registry_title": "Selforganization of matter and the evolution of biological macromolecules",
+     "registry_year": 1971,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.mbs.2023.108980": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Statistical theory of asymmetric damage segregation in clonal cell populations",
+   "resolved_year": 2023,
+   "records": {
+    "L-101": {
+     "registry_title": "Statistical theory of asymmetric damage segregation in clonal cell populations",
+     "registry_year": 2023,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/s0921-8734(96)90005-3": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "A network theory of ageing: the interactions of defective mitochondria, aberrant proteins, free radicals and scavengers in the ageing process",
+   "resolved_year": 1996,
+   "records": {
+    "L-102": {
+     "registry_title": "A network theory of ageing: the interactions of defective mitochondria, aberrant proteins, free radicals and scavengers in the ageing process",
+     "registry_year": 1996,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1006/jtbi.2000.2121": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Self-maintenance and Self-reproduction in an Abstract Cell Model",
+   "resolved_year": 2000,
+   "records": {
+    "L-103": {
+     "registry_title": "Self-maintenance and Self-reproduction in an Abstract Cell Model",
+     "registry_year": 2000,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1162/1064546041255548": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Thirty Years of Computational Autopoiesis: A Review",
+   "resolved_year": 2004,
+   "records": {
+    "L-104": {
+     "registry_title": "Thirty Years of Computational Autopoiesis: A Review",
+     "registry_year": 2004,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.jtbi.2009.11.010": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Closure to efficient causation, computability and artificial life",
+   "resolved_year": 2010,
+   "records": {
+    "L-105": {
+     "registry_title": "Closure to efficient causation, computability and artificial life",
+     "registry_year": 2009,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1096/fj.99-0843com": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Proteasome inhibition by lipofuscin/ceroid during postmitotic aging of fibroblasts",
+   "resolved_year": 2000,
+   "records": {
+    "L-106": {
+     "registry_title": "Proteasome inhibition by lipofuscin/ceroid during postmitotic aging of fibroblasts",
+     "registry_year": 2000,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1016/j.freeradbiomed.2010.12.011": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Lipofuscin inhibits the proteasome by binding to surface motifs",
+   "resolved_year": 2011,
+   "records": {
+    "L-107": {
+     "registry_title": "Lipofuscin inhibits the proteasome by binding to surface motifs",
+     "registry_year": 2010,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1038/s41467-023-37930-x": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "Damage dynamics and the role of chance in the timing of E. coli cell death",
+   "resolved_year": 2023,
+   "records": {
+    "L-108": {
+     "registry_title": "Damage dynamics and the role of chance in the timing of E. coli cell death",
+     "registry_year": 2023,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  },
+  "10.1371/journal.pone.0104658": {
+   "status": "resolved",
+   "source": "crossref",
+   "resolved_title": "A Dynamic Energy Budget (DEB) Model for the Keystone Predator Pisaster ochraceus",
+   "resolved_year": 2014,
+   "records": {
+    "L-110": {
+     "registry_title": "A Dynamic Energy Budget (DEB) Model for the Keystone Predator Pisaster ochraceus",
+     "registry_year": 2014,
+     "title_match": 1.0,
+     "year_match": true
+    }
+   },
+   "resolved_at": "2026-11-30T10:31:58Z"
+  }
+ }
+}

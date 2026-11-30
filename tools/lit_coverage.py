@@ -4,8 +4,9 @@ Documents should cite these numbers instead of remembering them (the repository 
 twice by descriptive counts drifting in prose). Offline: reads the registry blocks and `papers/`.
 
 Usage:
-    python3 tools/lit_coverage.py            # print
+    python3 tools/lit_coverage.py             # print
     python3 tools/lit_coverage.py --write    # write literature/coverage.json
+    python3 tools/lit_coverage.py --check    # gate mode: red if the committed file is stale
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ SECTION_RE = re.compile(r"^### (L-\d{3}) · (.+)$", re.M)
 BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.S)
 
 
-def main(argv: list[str]) -> int:
+def build_report() -> dict:
     text = REGISTRY.read_text(encoding="utf-8")
     marks = list(SECTION_RE.finditer(text))
     levels: dict[str, int] = {}
@@ -61,7 +62,7 @@ def main(argv: list[str]) -> int:
             downgraded.append(lid)
 
     papers = sorted(p.name for p in PAPERS.iterdir() if p.is_file()) if PAPERS.exists() else []
-    report = {
+    return {
         "records": total,
         "sections": len(marks),
         "by_level": dict(sorted(levels.items())),
@@ -74,6 +75,33 @@ def main(argv: list[str]) -> int:
         "downgraded": downgraded,
         "papers_files": len(papers),
     }
+
+
+def check_committed(report: dict) -> int:
+    """Gate mode: the committed coverage.json must equal a fresh recount."""
+    if not OUT.exists():
+        print("COVERAGE_DRIFT: нет literature/coverage.json — запусти python3 tools/lit_coverage.py --write")
+        return 1
+    try:
+        committed = json.loads(OUT.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"COVERAGE_DRIFT: literature/coverage.json не разбирается как JSON: {exc}")
+        return 1
+    if committed == report:
+        print(f"coverage.json свежий: records {report['records']}, sections {report['sections']}")
+        return 0
+    print("COVERAGE_DRIFT: literature/coverage.json отстал от реестра — "
+          "запусти python3 tools/lit_coverage.py --write (числа в docs обязаны идти отсюда)")
+    for k in sorted(set(report) | set(committed)):
+        if report.get(k) != committed.get(k):
+            print(f"  {k}: в файле {committed.get(k)!r}, по свежему пересчёту {report.get(k)!r}")
+    return 1
+
+
+def main(argv: list[str]) -> int:
+    report = build_report()
+    if "--check" in argv:
+        return check_committed(report)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if "--write" in argv:
         OUT.parent.mkdir(parents=True, exist_ok=True)

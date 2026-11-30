@@ -19,6 +19,13 @@ Rules (each message names the record):
   R8  machine level must not exceed the level the prose supports (negation lowers it)
   R9  reverse index: every file in `papers/` maps to a record with `level >= fragment_read`
   R10 the legacy count must not grow beyond `kg/lit/baseline.json`
+  R11 DOI hard-gate: every DOI in the registry must be RESOLVED in the offline doi-cache
+      (Crossref/EuropePMC at cache-update time). A DOI absent from the cache or recorded as
+      unresolved is the phantom-citation class («Segura/Tomasik», Q-004/Q-020) and reddens the
+      gate. The cache also remembers the registry bibliographic data from resolution time: if a
+      block has changed since, the cache is stale and must be regenerated — title/year edits
+      may not bypass the resolver. Stored `title_match` below the threshold is printed as the
+      reconciliation triage queue (not red: the triage is a separate cycle, B5 phase 2).
 
 Usage:
     python3 checks/literature_contract.py
@@ -43,6 +50,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "docs" / "ELEPHANT-LITERATURE.md"
 PAPERS = ROOT / "papers"
 BASELINE = ROOT / "kg" / "lit" / "baseline.json"
+CACHE = ROOT / "literature" / "doi-cache.json"
 
 SECTION_RE = re.compile(r"^### (L-\d{3}) · (.+)$", re.M)
 BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.S)
@@ -206,9 +214,65 @@ def check_legacy(records: dict, errs: list[str]) -> None:
         errs.append(f"R10 legacy-записей больше baseline: {legacy} > {baseline} (новые записи обязаны иметь локатор и уровень)")
 
 
-def run(registry: pathlib.Path, papers: pathlib.Path, baseline: pathlib.Path) -> list[str]:
-    global REGISTRY, PAPERS, BASELINE
+def check_doi_cache(records: dict, errs: list[str]) -> None:
+    """R11: DOI hard-gate against the OFFLINE cache (see tools/doi_cache_update.py).
+
+    Hard rules: every registry DOI has a cache entry, that entry says `resolved`
+    (Crossref/EuropePMC found the DOI at cache-update time), and the cache is
+    fresh (the registry bibliographic block has not changed since resolution).
+    Soft (printed, not red): `title_match` below the threshold — the
+    reconciliation triage queue for the next cycle; legacy records mostly carry
+    Russian glosses in `bibliographic.title`, and adopting canonical titles is a
+    per-record decision, not an automatic rewrite.
+    """
+    if not CACHE.exists():
+        errs.append("R11 нет literature/doi-cache.json — запусти python3 tools/doi_cache_update.py --write")
+        return
+    try:
+        data = json.loads(CACHE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errs.append(f"R11 doi-кэш не разбирается как JSON: {exc}")
+        return
+    entries = data.get("entries") or {}
+    threshold = float(data.get("threshold_title", 0.75))
+    low: list[str] = []
+    for lid, block in sorted(records.items()):
+        doi = ((block.get("locator") or {}).get("doi") or "").strip().lower()
+        if not doi:
+            continue
+        entry = entries.get(doi)
+        if entry is None:
+            errs.append(f"{lid}: R11 DOI `{doi}` нет в doi-кэше — фантомный класс "
+                        f"(Segura/Tomasik, Q-004/Q-020); запусти tools/doi_cache_update.py --write")
+            continue
+        if entry.get("status") != "resolved":
+            errs.append(f"{lid}: R11 DOI `{doi}` не резолвится (status={entry.get('status')}) — "
+                        f"мёртвый или фантомный локатор")
+            continue
+        rec = (entry.get("records") or {}).get(lid)
+        if rec is None:
+            errs.append(f"{lid}: R11 кэш устарел: записи нет в резолве {doi} — "
+                        f"перезапусти tools/doi_cache_update.py --write")
+            continue
+        bib = block.get("bibliographic") or {}
+        if bib.get("title") != rec.get("registry_title") or bib.get("year") != rec.get("registry_year"):
+            errs.append(f"{lid}: R11 кэш устарел: bibliographic изменился после резолва ({doi}) — "
+                        f"перезапусти tools/doi_cache_update.py --write")
+            continue
+        match = rec.get("title_match")
+        if match is not None and float(match) < threshold:
+            low.append(f"{lid}({float(match):.2f})")
+    if low:
+        print(f"R11 (третья очередь, не красное): title_match < {threshold} у {len(low)} записей — "
+              f"триаж B5-2 (канонические заглавия/годы): {', '.join(low)}")
+
+
+def run(registry: pathlib.Path, papers: pathlib.Path, baseline: pathlib.Path,
+        cache: pathlib.Path | None = None) -> list[str]:
+    global REGISTRY, PAPERS, BASELINE, CACHE
     REGISTRY, PAPERS, BASELINE = registry, papers, baseline
+    if cache is not None:
+        CACHE = cache
     if not registry.exists():
         return [f"нет реестра {registry}"]
     text = registry.read_text(encoding="utf-8")
@@ -241,6 +305,7 @@ def run(registry: pathlib.Path, papers: pathlib.Path, baseline: pathlib.Path) ->
     check_duplicate_doi(records, errs)
     check_reverse(records, errs)
     check_legacy(records, errs)
+    check_doi_cache(records, errs)
     print(f"записей: {len(records)} из {len(sections)} секций")
     return errs
 
@@ -253,6 +318,9 @@ SELFTEST_CASES = [
     ("два блока в секции", "twoblocks", None, "R1"),
     ("абстракт без отпечатка", "abstract_no_sha", None, "R7"),
     ("сирота в papers/", "orphan", None, "R9"),
+    ("фантомный DOI не в кэше (Q-004/Q-020)", "doi_phantom", None, "R11"),
+    ("DOI не резолвится в кэше", "doi_unresolved", None, "R11"),
+    ("кэш устарел: bibliographic изменился", "doi_stale", None, "R11"),
 ]
 
 
@@ -291,9 +359,24 @@ def selftest() -> int:
                 blk["L"] = lid
                 if blk["access"]["artifact"]:
                     blk["access"]["artifact"] = f"papers/{blk['access']['artifact']}"
-            body = f"\n\n**Проверено.** {prose}\n\n" + (("```json\n" + json.dumps(blk) + "\n```\n") * nblocks if blk else "")
+            body = f"\n\n**Проверено.** {prose}\n\n" + ((("```json\n" + json.dumps(blk) + "\n```\n") * nblocks) if blk else "")
             parts.append(f"### {lid} · title {i}{body}")
         return "".join(parts)
+
+    cache = tmp / "doi-cache.json"
+    cache.write_text(json.dumps({
+        "version": 1, "threshold_title": 0.75,
+        "entries": {
+            "10.1234/abcde": {"status": "resolved", "source": "crossref",
+                              "resolved_title": "t", "resolved_year": 2025,
+                              "records": {"L-001": {"registry_title": "t", "registry_year": 2025,
+                                                    "title_match": 1.0, "year_match": True}},
+                              "resolved_at": "2026-11-30T00:00:00Z"},
+            "10.9999/dead": {"status": "unresolved", "source": None,
+                             "resolved_title": None, "resolved_year": None,
+                             "records": {},
+                             "resolved_at": "2026-11-30T00:00:00Z"},
+        }}, ensure_ascii=False), encoding="utf-8")
 
     total = 0
     bad = 0
@@ -323,12 +406,24 @@ def selftest() -> int:
             (papers / "arXiv-9999.99999-orphan.txt").write_text("x", encoding="utf-8")
             b = block()
             cases_text = registry([(name, "**полный текст**", b, 1)])
+        elif name == "фантомный DOI не в кэше (Q-004/Q-020)":
+            b = block(locator={"doi": "10.9999/phantom-segura", "arxiv": None, "arxiv_version": None,
+                               "openalex": None, "pmid": None, "url": None, "none": False})
+            cases_text = registry([(name, "**полный текст**", b, 1)])
+        elif name == "DOI не резолвится в кэше":
+            b = block(locator={"doi": "10.9999/dead", "arxiv": None, "arxiv_version": None,
+                               "openalex": None, "pmid": None, "url": None, "none": False})
+            cases_text = registry([(name, "**полный текст**", b, 1)])
+        elif name == "кэш устарел: bibliographic изменился":
+            b = block()
+            b["bibliographic"]["title"] = "changed after resolution"
+            cases_text = registry([(name, "**полный текст**", b, 1)])
         else:
             continue
 
         reg = tmp / f"registry-{total}.md"
         reg.write_text(cases_text, encoding="utf-8")
-        errors = run(reg, papers, tmp / "no-baseline.json")
+        errors = run(reg, papers, tmp / "no-baseline.json", cache=cache)
         total += 1
         hit = any(want in e for e in errors)
         if not hit:
