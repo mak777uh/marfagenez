@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "lab/schemas/v1/formula-context.schema.json",
-  "title": "Снимок формульного контекста formula-context/v1",
-  "description": "Неизменяемый контекст формул, передаваемый в дизайн эксперимента. Статусы доказательства и эмпирической поддержки независимы.",
+  "title": "Immutable formula-aware experiment context",
   "type": "object",
   "required": [
     "schema",
@@ -11,10 +10,17 @@
     "question",
     "selection",
     "reason",
+    "snapshot_sha256",
     "formulas",
     "prior_experiments",
     "contradictions",
-    "gaps"
+    "gaps",
+    "formula_index_sha256",
+    "design_id",
+    "target_system",
+    "arms",
+    "controls",
+    "sensitivity"
   ],
   "additionalProperties": false,
   "properties": {
@@ -45,6 +51,71 @@
     "snapshot_sha256": {
       "$ref": "common.schema.json#/$defs/sha256"
     },
+    "formula_index_sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "design_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "target_system": {
+      "type": "string",
+      "minLength": 1
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "condition",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "test",
+              "control",
+              "baseline",
+              "held_out"
+            ]
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": [
+        "fires",
+        "silent",
+        "specific"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fires": {
+          "type": "string",
+          "minLength": 1
+        },
+        "silent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specific": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "formulas": {
       "type": "array",
       "items": {
@@ -52,9 +123,17 @@
         "required": [
           "formula_id",
           "statement",
+          "statement_sha256",
           "knowledge_status",
           "formal_status",
           "empirical_status",
+          "units",
+          "parameter_ranges",
+          "preconditions",
+          "lean_declarations",
+          "predictions",
+          "variables",
+          "mechanism",
           "disposition"
         ],
         "additionalProperties": false,
@@ -106,19 +185,22 @@
           "units": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           "parameter_ranges": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           "preconditions": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           "lean_declarations": {
@@ -134,30 +216,138 @@
               "required": [
                 "condition",
                 "prediction",
-                "falsifier"
+                "falsifier",
+                "arm_id",
+                "metric",
+                "value",
+                "unit",
+                "uncertainty"
               ],
               "additionalProperties": false,
               "properties": {
                 "condition": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 },
                 "prediction": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 },
                 "falsifier": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
+                },
+                "arm_id": {
+                  "type": "string"
+                },
+                "metric": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "uncertainty": {
+                  "type": "number",
+                  "minimum": 0
                 }
               }
             }
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "definition",
+                "unit"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "definition": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "mechanism": {
+            "type": "string"
           },
           "disposition": {
             "enum": [
               "used",
               "considered_but_excluded"
             ]
+          },
+          "exclusion_reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "falsifier": {
+      "type": "object",
+      "required": [
+        "metric",
+        "criterion",
+        "threshold",
+        "unit",
+        "decision_rule",
+        "pre_registered"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "criterion": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "decision_rule": {
+          "type": "string"
+        },
+        "pre_registered": {
+          "const": true
+        }
+      }
+    },
+    "distinguishability": {
+      "type": "object",
+      "required": [
+        "metric",
+        "unit",
+        "minimum_abs_difference",
+        "separating_arms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "minimum_abs_difference": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "separating_arms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
           }
         }
       }
@@ -178,6 +368,49 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "sensitivity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "parameter",
+          "low",
+          "high",
+          "metric",
+          "unit",
+          "low_prediction",
+          "high_prediction",
+          "method"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "low": {
+            "type": "string"
+          },
+          "high": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "low_prediction": {
+            "type": "number"
+          },
+          "high_prediction": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string"
+          }
+        }
       }
     }
   }
