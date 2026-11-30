@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/math-refinement-backlog.schema.json",
+  "title": "Main-owned mathematical refinement backlog",
+  "type": "object",
+  "required": ["schema", "base_commit", "lean_index_sha256", "ranked_candidates", "queue_effects", "task_publication", "limitations", "backlog_sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "math-refinement-backlog/v1" },
+    "base_commit": { "$ref": "common.schema.json#/$defs/git_sha" },
+    "lean_index_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "ranked_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["candidate_id", "kind", "source_refs", "priority_score", "rationale", "blockers", "requires_main_scientific_review", "task_published"],
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": { "type": "string", "pattern": "^MB-" },
+          "kind": { "type": "string" },
+          "source_refs": { "type": "array", "items": { "type": "string" } },
+          "priority_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "rationale": { "type": "string" },
+          "blockers": { "type": "array", "items": { "type": "string" } },
+          "requires_main_scientific_review": { "const": true },
+          "task_published": { "const": false }
+        }
+      }
+    },
+    "queue_effects": { "const": "none" },
+    "task_publication": { "const": "main_only_after_review" },
+    "backlog_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "idle_snapshot": {
+      "type": ["object", "null"],
+      "required": ["schema", "as_of", "database_user_version", "idle", "blockers", "nonblocking", "audit_chain_ok"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": "main-refinement-idle-snapshot/v1" },
+        "as_of": { "type": "string" },
+        "database_user_version": { "type": "integer", "minimum": 0 },
+        "idle": { "type": "boolean" },
+        "blockers": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "nonblocking": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "audit_chain_ok": { "type": "boolean" },
+        "missing_tables": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

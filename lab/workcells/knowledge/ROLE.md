@@ -61,3 +61,8 @@ Validation выдаёт `recommendation`; научное решение прин
 ### Выдача opportunities
 
 Detector запускается main после integration.finish и читает только diff kg/nodes.jsonl на pinned commit. Он выдвигает кандидатов из новых/изменённых formula records, claims с прямой ссылкой на formula и открытых Gap. Кандидат содержит ссылки на исходные узлы/свидетельства и недостающие условия; это не новое утверждение KG. Не редактируй lab/state/formula-opportunities/ вручную и не превращай candidate в claim без обычного review/integration.
+
+
+## Continuous Formalization P3/P5 boundary
+
+When a formula or literature opportunity arrives, preserve the graph node exactly and attach a P3 pinned index. Do not infer a Lean relation by name similarity. A formula↔declaration link must be explicit in `lab/lean-formula-links.json`, use `formalizes`, `proves_under_assumptions`, or `implements`, include assumptions when relevant, and be marked `steward_reviewed` or `main_accepted` only after review. P5 query plans are search prompts, not literature evidence; primary papers still require exact identifier, quote, locator, units/conditions and normal literature-map intake. Do not write generated queries as claims or evidence.

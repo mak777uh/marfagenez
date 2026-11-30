@@ -58,14 +58,16 @@ Event payload не исполняет команды и не создаёт за
 - Main вручную запускает consumer: python3 lab/formula_opportunity_detector.py --register, затем python3 lab/formula_opportunity_detector.py; backfill только явной командой --register --from-seq 0.
 **Acceptance:** pinned graph diff, deterministic ID, idempotent writes/replay, schema-critical payload validation, no cursor ack after write conflict; tests покрывают Gap/formula/claim candidates, irrelevant events и no-ack on conflict. Полные tests/gates должны быть исполнены интегрирующим агентом.
 
-### P2 — Lean trusted runner (блокирующий этап до включения автоматики)
-- отдельный registered profile `formulas-lean-v1` с pinned Lean/Mathlib, image digest и hashes trusted gate scripts;
-- runner строит чистый candidate overlay, не исполняет commands из bundle, запускает точные argv без shell и без secrets/network;
-- проверки: target build, полная зависимость, statement hash/diff, sorry/admit/sorryAx, пользовательские axioms, `#print axioms`, запрет `debug.skipKernelTC` и опасных escape hatches, dimension/definitions checks;
-- результат хранит toolchain, profile hash, source commit, candidate hash, logs и список аксиом;
-- независимый Lean steward проверяет смысл statement; main принимает Decision;
-- полный `run.sh all` остаётся final/CI gate; локальный targeted run — только ранняя обратная связь.
-**Acceptance:** негативные fixtures на каждый обход; одинаковый input даёт воспроизводимый result; actor не может подменить profile или получить секреты. До этого этапа автоматический Lean runner НЕ включать и профиль не регистрировать.
+### P2 — Lean trusted runner (prototype есть; этап остаётся блокирующим)
+- В отдельной ветке добавлен lab/validators/lean_candidate_runner.py: строгий request hash, pinned base/candidate commits, проверка ancestry и чистоты trusted checkout, ограничение candidate diff только Lean-файлами laws/Medium и laws/Legacy, проверка что source target module реально изменён кандидатом.
+- Добавлены request/result schemas и unit fixtures для входа, лексического фильтра, путей, diff parser, аксиом и безопасной записи артефактов.
+- Prototype собирает candidate overlay из git archive pinned base, применяет только разрешённые Lean blobs; запускает lake build и lake build Legacy через обязательный Bubblewrap без unsandboxed fallback; проверяет точный statement через Lean type checker и транзитивные axioms через Lean.collectAxioms.
+- В source-policy проверяются sorry, admit, sorryAx, axiom, любой unsafe-токен и debug.skipKernelTC; комментарии и строковые литералы не сканируются как код. Целевая константа должна быть theorem declaration (Lean ConstantInfo.thmInfo), не произвольным def.
+- Prototype не подключён к Control Plane, не выдаёт validation/v1, не регистрируется как profile и не запускается автоматически.
+- Sandbox требует user/IPC/PID/network/UTS namespaces в обязательном режиме, очищает inherited environment и возвращает только allowlist; scratch /tmp tmpfs ограничен 1 GiB. Build dir всё ещё не имеет aggregate disk quota.
+- Блокирующие trust gaps: не закреплён и не проверен digest sandbox image; не доказана целостность Lean binaries и prebuilt Mathlib .olean cache (Git revision пакета недостаточен); нет строгой общей disk quota для .lake/build; Bubblewrap mount/userns поведение и атаки на границы не прошли independent red-team; unit tests и end-to-end на закреплённом образе не исполнены.
+- После закрытия trust gaps: pinned registered profile, trusted validation-service transport, negative fixtures, exact statement/type hash, axiom allowlist, provenance capture, independent Lean steward review; main отдельно принимает Decision. Полный run.sh all остаётся final integration gate.
+**Acceptance:** только после проверяемого sandbox/cache/toolchain trust root, независимого red-team, отрицательных и положительных fixtures, воспроизводимого end-to-end CI и аутентифицированного validation service. До этого автоматический runner НЕ включать и профиль не регистрировать.
 
 ### P3 — Lean index
 Генерируемый индекс связывает KG `F-*` с Lean declaration: full name, module/file, source commit, statement hash, Lean/Mathlib versions, dependencies, axioms, target build verdict, assumptions и empirical links. `formalizes`/`proves_under_assumptions`/`implements`/`empirically_supported_by` — разные связи, не `same_as`.
@@ -106,3 +108,19 @@ Event payload не исполняет команды и не создаёт за
 - не превращать измеренную константу в аксиому/доказательство;
 - не снимать PROTECTED с `laws/`, `checks/`, `run.sh`, toolchain и build config;
 - не включать daemon/runner/profile, пока trusted sandbox и независимый verifier не готовы.
+
+
+## P3–P6 implementation status (2026-11-30)
+
+Implemented on `work/continuous-formalization-p3-p6-2026-11-30` as review-gated one-shot tooling:
+
+- P3 pinned Lean/KG inventory and explicit formula↔declaration link manifest, plus optional untrusted local Lean metadata export.
+- P4 strict formula-context authoring/validation with per-arm predictions, independent formal/empirical/knowledge statuses, variable units, preregistered falsifier, sensitivity and pairwise distinguishability.
+- P5 deterministic primary-literature query-plan generator; no network retrieval or literature-map mutation.
+- P6 ranked mathematical backlog built from explicit graph/opportunity records and an existing-Control-Plane read-only idle snapshot; no auto-published tasks or daemon.
+
+Operational commands, limitations and trust boundaries: `lab/CONTINUOUS-FORMALIZATION-P3-P6-OPERATIONS.md`. P3 begins with an empty link manifest and does not infer links. The 32 current KG formula records have LaTeX/structure/unit/check fields but no exact machine-readable statements/symbol definitions; P6 therefore promotes exact-statement extraction and symbol definitions as explicit backlog work. A formula's LaTeX and a Gap's `required_test` are not Lean theorem statements.
+
+P2 is still an unregistered runner prototype. Its external trust gaps are not resolved by P3–P6. P4 contexts are not yet enforced as a mandatory task-publication field; old task schema remains backward-compatible. P5 only emits queries; actual sources still pass normal literature validation. P6 idle snapshot is a point-in-time gate, not a mutex; main rechecks before work.
+
+New unit tests are in `lab/tests/test_continuous_formalization_p3_p6.py` and `lab/tests/test_main_idle_snapshot.py`. These have not yet been run inside the repository. Full regression and `bash run.sh all` remain outstanding.

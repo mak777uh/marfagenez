@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/formula-literature-query-plan.schema.json",
+  "title": "Formula-guided primary literature query plan",
+  "type": "object",
+  "required": ["schema", "formula_context_sha256", "base_commit", "question", "target_system", "source_policy", "queries", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "formula-literature-query-plan/v1" },
+    "formula_context_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "base_commit": { "$ref": "common.schema.json#/$defs/git_sha" },
+    "question": { "type": "string", "minLength": 1 },
+    "target_system": { "type": "string", "minLength": 1 },
+    "source_policy": { "type": "object", "required": ["support_requires_primary_study", "reviews_may_only_be_used_for_reference_discovery", "abstract_only_must_not_be_reported_as_full_text", "no_result_is_created_by_query_generation"], "additionalProperties": false, "properties": { "support_requires_primary_study": { "const": true }, "reviews_may_only_be_used_for_reference_discovery": { "const": true }, "abstract_only_must_not_be_reported_as_full_text": { "const": true }, "no_result_is_created_by_query_generation": { "const": true } } },
+    "queries": { "type": "array", "items": { "type": "object", "required": ["query_id", "purpose", "query", "formula_ids", "rationale", "primary_study_only_for_support", "capture_requirements"], "additionalProperties": false, "properties": { "query_id": { "type": "string", "pattern": "^LQ-" }, "purpose": { "type": "string" }, "query": { "type": "string" }, "formula_ids": { "type": "array", "items": { "type": "string" } }, "rationale": { "type": "string" }, "primary_study_only_for_support": { "const": true }, "capture_requirements": { "type": "array", "minItems": 1, "items": { "type": "string" } } } } },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -67,3 +67,8 @@
 Context перечисляет statement и хэш, переменные/единицы, диапазоны, предпосылки, раздельные статусы Lean и эмпирической поддержки, предыдущие эксперименты, противоречия и gaps. Для конкурирующих формул укажи предсказания по каждому плечу и критерии различения/опровержения; диапазон, в котором предсказания практически совпадают, не считается различающим дизайном.
 
 Legacy task/v1 без formula_context остаются читаемыми. Поле опционально в JSON Schema ради обратной совместимости, но operationally обязательно для новых experiment tasks после cutover.
+
+
+## Formula-aware experiment context P4/P5
+
+For a newly designed experiment, explicitly record formula selection (`used`, `considered_but_excluded`, `none_applicable`) and rationale. When used, attach immutable P4 `formula-context/v1` artifact and `snapshot_sha256` to the ordinary task; include predicted values for every arm, units/uncertainty, three controls, falsifier, sensitivity and pairwise distinguishability for competing formulas. P4 does not currently make the task field mandatory, so main checks the attachment before publication. P5 generated literature queries do not count as evidence and do not bypass primary-source verification. Preserve no-formula and exclusion rationales; do not infer a formula merely to fill a field.

@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/lean-formula-index.schema.json",
+  "title": "Pinned KG formula and Lean declaration inventory",
+  "type": "object",
+  "required": [
+    "schema",
+    "base_commit",
+    "generated_from_git_tree_only",
+    "trust_status",
+    "kg",
+    "link_manifest",
+    "toolchain",
+    "source_files",
+    "declarations",
+    "formulas",
+    "graph_nodes",
+    "links",
+    "unlinked_formula_ids",
+    "unlinked_declarations",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "lean-formula-index/v1"
+    },
+    "base_commit": {
+      "$ref": "common.schema.json#/$defs/git_sha"
+    },
+    "generated_from_git_tree_only": {
+      "const": true
+    },
+    "trust_status": {
+      "enum": [
+        "static_inventory_unverified",
+        "local_lean_metadata_untrusted"
+      ]
+    },
+    "kg": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256",
+        "formula_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "const": "kg/nodes.jsonl"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "formula_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "link_manifest": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "required": [
+        "lean",
+        "mathlib_revision",
+        "lake_manifest_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lean": {
+          "type": "string"
+        },
+        "mathlib_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lake_manifest_sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "git_blob_sha",
+          "imports"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "git_blob_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "imports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "full_name",
+          "kind",
+          "module",
+          "file",
+          "line_start",
+          "line_end",
+          "private_source_declaration",
+          "has_body",
+          "statement_source",
+          "statement_source_sha256",
+          "lean_statement_sha256",
+          "axioms",
+          "declaration_dependencies",
+          "build_verdict",
+          "semantic_status"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "full_name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "theorem",
+              "lemma",
+              "def",
+              "abbrev",
+              "opaque",
+              "structure",
+              "inductive",
+              "class"
+            ]
+          },
+          "module": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "line_start": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line_end": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "private_source_declaration": {
+            "type": "boolean"
+          },
+          "has_body": {
+            "type": "boolean"
+          },
+          "statement_source": {
+            "type": "string"
+          },
+          "statement_source_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "lean_statement_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "axioms": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "declaration_dependencies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "build_verdict": {
+            "type": "string"
+          },
+          "semantic_status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "formulas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "kind",
+          "label",
+          "statement",
+          "statement_source",
+          "knowledge_status",
+          "epistemic",
+          "latex",
+          "math_structure",
+          "math_units",
+          "math_checked",
+          "math_symbols",
+          "context",
+          "evidence",
+          "provenance",
+          "relations",
+          "source_node_sha256"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "formula_id": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "formula"
+          },
+          "label": {
+            "type": "string"
+          },
+          "statement": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "knowledge_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "epistemic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "math_units": {
+            "type": "object"
+          },
+          "math_symbols": {
+            "type": "object"
+          },
+          "source_node_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "graph_nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "text",
+          "status",
+          "epistemic",
+          "context",
+          "formal_statement",
+          "relations",
+          "evidence",
+          "provenance",
+          "references",
+          "dependencies",
+          "gap_context",
+          "source_node_sha256"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "source_node_sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "declaration",
+          "relation",
+          "assumptions",
+          "review_status",
+          "review_note"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "formula_id": {
+            "type": "string"
+          },
+          "declaration": {
+            "type": "string"
+          },
+          "relation": {
+            "enum": [
+              "formalizes",
+              "proves_under_assumptions",
+              "implements"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "steward_reviewed",
+              "main_accepted"
+            ]
+          },
+          "review_note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unlinked_formula_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unlinked_declarations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lean_export": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "execution_status",
+        "build_verdict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "execution_status": {
+          "type": "string"
+        },
+        "build_verdict": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/lean-index-export.schema.json",
+  "title": "Untrusted local Lean declaration export",
+  "type": "object",
+  "required": ["schema", "base_commit", "index_sha256", "toolchain", "lake_manifest_sha256", "build_verdict", "build_output_sha256", "execution_status", "reports", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "lean-index-export/v1" },
+    "base_commit": { "$ref": "common.schema.json#/$defs/git_sha" },
+    "index_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "toolchain": { "type": "string" },
+    "lake_manifest_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "build_verdict": { "enum": ["not_run", "local_untrusted_build_passed", "local_untrusted_build_failed"] },
+    "build_output_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "execution_status": { "const": "local_untrusted_not_validator" },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["declaration", "export_status", "lean_type_report", "lean_type_report_sha256", "axioms", "axiom_report"],
+        "additionalProperties": false,
+        "properties": {
+          "declaration": { "type": "string" },
+          "export_status": { "enum": ["exported", "type_report_empty", "marker_missing"] },
+          "lean_type_report": { "type": ["string", "null"] },
+          "lean_type_report_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+          "axioms": { "type": ["array", "null"], "items": { "type": "string" } },
+          "axiom_report": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

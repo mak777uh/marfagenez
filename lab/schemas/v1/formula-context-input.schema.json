@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/formula-context-input.schema.json",
+  "title": "Author input for formula-aware experiment context",
+  "type": "object",
+  "required": [
+    "schema",
+    "design_id",
+    "created_at",
+    "base_commit",
+    "question",
+    "selection",
+    "reason",
+    "target_system",
+    "arms",
+    "controls",
+    "formulas",
+    "prior_experiments",
+    "contradictions",
+    "gaps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "formula-context-input/v1"
+    },
+    "design_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/rfc3339"
+    },
+    "base_commit": {
+      "$ref": "common.schema.json#/$defs/git_sha"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selection": {
+      "enum": [
+        "used",
+        "considered_but_excluded",
+        "none_applicable"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_system": {
+      "type": "string",
+      "minLength": 1
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "condition",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "test",
+              "control",
+              "baseline",
+              "held_out"
+            ]
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": [
+        "fires",
+        "silent",
+        "specific"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fires": {
+          "type": "string",
+          "minLength": 1
+        },
+        "silent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specific": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "formulas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "disposition",
+          "knowledge_status",
+          "formal_status",
+          "empirical_status",
+          "units",
+          "parameter_ranges",
+          "preconditions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "formula_id": {
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "used",
+              "considered_but_excluded"
+            ]
+          },
+          "knowledge_status": {
+            "enum": [
+              "hypothesis",
+              "supported",
+              "contested",
+              "refuted",
+              "bounded",
+              "superseded"
+            ]
+          },
+          "formal_status": {
+            "enum": [
+              "not_started",
+              "staged",
+              "compiles",
+              "proof_closed",
+              "axioms_reviewed",
+              "statement_reviewed",
+              "verified_in_model",
+              "blocked",
+              "technical_failure"
+            ]
+          },
+          "empirical_status": {
+            "enum": [
+              "not_evaluated",
+              "supported",
+              "contested",
+              "refuted",
+              "bounded",
+              "inconclusive"
+            ]
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "definition",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "definition": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "range": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "parameter_ranges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "lean_declarations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "predictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "arm_id",
+                "metric",
+                "unit",
+                "value",
+                "uncertainty",
+                "prediction",
+                "falsifier"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "arm_id": {
+                  "type": "string"
+                },
+                "metric": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "uncertainty": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "prediction": {
+                  "type": "string"
+                },
+                "falsifier": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "exclusion_reason": {
+            "type": "string"
+          },
+          "mechanism": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "used"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            },
+            "then": {
+              "required": [
+                "variables",
+                "predictions"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "considered_but_excluded"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            },
+            "then": {
+              "required": [
+                "exclusion_reason"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "controls_note": {
+      "type": "string"
+    },
+    "falsifier": {
+      "type": "object",
+      "required": [
+        "metric",
+        "criterion",
+        "threshold",
+        "unit",
+        "decision_rule",
+        "pre_registered"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "criterion": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "decision_rule": {
+          "type": "string"
+        },
+        "pre_registered": {
+          "const": true
+        }
+      }
+    },
+    "distinguishability": {
+      "type": "object",
+      "required": [
+        "metric",
+        "unit",
+        "minimum_abs_difference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "minimum_abs_difference": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "sensitivity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "parameter",
+          "low",
+          "high",
+          "metric",
+          "unit",
+          "low_prediction",
+          "high_prediction",
+          "method"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "low": {
+            "type": "string"
+          },
+          "high": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "low_prediction": {
+            "type": "number"
+          },
+          "high_prediction": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "prior_experiments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

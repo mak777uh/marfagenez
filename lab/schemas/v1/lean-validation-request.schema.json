@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/lean-validation-request.schema.json",
+  "title": "Lean candidate validation request",
+  "description": "Externally pinned input for the unregistered formulas-lean-v1 prototype. The exact request bytes must be SHA-256 pinned by the caller.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request_id",
+    "base_commit",
+    "candidate_commit",
+    "module",
+    "declaration",
+    "expected_statement",
+    "expected_statement_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "lean-validation-request/v1"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^LEAN-[A-Za-z0-9._-]{1,80}$"
+    },
+    "base_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "candidate_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^(Medium|Legacy)(\\.[A-Za-z_][A-Za-z0-9_']*)*$"
+    },
+    "declaration": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)*$"
+    },
+    "expected_statement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32768,
+      "pattern": "^[^\\r\\n\\u0000-\\u001f]+$",
+      "description": "Single-line Lean expression. Runtime also rejects command separators and comment openers."
+    },
+    "expected_statement_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
