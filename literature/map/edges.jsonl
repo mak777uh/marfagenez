@@ -1241,3 +1241,11 @@
 {"from": "GAP15-01-0002", "to": "GAP11-01-0001", "type": "supports", "note": "measured QC recovery timescale parameterizes the tipping-point dynamics"}
 {"from": "GAP15-01-0004", "to": "GAP13-03-0003", "type": "supports", "note": "experimental vulnerability map parallels charge-susceptibility computation"}
 {"from": "GAP15-01-0003", "to": "GAP12-01-0002", "type": "supports", "note": "finite QC reserve = the protein-burden threshold measured directly"}
+{"from": "GAP16-01-0001", "to": "GAP16-01-0003", "type": "supports", "note": "measurement -> selection mechanism"}
+{"from": "GAP16-01-0002", "to": "GAP16-01-0003", "type": "refines", "note": "mixture-not-regime refines the strategy space"}
+{"from": "GAP16-01-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "first empirical cell of the environment->information-strategy map"}
+{"from": "GAP16-01-0003", "to": "W2-0041", "type": "supports", "note": "bet-hedging economics connects to evolutionary price of repair"}
+{"from": "GAP16-02-0001", "to": "GAP16-02-0003", "type": "supports", "note": "non-detection -> masking mechanism"}
+{"from": "GAP16-02-0002", "to": "GAP16-02-0003", "type": "refines", "note": "strategy-type dependence refines the masking claim"}
+{"from": "GAP16-02-0001", "to": "GAP16-01-0001", "type": "supports", "note": "predictability-partitioned strategies have measurable-but-masked costs"}
+{"from": "GAP16-02-0003", "to": "GAP5-01-0001", "type": "supports", "note": "net-of-budget cost accounting parallels maintenance-economics framing"}
