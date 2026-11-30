@@ -7,7 +7,7 @@
 - Base/current master at the time of rebase: `a5d81f55bdd0e64cfabc047b7ebfd0eabbb54b2d`
 - Branch: `audit/audit-merge-2026-11-30-rebased`
 - Implementation HEAD before this report: `74247fb5d280f214cdc4a39eb802eaa2c384dc8d`
-- This branch is **5 commits ahead / 0 behind** the stated master base. Its merge-base is exactly that base.
+- The five implementation commits below are based directly on that master. The branch is a direct descendant of the stated base with no behind commits; the handoff report itself is a separate documentation commit.
 - Old branch `audit/audit-merge-2026-11-30` is stale and diverged from the current master (17 commits ahead and 14 behind at the last comparison). **Do not merge the old branch.** Use only the rebased branch above.
 - All work described below is on the audit branch. `master` was not changed by these commits.
 

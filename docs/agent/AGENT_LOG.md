@@ -12301,3 +12301,8 @@ missing.
 - Detailed integration report: `docs/agent/AUDIT-MERGE-REPORT-2026-11-30.md`.
 - Report records the exact rebased base/HEAD, five implementation commits, KG snapshot values, CI state, unresolved questions and required verification commands.
 - The candidate remains isolated; no PR or master merge was created.
+
+
+### Handoff report wording correction (2026-11-30)
+
+- Clarified that the five implementation commits are followed by separate report/log documentation commits; removed a branch-ahead count that would become stale when the report itself is committed.
