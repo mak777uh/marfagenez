@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина на момент этого обновления:** 57c290ebf1bdbc9ef33fb6aa66465b4d2a730e28; при интеграции сверить фактический git rev-parse HEAD.
+**Текущая вершина на момент этого обновления:** 3fd86bcc4314f306d6c7bbf95485bcec4cc744f5; при интеграции сверить фактический git rev-parse HEAD.
 
 ## Что уже закоммичено
 
@@ -65,7 +65,7 @@
 2. Сверить все пять коммитов и файлы с уже появившимися изменениями. Особое внимание: `lab/service/v2_ops.py`, `lab/tests/test_v2_ops.py`, `lab/schemas/v1/task.schema.json`.
 3. Интегрировать на свежей отдельной ветке/worktree без force push/reset/clean и без потери новых коммитов master.
 4. Запустить `python3 -m unittest lab.tests.test_v2_ops -v`, затем соответствующие тесты Control Plane и полный `bash run.sh all`; устранить регрессии, повторить gates.
-5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
+5. Проверить P1 detector: python3 -m unittest lab.tests.test_formula_opportunity_detector -v; затем запустить на отдельной копии DB с dry-run, после review зарегистрировать consumer (default starts at current head; backfill only with --from-seq 0). Проверить candidate artifact hashes в event receipts, outputs under ignored lab/state/formula-opportunities/ and replay/no-ack behaviour. Затем P2 runner — отдельный блокирующий проект с независимым red-team review; не включать fake profile ради зелёного статуса.
 6. Не создавать PR/merge автоматически от имени этой серии. Решение о включении в master остаётся у главного агента/владельца.
 
 ## Запуск P1 detector (main only)

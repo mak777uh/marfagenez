@@ -468,7 +468,8 @@ def detect_opportunities(
     max_opportunities: int = 25,
 ) -> list[dict[str, Any]]:
     changed = changed_node_ids(before, after)
-    changed_set = set(changed)
+    priority = {"gap": 0, "claim": 1, "formula": 2}
+    changed.sort(key=lambda node_id: (priority.get(after[node_id].get("kind"), 9), node_id))
     opportunities: list[dict[str, Any]] = []
     emitted: set[tuple[str, tuple[str, ...]]] = set()
 
@@ -664,6 +665,7 @@ def process_event(
         "head_after": details["head_after"],
         "changed_files": changed_files,
         "candidate_ids": [],
+        "candidate_artifacts": [],
         "status": "ignored_no_kg_nodes_change",
     }
     if "kg/nodes.jsonl" in changed_files:
@@ -679,14 +681,21 @@ def process_event(
             "candidate_ids": [op["id"] for op in opportunities],
             "status": "processed" if opportunities else "processed_no_candidate",
         })
-        if not dry_run:
-            for opportunity in opportunities:
-                validate_opportunity_shape(opportunity)
-                target = out_root / "candidates" / f"{opportunity['id']}.json"
-                _atomic_write(
-                    target,
-                    (json.dumps(opportunity, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8"),
-                )
+        for opportunity in opportunities:
+            validate_opportunity_shape(opportunity)
+            payload = (json.dumps(
+                opportunity, ensure_ascii=False, sort_keys=True, indent=2
+            ) + "\n").encode("utf-8")
+            target = out_root / "candidates" / f"{opportunity['id']}.json"
+            receipt["candidate_artifacts"].append({
+                "id": opportunity["id"],
+                "path": target.relative_to(out_root).as_posix(),
+                "sha256": sha256(payload),
+            })
+            if not dry_run:
+                _atomic_write(target, payload)
+        if dry_run:
+            receipt["preview"] = opportunities
     receipt_path = out_root / "events" / f"{event['seq']}-{event['event_hash'][:12]}.json"
     receipt_bytes = (json.dumps(receipt, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
     if not dry_run:

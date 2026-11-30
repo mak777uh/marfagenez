@@ -214,6 +214,7 @@ class TestEventProcessing(unittest.TestCase):
             self.assertEqual(result["status"], "processed")
             self.assertEqual(result["ack"], "acked")
             self.assertEqual(result["candidate_ids"], expected)
+            self.assertEqual([x["id"] for x in result["candidate_artifacts"]], expected)
             self.assertEqual(len(cp.acks), 1)
 
             snapshots = {
@@ -245,6 +246,23 @@ class TestEventProcessing(unittest.TestCase):
             self.assertEqual(result["candidate_ids"], [])
             self.assertEqual(result["ack"], "acked")
             self.assertEqual(len(cp.acks), 1)
+
+    def test_dry_run_returns_preview_without_writes_or_ack(self):
+        with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
+            out = Path(tmp)
+            cp = FakeControlPlane(out)
+            def reader(repo, commit, path):
+                return self.before if commit == "a" * 40 else self.after
+            result = process_event(
+                cp, make_event(), Path(tmp), out, "formula-opportunity-detector",
+                git_reader=reader, dry_run=True,
+            )
+            self.assertTrue(result["preview"])
+            self.assertTrue(result["candidate_artifacts"])
+            self.assertEqual(result["ack"], "not_acknowledged_dry_run")
+            self.assertEqual(cp.acks, [])
+            self.assertFalse((out / "candidates").exists())
+            self.assertFalse((out / "events").exists())
 
     def test_output_conflict_does_not_ack(self):
         with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
