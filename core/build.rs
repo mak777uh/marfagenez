@@ -22,6 +22,11 @@ use std::process::Command;
 fn main() {
     println!("cargo:rerun-if-changed=../laws/Legacy/FFI.lean");
     println!("cargo:rerun-if-changed=build.rs");
+    // These values decide whether we compile the real Lean bridge or the dev stub.
+    // Cargo must rerun build.rs when a caller switches between stub and strict mode.
+    println!("cargo:rerun-if-env-changed=MARFA_LEAN_STRICT");
+    println!("cargo:rerun-if-env-changed=PATH");
+    println!("cargo:rerun-if-env-changed=HOME");
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let laws_dir = Path::new("../laws/Legacy");

@@ -12341,3 +12341,11 @@ missing.
 - **Change:** the reachability report now includes sorted `new_isolated_ids` and `legacy_isolated_still_isolated_ids`; docs name the four nodes and explain why evidence references are not auto-converted into support edges. Tests cover both new source-bearing isolated nodes and legacy isolates.
 - **Knowledge safety:** no evidence, relation, epistemic status or literature-map cell was added. An explicit relation needs steward review.
 - **Validation:** test additions are awaiting hosted gate.
+
+
+## 2026-11-30 — A10 — make Cargo rerun Lean bridge selection when its environment changes
+
+- **Question:** can a cached stub-built crate survive a switch to `MARFA_LEAN_STRICT=1` without rerunning build.rs?
+- **Finding:** Cargo only tracks environment variables explicitly declared by the build script; the new strict policy, Lean discovery and GCC discovery depend on `MARFA_LEAN_STRICT`, `HOME` and `PATH`.
+- **Change:** build.rs now emits `cargo:rerun-if-env-changed` for all three. `checks/lean_ffi_feature.py` checks those declarations before compiling/listing default and strict feature modes.
+- **Validation:** hosted gate pending on the follow-up commit; exact feature probe must run against a warmed target cache.

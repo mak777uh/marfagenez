@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "core"
 FFI_PREFIX = "bridge::tests::"
+BUILD_RS = CORE / "build.rs"
 
 
 def list_tests(features: bool) -> tuple[int, str]:
@@ -48,6 +49,13 @@ def names(output: str) -> set[str]:
 
 
 def main() -> int:
+    build_script = BUILD_RS.read_text(encoding="utf-8")
+    for watched in ("MARFA_LEAN_STRICT", "PATH", "HOME"):
+        marker = f"cargo:rerun-if-env-changed={watched}"
+        if marker not in build_script:
+            print(f"FAIL: build.rs does not watch {watched}; cached stub selection may survive an environment change")
+            return 1
+
     code, output = list_tests(features=False)
     if code:
         print("FAIL: no-default-features targets did not compile/list")
