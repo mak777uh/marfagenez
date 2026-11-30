@@ -139,6 +139,11 @@ def scan(root: Path = LAWS) -> tuple[list[tuple[str, str, str]], set[tuple[str, 
     allowed_seen: set[tuple[str, str]] = set()
     for path in sorted(root.rglob("*.lean")):
         rel = path.relative_to(root).as_posix()
+        # The audit covers the repository's own laws only. laws/.lake contains
+        # the lake-linked Mathlib sources, whose own tests intentionally use
+        # alias lemmas (e.g. MathlibTest/TacticCheckInstancesReassoc).
+        if rel.startswith(".lake/"):
+            continue
         for name, hypothesis in identity_aliases(path.read_text(encoding="utf-8"), rel):
             key = (rel, name)
             if key in ALLOWLIST:
