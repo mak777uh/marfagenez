@@ -3,7 +3,7 @@
 **Дата:** 2026-11-30  
 **Рабочая ветка:** `work/continuous-formalization-2026-11-30`  
 **База ветки при создании:** `aabd3df0a84fb5315596a093ae084b53bec182c1`  
-**Текущая вершина:** брать из `git rev-parse HEAD`; при последней проверке ветка имела SHA `3c6d8c7169cbc293520d9ca83a4031b302478075`. Merge commit `c84bb886355a3221c1fcab30dfcd53c8839b60ac` включает актуальный на тот момент master `c44f703a784f638e992738d0d382ce8eac7c8eb4` вторым родителем.
+**Текущая вершина:** `bdd3ce0b67db9ad8113d0534f89f2b6c76e8510e`; при интеграции сверить фактический `git rev-parse HEAD`. Merge commit `c84bb886355a3221c1fcab30dfcd53c8839b60ac` включил master `c44f703a784f638e992738d0d382ce8eac7c8eb4`, а `bdd3ce0b67db9ad8113d0534f89f2b6c76e8510e` — следующий master `5574f699385d445b06c854b7ebc2e9d0fa0c2f21`.
 
 ## Что уже закоммичено
 
@@ -27,17 +27,27 @@
 | `f47ff13200d059968e80f406dc498ef4eaa6c334` | require explicit formal_statement for claim/Gap and reject symlink output directories |
 | `609baa862c28993908c1e445944460128a2cbb9d` | refresh P1 readiness and integration handoff |
 | `c84bb886355a3221c1fcab30dfcd53c8839b60ac` | merge latest master into work branch; preserve latest master rules and P1 sections |
-| `3c6d8c7169cbc293520d9ca83a4031b302478075` | record master reconciliation and current branch head |
+| `3c6d8c7169cbc293520d9ca83a4031b302478075` | record first master reconciliation and branch head |
+| `c3a389376c6d2f8ebfa78c00f2f6ae5918b20870` | refresh handoff after first reconciliation |
+| `bdd3ce0b67db9ad8113d0534f89f2b6c76e8510e` | merge latest master manual_review cancellation + GAP16-03 into work branch |
 | `c84bb886355a3221c1fcab30dfcd53c8839b60ac` | merge latest master into work branch; preserve latest master rules and P1 sections |
 
 ## Актуальная база интеграции
 
-После первоначального создания ветки master продвинулся на три коммита:
+После первоначального создания ветки master продвинулся на пять коммитов:
 - `76aca2bdccd41797a16afba2a63cab6198d85916` — lit-165 / GAP16;
 - `08e05ba3974d0e0d6ed95b80b6360d7cff67a49f` — lit-166 / GAP16b;
-- `c44f703a784f638e992738d0d382ce8eac7c8eb4` — правила самопостановки исполнителей и выбора оборудования в `lab/MAIN.md`.
+- `c44f703a784f638e992738d0d382ce8eac7c8eb4` — правила самопостановки исполнителей и выбора оборудования в `lab/MAIN.md`;
+- `b8577b81dbed90852a0849aef1b8dc863bf690b9` — разрешена прямая отмена `manual_review`, добавлен enforcement test;
+- `5574f699385d445b06c854b7ebc2e9d0fa0c2f21` — lit-167 / GAP16-03.
 
-Актуальный master был включён **в рабочую ветку** merge-коммитом `c84bb886355a3221c1fcab30dfcd53c8839b60ac`; master не изменялся. Единственное пересечение изменений оказалось в `lab/MAIN.md`: merge сохраняет новые правила master и добавленные здесь разделы §16–17. Compare после merge и обновления handoff: branch ahead 20 / behind 0, 16 изменённых путей. Не использовать исходный `aabd3df...` как актуальную точку интеграции.
+Актуальный master включён **в рабочую ветку** двумя merge-коммитами: `c84bb886355a3221c1fcab30dfcd53c8839b60ac` и `bdd3ce0b67db9ad8113d0534f89f2b6c76e8510e`. Master не изменялся. Пересечения:
+- `lab/MAIN.md`: сохранены новые правила master и разделы Continuous Formalization §16–17;
+- `lab/cli/main.py`: сохранено новое описание немедленной отмены `manual_review` вместе с командами events-*;
+- `lab/service/v2_ops.py`: сохранено новое поведение отмены `manual_review` вместе с event cursor methods.
+Новый `lab/tests/test_enforcement.py` и KG/literature изменения master сохранены в дереве.
+
+Последняя проверка compare: branch ahead 22 / behind 0, 16 путей изменены относительно актуального master `5574f699...`. Это не означает прохождение тестов или merge в master. Перед интеграцией всё равно проверить свежий master; не использовать исходный `aabd3df...` как актуальную точку интеграции.
 
 ## Фактическая область изменений
 
