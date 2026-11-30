@@ -2018,3 +2018,30 @@
 {"from": "GAP17-08-0002", "to": "GAP17-08-0004", "type": "supports", "note": "invagination reservoirs and ESCRT fission both manage boundary area/necks"}
 {"from": "GAP17-08-0005", "to": "GAP17-08-0007", "type": "supports", "note": "flippase-maintained asymmetry is opposed by scramblase-driven EV budding"}
 {"from": "GAP17-08-0006", "to": "GAP17-08-0008", "type": "supports", "note": "metabolic asymmetry is exported as EV surface/ion state"}
+{"from": "GAP17-09-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "MCSs are measurable access rules between compartments without fusion"}
+{"from": "GAP17-09-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "tripartite ER-mito-LD contacts gate hepatic lipid access by flux directionality"}
+{"from": "GAP17-09-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "connexin gap junctions are gated intercellular access channels"}
+{"from": "GAP17-09-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "connexin/hemichannel duality gates BBB neurovascular access"}
+{"from": "GAP17-09-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "TNT architecture decides which cargos may cross cell boundaries"}
+{"from": "GAP17-09-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "plasmodesmata callose/PDLP gates set plant symplastic access"}
+{"from": "GAP17-09-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "PD frequency/SEL/callose are engineerable plant access rules"}
+{"from": "GAP17-09-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "cytonemes are selective ligand-receptor access conduits"}
+{"from": "GAP17-09-0001", "to": "GAP17-05-0001", "type": "supports", "note": "MCS exchange without fusion complements bilayer impermeability"}
+{"from": "GAP17-09-0001", "to": "GAP17-08-0003", "type": "supports", "note": "LTP shuttle/bridge modes are a continuum of membrane access"}
+{"from": "GAP17-09-0002", "to": "GAP17-07-0001", "type": "supports", "note": "tripartite contacts are higher-order surface organizations"}
+{"from": "GAP17-09-0002", "to": "GAP17-06-0008", "type": "supports", "note": "LD/ER/mito donors prefigure de novo compartment assembly"}
+{"from": "GAP17-09-0003", "to": "GAP17-05-0001", "type": "supports", "note": "gap-junction pores bypass bilayer impermeability selectively"}
+{"from": "GAP17-09-0003", "to": "GAP17-08-0003", "type": "supports", "note": "connexin gating is graded membrane access not binary"}
+{"from": "GAP17-09-0004", "to": "GAP17-05-0001", "type": "supports", "note": "BBB combines tight junctions, transporters and connexin gates"}
+{"from": "GAP17-09-0004", "to": "GAP16-18-0003", "type": "supports", "note": "inflammation opening hemichannels is an immune bandwidth trade-off"}
+{"from": "GAP17-09-0005", "to": "GAP17-08-0008", "type": "supports", "note": "TNTs are distinct from EV routes but share cargo ambiguity"}
+{"from": "GAP17-09-0005", "to": "GAP17-09-0008", "type": "supports", "note": "TNT bulk conduits contrast with cytoneme ligand-receptor synapses"}
+{"from": "GAP17-09-0006", "to": "GAP16-19-0007", "type": "supports", "note": "PD gating separates microbial persistence from harmful infection"}
+{"from": "GAP17-09-0006", "to": "GAP16-27-0006", "type": "supports", "note": "microbial effectors decode/reprogram plant PD access gates"}
+{"from": "GAP17-09-0007", "to": "GAP16-26-0006", "type": "supports", "note": "symplastic connectivity is a plant information/transport strategy"}
+{"from": "GAP17-09-0007", "to": "GAP16-32-0003", "type": "supports", "note": "engineering PD connectivity is plant niche construction"}
+{"from": "GAP17-09-0008", "to": "GAP17-08-0008", "type": "supports", "note": "cytoneme MVB/exosome delivery parallels EV boundary packets"}
+{"from": "GAP17-09-0008", "to": "GAP16-28-0006", "type": "supports", "note": "cytoneme receptor segregation is selective signal detection"}
+{"from": "GAP17-09-0006", "to": "GAP17-09-0007", "type": "supports", "note": "callose/SEL mechanisms are the engineering targets for PD connectivity"}
+{"from": "GAP17-09-0003", "to": "GAP17-09-0004", "type": "supports", "note": "melanoma gap junctions and BBB connexins share isoform/gating logic"}
+{"from": "GAP17-09-0001", "to": "GAP17-09-0005", "type": "supports", "note": "organelle MCS and intercellular TNTs are nested boundary access scales"}
