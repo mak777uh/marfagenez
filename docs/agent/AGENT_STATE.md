@@ -962,3 +962,9 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 
 ### 861dt (30.11.2026)
 - Состояние синхронизировано с текущим HEAD: fix-forward 861ds — preflight-строка lean_quote в run.sh отсутствовала (заявка 861ds не сохранилась); добавлена после lean_refs, счётчик preflight обновлён. Затронуты run.sh, docs/agent/.
+
+## Цикл 861du (2026-11-30)
+
+- B2 завершение: kg/claims.jsonl C-009 (model_id=organ) и C-007 (lean_quote) + регенерация kg/nodes.jsonl; PROTOCOL.md строка lean_quote; run.sh баннер preflight синхронизирован с фактом.
+- Состояние синхронизировано с текущим HEAD.
+

@@ -621,7 +621,7 @@ run_preflight() {
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
   fi
-  echo "PREFLIGHT_GREEN: 19 проверок"
+  echo "PREFLIGHT_GREEN: 18 проверок"
   return 0
 }
 
