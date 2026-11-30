@@ -1602,3 +1602,25 @@
 {"from": "GAP16-21-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "internal affective state tunes the patch-leaving explore/exploit threshold"}
 {"from": "GAP16-21-0008", "to": "GAP16-13-0003", "type": "supports", "note": "arousal/valence shift the effective value assigned to new versus known rewards"}
 {"from": "GAP16-21-0008", "to": "GAP16-11-0004", "type": "supports", "note": "mood is an internal state that modulates response to reward-rate uncertainty"}
+{"from": "GAP16-22-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "DSBR accumulation kinetics turn damage information into a timed HR/NHEJ decision"}
+{"from": "GAP16-22-0001", "to": "GAP16-11-0004", "type": "supports", "note": "pathway choice depends on cue reliability and temporal order of signaling factors"}
+{"from": "GAP16-22-0001", "to": "GAP16-13-0003", "type": "supports", "note": "repair pathway selection is an information strategy shaped by arrival order and signal strength"}
+{"from": "GAP16-22-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "p53 dynamics encode stress information that selects arrest/repair versus apoptosis/senescence"}
+{"from": "GAP16-22-0002", "to": "GAP16-11-0004", "type": "supports", "note": "dynamic signaling reliability determines whether plastic repair responses or terminal fates are favored"}
+{"from": "GAP16-22-0002", "to": "GAP16-13-0003", "type": "supports", "note": "oscillatory versus sustained signals are distinct information channels decoded downstream"}
+{"from": "GAP16-22-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "error-free versus error-prone DDT is a regulated tradeoff between genome stability and mutational exploration"}
+{"from": "GAP16-22-0003", "to": "GAP16-22-0004", "type": "supports", "note": "bacterial TLS mutasome is the prokaryotic counterpart of human damage-tolerance polymerases"}
+{"from": "GAP16-22-0003", "to": "GAP16-05-0001", "type": "supports", "note": "TLS bypass is a costly information strategy paid for in mutation rate"}
+{"from": "GAP16-22-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "TLS is a damage-tolerance strategy whose benefit flips from genome preservation to mutagenesis/resistance in cancer"}
+{"from": "GAP16-22-0004", "to": "GAP16-22-0006", "type": "supports", "note": "PCNA ubiquitination and polymerase switching implement the TLS decision"}
+{"from": "GAP16-22-0004", "to": "GAP16-13-0003", "type": "supports", "note": "tolerating damage to continue replication is an active information-seeking tradeoff"}
+{"from": "GAP16-22-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "lesion-specific bypass shows that information value depends on the exact damage signal"}
+{"from": "GAP16-22-0005", "to": "GAP16-20-0001", "type": "supports", "note": "different lesions require different polymerase evidence, analogous to cue-conflict resolution"}
+{"from": "GAP16-22-0005", "to": "GAP16-22-0006", "type": "supports", "note": "Pol eta recruitment via PCNA/Rev1 is part of mutasome assembly"}
+{"from": "GAP16-22-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "mutasome assembly is a scaffolded algorithm for choosing inserter and extender polymerases"}
+{"from": "GAP16-22-0006", "to": "GAP16-11-0004", "type": "supports", "note": "PCNA ubiquitination acts as a reliability signal for switching away from high-fidelity replication"}
+{"from": "GAP16-22-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "meiotic repair choice prioritizes conservative HR/NCO and suppresses error-prone end joining"}
+{"from": "GAP16-22-0007", "to": "GAP16-20-0001", "type": "supports", "note": "pathway choice integrates multiple repair cues under a fidelity constraint"}
+{"from": "GAP16-22-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "scaRNA2 shows repair pathway choice can be controlled by a regulatory RNA"}
+{"from": "GAP16-22-0008", "to": "GAP16-22-0001", "type": "supports", "note": "DNA-PK inhibition shifts the temporal balance toward resection/ATM/HR"}
+{"from": "GAP16-22-0008", "to": "GAP16-22-0007", "type": "supports", "note": "RNA-level control parallels protein hubs that bias repair toward HR"}
