@@ -135,8 +135,8 @@ def build_context(input_doc: dict[str, Any], index: dict[str, Any], index_sha256
         preconditions = item.get("preconditions", [])
         if not isinstance(units, list) or any(not isinstance(x, str) or not x.strip() for x in units):
             raise CFError(f"{formula_id}.units must be a list of explicit unit strings (use 'dimensionless' where appropriate)")
-        if not isinstance(ranges, list) or any(not isinstance(x, str) or not x.strip() for x in ranges):
-            raise CFError(f"{formula_id}.parameter_ranges must be a list of explicit ranges")
+        if not isinstance(ranges, list) or not ranges or any(not isinstance(x, str) or not x.strip() for x in ranges):
+            raise CFError(f"{formula_id}.parameter_ranges must contain at least one explicit range or an explicit not-applicable note")
         if not isinstance(preconditions, list) or any(not isinstance(x, str) or not x.strip() for x in preconditions):
             raise CFError(f"{formula_id}.preconditions must be a list of explicit assumptions")
         variables = item.get("variables", [])
