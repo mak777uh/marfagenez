@@ -1,6 +1,7 @@
 """Tests for the P1 KG -> formula-opportunity detector."""
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -186,13 +187,14 @@ class TestEventProcessing(unittest.TestCase):
             json.dumps(node, ensure_ascii=False).encode("utf-8") + b"\n"
             for node in (self.formula, self.claim, self.gap)
         )
+        self.graph_sha = hashlib.sha256(self.after).hexdigest()
 
     def test_ack_happens_after_candidate_and_receipt_are_written(self):
         with tempfile.TemporaryDirectory(prefix="formula-opportunity-") as tmp:
             out = Path(tmp)
             expected = [
                 item["id"] for item in detect_opportunities(
-                    make_event(), {}, nodes_map(self.formula, self.claim, self.gap), "e" * 64
+                    make_event(), {}, nodes_map(self.formula, self.claim, self.gap), self.graph_sha
                 )
             ]
             cp = FakeControlPlane(out, expected)
