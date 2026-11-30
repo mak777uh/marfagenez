@@ -99,6 +99,20 @@ class TestClaimEnforcement(Base):
             "SELECT status FROM tasks WHERE id='KG-2026-0311'").fetchone()[0]
         self.assertEqual(st, "manual_review")
 
+    def test_cancel_from_manual_review_closes_task(self):
+        self.cp.publish_task(make_task("KG-2026-0312"))  # max_attempts=1
+        r1 = self.cp.claim("enf-01", "i", "knowledge", idem_key="c1")
+        self.assertTrue(r1["claimed"])
+        self.clock.advance(1000)  # lease истёк, attempt завершён
+        r2 = self.cp.claim("enf-02", "i2", "knowledge", idem_key="c2")
+        self.assertIsNone(r2["claimed"])
+        out = self.cp.cancel_task("KG-2026-0312", actor="main",
+                                  reason="superseded by successor task")
+        self.assertEqual(out["status"], "cancelled")
+        st = self.db().execute(
+            "SELECT status FROM tasks WHERE id='KG-2026-0312'").fetchone()[0]
+        self.assertEqual(st, "cancelled")
+
     def test_dependency_requires_accepted_decision_not_received_submission(self):
         source_id = "KG-2026-0320"
         dependent_id = "KG-2026-0321"

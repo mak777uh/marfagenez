@@ -6,9 +6,10 @@
 - proposals по контракту proposal/v1: revision = optimistic concurrency,
   любая мутация только при совпадении revision (иначе 409), ревизии
   монотонны, published/rejected — терминальные ревизии main;
-- cancellation: ready -> cancelled сразу, claimed/waiting_main ->
-  cancellation_requested (исполнитель подтверждает fencing-safe
-  acknowledge_cancel), submitted и далее — решение за main (409);
+- cancellation: ready/manual_review -> cancelled сразу (manual_review —
+  прямой выход из тупика исчерпанных попыток, решение владельца 2026-11-30),
+  claimed/waiting_main -> cancellation_requested (исполнитель подтверждает
+  fencing-safe acknowledge_cancel), submitted и далее — решение за main (409);
 - миграции схемы через PRAGMA user_version (v2 = таблица proposals);
 - файловые проекции: детерминированный снимок БД, восстановление из БД
   повторным вызовом, атомарная подмена каталога;
@@ -407,8 +408,10 @@ class V2OpsMixin:
 
     # ----------------------------------------------------- cancellation
     def cancel_task(self, task_id: str, actor: str, reason: str = "") -> dict:
-        """Отмена: ready -> сразу; claimed/waiting_main -> graceful (исполнитель
-        подтверждает); submitted и дальше -> 409 (решение за main-review)."""
+        """Отмена: ready/manual_review -> сразу (manual_review — выход из тупика
+        исчерпанных попыток, решение владельца 2026-11-30); claimed/waiting_main
+        -> graceful (исполнитель подтверждает); submitted и дальше — 409
+        (решение за main-review)."""
         c = self.connect()
         now_iso, _ = self._now()
         c.execute("BEGIN IMMEDIATE")
@@ -417,9 +420,10 @@ class V2OpsMixin:
             if not row:
                 raise NotFound(f"нет задачи {task_id}")
             st = row["status"]
-            if st == "ready":
-                c.execute("UPDATE tasks SET status='cancelled' WHERE id=? AND status='ready'",
-                          (task_id,))
+            if st in ("ready", "manual_review"):
+                c.execute(
+                    "UPDATE tasks SET status='cancelled' WHERE id=? AND status=?",
+                    (task_id, st))
                 self._audit(c, actor, "task.cancel", "task", task_id,
                             {"reason": reason, "immediate": 1})
                 c.execute("COMMIT")
