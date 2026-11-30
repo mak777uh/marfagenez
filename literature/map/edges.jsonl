@@ -1786,3 +1786,29 @@
 {"from": "GAP16-28-0007", "to": "GAP16-28-0003", "type": "supports", "note": "agent foraging model formalizes same personal/social information trade-off seen in elk"}
 {"from": "GAP16-28-0008", "to": "GAP16-28-0002", "type": "supports", "note": "noise can mask heterospecific alarm cues just as it masks prey sounds"}
 {"from": "GAP16-28-0001", "to": "GAP16-28-0005", "type": "supports", "note": "audience-dependent alarm calling can propagate socially across conspecifics and heterospecifics"}
+{"from": "GAP16-29-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "migration timing is an internal programme whose environmental calibration is the information problem"}
+{"from": "GAP16-29-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "nocturnal departure converts schedule+fuel/wind state into realized speed"}
+{"from": "GAP16-29-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "stopover departure weights time vs energy constraints differently by barrier strategy"}
+{"from": "GAP16-29-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "naïve migration compresses navigation into inherited clock/compass/vector program"}
+{"from": "GAP16-29-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "phenological green-up is a cue whose tracking depends on individual variance"}
+{"from": "GAP16-29-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "temperature/rainfall cues interact and can oppose simple warming-advances-migration"}
+{"from": "GAP16-29-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "stopover prey state is read as fuel information and carry-over decision input"}
+{"from": "GAP16-29-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "diel altitude/light/oxygen may tune magnetic compass operating conditions"}
+{"from": "GAP16-29-0001", "to": "GAP16-12-0001", "type": "supports", "note": "migration spans annual/diel/lunar timescales like other fluctuation regimes"}
+{"from": "GAP16-29-0001", "to": "GAP16-08-0001", "type": "supports", "note": "innate migration program vs environmental plasticity mirrors cue-reliability rule"}
+{"from": "GAP16-29-0002", "to": "GAP16-21-0007", "type": "supports", "note": "departure decision weighs fuel/wind information against time cost"}
+{"from": "GAP16-29-0003", "to": "GAP16-21-0007", "type": "supports", "note": "stopover strategy trades personal energy state against social/time constraints"}
+{"from": "GAP16-29-0003", "to": "GAP16-08-0001", "type": "supports", "note": "time-minimizing vs energy-minimizing are predictability-dependent strategies"}
+{"from": "GAP16-29-0004", "to": "GAP16-11-0001", "type": "supports", "note": "clock+compass+map cues jointly recover route under uncertainty"}
+{"from": "GAP16-29-0005", "to": "GAP16-20-0009", "type": "supports", "note": "species weight phenological cues differently by individual variance"}
+{"from": "GAP16-29-0006", "to": "GAP16-11-0001", "type": "supports", "note": "temperature/rainfall/daylength are multiple non-redundant timing cues"}
+{"from": "GAP16-29-0007", "to": "GAP16-04-0004", "type": "supports", "note": "refuelling converts habitat information into fuel state at energetic cost"}
+{"from": "GAP16-29-0008", "to": "GAP16-20-0001", "type": "supports", "note": "light/oxygen/altitude are integrated sensory inputs for compass calibration"}
+{"from": "GAP16-29-0002", "to": "GAP16-29-0001", "type": "supports", "note": "departure timing is one component of the broader migration programme"}
+{"from": "GAP16-29-0003", "to": "GAP16-29-0002", "type": "supports", "note": "stopover decisions set the state that gates nocturnal departure"}
+{"from": "GAP16-29-0004", "to": "GAP16-29-0001", "type": "supports", "note": "clock-and-compass is the naïve-migrant implementation of the migration program"}
+{"from": "GAP16-29-0005", "to": "GAP16-29-0006", "type": "supports", "note": "green-up tracking and weather responses are parallel phenological cue systems"}
+{"from": "GAP16-29-0007", "to": "GAP16-29-0003", "type": "supports", "note": "drought-refuelling changes the energy state used in departure decisions"}
+{"from": "GAP16-29-0008", "to": "GAP16-29-0004", "type": "supports", "note": "radical-pair conditions may underlie the magnetic compass used by naïve migrants"}
+{"from": "GAP16-29-0005", "to": "GAP16-29-0001", "type": "supports", "note": "phenological tracking is environmental integration of the timing programme"}
+{"from": "GAP16-29-0006", "to": "GAP16-29-0005", "type": "supports", "note": "weather cues and green-up cues jointly determine arrival timing"}
