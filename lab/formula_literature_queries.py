@@ -124,7 +124,10 @@ def build_plan(context: dict[str, Any], context_sha: str) -> dict[str, Any]:
             "Search primary research for definitions, mechanisms or measurements needed to decide formula applicability.")
     for formula in excluded:
         fid = clean_text(formula.get("formula_id"), "excluded formula_id")
-        add("excluded-formula-boundary", [fid], [target_system, clean_text(formula.get("statement"), f"{fid}.statement"), str(formula.get("exclusion_reason", ""))],
+        source_expression = formula.get("statement") or formula.get("source_latex")
+        if not isinstance(source_expression, str) or not source_expression.strip():
+            raise CFError(f"excluded formula {fid} has neither an exact statement nor preserved source LaTeX")
+        add("excluded-formula-boundary", [fid], [target_system, source_expression, str(formula.get("exclusion_reason", ""))],
             "Find primary evidence that tests the recorded reason for excluding this formula and identifies its boundary of applicability.")
 
     for contradiction in context.get("contradictions", []):
