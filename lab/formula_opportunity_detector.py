@@ -321,22 +321,43 @@ def _make_opportunity(
     context_nodes = list(all_nodes.values())
     variables = _unit_variables(formula_nodes)
     domain, assumptions = _domain_and_assumptions(context_nodes)
-    # Current KG formula records carry LaTeX and unit maps, but not a typed AST
-    # or complete symbol definitions. Therefore no candidate is marked exact yet.
-    statement_exact = all(
-        bool((n.get("math") or {}).get("structure"))
-        and bool((n.get("math") or {}).get("statement"))
-        for n in formula_nodes
-    ) and bool(formula_nodes)
+
+    def explicit_statement(node: dict[str, Any]) -> str | None:
+        data = node.get("data") or {}
+        value = data.get("formal_statement") or data.get("candidate_statement")
+        return value.strip() if isinstance(value, str) and value.strip() else None
+
+    exact_statement: str | None = None
     definitions_complete = bool(formula_nodes) and all(
-        bool((n.get("math") or {}).get("symbols"))
+        isinstance((n.get("math") or {}).get("symbols"), dict)
+        and bool((n.get("math") or {}).get("symbols"))
         for n in formula_nodes
     )
+
+    if kind == "formula_record":
+        formula = formula_nodes[0]
+        math = formula.get("math") or {}
+        statement_value = math.get("statement")
+        structure = math.get("structure")
+        typed_structure = (
+            isinstance(structure, dict) and bool(structure)
+        ) or (isinstance(structure, list) and bool(structure))
+        if isinstance(statement_value, str) and statement_value.strip() and typed_structure:
+            exact_statement = statement_value.strip()
+    elif kind == "open_gap_bridge":
+        exact_statement = explicit_statement(source_nodes[0])
+    else:  # claim_formula_link
+        exact_statement = explicit_statement(claim_nodes[0])
+
+    statement_exact = exact_statement is not None
     readiness = _readiness(statement_exact, variables, definitions_complete, assumptions)
 
     missing: list[str] = []
     if not readiness["exact_statement"]:
-        missing.append("Нормализовать точное математическое утверждение: объекты, кванторы, знак/равенство и область.")
+        if kind == "formula_record":
+            missing.append("Добавить точный math.statement и типизированный math.structure (AST), а не только LaTeX/описание.")
+        else:
+            missing.append("Добавить отдельное формальное утверждение в data.formal_statement; естественный язык/описание Gap не считать готовым theorem statement.")
     if not readiness["definitions_complete"]:
         missing.append("Дать определения всем символам и объектам; одной строки LaTeX недостаточно.")
     if not readiness["units_complete"]:
@@ -349,6 +370,9 @@ def _make_opportunity(
     text_parts: list[str] = []
     alternatives: list[str] = []
     expected_relation = ""
+    if exact_statement is not None:
+        text_parts.append(exact_statement)
+
     if kind == "open_gap_bridge":
         gap = source_nodes[0]
         data = gap.get("data") or {}
@@ -356,9 +380,10 @@ def _make_opportunity(
         right = data.get("right") or "неизвестная правая сторона"
         relation = str(data.get("missing_relation") or gap.get("text") or gap["id"])
         required_test = str(data.get("required_test") or "Сначала требуется сформулировать различающий тест.")
-        text_parts.append(
-            f"Нужно проверить, существует ли математический мост между {left} и {right}: {relation}."
-        )
+        if exact_statement is None:
+            text_parts.append(
+                f"Исследовательский вопрос (не точный statement): существует ли математический мост между {left} и {right}: {relation}."
+            )
         expected_relation = required_test
         alternatives = [
             "Мост существует только при явно заданном отображении переменных и сохранении предпосылок.",
@@ -370,9 +395,10 @@ def _make_opportunity(
     elif kind == "formula_record":
         formula = formula_nodes[0]
         math = formula.get("math") or {}
-        text_parts.append(
-            f"Нужно нормализовать и формализовать запись {formula['id']}: {formula.get('text', '')}."
-        )
+        if exact_statement is None:
+            text_parts.append(
+                f"Черновик для нормализации записи {formula['id']}: {formula.get('text', '')}."
+            )
         expected_relation = str(math.get("latex") or "Математическое выражение в узле не задано.")
         alternatives = [
             "Формулировка доказуема в явно заданной модели и при перечисленных предпосылках.",
@@ -380,10 +406,11 @@ def _make_opportunity(
         ]
     else:  # claim_formula_link
         claim = claim_nodes[0]
-        text_parts.append(
-            f"Нужно выяснить точное математическое следствие между {', '.join(formula_ids)} "
-            f"и утверждением {claim['id']}: {claim.get('text', '')}"
-        )
+        if exact_statement is None:
+            text_parts.append(
+                f"Исследовательский вопрос (не точный statement): какое математическое следствие связывает {', '.join(formula_ids)} "
+                f"и утверждение {claim['id']}: {claim.get('text', '')}"
+            )
         expected_relation = "Вывести точную зависимость из формул при явных предпосылках либо показать контрпример."
         alternatives = [
             "Утверждение следует из формул при указанных условиях.",
@@ -414,6 +441,16 @@ def _make_opportunity(
         "source_ids": source_ids, "formula_ids": formula_ids, "claim_ids": claim_ids,
     }
     opportunity_id = "FO-" + sha256(canonical_json(fingerprint))[:12]
+    candidate = {
+        "statement": statement,
+        "variables": variables,
+        "assumptions": assumptions,
+        "domain": domain,
+        "expected_relation": expected_relation,
+        "alternatives": alternatives,
+    }
+    if statement_exact and exact_statement is not None:
+        candidate["statement_sha256"] = sha256(exact_statement.encode("utf-8"))
     return {
         "schema": "formula-opportunity/v1",
         "id": opportunity_id,
@@ -433,14 +470,7 @@ def _make_opportunity(
         "knowledge_status": "hypothesis",
         "formal_status": "not_started",
         "empirical_status": "not_evaluated",
-        "candidate": {
-            "statement": statement,
-            "variables": variables,
-            "assumptions": assumptions,
-            "domain": domain,
-            "expected_relation": expected_relation,
-            "alternatives": alternatives,
-        },
+        "candidate": candidate,
         "evidence": evidence,
         "readiness": readiness,
         "missing_items": sorted(set(missing)),
@@ -458,7 +488,6 @@ def _make_opportunity(
             "nor authorizes Lean execution."
         ),
     }
-
 
 def detect_opportunities(
     event: dict[str, Any],

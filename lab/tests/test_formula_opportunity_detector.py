@@ -162,6 +162,39 @@ class TestOpportunityGeneration(unittest.TestCase):
         self.assertFalse(item["readiness"]["definitions_complete"])
         self.assertEqual(item["formal_status"], "not_started")
 
+    def test_formula_only_becomes_ready_with_explicit_statement_ast_symbols_units_and_conditions(self):
+        rich = dict(self.formula)
+        rich["context"] = {"scope": "typed model", "conditions": "x >= 0, y > 0"}
+        rich["math"] = {
+            "latex": "x = y / (1 - h)",
+            "structure": {"op": "eq", "lhs": "x", "rhs": {"op": "div", "a": "y", "b": {"op": "sub", "a": 1, "b": "h"}}},
+            "statement": "∀ y h : ℝ, 0 ≤ h → h < 1 → x = y / (1 - h)",
+            "symbols": {
+                "x": {"meaning": "state threshold", "description": "output"},
+                "y": {"meaning": "resource input", "description": "input"},
+                "h": {"meaning": "retention fraction", "description": "parameter"},
+            },
+            "units": {"x": "1", "y": "1", "h": "1"},
+        }
+        candidates = detect_opportunities(
+            self.event, {}, {"F-001": rich}, "e" * 64
+        )
+        item = candidates[0]
+        self.assertTrue(item["readiness"]["exact_statement"])
+        self.assertTrue(item["readiness"]["definitions_complete"])
+        self.assertTrue(item["readiness"]["units_complete"])
+        self.assertTrue(item["readiness"]["assumptions_explicit"])
+        self.assertTrue(item["readiness"]["ready_for_formalization"])
+        self.assertEqual(item["opportunity_status"], "ready_for_formalization")
+        self.assertEqual(
+            item["candidate"]["statement"],
+            "∀ y h : ℝ, 0 ≤ h → h < 1 → x = y / (1 - h) Формульные записи: F-001: x = y / (1 - h)",
+        )
+        self.assertEqual(
+            item["candidate"]["statement_sha256"],
+            hashlib.sha256(rich["math"]["statement"].encode("utf-8")).hexdigest(),
+        )
+
     def test_closed_gap_is_not_emitted(self):
         closed = make_gap(status="closed")
         before = {"C-001": self.claim, "F-001": self.formula}
