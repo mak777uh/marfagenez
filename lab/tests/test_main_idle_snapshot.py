@@ -68,3 +68,21 @@ class MainIdleSnapshotTests(unittest.TestCase):
         self.assertEqual(snapshot["nonblocking"]["worker_claimed_tasks"], 1)
         self.assertEqual(snapshot["blockers"]["claim_integrity"], 0)
         self.assertEqual(snapshot["blockers"]["main_claims"], 0)
+
+    def test_ownerless_claim_is_a_fail_closed_blocker(self):
+        self._insert_task("ORPHAN-CLAIM", "claimed")
+        snapshot = self.cp.refinement_idle_snapshot()
+        self.assertFalse(snapshot["idle"])
+        self.assertEqual(snapshot["blockers"]["claim_integrity"], 1)
+
+    def test_changes_requested_proposal_waits_for_author_not_main(self):
+        raw = json.dumps({"title": "proposal"}, sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(raw.encode()).hexdigest()
+        c = self.cp.connect()
+        c.execute(
+            "INSERT INTO proposals (id,author,revision,status,payload_json,payload_sha256,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+            ("PROP-CHANGES", "agent-a", 1, "changes_requested", raw, digest, "2026-11-30T00:00:00Z", "2026-11-30T00:00:00Z"),
+        )
+        snapshot = self.cp.refinement_idle_snapshot()
+        self.assertTrue(snapshot["idle"])
+        self.assertEqual(snapshot["blockers"]["proposals"], 0)
