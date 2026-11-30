@@ -11,20 +11,47 @@ checks - are compared with the tree here, in one place, for every document that 
 The test count is taken from `#[test]` in the sources rather than from a run: it is deterministic,
 costs nothing, and the run itself is already a separate gate step.
 
-    python3 checks/doc_numbers.py
+## What --write may touch, and what it must not (B7, PLAN-AUDIT-MERGE-2026-11-30)
+
+The unit-word counts (tests/findings/figures/checks/theorems) are tree state:
+a document quoting yesterday's count is stale, not honest, so `--write` syncs
+the number with the tree. It replaces the NUMBER only - the word keeps its
+declension, so a transition across a declension boundary (...1, ...2-4 versus
+the rest) is the author's edit to review in the diff.
+
+Fail-closed, never written:
+* the four-outcome wording (a contract, not a count);
+* the Lean file-count constructions: a document may mean either the total
+  or the with-theorems count, and a writer cannot know which;
+* numbers guarded by «на тот момент» / «at that time»: deliberate history.
+  The marker must stand in the SAME SENTENCE as the number: a wide character
+  window once excused a stale count that merely stood near a historical
+  sentence (caught by the selftest).
+
+The noun stems cover the fugitive-vowel forms: «проверок» and «находок» are
+not `проверк...`/`находк...` - a stem that stops at the к misses the genitive
+plural and lets a stale count through («65 проверок» sailed past the old
+stems while the tree had 71).
+
+    python3 checks/doc_numbers.py              # check (this is what the gate runs)
+    python3 checks/doc_numbers.py --write      # sync the cosmetic counts in place
+    python3 checks/doc_numbers.py --selftest
 """
 
 from __future__ import annotations
 
+import argparse
 import pathlib
 import re
 import sys
+import tempfile
 
 DOCS = [
     "README.md",
     "PROTOCOL.md",
     "AGENTS.md",
     "NOT-CLAIMED.md",
+    "docs/BRIEF-for-models.md",
     "docs/CLAIMS.md",
     "docs/LAWS.md",
     "docs/MODEL.md",
@@ -33,13 +60,16 @@ DOCS = [
     "laws/README.md",
 ]
 
-# a claim is "N <unit>" in Russian or English
+# a claim is "N <unit>" in Russian or English; the capture is wider than the
+# stems on purpose - _unit_key rejects verbs (проверил, находит) afterwards
 UNITS = {
     "тест": "tests",
     "test": "tests",
     "находк": "findings",
+    "находок": "findings",
     "finding": "findings",
     "проверк": "checks",
+    "проверок": "checks",
     "check": "checks",
     "фигур": "figures",
     "figure": "figures",
@@ -57,6 +87,21 @@ OLD_FOUR_OUTCOMES = re.compile(
     r"(?:\bчетыр(?:е|ё|ех|ёх)\s+исход(?:а|ов)?\b|\bfour\s+outcomes?\b)",
     re.IGNORECASE,
 )
+
+# «488 тестов», «371 findings», … - a countable claim about the tree
+COUNT_CLAIM = re.compile(
+    # `tests whether` / `tests if` are verbs, not counts
+    r"\b(\d{1,4})\s+(тест\w*|test\w*\b(?!\s+(?:whether|if|that))|наход\w*|finding\w*|провер\w*|check\w*|фигур\w*|figure\w*)",
+    re.IGNORECASE,
+)
+
+# The Lean file count is ambiguous by nature: a document may state the total
+# or the with-theorems count, so the writer must never guess (B7: fail-closed).
+LEAN_FILE_PATTERNS = [
+    r"теорем\w*\s+в\s+(\d{1,4})\s+файл",
+    r"(\d{1,4})\s+файл\w*\s+с\s+теорем",
+    r"теорем\w*\s+в\s+(\d{1,4})\s+файлах",
+]
 
 
 def check_outcome_wording(root: pathlib.Path) -> list[str]:
@@ -108,9 +153,54 @@ def count_tests(root: pathlib.Path) -> int:
     return n
 
 
-def main(argv: list[str]) -> int:
-    root = pathlib.Path(__file__).resolve().parent.parent
-    real = {
+def _unit_key(unit_word: str) -> str | None:
+    low = unit_word.lower()
+    for stem, kind in UNITS.items():
+        if low.startswith(stem):
+            return kind
+    return None
+
+
+def _is_historical(text: str, start: int, end: int) -> bool:
+    """A document may quote a historical number deliberately.
+
+    The marker («на тот момент» / «at that time») must stand in the same
+    sentence as the number: a wide character window would also exempt a
+    stale count that merely stands NEAR a historical sentence (caught by
+    the B7 selftest: a stale test count two sentences away was excused).
+    """
+    separators = re.compile(r"[.!?\n]")
+    bstart = 0
+    for m in separators.finditer(text, 0, start):
+        i = m.start()
+        if (
+            m.group(0) == "."
+            and i > 0
+            and i + 1 < len(text)
+            and text[i - 1].isdigit()
+            and text[i + 1].isdigit()
+        ):
+            continue  # a decimal point, not a sentence end
+        bstart = m.end()
+    bend = len(text)
+    for m in separators.finditer(text, end):
+        i = m.start()
+        if (
+            m.group(0) == "."
+            and i > 0
+            and i + 1 < len(text)
+            and text[i - 1].isdigit()
+            and text[i + 1].isdigit()
+        ):
+            continue
+        bend = m.end()
+        break
+    sentence = text[bstart:bend].lower()
+    return "на тот момент" in sentence or "at that time" in sentence
+
+
+def _tree_counts(root: pathlib.Path) -> dict[str, int]:
+    return {
         "tests": count_tests(root),
         "findings": len(list((root / "docs").glob("FINDING-*.md"))),
         "figures": len(list((root / "docs" / "figures").glob("*.svg")))
@@ -121,48 +211,9 @@ def main(argv: list[str]) -> int:
             set(re.findall(r"checks/([a-z_0-9]+\.py)", (root / "run.sh").read_text(encoding="utf-8")))
         ),
     }
-    print("tree:", ", ".join(f"{k} {v}" for k, v in real.items()))
-    print()
 
-    bad = 0
-    for problem in check_outcome_wording(root):
-        print(f"  WRONG {problem}")
-        bad += 1
-    for rel in DOCS:
-        path = root / rel
-        if not path.exists():
-            continue
-        text = path.read_text(encoding="utf-8")
-        for num_s, unit_word in re.findall(
-            # `tests whether` / `tests if` are verbs, not counts
-            r"\b(\d{1,4})\s+(тест\w*|test\w*\b(?!\s+(?:whether|if|that))|находк\w*|finding\w*|проверк\w*|check\w*|фигур\w*|figure\w*)",
-            text,
-            re.IGNORECASE,
-        ):
-            num = int(num_s)
-            if num > MAX_ARTEFACT:
-                continue
-            key = None
-            low = unit_word.lower()
-            for stem, kind in UNITS.items():
-                if low.startswith(stem):
-                    key = kind
-                    break
-            if key is None:
-                continue
-            if num != real[key]:
-                # a document may quote a historical number deliberately; require the word
-                # "на тот момент" / "at that time" next to it to let it pass
-                window = text[max(0, text.find(f"{num_s} {unit_word}") - 60):][:160].lower()
-                if "на тот момент" in window or "at that time" in window:
-                    continue
-                print(f"  WRONG {rel}: claims {num} {unit_word} but the tree has {real[key]} {key}")
-                bad += 1
 
-    # The Lean file count is ambiguous by nature: the gate counts `laws/Medium` and
-    # `laws/Legacy` (64 files), of which 63 contain theorems. A document may state either
-    # number, but only next to a phrase that says which it means, so this checks the
-    # construction "N файл" only when it follows "теорем" or is followed by "с теоремами".
+def _lean_counts(root: pathlib.Path) -> tuple[int, int, int, int]:
     medium = len(list((root / "laws" / "Medium").glob("*.lean")))
     legacy = len(list((root / "laws" / "Legacy").glob("*.lean")))
     lean_all = medium + legacy
@@ -171,6 +222,34 @@ def main(argv: list[str]) -> int:
         for p_ in (root / "laws" / sub).glob("*.lean"):
             if re.search(r"^(theorem|lemma) ", p_.read_text(encoding="utf-8"), re.MULTILINE):
                 lean_with += 1
+    return medium, legacy, lean_all, lean_with
+
+
+def check(root: pathlib.Path) -> list[str]:
+    """Every problem: wording, unit counts, Lean file counts. The red list."""
+    real = _tree_counts(root)
+    print("tree:", ", ".join(f"{k} {v}" for k, v in real.items()))
+    print()
+    problems: list[str] = list(check_outcome_wording(root))
+    for rel in DOCS:
+        path = root / rel
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for m in COUNT_CLAIM.finditer(text):
+            num = int(m.group(1))
+            if num > MAX_ARTEFACT:
+                continue
+            key = _unit_key(m.group(2))
+            if key is None:
+                continue
+            if num != real[key]:
+                if _is_historical(text, m.start(), m.end()):
+                    continue
+                problems.append(
+                    f"{rel}: claims {num} {m.group(2)} but the tree has {real[key]} {key}"
+                )
+    medium, legacy, lean_all, lean_with = _lean_counts(root)
     print(f"      lean: {lean_all} files in Medium+Legacy ({medium}+{legacy}), "
           f"{lean_with} with theorems")
     for rel in DOCS:
@@ -178,36 +257,171 @@ def main(argv: list[str]) -> int:
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8")
-        patterns = [
-            r"теорем\w*\s+в\s+(\d{1,4})\s+файл",
-            r"(\d{1,4})\s+файл\w*\s+с\s+теорем",
-            r"теорем\w*\s+в\s+(\d{1,4})\s+файлах",
-        ]
-        for pat in patterns:
+        for pat in LEAN_FILE_PATTERNS:
             for m in re.finditer(pat, text):
                 num = int(m.group(1))
                 if num not in (lean_all, lean_with):
-                    print(f"  WRONG {rel}: claims {num} Lean files but the tree has "
-                          f"{lean_all} ({lean_with} with theorems)")
-                    bad += 1
+                    problems.append(
+                        f"{rel}: claims {num} Lean files but the tree has "
+                        f"{lean_all} ({lean_with} with theorems)"
+                    )
+    return problems
 
+
+def write(root: pathlib.Path) -> tuple[list[str], list[str]]:
+    """Sync the cosmetic unit-word counts. Returns (updated files, remaining problems).
+
+    Only the NUMBER is replaced and only in spans the check would flag;
+    `newline=""` keeps each document's line endings untouched. Wording,
+    Lean file counts and history-marked numbers are never written.
+    """
+    real = _tree_counts(root)
+    updated: list[str] = []
+    for rel in DOCS:
+        path = root / rel
+        if not path.exists():
+            continue
+        with path.open("r", encoding="utf-8", newline="") as f:
+            text = f.read()
+        stale = []
+        for m in COUNT_CLAIM.finditer(text):
+            num = int(m.group(1))
+            if num > MAX_ARTEFACT:
+                continue
+            key = _unit_key(m.group(2))
+            if key is None or num == real[key]:
+                continue
+            if _is_historical(text, m.start(), m.end()):
+                continue
+            stale.append((m, key))
+        if not stale:
+            continue
+        out = []
+        last = 0
+        for m, key in stale:
+            out.append(text[last:m.start(1)])
+            out.append(str(real[key]))
+            last = m.end(1)
+            print(f"UPDATED {rel}: {m.group(1)} {m.group(2)} -> {real[key]} {key}")
+        out.append(text[last:])
+        with path.open("w", encoding="utf-8", newline="") as f:
+            f.write("".join(out))
+        updated.append(rel)
+    problems = check(root)
+    return updated, problems
+
+
+def selftest() -> list[str]:
+    problems: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="docnum-") as temp:
+        root = pathlib.Path(temp)
+        (root / "core" / "src" / "bin").mkdir(parents=True)
+        (root / "core" / "tests").mkdir(parents=True)
+        (root / "docs" / "figures").mkdir(parents=True)
+        (root / "laws" / "Medium").mkdir(parents=True)
+        (root / "laws" / "Legacy").mkdir(parents=True)
+        (root / "checks").mkdir(parents=True)
+        (root / "core" / "src" / "lib.rs").write_text("#[test]\n", encoding="utf-8")
+        (root / "core" / "tests" / "one.rs").write_text("#[test]\n#[test]\n", encoding="utf-8")
+        (root / "docs" / "FINDING-a.md").write_text("one finding\n", encoding="utf-8")
+        (root / "docs" / "figures" / "f.svg").write_text("<svg/>\n", encoding="utf-8")
+        (root / "laws" / "Medium" / "A.lean").write_text(
+            "theorem a : True := by trivial\n", encoding="utf-8")
+        (root / "laws" / "Legacy" / "B.lean").write_text(
+            "theorem b : True := by trivial\n", encoding="utf-8")
+        (root / "run.sh").write_text(
+            "python3 checks/foo.py\npython3 checks/bar.py\n", encoding="utf-8")
+        # tests=3, findings=1, figures=1, theorems=2, checks=2
+        (root / "README.md").write_text(
+            "Дерево держит 2 теста, 4 находки и 9 проверок.\n"
+            "Раньше было 40 проверок (на тот момент).\n"
+            "теорем в 7 файлах\n"
+            "четыре исхода\n",
+            encoding="utf-8")
+        before = check(root)
+        joined = "\n".join(before)
+        if "claims 2 теста" not in joined:
+            problems.append("check did not flag the stale test count")
+        if "claims 9 проверок" not in joined:
+            problems.append("check did not flag the stale check count")
+        if "7 Lean files" not in joined:
+            problems.append("check did not flag the stale Lean file count")
+        if "four-outcome" not in joined:
+            problems.append("check did not flag the four-outcome wording")
+        if "40 проверок" in joined:
+            problems.append("check flagged the historical number that must be exempt")
+        updated, remaining = write(root)
+        if "README.md" not in updated:
+            problems.append("write did not update the stale counts")
+        after = (root / "README.md").read_text(encoding="utf-8")
+        if "3 теста" not in after:
+            problems.append("write did not sync the test count to the tree")
+        if "2 проверок" not in after:
+            problems.append("write did not sync the check count to the tree")
+        if "1 находки" not in after:
+            problems.append("write did not sync the finding count to the tree")
+        if "40 проверок (на тот момент)" not in after:
+            problems.append("write touched the historical number")
+        if "теорем в 7 файлах" not in after:
+            problems.append("write touched the ambiguous Lean file count")
+        if "четыре исхода" not in after:
+            problems.append("write touched the outcome wording")
+        rejoined = "\n".join(remaining)
+        if "7 Lean files" not in rejoined:
+            problems.append("remaining problems lost the Lean file count")
+        if "four-outcome" not in rejoined:
+            problems.append("remaining problems lost the outcome wording")
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description="Do the documents' numbers match the tree?")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true", help="fail when a document is stale (default)")
+    group.add_argument("--write", action="store_true", help="sync the cosmetic unit-word counts")
+    group.add_argument("--selftest", action="store_true", help="run a temporary-tree regression test")
+    args = parser.parse_args(argv)
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if args.selftest:
+        problems = selftest()
+        if problems:
+            for problem in problems:
+                print(f"  WRONG {problem}")
+            print(f"РАСХОЖДЕНИЙ: {len(problems)}")
+            return 1
+        print("doc_numbers selftest passed")
+        return 0
+    if args.write:
+        _, problems = write(root)
+        for problem in problems:
+            print(f"  WRONG {problem}")
+        print()
+        if problems:
+            print(f"РАСХОЖДЕНИЙ: {len(problems)} (write их не трогает: fail-closed)")
+            return 1
+        print("Числа в документах синхронизированы с деревом.")
+        return 0
+    problems = check(root)
+    for problem in problems:
+        print(f"  WRONG {problem}")
     print()
-    if bad:
-        print(f"РАСХОЖДЕНИЙ: {bad}")
+    if problems:
+        print(f"РАСХОЖДЕНИЙ: {len(problems)}")
         return 1
     print("Числа в документах совпадают с деревом.")
     return 0
 
 
 if __name__ == "__main__":
-    result = main(sys.argv)
-    import subprocess
-    root = pathlib.Path(__file__).resolve().parents[1]
-    live_check = subprocess.run(
-        [sys.executable, str(root / "tools" / "live_numbers.py"), "--check"],
-        cwd=root,
-        check=False,
-    )
-    if result == 0:
-        result = live_check.returncode
+    result = main(sys.argv[1:])
+    if "--write" not in sys.argv and "--selftest" not in sys.argv:
+        import subprocess
+        root = pathlib.Path(__file__).resolve().parents[1]
+        live_check = subprocess.run(
+            [sys.executable, str(root / "tools" / "live_numbers.py"), "--check"],
+            cwd=root,
+            check=False,
+        )
+        if result == 0:
+            result = live_check.returncode
     sys.exit(result)

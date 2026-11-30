@@ -1,0 +1,23 @@
+#!/bin/sh
+# B7 (PLAN-AUDIT-MERGE-2026-11-30): cosmetic live numbers are written, not argued with.
+#
+# The two cosmetic writers run first, so a commit never carries stale tree
+# counts. What is still wrong after them (outcome wording, ambiguous Lean
+# file counts, claim-bound numbers) is fail-closed and stops the commit:
+# a hook must not talk the gate down.
+set -u
+root="$(git rev-parse --show-toplevel)" || exit 1
+cd "$root" || exit 1
+
+updated="$(python3 tools/live_numbers.py --write 2>&1 | sed -n 's/^UPDATED //p')"
+updated="$updated $(python3 checks/doc_numbers.py --write 2>&1 | sed -n 's/^UPDATED //p')"
+
+# Re-stage only the documents the writers touched AND that already belong to
+# this commit: a stray working-tree edit must not ride along.
+for f in $updated; do
+    if ! git diff --cached --quiet -- "$f" 2>/dev/null; then
+        git add -- "$f"
+    fi
+done
+
+python3 checks/doc_numbers.py --check || exit 1
