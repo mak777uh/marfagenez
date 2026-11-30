@@ -1,0 +1,2 @@
+{"from": "FAST-S7-03-01", "to": "FAST-S7-03-02", "type": "supports", "note": "mortality-regime characterization and life-history optimization both treat adult mortality as the pricing parameter"}
+{"from": "FAST-S7-03-03", "to": "FAST-S7-03-02", "type": "supports", "note": "empirical state-dependent allocation switch instantiates the optimization trade-off derived in the mammal model"}

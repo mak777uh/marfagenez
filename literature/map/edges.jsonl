@@ -1331,3 +1331,20 @@
 {"from": "GAP16-08-0009", "to": "GAP16-08-0001", "type": "refines", "note": "bacterial memory stores prior environmental information across generations within a bounded regime"}
 {"from": "GAP16-08-0009", "to": "GAP16-07-0005", "type": "analogous", "note": "environment gates access to latent phenotypic states, here via inherited memory vs stationary reset"}
 {"from": "GAP16-08-0009", "to": "GAP-LIT-0001", "type": "supports", "note": "long-term host-environment inheritance is an information strategy distinct from plasticity and bet hedging"}
+{"from": "GAP16-09-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "residual LacY protein is a molecular memory that lets fluctuating environments select response memory as an information strategy"}
+{"from": "GAP16-09-0001", "to": "GAP16-08-0009", "type": "supports", "note": "short-term protein memory complements long-term inherited memory; both store prior environment nongenetically"}
+{"from": "GAP16-09-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "QS carry-over adds density-history as an information variable for public-goods timing"}
+{"from": "GAP16-09-0002", "to": "GAP-LIT-0002", "type": "supports", "note": "memory can trigger public-goods production at non-optimal densities, an access-rule failure mode"}
+{"from": "GAP16-09-0002", "to": "GAP16-09-0001", "type": "supports", "note": "both are protein/molecule carry-over memories that bias later responses"}
+{"from": "GAP16-09-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "sporulation timing converts pre-spore gene expression into a revival information strategy"}
+{"from": "GAP16-09-0003", "to": "GAP16-08-0009", "type": "supports", "note": "spore carry-over is dormancy memory; Microcolony-seq shows memory reset at stationary phase"}
+{"from": "GAP16-09-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "growth arrest defines a storage manifold where protein concentration preserves environmental information"}
+{"from": "GAP16-09-0004", "to": "GAP16-09-0001", "type": "supports", "note": "residual LacY is one instance of protein-concentration memory; growth arrest generalizes the storage condition"}
+{"from": "GAP16-09-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "anticipatory regulation is evolved prediction: cue1 predicts cue2 and rewires global regulators"}
+{"from": "GAP16-09-0005", "to": "GAP16-08-0001", "type": "supports", "note": "cyclical rhamnose/paraquat is a reliable-cue regime selecting predictive plasticity"}
+{"from": "GAP16-09-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "motility preallocation prices anticipated benefit of future gradients, adding a budgeted anticipatory strategy"}
+{"from": "GAP16-09-0006", "to": "GAP16-05-0001", "type": "supports", "note": "chemotaxis cost is paid as protein/energy budget; benefit tracks growth-rate-dependent need"}
+{"from": "GAP16-09-0007", "to": "GAP16-08-0001", "type": "supports", "note": "low within-season predictability disfavors transgenerational plasticity and favors within-generation plasticity"}
+{"from": "GAP16-09-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "predictability of future environment chooses between within- versus transgenerational information strategies"}
+{"from": "FAST-S7-03-01", "to": "FAST-S7-03-02", "type": "supports", "note": "mortality-regime characterization and life-history optimization both treat adult mortality as the pricing parameter"}
+{"from": "FAST-S7-03-03", "to": "FAST-S7-03-02", "type": "supports", "note": "empirical state-dependent allocation switch instantiates the optimization trade-off derived in the mammal model"}
