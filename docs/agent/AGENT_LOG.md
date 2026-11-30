@@ -12314,3 +12314,12 @@ missing.
 - **Числа:** Rust tree count 481; оба новых орган-теста были показаны как `ok` в serialized Lean FFI job.
 - **Ограничения:** полная локальная очередь run.sh не выполнялась после preflight; A3 injected second-gcc failure check пока не достигнут.
 - **Следующее действие:** rerun hosted gate на новом HEAD и разбирать следующие фактические ошибки.
+
+
+## 2026-11-30 — A7 — require successful FFI constructor source read/write
+
+- **Question:** can Lean FFI build link successfully after the generated C file was not read or the constructor append was not written?
+- **Change:** `core/build.rs` now panics if it cannot read the Lean-generated C file or write the constructor-bearing version; it also rejects a duplicate constructor marker before appending.
+- **Detector:** `checks/lean_tautology.py` now runs its self-test on every gate invocation, recognizes common `private/protected/noncomputable theorem` modifiers and tests comment stripping.
+- **Scope:** the detector intentionally catches a narrow syntactic identity-alias form (the conclusion is textually identical to a named hypothesis and the entire proof term is that hypothesis). It is not a Lean parser or a general tautology/semantic-equivalence checker.
+- **Validation:** not yet observed on hosted CI; run `bash run.sh lean exp` and check the current Actions run.

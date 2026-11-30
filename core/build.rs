@@ -128,30 +128,34 @@ fn main() {
     // runtime aborts with "failed to initiate panic".
     //
     // A constructor runs before `main`, in the main thread, which is exactly right.
-    if let Ok(mut text) = std::fs::read_to_string(&c_file) {
-        text.push_str(
-            "\n/* Initialise the Lean runtime before main, in the main thread. */\n\
-             #include <lean/lean.h>\n\
-             extern void lean_initialize(void);\n\
-             extern void lean_io_mark_end_initialization(void);\n\
-             extern void lean_init_task_manager(void);\n\
-             extern lean_object* initialize_Std(uint8_t builtin);\n\
-             __attribute__((constructor))\n\
-             static void marfa_lean_boot(void) {\n\
-                 lean_initialize();\n\
-                 lean_io_mark_end_initialization();\n\
-                 lean_init_task_manager();\n\
-                 /* Initialise the module's global constants. Without this the\n\
-                    runtime is up but `marfa_reaction_time` and friends are null. */\n\
-                 lean_object* res = initialize_Std(1);\n\
-                 if (!lean_io_result_is_ok(res)) {\n\
-                     lean_io_result_show_error(res);\n\
-                 }\n\
-                 lean_dec_ref(res);\n\
-             }\n",
-        );
-        let _ = std::fs::write(&c_file, text);
+    let mut generated_c = std::fs::read_to_string(&c_file)
+        .unwrap_or_else(|e| panic!("cannot read generated Lean C file {}: {e}", c_file.display()));
+    if generated_c.contains("marfa_lean_boot") {
+        panic!("generated Lean C file unexpectedly already contains marfa_lean_boot");
     }
+    generated_c.push_str(
+        "\n/* Initialise the Lean runtime before main, in the main thread. */\n\
+         #include <lean/lean.h>\n\
+         extern void lean_initialize(void);\n\
+         extern void lean_io_mark_end_initialization(void);\n\
+         extern void lean_init_task_manager(void);\n\
+         extern lean_object* initialize_Std(uint8_t builtin);\n\
+         __attribute__((constructor))\n\
+         static void marfa_lean_boot(void) {\n\
+             lean_initialize();\n\
+             lean_io_mark_end_initialization();\n\
+             lean_init_task_manager();\n\
+             /* Initialise the module's global constants. Without this the\n\
+                runtime is up but marfa_reaction_time and friends are null. */\n\
+             lean_object* res = initialize_Std(1);\n\
+             if (!lean_io_result_is_ok(res)) {\n\
+                 lean_io_result_show_error(res);\n\
+             }\n\
+             lean_dec_ref(res);\n\
+         }\n",
+    );
+    std::fs::write(&c_file, generated_c)
+        .unwrap_or_else(|e| panic!("cannot write Lean runtime constructor to {}: {e}", c_file.display()));
 
     // Recompile C with the constructor appended.
     let gcc_out2 = Command::new("gcc")

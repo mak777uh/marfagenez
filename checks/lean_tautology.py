@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject Lean theorem declarations proved by returning an identical hypothesis."""
+"""Reject narrow, syntactic Lean identity proofs; not a general theorem prover."""
 from __future__ import annotations
 
 import re
@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LAWS = ROOT / "laws"
-DECL_RE = re.compile(r"(?m)^\s*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)\b")
+DECL_RE = re.compile(r"(?m)^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)\b")
 IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'.]*")
 
 ALLOWLIST = {
@@ -156,10 +156,14 @@ def selftest() -> int:
     good = "theorem derived (h : P) : Q := h"
     bad = "theorem identity (h : P) : P := h"
     bad_multi = "theorem identity2 (x : Nat) (h : x = x) : x = x := h\nend Test"
+    bad_private = "private theorem identity3 (h : R) : R := h\nend Test"
+    with_comment = "/- theorem fake (h : P) : P := h -/\ntheorem real (h : P) : Q := h"
     detected = identity_aliases(good, "Good.lean") == []
     detected = detected and identity_aliases(bad, "Bad.lean") == [("identity", "h")]
     detected = detected and identity_aliases(bad_multi, "Bad.lean") == [("identity2", "h")]
-    print(f"  {'ok' if detected else 'FAIL'} detects only direct hypothesis restatements")
+    detected = detected and identity_aliases(bad_private, "Bad.lean") == [("identity3", "h")]
+    detected = detected and identity_aliases(with_comment, "Good.lean") == []
+    print(f"  {'ok' if detected else 'FAIL'} detects exact hypothesis-return aliases, including private declarations")
     return 0 if detected else 1
 
 
@@ -168,6 +172,10 @@ def main(argv: list[str]) -> int:
         rc = selftest()
         print(f"selftest: {'ok' if rc == 0 else 'FAIL'}")
         return rc
+    selftest_rc = selftest()
+    if selftest_rc != 0:
+        print("Lean identity-alias detector self-test failed")
+        return selftest_rc
     unexpected, allowed_seen = scan()
     stale = sorted(ALLOWLIST - allowed_seen)
     for path, name, hypothesis in unexpected:
