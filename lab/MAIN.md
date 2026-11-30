@@ -168,3 +168,18 @@ Main сначала обслуживает сообщения, `waiting_main`, r
 5. При ошибке write conflict не пересоздавать cursor и не удалять receipt; разобраться в расхождении candidate artifacts. Consumer ack делает только после атомарной записи кандидатов и event receipt.
 
 Это не daemon и не автоматическая публикация. Приоритет SLA/review/сообщений остаётся выше idle-time refinement.
+
+
+## 18. P3–P6 Continuous Formalization: Lean ↔ KG ↔ experiment ↔ literature ↔ idle backlog
+
+P3–P6 прототипы находятся в `lab/CONTINUOUS-FORMALIZATION-P3-P6-OPERATIONS.md`. Операции однократные; ни один шаг не меняет canonical KG, `laws/`, literature map или task queue автоматически.
+
+1. **P3 index:** `python3 lab/lean_formula_index.py --commit <full-git-sha> --dry-run`, затем без `--dry-run`. Индекс строится из одного Git tree, содержит source inventory, KG formulas/gaps и только explicit links из `lab/lean-formula-links.json`. Не связывать по совпадению имени. `formalizes`, `proves_under_assumptions`, `implements` — разные relation types. Начальный manifest пуст.
+2. **Optional Lean metadata:** `lab/lean_index_export.py` запускается только с явным `--run`; обычный local Lake/Lean exporter untrusted и не заменяет `validation/v1` или P2 sandbox. Не считать pretty `#check` hash canonical expression hash; если axioms не распарсились, оставить null.
+3. **P4 design:** сначала создать и проверить `formula-context-input/v1`, затем `python3 lab/formula_context_builder.py INPUT --index INDEX --dry-run`. Сохранять только immutable `formula-context/v1`. В task указывать путь и `snapshot_sha256`; публикация остаётся обычной main-операцией. Не принимать LaTeX/описание за exact theorem statement.
+4. **P5 literature:** query-plan строится из context и не является evidence. Все источники проходят existing primary-source verification и literature intake; reviews могут вести к первичкам, но сами не доказывают поддержку.
+5. **P6 idle backlog:** построить preview `lab/math_backlog.py --index INDEX --dry-run`; проверить `python3 lab/cli/main.py refinement-idle`; persistence требует `--require-idle`. Idle snapshot не является lock. Перед actual work main повторяет review. Backlog не публикует задачи и не создаёт второго scheduler.
+
+Правило статусов: scientific/empirical support, formal proof state и source provenance независимы. Lean timeout/tool failure/missing environment — technical failure, не refutation. Статическая P3-инвентаризация не сообщает proof-closed или axiom-closed.
+
+P2 `formulas-lean-v1` остаётся unregistered до закрытия external image/toolchain/.olean trust roots, disk quota, caller authentication, e2e fixtures и независимого red-team. P3 local export не закрывает этот gate.
