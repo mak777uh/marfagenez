@@ -12280,3 +12280,11 @@ missing.
 - Q-027 is marked answered in its own entry, matching the existing answer table ("parameter pole, not a bifurcation"); Q-029 remains open.
 - EXP-4106 prose is constrained to the wear-erase/R model: P3 early contrast +25.8333 [14.4146,45.1687], directional p=0.00049975; P2 late contrast -3 [−4.08333,15.8396], Holm p=0.145927, with equivalence explicitly not established.
 - Experiment values and source artifacts were not modified.
+
+
+## 2026-11-30 — audit rebased changes A8/A9
+
+- Recomputed `kg/reachability-report.json` from current master `a5d81f55`: 1,206 nodes, 915 edges, 163 conclusion nodes; status counts: 6 reachable, 133 no-link, 11 no-source, 13 legacy isolated.
+- Four non-legacy isolated nodes remain: `L-109`–`L-112`. Each is a hypothesis-level literature extraction with source/artifact metadata but no graph relations. No support edges were invented.
+- Reachability JSON now includes `new_isolated_ids` and `legacy_isolated_still_isolated_ids`. The Markdown renderer lists these IDs and explains why source-bearing isolates are `no-link`.
+- The report snapshot must be regenerated after every canonical KG rebuild; it is not a gate input or a source of scientific support.
