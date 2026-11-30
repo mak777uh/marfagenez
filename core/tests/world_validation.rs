@@ -44,29 +44,11 @@ fn default_world_is_valid() -> Result<(), String> {
     }
 }
 
-/// `fires`: `maintenance_cost = NaN` is rejected, and would have been fatal.
+/// `fires`: `maintenance_cost = NaN` is rejected by `validate`.
 #[test]
 fn nan_maintenance_is_rejected() -> Result<(), String> {
     let mut world = World::default();
     world.maintenance_cost = f64::NAN;
-
-    // Show the defect is real, not hypothetical: drive one organism and see it
-    // survive a step it should not survive.
-    let mut org = Organism::new(0.1, 0.0).ok_or("organism is None")?;
-    let survived = org.step(&world, 0.0);
-    println!(
-        "NaN maintenance: energy {:.6}, alive {}, survived {}",
-        org.energy(),
-        org.is_alive(),
-        survived
-    );
-    if !survived {
-        return Err(
-            "the NaN world did not produce an immortal organism -- the defect \
-             this test guards is gone, so the guard may be unnecessary"
-                .to_string(),
-        );
-    }
 
     match world.validate() {
         Ok(()) => Err(
@@ -79,6 +61,47 @@ fn nan_maintenance_is_rejected() -> Result<(), String> {
             Ok(())
         }
     }
+}
+
+/// `fires`: since B3 a direct `Organism::step` on an invalid world refuses
+/// instead of silently producing an immortal organism: the step is not run,
+/// the organism is declared dead, the reserve is untouched. Before B3 the
+/// NaN maintenance was erased by `f64::min`, the death test never fired and
+/// the organism survived on a full tank forever; that silent survival was
+/// the body of `nan_maintenance_is_rejected` until the hole was closed.
+#[test]
+fn direct_step_refuses_an_invalid_world() -> Result<(), String> {
+    let mut world = World::default();
+    world.maintenance_cost = f64::NAN;
+
+    let mut org = Organism::new(0.1, 0.0).ok_or("organism is None")?;
+    let survived = org.step(&world, 0.0);
+    if survived {
+        return Err(
+            "the NaN world produced a surviving organism -- the silent NaN \
+             tank is back"
+                .to_string(),
+        );
+    }
+    if org.is_alive() {
+        return Err(
+            "a refused step must declare the organism dead, not leave it alive"
+                .to_string(),
+        );
+    }
+    if (org.energy() - 0.1).abs() > 1e-12 {
+        return Err(format!(
+            "a refused step must not touch the reserve, energy = {}",
+            org.energy()
+        ));
+    }
+    if org.damage() != 0.0 {
+        return Err(format!(
+            "a refused step must not touch the damage, damage = {}",
+            org.damage()
+        ));
+    }
+    Ok(())
 }
 
 /// `fires`: `Life` refuses to start from an invalid world.

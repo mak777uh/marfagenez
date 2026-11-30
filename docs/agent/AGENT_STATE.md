@@ -968,3 +968,9 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 - B2 завершение: kg/claims.jsonl C-009 (model_id=organ) и C-007 (lean_quote) + регенерация kg/nodes.jsonl; PROTOCOL.md строка lean_quote; run.sh баннер preflight синхронизирован с фактом.
 - Состояние синхронизировано с текущим HEAD.
 
+
+## Цикл 861dv (2026-11-30)
+
+- B3: core/src/organism.rs step_with валидирует World на входе (отказ без паники: смерть + stderr); core/tests/world_validation.rs под новый контракт.
+- Состояние синхронизировано с текущим HEAD.
+

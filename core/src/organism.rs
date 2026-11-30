@@ -684,12 +684,43 @@ impl Organism {
     /// is what every recorded run used. The strategy is a parameter rather than
     /// a field so that a run that does not ask the question cannot change its
     /// answer by accident.
+    ///
+    /// Since B3 (PLAN-AUDIT-MERGE) the world is validated on entry: a direct
+    /// call on `pub` fields holding NaN or negative values is refused: the
+    /// step is not run, the organism is declared dead and the reason is
+    /// printed. `Life::new` remains the main boundary; this closes the
+    /// direct-call residual hole. Panic is deliberately not used: the Lean
+    /// runtime aborts the process on `panic!`, so the refusal goes through
+    /// the existing `bool` contract.
     pub fn step_with(
         &mut self,
         world: &World,
         resource: f64,
         repair: RepairPolicy,
     ) -> bool {
+        // B3 (PLAN-AUDIT-MERGE): the residual numeric hole. `World` keeps
+        // `pub` fields and a direct `Organism::step`/`step_with` used to run
+        // the arithmetic without any validation: `energy -= NaN` made the
+        // energy NaN, `f64::min` erased the NaN side, and the death test
+        // never fired -- an immortal organism with no error anywhere.
+        // Refuse instead of running. This reads fields and writes none, so
+        // behaviour for valid worlds is bit-for-bit unchanged. `Life::new`
+        // remains the main boundary; the `debug_assert` names the contract
+        // in debug builds. The release refusal does not panic: the Lean
+        // runtime aborts the whole process on `panic!`, which the test
+        // harness cannot unwind -- so the refusal goes through the existing
+        // contract: the step is not performed, the organism is declared
+        // dead and the reason is printed to stderr.
+        debug_assert!(
+            world.validate().is_ok(),
+            "step_with refuses an invalid world"
+        );
+        if let Err(bad) = world.validate() {
+            eprintln!("step_with refused an invalid world: {bad}");
+            self.alive = false;
+            return false;
+        }
+
         if !self.alive {
             return false;
         }
