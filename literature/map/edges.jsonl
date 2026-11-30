@@ -1966,3 +1966,29 @@
 {"from": "GAP17-06-0003", "to": "GAP17-06-0004", "type": "supports", "note": "artificial self-growth and protoplast reproduction are two boundary inheritance modes"}
 {"from": "GAP17-06-0005", "to": "GAP17-06-0006", "type": "supports", "note": "NE reassembly and sealing are coupled phases of boundary reconstruction"}
 {"from": "GAP17-06-0007", "to": "GAP17-06-0008", "type": "supports", "note": "NE rupture repair and autophagosome biogenesis both rebuild boundaries under stress"}
+{"from": "GAP17-07-0001", "to": "GAP-LIT-0002", "type": "refines", "note": "membrane surface phase separation makes boundary geometry/tension an access rule for cargo"}
+{"from": "GAP17-07-0002", "to": "GAP-LIT-0002", "type": "refines", "note": "boundary geometry controls where a new lumen compartment nucleates"}
+{"from": "GAP17-07-0003", "to": "GAP-LIT-0002", "type": "refines", "note": "dewetting shows boundary completion needs solvent removal plus mechanical force"}
+{"from": "GAP17-07-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "lipid vesicles provide a compositional access boundary before channels"}
+{"from": "GAP17-07-0005", "to": "GAP-LIT-0002", "type": "refines", "note": "VAC bulk delivery seals the apical boundary by fusing a preassembled surface"}
+{"from": "GAP17-07-0006", "to": "GAP-LIT-0002", "type": "refines", "note": "bacterial envelope permeability is rewritten barrier-by-barrier across life cycle"}
+{"from": "GAP17-07-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "clathrin plasticity turns one coat into many boundary geometries for sorting"}
+{"from": "GAP17-07-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "model membranes show boundary self-assembly is physical then lipid-tuned"}
+{"from": "GAP17-07-0001", "to": "GAP17-05-0002", "type": "supports", "note": "surface condensates are another integrator of trafficking/cargo decisions"}
+{"from": "GAP17-07-0001", "to": "GAP16-13-0004", "type": "supports", "note": "wetting state is precision-like tuning of condensate-membrane affinity"}
+{"from": "GAP17-07-0002", "to": "GAP17-03-0001", "type": "supports", "note": "boundary geometry is a niche-like constraint that channels lumen formation"}
+{"from": "GAP17-07-0002", "to": "GAP17-06-0008", "type": "supports", "note": "lumen nucleation parallels de novo boundary biogenesis from distributed cues"}
+{"from": "GAP17-07-0003", "to": "GAP17-06-0002", "type": "supports", "note": "dewetting/budding is the physical counterpart of chemical protocell division"}
+{"from": "GAP17-07-0003", "to": "GAP17-03-0004", "type": "supports", "note": "liposome dewetting tunes protocell boundary reversibility/stability"}
+{"from": "GAP17-07-0004", "to": "GAP17-01-0001", "type": "supports", "note": "lipid vesicle boundaries are lipid-first protocell precursors"}
+{"from": "GAP17-07-0004", "to": "GAP17-03-0003", "type": "supports", "note": "compositional vesicle inheritance precedes sequence-based protocell identity"}
+{"from": "GAP17-07-0005", "to": "GAP17-06-0008", "type": "supports", "note": "VAC fusion is bulk delivery of membrane to build a new apical boundary"}
+{"from": "GAP17-07-0005", "to": "GAP16-24-0001", "type": "supports", "note": "lumen initiation coordinates trafficking with homeostatic polarity"}
+{"from": "GAP17-07-0006", "to": "GAP17-05-0001", "type": "supports", "note": "envelope permeability is selective barrier identity under remodeling"}
+{"from": "GAP17-07-0006", "to": "GAP16-24-0001", "type": "supports", "note": "life-cycle permeability is adaptive homeostasis to nutrient/byproduct stress"}
+{"from": "GAP17-07-0007", "to": "GAP17-05-0002", "type": "supports", "note": "clathrin coats sort cargo by changing boundary architecture"}
+{"from": "GAP17-07-0008", "to": "GAP17-01-0001", "type": "supports", "note": "bilayer self-assembly is the physical basis of protocell membranes"}
+{"from": "GAP17-07-0001", "to": "GAP17-07-0007", "type": "supports", "note": "phase-separated patches and clathrin coats are two geometries for membrane cargo access"}
+{"from": "GAP17-07-0002", "to": "GAP17-07-0005", "type": "supports", "note": "boundary-geometry defects and VAC delivery jointly determine lumen position/timing"}
+{"from": "GAP17-07-0003", "to": "GAP17-07-0008", "type": "supports", "note": "dewetting liposomes and SLB/GUV reconstitution are complementary boundary fabrication modes"}
+{"from": "GAP17-07-0004", "to": "GAP17-07-0003", "type": "supports", "note": "lipid-vesicle access and liposome dewetting bracket protocell boundary origins"}
