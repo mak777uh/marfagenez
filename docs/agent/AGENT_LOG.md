@@ -12455,3 +12455,8 @@ missing.
 
   Предыдущий коммит ветвы: `a7bf5c75e679412299dc50c0a9832b014cbdb4cc`.
 
+
+- **861dw:** fix-forward после красного c1003 — живое число тестов синхронизировано с деревом (новый отказ-тест из 861dv поднял счётчик): README, BRIEF-for-models, PROTOCOL, NOT-CLAIMED, CLAIMS, LAWS, MODEL обновлены doc_numbers. Приёмка: doc_numbers зелёный.
+
+  Предыдущий коммит ветвы: `975a88627a78ff7f4961b47a74ad04eba4cd90b9`.
+
