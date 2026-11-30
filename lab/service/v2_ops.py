@@ -1524,7 +1524,7 @@ class V2OpsMixin:
             "SELECT COUNT(*) FROM submissions WHERE status IN ('received','validating')"
         ).fetchone()[0]
         proposals = c.execute(
-            "SELECT COUNT(*) FROM proposals WHERE status IN ('submitted','changes_requested')"
+            "SELECT COUNT(*) FROM proposals WHERE status='submitted'"
         ).fetchone()[0]
         integrations = c.execute(
             "SELECT COUNT(*) FROM integrations WHERE status='started'"
