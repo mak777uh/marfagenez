@@ -1460,3 +1460,23 @@
 {"from": "GAP16-16-0007", "to": "GAP16-16-0005", "type": "supports", "note": "finite exploitation range parallels contact-dependent restriction of signal access"}
 {"from": "GAP16-16-0008", "to": "GAP-LIT-0002", "type": "refines", "note": "vesicle cargo restricts access through limited diffusion and receptor-specific uptake"}
 {"from": "GAP16-16-0008", "to": "GAP16-16-0007", "type": "supports", "note": "particulate cargo parallels spatially bounded exploitation of diffusible matrix"}
+{"from": "GAP16-17-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "niche construction makes the environment an evolved selective/informational channel rather than a fixed backdrop"}
+{"from": "GAP16-17-0001", "to": "GAP16-17-0002", "type": "supports", "note": "criteria for evolution by niche construction are refined by NC3's distinction among choice, conformance and construction"}
+{"from": "GAP16-17-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "niche-altering mechanisms separate passive environment matching from active environment modification"}
+{"from": "GAP16-17-0002", "to": "GAP16-17-0001", "type": "supports", "note": "individual agents of niche construction connect to population-level selection pressures"}
+{"from": "GAP16-17-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "microbial metabolism and secretions modify chemical/spatial cues even when the effect is incidental"}
+{"from": "GAP16-17-0003", "to": "GAP16-17-0004", "type": "supports", "note": "incidental/adaptive classification underlies cooperative environmental engineering and biofilm construction"}
+{"from": "GAP16-17-0004", "to": "GAP-LIT-0002", "type": "refines", "note": "biofilm engineering changes resource access and partial privatization of public goods"}
+{"from": "GAP16-17-0004", "to": "GAP16-07-0002", "type": "supports", "note": "spatial structure and matrix retention parallel public-goods access control in biofilms"}
+{"from": "GAP16-17-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "viral host manipulation is niche construction with feedback on transmission and virulence cues"}
+{"from": "GAP16-17-0005", "to": "GAP16-17-0003", "type": "supports", "note": "extends niche construction beyond bacteria to viruses engineering host environments"}
+{"from": "GAP16-17-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "live versus legacy engineering shows environment-modification effects are context- and time-dependent"}
+{"from": "GAP16-17-0006", "to": "GAP16-17-0009", "type": "supports", "note": "legacy/live cue mismatch motivates caution in artificial engineer mimicry"}
+{"from": "GAP16-17-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "pathogen niche construction converts host inflammation into a self-reinforcing dysbiotic cue environment"}
+{"from": "GAP16-17-0007", "to": "GAP-LIT-0002", "type": "refines", "note": "dysbiotic trap illustrates access-rule failure; restoration requires niche clearing and priority effects"}
+{"from": "GAP16-17-0007", "to": "GAP16-17-0004", "type": "supports", "note": "microbial engineering of local microenvironment parallels biofilm resource-access modification"}
+{"from": "GAP16-17-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "prey damage can act as indirect niche construction that changes enemy access to resources"}
+{"from": "GAP16-17-0008", "to": "GAP16-17-0003", "type": "supports", "note": "indirect benefits to enemies resemble incidental niche construction by products of damage"}
+{"from": "GAP16-17-0009", "to": "GAP-LIT-0001", "type": "refines", "note": "engineered structures emit cues; species responses reveal environment as an information channel"}
+{"from": "GAP16-17-0009", "to": "GAP16-17-0006", "type": "supports", "note": "mimicry must reproduce not only physical process but live/legacy cue effects of natural engineers"}
+{"from": "GAP16-17-0009", "to": "GAP16-15-0006", "type": "supports", "note": "constructed cues can trigger irreversible developmental commitment when organisms settle in engineered habitats"}
