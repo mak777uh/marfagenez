@@ -1888,3 +1888,29 @@
 {"from": "GAP16-31-0008", "to": "GAP16-28-0003", "type": "supports", "note": "baboons trade flight/vigilance against group size and risk like elk"}
 {"from": "GAP16-31-0005", "to": "GAP16-31-0001", "type": "supports", "note": "both show predator context can increase rather than decrease signaling/sampling"}
 {"from": "GAP16-31-0007", "to": "GAP16-31-0004", "type": "supports", "note": "facultative flag waving is a context-sequential defensive advertisement"}
+{"from": "GAP16-32-0001", "to": "GAP-LIT-0001", "type": "refines", "note": "beaver wetlands are engineered habitat information that expands landscape taxon/function state space"}
+{"from": "GAP16-32-0002", "to": "GAP-LIT-0001", "type": "refines", "note": "beaver ponds create avian habitat information with pond-size dose response"}
+{"from": "GAP16-32-0003", "to": "GAP-LIT-0001", "type": "refines", "note": "niche construction is contested as an evolutionary information channel vs standard selection"}
+{"from": "GAP16-32-0004", "to": "GAP-LIT-0001", "type": "refines", "note": "plant VOCs are airborne signals that program rhizosphere microbiome assembly for resilience"}
+{"from": "GAP16-32-0005", "to": "GAP-LIT-0001", "type": "refines", "note": "greening grey infrastructure turns human structures into microhabitat information patches"}
+{"from": "GAP16-32-0006", "to": "GAP-LIT-0001", "type": "refines", "note": "soil microbiome engineering treats microbial networks as programmable agricultural information"}
+{"from": "GAP16-32-0007", "to": "GAP-LIT-0001", "type": "refines", "note": "SynComs rationally assemble functional microbial information for growth and disease suppression"}
+{"from": "GAP16-32-0008", "to": "GAP-LIT-0001", "type": "refines", "note": "wetland restoration age is a temporal gradient for sediment microbiome assembly information"}
+{"from": "GAP16-32-0001", "to": "GAP16-17-0001", "type": "supports", "note": "beaver engineering is niche construction that changes selective environments"}
+{"from": "GAP16-32-0001", "to": "GAP16-17-0006", "type": "supports", "note": "live/legacy habitat effects can reverse biodiversity outcomes across gradients"}
+{"from": "GAP16-32-0002", "to": "GAP16-17-0001", "type": "supports", "note": "beaver ponds are passive natural restoration via ecosystem engineering"}
+{"from": "GAP16-32-0002", "to": "GAP16-28-0004", "type": "supports", "note": "engineered wetlands increase public habitat information for bird communities"}
+{"from": "GAP16-32-0003", "to": "GAP16-17-0002", "type": "supports", "note": "niche choice/conformance/construction distinction frames engineering claims"}
+{"from": "GAP16-32-0003", "to": "GAP16-13-0008", "type": "supports", "note": "environmental modification as inherited information parallels genotype-as-prediction"}
+{"from": "GAP16-32-0004", "to": "GAP16-17-0008", "type": "supports", "note": "VOC-induced PSF is indirect niche construction benefiting plant enemies/microbes"}
+{"from": "GAP16-32-0004", "to": "GAP16-17-0004", "type": "supports", "note": "plant volatiles non-trophically modify resource access for rhizosphere engineers"}
+{"from": "GAP16-32-0005", "to": "GAP16-17-0009", "type": "supports", "note": "GGI mimics natural engineers but must match cue/habitat information"}
+{"from": "GAP16-32-0006", "to": "GAP16-17-0007", "type": "supports", "note": "microbiome engineering can clear dysbiotic niches or stabilize beneficial ones"}
+{"from": "GAP16-32-0006", "to": "GAP16-17-0004", "type": "supports", "note": "rhizosphere steering is microbial environmental engineering"}
+{"from": "GAP16-32-0007", "to": "GAP16-17-0007", "type": "supports", "note": "SynCom disease suppression is managed niche clearing/priority effects"}
+{"from": "GAP16-32-0008", "to": "GAP16-17-0001", "type": "supports", "note": "restoration chronosequence tests niche construction assembly over time"}
+{"from": "GAP16-32-0008", "to": "GAP16-17-0006", "type": "supports", "note": "restored wetlands show legacy/live habitat effects on microbial communities"}
+{"from": "GAP16-32-0002", "to": "GAP16-32-0001", "type": "supports", "note": "avian response is one taxonomic readout of beaver landscape transformation"}
+{"from": "GAP16-32-0004", "to": "GAP16-32-0006", "type": "supports", "note": "VOC signaling recruits the soil microbiome engineering layer"}
+{"from": "GAP16-32-0007", "to": "GAP16-32-0006", "type": "supports", "note": "SynComs instantiate microbiome engineering with rational assembly"}
+{"from": "GAP16-32-0008", "to": "GAP16-32-0001", "type": "supports", "note": "wetland restoration provides a chronosequence analogous to natural beaver engineering"}
