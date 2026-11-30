@@ -123,15 +123,6 @@ def build_backlog(index: dict[str, Any], opportunities: list[dict[str, Any]]) ->
                 blockers.append("math.units is absent or empty; variable units require review")
             candidates.append(_candidate("formula_statement_completion", [formula_id], score, rationale, blockers))
 
-on."
-            )
-            blockers = ["exact math.statement or data.formal_statement missing"]
-            if has_latex:
-                blockers.append("math.latex is descriptive source text, not a parsed AST or Lean statement")
-            if not units:
-                blockers.append("math.units is absent or empty; variable units require review")
-            candidates.append(_candidate("formula_statement_completion", [formula_id], score, rationale, blockers))
-
     # Count explicit graph references and relation records; no text similarity is used.
     dependents: dict[str, set[str]] = {}
     for source_node in graph_nodes:
