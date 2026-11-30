@@ -176,18 +176,19 @@ class P4P5P6Tests(unittest.TestCase):
         self.assertFalse(pending["task_published"])
 
     def test_closed_and_formalized_opportunities_do_not_reenter_backlog(self):
-        opportunity = {
-            "schema": "formula-opportunity/v1",
-            "id": "FO-terminal",
-            "opportunity_status": "closed",
-            "links": {"kg_node_ids": ["GAP-1"]},
-            "missing_items": [],
-        }
-        backlog = build_backlog(self.index, [opportunity])
-        self.assertFalse(any(
-            item["kind"] in {"integrated_formula_opportunity", "data_completion_for_formula_opportunity"}
-            for item in backlog["ranked_candidates"]
-        ))
+        for status in ("closed", "formalized"):
+            opportunity = {
+                "schema": "formula-opportunity/v1",
+                "id": f"FO-terminal-{status}",
+                "opportunity_status": status,
+                "links": {"kg_node_ids": ["GAP-1"]},
+                "missing_items": [],
+            }
+            backlog = build_backlog(self.index, [opportunity])
+            self.assertFalse(any(
+                item["kind"] in {"integrated_formula_opportunity", "data_completion_for_formula_opportunity"}
+                for item in backlog["ranked_candidates"]
+            ), status)
 
     def test_default_backlog_path_is_bound_to_exact_snapshot_hash(self):
         first = default_backlog_path(Path("repo"), self.commit, "a"*64)
