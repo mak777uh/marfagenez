@@ -45,3 +45,11 @@
 - Synchronized the Q-027 entry with the already-recorded answer table: “pole of the parameter, not a bifurcation.” The uploaded plan's “Q-027 open” note is stale relative to the repository.
 - F-032 numerical values and conclusions were not changed.
 - Validation: not executed here; run `bash run.sh preflight kg` and review claim-bound wording on the exact branch HEAD.
+
+## 2026-11-30 — A6 — state EXP-4106 contrasts without overclaiming
+
+- Replaced the broad “early repair prolongs life / late repair does not” prose with the exact wear-erase/R-model contrasts.
+- Kept the reported P3 estimate and interval: +25.8333 T90 ticks [14.4146, 45.1687], directional p=0.00049975.
+- P2 remains unconfirmed: −3 ticks [−4.08333, 15.8396], Holm p=0.145927; the text explicitly says equivalence is not established.
+- No estimates, intervals, p-values, or underlying result artifacts were changed.
+- Validation: not executed here; run `bash run.sh preflight exp` and verify claim-bound text against the saved analysis artifacts.
