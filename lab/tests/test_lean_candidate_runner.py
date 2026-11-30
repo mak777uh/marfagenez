@@ -126,10 +126,12 @@ class TestLeanSourcePolicy(unittest.TestCase):
                     check_source_policy(source, "laws/Medium/Test.lean")
 
     def test_policy_ignores_forbidden_words_in_comments_and_strings(self):
-        check_source_policy(
-            '-- sorry\\n/- admit -/\\ndef message := "debug.skipKernelTC"',
-            "laws/Medium/Test.lean",
+        source = (
+            "-- sorry" + chr(10) +
+            "/- admit -/" + chr(10) +
+            'def message := "debug.skipKernelTC"'
         )
+        check_source_policy(source, "laws/Medium/Test.lean")
 
     def test_lean_path_allowlist(self):
         self.assertTrue(allowed_lean_path("laws/Medium/Model.lean"))
