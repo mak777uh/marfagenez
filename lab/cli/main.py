@@ -48,6 +48,8 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("status", help="сводка очереди")
     st.add_argument("--json", action="store_true")
 
+    sub.add_parser("refinement-idle", help="read-only gate for main-owned idle-time refinement")
+
     pub = sub.add_parser("publish", help="опубликовать task/v1 из JSON-файла")
     pub.add_argument("file")
 
@@ -161,6 +163,8 @@ def run(args, cp) -> dict:
         return {"initialized": True, "user_version": cp.user_version()}
     if cmd == "status":
         return cp.status()
+    if cmd == "refinement-idle":
+        return cp.refinement_idle_snapshot()
     if cmd == "events-register":
         return cp.register_event_consumer(args.consumer, from_seq=args.from_seq)
     if cmd == "events-next":

@@ -1453,5 +1453,117 @@ class V2OpsMixin:
         return {"deleted_blobs": deleted_blobs, "deleted_tmp": deleted_tmp}
 
 
+    # ------------------------------------------------------ main idle-time gate
+    def refinement_idle_snapshot(self) -> dict:
+        """Read-only, fail-closed snapshot for main-owned mathematical refinement.
+
+        Ready work and leases held by other workers do not block main from
+        doing independent refinement. Messages, tasks awaiting main, pending
+        submissions, unreviewed proposals, in-flight integrations and
+        main-owned leases do block it. Missing schema or an invalid audit
+        chain also blocks. No state is written.
+        """
+        c = self.connect()
+        c.execute("BEGIN")
+        now_iso, now_mono = self._now()
+        version = int(c.execute("PRAGMA user_version").fetchone()[0])
+        required_tables = {
+            "tasks", "leases", "submissions", "messages",
+            "message_receipts", "proposals", "integrations", "audit_events",
+        }
+        present = {
+            row[0] for row in c.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        missing = sorted(required_tables - present)
+        audit_ok = False
+        if not missing and version >= 7:
+            audit_ok = bool(self.verify_audit_chain())
+        schema_blocker = 0 if not missing and version >= 7 else 1
+        if schema_blocker:
+            blockers = {
+                "main_messages": 0, "main_tasks": 0,
+                "pending_submissions": 0, "proposals": 0,
+                "integrations": 0, "main_leases": 0,
+                "schema": 1, "audit_chain": 0,
+            }
+            c.execute("COMMIT")
+            return {
+                "schema": "main-refinement-idle-snapshot/v1",
+                "as_of": now_iso,
+                "database_user_version": version,
+                "idle": False,
+                "blockers": blockers,
+                "nonblocking": {"ready_tasks": 0, "worker_claimed_tasks": 0},
+                "audit_chain_ok": False,
+                "missing_tables": missing,
+            }
+
+        main_messages = c.execute(
+            "SELECT COUNT(*) FROM messages m "
+            "WHERE m.recipient IN ('main','all') "
+            "AND m.sender NOT IN ('main','main-exec') "
+            "AND m.superseded_by IS NULL "
+            "AND (m.expires_at_mono IS NULL OR m.expires_at_mono>?) "
+            "AND ((m.requires_read=1 AND NOT EXISTS ("
+            "  SELECT 1 FROM message_receipts r WHERE r.message_id=m.id "
+            "  AND r.agent_id IN ('main','main-exec') AND r.read_at IS NOT NULL)) "
+            " OR (m.requires_ack=1 AND NOT EXISTS ("
+            "  SELECT 1 FROM message_receipts r WHERE r.message_id=m.id "
+            "  AND r.agent_id IN ('main','main-exec') AND r.ack_at IS NOT NULL)) "
+            " OR m.halt=1 OR m.blocks_claim=1 OR m.blocks_submit=1)",
+            (now_mono,),
+        ).fetchone()[0]
+        main_tasks = c.execute(
+            "SELECT COUNT(*) FROM tasks WHERE status IN "
+            "('submitted','validating','waiting_main','manual_review',"
+            "'integrating','integration_failed','cancellation_requested')"
+        ).fetchone()[0]
+        pending_submissions = c.execute(
+            "SELECT COUNT(*) FROM submissions WHERE status IN ('received','validating')"
+        ).fetchone()[0]
+        proposals = c.execute(
+            "SELECT COUNT(*) FROM proposals WHERE status IN ('submitted','changes_requested')"
+        ).fetchone()[0]
+        integrations = c.execute(
+            "SELECT COUNT(*) FROM integrations WHERE status='started'"
+        ).fetchone()[0]
+        main_leases = c.execute(
+            "SELECT COUNT(*) FROM leases WHERE state='active' "
+            "AND agent_id IN ('main','main-exec')"
+        ).fetchone()[0]
+        blockers = {
+            "main_messages": int(main_messages),
+            "main_tasks": int(main_tasks),
+            "pending_submissions": int(pending_submissions),
+            "proposals": int(proposals),
+            "integrations": int(integrations),
+            "main_leases": int(main_leases),
+            "schema": 0,
+            "audit_chain": 0 if audit_ok else 1,
+        }
+        ready_tasks = c.execute(
+            "SELECT COUNT(*) FROM tasks WHERE status='ready'"
+        ).fetchone()[0]
+        worker_claimed = c.execute(
+            "SELECT COUNT(*) FROM tasks WHERE status='claimed' "
+            "AND COALESCE(claimed_by,'') NOT IN ('main','main-exec')"
+        ).fetchone()[0]
+        c.execute("COMMIT")
+        return {
+            "schema": "main-refinement-idle-snapshot/v1",
+            "as_of": now_iso,
+            "database_user_version": version,
+            "idle": all(value == 0 for value in blockers.values()),
+            "blockers": blockers,
+            "nonblocking": {
+                "ready_tasks": int(ready_tasks),
+                "worker_claimed_tasks": int(worker_claimed),
+            },
+            "audit_chain_ok": audit_ok,
+        }
+
+
 class ControlPlane2(V2OpsMixin, ControlPlane):
     """Ядро Фазы 2 + вторая серия операций; единый писатель для CLI и агентов."""
