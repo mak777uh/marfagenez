@@ -55,6 +55,27 @@ def imported(names: set[str], checks: pathlib.Path) -> dict[str, list[str]]:
     return out
 
 
+def referenced(names: set[str], checks: pathlib.Path) -> dict[str, list[str]]:
+    """Non-`.py` files named literally by a check's code are that check's data.
+
+    `imported()` covers modules; a baseline manifest is not importable -- it is
+    read by name (`checks/lean_axioms_baseline.json` in `lean_axioms.py`), and
+    T1 flagged it as an orphan while the gate depended on it (c1007/c1008,
+    LANE3_FAIL). A data file named by a check is registered; one named by
+    nothing still fails.
+    """
+    out: dict[str, list[str]] = {}
+    texts = {p.name: p.read_text(encoding="utf-8", errors="ignore")
+             for p in checks.glob("*.py")}
+    for name, text in texts.items():
+        for other in names:
+            if other == name:
+                continue
+            if re.search(r"(?<![\w.-])" + re.escape(other) + r"(?![\w-])", text):
+                out.setdefault(other, []).append(name)
+    return out
+
+
 def read_legacy(path: pathlib.Path) -> dict[str, str]:
     if not path.exists():
         return {}
@@ -68,7 +89,8 @@ def read_legacy(path: pathlib.Path) -> dict[str, str]:
     return out
 
 
-def write_legacy(invoked_set: set[str], imports: dict[str, list[str]]) -> int:
+def write_legacy(invoked_set: set[str], imports: dict[str, list[str]],
+                 data: dict[str, list[str]]) -> int:
     files = sorted(p.name for p in CHECKS.iterdir() if p.is_file() and p.name != LEGACY.name)
     lines = [
         "# checks/LEGACY.txt — исторические проверки, которые гейт не запускает.",
@@ -78,7 +100,8 @@ def write_legacy(invoked_set: set[str], imports: dict[str, list[str]]) -> int:
     ]
     count = 0
     for name in files:
-        if name in invoked_set or name in imports or name in ("LEGACY.txt",) or name.endswith(".txt"):
+        if (name in invoked_set or name in imports or name in data
+                or name in ("LEGACY.txt",) or name.endswith(".txt")):
             continue
         if name.startswith("_"):
             continue
@@ -97,10 +120,15 @@ def check(root: pathlib.Path = ROOT) -> list[str]:
     files = {p.name for p in checks.iterdir() if p.is_file()}
     py_files = {n for n in files if n.endswith(".py")}
     imports = imported(py_files, checks)
+    data_files = {n for n in files
+                  if not n.endswith(".py") and not n.endswith(".txt")}
+    data = referenced(data_files, checks)
     legacy = read_legacy(checks / "LEGACY.txt")
     errs: list[str] = []
 
-    registered = invoked_set | set(imports) | set(legacy)
+    # A data file named by a check's code is registered as that check's data;
+    # LEGACY stays a list of historical probes, not of json payloads.
+    registered = invoked_set | set(imports) | set(data) | set(legacy)
     for name in sorted(files):
         if name in ("LEGACY.txt",) or name.endswith(".txt"):
             continue
@@ -134,15 +162,22 @@ def selftest() -> int:
     for name in ("gate.py", "lib.py", "legacy_probe.py", "orphan.py", "commented.py"):
         (checks / name).write_text("", encoding="utf-8")
     (checks / "lib.py").write_text("x = 1\n", encoding="utf-8")
-    (checks / "gate.py").write_text("import lib\n", encoding="utf-8")
+    (checks / "gate.py").write_text("import lib\nBASELINE = \"baseline.json\"\n",
+                                   encoding="utf-8")
+    (checks / "baseline.json").write_text("{}\n", encoding="utf-8")
+    (checks / "orphan.json").write_text("{}\n", encoding="utf-8")
     (checks / "LEGACY.txt").write_text("legacy_probe.py — старый зонд\n", encoding="utf-8")
 
     errs = check(tmp)
     orphan = any("orphan.py" in e for e in errs)
     commented = any("commented.py" in e for e in errs)
+    data_named = not any("baseline.json" in e for e in errs)
+    data_orphan = any("orphan.json" in e for e in errs)
     print(f"  {'ok  ' if orphan else 'FAIL'} неучтённый файл ловится")
     print(f"  {'ok  ' if commented else 'FAIL'} упоминание в комментарии не считается вызовом")
-    return 0 if (orphan and commented) else 1
+    print(f"  {'ok  ' if data_named else 'FAIL'} данные чека по имени зарегистрированы")
+    print(f"  {'ok  ' if data_orphan else 'FAIL'} данные-сирота ловятся")
+    return 0 if (orphan and commented and data_named and data_orphan) else 1
 
 
 def main(argv: list[str]) -> int:
@@ -154,7 +189,11 @@ def main(argv: list[str]) -> int:
     if "--write-legacy" in argv:
         run = (root / "run.sh").read_text(encoding="utf-8")
         files = {p.name for p in (root / "checks").iterdir() if p.is_file() and p.name.endswith(".py")}
-        return write_legacy(invoked(run), imported(files, root / "checks"))
+        all_files = {q.name for q in (root / "checks").iterdir() if q.is_file()}
+        data_files = {n for n in all_files
+                      if not n.endswith(".py") and not n.endswith(".txt")}
+        return write_legacy(invoked(run), imported(files, root / "checks"),
+                            referenced(data_files, root / "checks"))
     errs = check(root)
     if errs:
         print(f"ДЕРЕВО ПРОВЕРОК: {len(errs)} нарушений")

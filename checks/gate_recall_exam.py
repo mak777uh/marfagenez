@@ -40,6 +40,18 @@ import planted_defects as pd  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPORT = ROOT / "docs" / "agent" / "GATE-RECALL.md"
 DEFAULT_TIMEOUT = 420
+#: Экзамен честен только на закоммиченной инструментации: сценарии красят
+#: живое дерево, и прогон с грязными run.sh/checks меряет не гейт, а черновик
+#: (прецедент 861ea: отчёт «8/8» написан с незакоммиченным деревом — gap-классы
+#: «поймались» чужим дрейфом 481, которого в гейте уже нет).
+INSTRUMENTATION = ("run.sh", "PROTOCOL.md", "AGENTS.md", "checks/", "core/",
+                   "laws/", "tools/")
+
+
+def instrumentation_clean(root: pathlib.Path) -> bool:
+    r = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *INSTRUMENTATION],
+                       cwd=str(root), capture_output=True)
+    return r.returncode == 0
 
 VERDICT = {
     "caught": "поймано",
@@ -282,6 +294,18 @@ def selftest() -> int:
             problems.append(f"dirty-таргет обязан давать отказ: {r5}")
         if target.read_text(encoding="utf-8") != "uncommitted agent edit\n":
             problems.append("dirty-таргет был изменён экзаменом")
+
+        # fail-closed: незакоммиченная инструментация — отказ до экзамена
+        checks_dir = root / "checks"
+        checks_dir.mkdir()
+        (checks_dir / "gate.py").write_text("x = 1\n", encoding="utf-8")
+        subprocess.run(["git", "add", "checks/gate.py"], cwd=str(root), check=True)
+        subprocess.run(["git", "commit", "-qm", "checks"], cwd=str(root), check=True)
+        if not instrumentation_clean(root):
+            problems.append("чистая инструментация обязана проходить")
+        (checks_dir / "gate.py").write_text("x = 2\n", encoding="utf-8")
+        if instrumentation_clean(root):
+            problems.append("грязная инструментация обязана давать отказ")
     if problems:
         for p in problems:
             print(f"  WRONG {p}")
@@ -301,6 +325,12 @@ def main(argv):
     args = parser.parse_args(argv)
     if args.selftest:
         return selftest()
+    if not instrumentation_clean(ROOT):
+        print("ЭКЗАМЕН КРАСНЫЙ: инструментация не закоммичена")
+        print("  (run.sh/PROTOCOL.md/AGENTS.md/checks/core/laws/tools).")
+        print("  Закоммитьте текущие правки и повторите: отчёт с грязного")
+        print("  дерева нечестен (прецедент 861ea: 8/8 при чужом дрейфе).")
+        return 1
     result = run_exam(ROOT)
     print()
     print(f"recall {result['caught']}/{result['total']} = {result['recall']:.2f}")

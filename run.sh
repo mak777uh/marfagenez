@@ -855,14 +855,24 @@ gate_report() {
   # шаг» даёт первый провал по порядку, как в последовательном диспетчере;
   # поздний код его не затирает.
   gate_logs
-  local n
+  local n lane_fail
   for n in test lean reach dispatcher verus build exp kg claims audit export agents lab; do
     [ -n "${GATE_RC[$n]:-}" ] || continue
     keep "${GATE_RC[$n]}" "$n"
     echo "    [секция $n: ${GATE_T[$n]}с]"
     cat "$GATE_LOG_DIR/$n.log"
     if [ "${GATE_RC[$n]}" -ne 0 ] && [ -z "${FIRST_FAIL_STEP:-}" ]; then
-      FIRST_FAIL_STEP=$(first_failed_step "$GATE_LOG_DIR/$n.trace")
+      # Секционные lane печатают явный «LANE{N}_FAIL <чекер>» — это имя
+      # честнее интерливинга xtrace параллельных сабшеллов, который однажды
+      # назвал exp_division_threshold при настоящем виновнике tree_contract
+      # (c1007/hosted). Явная строка из лога секции приоритетнее трейса.
+      lane_fail=$(grep -m1 -oE 'LANE[0-9]+_FAIL [A-Za-z0-9_.-]+' \
+          "$GATE_LOG_DIR/$n.log" 2>/dev/null || true)
+      if [ -n "$lane_fail" ]; then
+        FIRST_FAIL_STEP="$lane_fail"
+      else
+        FIRST_FAIL_STEP=$(first_failed_step "$GATE_LOG_DIR/$n.trace")
+      fi
     fi
   done
   rm -rf "$GATE_LOG_DIR"

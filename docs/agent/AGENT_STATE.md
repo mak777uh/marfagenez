@@ -993,3 +993,8 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 
 - B9 (экзамен recall гейта): checks/gate_recall_exam.py подкладывает 8 классов оплаченных дефектов (planted_defects.py — реестр SCENARIOS) и требует, чтобы назначенные чекеры краснели; поймано 6/8, два пробела (мутации формулировок, подмена контраста) задокументированы в docs/agent/GATE-RECALL.md с рекомендациями; lane run.sh recall по требованию (не в all), заглушка do_recall в dispatcher.py STUBS, PROTOCOL-строка; doc_numbers checks 73.
 - Состояние синхронизировано с текущим HEAD.
+
+## Цикл 861eb (30.11.2026)
+
+- Честность гейта: log_check (--no-test-count побеждает тёплый кеш; код-спаны не юниты тестов), живой дрейф 481->488 (CLAIMS/LAWS/UNREPRODUCIBLE), AUDIT-VERIFY «на ту дату», tree_contract регистрирует данные чека по имени (lean_axioms_baseline.json), gate_recall_exam fail-closed на грязной инструментации, run.sh FIRST_FAIL_STEP предпочитает LANE._FAIL. Затронуты checks/, run.sh, docs/.
+- Состояние синхронизировано с текущим HEAD.

@@ -65,6 +65,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -185,8 +186,14 @@ def test_counts_in(line: str) -> list[int]:
     `| `cargo test` |` produce nothing.
     """
     out = [int(m.group(1)) for m in TEST_RE.finditer(line)]
-    if TABLE_ROW_RE.match(line) and TEST_UNIT_RE.search(line):
-        for cell in line.strip().strip("|").split("|"):
+    # An inline code span is a name, not a claim: `preflight/build/test/lean`
+    # made TEST_UNIT_RE see a unit in a table of contents whose bare `12` cell
+    # was then read as a test count (PLAN-AUDIT-MERGE, the c1008 probe). The
+    # unit search runs on the row with its code spans removed; a real count
+    # outside a span is still a count.
+    unit_line = re.sub(r"`[^`]*`", " ", line)
+    if TABLE_ROW_RE.match(unit_line) and TEST_UNIT_RE.search(unit_line):
+        for cell in unit_line.strip().strip("|").split("|"):
             rest = TEST_UNIT_RE.sub(" ", cell)
             # The unit takes its colon with it, and a bare `Rust` qualifier is
             # allowed in front: `| Rust тестов: 210 |` is one claim.
@@ -228,6 +235,12 @@ def count_tests(core: Path, allow_run: bool = True) -> tuple[int, int, str]:
     hash; `how` says whether the number was measured now, reused, or refused.
     """
     key = source_hash(core)
+    # A skipped run must not be re-enabled by a cache another run left behind:
+    # c1008's preflight checked the test claims it was told to skip because a
+    # probe had warmed `core/target/log_check-test-count.json`. The flag says
+    # the claims are not verified this run; a warm cache is not consent.
+    if not allow_run:
+        return 0, 0, "skipped"
     cache = TEST_CACHE
     try:
         cached = json.loads(cache.read_text(encoding="utf-8"))
@@ -499,6 +512,12 @@ def selftest() -> int:
          [], False),
         ("fires: a real count after a section reference",
          "> **Правка (§1.11).** осталось 192 теста", [], True),
+        # The c1008 probe: a code span is a name, not a unit, and a bare
+        # index cell is not a test count.
+        ("silent: a code span is not a unit",
+         "| 12 | `preflight/build/test/lean` | ok |", [], False),
+        ("fires: a real count beside a code span",
+         "| Rust тестов | **192** | `cargo test` |", [], True),
     ]
     bad = 0
     for name, line, above, should_flag in cases:
@@ -570,7 +589,32 @@ def selftest() -> int:
             bad += 1
         print(f"  {'OK  ' if ok else 'FAIL'} {name}  (got={got}, want={want})")
 
-    total = len(cases) + 4 + len(journal) + len(coverage)
+    # `--no-test-count` must beat a warm cache: the c1008 preflight checked
+    # test claims it was told to skip because a probe had warmed the cache.
+    tmp = Path(tempfile.mkdtemp(prefix="log-check-"))
+    core = tmp / "core"
+    core.mkdir()
+    (core / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
+    (core / "src").mkdir()
+    (core / "src" / "lib.rs").write_text("", encoding="utf-8")
+    key = source_hash(core)
+    cache = tmp / "target" / "log_check-test-count.json"
+    cache.parent.mkdir(parents=True)
+    cache.write_text(
+        json.dumps({"source_hash": key, "passed": 488, "failed": 0}),
+        encoding="utf-8")
+    global TEST_CACHE
+    saved = TEST_CACHE
+    TEST_CACHE = cache
+    passed, failed, how = count_tests(core, allow_run=False)
+    TEST_CACHE = saved
+    cache_ok = (passed, failed, how) == (0, 0, "skipped")
+    if not cache_ok:
+        bad += 1
+    print(f"  {'OK  ' if cache_ok else 'FAIL'} skipped despite a warm cache  "
+          f"(got={(passed, failed, how)})")
+
+    total = len(cases) + 4 + len(journal) + len(coverage) + 1
     print(f"selftest: {total - bad}/{total}")
     return 1 if bad else 0
 
