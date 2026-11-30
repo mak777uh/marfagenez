@@ -12303,3 +12303,14 @@ missing.
 - **Числа:** 479 → 481 — счётчик деклараций тестов, не экспериментальная метрика. FFI tests on that run passed; full gate did not run.
 - **Ограничения:** исправляющий коммит ещё должен пройти hosted gate; A1/A2 Rust runtime tests не были подтверждены на предыдущем запуске, поскольку preflight остановил gate.
 - **Следующее действие:** повторить CI на новом exact HEAD; при любой новой ошибке разбирать по фактическому job log.
+
+
+### A4 hosted preflight correction — 2026-11-30
+
+- **Вопрос:** какие ошибки остались после первого исправления счётчиков и имени A3 check?
+- **Наблюдение:** hosted run `46369482797` выполнил установку toolchain, валидацию workflow, проверку FFI feature selection и serialized Lean FFI tests; затем `run.sh all` остановился на preflight.
+- **Причина:** doc_numbers нашёл ещё два текущих упоминания 479 вместо 481 — README.md и docs/BRIEF-for-models.md. protocol_checks нашёл новый вызываемый `checks/lean_tautology.py`, отсутствовавший в таблице PROTOCOL.md.
+- **Что сделано:** оба счётчика обновлены; строка Lean identity-alias detector добавлена в PROTOCOL.
+- **Числа:** Rust tree count 481; оба новых орган-теста были показаны как `ok` в serialized Lean FFI job.
+- **Ограничения:** полная локальная очередь run.sh не выполнялась после preflight; A3 injected second-gcc failure check пока не достигнут.
+- **Следующее действие:** rerun hosted gate на новом HEAD и разбирать следующие фактические ошибки.
