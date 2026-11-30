@@ -2444,3 +2444,28 @@
 {"from": "GAP16-41-0008", "to": "GAP16-41-0006", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
 {"from": "GAP16-41-0008", "to": "GAP16-41-0007", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
 {"from": "GAP16-41-0008", "to": "GAP17-09-0001", "type": "supports", "note": "zebrafish pigment patterns show autonomous Turing-like re-patterning through local cell-contact rules"}
+{"from": "GAP16-42-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "fossil and extant liverworts share a conserved local-activation/lateral-inhibition module for oil-body cell spacing"}
+{"from": "GAP16-42-0001", "to": "GAP16-41-0008", "type": "supports", "note": "fossil and extant liverworts share a conserved local-activation/lateral-inhibition module for oil-body cell spacing"}
+{"from": "GAP16-42-0001", "to": "GAP16-41-0007", "type": "supports", "note": "fossil and extant liverworts share a conserved local-activation/lateral-inhibition module for oil-body cell spacing"}
+{"from": "GAP16-42-0001", "to": "GAP16-33-0001", "type": "supports", "note": "fossil and extant liverworts share a conserved local-activation/lateral-inhibition module for oil-body cell spacing"}
+{"from": "GAP16-42-0001", "to": "GAP17-09-0001", "type": "supports", "note": "fossil and extant liverworts share a conserved local-activation/lateral-inhibition module for oil-body cell spacing"}
+{"from": "GAP16-42-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "engineered quorum-sensing lateral inhibition reproduces periodic order from homogeneous microbial colonies"}
+{"from": "GAP16-42-0002", "to": "GAP16-41-0008", "type": "supports", "note": "engineered quorum-sensing lateral inhibition reproduces periodic order from homogeneous microbial colonies"}
+{"from": "GAP16-42-0002", "to": "GAP16-42-0001", "type": "supports", "note": "engineered quorum-sensing lateral inhibition reproduces periodic order from homogeneous microbial colonies"}
+{"from": "GAP16-42-0002", "to": "GAP16-41-0007", "type": "supports", "note": "engineered quorum-sensing lateral inhibition reproduces periodic order from homogeneous microbial colonies"}
+{"from": "GAP16-42-0002", "to": "GAP17-09-0001", "type": "supports", "note": "engineered quorum-sensing lateral inhibition reproduces periodic order from homogeneous microbial colonies"}
+{"from": "GAP16-42-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Neuralized auto-inhibitory non-autonomous signaling locks Drosophila SOP/non-SOP fate asymmetry"}
+{"from": "GAP16-42-0003", "to": "GAP16-41-0007", "type": "supports", "note": "Neuralized auto-inhibitory non-autonomous signaling locks Drosophila SOP/non-SOP fate asymmetry"}
+{"from": "GAP16-42-0003", "to": "GAP17-11-0007", "type": "supports", "note": "Neuralized auto-inhibitory non-autonomous signaling locks Drosophila SOP/non-SOP fate asymmetry"}
+{"from": "GAP16-42-0003", "to": "GAP16-42-0001", "type": "supports", "note": "Neuralized auto-inhibitory non-autonomous signaling locks Drosophila SOP/non-SOP fate asymmetry"}
+{"from": "GAP16-42-0003", "to": "GAP16-40-0007", "type": "supports", "note": "Neuralized auto-inhibitory non-autonomous signaling locks Drosophila SOP/non-SOP fate asymmetry"}
+{"from": "GAP16-42-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "fin-to-limb diversity is spatial re-organization of a conserved Bmp-Sox9-Wnt Turing prepattern"}
+{"from": "GAP16-42-0004", "to": "GAP16-41-0008", "type": "supports", "note": "fin-to-limb diversity is spatial re-organization of a conserved Bmp-Sox9-Wnt Turing prepattern"}
+{"from": "GAP16-42-0004", "to": "GAP16-42-0005", "type": "supports", "note": "fin-to-limb diversity is spatial re-organization of a conserved Bmp-Sox9-Wnt Turing prepattern"}
+{"from": "GAP16-42-0004", "to": "GAP16-41-0004", "type": "supports", "note": "fin-to-limb diversity is spatial re-organization of a conserved Bmp-Sox9-Wnt Turing prepattern"}
+{"from": "GAP16-42-0004", "to": "GAP17-11-0004", "type": "supports", "note": "fin-to-limb diversity is spatial re-organization of a conserved Bmp-Sox9-Wnt Turing prepattern"}
+{"from": "GAP16-42-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
+{"from": "GAP16-42-0005", "to": "GAP16-41-0001", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
+{"from": "GAP16-42-0005", "to": "GAP16-42-0004", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
+{"from": "GAP16-42-0005", "to": "GAP16-41-0006", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
+{"from": "GAP16-42-0005", "to": "GAP17-11-0004", "type": "supports", "note": "nested Hox codes separate permissive limb territory from instructive Tbx5-activating positional cues"}
