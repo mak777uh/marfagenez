@@ -122,14 +122,14 @@
 - diff исключительно из обычных не-executable Lean blobs в laws/Medium / laws/Legacy, и наличие изменения source-файла проверяемого module;
 - прямые proof holes, user axioms, unsafe declarations и kernel bypass option в изменённых исходниках;
 - candidate overlay строится из base Git archive, затем накладываются только candidate Lean files;
-- Lean toolchain / Mathlib package Git revisions, Bubblewrap namespace isolation, no-network namespace и resource limits;
+- Lean toolchain / Mathlib package Git revisions, mandatory Bubblewrap user/IPC/PID/network/UTS namespaces, cleared inherited environment, no-network namespace и resource limits;
 - target type identity через example : (pinned statement) := @declaration; axioms транзитивного closure через Lean.collectAxioms.
 
 ### Статус и обязательные ограничения
 - Runner не registered, не вызывает Control Plane и не пишет validation/v1. mechanical_passed означает только успех prototype checks, не научное доказательство/приёмку.
 - Требуются внешние доверенные digests Lean binary tree, prebuilt .olean cache и sandbox image; сейчас runner знает Lean version и Git revisions пакетов, но этого недостаточно для trust root.
 - Нет строгой aggregate disk quota на candidate build dir. Это не red-team verified security sandbox.
-- Bubblewrap command, Lean helper и сам runner не были исполнены в этой среде. Добавленные unit tests не запускались; CI на work/** текущим workflow не инициируется. Никаких PASS/green claims.
+- Bubblewrap command требует явного user namespace и очищает environment до запуска Lean; семантика обязательных namespace сверена с man page Bubblewrap. Но Bubblewrap command, Lean helper и сам runner не были исполнены в этой среде. Добавленные unit tests не запускались; CI на work/** текущим workflow не инициируется. Никаких PASS/green claims.
 - На актуальном master не включались профили и не менялись workflow. P2 branch основана на P1 branch; original P1 branch не переписывалась.
 
 ### Команды проверки после получения ветки
