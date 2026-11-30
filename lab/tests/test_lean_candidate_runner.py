@@ -180,9 +180,9 @@ class TestSandboxCommand(unittest.TestCase):
             Path("/tmp/packages"),
             ["lake", "build"],
         )
-        self.assertIn("--unshare-user", argv)
-        self.assertIn("--unshare-net", argv)
-        self.assertIn("--clearenv", argv)
+        for required in ("--unshare-user", "--unshare-ipc", "--unshare-pid",
+                         "--unshare-net", "--unshare-uts", "--clearenv"):
+            self.assertIn(required, argv)
         self.assertIn("--cap-drop", argv)
         self.assertIn("ALL", argv)
         self.assertIn("HOME", argv)
