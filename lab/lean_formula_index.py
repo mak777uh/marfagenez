@@ -404,4 +404,75 @@ def apply_lean_export(index: dict[str, Any], export_doc: dict[str, Any], export_
         raise CFError("Lean export artifact must be lean-index-export/v1")
     if export_doc.get("base_commit") != index.get("base_commit"):
         raise CFError("Lean export base_commit differs from index")
-    if export_doc.get("index_sha
+    if export_doc.get("index_sha256") != sha256_bytes(canonical_json(index)):
+        raise CFError("Lean export is not bound to the exact static index")
+    toolchain = index.get("toolchain", {})
+    if export_doc.get("toolchain") != toolchain.get("lean"):
+        raise CFError("Lean export toolchain differs from pinned index")
+    if export_doc.get("lake_manifest_sha256") != toolchain.get("lake_manifest_sha256"):
+        raise CFError("Lean export Lake manifest differs from pinned index")
+    reports = export_doc.get("reports")
+    if not isinstance(reports, list):
+        raise CFError("Lean export reports must be an array")
+    by_name = {x.get("declaration"): x for x in reports if isinstance(x, dict)}
+    for declaration in index["declarations"]:
+        report = by_name.get(declaration["full_name"])
+        if not report:
+            continue
+        if report.get("lean_type_report_sha256") is not None:
+            digest = report["lean_type_report_sha256"]
+            if not isinstance(digest, str) or not SHA_RE.fullmatch(digest):
+                raise CFError(f"invalid Lean type report hash for {declaration['full_name']}")
+            # This is a hash of pretty-printed #check output, not a canonical
+            # kernel expression hash. Keep lean_statement_sha256 null.
+            declaration["lean_type_report_sha256"] = digest
+        if report.get("axioms") is not None:
+            if not isinstance(report["axioms"], list) or any(not isinstance(x, str) for x in report["axioms"]):
+                raise CFError(f"invalid axiom list for {declaration['full_name']}")
+            declaration["axioms"] = sorted(set(report["axioms"]))
+        declaration["axiom_report"] = report.get("axiom_report")
+        declaration["lean_type_report"] = report.get("lean_type_report")
+        declaration["semantic_status"] = "local_lean_metadata_untrusted"
+        declaration["build_verdict"] = export_doc.get("build_verdict", "not_run")
+    index["trust_status"] = "local_lean_metadata_untrusted"
+    index["lean_export"] = {
+        "sha256": sha256_bytes(export_raw),
+        "execution_status": export_doc.get("execution_status"),
+        "build_verdict": export_doc.get("build_verdict"),
+    }
+    index["limitations"].append("Optional Lean export was produced by ordinary local Lake/Lean execution and remains untrusted; it is not a validation/v1 result.")
+    return index
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--commit", default=None, help="full pinned commit; defaults to current HEAD")
+    parser.add_argument("--link-manifest", default="lab/lean-formula-links.json")
+    parser.add_argument("--lean-export", type=Path, default=None, help="optional matching lean-index-export/v1 artifact")
+    parser.add_argument("--output", default=None, help="immutable output path; defaults under lab/state/lean-index")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    try:
+        repo = args.repo.resolve()
+        commit = args.commit or str(run_git(repo, "rev-parse", "HEAD"))
+        index = build_index(repo, commit, args.link_manifest)
+        if args.lean_export is not None:
+            export_raw = args.lean_export.read_bytes()
+            export_doc = json.loads(export_raw)
+            index = apply_lean_export(index, export_doc, export_raw)
+        payload = canonical_json(index) + b"\n"
+        out = Path(args.output) if args.output else repo / "lab/state/lean-index" / f"index-{commit[:12]}.json"
+        if not out.is_absolute():
+            out = repo / out
+        print(json.dumps({"schema": index["schema"], "commit": commit, "files": len(index["source_files"]), "declarations": len(index["declarations"]), "formulas": len(index["formulas"]), "links": len(index["links"]), "unlinked_formula_ids": len(index["unlinked_formula_ids"]), "output": str(out), "sha256": sha256_bytes(payload), "trust_status": index["trust_status"]}, ensure_ascii=False, indent=2))
+        if not args.dry_run:
+            write_immutable(out, payload, repo)
+        return 0
+    except (CFError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"lean_formula_index: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
