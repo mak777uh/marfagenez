@@ -17,6 +17,11 @@ cp -a "$ROOT/core/." "$work/core/"
 # The gate has already built core/target; do not duplicate it into this probe.
 rm -rf "$work/core/target"
 cp "$ROOT/laws/Legacy/FFI.lean" "$work/laws/Legacy/FFI.lean"
+# Anchor the elan shim to the pinned toolchain: build.rs runs lean with CWD
+# ../laws/Legacy and elan resolves the toolchain from the nearest
+# lean-toolchain file. Without this copy the probe degrades to the stub path
+# on runners with no default toolchain (hosted CI installs elan with none).
+cp "$ROOT/laws/lean-toolchain" "$work/laws/lean-toolchain"
 
 cat > "$work/bin/gcc" <<'SH'
 #!/usr/bin/env bash
