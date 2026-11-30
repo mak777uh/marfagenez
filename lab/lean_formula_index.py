@@ -236,4 +236,84 @@ def parse_kg_nodes(raw: bytes) -> tuple[list[dict[str, Any]], str, list[dict[str
                 "provenance": item.get("provenance") if isinstance(item.get("provenance"), str) else None,
                 "references": data.get("references") if isinstance(data.get("references"), list) else [],
                 "dependencies": data.get("dependencies") if isinstance(data.get("dependencies"), list) else [],
-  
+                # Preserve gap-specific material without promoting it to a
+                # formal statement. This is useful to P6 triage only.
+                "gap_context": {
+                    key: data[key] for key in (
+                        "left", "right", "missing_relation", "required_test",
+                        "existing_evidence", "lit_ref",
+                    ) if key in data
+                } if item["kind"] == "gap" else {},
+                "source_node_sha256": sha256_bytes(canonical_json(item)),
+            }
+            graph_nodes.append(graph_node)
+        if item["kind"] == "formula":
+            math = item.get("math") if isinstance(item.get("math"), dict) else {}
+            exact_statement = math.get("statement") or data.get("formal_statement") or data.get("statement")
+            statement_source = (
+                "math.statement" if math.get("statement") else
+                "data.formal_statement" if data.get("formal_statement") else
+                "data.statement" if data.get("statement") else None
+            )
+            if not isinstance(exact_statement, str) or not exact_statement.strip():
+                exact_statement = None
+                statement_source = None
+            status_value = knowledge_status if isinstance(knowledge_status, str) else None
+            nodes.append({
+                "formula_id": item["id"],
+                "kind": "formula",
+                "label": label,
+                "statement": exact_statement.strip() if isinstance(exact_statement, str) else None,
+                "statement_source": statement_source,
+                "knowledge_status": status_value,
+                "epistemic": epistemic if isinstance(epistemic, str) else None,
+                "empirical_status": item.get("empirical_status") or data.get("empirical_status"),
+                "latex": math.get("latex") if isinstance(math.get("latex"), str) else None,
+                "math_structure": math.get("structure") if isinstance(math.get("structure"), (dict, list, str, int, float, bool)) or math.get("structure") is None else None,
+                "math_units": math.get("units") if isinstance(math.get("units"), dict) else {},
+                "math_checked": math.get("checked") if isinstance(math.get("checked"), dict) else None,
+                "math_symbols": math.get("symbols") if isinstance(math.get("symbols"), dict) else {},
+                "context": item.get("context") if isinstance(item.get("context"), dict) else {},
+                "evidence": item.get("evidence") if isinstance(item.get("evidence"), list) else [],
+                "provenance": item.get("provenance") if isinstance(item.get("provenance"), str) else None,
+                "relations": relations,
+                "source_node_sha256": sha256_bytes(canonical_json(item)),
+            })
+    return sorted(nodes, key=lambda x: x["formula_id"]), digest, sorted(graph_nodes, key=lambda x: x["id"])
+
+
+def read_mapping(raw: bytes, formula_ids: set[str], declaration_names: set[str]) -> tuple[list[dict[str, Any]], str]:
+    digest = sha256_bytes(raw)
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise CFError(f"invalid link manifest: {exc}") from exc
+    if not isinstance(doc, dict) or doc.get("schema") != "lean-formula-links/v1" or not isinstance(doc.get("links"), list):
+        raise CFError("link manifest must be lean-formula-links/v1 with links array")
+    links: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    allowed_relations = {"formalizes", "proves_under_assumptions", "implements"}
+    for i, link in enumerate(doc["links"]):
+        if not isinstance(link, dict):
+            raise CFError(f"link manifest links[{i}] must be an object")
+        formula_id = clean_text(link.get("formula_id"), f"links[{i}].formula_id")
+        declaration = clean_text(link.get("declaration"), f"links[{i}].declaration")
+        relation = clean_text(link.get("relation"), f"links[{i}].relation")
+        if formula_id not in formula_ids:
+            raise CFError(f"link references formula absent from pinned KG: {formula_id}")
+        if declaration not in declaration_names:
+            raise CFError(f"link references Lean declaration absent from pinned source: {declaration}")
+        if relation not in allowed_relations:
+            raise CFError(f"unsupported semantic relation {relation!r}; never use same_as")
+        key = (formula_id, declaration)
+        if key in seen:
+            raise CFError(f"duplicate formula/declaration link: {key}")
+        seen.add(key)
+        assumptions = link.get("assumptions", [])
+        if not isinstance(assumptions, list) or any(not isinstance(x, str) or not x.strip() for x in assumptions):
+            raise CFError(f"links[{i}].assumptions must be a list of non-empty strings")
+        review_status = link.get("review_status", "unreviewed")
+        if not isinstance(review_status, str) or review_status not in {"unreviewed", "steward_reviewed", "main_accepted"}:
+            raise CFError(f"links[{i}].review_status is invalid")
+        review_note = link.get("review_note", "")
+        if not isinstance(review_note, str):
