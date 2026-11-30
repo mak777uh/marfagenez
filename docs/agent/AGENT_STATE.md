@@ -956,3 +956,6 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 ### 861dr (30.11.2026)
 - Состояние синхронизировано с текущим HEAD: цикл 861dq (B1) добавил исторический баннер в laws/README.md (паспорта моделей docs/models/); AGENT_STATE дописан fix-forward 861dr после красного agents в гейте c998. Затронуты docs/models/, tools/gen_status.py, docs/STATUS.md, GOAL.md, docs/VISION.md, docs/WHERE-WE-ARE.md, laws/README.md.
 
+### 861ds (30.11.2026)
+- Состояние синхронизировано с текущим HEAD: цикл 861ds (B2) добавил checks/lean_quote.py и строку в preflight run.sh (lean_refs + lean_quote, счётчик обновлён); backfill model_id/lean_quote в kg/claims.jsonl; kg/nodes.jsonl пересобран. Затронуты checks/, run.sh, kg/.
+
