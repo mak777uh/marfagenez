@@ -3429,3 +3429,43 @@
 {"from": "GAP16-66-0008", "to": "GAP16-38-0006", "type": "supports", "note": "insulin/IGF and growth-factor signaling converge on PI3K-AKT-mTOR/RAS"}
 {"from": "GAP16-66-0008", "to": "GAP16-59-0006", "type": "supports", "note": "MAPK phosphorylation codes are reused across stress and oncogenic contexts"}
 {"from": "GAP16-66-0008", "to": "GAP16-62-0001", "type": "supports", "note": "membrane nanocluster heterogeneity parallels organelle-state information coding"}
+{"from": "GAP16-67-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ordered rRNA modification timing is an information code for ribosome assembly"}
+{"from": "GAP16-67-0001", "to": "GAP16-58-0003", "type": "supports", "note": "RQC on collided ribosomes is downstream of the same ribosome-assembly information pipeline"}
+{"from": "GAP16-67-0001", "to": "GAP16-64-0003", "type": "supports", "note": "hTR H/ACA snoRNP maturation parallels rRNA modification timing"}
+{"from": "GAP16-67-0001", "to": "GAP16-67-0008", "type": "supports", "note": "H/ACA and C/D snoRNP timing is complemented by H/ACA protomer coordination"}
+{"from": "GAP16-67-0001", "to": "GAP16-67-0003", "type": "supports", "note": "exosome adaptor fidelity is coordinated with modification and processing timing"}
+{"from": "GAP16-67-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "NPM1 phosphorylation is a PTM switch for nucleolar LLPS information"}
+{"from": "GAP16-67-0002", "to": "GAP16-67-0001", "type": "supports", "note": "NPM1 release couples modification timing to nucleolar stress output"}
+{"from": "GAP16-67-0002", "to": "GAP16-22-0002", "type": "supports", "note": "NPM1/ARF-p53 links nucleolar stress to cell-cycle and senescence signaling"}
+{"from": "GAP16-67-0002", "to": "GAP16-37-0001", "type": "supports", "note": "nucleophosmin chaperone and phase-separation logic parallels mitochondrial PQC tiers"}
+{"from": "GAP16-67-0002", "to": "GAP16-67-0006", "type": "supports", "note": "NPM1-p53 is an upstream nucleolar stress arm of IRBC senescence"}
+{"from": "GAP16-67-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "adaptor AIM codes recruit the exosome for selective pre-rRNA processing"}
+{"from": "GAP16-67-0003", "to": "GAP16-52-0005", "type": "supports", "note": "RNA export through the NPC is cargo-class-specific like exosome adaptor targeting"}
+{"from": "GAP16-67-0003", "to": "GAP16-67-0004", "type": "supports", "note": "exosome trimming and the 40S checkpoint both proofread ribosome assembly"}
+{"from": "GAP16-67-0003", "to": "GAP16-67-0007", "type": "supports", "note": "D-site cleavage by NOB1 is a downstream cytoplasmic quality step after nuclear exosome processing"}
+{"from": "GAP16-67-0003", "to": "GAP16-64-0003", "type": "supports", "note": "RNA surveillance and export logic parallels telomerase RNA maturation gates"}
+{"from": "GAP16-67-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "decoding-center maturation checkpoint gates 40S export and translation competence"}
+{"from": "GAP16-67-0004", "to": "GAP16-67-0007", "type": "supports", "note": "NOB1 is the cytoplasmic checkpoint counterpart to nucleoplasmic Rrp12 surveillance"}
+{"from": "GAP16-67-0004", "to": "GAP16-67-0003", "type": "supports", "note": "DNTTIP2/exosome nuclear processing feeds the same pre-ribosome maturation pipeline"}
+{"from": "GAP16-67-0004", "to": "GAP16-58-0003", "type": "supports", "note": "premature Rio1 recruitment is a surveillance response akin to RQC on stalled ribosomes"}
+{"from": "GAP16-67-0004", "to": "GAP16-51-0001", "type": "supports", "note": "condensate and material-state logic parallels phase-separated quality control"}
+{"from": "GAP16-67-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "miRNA-snoRNA regulation rewrites the rRNA modification code"}
+{"from": "GAP16-67-0005", "to": "GAP16-67-0001", "type": "supports", "note": "miR-662 acts on the same C/D snoRNA-rRNA methylation timing landscape"}
+{"from": "GAP16-67-0005", "to": "GAP16-67-0008", "type": "supports", "note": "C/D and H/ACA snoRNA families are parallel modification writers"}
+{"from": "GAP16-67-0005", "to": "GAP16-38-0003", "type": "supports", "note": "nutrient and energy signaling converge on ribosome biogenesis and translation"}
+{"from": "GAP16-67-0005", "to": "GAP16-67-0006", "type": "supports", "note": "miRNA rewiring of ribosome composition can feed stress and disease programs"}
+{"from": "GAP16-67-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "IRBC converts biosynthetic failure into a p53 senescence code"}
+{"from": "GAP16-67-0006", "to": "GAP16-22-0002", "type": "supports", "note": "p53 dynamics determine cell fate like IRBC arrest and senescence"}
+{"from": "GAP16-67-0006", "to": "GAP16-37-0001", "type": "supports", "note": "ribosome biogenesis stress joins mitochondrial PQC tiers in proteostasis defense"}
+{"from": "GAP16-67-0006", "to": "GAP16-67-0002", "type": "supports", "note": "NPM1 nucleolar stress is an upstream arm of p53 activation"}
+{"from": "GAP16-67-0006", "to": "GAP16-54-0002", "type": "supports", "note": "nucleus integrates mechanical, oxidative and biosynthetic stress like nucleolar RiBi stress"}
+{"from": "GAP16-67-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "D-site cleavage licenses translation as a quality-control checkpoint"}
+{"from": "GAP16-67-0007", "to": "GAP16-67-0004", "type": "supports", "note": "NOB1 is the cytoplasmic counterpart of the nucleoplasmic decoding-center checkpoint"}
+{"from": "GAP16-67-0007", "to": "GAP16-58-0003", "type": "supports", "note": "RQC and NOB1 checkpoint both prevent immature or defective ribosome use"}
+{"from": "GAP16-67-0007", "to": "GAP16-52-0005", "type": "supports", "note": "pre-40S export through the NPC precedes cytoplasmic NOB1 maturation"}
+{"from": "GAP16-67-0007", "to": "GAP16-38-0003", "type": "supports", "note": "translation initiation capacity couples to nutrient and energy signaling"}
+{"from": "GAP16-67-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "H/ACA snoRNP protomer asymmetry is a molecular logic for pseudouridylation"}
+{"from": "GAP16-67-0008", "to": "GAP16-64-0003", "type": "supports", "note": "hTR H/ACA domain is a non-rRNA substrate of the same snoRNP machine"}
+{"from": "GAP16-67-0008", "to": "GAP16-67-0001", "type": "supports", "note": "H/ACA pseudouridylation timing is part of the rRNA modification code"}
+{"from": "GAP16-67-0008", "to": "GAP16-67-0003", "type": "supports", "note": "DNTTIP2/exosome and H/ACA snoRNP are parallel processing and surveillance arms"}
+{"from": "GAP16-67-0008", "to": "GAP16-67-0005", "type": "supports", "note": "small-RNA regulators also tune snoRNP substrate and output"}
