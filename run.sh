@@ -632,6 +632,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check guard_self_test python3 checks/guard_self_test.py
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
   preflight_check ci_workflow python3 checks/ci_workflow.py
+  preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
+  preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
+  preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
+  preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
