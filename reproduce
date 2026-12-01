@@ -1,0 +1,24 @@
+#!/bin/bash
+# reproduce — одна команда: тест коллизии + тест автонумерации на чистой копии.
+# Фикстуры создаются в /tmp, живое дерево и мост не трогаются.
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+TESTS="$HERE/tools/tests"
+[ -d "$TESTS" ] || TESTS="$HERE/../tools/tests"
+
+fail=0
+echo "== reproduce CODE-2026-0001 =="
+echo "-- syntax: bash -n"
+bash -n "$HERE/lab/workcells/coder/outbox/CODE-2026-0001/watcher.sh" && echo "watcher.sh bash -n OK" || { echo "watcher.sh bash -n FAIL"; fail=1; }
+bash -n "$HERE/tools/bridge_put.sh" && echo "bridge_put.sh bash -n OK" || { echo "bridge_put.sh bash -n FAIL"; fail=1; }
+bash -n "$HERE/tools/bridge_seq.sh" && echo "bridge_seq.sh bash -n OK" || { echo "bridge_seq.sh bash -n FAIL"; fail=1; }
+
+echo "-- test 1/2: collision + no-regression + lane order"
+bash "$TESTS/test_watcher_collision.sh" || fail=1
+
+echo "-- test 2/2: auto-numbering"
+bash "$TESTS/test_bridge_seq.sh" || fail=1
+
+echo
+if [ "$fail" -eq 0 ]; then echo "REPRODUCE: ALL OK"; else echo "REPRODUCE: FAILURES"; fi
+exit "$fail"
