@@ -1,0 +1,37 @@
+{
+  "schema": "review/v1",
+  "id": "REV-EXAMPLE-0001",
+  "submission_id": "SUB-EXAMPLE-0001",
+  "validation_id": "VAL-EXAMPLE-0001",
+  "bundle_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "author_id": "fast-01",
+  "reviewer_id": "main",
+  "reviewer_role": "main/steward",
+  "independence": {
+    "basis": "reviewer без собственного attempt по этому task: у задачи нет попыток агента-ревьюера; материал ревьюер получил только из immutable bundle (submissions.bundle_sha256), а не из рабочего каталога автора",
+    "verified_by": "service/reviewer_id-vs-submission-author",
+    "shared_attempt_with_author": false
+  },
+  "reviewed_object_sha": "6a9fa461",
+  "statement_review": {
+    "checked": true,
+    "summary": "Формулировка и вывод совпадают с проверенной версией; чисел в тексте не больше, чем в артефакте.",
+    "findings": []
+  },
+  "axiom_list": [],
+  "counterexamples_tried": [
+    "подмена квантора в формулировке (steps → cheat: кандидат с ослабленной гипотезой должен краснеть)",
+    "граничный случай при нулевой нагрузке"
+  ],
+  "commands": [
+    { "cmd": "python3 -m unittest discover -s lab/tests -t .", "rc": 0, "evidence": "Ran 131 tests" },
+    { "cmd": "python3 tools/policy_check.py", "rc": 0, "evidence": "POLICY_OK" }
+  ],
+  "checks_covered": ["trusted_gate", "cross_links"],
+  "method": "побайтовое воспроизведение артефактов + независимый прогон гейта на reviewed_object_sha",
+  "verdict": "accepted",
+  "trust_level": "reproduced",
+  "reason": "Артефакты воспроизводятся, формулировка не сильнее данных.",
+  "reviewed_at": "2026-11-28T00:02:00Z",
+  "created_at": "2026-11-28T00:02:05Z"
+}

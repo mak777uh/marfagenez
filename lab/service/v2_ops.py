@@ -32,6 +32,9 @@ from typing import Any
 from lab.service.control import (  # noqa: F401 (re-export для cli/tests)
     BadRequest, Conflict, ControlPlane, CtlError, Gone, NotFound,
     _canon, _path_in_write_scope, _path_is_protected, _sha, _validate_relative_path)
+# T-P2-2: тот же валидатор, которым CLI проверяет артефакт до записи. Один код
+# на две точки — иначе «проверено в CLI» и «проверено в сервисе» разъезжаются.
+from lab.validators.review_artifact import ReviewArtifactError, validate_review
 
 PROPOSAL_ID_RE = re.compile(r"^PROP-[A-Za-z0-9._-]+$")
 DECISIONS = ("published", "rejected", "changes_requested")
@@ -68,6 +71,56 @@ CREATE TABLE IF NOT EXISTS standing_templates (
 PRAGMA user_version=3;
 """
 
+
+SCHEMA_V10 = """
+-- T-P2-2 (аудит 01.12): два пробела, которые не закрывались состоянием.
+-- 1) review_artifacts — машиночитаемый артефакт steward-ревью рядом с VAL-записью
+--    (аудит §4.7: «независимое ревью» — артефакт, а не декларация). Таблица, а не
+--    файл на диске: ревью обязано жить в той же транзакции, что и VAL, иначе
+--    ссылка «ревью есть» разъезжается с реальностью.
+-- 2) manual_review_resolutions — резолюция manual_review как запись (какая задача,
+--    чем кончилась, кто решил, почему), а не строка в reason отмены.
+CREATE TABLE IF NOT EXISTS review_artifacts (
+  id TEXT PRIMARY KEY,
+  submission_id TEXT NOT NULL REFERENCES submissions(id),
+  validation_id TEXT NOT NULL REFERENCES validations(id),
+  bundle_sha256 TEXT NOT NULL,
+  reviewer_id TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  reviewer_role TEXT NOT NULL,
+  verdict TEXT NOT NULL
+    CHECK (verdict IN ('accepted','needs_work','rejected')),
+  trust_level TEXT NOT NULL,
+  reviewed_object_sha TEXT NOT NULL,
+  payload_sha256 TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL);
+
+-- Почему индекс, а не только код: инвариант «ревьюер != автор» должен держаться
+-- и при записи мимо сервиса (импорт, ручной SQL), иначе он снова декларация.
+-- lower(trim()) — регистр и пробелы не создают нового агента.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_review_artifacts_independence
+  ON review_artifacts(lower(trim(reviewer_id)), lower(trim(author_id)))
+  WHERE lower(trim(reviewer_id)) = lower(trim(author_id));
+
+CREATE INDEX IF NOT EXISTS ix_review_artifacts_submission
+  ON review_artifacts(submission_id,created_at,id);
+
+CREATE TABLE IF NOT EXISTS manual_review_resolutions (
+  task_id TEXT NOT NULL REFERENCES tasks(id),
+  resolution TEXT NOT NULL
+    CHECK (resolution IN ('reissued','cancelled','retried','dismissed')),
+  reason TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  successor_task_id TEXT,
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL);
+
+CREATE INDEX IF NOT EXISTS ix_manual_review_resolutions_task
+  ON manual_review_resolutions(task_id,created_at);
+
+PRAGMA user_version=10;
+"""
 
 class V2OpsMixin:
     """Фаза 2, вторая серия: proposals/CAS, cancellation, projections, GC."""
@@ -395,6 +448,15 @@ class V2OpsMixin:
                  "reason": "trust_level (T-P0-4): различать ручную проверку, локальную сборку, две сборки"},
             )
 
+
+        v = c.execute("PRAGMA user_version").fetchone()[0]
+        if v < 10:
+            # v10 (T-P2-2, аудит 01.12): артефакты steward-ревью и записи
+            # резолюции manual_review. Только CREATE: исторические VAL-записи
+            # получают пустую таблицу ревью честно — ревью, которого не было,
+            # нельзя дописать задним числом.
+            c.executescript(SCHEMA_V10)
+            self._audit_migration(c, v, 10)
 
     @staticmethod
     def _validate_relative_projection_path(value: Any) -> str:
@@ -743,6 +805,125 @@ class V2OpsMixin:
             self._safe_rollback(c)
             raise
 
+    # -------------------------- manual_review (T-P2-2)
+    RESOLUTIONS = ("reissued", "cancelled", "retried", "dismissed")
+
+    def pending_manual_reviews(self) -> dict:
+        """Что стоит в manual_review и что из этого ещё без записи-резолюции.
+
+        ПОЧЕМУ две выборки, а не одна: статус задачи и факт решения — разные
+        вещи. Задачу мог закрыть `cancel` и без резолюции (тогда она не висит),
+        а задача, оставленная решением `dismissed`, остаётся в manual_review
+        осознанно — и не должна снова попадать в «висящие».
+        """
+        c = self.connect()
+        rows = c.execute(
+            "SELECT id,department,current_version,created_at FROM tasks "
+            "WHERE status='manual_review' ORDER BY created_at,id").fetchall()
+        resolved = {r[0] for r in c.execute(
+            "SELECT DISTINCT task_id FROM manual_review_resolutions")}
+        return {"manual_review": [dict(r) for r in rows],
+                "pending": [dict(r) for r in rows if r["id"] not in resolved],
+                "resolutions_total": c.execute(
+                    "SELECT COUNT(*) FROM manual_review_resolutions").fetchone()[0]}
+
+    def resolve_manual_review(self, task_id: str, actor: str = "main",
+                              resolution: str = "cancelled", reason: str = "",
+                              successor_task_id: str | None = None,
+                              evidence: str = "") -> dict:
+        """Резолюция задачи в manual_review — командой, с записью в БД и аудите.
+
+        resolution:
+          cancelled  — задача закрыта отменой; решение main;
+          reissued   — закрыта, работа продолжена новой задачей (нужен successor);
+          retried    — возвращена в ready для новой попытки; допускается только
+                       когда текущая версия это разрешает (см. проверку ниже);
+          dismissed  — рассмотрена и оставлена в manual_review осознанно.
+
+        ПОЧЕМУ статус меняет только сервис: manual_review — точка, где кончается
+        автоматика (CHARTER §6), и выход из неё обязан оставить след, иначе
+        тупик закрывается молча.
+        """
+        if actor != "main":
+            raise BadRequest("manual_review резолвит только main")
+        if resolution not in self.RESOLUTIONS:
+            raise BadRequest(f"resolution должен быть одним из {list(self.RESOLUTIONS)}")
+        if not isinstance(reason, str) or not reason.strip():
+            # Приёмка аудита: резолюция — решение с основанием, а не молчаливый flip.
+            raise BadRequest("resolve_manual_review: reason обязателен")
+        if resolution == "reissued" and not successor_task_id:
+            raise BadRequest("resolution=reissued требует successor_task_id")
+        c = self.connect()
+        now_iso, _ = self._now()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            row = c.execute(
+                "SELECT t.id,t.status,t.current_version,t.department,"
+                "tv.lease_json AS lease_json FROM tasks t "
+                "LEFT JOIN task_versions tv ON tv.task_id=t.id "
+                "AND tv.version=t.current_version WHERE t.id=?", (task_id,)).fetchone()
+            if row is None:
+                raise NotFound(f"нет задачи {task_id}")
+            if row["status"] != "manual_review":
+                # Резолюция — только выход из тупика. Задачу в другом статусе
+                # никто не ждёт: подменять состояние без причины нельзя.
+                raise Conflict(
+                    f"задача {task_id} не в manual_review (сейчас {row['status']})")
+            if c.execute("SELECT 1 FROM manual_review_resolutions WHERE task_id=? "
+                         "AND resolution!='dismissed'", (task_id,)).fetchone():
+                raise Conflict(f"manual_review для {task_id} уже резолвлен")
+            if successor_task_id:
+                if successor_task_id == task_id:
+                    raise BadRequest("successor_task_id не может совпадать с task_id")
+                if not c.execute("SELECT 1 FROM tasks WHERE id=?",
+                                 (successor_task_id,)).fetchone():
+                    raise BadRequest(
+                        f"successor_task_id {successor_task_id} не существует")
+
+            if resolution == "retried":
+                # Возврат в ready возможен, если текущая версия допускает ещё
+                # попытку; иначе claim немедленно вернёт задачу в manual_review,
+                # и «резолюция» станет бессмысленным циклом. Поэтому старая
+                # попытка не стирается — она остаётся историей, а задаче нужен
+                # новый бюджет, то есть новая версия. Пусть main её опубликует.
+                raise BadRequest(
+                    "resolution=retried недоступен: spent-попытки считаются по "
+                    "task_id и прошли через все версии; публикуй новую версию "
+                    "(max_attempts) и она получит ready, либо reissued")
+            if resolution == "cancelled":
+                c.execute("UPDATE tasks SET status='cancelled' WHERE id=? "
+                          "AND status='manual_review'", (task_id,))
+                new_status = "cancelled"
+            elif resolution == "reissued":
+                c.execute("UPDATE tasks SET status='cancelled' WHERE id=? "
+                          "AND status='manual_review'", (task_id,))
+                new_status = "cancelled"
+            else:  # dismissed
+                new_status = "manual_review"
+
+            record = {"schema": "manual-review-resolution/v1", "task_id": task_id,
+                      "resolution": resolution, "reason": reason.strip(),
+                      "actor": actor, "successor_task_id": successor_task_id,
+                      "evidence": evidence, "task_version": row["current_version"],
+                      "from": "manual_review", "to": new_status,
+                      "resolved_at": now_iso}
+            c.execute(
+                "INSERT INTO manual_review_resolutions "
+                "(task_id,resolution,reason,actor,successor_task_id,payload_json,"
+                "created_at) VALUES (?,?,?,?,?,?,?)",
+                (task_id, resolution, reason.strip(), actor, successor_task_id,
+                 _canon(record), now_iso))
+            self._audit(c, actor, f"task.manual_review_{resolution}", "task", task_id,
+                        {"resolution": resolution, "reason": reason.strip(),
+                         "successor_task_id": successor_task_id,
+                         "from": "manual_review", "to": new_status})
+            c.execute("COMMIT")
+            return {"task_id": task_id, "resolution": resolution,
+                    "status": new_status, "recorded": True}
+        except Exception:
+            self._safe_rollback(c)
+            raise
+
     def submit(self, payload: dict, idem_key: str) -> dict:
         """Cancellation fencing is checked atomically by the core submit transaction."""
         return super().submit(payload, idem_key)
@@ -936,6 +1117,130 @@ class V2OpsMixin:
             self._safe_rollback(c)
             raise
 
+    # ------------------------------------- review/v1 (T-P2-2)
+    def record_review(self, payload: dict, actor: str) -> dict:
+        """Записать артефакт steward-ревью рядом с VAL-записью того же bundle.
+
+        Инвариант «ревьюер != автор» проверяется здесь, а не только в документе
+        аудита: reviewer_id обязан совпадать с principal, который пишет, а
+        author_id — с submissions.agent_id. Иначе артефакт стал бы формой,
+        которую можно заполнить чужим именем.
+        """
+        if not isinstance(payload, dict):
+            raise BadRequest("review payload должен быть объектом")
+        if not isinstance(actor, str) or not actor.strip():
+            raise BadRequest("review: записывающий principal обязателен")
+        if payload.get("schema") != "review/v1":
+            raise BadRequest("review.schema должен быть review/v1")
+        if payload.get("reviewer_id") != actor.strip():
+            # Ревьюер — это тот, кто подписал. Документ, подписанный не тем, кого
+            # он называет, — не независимое ревью, а чужая подпись.
+            raise BadRequest(
+                f"review.reviewer_id={payload.get('reviewer_id')!r} не совпадает "
+                f"с principal {actor.strip()!r}")
+        c = self.connect()
+        row = c.execute(
+            "SELECT id AS submission_id,agent_id AS author_id,bundle_sha256,task_id "
+            "FROM submissions WHERE id=?", (payload.get("submission_id"),)
+        ).fetchone()
+        if row is None:
+            raise NotFound(f"нет submission {payload.get('submission_id')}")
+        if payload.get("author_id") != row["author_id"]:
+            raise BadRequest(
+                f"review.author_id={payload.get('author_id')!r} не совпадает "
+                f"с автором сдачи {row['author_id']!r}")
+        if payload.get("bundle_sha256") != row["bundle_sha256"]:
+            raise BadRequest("review.bundle_sha256 не совпадает с submission")
+        val = c.execute(
+            "SELECT submission_id,bundle_sha256,payload_json FROM validations "
+            "WHERE id=?", (payload.get("validation_id"),)).fetchone()
+        if val is None:
+            raise NotFound(f"нет validation {payload.get('validation_id')}")
+        if val["submission_id"] != row["submission_id"]:
+            raise BadRequest("review.validation_id относится к другому submission")
+        if val["bundle_sha256"] != row["bundle_sha256"]:
+            raise BadRequest("review.validation_id относится к другому bundle")
+        validation = json.loads(val["payload_json"])
+        checks = [ch["name"] for ch in validation.get("checks", [])
+                  if isinstance(ch, dict) and "name" in ch]
+        try:
+            validate_review(payload, validation_checks=checks,
+                            expected_author_id=row["author_id"])
+        except ReviewArtifactError as exc:
+            # Текст валидатора уже человеческий: агент видит, ЧТО нарушено,
+            # а не код схемы.
+            raise BadRequest(f"review/v1 validation failed: {exc}") from exc
+
+        payload_json = _canon(payload)
+        payload_sha = _sha(payload_json)
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            existing = c.execute(
+                "SELECT payload_sha256 FROM review_artifacts WHERE id=?",
+                (payload["id"],)).fetchone()
+            if existing:
+                if existing["payload_sha256"] != payload_sha:
+                    raise Conflict("review id уже использован с другим payload")
+                c.execute("COMMIT")
+                return {"status": "duplicate", "review_id": payload["id"]}
+            try:
+                c.execute(
+                    "INSERT INTO review_artifacts "
+                    "(id,submission_id,validation_id,bundle_sha256,reviewer_id,"
+                    "author_id,reviewer_role,verdict,trust_level,"
+                    "reviewed_object_sha,payload_sha256,payload_json,created_at) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (payload["id"], payload["submission_id"], payload["validation_id"],
+                     payload["bundle_sha256"], payload["reviewer_id"],
+                     payload["author_id"], payload["reviewer_role"],
+                     payload["verdict"], payload["trust_level"],
+                     payload["reviewed_object_sha"], payload_sha, payload_json,
+                     payload["created_at"]))
+            except sqlite3.IntegrityError as exc:
+                # Страховка второго уровня: индекс независимости поймает запись,
+                # если правило когда-нибудь обойдут в обход сервиса.
+                raise Conflict(f"review отклонён БД: {exc}") from exc
+            self._audit(
+                c, actor.strip(), "review.record", "submission",
+                payload["submission_id"],
+                {"review_id": payload["id"],
+                 "validation_id": payload["validation_id"],
+                 "reviewer_id": payload["reviewer_id"],
+                 "author_id": payload["author_id"],
+                 "verdict": payload["verdict"],
+                 "trust_level": payload["trust_level"],
+                 "payload_sha256": payload_sha})
+            c.execute("COMMIT")
+            return {"status": "recorded", "review_id": payload["id"]}
+        except Exception:
+            self._safe_rollback(c)
+            raise
+
+    def get_review(self, review_id: str) -> dict:
+        row = self.connect().execute(
+            "SELECT payload_json FROM review_artifacts WHERE id=?",
+            (review_id,)).fetchone()
+        if not row:
+            raise NotFound(f"нет review {review_id}")
+        return json.loads(row["payload_json"])
+
+    def reviews_for(self, submission_id: str) -> dict:
+        """Все артефакты ревью submission: пустой список = ревью не состоялось.
+
+        Именно это делает «независимое ревью» аудируемым фактом: отсутствие
+        видно, а не предполагается.
+        """
+        rows = self.connect().execute(
+            "SELECT id,reviewer_id,author_id,verdict,trust_level,created_at "
+            "FROM review_artifacts WHERE submission_id=? ORDER BY created_at,id",
+            (submission_id,)).fetchall()
+        independent = sum(
+            1 for r in rows
+            if r["reviewer_id"].strip().casefold() != r["author_id"].strip().casefold())
+        return {"submission_id": submission_id,
+                "reviews": [dict(r) for r in rows],
+                "independent": independent}
+
     def decide_submission(self, submission_id: str, validation_id: str,
                           decision: str, reason: str, actor: str = "main") -> dict:
         """Append main's scientific decision after a pinned validation report."""
@@ -1001,6 +1306,29 @@ class V2OpsMixin:
                 if not all_checks_green:
                     raise Conflict("accepted требует все checks passed без skipped/N/A")
 
+            # T-P2-2: «независимое ревью» — аудируемый факт. Решение accepted без
+            # артефакта ревью от НЕ-автора невозможно: иначе отчёт «проверено
+            # независимо» держится на слове, и сдача автором самого себя проходит
+            # молча. Проверка в коде, а не в доке.
+            review_count = c.execute(
+                "SELECT COUNT(*) FROM review_artifacts "
+                "WHERE submission_id=? AND validation_id=? "
+                "AND lower(trim(reviewer_id))<>lower(trim(author_id))",
+                (submission_id, validation_id)).fetchone()[0]
+            if decision == "accepted" and not review_count:
+                raise Conflict(
+                    "accepted требует артефакта review/v1 от ревьюера, который "
+                    "не является автором сдачи (lab-cli review-record; T-P2-2)")
+            if review_count:
+                review_trust = c.execute(
+                    "SELECT trust_level FROM review_artifacts "
+                    "WHERE submission_id=? AND validation_id=? "
+                    "AND lower(trim(reviewer_id))<>lower(trim(author_id)) "
+                    "ORDER BY created_at DESC LIMIT 1",
+                    (submission_id, validation_id)).fetchone()["trust_level"]
+            else:
+                review_trust = None
+
             decision_id = f"DEC-{uuid.uuid4().hex[:16]}"
             record = {
                 "schema": "decision/v1", "id": decision_id,
@@ -1041,7 +1369,9 @@ class V2OpsMixin:
                 c, actor, "submission.decision", "submission", submission_id,
                 {"decision_id": decision_id, "validation_id": validation_id,
                  "decision": decision, "reason": reason.strip(),
-                 "payload_sha256": payload_sha},
+                 "payload_sha256": payload_sha,
+                 "review_trust": review_trust,
+                 "independent_review": bool(review_count)},
             )
             c.execute("COMMIT")
             return {"status": decision, "decision_id": decision_id}

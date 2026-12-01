@@ -28,6 +28,35 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--db", default=os.environ.get("LAB_DB", "lab/state/control.db"))
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    # ---- T-P2-2: steward-ревью и резолюция manual_review
+    rr = sub.add_parser("review-record",
+                        help="записать артефакт review/v1 рядом с VAL-записью")
+    rr.add_argument("file")
+    rr.add_argument("--reviewer", required=True,
+                    help="agent_id ревьюера; обязан совпадать с reviewer_id в файле")
+    rr.add_argument("--dry-run", action="store_true",
+                    help="только проверить артефакт валидатором, не записывая")
+
+    rg = sub.add_parser("review-get", help="артефакт review/v1 целиком")
+    rg.add_argument("--id", required=True)
+
+    rf = sub.add_parser("reviews-for", help="какие артефакты ревью есть у submission")
+    rf.add_argument("--submission", required=True)
+
+    mr = sub.add_parser("manual-review-status", help="что стоит в manual_review")
+    mr.add_argument("--json", action="store_true")
+
+    rm = sub.add_parser("resolve-manual-review",
+                        help="резолвировать задачу в manual_review (только main)")
+    rm.add_argument("--task", required=True)
+    rm.add_argument("--resolution", required=True,
+                    choices=["cancelled", "reissued", "dismissed", "retried"])
+    rm.add_argument("--reason", required=True)
+    rm.add_argument("--actor", default="main")
+    rm.add_argument("--successor", default=None,
+                    help="задача-преемник (обязателен для reissued)")
+    rm.add_argument("--evidence", default="")
+
     sub.add_parser("init", help="создать/мигрировать БД")
 
     er = sub.add_parser("events-register", help="зарегистрировать event consumer")
@@ -158,6 +187,31 @@ def build_parser() -> argparse.ArgumentParser:
 
 def run(args, cp) -> dict:
     cmd = args.cmd
+    # ---- T-P2-2
+    if cmd == "review-record":
+        doc = _json_file(args.file)
+        if args.dry_run:
+            # Почему dry-run здесь: агент должен увидеть отказ ДО записи,
+            # тем же валидатором, что использует сервис, — иначе «проверено»
+            # и «записано» станут разными вещами.
+            from lab.validators.review_artifact import validate_review
+            try:
+                validate_review(doc)
+            except Exception as exc:  # noqa: BLE001 — текст для агента
+                return {"ok": False, "error": str(exc)}
+            return {"ok": True, "dry_run": True, "review_id": doc.get("id")}
+        return cp.record_review(doc, args.reviewer)
+    if cmd == "review-get":
+        return cp.get_review(args.id)
+    if cmd == "reviews-for":
+        return cp.reviews_for(args.submission)
+    if cmd == "manual-review-status":
+        return cp.pending_manual_reviews()
+    if cmd == "resolve-manual-review":
+        return cp.resolve_manual_review(
+            args.task, actor=args.actor, resolution=args.resolution,
+            reason=args.reason, successor_task_id=args.successor,
+            evidence=args.evidence)
     if cmd == "init":
         cp.init()
         return {"initialized": True, "user_version": cp.user_version()}
