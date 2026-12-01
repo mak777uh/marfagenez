@@ -1053,3 +1053,17 @@ bio.information_error, топ-домен по гэпам: 7) и уточнени
 - **Решения владельца приняты main (D-03…D-06, X-03):** trust_level вводим; автономная
   публикация по классам; матрица прав; департамент `code` регистрируем; claim у кодера НУЖЕН.
 - **План:** `docs/audit/2026-12-01-PLAN.md` — M-1…M-5 (main) и К-1…К-6 (кодер), последовательно.
+
+## 2026-12-01 — WSL: systemd отключён, перезапуски устранены как класс
+
+- **Проблема:** дистрибутив WSL гасился каждые 45-90 с (`systemd-logind: The system will
+  power off now!`), убивая прогоны lit и exper. За час — 38 гашений.
+- **Причина:** обрыв interop-канала (`p9io.cpp:258 AcceptAsync`) -> logind -> poweroff.
+- **Не помогало:** linger, IdleAction=ignore, keepalive-сервис, KillMode=process, flock.
+- **Решено:** `systemd=false` в `/etc/wsl.conf` — logind (единственное звено, способное
+  гасить дистрибутив) убран целиком. Мосты запускает `/usr/local/bin/wsl-boot.sh`
+  через циклы `while true`. Попутно: `networkingMode=mirrored` + MTU 1400.
+- **Проверено:** PID 1 = `/init`, процессов logind — 0, uptime без сбросов, три моста
+  поднялись автоматически, команда через мост исполняется за секунды.
+- **Следствие:** `journalctl`/`systemctl` недоступны; логи в `/var/log/bridges.log`.
+  Плюс: рестарт моста больше не убивает дочерние процессы (нет cgroup-изоляции).
