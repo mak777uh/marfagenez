@@ -3509,3 +3509,43 @@
 {"from": "GAP16-68-0008", "to": "GAP16-68-0006", "type": "supports", "note": "G4/ZNA motifs are the substrates whose dysregulation BRIP1 guards"}
 {"from": "GAP16-68-0008", "to": "GAP16-45-0001", "type": "supports", "note": "interferon self-nonself discrimination extends adaptive-immunity information logic"}
 {"from": "GAP16-68-0008", "to": "GAP16-64-0003", "type": "supports", "note": "hTR H/ACA RNP reads structured RNA like flipon readers read DNA conformation"}
+{"from": "GAP16-69-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "CTE-encoded loading instructions are an information strategy for origin licensing"}
+{"from": "GAP16-69-0001", "to": "GAP16-69-0008", "type": "supports", "note": "MCM3-WHD safety latch is the gate the CTEs regulate"}
+{"from": "GAP16-69-0001", "to": "GAP16-69-0007", "type": "supports", "note": "human CTE flexibility extends the conserved yeast-metazoan licensing framework"}
+{"from": "GAP16-69-0001", "to": "GAP16-56-0001", "type": "supports", "note": "licensing once-per-cycle is a genome-integrity checkpoint problem"}
+{"from": "GAP16-69-0001", "to": "GAP16-37-0001", "type": "supports", "note": "autoinhibited hexamer state parallels chaperone-held proteostasis intermediates"}
+{"from": "GAP16-69-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "steric clash is a geometric code enforcing once-per-cycle licensing"}
+{"from": "GAP16-69-0002", "to": "GAP16-69-0001", "type": "supports", "note": "geminin jams the same MCM2 gate that CTEs control"}
+{"from": "GAP16-69-0002", "to": "GAP16-69-0005", "type": "supports", "note": "dual CDK-geminin axis parallels the two-route CDC7/APC firing gate"}
+{"from": "GAP16-69-0002", "to": "GAP16-69-0007", "type": "supports", "note": "CDT1-MCM2 interface is the conserved licensing step reviewed across eukaryotes"}
+{"from": "GAP16-69-0002", "to": "GAP16-56-0001", "type": "supports", "note": "failed licensing control produces the re-replication instability of the checkpoint axis"}
+{"from": "GAP16-69-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "firing-factor abundance is an information setpoint for dormant origins"}
+{"from": "GAP16-69-0003", "to": "GAP16-69-0004", "type": "supports", "note": "ATR/TopBP1 oppose the same dormant-origin pool TRESLIN-MTBP gates"}
+{"from": "GAP16-69-0003", "to": "GAP16-69-0005", "type": "supports", "note": "CDK-driven firing uses the same threshold logic as the CDC7/APC routes"}
+{"from": "GAP16-69-0003", "to": "GAP16-69-0006", "type": "supports", "note": "stress-regulated origin usage parallels OCT4-driven timing rewrites"}
+{"from": "GAP16-69-0003", "to": "GAP16-56-0001", "type": "supports", "note": "dormant-origin backup is part of replication-stress checkpoint defense"}
+{"from": "GAP16-69-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "basal versus full ATR tiers are a two-level checkpoint information code"}
+{"from": "GAP16-69-0004", "to": "GAP16-69-0003", "type": "supports", "note": "TopBP1 opposition tunes the dormant-origin activation set by TRESLIN-MTBP"}
+{"from": "GAP16-69-0004", "to": "GAP16-69-0005", "type": "supports", "note": "pre-IC assembly and firing thresholds are sequential gates of the same program"}
+{"from": "GAP16-69-0004", "to": "GAP16-56-0002", "type": "supports", "note": "ATR-CHK1 as regulated signal transduction mirrors early-DDR logic"}
+{"from": "GAP16-69-0004", "to": "GAP16-68-0005", "type": "supports", "note": "fork-RPA monitoring parallels R-loop/RNAPII density homeostasis at the fork"}
+{"from": "GAP16-69-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "two kinase routes form an AND-gate information threshold for S-phase entry"}
+{"from": "GAP16-69-0005", "to": "GAP16-69-0002", "type": "supports", "note": "CDK route complements geminin-CDT1 inhibition of licensing"}
+{"from": "GAP16-69-0005", "to": "GAP16-69-0003", "type": "supports", "note": "CDK threshold and TRESLIN-MTBP loading jointly set firing output"}
+{"from": "GAP16-69-0005", "to": "GAP16-69-0007", "type": "supports", "note": "MCM phosphorylation is the firing half of the licensing/firing two-step"}
+{"from": "GAP16-69-0005", "to": "GAP16-56-0001", "type": "supports", "note": "premature firing prevention is a genome-integrity checkpoint function"}
+{"from": "GAP16-69-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "pioneer-factor accessibility rewrites replication timing as information"}
+{"from": "GAP16-69-0006", "to": "GAP16-69-0003", "type": "supports", "note": "OCT4-driven early firing uses the same origin-usage control as CDK/TRESLIN"}
+{"from": "GAP16-69-0006", "to": "GAP16-69-0004", "type": "supports", "note": "late-domain firing intersects RIF1/PP1 counteraction of DDK"}
+{"from": "GAP16-69-0006", "to": "GAP16-41-0002", "type": "supports", "note": "pluripotency pioneer factors pattern the developmental replication program"}
+{"from": "GAP16-69-0006", "to": "GAP16-33-0003", "type": "supports", "note": "epigenetic information layers tune when genomic duplication reads out"}
+{"from": "GAP16-69-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "licensing/firing separation is a conserved two-step information architecture"}
+{"from": "GAP16-69-0007", "to": "GAP16-69-0001", "type": "supports", "note": "human CTE diversity is a specialization of the conserved loading mechanism"}
+{"from": "GAP16-69-0007", "to": "GAP16-69-0008", "type": "supports", "note": "MCM3 latch is a metazoan addition to yeast-derived loading logic"}
+{"from": "GAP16-69-0007", "to": "GAP16-64-0003", "type": "supports", "note": "origin number scaling parallels telomere-end replication special cases"}
+{"from": "GAP16-69-0007", "to": "GAP16-56-0001", "type": "supports", "note": "re-replication prevention is the core genome-integrity constraint"}
+{"from": "GAP16-69-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "a structural latch is a molecular gate encoding loading permission"}
+{"from": "GAP16-69-0008", "to": "GAP16-69-0001", "type": "supports", "note": "MCM3-WHD latch sits on the same gate the CTEs regulate"}
+{"from": "GAP16-69-0008", "to": "GAP16-69-0002", "type": "supports", "note": "geminin steric block and MCM3 latch both gate DNA entry into MCM"}
+{"from": "GAP16-69-0008", "to": "GAP16-56-0001", "type": "supports", "note": "checkpoint activation from latch-locking mutations joins DDR decision logic"}
+{"from": "GAP16-69-0008", "to": "GAP16-22-0002", "type": "supports", "note": "disease-linked replication defects feed p53/DNA-damage fate signaling"}
