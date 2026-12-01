@@ -3749,3 +3749,43 @@
 {"from": "GAP16-74-0008", "to": "GAP16-74-0005", "type": "supports", "note": "Sae2 resection stimulation and checkpoint damping are coupled in the same axis"}
 {"from": "GAP16-74-0008", "to": "GAP16-56-0002", "type": "supports", "note": "Rad9-Rad53 is the canonical checkpoint transduction module"}
 {"from": "GAP16-74-0008", "to": "GAP16-64-0001", "type": "supports", "note": "MRX/MRN end processing at telomeres shares the Sae2/CtIP axis logic"}
+{"from": "GAP16-75-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "iterative processing on a stable synapse is layered information processing of break ends"}
+{"from": "GAP16-75-0001", "to": "GAP16-75-0006", "type": "supports", "note": "SR complex is where Pol-lambda/PNKP processing and Lig4 ligation are coordinated"}
+{"from": "GAP16-75-0001", "to": "GAP16-75-0004", "type": "supports", "note": "synaptic platform recruits polymerases in defined order"}
+{"from": "GAP16-75-0001", "to": "GAP16-73-0007", "type": "supports", "note": "XPA processivity logic parallels NHEJ iterative processing licensing"}
+{"from": "GAP16-75-0001", "to": "GAP16-56-0002", "type": "supports", "note": "DNA-PKcs autophosphorylation is a DDR kinase transition"}
+{"from": "GAP16-75-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "nucleosome bending plus SAP contact encodes break geometry in chromatin"}
+{"from": "GAP16-75-0002", "to": "GAP16-75-0005", "type": "supports", "note": "SAP domain contact is the same Ku constraint studied in solution"}
+{"from": "GAP16-75-0002", "to": "GAP16-68-0002", "type": "supports", "note": "nucleosome engagement geometry links to chromatin architecture codes"}
+{"from": "GAP16-75-0002", "to": "GAP16-44-0002", "type": "supports", "note": "PARP-dependent remodeling upstream parallels modification-code licensing"}
+{"from": "GAP16-75-0002", "to": "GAP16-56-0002", "type": "supports", "note": "DNA-PKcs dimer stabilization is checkpoint-kinase logic at ends"}
+{"from": "GAP16-75-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "single-residue stability tuning shows repair rate is encoded in complex architecture"}
+{"from": "GAP16-75-0003", "to": "GAP16-75-0001", "type": "supports", "note": "PAXX stabilization acts on the same SR-processing platform"}
+{"from": "GAP16-75-0003", "to": "GAP16-74-0007", "type": "supports", "note": "rate-limiting only where end processing is needed parallels TMEJ trimming requirement"}
+{"from": "GAP16-75-0003", "to": "GAP16-69-0008", "type": "supports", "note": "gain-of-function mutation at contact interface parallels latch-opening logic"}
+{"from": "GAP16-75-0003", "to": "GAP16-56-0002", "type": "supports", "note": "radiation-induced breaks needing processing are DDR substrates"}
+{"from": "GAP16-75-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "order-of-arrival gating makes synapsis a competitive assembly code"}
+{"from": "GAP16-75-0004", "to": "GAP16-75-0006", "type": "supports", "note": "Pol-mu synapsis and Lig4 synapsis are parallel bridging mechanisms"}
+{"from": "GAP16-75-0004", "to": "GAP16-74-0007", "type": "supports", "note": "microhomology-compatible synapsis parallels Pol-theta MH search"}
+{"from": "GAP16-75-0004", "to": "GAP16-70-0008", "type": "supports", "note": "polymerase deployment choice parallels TLS polymerase routing"}
+{"from": "GAP16-75-0004", "to": "GAP16-56-0002", "type": "supports", "note": "NHEJ error-prone repair is a DDR outcome tradeoff"}
+{"from": "GAP16-75-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "dual braking of Ku translocation writes positional information at ends"}
+{"from": "GAP16-75-0005", "to": "GAP16-75-0002", "type": "supports", "note": "SAP groove contact is the structural basis of Ku end capture on nucleosomes"}
+{"from": "GAP16-75-0005", "to": "GAP16-74-0001", "type": "supports", "note": "end-capture constraint parallels RAD51 filament end-capping logic"}
+{"from": "GAP16-75-0005", "to": "GAP16-56-0002", "type": "supports", "note": "DNA-PKcs clamp is a kinase-domain structural role in DDR"}
+{"from": "GAP16-75-0005", "to": "GAP16-64-0001", "type": "supports", "note": "V(D)J and telomere-end fusion share the NHEJ end-capture machinery"}
+{"from": "GAP16-75-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "geometry-before-chemistry is fidelity encoded in complex architecture"}
+{"from": "GAP16-75-0006", "to": "GAP16-75-0001", "type": "supports", "note": "Lig4 positioning completes the SR complex that Pol-lambda/PNKP process"}
+{"from": "GAP16-75-0006", "to": "GAP16-75-0008", "type": "supports", "note": "SR synapsis is the terminal maturation state measured in live cells"}
+{"from": "GAP16-75-0006", "to": "GAP16-70-0005", "type": "supports", "note": "prioritizing unprocessed ends parallels error-free TLS preference logic"}
+{"from": "GAP16-75-0006", "to": "GAP16-56-0002", "type": "supports", "note": "LIG4 syndrome is the DDR extreme of fidelity-gate loss"}
+{"from": "GAP16-75-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "backup-versus-primary redundancy encodes pathway-choice outcomes"}
+{"from": "GAP16-75-0007", "to": "GAP16-75-0005", "type": "supports", "note": "DNA-PKcs clamp and 53BP1-RIF1 are parallel end-protection layers"}
+{"from": "GAP16-75-0007", "to": "GAP16-74-0006", "type": "supports", "note": "53BP1 backup role mirrors shieldin-CST adaptor redundancy"}
+{"from": "GAP16-75-0007", "to": "GAP16-74-0007", "type": "supports", "note": "TMEJ backup arm is the same alternative-joining space"}
+{"from": "GAP16-75-0007", "to": "GAP16-56-0002", "type": "supports", "note": "BRCA1-deficient HDR suppression is the DDR synthetic-lethal axis"}
+{"from": "GAP16-75-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "measurable maturation states turn repair into a kinetic information code"}
+{"from": "GAP16-75-0008", "to": "GAP16-75-0006", "type": "supports", "note": "SRC formation is the Lig4-gated terminal state of maturation"}
+{"from": "GAP16-75-0008", "to": "GAP16-75-0001", "type": "supports", "note": "iterative processing observed in vitro matches in-vivo maturation steps"}
+{"from": "GAP16-75-0008", "to": "GAP16-73-0007", "type": "supports", "note": "processive versus distributive licensing parallels NER XPA logic"}
+{"from": "GAP16-75-0008", "to": "GAP16-56-0002", "type": "supports", "note": "80 percent spontaneous DSB coverage defines DDR capacity baseline"}
