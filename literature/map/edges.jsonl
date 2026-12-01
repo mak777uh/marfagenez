@@ -4069,3 +4069,43 @@
 {"from": "GAP16-82-0008", "to": "GAP16-82-0002", "type": "supports", "note": "relieved torsional constraint determines which forks reverse"}
 {"from": "GAP16-82-0008", "to": "GAP16-82-0004", "type": "supports", "note": "toxic-structure prevention parallels BRCA1-A chromatin restriction"}
 {"from": "GAP16-82-0008", "to": "GAP16-56-0002", "type": "supports", "note": "S-phase condensin recruitment is stress-state checkpoint output"}
+{"from": "GAP16-83-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "write-read-erase mark lifecycle is information encoding on chromatin"}
+{"from": "GAP16-83-0001", "to": "GAP16-75-0001", "type": "supports", "note": "53BP1-reader arm of H2AK15ub is the NHEJ information branch"}
+{"from": "GAP16-83-0001", "to": "GAP16-74-0001", "type": "supports", "note": "BRCA1-BARD1-reader arm of same mark is the HR information branch"}
+{"from": "GAP16-83-0001", "to": "GAP16-83-0008", "type": "supports", "note": "RNF168 abundance set by SOX12 loop controls mark amplitude"}
+{"from": "GAP16-83-0001", "to": "GAP16-56-0002", "type": "supports", "note": "ATM-phosphorylated MDC1 TQXF motifs gate RNF8 recruitment upstream"}
+{"from": "GAP16-83-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "chromatin address decoding recruitment is spatial information routing"}
+{"from": "GAP16-83-0002", "to": "GAP16-83-0001", "type": "supports", "note": "RING1A-written H2AK119ub parallels H2AK13/15ub mark family"}
+{"from": "GAP16-83-0002", "to": "GAP16-83-0007", "type": "supports", "note": "HP1gamma repressive platform parallels HP1beta CSD recruitment logic"}
+{"from": "GAP16-83-0002", "to": "GAP16-74-0001", "type": "supports", "note": "BRCA1 recruitment plus CtIP resection is HR licensing information"}
+{"from": "GAP16-83-0002", "to": "GAP16-69-0001", "type": "supports", "note": "fork stalling and origin firing changes link repair routing to licensing state"}
+{"from": "GAP16-83-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "repeat-array three-state encoding is compact regulatory information"}
+{"from": "GAP16-83-0003", "to": "GAP16-83-0001", "type": "supports", "note": "MDC1 is the upstream recruiter of the RNF8-RNF168 mark cascade"}
+{"from": "GAP16-83-0003", "to": "GAP16-56-0002", "type": "supports", "note": "CDK1/CK2 phosphorylation of tether is cell-cycle checkpoint information"}
+{"from": "GAP16-83-0003", "to": "GAP16-83-0007", "type": "supports", "note": "MDC1 tethering and CTCF priming are two layers of break-site pre-organization"}
+{"from": "GAP16-83-0003", "to": "GAP16-82-0001", "type": "supports", "note": "53BP1-dependent end joining in G1 parallels fork-protection pathway choice"}
+{"from": "GAP16-83-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "locus-specific veto mark is negative information at fragile addresses"}
+{"from": "GAP16-83-0004", "to": "GAP16-83-0001", "type": "supports", "note": "RNF168 is shared writer of H2AK13/15ub and mH2A1.2ub marks"}
+{"from": "GAP16-83-0004", "to": "GAP16-82-0006", "type": "supports", "note": "MUS81-cleaved collapsed forks are the lesion class the veto protects"}
+{"from": "GAP16-83-0004", "to": "GAP16-75-0001", "type": "supports", "note": "53BP1 exclusion at fragile loci steers away from NHEJ engagement"}
+{"from": "GAP16-83-0004", "to": "GAP16-69-0001", "type": "supports", "note": "prolonged replication arrest at CFS/telomeres ties to origin-firing program"}
+{"from": "GAP16-83-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "parallel modifier language over same repair code is layered information"}
+{"from": "GAP16-83-0005", "to": "GAP16-83-0001", "type": "supports", "note": "SUMO and ubiquitin compete for DDR factor stability and extraction"}
+{"from": "GAP16-83-0005", "to": "GAP16-83-0006", "type": "supports", "note": "STUbL RNF4/RNF111 bridges SUMO signal into ubiquitin chains"}
+{"from": "GAP16-83-0005", "to": "GAP16-75-0001", "type": "supports", "note": "TIP60-PIAS4 sumoylation limiting NHEJ is pathway-choice tuning"}
+{"from": "GAP16-83-0005", "to": "GAP16-76-0001", "type": "supports", "note": "XPC-RNF111 K63 clearance parallels BER/NER factor handoff logic"}
+{"from": "GAP16-83-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "linkage-encoded chain topology is chemical information selection"}
+{"from": "GAP16-83-0006", "to": "GAP16-83-0001", "type": "supports", "note": "HECT vs RING catalytic split parallels writer diversity in mark code"}
+{"from": "GAP16-83-0006", "to": "GAP16-83-0005", "type": "supports", "note": "ubiquitin chain topology shared with SUMO-Ub mixed conjugates"}
+{"from": "GAP16-83-0006", "to": "GAP16-74-0001", "type": "supports", "note": "K63/K27 chain recruitment of DDR factors steers HR-competent signaling"}
+{"from": "GAP16-83-0006", "to": "GAP16-56-0002", "type": "supports", "note": "repair efficiency and mutagenesis outcomes are checkpoint-context outputs"}
+{"from": "GAP16-83-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "pre-assembled recruitment platform is anticipatory information provisioning"}
+{"from": "GAP16-83-0007", "to": "GAP16-83-0002", "type": "supports", "note": "HP1gamma-KAP1 stack parallels HP1beta-CSD recruitment architecture"}
+{"from": "GAP16-83-0007", "to": "GAP16-83-0001", "type": "supports", "note": "H2AK15ub read by both BARD1-BRCT and 53BP1 is shared mark routing"}
+{"from": "GAP16-83-0007", "to": "GAP16-74-0001", "type": "supports", "note": "resection licensing is the committed HR information step"}
+{"from": "GAP16-83-0007", "to": "GAP16-78-0006", "type": "supports", "note": "repressive chromatin deposition parallels replication-coupled assembly axis"}
+{"from": "GAP16-83-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "mutual-stability feedback is gain-control information circuit"}
+{"from": "GAP16-83-0008", "to": "GAP16-83-0001", "type": "supports", "note": "RNF168 level sets H2AK13/15ub amplitude for the whole mark code"}
+{"from": "GAP16-83-0008", "to": "GAP16-83-0006", "type": "supports", "note": "TRIP12/UBR5 repression is E3-ligase economy controlling ligase stability"}
+{"from": "GAP16-83-0008", "to": "GAP16-71-0001", "type": "supports", "note": "cisplatin resistance via repair gain extends FA/ICL tolerance axis"}
+{"from": "GAP16-83-0008", "to": "GAP16-56-0002", "type": "supports", "note": "drug-induced SOX12 elevation couples damage response to therapy resistance state"}
