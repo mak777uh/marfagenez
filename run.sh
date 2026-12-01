@@ -1251,6 +1251,22 @@ do_verify() {
   return $rc
 }
 
+do_disk() {
+  section "Диск (disk_guard)"
+  # Индикатор — свободное место на C:, не df внутри WSL (P-023).
+  # Если мало — disk_guard показывает, что можно удалить безопасно.
+  if [ ! -f tools/disk_guard.py ]; then
+    echo "    SKIP: tools/disk_guard.py отсутствует"
+    return 0
+  fi
+  if ! python3 tools/disk_guard.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest disk_guard"
+    return 1
+  fi
+  python3 tools/disk_guard.py --check 2>&1 | grep -E "^  C:|безопасно удалить|МАЛО" | sed "s/^/    /"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1279,6 +1295,7 @@ case "$WHAT" in
   empirical) do_empirical; keep $? empirical ;;
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
+  disk) do_disk; keep $? disk ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
