@@ -3469,3 +3469,43 @@
 {"from": "GAP16-67-0008", "to": "GAP16-67-0001", "type": "supports", "note": "H/ACA pseudouridylation timing is part of the rRNA modification code"}
 {"from": "GAP16-67-0008", "to": "GAP16-67-0003", "type": "supports", "note": "DNTTIP2/exosome and H/ACA snoRNP are parallel processing and surveillance arms"}
 {"from": "GAP16-67-0008", "to": "GAP16-67-0005", "type": "supports", "note": "small-RNA regulators also tune snoRNP substrate and output"}
+{"from": "GAP16-68-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "supercoiling gain control is an information strategy for transcriptional output"}
+{"from": "GAP16-68-0001", "to": "GAP16-68-0003", "type": "supports", "note": "RNAP apical torsional domains are the structural substrate of MYC-era supercoiling control"}
+{"from": "GAP16-68-0001", "to": "GAP16-68-0004", "type": "supports", "note": "bacterial CarD reads the same supercoiling-promoter coupling logic"}
+{"from": "GAP16-68-0001", "to": "GAP16-44-0001", "type": "supports", "note": "epitranscriptomic writers sense proximal cues like supercoiling-sensitive transcription"}
+{"from": "GAP16-68-0001", "to": "GAP16-37-0001", "type": "supports", "note": "torsional stress resolution parallels proteostasis tiered responses to molecular damage"}
+{"from": "GAP16-68-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "gene orientation converts supercoiling sign into a cis-regulatory code"}
+{"from": "GAP16-68-0002", "to": "GAP16-68-0001", "type": "supports", "note": "topoisomerase depletion phenocopies the MYC-supercoiling gain mechanism"}
+{"from": "GAP16-68-0002", "to": "GAP16-68-0003", "type": "supports", "note": "twin-supercoiling domains explain orientation-specific elongation defects"}
+{"from": "GAP16-68-0002", "to": "GAP16-56-0001", "type": "supports", "note": "transcription-replication conflicts join the genome-integrity checkpoint information problem"}
+{"from": "GAP16-68-0002", "to": "GAP16-64-0001", "type": "supports", "note": "telomere end structure relies on the same topological homeostasis"}
+{"from": "GAP16-68-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "plectoneme apices are structural information nodes for torsional load-and-release"}
+{"from": "GAP16-68-0003", "to": "GAP16-68-0004", "type": "supports", "note": "RNAP supercoiling domains and CarD both gate initiation on torsional state"}
+{"from": "GAP16-68-0003", "to": "GAP16-68-0005", "type": "supports", "note": "R-loop/RNAPII balance is another density-control mechanism on the same template"}
+{"from": "GAP16-68-0003", "to": "GAP16-52-0005", "type": "supports", "note": "FG-barrier selective gating parallels apical torsional gating of polymerase traffic"}
+{"from": "GAP16-68-0003", "to": "GAP16-56-0003", "type": "supports", "note": "checkpoint-style surveillance of stalled elongation mirrors SAC logic"}
+{"from": "GAP16-68-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "CarD converts environmental supercoiling into promoter activity"}
+{"from": "GAP16-68-0004", "to": "GAP16-68-0002", "type": "supports", "note": "gyrase-sensitive CarD release mirrors topo-depletion transcriptional responses"}
+{"from": "GAP16-68-0004", "to": "GAP16-68-0001", "type": "supports", "note": "negative supercoiling facilitates initiation in bacteria and MYC amplification in mammals"}
+{"from": "GAP16-68-0004", "to": "GAP16-38-0003", "type": "supports", "note": "environmental stress dissipating supercoiling feeds nutrient-sensing growth logic"}
+{"from": "GAP16-68-0004", "to": "GAP16-64-0003", "type": "supports", "note": "bacterial topology coupling complements telomerase-RNP maturation gates"}
+{"from": "GAP16-68-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "R-loop/RNAPII balance is a homeostatic information setpoint against TRCs"}
+{"from": "GAP16-68-0005", "to": "GAP16-68-0006", "type": "supports", "note": "BRIP1 resolves the same non-B structures that R-loops belong to"}
+{"from": "GAP16-68-0005", "to": "GAP16-68-0007", "type": "supports", "note": "structure-forming repeats and R-loops share replication-barrier logic"}
+{"from": "GAP16-68-0005", "to": "GAP16-56-0001", "type": "supports", "note": "TRC suppression is part of the genome-integrity checkpoint problem"}
+{"from": "GAP16-68-0005", "to": "GAP16-64-0005", "type": "supports", "note": "R-loop density control parallels TERRA-associated telomeric RNA management"}
+{"from": "GAP16-68-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "G4 helicase surveillance gates AID mutagenesis as an information-quality control"}
+{"from": "GAP16-68-0006", "to": "GAP16-45-0003", "type": "supports", "note": "BRIP1 constrains the SHM/CSR mutation-selection loop at off-targets"}
+{"from": "GAP16-68-0006", "to": "GAP16-68-0005", "type": "supports", "note": "R-loop accumulation is the substrate BRIP1 helps resolve"}
+{"from": "GAP16-68-0006", "to": "GAP16-68-0008", "type": "supports", "note": "G4/Z-DNA flipons are the structural alphabet BRIP1 reads"}
+{"from": "GAP16-68-0006", "to": "GAP16-56-0001", "type": "supports", "note": "AID off-targeting joins lesion-to-fate decision logic of DDR"}
+{"from": "GAP16-68-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "cruciform formation routes damage to a spatial repair compartment"}
+{"from": "GAP16-68-0007", "to": "GAP16-52-0005", "type": "supports", "note": "NPC repositioning uses the same selective transport code as nucleocytoplasmic gating"}
+{"from": "GAP16-68-0007", "to": "GAP16-64-0001", "type": "supports", "note": "telomic G4/stalled forks share NPC relocation logic with AT repeats"}
+{"from": "GAP16-68-0007", "to": "GAP16-68-0006", "type": "supports", "note": "SSE cleavage of cruciforms parallels BRIP1 resolution of G4/R-loops"}
+{"from": "GAP16-68-0007", "to": "GAP16-56-0001", "type": "supports", "note": "replication-stress fragility feeds the genome-integrity checkpoint axis"}
+{"from": "GAP16-68-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "conformational encoding is a genome-wide information strategy"}
+{"from": "GAP16-68-0008", "to": "GAP16-68-0005", "type": "supports", "note": "flipon structures include the R-loop/Z-DNA alphabet of TRC biology"}
+{"from": "GAP16-68-0008", "to": "GAP16-68-0006", "type": "supports", "note": "G4/ZNA motifs are the substrates whose dysregulation BRIP1 guards"}
+{"from": "GAP16-68-0008", "to": "GAP16-45-0001", "type": "supports", "note": "interferon self-nonself discrimination extends adaptive-immunity information logic"}
+{"from": "GAP16-68-0008", "to": "GAP16-64-0003", "type": "supports", "note": "hTR H/ACA RNP reads structured RNA like flipon readers read DNA conformation"}
