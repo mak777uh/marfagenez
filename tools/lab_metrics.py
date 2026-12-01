@@ -78,6 +78,21 @@ def collect() -> dict:
         except ValueError:
             pass
 
+    # связь формула <-> доказательство: сколько формул имеют Lean-декларацию
+    fl_total = fl_linked = 0
+    try:
+        import re as _re
+        lfl = json.loads((REPO / "lab/lean-formula-links.json").read_text(encoding="utf-8"))
+        fl_linked = len({l["formula_id"] for l in lfl.get("links", [])})
+        docs = list((REPO / "docs").glob("FORMULA-*.md"))
+        ids = set()
+        for d in docs:
+            for m in _re.finditer(r"F-[0-9]{3}", d.read_text(encoding="utf-8", errors="replace")):
+                ids.add(m.group(0))
+        fl_total = len(ids)
+    except Exception:
+        pass
+
     agent_state_lines = 0
     ags = REPO / "docs/agent/AGENT_STATE.md"
     if ags.exists():
@@ -99,6 +114,7 @@ def collect() -> dict:
         "n_tasks": n_tasks,
         "n_validations": n_validations,
         "agent_state_lines": agent_state_lines,
+        "formula_links": {"linked": fl_linked, "total": fl_total},
     }
 
 
@@ -159,6 +175,10 @@ def render(m: dict) -> str:
     L.append("")
     L.append(f"- `audit_chain_ok`: **{m['audit_chain_ok']}**")
     L.append(f"- `integrated` за 24 ч: **{m['integrated_24h']}**")
+    fl = m.get("formula_links", {})
+    if fl.get("total"):
+        L.append(f"- формулы с Lean-декларацией: **{fl['linked']} из {fl['total']}** "
+                 f"(`lab/lean-formula-links.json`)")
     L.append(f"- `AGENT_STATE.md`: **{m['agent_state_lines']} строк** "
              f"(правило ≤250 — {'НАРУШЕНО' if m['agent_state_lines'] > 250 else 'ok'})")
     L.append("")
