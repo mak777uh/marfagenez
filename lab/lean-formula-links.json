@@ -3,7 +3,7 @@
   "links": [
     {
       "formula_id": "F-018",
-      "declaration": "twoLinearChannels_refute_count_law",
+      "declaration": "Medium.twoLinearChannels_refute_count_law",
       "relation": "proves_under_assumptions",
       "assumptions": [
         "a b ε x x8 : ℝ",
@@ -17,7 +17,7 @@
     },
     {
       "formula_id": "F-018",
-      "declaration": "twoQuadraticChannels_refute_count_law",
+      "declaration": "Medium.twoQuadraticChannels_refute_count_law",
       "relation": "proves_under_assumptions",
       "assumptions": [
         "c d ε x x64 : ℝ",
@@ -29,7 +29,7 @@
     },
     {
       "formula_id": "F-004",
-      "declaration": "net_zero_iff_maintenance_eq_threshold",
+      "declaration": "Medium.net_zero_iff_maintenance_eq_threshold",
       "relation": "formalizes",
       "assumptions": [
         "income maintenance damageRate repairCost : ℝ"
@@ -39,7 +39,7 @@
     },
     {
       "formula_id": "F-004",
-      "declaration": "net_pos_of_maintenance_lt_threshold",
+      "declaration": "Medium.net_pos_of_maintenance_lt_threshold",
       "relation": "formalizes",
       "assumptions": [
         "income maintenance damageRate repairCost : ℝ",
@@ -50,7 +50,7 @@
     },
     {
       "formula_id": "F-004",
-      "declaration": "net_neg_of_threshold_lt_maintenance",
+      "declaration": "Medium.net_neg_of_threshold_lt_maintenance",
       "relation": "formalizes",
       "assumptions": [
         "income maintenance damageRate repairCost : ℝ",
@@ -61,7 +61,7 @@
     },
     {
       "formula_id": "F-032",
-      "declaration": "repair_capacity_floor_iff",
+      "declaration": "Medium.CompartmentDiscrete.repair_capacity_floor_iff",
       "relation": "formalizes",
       "assumptions": [
         "decay qmin repairScale C : ℝ"
@@ -71,7 +71,7 @@
     },
     {
       "formula_id": "F-032",
-      "declaration": "stationary_capacity_meets_floor_iff",
+      "declaration": "Medium.CompartmentDiscrete.stationary_capacity_meets_floor_iff",
       "relation": "formalizes",
       "assumptions": [],
       "review_status": "main_accepted",
@@ -79,7 +79,7 @@
     },
     {
       "formula_id": "F-032",
-      "declaration": "capacity_step_error",
+      "declaration": "Medium.CompartmentDiscrete.capacity_step_error",
       "relation": "implements",
       "assumptions": [
         "C0 tau gamma load C : ℝ"
