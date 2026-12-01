@@ -24,6 +24,11 @@ import uuid
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+# 01.12: lake НЕ в PATH по умолчанию; runner падал "No such file or directory",
+# а прогон выглядел как "упал от неизвестной причины". Находим toolchain сами.
+from lab.toolchain import ensure_path as _ensure_lean_path
+_ensure_lean_path()
+
 try:
     import resource
 except ImportError:  # pragma: no cover - this runner is Linux-only
