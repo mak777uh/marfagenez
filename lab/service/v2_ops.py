@@ -58,7 +58,7 @@ SCHEMA_V3 = """
 CREATE TABLE IF NOT EXISTS standing_templates (
   id TEXT PRIMARY KEY,
   department TEXT NOT NULL
-    CHECK (department IN ('experiments','formulas','knowledge')),
+    CHECK (department IN ('experiments','formulas','knowledge','code')),
   card_json TEXT NOT NULL,
   history_json TEXT NOT NULL,
   latest_round TEXT,
@@ -298,6 +298,82 @@ class V2OpsMixin:
             except Exception:
                 self._safe_rollback(c)
                 raise
+        v = c.execute("PRAGMA user_version").fetchone()[0]
+        if v < 8:
+            # v8 (2026-12-01, решение владельца): департамент `code` — инженерная
+            # реализация. SQLite не умеет ALTER CHECK, поэтому перестройка таблиц
+            # с сохранением строк. PRAGMA foreign_keys=OFF обязан выполняться ДО
+            # BEGIN: внутри транзакции SQLite молча игнорирует смену режима, и
+            # DROP TABLE tasks падает на REFERENCES tasks(id) из task_versions.
+            fk_was = c.execute("PRAGMA foreign_keys").fetchone()[0]
+            c.execute("PRAGMA foreign_keys=OFF")
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                c.execute(
+                    "CREATE TABLE tasks__v8 ("
+                    "id TEXT PRIMARY KEY, "
+                    "department TEXT NOT NULL CHECK (department IN "
+                    "('experiments','formulas','knowledge','code')), "
+                    "status TEXT NOT NULL CHECK (status IN "
+                    "('ready','blocked','claimed','submitted','validating','waiting_main',"
+                    "'cancellation_requested','cancelled','manual_review',"
+                    "'accepted','integrating','integration_failed','integrated','rejected')), "
+                    "priority INTEGER NOT NULL DEFAULT 0 CHECK (priority BETWEEN 0 AND 100), "
+                    "current_version INTEGER NOT NULL, "
+                    "lease_epoch INTEGER NOT NULL DEFAULT 0, "
+                    "lease_expires_at_mono REAL, "
+                    "max_expires_at_mono REAL, "
+                    "claimed_by TEXT, "
+                    "created_at TEXT NOT NULL)"
+                )
+                c.execute(
+                    "INSERT INTO tasks__v8 SELECT id,department,status,priority,"
+                    "current_version,lease_epoch,lease_expires_at_mono,"
+                    "max_expires_at_mono,claimed_by,created_at FROM tasks"
+                )
+                c.execute(
+                    "CREATE TABLE standing_templates__v8 ("
+                    "id TEXT PRIMARY KEY, "
+                    "department TEXT NOT NULL CHECK (department IN "
+                    "('experiments','formulas','knowledge','code')), "
+                    "card_json TEXT NOT NULL, "
+                    "history_json TEXT NOT NULL, "
+                    "latest_round TEXT, "
+                    "created_at TEXT NOT NULL, "
+                    "updated_at TEXT NOT NULL)"
+                )
+                c.execute(
+                    "INSERT INTO standing_templates__v8 SELECT id,department,card_json,"
+                    "history_json,latest_round,created_at,updated_at FROM standing_templates"
+                )
+                n_tasks = c.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+                n_stand = c.execute("SELECT COUNT(*) FROM standing_templates").fetchone()[0]
+                n_tasks_new = c.execute("SELECT COUNT(*) FROM tasks__v8").fetchone()[0]
+                n_stand_new = c.execute("SELECT COUNT(*) FROM standing_templates__v8").fetchone()[0]
+                if n_tasks != n_tasks_new or n_stand != n_stand_new:
+                    raise RuntimeError(
+                        f"v8: потеря строк при перестройке "
+                        f"(tasks {n_tasks}->{n_tasks_new}, standing {n_stand}->{n_stand_new})")
+                c.execute("DROP TABLE tasks")
+                c.execute("ALTER TABLE tasks__v8 RENAME TO tasks")
+                c.execute("DROP TABLE standing_templates")
+                c.execute("ALTER TABLE standing_templates__v8 RENAME TO standing_templates")
+                c.execute("PRAGMA user_version=8")
+                self._audit(
+                    c, "schema", "schema.migrate", "db", str(self.db_path),
+                    {"from": 7, "to": 8,
+                     "tables": ["tasks", "standing_templates"],
+                     "reason": "департамент code (инженерная реализация), решение владельца 2026-12-01",
+                     "rows_preserved": {"tasks": n_tasks, "standing_templates": n_stand}},
+                )
+                c.execute("COMMIT")
+            except Exception:
+                self._safe_rollback(c)
+                raise
+            finally:
+                # вернуть FK-режим в любом случае (PRAGMA — вне транзакции)
+                c.execute("PRAGMA foreign_keys=ON" if fk_was else "PRAGMA foreign_keys=OFF")
+
 
     @staticmethod
     def _validate_relative_projection_path(value: Any) -> str:

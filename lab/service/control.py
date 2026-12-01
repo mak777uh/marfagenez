@@ -313,7 +313,7 @@ CREATE TABLE IF NOT EXISTS agents (
 
 CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY,
-  department TEXT NOT NULL CHECK (department IN ('experiments','formulas','knowledge')),
+  department TEXT NOT NULL CHECK (department IN ('experiments','formulas','knowledge','code')),
   status TEXT NOT NULL
     CHECK (status IN ('ready','blocked','claimed','submitted','validating','waiting_main',
                      'cancellation_requested','cancelled','manual_review',

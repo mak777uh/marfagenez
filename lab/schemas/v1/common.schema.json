@@ -20,27 +20,53 @@
       "description": "Git-хэш коммита (полный 40-символьный или короткий)."
     },
     "department": {
-      "enum": ["experiments", "formulas", "knowledge"],
-      "description": "Рабочий контур: эксперименты, формулы (Lean/Verus), научный граф."
+      "enum": [
+        "experiments",
+        "formulas",
+        "knowledge",
+        "code"
+      ],
+      "description": "Рабочий контур: эксперименты, формулы (Lean/Verus), научный граф, инженерная реализация."
     },
     "scientific_outcome": {
-      "enum": ["passed", "failed", "void", "not_applicable", "insensitive_by_construction"],
+      "enum": [
+        "passed",
+        "failed",
+        "void",
+        "not_applicable",
+        "insensitive_by_construction"
+      ],
       "description": "Научный исход. failed — отрицательный, но корректно полученный результат; он не равен отклонению submission."
     },
     "recommendation": {
-      "enum": ["accepted", "needs_work", "rejected"],
+      "enum": [
+        "accepted",
+        "needs_work",
+        "rejected"
+      ],
       "description": "Рекомендация валидатора. Не решение: Decision принимает main."
     },
     "decision": {
-      "enum": ["accepted", "needs_work", "rejected"],
+      "enum": [
+        "accepted",
+        "needs_work",
+        "rejected"
+      ],
       "description": "Научное решение main по submission."
     },
     "network_profile": {
-      "enum": ["none", "research_readonly", "restricted_sources"],
+      "enum": [
+        "none",
+        "research_readonly",
+        "restricted_sources"
+      ],
       "description": "Сетевой профиль: без сети / открытые исследовательские источники / явный allowlist хостов."
     },
     "required_state": {
-      "enum": ["accepted", "integrated"],
+      "enum": [
+        "accepted",
+        "integrated"
+      ],
       "description": "Требуемое состояние зависимости."
     },
     "new_task_id": {
