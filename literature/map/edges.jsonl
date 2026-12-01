@@ -2909,3 +2909,43 @@
 {"from": "GAP16-53-0008", "to": "GAP16-53-0006", "type": "supports", "note": "OSBP/ORP platforms in lysosomal repair use same interactome"}
 {"from": "GAP16-53-0008", "to": "GAP16-53-0002", "type": "supports", "note": "viral MCS remodeling targets this VAP/ORP/ESYT network"}
 {"from": "GAP16-53-0008", "to": "GAP16-39-0001", "type": "supports", "note": "Ca2+-responsive ESYT1 links contact organization to Ca2+ homeostasis"}
+{"from": "GAP16-54-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "zebrafish makes wound repair a readable ROS/signaling/migration program"}
+{"from": "GAP16-54-0001", "to": "GAP16-54-0005", "type": "supports", "note": "collective migration coordinators underlie epithelial repair in models"}
+{"from": "GAP16-54-0001", "to": "GAP16-50-0001", "type": "supports", "note": "biphasic ROS parallels redox signaling in repair"}
+{"from": "GAP16-54-0001", "to": "GAP16-46-0001", "type": "supports", "note": "spatiotemporal immune conversion reflects temporal information encoding"}
+{"from": "GAP16-54-0001", "to": "GAP16-36-0001", "type": "supports", "note": "microbiome/natural-product screening connects host-microbe cues to healing"}
+{"from": "GAP16-54-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "nuclear damage integrator converts injury cues into repair/chronic polarity"}
+{"from": "GAP16-54-0002", "to": "GAP16-50-0001", "type": "supports", "note": "oxidative stress and ROS feed nuclear damage signaling"}
+{"from": "GAP16-54-0002", "to": "GAP16-49-0001", "type": "supports", "note": "senescence-associated transcription intersects stress/UPR programs"}
+{"from": "GAP16-54-0002", "to": "GAP16-51-0006", "type": "supports", "note": "defective autophagic/efferocytic clearance sustains chronic wounds"}
+{"from": "GAP16-54-0002", "to": "GAP16-45-0001", "type": "supports", "note": "leukocyte recruitment/inflammation are immune information outputs"}
+{"from": "GAP16-54-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "LINC links cytoskeletal mechanics to nuclear state for migration sensing"}
+{"from": "GAP16-54-0003", "to": "GAP16-40-0001", "type": "supports", "note": "stiffness-sensitive migration extends mechanical information fields"}
+{"from": "GAP16-54-0003", "to": "GAP16-54-0004", "type": "supports", "note": "nuclear-cytoskeletal decoupling alters protrusion/tension defect sensing"}
+{"from": "GAP16-54-0003", "to": "GAP16-54-0005", "type": "supports", "note": "collective migration requires both junction stability and front-edge coordination"}
+{"from": "GAP16-54-0003", "to": "GAP16-54-0007", "type": "supports", "note": "epithelial confinement/EMT states interact with mechanosensing"}
+{"from": "GAP16-54-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "matrix defects are amplified into multicellular migration stalls"}
+{"from": "GAP16-54-0004", "to": "GAP16-40-0001", "type": "supports", "note": "stiffness/membrane tension are mechanical information variables"}
+{"from": "GAP16-54-0004", "to": "GAP16-54-0003", "type": "supports", "note": "protrusion suppression couples to cytoskeletal/nuclear mechanics"}
+{"from": "GAP16-54-0004", "to": "GAP16-54-0007", "type": "supports", "note": "confined migration and filopodia dynamics share protrusion logic"}
+{"from": "GAP16-54-0004", "to": "GAP16-53-0008", "type": "supports", "note": "membrane tension/protrusion regulation parallels Ca2+-responsive contact organization"}
+{"from": "GAP16-54-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "PKN2/MOB4 encode complementary collective-migration instructions"}
+{"from": "GAP16-54-0005", "to": "GAP16-54-0001", "type": "supports", "note": "collective migration is a core zebrafish wound-repair module"}
+{"from": "GAP16-54-0005", "to": "GAP16-54-0003", "type": "supports", "note": "junction/mechanosensing defects impair coordinated migration"}
+{"from": "GAP16-54-0005", "to": "GAP16-54-0008", "type": "supports", "note": "YAP1-dependent leader-follower orientation parallels paracrine reprogramming"}
+{"from": "GAP16-54-0005", "to": "GAP16-46-0001", "type": "supports", "note": "front-edge relocalization encodes temporal migration phases"}
+{"from": "GAP16-54-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "macrophage redox plasticity gates inflammation-resolution-repair"}
+{"from": "GAP16-54-0006", "to": "GAP16-50-0001", "type": "supports", "note": "ROS/RNS and Nrf2-KEAP1 are redox information channels"}
+{"from": "GAP16-54-0006", "to": "GAP16-51-0006", "type": "supports", "note": "efferocytosis/autophagy clearance sets resolution thresholds"}
+{"from": "GAP16-54-0006", "to": "GAP16-45-0001", "type": "supports", "note": "macrophage states are immune information beyond polarization"}
+{"from": "GAP16-54-0006", "to": "GAP16-54-0002", "type": "supports", "note": "persistent inflammation links to nuclear damage chronic loops"}
+{"from": "GAP16-54-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "confined oscillatory migration encodes EMT/MET state transitions"}
+{"from": "GAP16-54-0007", "to": "GAP16-54-0004", "type": "supports", "note": "micropore confinement and matrix defects both gate protrusion/migration"}
+{"from": "GAP16-54-0007", "to": "GAP16-54-0008", "type": "supports", "note": "keratinocyte states are reprogrammed by material cues like SF"}
+{"from": "GAP16-54-0007", "to": "GAP16-53-0007", "type": "supports", "note": "Piezo1 mechanosensing parallels Ca2+/contact-gated signaling"}
+{"from": "GAP16-54-0007", "to": "GAP16-40-0001", "type": "supports", "note": "spatial confinement is a mechanical information constraint"}
+{"from": "GAP16-54-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "SF converts material contact into Ccl27+ paracrine regenerative code"}
+{"from": "GAP16-54-0008", "to": "GAP16-54-0007", "type": "supports", "note": "keratinocyte migratory state is the effector of SF signaling"}
+{"from": "GAP16-54-0008", "to": "GAP16-54-0005", "type": "supports", "note": "paracrine Ccl27 coordinates fibroblast/keratinocyte repair like migration coordinators"}
+{"from": "GAP16-54-0008", "to": "GAP16-36-0001", "type": "supports", "note": "biomaterial instructive cues parallel microbiome-derived host cues"}
+{"from": "GAP16-54-0008", "to": "GAP16-46-0001", "type": "supports", "note": "sequential keratinocyte/fibroblast phases encode repair timing"}
