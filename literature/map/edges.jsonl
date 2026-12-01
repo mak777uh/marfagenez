@@ -4109,3 +4109,43 @@
 {"from": "GAP16-83-0008", "to": "GAP16-83-0006", "type": "supports", "note": "TRIP12/UBR5 repression is E3-ligase economy controlling ligase stability"}
 {"from": "GAP16-83-0008", "to": "GAP16-71-0001", "type": "supports", "note": "cisplatin resistance via repair gain extends FA/ICL tolerance axis"}
 {"from": "GAP16-83-0008", "to": "GAP16-56-0002", "type": "supports", "note": "drug-induced SOX12 elevation couples damage response to therapy resistance state"}
+{"from": "GAP16-84-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "sequence-encoded four-stranded fold is structural information in the genome"}
+{"from": "GAP16-84-0001", "to": "GAP16-68-0002", "type": "supports", "note": "non-B DNA topology axis extended to quadruplex conformations"}
+{"from": "GAP16-84-0001", "to": "GAP16-79-0001", "type": "supports", "note": "G4-favored ssDNA contexts overlap R-loop-prone regions"}
+{"from": "GAP16-84-0001", "to": "GAP16-64-0001", "type": "supports", "note": "telomeric G-tracts are the canonical G4 address"}
+{"from": "GAP16-84-0001", "to": "GAP16-69-0001", "type": "supports", "note": "G4 enrichment at replication origins links structure to licensing"}
+{"from": "GAP16-84-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "genotype-to-fork-stall mapping is disease-encoded information"}
+{"from": "GAP16-84-0002", "to": "GAP16-84-0003", "type": "supports", "note": "FANCJ disease alleles are the structural-mechanism case study"}
+{"from": "GAP16-84-0002", "to": "GAP16-84-0005", "type": "supports", "note": "helicase cohort partitioning explains tissue-restricted phenotypes"}
+{"from": "GAP16-84-0002", "to": "GAP16-71-0001", "type": "supports", "note": "Fanconi anemia FANCJ/BRCA2 alleles extend FA/ICL axis"}
+{"from": "GAP16-84-0002", "to": "GAP16-64-0001", "type": "supports", "note": "RTEL1/RECQL4 telomere phenotypes link G4 resolution to telomere maintenance"}
+{"from": "GAP16-84-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Fe-S-domain face-on G4 grip is geometry-specific information reading"}
+{"from": "GAP16-84-0003", "to": "GAP16-84-0002", "type": "supports", "note": "FA/breast-cancer mutations map to the same recognition interface"}
+{"from": "GAP16-84-0003", "to": "GAP16-84-0004", "type": "supports", "note": "FANCJ/BRIP1 is one gene serving fork and AID-containment roles"}
+{"from": "GAP16-84-0003", "to": "GAP16-84-0005", "type": "supports", "note": "directional 5-prime translocation is the motor mechanism of the cohort"}
+{"from": "GAP16-84-0003", "to": "GAP16-71-0001", "type": "supports", "note": "ICL repair partnership places G4 resolution inside FA pathway"}
+{"from": "GAP16-84-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "programmed mutator containment is information governance of mutagenesis"}
+{"from": "GAP16-84-0004", "to": "GAP16-84-0003", "type": "supports", "note": "BRIP1=FANCJ identity unifies structural and immunological roles"}
+{"from": "GAP16-84-0004", "to": "GAP16-79-0001", "type": "supports", "note": "R-loop accumulation at AID targets is the shared intermediate"}
+{"from": "GAP16-84-0004", "to": "GAP16-45-0001", "type": "supports", "note": "AID antibody diversification links genome stability to adaptive immunity"}
+{"from": "GAP16-84-0004", "to": "GAP16-74-0001", "type": "supports", "note": "IgH/c-Myc translocation suppression parallels HR-guarded rearrangement control"}
+{"from": "GAP16-84-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "partitioned motor economy is division-of-labor information architecture"}
+{"from": "GAP16-84-0005", "to": "GAP16-84-0003", "type": "supports", "note": "FANCJ Fe-S mechanism is one node of the helicase cohort"}
+{"from": "GAP16-84-0005", "to": "GAP16-84-0007", "type": "supports", "note": "PIF1 upregulation in BRCA2-null tumors is cohort compensation in action"}
+{"from": "GAP16-84-0005", "to": "GAP16-82-0001", "type": "supports", "note": "G4 fork barriers are upstream of reversal/restart decisions"}
+{"from": "GAP16-84-0005", "to": "GAP16-70-0005", "type": "supports", "note": "TLS polymerases bypassing G4s is the tolerance fallback"}
+{"from": "GAP16-84-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "compartment-split fold states are spatial information encoding"}
+{"from": "GAP16-84-0006", "to": "GAP16-84-0008", "type": "supports", "note": "rG4 splicing role is the nuclear half of the same fold economy"}
+{"from": "GAP16-84-0006", "to": "GAP16-44-0001", "type": "supports", "note": "RNA-structure regulatory layer extends non-coding RNA axis"}
+{"from": "GAP16-84-0006", "to": "GAP16-58-0001", "type": "supports", "note": "stress-granule condensate logic parallels proteostasis/RQC axis"}
+{"from": "GAP16-84-0006", "to": "GAP16-52-0001", "type": "supports", "note": "LLPS organelle organization extends phase-separation information axis"}
+{"from": "GAP16-84-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "genotype-conditional dependency is information written in tumor genotype"}
+{"from": "GAP16-84-0007", "to": "GAP16-84-0005", "type": "supports", "note": "PIF1 is the inducible arm of the G4-helicase cohort"}
+{"from": "GAP16-84-0007", "to": "GAP16-74-0001", "type": "supports", "note": "BRCA2 fork-speed role at G4s extends HR fork-protection axis"}
+{"from": "GAP16-84-0007", "to": "GAP16-82-0001", "type": "supports", "note": "G4-stalled forks feed the same reversal/restart machinery"}
+{"from": "GAP16-84-0007", "to": "GAP16-56-0002", "type": "supports", "note": "pyridostatin sensitivity is checkpoint-context drug response"}
+{"from": "GAP16-84-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "dual DNA/RNA message from one G-tract is layered information encoding"}
+{"from": "GAP16-84-0008", "to": "GAP16-84-0006", "type": "supports", "note": "nuclear rG4 splicing and speckle LLPS are the same fold economy"}
+{"from": "GAP16-84-0008", "to": "GAP16-79-0001", "type": "supports", "note": "G4-stabilized R-loops bridge structure axis to hybrid axis"}
+{"from": "GAP16-84-0008", "to": "GAP16-44-0001", "type": "supports", "note": "splice-factor recruitment extends RNA-processing information axis"}
+{"from": "GAP16-84-0008", "to": "GAP16-45-0001", "type": "supports", "note": "repeat-expansion disease link extends immunity/genome-instability axis"}
