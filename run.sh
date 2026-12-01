@@ -1180,6 +1180,24 @@ do_empirical() {
   return $rc
 }
 
+do_frontier() {
+  section "Фронты Lean (lean_frontier)"
+  # Принцип docs/LEAN-RESEARCH.md: за пределами изученного исследование переходит
+  # в Lean. Чем больше теорем — тем виднее слон, НО только если они связаны.
+  # Проверено 01.12: 317 теорем, связей с формулами 19 -> 301 теорема не присоединена.
+  # Этот раздел не краснеет (инвентарь — не ошибка), он ПОКАЗЫВАЕТ фронты.
+  if [ ! -f tools/lean_frontier.py ]; then
+    echo "    SKIP: tools/lean_frontier.py отсутствует"
+    return 0
+  fi
+  if ! python3 tools/lean_frontier.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest lean_frontier"
+    return 1
+  fi
+  timeout 180 python3 tools/lean_frontier.py --top 3 2>&1 | grep -E "^  [0-9]\.|^       " | head -12 | sed "s/^/    /"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1206,6 +1224,7 @@ case "$WHAT" in
   auditappend) do_auditappend; keep $? auditappend ;;
   units) do_units; keep $? units ;;
   empirical) do_empirical; keep $? empirical ;;
+  frontier) do_frontier; keep $? frontier ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
