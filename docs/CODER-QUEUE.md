@@ -170,3 +170,14 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 7
+**проблема:** 87 «молчаливых» except-блоков (pass/continue/return None без лога/raise) в 42 файлах tools/checks/lab — класс «rc=0 при ошибке», уже дважды ломал лабу.
+**измерение:** python3 (git ls-files '*.py' вне scratch/.dsh/results/pipelines; AST-подобный скан except-тела) -> silent_except_total 87 files 42; top: tools/coord.py 10, tools/map_ingest.py 7, checks/result.py 6, kg/migrate.py 6, lab/service/v2_ops.py 4, tools/kg_inbox.py 4.
+**влияние:** ошибки чтения/записи/JSON/сети глотаются, гейт/инструмент рапортует успех; масштаб 42 файла, 87 мест.
+**предложение:** fail-closed — в этих except добавить logging + rc!=0 (или re-raise); приоритет tools/coord.py, tools/map_ingest.py, checks/result.py, kg/migrate.py.
+**риск:** часть except — намеренная best-effort (например, fallback); менять только те, где ошибка = сбой.
+**проверка:** повтор скана -> silent_except_total стремится к 0; для каждого фикса — тест, падающий до / зелёный после; bash run.sh test rc=0.
