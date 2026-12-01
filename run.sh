@@ -1267,6 +1267,34 @@ do_disk() {
   return 0
 }
 
+do_maininbox() {
+  section "Единый вход: сообщения от всех ролей (main_inbox)"
+  # Правило: пропустить сообщение нельзя. Источники слиты в один файл
+  # docs/MAIN-INBOX.md (control.db + ветки coder/* + CODER-QUEUE).
+  # Практика 01.12: 85 непрочитанных, из них Lean-бандл exper (EdgeWidth.lean,
+  # 7 теорем) и research-engine-pack кодера узнаны случайно.
+  if [ ! -f tools/main_inbox.py ]; then
+    echo "    SKIP: tools/main_inbox.py отсутствует"
+    return 0
+  fi
+  if ! python3 tools/main_inbox.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest main_inbox"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 tools/main_inbox.py --new >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "    OK: все сообщения прочитаны"
+  else
+    echo "    НЕПРОЧИТАННЫЕ (см. docs/MAIN-INBOX.md):"
+    head -2 "$out" | sed "s/^/      /"
+    echo "      отметить: python3 tools/main_inbox.py --ack"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1296,6 +1324,7 @@ case "$WHAT" in
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
   disk) do_disk; keep $? disk ;;
+  maininbox) do_maininbox; keep $? maininbox ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
