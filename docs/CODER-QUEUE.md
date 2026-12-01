@@ -170,3 +170,64 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 82
+
+**проблема:** пины окружения разбросаны по четырём местам (`laws/lean-toolchain`, `VERUS_VERSION` в gate.yml, `python-version`, `apt-get install`) и не сверяются с фактом. Отчёт «deep-research» просит воспроизводимость среды.
+
+**измерение:**
+
+```bash
+$ grep -n 'VERUS_VERSION' .github/workflows/gate.yml
+45:          VERUS_VERSION: "0.2026.11.22.1ce6a59"
+$ cat laws/lean-toolchain
+leanprover/lean4:v4.36.0-rc2
+$ python3 tools/toolchain_manifest.py --selftest
+  OK   lean-toolchain прочитан
+  OK   VERUS_VERSION найден
+selftest: OK
+```
+
+**влияние:** воспроизводимость среды не проверяется машиной; дрейф пина не виден до падения гейта.
+
+**предложение:** патч `B-26-toolchain-manifest.patch`: `tools/toolchain_manifest.py` + `docs/agent/TOOLCHAIN.json`.
+
+**риск:** манифест read-only; ничего не ставит.
+
+**проверка:** `python3 tools/toolchain_manifest.py` → «манифест свежий».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 83
+
+**проблема:** нет гейтового чека, что манифест свежий и ядро не обрастает зависимостями (zero-dep).
+
+**измерение:** `grep -c 'toolchain' run.sh` → 0; `ls checks/toolchain_fresh.py` → нет.
+
+**влияние:** PBT может просочиться в `Cargo.toml` и сломать zero-dep.
+
+**предложение:** патч `B-27-toolchain-fresh-check.patch`: `checks/toolchain_fresh.py`.
+
+**риск:** `ALLOWED` пуст — любая новая зависимость краснеет (это цель).
+
+**проверка:** `python3 checks/toolchain_fresh.py` → rc=0; `--selftest` → OK.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 84
+
+**проблема:** отчёт «deep-research» предлагает 12+ инструментов, но не фиксирует, что отклонено и почему — риск повторного обсуждения.
+
+**измерение:** `ls docs/agent/REJECTED-TOOLS.md` → нет.
+
+**влияние:** каждый новый агент будет заново предлагать LangChain/Airflow/Pinecone.
+
+**предложение:** патч `B-28-rejected-tools-registry.patch`: `docs/agent/REJECTED-TOOLS.md` — 12 отклонённых с причинами + что берём вместо.
+
+**риск:** документ справочный, ничего не меняет.
+
+**проверка:** `grep -c '^| ' docs/agent/REJECTED-TOOLS.md` ≥ 12.
+
