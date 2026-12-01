@@ -3829,3 +3829,43 @@
 {"from": "GAP16-76-0008", "to": "GAP16-76-0006", "type": "supports", "note": "entry/exit accessibility window is shared by glycosylase and ligase"}
 {"from": "GAP16-76-0008", "to": "GAP16-73-0002", "type": "supports", "note": "lesion accessibility on nucleosomes parallels NER two-sensor coverage"}
 {"from": "GAP16-76-0008", "to": "GAP16-45-0001", "type": "supports", "note": "mutation-signature geography links repair access to cancer etiology"}
+{"from": "GAP16-77-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "shared-ring enzyme choreography is platform-mediated information processing"}
+{"from": "GAP16-77-0001", "to": "GAP16-77-0006", "type": "supports", "note": "the same FEN1 toolbelt reaction fails at rDNA repeats into copy-number lesions"}
+{"from": "GAP16-77-0001", "to": "GAP16-76-0001", "type": "supports", "note": "lyase plus nuclease two-step chemistry parallels bifunctional glycosylase logic"}
+{"from": "GAP16-77-0001", "to": "GAP16-69-0008", "type": "supports", "note": "PCNA clamp loading parallels licensed-origin clamp choreography"}
+{"from": "GAP16-77-0001", "to": "GAP16-56-0002", "type": "supports", "note": "primer-template junctions feed ATR checkpoint signaling"}
+{"from": "GAP16-77-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "processivity budget compensated by replisome tethering is resource-allocation coding"}
+{"from": "GAP16-77-0002", "to": "GAP16-77-0003", "type": "supports", "note": "weak human Pol-delta retention motivates the distributive solution"}
+{"from": "GAP16-77-0002", "to": "GAP16-69-0008", "type": "supports", "note": "CMG-coupled polymerase loading parallels replisome assembly order"}
+{"from": "GAP16-77-0002", "to": "GAP16-56-0002", "type": "supports", "note": "Pol-alpha priming rate couples fork speed to checkpoint demand"}
+{"from": "GAP16-77-0002", "to": "GAP16-70-0008", "type": "supports", "note": "polymerase exchange kinetics parallel TLS polymerase routing constraints"}
+{"from": "GAP16-77-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "recruitment-per-fragment replaces physical coupling as the coordination code"}
+{"from": "GAP16-77-0003", "to": "GAP16-75-0004", "type": "supports", "note": "order-of-arrival gating parallels Pol-mu synapsis assembly logic"}
+{"from": "GAP16-77-0003", "to": "GAP16-56-0002", "type": "supports", "note": "ATR-CHK1 monitors primer-template junctions as replication stress signal"}
+{"from": "GAP16-77-0003", "to": "GAP16-69-0001", "type": "supports", "note": "distributive synthesis parallels stochastic origin-firing economics"}
+{"from": "GAP16-77-0003", "to": "GAP16-44-0002", "type": "supports", "note": "RNA primer chemistry ties lagging synthesis to ribonucleotide surveillance"}
+{"from": "GAP16-77-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "steric-gate filtering plus dedicated excision is two-layer error-correction code"}
+{"from": "GAP16-77-0004", "to": "GAP16-76-0004", "type": "supports", "note": "RNase H2 incision initiates the same RER economy BER backup studies revealed"}
+{"from": "GAP16-77-0004", "to": "GAP16-76-0001", "type": "supports", "note": "RNase H2 5-prime incision parallels glycosylase/AP-lyase cleavage logic"}
+{"from": "GAP16-77-0004", "to": "GAP16-72-0003", "type": "supports", "note": "proofreading exclusion parallels MMR strand-discrimination checks"}
+{"from": "GAP16-77-0004", "to": "GAP16-70-0008", "type": "supports", "note": "low-fidelity polymerase sugar errors parallel TLS substrate promiscuity"}
+{"from": "GAP16-77-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "chromosome-end exception encodes positional context into repair routing"}
+{"from": "GAP16-77-0005", "to": "GAP16-77-0004", "type": "supports", "note": "RNase H2 is the same enzyme family that resolves embedded rNMPs"}
+{"from": "GAP16-77-0005", "to": "GAP16-64-0001", "type": "supports", "note": "shelterin and telomerase context define the end-replication problem space"}
+{"from": "GAP16-77-0005", "to": "GAP16-69-0005", "type": "supports", "note": "terminal fragment maturation parallels origin-licensing boundary conditions"}
+{"from": "GAP16-77-0005", "to": "GAP16-56-0002", "type": "supports", "note": "persistent RNA primer at telomere feeds replication-stress checkpoint axis"}
+{"from": "GAP16-77-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "repeat-array locus converts maturation failure into copy-number information"}
+{"from": "GAP16-77-0006", "to": "GAP16-72-0002", "type": "supports", "note": "MMR-independent mutagenesis shows OFM is its own stability layer"}
+{"from": "GAP16-77-0006", "to": "GAP16-77-0008", "type": "supports", "note": "rDNA accumulation is the locus-specific face of the same FEN1 failure modes"}
+{"from": "GAP16-77-0006", "to": "GAP16-70-0005", "type": "supports", "note": "Exo1/PCNA partial compensation parallels backup nuclease routing"}
+{"from": "GAP16-77-0006", "to": "GAP16-56-0002", "type": "supports", "note": "DSB-free fragment accumulation still engages genome-surveillance signaling"}
+{"from": "GAP16-77-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "access-gated mobility is regulation by diffusion geometry not stable assembly"}
+{"from": "GAP16-77-0007", "to": "GAP16-77-0004", "type": "supports", "note": "RNase H substrate specificity defines which hybrids each enzyme class resolves"}
+{"from": "GAP16-77-0007", "to": "GAP16-69-0001", "type": "supports", "note": "nucleoid-access regulation parallels origin-proximity licensing logic"}
+{"from": "GAP16-77-0007", "to": "GAP16-44-0002", "type": "supports", "note": "R-loop versus primer hybrid discrimination is an RNA-context code"}
+{"from": "GAP16-77-0007", "to": "GAP16-70-0008", "type": "supports", "note": "synthetic lethality of fenA/polA mirrors polymerase-nuclease dependency pairs"}
+{"from": "GAP16-77-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "two failure geometries write a complete mutational signature — failure mode is information"}
+{"from": "GAP16-77-0008", "to": "GAP16-72-0001", "type": "supports", "note": "rad27 mutagenesis rivaling MMR deficiency defines pathway-parity coverage"}
+{"from": "GAP16-77-0008", "to": "GAP16-76-0006", "type": "supports", "note": "ligation completion is the shared terminal gate with BER nick sealing"}
+{"from": "GAP16-77-0008", "to": "GAP16-70-0008", "type": "supports", "note": "template switching via TPR implicates TLS-like polymerase behavior"}
+{"from": "GAP16-77-0008", "to": "GAP16-56-0002", "type": "supports", "note": "genome-instability output feeds DDR surveillance and cancer etiology"}
