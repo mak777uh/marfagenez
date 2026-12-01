@@ -33,6 +33,7 @@ import Medium.Feedback
 import Medium.Filling
 import Medium.Growing
 import Medium.Growth
+import Medium.Insurance
 import Medium.Learning
 import Medium.Learning2
 import Medium.Matched
