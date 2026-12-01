@@ -2829,3 +2829,43 @@
 {"from": "GAP16-51-0008", "to": "GAP16-51-0007", "type": "supports", "note": "TRPML/PIP signaling parallels lysosomal mTORC1 nutrient-information control"}
 {"from": "GAP16-51-0008", "to": "GAP16-50-0001", "type": "supports", "note": "lysosomal Ca2+ channels link redox/ion signaling to autophagic outcomes"}
 {"from": "GAP16-51-0008", "to": "GAP16-44-0001", "type": "supports", "note": "leaderless MIF secretion shows autophagy can encode noncanonical cargo information"}
+{"from": "GAP16-52-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "NPC FG barrier is a phase-separated selective gate for molecular information"}
+{"from": "GAP16-52-0001", "to": "GAP16-52-0002", "type": "supports", "note": "FG sequence parameter space explains how the phase barrier sets selectivity"}
+{"from": "GAP16-52-0001", "to": "GAP16-52-0005", "type": "supports", "note": "same FG barrier gates RNA export pathways imaged at single-molecule resolution"}
+{"from": "GAP16-52-0001", "to": "GAP16-52-0007", "type": "supports", "note": "viral interference targets the same NPC selective barrier"}
+{"from": "GAP16-52-0001", "to": "GAP16-44-0001", "type": "supports", "note": "NPC is the terminal gate for RNA/post-transcriptional information export"}
+{"from": "GAP16-52-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "designer FG-Nups show pore selectivity is encoded by sequence parameters"}
+{"from": "GAP16-52-0002", "to": "GAP16-52-0001", "type": "supports", "note": "quantifies how FG-repeat spacing and C/H set karyopherin avidity in the phase barrier"}
+{"from": "GAP16-52-0002", "to": "GAP16-52-0004", "type": "supports", "note": "Kap binding avidity couples to RanGTP hydrolysis that resets transport"}
+{"from": "GAP16-52-0002", "to": "GAP16-52-0007", "type": "supports", "note": "viral strategies exploit the same Kap-FG selectivity logic"}
+{"from": "GAP16-52-0002", "to": "GAP16-51-0006", "type": "supports", "note": "karyopherin partitioning parallels metabolite-regulated partitioning into condensates"}
+{"from": "GAP16-52-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "FG hydrophobic self-association builds the transport channel during NPC assembly"}
+{"from": "GAP16-52-0003", "to": "GAP16-52-0001", "type": "supports", "note": "dilation creates the phase-separated central channel described for transport selectivity"}
+{"from": "GAP16-52-0003", "to": "GAP16-52-0002", "type": "supports", "note": "FG-Nup interactions are the physical basis for karyopherin avidity in the channel"}
+{"from": "GAP16-52-0003", "to": "GAP16-52-0007", "type": "supports", "note": "NPC assembly/remodeling is a viral target for altering nuclear access"}
+{"from": "GAP16-52-0003", "to": "GAP16-37-0001", "type": "supports", "note": "post-mitotic NPC assembly is a proteostasis/compartment-integrity step"}
+{"from": "GAP16-52-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "RanGAP1 conformational/sumoylation regulation maintains the RanGTP information gradient"}
+{"from": "GAP16-52-0004", "to": "GAP16-52-0002", "type": "supports", "note": "RanGTP hydrolysis resets Kap-FG-Nup binding cycles after translocation"}
+{"from": "GAP16-52-0004", "to": "GAP16-52-0007", "type": "supports", "note": "viral interference often targets Ran/karyopherin transport directly"}
+{"from": "GAP16-52-0004", "to": "GAP16-51-0007", "type": "supports", "note": "GTPase switches parallel mTOR/Rag lysosomal nutrient switches"}
+{"from": "GAP16-52-0004", "to": "GAP16-50-0001", "type": "supports", "note": "sumoylation and redox-regulated transport connect signaling modifications to transport state"}
+{"from": "GAP16-52-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "RNA export is cargo-specific information traffic through the NPC"}
+{"from": "GAP16-52-0005", "to": "GAP16-52-0001", "type": "supports", "note": "RNA classes use the same FG-selective central channel"}
+{"from": "GAP16-52-0005", "to": "GAP16-44-0001", "type": "supports", "note": "mRNA/lncRNA export is post-transcriptional information control"}
+{"from": "GAP16-52-0005", "to": "GAP16-52-0006", "type": "supports", "note": "stress-induced transcripts are a regulated subset of NPC RNA export"}
+{"from": "GAP16-52-0005", "to": "GAP16-46-0001", "type": "supports", "note": "circadian/stress timing intersects with gated transcript export"}
+{"from": "GAP16-52-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "temporal gating converts mRNA biogenesis time into export information"}
+{"from": "GAP16-52-0006", "to": "GAP16-52-0005", "type": "supports", "note": "stress mRNAs are exported through the same NPC/RNA-export machinery"}
+{"from": "GAP16-52-0006", "to": "GAP16-49-0001", "type": "supports", "note": "stress response coordinates with UPR/ISR proteostasis signaling"}
+{"from": "GAP16-52-0006", "to": "GAP16-50-0001", "type": "supports", "note": "redox mediators among early-exported mRNAs link redox signaling to export timing"}
+{"from": "GAP16-52-0006", "to": "GAP16-44-0001", "type": "supports", "note": "mRNP licensing by TREX is post-transcriptional information packaging"}
+{"from": "GAP16-52-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "viral NPC hijacking is adversarial information warfare over the nuclear gate"}
+{"from": "GAP16-52-0007", "to": "GAP16-52-0001", "type": "supports", "note": "viruses target the FG-selective barrier and karyopherin transport"}
+{"from": "GAP16-52-0007", "to": "GAP16-52-0004", "type": "supports", "note": "Ran/karyopherin gradient is a direct viral manipulation point"}
+{"from": "GAP16-52-0007", "to": "GAP16-45-0001", "type": "supports", "note": "disabling innate immune transport is pathogen countermeasures to immune information"}
+{"from": "GAP16-52-0007", "to": "GAP16-19-0001", "type": "supports", "note": "host-pathogen nucleocytoplasmic conflict parallels infection-cue information strategies"}
+{"from": "GAP16-52-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "karyopherins regulate spatial information architecture of the proteome"}
+{"from": "GAP16-52-0008", "to": "GAP16-52-0001", "type": "supports", "note": "NPC transport is the gate through which karyopherins route cargo information"}
+{"from": "GAP16-52-0008", "to": "GAP16-37-0001", "type": "supports", "note": "karyopherin dysfunction links proteostasis collapse to mislocalization and condensation"}
+{"from": "GAP16-52-0008", "to": "GAP16-51-0001", "type": "supports", "note": "suppression of aberrant condensation parallels condensate degradability control"}
+{"from": "GAP16-52-0008", "to": "GAP16-46-0001", "type": "supports", "note": "age-related transport decline intersects temporal/circadian information fidelity"}
