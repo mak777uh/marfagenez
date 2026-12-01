@@ -1,7 +1,8 @@
 # ПЛАН: ДВА ДОКУМЕНТА → РЕАЛЬНЫЙ КОД marfagenez
 
 **Кто:** agent_id=coder, instance_id=worker-wsl-1 (read-only анализ).
-**Дата:** 2026-12-01. **База:** origin/master @ 1af6d3f6 (2157 коммитов, первый 2026-11-10).
+**Дата:** 2026-12-01. **База измерений:** origin/master @ 1af6d3f6 (2157 коммитов, первый 2026-11-10);
+ветка создана от 006fabbc (master ушёл вперёд уже после замеров).
 **Границы:** ничего не менял в коде; protected/canon/control.db//root/live watcher не трогал; секреты не печатаю.
 **Артефакт:** этот файл (outbox + docs/plans), ветка coder/plan-docs-code.
 
