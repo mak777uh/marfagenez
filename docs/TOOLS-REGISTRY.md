@@ -82,6 +82,7 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 
 | инструмент | что делает | секция |
 |---|---|---|
+| `tools/prereg_check.py` | **scoreboard §6.3 (T-P2-3)**: проверяет `docs/prereg/D-Q4…D-Q9.json` (falsification, decision_delta, held_out, threshold_log_bf, prereg_sha, Lean-опора) и генерирует `docs/agent/PREDICTIONS.md`; `--write` / `--check` / `--selftest` (7/7) | тест `lab/tests/test_prereg.py` (11) |
 | `tools/lab_metrics.py` | метрики из `control.db` + документов → `docs/agent/METRICS.md` (T-P1-4: секция M-03) | — |
 | `tools/strict_front.py` | **M-03**: строгая опора на узлах активного фронта — модуль `lab_metrics.py` (определение фронта, вердикты `S`/`Ch`/`N`, число до цели) | тест `lab/tests/test_strict_front.py` |
 | `tools/front_quota.py` | квота ready-доски T-P1-4: готовые узлы под `verify_value`/`resolve_gap`, запрет `expand_source` вне фронта при M-03 < 30% | тест `lab/tests/test_strict_front.py` |
