@@ -69,9 +69,28 @@ def decls(root: pathlib.Path) -> dict[str, dict]:
     return out
 
 
+#: Признаки того, что после `:` стоит УТВЕРЖДЕНИЕ, а не тип.
+#: `(hk : 1 < k)` — гипотеза; `(k : ℝ)` — аргумент.
+PROP_MARKERS = ("<", ">", "=", "≠", "≤", "≥", "∈", "∉", "∀", "∃", "¬",
+                "IsPow2", "Continuous", "Differentiable", "Monotone")
+
+
 def hypotheses(head: str) -> list[str]:
-    """Гипотезы: `(hname : P)` -> [hname]."""
-    return re.findall(r"\(\s*([a-zA-Z_][\w']*)\s*:\s*[^()]*(?:\([^()]*\)[^()]*)*\)", head)
+    """Гипотезы (утверждения), НЕ аргументы.
+
+    Проверено 02.12: первая версия ловила `(k : ℝ)` как гипотезу и объявляла
+    аргумент лишним. Гипотеза — когда после `:` есть Prop-признак.
+    Имена с `_` (Lean-маркер неиспользуемой) тоже отбрасываются.
+    """
+    out: list[str] = []
+    for m in re.finditer(r"\(\s*([a-zA-Z_][\w']*)\s*:\s*([^()]*(?:\([^()]*\)[^()]*)*)\)", head):
+        name, typ = m.group(1), m.group(2)
+        if name.startswith("_"):
+            continue
+        if not any(marker in typ for marker in PROP_MARKERS):
+            continue
+        out.append(name)
+    return out
 
 
 def body_uses(body: str, name: str) -> bool:
@@ -81,13 +100,49 @@ def body_uses(body: str, name: str) -> bool:
     return bool(re.search(rf"\b{re.escape(name)}\b", after[1]))
 
 
+#: Тактики, которые берут гипотезы из КОНТЕКСТА без имени. Если такая тактика
+#: есть в теле, гипотеза может использоваться неявно, и объявить её «лишней»
+#: нельзя: проверка без запуска Lean невозможна.
+CONTEXT_TACTICS = (
+    "nlinarith", "linarith", "omega", "positivity", "simp_all", "assumption",
+    "norm_num", "field_simp", "ring_nf", "aesop", "grind", "trivial",
+    "contradiction", "exact?", "done", "decide", "simp", "tauto",
+)
+
+
+def uses_context_tactics(body: str) -> str | None:
+    """Вернуть первую найденную тактику, использующую контекст, или None."""
+    after = re.split(r":=", body, maxsplit=1)
+    if len(after) < 2:
+        return None
+    code = after[1]
+    for t in CONTEXT_TACTICS:
+        if re.search(rf"\b{re.escape(t)}\b", code):
+            return t
+    return None
+
+
 def unused_hypotheses(d: dict[str, dict]) -> list[dict]:
-    """Гипотеза объявлена, но в теле доказательства не встречается."""
+    """Гипотезы, которые НАВЕРНЯКА лишние (не встречаются и контекст не решает).
+
+    Ложное срабатывание 02.12: `nlinarith` автоматически берёт гипотезы
+    `hk : 1 < k` и `h : s = k*s`, а парсер искал их по имени и объявлял
+    лишними — 277 штук. Теперь такие теоремы пропускаются: проверить
+    неявное использование без запуска Lean нельзя.
+    """
     out = []
+    skipped = 0
     for name, info in d.items():
+        tac = uses_context_tactics(info["body"])
+        if tac:
+            skipped += 1
+            continue
         for h in hypotheses(info["head"]):
             if not body_uses(info["body"], h):
                 out.append({"theorem": name, "hypothesis": h, "file": info["file"]})
+    if skipped:
+        print(f"  (пропущено {skipped} теорем: в них {CONTEXT_TACTICS[0]}-подобные "
+              f"тактики берут гипотезы из контекста — неявное использование)")
     return out
 
 
