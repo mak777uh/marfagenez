@@ -1,0 +1,32 @@
+--- a/run.sh
++++ b/run.sh
+@@ -560,8 +560,11 @@
+ # Подкладывает 8 классов оплаченных дефектов в живое дерево и требует, чтобы
+ # назначенные чекеры краснели; отчёт — docs/agent/GATE-RECALL.md.
+ do_recall() {
+-  echo "=== B9: экзамен recall гейта ==="
+-  python3 checks/gate_recall_exam.py --write
++  echo "=== B9: экзамен recall гейта (одноразовый worktree) ==="
++  # P-9: экзамен мутирует файлы; в живом дереве он уже оставил
++  # core/src/organ.rs (<= 0.0 -> NEG_INFINITY). Sandbox-обёртка делает копию
++  # HEAD, экзамен идёт там, живое дерево не трогается; --write копирует отчёт.
++  bash checks/recall_exam_sandboxed.sh --write
+ }
+ 
+ do_dispatcher() {
+@@ -632,11 +635,14 @@
+   preflight_check guard_self_test python3 checks/guard_self_test.py
+   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
+   preflight_check ci_workflow python3 checks/ci_workflow.py
++  preflight_check audit_append_only python3 checks/audit_append_only.py
++  preflight_check policy_closure python3 tools/policy_closure.py
++  preflight_check change_eval python3 tools/change_eval.py --check
+   if [ -n "$PREFLIGHT_FAILED" ]; then
+     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
+     return 1
+   fi
+-  echo "PREFLIGHT_GREEN: 18 проверок"
++  echo "PREFLIGHT_GREEN: 21 проверок"
+   return 0
+ }
+ 
