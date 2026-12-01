@@ -3309,3 +3309,43 @@
 {"from": "GAP16-63-0008", "to": "GAP16-63-0001", "type": "supports", "note": "PTS1/PTS2-PEX5/PEX7 import supplies substrates to PexAD"}
 {"from": "GAP16-63-0008", "to": "GAP16-62-0006", "type": "supports", "note": "redox-sensitive proteostasis echoes MICOS/OMA1 architecture control"}
 {"from": "GAP16-63-0008", "to": "GAP16-59-0005", "type": "supports", "note": "H2O2 sensing links peroxisomal ROS to stress signaling output"}
+{"from": "GAP16-64-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "shelterin couples end protection to replication-stress control"}
+{"from": "GAP16-64-0001", "to": "GAP16-56-0002", "type": "supports", "note": "telomeric ssDNA/ATR signaling feeds DDR logic"}
+{"from": "GAP16-64-0001", "to": "GAP16-56-0001", "type": "supports", "note": "unprotected ends are routed as DNA lesions"}
+{"from": "GAP16-64-0001", "to": "GAP16-22-0004", "type": "supports", "note": "G4/oxidative lesions require damage-tolerance polymerases"}
+{"from": "GAP16-64-0001", "to": "GAP16-50-0002", "type": "supports", "note": "telomeric oxidative lesions modulate shelterin/replication stress"}
+{"from": "GAP16-64-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "RPA-TERT-TPP1 is a telomerase-activation module"}
+{"from": "GAP16-64-0002", "to": "GAP16-64-0001", "type": "supports", "note": "POT1 loading replaces RPA after telomeric ssDNA exposure"}
+{"from": "GAP16-64-0002", "to": "GAP16-64-0007", "type": "supports", "note": "lagging-strand gaps and ssDNA hand off to RPA/POT1/CST logic"}
+{"from": "GAP16-64-0002", "to": "GAP16-56-0002", "type": "supports", "note": "CST/Polα fill-in links telomere synthesis to DDR checkpoints"}
+{"from": "GAP16-64-0002", "to": "GAP16-22-0005", "type": "supports", "note": "telomerase fidelity/processivity parallels TLS polymerase specialization"}
+{"from": "GAP16-64-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "hTR cap/tail marks encode maturation vs decay"}
+{"from": "GAP16-64-0003", "to": "GAP16-64-0004", "type": "supports", "note": "PARN/PAPD5 balance is the disease-relevant arm of hTR control"}
+{"from": "GAP16-64-0003", "to": "GAP16-64-0002", "type": "supports", "note": "mature hTR is the template for the RPA-TERT-TPP1 module"}
+{"from": "GAP16-64-0003", "to": "GAP16-52-0005", "type": "supports", "note": "hTR Cajal-body localization parallels RNA export through NPC"}
+{"from": "GAP16-64-0003", "to": "GAP16-60-0006", "type": "supports", "note": "RNA-binding/processing factors tune noncoding RNA fate"}
+{"from": "GAP16-64-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "PARN/telomerase balance sets the telomere Goldilocks point"}
+{"from": "GAP16-64-0004", "to": "GAP16-64-0003", "type": "supports", "note": "TERC maturation defects are the molecular arm of TBDs"}
+{"from": "GAP16-64-0004", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA tail regulation intersects PARN/PAPD5 logic"}
+{"from": "GAP16-64-0004", "to": "GAP16-22-0003", "type": "supports", "note": "telomere maintenance chooses elongation vs recombination/tolerance"}
+{"from": "GAP16-64-0004", "to": "GAP16-38-0007", "type": "supports", "note": "telomerase activity is a nutrient/growth-state gated output"}
+{"from": "GAP16-64-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "TERRA encodes repair template, telomerase brake and danger signal"}
+{"from": "GAP16-64-0005", "to": "GAP16-64-0006", "type": "supports", "note": "TERRA R-loops/BIR underlie ALT maintenance"}
+{"from": "GAP16-64-0005", "to": "GAP16-64-0001", "type": "supports", "note": "TRF2 interaction gates TERRA R-loop formation at ends"}
+{"from": "GAP16-64-0005", "to": "GAP16-51-0006", "type": "supports", "note": "crisis-exported TERRA triggers autophagic/immune death"}
+{"from": "GAP16-64-0005", "to": "GAP16-52-0007", "type": "supports", "note": "cytoplasmic TERRA export parallels viral/npc transport subversion"}
+{"from": "GAP16-64-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "ALT splits into mechanistically distinct telomere programs"}
+{"from": "GAP16-64-0006", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA/BIR is the shared recombination substrate"}
+{"from": "GAP16-64-0006", "to": "GAP16-64-0001", "type": "supports", "note": "shelterin/TRF2 still shapes end identity in ALT"}
+{"from": "GAP16-64-0006", "to": "GAP16-56-0002", "type": "supports", "note": "telomere-associated proteome rewires DDR/recombination factors"}
+{"from": "GAP16-64-0006", "to": "GAP16-53-0001", "type": "supports", "note": "VRK2 links telomeres to nuclear-envelope contacts"}
+{"from": "GAP16-64-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "lagging strand reads telomeres as sequence-encoded obstacles"}
+{"from": "GAP16-64-0007", "to": "GAP16-64-0001", "type": "supports", "note": "POT1-shelterin converts overhang into Okazaki gaps"}
+{"from": "GAP16-64-0007", "to": "GAP16-64-0002", "type": "supports", "note": "ssDNA gaps hand off to RPA/POT1/CST fill-in"}
+{"from": "GAP16-64-0007", "to": "GAP16-22-0004", "type": "supports", "note": "G4/BLM-sensitive lagging defects are damage-tolerance substrates"}
+{"from": "GAP16-64-0007", "to": "GAP16-56-0001", "type": "supports", "note": "fork collapse at telomeres feeds genome-instability signaling"}
+{"from": "GAP16-64-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "subtelomeric heterochromatin is a modular silencing code"}
+{"from": "GAP16-64-0008", "to": "GAP16-64-0001", "type": "supports", "note": "shelterin-Ccq1-SHREC nucleates telomere-proximal silencing"}
+{"from": "GAP16-64-0008", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA transcription is repressed by the same subtelomeric domains"}
+{"from": "GAP16-64-0008", "to": "GAP16-52-0003", "type": "supports", "note": "boundary/insulator logic parallels NPC assembly boundaries"}
+{"from": "GAP16-64-0008", "to": "GAP16-60-0006", "type": "supports", "note": "heterochromatin remodelers gate noncoding RNA expression"}
