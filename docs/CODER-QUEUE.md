@@ -153,3 +153,16 @@ fast-полосу. main переписал на `ls`+`awk` → 0,043 с (293×).
 5. **Токен из URL убран** — аутентификация через `~/.git-credentials` (600).
 6. НЕ гоняй `run.sh all` — 10–20 минут всей машины.
 7. Департамент `code` введён (миграция v8), задачи помечены `department=code`.
+
+
+---
+
+## CODE-2026-0003 — тест-каркас для tools (tools/tests/run_tool_smoke.sh)
+- Ветка: coder/CODE-2026-0003 (от origin/master @ 173b6de6); коммиты: см. ветку; +эта секция.
+- Файл (только новый): tools/tests/run_tool_smoke.sh; tools/*.py не трогал; канон не трогал; существующие checks/ не трогал.
+
+1. Сделано: tools/tests/run_tool_smoke.sh — smoke ВСЕХ tools/*.py (116): синтаксис ast.parse; если в исходнике есть поддержка --help/-h -> timeout 5 с, ожидание rc in {0,1,2} И НЕ traceback; параллельно; отчёт total/syntax OK/БИТЫХ/отвечает/не отвечает; rc=1 если хоть один не парсится (+имя); TOOLS_DIR аргументом. reproduce: bash tools/tests/run_tool_smoke.sh.
+2. Проверено: bash -n rc=0; (a) дерево -> 116 syntax OK, БИТЫХ 0, отвечает 19, не отвечает 97, rc=0, ~2.0 с <60; (b) фикстура битого -> rc=1 + имя; python3 -m compileall -q rc=0; git diff --check rc=0; LF. МОЁ НЕ ломает базовую линию.
+3. НЕ проверено / ЧЕСТНО — ПРЕДСУЩЕСТВУЮЩЕЕ КРАСНОЕ НА MASTER: python3 -m unittest discover -s lab/tests -t . на ЧИСТОМ origin/master @ 173b6de6 (мой файл убран) -> Ran 124 tests, **FAILED (failures=1, skipped=1)**: lab.tests.test_v2_ops.TestSchemaMigration.test_user_version_and_idempotent_init — assert user_version==7, факт **8 != 7**. Причина: main применил **миграцию v8** (docs/CODER-QUEUE «департамент code v8» + commit «db: exper registered, v8»), тест не обновлён на 8. НЕ мой регресс; ранее на 806cd78a было Ran 124 OK. **Я не правлю существующие checks/ и не чиню чужой тест** — на main. Git Bash отдельно; run.sh all; таймауты.
+4. Риски: детекция --help эвристическая (grep); traceback->nohelp; rc=1 без трейса="отвечает"; параллель bash/xargs -P; не Windows; предсуществующий красный master (см. 3).
+5. От main: merge ветки; прогнать приёмку (a)-(d); **решить судьбу test_user_version... (v8 vs assert==7)**; базовая линия 124 OK после фикса.
