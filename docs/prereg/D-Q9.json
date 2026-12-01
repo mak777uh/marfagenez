@@ -1,0 +1,163 @@
+{
+  "stage": "D-Q9",
+  "title": "Граф процессов из кода + knockout/rescue: причинное замыкание",
+  "generated_by": "docs/prereg/_generate.py",
+  "spec": {
+    "mode": "experiment",
+    "hypothesis": "Построенный из кода граф процессов (энергия -> ремонт -> способность -> граница -> смерть, 7 узлов, 9 рёбер) замкнут и причинно корректен: каждый из 7 узлов при knock-out'е сдвигает исход в предсказанном направлении, а rescue возвращает исход побитово (тот же SHA траектории).",
+    "target_setup": "Граф процессов строится из core/src/compartment.rs (7 узлов, 9 рёбер, каждое звено имеет доказанную закрытую форму). knock-out узла — замена замороженным значением; rescue — возврат после knock-out'а с проверкой побитового SHA траектории. Двойные knock-out'ы — проверка аддитивности.",
+    "expected_effect": "Бинарные исходы на 7 узлах: ko_N1 снимает Starved; ko_N2 вводит FellApart; ko_N3 снимает Collapse; ko_N4 снимает Collapse; ko_N5 снимает FellApart; ko_N6 и ko_N7 дают все Alive; rescue_N2/5/6 дают побитово тот же SHA; двойной ko_{N3,N2} даёт SHA, отличный от обоих одиночных; при gamma = 0.5, cR = 0.5 все сдвиги воспроизводятся.",
+    "parameters": {
+      "calibration": {
+        "C0": 1.0,
+        "tau_steps": 10.0,
+        "damage_load": 0.1,
+        "Cmin": 0.5,
+        "E_energy_per_step": 1.0,
+        "gamma_star": 1.0,
+        "cR_star_of_gamma": "1 + gamma",
+        "anchor_points": {
+          "H": {
+            "gamma": 0.5,
+            "cR": 1.0,
+            "expected": "Alive"
+          },
+          "S": {
+            "gamma": 0.5,
+            "cR": 2.0,
+            "expected": "Starved"
+          },
+          "C": {
+            "gamma": 2.0,
+            "cR": 2.0,
+            "expected": "Collapse"
+          },
+          "C-cheap": {
+            "gamma": 2.0,
+            "cR": 1.0,
+            "expected": "Collapse"
+          }
+        }
+      },
+      "cR_fixed": 0.5,
+      "nodes": [
+        "N1_energy",
+        "N2_repair_done",
+        "N3_capacity",
+        "N4_load",
+        "N5_decay",
+        "N6_integrity_q",
+        "N7_death"
+      ],
+      "edges": [
+        "N1->N2",
+        "N2->N6",
+        "N3->N2",
+        "N3->N5",
+        "N4->N3",
+        "N4->N5",
+        "N5->N6",
+        "N6->N7",
+        "N3->N7"
+      ],
+      "knockouts": 7,
+      "rescues": 3,
+      "double_knockouts": [
+        "N1,N3",
+        "N3,N2",
+        "N2,N6"
+      ],
+      "horizon_steps": 10000,
+      "unit_of_replication": "none (deterministic; seeds = [] is an asserted claim)"
+    },
+    "axes": [
+      {
+        "name": "arm",
+        "values": [
+          "none",
+          "ko_N1..ko_N7",
+          "rescue_N2/5/6",
+          "double_ko"
+        ],
+        "role": "interventions"
+      },
+      {
+        "name": "gamma",
+        "values": [
+          0.2,
+          0.5,
+          0.9
+        ],
+        "unit": "1/step",
+        "role": "diagram slice"
+      },
+      {
+        "name": "s",
+        "values": [
+          0.0
+        ],
+        "role": "constant load: graph without niche"
+      }
+    ],
+    "seeds": [],
+    "controls": {
+      "fires": "Каждый knock-out обязан сдвинуть исход в предсказанном направлении на gamma = 0.5: ko_N3 (способность заморожена на C0) снимает Collapse; ko_N2 (done = 0) даёт FellApart; ko_N1 (энергия бесконечна) снимает Starved — три точных предсказания вместо «сдвинулось».",
+      "silent": "seeds = [] воспроизводится: два независимых запуска дают одинаковый SHA (провенанс, не научный исход); расхождение значит void. ko_N7 (смерть) даёт Alive всегда; если не всегда — вырожденный узел, фиксируется.",
+      "specific": "rescue_Ni после ko_Ni возвращает тот же SHA траектории, что none; ko_{N3,N2} даёт иной сдвиг, чем ko_N3 и ko_N2 по отдельности (нет избыточности); ko_N2 (средний) и ko_N1 (первый) дают разные сдвиги — граф сеть, не цепочка."
+    },
+    "falsification": "Гипотеза опровергнута, если: (а) >= 2 из 7 узлов при knock-out не дают сдвига, превышающего зарегистрированный порог эффекта; (б) любой rescue не восстанавливает SHA траектории контроля; (в) knock-out двух узлов даёт тот же сдвиг, что и каждого по отдельности (избыточность); (г) knock-out среднего узла (ремонт) даёт сдвиг, неотличимый от knock-out первого узла (энергия) — граф является цепочкой, а не сетью.",
+    "prior_results": [
+      "F-022: не считалась на нашей модели (цитата DESIGN-QUEUE)",
+      "FINDING-337: граф kg/ был не пуст, а невидим — про граф kg/, не про граф процессов",
+      "EXP-2026-4108 v2: seeds = [] прецедент детерминированного класса (25 прогонов, 5/5 gates PASS)"
+    ],
+    "kg_refs": [
+      "F-022",
+      "FINDING-337",
+      "Q-021"
+    ],
+    "prereg": {
+      "schema": "prereg/v1",
+      "stage": "D-Q9",
+      "date_preregistered": "2026-12-01",
+      "question_ref": "Q-021",
+      "competing_explanations": [
+        "E1: граф верен — 7 узлов, 9 рёбер, knock-out каждого даёт предсказанный сдвиг",
+        "E2: граф неполон — есть обходные пути, ряд узлов при knock-out не даёт эффекта",
+        "E3: граф избыточен — несколько узлов суть один механизм под разными именами",
+        "E4: rescue возвращает не то — исход совпадает, траектория нет",
+        "E5: граф есть переразметка линейной цепочки"
+      ],
+      "discriminating_prediction": "Гипотеза опровергнута, если: (а) >= 2 из 7 узлов при knock-out не дают сдвига, превышающего зарегистрированный порог эффекта; (б) любой rescue не восстанавливает SHA траектории контроля; (в) knock-out двух узлов даёт тот же сдвиг, что и каждого по отдельности (избыточность); (г) knock-out среднего узла (ремонт) даёт сдвиг, неотличимый от knock-out первого узла (энергия) — граф является цепочкой, а не сетью.",
+      "decision_delta": {
+        "if_positive": "Граф замкнут и причинно корректен — F-022 впервые посчитан на нашей модели; Compartment в core получает карту причин (каждый узел даёт класс knock-out и rescue задач); формируется основание для D-Q2/D-Q3.",
+        "if_negative": "Граф переделывается по результату (какие рёбра ложны — это ценнее положительного исхода); «граф был цепочкой, а не сетью» значит Compartment в core линейная система и D-Q7/D-Q8 на нём без новой структуры не работают; F-022 остаётся не посчитанным и это фиксируется явно.",
+        "if_void": "rescue не побитовый — реализация rescue неверна, ступень перезапускается с новой версией."
+      },
+      "threshold_log_bf": 3.0,
+      "held_out": "gamma = 0.7, cR = 0.75 вне трёх срезов; все 7 knock-out'ов дают предсказанные направления, rescue побитовый",
+      "outcome": "pending",
+      "run_ref": null,
+      "lean_basis_discharged": [
+        "Medium.CompartmentDiscrete.capacity_step_error",
+        "Medium.CompartmentDiscrete.stationary_capacity_meets_floor_iff",
+        "Medium.CompartmentDiscrete.boundary_floor_iff_at_floor",
+        "Medium.CompartmentDiscrete.repair_capacity_floor_iff",
+        "Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff",
+        "Medium.CompartmentDiscrete.energy_non_decreasing_when_repair_affordable"
+      ],
+      "assumptions_not_proved": [
+        "Графа процессов в Lean нет: F-022 не считалась, FINDING-337 — про граф kg/",
+        "Причинность ≠ корреляция: do-оператор на детерминированной модели сильнее корреляции, слабее биологического опыта",
+        "Полнота графа не проверяется — проверяется верность построенного графа",
+        "Отсутствие утечки не доказывается: эффект может отсутствовать из-за обходного пути"
+      ],
+      "limitations": "Полнота графа не проверяется; биологическая причинность отсутствует (do на детерминированном коде); F-022 не доказывается совпадением с нашим графом; перенос на Life за пределами ступени (после переноса граф может получить узлы орган/кожа/поле).",
+      "run_blocker": "Строго после переноса Compartment в core (пункт 1 очереди)",
+      "markdown_path": "docs/prereg/D-Q9.md",
+      "author": "compartment (T-P2-3)",
+      "branch": "prereg/P2-3"
+    }
+  },
+  "prereg_sha": "49fda77c2b13653996e4e1aa9031123bbfc2c7ce92e08dd0c4fa62e99055d1e4"
+}

@@ -1,0 +1,180 @@
+{
+  "stage": "D-Q8",
+  "title": "Ниша feedback / yoked / clamped: участие в создании своих условий",
+  "generated_by": "docs/prereg/_generate.py",
+  "spec": {
+    "mode": "experiment",
+    "hypothesis": "Feedback-плечо отличается от yoked: q_env имеет медиану >= 0.05 и нижнюю 95%-бутстрап-границу > 0 на 64 тестовых средах, тогда как yoked даёт q_env = 0 — собственная деятельность системы меняет её будущие условия.",
+    "target_setup": "Main-owned Habitat wrapper: создатель платит C за локальное shelter s, затем удаляется; проба использует фиксированную политику. damage_rate = d0/(1+kappa*s), d0 = 0.01, kappa = 5. Марковское состояние G включает energy, damage и local cells; V_T — backward reachability. A = V_T(build) \\ V_T(no_builder); основной контраст — A \\ B_mapped после leftover-сопоставления.",
+    "expected_effect": "median(q_env) >= 0.05 при s = 0.05, kappa = 5, lambda = 1, bootstrap-lower > 0 на 64 средах; sham и no_builder дают ровно q_env = 0; медиана(q_env) при s = 0.2 в 1.5-2.5 раза выше, чем при s = 0.02; cap_excluded медиана < 0.05; вторичные lambda in {0.5, 2.0} дают median(q_env) >= 0.03.",
+    "parameters": {
+      "damage_rate_model": "d0/(1+kappa*s)",
+      "d0": 0.01,
+      "kappa_primary": 5.0,
+      "kappa_secondary": [
+        2.0,
+        10.0
+      ],
+      "s": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "gamma": [
+        0.2,
+        0.5,
+        0.9
+      ],
+      "cR_fixed": 0.5,
+      "lambda": [
+        1.0,
+        0.5,
+        2.0
+      ],
+      "lambda_primary": 1.0,
+      "grid_G_states": 648,
+      "grid_G_map_local_cells_max": 1.0,
+      "confirmatory_environments": 64,
+      "note_grid_override": "Ступень следует операционализации PROP-EXPER-HSPACE rev 5 (d0=0.01, kappa=5), а не блоку README §2.3 с фиксированным d — расхождение объявлено до прогона.",
+      "unit_of_replication": "seed-world"
+    },
+    "axes": [
+      {
+        "name": "arm",
+        "values": [
+          "feedback",
+          "no_builder",
+          "sham",
+          "yoked"
+        ],
+        "role": "treatment arms"
+      },
+      {
+        "name": "s",
+        "values": [
+          0.0,
+          0.02,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "role": "activity intensity"
+      },
+      {
+        "name": "kappa",
+        "values": [
+          5.0,
+          2.0,
+          10.0
+        ],
+        "role": "environment strength; 5.0 primary"
+      },
+      {
+        "name": "gamma",
+        "values": [
+          0.2,
+          0.5,
+          0.9
+        ],
+        "unit": "1/step",
+        "role": "diagram slice"
+      },
+      {
+        "name": "lambda",
+        "values": [
+          1.0,
+          0.5,
+          2.0
+        ],
+        "role": "fit control; 1.0 primary"
+      }
+    ],
+    "seeds": [
+      7301,
+      7302,
+      7303,
+      7304,
+      7305,
+      7306,
+      7307,
+      7308,
+      7309,
+      7310,
+      7311,
+      7312,
+      7313,
+      7314,
+      7315,
+      7316,
+      7317,
+      7318,
+      7319,
+      7320,
+      7321,
+      7322,
+      7323,
+      7324
+    ],
+    "controls": {
+      "fires": "do(s = 0): принудительное обнуление деятельности обязано дать ровно no_builder (q_env = 0); не дало — прибор не связывает s с исходом.",
+      "silent": "no_builder: без строителя q_env = 0 по построению; любое q_env > 0 здесь — шум прибора, а не эффект.",
+      "specific": "sham (оплата C без изменения среды) даёт q_env = 0 — даёт > 0 значит эффект есть оплата; leftover: A \\ B_mapped пусто значит нет эффекта; delay-matched пары при равной задержке — различие обязано сохраниться иначе эффект есть задержка."
+    },
+    "falsification": "Гипотеза опровергнута, если любое из: (а) эффект не переживает создателя (после удаления строителя q_env неотличим от no_builder); (б) A \\ B_mapped пусто; (в) fires- или sham-плечо воспроизводит q_env > 0; (г) delay-matched контраст не подтверждается; (д) cap_excluded > 0.2 (медиана по средам) — исход grid_artifact_suspected; (е) контраст живёт только при lambda = 1.0.",
+    "prior_results": [
+      "PROP-EXPER-HSPACE-20261126-2319 rev 5: proposal опубликован, payload_sha256=a75894e8...80f6 принят main",
+      "EXP-2026-4104: задача ещё не опубликована; прогон запрещён до неё",
+      "Q-011, F-011, L-104, EV-FINDING-158/191/192/270/271/275"
+    ],
+    "kg_refs": [
+      "F-011",
+      "L-104",
+      "Q-011"
+    ],
+    "prereg": {
+      "schema": "prereg/v1",
+      "stage": "D-Q8",
+      "date_preregistered": "2026-12-01",
+      "question_ref": "Q-011",
+      "competing_explanations": [
+        "E1: деятельность создаёт условия — feedback != yoked по q_env",
+        "E2: различие — артефакт задержки (feedback получает среду раньше)",
+        "E3: различие — артефакт сетки (контраст живёт только на G_map)",
+        "E4: различие — оплата, а не среда (sham воспроизводит)",
+        "E5: различие живёт только при lambda = 1.0"
+      ],
+      "discriminating_prediction": "Гипотеза опровергнута, если любое из: (а) эффект не переживает создателя (после удаления строителя q_env неотличим от no_builder); (б) A \\ B_mapped пусто; (в) fires- или sham-плечо воспроизводит q_env > 0; (г) delay-matched контраст не подтверждается; (д) cap_excluded > 0.2 (медиана по средам) — исход grid_artifact_suspected; (е) контраст живёт только при lambda = 1.0.",
+      "decision_delta": {
+        "if_positive": "Участие в создании своих условий — измеримое свойство нашего класса; EXP-2026-4104 получает научную основу; система производит предпосылки удержания — шаг за пределы самоподдержания.",
+        "if_negative": "Собственная деятельность не меняет будущие условия в этом классе — прямая цитата критерия очереди; ELEPHANT-MAP (часть про среду) теряет механизм; EXP-2026-4104 закрывается без публикации; D-Q9 не получает ось «среда».",
+        "if_void": "grid_artifact_suspected: сетка G_map переделывается; PROP-EXPER-HSPACE ревизуется до прогона."
+      },
+      "threshold_log_bf": 3.5,
+      "held_out": "s = 0.035 и gamma = 0.35 вне окна; median(q_env) in [0.03, 0.08], bootstrap-lower > 0",
+      "outcome": "pending",
+      "run_ref": null,
+      "lean_basis_discharged": [
+        "Medium.CompartmentDiscrete.boundary_floor_iff_at_floor",
+        "Medium.CompartmentDiscrete.boundary_floor_preserved",
+        "Medium.CompartmentDiscrete.repair_capacity_floor_iff",
+        "Medium.CompartmentDiscrete.stationary_capacity_meets_floor_iff",
+        "Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff",
+        "Medium.CompartmentDiscrete.energy_non_decreasing_when_repair_affordable"
+      ],
+      "assumptions_not_proved": [
+        "«Создание своих условий» не формализовано: feedback/yoked/V_T в Lean отсутствуют",
+        "A = V_T(build) \\ V_T(no_builder) — вычисление на сетке, не теорема; артефакты сетки возможны",
+        "Yoked — свойство контроля, не механизма",
+        "q_env — производная величина: статистика, не доказательство"
+      ],
+      "limitations": "Одна фиксированная политика и локальный статический патч: не полный viability kernel Life, не эволюция, не закрытие общего feedback/yoked/clamped вопроса; проверены шесть конкретных альтернатив (E2-E5), не все возможные.",
+      "run_blocker": "Прогон запрещён до публикации EXP-2026-4104 с main-owned Habitat driver",
+      "markdown_path": "docs/prereg/D-Q8.md",
+      "author": "compartment (T-P2-3)",
+      "branch": "prereg/P2-3"
+    }
+  },
+  "prereg_sha": "1fdcf9d3b57dc142ea8d7df50fc4e9cbe223028c96f7947d84e61c0f2d08b9fc"
+}
