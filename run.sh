@@ -91,11 +91,16 @@ do_lean() {
   out=$(mktemp)
   # Fetch the prebuilt Mathlib oleans inside the pinned tree. Without this,
   # a cold CI runner may rebuild Mathlib from source before the actual gate.
-  ( cd laws && timeout 300 lake exe cache get ) || echo "Lean cache unavailable; build from source"
-  ( cd laws && lake build ) >"$out" 2>&1 || rc=$?
-  grep -E 'Build completed|error' "$out" | head -5
-  ( cd laws && lake build Legacy ) >>"$out" 2>&1 || rc=$?
-  grep -E 'Build completed|error' "$out" | tail -5
+    # РАЗДЕЛЕНИЕ (01.12): дневной гейт собирает ТОЛЬКО изменённые модули
+    # (обычно 0-3). Полная сборка 72 = `run.sh leanfull` (по 6 с чекпойнтом).
+    # EXP-* Lean не трогают: их write_scope -- results/ и docs/.
+    if [ -x tools/lean_changed.sh ]; then
+      ( cd "$ROOT" && bash tools/lean_changed.sh ) >"$out" 2>&1 || rc=$?
+      grep -E "^  (✓|✗) |изменённых модулей нет" "$out" | head -8 | sed "s/^/    /"
+    else
+      ( cd laws && lake exe cache get >/dev/null 2>&1; lake build ) >"$out" 2>&1 || rc=$?
+      grep -E "Build completed|error" "$out" | head -5 | sed "s/^/    /"
+    fi
   rm -f "$out"
   echo
   _lean_files=$(ls laws/Medium/*.lean laws/Legacy/*.lean | wc -l)
@@ -1057,6 +1062,23 @@ do_sorrycode() {
   return $rc
 }
 
+do_leanfull() {
+  section "Lean: ПОЛНАЯ сборка (редко: ночь или по требованию)"
+  # Разделение ответственности 01.12: дневной гейт проверяет только изменённое
+  # (tools/lean_changed.sh). Полная сборка 72 модулей -- здесь, по 6 за запуск,
+  # с чекпойнтом в /var/tmp/marfagene-lean-step. Продолжение: run.sh leanfull ещё раз.
+  if [ ! -x tools/lean_stepwise.sh ]; then
+    echo "    SKIP: tools/lean_stepwise.sh отсутствует"
+    return 0
+  fi
+  MAX_PER_RUN="${LEANFULL_BATCH:-6}" PER_MODULE_TIMEOUT="${LEANFULL_TIMEOUT:-300}" \
+    bash tools/lean_stepwise.sh start
+  local rc=$?
+  echo
+  bash tools/lean_stepwise.sh status | head -6
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1078,6 +1100,7 @@ case "$WHAT" in
   findinglint) do_findinglint; keep $? findinglint ;;
   inbox) do_inbox; keep $? inbox ;;
   sorrycode) do_sorrycode; keep $? sorrycode ;;
+  leanfull) do_leanfull; keep $? leanfull ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
