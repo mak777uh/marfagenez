@@ -36,11 +36,11 @@
 > см. `docs/FINDING-140-the-step-order-was-wrong.md`. Проверка:
 > `cd laws && lake build` → 18328 jobs, 0 errors.
 
-### Lean — две библиотеки, 338 теорем и лемм, 0 живых sorry
+### Lean — две библиотеки, 346 теорем и лемм, 0 живых sorry
 
 | библиотека | файлов | теорем | sorry | команда |
 |---|---|---|---|---|
-| `Medium` — модель клетки | 56 | **290** | **0** | `lake build` |
+| `Medium` — модель клетки | 62 | **292** | **0** | `lake build` |
 | `Legacy` — стена/гонка/наклон | 8 | 27 | **0** | `lake build Legacy` |
 
 `Medium` — то, что относится к среде ребёнка: `cellStep`, `equilibrium`,
@@ -197,7 +197,7 @@ cd core && cargo test --release --tests -- --test-threads=1
 | `Shape::Ball` из выводов | не сохраняет меру | `FINDING-transition-wrong.md` |
 | формула `min(σ√t, B/√3)` | неверна при `t=1` | `FINDING-transition-wrong.md` |
 | «оптимум заполнения 90%» | артефакт выборки | `ELIMINATED.md` п.9 |
-| 290 теорем в `medium` | ложные постановки | `ELIMINATED.md` п.10 |
+| 290 теорем (на ту дату) в `medium` | ложные постановки | `ELIMINATED.md` п.10 |
 | `varianceF_bound` | ложна: `isFinite` не исключает underflow, контрпример `b = 2⁻⁵³⁷` | `LESSONS.md` урок 2 |
 | `fold_identifies`, `mean_le_of_all_le` | ложные постановки, исправлены | `LESSONS.md` урок 2 |
 | `Convergence2.fold_identifies` (второй раз) | `%` на `ℝ` не периодичен по `4B`; теперь явный `sorry`, не доказательство | `laws/Legacy/README.md` |
@@ -229,7 +229,7 @@ cd core && cargo test --release --tests -- --test-threads=1
 
 | что | значение | команда |
 |---|---|---|
-| Lean теорем и лемм (`Medium`) | **290** | `grep -h '^theorem \|^lemma ' laws/Medium/*.lean \| wc -l` |
+| Lean теорем и лемм (`Medium`) | **292** | `grep -h '^theorem \|^lemma ' laws/Medium/*.lean \| wc -l` |
 | Lean теорем и лемм (`Legacy`) | **27** | `grep -h '^theorem \|^lemma ' laws/Legacy/*.lean \| wc -l` |
 | Lean файлов | **56** `Medium` + 8 `Legacy` | `ls laws/Medium/*.lean \| wc -l` |
 | Lean `sorry` как тактика | **0** | `grep -rnE '^\s*(·\s*)?sorry\s*$' laws/ \| wc -l` |

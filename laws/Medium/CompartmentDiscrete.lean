@@ -55,6 +55,43 @@ theorem capacity_step_strictly_contracts
   have hmul := mul_lt_mul_of_pos_left hfactor hgap
   simpa using hmul
 
+/-- Если ремонтная способность уже достигла стационарного значения `C*`, то
+    следующий явный шаг Эйлера возвращает то же значение `C*`.
+
+    Это формализуемая часть предсказания `P3_b3_freezes_at_ko2` из
+    `EXP-2026-4107`: «замирание» в неподвижной точке. Полная форма P3 —
+    про Rust-логику k-out-of-m (`n < k ⇒ cap_now = 0`), которой в Lean нет;
+    здесь доказано только то, что не требует этой логики.
+
+    Гипотезы (почему каждая нужна):
+    * `htau : tau ≠ 0` — знаменатель `tau` в шаге Эйлера; без него шаг не
+      определён. Взято как `≠ 0`, а не `0 < tau`, потому что ровно в этой форме
+      гипотеза нужна `capacity_step_error`; для замирания положительность `tau`
+      не требуется.
+    * `hden : 1 + tau * gamma * load ≠ 0` — знаменатель стационарной
+      способности `C* = C0/(1+tau*gamma*load)`.
+    * `hC : C = Medium.stationaryCapacity C0 tau gamma load` — посылка «мы в
+      `C*`». Это не тавтология: заключение говорит о ДРУГОЙ функции
+      (`capacityStep`), а не повторяет посылку.
+
+    Множитель `capacityErrorFactor` в доказательстве не нужен: замирание
+    следует из обнуления ошибки при любом его значении. Поэтому теорема верна
+    и при `|factor| > 1` (расходящаяся динамика) — неподвижная точка остаётся
+    неподвижной независимо от устойчивости. -/
+theorem capacity_step_fixed_point (C0 tau gamma load C : ℝ)
+    (htau : tau ≠ 0)
+    (hden : 1 + tau * gamma * load ≠ 0)
+    (hC : C = Medium.stationaryCapacity C0 tau gamma load) :
+    capacityStep C0 tau gamma load C
+      = Medium.stationaryCapacity C0 tau gamma load := by
+  have herr := capacity_step_error C0 tau gamma load C htau hden
+  -- ошибка обнулилась: множитель умножается на `C - C* = 0`
+  have hzero : C - Medium.stationaryCapacity C0 tau gamma load = 0 := by
+    rw [hC]; ring
+  rw [hzero, zero_mul] at herr
+  -- `step C - C* = 0` влечёт `step C = C*`
+  exact sub_eq_zero.mp herr
+
 /-- One raw boundary step: proportional decay, then actually completed repair. -/
 def boundaryStep (q decay done : ℝ) : ℝ :=
   (1 - decay) * q + done

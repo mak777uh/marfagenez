@@ -23,6 +23,29 @@ import Mathlib
   is below the base capacity. The empirical part of `I-018` stays with
   the data; `I-019`'s second death mode (starvation under costly repair)
   is a different mechanism and is NOT claimed here.
+
+  ## Что добавлено для EXP-2026-4107 (ветка `lean/from-4107`)
+
+  Эксперимент `EXP-2026-4107` (FINDING `passed`, 7/7 предсказаний, 16/16 контролей)
+  проверял лестницу, а не пару. Ниже — две теоремы, которые следуют из уже
+  доказанного без новой модели:
+
+  * `capacity_step_fixed_point` — в неподвижной точке `C = C*` явный шаг Эйлера
+    не меняет состояние (`CompartmentDiscrete.capacityStep` возвращает `C*`).
+    Это формализуемая часть `P3_b3_freezes_at_ko2`. Лежит в
+    `Medium/CompartmentDiscrete.lean`: этот модуль импортирует `RepairCapacity`,
+    поэтому обратная ссылка здесь создала бы цикл импортов.
+  * `stationary_anti_mono_ladder` — антитонность по `gamma` переносится на
+    ЯВНУЮ ЦЕПОЧКУ индексов: из `gamma_i ≤ gamma_j` при `i ≤ j` следует
+    `C*(gamma_j) ≤ C*(gamma_i)`. Технически транзитивность, но записана
+    теоремой, потому что эксперимент проверял именно лестницу.
+
+  Чего здесь НЕТ и почему (это ограничение, а не пробел в доказательстве):
+  `P5_d_ladder_abs_monotone` — про `aurd_abs` и политику ремонта
+  `v = min(k_d·d, cap, …)`; в Lean этой политики нет. Кроме того, `C*(d)`
+  при `d ≥ 0` ВОЗРАСТАЕТ по `d`, так что «лестница d» не может быть
+  антимонотонной по `C*`. `P3_b3_freezes_at_ko2` в полной форме — про
+  Rust-логику k-out-of-m (`n < k ⇒ cap_now = 0`), которой в Lean тоже нет.
 -/
 
 namespace Medium
@@ -85,5 +108,71 @@ theorem collapse_threshold_pos (C0 tau d Cmin : ℝ) (htau : 0 < tau)
   have h1 : 0 < C0 - Cmin := by linarith
   have h2 : 0 < tau * d * Cmin := mul_pos (mul_pos htau hd) hmin
   exact div_pos h1 h2
+
+/-! ### (a2) Явная цепочка антитонности `C*` по `gamma`
+
+`stationary_anti_mono` знает только ПАРУ индексов. Эксперимент
+`EXP-2026-4107` проверял лестницу целиком, поэтому цепочка нужна отдельной
+теоремой: если `gamma 0 ≤ gamma 1 ≤ … ≤ gamma n` и все `gamma i ≥ 0`, то
+
+    C*(gamma n) ≤ … ≤ C*(gamma 1) ≤ C*(gamma 0).
+
+Формализация — индукция по `k = j - i` (без `Finset`: нужен один длинный
+проход, а не сумма по множеству). На каждом шаге рекурсии ПРИМЕНЯЕТСЯ
+`stationary_anti_mono` к паре `gamma (i+m) ≤ gamma (i+m+1)`: это и есть
+транзитивность, но с явно выписанными гипотезами на каждой паре, так что
+наличие всех `hC0`, `htau`, `hd`, `hgamma`, `hmono` видно в сигнатуре.
+Индексная последовательность `gamma : ℕ → ℝ` выбрана, чтобы связь `i ≤ j`
+была разрешима и чтобы гипотеза монотонности читалась буквально.
+
+Почему гипотезы такие:
+* `hC0 : 0 < C0` — без положительной базовой способности антитонность
+  становится равенством нулю и утверждение вырождается;
+* `htau : 0 < tau` и `hd : 0 ≤ d` — ровно те же, что у парной
+  `stationary_anti_mono` (положительность знаменателя);
+* `hgamma : ∀ i, 0 ≤ gamma i` — у парной леммы требуется `0 ≤ gamma` для
+  МЕНЬШЕГО индекса; поскольку цепочка начинается с `gamma 0` и растёт,
+  достаточно потребовать неотрицательность всех членов, иначе у внутренних
+  пар нечем закрыть гипотезу.
+* `hmono : ∀ i j, i ≤ j → gamma i ≤ gamma j` — сама «лестница».
+-/
+
+/-- `C*` по монотонной цепочке `gamma` антитонно: растёт `gamma` — падает `C*`,
+    на любой длине цепочки. -/
+theorem stationary_anti_mono_ladder (C0 tau d : ℝ) (gamma : ℕ → ℝ)
+    (hC0 : 0 < C0) (htau : 0 < tau) (hd : 0 ≤ d)
+    (hgamma : ∀ i, 0 ≤ gamma i)
+    (hmono : ∀ i j : ℕ, i ≤ j → gamma i ≤ gamma j) :
+    ∀ n i j : ℕ, i ≤ j → j ≤ n →
+      stationaryCapacity C0 tau (gamma j) d
+        ≤ stationaryCapacity C0 tau (gamma i) d := by
+  intro n i j hij hjn
+  -- переписываем через `k = j - i`, чтобы рекурсия шла от хвоста к голове
+  set k := j - i with hk
+  have hik : i + k = j := by omega
+  -- основная рекурсия: `C*(gamma (i+k)) ≤ C*(gamma i)` для всех `k ≤ n - i`
+  have hrec : ∀ k : ℕ, i + k ≤ n →
+      stationaryCapacity C0 tau (gamma (i + k)) d
+        ≤ stationaryCapacity C0 tau (gamma i) d := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      simp
+    | succ m ih =>
+      intro hle
+      have hle' : i + m ≤ n := by omega
+      have hprev := ih hle'
+      -- пара `gamma (i+m) ≤ gamma (i+m+1)`; транзитивность через шаг рекурсии
+      have hstep : stationaryCapacity C0 tau (gamma (i + m + 1)) d
+          ≤ stationaryCapacity C0 tau (gamma (i + m)) d :=
+        stationary_anti_mono C0 tau (gamma (i + m)) (gamma (i + m + 1)) d
+          hC0 htau (hgamma _) hd (hmono (i + m) (i + m + 1) (Nat.le_succ _))
+      calc
+        stationaryCapacity C0 tau (gamma (i + Nat.succ m)) d
+            ≤ stationaryCapacity C0 tau (gamma (i + m)) d := hstep
+        _ ≤ stationaryCapacity C0 tau (gamma i) d := hprev
+  rw [← hik]
+  exact hrec k (by omega)
 
 end Medium

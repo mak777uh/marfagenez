@@ -309,7 +309,7 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **317 теорем и лемм (290 + 27), 0 живых `sorry`**:
+`laws/` — две библиотеки, **319 теорем и лемм (292 + 27), 0 живых `sorry`**:
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
@@ -551,8 +551,8 @@ marfagenez/
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->62<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->290<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->317<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->292<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->319<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 ## Лицензия
