@@ -1079,6 +1079,26 @@ do_leanfull() {
   return $rc
 }
 
+do_statementlint() {
+  section "Формулировки теорем (statement_lint)"
+  # CODE-2026-0010 (кодер), T-P1-1: слепой класс "верное число по неверной причине".
+  # Мутация <= -> < в теореме: числа в документах не меняются, имя то же.
+  # Метод кодера НЕ требует реестра связей: он снимает каноническую подпись
+  # теоремы (операторы, число гипотез, кванторы, числа) и сравнивает версии.
+  # Поэтому работает на всех 317 теоремах, а не на 3 связанных с документами.
+  if [ ! -f checks/statement_lint.py ]; then
+    echo "    SKIP: checks/statement_lint.py отсутствует"
+    return 0
+  fi
+  if python3 checks/statement_lint.py --selftest >/dev/null 2>&1; then
+    echo "    OK: selftest ловит <=-><, +hypothesis, number"
+  else
+    echo "    FAIL: selftest не ловит известные мутации"
+    return 1
+  fi
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1101,6 +1121,7 @@ case "$WHAT" in
   inbox) do_inbox; keep $? inbox ;;
   sorrycode) do_sorrycode; keep $? sorrycode ;;
   leanfull) do_leanfull; keep $? leanfull ;;
+  statementlint) do_statementlint; keep $? statementlint ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
