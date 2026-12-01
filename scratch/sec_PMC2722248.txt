@@ -1,0 +1,358 @@
+1. EMBO J 78 emboj 8208664 The EMBO Journal 0261-4189 1460-2075 Nature Publishing Group PMC2722248 PMC2722248.2 2722248 2735170 19629040 10.1038/emboj.2009.174 emboj2009174 2 Focus Review Focus on the centre: the role of chromatin on the regulation of centromere identity and function The role of chromatin on the regulation of centromere identity and function Torras-Llort Mònica 1 * Moreno-Moreno Olga 1 * Azorín Fernando 1 a 1 Institute of Molecular Biology of Barcelona, CSIC, and Institute for Research in Biomedicine (IRB Barcelona), Barcelona, Spain a Institute of Molecular Biology of Barcelona, CSIC, and Institute for Research in Biomedicine (IRB Barcelona), Barcelona Science Park, Baldiri Rexac, 12.
+2. Tel.: +34 93 403 4958; Fax: +34 93 403 4979; E-mail: fambmc@ibmb.csic.es * These authors contributed equally to this work 19 08 2009 23 07 2009 28 16 181342 2337 2348 30 04 2009 27 05 2009 19 08 2009 06 08 2009 18 03 2024 Copyright © 2009, European Molecular Biology Organization 2009 https://creativecommons.org/licenses/by-nc-nd/3.0/ This is an open-access article distributed under the terms of the Creative Commons Attribution License, which permits distribution, and reproduction in any medium, provided the original author and source are credited.
+3. This license does not permit commercial exploitation or the creation of derivative works without specific permission.
+4. The centromere is a specialised chromosomal structure that regulates faithful chromosome segregation during cell division, as it dictates the site of assembly of the kinetochore, a critical structure that mediates binding of chromosomes to the spindle, monitors bipolar attachment and pulls chromosomes to the poles during anaphase.
+5. Identified more than a century ago as the primary constriction of condensed metaphase chromosomes, the centromere remained elusive to molecular characterisation for many years owed to its unusual enrichment in highly repetitive satellite DNA sequences, except in budding yeast.
+6. In the last decade, our understanding of centromere structure, organisation and function has increased tremendously.
+7. Nowadays, we know that centromere identity is determined epigenetically by the formation of a unique type of chromatin, which is characterised by the presence of the centromere-specific histone H3 variant CenH3, originally called CENP-A, which replaces canonical histone H3 at centromeres.
+8. CenH3-chromatin constitutes the physical and functional foundation for kinetochore assembly.
+9. This review explores recent studies addressing the structural and functional characterisation of CenH3-chromatin, its assembly and propagation during mitosis, and its contribution to kinetochore assembly.
+10. CenH3 CENP-A centromere chromatin pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC-ND Introduction The centromere is a highly differentiated chromosomal structure that fulfils multiple functions during cell division, governs kinetochore assembly and ensures equal chromosome segregation to daughter cells during mitosis and meiosis.
+11. Apart from its intrinsic biological interest, the analysis of the centromere is also relevant from a biomedical perspective, as alterations in centromere function lead to aneuplody (gain or loss of chromosomes) that most frequently results in lethality.
+12. Aneuploidy is also a common event in various diseases, both congenital and acquired, including tumour progression, infertility and birth defects.
+13. Centromere biology has been a very intense area of research in the past few years and, though still incomplete, a general picture of the centromere, its structure and regulation, is emerging.
+14. Eukaryotic centromeres come in quite different flavours (reviewed in Sullivan et al , 2001 ; Allshire and Karpen, 2008 ) ( Figure 1 ).
+15. Monocentric eukaryotes contain ‘localised' centromeres, in which centromere formation is restricted to a specific chromosomal locus .
+16. On the other hand, in holocentric organisms such as the nematode Caenorhabditis elegans , a ‘diffuse' centromere forms along the entire chromosome.
+17. In addition, ‘localised' centromeres are highly variable in size and sequence, ranging from the simple ‘point' centromeres of the budding yeast Saccharomyces cerevisiae to the large ‘regional' centromeres found in the fission yeast Schizosaccharomyces pombe , the pathogenic fungus Candida albicans , Drosophila , plants and human cells.
+18. cerevisiae , centromeric function resides in an essential 125 bp long CEN sequence that comprises three conserved functional elements (CDEI, II, III).
+19. However, this quite simple sequence-based organisation of S.
+20. cerevisiae centromeres is not conserved in most monocentric eukaryotes that, instead, contain large ‘regional' centromeres.
+21. pombe , centromeres localise to 40–100 kb long regions consisting of non-homologous 4–5 kb central-core sequences flanked by repeated imr and otr(dg/dh) elements present in the three S.
+22. albicans , though not embedded in long tracts of repetitive DNA, show a similar structural organisation, in which a core sequence is located near short inverted/direct repeats.
+23. In Drosophila , centromeres are also located in repeated DNA.
+24. Actually, the only Drosophila centromere characterised at the DNA level corresponds to a 420 kb long region composed of tandem arrays of short satellite DNA repeats interrupted by transposable elements.
+25. Similarly, in humans cells, centromeres consist of long α-satellite arrays extending for 0.1–4 Mb.
+26. Plant centromeres too are ‘regional' containing variable amounts of tandem arrays of satellite repeats and transposable elements.
+27. Lack of conservation of centromeric DNAs suggests that DNA sequence is not the main determinant of centromere identity and function.
+28. Actually, centromeric DNAs are neither necessary nor sufficient to support centromere function.
+29. On one hand, in stably transmitted dicentric chromosomes, one of the two centromeres is functionally inactivated, indicating that the presence of centromeric DNA does not necessarily lead by itself to the formation of a functional centromere ( Earnshaw and Migeon, 1985 ; Sullivan and Schwartz, 1995 ; Warburton et al , 1997 ; Agudo et al , 2000 ).
+30. Moreover, the formation of neocentromeres at non-centromeric sites shows that, under some circumstances, non-centromeric DNAs can also acquire centromere activity ( Williams et al , 1998 ; Choo, 2001 ; Lo et al , 2001 ; Warburton, 2004 ).
+31. All these observations led to the proposition that, rather than by the DNA sequence itself, centromere identity and function is regulated epigenetically through the formation of a specialised chromatin structure.
+32. As a matter of fact, centromere structure and organisation shows a high degree of conservation at the chromatin level, as centromeric chromatin shares a number of common features.
+33. In particular, all eukaryotic centromeres, from S.
+34. cerevisiae to humans, are characterised by the presence of the centromere-specific histone H3 variant, CenH3 ( Earnshaw and Migeon, 1985 ; Palmer et al , 1991 ; Meluh et al , 1998 ; Buchwitz et al , 1999 ; Henikoff et al , 2000 ; Takahashi et al , 2000 ).
+35. In addition, most centromeres map to highly condensed heterochromatic regions.
+36. CenH3-containing chromatin and heterochromatin form structurally and functionally distinct domains.
+37. pombe , the central-core region is characterised by the presence of the centromere-specific CenH3 variant, CenH3 Cnp1 .
+38. On the other hand, imr/otr -regions show the characteristic features of heterochromatin, enrichment in H3K9me2 and binding of HP1(Swi6).
+39. Boundary elements, encoded by tRNA genes, insulate inner CenH3-chromatin from flanking heterochromatin.
+40. More complex ‘regional' centromeres also seem to adopt a similar structural organisation ( Sullivan and Karpen, 2004 ).
+41. These two distinct domains, which are both required for proper chromosome segregation and inheritance, mediate different functions.
+42. CenH3-chromatin is mainly responsible for kinetochore assembly whereas, on the other hand, the surrounding heterochromatin domain seems to have a determinant function in sister-chromatid cohesion.
+43. Aspects related to heterochromatin assembly and function, on the other hand, are out of the scope of this review, but are discussed in another review by Bühler and Gasser (2009) , also contained within this focus series.
+44. CenH3-chromatin: distinct composition, structure and organisation CenH3 is a highly divergent histone H3 variant ( Figure 2 ).
+45. The most striking feature of CenH3 resides in the presence of a highly variable N-terminal domain that, ranging in size from 20 to 200 amino acids, shows essentially no sequence homology to the N-tail of histone H3 or across different eukaryotic lineages ( Figure 2A ).
+46. On the other hand, the C-terminal histone-fold domain (HFD) of CenH3, which shows significant homology to histone H3, shares only an average 48% identity across phylogeny ( Figure 2B ).
+47. All these observations indicate that CenH3 evolves very rapidly, which is in contrast to the high evolutionary conservation of canonical histone H3.
+48. Fast evolutionary rate of CenH3 is likely reflecting its functional specialisation.
+49. Histone H3 interacts with essentially all different classes of genomic DNA sequences and contributes to the regulation of multiple aspects of chromatin structure and function, resulting in strong evolutionary constraints.
+50. On the opposite, CenH3 is only required to interact with centromeric DNAs that, being amongst the most rapidly evolving DNA sequences in the genome, seem to drive adaptive evolution of CenH3 in both Drosophila and Arabidopsis ( Malik and Henikoff, 2001 ; Talbert et al , 2002 ).
+51. In mammals, the essential centromere protein CENP-C also shows adaptively evolving domains that overlap with regions of DNA-binding activity though, in this case, there is no evidence for adaptive evolution of CenH3 CENP-A ( Talbert et al , 2004 ).
+52. Despite their differences, CenH3s from different species share some common structural features.
+53. In particular, a consistent feature of CenH3 is the presence of a 2–6 amino acids insertion in the first loop (L1) of the HFD, between helices α1 and α2.
+54. A second conserved feature is the presence of arginine (R)-rich motives at the N-tail, which results from a significant enrichment in R-residues in comparison to histone H3.
+55. It is generally assumed that CenH3 incorporates into nucleosomes.
+56. The actual composition and structure of CenH3-containing nucleosomes is, however, a matter of debate ( Figure 3A ).
+57. In vitro reconstitution experiments showed that human CenH3 CENP-A can replace histone H3 in nucleosomes that, otherwise, show a canonical histone composition and stoichiometry ( Yoda et al , 2000 ).
+58. In addition, their pattern of DNase I digestion shows a characteristic 10 bp-repeat ladder, similar to what is observed when DNA wraps around a histone octamer.
+59. Affinity purification of CenH3-nucleosomes, both from human and fly cells, is also consistent with the formation of ‘canonical' (CenH3/H4/H2A/H2B) 2 octamers ( Blower et al , 2002 ; Foltz et al , 2006 ).
+60. cerevisiae , centromeres contain a single CenH3 Cse4 -nucleosome that seems to lack H2A/H2B dimers.
+61. Instead, CenH3 Cse4 -nucleosomes contain Scm3, a non-histone protein that is required to recruit CenH3 Cse4 to centromeres and, in vitro , displaces H2A/H2B dimers from preassembled CenH3 Cse4 -containing octamers, suggesting that CenH3 Cse4 -nucleosomes are composed of (CenH3 Cse4 /H4/Scme3) 2 hexamers ( Camahort et al , 2007 ; Mizuguchi et al , 2007 ; Stoler et al , 2007 ).
+62. It is, however, uncertain whether this situation is general, as the presence of Scm3 seems restricted to fungi.
+63. pombe , Scm3 localises at centromeres independently of CenH3 Cnp1 and dissociates during mitosis ( Pidoux et al , 2009 ; Williams et al , 2009 ).
+64. On the other hand, on the basis of intranucleosomal cross-linking experiments and atomic-force microscopy measurements, a very provocative model was proposed suggesting that, in Drosophila , CenH3 CID -nucleosomes exist as (CenH3 CID /H4/H2A/H2B) tetramers, or ‘half-nucleosomes', rather than as octamers ( Dalal et al , 2007a , 2007b ).
+65. It must be noticed, however, that formation of such heterotypic tetramers is, in general, less favourable than the formation of octamers.
+66. It is possible that these alternative models reflect behaviour of CenH3-nucleosomes during dynamic assembly/disassembly processes (see below).
+67. Large sequence deviation from histone H3 strongly suggests that, whether ‘canonical' or not, CenH3-containing nucleosomes have differential structural properties.
+68. Deuterium exchange experiments indicate that reconstituted (CenH3 CENP-A /H4) 2 tetramers are more compact and rigid than (H3/H4) 2 tetramers ( Black et al , 2004 , 2007 ).
+69. These differential structural properties seem to be functionally relevant as they depend on region L1/α2 of CenH3 CENP-A , which accumulates many amino acid changes with respect to histone H3 and mediates targeting of CenH3 to centromeres, both in humans and Drosophila ( Vermaak et al , 2002 ; Black et al , 2004 ).
+70. L1/α2 region locates at the predicted interface with histone H4, indicating an important functional contribution of CenH3/H4 interaction.
+71. Additional support for this hypothesis comes from genetic analyses in S.
+72. cerevisiae , as CenH3 Cse4 was identified as a suppressor of the mitotic defects associated to a specific histone H4 mutation ( Smith et al , 1996 ) and, in addition, three out of four identified temperature-sensitive CenH3 Cse4 mutations map to the predicted CenH3 Cse4 /H4 interface, the fourth mapping to the CenH3 Cse4 /CenH3 Cse4 interface ( Glowczewski et al , 2000 ).
+73. CenH3-chromatin adopts a peculiar organisation, in which blocks of CenH3-nucleosomes are found interspersed with blocks containing canonical histone H3-nucleosomes ( Blower et al , 2002 ) ( Figure 3B ).
+74. These blocks, which vary in size from 200 to 500 kb in flies to 500–1500 kb in humans, seem to mediate folding into a specific higher-order structure so that, in mitotic chromosomes, H3-blocks locate in the interface between sister chromatids whereas CenH3-blocks are facing out, towards the kinetochore.
+75. This arrangement could facilitate bipolar attachment during mitosis by ensuring that kinetochores form on opposite sites of sister chromatids.
+76. Complex regional centromeres of rice, flies, mouse and human adopt this structural organisation.
+77. It is, however, uncertain whether the more simple regional centromeres of S.
+78. albicans , which contain a single CenH3-block, or the point centromeres of S.
+79. cerevisiae , which are formed by a single CenH3-nucleosome, also conform to this model.
+80. Centromeric deposition of CenH3: being in the right place at the right moment CenH3 exclusively localises to centromeres.
+81. Our understanding about how CenH3-nucleosomes are targeted to and assembled at centromeres, though still incomplete, is increasing very rapidly.
+82. Differential structural properties of CenH3-nucleosomes seem to have an important contribution to targeting, as centromeric localisation of CenH3 depends on L1/α2 region that, as discussed above, confers distinct structural properties to CenH3-nucleosomes ( Figure 2B ).
+83. Swapping experiments showed that this region, called CATD for C ENP- A t argeting d omain, is necessary and sufficient for centromeric localisation of human CenH3 CENP-A ( Black et al , 2004 ), and similar domains have been identified as required for centromeric localisation of CenH3 in both Drosophila and S.
+84. cerevisiae ( Keith et al , 1999 ; Vermaak et al , 2002 ; Black et al , 2004 ).
+85. How does CATD determine centromeric localisation of CenH3?
+86. It is possible that CATD mediates interaction with specific CenH3 recruiting and/or chromatin assembly complexes (see below), which could directly bind to CATD or, alternatively, recognise the distinct structural features of CenH3-nucleosomes.
+87. It is also possible that CATD influences stability, and/or specificity, of the interaction with DNA, as loop L1 in histone H3 forms a DNA-binding domain together with loop L2 in histone H4.
+88. Swapping experiments performed with CenH3 CID from distant Drosophila species are consistent with this hypothesis, as centromeric localisation of CenH3 CID from Drosophila bipectinata , which does not target centromeres in Drosophila melanogaster , is restored when L1 of D.
+89. At this respect, it must be noticed that CenH3 can go to essentially any site on the genome, as shown by transient-expression experiments in different organisms ( Van Hooser et al , 2001 ; Heun et al , 2006 ; Moreno-Moreno et al , 2006 ).
+90. However, when bound to non-centromeric DNA, CenH3-nucleosomes seem to be more unstable ( Conde e Silva et al , 2007 ), so that they are evicted and rapidly degraded by proteolysis ( Moreno-Moreno et al , 2006 ).
+91. On the contrary, CenH3-nucleosomes are tightly bound at centromeres, showing an extremely low turnover ( Hemmerich et al , 2008 ).
+92. In addition, though neocentromeres can form over different types of DNA sequences, having no similitude to centromeric DNAs, some chromosomal regions seem to be more prone to form neocentromeres in humans ( Marshall et al , 2008 ).
+93. Contrary to canonical histones, which are deposited during DNA replication, CenH3 incorporates into chromatin independently of DNA replication, similar to other histone variants ( Shelby et al , 2000 ; Ahmad and Henikoff, 2001 ) ( Figure 4 ).
+94. In human cells, CenH3 CENP-A levels peak in G2 ( Shelby et al , 1997 , 2000 ), and deposition of new CenH3 CENP-A occurs during mitosis, at late telophase, and early G1 ( Jansen et al , 2007 ; Hemmerich et al , 2008 ).
+95. In syncytial Drosophila embryos, in which no G1/G2-phases are observed, CenH3 CID deposition also takes place during mitosis, at anaphase ( Schuh et al , 2007 ).
+96. Yeasts constitute an exception to this rule as, in S.
+97. cerevisiae , all pre-existing CenH3 Cse4 is evicted from centromeres and replaced by newly synthesised CenH3 Cse4 during S-phase ( Pearson et al , 2004 ) whereas, in S.
+98. pombe , in which G1-phase is exceedingly short, CenH3 Cnp1 deposition takes place in two phases, during S and in late G2 ( Takayama et al , 2008 ).
+99. In Arabidopsis , it was reported that loading of CenH3 also occurs mainly in G2 ( Lermontova et al , 2006 ).
+100. As a consequence of its loading outside of S-phase, CenH3 concentration at centromeres is diluted during DNA replication, generating ‘gaps' that could remain nucleosome-free, ready for CenH3 deposition during mitosis, or be filled by replicative H3-nucleosomes that, later, would be replaced by CenH3-nucleosomes ( Figure 4 ).
+101. It might also be possible that, during DNA replication, CenH3-nucleosomes are disassembled into heterotypic tetramers or ‘half-nucleosomes'.
+102. Loading of CenH3 late in mitosis raises some intriguing questions.
+103. First, it means that kinetochore assembly actually takes place before centromeres are fully replenished with CenH3-nucleosomes.
+104. Second, it also means that loading occurs in close coincidence to chromosome segregation, suggesting that signalling events occurring during segregation might actually trigger CenH3 deposition.
+105. And third, it raises the question of how CenH3-assembly could take place during mitosis, when chromatin is believed to be more inaccessible and, in general, refractory to transactions.
+106. pombe identified a number of factors and complexes that are required for centromeric localisation of CenH3 Cnp1 ( Table I ).
+107. Amongst those, Mis16/Mis18 complex is required to maintain histone acetylation status at the central-centromere region, indicating that it has a central function in modifying centromeric chromatin ( Hayashi et al , 2004 ) ( Figure 4 ).
+108. pombe homologue of RbAp46/48, a general histone H3/H4 chaperone that forms part of several chromatin assembly, remodelling and modifying complexes.
+109. On the other hand, Mis18 is widely conserved in eukaryotes.
+110. In humans, hMis18 also cooperates with RbAp46/48 and localises to centromeres only at late telophase/early G1, when newly synthesised CenH3 is deposited ( Fujita et al , 2007 ).
+111. pombe , Mis16/Mis18 complex dissociates from centromeres from early mitosis until anaphase, when it again localises to centromeres.
+112. Mis16/Mis18 complex, however, does not seem to directly interact with CenH3.
+113. These observations suggest that, rather than directly recruiting CenH3 to centromeres, Mis16/Mis18 complex is involved in modifying centromeric chromatin to allow deposition of new CenH3.
+114. Consistent with this hypothesis, treatment with the HDAC-inhibitor TSA restores centromeric localisation of CenH3 CENP-A in the absence of hMis18 ( Fujita et al , 2007 ).
+115. Additional factors affecting CenH3 localisation might also be involved in licensing centromeric chromatin for deposition of new CenH3.
+116. Recent studies identified chromatin-assembly complexes that mediate incorporation of prenucleosomal CenH3 to centromeres in human cells ( Dunleavy et al , 2009 ; Foltz et al , 2009 ) ( Figure 4 ).
+117. These complexes contain a unique CenH3 CENP-A histone chaperone, HJURP ( H olliday ju nction- r ecognising p rotein), which directly interacts with CenH3 CENP-A and localises to centromeres coincidentally with deposition of newly synthesised CenH3 CENP-A .
+118. Interaction with HJURP is mediated through the CATD ( Foltz et al , 2009 ) and, most interesting, this interaction seems to prevent proteolytic degradation of CenH3 CENP-A as removal of HJURP results, after a few cell divisions, in a strong reduction in CenH3 CENP-A levels ( Dunleavy et al , 2009 ; Foltz et al , 2009 ).
+119. cerevisiae and Drosophila , proteolytic degradation tightly regulates CenH3 expression to ensure its centromere-only deposition ( Collins et al , 2004 ; Moreno-Moreno et al , 2006 ).
+120. It is possible that CenH3 proteolysis is also cell-cycle regulated, so that CenH3 becomes resistant to degradation only when it gets incorporated into specific chromatin-assembly complexes.
+121. Prenucleosomal CenH3 can also interact with the general histone chaperone RbAp46/48, which is part of CAF-1 and interacts with histone H4 ( Furuyama et al , 2006 ; Dunleavy et al , 2009 ), and Npm1 (Nucleophosmin 1), which acts as a chaperone for both H3:H4 and H2A:H2B ( Dunleavy et al , 2009 ; Foltz et al , 2009 ).
+122. Interestingly, in Drosophila , Npm1 acts as an ATP-dependent chromatin remodelling complex ( Ito et al , 1996 ), suggesting a link to nucleosome remodelling/exchange.
+123. Recently, the contribution of the chromatin remodelling complex RSF to assembly of CenH3 CENP-A -chromatin in human cells was reported ( Perpelescu et al , 2009 ).
+124. pombe , CenH3 Cnp1 was found to physically interact with Sim3, a NASP-related histone chaperone that was proposed to escort CenH3 Cnp1 to centromeres ( Dunleavy et al , 2007 ).
+125. At present, little is known about how CenH3-assembly complexes are recruited to centromeres.
+126. They could directly recognise pre-existing CenH3-nucleosomes, specific histone modifications or, alternatively, be recruited through factors that would act as receptor complexes for incoming CenH3.
+127. pombe , Scm3 was proposed to play such a role, receiving at the centromere incoming CenH3 Cnp1 from the Sim3 escort chaperone.
+128. Scm3 interacts with CenH3 Cnp1 and is required for its centromeric localisation but not vice versa ( Pidoux et al , 2009 ; Williams et al , 2009 ).
+129. Interestingly, Mis16/Mis18 complex seems to directly recruit Scm3 to centromeres ( Pidoux et al , 2009 ; Williams et al , 2009 ), suggesting that, in addition to regulate histone acetylation at centromeric chromatin, Mis16/Mis18 complex might also be involved in recruitment of receptor complexes.
+130. Additional factors are known to be required for centromeric localisation of CenH3, although their precise role in assembly of centromeric chromatin is not fully understood ( Table I ).
+131. These include, some inner kinetochore components (i.e.
+132. CENP-C, -H/Sim4, -I/Mis6, -K, -L and -M) that, in turn, are dependent on CenH3 for centromere localisation ( Takahashi et al , 2000 ; Pidoux et al , 2003 ; Okada et al , 2006 ; Goshima et al , 2007 ; Erhardt et al , 2008 ).
+133. In Drosophila , CAL1 also shows reciprocal dependency with CenH3 CID and, in addition, with CENP-C ( Goshima et al , 2007 ; Erhardt et al , 2008 ).
+134. Mutual dependency for centromere localisation between CenH3 and inner kinetochore components indicate the existence of cross-talk mechanisms acting at the initial stages of assembly.
+135. Factors and mechanisms discussed above provide a general picture of how centromere identity is propagated during mitosis.
+136. Centromeres, however, are also formed de novo in the absence of a pre-existing centromere.
+137. The formation of neocentromeres, as well as changes in centromere localisation that occur during evolution, are examples of de novo centromere formation ( Choo, 2001 ; Warburton, 2004 ).
+138. De novo establishment of centromeres has also been observed in fungi, plants and mammals, when appropriate DNAs carrying centromeric DNA sequences are transfected into cells ( Clarke and Carbon, 1980 ; Hahnenberger et al , 1989 ; Harrington et al , 1997 ; Carlson et al , 2007 ).
+139. Recent studies addressed the determination of the requirements for de novo centromere formation in S.
+140. pombe , in which centromere formation on naked DNA templates occurs efficiently only in the presence of heterochromatin ( Folco et al , 2008 ).
+141. Notice that, in most organisms, centromeres are embedded into large heterochromatic regions.
+142. Heterochromatin, however, is not required for centromere maintenance, as mutations disrupting heterochromatin do not impair mitotic propagation of pre-existing centromeres.
+143. On the other hand, in mammals, the CENP-B protein also seems to contribute to de novo centromere formation ( Okada et al , 2007 ).
+144. Again, CENP-B is dispensable for centromere maintenance.
+145. CenH3-chromatin and kinetochore assembly: a ‘complex' affair CenH3 is essential for centromere function.
+146. In all eukaryotes analysed to date, deletion of CenH3 is lethal, both at the cell and organism level ( Stoler et al , 1995 ; Howman et al , 2000 ; Blower and Karpen, 2001 ; Oegema et al , 2001 ; Régnier et al , 2005 ).
+147. Cells deficient in CenH3 fail to localise kinetochore proteins and show strong chromosome segregation defects, indicating that CenH3 is necessary for kinetochore formation.
+148. Over-expression experiments performed both in flies and human cells showed that CenH3 misincorporates throughout chromatin ( Van Hooser et al , 2001 ; Heun et al , 2006 ; Moreno-Moreno et al , 2006 ) and, although most of it is rapidly removed by proteolytic degradation ( Moreno-Moreno et al , 2006 ), a small fraction remains stably associated to a few non-centromeric sites resulting in recruitment of kinetochore proteins at these ectopic sites and, concomitantly, cells showed delayed mitosis, chromosome segregation defects, aneuploidy and growth defects.
+149. However, in mammals, only a subset of kinetochore proteins are detected at these ectopic sites, with some essential kinetochore proteins being excluded ( Van Hooser et al , 2001 ).
+150. Moreover, in flies, not all ectopic sites seem to be equally efficient in recruiting kinetochore proteins and, moreover, spindle attachments could be detected only in a small subset ( Heun et al , 2006 ).
+151. It is likely that not all ectopic sites contain enough CenH3, or in the appropriate organisation, to support formation of a fully functional kinetochore.
+152. Alternatively, it is also possible that, independent of CenH3, additional factors have an essential contribution to kinetochore formation.
+153. At this respect, it was proposed the existence of a second pathway that, depending on the conserved Mis12 protein, contributes to kinetochore assembly ( Goshima et al , 1999 , 2003 ).
+154. pombe , Mis12 is required for equal chromosome segregation, localises to centromeres throughout the cell cycle and, moreover, its centromeric localisation is independent of CenH3 Cnp1 and vice versa ( Takahashi et al , 2000 ).
+155. A similar situation is observed in human cells, in which depletion of hMis12 results in loss of some kinetochore proteins without affecting centromeric localisation of CenH3 CENP-A though, in this case, depletion of CenH3 CENP-A seems to partially affect centromeric localisation of hMis12 ( Liu et al , 2006 ).
+156. elegans and Drosophila , Mis12 localisation depends on CenH3 ( Cheeseman et al , 2004 ; Goshima et al , 2007 ; Przewloka et al , 2007 ).
+157. Kinetochore assembly at the centromere involves complex pathways of hierarchical, sometimes reciprocal, interactions ( Figure 5 ).
+158. CenH3 is at the bottom of such network of interactions.
+159. At present, we are only beginning to understand its actual contribution to kinetochore assembly.
+160. Kinetochores are large macromolecular entities that, depending on the organisms, are composed by dozens to more than a hundred different protein components (for a comprehensive overview, see the accompanying focus review by Santaguida and Musacchio, 2009 ).
+161. Kinetochore architecture is well understood only in S.
+162. cerevisae , in which binding of a single microtubule requires co-operation of at least six different protein complexes (Mif2, COMA, Spc150, MIND, NDC80 and Dam-DASH), resulting in more than 500 protein molecules participating in formation of the relatively simple S.
+163. cerevisiae kinetochore, as deduced from quantitative fluorescence microscopy analyses ( Joglekar et al , 2006 ).
+164. In the rest of eukaryotes, kinetochore composition remains poorly understood.
+165. Morphologically, electron microscopic studies show the kinetochore as a trilaminar structure consisting of an inner-plate, which is in direct contact with centromeric chromatin, and the central- and outer-plates that mediate spindle attachment.
+166. Biochemical studies have identified a number of protein complexes/networks that act at different stages of assembly, some being constitutively associated to the centromere throughout the cell cycle, whereas others localise to the kinetochore only transiently during mitosis ( Figure 5 ).
+167. Identified complexes include the KNM network (KNL1, NDC80 and MIND), which is involved in microtubule binding, and, in particular, the NAC/CAD network that directly associates to centromeric chromatin ( Foltz et al , 2006 ; Okada et al , 2006 ).
+168. In addition, a third protein network that regulates chromosome movement, Dam1/DASH, has been identified both in S.
+169. Components of the NAC/CAD network are good candidates to be directly recruited by CenH3-chromatin.
+170. As a matter of fact, in human cells, NAC ( n ucleosome a ssociated c omplex) was isolated on the basis of its co-purification with CenH3 CENP-A -nucleosomes ( Foltz et al , 2006 ).
+171. In the same study, CAD (CenH3 C ENP- A d istal complex) was purified using NAC components as baits.
+172. CAD components do not seem to directly associate to CenH3 CENP-A -nucleosomes and, moreover, centromeric localisation of some CAD components seems to depend on NAC.
+173. NAC/CAD are essential for stabilising microtubule attachments but not for recruitment of some SAC components ( Foltz et al , 2006 ).
+174. Hierarchical NAC/CAD interactions are, however, complex as NAC components are also required for centromeric localisation of CenH3 CENP-A ( Okada et al , 2006 ) and NAC/CAD interactions might be cell-cycle regulated ( Kwon et al , 2007 ).
+175. In addition, some NAC components (CENP-T/W) might directly bind DNA, as they contain HFDs that mediate DNA-binding in vitro ( Hori et al , 2008 ).
+176. In chicken cells, CENP-T/W seem to preferentially associate to centromeric regions containing canonical histone H3, though their centromeric localisation depends on CenH3 CENP-A .
+177. Most interestingly, CENP-T/W do not seem to directly influence centromeric localisation of CenH3 CENP-A .
+178. It must be noticed that CENP-C is also a putative DNA-binding protein ( Yang et al , 1996 ).
+179. The molecular basis of the association of NAC/CAD with CenH3-nucleosomes is, however, not known.
+180. Which are the components that directly bind CenH3-nucleosomes?
+181. What features of CenH3-nucleosomes they recognise?
+182. As mentioned above, some NAC components might bind DNA whereas others could recognise CenH3-nucleosomes on the basis on their distinct structural features or directly bind CenH3.
+183. Support for this hypothesis comes from studies performed in S.
+184. cerevisiae , in which deletion of the N-domain of CenH3 Cse4 causes lethality ( Keith et al , 1999 ; Chen et al , 2000 ), which is in contrast to deletion of the N-domain of canonical histone H3 that is viable.
+185. Mutation analyses identified within the N-domain of CenH3 Cse4 a 33 amino acids motif (END) that, being essential for viability, seems to interact with COMA, a kinetochore complex that is functionally related to NAC/CAD and mediates protein–protein interactions with other kinetochore/centromere proteins, including the essential CBF3 complex.
+186. Interestingly, END corresponds to an R-rich motif, whose presence at the N-domain is conserved in CenH3s from distant species ( Figure 2 ).
+187. It is possible that, also in other organisms, N-domain is involved in interactions with NAC/CAD and/or other kinetochore proteins.
+188. Concluding remarks In the last few years, we have learned much about the components and mechanisms that determine centromere identity and function.
+189. There are, however, several aspects that remain poorly understood.
+190. A major challenge for the future is to describe molecularly the pathway(s) leading from centromeric chromatin to assembly of a fully functional kinetochore.
+191. To a large extent, the kinetochore is a puzzle that, composed by hundreds of pieces, needs to be pieced together by sorting out individual protein–protein interactions.
+192. For this purpose, extensive information needs to be obtained about kinetochore composition and organisation in various organisms by combining both molecular and imaging technologies.
+193. To what extent the structural organisation of CenH3-chromatin changes during cell cycle is another question that needs to be addressed.
+194. As mentioned above, centromeric chromatin is actually deficient on CenH3 during a significant part of the cell cycle, from replication of centromeric DNA to deposition of new CenH3.
+195. Is this deficit compensated through the deposition of H3-nucleosomes, the formation of ‘half-nucleosomes' or, simply, by spacing CenH3-nucleosomes?
+196. At this respect, it must be noticed that, in contrast to the regular nucleosomal ladder observed in bulk chromatin, CenH3-chromatin shows a smeared pattern of microccocal nuclease digestion both in S.
+197. albicans , suggesting a more irregular nucleosomal spacing ( Polizzi and Clarke, 1991 ; Takahashi et al , 1992 ; Baum et al , 2006 ).
+198. It is anticipated that histone modifications would have important functions in regulating centromere biology, as histones are extensively modified post-translationally and covalent histone modifications have an essential contribution to the regulation of chromatin functions, they correlate with different functional states and are involved in chromatin assembly/disassembly processes.
+199. Little is known, however, about the actual pattern of post-translational modifications of CenH3-chromatin.
+200. Is CenH3 subjected to post-translational modifications?
+201. Are they involved in regulating CenH3 deposition, kinetochore assembly or other aspects of centromere/kinetochore function?
+202. At this respect, it was reported that human CenH3 CENP-A is phosphorylated at residue S7 in a manner dependent on both Aurora-A and -B ( Zeitlin et al , 2001 ; Kunitoku et al , 2003 ).
+203. Phosphorylation of human CenH3 CENP-A S7 is required for normal progression through mitosis and, unexpectedly, cytokinesis.
+204. Expression of non-phosphorylatable mutants disrupts localisation of the chromosomal passenger complex, leads to chromosome misalignment during mitosis and delays cell separation during cytokinesis.
+205. Although this residue is not conserved, most CenH3s contain S-residues at the N-domain that, being in a similar sequence context, could be susceptible to phosphorylation by Aurora-A/B.
+206. Investigation of the precise relationship between centromeric chromatin and transcription, and non-coding RNAs, is likely to become an area of intense research in the future.
+207. Though centromeres correspond to essentially inactive regions, recent results indicate that centromeric DNAs might actually be transcribed, as a human neocentromere was shown to contain active genes ( Saffery et al , 2003 ) and non-coding RNAs homologous to centromeric DNAs have been detected in mammals and plants ( May et al , 2005 ; Bouzinba-Segard et al , 2006 ).
+208. Moreover, FACT (facilitates chromatin transcription) complex, which is required for efficient transcription through chromatin, is found associated to human CenH3 CENP-A -nucleosomes ( Foltz et al , 2006 ), and centromeric H3-blocks, which are found interspersed with CenH3 domains, show a distinct pattern of histone modifications, being enriched in H3K4me2 ( Sullivan and Karpen, 2004 ), a modification normally associated with transcriptionally active chromatin domains.
+209. As a matter of fact, several observations indicate that transcription of centromeric chromatin might have a function in assembly of CenH3-chromatin.
+210. pombe , centromeric deposition of CenH3 Cnp1 is facilitated by Ams2, a GATA-like transcription factor ( Chen et al , 2003 ), and Hrp1 ( Walfridsson et al , 2005 ), which corresponds to the fission yeast homologue of Chd1, a chromatin remodelling factor that binds H3K4me2,3.
+211. It is also possible that non-coding RNAs themselves, centromeric or not, might physically associate with centromeric chromatin and regulate its structural and functional properties.
+212. In fact, early ultrastructural studies suggested the presence of RNA at the kinetochore ( Rieder, 1979 ) and centromere-encoded RNAs have been shown to be integral components of the maize centromere/kinetochore complex ( Topp et al , 2004 ).
+213. Finally, it is striking that, despite its highly conserved cellular function, centromeres evolve so rapidly.
+214. Not only centromere components are diverse, but also kinetochore proteins seem to evolve adaptively as, most frequently, identifiable orthologs show no significant sequence similarity except for short regions.
+215. This high degree of structural diversity likely reflects a contribution to speciation.
+216. Epigenetics might facilitate fast evolution of centromeres, as epigenetic regulation permits to bypass strict sequence constraints.
+217. The formation of neocentromeres supports this view.
+218. The ability to form neocentromeres is conserved through evolution, from fungi to humans, and contributes to karyotype evolution and speciation both in vertebrates and plants.
+219. As a matter of fact, recent results indicate that neocentromere formation might be more frequent than previously thought as, in C.
+220. albicans , neocentromeres can form over multiple chromosomal locations at an extremely high frequency ( Ketel et al , 2009 ).
+221. pombe , neocentromeres form very efficiently ( Ishii et al , 2008 ).
+222. Clearly, it seems as evolutionarily advantageous to ‘loosely' regulate centromere identity through epigenetics.
+223. We apologise to colleagues whose work could not be cited here due to space limitations.
+224. Work in the authors' laboratory is supported by grants from MEC (BFU2006-1627 and CSD2006-49) and the Generalitat de Catalunya (SGR2005-678).
+225. Agudo M , Abad JP , Molina I , Losada A , Ripoll P , Villasante A ( 2000 ) A dicentric chromosome of Drosophila melanogaster showing alternate centromere inactivation .
+226. Chromosoma 109 : 190 – 196 10929197 10.1007/s004120050427 Ahmad K , Henikoff S ( 2001 ) Centromeres are specialized replication domains in heterochromatin .
+227. J Cell Biol 153 : 101 – 110 11285277 10.1083/jcb.153.1.101 PMC2185517 Allshire RC , Karpen GH ( 2008 ) Epigenetic regulation of centromeric chromatin: old dogs, new tricks?
+228. Nature Rev Genet 9 : 923 – 937 19002142 10.1038/nrg2466 PMC2586333 Baum M , Sanyal K , Mishra PK , Thaler N , Carbon J ( 2006 ) Formation of functional centromeric chromatin is specified epigenetically in Candida albicans .
+229. Proc Natl Acad Sci USA 103 : 14877 – 14882 17001001 10.1073/pnas.0606958103 PMC1595444 Black BE , Brock MA , Bedard S , Woods VLJ , Cleveland DW ( 2007 ) An epigenetic mark generated by the incorporation of CENP-A into centromeric nucleosomes .
+230. Proc Natl Acad Sci USA 104 : 5008 – 5013 17360341 10.1073/pnas.0700390104 PMC1829255 Black BE , Foltz DR , Chakravarthy S , Luger K , Woods VL , Cleveland DW ( 2004 ) Structural determinants for generating centromeric chromatin .
+231. Nature 430 : 578 – 582 15282608 10.1038/nature02766 Blower MD , Karpen GH ( 2001 ) The role of Drosophila CID in kinetochore formation, cell-cycle progression and heterochromatin interactions .
+232. Nat Cell Biol 3 : 730 – 739 11483958 10.1038/35087045 PMC3229202 Blower MD , Sullivan BA , Karpen GH ( 2002 ) Conserved organization of centromeric chromatin in flies and humans .
+233. Dev Cell 2 : 319 – 330 11879637 10.1016/s1534-5807(02)00135-1 PMC3192492 Bouzinba-Segard H , Guais A , Francastel C ( 2006 ) Accumulation of small murine minor satellite transcripts leads to impaired centromeric architecture and function .
+234. Proc Natl Acad Sci USA 103 : 8709 – 8714 16731634 10.1073/pnas.0508006103 PMC1482643 Buchwitz BJ , Ahmad K , Moore LL , Roth MB , Henikoff S ( 1999 ) A histone H3-like protein in C.
+235. Nature 401 : 547 – 548 10524621 10.1038/44062 Bühler M , Gasser SM ( 2009 ) Silent chromatin in the middle and at the end: lessons from yeasts .
+236. EMBO J (e-pub ahead of print 23 July 2009; doi:10.1038/emboj.2009.185) 10.1038/emboj.2009.185 PMC2722250 19629038 Camahort R , Li B , Florens L , Swanson SK , Washburn MP ( 2007 ) Scm3 is essential to recruit the histone H3 variant CSE4 to centromeres and to maintain a functional kinetochore .
+237. Mol Cell 26 : 853 – 865 17569568 10.1016/j.molcel.2007.05.013 Carlson SR , Rudgers GW , Zieler H , Mach JM , Luo S , Grunden E , Krol C , Copenhaver GP , Preuss D ( 2007 ) Meiotic transmission of an in vitro -assembled autonomous maize minichromosome .
+238. PLoS Genet 3 : 1965 – 1974 17953486 10.1371/journal.pgen.0030179 PMC2041994 Cheeseman IM , Niessen S , Anderson S , Hyndman F , Yates JR III , Oegema K , Desai A ( 2004 ) A conserved protein network controls assembly of the outer kinetochore and its ability to sustain tension .
+239. Genes Dev 18 : 2255 – 2268 15371340 10.1101/gad.1234104 PMC517519 Chen ES , Saitoh S , Yanagida M , Takahashi K ( 2003 ) A cell cycle-regulated GATA factor promotes centromeric localisation of CENP-A in fission yeast .
+240. Mol Cell 11 : 175 – 187 12535531 10.1016/s1097-2765(03)00011-x Chen Y , Baker RE , Keith KC , Harris K , Stoler S , Fitzgerald-Hayes M ( 2000 ) The N terminus of centromere H3-like protein Cse4p performs an essential function distinct from that of the histone fold domain .
+241. Mol Cell Biol 20 : 7037 – 7048 10958698 10.1128/mcb.20.18.7037-7048.2000 PMC88778 Choo KHA ( 2001 ) Domain organization at the centromere and neocentromere .
+242. Dev Cell 1 : 165 – 177 11702777 10.1016/s1534-5807(01)00028-4 Clarke L , Carbon J ( 1980 ) Isolation of a yeast centromere and construction of functional small circular chromosomes .
+243. Nature 287 : 504 – 509 6999364 10.1038/287504a0 Collins KA , Furuyama S , Biggins S ( 2004 ) Proteolysis contributes to the exclusive centromere localization of the yeast Cse4/CENP-A histone H3 variant .
+244. Curr Biol 14 : 1968 – 1972 15530401 10.1016/j.cub.2004.10.024 Conde e Silva N , Black BE , Sivolob A , Filipski J , Cleveland DW , Prunell A ( 2007 ) CENP-A-containing nucleosomes: easier disassembly versus exclusive centromeric localization .
+245. J Mol Biol 370 : 555 – 573 17524417 10.1016/j.jmb.2007.04.064 Dalal Y , Furuyama T , Vermaak D , Henikoff S ( 2007a ) Structure, dynamics, and evolution of centromeric nucleosomes .
+246. Proc Natl Acad Sci USA 104 : 15974 – 15981 17893333 10.1073/pnas.0707648104 PMC1993840 Dalal Y , Wang H , Lindsay S , Henikoff S ( 2007b ) Tetrameric structure of centromeric nucleosomes in interphase Drosophila cells .
+247. PLoS Biol 5 : 1798 – 1809 10.1371/journal.pbio.0050218 PMC1933458 17676993 Dunleavy EM , Pidoux AL , Monet M , Bonilla C , Richardson W , Hamilton GL , Ekwall K , McLaughlin PJ , Allshire RC ( 2007 ) A NASP (N1/N2)-related protein, Sim3, binds CENP-A and is required for its deposition at fission yeast centromeres .
+248. Mol Cell 28 : 1029 – 1044 18158900 10.1016/j.molcel.2007.10.010 PMC2193228 Dunleavy EM , Roche D , Tagami H , Lacoste N , Ray-Gallet D , Nakamura Y , Daigo Y , Nakatani Y , Almouzni-Pettinotti G ( 2009 ) HJURP is a cell cycle dependent maintenance and deposition factor of CENP-A at centromeres .
+249. Cell 28 : 1029 – 1044 10.1016/j.cell.2009.02.040 19410545 Earnshaw W , Migeon BR ( 1985 ) Three related centromere proteins are absent from the inactive centromere of a stable isodicentric chromosome .
+250. Chromosoma 92 : 290 – 295 2994966 10.1007/BF00329812 Erhardt S , Mellone BG , Betts CM , Zhang W , Karpen GH , Straight AF ( 2008 ) Genome-wide analysis reveals a cell cycle-dependent mechanism controlling centromere propagation .
+251. J Cell Biol 183 : 805 – 818 19047461 10.1083/jcb.200806038 PMC2592830 Folco HD , Pidoux AL , Urano T , Allshire RC ( 2008 ) Heterochromatin and RNAi are required to establish CENP-A chromatin at centromeres .
+252. Science 319 : 94 – 97 18174443 10.1126/science.1150944 PMC2586718 Foltz DR , Jansen LET , Bailey AO , Yates JR III , Bassett EA , Wood S , Black BE , Cleveland DW ( 2009 ) Centromere specific assembly of CENP-A nucleosomes is mediated by HJURP .
+253. Cell 137 : 472 – 484 19410544 10.1016/j.cell.2009.02.039 PMC2747366 Foltz DR , Jansen LET , Black BE , Bailey AO , Yates JR III , Cleveland DW ( 2006 ) The human CENP-A centromeric nucleosome-associated complex .
+254. Nature Cell Biol 8 : 458 – 469 16622419 10.1038/ncb1397 Fujita Y , Hayashi T , Kiyomitsu T , Toyoda Y , Kokubu A , Obuse C , Yanagida M ( 2007 ) Priming of centromere for CENP-A recruitment by human hMis18alpha, hMis18beta, and M18BP1 .
+255. Dev Cell 12 : 17 – 30 17199038 10.1016/j.devcel.2006.11.002 Furuyama T , Dalal Y , Henikoff S ( 2006 ) Chaperone-mediated assembly of centromeric chromatin in vitro .
+256. Proc Natl Acad Sci USA 103 : 6172 – 6177 16601098 10.1073/pnas.0601686103 PMC1431717 Glowczewski L , Yang P , Kalashnikova T , Santisteban MS , Smith MM ( 2000 ) Histone-histone interactions and centromere function .
+257. Mol Cell Biol 20 : 5700 – 5711 10891506 10.1128/mcb.20.15.5700-5711.2000 PMC86044 Goshima G , Kiyomitsu T , Yoda K , Yanagida M ( 2003 ) Human centromere chromatin protein hMis12, essential for equal segregation, is independent of CENP-A loading pathway .
+258. J Cell Biol 160 : 25 – 39 12515822 10.1083/jcb.200210005 PMC2172742 Goshima G , Saitoh S , Yanagida M ( 1999 ) Proper metaphase spindle length is determined by centromere proteins Mis12 and Mis6 required for faithful chromosome segregation .
+259. Genes Dev 13 : 1664 – 1677 10398680 10.1101/gad.13.13.1664 PMC316848 Goshima G , Wollman R , Goodwin SS , Zhang N , Scholey JM , Vale RD , Stuurman N ( 2007 ) Genes required for mitotic spindle assembly in Drosophila S2 cells .
+260. Science 316 : 417 – 421 17412918 10.1126/science.1141314 PMC2837481 Hahnenberger KM , Baum MP , Polizzi CM , Carbon J , Clarke L ( 1989 ) Construction of functional artificial minichromosomes in the fission yeast Schizosaccharomyces pombe .
+261. Proc Natl Acad Sci USA 86 : 577 – 581 2643117 10.1073/pnas.86.2.577 PMC286515 Harrington JJ , Van Bokkelen G , Mays RW , Gustashaw K , Willard HF ( 1997 ) Formation of de novo centromeres and construction of first-generation human artificial chromosomes .
+262. Nature Genet 15 : 345 – 355 9090378 10.1038/ng0497-345 Hayashi T , Fujita Y , Iwasaki O , Adachi Y , Takahashi K , Yanagida M ( 2004 ) Mis16 and Mis18 are required for CENP-A loading and histone deacetylation at centromeres .
+263. Cell 118 : 715 – 729 15369671 10.1016/j.cell.2004.09.002 Hemmerich P , Weidtkamp-Peters S , Hoischen C , Schmiedeberg L , Erliandri I , Diekmann S ( 2008 ) Dynamics of inner kinetochore assembly and maintenance in living cells .
+264. J Cell Biol 180 : 1101 – 1114 18347072 10.1083/jcb.200710052 PMC2290840 Henikoff S , Ahmad K , Platero JS , van Steensel B ( 2000 ) Heterochromatic deposition of centromeric histone H3-like proteins .
+265. Proc Natl Acad Sci USA 97 : 716 – 721 10639145 10.1073/pnas.97.2.716 PMC15396 Heun P , Erhardt S , Blower MD , Weiss S , Skora AD , Karpen GH ( 2006 ) Mislocalization of the Drosophila centromere-specific histone CID promotes formation of functional ectopic kinetochores .
+266. Dev Cell 10 : 303 – 315 16516834 10.1016/j.devcel.2006.01.014 PMC3192491 Hori T , Amano M , Suzuki A , Backer CB , Welburn JP , Dong Y , McEwen BF , Shang WH , Suzuki E , Okawa K , Cheeseman IM , Fukagawa T ( 2008 ) CCAN makes multiple contacts with centromeric DNA to provide distinct pathways to the outer kinetochore .
+267. Cell 135 : 1039 – 1052 19070575 10.1016/j.cell.2008.10.019 Howman EV , Fowler KJ , Newson AJ , Redward S , MacDonald AC , Kalitsis P , Choo KHA ( 2000 ) Early disruption of centromeric chromatin organization in centromere protein A ( Cenpa ) null mice .
+268. Proc Natl Acad Sci USA 97 : 1148 – 1153 10655499 10.1073/pnas.97.3.1148 PMC15551 Ishii K , Ogiyama Y , Chikashige Y , Soejima S , Masuda F , Kakuma T , Hiraoka Y , Takahashi K ( 2008 ) Heterochromatin integrity affects chromosome reorganization after centromere dysfunction .
+269. Science 321 : 1088 – 1091 18719285 10.1126/science.1158699 Ito T , Tyler JK , Bulger M , Kobayashi R , Kadonaga JT ( 1996 ) ATP-facilitated chromatin assembly with a nucleoplasmin-like protein from Drosophila melanogaster .
+270. J Biol Chem 271 : 25041 – 25048 8798787 10.1074/jbc.271.40.25041 Jansen LET , Black BE , Foltz DR , Cleveland DW ( 2007 ) Propagation of centromeric chromatin requires exit from mitosis .
+271. J Cell Biol 176 : 795 – 805 17339380 10.1083/jcb.200701066 PMC2064054 Joglekar AP , Bouck DC , Molk JN , Bloom K , Salmon ED ( 2006 ) Molecular architecture of a kinetochore-microtubule attachment site .
+272. Nature Cell Biol 8 : 581 – 585 16715078 10.1038/ncb1414 PMC2867088 Keith KC , Baker RE , Chen Y , Harris K , Stoler S , Fitzgerald-Hayes M ( 1999 ) Analysis of primary structural determinants that distinguish the centromere-specific functions of histone variant Cse4p from histone H3 .
+273. Mol Cell Biol 19 : 6130 – 6139 10454560 10.1128/mcb.19.9.6130 PMC84538 Ketel C , Wang HS , McClellan M , Bouchonville K , Selmecki A , Lahav T , Gerami-Nejad M , Berman J ( 2009 ) Neocentromeres form efficiently at multiple possible loci in Candida albicans .
+274. PLoS Genet 5 : e1000400 19266018 10.1371/journal.pgen.1000400 PMC2642679 Kunitoku N , Sasamaya T , Marumoto T , Zhang D , Honda S , Kobayashi O , Hatakeyama K , Ushio Y , Saya H , Hirota T ( 2003 ) CENP-A phosphorylation by Aurora-A in prophase is required for enrichment of Aurora-B at inner centromeres and for kinetochore function .
+275. Dev Cell 5 : 853 – 864 14667408 10.1016/s1534-5807(03)00364-2 Kwon MS , Hori T , Okada M , Fukagawa T ( 2007 ) CENP-C is involved in chromosome segregation, mitotic checkpoint function, and kinetochore assembly .
+276. Mol Biol Cell 18 : 2155 – 2168 17392512 10.1091/mbc.E07-01-0045 PMC1877116 Lermontova I , Schubert V , Fuchs J , Klatte S , Macas J , Schubert I ( 2006 ) Loading of Arabidopsis centromeric histone CENH3 occurs mainly during G2 and requires the presence of the histone fold domain .
+277. Plant Cell 18 : 2443 – 2451 17028205 10.1105/tpc.106.043174 PMC1626606 Liu ST , Rattner JB , Jablonski SA , Yen TJ ( 2006 ) Mapping the assembly pathways that specify formation of the trilaminar kinetochore plates in human cells .
+278. J Cell Biol 175 : 41 – 53 17030981 10.1083/jcb.200606020 PMC2064494 Lo AW , Magliano DJ , Sibson MC , Kalitsis P , Craig JM , Choo KH ( 2001 ) A novel chromatin immunoprecipitation and array (CIA) analysis identifies a 460-kb CENP-A-binding neocentromere DNA .
+279. Genome Res 11 : 448 – 457 11230169 10.1101/gr.167601 PMC311059 Maddox PS , Hyndman F , Monen J , Oegema K , Desai A ( 2007 ) Functional genomics identifies a Myb domain-containing protein family required for assembly of CENP-A chromatin .
+280. J Cell Biol 176 : 757 – 763 17339379 10.1083/jcb.200701065 PMC2064049 Malik HS , Henikoff S ( 2001 ) Adaptive evolution of Cid, a centromere-specific histone in Drosophila .
+281. Genetics 157 : 1293 – 1298 11238413 10.1093/genetics/157.3.1293 PMC1461554 Marshall OJ , Chueh AC , Wong LH , Choo KH ( 2008 ) Neocentromeres: new insights into centromere structure, disease development and karyotype evolution .
+282. Am J Hum Genet 82 : 261 – 282 18252209 10.1016/j.ajhg.2007.11.009 PMC2427194 May BP , Lippman ZB , Fang Y , Spector DL , Martienssen RA ( 2005 ) Differential regulation of strand-specific transcripts from Arabidopsis centromeric satellite repeats .
+283. PLoS Genet 1 : e79 16389298 10.1371/journal.pgen.0010079 PMC1317654 Measday V , Hailey DW , Pot I , Givan SA , Hyland KM , Cagney G , Fields S , Davis TN , Hieter P ( 2002 ) Ctf3p, the Mis6 budding yeast homolog, interacts with Mcm22p and Mcm16p at the yeast outer kinetochore .
+284. Genes Dev 16 : 101 – 113 11782448 10.1101/gad.949302 PMC155308 Meluh PB , Yang P , Glowczewski L , Koshland D , Smith MM ( 1998 ) Cse4p is a component of the core centromere of Saccharomyces cerevisiae .
+285. Cell 94 : 607 – 613 9741625 10.1016/s0092-8674(00)81602-5 Mizuguchi G , Xiao H , Wisniewski J , Smith MM , Wu C ( 2007 ) Nonhistone Scm3 and histones CenH3-H4 assemble the core of centromere-specific nucleosomes .
+286. Cell 129 : 1153 – 1164 17574026 10.1016/j.cell.2007.04.026 Moreno-Moreno O , Torras-Llort M , Azorín F ( 2006 ) Proteolysis restricts localization of CID, the centromere-specific histone H3 variant of Drosophila , to centromeres .
+287. Nucleic Acids Res 34 : 6247 – 6255 17090596 10.1093/nar/gkl902 PMC1693906 Oegema K , Desai A , Rybina S , Kirkham M , Hyman AA ( 2001 ) Functional analysis of kinetochore assembly in Caenorhabditis elegans .
+288. J Cell Biol 153 : 1209 – 1226 11402065 10.1083/jcb.153.6.1209 PMC2192036 Okada M , Cheeseman IM , Hori T , Okawa K , McLeod IX , Yates JR III , Desai A , Fukagawa T ( 2006 ) The CENP-H-I complex is required for the efficient incorporation of newly synthesized CENP-A into centromeres .
+289. Nature Cell Biol 8 : 446 – 457 16622420 10.1038/ncb1396 Okada T , Ohzeki J , Nakano M , Yoda K , Brinkley WR , Larionov V , Masumoto H ( 2007 ) CENP-B controls centromere formation depending on the chromatin context .
+290. Cell 131 : 1287 – 1300 18160038 10.1016/j.cell.2007.10.045 Palmer DK , O'Day K , Trong HL , Charbonneau H , Margolis RL ( 1991 ) Purification of the centromere-specific protein CENP-A and demonstration that it is a distinctive histone .
+291. Proc Natl Acad Sci USA 88 : 3734 – 3738 2023923 10.1073/pnas.88.9.3734 PMC51527 Pearson CG , Yeh E , Gardner M , Odde D , Salmon ED , Bloom K ( 2004 ) Stable kinetochore-microtubule attachment constrains centromere positioning in metaphase .
+292. Curr Biol 14 : 1962 – 1967 15530400 10.1016/j.cub.2004.09.086 Perpelescu M , Nozaki N , Obuse C , Yang H , Yoda K ( 2009 ) Active establishment of centromeric CENP-A chromatin by RSF complex .
+293. J Cell Biol 185 : 397 – 407 19398759 10.1083/jcb.200903088 PMC2700388 Pidoux AL , Choi ES , Abbott JKR , Liu X , Kagansky A , Castillo AG , Hamilton GL , Richardson W , Rappsilber J , He X , Allshire RC ( 2009 ) Fission yeast Scm3: a CENP-A receptor required for integrity of subkinetochore chromatin .
+294. Mol Cell 33 : 299 – 311 19217404 10.1016/j.molcel.2009.01.019 PMC2697330 Pidoux AL , Richardson W , Allshire RC ( 2003 ) Sim4: a novel fission yeast kinetochore protein required for centromeric silencing and chromosome segregation .
+295. J Cell Biol 161 : 295 – 307 12719471 10.1083/jcb.200212110 PMC2172903 Polizzi C , Clarke L ( 1991 ) The chromatin structure of centromeres from fission yeast: differentiation of the central core correlates with function .
+296. J Cell Biol 112 : 191 – 201 1988457 10.1083/jcb.112.2.191 PMC2288823 Przewloka MR , Zhang W , Costa P , Archambault V , D'Avino PP , Lilley KS , Laue ED , McAinsh AD , Glover DM ( 2007 ) Molecular analysis of core kinetochore composition and assembly in Drosophila melanogaster .
+297. PLoS ONE 2 : e478 17534428 10.1371/journal.pone.0000478 PMC1868777 Régnier V , Vagnarelli P , Fukagawa T , Zerjal T , Burns E , Trouche D , Earnshaw W , Brown W ( 2005 ) CENP-A is required for accurate chromosome segregation and sustained kinetochore association of BubR1 .
+298. Mol Cell Biol 25 : 3967 – 3981 15870271 10.1128/MCB.25.10.3967-3981.2005 PMC1087704 Rieder CL ( 1979 ) Ribonucleoprotein staining of centrioles and kinetochores in newt lung cell spindles .
+299. J Cell Biol 80 : 1 – 9 84814 10.1083/jcb.80.1.1 PMC2110286 Saffery R , Sumer H , Hassan S , Wong LH , Craig JM , Todokoro K , Anderson M , Stafford A , Choo KHA ( 2003 ) Transcription within a functional human centromere .
+300. Mol Cell 12 : 509 – 516 14536089 10.1016/s1097-2765(03)00279-x Santaguida S , Musacchio A ( 2009 ) The life and miracles of kinetochores .
+301. EMBO J (e-pub ahead of print 23 July 2009; doi:10.1038/emboj.2009.173) 10.1038/emboj.2009.173 PMC2722247 19629042 Schuh M , Lehner CF , Heidmann S ( 2007 ) Incorporation of Drosophila CID/CENP-A and CENP-C into centromeres during early embryonic anaphase .
+302. Curr Biol 17 : 237 – 243 17222555 10.1016/j.cub.2006.11.051 Sharp JA , Franco AA , Osley MA , Kaufman PD ( 2002 ) Chromatin assembly factor I and Hir proteins contribute to building functional kinetochores in S.
+303. Genes Dev 16 : 85 – 100 11782447 10.1101/gad.925302 PMC155315 Shelby RD , Monier K , Sullivan KF ( 2000 ) Chromatin assembly at kinetochores is uncoupled from DNA replication .
+304. J Cell Biol 151 : 1113 – 1118 11086012 10.1083/jcb.151.5.1113 PMC2174364 Shelby RD , Vafa O , Sullivan KF ( 1997 ) Assembly of CENP-A into centromeric chromatin requires a cooperative array of nucleosomal DNA contact sites .
+305. J Cell Biol 136 : 501 – 513 9024683 10.1083/jcb.136.3.501 PMC2134286 Smith MM , Yang P , Santisteban MS , Boone PW , Goldstein AT , Megge PC ( 1996 ) A novel histone H4 mutant defective in nuclear division and mitotic chromosome transmission .
+306. Mol Cell Biol 16 : 1017 – 1026 8622646 10.1128/mcb.16.3.1017 PMC231084 Stoler S , Keith KC , Curnick KE , Fitzgerald-Hayes M ( 1995 ) A mutation in CSE4 , an essential gene encoding a novel chromatin-associated protein in yeast, causes chromosome nondisjunction and cell cycle arrest at mitosis .
+307. Genes Dev 9 : 573 – 586 7698647 10.1101/gad.9.5.573 Stoler S , Rogers K , Weitze S , Morey L , Fitzgerald-Hayes M , Baker RE ( 2007 ) Scm3, an essential Saccharomyces cerevisiae centromere protein required for G2/M progression and Cse4 localization .
+308. Proc Natl Acad Sci USA 104 : 10571 – 10576 17548816 10.1073/pnas.0703178104 PMC1885823 Sullivan BA , Blower MD , Karpen GH ( 2001 ) Determining centromere identity: cyclical stories and forking paths .
+309. Nat Rev Genet 2 : 584 – 596 11483983 10.1038/35084512 Sullivan BA , Karpen GH ( 2004 ) Centromeric chromatin exhibits a histone modification pattern that is distinct from both euchromatin and heterochromatin .
+310. Nature Struct Mol Biol 11 : 1076 – 1083 15475964 10.1038/nsmb845 PMC1283111 Sullivan BA , Schwartz S ( 1995 ) Identification of centromeric antigens in dicentric Robertsonian translocations: CENP-C and CENP-E are necessary components of functional centromeres .
+311. Hum Mol Genet 4 : 2189 – 2197 8634687 10.1093/hmg/4.12.2189 Takahashi K , Chen ES , Yanagida M ( 2000 ) Requirement of Mis6 centromere connector for localizing a CENP-A-like protein in fission yeast .
+312. Science 288 : 2215 – 2219 10864871 10.1126/science.288.5474.2215 Takahashi K , Murakami S , Shikashige Y , Funabiki H , Niwa O , Yanagida M ( 1992 ) A low copy number central sequence with strict symmetry and unusual chromatin structure in fission yeast centromere .
+313. Mol Biol Cell 3 : 819 – 835 1515677 10.1091/mbc.3.7.819 PMC275637 Takayama Y , Sato H , Saitoh S , Ogiyama Y , Masuda F , Takahashi K ( 2008 ) Biphasic incorporation of centromeric histone CENP-A in fission yeast .
+314. Mol Biol Cell 19 : 682 – 690 18077559 10.1091/mbc.E07-05-0504 PMC2230595 Talbert PB , Bryson TD , Henikoff S ( 2004 ) Adaptive evolution of centromere proteins in plants and animals .
+315. J Biol 3 : 18 15345035 10.1186/jbiol11 PMC549713 Talbert PB , Masuelli R , Tyagi AP , Comai L , Henikoff S ( 2002 ) Centromeric localization and adaptive evolution of an Arabidopsis histone H3 variant .
+316. Plant Cell 14 : 1053 – 1066 12034896 10.1105/tpc.010425 PMC150606 Topp CN , Zhong CX , Dawe RK ( 2004 ) Centromere-encoded RNAs are integral components of the maize kinetochore .
+317. Proc Natl Acad Sci USA 101 : 15986 – 15991 15514020 10.1073/pnas.0407154101 PMC528775 Van Hooser AA , Ouspenski II , Gregson HC , Starr DA , Yen TJ , Goldberg ML , Yokomori K , Earnshaw WC , Sullivan KF , Brinkley BR ( 2001 ) Specification of kinetochore-forming chromatin by the histone H3 variant CENP-A .
+318. J Cell Sci 114 : 3529 – 3542 11682612 10.1242/jcs.114.19.3529 Vermaak D , Hayden HS , Henikoff S ( 2002 ) Centromere targeting element within the histone fold domain of Cid .
+319. Mol Cell Biol 22 : 7553 – 7561 12370302 10.1128/MCB.22.21.7553-7561.2002 PMC135675 Walfridsson J , Bjerling P , Thalen M , Yoo EJ , Park SD , Ekwall K ( 2005 ) The CHD remodeling factor Hrp1 stimulates CENP-A loading to centromeres .
+320. Nucleic Acids Res 33 : 2868 – 2879 15908586 10.1093/nar/gki579 PMC1133792 Warburton PE ( 2004 ) Chromosomal dynamics of human neocentromere formation .
+321. Chromosome Res 12 : 617 – 626 15289667 10.1023/B:CHRO.0000036585.44138.4b Warburton PE , Cooke CA , Bourassa S , Vafa O , Sullivan BA , Stetten G , Gimelli G , Warburton D , Tyler-Smith C , Sullivan KF , Poirier GG , Earnshaw WC ( 1997 ) Immunolocalization of CENP-A suggests a distinct nucleosome structure at the inner kinetochore plate of active centromeres .
+322. Curr Biol 7 : 901 – 904 9382805 10.1016/s0960-9822(06)00382-4 Williams BC , Murphy TD , Goldberg ML , Karpen GH ( 1998 ) Neocentromere activity of structurally acentric mini-chromosomes in Drosophila .
+323. Nature Genet 18 : 30 – 37 9425896 10.1038/ng0198-30 Williams JS , Hayashi T , Yanagida M , Russell P ( 2009 ) Fission yeast Scm3 mediates stable assembly of Cnp1/CENP-A into centromeric chromatin .
+324. Mol Cell 33 : 287 – 298 19217403 10.1016/j.molcel.2009.01.017 PMC2677390 Yang CH , Tomkiel J , Saitoh H , Johnson DH , Earnshaw WC ( 1996 ) Identification of overlapping DNA-binding and centromere-targeting domains in the human kinetochore protein CENP-C .
+325. Mol Cell Biol 16 : 3576 – 3586 8668174 10.1128/mcb.16.7.3576 PMC231353 Yoda K , Ando S , Morishita S , Houmura K , Hashimoto K , Takeyasu K , Okazaki T ( 2000 ) Human centromere protein A (CENP-A) can replace histone H3 in nucleosome reconstitution in vitro .
+326. Proc Natl Acad Sci USA 97 : 7266 – 7271 10840064 10.1073/pnas.130189697 PMC16534 Zeitlin SG , Shelby RD , Sullivan KF ( 2001 ) CENP-A is phosphorylated by Aurora B kinase and plays an unexpected role in completion of cytokinesis .
+327. J Cell Biol 155 : 1147 – 1157 11756469 10.1083/jcb.200108125 PMC2199334 Figure 1 Structural organisation of the different classes of eukaryotic centromeres.
+328. elegans ), centromeres form along the entire chromosome.
+329. Most eukaryotes, however, contain monocentric chromosomes, in which the centromere forms at a single, generally large, chromosomal region ( C.
+330. cerevisiae , centromeric function resides in a small 125 bp long conserved DNA sequence.
+331. Figure 2 CenH3 is a highly divergent histone H3 variant that evolves very rapidly.
+332. Sequence comparison of the N-terminal domain ( A ) and the histone-fold domain (HFD) ( B ) of CenH3 proteins from different species, ranging from S.
+333. The sequence of canonical histone H3 is shown at the bottom for comparison.
+334. The position of the CATD, which mediates centromeric targeting of CenH3 and confers distinct structural properties to CenH3-nucleosomes, is indicated.
+335. Figure 3 Structural organisation of CenH3-chromatin.
+336. ( A ) CenH3-nucleosomes can be composed by (CenH3/H4/H2A/H2B) 2 octamers as are canonical nucleosomes.
+337. Alternatively, in Drosophila , the formation of ‘half-nucleosomes', composed by unusual (CenH3/H4/H2A/H2B) tetramers, has been proposed, and, in S.
+338. cerevisiae , it was reported that H2A/H2B dimers are replaced by Scm3 to form unusual (CenH3/H4/Scm3) 2 hexamers.
+339. ( B ) In centromeric chromatin, blocks of CenH3-nucleosomes are found interspersed with blocks containing canonical histone H3-nucleosomes.
+340. H3-blocks show a peculiar pattern of post-translational histone modifications being hypoacetylated and, at the same time, enriched in H3K4me2.
+341. During mitosis, these blocks can direct folding of centromeric chromatin into a specific higher-order structure, in which H3-blocks locate in the interface between sister chromatids and CenH3-blocks face out towards the kinetochore, an arrangement that could facilitate bipolar attachment.
+342. Figure 4 Assembly and dynamic behaviour of CenH3-chromatin during cell cycle.
+343. Like other histone variants, CenH3 incorporates into chromatin independently of DNA replication.
+344. Deposition of newly synthesised CenH3 takes place during mitosis, at late telophase, or early G1.
+345. Specific CenH3 chaperones localise to the centromere coincidentally with deposition of new CenH3 and mediate assembly of CenH3-nucleosomes.
+346. During assembly, CenH3 might become resistant to proteolysis that, otherwise, degrades CenH3 and prevents deposition at non-centromeric sites.
+347. Before deposition, at late anaphase, specific complexes (Mis16/Mis18) seem to modify centromeric chromatin to allow assembly of new CenH3-nucleosomes.
+348. During DNA replication at S-phase, CenH3 concentration at centromeres is diluted and kinetochore assembly takes place before replenishment with new CenH3-nucleosomes.
+349. It is unclear whether ‘gaps' generated during DNA replication remain nucleosome-free or are filled by replicative H3-nucleosomes.
+350. It might also be possible that CenH3-nucleosomes are disassembled into ‘half-nucleosomes' to compensate for this deficit.
+351. Figure 5 Kinetochores are large macromolecular entities.
+352. ( A ) Various protein complexes/networks are known to act at different stages of kinetochore assembly.
+353. These include the KNM network (KNL1, NDC80 and MIND), which is involved in microtubule binding, and the NAC/CAD network that directly associates to centromeric chromatin.
+354. ( B ) CenH3 is essential for kinetochore assembly.
+355. CenH3 is at the bottom of a complex network of interactions that, ultimately, leads to assembly of a fully functional kinetochore.
+356. Dependencies for centromeric/kinetochore localisation are indicated by solid arrows.
+357. Possible interactions, observed only in some species or not fully confirmed, are indicated by dotted arrows.
+358. Table 1 Factors required for centromeric localisation of CenH3

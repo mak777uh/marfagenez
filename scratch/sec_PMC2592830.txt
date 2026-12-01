@@ -1,0 +1,439 @@
+1. J Cell Biol 482 jcellbiol 0375356 jcb The Journal of Cell Biology 0021-9525 1540-8140 The Rockefeller University Press PMC2592830 PMC2592830.1 2592830 2592830 19047461 10.1083/jcb.200806038 200806038 1 Research Articles Article Genome-wide analysis reveals a cell cycle–dependent mechanism controlling centromere propagation Erhardt Sylvia 1 2 4 Mellone Barbara G.
+2. 3 1 Department of Genome Dynamics, Lawrence Berkeley National Laboratory and 2 Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA 94720 3 Department of Biochemistry, Stanford Medical School, Stanford, CA 94305 4 Zentrum für Molekulare Biologie, Universität Heidelberg, D-69120 Heidelberg, Germany Correspondence to Aaron F.
+3. Straight: astraigh@stanford.edu 1 12 2008 183 5 174150 805 818 5 6 2008 30 10 2008 01 06 2009 01 06 2009 03 04 2013 © 2008 Erhardt et al.
+4. https://creativecommons.org/licenses/by-nc-sa/3.0/ This article is distributed under the terms of an Attribution–Noncommercial–Share Alike–No Mirror Sites license for the first six months after the publication date (see http://www.jcb.org/misc/terms.shtml ).
+5. After six months it is available under a Creative Commons License (Attribution–Noncommercial–Share Alike 3.0 Unported license, as described at http://creativecommons.org/licenses/by-nc-sa/3.0/ ).
+6. Centromeres are the structural and functional foundation for kinetochore formation, spindle attachment, and chromosome segregation.
+7. In this study, we isolated factors required for centromere propagation using genome-wide RNA interference screening for defects in centromere protein A (CENP-A; centromere identifier [CID]) localization in Drosophila melanogaster .
+8. We identified the proteins CAL1 and CENP-C as essential factors for CID assembly at the centromere.
+9. CID, CAL1, and CENP-C coimmunoprecipitate and are mutually dependent for centromere localization and function.
+10. We also identified the mitotic cyclin A (CYCA) and the anaphase-promoting complex (APC) inhibitor RCA1/Emi1 as regulators of centromere propagation.
+11. We show that CYCA is centromere localized and that CYCA and RCA1/Emi1 couple centromere assembly to the cell cycle through regulation of the fizzy-related/CDH1 subunit of the APC.
+12. Our findings identify essential components of the epigenetic machinery that ensures proper specification and propagation of the centromere and suggest a mechanism for coordinating centromere inheritance with cell division.
+13. pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC-SA S.
+14. of Molecular and Cell Biology, University of Connecticut, Storrs, CT 06269.
+15. Abbreviations used in this paper: APC, anaphase-promoting complex; β-ME, β-mercaptoethanol; BTP, bromothenylpteridine; CENP, centromere protein; CID, centromere identifier; CLD, CID localization deficient; CYCA, cyclin A; DOTAP, 1,2-dioleoyl-3-trimethylammonium-propane; dsRNA, double-stranded RNA; FZR, FZY related; FZY, fizzy; IF, immunofluorescence; LAP, localization and purification; LPC, leupeptin, pepstatin, and chymostatin; Rod, rough deal; TMR*, tetramethyl rhodamine*.
+16. Introduction Faithful chromosome segregation during mitosis and meiosis is essential for the proper inheritance of the genome.
+17. During cell division, chromosomes attach to the spindle through a unique chromosomal structure termed the kinetochore.
+18. Kinetochores monitor proper chromosome attachment to the spindle through the mitotic checkpoint and couple spindle and motor protein forces to move chromosomes in prometaphase and anaphase ( Cleveland et al., 2003 ).
+19. Centromeres are specialized regions of the chromosome that serve as the structural and functional foundation for kinetochore formation.
+20. Centromeric DNA sequences are not evolutionarily conserved, and in most eukaryotes, specific DNA sequences are neither necessary nor sufficient for centromere formation.
+21. Thus, centromere formation is thought to be epigenetically controlled through chromatin ( Carroll and Straight, 2006 ).
+22. An excellent candidate for an epigenetic mark that specifies centromere identity is the centromere protein A (CENP-A) family of centromere-specific histone H3 variants ( Cleveland et al., 2003 ).
+23. CENP-A is present at centromeres throughout the cell cycle and is essential for the recruitment of kinetochore proteins, establishment of spindle attachments, and normal chromosome segregation in all eukaryotes, which is consistent with it functioning as the foundation for the kinetochore ( Carroll and Straight, 2006 ).
+24. Furthermore, CENP-A mislocalization to noncentromeric regions produces functional ectopic kinetochores, suggesting that CENP-A chromatin is sufficient for centromere formation ( Heun et al., 2006 ).
+25. Despite the central role played by CENP-A in kinetochore assembly and function, little is known about the mechanisms that regulate its deposition specifically into centromeric chromatin.
+26. In Schizosaccharomyces pombe , mutations in Mis6 cause loss of Cnp1/CENP-A ( Takahashi et al., 2000 ) from centromeres.
+27. The vertebrate Mis6 homologue CENP-I promotes proper localization of newly synthesized CENP-A but is not essential for maintaining previously assembled CENP-A ( Okada et al., 2006 ).
+28. pombe homologue of the Drosophila melanogaster p55 subunit of CAF1 (chromatin assembly factor 1) and RbAp46/48 (human retinoblastoma-associated protein 46 and 48), is necessary for CENP-A localization in fission yeast and human cells ( Hayashi et al., 2004 ).
+29. The Drosophila p55 protein facilitates CENP-A nucleosome assembly in vitro ( Furuyama et al., 2006 ), although the specificity of this reaction for CENP-A is unknown.
+30. In fission yeast, another histone chaperone, Sim3, is required for Cnp1/CENP-A deposition at centromeres; however, Sim3 also acts as a chaperone for histone H3, so it is unlikely to provide centromere specificity ( Dunleavy et al., 2007 ).
+31. Currently, the best candidate proteins for regulating the specificity of CENP-A assembly in eukaryotes are S .
+32. pombe Mis18 and its homologues and binding partners in metazoans (Mis18-α, Mis18-β, and M18BP1/KNL2).
+33. pombe , Caenorhabditis elegans , or human cells results in a failure to incorporate CENP-A at centromeres ( Hayashi et al., 2004 ; Fujita et al., 2007 ; Maddox et al., 2007 ).
+34. In human cells, these proteins only localize to centromeres during late anaphase to telophase/G1 ( Fujita et al., 2007 ; Maddox et al., 2007 ).
+35. Recent data demonstrating that human CENP-A assembly occurs between telophase and the following G1 and that the Drosophila centromere identifier (CID) assembles into the centromere during anaphase ( Jansen et al., 2007 ; Schuh et al., 2007 ) suggest that activity or removal of the Mis18 complex and mitotic exit may be necessary for centromere formation.
+36. However, it is unclear whether known centromere-localized factors regulate CENP-A transcription, translation, nuclear import, chromatin assembly, or maintenance.
+37. The identification of factors required for CENP-A localization, without bias for a particular model or biological process, is a strategy that is likely to provide new insights.
+38. In this study, we report a genome-wide RNAi screen that identified new factors required for Drosophila CID localization to centromeres.
+39. This screen revealed significant interdependence between novel and known CENPs for centromere assembly and a novel link between centromere propagation and the cell cycle machinery.
+40. Results Genome-wide screen for CID localization–deficient (CLD) genes The generation of double-stranded RNA (dsRNA) collections homologous to ∼24,000 genes and predicted genes in the Drosophila genome ( Kiger et al., 2003 ) allowed us to perform a genome-wide RNAi screen to identify factors required for normal centromere localization of CID (Fig.
+41. S1, available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ; see Materials and methods).
+42. We directly screened for loss of CID by immunofluorescence (IF) after dsRNA depletion, allowing rapid, unbiased identification of genes that specifically affected centromere propagation rather than relying on an indirect phenotype such as chromosome missegregation or cell lethality.
+43. We have focused detailed experiments on the four CLD genes that when depleted displayed the strongest levels of CID loss from centromeres ( Fig.
+44. The CLD1 gene encodes the Drosophila homologue of the essential CENP-C ( Heeger et al., 2005 ).
+45. Centromere localization of CENP-C depends on CENP-A in many eukaryotes ( Carroll and Straight, 2006 ), but in this study, we observe that CENP-A and CENP-C are reciprocally dependent for centromere localization.
+46. CLD2 is encoded by the CG5148 gene and was recently identified as CAL1 in a screen for mitotic defects in Drosophila tissue culture cells ( Goshima et al., 2007 ).
+47. CAL1 contains a putative ubiquitin interaction domain, and homology searching identified clear homologues in drosophilids (Fig.
+48. S2, available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ; Clark et al., 2007 ) but not in other eukaryotes.
+49. Interestingly, CLD3 encodes the Drosophila cyclin A (CYCA) protein, and CLD4 encodes the regulator of CYCA, RCA1 (Emi1 in vertebrates; Lehner and O'Farrell, 1989 ; Dong et al., 1997 ; Machida and Dutta, 2007 ).
+50. Although mitotic cyclins have recently been localized to centromeres ( Bentley et al., 2007 ; Nickerson et al., 2007 ), neither CYCA nor RCA1 has been implicated in centromere assembly or maintenance.
+51. RCA1 protects CYCA from degradation by inhibiting the fizzy (FZY)-related (FZR)/CDH1 anaphase-promoting complex (APC [APC FZR/CDH1 ]; Grosskortenhaus and Sprenger, 2002 ), suggesting that loss of CID after RCA1 depletion is the result of premature CYCA degradation.
+52. (A) IF of cells depleted of the top four positive hits from the screen.
+53. CID localization to the centromere (bottom) is highly reduced or absent after RNAi depletion of all four candidates or CID in comparison with the control (left), and HP1 staining is normal in all cases.
+54. Notice that in addition to CID depletion, RCA1 and CYCA RNAi result in endoreduplication and an increase in nuclear size.
+55. Still images from time-lapse analysis of stable S2 cell lines expressing mCherry-tubulin (red) and GFP-CID, –CENP-C, -CAL1, -CYCA, and -RCA1; relative times in minutes from the start of the video are indicated in each frame.
+56. See Videos 1–5 (available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ).
+57. Metaphase chromosome spreads of S2 cells stably expressing GFP-CAL1 were stained with anti-CID (red), anti-GFP (green), and anti-Rod (blue) antibodies.
+58. The GFP-CAL1 signal overlapped significantly with the outer kinetochore protein Rod, whereas only a little overlap was observed with CID, indicating that CAL1 is located close to the outer kinetochore in mitotic chromosomes, which is in contrast to localization to CID chromatin in interphase.
+59. Localization and dynamics of CLD proteins To determine the localization of CLD proteins, we analyzed the distributions of GFP-CLD fusions in live and fixed Drosophila S2 cells ( Fig.
+60. S3 A, available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ) and confirmed localization of CYCA and CENP-C by antibody staining in untransfected cells (Fig.
+61. We performed time-lapse analysis of living cells stably expressing GFP-tagged proteins to determine the dynamics of CLD proteins during the cell cycle ( Fig.
+62. As previously reported, CENP-C colocalized with CID throughout the cell cycle (Fig.
+63. CYCA was recently shown to localize to centromeres in mouse spermatocytes during late diplotene and prometaphase of meiosis I ( Nickerson et al., 2007 ) but has not been previously reported to be centromeric in Drosophila embryos or somatic cells ( Lehner and O'Farrell, 1989 ).
+64. We analyzed CYCA localization in Drosophila cells and found that, in addition to its broader cellular distribution, CYCA is enriched at centromeres in both interphase and mitosis ( Fig.
+65. Costaining with antibodies to CYCA and different cell cycle markers (not depicted) and time-lapse analysis of CYCA-GFP (Video 4) demonstrated that centromere enrichment increased significantly after entry into mitosis and decreased after entry into anaphase, which is coincident with the general degradation of CYCA ( Lehner and O'Farrell, 1989 ).
+66. GFP-RCA1 displayed no obvious concentration at centromeres or chromatin and instead was distributed throughout the nucleus in early M phase, disappeared as M phase continued, and reappeared early in G1 ( Fig.
+67. S3 A, and Video 5) in a manner similar to that reported in cycle 16 Drosophila embryos ( Grosskortenhaus and Sprenger, 2002 ).
+68. GFP-CAL1 colocalized with CID at centromeres in interphase cells, which is consistent with previous localization data ( Goshima et al., 2007 ), and also displayed diffuse staining associated with the nucleolus, around which Drosophila centromeres typically cluster ( Fig.
+69. In metaphase cells, GFP-CAL1 associated with centromeres and also displayed weak staining throughout the nucleus.
+70. Colocalization with the outer kinetochore protein rough deal (Rod; Scaerou et al., 1999 ) suggested that GFP-CAL1 is associated with the outer kinetochore in mitotic chromosomes ( Fig.
+71. However, GFP-CAL1 colocalizes with CID in interphase when there is no outer kinetochore.
+72. In time-lapse experiments (Video 3), GFP-CAL1 was highly concentrated at centromeres during interphase and prophase, became less prominent at centromeres at metaphase, and then increased again starting in late anaphase.
+73. These results indicate that CAL1 is a constitutive CENP with unique centromere and kinetochore localization dynamics.
+74. CLD protein depletion results in chromosome segregation defects Defects in centromere and kinetochore assembly cause chromosome missegregation, mitotic delays, and defects in mitotic spindle assembly.
+75. FACS analysis showed little change in DNA content after CID and CAL1 RNAi as compared with control cells ( Fig.
+76. 2 A ), although CAL1 depletion caused a fourfold increase in the mitotic index (control = 0.9 ± 1.7% of mitotic cells and CAL1 RNAi = 3.7 ± 1.6% of mitotic cells; error = SD; P &lt; 0.005).
+77. In contrast, depletion of CENP-C, CYCA, or RCA1 caused a significant increase in cell ploidy.
+78. CYCA- and RCA1-depleted cells showed progressive accumulation of polyploid cells by FACS analysis resulting in a &gt;4N DNA content ( Fig.
+79. 2 A ) and a large increase in nuclear size in 85% of CYCA and 88% of RCA1 cells compared with 1% of control cells.
+80. These changes in DNA content and nuclear size are consistent with endoreduplication of DNA without intervening cell division previously reported for CYCA- and RCA1/Emi1-depleted Drosophila and human cells ( Mihaylov et al., 2002 ; Machida and Dutta, 2007 ).
+81. (A) FACS analysis of control and CLD-depleted Kc167 cells.
+82. The graph shows the distribution of the DNA content of control and dsRNA-treated cells after a 4-d incubation with dsRNA.
+83. A high number of polyploid cells accumulated after CYCA and RCA1 depletion.
+84. A milder effect on ploidy was observed in CENP-C–depleted cells.
+85. (B) The number of defective mitoses was quantified after a 4-d incubation with control (no RNA; n = 38), CID ( n = 53), CENP-C ( n = 50), CAL1 ( n = 58), CYCA ( n = 31), or RCA1 ( n = 34) dsRNA.
+86. n represents the number of cells examined in each condition.
+87. The percentage of cells with abnormal prometaphase or metaphase figures is shown on the left, and the percentage of cells with abnormal anaphase or telophase figures is shown on the right.
+88. The data are taken from a single experiment, but a duplicate experiment yielded similar results.
+89. (C) Still frames from time-lapse experiments of mitotic defects associated with RNAi depletion of CLDs in cells expressing mCherry-tubulin and H2B-GFP.
+90. Control cells (left) displayed accurate and timely chromosome segregation.
+91. CID-, CENP-C–, and CAL1-depleted cells showed a dramatic mitotic delay, little to no chromosome movement, abnormally elongated and defective spindles, and chromosome missegregation; nevertheless, cytokinesis occurred.
+92. CYCA depletion caused defective spindles, missegregation of chromosomes, and cytokinesis defects.
+93. RCA1 depletion predominantly caused a cell cycle arrest; most cells did not divide after RNAi treatment.
+94. Times are minutes from the start of the video (see Videos 6 [control], 7 [CID-RNAi], 8 [CENP-C–RNAi], 9 [CAL1-RNAi], and 10 [CYCA-RNAi], available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ).
+95. Analysis of fixed cells after depletion of CID, CAL1, or CENP-C demonstrated that &gt;80% of mitoses had defects in prometaphase and metaphase chromosome alignment, and &gt;60% of cells showed defective anaphases and telophases with missegregated or lagging anaphase chromosomes (P &lt; 0.01 compared with controls; Fig.
+96. 2.7% of CYCA- and 1.8% of RCA1-depleted cells entered mitosis, of which 80% and 66%, respectively, had abnormal anaphases and telophases with missegregated and lagging chromosomes (P &lt; 0.01 compared with controls).
+97. The defects in prometaphase and metaphase stages after CYCA and RCA1 depletion were not significantly different from controls.
+98. Time-lapse analysis of untreated S2 cells stably expressing mCherry-tubulin and histone H2B-GFP showed normal progression through mitosis ( Fig.
+99. 2 C , control; and Video 6, available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ).
+100. Consistent with previous observations, CID-depleted cells were delayed in mitosis with defective spindles, abnormal chromosome condensation, and severe chromosome segregation defects ( Fig.
+101. 2 C and Video 7; Blower and Karpen, 2001 ; Blower et al., 2006 ; Heun et al., 2006 ).
+102. CENP-C and CAL1 were identified recently in a mitotic defects screen in Drosophila S2 cells ( Goshima et al., 2007 ), and our time-lapse analysis showed that CENP-C or CAL1 depletion resulted in defective spindles and chromosome condensation, little or no chromosome movement, and unequal chromosome segregation ( Fig.
+103. 2 C ) cells that entered mitosis displayed defective spindles, defective chromosome segregation, a mitotic delay with condensed chromosomes, and failed cytokinesis resulting in multinucleate cells (control = 0.9%, CYCA = 4.5%, and RCA1 = 5% multinucleate cells; Fig.
+104. The mitotic defects we observe after CYCA and RCA1 depletion are likely to be the result of both the loss of centromere function and deregulation of the cell cycle caused by the loss of CYCA-dependent kinase activity.
+105. Genetic and physical interactions among CLDs We examined the interdependence between CLDs for centromere targeting by depleting each gene and localizing the other CLD proteins.
+106. Consistent with the results from our screen, epistasis analysis showed that CID is dependent on all the CLDs for its localization ( Figs.
+107. The depletion of CID, CAL1, CYCA, or RCA1 all resulted in the loss of CENP-C from centromeres ( Fig.
+108. In addition, CAL1 depletion caused diffuse localization of CENP-C throughout the nucleus, suggesting a delocalization of CENP-C from the centromere rather than loss of CENP-C protein.
+109. CID, CENP-C, CYCA, or RCA1 depletion resulted in significant loss of CAL1 from centromeres, although CENP-C depletion produced residual, diffuse CAL1 staining, suggesting delocalization and not the loss of CAL1 ( Fig.
+110. The impact of CYCA and RCA1 depletion was weaker than observed for CID and CENP-C depletion ( Fig.
+111. CYCA enrichment at interphase centromeres was lost after CID, CENP-C, or CAL1 RNAi, and depletion of RCA1 resulted in a general decrease in CYCA staining ( Fig.
+112. Similar relationships were observed when we examined centromere localization dependencies in mutant embryos (Fig.
+113. S4 A, available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ), demonstrating the importance of these factors for centromere localization in animals.
+114. We conclude that the centromere localizations of CID, CAL1, CENP-C, and CYCA exhibit significant interdependence ( Fig.
+115. CLDs are interdependent for centromeric localization and are physically associated.
+116. (A) CLD depletions cause CID and CENP-C mislocalization.
+117. Control cells showed strong centromeric localization of CID (red) and CENP-C (green; merged panel across top; DAPI shown in gray).
+118. Depletion of CID, CENP-C, CAL1, CYCA, and RCA1 all resulted in absent or reduced centromeric staining of CID and CENP-C.
+119. Note that CAL1 depletion resulted in diffuse mislocalization of CENP-C in the nucleus, which is in contrast to the elimination of CENP-C observed after CID depletion.
+120. In addition, residual centromeric CID staining was observed after CENP-C depletion.
+121. (B) CID or CLD depletion causes loss of centromeric CAL1.
+122. Control cells showed strong colocalization between CID (red) and GFP-CAL1 (green), whereas cells depleted for CID, CENP-C, CYCA, or RCA1 displayed severely reduced centromeric CAL1.
+123. (C) Centromeric enrichment of CYCA (green) was visible in control cells and was lost in cells depleted for CID (red) after CID, CENP-C, or CAL1 RNAi (DNA is shown in gray).
+124. RCA1 depletion resulted in a general decrease in CYCA staining.
+125. GFP-CLD fusions were immunoprecipitated from stable cell lines expressing GFP-CID, GFP–CENP-C, or GFP-CAL1 or from the parent Kc167 cell line (control).
+126. Immunoprecipitates were Western blotted with antibodies against CID (top), CENP-C (middle), and CAL1 (bottom).
+127. The position of the GFP fusion and the endogenous protein is labeled on the right.
+128. (E) Summary of epistatic and physical relationships.
+129. CID, CAL1, and CENP-C physically interact and are interdependent for centromere localization.
+130. CID, CAL1, and CENP-C require RCA1 and CYCA for centromere localization, and CYCA requires all three for centromere enrichment.
+131. Previous studies in human cells demonstrated that CENP-A and CENP-C coimmunoprecipitate, although a direct interaction has not been demonstrated ( Ando et al., 2002 ; Foltz et al., 2006 ).
+132. We examined the physical interactions between CID and CLDs by digesting chromatin from cell lines expressing GFP-CID or GFP-CLDs to primarily mono- and dinucleosomes with micrococcal nuclease (Fig.
+133. S4 B), immunoprecipitating the GFP fusion proteins, and Western blotting with CID, CENP-C, CAL1, and CYCA antibodies ( Fig.
+134. We observed reciprocal coimmunoprecipitation of CID, CENP-C, and CAL1, suggesting that they are present in one or more complexes; however, we did not detect association of CYCA with any of the immunoprecipitated proteins (unpublished data).
+135. The stable cell lines express the GFP-CLD fusions at or below the level of the endogenous protein, indicating that detecting the interactions between these proteins is not the result of overexpression (Fig.
+136. A previous study suggested that CID exists as half octamers or “hemisomes” consisting of one copy each of CID, H4, H2A, and H2B ( Dalal et al., 2007 ).
+137. However, our copurification of equal amounts of tagged and untagged CID from cells expressing lower amounts of tagged CID than endogenous CID is consistent with a Drosophila centromeric nucleosome containing more than one molecule of CID.
+138. We conclude that the interdependency of CID, CENP-C, and CAL1 centromere localization reflects the physical association of these proteins.
+139. At this time, it is unclear whether the interactions are direct and whether these proteins are present in one or more complexes.
+140. CAL1 and CENP-C regulation of CID deposition We analyzed the effects of CAL1 and CENP-C depletion on localization of newly synthesized CID to delineate roles for CAL1 and CENP-C in CID assembly versus maintenance.
+141. Newly synthesized CID was distinguished from preexisting CID by fusing CID to a modified O 6 -alkylguanine-DNA alkyltransferase also known as the SNAP tag, which selectively reacts with O 6 -benzylguanine derivatives.
+142. This tagging method has previously been used to monitor new CENP-A assembly in human cells ( Jansen et al., 2007 ).
+143. We depleted CAL1 and CENP-C from Kc167 cells expressing SNAP-tagged CID and blocked preexisting SNAP-tagged CID in these cells with bromothenylpteridine (BTP).
+144. We then allowed time for the new synthesis of CID in the absence of CAL1 or CENP-C followed by labeling of SNAP-CID with a red fluorescent O 6 -benzylguanine derivative (tetramethyl rhodamine* [TMR*]).
+145. We observed that CENP-C or CAL1 depletion prevented the centromere localization of newly synthesized CID ( Fig.
+146. We conclude that CENP-C and CAL1 are required for centromeric deposition of newly synthesized CID.
+147. Currently, we cannot rule out an additional role for CENP-C and CAL1 in the maintenance of CID in centromeric chromatin.
+148. CENP-C and CAL1 are required for centromeric localization of newly synthesized CID.
+149. (A) Centromeric localization of newly synthesized SNAP-CID is defective after CENP-C or CAL1 depletion.
+150. Localization of DNA (DAPI), total SNAP-CID (SNAP Ab), and newly synthesized SNAP-CID (TMR*) are shown from representative images of cells treated with DOTAP transfection reagent only (control, top), CENP-C dsRNA (CENP-C RNAi, middle), and CAL1 dsRNA (CAL1 RNAi, bottom), respectively.
+151. Total SNAP-CID (SNAP Ab) and newly synthesized SNAP-CID (TMR*) overlap in a typical punctate centromere pattern in control cells that is not visible in CENP-C– or CAL1-depleted cells.
+152. Each image in the right panels shows an individual cell from the merge panels (dashed circle) at increased magnification.
+153. (B) Quantification of frequencies of cells with different intensities of TMR* labeling at centromeres in control cells or after CENP-C (CENP-C RNAi) or CAL1 depletion (CAL1 RNAi).
+154. Centromeric TMR* signal intensities were categorized into strong (green), medium (yellow), weak (red), or no signal (blue).
+155. The total numbers of cells used in the analysis are indicated above each graph.
+156. Most control cells display strong to medium TMR* signals at centromeres, representing normal centromere localization of newly synthesized CID.
+157. In contrast, the majority of cells contained weak or no TMR* signal after CENP-C and CAL1 RNAi, suggesting defective localization of newly synthesized CID and a role for these proteins in CID assembly.
+158. Centromere defects after CYCA or RCA1 depletion do not result from overreplication A surprising result of our analysis was the requirement for CYCA and RCA1 in centromeric localization of CID, CENP-C, and CAL1.
+159. In metazoan cells, mitotic Cdk activity prevents rereplication by inhibiting the assembly of prereplication complexes ( Arias and Walter, 2007 ).
+160. APC-dependent proteolysis of mitotic cyclins and geminin allow prereplication complex assembly in anaphase followed by a single round of replication in S phase.
+161. A central role for both CYCA and RCA1 in cell cycle control is to inhibit the activity of the APC.
+162. CYCA in complex with either Cdk1 or Cdk2 (CYCA–Cdk) directly phosphorylates and inactivates the APC activator FZR/CDH1, and RCA1 binds to FZR and prevents the interaction of APC FZR/CDH1 with APC substrates ( Zachariae et al., 1998 ; Jaspersen et al., 1999 ; Lukas et al., 1999 ; Grosskortenhaus and Sprenger, 2002 ).
+163. In the absence of CYCA or RCA1/Emi1, cells overreplicate their genomes because mitotic Cdk activity and geminin fail to accumulate, resulting in aberrant relicensing and reinitiation of replication origins ( Arias and Walter, 2007 ; Machida and Dutta, 2007 ).
+164. The recent observation that human CENP-A assembly occurs in late mitosis/G1 ( Jansen et al., 2007 ) raised the possibility that the loss of CID, CAL1, and CENP-C after CYCA or RCA1 depletion could result indirectly from their effects on cell cycle progression and replication.
+165. RNAi depletion of geminin causes endoreduplication without affecting CYCA levels ( Mihaylov et al., 2002 ).
+166. After depletion of geminin from cultured Drosophila cells, CID and CENP-C localization to centromeres was unperturbed ( Fig.
+167. Furthermore, in normally occurring endoreduplicated embryonic nuclei and highly polytenized salivary gland cells (not depicted), we observed CID localization to centromeres ( Fig.
+168. We conclude that mislocalization of CID, CENP-C, and CAL1 after CYCA or RCA1 depletion is not caused by the dilution of CID at centromeres after endoreplication.
+169. Defects in centromere assembly after CYCA and RCA1 depletion do not result from overreplication.
+170. (A) Geminin RNAi causes overreplication without loss of CID or CENP-C from centromeres.
+171. Fluorescence images of DNA, CID, and CENP-C in control cells and cells depleted of geminin.
+172. Large nuclei are indicative of overreplication in geminin-depleted cells without disruption of CID or CENP-C localization.
+173. The graph shows quantification of CID and CENP-C levels at centromeres with and without geminin depletion ( n = 4; error bars represent SEM).
+174. (B) Endoreduplication naturally occurs in Drosophila embryos and larvae.
+175. CID (red) is present at the centromere in embryonic cells with endoreduplicated chromosomes stained for histone H3Ser10 phosphorylation (green).
+176. APC FZR/CDH1 activity regulates centromere assembly RCA1 and CYCA–Cdk1 both function to inhibit the activities of the APC.
+177. We investigated the roles of RCA1, CYCA, and the APC in centromere assembly in more detail by determining whether the APC activators FZR/CDH1 and FZY/CDC20 affected CID, CAL1, and CENP-C centromere localization or nuclear protein levels.
+178. RCA1 or CYCA depletion resulted in CID and CENP-C mislocalization ( Fig.
+179. 6, A and B ) as well as a significant reduction in CID protein levels in nuclear extracts, although RCA1 depletion had a stronger effect than CYCA depletion on CID protein levels ( Fig.
+180. RNAi depletion of FZY or FZR alone did not reduce CID or CENP-C localization or levels (Fig.
+181. S5 A, available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 ).
+182. However, simultaneous depletion of CYCA and FZR or RCA1 and FZR rescued the CID and CENP-C centromere mislocalization phenotypes ( Fig.
+183. 6, A and B ) and restored CID protein levels ( Fig.
+184. In contrast, simultaneous depletion of FZY/CDC20 and RCA1 or CYCA had no significant effect on CID or CENP-C mislocalization ( Fig.
+185. 6 B ), which is consistent with previous observations that RCA1 primarily inhibits FZR/CDH1 and not FZY/CDC20 in Drosophila ( Grosskortenhaus and Sprenger, 2002 ).
+186. We conclude that the APC activator FZR plays a role in the CYCA- and RCA1-dependent regulation of centromere assembly.
+187. (A) CYCA and RCA1 disruption of CID localization is rescued by FZR depletion.
+188. Localization of DNA (top), CID (middle), and CENP-C (bottom) in Kc167 cells treated with CYCA, RCA1, CYCA + FZR, or RCA1 + FZR dsRNAs.
+189. (B) Quantification of CID and CENP-C fluorescence intensity levels at centromeres after RNAi treatment.
+190. Quantification of FZY-depleted cells is also included, showing specificity of the rescue by FZR depletion ( n = 2; error bars represent SEM).
+191. (C) Protein levels of CID (31 kD), CENP-C (160 kD), CAL1 (120 kD), and CYCA (60 kD) after RNAi depletion in Kc167 cells.
+192. Nuclear extracts from Kc167 cells treated with no dsRNA (control) or dsRNA specific for CID, CENP-C, CAL1, CYCA, RCA1, FZR, CYCA + FZR, or RCA1 + FZR were Western blotted with antibodies against CLD genes or tubulin (50 kD) as a control.
+193. (D) Model for the role of CLD genes in cell cycle regulation of centromere assembly.
+194. The green background indicates proteins that localize to the centromere, orange indicates that the proteins are not competent for centromere assembly, and double arrowheads indicate that the protein or complex is required for the centromere localization of CYCA and CID-, CAL1-, and CENP-C–interdependent assembly.
+195. The APC substrate could be CYCA (red arrow) or CID, CAL1, or an unidentified substrate, X (blue arrow).
+196. CYCA could control centromere propagation either through CYCA–Cdk1 phosphorylation of centromere-specific substrates or through inhibitory phosphorylation of the APC.
+197. Cells depleted for both CYCA and FZR have low CYCA levels that are equivalent to the amounts observed after RCA1 depletion ( Fig.
+198. However, these cells still display normal centromere localization of CID and CENP-C ( Fig.
+199. 5 A ), demonstrating that normal levels of CYCA and its associated kinase activity are not required for centromere propagation.
+200. In Drosophila , the primary roles for CYCA–Cdk1 kinase and RCA1 are to inhibit premature APC activation so that A- and B-type cyclin can accumulate ( Dienemann and Sprenger, 2004 ).
+201. In the absence of either inhibitor, mitotic cyclins are prematurely destroyed ( Grosskortenhaus and Sprenger, 2002 ; Mihaylov et al., 2002 ).
+202. Deletion of the first 55 amino acids from the amino terminus of CYCA (Δ55-CYCA) removes the destruction box and stabilizes CYCA by preventing its APC-mediated ubiquitination and destruction by the proteasome ( Kaspar et al., 2001 ).
+203. We observed that expression of nondestructible CYCA in Drosophila cells depleted of RCA1 suppressed the loss of CID from centromeres (Fig.
+204. Together, these observations demonstrate that proper regulation of APC FZR/CDH1 activity is essential for controlling centromere propagation.
+205. Previous studies showed that proteolysis facilitates formation of a single centromere by degrading noncentromeric CENP-A in yeast and flies and that CENP-A at centromeres is protected from proteolysis ( Collins et al., 2004 ; Moreno-Moreno et al., 2006 ).
+206. Our results suggest that APC FZR/CDH1 activity also controls centromere propagation by coupling centromeric chromatin assembly to the cell division cycle.
+207. In the absence of CYCA and RCA1, the premature activation of APC FZR/CDH1 may result in the premature degradation of an APC substrate required for centromere propagation.
+208. CID levels are significantly reduced when CAL1 or RCA1 is depleted from cells ( Fig.
+209. 6 C ), and FZR/CDH1 RNAi rescued the reduction in CID protein levels that occurred after RCA1 depletion ( Fig.
+210. CID destabilization after CAL1 depletion could not be rescued by depletion of either FZR/CDH1 or the APC subunit CDC27 (Fig.
+211. S5 A), and CID localization to centromeres in CAL1-depleted cells was not suppressed by the expression of Δ55-CYCA (Fig.
+212. These results suggest that CID loss in CAL1-depleted cells does not result from APC FZR/CDH1 degradation.
+213. The level of CAL1 at centromeres declines between metaphase and late anaphase, and CAL1 levels increase in the absence of FZR ( Fig.
+214. In contrast, CENP-C protein levels were not strongly affected by inhibition of CID, CAL1, CYCA, RCA1, and/or APC FZR/CDH1 ( Fig.
+215. Our data suggest that CYCA, CID, and CAL1 are possible APC FZR/CDH1 substrates that control the propagation of the centromere during cell division.
+216. Discussion We have screened for genes that regulate the centromeric localization of CENP-A/CID.
+217. This is the first example of a genome-wide RNAi screen for mislocalization of an endogenous chromosomal protein and provides the distinct advantage that the primary screen output is a direct readout of the phenotype of interest.
+218. This approach identified novel and known factors that control the assembly of centromeric chromatin and link centromere assembly and propagation to the cell cycle.
+219. Although centromere assembly has been described as a hierarchical process directed by CENP-A, our data show that CID, CENP-C, and CAL1 are interdependent for centromere propagation, which is consistent with experiments in vertebrate cells showing interdependence between the CENP-H–CENP-I complex and CENP-A ( Okada et al., 2006 ).
+220. elegans and vertebrates have not detected a role for CENP-C in CENP-A chromatin assembly, suggesting that CENP-C plays a more prominent role in regulating centromere propagation in flies ( Oegema et al., 2001 ; Okada et al., 2006 ; Kwon et al., 2007 ).
+221. Collectively, these results suggest that CENPs that depend on CENP-A for their localization may “feed back” to control CENP-A assembly.
+222. Histone variants are assembled into chromatin both by histone chaperones (e.g., the histone H3.3–specific chaperone HIRA [histone regulatory A] that provides specificity to the CHD1 chromatin-remodeling ATPase) and by histone variant–specific ATPases (e.g., Swr1 that can use the general chaperone Nap1 or the specific chaperone Chz1 to assemble H2A.Z; Krogan et al., 2003 ; Kobor et al., 2004 ; Mizuguchi et al., 2004 ; Jin et al., 2005 ; Konev et al., 2007 ; Luk et al., 2007 ).
+223. CENP-C or CAL1 might facilitate centromere-specific CID localization by providing centromere specificity to a chromatin-remodeling ATPase in a manner analogous to HIRA or might direct the localization of chromatin assembly factors to the centromere.
+224. It will be interesting to determine what factors associate with CAL1 and CENP-C as a route to elucidating the mechanisms of centromere assembly and propagation.
+225. The loading of CENP-A in human somatic cells and in Drosophila embryos occurs after anaphase initiation ( Jansen et al., 2007 ; Schuh et al., 2007 ) when APC FZR/CDH1 activity is high ( Morgan, 2007 ).
+226. Ubiquitin-mediated proteolysis facilitates formation of a single centromere by degrading noncentromeric CENP-A ( Collins et al., 2004 ; Moreno-Moreno et al., 2006 ), and subunits of the APC are localized to kinetochores ( Jorgensen et al., 1998 ; Kurasawa and Todokoro, 1999 ; Topper et al., 2002 ; Acquaviva et al., 2004 ).
+227. Our results demonstrate that normal regulation of APC FZR/CDH1 activity is required for centromere propagation, providing a link between centromere assembly and cell cycle regulation.
+228. We propose two alternative models for the role of APC FZR/CDH1 in centromere function.
+229. The first model is that CYCA is the relevant substrate of APC FZR/CDH1 and that the kinase activity of the CYCA–Cdk1 complex is required for the localization of CID, CENP-C, and CAL1 to the centromere ( Fig.
+230. CYCA is normally degraded as cells proceed through mitosis, suggesting that CYCA–Cdk1 would likely act during G2 or early M to phosphorylate a substrate involved in centromere assembly.
+231. The CID and CENP-C localization defect caused by CYCA depletion was rescued by the simultaneous depletion of FZR/CDH1 even though the levels of CYCA protein remained low in the double depletion.
+232. The rescue of the CID and CENP-C localization defect in cells with low CYCA protein suggests that maintaining high levels of CYCA–Cdk1 activity is not required for centromere propagation, but we cannot rule out that the residual CYCA protein in these cells is sufficient to rescue the centromeric phenotype when APC activity is compromised by FZR/CDH1 depletion.
+233. The second model that is consistent with our observations is that one or more APC FZR/CDH1 substrates (“X”) regulate the interdependent localization of CID, CENP-C, and CAL1 to the centromere ( Fig.
+234. RCA1 and CYCA inhibit the APC in G2 to allow mitotic cyclin accumulation.
+235. An APC FZR/CDH1 substrate could repress centromere assembly until anaphase/G1, when proteolysis would remove the repression in a manner analogous to replication licensing.
+236. If an APC FZR/CDH1 substrate acted solely as a negative regulator of centromere assembly, FZR/CDH1 depletion should prevent CID assembly at centromeres, and premature APC FZR/CDH1 activation by CYCA or RCA1 depletion might cause an increase of CID at centromeres as a result of premature assembly.
+237. We observed that neither CDH1 nor CDC20 depletion alone impacted CID, CAL1, or CENP-C assembly at centromeres or the overall levels of these proteins but that premature APC activation resulted in failed centromere assembly ( Fig.
+238. A simple interpretation of our results is that CYCA–Cdk1 or another APC FZR/CDH1 substrate acts during G2/metaphase before APC FZR/CDH1 activation to make centromeres competent for assembly during anaphase and/or G1 ( Fig.
+239. Premature removal of the APC FZR/CDH1 substrate would cause failure to relicense the centromeres for assembly in the next G1 phase.
+240. When compared with the process of replication licensing, in which the positive regulator CDC6 and the negative regulators geminin and CYCA are all substrates of APC FZR/CDH1 , the model of a single APC FZR/CDH1 substrate that controls centromere licensing or propagation may be oversimplified.
+241. We observed that defective centromere localization of CID and CENP-C after CYCA or RCA1 depletion was not rescued by CDC20 depletion, but we cannot rule out a role for APC FZY/CDC20 in centromere propagation because premature APC FZR/CDH1 activation could mask a subsequent role for FZY/CDC20, which is activated at the metaphase/anaphase transition.
+242. We do not yet know whether the localization of CYCA at centromeres is important for the regulation of centromere assembly.
+243. In Drosophila , it has been demonstrated that the subcellular localization of CYCA is not important for proper progression through the cell cycle; however, these experiments did not directly address whether mislocalization of CYCA prevented the association of CYCA with centromeres ( Dienemann and Sprenger, 2004 ).
+244. It will be interesting to determine whether CID, CENP-C, and CAL1 localization require centromere-localized CYCA–Cdk1 activity or whether any of these proteins are a direct target of CYCA–Cdk1.
+245. Our results suggest that CID or CAL1 levels are indirectly controlled by APC activity.
+246. Interestingly, the human M18BP1 has recently been proposed to act as a “licensing factor” for centromere assembly.
+247. Although no clear homologues of M18BP1/KNL2 have been identified in Drosophila , both CAL1 in flies and M18BP1/KNL2 in other species are interdependent with CENP-A for centromere localization ( Fujita et al., 2007 ; Maddox et al., 2007 ).
+248. Strikingly, levels of CAL1 and M18BP1/KNL2 are reduced on metaphase centromeres and increase coincident with CENP-A loading in late anaphase/telophase ( Jansen et al., 2007 ; Schuh et al., 2007 ).
+249. Further analysis is required to determine whether CAL1 and M18BP1/KNL2 function analogously in centromere assembly.
+250. It will be important to determine whether fly homologues of other Mis18 complex components are associated with CAL1 and important for centromere assembly.
+251. Identifying the APC substrates involved in centromere assembly will be necessary to distinguish between these models and to determine how these proteins epigenetically regulate centromere assembly and couple this essential process to the cell cycle.
+252. Materials and methods Genome-wide RNAi screen Logarithmically growing Kc167 cells were trypsinized, washed, and resuspended in serum-free medium at 1 × 10 6 cells/ml, and 10 μl of cells was plated to each well of the 384-well plate containing dsRNA.
+253. Cells were incubated for 1 h at room temperature before 35 μl of Schneider's medium (Invitrogen) with 1× antibiotics (Invitrogen), and 10% FCS (Omega) was added to each well and incubated for an additional 4 d at 25°C.
+254. Cells were fixed for 5 min at room temperature in 100% methanol and washed twice in 1× TBS with 0.1% Triton X-100 (TBST).
+255. Cells were treated for 30 min with blocking solution (TBST containing 2% BSA), which was replaced by 10 μl of blocking solution containing chicken anti-CID antibody (1:100 dilution) and mouse anti-HP1 (1:400 dilution) and incubated overnight at 4°C.
+256. Cells were washed twice for 5 min with blocking solution, and 10 μl of secondary antibodies (Alexa 568 anti–chicken and Alexa 488 anti–mouse antibody at 1:400 dilutions) was added and incubated for 1 h at room temperature.
+257. Secondary antibodies were washed away three times with TBST.
+258. DNA was stained with 2 μg/ml Hoechst 33342 in TBS for 10 min at room temperature and washed with TBS.
+259. Plates were imaged using a 40× objective using an automated plate-imaging microscope (ImageXpress; MDS Analytical Technologies).
+260. A MetaMorph (available at http://straightlab.stanford.edu/analysis ) journal was written to segment nuclei based on DNA staining.
+261. Cell area was estimated by a 10-pixel dilation from the nuclei.
+262. Centromere staining was identified within the cells through a morphological top hat filter with a 5-pixel diameter.
+263. The integrated intensity of the centromere and cell body staining was collected.
+264. Each well was assigned a score equal to the sum of the cell body intensity divided by the sum of the centromere intensity.
+265. Positives were verified by manual image analysis and retesting (Fig.
+266. Indirect IF on fixed cells S2 cells were settled on glass slides and fixed with either 4% PFA, 4% formalin, or 100% methanol for 10 min.
+267. After three washes with PBS for 10 min each, cells were blocked in either 5% milk or 2% BSA in PBST (PBS with 0.2% Triton X-100) for 10 min before primary antibody incubation overnight at 4°C followed by three washes of 10 min in PBST.
+268. To detect the kinetochore localization of GFP-CAL1, a stable line expressing GFP-CAL1 was treated with 0.5% sodium citrate for 7 min followed by centrifugation on a slide using cytospin (Shandon) at 2,900 rpm for 10 min; cells were then fixed, washed, blocked in PBST with 5% milk, and incubated overnight at 4°C with anti-CID and anti-Rod antibodies.
+269. After washes and incubation with anti–chicken and anti–rabbit secondaries, cells were fixed again for 5 min with 4% formalin, washed, and incubated overnight with Alexa 488–conjugated anti-GFP antibody (Invitrogen).
+270. All of the secondary antibodies used were Alexa 488, Alexa 546, or Alexa 647 (Invitrogen) conjugates, and they were incubated at 1:500 dilutions for 45 min at room temperature.
+271. After three 10-min washes in PBS, cells were mounted in 2.5% 1,4-diazabicyclo[2.2.2]octane and 1 μg/ml DAPI in 50% glycerol.
+272. The dilutions and antibodies used were 1:300 chicken anti-CID ( Blower and Karpen, 2001 ), 1:300 guinea pig anti–CENP-C, 1:500 rabbit anti-GFP (Invitrogen), 1:10 mouse anti-CYCA (Developmental Studies Hybridoma Bank), 1:500 mouse antitubulin (Sigma-Aldrich), 1:500 rabbit anti-PH3 (H3S10ph; Millipore), 1:500 mouse antifibrillarin (Cytoskeleton, Inc.), and 1:500 rabbit anti-Rod ( Scaerou et al., 1999 ).
+273. All images were taken on a microscope (Deltavision Spectris; Applied Precision, LLC) and deconvolved using softWoRx (Applied Precision, LLC).
+274. Images were taken as z stacks of 0.2- or 0.3-μm increments using a 100× oil-immersion objective.
+275. Embryos were collected either overnight or for 1 h, aged, and dechorionized with 50% bleach for 2 min.
+276. Embryos extensively washed in 100 mM NaCl + 0.5% Triton X-100 were fixed with formaldehyde saturated with heptane for 20 min and hand devitillinized on double sticky tape with a 35-gauge needle in PBTA (1% BSA + 0.2% Triton X-100 and 0.05% NaN 3 in PBS).
+277. Antibodies were diluted in PBTA and incubated overnight.
+278. After three 10-min washes in PBTA, secondary antibodies were incubated for 2 h.
+279. After three washes in PBS, embryos were mounted in Vectashield containing DAPI and imaged on a Deltavision microscope as stated in the previous paragraph.
+280. The mutant embryos used for this study were y , ry (control), cycA C8LR1 , cenpC prl-41 (C.
+281. Lehner, University of Zurich, Zurich, Switzerland), rca1 IX , and pBacCG5148 .
+282. CENP-C antibodies were generated by cloning the first 2,196 bp of the DmCENP-C gene into the pET100/D-TOPO vector (Invitrogen).
+283. Protein was expressed in BL21-star cells and purified using the pETQIA expressionist kit (QIAGEN).
+284. Polyclonal antibodies were produced in guinea pigs by Covance, and crude serum was used for immunostaining.
+285. The first 176 amino acids of CAL1 and the first 124 amino acids of CID were fused to GST using a modified pGEX-6P vector (EMD).
+286. Fusion proteins were expressed in BL21 (DE3) pLysS cells and purified with glutathione agarose (Sigma-Aldrich).
+287. Polyclonal antibodies were produced in rabbits, and antisera were affinity purified against the antigen after removal of the GST tag with PreScission Protease (EMD).
+288. Immunoprecipitation from Kc167 cells Approximately 8 × 10 10 cells stably expressing GFP-tagged CLD proteins at levels equal to or lower than the endogenous levels were harvested and washed in PBS.
+289. Nuclei were isolated by lysing the cells in 25 ml of nuclear extraction buffer (20 mM Hepes, pH 7.7, 50 mM KCl, 2 mM MgCl 2 , 5 mM β-mercaptoethanol [β-ME], 1% Triton X-100, 1 mM PMSF, 2 mM benzamidine-HCl, and 10 μg/ml LPC [leupeptin, pepstatin, and chymostatin]) followed by a wash in 25 ml of nuclear wash buffer (20 mM Hepes, pH 7.7, 50 mM KCl, 2 mM MgCl 2 , 5 mM β-ME, 1 mM PMSF, 2 mM benzamidine-HCl, and 10 μg/ml LPC).
+290. Nuclei were resuspended in 3 ml of micrococcal nuclease buffer (20 mM Hepes, pH 7.7, 50 mM KCl, 2 mM MgCl 2 , 5 mM β-ME, 3 mM CaCl 2 , 1 mM PMSF, 2 mM benzamidine-HCl, and 10 μg/ml LPC), and chromatin was digested with 0.1 U/μl micrococcal nuclease (Worthington Biochemical) for 30 min at 25°C.
+291. 3 ml of 2× extraction buffer (20 mM Hepes, pH 7.7, 575 mM KCl, 5 mM EGTA, 5 mM EDTA, 5 mM β-ME, 20% glycerol, 0.1% Igepal-CA630, 1 mM PMSF, 2 mM benzamidine-HCl, and 10 μg/ml LPC) was added to stop the reactions.
+292. The lysate was sonicated twice for 30 s and cleared by centrifugation at 10,000 g for 15 min.
+293. Cleared lysate was added to 30 μl of anti-GFP resin (0.5 mg/ml polyclonal rabbit anti-GFP antibody coupled to protein A–Sepharose beads) and incubated for 2 h at 4°C.
+294. The anti-GFP resin was washed three times in 20 mM Hepes, pH 7.7, 300 mM KCl, 2.5 mM EGTA, 2.5 mM EDTA, 5 mM β-ME, 10% glycerol, 0.05% Igepal, 1 mM PMSF, 2 mM benzamidine-HCl, and 10 μg/ml LPC, boiled in 70 μl of SDS sample buffer, and analyzed by Western blotting.
+295. Western blotting Approximately 4 × 10 7 cells were harvested and washed once in PBS.
+296. The cells were lysed in 20 mM Hepes, pH 7.7, 500 mM NaCl, 5 mM EDTA, 5 mM EGTA, 0.5% Igepal, 1 mM PMSF, 2 mM benzamidine-HCL, and 10 μg/ml LPC.
+297. Protein concentrations were equalized by Bradford assays, and 30 μg of total protein was loaded per sample.
+298. Proteins were transferred to a nitrocellulose membrane in 10 mM 3-(cyclohexylamino)-1-propane sulfonic acid, 0.1% SDS, and 20% methanol for 45 min for CID and CYCA or for 90 min for CENP-C and CAL1.
+299. Affinity-purified antibodies were used at a concentration of 1 μg/ml.
+300. FACS analysis Kc167 cells were grown in 6-well dishes and harvested at 24, 48, 72, and 96 h after RNAi treatment.
+301. Cells were washed once in PBS and fixed by dropwise addition into 70% ethanol while mixing.
+302. The cells were stained by the addition of 100 μl of 100 μg/ml RNaseA and 400 μl of 50 μg/ml propidium iodide.
+303. DNA content was measured using a FACS analyzer (FACScan; BD).
+304. FACS data were analyzed with FlowJo software (Tree Star, Inc.).
+305. RNAi depletion dsRNA was prepared using a kit (MegaSCRIPT T7; Applied Biosystems) according to the manufacturer's procedures.
+306. Templates were generated by PCR from genomic DNA using the following primers: CYCA reverse, 5′-GCCAAGAAATCGAATGTGGT-3′; CYCA forward, 5′-ATTTCACGTCATGGTTCTCTT-3′; RCA1 reverse, 5′-TTTCAATCGCCACACAGTAG-3′; RCA1 forward, 5′-GCCTCGCTTATGAAAACCC-3′; CAL1 forward, 5′-TGGATGCCAGGAAAGTTAGT-3′; CAL1 reverse, 5′-CTATAGGGATTGTTGATATCAGC-3′; CENP-C forward, 5′-TGGTAAACTATTTGGGTCTCTC-3′; CENP-C reverse, 5′-GGTACCAGTTCGTTCTCCA-3′; CID forward, 5′-ACCGTGCAGCAGGAAAG-3′; and CID reverse, 5′-CCCCGGTCGCAGATGTA-3′.
+307. 10 6 logarithmically growing S2 cells were plated in 1 ml of serum-free medium, and 15 μg dsRNA was added to the culture.
+308. After 1 h of incubation, 1.5 ml of serum-containing medium was added, and incubation proceeded for 4 d.
+309. Samples of 100 μl were taken every day and were subjected to indirect IF analysis.
+310. Quantitation of defective mitoses and mitotic index S2 cells were depleted of CID, CLD-2, CENP-C, RCA1, or CYCA by RNAi.
+311. After 4 d, cells were fixed for 10 min with 10% formalin in PBS and stained for DNA (DAPI), CID, CENP-C, tubulin, or H3S10Ph by indirect IF.
+312. Mitotic cells were scored as defective or normal based on chromosome and spindle morphology compared with control cells, and the significance of the differences was determined using the χ 2 test.
+313. SNAP tag labeling of newly synthesized CID Drosophila Kc cells stably expressing SNAP-tagged CID (SNAP-CID) were transfected with 5 μg dsRNA against CENP-C or CAL1 using the 1,2-dioleoyl-3-trimethylammonium-propane (DOTAP) transfection reagent (Roche) or transfection reagent alone (control).
+314. SNAP-CID was quenched with BTP after 72 h of RNAi depletion.
+315. BTP was removed, and cells were allowed to grow for another 24 h to allow synthesis of unlabeled SNAP-CID protein followed by TMR* labeling.
+316. Cells were fixed with 4% formaldehyde in PBST for 5 min, and total SNAP-CID was detected by IF with a rabbit α-SNAP polyclonal antibody (Covalys) used at 1:500.
+317. Time-lapse analysis and GFP constructs Time-lapse videos were performed using a Deltavision Spectris microscope.
+318. Cells were mounted using the hanging drop method ( Heun et al., 2006 ).
+319. For the mitotic time-lapse videos, cells expressing mCherry-tubulin and H2B-GFP in prophase/prometaphase (gift of G.
+320. Vale, University of California, San Francisco, San Francisco, CA) were imaged every 1 or 2 min until cytokinesis for a total of 30–45 min with the exception of CID RNAi, in which, in some severe cases, cells were imaged for 90–120 min and did not undergo cytokinesis.
+321. Cells were imaged 3–4 d after RNAi treatment except for CYCA and RCA1 RNAi, in which cells were imaged after 1–2 d of treatment.
+322. 5–10 videos of randomly selected prophase cells were imaged for each RNAi experiment.
+323. 80–100% of videos per RNAi experiment showed mitotic defects with the exception of CYCA and RCA1 RNAi, in which the percentage of defective mitoses was ∼60%.
+324. Videos of GFP-CID, GFP-CDL2, GFP–CENP-C, and GFP-CYCA in mCherry-tubulin–expressing cells were imaged every 2 min until cytokinesis was completed.
+325. Videos were edited in Photoshop (Adobe) to reduce video size, and the time in minutes in the still images reflects the actual elapsed time during image acquisition.
+326. GFP constructs were generated for all five CLD genes after PCR amplification with a template PCR system (Expand Long; Roche) from either Drosophila Genomic Resource Center clones or from Drosophila Kc167 cell poly-A RNA using the following primers flanked by an AscI site at the 5′ end and a PacI site at the 3′ end: CID forward, 5′-GCATCATATGCAGCACGCTGTTTCCGCTG-3′; CID reverse, 5′-GCATGCTAGCGCTTTTTTGGAACAGTGTGACCG-3′; CG5148 forward, 5′-ATGGCGAATGCGGTGGTG-3′; CG5148 reverse, 5′-TTACTTGTCACCGGAATTATTCTCG-3′; CENP-C forward, 5′-ATGTCGAAGCCCCAGAAC-3′; CENP-C reverse, 5′-CTAACTGCGTATACACATCAG-3′; RCA1 forward, 5′-ATGAGCGCCTATTATCGGCG-3′; RCA1 reverse, 5′-CTAAAAGCAGAGCCGCTTGAGCGAGTT-3′; CYCA forward, 5′-ATGGCCAGTTTCCAGATCCAC-3′; CYCA reverse, 5′-ATGTCCGTGACGGATGTTCAGTC-3′; and Δ55-CYCA forward, 5′-AACAATGTGCCGCGTCCG-3′.
+327. PCR products were cloned into pCopia–localization and purification (LAP) digested with AscI and PacI.
+328. pCopia-LAP was generated by replacing EGFP with the LAP tag ( Cheeseman and Desai, 2005 ) and modifying the polylinker such that AscI/PacI cloning would result in the N-terminal LAP (GFP) tagging of genes.
+329. The Copia promoter was PCR amplified from the pCoPuro plasmid ( Iwaki et al., 2003 ) with the primers forward (5′-GCATCATATGGGCAAATGGGTTTAGGATTGGG-3′) and reverse (5′-GCATGCTAGCGGAAGGTCGTCTCCTTGTGAGG-3′) and was cloned into the EGFP vector using the NdeI and NheI sites.
+330. The plasmid for nondegradable cyclin expression was generated by ligating Δ55-CYCA into the AscI and PacI sites of pCopia-LAP to generate pCopia-GFP–Δ55-CYCA.
+331. S2 cells were transfected with Cellfectin (Invitrogen) according to the manufacturer's instructions.
+332. Stable lines were obtained by cotransfecting the LAP tag constructs with the plasmid pHygro (Invitrogen) and by selection in the presence of 100 μg/ml hygromycin B (Invitrogen).
+333. Nondegradable CYCA rescue experiments Kc167 cells were depleted of CYCA and RCA1 by treatment with dsRNA.
+334. Immediately after the incubation of cells with dsRNA, the cells were transfected with plasmids expressing GFP, pCopia–GFP-CYCA, or pCopia-GFP–Δ55-CYCA with FuGene 6 (Roche) according to the manufacturer's instructions.
+335. After 4 d, the cells were fixed for IF and stained for DNA, GFP, and CID.
+336. CID centromere intensities were measured in the GFP-positive and GFP-negative populations.
+337. For the experiments to test nondegradable CYCA rescue of CAL1 depletion, cells were transfected with 5 μg pCopia-GFP–Δ55-CYCA alone or in combination with 5 μg dsRNAi against CAL1 using the DOTAP transfection reagent.
+338. 4 d after incubation, cells were fixed and stained with anti-GFP and anti-CID antibodies.
+339. S1 depicts the workflow of the genome-wide siRNA screen for centromere propagation and the quantification of CID levels after RNAi depletion of the CLD genes.
+340. S2 shows the alignment of CAL1 homologues in several drosophilid species.
+341. S3 shows the localization of CLDs in interphase and mitosis.
+342. S4 shows the effect of cenpC , cal1 , cycA , and rca1 mutants on centromeres in Drosophila embryos, the fragmentation of chromatin used in the LAP-CLD purifications, and the expression levels of LAP-CLD fusions in Kc167 cells.
+343. S5 shows the rescue of centromeric CID localization in RCA1-depleted cells by nondegradable CYCA.
+344. Videos 1–5 show time-lapse videos of Drosophila S2 cells expressing mCherry-tubulin and GFP-CID, GFP–CENP-C, GFP-CAL1, GFP-CYCA, and GFP-RCA1, respectively.
+345. Videos 6–10 show time-lapse videos of Drosophila S2 cells expressing GFP-H2B and mCherry-tubulin after dsRNA depletion with control, CID, CENP-C, CAL1, and CYCA RNA, respectively.
+346. Online supplemental material is available at http://www.jcb.org/cgi/content/full/jcb.200806038/DC1 .
+347. We thank Alison Farrell and Abby Dernburg for critical reading of the manuscript and Michael Rape for helpful discussions.
+348. We are grateful to Pat Brown, Yoav Soen, and Bob Marinelli for assistance with high throughput imaging.
+349. We are also grateful to Norbert Perrimon, Nadire Ramadan, and Bernard Mathey-Prevot ( Drosophila RNA Interference Screening Center, Harvard, Cambridge, MA) for assistance with dsRNA screening, Gohta Goshima for reagents, Christian Lehner for cenpC mutant flies, and the Developmental Studies Hybridoma Bank for CYCA antibodies developed by Christian Lehner.
+350. We also thank Aki Minoda and David Seo for general technical help and the Straight and Karpen laboratories for discussion and support.
+351. This work was supported by National Institutes of Health grants to G.H.
+352. Straight (R01 GM066272 and R01 GM074728, respectively), grants from the Wellcome Trust to S.
+353. Straight is a Gordon Family Scholar supported by the Damon Runyon Cancer Research Foundation.
+354. The anaphase promoting complex/cyclosome is recruited to centromeres by the spindle assembly checkpoint.
+355. CENP-A, -B, and -C chromatin complex that contains the I-type alpha-satellite array constitutes the prekinetochore in HeLa cells.
+356. 11884609 10.1128/MCB.22.7.2229-2241.2002 PMC133672 Arias, E.E., and J.C.
+357. Strength in numbers: preventing rereplication via multiple mechanisms in eukaryotic cells.
+358. Distinct sequence elements of cyclin B1 promote localization to chromatin, centrosomes, and kinetochores during mitosis.
+359. 17881737 10.1091/mbc.E06-06-0539 PMC2096604 Blower, M.D., and G.H.
+360. The role of Drosophila CID in kinetochore formation, cell-cycle progression and heterochromatin interactions.
+361. 11483958 10.1038/35087045 PMC3229202 Blower, M.D., T.
+362. Drosophila CENP-A mutations cause a BubR1-dependent early mitotic delay without normal localization of kinetochore components.
+363. 16839185 10.1371/journal.pgen.0020110 PMC1500813 Carroll, C.W., and A.F.
+364. Centromere formation: from epigenetics to self-assembly.
+365. 16412639 10.1016/j.tcb.2005.12.008 Cheeseman, I.M., and A.
+366. A combined approach for the localization and tandem affinity purification of protein complexes from metazoans.
+367. Evolution of genes and genomes on the Drosophila phylogeny.
+368. Centromeres and kinetochores: from epigenetics to mitotic checkpoint signaling.
+369. 12600307 10.1016/s0092-8674(03)00115-6 Collins, K.A., S.
+370. Proteolysis contributes to the exclusive centromere localization of the yeast Cse4/CENP-A histone H3 variant.
+371. Tetrameric structure of centromeric nucleosomes in interphase Drosophila cells.
+372. 17676993 10.1371/journal.pbio.0050218 PMC1933458 Dienemann, A., and F.
+373. Requirements of cyclin A for mitosis are independent of its subcellular localization.
+374. Control of G1 in the developing Drosophila eye: rca1 regulates cyclin A.
+375. A NASP (N1/N2)-related protein, Sim3, binds CENP-A and is required for its deposition at fission yeast centromeres.
+376. 18158900 10.1016/j.molcel.2007.10.010 PMC2193228 Foltz, D.R., L.E.
+377. The human CENP-A centromeric nucleosome-associated complex.
+378. Priming of centromere for CENP-A recruitment by human hMis18alpha, hMis18beta, and M18BP1.
+379. 17199038 10.1016/j.devcel.2006.11.002 Furuyama, T., Y.
+380. Chaperone-mediated assembly of centromeric chromatin in vitro.
+381. 16601098 10.1073/pnas.0601686103 PMC1431717 Goshima, G., R.
+382. Genes required for mitotic spindle assembly in Drosophila S2 cells.
+383. 17412918 10.1126/science.1141314 PMC2837481 Grosskortenhaus, R., and F.
+384. Rca1 inhibits APC-Cdh1(Fzr) and is required to prevent cyclin degradation in G2.
+385. 11782312 10.1016/s1534-5807(01)00104-6 Hayashi, T., Y.
+386. Mis16 and Mis18 are required for CENP-A loading and histone deacetylation at centromeres.
+387. 15369671 10.1016/j.cell.2004.09.002 Heeger, S., O.
+388. Genetic interactions of separase regulatory subunits reveal the diverged Drosophila Cenp-C homolog.
+389. 16140985 10.1101/gad.347805 PMC1199574 Heun, P., S.
+390. Mislocalization of the Drosophila centromere-specific histone CID promotes formation of functional ectopic kinetochores.
+391. 16516834 10.1016/j.devcel.2006.01.014 PMC3192491 Iwaki, T., M.
+392. Rapid selection of Drosophila S2 cells with the puromycin resistance gene.
+393. Propagation of centromeric chromatin requires exit from mitosis.
+394. 17339380 10.1083/jcb.200701066 PMC2064054 Jaspersen, S.L., J.F.
+395. Inhibitory phosphorylation of the APC regulator Hct1 is controlled by the kinase Cdc28 and the phosphatase Cdc14.
+396. 10074450 10.1016/s0960-9822(99)80111-0 Jin, J., Y.
+397. In and out: histone variant exchange in chromatin.
+398. 16257529 10.1016/j.tibs.2005.10.003 Jorgensen, P.M., E.
+399. A subunit of the anaphase-promoting complex is a centromere-associated protein in mammalian cells.
+400. 9418894 10.1128/mcb.18.1.468 PMC121516 Kaspar, M., A.
+401. Mitotic degradation of cyclin A is mediated by multiple and novel destruction signals.
+402. 11369231 10.1016/s0960-9822(01)00205-6 Kiger, A.A., B.
+403. A functional genomic analysis of cell morphology using RNA interference.
+404. 14527345 10.1186/1475-4924-2-27 PMC333409 Kobor, M.S., S.
+405. A protein complex containing the conserved Swi2/Snf2-related ATPase Swr1p deposits histone variant H2A.Z into euchromatin.
+406. 15045029 10.1371/journal.pbio.0020131 PMC374244 Konev, A.Y., M.
+407. CHD1 motor protein is required for deposition of histone variant H3.3 into chromatin in vivo.
+408. 17717186 10.1126/science.1145339 PMC3014568 Krogan, N.J., M.C.
+409. A Snf2 family ATPase complex required for recruitment of the histone H2A variant Htz1.
+410. 14690608 10.1016/s1097-2765(03)00497-0 Kurasawa, Y., and K.
+411. Identification of human APC10/Doc1 as a subunit of anaphase promoting complex.
+412. CENP-C is involved in chromosome segregation, mitotic checkpoint function, and kinetochore assembly.
+413. 17392512 10.1091/mbc.E07-01-0045 PMC1877116 Lehner, C.F., and P.H.
+414. Expression and function of Drosophila cyclin A during embryonic cell cycle progression.
+415. 2564316 10.1016/0092-8674(89)90629-6 PMC2753420 Luk, E., N.D.
+416. 17289584 10.1016/j.molcel.2006.12.015 Lukas, C., C.S.
+417. Accumulation of cyclin B1 requires E2F and cyclin-A-dependent rearrangement of the anaphase-promoting complex.
+418. The APC/C inhibitor, Emi1, is essential for prevention of rereplication.
+419. 17234884 10.1101/gad.1495007 PMC1770901 Maddox, P.S., F.
+420. Functional genomics identifies a Myb domain–containing protein family required for assembly of CENP-A chromatin.
+421. 17339379 10.1083/jcb.200701065 PMC2064049 Mihaylov, I.S., T.
+422. Control of DNA replication and chromosome ploidy by geminin and cyclin A.
+423. 11865064 10.1128/MCB.22.6.1868-1880.2002 PMC135598 Mizuguchi, G., X.
+424. ATP-driven exchange of histone H2AZ variant catalyzed by SWR1 chromatin remodeling complex.
+425. 14645854 10.1126/science.1090701 Moreno-Moreno, O., M.
+426. Proteolysis restricts localization of CID, the centromere-specific histone H3 variant of Drosophila , to centromeres.
+427. 17090596 10.1093/nar/gkl902 PMC1693906 Morgan, D.O.
+428. Cyclin A1-deficient mice lack histone H3 serine 10 phosphorylation and exhibit altered aurora B dynamics in late prophase of male meiosis.
+429. 17498682 10.1016/j.ydbio.2007.04.009 PMC2701158 Oegema, K., A.
+430. Functional analysis of kinetochore assembly in Caenorhabditis elegans .
+431. 11402065 10.1083/jcb.153.6.1209 PMC2192036 Okada, M., I.M.
+432. The CENP-H-I complex is required for the efficient incorporation of newly synthesized CENP-A into centromeres.
+433. The rough deal protein is a new kinetochore component required for accurate chromosome segregation in Drosophila .
+434. Incorporation of Drosophila CID/CENP-A and CENP-C into centromeres during early embryonic anaphase.
+435. 17222555 10.1016/j.cub.2006.11.051 Takahashi, K., E.S.
+436. Requirement of Mis6 centromere connector for localizing a CENP-A-like protein in fission yeast.
+437. 10864871 10.1126/science.288.5474.2215 Topper, L.M., M.S.
+438. The dephosphorylated form of the anaphase-promoting complex protein Cdc27/Apc3 concentrates on kinetochores and chromosome arms in mitosis.
+439. Control of cyclin ubiquitination by CDK-regulated binding of Hct1 to the anaphase promoting complex.

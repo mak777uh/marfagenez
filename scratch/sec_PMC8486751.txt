@@ -1,0 +1,401 @@
+1. The images or other third party material in this article are included in the article’s Creative Commons license, unless indicated otherwise in a credit line to the material.
+2. If material is not included in the article’s Creative Commons license and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder.
+3. To view a copy of this license, visit http://creativecommons.org/licenses/by/4.0/ .
+4. Centromeres are defined by chromatin containing the histone H3 variant CENP-A assembled onto repetitive α-satellite sequences, which are actively transcribed throughout the cell cycle.
+5. Centromeres play an essential role in chromosome inheritance and genome stability through coordinating kinetochores assembly during mitosis.
+6. Structural and functional alterations of the centromeres cause aneuploidy and chromosome aberrations which can induce cell death.
+7. In human cells, the tumor suppressor BRCA1 associates with centromeric chromatin in the absence of exogenous damage.
+8. While we previously reported that BRCA1 contributes to proper centromere homeostasis, the mechanism underlying its centromeric function and recruitment was not fully understood.
+9. Here, we show that BRCA1 association with centromeric chromatin depends on the presence of R-loops, which are non-canonical three-stranded structures harboring a DNA:RNA hybrid and are frequently formed during transcription.
+10. Subsequently, BRCA1 counteracts the accumulation of R-loops at centromeric α-satellite repeats.
+11. Strikingly, BRCA1-deficient cells show impaired localization of CENP-A, higher transcription of centromeric RNA, increased breakage at centromeres and formation of acentric micronuclei, all these features being R-loop-dependent.
+12. Finally, BRCA1 depletion reveals a Rad52-dependent hyper-recombination process between centromeric satellite repeats, associated with centromere instability and missegregation.
+13. Altogether, our findings provide molecular insights into the key function of BRCA1 in maintaining centromere stability and identity.
+14. Subject terms Centromeres Double-strand DNA breaks https://doi.org/10.13039/501100004099 Ligue Contre le Cancer pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY issue-copyright-statement © The Author(s) 2021 Introduction Centromeres are the essential chromatin domains which coordinate the assembly of kinetochores, the proteinaceous complexes required for the attachment of the spindle microtubules to chromosomes during mitosis.
+15. Dysfunction of the centromere/kinetochore machinery results in numerical (e.g., trisomy) and structural chromosome instability (e.g., translocations), which influences fertility and oncogenesis.
+16. Hence, maintaining centromere integrity is key to faithfully transmit genetic information during cell division and prevent chromosome segregation errors which have important implications in human health.
+17. Human centromeres are genetically defined by the presence of large arrays of tandem repeats known as α-satellite (α-SAT) sequences, which extend over several mega-bases with a chromosome-specific composition and show greater sequence divergence among eukaryotes than telomeres [ 1 , 2 ].
+18. These repetitive sequences are generally unstable and prone to DNA breaks and rearrangements which can cause chromosome instability [ 3 ].
+19. Centromeres are also epigenetically defined through the deposition of the histone H3 variant CENP-A into a subset of nucleosomes [ 4 ].
+20. Far from being transcriptionally inert, centromeric repeats are actively transcribed in most species by RNA polymerase II (RNAPII) [ 5 ].
+21. The resulting non-coding centromeric transcripts (cenRNAs) are integral parts of CENP-A-containing chromatin and participate in kinetochore assembly at the onset of mitosis [ 6 – 8 ].
+22. Centromeric transcripts are present at the centromere of every chromosome and are abundant throughout the cell cycle [ 9 ].
+23. However, unscheduled accumulation of cenRNAs is associated with centromeric instability and leads to defects in chromosome segregation [ 10 ].
+24. In addition, RNAPII-dependent transcription could represent a threat to centromere integrity through the formation of co-transcriptional R-loops.
+25. R-loops are transient structures which form frequently during transcription, when the nascent transcript anneals to the complementary DNA template strand.
+26. This produces three-stranded nucleic acid structures composed of a DNA:RNA hybrid and a displaced single-stranded DNA [ 11 , 12 ].
+27. R-loops can be resolved by members of the RNase H family, which specifically degrade the RNA in DNA:RNA hybrids [ 13 ], or by DNA–RNA helicases, like senataxin (SETX) which unwinds the hybrid and allows access of the 5′-3′ exonuclease Xrn2 to promote transcription termination [ 14 ].
+28. R-loops are involved in a variety of physiological processes, including transcription [ 15 ], DNA repair [ 16 ], and chromosome segregation [ 17 ], but are also a source of DNA damage and genome instability upon the loss of an R-loop suppressor [ 18 ].
+29. Many studies have demonstrated that co-transcriptional RNA:DNA hybrids are a major obstacle to replication fork progression, contributing to replication stress [ 19 ].
+30. Interestingly, R-loops favor repeats instability in disease-causing repetitive sequences like in Huntington’s disease and Fragile X syndrome [ 20 ].
+31. This suggests that R-loops formation and processing may also promote centromeric repeats instability and raises the question of the mechanisms which protect centromeres from deleterious R-loops accumulation.
+32. BRCA1 is a tumor suppressor involved in many of the processes required to ensure chromosomal stability [ 21 ], including the activation of cell cycle checkpoints, repair of DNA double-strand breaks (DSBs) by homologous recombination (HR), stabilization of stalled replication forks, and processing of R-loops at sites of transcriptional pausing [ 22 , 23 ].
+33. In undamaged cells, BRCA1 is distributed in discrete foci [ 24 ], a subset of which is associated with centromeres during both interphase [ 25 ] and mitosis [ 26 ].
+34. Likewise, constitutive genomic occupancy of BRCA1 at centromere regions was detected throughout the cell cycle [ 26 , 27 ].
+35. Moreover, a high-resolution interaction neighborhood map of BRCA1 identified several centromere-associated proteins in its close proximity [ 28 ] and BRCA1 loss leads to an accumulation of cenRNAs [ 27 ].
+36. We previously reported that BRCA1 deficiency weakens centromere cohesion during prometaphase, reduces accumulation of Aurora B kinase at the inner centromere and promotes a defect in chromosome segregation [ 26 ].
+37. Despite these links between BRCA1 and centromere, it is still unknown what drives the localization of BRCA1 at centromeres and how BRCA1 contributes to centromere stability in undamaged cells.
+38. Here we show that BRCA1 maintains the centromere identity and integrity by preventing local R-loop accumulation and associated DNA damage.
+39. Materials and methods Cell culture Human fibrosarcoma HT1080 and osteosarcoma U-2OS cell lines as well as the HB-8730 hybridoma cell line which produces the monoclonal S9.6 IgG were obtained from the American Type Culture Collection (ATCC) and maintained in Dulbecco’s Modified Eagle’s Medium (DMEM) with GlutaMax (Gibco) supplemented with 10% fetal calf serum (FCS, Lonza), 1 mM sodium pyruvate (Gibco), and 1% penicillin-streptomycin (Gibco).
+40. BRCA1 mutated-breast cancer HCC1937 cell line [ 29 ] and wtBRCA1-complemented HCC1937 stable cell line were kindly provided by J.
+41. Chen (University of Texas, MD Anderson Cancer Center, Houston, USA).
+42. Both were grown in RPMI-1640 medium with GlutaMAX supplemented with 10% FCS, 1 mM sodium pyruvate, 10 mM HEPES, and 1% penicillin-streptomycin.
+43. wtBRCA1 expression was maintained in HCC1937 cells using selective medium containing 200 μg/ml G418.
+44. U-2OS T-Rex cells expressing a doxycycline-inducible RNAse HI-NLS-mCherry were described previously [ 30 ].
+45. They were grown in DMEM medium supplemented with 10% FCS, 1% penicillin-streptomycin and 0.2 μg/ml puromycin.
+46. Expression of RNAse HI-mCherry was achieved using 2 μg/ml doxycycline (Merck) for 8 h within the DMEM medium.
+47. ΔRad52 U-2OS cells [ 31 ] were kindly provided by T.
+48. Yasuhara (University of Tokyo, Center for Disease Biology and Integrative Medicine, Tokyo, Japan).
+49. All cells were grown in a humidified atmosphere at 37 °C with 5% CO 2 and checked for absence of mycoplasma contamination.
+50. S9.6 purification and cell transfection and treatment The purification of the S9.6 IgG from HB-8730 culture supernatants was performed using HiTrap Protein G columns (GE Healthcare).
+51. The antibody was eluted with 100 mM glycine (Sigma-Aldrich) pH 2.5 in 500 μl fractions.
+52. Fractions were assessed for antibody presence by SDS-PAGE and were first dialyzed against PBS overnight and then against 30% glycerol in PBS for 4 h.
+53. The antibody concentration was measured using a NanoDrop spectrophotometer (Thermo Fisher Scientific) at 280 nm.
+54. siRNAs transfections were carried out using INTERFERin (Polyplus Transfection) following the manufacturer’s instructions and were performed twice within 24 h of each other using 20 nM siRNA (final concentration) diluted in OptiMEM (Invitrogen).
+55. All siRNAs used in the study were purchased from Eurofins Genomics (Ebersberg).
+56. The following siRNAs were used: control siRNA, UAGCGACUAAACACAUCAA; siBRCA1 pool: CAACAUGCCCACAGAUCAA, CCAAAGCGAGCAAGAGAAU, UGAUAAAGCUCCAGCAGGA, GAAGGAGCUUUCAUCAUUC; siCENP-A: GGACUCUCCAGAGCCAUGA; siSETX: GAAGAGUACUUUGGUCGAUAA.
+57. All following experiments were performed 24 h after the second siRNA transfection.
+58. Plasmid transfections were carried out using Lipofectamine 2000 (Thermo Fisher Scientific) following the manufacturer’s instructions.
+59. Crouch (NIH, Bethesda, MD, USA) and GFP-nuc was purchased from Invitrogen.
+60. For cell sorting, cells were resuspended in PBS containing 10% FBS and sorted on a BD FACSAria Fusion cell sorter (BD Biosciences).
+61. Immunostaining experiments were performed 24 h after plasmid transfection.
+62. To inhibit RNA Pol II, cells were incubated overnight with 2 μM α-amanitin (Merck) prior to performing the immunostaining.
+63. Ionizing radiation treatment corresponding to a 1 Gy X-Ray irradiation was performed using a calibrated X-ray irradiator (Faxitron RX-650) followed by a 30 min post-incubation at 37 °C.
+64. DRIP assay DNA:RNA immunoprecipitation assay was adapted from previous studies [ 22 , 32 , 33 ].
+65. Briefly, genomic DNA was extracted from 5 million cells using a genomic DNA purification kit (Macherey-Nagel) according to the manufacturer’s protocol.
+66. DNA was resuspended in 200 μl of elution buffer (5 mM Tris-HCl pH 8) and then fragmented on ice by sonication using a microtip for 2 × 10 s (Branson Sonifier 250; power setting of 5, 50% duty cycle; 10 sec ON, 10 sec OFF) to yield an average fragment size of 800–300 bp.
+67. Chromatin fragment size was monitored by agarose gel electrophoresis.
+68. coli RNase HI (New England Biolabs) for 2 h at 37 °C in 1x RNase H reaction buffer.
+69. After setting aside 1% for input DNA, 2 μg of DNA was used for immunoprecipitation with 400 μl binding buffer (10 mM NaPO 4 , pH 7.0/140 mM NaCl/0.05% Triton X-100) and 5 μg of the S9.6 antibody (Kerafast, 1 mg/ml or produced in house) on a rotative shaker at 4 °C for at least 4 h.
+70. At the end of the incubation, 25 μl of protein A magnetic beads (Diagenode) prewashed 2−3 times with binding buffer were added to the DNA/antibody complex and incubated for at least 4 h at 4 °C on a rotative shaker.
+71. After four washes with 1 ml binding buffer at 4 °C for 10 min each, the beads were eluted using 100 μl of DNA isolation buffer (Diagenode) containing 1 μl proteinase K (20 mg/ml).
+72. They were incubated for 15 min in a thermomixer (Eppendorf) at 55 °C at a mixing speed of 800 rpm, and then for 15 min at 100 °C at 800 rpm.
+73. The eluted DNA was analyzed by qPCR using the comparative C T method.
+74. The DNA:RNA hybrid enrichment was calculated based on the IP/input ratio.
+75. All graphs in this study were generated with GraphPad Prism.
+76. Chromatin immunoprecipitation (ChIP) assay ChIP assays were performed using 10 million cells/IP.
+77. Cells were cross-linked in medium containing 1% formaldehyde at room temperature for 10 min with rotation.
+78. Formaldehyde was quenched by the addition of glycine (final concentration of 125 mM) for 5 min.
+79. Cell lysis, nuclei isolation, and immunoprecipitation (IP) were performed using the HighCell ChIP kit following the manufacturer’s recommendations (Diagenode).
+80. Chromatin fractions were sheared on ice for 10 × 10 s using a microtip (Branson Sonifier 250; power setting of 5, 50% duty cycle, 10 sec ON, 10 sec OFF) to yield a DNA fragment size &lt;1000 bp.
+81. Chromatin fragment size was monitored by agarose gel electrophoresis after DNA purification.
+82. After dilution of chromatin in ChIP buffer complemented with protease and phosphatase inhibitors cocktail (Thermo Fischer Scientific), samples were incubated overnight at 4 °C with the indicated relevant or control antibodies bound to 25 μl Protein A-coated magnetic beads (Diagenode) (Table S1 for details on antibodies).
+83. Beads were captured using a magnetic rack and sequentially washed before elution and DNA purification.
+84. Relative quantitation of target sequences in the input and the IP chromatin was performed by qPCR.
+85. The fold enrichment of a protein associated to a specific sequence was calculated with respect to the input DNA (1% of the ChIP fraction) and was compared with a ChIP signal obtained using a control non-relevant IgG.
+86. Real-time PCR (qPCR) qPCR was performed using the SsoFast EvaGreen Supermix (Bio-Rad) supplemented with 0.4 μM specific primer pairs (sequences of primers are listed in Table S2 ) and a CFX96 cycler (Bio-Rad).
+87. Each qPCR reaction was performed in technical duplicate.
+88. All experiments included a standard curve for each primer pair used.
+89. For the copy number variation assay, copy number of the target sequence was determined using the comparative Ct(ΔΔCt) calculation method and the Top3 gene as reference sequence.
+90. All results were analyzed using Bio-Rad Quantity One analysis software.
+91. RNA extraction and real-time reverse transcription PCR Total RNA was isolated using the RNeasy Plus kit (Qiagen) according to the manufacturer’s instructions.
+92. RNA was subsequently treated with a TURBO DNase (ThermoFisher Scientific).
+93. RT-qPCR was performed in one step using 10 ng of total RNA and the iTaq Universal SYBR Green One-Step kit (Biorad) supplemented with 0.3 μM specific primer pairs (sequences of primers are listed in Table S2 ) and a CFX96 cycler (Bio-Rad).
+94. Each RT-qPCR reaction was performed in technical triplicate.
+95. All experiments included a control reaction without reverse transcriptase.
+96. Copy number of the target sequence was determined using the comparative Ct(ΔΔCt) calculation method and the GAPDH gene as reference sequence.
+97. All results were analyzed using Bio-Rad Quantity One analysis software.
+98. Immunofluorescent staining, imaging, and analysis Cells were pre-extracted, fixed, and permeabilized as previously described [ 26 ], except for the immunostaining of S9.6 in combination with CREST in which samples were prepared using a protocol recently reported [ 34 ].
+99. Incubation with relevant primary and secondary antibodies was carried out sequentially for 1 h each at room temperature (Table S1 ).
+100. Single plane and z-stack images were captured using a confocal laser microscope (FV1000 Olympus) with a Plan-Apochromat 60x NA 1.40 oil immersion lens or a Plan-Apochromat 40x NA 0.95 lens and 405-, 473-, 559- and 635-nm laser excitation.
+101. The sequential mode was used to acquire images without cross-talk.
+102. When comparing experimental conditions, images were taken using the same exposure conditions.
+103. Image processing such as maximal-intensity projections of the z-series and quantification were performed using ImageJ software (NIH).
+104. For CENP-A or γH2AX signals, a mask was generated to mark all centromeres defined by CREST immunostaining in the projected image.
+105. After background subtraction, the mean intensities of signals in the mask were measured.
+106. Chromosome orientation fluorescence in situ hybridization (CO-FISH) methodology The CO-FISH assay was adapted from previous studies [ 35 , 36 ].
+107. Briefly, exponentially growing cells were cultured overnight in the presence of 10 μM BrdU:BrdC (3:1) (Sigma-Aldrich) at 37 °C to allow for one round of replication.
+108. Colcemid (Roche) was then added at a concentration of 0.1 μg/ml for 4 h to arrest cells at prometaphase.
+109. After fixation of cellular preparations on slides and Hoechst 33258 (Sigma-Aldrich) staining, the newly synthesized strands were degraded following UV light exposure and treatment with 10 U/μl ExoIII (Promega).
+110. Hybridization was performed using fluorescent centromeric PNA probes against CENP-B box motif sequences.
+111. The PNA probe labeled with Cy3 (ATTCGTTGGAAACGGGA; PNABio Inc) hybridizes with the leading strand and the reverse PNA probe labeled with Alexa-488 (TCCCGTTTCCAACGAAT; Eurogentec) hybridizes with the lagging strand.
+112. Metaphases were captured on a confocal laser microscope (FV1000 Olympus) and images were analyzed using Image J software (NIH).
+113. Quantitation to measure for SCE between α satellite sequences (C-SCE) was done by counting the number of CO-FISH signals showing C-SCE over the total number of CO-FISH signals observed for each metaphase.
+114. Click-iT chemistry Nascent RNA transcripts were labeled by EU incorporation (1 mM for 1 h) and detected using click reaction with Alexa Fluor 488 Imaging kit (Thermo Fischer Scientific) according to the manufacturer’s instructions.
+115. Statistical analysis Results are presented with significance calculated by Mann–Whitney U test or Student’s t test with standard software (GraphPad Prism, GraphPad Software).
+116. Significance was assigned for a p -value &lt; 0.05.
+117. Results BRCA1 occupancy at centromeres relies on R-loops We first assessed whether α-SAT repeats are prone to R-loop formation at human centromeres using asynchronous U-2OS and HT1080 cancer cells.
+118. We performed a well-established DNA:RNA hybrid immunoprecipitation (DRIP) assay using the S9.6 antibody directed against the hybrids [ 37 ], followed by qPCR to amplify specific centromeric α-SAT arrays (mCbox, cen1-like and cen9) from different chromosomes [ 38 – 40 ].
+119. Genomic DNA treated with RNase H prior to DRIP served as a control to ensure signal specificity.
+120. We used positive and negative test regions as readouts of RNA:DNA hybrid formation including two RNAPII pause sites downstream of the coding region of the β actin gene (R-loop positive pause and 5′ pause site probes), where high levels of R-loops have been reported, and a negative region (D probe) with no detectable R-loops [ 14 ] (Fig.
+121. R-loops were detected in all the centromeric α-SAT arrays tested in both cell lines (Fig.
+122. S 1B ) and the DRIP signals were significantly reduced by pretreatment with RNase H (Fig.
+123. Analysis of the in situ pattern of S9.6 staining in interphase nuclei of U-2OS cells confirmed that several centromeres (CREST staining) displayed R-loop foci (Fig.
+124. α−amanitin treatment, which strongly decreases nascent transcripts synthesis (Fig.
+125. S 1D ) [ 41 ], reduced centromeric R-loop signal (Fig.
+126. In addition, since the levels of R-loops can be manipulated in cellulo using RNAse H overexpression [ 42 ], we engineered U-2OS cells to inducibly express ectopic RNase HI protein fused to the fluorescent mCherry [ 30 ] (Fig.
+127. Overexpression of RNase HI led to reduced R-loop signals measured at centromeric α-SAT by DRIP-qPCR (Fig.
+128. Altogether these data show that transcription-dependent R-loops form naturally in α-SAT arrays of interphase human cells.
+129. 1 BRCA1 enrichment at centromeres is promoted by R-loops.
+130. A DRIP-qPCR analysis performed in U-2OS cells at R-loop-positive and -negative loci of the β-actin gene and at α-SAT repeats of different centromeres.
+131. RNase H treatment was carried out on half of each sample before the IP.
+132. The graph shows the R-loop enrichment (as percent input) as mean ± SEM.
+133. ** p &lt; 0.01, *** p &lt; 0.001, ns: not significant (Mann–Whitney test).
+134. B DRIP-qPCR analysis performed in U-2OS T-Rex cells expressing a doxycycline-inducible RNAse HI-NLS-mCherry.
+135. Graph shows the R-loop fold enrichment normalized to control conditions (ctrl) following RNAse HI overexpression (+ doxy) as mean ± SEM.
+136. ** p &lt; 0.01, *** p &lt; 0.001 (Mann–Whitney test).
+137. C BRCA1 ChIP experiment performed in U-2OS T-Rex cells expressing a doxycycline-inducible RNAse HI-NLS-mCherry.
+138. Graph shows BRCA1 fold enrichment (as percent input) in control conditions (ctrl) and following RNAse HI overexpression (+ doxy) as mean ± SEM.
+139. ** p &lt; 0.01, *** p &lt; 0.001, ns: not significant (Mann–Whitney test).
+140. We next investigated whether R-loop formation triggered BRCA1 localization at centromeres.
+141. Chromatin immunoprecipitation (ChIP) analysis revealed first, that BRCA1 was constitutively present on all α-SAT arrays tested and second, that BRCA1 occupancy at centromeric chromatin was reduced more than 2-fold under conditions where R-loop abundance was significantly decreased by RNase HI overexpression (Fig.
+142. RNase H overexpression also reduced the binding of SETX, an established BRCA1 partner and R-loop processing factor (Fig.
+143. These data strongly support the view that, in undamaged cells, BRCA1 localization at centromeres is promoted by the presence of R-loops.
+144. BRCA1 counteracts R-loop accumulation at centromeres Since the presence of R-loops per se is critical to drive BRCA1 at centromeres, we next addressed whether in turn BRCA1 regulates R-loop levels at centromeres.
+145. Here, we compare the breast cancer cell line HCC1937, carrying a protein-truncation mutation in one allele of BRCA1 while the other allele is lost, complemented with an empty plasmid (BRCA1null), with its isogenic counterpart expressing a wild-type BRCA1 cDNA (BRCA1wt) [ 43 ] (Fig.
+146. DRIP signals assessed at a known positive R-loop region were obtained with the expected results in these cells (Fig.
+147. Consistent with BRCA1 promoting SETX recruitment to R-loops [ 22 ], we found that SETX occupancy at centromeres significantly increased upon wtBRCA1 expression in HCC1937 cells (Fig.
+148. Importantly, the levels of RNase HI-sensitive DNA:RNA hybrids measured by DRIP-qPCR over several centromeres were 2.5- to 5-fold lower in wtBRCA1 cells than in BRCA1null cells (Fig.
+149. 2 BRCA1 counteracts R-loop accumulation at centromeres.
+150. A Immunoblot of whole-cell lysates reflecting BRCA1 rescue in wtBRCA1-reconstituted HCC1937 cells.
+151. B DRIP-qPCR analysis performed in HCC1937-derived cell lines.
+152. Graph shows the R-loop fold enrichment normalized to BRCA1-null conditions as mean ± SEM.
+153. RNase H treatment was carried out before the IP to demonstrate specificity of the signal.
+154. ** p &lt; 0.01, *** p &lt; 0.001 (Mann–Whitney test).
+155. C Immunoblot of whole-cell lysates showing the efficiency of the siRNA-mediated depletion of BRCA1 and SETX in HT1080 cells.
+156. D DRIP-qPCR analysis performed in siRNA-treated HT1080 cells.
+157. Graph shows the R-loop fold enrichment normalized to control conditions (siCtrl) as mean ± SEM.
+158. RNase H treatment was carried out before the IP to demonstrate specificity of the signal.
+159. * p &lt; 0.05, *** p &lt; 0.001, ns: not significant (Mann–Whitney test).
+160. To unambiguously demonstrate the critical role of BRCA1 in the processing of R-loops at centromeres, we also investigated R-loop formation in HT1080 cells depleted of endogenous BRCA1 using RNA interference (Fig.
+161. Depleting BRCA1 did not affect cell cycle progression (Fig.
+162. As expected, the detected DRIP signals were reduced by RNase HI treatment at all centromeric repeats tested (Fig.
+163. 2D ) and at a common positive control region (Fig.
+164. Under conditions where the level of BRCA1 was efficiently reduced, including at centromeres (Fig.
+165. S 2D ), we observed a 1.4- to 2.8-fold increase in R-loop formation over various α-SAT repeats in BRCA1-depleted cells compared to mock-transfected control cells (Fig.
+166. We further confirmed BRCA1 function in limiting unscheduled centromeric R-loops accumulation by IF analysis of siRNA-transfected U-2OS cells (Fig.
+167. In these cells, BRCA1 depletion led to a 2-fold increase in the number of R-loop foci localized at centromeres (from 6.75 ± 0.85 in ctrl cells to 13.5 ± 1.66 centromeric R-loop foci in BRCA1-depleted cells), while R-loop signal was strongly reduced by α-amanitin treatment (Fig.
+168. Finally, we found that RNAi-mediated depletion of SETX increased R-loops levels at centromeres to the same extent as BRCA1 depletion (Fig.
+169. Therefore, we conclude that BRCA1 counteracts the accumulation of R-loops over centromeric repeats, most likely through the co-recruitment of its partner SETX.
+170. BRCA1 maintains centromeric chromatin identity Evidence suggests that R-loops influence chromatin modifications by affecting nucleosome density and/or via recognition by chromatin regulators [ 44 ].
+171. The BRCA1-depleted cells which accumulate DNA:RNA hybrids at α-SAT repeats provide a unique opportunity to assess the consequences of R-loop accumulation on the surrounding chromatin.
+172. To address this, we investigated CENP-A occupancy at centromeres in BRCA1null and wtBRCA1-rescued HCC1937 cells.
+173. While overall expression levels of CENP-A were similar in both cell lines (Fig.
+174. 3A ), ChIP analysis indicated that CENP-A occupancy at α-SAT repeats was significantly higher (1.5 to 2-fold) in wtBRCA1 than in BRCA1null cells (Fig.
+175. A Immunoblot of whole-cell lysates showing that BRCA1 rescue in HCC1937 cells does not modulate overall CENP-A levels.
+176. B CENP-A ChIP experiment performed in HCC1937-derived cell lines.
+177. Graph shows CENP-A fold enrichment normalized to BRCA1-null conditions as mean ± SEM.
+178. C Immunoblot of whole-cell lysates showing the efficiency of the siRNA-mediated depletion of BRCA1 and of the expression of GFP-hRNaseH1 in U-2OS cells.
+179. D Representative images showing DAPI (blue), anti-centromere Ab CREST (green) and anti-CENP-A Ab (red) signals from transfected U-2OS cells.
+180. CENP-A signals were measured at centromeres from maximum intensity projections of Z-series.
+181. A mask was generated to mark all centromeres on the basis of CREST staining in the image.
+182. The mean intensity of CENP-A in the mask was measured and normalized in each nucleus.
+183. The box plot shows the distribution of the mean CENP-A intensity measured at each centromere/nucleus from n ≥ 50 cells analyzed for each condition in one biological experiment.
+184. Similar results were obtained from two additional independent experiments.
+185. E RT-qPCR analysis of cenRNA transcripts (mCbox) levels in U-2OS cells cells co-transfected with siRNAs and GFP-hRNase H1.
+186. Data were normalized to GAPDH and compared to siCtrl and are shown as mean ± SEM.
+187. F Representative immunofluorescence image displaying U-2OS cells stained with DAPI and CREST (green).
+188. Two micronuclei (MN) are magnified to illustrate DAPI ( + ) CREST ( + ) and DAPI ( + ) CREST (-) MN.
+189. The quantitative analysis shows the mean percentage ± SEM of cells with MN from n ≥ 150 cells analyzed for each condition in one biological experiment.
+190. ** p &lt; 0.01, ns, not significant (Student’s t test).
+191. We next examined whether this phenotype can be suppressed by RNase H overexpression.
+192. We quantify CENP-A staining intensity at centromeres (defined by CREST staining) by IF in U-2OS cells which were co-transfected with siRNA and either a plasmid expressing GFP-hRNase H1 [ 45 ] or a nuclear GFP (GFP-nuc) control plasmid.
+193. Cells were sorted by flow cytometry to analyze comparable populations of GFP-positive cells (Fig.
+194. The specificity of the CENP-A signal was validated following CENP-A depletion which led to a significant reduction of CENP-A staining in cells (Fig.
+195. While the overall cellular levels of CENP-A were comparable between control and BRCA1-depleted cells (Fig.
+196. S 3A ), BRCA1 depletion significantly decreased centromeric CENP-A signal by 15–20% (Fig.
+197. 3D ), Importantly, overexpression of hRNase H1 counteracted the effects of BRCA1 depletion on the reduction of centromeric CENP-A levels (Fig.
+198. 3D ), supporting the notion that centromeric chromatin identity is tightly linked to R-loop processing.
+199. CenRNA are considered as integral components of centromeric chromatin and are tightly linked to CENP-A deposition [ 6 – 9 ].
+200. Their upregulation has been observed in several cancer cell lines [ 46 ], including breast cancer cells lacking BRCA1 [ 27 ].
+201. Since we found that BRCA1 preserves centromeric chromatin identity by resolving R-loops, we hypothesized that increased cenRNA expression in BRCA1-deficient cells also correlates with increased R-loops.
+202. This was tested by using RT-qPCR to monitor cenRNA transcript levels in U-2OS cells in the presence or absence of BRCA1 and of GFP-hRNase H1 (Fig.
+203. CenRNA (mCbox) transcripts levels were normalized to control (GAPDH) transcripts levels.
+204. This revealed that BRCA1 depletion triggered a 2-fold upregulation of cenRNA which was suppressed by RNase H1 overexpression (Fig.
+205. This suggests that the increased cenRNA expression in BRCA1-deficient cells is caused by accumulation of R-loops.
+206. Both derepression of cenRNA and CENP-A depletion have been correlated with chromosomal instability [ 10 , 47 , 48 ].
+207. The chromosomal fragments which most likely lack a functional centromere can missegregate, forming one to several micronuclei (MN) [ 49 ].
+208. We therefore tested whether BRCA1 silencing and R-loop accumulation mediate MN formation.
+209. The fraction of cells with MN was assessed in co-transfected U-2OS cells and scored following DAPI and CREST staining to distinguish centromere-positive MN (CREST+) from acentric MN (CREST-) (Fig.
+210. A 2.3-fold increase in the total number of MN was detected in BRCA1-depleted cells compared to control cells, with a high proportion of MN containing acentric chromosome fragments (Fig.
+211. Importantly, this increase in MN events was abolished by RNase H1 overexpression (Fig.
+212. 3F ), showing that BRCA1 deficiency favors the formation of R-loop-dependent acentric MN, a hallmark of genome instability.
+213. Altogether, our data uncovered BRCA1 as an important determinant of the maintenance of centromeric chromatin identity, through preventing aberrant accumulation of R-loops at centromeric repeats.
+214. Our findings further demonstrate that BRCA1-mediated suppression of R-loops at centromeres modulates cenRNA expression and acentric MN formation indicative of genomic instability.
+215. BRCA1 protects centromeres from R-loop-induced DSB Numerous studies have shown that failure to resolve R-loops promotes the formation of deleterious DSBs [ 18 , 50 ].
+216. Chromosome breakage occurs more frequently at the (peri)centromeric regions than at other genomic regions [ 51 ].
+217. These very large arrays of tandem DNA repeats may be considered as chromosomal fragile sites prone to DNA breaks and rearrangements [ 3 ].
+218. We reasoned that, since persistent R-loops are prone to induce DSBs, more DSBs should be observed at centromeres in the absence of BRCA1, whereas overexpression of hRNase H1 or inhibition of transcription should prevent DSB formation.
+219. To test this hypothesis, we used IF to analyze the signal intensity of γH2AX, a marker of DNA breaks, and centromeres labeled by CREST serum in GFP-sorted cells co-transfected with siRNAs and plasmids expressing control GFP-nuc or GFP-hRNase H1 (Fig.
+220. In control undamaged U-2OS cells, the levels of centromeric γH2AX foci was very low (1.03 ± 0.13 centromeric γH2AX focus/cell) but represented more than half of the total number of spontaneous γH2AX foci (1.71 ± 0.2 γH2AX foci/cell) (Fig.
+221. In contrast, we detected only 6% of the total γH2AX foci at centromeres 30 min following X-ray irradiation, which induces randomly distributed DNA damage throughout the genome.
+222. This reveals the large contribution of the intrinsic fragility of the centromeric regions to spontaneous DNA damage (Fig.
+223. Depletion of BRCA1 increased spontaneous centromeric γH2AX foci by 2.5-fold (Fig.
+224. Strikingly, GFP-hRNase H1 overexpression abolished the induction of centromeric γH2AX foci in BRCA1-depleted cells (from 2.6 to 1.4 γH2AX foci; Fig.
+225. 4A ), indicating that BRCA1 loss favors the formation of R-loop-dependent DSBs at α-SAT repeats.
+226. 4 BRCA1 protects centromeres from R-loop-induced DSB accumulation.
+227. A Representative maximum intensity projections images showing DAPI (blue), anti-centromere Ab CREST (red) and anti-γH2AX Ab (green) signals from U-2OS cells co-transfected with siRNAs and GFP-hRNase H1 or GFP-nuc.
+228. A mask was generated to mark all centromeres on the basis of CREST staining in the image.
+229. The intensity of γH2AX signals was measured in the mask from n ≥ 100 cells analyzed for each condition in one biological experiment.
+230. If the γH2AX signals reached a preset threshold, they were scored as centromeric γH2AX foci.
+231. The quantitative analysis shows the mean number ± SEM of centromeric γH2AX foci/cell transfected with siRNAs and with hRNase H1 ( + RNaseH).
+232. ** p &lt; 0.01, *** p &lt; 0.001 (Mann–Whitney test).
+233. B Representative immunofluorescence images showing DAPI (blue), anti-centromere Ab CREST (red) and anti-γH2AX Ab (green) signals in HCC1937 cells treated with α-amanitin or rescued by wtBRCA1.
+234. A mask was generated to mark all centromeres on the basis of CREST staining in the image.
+235. The intensity of γH2AX signals was measured in the mask from n ≥ 50 cells analyzed for each condition in one biological experiment.
+236. If the γH2AX signals reached a preset threshold, they were scored as centromeric γH2AX foci.
+237. The quantitative analysis shows the mean number ± SEM of γH2AX foci localized at centromere/cell.
+238. To further confirm that the suppression of R-loops at centromeres by BRCA1 is essential to genome stability, we examined centromeric γH2AX foci in HCC1937 cells and their wtBRCA1-rescued counterparts (Fig.
+239. BRCA1-null cells showed significantly more centromeric γH2AX foci than wtBRCA1 cells (5.32 ± 0.88 centromeric γH2AX foci in HCC1937 cells versus 1.33 ± 0.33 in BRCA1-rescued HCC1937 cells) (Fig.
+240. Again, spontaneous centromeric γH2AX foci represented more than half of the total foci counted per cell (Fig.
+241. Remarkably, α-amanitin treatment decreased the percentage of spontaneous centromeric γH2AX foci in BRCA1-null cells by 3.7-fold, supporting the notion that spontaneous centromeric breakage observed in the absence of BRCA1 is derived from active transcription-mediated formation of R-loops (Fig.
+242. To strengthen our data, we measured the relative γH2AX abundance by ChIP at different α-SAT repeats in HCC1937 cells versus BRCA1-rescued HCC1937 cells.
+243. Previous data suggest that γH2AX signals associated with R-loops and detected by ChIP are mainly a reflection of the presence of single-stranded DNA breaks as a source of DNA damage [ 22 ].
+244. Analysis of the γH2AX ChIP data after normalization against H2AX data revealed that the high amount of DNA breaks detected at centromeres results from BRCA1 deficiency (Fig.
+245. Altogether, our findings demonstrate that the accumulation of centromeric R-loops favored by BRCA1 deficiency induces spontaneous DNA breaks at α-SAT repeats.
+246. BRCA1 prevents Rad52-dependent recombination between satellite repeats In mammalian cells, centromeres are highly recombinogenic compared to the rest of the genome [ 35 ].
+247. BRCA1 promotes HR-mediated repair of DSB and protects stalled replication forks from nucleolytic degradation [ 21 ].
+248. We thus predicted that the increase in spontaneous centromeric DSB in BRCA1null cells is likely a combination of increased fork stalling due to persistent R-loops and decreased non-crossover recombination events, leading to enhanced crossover products.
+249. To monitor centromeric sister-chromatid HR in BRCA1-depleted U-2OS cells, we used a chromosome orientation fluorescence in situ hybridization assay (CO-FISH) which measures sister-chromatid exchanges (SCE) at specific endogenous loci such as centromeres (Fig.
+250. We used a set of strand-specific PNA probes differentially labeled which hybridize either with the leading strand (5′–3′) or with the lagging strand (3′–5′) of α-SAT repeats [ 36 ].
+251. These probes are complementary to the CENP-B box sequences present within the centromeric repeats of all autosomes and X chromosome [ 52 ].
+252. In the absence of SCE between centromeric sequences (C-SCE), each sister-chromatid shows a distinct fluorescent signal after hybridization (Fig.
+253. In contrast, if crossover has occurred between α-SAT repeats, both signals of unequal intensity split between sister-chromatids (Fig.
+254. Consistent with our prediction, BRCA1 depletion led to a significant &gt;2-fold increase in the percentage of C-SCE observed per metaphase (Fig.
+255. 5B ), supporting the notion that BRCA1 is necessary to limit spontaneous crossovers between α-SAT sequences.
+256. 5 BRCA1 prevents Rad52-dependent recombination between satellite repeats.
+257. A Scheme describing the α−SAT repeats recombination monitored by CO-FISH in siRNA-treated U-2OS and ΔRad52 U-2OS cells.
+258. Cells are allowed to replicate once in the presence of BrdU, giving rise to chromosomes with one BrdU-containing chromatid (red dashed line).
+259. After colcemid treatment to arrest cells in prometaphase, fixation of cells on slides and Hoechst staining, the BrdU-containing DNA strands are degraded following UV exposure and digestion with ExoIII.
+260. Metaphases are then hybridized with strand-specific PNA probes against CENP-B box sequences.
+261. In the absence of sister-chromatid exchange (SCE) at α-SAT repeats, only one chromatid per chromosome will show a signal upon hybridization with either the leading or the lagging probes (no C-SCE).
+262. If SCE has occurred within α-SAT repeats, labeling will split between the sister-chromatids, giving rise to two signals per chromatid (C-SCE).
+263. Examples of CO-FISH signals showing no centromeric sister-chromatid exchange between repeats (no C-SCE) and CO-FISH patterns showing recombination between repeats (C-SCE) after hybridization with single-stranded centromeric PNA probes.
+264. B The box plot shows the distribution of the percentage of C-SCE per metaphase from n ≥ 18 metaphases analyzed for each condition in one biological experiment.
+265. *** p &lt; 0.001; ns, not significant (Mann–Whitney test).
+266. Similar results were obtained from two additional independent experiments.
+267. C Representative immunofluorescence images displaying mitotic defects in siRNA-treated U-2OS cells stained with DAPI and CREST (green).
+268. The quantitative analysis shows the mean percentage ± SEM of cells with mitotic defects from n ≥ 12 anaphase/telophase cells analyzed for each condition in one biological experiment.
+269. * p &lt; 0.05, ** p &lt; 0.01 (Mann–Whitney test).
+270. D Analysis of α-SAT repeats copy number by qPCR in HCC1937-derived cell lines.
+271. Chart shows the relative quantity of centromeric DNA from several chromosomes in wtBRCA1-reconstituted cells as compared to BRCA1null cells as mean ± SEM.
+272. E Model illustrating how BRCA1 prevents R-loop-associated centromeric instability.
+273. R-loops favor the recruitment of BRCA1 at centromeres to maintain centromeric chromatin identity, to antagonize centromere breakage, and to stabilize repetitive sequences, avoiding centromere-driven chromosome instability and missegregation.
+274. To further characterize the hyper-recombination phenotype associated with BRCA1 deficiency, we determined the frequency of recombination of α-SAT repeats in a Rad52 knock-out (ΔRad52) U-2OS cells [ 31 ] (Fig.
+275. Rad52 is one of the alternative recombination factors in BRCA1-deficient cells [ 53 ].
+276. Depletion of BRCA1 did not affect proliferation of ΔRad52 U-2OS cells during the experiment time-course (Fig.
+277. Suppression of Rad52 expression in combination with BRCA1 depletion drastically reduced the frequency of spontaneous SCE observed at centromeres in the absence of BRCA1 (Fig.
+278. These results demonstrate that Rad52 mediates the increased rate of SCE observed at α-SAT sequences in the absence of BRCA1.
+279. To investigate the cellular consequences of this effect, we next assessed whether BRCA1 and Rad52 deficiencies might lead to mitotic aberrations.
+280. The presence of chromatin bridges and lagging chromosomes were scored in siRNA-transfected anaphase and telophase U-2OS and ΔRad52 U-2OS cells (Fig.
+281. As previously shown, BRCA1 [ 25 , 26 ] or Rad52 [ 54 ] deficiencies caused an increase in the frequency of mitotic aberrations compared to control (Fig.
+282. Strikingly, combined inhibition of BRCA1 and Rad52 resulted in a marked increase in anaphase and telophase defects (Fig.
+283. 5C ), suggesting that Rad52 may provide an essential alternative pathway for dealing with R-loops associated DNA damage in the absence of BRCA1.
+284. Finally, given that increased recombination generates genetic instability and may lead to duplications or deletions, we next examined whether the high frequency of Rad52-dependent SCE found at centromeres in BRCA1-null cells was associated with centromeric DNA instability.
+285. Using a PCR-based methodology to analyze centromere genomics [ 55 ], we measured the abundance of α-SAT repeats on several human chromosomes in BRCA1-null and wtBRCA1-reconstituted HCC1937 cells.
+286. For all markers of centromeres tested, we found lower copy numbers of α-SAT in BRCA1-null cells than in wtBRCA1-complemented cells (Fig.
+287. 5D ), supporting the view that the prolonged absence of BRCA1 favors the deletion of centromeric DNA sequences.
+288. Altogether, our data reveal that BRCA1 is critical for maintaining the stability of human centromeric tandem repeats in undamaged cells and hence contributes to proper chromosome segregation.
+289. Discussion Here, we unveiled a key role for BRCA1 in protecting human centromeres from the accumulation of deleterious R-loops and their associated genomic instability and in maintaining centromere identity, which is crucial for the faithful inheritance of the genetic material after cell division.
+290. Using DRIP and immunofluorescence, we showed that human centromeric repeats are prone to R-loop formation during interphase, a behavior which was previously observed in yeast [ 56 , 57 ], for other repeats throughout the human genome [ 32 ] and during mitosis [ 17 ].
+291. In turn, we revealed that centromeric chromatin association of BRCA1 is promoted by R-loops in undamaged cells.
+292. R-loops-dependent recruitment of BRCA1 might be direct as supported by recent findings showing that purified recombinant BRCA1 recognizes DNA:RNA hybrids as assessed in vitro by electrophoretic mobility shift assay with DNA:RNA substrates [ 58 ].
+293. Alternatively, since BRCA1 is known to be associated with RNAPII during transcriptional elongation [ 59 ], BRCA1 could also be retained at centromeric R-loop-dependent RNAPII pausing [ 23 ].
+294. Our results further showed that one of the important functions of BRCA1 at centromeres is to antagonize R-loop accumulation.
+295. This is very likely mediated by the helicase SETX, a known BRCA1 partner [ 22 , 28 ] and a factor limiting R-loops accumulation [ 14 ], since we observed that SETX recruitment at centromeres was reduced upon BRCA1 depletion.
+296. Then, by counteracting persistent centromeric R-loops, BRCA1 prevents a critical barrier to replication fork under physiological conditions which can have severe consequences at repetitive sequences.
+297. Next, we found that the accumulation of R-loops at α-SAT repeats reduces CENP-A abundance at centromeres of BRCA1-deficient cells.
+298. Since impairment of the centromeric replication causes defects in CENP-A deposition [ 60 ], one hypothesis for decreased CENP-A levels with increased RNA:DNA hybrids is that unscheduled R-loops may impede the progression of replication forks [ 19 ].
+299. Interestingly, a recent study, using a system allowing rapid removal of endogenous CENP-A-containing nucleosomes, established that CENP-A represses R-loop formation during DNA replication, facilitating fork progression [ 48 ].
+300. This suggests that R-loops accumulation induced by BRCA1 deficiency alters CENP-A chromatin which in turn contributes to stabilize R-loops at centromeres during S phase.
+301. Altogether, our data shed new light on the link between BRCA1 deficiency and chromosomal instability, via the destabilization of CENP-A, epigenetic mark of the centromere integrity, when unscheduled accumulation of deleterious R-loops occurs at these key regions for chromosome stability.
+302. In addition, we found that the persistence of centromeric RNA:DNA hybrids favors the transcription of α-SAT repeats.
+303. This is consistent with R-loops functioning as epigenetic marks, by altering chromatin and transcription [ 15 , 61 ].
+304. Thus, the suppression of R-loops at transcribed centromeric repeats by BRCA1 may also contribute to the silencing of satellite repeats as previously shown by Zhu et al.
+305. Since the activation of centromeric repeats transcription may result in the rapid delocalization of CENP-A molecules from their default location [ 62 , 63 ], this also raises a possibility that CENP-A decrease observed upon BRCA1 deficiency is facilitated by cenRNA de-repression.
+306. Finally, we demonstrated that BRCA1 deficiency creates a context favorable for the accumulation of spontaneous R-loop-mediated DSB at centromeres.
+307. Under these conditions, DNA breaks occur in highly repetitive satellite regions, which are extremely vulnerable to faulty repair.
+308. We found that this increased level of centromeric breakage directly correlates with enhanced SCE in BRCA1-depleted cells.
+309. This reveals that BRCA1 deficiency increases crossover recombination between α-SAT tandem repeats and thereby centromeric instability.
+310. Importantly, we identified Rad52 as a key player in these spontaneous recombination events in the absence of BRCA1.
+311. Interestingly, R-loops contribute in recruiting Rad52 [ 31 ], which functions in Break-Induced Replication (BIR), a repair pathway for stalled DNA replication fork which was shown to bypass R-loops in yeast [ 64 , 65 ].
+312. BIR is a highly mutagenic pathway of HR when it relies on strand invasion between repetitive sequences and can result in gain or loss of genetic information [ 18 ].
+313. In agreement, we found a loss of α-SAT repeats in BRCA1-null cancer cells compared to that in wtBRCA1-complemented cells, indicating that BRCA1 is critical for centromeric repeats stability.
+314. Interestingly, we found that combined inhibition of BRCA1 and Rad52 which abolishes SCE at centromere strongly increases missegregation, suggesting that Rad52 contributes to an essential salvage pathway in BRCA1-depleted cells.
+315. Moreover, increased SCE have also been observed at human centromeric repeats following CENP-A depletion, showing that the integrity of the centromeric chromatin is crucial for the stability of the underlying α-SAT sequences [ 36 , 48 ] and strongly suggesting that CENP-A reduction following BRCA1 loss may precede SCE events.
+316. R-loop accumulation can lead to genome instability [ 19 ].
+317. A dysfunctional centromere with an excess of R-loops could missegregate, forming MN.
+318. In agreement, we observed a higher frequency of R-loop associated MN in BRCA1-depleted cells.
+319. While centromeric R-loops have been recently shown to be beneficial for faithful mitosis [ 17 ], our study indicates that their aberrant accumulation during interphase induces centromere instability, illustrating the necessary homeostasis of R-loops at centromeres throughout the cell cycle.
+320. Altogether, our data uncover a central role played by BRCA1 and its associated proteins in the maintenance of centromere integrity and identity, by counteracting deleterious R-loop accumulation, maintaining centromeric chromatin identity, antagonizing centromere breakage, mutagenic recombination, missegregation and formation of micronuclei, thereby stabilizing repetitive sequences to avoid centromere-driven chromosome instability (Fig.
+321. Because DNA breakage at centromere can lead to gross chromosomal rearrangements, which cause cell death and genetic diseases including cancer [ 51 , 66 ], our findings have important implications for understanding both the organization of the centromere and how its instability is linked to tumorigenesis.
+322. Supplementary information Figure S1 Figure S2 Figure S3 Table S1 Table S2 Edited by Michal Malewicz Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+323. Supplementary information The online version contains supplementary material available at 10.1038/s41419-021-04189-3.
+324. Chen (University of Texas, MD Anderson, USA) for providing the wtBRCA1-complemented HCC1937 cells, T.
+325. Yasuhara (University of Tokyo, Japan) for providing the ΔRad52 U-2OS cells and R.
+326. Crouch (NICHD, NIH, Bethesda, USA) for providing the plasmid expressing the GFP-RNase H1.
+327. We are grateful to the Imaging Core Facility TRI at IPBS, in particular E.
+328. This work was supported by the Ligue Contre le Cancer Midi-Pyrénées and the ANR PRC-2019 (to F.L.) and by the Ligue Nationale Contre le Cancer (Labellisation 2018 to P.C.).
+329. performed the experiments; C.R., S.B., S.H., C.F., P.C., and F.L.
+330. wrote the original manuscript and all authors contributed to manuscript editing.
+331. Data availability All the relevant data are available from the corresponding author on reasonable request.
+332. Competing interests The authors declare no competing interests.
+333. Willard HF Chromosome-specific organization of human alpha satellite DNA Am J Hum Genet 1985 37 524 32 2988334 PMC1684601 2.
+334. Miga KH Completing the human genome: the progress and challenge of satellite DNA assembly Chromosome Res 2015 23 421 26 10.1007/s10577-015-9488-2 26363799 3.
+335. Barra V Fachinetti D The dark side of centromeres: types, causes and consequences of structural abnormalities implicating centromeric DNA Nat Commun 2018 9 4340 10.1038/s41467-018-06545-y 30337534 PMC6194107 4.
+336. Allshire RC Karpen GH Epigenetic regulation of centromeric chromatin: old dogs, new tricks?
+337. Nat Rev Genet 2008 9 923 37 10.1038/nrg2466 19002142 PMC2586333 5.
+338. Talbert PB Henikoff S Transcribing centromeres: noncoding RNAs and kinetochore assembly Trends Genet 2018 34 587 99 10.1016/j.tig.2018.05.001 29871772 6.
+339. Ferri F Bouzinba-Segard H Velasco G Hubé F Francastel C Noncoding murine centromeric transcripts associate with and potentiate Aurora B kinase Nucleic Acids Res 2009 37 5071 80 10.1093/nar/gkp529 19542185 PMC2731909 7.
+340. Rošić S Köhler F Erhardt S Repetitive centromeric satellite RNA is essential for kinetochore formation and cell division J Cell Biol 2014 207 335 49 10.1083/jcb.201404097 25365994 PMC4226727 8.
+341. Quénet D Dalal Y A long non-coding RNA is required for targeting centromeric protein A to the human centromere eLife 2014 3 e26016 10.7554/eLife.03254 25117489 PMC4145801 9.
+342. McNulty SM Sullivan LL Sullivan BA Human centromeres produce chromosome-specific and array-specific alpha satellite transcripts that are complexed with CENP-A and CENP-C Dev Cell 2017 42 226 40.
+343. 10.1016/j.devcel.2017.07.001 28787590 PMC5568664 10.
+344. Bouzinba-Segard H Guais A Francastel C Accumulation of small murine minor satellite transcripts leads to impaired centromeric architecture and function Proc Natl Acad Sci USA 2006 103 8709 14 10.1073/pnas.0508006103 16731634 PMC1482643 11.
+345. Sanz LA Hartono SR Lim YW Steyaert S Rajpurkar A Ginno PA Prevalent, dynamic, and conserved R-loop structures associate with specific epigenomic signatures in mammals Mol Cell 2016 63 167 78 10.1016/j.molcel.2016.05.032 27373332 PMC4955522 12.
+346. Belotserkovskii BP Tornaletti S D’Souza AD Hanawalt PC R-loop generation during transcription: formation, processing and cellular outcomes DNA Repair 2018 71 69 81 10.1016/j.dnarep.2018.08.009 30190235 PMC6340742 13.
+347. Cerritelli SM Crouch RJ Ribonuclease H: the enzymes in eukaryotes FEBS J 2009 276 1494 505 10.1111/j.1742-4658.2009.06908.x 19228196 PMC2746905 14.
+348. Skourti-Stathaki K Proudfoot NJ Gromak N Human senataxin resolves RNA/DNA hybrids formed at transcriptional pause sites to promote Xrn2-dependent termination Mol Cell 2011 42 794 805 10.1016/j.molcel.2011.04.026 21700224 PMC3145960 15.
+349. Ginno PA Lott PL Christensen HC Korf I Chédin F R-loop formation is a distinctive characteristic of unmethylated human CpG island promoters Mol Cell 2012 45 814 25 10.1016/j.molcel.2012.01.017 22387027 PMC3319272 16.
+350. Ohle C Tesorero R Schermann G Dobrev N Sinning I Fischer T Transient RNA-DNA hybrids are required for efficient double-strand break repair Cell 2016 167 1001 13 10.1016/j.cell.2016.10.001 27881299 17.
+351. Kabeche L Nguyen HD Buisson R Zou L A mitosis-specific and R loop-driven ATR pathway promotes faithful chromosome segregation Science 2018 359 108 14 10.1126/science.aan6490 29170278 PMC5875943 18.
+352. Costantino L Koshland D Genome-wide map of R-loop-induced damage reveals how a subset of R-loops contributes to genomic instability Mol Cell 2018 71 487 97 10.1016/j.molcel.2018.06.037 30078723 PMC6264797 19.
+353. Garcia-Muse T Aguilera A R-loops: from physiological to pathological roles Cell 2019 179 604 18 10.1016/j.cell.2019.08.055 31607512 20.
+354. Reddy K Schmidt MHM Geist JM Thakkar NP Panigrahi GB Wang Y-H Processing of double-R-loops in (CAG)(CTG) and C9orf72 (GGGGCC)(GGCCCC) repeats causes instability Nucleic Acids Res 2014 42 10473 87 10.1093/nar/gku658 25147206 PMC4176329 21.
+355. Savage KI Harkin DP BRCA1, a ‘complex’ protein involved in the maintenance of genomic stability FEBS J 2015 282 630 46 10.1111/febs.13150 25400280 22.
+356. Hatchi E Skourti-Stathaki K Ventz S Pinello L Yen A Kamieniarz-Gdula K BRCA1 recruitment to transcriptional pause sites is required for R-loop-driven DNA damage repair Mol Cell 2015 57 636 47 10.1016/j.molcel.2015.01.011 25699710 PMC4351672 23.
+357. Zhang X Chiang HC Wang Y Zhang C Smith S Zhao X Attenuation of RNA polymerase II pausing mitigates BRCA1-associated R-loop accumulation and tumorigenesis Nat Commun 2017 8 15908 10.1038/ncomms15908 28649985 PMC5490191 24.
+358. Scully R Chen J Plug A Xiao Y Weaver D Feunteun J Association of BRCA1 with Rad51 in mitotic and meiotic cells Cell 1997 88 265 75 10.1016/S0092-8674(00)81847-4 9008167 25.
+359. Pageau GJ Lawrence JB BRCA1 foci in normal S-phase nuclei are linked to interphase centromeres and replication of pericentric heterochromatin J Cell Biol 2006 175 693 701 10.1083/jcb.200602055 17145961 PMC2064668 26.
+360. Di Paolo A Racca C Calsou P Larminat F Loss of BRCA1 impairs centromeric cohesion and triggers chromosomal instability FASEB J 2014 28 5250 61 10.1096/fj.14-250266 25205741 27.
+361. Zhu Q Pao GM Huynh AM Suh H Tonnu N Nederlof PM BRCA1 tumour suppression occurs via heterochromatin-mediated silencing Nature 2011 477 179 84 10.1038/nature10371 21901007 PMC3240576 28.
+362. Gupta R Somyajit K Narita T Maskey E Stanlie A Kremer M DNA repair network analysis reveals shieldin as a key regulator of NHEJ and PARP inhibitor sensitivity Cell 2018 173 972 88 10.1016/j.cell.2018.03.050 29656893 PMC8108093 29.
+363. Tomlinson GE Chen TT Stastny VA Virmani AK Spillman MA Tonk V Characterization of a breast cancer cell line derived from a germ-line BRCA1 mutation carrier Cancer Res 1998 58 3237 42 9699648 30.
+364. Britton S Dernoncourt E Delteil C Froment C Schiltz O Salles B DNA damage triggers SAF-A and RNA biogenesis factors exclusion from chromatin coupled to R-loops removal Nucleic Acids Res 2014 42 9047 62 10.1093/nar/gku601 25030905 PMC4132723 31.
+365. Yasuhara T Kato R Hagiwara Y Shiotani B Yamauchi M Nakada S Human Rad52 promotes XPG-mediated R-loop processing to initiate transcription-associated homologous recombination repair Cell 2018 175 558 70 10.1016/j.cell.2018.08.056 30245011 32.
+366. Nadel J Athanasiadou R Lemetre C Wijetunga NA Ó Broin P Sato H RNA:DNA hybrids in the human genome have distinctive nucleotide characteristics, chromatin composition, and transcriptional relationships Epigenetics Chromatin 2015 8 46 10.1186/s13072-015-0040-6 26579211 PMC4647656 33.
+367. Halász L Karányi Z Boros-Oláh B Kuik-Rózsa T Sipos É Nagy É RNA-DNA hybrid (R-loop) immunoprecipitation mapping: an analytical workflow to evaluate inherent biases Genome Res 2017 27 1063 73 10.1101/gr.219394.116 28341774 PMC5453320 34.
+368. Tan J Duan M Yadav T Phoon L Wang X Zhang JM An R-loop-initiated CSB-RAD52-POLD3 pathway suppresses ROS-induced telomeric DNA breaks Nucleic Acids Res 2020 48 1285 300 10.1093/nar/gkz1114 31777915 PMC7026659 35.
+369. Jaco I Canela A Vera E Blasco MA Centromere mitotic recombination in mammalian cells J Cell Biol 2008 181 885 92 10.1083/jcb.200803042 18541703 PMC2426939 36.
+370. Giunta S Funabiki H Integrity of the human centromere DNA repeats is protected by CENP-A, CENP-C, and CENP-T Proc Natl Acad Sci USA 2017 114 1928 33 10.1073/pnas.1615133114 28167779 PMC5338446 37.
+371. Hu Z Zhang A Storz G Gottesman S Leppla SH An antibody-based microarray assay for small RNA detection Nucleic Acids Res 2006 34 e52 10.1093/nar/gkl142 16614443 PMC1435976 38.
+372. Molina O Vargiu G Abad MA Zhiteneva A Jeyaprakash AA Masumoto H Epigenetic engineering reveals a balance between histone modifications and transcription in kinetochore maintenance Nat Commun 2016 7 13334 10.1038/ncomms13334 27841270 PMC5114538 39.
+373. Hoffmann S Dumont M Barra V Ly P Nechemia-Arbely Y McMahon MA CENP-A is dispensable for mitotic centromere function after initial centromere/kinetochore assembly Cell Rep 2016 17 2394 404 10.1016/j.celrep.2016.10.084 27880912 PMC5134894 40.
+374. Wong LH Brettingham-Moore KH Chan L Quach JM Anderson MA Northrop EL Centromere RNA is a key component for the assembly of nucleoproteins at the nucleolus and centromere Genome Res 2007 17 1146 60 10.1101/gr.6022807 17623812 PMC1933521 41.
+375. Bensaude O Inhibiting eukaryotic transcription: which compounds to choose?
+376. Transcription 2011 2 103 8 10.4161/trns.2.3.16172 21922053 PMC3173647 42.
+377. Skourti-Stathaki K Kamieniarz-Gdula K Proudfoot NJ R-loops induce repressive chromatin marks over mammalian gene terminators Nature 2014 516 436 9 10.1038/nature13787 25296254 PMC4272244 43.
+378. Yu X Chen J DNA damage-induced cell cycle checkpoint control requires CtIP, a phosphorylation-dependent binding partner of BRCA1 C-terminal domains Mol Cell Biol 2004 24 9478 86 10.1128/MCB.24.21.9478-9486.2004 15485915 PMC522253 44.
+379. Chédin F Nascent connections: R-loops and chromatin patterning Trends Genet 2016 32 828 38 10.1016/j.tig.2016.10.002 27793359 PMC5123964 45.
+380. Sordet O Redon CE Guirouilh-Barbat J Smith S Solier S Douarre C Ataxia telangiectasia mutated activation by transcription-and topoisomerase I-induced DNA double-strand breaks EMBO Rep 2009 10 887 93 10.1038/embor.2009.97 19557000 PMC2726680 46.
+381. Ting D Lipson D Paul S Brannigan BW Akhavanfard S Coffman EJ Aberrant overexpression of satellite repeats in pancreatic and other epithelial cancers Science 2011 331 593 6 10.1126/science.1200801 21233348 PMC3701432 47.
+382. Régnier V Vagnarelli P Fukagawa T Zerjal T Burns E Trouche D CENP-A is required for accurate chromosome segregation and sustained kinetochore association of BubR1 Mol Cell Biol 2005 25 3967 81 10.1128/MCB.25.10.3967-3981.2005 15870271 PMC1087704 48.
+383. Giunta S Hervé S White RR Wilhelm T Dumont M Scelfo A CENP-A chromatin prevents replication stress at centromeres to avoid structural aneuploidy Proc Natl Acad Sci USA 2021 118 e2015634118 10.1073/pnas.2015634118 33653953 PMC7958389 49.
+384. Ly P Cleveland DW Rebuilding chromosomes after catastrophe: emerging mechanisms of chromothripsis Trends Cell Biol 2017 27 917 30 10.1016/j.tcb.2017.08.005 28899600 PMC5696049 50.
+385. Sollier J Stork CT Garcia-Rubio ML Paulsen RD Aguilera A Cimprich KA Transcription-coupled nucleotide excision repair factors promote R-loop-induced genome instability Mol Cell 2014 56 777 85 10.1016/j.molcel.2014.10.020 25435140 PMC4272638 51.
+386. Knutsen T Gobu V Knaus R Padilla-Nash H Augustus M Strausberg RL The interactive online SKY/M-FISH &amp; CGH database and the Entrez cancer chromosomes search database: linkage of chromosomal aberrations with the genome sequence Genes Chromosomes Cancer 2005 44 52 64 10.1002/gcc.20224 15934046 PMC1224735 52.
+387. Masumoto H Masukata H Muro Y Nozaki N Okazaki T A human centromere antigen (CENP-B) interacts with a short specific sequence in alphoid DNA, a human centromeric satellite J Cell Biol 1989 109 1963 73 10.1083/jcb.109.5.1963 2808515 PMC2115871 53.
+388. Lok BH Carley AC Tchang B Powell SN RAD52 inactivation is synthetically lethal with deficiencies in BRCA1 and PALB2 in addition to BRCA2 through RAD51-mediated homologous recombination Oncogene 2013 32 3552 8 10.1038/onc.2012.391 22964643 PMC5730454 54.
+389. Bhowmick R Minocherhomji S Hickson ID RAD52 facilitates mitotic DNA synthesis following replication stress Mol Cell 2016 64 1117 26 10.1016/j.molcel.2016.10.037 27984745 55.
+390. Contreras-Galindo R Fischer S Saha AK Lundy JD Cervantes PW Mourad M Rapid molecular assays to study human centromere genomics Genome Res 2017 27 2040 9 10.1101/gr.219709.116 29141960 PMC5741061 56.
+391. Nakama M Kawakami K Tajitani T Urano T Murakami Y DNA-RNA hybrid formation mediates RNAi-directed heterochromatin formation Genes Cells 2012 17 218 33 10.1111/j.1365-2443.2012.01583.x 22280061 57.
+392. Castellano-Pozo M Santos-Pereira JM Rondón AG Barroso S Andújar E Pérez-Alegre M R-loops are linked to histone H3 S10 phosphorylation and chromatin condensation Mol Cell 2013 52 583 90 10.1016/j.molcel.2013.10.006 24211264 58.
+393. D’Alessandro G Whelan DR Howard SM Vitelli V Renaudin X Adamowicz M BRCA2 controls DNA:RNA hybrid level at DSBs by mediating RNase H2 recruitment Nat Commun 2018 9 5376 10.1038/s41467-018-07799-2 30560944 PMC6299093 59.
+394. Krum SA Miranda GA Lin C Lane TF BRCA1 associates with processive RNA polymerase II J Biol Chem 2003 278 52012 20 10.1074/jbc.M308418200 14506230 60.
+395. Li Z Liu B Jin W Wu X Zhou M Liu VZ hDNA2 nuclease/helicase promotes centromeric DNA replication and genome stability EMBO J 2018 37 e96729 29773570 10.15252/embj.201796729 PMC6043852 61.
+396. Niehrs C Luke B Regulatory R-loops as facilitators of gene expression and genome stability Nat Rev Mol Cell Biol 2020 21 167 78 10.1038/s41580-019-0206-3 32005969 PMC7116639 62.
+397. Hédouin S Grillo G Ivkovic I Velasco G Francastel C CENP-A chromatin disassembly in stressed and senescent murine cells Sci Rep 2017 7 42520 10.1038/srep42520 28186195 PMC5301216 63.
+398. Bergmann JH Rodríguez MG Martins NM Kimura H Kelly DA Masumoto H Epigenetic engineering shows H3K4me2 is required for HJURP targeting and CENP-A assembly on a synthetic human kinetochore EMBO J 2011 30 328 40 10.1038/emboj.2010.329 21157429 PMC3025471 64.
+399. Sotiriou SK Kamileri I Lugli N Evangelou K Da-Ré C Huber F Mammalian RAD52 functions in break-induced replication repair of collapsed DNA replication forks Mol Cell 2016 64 1127 34 10.1016/j.molcel.2016.10.038 27984746 PMC5179496 65.
+400. Amon JD Koshland D RNase H enables efficient repair of R-loop induced DNA damage eLife 2016 5 e20533 10.7554/eLife.20533 27938663 PMC5215079 66.
+401. Martinez AC van Wely KHM Centromere fission, not telomere erosion, triggers chromosomal instability in human carcinomas Carcinogenesis 2011 32 796 803 10.1093/carcin/bgr069 21478459 PMC3106440

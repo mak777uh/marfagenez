@@ -1,0 +1,235 @@
+1. Cell Biol 482 jcellbiol 0375356 jcb The Journal of Cell Biology 0021-9525 1540-8140 The Rockefeller University Press PMC2064049 PMC2064049.1 2064049 2064049 17339379 10.1083/jcb.200701065 200701065 1 Research Articles Report Functional genomics identifies a Myb domain–containing protein family required for assembly of CENP-A chromatin Maddox Paul S.
+2. Hyndman Francie Monen Joost Oegema Karen Desai Arshad Ludwig Institute for Cancer Research, Department of Cellular and Molecular Medicine, University of California, San Diego, La Jolla, CA 92093 Correspondence to Arshad Desai: abdesai@ucsd.edu ; or Paul S.
+3. Maddox: pmaddox@ucsd.edu 12 3 2007 176 6 153390 757 763 11 1 2007 7 2 2007 12 09 2007 29 11 2007 16 09 2026 Copyright © 2007, The Rockefeller University Press 2007 https://creativecommons.org/licenses/by-nc-sa/4.0/ This article is distributed under the terms of an Attribution–Noncommercial–Share Alike–No Mirror Sites license for the first six months after the publication date (see http://www.rupress.org/terms ).
+4. After six months it is available under a Creative Commons License (Attribution–Noncommercial–Share Alike 4.0 Unported license, as described at http://creativecommons.org/licenses/by-nc-sa/4.0/ ).
+5. Centromeric chromatin gets loaded 176 6 12 3 2007 735 736 The Journal of Cell Biology PMC2064045 17339381 Propagation of centromeric chromatin requires exit from mitosis 176 6 12 3 2007 795 805 The Journal of Cell Biology PMC2064054 17339380 Nucleosomes containing the centromere-specific histone H3 variant centromere protein A (CENP-A) create the chromatin foundation for kinetochore assembly.
+6. To understand the mechanisms that selectively target CENP-A to centromeres, we took a functional genomics approach in the nematode Caenorhabditis elegans , in which failure to load CENP-A results in a signature kinetochore-null (KNL) phenotype.
+7. We identified a single protein, KNL-2, that is specifically required for CENP-A incorporation into chromatin.
+8. KNL-2 and CENP-A localize to centromeres throughout the cell cycle in an interdependent manner and coordinately direct chromosome condensation, kinetochore assembly, and chromosome segregation.
+9. The isolation of KNL-2–associated chromatin coenriched CENP-A, indicating their close proximity on DNA.
+10. KNL-2 defines a new conserved family of Myb DNA-binding domain–containing proteins.
+11. The human homologue of KNL-2 is also specifically required for CENP-A loading and kinetochore assembly but is only transiently present at centromeres after mitotic exit.
+12. These results implicate a new protein class in the assembly of centromeric chromatin and suggest that holocentric and monocentric chromosomes share a common mechanism for CENP-A loading.
+13. pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC-SA Abbreviations used in this paper: CENP-A, centromere protein A; DIC, differential interference contrast; dsRNA, double-stranded RNA; KNL, kinetochore null.
+14. Introduction Centromeric chromatin, in which centromere protein A (CENP-A) replaces histone H3, is organized during mitosis to form a surface for kinetochore assembly ( Palmer et al., 1991 ; Sullivan et al., 2001 ; Cleveland et al., 2003 ).
+15. Studies of neocentromeres, which spontaneously form at low frequency on acentric chromosome fragments, have suggested that CENP-A nucleosomes rather than specific DNA sequences define centromere activity ( Choo, 2000 ).
+16. The mechanisms that load CENP-A nucleosomes onto chromatin and maintain their restricted distribution are topics of active investigation ( Henikoff and Dalal, 2005 ).
+17. Work in budding and fission yeasts has identified proteins that contribute to CENP-A localization ( Takahashi et al., 2000 ; Mellone and Allshire, 2003 ; Hayashi et al., 2004 ), including the general chromatin-remodeling complex CAF-1.
+18. However, because CAF-1 inhibition destabilizes CENP-A protein levels, it is unclear whether CAF-1 has a direct role in CENP-A loading ( Hayashi et al., 2004 ).
+19. To identify proteins that are required to localize CENP-A, we took an unbiased functional genomic approach in the nematode Caenorhabditis elegans.
+20. elegans has holocentric chromosomes in which kinetochores form along the entire length of each sister chromatid instead of being confined to a localized chromosomal region.
+21. Fundamental similarities in the mitotic kinetochores of holocentric and monocentric chromosomes are indicated by both high resolution ultrastructural studies and conservation of the constituent proteins, from CENP-A on the DNA to components of the spindle microtubule interface (for review see Maddox et al., 2004 ).
+22. In both types of chromosome architectures, CENP-A is restricted to a subset of chromatin organized on opposing faces of sister chromatids to geometrically constrain kinetochore assembly and ensure correct attachment to the spindle ( Buchwitz et al., 1999 ; Oegema et al., 2001 ).
+23. These similarities suggest that the mechanism of CENP-A loading is likely to be conserved between holocentric chromosomes of C.
+24. elegans and monocentric chromosomes of vertebrates.
+25. In this study, we provide evidence for this assertion by identifying and characterizing a protein family with a Myb-like DNA-binding domain that is specifically required for CENP-A loading in both nematodes and mammalian cells.
+26. Identification of this protein class provides a starting point for understanding the mechanism of this critical step in genome inheritance.
+27. elegans , RNAi-mediated protein depletion is highly penetrant and largely independent of intrinsic protein turnover, making it possible to generate oocytes that are &gt;95% depleted of a target protein ( Oegema and Hyman, 2006 ).
+28. Fertilization of depleted oocytes triggers the first embryonic mitosis, which is highly stereotypical and, therefore, amenable to quantitative live imaging assays (Video 1, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+29. In CeCENP-A–depleted embryos, kinetochores fail to form, resulting in a distinctive kinetochore-null (KNL) phenotype characterized by clustering of chromosomes from each pronucleus, premature spindle pole separation, defective chromosome alignment, and failure of chromosome segregation ( Fig.
+30. KNL-2 is a novel Myb domain protein whose depletion results in a CeCENP-A loss of function phenotype.
+31. (A) Images of control, CeCENP-A, and KNL-2–depleted embryos expressing GFP-histone H2b (arrow) to mark chromosomes and GFP–γ-tubulin (arrowheads) to mark the spindle poles.
+32. Time is given in seconds relative to nuclear envelope breakdown (NEBD).
+33. (B) Spindle pole separation kinetics in control, CeCENP-A depletion, and KNL-2 depletion.
+34. Error bars represent the SEM with a confidence interval of 0.95.
+35. The divergent Myb domain (amino acids 624–677) is shown on the bottom for C.
+36. The predicted helical secondary structure is shown under the sequences, and the conserved tryptophan (W) residues are boxed in red.
+37. (D) KNL-2 and CeCENP-A colocalize at kinetochores during mitosis.
+38. (F) KNL-2 localizes to kinetochores in later embryonic divisions.
+39. A multicellular embryo in which DNA (red) and KNL-2 (green) are labeled is shown.
+40. elegans proteins whose depletion results in a KNL phenotype, we used a fluorescence microscopy–based assay to rescreen a collection of ∼250 genes implicated in chromosome segregation by a previous comprehensive genome-wide screen.
+41. In the initial screen that targeted 98% of the ∼19,000 predicted C.
+42. elegans genes ( Sonnichsen et al., 2005 ), embryos individually depleted of each of the ∼1,700 gene products required for embryonic viability were filmed by differential interference contrast (DIC) microscopy.
+43. Cluster analysis of the DIC video data revealed a set of ∼250 genes that are generally required for chromosome segregation ( Sonnichsen et al., 2005 ).
+44. Because the KNL phenotype is not discernable by DIC, we used high resolution fluorescence time-lapse imaging to analyze living embryos coexpressing GFP-histone H2b and either GFP–γ-tubulin or GFP–α-tubulin that were depleted of each of these 250 gene products (unpublished data).
+45. This approach, which is expected to uncover all nonredundant gene products whose inhibition results in a KNL phenotype, identified five proteins: CeCENP-A, CeCENP-C, KNL-1, KNL-2, and KNL-3.
+46. Three of these, CeCENP-C, KNL-1, and KNL-3, function downstream of CeCENP-A because they require CeCENP-A to localize to kinetochores, and their depletion does not prevent CeCENP-A targeting ( Oegema et al., 2001 ; Desai et al., 2003 ; Cheeseman et al., 2004 ).
+47. The remaining KNL protein, KNL-2 (K06A5.4), specifically targets CeCENP-A to chromatin (see Fig.
+48. 2 ) and represents the only such protein identified by this comprehensive strategy.
+49. The depletion of KNL-2 resulted in a defect in mitotic chromosome segregation that was essentially identical to that of CeCENP-A–depleted embryos ( Fig.
+50. 1 A and Video 3, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+51. Premature separation of spindle poles, indicating the absence of kinetochore-microtubule attachments, was quantitatively similar for the two depletions ( Fig.
+52. In contrast to CeCENP-A depletions (Video 2; Monen et al., 2005 ), KNL-2 depletion also resulted in a meiotic chromosome segregation defect that is evident from the aberrant nature of the oocyte pronucleus (on the embryo anterior/left side in Video 3).
+53. The meiotic role of KNL-2 in the segregation of holocentric C.
+54. elegans chromosomes is not discussed further here and will be the subject of a separate study.
+55. KNL-2 is an ∼103-kD basic protein with a short coiled-coil stretch and a bipartite nuclear localization sequence.
+56. Sequence analysis revealed the presence of a divergent version of a DNA-binding domain at its C terminus, which was first defined in the protooncogene Myb ( Fig.
+57. Myb domains as well as the related SANT domains are present in a large number of proteins implicated in chromatin dynamics, including transcription factors and subunits of chromatin-remodeling enzymes that interact with histones ( Aasland et al., 1996 ; Lipsick, 1996 ; Mo et al., 2005 ).
+58. Homologues of KNL-2 were present in nematodes closely related to C.
+59. elegans , but a clear link to Myb domain proteins in other organisms was not evident in initial bioinformatic analysis (see Fig.
+60. To determine the subcellular localization of KNL-2, we generated an affinity-purified antibody and a stable C.
+61. elegans strain expressing a GFP fusion with KNL-2 (Video 4, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+62. Both tools revealed that KNL-2 localizes to the centromere/kinetochore region throughout mitosis ( Fig.
+63. The specificity of antibody localization was established using RNAi-mediated protein depletion ( Fig.
+64. Because our screening strategy focused on the first embryonic division, it was possible that the function of KNL-2 was limited to the specialized changes in genome architecture that immediately follow fertilization.
+65. However, KNL-2 was observed at kinetochores throughout embryogenesis ( Fig.
+66. 1 F ), and an RNAi-based strategy in which KNL-2 is not inhibited until after early embryogenesis ( Maddox et al., 2005 ) indicated a continuous requirement for KNL-2 during development (Fig.
+67. KNL-2 is required for CeCENP-A but not histone H3 targeting to chromatin.
+68. (A) CeCENP-A and KNL-2 localization in wild-type, KNL-2–depleted, or CENP-A– depleted embryos.
+69. (B) KNL-2 depletion does not prevent histone H3 localization.
+70. Note that GFP-histone H2b levels on chromatin were also unaffected ( Fig.
+71. (C) Quantitation of CeCENP-A and histone H3 localization.
+72. For CeCENP-A analysis, KNL-2 was depleted in embryos expressing GFP-histone H2b, and the fluorescence intensity ratio of CeCENP-A to GFP-histone H2b was calculated in deconvolved images of fixed embryos.
+73. For histone H3, the signal on chromatin was directly quantified.
+74. Error bars represent the SEM with a confidence interval of 0.95.
+75. (D) KNL-2 depletion does not affect CeCENP-A protein levels.
+76. The depletion of KNL-2 prevented the localization of CeCENP-A to chromatin ( n = 29 first-division embryos; Fig.
+77. 2, A and C ) but did not affect the stability of CeCENP-A protein ( Fig.
+78. The chromosomal targeting of KNL-2, in turn, required CeCENP-A ( Fig.
+79. 2 A ), indicating that these two proteins are interdependent for their localization.
+80. In contrast to its effect on CeCENP-A localization, the depletion of KNL-2 did not affect the chromosomal targeting of histone H3 ( Fig.
+81. 1 A ), indicating that KNL-2 is specifically required for loading CeCENP-A.
+82. The interdependence of KNL-2 and CeCENP-A localization was further confirmed using the live imaging of embryos expressing GFP–KNL-2 or GFP–CeCENP-A (Videos 4–7, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+83. Reciprocal depletion and localization experiments place CeCENP-A at the top of the kinetochore assembly hierarchy ( Oegema et al., 2001 ; Desai et al., 2003 ; Cheeseman et al., 2004 ).
+84. The interdependence of KNL-2 and CeCENP-A for chromosomal targeting ( Fig.
+85. 2 A ) predicted that KNL-2, like CeCENP-A, should be upstream of other kinetochore components.
+86. To test this prediction, we examined the recruitment of three widely conserved proteins from distinct positions within the substructure of the mitotic kinetochore: CeCENP-C (inner), KNL-1 (medial), and BUB-1 (outer).
+87. As expected, all three proteins failed to localize to chromosomes in KNL-2–depleted embryos ( Fig.
+88. In reciprocal depletions, GFP–KNL-2 was present on chromosomes in embryos depleted of CeCENP-C, KNL-1, or BUB-1 ( Fig.
+89. 3 B and Videos 8 and 9, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ), placing KNL-2 with CeCENP-A at the top of the kinetochore assembly hierarchy ( Fig.
+90. KNL-2 and CeCENP-A make functionally equivalent contributions to kinetochore assembly and chromosome condensation and are physically proximal on chromatin.
+91. (A) Like CeCENP-A, KNL-2 is required for the localization of CeCENP-C, KNL-1, and BUB-1 to kinetochores.
+92. (B) Depletion of CeCENP-C, KNL-1, or BUB-1 does not prevent GFP–KNL-2 localization to chromatin.
+93. (C) CeCENP-A–and KNL-2–depleted embryos exhibit a similar chromosome condensation defect.
+94. Representative images of the sperm pronucleus at −370 and −210 s before nuclear envelope breakdown (for quantitation see Fig.
+95. S2, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+96. (D) KNL-2 and CeCENP-A are physically proximal on chromatin.
+97. elegans embryos expressing GFP–KNL-2 were sonicated to generate chromatin fragments of ∼500–1,500 bp.
+98. The sonicated chromatin was used as the input for anti-GST (control) and anti-GFP immunoprecipitations.
+99. Dilutions of the input chromatin and immunoprecipitates were blotted for KNL-2, CeCENP-A, and histone H3.
+100. Chromatin fragments enriched for KNL-2 were coenriched for CeCENP-A but not for histone H3 (Fig.
+101. (E) CeCENP-A and KNL-2 coordinately direct kinetochore assembly and chromosome condensation.
+102. CENP-A containing nucleosomes play an important structural role in the condensation of mitotic C.
+103. elegans chromosomes that is independent of their role in directing kinetochore assembly ( Maddox et al., 2006 ).
+104. To determine whether KNL-2 is also required for chromosome condensation during mitotic entry, we used a recently developed quantitative assay to compare condensation after the depletion of CeCENP-A, KNL-2, or CeCENP-C.
+105. The depletion of KNL-2 resulted in a severe condensation defect that was essentially identical to that observed after the depletion of CeCENP-A and distinct from the more subtle effects of CeCENP-C depletion ( Fig.
+106. S2, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+107. Condensation analysis is performed solely on chromatin in the sperm pronucleus, which is formed before introduction of the inhibitory double-stranded RNA (dsRNA) and is consequently free of complications arising from meiotic defects ( Maddox et al., 2006 ).
+108. This result further confirms that KNL-2 is specifically required for the assembly of CENP-A chromatin.
+109. The aforementioned results suggest that KNL-2 physically associates with CeCENP-A nucleosomes to facilitate their loading and function.
+110. To test this idea, we isolated embryonic interphase nuclei from a strain expressing GFP–KNL-2, sonicated the chromatin to 500–1,500-bp fragments, and immunoprecipitated the KNL-2 fusion protein with an anti-GFP antibody ( Fig.
+111. Analysis of the immunoprecipitates revealed that CeCENP-A but not histone H3 was coenriched with KNL-2 by this procedure ( Fig.
+112. Complementing this biochemical approach, high resolution imaging revealed the partial colocalization of KNL-2 with dispersed CeCENP-A foci in interphase nuclei (Fig.
+113. S3, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+114. CeCENP-A and KNL-2 are the only centromere/kinetochore proteins identified in C.
+115. elegans to date that are present in nuclei throughout the cell cycle.
+116. Cumulatively, these results indicate that KNL-2 and CeCENP-A are in close physical proximity on chromatin (and may associate directly), where they coordinately maintain centromere structure, initiate kinetochore assembly, and direct chromosome segregation.
+117. Our initial efforts to identify KNL-2 homologues outside of nematodes were unsuccessful because the three nematodes with sequenced genomes are closely related rhabditids.
+118. Searches of the recently sequenced genome of the parasitic filarial nematode Brugia malayi ( http://www.tigr.org/tdb/e2k1/bma1/ ) revealed a more distant nematode KNL-2 homologue ( Fig.
+119. By aligning the Myb domain sequence from the filarial KNL-2 with the analogous region of the three rhabditid proteins, we generated a profile that allowed us to identify a KNL-2–related subfamily of the Myb/SANT domain–containing protein superfamily with members in all sequenced vertebrates ( Fig.
+120. The human homologue of KNL-2 was independently discovered in a recent study based on its physical association with Mis18 ( Fujita et al., 2007 ).
+121. Mis18 was first found in fission yeast, and both fungal Mis18 and its human homologue are implicated in CENP-A loading ( Hayashi et al., 2004 ; Fujita et al., 2007 ).
+122. No homologue of Mis18 is evident in nematodes, and no KNL-2 homologue is recognizable in fungi.
+123. KNL-2 is the founding member of a widely conserved protein family required for CENP-A loading in both invertebrates and vertebrates.
+124. malayi KNL-2 homologue, which was aligned with two of the rhabditid KNL-2 Myb domains, was used to identify a putative human KNL2 homologue (c14orf106).
+125. (B) Tree of a small subset of the Myb/SANT domain protein superfamily aligned using Myb/SANT domain sequences.
+126. SANT domain proteins (red) are implicated in chromatin remodeling activities.
+127. The founding canonical Myb protooncogene (A–C refer to three isoforms in humans; gold) is a transcription factor that directly binds specific DNA sequences.
+128. A new subfamily (blue) is defined by the KNL-2 Myb domain and includes, in addition to the nematode members, a clear homologue in every sequenced vertebrate.
+129. KNL-2 homologues were not evident by sequence in fungi or Drosophila .
+130. for the putative vertebrate KNL2s are as follows: Hs, human c14orf106 ; Mm, mouse C79407 ; Gg, chicken XP_421481 ; and Xt, frog AL873597.2 .
+131. The chosen field includes cells in different mitotic stages and highlights the striking increase in centromere staining in the late anaphase/telophase stage of the cell cycle.
+132. (D–F) HsKNL2 depletion dramatically reduces CENP-A localization at centromeres and equivalently reduces targeting of medial (hDsn1) and outer (Hec1) kinetochore proteins.
+133. Anticentromere antibody staining was used to identify centromere regions in all cases but is not shown for brevity.
+134. The total number of kinetochores (kts) and cells in which fluorescence intensities were measured is indicated for each condition.
+135. As expected from the kinetochore assembly defect, chromosome segregation is severely perturbed in HsKNL2-depleted cells (Fig.
+136. S4 and Video 10, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+137. (G) HsKNL2 depletion does not affect phosphohistone (S10) H3 staining.
+138. To determine whether the human homologue of KNL-2 (which we refer to as HsKNL2) is required for CENP-A loading, we characterized its localization using an affinity-purified antibody generated against amino acids 661–899 and performed siRNA-mediated depletion.
+139. HsKNL2 localizes to the centromere region of chromosomes prominently between late anaphase/telophase and early G1 phase ( Fig.
+140. 1 C ), which coincides with the time of CENP-A loading in HeLa cells (see Jansen et al.
+141. The reason for the difference in the localization timing of KNL2 between nematode embryos and mammalian cells in culture is currently unclear.
+142. Most importantly, the depletion of HsKNL2 reduced centromeric levels of CENP-A as well as levels of the core kinetochore components hDsn1 (a subunit of the human Mis12 complex; Kline et al., 2006 ) and Hec1 (the Ndc80-like subunit of the Ndc80 complex; Fig.
+143. In contrast, phosphohistone H3 (S10) staining was unaffected ( Fig.
+144. HsKNL2 depletion did not affect CENP-A protein levels (not depicted), which is in agreement with the findings in C.
+145. HsKNL2-depleted cells exhibited severe chromosome segregation defects, which is consistent with their dramatic kinetochore assembly defect (Fig.
+146. S4 and Video 10, available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 ).
+147. These results establish that involvement of the KNL2 protein family in CENP-A chromatin assembly is conserved between the holocentric chromosomes of nematodes and the monocentric chromosomes of vertebrates.
+148. In summary, by using a functional genomic approach in C.
+149. elegans based on the signature CENP-A loss of the function phenotype during the first embryonic division, we identified a conserved Myb domain–containing protein family that is critical for CENP-A loading.
+150. The depletion of KNL-2 results in all of the defects expected for a CENP-A–loading factor, and, after extensive functional genomics analysis, KNL-2 is the only protein identified to date in C.
+151. The fact that KNL2 contains a Myb domain raises the exciting possibility that recognition of short, specific DNA sequences may play a role in CENP-A deposition.
+152. Although studies of neocentromeres have suggested that centromere identity is not strictly defined by DNA sequence ( Choo, 2000 ; Cleveland et al., 2003 ), it remains possible that short sequence stretches bias centromeric chromatin assembly.
+153. Further investigation of how the Myb domain of the KNL2 protein family contributes to CENP-A loading will help elucidate the mechanism by which this widely conserved protein class directs centromeric chromatin formation.
+154. Materials and methods RNAi and antibody production RNAi was performed by injection of dsRNA against the target gene as described previously ( Desai et al., 2003 ).
+155. Embryos were analyzed from injected adults that were kept for 48 h at 20°C after injection.
+156. For KNL-2, oligonucleotides AATTAACCCTCACTAAAGGTCGACTTGGTCGGACAGATT and TAATACGACTCACTATAGGTGCGATATGTGGCGTTATGT were used to create an ∼1,000-bp dsRNA by standard methods; all other dsRNAs were previously described ( Desai et al., 2003 ).
+157. siRNA treatment was performed as described previously ( Kline et al., 2006 ) using a cocktail of oligonucleotides purchased from Dharmacon.
+158. Polyclonal antibodies were generated to amino acids 2–153 of KNL-2 and amino acids 661–899 of HsKNL2 fused to GST and were affinity purified.
+159. Immunofluorescence was performed as described previously using directly labeled polyclonal antibodies ( Oegema et al., 2001 ).
+160. All immunofluorescence images were acquired using a DeltaVision-modified inverted microscope (IX70; Olympus) and Softworx software (Applied Precision) and were deconvolved.
+161. Quantification of immunofluorescence was performed in MetaMorph software (Molecular Devices) on images acquired using fixed exposure conditions.
+162. elegans culture HeLa cells were cultured in DME as previously described ( Kline et al., 2006 ).
+163. elegans was grown using standard conditions ( Oegema et al., 2001 ).
+164. Live imaging and GFP fusions All live images were acquired via a spinning disk confocal microscope (CSU10; McBain Instruments) mounted on an inverted microscope (TE2000e; Nikon).
+165. Strain TH32 coexpressing GFP-histone H2b and GFP–γ-tubulin was imaged using a 60× 1.4 NA plan Apo objective with 1.5× auxiliary magnification and a cooled CCD camera (Orca ER; Hamamatsu) binning 2 × 2.
+166. Live imaging of HeLa cells was performed using similar imaging conditions at 37°C.
+167. Strain OD31 expressing GFP–KNL-2 was imaged in the same manner without the 1.5× auxiliary magnification.
+168. To construct strain OD31, oligonucleotides CGCTTCCACTAGTGGTGATACGGAAATTGTTCCTC and CGCTTCCACTAGTTTAGTAGATGGATGTGTCTTCTTCA were used to PCR KNL-2 from cDNA (provided by Y.
+169. Kohara, National Institute of Genetics, Shizuoka, Japan), and the resulting fragment was digested with SpeI and cloned into pIC26 to create pPM3.
+170. The HCP-3–GFP strain OD101 expressed HCP-3 with an internal GFP fused between the N-terminal tail and the histone core of HCP-3.
+171. The DNA construct for HCP-3–GFP bombardment was made by digesting a GFP PCR product (forward oligonucleotide GCGCGGAGCTCCATGAGTAAAGGAGAAGAACTTTTCAC and reverse oligonucleotide CGCGCGAGCTCGCTTTGTATAGTTCATCCATGCCAT) with Sac-I and inserting at a Sac-I restriction site within the HCP-3 coding region at residue 173.
+172. The HCP-3–GFP construct was then inserted at the Bam-HI site of pAZ132 and biolistically transformed into C.
+173. The YFP–CENP-A clonal cell line was a gift from D.
+174. Foltz (Ludwig Institute for Cancer Research, San Diego, CA; Foltz et al., 2006 ).
+175. Biochemistry Nuclei were isolated from adult OD31 C.
+176. In brief, synchronous liquid cultures of OD31 were grown until 5–10 embryos were present per adult.
+177. Embryos were isolated by bleaching, and blastomeres were dissociated by treatment with chitinase (0.5-μg/ml final concentration; 30 min at RT; Sigma-Aldrich).
+178. Nuclei were isolated from blastomeres by dounce homogenization in a low ionic strength buffer (0.35 M sucrose, 15 mM Hepes-KOH, pH 7.6, 0.5 mM EGTA, 5 mM MgCl 2 , 10 mM KCl, 0.1 mM EDTA, and protease inhibitor cocktail) with digitonin (0.125% final concentration; Sigma-Aldrich).
+179. Nuclei were washed in lysis buffer (50 mM Hepes, pH 7.4, 5 mM EGTA, 1 mM MgCl 2 , 300 mM KCl, 10% glycerol, 0.1% Triton X-100, 0.05% NP-40, and protease inhibitors) and sonicated to create chromatin fragments.
+180. The sonicated mixture was clarified, and the supernatant was used for immunoprecipitations as described previously ( Cheeseman et al., 2004 ).
+181. Western blots were performed using standard methods.
+182. Condensation assay Quantification of mitotic chromosome condensation was performed as described previously ( Maddox et al., 2006 ) using strain TH32 and the imaging conditions described in the Live imaging and GFP fusions section.
+183. S1 shows that KNL-2 function is not restricted to the first embryonic division of C.
+184. S2 shows that KNL-2 makes an equivalent contribution to CeCENP-A in condensation and partially colocalizes with CeCENP-A in interphase nuclei of C.
+185. S3 shows that HsKNL2 is required for chromosome segregation in human cells.
+186. Video 1 shows chromosome segregation in a control C.
+187. elegans embryo coexpressing GFP-histone H2b and GFP–γ-tubulin.
+188. Videos 2 and 3 show chromosome segregation in CeCENP-A– (Video 2) and KNL-2–depleted (Video 3) C.
+189. elegans embryos coexpressing GFP-histone H2b and GFP–γ-tubulin.
+190. elegans embryo, and Video 5 shows GFP–KNL-2 in a CeCENP-A–depleted C.
+191. elegans embryo, and Video 7 shows GFP–CeCENP-A in a KNL-2–depleted C.
+192. Videos 8 and 9 show GFP–KNL-2 in CeCENP-C– (Video 8) and KNL-1–depleted (Video 9) C.
+193. Video 10 shows DIC and YFP–CENP-A time lapse of control (top) and HsKNL2-depleted (bottom) mitotic HeLa cells.
+194. Online supplemental material is available at http://www.jcb.org/cgi/content/full/jcb.200701065/DC1 .
+195. We thank Tony Hyman for sharing the functional genomics screen data and for his support, Yuji Kohara for cDNAs, Iain Cheeseman and Amy Shaub Maddox for critical reading, Dan Foltz for the YFP–CENP-A cell line, Lars Jansen and Don Cleveland for sharing results before publication, and members of the Oegema and Desai laboratories for helpful discussions.
+196. Maddox is the Fayez Sarofim Fellow of the Damon Runyon Cancer Research Foundation (DRCRF; grant DRG-1808-04), K.
+197. Oegema is a Pew Scholar in the Biomedical Sciences, and A.
+198. Desai is the Connie and Bob Lurie Scholar of the DRCRF (grant DRS 38-04).
+199. This work was supported by a grant from the National Institutes of Health to A.
+200. Desai (R01-GM074215) and by salary support from the Ludwig Institute for Cancer Research to K.
+201. The SANT domain: a putative DNA-binding domain in the SWI-SNF and ADA complexes, the transcriptional co-repressor N-CoR and TFIIIB.
+202. A conserved protein network controls assembly of the outer kinetochore and its ability to sustain tension.
+203. 10754560 10.1016/s0962-8924(00)01739-6 Cleveland, D.W., Y.
+204. Centromeres and kinetochores: from epigenetics to mitotic checkpoint signaling.
+205. 12600307 10.1016/s0092-8674(03)00115-6 DeLuca, J.G., Y.
+206. Hec1 and nuf2 are core components of the kinetochore outer plate essential for organizing microtubule attachment sites.
+207. 15548592 10.1091/mbc.E04-09-0852 PMC545888 Desai, A., S.
+208. 2003 KNL-1 directs assembly of the microtubule-binding interface of the kinetochore in C.
+209. 14522947 10.1101/gad.1126303 PMC218079 Foltz, D.R., L.E.
+210. The human CENP-A centromeric nucleosome-associated complex.
+211. Priming of centromere for CENP-A recruitment by human hMis18alpha, hMis18beta, and M18BP1.
+212. 17199038 10.1016/j.devcel.2006.11.002 Hayashi, T., Y.
+213. Mis16 and Mis18 are required for CENP-A loading and histone deacetylation at centromeres.
+214. 15369671 10.1016/j.cell.2004.09.002 Henikoff, S., and Y.
+215. 15797200 10.1016/j.gde.2005.01.004 Jansen, L.E.T., B.E.
+216. Propagation of centromeric chromatin requires exit from mitosis.
+217. 17339380 10.1083/jcb.200701066 PMC2064054 Kline, S.L., I.M.
+218. The human Mis12 complex is required for kinetochore assembly and proper chromosome segregation.
+219. 16585270 10.1083/jcb.200509158 PMC2063780 Lipsick, J.S.
+220. “Holo”er than thou: chromosome segregation and kinetochore function in C.
+221. 15289669 10.1023/B:CHRO.0000036588.42225.2f Maddox, A.S., B.
+222. Molecular analysis of mitotic chromosome condensation using a quantitative time- resolved fluorescence microscopy assay.
+223. 17005720 10.1073/pnas.0606993103 PMC1622782 Mellone, B.G., and R.C.
+224. Stretching it: putting the CEN(P-A) in centromere.
+225. Histone H3 tail positioning and acetylation by the c-Myb but not the v-Myb DNA-binding SANT domain.
+226. 16195416 10.1101/gad.355405 PMC1257399 Monen, J., P.S.
+227. Differential role of CENP-A in the segregation of holocentric C.
+228. Doi: 10.1895/wormbook.1.72.1 http://www.wormbook.org .
+229. Functional analysis of kinetochore assembly in Caenorhabditis elegans.
+230. 11402065 10.1083/jcb.153.6.1209 PMC2192036 Palmer, D.K., K.
+231. Purification of the centromere-specific protein CENP-A and demonstration that it is a distinctive histone.
+232. 2023923 10.1073/pnas.88.9.3734 PMC51527 Sonnichsen, B., L.B.
+233. Full- genome RNAi profiling of early embryogenesis in Caenorhabditis elegans.
+234. Determining centromere identity: cyclical stories and forking paths.
+235. Requirement of Mis6 centromere connector for localizing a CENP-A-like protein in fission yeast.

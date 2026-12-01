@@ -803,3 +803,18 @@ energy_after = min(energy_before - move_cost + taken, capacity)
 индекса занимает **~30 с** без обращения к сети; до этого каждая пересборка качала веса
 заново — от 2 до 30 минут, что делало правило «пересобери индекс после `kg build`»
 невыполнимым.
+
+## 12. Инструменты гейта названы здесь
+
+Каждая проверка, которую зовёт run.sh, обязана быть названа в этом разделе: иначе гейт и протокол расходятся и `checks/protocol_checks.py` краснеет.
+
+| проверка | что ловит | секция run.sh |
+|---|---|---|
+| `checks/sorry_code.py` | sorry/admit только в КОДЕ Lean, не в комментариях | sorrycode |
+| `checks/finding_lint.py` | запрещённые формулировки FINDING (подмена контраста) | findinglint |
+| `checks/statement_lint.py` | подпись теоремы: <= вместо <, число гипотез, кванторы | statementlint |
+| `checks/audit_append_only.py` | AGENT_LOG.md нельзя переписать задним числом | auditappend |
+| `checks/units_typed.py` | размерность формулы по экспонентам M-L-T-N (не ручной аудит) | units |
+| `checks/map_coverage_fresh.py` | coverage.json не отстал от atoms.jsonl | mapdrift |
+
+Порядок добавления: файл в checks/, строка в docs/TOOLS-REGISTRY.md, строка ЗДЕСЬ, секция в run.sh. Инструмент без строки в реестре считается несуществующим — как инструмент без вызова (P-009).
