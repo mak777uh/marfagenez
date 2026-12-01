@@ -31,7 +31,7 @@
 **Базовая линия тестов** (запомни её):
 ```bash
 cd ~/marfagenez
-python3 -m unittest discover -s lab/tests -t .     # Ran 124 tests, OK (skipped=1)
+python3 -m unittest discover -s lab/tests -t .     # unittest OK: 124 cases (skipped=1)
 ```
 Больше падений — сломал ты. Меньше — возможно, починил что-то ценное, скажи main.
 
@@ -104,7 +104,7 @@ git checkout master && git branch -D coder/<taskid>
 ## 6. Проверки: что гонять
 
 ```bash
-python3 -m unittest discover -s lab/tests -t .     # 124 теста, базовая линия
+python3 -m unittest discover -s lab/tests -t .     # 124 unittest OK — базовая линия
 python3 -m compileall -q tools/ checks/ lab/       # синтаксис Python
 bash -n <скрипт>                                   # синтаксис bash
 cd laws && lake env lean <файл>.lean               # один Lean-файл
@@ -132,7 +132,7 @@ git push -u origin coder/<taskid>
 **7.2 Отчёт main — 5 пунктов, по-русски, с числами:**
 ```
 1. Сделано:      <что, файлы, строки>
-2. Проверено:    <команда> -> <результат: Ran 124 tests, OK / rc=N>
+2. Проверено:    <команда> -> <результат: 124 unittest OK / rc=N>
 3. Не проверено: <честно>
 4. Риски:        <что может сломаться>
 5. От main:      <merge ветки / решение / ничего>
@@ -168,7 +168,7 @@ git push -u origin coder/<taskid>
 
 В `C:\111\wsl-bridge\watcher.sh` функция `run_one` при существующем out-файле делает молчаливый
 `rm -f` и не пишет в лог. Дедуп по имени out-файла, нумерация — вручную. Итог на 01.12:
-**719 групп коллизий, 1580 файлов**, максимумы fast `1465` / long `1462` (а документация считала
+**719 групп коллизий, 1580 out-файлов**, максимумы fast `1465` / long `1462` (а документация считала
 1297/999). Коллизии = молчаливая потеря команд.
 
 **Сдать:**
