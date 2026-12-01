@@ -2669,3 +2669,43 @@
 {"from": "GAP16-47-0008", "to": "GAP16-36-0001", "type": "supports", "note": "neuroimmune crosstalk links adaptive immunity, host-microbiome signaling, microglial pruning and astro-microglia coordination"}
 {"from": "GAP16-47-0008", "to": "GAP16-47-0003", "type": "supports", "note": "neuroimmune crosstalk links adaptive immunity, host-microbiome signaling, microglial pruning and astro-microglia coordination"}
 {"from": "GAP16-47-0008", "to": "GAP16-47-0005", "type": "supports", "note": "neuroimmune crosstalk links adaptive immunity, host-microbiome signaling, microglial pruning and astro-microglia coordination"}
+{"from": "GAP16-48-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "area-restricted search links seal experience-based foraging, patch-leaving rules, ant idiothetic search and sensory detection"}
+{"from": "GAP16-48-0001", "to": "GAP16-48-0002", "type": "supports", "note": "area-restricted search links seal experience-based foraging, patch-leaving rules, ant idiothetic search and sensory detection"}
+{"from": "GAP16-48-0001", "to": "GAP16-48-0005", "type": "supports", "note": "area-restricted search links seal experience-based foraging, patch-leaving rules, ant idiothetic search and sensory detection"}
+{"from": "GAP16-48-0001", "to": "GAP16-48-0006", "type": "supports", "note": "area-restricted search links seal experience-based foraging, patch-leaving rules, ant idiothetic search and sensory detection"}
+{"from": "GAP16-48-0001", "to": "GAP16-28-0001", "type": "supports", "note": "area-restricted search links seal experience-based foraging, patch-leaving rules, ant idiothetic search and sensory detection"}
+{"from": "GAP16-48-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "dive-to-dive win-stay/lose-shift links ARS, diving MVT, human-gerbil patch-leaving and spatial cognition"}
+{"from": "GAP16-48-0002", "to": "GAP16-48-0001", "type": "supports", "note": "dive-to-dive win-stay/lose-shift links ARS, diving MVT, human-gerbil patch-leaving and spatial cognition"}
+{"from": "GAP16-48-0002", "to": "GAP16-48-0003", "type": "supports", "note": "dive-to-dive win-stay/lose-shift links ARS, diving MVT, human-gerbil patch-leaving and spatial cognition"}
+{"from": "GAP16-48-0002", "to": "GAP16-48-0005", "type": "supports", "note": "dive-to-dive win-stay/lose-shift links ARS, diving MVT, human-gerbil patch-leaving and spatial cognition"}
+{"from": "GAP16-48-0002", "to": "GAP16-43-0001", "type": "supports", "note": "dive-to-dive win-stay/lose-shift links ARS, diving MVT, human-gerbil patch-leaving and spatial cognition"}
+{"from": "GAP16-48-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "modified marginal rate links ARS, patch-leaving, MDP reward-rate maximization and nutrient/energy constraints"}
+{"from": "GAP16-48-0003", "to": "GAP16-48-0001", "type": "supports", "note": "modified marginal rate links ARS, patch-leaving, MDP reward-rate maximization and nutrient/energy constraints"}
+{"from": "GAP16-48-0003", "to": "GAP16-48-0005", "type": "supports", "note": "modified marginal rate links ARS, patch-leaving, MDP reward-rate maximization and nutrient/energy constraints"}
+{"from": "GAP16-48-0003", "to": "GAP16-48-0008", "type": "supports", "note": "modified marginal rate links ARS, patch-leaving, MDP reward-rate maximization and nutrient/energy constraints"}
+{"from": "GAP16-48-0003", "to": "GAP16-38-0001", "type": "supports", "note": "modified marginal rate links ARS, patch-leaving, MDP reward-rate maximization and nutrient/energy constraints"}
+{"from": "GAP16-48-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "perceived missed opportunity cost links patch-leaving, prey templates, antipredator risk and allostatic cost"}
+{"from": "GAP16-48-0004", "to": "GAP16-48-0005", "type": "supports", "note": "perceived missed opportunity cost links patch-leaving, prey templates, antipredator risk and allostatic cost"}
+{"from": "GAP16-48-0004", "to": "GAP16-48-0007", "type": "supports", "note": "perceived missed opportunity cost links patch-leaving, prey templates, antipredator risk and allostatic cost"}
+{"from": "GAP16-48-0004", "to": "GAP16-31-0001", "type": "supports", "note": "perceived missed opportunity cost links patch-leaving, prey templates, antipredator risk and allostatic cost"}
+{"from": "GAP16-48-0004", "to": "GAP16-30-0001", "type": "supports", "note": "perceived missed opportunity cost links patch-leaving, prey templates, antipredator risk and allostatic cost"}
+{"from": "GAP16-48-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "ICR/MCR, incremental and GUT rules link ARS, diving MVT, decoy MOC and MDP explore-exploit"}
+{"from": "GAP16-48-0005", "to": "GAP16-48-0001", "type": "supports", "note": "ICR/MCR, incremental and GUT rules link ARS, diving MVT, decoy MOC and MDP explore-exploit"}
+{"from": "GAP16-48-0005", "to": "GAP16-48-0003", "type": "supports", "note": "ICR/MCR, incremental and GUT rules link ARS, diving MVT, decoy MOC and MDP explore-exploit"}
+{"from": "GAP16-48-0005", "to": "GAP16-48-0004", "type": "supports", "note": "ICR/MCR, incremental and GUT rules link ARS, diving MVT, decoy MOC and MDP explore-exploit"}
+{"from": "GAP16-48-0005", "to": "GAP16-48-0008", "type": "supports", "note": "ICR/MCR, incremental and GUT rules link ARS, diving MVT, decoy MOC and MDP explore-exploit"}
+{"from": "GAP16-48-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "idiothetic heading-relative search links ARS guide, visual template matching, spatial cognition and sensory ecology"}
+{"from": "GAP16-48-0006", "to": "GAP16-48-0001", "type": "supports", "note": "idiothetic heading-relative search links ARS guide, visual template matching, spatial cognition and sensory ecology"}
+{"from": "GAP16-48-0006", "to": "GAP16-48-0007", "type": "supports", "note": "idiothetic heading-relative search links ARS guide, visual template matching, spatial cognition and sensory ecology"}
+{"from": "GAP16-48-0006", "to": "GAP16-43-0001", "type": "supports", "note": "idiothetic heading-relative search links ARS guide, visual template matching, spatial cognition and sensory ecology"}
+{"from": "GAP16-48-0006", "to": "GAP16-28-0001", "type": "supports", "note": "idiothetic heading-relative search links ARS guide, visual template matching, spatial cognition and sensory ecology"}
+{"from": "GAP16-48-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "search-image templates link decoy information, nonvisual ant search, sensory detection and spatial cognition"}
+{"from": "GAP16-48-0007", "to": "GAP16-48-0004", "type": "supports", "note": "search-image templates link decoy information, nonvisual ant search, sensory detection and spatial cognition"}
+{"from": "GAP16-48-0007", "to": "GAP16-48-0006", "type": "supports", "note": "search-image templates link decoy information, nonvisual ant search, sensory detection and spatial cognition"}
+{"from": "GAP16-48-0007", "to": "GAP16-28-0001", "type": "supports", "note": "search-image templates link decoy information, nonvisual ant search, sensory detection and spatial cognition"}
+{"from": "GAP16-48-0007", "to": "GAP16-43-0001", "type": "supports", "note": "search-image templates link decoy information, nonvisual ant search, sensory detection and spatial cognition"}
+{"from": "GAP16-48-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
+{"from": "GAP16-48-0008", "to": "GAP16-48-0003", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
+{"from": "GAP16-48-0008", "to": "GAP16-48-0005", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
+{"from": "GAP16-48-0008", "to": "GAP16-48-0002", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
+{"from": "GAP16-48-0008", "to": "GAP16-38-0001", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
