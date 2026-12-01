@@ -128,3 +128,56 @@ long-каталога (1605 вместо 1595). **Урок:** «номер из 
 5. НЕ гоняй `run.sh all` и `run.sh <секция>` через мост — **блокирует очередь**.
    Долгие прогоны — `nohup bash run.sh test > /tmp/gate.log 2>&1 &`.
 6. Департамент `code` введён (миграция v8).
+
+
+---
+
+## ПРЕДЛОЖЕНИЯ coder (continuous mode, read-only; NOT protected edits; claim by main)
+
+### ПРЕДЛОЖЕНИЕ 1
+**проблема:** секция гейта claims не укладывается в 300 с (honest TIMEOUT), раньше ложно краснела в параллели.
+**измерение:** bash tools/gate_fast.sh (чистый worktree) -> claims | TIMEOUT(300 s) | 300s, внутри verify_all.js; лог claims.log; см. открытую находку claims ложно краснел в параллельном прогоне.
+**влияние:** быстрый гейт без Lean регулярно rc=1 + лишние 300 с; пустой красный скрывает реальные регрессы; гейт молчал 5 ч.
+**предложение:** разобрать длинный хвост claims/verify_all.js; изолировать секции в gate_fast; отдельный GATE_FAST_TIMEOUT для claims; не делать молча зелёной.
+**риск:** поднятый таймаут прячет реальную медлительность; изоляция меняет порядок.
+**проверка:** time bash run.sh claims (setsid nohup, /tmp-лог) и bash tools/gate_fast.sh -> claims OK < 300 s либо явный TIMEOUT + причина.
+
+### ПРЕДЛОЖЕНИЕ 2
+**проблема:** секция test в быстром гейте зависит от собранного Rust + cargo test идёт 5+ мин.
+**измерение:** test | FAIL(rc=1) | 0s, первый шаг cargo test --release --tests; открытая находка test cargo test 5+ мин; CODE-2026-0004 запрещает cargo build в gate_fast.
+**влияние:** fast-gate не быстрый; красный без причины на чистом дереве; блокировка очереди.
+**предложение:** документировать предусловие (кэш/артефакты) или отделить cargo-тест от python; НЕ тащить cargo build.
+**риск:** скрыть реальные cargo-регрессы.
+**проверка:** bash tools/gate_fast.sh -> test OK либо явная причина; lean/verus/build не запускаются.
+
+### ПРЕДЛОЖЕНИЕ 3
+**проблема:** 182/255 checks/*.py не в гейте; 137 standalone-кандидатов; числа в доке расходятся.
+**измерение:** python3 tools/checks_coverage.py -> total 255, connected 73, unconnected 182, +__main__ 137, candidates 137; main говорит 82 из 255; cross-check ls checks/*.py.
+**влияние:** мёртвый/сломанный код проверок не ловится; масштаб ~70% checks вне гейта.
+**предложение:** triage 137 (подключить полезные/удалить мёртвые/пометить); синхронизировать число; не подключать молча.
+**риск:** массовое подключение красит гейт.
+**проверка:** python3 tools/checks_coverage.py; целевое число connected; bash run.sh test rc=0.
+
+### ПРЕДЛОЖЕНИЕ 4
+**проблема:** права ролей расходятся (X-01/X-02/X-03); lab/MAIN.md protected; единый источник не подключён к гейту.
+**измерение:** CODE-2026-0007; python3 tools/policy_check.py rc=0 после приведения; policy_render; 3 документа + lab/policy/rights.json.
+**влияние:** скрытые нарушения (push master/force/claim); неоднозначность для агентов.
+**предложение:** включить tools/policy_check.py в preflight гейт (как git diff --check); X-01 lab/MAIN.md только main; я не правлю run.sh.
+**риск:** ложные срабатывания NLP-эвристики.
+**проверка:** python3 tools/policy_check.py rc=0; подлог may_push_master:true -> rc=1.
+
+### ПРЕДЛОЖЕНИЕ 5
+**проблема:** literature/map/coverage.json может дрейфовать от atoms.jsonl (было 2000/1418->2040/1458); нет проверки в гейте.
+**измерение:** CODE-2026-0006; python3 checks/map_coverage_fresh.py rc=0 (2072/1490/54/0); +1 на копии -> rc=1 + числа; tools/map.py coverage --check.
+**влияние:** ложные картографические выводы; INV нарушения незаметно.
+**предложение:** включить checks/map_coverage_fresh.py в гейт; read-only; literature/map не менять; я не правлю run.sh.
+**риск:** конкурентный коммит в map во время гейта (pinned worktree main).
+**проверка:** python3 checks/map_coverage_fresh.py rc=0; тамп +1 -> rc=1.
+
+### ПРЕДЛОЖЕНИЕ 6
+**проблема:** 97 из 116 tools/*.py не отвечают --help; непонятно, какие мёртвые.
+**измерение:** CODE-2026-0003 tools/tests/run_tool_smoke.sh -> 116 syntax OK, responds 19, not responding 97; rc=0.
+**влияние:** непроверенные тулы могут быть мёртвым кодом; smoke не видит hang.
+**предложение:** triage 97 (рабочие без --help vs мёртвые); добавить --help где уместно; список кандидатов на удаление; не трогать tools/*.py молча.
+**риск:** поломка тула, не покрытого тестом.
+**проверка:** bash tools/tests/run_tool_smoke.sh; числа responds/not; bash -n.
