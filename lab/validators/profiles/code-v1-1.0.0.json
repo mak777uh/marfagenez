@@ -1,0 +1,57 @@
+{
+  "profile": "code-v1",
+  "version": "1.0.0",
+  "description": "Профиль валидации submissions отдела code (инженерная реализация): воспроизводимая сборка/компиляция, тесты на новое поведение, границы write_scope и forbidden_paths, отсутствие скрытой сети, отсутствие правок канона, соответствие base_commit.",
+  "checks": [
+    {
+      "name": "intake_blobs_sha256",
+      "description": "sha256 всех intake-блобов бандла совпадают с заявленными в submission"
+    },
+    {
+      "name": "write_scope_paths",
+      "description": "все артефакты лежат строго внутри write_scope задачи"
+    },
+    {
+      "name": "forbidden_paths_untouched",
+      "description": "канон (literature/map/, kg/, laws/, docs/FORMULA-*, lab/MAIN.md, lab/CHARTER.md, .coord/) не изменён"
+    },
+    {
+      "name": "base_commit_source_match",
+      "description": "base_commit задачи является предком HEAD ветки, из которой сдан бандл"
+    },
+    {
+      "name": "compiles",
+      "description": "python3 -m compileall / bash -n / cargo build --release проходят на результирующем дереве"
+    },
+    {
+      "name": "tests_new_behaviour",
+      "description": "тест на новое поведение присутствует и падает на base_commit, проходит на кандидате"
+    },
+    {
+      "name": "tests_suite_green",
+      "description": "юнит-тесты затронутых модулей зелёные"
+    },
+    {
+      "name": "reproduce_command",
+      "description": "reproduce_command воспроизводит заявленный результат на чистой копии"
+    },
+    {
+      "name": "no_hidden_network",
+      "description": "при network_profile=none нет сетевых вызовов в коде и тестах"
+    },
+    {
+      "name": "no_gate_weakening",
+      "description": "пороги проверок не ослаблены, тесты не отключены, правка checks/ только новым файлом"
+    },
+    {
+      "name": "diff_check_clean",
+      "description": "git diff --check чист (пробелы/EOL/CRLF)"
+    }
+  ],
+  "registered_by": "main",
+  "registered_at": "2026-12-01T04:35:00Z",
+  "precedents": [
+    "KG-2026-0101"
+  ],
+  "note": "Профиль вводит четвёртый контур приёмки (решение владельца 2026-12-01): код принимается по воспроизводимости и тестам, а не по научным контролям. Ключевой запрет — no_gate_weakening: исполнитель не ослабляет проверки, под которые сам сдаёт код. Допускается подмножество проверок по постановке."
+}

@@ -39,7 +39,7 @@ Main читает структурированный Validation record и scoped
 
 ## 4. Публикация задач
 
-- Новая задача: ID `EXP-YYYY-NNNN` / `MATH-YYYY-NNNN` / `KG-YYYY-NNNN`, department = experiments/formulas/knowledge, payload по `task.schema.json`.
+- Новая задача: ID `EXP-YYYY-NNNN` / `MATH-YYYY-NNNN` / `KG-YYYY-NNNN` / `CODE-YYYY-NNNN`, department = experiments/formulas/knowledge/**code**, payload по `task.schema.json` (`spec_code` для инженерных задач).
 - `write_scope` объявлять каталогами и шаблонами, а не поштучно: `docs/FINDING-*.md`, а не один файл. Область — контракт «не тронуть чужое», а не угадывание списка.
 - Неподвижные входы: content-addressed снапшоты (`inputs` с хэшами); `reproduce` в submission — аудит, исполнение — только по validator profiles.
 - Изменение постановки работающей задачи: `cancellation_requested` → checkpoint → Attempt `void` → новая TaskVersion. Молчаливое редактирование под живым агентом запрещено.
@@ -91,6 +91,7 @@ Triage (полнота bundle), Reproducer, Lean/Verus steward (sorry/аксси
 - **formulas (Lean):** `lake build` зелёный, 0 sorry; теорема доказывает ровно заявленное (statement drift — брак); статусы A–C честные; единицы и конвенции сверены; собственные исправления проверок — только новая версия validator profile.
 - **experiments:** три контроля обязательны (fires / silent / specific), seed и окружение зафиксированы; критерий фальсификации сформулирован ДО прогона отдельной строкой; привязка к вопросу Q-NNN и узлу карты обязательна; прогоны — только после явного приказа владельца («гоняй эксперименты»); отрицательный результат — полноценный результат, не повод перезапускать «до положительного».
 - **выбор железа (правило 2026-11-30):** перед каждым экспериментальным прогоном фиксируется исполнительное железо — локальный CPU (VM), локальный GPU или GitHub-hosted runner; выбор делается заново для каждого прогона по критерию оптимальности (длительность, память, параллелизм, стоимость, воспроизводимость) и кратко обосновывается в дизайне (design.md) и environment прогона; «как в прошлый раз» выбором не считается.
+- **code (инженерная реализация):** профиль `code-v1` (`lab/validators/profiles/code-v1-1.0.0.json`): сборка/компиляция зелёные (`compileall`/`bash -n`/`cargo build`), тест на новое поведение — падает на `base_commit` и проходит на кандидате, границы `write_scope` и `forbidden_paths` соблюдены (канон `literature/map/`, `kg/`, `laws/`, `docs/FORMULA-*`, `lab/MAIN.md`, `.coord/` не тронут), `reproduce_command` воспроизводит результат, `network_profile=none` без скрытой сети, `no_gate_weakening` — пороги не ослаблены, тесты не отключены, правка `checks/` только новым файлом, `git diff --check` чист. Исполнитель сдаёт bundle + пуш своей ветки `coder/**`; PR открывает main.
 - **knowledge (литература/карта):** validation по профилям департамента; карта правится только сервисом (map_ingest / map_correct по вердикту), никогда руками; партии интегрируются интеграционным циклом main (dry-run → SUB → чеки → журнал → гейт → пуш).
 
 ## 13. Отчёт владельцу простым языком (правило 2026-11-27)
