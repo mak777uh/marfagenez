@@ -170,3 +170,116 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 73
+
+**проблема:** `tools/lab_metrics.py` падает при запуске из любого worktree, кроме главного клона: REPO/DB/OUT зашиты в `/root/marfagenez`, а БД открывается без fail-soft. Тест `test_strict_front.test_metrics_render_never_hides_error` требует «НЕ ПОСЧИТАНО» вместо traceback — он падает. Итог: на master `unittest` → `FAILED (errors=1)`, и `lab_metrics` нельзя запустить ни из worktree, ни у кодера.
+
+**измерение:**
+
+```bash
+$ cd /tmp/wtM && python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -2
+Ran 195 tests in 71.608s
+FAILED (errors=1, skipped=1)
+$ python3 tools/lab_metrics.py --check; echo rc=$?
+sqlite3.OperationalError: unable to open database file
+rc=1
+```
+
+**влияние:** гейт не может быть зелёным ни в worktree, ни у кодера, ни в CI без живой БД.
+
+**предложение:** готовый патч `B-10-metrics-db-env.patch` (в пакете patches6): `MARFAGENEZ_REPO`/`MARFAGENEZ_DB` с дефолтом `/root/marfagenez` + fail-soft в `collect()`: при недоступной БД возвращать `db_error` + `strict_front.error`, а `render()` печатает «НЕ ПОСЧИТАНО».
+
+**риск:** дефолт остаётся `/root` — забытая переменная даст «НЕ ПОСЧИТАНО», а не traceback. Тест проверяет именно это.
+
+**проверка:** `python3 -m unittest lab.tests.test_strict_front -v` → OK; `python3 -m unittest discover -s lab/tests -t .` → OK (skipped=1); `MARFAGENEZ_REPO=/tmp/fakerepo python3 tools/lab_metrics.py --check` → «METRICS: свежий».
+
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 74
+
+**проблема:** `tools/lab_metrics.py` падает из любого worktree, кроме главного клона: REPO/DB/OUT зашиты в `/root/marfagenez`, БД открывается без fail-soft. Тест `test_strict_front.test_metrics_render_never_hides_error` требует «НЕ ПОСЧИТАНО» вместо traceback — падает. На master `unittest` → `FAILED (errors=1)`.
+
+**измерение:**
+
+```bash
+$ cd /tmp/wtM && python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -2
+Ran 195 tests in 478.437s
+FAILED (errors=1, skipped=1)
+$ python3 tools/lab_metrics.py --check; echo rc=$?
+sqlite3.OperationalError: unable to open database file
+rc=1
+```
+
+**влияние:** гейт не может быть зелёным ни в worktree, ни у кодера, ни в CI без живой БД.
+
+**предложение:** готовый патч `B-10-metrics-db-env.patch` (patches6): `MARFAGENEZ_REPO`/`MARFAGENEZ_DB` с дефолтом `/root/marfagenez` + fail-soft в `collect()`: при недоступной БД возвращать `db_error` + `strict_front.error`, а `render()` печатает «НЕ ПОСЧИТАНО».
+
+**риск:** дефолт остаётся `/root` — забытая переменная даст «НЕ ПОСЧИТАНО», а не traceback. Тест проверяет именно это.
+
+**проверка:** `python3 -m unittest lab.tests.test_strict_front -v` → OK; `python3 -m unittest discover -s lab/tests -t .` → OK (skipped=1); `MARFAGENEZ_REPO=/tmp/fakerepo python3 tools/lab_metrics.py --check` → «METRICS: свежий».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 75
+
+**проблема:** машинного реестра Lean-теорем нет: 317 теорем в 72 файлах не связаны в единый индекс с SHA и статусами доверия. Приёмка K-3 и T-P1-2 опирается на ручные реестры.
+
+**измерение:**
+
+```bash
+$ python3 tools/lean_registry.py scan
+LEAN-REGISTRY: записано 317 теорем, 72 файлов
+$ python3 tools/lean_registry.py check
+LEAN-REGISTRY: реестр свежий (317 теорем, 72 файлов)
+$ python3 tools/lean_registry.py selftest
+  OK   two declarations -> 2
+  OK   commented -> 0
+selftest: OK
+```
+
+**влияние:** без реестра нельзя проверить транзитивные зависимости и инвалидацию; T-P1-2 не имеет машины.
+
+**предложение:** готовый патч `B-24-lean-registry-p0.patch` (patches8): `tools/lean_registry.py` + `kg/lean/theorems.jsonl` + `registry_manifest.json`. Семь отдельных статусов, не Boolean `verified`.
+
+**риск:** `kg/lean/` — новый путь; если main использует другой канон,路径 меняется в одном месте (OUT_DIR).
+
+**проверка:** `python3 tools/lean_registry.py check` → rc=0; `selftest` → OK.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 76
+
+**проблема:** четыре инструмента P1/P2 не в гейте: `trusted_reproducibility`, `translation_notes_lint`, `strict_front`, `front_quota` — 0 вызовов в `run.sh`. Их selftest зелёные, но гейт их не запускает.
+
+**измерение:** `for t in ...; do grep -c $t run.sh; done` → 0 0 0 0; `python3 tools/trusted_reproducibility.py --selftest` → 5 ok, 0 bad.
+
+**влияние:** T-P2-1 и T-P2-6 считаются сделанными, но приёмка не в гейте.
+
+**предложение:** готовый патч `B-13-wire-new-tools.patch` (patches6): 4 вызова в preflight.
+
+**риск:** strict_front/front_quota — библиотеки, вызываются через `python3 -c`; без БД дают «нет данных», rc=0.
+
+**проверка:** `bash run.sh preflight` → `PREFLIGHT_GREEN: 23 проверок`.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 77
+
+**проблема:** `docs/agent/METRICS.md` pin `829c76b7` при master `b6bccbe3`; `docs/QUESTIONS.md` заявляет 14 открытых при 26.
+
+**измерение:** `head -3 docs/agent/METRICS.md` → HEAD 829c76b7`; `grep 'Счёт:' docs/QUESTIONS.md` → 14; `python3 tools/questions_count.py` → 26.
+
+**влияние:** сводки описывают вчерашний master; владелец видит неверную очередь.
+
+**предложение:** main: `python3 tools/lab_metrics.py --write` + `python3 tools/questions_count.py --write` (патчи B-04/B-10).
+
+**риск:** нужна живая control.db; подставлять числа руками запрещено.
+
+**проверка:** `python3 tools/lab_metrics.py --check` → rc=0; `python3 tools/questions_count.py` → rc=0.
+

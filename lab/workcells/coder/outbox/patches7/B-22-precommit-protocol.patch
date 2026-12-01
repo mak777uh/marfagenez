@@ -1,0 +1,9 @@
+diff --git a/.githooks/pre-commit b/.githooks/pre-commit
+index cdb73018..25bb6198 100755
+--- a/.githooks/pre-commit
++++ b/.githooks/pre-commit
+@@ -21,3 +21,4 @@ for f in $updated; do
+ done
+ 
+ python3 checks/doc_numbers.py --check || exit 1
++python3 checks/protocol_checks.py || exit 1
