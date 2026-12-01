@@ -194,7 +194,8 @@ def zoom(atom: str | None, domain: str | None, kind: str | None, limit: int, dep
     return 0
 
 
-def coverage() -> int:
+def coverage(rest=None) -> int:
+    rest = rest or []
     atoms = load(ATOMS)
     works = collections.Counter()
     for atom in atoms:
@@ -210,6 +211,24 @@ def coverage() -> int:
             and not any(w.get("quote") for w in a.get("works") or [])
         ),
     }
+    if "--check" in rest:
+        if not COVERAGE.exists():
+            print("MAP_COVERAGE_DRIFT: нет literature/map/coverage.json — запусти python3 tools/map.py coverage")
+            return 1
+        try:
+            committed = json.loads(COVERAGE.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"MAP_COVERAGE_DRIFT: literature/map/coverage.json не разбирается как JSON: {exc}")
+            return 1
+        if committed == report:
+            print(f"map coverage.json свежий: atoms {report['atoms']}, works {report['works']}")
+            return 0
+        print("MAP_COVERAGE_DRIFT: literature/map/coverage.json отстал от карты — "
+              "запусти python3 tools/map.py coverage (сводку писали только DEVIN-интеграции, урок 861ef)")
+        for k in sorted(set(report) | set(committed)):
+            if report.get(k) != committed.get(k):
+                print(f"  {k}: в файле {committed.get(k)!r}, по свежему пересчёту {report.get(k)!r}")
+        return 1
     COVERAGE.parent.mkdir(parents=True, exist_ok=True)
     COVERAGE.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
@@ -237,7 +256,7 @@ def main(argv: list[str]) -> int:
             int(rest[rest.index("--depth") + 1]) if "--depth" in rest else 1,
         )
     if verb == "coverage":
-        return coverage()
+        return coverage(rest)
     print(f"неизвестный глагол {verb}")
     return 2
 

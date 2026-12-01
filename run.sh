@@ -617,6 +617,7 @@ run_preflight() {
   preflight_check legacy_coord python3 checks/coord_cutover.py
   preflight_check literature_contract python3 checks/literature_contract.py
   preflight_check lit_coverage python3 tools/lit_coverage.py --check
+preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check litsearch_contract python3 checks/litsearch_contract.py
   preflight_check results_allowlist python3 checks/results_allowlist.py
   preflight_check hash_version python3 checks/hash_version.py

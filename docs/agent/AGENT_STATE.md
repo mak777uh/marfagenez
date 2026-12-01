@@ -1007,3 +1007,11 @@ B5 фаза 1 из плана PLAN-AUDIT-MERGE-2026-11-30. (1) checks/literature
 
 - Honest rerun экзамена recall: docs/agent/GATE-RECALL.md переписан живым прогоном на закоммиченном HEAD (ложно «пойманные» gap-классы вернулись в статус пробела; recall — живое число: recall 6/8 = 0.75). Затронуты docs/agent/.
 - Состояние синхронизировано с текущим HEAD.
+
+## 2026-12-01 — чек map_coverage / coverage_fresh (цикл 861eg)
+
+tools/map.py coverage получил режим --check (пересчёт из atoms.jsonl обязан совпадать с закоммиченным
+literature/map/coverage.json — шов замершей сводки, урок 861ef: сводку писали только DEVIN-интеграции,
+lit-ингест её не трогал; на момент посадки чек сразу отловил живой дрейф 1944 -> 1968 атомов).
+Зарегистрирован в preflight гейта рядом с lit_coverage. Изменённые чувствительные пути: run.sh,
+tools/map.py. Состояние синхронизировано с текущим HEAD.
