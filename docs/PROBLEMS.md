@@ -88,6 +88,37 @@
 - **Открыл:** main.
 
 
+### P-019. Tempfile финализации менял pinned-манифест кандидата
+- **Где:** `finalize_candidate_finding.py`, функция `stage()` (work-копия `/root/exper-work/work/`).
+- **Что:** `stage()` создавал временный файл через `mkstemp(dir=path.parent)`, то есть ВНУТРИ каталога исходников кандидата. `validate_journal` -> `validate_report_object` пересчитывает `candidate_source_manifest` по `os.walk`, подхватывает temp-файл, и финализация падает «pinned candidate source manifest changed during the run» ДО любого коммита (журнал ещё не записан, отккат не нужен).
+- **Цена:** 1 упавший запуск финализации, ~20 мин диагностики.
+- **Статус:** fixed — temporaries вынесены в staging-каталог вне обходимых деревьев (`WORK/finalize-staging`); `os.replace` между каталогами одной ФС атомарен; `journal_states` использует только old/new байты, поле `staged` информационное, восстановление не затронуто.
+- **Проверка:** повторный `finalize_candidate_finding.py` -> rc=0, `mode=finalized`, `finding_gates_recorded=true` (01.12 15:15Z).
+- **Открыл:** exper, 01.12.
+
+### P-020. Хук ватчера поднимал мёртвый hb-страж в бесконечном цикле после release lease
+- **Где:** `watcher.sh` (хук автоподъёма, строки 71-75) + `/root/exper-work/lease-hb-a19.sh`.
+- **Что:** submit-путь ОСВОБОЖДАЕТ lease (LEASE-9d88d34cf881 released_at=15:20:25Z = момент submission.receive). Страж при HB_FAIL `Gone lease released` корректно выходит; хук ватчера, проверяющий только существование скрипта, поднимал его заново КАЖДЫЙ цикл (~1 с): 607 строк «relit» в watcher.log за ~2 мин, lease-hb-a19.log 1238 строк/100 КБ, лишний fork каждый цикл.
+- **Цена:** ~10 мин спама логов, шум в ватчере main.
+- **Статус:** fixed (мягкий, без правки watcher.sh — зона main): страж переименован в `lease-hb-a19.sh.done-20261201-submitted`, pidfile удалён, хук молчит (последняя relit-строка 18:32:26 МСК = момент mv).
+- **Правило на будущее:** любой мой hb-страж при фатальном HB_FAIL Gone обязан переименовать САБ СЕБЯ в `.done-...` перед exit (хук тогда не видит цель). Хук в watcher.sh остаётся — убрать его или проверять lease.state в БД может только main.
+- **Проверка:** `tail watcher.log` после 18:32:26 МСК — только run/done, ни одной relit; `pgrep -f lease-hb-a19.sh` пусто.
+- **Открыл:** exper, 01.12 ( починено в том же цикле).
+
+### P-021. Приёмка: схема `checks` и имя метода
+- **Где:** `lab/service/v2_ops.py:769` (`record_validation`), `lab/cli/main.py` (`decision`)
+- **Что:** четыре ошибки подряд при первой приёмке за сутки:
+  1. метод `record_validation` живёт на `ControlPlane2`, не на `ControlPlane`;
+  2. элемент `checks` — объект `{name: str, rc: int, evidence?: str}`, а не `{name, rc, ok, detail}`;
+  3. `escalate_to_main=true` несовместим с `recommendation=accepted`;
+  4. в CLI значение `--decision` — `accepted`, не `accept`.
+- **Цена:** ~3 цикла; поймал `dsh-agent-loop-guard` (сработал на 4-м повторе формы).
+- **Статус:** fixed — валидация `VAL-SUB-S3-formulas-v3-r1-19-01` записана,
+  решение `DEC-dc86871c55444c77`, S3 в статусе `accepted`.
+- **Проверка:** `python3 lab/cli/main.py decision --help` → `{accepted,needs_work,rejected}`;
+  поля `checks` сверять с `v2_ops.py:820-840`.
+- **Открыл:** main; рецепт прислал exper (`MSG-EXPER-VAL-RECIPE-20261201-21`).
+
 ## Закрытые
 
 ### P-003. `lake` вне PATH → 18 попыток S3 впустую
