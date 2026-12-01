@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 48
+
+**проблема:** на чистом "origin/master 85f00597" тесты падают: "python3 -m unittest discover -s lab/tests -t ." → "Ran 131 tests ... FAILED (errors=1, skipped=1)". Причина — "tools/lab_metrics.py:429": "collect()" открывает "lab/state/control.db" жёстко и падает с "OperationalError: unable to open database file", а тест "test_strict_front.test_metrics_render_never_hides_error" требует, чтобы render() печатал "НЕ ПОСЧИТАНО", а не падал. То есть гейт не может быть зелёным ни в worktree, ни у кодера, ни в CI без живой БД.
+
+**измерение:**
+
+```bash
+$ git log -1 --format=%h origin/master
+85f00597
+$ python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -2
+Ran 131 tests in 14.806s
+FAILED (errors=1, skipped=1)
+$ python3 tools/lab_metrics.py --check; echo rc=$?
+sqlite3.OperationalError: unable to open database file
+rc=1
+```
+
+**влияние:** "OK" недостижим; CI и preflight не могут пройти; гейт красный, тесты падают.
+
+**предложение:** патч "lab/workcells/coder/outbox/patches5/B-10-metrics-db-env.patch" (в этом пакете): (1) "MARFAGENEZ_REPO"/"MARFAGENEZ_DB" с дефолтом "/root/marfagenez"; (2) fail-soft в "collect()": при недоступной БД возвращать "{"db_error": ..., "strict_front": {"error": ...}, "science": science()}"; (3) "render()" печатает "НЕ ПОСЧИТАНО" и секцию "Строгая опора на активном фронте", а не падает.
+
+**риск:** дефолт остаётся "/root" — забытая переменная снова даст ошибку, но уже как "НЕ ПОСЧИТАНО", а не traceback. Тест проверяет именно это.
+
+**проверка:** после патча "python3 -m unittest lab.tests.test_strict_front -v" → OK; "python3 -m unittest discover -s lab/tests -t ." → OK (skipped=1); "python3 tools/lab_metrics.py --check" → "METRICS: файла нет" или "устарел", но rc=1 без traceback.
