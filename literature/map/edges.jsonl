@@ -4029,3 +4029,43 @@
 {"from": "GAP16-81-0008", "to": "GAP16-81-0005", "type": "supports", "note": "RRM1 specificity and RRM2B subunit are the two ends of RNR control"}
 {"from": "GAP16-81-0008", "to": "GAP16-73-0005", "type": "supports", "note": "elevated mutation rate from pool imbalance parallels polymerase-proofreading loss"}
 {"from": "GAP16-81-0008", "to": "GAP16-56-0002", "type": "supports", "note": "earlier tumor onset under pool stress is checkpoint-context-dependent outcome"}
+{"from": "GAP16-82-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "paralog subcomplex split is division-of-labor information in one pathway"}
+{"from": "GAP16-82-0001", "to": "GAP16-82-0002", "type": "supports", "note": "reversal effectors share the translocase motor upstream of paralog routing"}
+{"from": "GAP16-82-0001", "to": "GAP16-74-0001", "type": "supports", "note": "RAD51-paralog mediator logic extends HR filament assembly axis"}
+{"from": "GAP16-82-0001", "to": "GAP16-75-0001", "type": "supports", "note": "fork-protection versus fork-restart mirrors pathway-choice information"}
+{"from": "GAP16-82-0001", "to": "GAP16-56-0002", "type": "supports", "note": "MUS81-D SB conversion under stress is checkpoint-gated outcome"}
+{"from": "GAP16-82-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "ATP-dependent junction flipping is mechanical information rewriting"}
+{"from": "GAP16-82-0002", "to": "GAP16-68-0002", "type": "supports", "note": "supercoiling relief at forks extends topology axis to motor proteins"}
+{"from": "GAP16-82-0002", "to": "GAP16-82-0008", "type": "supports", "note": "topological context shapes which translocase route a fork takes"}
+{"from": "GAP16-82-0002", "to": "GAP16-70-0005", "type": "supports", "note": "fork remodeling is the structural alternative to TLS tolerance"}
+{"from": "GAP16-82-0002", "to": "GAP16-79-0001", "type": "supports", "note": "reversed-fork protection parallels R-loop-dependent fork geometry"}
+{"from": "GAP16-82-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "ATR-phosphorylation toggle is post-translational mode encoding"}
+{"from": "GAP16-82-0003", "to": "GAP16-82-0005", "type": "supports", "note": "PrimPol is the shared effector gated by two different brakes"}
+{"from": "GAP16-82-0003", "to": "GAP16-82-0002", "type": "supports", "note": "SMARCAL1 cooperation couples slowing mode to reversal machinery"}
+{"from": "GAP16-82-0003", "to": "GAP16-70-0005", "type": "supports", "note": "error-prone TLS fallback links repriming choice to TLS axis"}
+{"from": "GAP16-82-0003", "to": "GAP16-56-0002", "type": "supports", "note": "ATR-dependent switch is checkpoint kinase writing the mode bit"}
+{"from": "GAP16-82-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "chromatin restriction as fork-access control is epigenetic information gating"}
+{"from": "GAP16-82-0004", "to": "GAP16-82-0001", "type": "supports", "note": "BRCA1-A loss restoring reversal feeds the same reversal-restart axis"}
+{"from": "GAP16-82-0004", "to": "GAP16-74-0003", "type": "supports", "note": "BRCA1-A/53BP1 antagonism extends pathway-choice information logic"}
+{"from": "GAP16-82-0004", "to": "GAP16-78-0006", "type": "supports", "note": "restrictive chromatin state parallels replication-coupled assembly information"}
+{"from": "GAP16-82-0004", "to": "GAP16-56-0002", "type": "supports", "note": "ATM-deficiency context makes reversal rate a drug-response variable"}
+{"from": "GAP16-82-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Polycomb-to-primase cross-talk is unexpected regulatory information wiring"}
+{"from": "GAP16-82-0005", "to": "GAP16-82-0003", "type": "supports", "note": "SCML2 brake and ATR toggle are opposing controls on one primase"}
+{"from": "GAP16-82-0005", "to": "GAP16-81-0006", "type": "supports", "note": "ssDNA gap burden links repriming restraint to dNTP pool stability axis"}
+{"from": "GAP16-82-0005", "to": "GAP16-70-0005", "type": "supports", "note": "REV1/Pol zeta gap-filling extends TLS tolerance machinery"}
+{"from": "GAP16-82-0005", "to": "GAP16-56-0002", "type": "supports", "note": "CDK2/cyclin E1 phosphorylation ties repriming to cell-cycle checkpoint state"}
+{"from": "GAP16-82-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "scheduled nuclease activity is time-encoded fork processing"}
+{"from": "GAP16-82-0006", "to": "GAP16-82-0001", "type": "supports", "note": "MUS81-D SB conversion is the failure branch of reversal-restart routing"}
+{"from": "GAP16-82-0006", "to": "GAP16-74-0002", "type": "supports", "note": "MUS81-EME1 G2/M regulation parallels structure-specific resolution axis"}
+{"from": "GAP16-82-0006", "to": "GAP16-82-0007", "type": "supports", "note": "MRE11/EXO1 degradation and MUS81 cleavage bracket fork-processing choices"}
+{"from": "GAP16-82-0006", "to": "GAP16-56-0002", "type": "supports", "note": "CDK1/PLK1/CK2 gating is checkpoint-coupled nuclease scheduling"}
+{"from": "GAP16-82-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "context-dependent nuclease verdict is genotype-written stability information"}
+{"from": "GAP16-82-0007", "to": "GAP16-82-0006", "type": "supports", "note": "EXO1 and MUS81 are the two blades of fork-processing economy"}
+{"from": "GAP16-82-0007", "to": "GAP16-74-0001", "type": "supports", "note": "BRCA-RAD51 protection extends HR fork-protection axis"}
+{"from": "GAP16-82-0007", "to": "GAP16-72-0001", "type": "supports", "note": "MMR nascent-strand degradation parallels mismatch-directed excision logic"}
+{"from": "GAP16-82-0007", "to": "GAP16-56-0002", "type": "supports", "note": "BRCA-mutant drug sensitivity is checkpoint-context fork outcome"}
+{"from": "GAP16-82-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "mitotic machinery repurposed for S-phase topology is functional information reuse"}
+{"from": "GAP16-82-0008", "to": "GAP16-68-0002", "type": "supports", "note": "supercoil-to-topology conversion extends DNA topology axis directly"}
+{"from": "GAP16-82-0008", "to": "GAP16-82-0002", "type": "supports", "note": "relieved torsional constraint determines which forks reverse"}
+{"from": "GAP16-82-0008", "to": "GAP16-82-0004", "type": "supports", "note": "toxic-structure prevention parallels BRCA1-A chromatin restriction"}
+{"from": "GAP16-82-0008", "to": "GAP16-56-0002", "type": "supports", "note": "S-phase condensin recruitment is stress-state checkpoint output"}
