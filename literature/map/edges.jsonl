@@ -3189,3 +3189,43 @@
 {"from": "GAP16-60-0008", "to": "GAP16-59-0005", "type": "supports", "note": "hypoxia/lactylation modify spliceosome as stress-epigenetic input"}
 {"from": "GAP16-60-0008", "to": "GAP16-60-0001", "type": "supports", "note": "SF3B1/cancer splicing drives metabolic isoforms"}
 {"from": "GAP16-60-0008", "to": "GAP16-60-0007", "type": "supports", "note": "acidosis is one splicing input to cancer metabolism"}
+{"from": "GAP16-61-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "arrestin microstates decode regulatory inputs into signaling"}
+{"from": "GAP16-61-0001", "to": "GAP16-61-0004", "type": "supports", "note": "beta2AR bias is one arrestin/G-protein microstate output"}
+{"from": "GAP16-61-0001", "to": "GAP16-61-0005", "type": "supports", "note": "GIPR shows arrestin licensing myosin VI motor code"}
+{"from": "GAP16-61-0001", "to": "GAP16-61-0006", "type": "supports", "note": "PTH1R arrestin docking sites encode compartment bias"}
+{"from": "GAP16-61-0001", "to": "GAP16-55-0005", "type": "supports", "note": "endosomal arrestin signaling intersects secretory trafficking"}
+{"from": "GAP16-61-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "GPCR-MAPS quantifies bias/allostery from structures"}
+{"from": "GAP16-61-0002", "to": "GAP16-61-0001", "type": "supports", "note": "functional maps annotate arrestin/G-protein engagement"}
+{"from": "GAP16-61-0002", "to": "GAP16-61-0004", "type": "supports", "note": "beta2AR is the mapped bias reference receptor"}
+{"from": "GAP16-61-0002", "to": "GAP16-61-0003", "type": "supports", "note": "TAS2R5 bias can be predicted from pathway maps"}
+{"from": "GAP16-61-0002", "to": "GAP16-38-0001", "type": "supports", "note": "allosteric pockets couple receptor to metabolic inputs"}
+{"from": "GAP16-61-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "TAS2R5 equal G protein hides opposite arrestin bias"}
+{"from": "GAP16-61-0003", "to": "GAP16-61-0004", "type": "supports", "note": "same biased-signaling logic as beta2AR"}
+{"from": "GAP16-61-0003", "to": "GAP16-61-0001", "type": "supports", "note": "arrestin engagement differences drive desensitization"}
+{"from": "GAP16-61-0003", "to": "GAP16-61-0005", "type": "supports", "note": "arrestin recruitment also controls internalization motors"}
+{"from": "GAP16-61-0003", "to": "GAP16-61-0008", "type": "supports", "note": "agonist structure sets pathway/duration bias"}
+{"from": "GAP16-61-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "beta2AR bias is quantified by ΔΔlog(tau/KA)"}
+{"from": "GAP16-61-0004", "to": "GAP16-61-0001", "type": "supports", "note": "conformational ensemble selects arrestin/G-protein partners"}
+{"from": "GAP16-61-0004", "to": "GAP16-61-0007", "type": "supports", "note": "class A beta2AR rapidly loses arrestin but Gαs still traffics"}
+{"from": "GAP16-61-0004", "to": "GAP16-38-0001", "type": "supports", "note": "cAMP/PKA couples receptor to metabolic state"}
+{"from": "GAP16-61-0004", "to": "GAP16-59-0005", "type": "supports", "note": "beta2AR pathology intersects hypoxia/stress programs"}
+{"from": "GAP16-61-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "GIPR internalization uses PDZ-myosin VI motor code"}
+{"from": "GAP16-61-0005", "to": "GAP16-61-0001", "type": "supports", "note": "beta-arrestin enhances motor recruitment upstream of PBM"}
+{"from": "GAP16-61-0005", "to": "GAP16-38-0001", "type": "supports", "note": "GIPR links receptor trafficking to insulin/metabolic homeostasis"}
+{"from": "GAP16-61-0005", "to": "GAP16-51-0006", "type": "supports", "note": "receptor endocytosis intersects endosomal/lysosomal sorting"}
+{"from": "GAP16-61-0005", "to": "GAP16-61-0008", "type": "supports", "note": "trafficking motors set signaling duration"}
+{"from": "GAP16-61-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "PTH1R compartment determines ligand-specific outcome"}
+{"from": "GAP16-61-0006", "to": "GAP16-61-0001", "type": "supports", "note": "beta-arrestin docking sites are the compartment switch"}
+{"from": "GAP16-61-0006", "to": "GAP16-61-0008", "type": "supports", "note": "PTH vs PTHrP exemplify location bias"}
+{"from": "GAP16-61-0006", "to": "GAP16-38-0001", "type": "supports", "note": "PTH1R regulates mineral/metabolic homeostasis"}
+{"from": "GAP16-61-0006", "to": "GAP16-57-0001", "type": "supports", "note": "subcellular receptor localization is a polarity-like code"}
+{"from": "GAP16-61-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "Gαs endosomal translocation is receptor-independent"}
+{"from": "GAP16-61-0007", "to": "GAP16-61-0001", "type": "supports", "note": "class A/B arrestin persistence differs by receptor class"}
+{"from": "GAP16-61-0007", "to": "GAP16-61-0006", "type": "supports", "note": "class B PTH1R sustains endosomal G protein signaling"}
+{"from": "GAP16-61-0007", "to": "GAP16-55-0005", "type": "supports", "note": "Rab7/Rab11 endosomes intersect secretory pathway"}
+{"from": "GAP16-61-0007", "to": "GAP16-61-0008", "type": "supports", "note": "G protein trafficking sets endosomal signal duration"}
+{"from": "GAP16-61-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "trafficking bias prolongs GPCR activation beyond signal/location"}
+{"from": "GAP16-61-0008", "to": "GAP16-61-0006", "type": "supports", "note": "PTH1R cAMP-after-internalization is location bias"}
+{"from": "GAP16-61-0008", "to": "GAP16-61-0005", "type": "supports", "note": "motor/adaptor sorting controls endosome fate"}
+{"from": "GAP16-61-0008", "to": "GAP16-61-0007", "type": "supports", "note": "recycling endosome sorting gates Gαs availability"}
+{"from": "GAP16-61-0008", "to": "GAP16-38-0001", "type": "supports", "note": "prolonged cAMP signaling couples to metabolic homeostasis"}
