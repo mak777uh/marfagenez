@@ -3069,3 +3069,43 @@
 {"from": "GAP16-57-0008", "to": "GAP16-57-0006", "type": "supports", "note": "apical cortex polarity organizes mitotic spindle orientation"}
 {"from": "GAP16-57-0008", "to": "GAP16-56-0007", "type": "supports", "note": "spindle orientation is part of spatiotemporal division control"}
 {"from": "GAP16-57-0008", "to": "GAP16-54-0007", "type": "supports", "note": "asymmetric fate determinants parallel EMT/MET state coding in repair"}
+{"from": "GAP16-58-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "UFMylation/RQC split marks ER-stalled ribosomes for degradation"}
+{"from": "GAP16-58-0001", "to": "GAP16-58-0003", "type": "supports", "note": "polyubiquitin/RQT editing acts on collided ribosomes upstream of rescue"}
+{"from": "GAP16-58-0001", "to": "GAP16-58-0007", "type": "supports", "note": "ER RQC clearance depends on ribosome splitting/recycling logic"}
+{"from": "GAP16-58-0001", "to": "GAP16-49-0001", "type": "supports", "note": "ER proteostasis intersects UPR/ER stress pathways"}
+{"from": "GAP16-58-0001", "to": "GAP16-55-0005", "type": "supports", "note": "nascent chain clearance at ER parallels secretory QC decisions"}
+{"from": "GAP16-58-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "stall position/A-site occupancy encode cotranslational decay information"}
+{"from": "GAP16-58-0002", "to": "GAP16-44-0001", "type": "supports", "note": "cotranslational mRNA decay links to RNA surveillance pathways"}
+{"from": "GAP16-58-0002", "to": "GAP16-58-0005", "type": "supports", "note": "codon-specific slowing underlies amino-acid deprivation kinetics"}
+{"from": "GAP16-58-0002", "to": "GAP16-58-0003", "type": "supports", "note": "disome collision geometry feeds ubiquitin-coded RQC"}
+{"from": "GAP16-58-0002", "to": "GAP16-38-0001", "type": "supports", "note": "positional stalling patterns reflect nutrient-sensitive decoding"}
+{"from": "GAP16-58-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "uS10 polyubiquitin linkage tunes RQT recruitment/dissociation"}
+{"from": "GAP16-58-0003", "to": "GAP16-58-0001", "type": "supports", "note": "RQC-trigger recruitment precedes UFMylation-dependent clearance"}
+{"from": "GAP16-58-0003", "to": "GAP16-58-0006", "type": "supports", "note": "collided ribosomes also trigger ZAK ribotoxic stress in disease"}
+{"from": "GAP16-58-0003", "to": "GAP16-58-0007", "type": "supports", "note": "DUB editing maintains recycling for persistent RQC"}
+{"from": "GAP16-58-0003", "to": "GAP16-50-0001", "type": "supports", "note": "ubiquitin chain editing parallels redox/post-translational signaling codes"}
+{"from": "GAP16-58-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "GCN2-eIF2alpha-ATF4 converts stress into selective translation"}
+{"from": "GAP16-58-0004", "to": "GAP16-58-0008", "type": "supports", "note": "GCN1-independent activation expands GCN2 input space"}
+{"from": "GAP16-58-0004", "to": "GAP16-38-0001", "type": "supports", "note": "amino-acid sensing feeds ISR proteostasis program"}
+{"from": "GAP16-58-0004", "to": "GAP16-58-0005", "type": "supports", "note": "elongation constraints complement initiation-level ISR"}
+{"from": "GAP16-58-0004", "to": "GAP16-49-0001", "type": "supports", "note": "ISR integrates ER/oxidative stress with proteostasis"}
+{"from": "GAP16-58-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "elongation kinetics encode amino-acid shortage into collision risk"}
+{"from": "GAP16-58-0005", "to": "GAP16-38-0001", "type": "supports", "note": "BCAA/valine/isoleucine sensing is nutrient information at the ribosome"}
+{"from": "GAP16-58-0005", "to": "GAP16-58-0002", "type": "supports", "note": "codon/isoacceptor constraints shape positional stall patterns"}
+{"from": "GAP16-58-0005", "to": "GAP16-58-0003", "type": "supports", "note": "slowing/dwell time sets collision formation for RQC"}
+{"from": "GAP16-58-0005", "to": "GAP16-58-0007", "type": "supports", "note": "elongation defects can impair recycling/proteostasis cost"}
+{"from": "GAP16-58-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "CML collisions convert kinase inhibition into ZAK apoptosis"}
+{"from": "GAP16-58-0006", "to": "GAP16-58-0003", "type": "supports", "note": "collided ribosomes are substrates for ubiquitin-coded RQC"}
+{"from": "GAP16-58-0006", "to": "GAP16-58-0002", "type": "supports", "note": "stall/collision positions determine decay and stress outputs"}
+{"from": "GAP16-58-0006", "to": "GAP16-45-0001", "type": "supports", "note": "ribotoxic stress/apoptosis is an immune-like danger response"}
+{"from": "GAP16-58-0006", "to": "GAP16-51-0006", "type": "supports", "note": "failed translation quality control can route to cell-death/autophagy outcomes"}
+{"from": "GAP16-58-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "ribosome recycling is a terminal QC step for translation fidelity"}
+{"from": "GAP16-58-0007", "to": "GAP16-58-0001", "type": "supports", "note": "ER stalled-ribosome clearance requires subunit recycling"}
+{"from": "GAP16-58-0007", "to": "GAP16-58-0003", "type": "supports", "note": "DUB editing maintains pools for recycling-driven RQC"}
+{"from": "GAP16-58-0007", "to": "GAP16-58-0004", "type": "supports", "note": "recycling defects amplify ISR/proteostasis stress"}
+{"from": "GAP16-58-0007", "to": "GAP16-49-0001", "type": "supports", "note": "organelle dysfunction from recycling links to ER stress/proteostasis"}
+{"from": "GAP16-58-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "GCN1-independent GCN2 activation rewrites stress-kinase input"}
+{"from": "GAP16-58-0008", "to": "GAP16-58-0004", "type": "supports", "note": "same GCN2-eIF2alpha axis with distinct activation logic"}
+{"from": "GAP16-58-0008", "to": "GAP16-38-0001", "type": "supports", "note": "GCN2 nutrient sensing has disease-relevant activation variants"}
+{"from": "GAP16-58-0008", "to": "GAP16-58-0005", "type": "supports", "note": "uncharged tRNA/ribosome stalling connect elongation to ISR"}
+{"from": "GAP16-58-0008", "to": "GAP16-46-0001", "type": "supports", "note": "stress-kinase timing intersects temporal adaptation programs"}
