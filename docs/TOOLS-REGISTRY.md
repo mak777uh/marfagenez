@@ -85,6 +85,7 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 | `tools/lab_metrics.py` | метрики из `control.db` + документов → `docs/agent/METRICS.md` (T-P1-4: секция M-03) | — |
 | `tools/strict_front.py` | **M-03**: строгая опора на узлах активного фронта — модуль `lab_metrics.py` (определение фронта, вердикты `S`/`Ch`/`N`, число до цели) | тест `lab/tests/test_strict_front.py` |
 | `tools/front_quota.py` | квота ready-доски T-P1-4: готовые узлы под `verify_value`/`resolve_gap`, запрет `expand_source` вне фронта при M-03 < 30% | тест `lab/tests/test_strict_front.py` |
+| `tools/kg_mining.py` | **T-P2-4**: майнинг накопленного KG — пять направлений (§8.2 А–Д), каждый выход обязан нести `discriminating_prediction`, иначе в `dropped`; пишет `docs/KG-MINING-CANDIDATES.{json,md}`, канон не трогает. 107 кандидатов / 5242 отброшено (01.12), fingerprint `f6fa95993d7d` | `--selftest`, тест `lab/tests/test_kg_mining.py` |
 | `tools/contour_time.py` | доля времени main по 3 контурам → `docs/agent/CONTOURS.md` | — |
 | `tools/decision_digest.py` | что ждёт решения → `docs/agent/DECISION-DIGEST.md` | — |
 | `tools/submission_drift.py` | сдача в БД vs результат в дереве | — |
