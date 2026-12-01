@@ -3549,3 +3549,43 @@
 {"from": "GAP16-69-0008", "to": "GAP16-69-0002", "type": "supports", "note": "geminin steric block and MCM3 latch both gate DNA entry into MCM"}
 {"from": "GAP16-69-0008", "to": "GAP16-56-0001", "type": "supports", "note": "checkpoint activation from latch-locking mutations joins DDR decision logic"}
 {"from": "GAP16-69-0008", "to": "GAP16-22-0002", "type": "supports", "note": "disease-linked replication defects feed p53/DNA-damage fate signaling"}
+{"from": "GAP16-70-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "lesion-state-dependent Rev1 regulation is an information strategy for TLS output"}
+{"from": "GAP16-70-0001", "to": "GAP16-22-0006", "type": "supports", "note": "Rev1-Pol zeta PCNA-coordinated complex extends the mutasome scaffold model"}
+{"from": "GAP16-70-0001", "to": "GAP16-70-0005", "type": "supports", "note": "Rev1 regulation and TASP1-cleaved Pol zeta jointly set mutagenic output"}
+{"from": "GAP16-70-0001", "to": "GAP16-22-0004", "type": "supports", "note": "dual-use TLS system gains a damage-vs-clean gain control at Rev1"}
+{"from": "GAP16-70-0001", "to": "GAP16-70-0002", "type": "supports", "note": "Rev1 scaffold partner is the same complex Pol kappa stabilizes noncatalytically"}
+{"from": "GAP16-70-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "catalytic/noncatalytic split is a separable-instruction design for TLS factors"}
+{"from": "GAP16-70-0002", "to": "GAP16-22-0006", "type": "supports", "note": "Pol kappa acts inside the PCNA-ubiquitin-recruited mutasome"}
+{"from": "GAP16-70-0002", "to": "GAP16-70-0001", "type": "supports", "note": "Pol kappa stabilizes the Rev1-Pol zeta complex that Rev1 regulates"}
+{"from": "GAP16-70-0002", "to": "GAP16-70-0006", "type": "supports", "note": "Y-family C-terminal interaction domains enable both Pol kappa and Pol eta fork engagement"}
+{"from": "GAP16-70-0002", "to": "GAP16-70-0003", "type": "supports", "note": "lesion-groove chemistry selects which polymerase mode is needed"}
+{"from": "GAP16-70-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "polymerase-specific lesion reading is a chemical information code"}
+{"from": "GAP16-70-0003", "to": "GAP16-22-0005", "type": "supports", "note": "lesion-specific fidelity parallels Pol eta CPD accuracy"}
+{"from": "GAP16-70-0003", "to": "GAP16-70-0001", "type": "supports", "note": "Rev1 bypass preference for AP-MOX matches its scaffold-regulated role"}
+{"from": "GAP16-70-0003", "to": "GAP16-70-0008", "type": "supports", "note": "AP-site bypass outcome depends on which PCNA-ubiquitin program recruited the polymerase"}
+{"from": "GAP16-70-0003", "to": "GAP16-56-0002", "type": "supports", "note": "BER-inhibitor sensitization links TLS mutagenesis to DDR fate decisions"}
+{"from": "GAP16-70-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "in-vivo fidelity ensemble is an information layer over intrinsic polymerase error"}
+{"from": "GAP16-70-0004", "to": "GAP16-22-0005", "type": "supports", "note": "WRN-imposed fidelity explains how Pol eta achieves error-free CPD bypass"}
+{"from": "GAP16-70-0004", "to": "GAP16-70-0002", "type": "supports", "note": "same Y-family ensemble includes Pol kappa in the WRN/WRNIP1/Rev1 complex"}
+{"from": "GAP16-70-0004", "to": "GAP16-70-0006", "type": "supports", "note": "fidelity machinery constrains the mutational output of timing-biased Pol eta usage"}
+{"from": "GAP16-70-0004", "to": "GAP16-56-0002", "type": "supports", "note": "error-free TLS is part of the regulated damage-response information network"}
+{"from": "GAP16-70-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "proteolytic maturation is a post-translational information gate on Pol zeta"}
+{"from": "GAP16-70-0005", "to": "GAP16-70-0001", "type": "supports", "note": "TASP1-cleaved Pol zeta is the effector Rev1 regulates"}
+{"from": "GAP16-70-0005", "to": "GAP16-22-0007", "type": "supports", "note": "cleavage blockade shifts repair toward HR/NCO like meiotic pathway choice"}
+{"from": "GAP16-70-0005", "to": "GAP16-70-0007", "type": "supports", "note": "reduced cisplatin mutagenesis connects Pol zeta activity to UV/cisplatin signatures"}
+{"from": "GAP16-70-0005", "to": "GAP16-56-0002", "type": "supports", "note": "HR compensation after cleavage loss is a DDR rerouting decision"}
+{"from": "GAP16-70-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "strand/timing bias makes TLS usage a spatial-temporal information pattern"}
+{"from": "GAP16-70-0006", "to": "GAP16-69-0006", "type": "supports", "note": "late-replicating domain enrichment parallels OCT4-driven timing rewrites"}
+{"from": "GAP16-70-0006", "to": "GAP16-22-0005", "type": "supports", "note": "genome-wide Pol eta usage extends lesion-specific CPD bypass to unperturbed replication"}
+{"from": "GAP16-70-0006", "to": "GAP16-70-0008", "type": "supports", "note": "PCNA ubiquitylation is the shared recruitment signal for Pol eta and the K164 code"}
+{"from": "GAP16-70-0006", "to": "GAP16-70-0007", "type": "supports", "note": "late-domain Pol eta mutations are part of the UV/cancer mutational landscape"}
+{"from": "GAP16-70-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "photoproduct-to-signature mapping is a lesion-class information code"}
+{"from": "GAP16-70-0007", "to": "GAP16-22-0005", "type": "supports", "note": "CPD-driven C>T signature is the mutational readout of Pol eta TLS"}
+{"from": "GAP16-70-0007", "to": "GAP16-70-0003", "type": "supports", "note": "non-canonical mutation classes reflect polymerase-specific lesion reading"}
+{"from": "GAP16-70-0007", "to": "GAP16-70-0006", "type": "supports", "note": "atypical photoproducts add classes beyond the Pol eta CPD signature"}
+{"from": "GAP16-70-0007", "to": "GAP16-68-0008", "type": "supports", "note": "flipon/conformational encoding parallels non-canonical UV lesion classes"}
+{"from": "GAP16-70-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "K164 modification code is a three-way router of fork-fate information"}
+{"from": "GAP16-70-0008", "to": "GAP16-22-0006", "type": "supports", "note": "mono-Ub PCNA recruitment is the core of the TLS mutasome decision machine"}
+{"from": "GAP16-70-0008", "to": "GAP16-22-0003", "type": "supports", "note": "error-free template switch versus mutagenic TLS mirrors B. subtilis pathway choice"}
+{"from": "GAP16-70-0008", "to": "GAP16-70-0002", "type": "supports", "note": "ubiquitylated PCNA is the platform Pol kappa uses for both its modes"}
+{"from": "GAP16-70-0008", "to": "GAP16-70-0006", "type": "supports", "note": "same K164 ubiquitylation enriches Pol eta in late-replicating domains"}
