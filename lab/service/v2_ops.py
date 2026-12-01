@@ -374,6 +374,27 @@ class V2OpsMixin:
                 # вернуть FK-режим в любом случае (PRAGMA — вне транзакции)
                 c.execute("PRAGMA foreign_keys=ON" if fk_was else "PRAGMA foreign_keys=OFF")
 
+        v = c.execute("PRAGMA user_version").fetchone()[0]
+        if v < 9:
+            # v9 (2026-12-01, T-P0-4): уровень доверия записи валидации. До этого поля
+            # «проверено» не различало ручной прогон, локальную сборку и две независимые
+            # сборки — ссылка на «доверенное воспроизведение» была словом, а не фактом.
+            # ALTER TABLE ADD COLUMN достаточно: перестройка (как в v8) не нужна, CHECK
+            # таблицы не меняется. Историческим записям — 'manual': занижать доверие
+            # безопаснее, чем завышать.
+            cols = {r[1] for r in c.execute("PRAGMA table_info(validations)")}
+            if "trust_level" not in cols:
+                c.execute(
+                    "ALTER TABLE validations ADD COLUMN trust_level TEXT NOT NULL "
+                    "DEFAULT 'manual' CHECK (trust_level IN "
+                    "('manual','local_build','two_independent_builds','unknown'))")
+            c.execute("PRAGMA user_version=9")
+            self._audit(
+                c, "schema", "schema.migrate", "db", str(self.db_path),
+                {"from": 8, "to": 9, "tables": ["validations"],
+                 "reason": "trust_level (T-P0-4): различать ручную проверку, локальную сборку, две сборки"},
+            )
+
 
     @staticmethod
     def _validate_relative_projection_path(value: Any) -> str:
