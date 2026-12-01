@@ -2749,3 +2749,43 @@
 {"from": "GAP16-49-0008", "to": "GAP16-49-0002", "type": "supports", "note": "cargo-selective sensing is a concrete example of UPR signal integration with trafficking"}
 {"from": "GAP16-49-0008", "to": "GAP16-49-0006", "type": "supports", "note": "IRE-1-XBP-1 activation reduces abnormal UNC-9 accumulation via autophagy/clearance programs"}
 {"from": "GAP16-49-0008", "to": "GAP16-15-0001", "type": "supports", "note": "developmental/critical-window-like cargo bursts can be sensed by the same ER quality-control system"}
+{"from": "GAP16-50-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "H2O2 second-messenger logic is a core information strategy: signal, not just damage"}
+{"from": "GAP16-50-0001", "to": "GAP16-49-0001", "type": "supports", "note": "H2O2 coordinates UPR/ISR/HSR/DDR within the cell stress regulon"}
+{"from": "GAP16-50-0001", "to": "GAP16-50-0002", "type": "supports", "note": "the three H2O2 mechanisms are the mechanistic core of ROS signaling review"}
+{"from": "GAP16-50-0001", "to": "GAP16-50-0003", "type": "supports", "note": "redox relay is one of the three H2O2 transmission modes instantiated by Prx2-STAT3"}
+{"from": "GAP16-50-0001", "to": "GAP16-38-0001", "type": "supports", "note": "NOX/mitochondrial ROS sources link oxidative signaling to metabolic state"}
+{"from": "GAP16-50-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "ROS homeostasis is bounded dual-use information: signal within limits, damage beyond"}
+{"from": "GAP16-50-0002", "to": "GAP16-50-0001", "type": "supports", "note": "transcriptional/evolutionary review generalizes the H2O2 second-messenger mechanisms"}
+{"from": "GAP16-50-0002", "to": "GAP16-50-0006", "type": "supports", "note": "NRF2/KEAP1 is the transcriptional arm of ROS oxidative-stress response"}
+{"from": "GAP16-50-0002", "to": "GAP16-50-0007", "type": "supports", "note": "Nrf2/Keap1 in infection shows how conserved ROS transcription is contested by pathogens"}
+{"from": "GAP16-50-0002", "to": "GAP16-46-0001", "type": "supports", "note": "ROS signaling intersects circadian/redox timing of stress responses"}
+{"from": "GAP16-50-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "preassembled scaffolded redox relay is a specific information-routing strategy for H2O2"}
+{"from": "GAP16-50-0003", "to": "GAP16-50-0001", "type": "supports", "note": "Prx2-STAT3 exemplifies redox-relay mode of H2O2 signaling"}
+{"from": "GAP16-50-0003", "to": "GAP16-50-0008", "type": "supports", "note": "contrasts annexin-A2-dependent Prx2-STAT3 with scaffold-independent Prdx1-ASK1"}
+{"from": "GAP16-50-0003", "to": "GAP16-50-0002", "type": "supports", "note": "PPI-based specificity solves the ROS targeting problem raised in ROS signaling review"}
+{"from": "GAP16-50-0003", "to": "GAP16-45-0001", "type": "supports", "note": "STAT3 redox relay links oxidative signal to immune/transcriptional effector output"}
+{"from": "GAP16-50-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "metabolic redox relay converts nutrient state into ER folding/export information"}
+{"from": "GAP16-50-0004", "to": "GAP16-50-0005", "type": "supports", "note": "compartment-specific redox buffering parallels beta-cell ER redox homeostasis"}
+{"from": "GAP16-50-0004", "to": "GAP16-49-0001", "type": "supports", "note": "ER hyperoxidation feeds the same UPR/proteostasis stress logic"}
+{"from": "GAP16-50-0004", "to": "GAP16-38-0001", "type": "supports", "note": "glucose metabolism/NADPH/thioredoxin are nutrient-sensing inputs to redox state"}
+{"from": "GAP16-50-0004", "to": "GAP16-49-0008", "type": "supports", "note": "secretory cargo handling and ER export are coupled to redox/UPR information"}
+{"from": "GAP16-50-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "subcellular H2O2 source is spatial information that changes functional output"}
+{"from": "GAP16-50-0005", "to": "GAP16-50-0001", "type": "supports", "note": "compartmentalized propagation is a concrete case of H2O2 distance/duration coding"}
+{"from": "GAP16-50-0005", "to": "GAP16-50-0004", "type": "supports", "note": "both show organelle-specific redox buffering shapes protein folding/function"}
+{"from": "GAP16-50-0005", "to": "GAP16-49-0001", "type": "supports", "note": "mitochondrial/cytosolic redox crosstalk parallels MERC UPR-calcium coupling"}
+{"from": "GAP16-50-0005", "to": "GAP16-37-0001", "type": "supports", "note": "redox compartmentalization extends proteostasis quality control to ROS management"}
+{"from": "GAP16-50-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "NRF2/TRIP12 dynamic turnover is an information strategy for reversible stress signaling"}
+{"from": "GAP16-50-0006", "to": "GAP16-50-0002", "type": "supports", "note": "TRIP12 implements the off-switch for ROS transcriptional response reviewed generally"}
+{"from": "GAP16-50-0006", "to": "GAP16-50-0007", "type": "supports", "note": "same KEAP1-NRF2 node is targeted by pathogens in infection"}
+{"from": "GAP16-50-0006", "to": "GAP16-50-0001", "type": "supports", "note": "ROS/KEAP1 cysteine oxidation is a redox-sulfur switch upstream of NRF2"}
+{"from": "GAP16-50-0006", "to": "GAP16-49-0005", "type": "supports", "note": "reductive stress/oxeiptosis connects redox control to cell-fate decisions"}
+{"from": "GAP16-50-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "host-pathogen Keap1/Nrf2 modulation is adversarial information warfare over redox state"}
+{"from": "GAP16-50-0007", "to": "GAP16-50-0006", "type": "supports", "note": "bacterial modulation targets the same NRF2-KEAP1 degradation switch"}
+{"from": "GAP16-50-0007", "to": "GAP16-50-0002", "type": "supports", "note": "infection ROS burst and antioxidant genes instantiate ROS signaling in immunity"}
+{"from": "GAP16-50-0007", "to": "GAP16-45-0001", "type": "supports", "note": "Nrf2/Keap1 is an immune information layer for tolerance versus clearance"}
+{"from": "GAP16-50-0007", "to": "GAP16-49-0005", "type": "supports", "note": "sustained ROS/apoptosis and antioxidant survival link redox to cell-fate choice"}
+{"from": "GAP16-50-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "isoform-specific Prdx relay organization is a routing decision for H2O2 signals"}
+{"from": "GAP16-50-0008", "to": "GAP16-50-0001", "type": "supports", "note": "Prdx1-ASK1 and Prdx2-STAT3 are concrete redox-relay implementations"}
+{"from": "GAP16-50-0008", "to": "GAP16-50-0003", "type": "supports", "note": "directly contrasts scaffold-dependent versus scaffold-independent Prdx relays"}
+{"from": "GAP16-50-0008", "to": "GAP16-50-0002", "type": "supports", "note": "ASK1/JNK/p38 output links ROS signaling to stress/inflammation transcription"}
+{"from": "GAP16-50-0008", "to": "GAP16-49-0005", "type": "supports", "note": "ASK1 redox relay feeds apoptosis and cell-cycle decisions under oxidative stress"}
