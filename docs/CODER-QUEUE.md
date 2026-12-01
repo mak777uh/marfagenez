@@ -283,3 +283,77 @@ selftest: OK
 
 **проверка:** `python3 tools/lab_metrics.py --check` → rc=0; `python3 tools/questions_count.py` → rc=0.
 
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 78
+
+**проблема:** два приложенных аудита (A «Научный аудит marfagenez» 13 разделов и B «mak777uh» 8 разделов) не сведены в единый план: 61 пункт не имеет строки трассировки, и часть требований (Minimum Organizational Closure, удаление отходов, адаптация ≠ самоподдержание, 8 слепых зон) не отражена в `MARFAGENEZ-RESEARCH-ENGINE-PLAN.md`.
+
+**измерение:**
+
+```bash
+$ grep -cE '^#{1,4} ' message.txt message\ \(2\).txt
+message.txt:70
+message (2).txt:28
+$ grep -cE '^\| [0-9A-Z]' MARFAGENEZ-RESEARCH-ENGINE-PLAN.md
+77
+```
+
+**влияние:** план не покрывает 61 пункт; владелец не может проверить, что учтено всё.
+
+**предложение:** патч `B-25-audit-coverage.patch`: добавить `lab/workcells/coder/outbox/AUDIT-COVERAGE.md` — 61 строка трассировки (A 1–13, B 1–8) + что добавлено сверх аудитов.
+
+**риск:** документ read-only, ничего не меняет в коде; приёмка — полнота таблицы.
+
+**проверка:** `grep -cE '^\| ' lab/workcells/coder/outbox/AUDIT-COVERAGE.md` ≥ 61.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 79
+
+**проблема:** `tools/lab_metrics.py` падает из worktree: REPO/DB зашиты в `/root/marfagenez`, БД без fail-soft. На master `unittest` → `FAILED (errors=1)` (195 тестов).
+
+**измерение:** `python3 -m unittest discover -s lab/tests -t .` → `Ran 195 tests`, `FAILED (errors=1, skipped=1)`; `python3 tools/lab_metrics.py --check` → `OperationalError: unable to open database file`.
+
+**влияние:** гейт не зелёный ни в worktree, ни у кодера, ни в CI.
+
+**предложение:** готовый патч `B-10-metrics-db-env.patch` (patches6): `MARFAGENEZ_REPO`/`MARFAGENEZ_DB` + fail-soft.
+
+**риск:** дефолт `/root` остаётся; забытая переменная даст «НЕ ПОСЧИТАНО», не traceback.
+
+**проверка:** `python3 -m unittest lab.tests.test_strict_front -v` → OK; `MARFAGENEZ_REPO=/tmp/fakerepo python3 tools/lab_metrics.py --check` → «свежий».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 80
+
+**проблема:** машинного реестра Lean-теорем нет: 317 теорем в 72 файлах без SHA и статусов доверия (ТЗ `3, P0).
+
+**измерение:** `python3 tools/lean_registry.py scan` → «записано 317 теорем, 72 файлов»; `check` → «реестр свежий»; `selftest` → OK.
+
+**влияние:** нельзя проверить транзитивные зависимости и инвалидацию.
+
+**предложение:** готовый патч `B-24-lean-registry-p0.patch` (patches8): `tools/lean_registry.py` + `kg/lean/theorems.jsonl` + манифест; 7 отдельных статусов.
+
+**риск:** `kg/lean/` новый путь; меняется в одном месте (OUT_DIR).
+
+**проверка:** `python3 tools/lean_registry.py check` → rc=0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 81
+
+**проблема:** 4 инструмента P1/P2 не в гейте (`trusted_reproducibility`, `translation_notes_lint`, `strict_front`, `front_quota` — 0 вызовов); fail-open SKIP ×8; bypass без следа.
+
+**измерение:** `grep -c $t run.sh` → 0; `grep -cE 'if \[ ! -f (checks|tools)/' run.sh` → 8; `grep -cE 'MARFAGENEZ_SKIP_PREFLIGHT|KG_GATE_SELFTEST' run.sh` → 2.
+
+**влияние:** приёмка T-P2-1/T-P2-6 не в гейте; удаление чекера зелень.
+
+**предложение:** готовые патчи `B-01`, `B-02`, `B-13` (patches6) + `B-22` (patches7).
+
+**риск:** `strict_front`/`front_quota` — библиотеки, вызываются через `python3 -c`; без БД «нет данных», rc=0.
+
+**проверка:** `bash run.sh preflight` → `PREFLIGHT_GREEN: 23 проверок`; подложенный вызов без PROTOCOL → pre-commit rc=1.
+
