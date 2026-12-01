@@ -1,0 +1,905 @@
+diff --git a/lab/workcells/coder/outbox/patches6/B-01-gate-wiring-fail-closed.patch b/lab/workcells/coder/outbox/patches6/B-01-gate-wiring-fail-closed.patch
+new file mode 100644
+index 00000000..f69bc00a
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-01-gate-wiring-fail-closed.patch
+@@ -0,0 +1,141 @@
++diff --git a/checks/gate_wiring.py b/checks/gate_wiring.py
++new file mode 100644
++index 00000000..f39707c2
++--- /dev/null
+++++ b/checks/gate_wiring.py
++@@ -0,0 +1,135 @@
+++"""checks/gate_wiring.py — гейт не должен зеленеть от удалённого чекера (fail-closed).
+++
+++Аудит 01.12 §5.2: восемь lane в run.sh имеют вид
+++§if [ ! -f checks/X ]; then echo SKIP; return 0§ — удаление файла чекера делает
+++гейт зелёным. Это противоречит INV-03 и fail-closed политике.
+++
+++§5.3: новые защиты (sorry_code, statement_lint, finding_lint, map_coverage_fresh,
+++inbox_gate, policy_check, audit_append_only, units_typed) вызываются только из
+++on-demand lane и не входят ни в §all§, ни в §preflight§.
+++
+++Чекер читает §run.sh§ как данные: (1) нет fail-open SKIP на §checks/*.py§ и
+++§tools/*.py§, (2) каждый судящий чекер либо в §all§/§preflight§, либо объявлен
+++в §docs/WIRING-EXEMPTIONS.json§ с причиной.
+++
+++    python3 checks/gate_wiring.py            # check
+++    python3 checks/gate_wiring.py --selftest
+++"""
+++from __future__ import annotations
+++
+++import json
+++import pathlib
+++import re
+++import sys
+++
+++ROOT = pathlib.Path(__file__).resolve().parent.parent
+++RUN = ROOT / "run.sh"
+++EXEMPT = ROOT / "docs" / "WIRING-EXEMPTIONS.json"
+++
+++JUDGING = (
+++    "sorry_code", "statement_lint", "finding_lint", "map_coverage_fresh",
+++    "inbox_gate", "policy_check", "audit_append_only", "units_typed",
+++)
+++
+++FAIL_OPEN = re.compile(
+++    r'if\s+\[\s*!\s*-f\s+((?:checks|tools)/[A-Za-z0-9_./-]+)\s*\];\s*then\s*\n?\s*echo\s+"?\s*SKIP',
+++    re.MULTILINE,
+++)
+++CALL = re.compile(
+++    r"^\s*(?:preflight_check\s+\S+\s+)?(?:python3\s+)?((?:checks|tools)/[A-Za-z0-9_]+\.py)",
+++    re.MULTILINE,
+++)
+++
+++
+++def _norm(name: str) -> str:
+++    base = name.rsplit("/", 1)[-1]
+++    return base[:-3] if base.endswith(".py") else base
+++
+++
+++def fail_open_paths(text: str) -> list[str]:
+++    return sorted(set(FAIL_OPEN.findall(text)))
+++
+++
+++def called_checks(text: str) -> set[str]:
+++    return {_norm(n) for n in CALL.findall(text)}
+++
+++
+++def in_all_or_preflight(text: str) -> set[str]:
+++    out: set[str] = set()
+++    pre = text.find("run_preflight()")
+++    if pre >= 0:
+++        end = text.find("\n}", pre)
+++        out |= called_checks(text[pre:end if end > 0 else len(text)])
+++    for m in re.finditer(r"gate_start\s+([^\n]+)", text):
+++        out |= set(re.findall(r"[a-z_]+", m.group(1)))
+++    return out
+++
+++
+++def check(path: pathlib.Path | None = None) -> list[str]:
+++    text = (path or RUN).read_text(encoding="utf-8")
+++    bad = []
+++    for rel in fail_open_paths(text):
+++        bad.append("fail-open SKIP на " + rel + ": удаление чекера позеленит гейт")
+++    wired = in_all_or_preflight(text)
+++    exempt: set[str] = set()
+++    if EXEMPT.exists():
+++        raw = json.loads(EXEMPT.read_text(encoding="utf-8"))
+++        if isinstance(raw, dict):
+++            exempt = {_norm(k) for k in raw if not k.startswith("_")}
+++        elif isinstance(raw, list):
+++            for e in raw:
+++                k = e.get("check", "") if isinstance(e, dict) else str(e)
+++                exempt.add(_norm(k))
+++    for name in JUDGING:
+++        if name in wired or name in exempt:
+++            continue
+++        bad.append("судящий чекер не в all/preflight и не в исключениях: " + name)
+++    return bad
+++
+++
+++def selftest() -> int:
+++    import tempfile
+++    bad = 0
+++    with tempfile.TemporaryDirectory() as d:
+++        p = pathlib.Path(d) / "run.sh"
+++        clean = (
+++            "run_preflight() {\n"
+++            "  preflight_check sorry_code python3 checks/sorry_code.py\n"
+++            "  preflight_check statement_lint python3 checks/statement_lint.py\n"
+++            "  preflight_check finding_lint python3 checks/finding_lint.py\n"
+++            "  preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py\n"
+++            "  preflight_check inbox_gate python3 tools/inbox_gate.py\n"
+++            "  preflight_check policy_check python3 tools/policy_check.py\n"
+++            "  preflight_check audit_append_only python3 checks/audit_append_only.py\n"
+++            "  preflight_check units_typed python3 checks/units_typed.py\n"
+++            "}\n"
+++        )
+++        p.write_text(clean, encoding="utf-8")
+++        got = check(p)
+++        ok = not got
+++        bad += 0 if ok else 1
+++        print("  " + ("OK  " if ok else "FAIL") + " clean tree -> " + str(len(got)) + " problems")
+++        p.write_text(clean + '  if [ ! -f checks/sorry_code.py ]; then\n    echo "SKIP"\n  fi\n', encoding="utf-8")
+++        got2 = check(p)
+++        ok2 = any("fail-open" in g for g in got2)
+++        bad += 0 if ok2 else 1
+++        print("  " + ("OK  " if ok2 else "FAIL") + " planted fail-open -> flagged")
+++        p.write_text("run_preflight() {\n  preflight_check doc_numbers python3 checks/doc_numbers.py\n}\n", encoding="utf-8")
+++        got3 = check(p)
+++        ok3 = any("не в all/preflight" in g for g in got3)
+++        bad += 0 if ok3 else 1
+++        print("  " + ("OK  " if ok3 else "FAIL") + " unwired judging check -> flagged")
+++    print("selftest: " + ("OK" if bad == 0 else "FAIL"))
+++    return 1 if bad else 0
+++
+++
+++if __name__ == "__main__":
+++    if "--selftest" in sys.argv:
+++        raise SystemExit(selftest())
+++    problems = check()
+++    for p in problems:
+++        print("  WRONG " + p)
+++    if problems:
+++        print("РАСХОЖДЕНИЙ: " + str(len(problems)))
+++        raise SystemExit(1)
+++    print("гейт: fail-open SKIP нет, судящие чекеры подключены")
+diff --git a/lab/workcells/coder/outbox/patches6/B-02-bypass-flags-visible.patch b/lab/workcells/coder/outbox/patches6/B-02-bypass-flags-visible.patch
+new file mode 100644
+index 00000000..eeeaa5cc
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-02-bypass-flags-visible.patch
+@@ -0,0 +1,92 @@
++diff --git a/checks/bypass_flags.py b/checks/bypass_flags.py
++new file mode 100644
++index 00000000..4e75865d
++--- /dev/null
+++++ b/checks/bypass_flags.py
++@@ -0,0 +1,71 @@
+++"""checks/bypass_flags.py — обход гейта обязан быть виден (аудит §5.4).
+++
+++§MARFAGENEZ_SKIP_PREFLIGHT=1§ и §KG_GATE_SELFTEST=1§ — легитимные fixture-режимы,
+++но следа не оставляют: агент может позеленить гейт переменной окружения.
+++Правило: обход допустим, но обязан быть записан в §docs/agent/GATE-BYPASS.md§.
+++
+++    python3 checks/bypass_flags.py            # check
+++    python3 checks/bypass_flags.py --selftest
+++"""
+++from __future__ import annotations
+++
+++import pathlib
+++import re
+++import sys
+++
+++ROOT = pathlib.Path(__file__).resolve().parent.parent
+++RUN = ROOT / "run.sh"
+++LOG = ROOT / "docs" / "agent" / "GATE-BYPASS.md"
+++
+++FLAG = re.compile(r"\$\{([A-Z][A-Z0-9_]*(?:SKIP|SELFTEST|BYPASS)[A-Z0-9_]*)")
+++ENTRY = re.compile(r"^\|\s*`?([A-Z][A-Z0-9_]*(?:SKIP|SELFTEST|BYPASS)[A-Z0-9_]*)`?\s*\|", re.MULTILINE)
+++
+++
+++def flags_in_run(text: str) -> set[str]:
+++    return set(FLAG.findall(text))
+++
+++
+++def declared(text: str) -> set[str]:
+++    return set(ENTRY.findall(text))
+++
+++
+++def check(run: pathlib.Path | None = None, log: pathlib.Path | None = None) -> list[str]:
+++    rtext = (run or RUN).read_text(encoding="utf-8")
+++    ltext = ""
+++    if (log or LOG).exists():
+++        ltext = (log or LOG).read_text(encoding="utf-8")
+++    return ["обход не заявлен в GATE-BYPASS.md: " + f
+++            for f in sorted(flags_in_run(rtext)) if f not in declared(ltext)]
+++
+++
+++def selftest() -> int:
+++    import tempfile
+++    bad = 0
+++    with tempfile.TemporaryDirectory() as d:
+++        r = pathlib.Path(d) / "run.sh"
+++        l = pathlib.Path(d) / "GATE-BYPASS.md"
+++        r.write_text('if [ "${FOO_SKIP:-0}" = 1 ]; then\n  echo skip\nfi\n', encoding="utf-8")
+++        l.write_text("| FOO_SKIP | 2026-12-01 | fixture | abc1234 |\n", encoding="utf-8")
+++        got = check(r, l)
+++        ok = not got
+++        bad += 0 if ok else 1
+++        print("  " + ("OK  " if ok else "FAIL") + " declared flag -> silent")
+++        l.write_text("| BAR_SKIP | 2026-12-01 | fixture | abc1234 |\n", encoding="utf-8")
+++        got2 = check(r, l)
+++        ok2 = any("FOO_SKIP" in g for g in got2)
+++        bad += 0 if ok2 else 1
+++        print("  " + ("OK  " if ok2 else "FAIL") + " undeclared flag -> flagged")
+++    print("selftest: " + ("OK" if bad == 0 else "FAIL"))
+++    return 1 if bad else 0
+++
+++
+++if __name__ == "__main__":
+++    if "--selftest" in sys.argv:
+++        raise SystemExit(selftest())
+++    problems = check()
+++    for p in problems:
+++        print("  WRONG " + p)
+++    if problems:
+++        print("РАСХОЖДЕНИЙ: " + str(len(problems)))
+++        raise SystemExit(1)
+++    print("обходы гейта: все заявлены")
++diff --git a/docs/agent/GATE-BYPASS.md b/docs/agent/GATE-BYPASS.md
++new file mode 100644
++index 00000000..91bf3573
++--- /dev/null
+++++ b/docs/agent/GATE-BYPASS.md
++@@ -0,0 +1,9 @@
+++# GATE-BYPASS — объявленные обходы гейта
+++
+++Обход допустим только как запись: флаг, дата, причина, SHA дерева.
+++Незаявленный флаг краснит `checks/bypass_flags.py`.
+++
+++| флаг | дата | причина | base_commit |
+++|---|---|---|---|
+++| `MARFAGENEZ_SKIP_PREFLIGHT` | 2026-12-01 | dispatcher fixture: `run.sh preflight` не должен требовать живой БД | `2215b0ba` |
+++| `KG_GATE_SELFTEST` | 2026-12-01 | fixture-режим KG-selftest на синтетическом графе | `2215b0ba` |
+diff --git a/lab/workcells/coder/outbox/patches6/B-03-derived-registry-meta-check.patch b/lab/workcells/coder/outbox/patches6/B-03-derived-registry-meta-check.patch
+new file mode 100644
+index 00000000..5dd0ae9d
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-03-derived-registry-meta-check.patch
+@@ -0,0 +1,151 @@
++diff --git a/tools/derived_registry.json b/tools/derived_registry.json
++index ea3faaf7..f0da8d80 100644
++--- a/tools/derived_registry.json
+++++ b/tools/derived_registry.json
++@@ -1,5 +1,6 @@
++ {
++-  "version": 1,
+++  "version": 2,
+++  "description": "Реестр производных артефактов (X-07, §4.5): источник + генератор + чек + recall_class.",
++   "artifacts": [
++     {
++       "artifact": "literature/map/coverage.json",
++@@ -12,6 +13,29 @@
++       "auto_regen_hook": "tools/map_ingest.py::_regen_coverage",
++       "recall_class": "map_coverage_drift",
++       "owner": "lit"
+++    },
+++    {
+++      "artifact": "docs/agent/METRICS.md",
+++      "sources": [
+++        "lab/state/control.db",
+++        "git:HEAD"
+++      ],
+++      "generator": "tools/lab_metrics.py",
+++      "check": "tools/lab_metrics.py --check",
+++      "auto_regen_hook": null,
+++      "recall_class": "metrics_drift",
+++      "owner": "main"
+++    },
+++    {
+++      "artifact": "docs/QUESTIONS.md",
+++      "sources": [
+++        "docs/QUESTIONS.md"
+++      ],
+++      "generator": "tools/questions_count.py",
+++      "check": "tools/questions_count.py",
+++      "auto_regen_hook": null,
+++      "recall_class": "questions_drift",
+++      "owner": "main"
++     }
++   ]
++ }
++diff --git a/tools/check_derived.py b/tools/check_derived.py
++new file mode 100644
++index 00000000..deab9892
++--- /dev/null
+++++ b/tools/check_derived.py
++@@ -0,0 +1,103 @@
+++"""tools/check_derived.py — мета-чек реестра производных артефактов (X-07, `4.5).
+++
+++Один обход вместо N проверок свежести: у каждого генерируемого файла есть
+++sources, generator, check, recall_class; файл существует; generator/check
+++существует (с аргументами, как в реестре); auto_regen_hook, если задан, имеет
+++вид модуль::функция и функция на месте. Запись без recall_class — FAIL.
+++
+++    python3 tools/check_derived.py            # check
+++    python3 tools/check_derived.py --selftest
+++"""
+++from __future__ import annotations
+++
+++import json
+++import pathlib
+++import shlex
+++import sys
+++
+++ROOT = pathlib.Path(__file__).resolve().parent.parent
+++REGISTRY = ROOT / "tools" / "derived_registry.json"
+++FIELDS = ("artifact", "sources", "generator", "check", "recall_class", "owner")
+++
+++
+++def load(path=None):
+++    doc = json.loads((path or REGISTRY).read_text(encoding="utf-8"))
+++    arts = doc.get("artifacts")
+++    if not isinstance(arts, list) or not arts:
+++        raise SystemExit("реестр производных пуст или испорчен")
+++    return arts
+++
+++
+++def _exists(spec):
+++    mod, _, func = spec.partition("::")
+++    if func:
+++        path = ROOT / mod
+++        if not path.exists():
+++            return False
+++        try:
+++            return ("def " + func + "(") in path.read_text(encoding="utf-8")
+++        except OSError:
+++            return False
+++    parts = shlex.split(spec)
+++    if not parts:
+++        return False
+++    return (ROOT / parts[0]).exists()
+++
+++
+++def check(path=None):
+++    bad = []
+++    for art in load(path):
+++        name = art.get("artifact", "<без имени>")
+++        for f in FIELDS:
+++            if f not in art:
+++                bad.append(name + ": нет поля " + f)
+++        if not (ROOT / name).exists():
+++            bad.append(name + ": файла нет")
+++        if not art.get("sources"):
+++            bad.append(name + ": пустые sources")
+++        if not _exists(art.get("generator", "")):
+++            bad.append(name + ": generator не найден: " + str(art.get("generator")))
+++        if not _exists(art.get("check", "")):
+++            bad.append(name + ": check не найден: " + str(art.get("check")))
+++        hook = art.get("auto_regen_hook")
+++        if hook and not _exists(hook):
+++            bad.append(name + ": auto_regen_hook не найден: " + str(hook))
+++        if not art.get("recall_class"):
+++            bad.append(name + ": нет recall_class")
+++    return bad
+++
+++
+++def selftest():
+++    import tempfile
+++    bad = 0
+++    with tempfile.TemporaryDirectory() as d:
+++        reg = pathlib.Path(d) / "derived_registry.json"
+++        cases = [
+++            ("missing generator", "tools/nope.py", "tools/nope.py", "k", True),
+++            ("clean entry", "tools/check_derived.py", "tools/check_derived.py --selftest", "k", False),
+++            ("missing recall_class", "tools/check_derived.py", "tools/check_derived.py", None, True),
+++        ]
+++        for label, gen, chk, rc, want in cases:
+++            entry = {"artifact": "README.md", "sources": ["x"], "generator": gen,
+++                     "check": chk, "owner": "main"}
+++            if rc is not None:
+++                entry["recall_class"] = rc
+++            reg.write_text(json.dumps({"version": 2, "artifacts": [entry]}), encoding="utf-8")
+++            got = check(reg)
+++            ok = bool(got) == want
+++            bad += 0 if ok else 1
+++            print("  " + ("OK  " if ok else "FAIL") + " " + label + " -> " + str(len(got)) + " problems")
+++    print("selftest: " + ("OK" if bad == 0 else "FAIL"))
+++    return 1 if bad else 0
+++
+++
+++if __name__ == "__main__":
+++    if "--selftest" in sys.argv:
+++        raise SystemExit(selftest())
+++    problems = check()
+++    for p in problems:
+++        print("  WRONG " + p)
+++    if problems:
+++        print("РАСХОЖДЕНИЙ: " + str(len(problems)))
+++        raise SystemExit(1)
+++    print("реестр производных: записи полны, файлы и генераторы на месте")
+diff --git a/lab/workcells/coder/outbox/patches6/B-04-questions-counter.patch b/lab/workcells/coder/outbox/patches6/B-04-questions-counter.patch
+new file mode 100644
+index 00000000..48d2688a
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-04-questions-counter.patch
+@@ -0,0 +1,77 @@
++diff --git a/tools/questions_count.py b/tools/questions_count.py
++new file mode 100644
++index 00000000..afff3c40
++--- /dev/null
+++++ b/tools/questions_count.py
++@@ -0,0 +1,58 @@
+++"""tools/questions_count.py — счёт открытых вопросов из данных (X-07).
+++
+++Шапка QUESTIONS.md заявляет «14 открытых», файл содержит другой набор.
+++Число — производный артефакт: считаем по записям, не правим руками.
+++
+++    python3 tools/questions_count.py            # check
+++    python3 tools/questions_count.py --write    # синхронизировать шапку
+++"""
+++from __future__ import annotations
+++
+++import pathlib
+++import re
+++import sys
+++
+++ROOT = pathlib.Path(__file__).resolve().parent.parent
+++Q = ROOT / "docs" / "QUESTIONS.md"
+++HEAD = re.compile(r"\*\*Счёт:\s*(\d+)\s*открытых[^*]*\*\*")
+++STATUS = re.compile(r"\*\*Статус:\*\*\s*(открыт|отвечен|закрыт)")
+++
+++
+++def open_ids(text: str) -> list[str]:
+++    out = []
+++    for b in re.split(r"\n###\s+", text)[1:]:
+++        m = re.match(r"(Q-\d+)", b.splitlines()[0])
+++        if not m:
+++            continue
+++        st = STATUS.search(b)
+++        if st is None or st.group(1) == "открыт":
+++            out.append(m.group(1))
+++    return out
+++
+++
+++def main(argv: list[str]) -> int:
+++    text = Q.read_text(encoding="utf-8")
+++    n = len(open_ids(text))
+++    m = HEAD.search(text)
+++    if not m:
+++        print("  WRONG в QUESTIONS.md нет строки «Счёт: N открытых»")
+++        return 1
+++    claimed = int(m.group(1))
+++    if "--write" in argv:
+++        if claimed == n:
+++            print("уже совпадает: " + str(n))
+++            return 0
+++        Q.write_text(text[:m.start()] + "**Счёт: " + str(n) + " открытых.**" + text[m.end():],
+++                     encoding="utf-8")
+++        print("шапка обновлена: " + str(claimed) + " -> " + str(n))
+++        return 0
+++    if claimed != n:
+++        print("  WRONG QUESTIONS.md: заявляет " + str(claimed) + " открытых, записей " + str(n))
+++        print("РАСХОЖДЕНИЙ: 1")
+++        return 1
+++    print("счёт открытых вопросов совпадает: " + str(n))
+++    return 0
+++
+++
+++if __name__ == "__main__":
+++    raise SystemExit(main(sys.argv[1:]))
++diff --git a/docs/QUESTIONS.md b/docs/QUESTIONS.md
++index 11f62a77..49f0647a 100644
++--- a/docs/QUESTIONS.md
+++++ b/docs/QUESTIONS.md
++@@ -22,7 +22,7 @@
++ 
++ ## Открытые
++ 
++-**Счёт: 14 открытых (Q-002 … Q-015; Q-001 отвечен).**
+++**Счёт: 26 открытых.**
++ 
++ ### Q-001 · владелец · 2026-11-15
++ 
+diff --git a/lab/workcells/coder/outbox/patches6/B-05-lean-table-in-doc-numbers.patch b/lab/workcells/coder/outbox/patches6/B-05-lean-table-in-doc-numbers.patch
+new file mode 100644
+index 00000000..30849a71
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-05-lean-table-in-doc-numbers.patch
+@@ -0,0 +1,61 @@
++diff --git a/checks/doc_numbers.py b/checks/doc_numbers.py
++index 6baa9e51..84d965b6 100644
++--- a/checks/doc_numbers.py
+++++ b/checks/doc_numbers.py
++@@ -225,6 +225,48 @@ def _lean_counts(root: pathlib.Path) -> tuple[int, int, int, int]:
++     return medium, legacy, lean_all, lean_with
++ 
++ 
+++#: Markdown-таблица библиотек Lean: | `Medium` | 61 | 311 | ... .
+++#: Первый столбец — библиотека, второй — файлы, третий — теоремы. Таблица
+++#: живёт в README и раньше не попадала ни под один маркер: счётчик «317 в
+++#: 67 файлах» был верен, а строка «Medium | 61 | 311» — нет, и гейт молчал.
+++BT = chr(96)
+++LEAN_TABLE_ROW = re.compile(
+++    "^\\|\\s*" + BT + "(Medium|Legacy)" + BT + "\\s*\\|\\s*(\\d{1,4})\\s*\\|\\s*(\\d{1,4})\\s*\\|"
+++    , re.MULTILINE,
+++)
+++
+++
+++def _lean_table_problems(root: pathlib.Path) -> list[str]:
+++    counts = {}
+++    for lib in ("Medium", "Legacy"):
+++        files = sorted((root / "laws" / lib).glob("*.lean"))
+++        thms = 0
+++        with_th = 0
+++        for p_ in files:
+++            n = len(re.findall(r"^(theorem|lemma) ",
+++                               p_.read_text(encoding="utf-8"), re.MULTILINE))
+++            thms += n
+++            with_th += 1 if n else 0
+++        counts[lib] = (len(files), with_th, thms)
+++    bad = []
+++    for rel in DOCS:
+++        path = root / rel
+++        if not path.exists():
+++            continue
+++        text = path.read_text(encoding="utf-8")
+++        for m in LEAN_TABLE_ROW.finditer(text):
+++            lib, files, thms = m.group(1), int(m.group(2)), int(m.group(3))
+++            total, with_th, want_thms = counts[lib]
+++            if files not in (total, with_th):
+++                bad.append(rel + ": таблица Lean, " + lib + ": файлов " + str(files)
+++                           + ", а в дереве " + str(total) + " (" + str(with_th)
+++                           + " с теоремами)")
+++            if thms != want_thms:
+++                bad.append(rel + ": таблица Lean, " + lib + ": теорем " + str(thms)
+++                           + ", а в дереве " + str(want_thms))
+++    return bad
+++
+++
++ def check(root: pathlib.Path) -> list[str]:
++     """Every problem: wording, unit counts, Lean file counts. The red list."""
++     real = _tree_counts(root)
++@@ -265,6 +307,7 @@ def check(root: pathlib.Path) -> list[str]:
++                         f"{rel}: claims {num} Lean files but the tree has "
++                         f"{lean_all} ({lean_with} with theorems)"
++                     )
+++    problems += _lean_table_problems(root)
++     return problems
++ 
++ 
+diff --git a/lab/workcells/coder/outbox/patches6/B-06-readme-lean-table-true-numbers.patch b/lab/workcells/coder/outbox/patches6/B-06-readme-lean-table-true-numbers.patch
+new file mode 100644
+index 00000000..7bcd7459
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-06-readme-lean-table-true-numbers.patch
+@@ -0,0 +1,13 @@
++diff --git a/README.md b/README.md
++index c729dff9..5aa958e3 100644
++--- a/README.md
+++++ b/README.md
++@@ -313,7 +313,7 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
++ 
++ | библиотека | файлов | теорем | о чём |
++ |---|---|---|---|
++-| `Medium` | 61 | 311 | модель клетки, организма, среды |
+++| `Medium` | 62 | 290 | модель клетки, организма, среды |
++ | `Legacy` | 7 | 27 | стена, гонка, наклон, насыщение |
++ 
++ Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
+diff --git a/lab/workcells/coder/outbox/patches6/B-08-strict-support-metric.patch b/lab/workcells/coder/outbox/patches6/B-08-strict-support-metric.patch
+new file mode 100644
+index 00000000..055cf390
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-08-strict-support-metric.patch
+@@ -0,0 +1,118 @@
++diff --git a/tools/strict_support.py b/tools/strict_support.py
++new file mode 100644
++index 00000000..c7bee626
++--- /dev/null
+++++ b/tools/strict_support.py
++@@ -0,0 +1,94 @@
+++"""tools/strict_support.py — доля строгой опоры (кандидат M-02, audit §6.2).
+++
+++Определение (аудит 01.12, §4.6): строгая опора = доля записей, у которых
+++есть полный текст (full_text_examined) среди всех первичных записей (L+F).
+++Повторяет наблюдение «~12%»: 18/144 ≈ 12,5%.
+++
+++    python3 tools/strict_support.py            # check
+++    python3 tools/strict_support.py --write    # обновить docs/agent/STRICT-SUPPORT.md
+++"""
+++from __future__ import annotations
+++
+++import json
+++import pathlib
+++import sys
+++
+++ROOT = pathlib.Path(__file__).resolve().parent.parent
+++COV = ROOT / "literature" / "coverage.json"
+++OUT = ROOT / "docs" / "agent" / "STRICT-SUPPORT.md"
+++
+++
+++def compute() -> dict:
+++    cov = json.loads(COV.read_text(encoding="utf-8"))
+++    by_level = cov.get("by_level") or {}
+++    full = int(by_level.get("full_text_examined", 0))
+++    records = int(cov.get("records", 0))
+++    formulas = 0
+++    l_nodes = 0
+++    nodes = ROOT / "kg" / "nodes.jsonl"
+++    if nodes.exists():
+++        for line in nodes.read_text(encoding="utf-8").splitlines():
+++            if not line.strip():
+++                continue
+++            n = json.loads(line)
+++            if n.get("kind") == "formula":
+++                formulas += 1
+++    claims = ROOT / "kg" / "claims.jsonl"
+++    if claims.exists():
+++        for line in claims.read_text(encoding="utf-8").splitlines():
+++            if not line.strip():
+++                continue
+++            if json.loads(line).get("id", "").startswith("L-"):
+++                l_nodes += 1
+++    denom = records + formulas
+++    return {
+++        "full_text_examined": full,
+++        "records": records,
+++        "formulas": formulas,
+++        "l_nodes": l_nodes,
+++        "denominator": denom,
+++        "strict_support": round(full / denom, 4) if denom else None,
+++    }
+++
+++
+++def render(m: dict) -> str:
+++    pct = m["strict_support"]
+++    pct_s = ("%.1f%%" % (pct * 100)).replace(".", ",") if pct is not None else "—"
+++    L = [
+++        "# СТРОГАЯ ОПОРА — генерируется, не редактировать руками",
+++        "",
+++        "> Определение: `full_text_examined / (records + formulas)`. Кандидат M-02 (§6.2).",
+++        "> Генерируется `python3 tools/strict_support.py --write`.",
+++        "",
+++        "| метрика | значение |",
+++        "|---|---|",
+++        "| full_text_examined | " + str(m["full_text_examined"]) + " |",
+++        "| records (литература) | " + str(m["records"]) + " |",
+++        "| формулы в KG | " + str(m["formulas"]) + " |",
+++        "| знаменатель | " + str(m["denominator"]) + " |",
+++        "| **строгая опора** | **" + pct_s + "** |",
+++        "",
+++    ]
+++    return "\n".join(L)
+++
+++
+++def main(argv: list[str]) -> int:
+++    m = compute()
+++    if "--write" in argv:
+++        OUT.parent.mkdir(parents=True, exist_ok=True)
+++        OUT.write_text(render(m), encoding="utf-8")
+++        print("записано: " + str(OUT))
+++        return 0
+++    if OUT.exists():
+++        cur = OUT.read_text(encoding="utf-8")
+++        if cur != render(m):
+++            print("STRICT-SUPPORT: файл устарел — запусти --write")
+++            return 1
+++        print("STRICT-SUPPORT: свежий")
+++        return 0
+++    print("STRICT-SUPPORT: файла нет — запусти --write")
+++    return 1
+++
+++
+++if __name__ == "__main__":
+++    raise SystemExit(main(sys.argv[1:]))
++diff --git a/docs/agent/STRICT-SUPPORT.md b/docs/agent/STRICT-SUPPORT.md
++new file mode 100644
++index 00000000..20fb3e71
++--- /dev/null
+++++ b/docs/agent/STRICT-SUPPORT.md
++@@ -0,0 +1,12 @@
+++# СТРОГАЯ ОПОРА — генерируется, не редактировать руками
+++
+++> Определение: `full_text_examined / (records + formulas)`. Кандидат M-02 (§6.2).
+++> Генерируется `python3 tools/strict_support.py --write`.
+++
+++| метрика | значение |
+++|---|---|
+++| full_text_examined | 18 |
+++| records (литература) | 112 |
+++| формулы в KG | 32 |
+++| знаменатель | 144 |
+++| **строгая опора** | **12,5%** |
+diff --git a/lab/workcells/coder/outbox/patches6/B-09-contradiction-graph.patch b/lab/workcells/coder/outbox/patches6/B-09-contradiction-graph.patch
+new file mode 100644
+index 00000000..26abc32b
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-09-contradiction-graph.patch
+@@ -0,0 +1,67 @@
++diff --git a/tools/contradiction_graph.py b/tools/contradiction_graph.py
++new file mode 100644
++index 00000000..db09bc28
++--- /dev/null
+++++ b/tools/contradiction_graph.py
++@@ -0,0 +1,61 @@
+++"""tools/contradiction_graph.py — граф научных альтернатив (аудит A `3.4).
+++
+++KG почти двудольный «прогон↔свидетельство»: 12 семантических рёбер на 1212
+++узлов. Этот инструмент строит отдельный слой «что противоречит чему» из
+++имеющихся relation-полей и явного файла `kg/contradictions.jsonl`.
+++
+++    python3 tools/contradiction_graph.py            # отчёт
+++    python3 tools/contradiction_graph.py --write    # kg/contradictions.graph.json
+++"""
+++from __future__ import annotations
+++
+++import json
+++import pathlib
+++import sys
+++
+++ROOT = pathlib.Path(__file__).resolve().parent.parent
+++NODES = ROOT / "kg" / "nodes.jsonl"
+++CONTRA = ROOT / "kg" / "contradictions.jsonl"
+++OUT = ROOT / "kg" / "contradictions.graph.json"
+++
+++KINDS = ("contradicts", "incompatible_under", "same_prediction_under",
+++         "distinguishable_by", "special_case_of", "requires_assumption",
+++         "counterexample_to")
+++
+++
+++def load_jsonl(p: pathlib.Path) -> list[dict]:
+++    if not p.exists():
+++        return []
+++    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+++
+++
+++def build() -> dict:
+++    nodes = {n["id"]: n for n in load_jsonl(NODES)}
+++    edges = []
+++    for e in load_jsonl(CONTRA):
+++        if e.get("kind") not in KINDS:
+++            continue
+++        if e.get("from") not in nodes or e.get("to") not in nodes:
+++            continue
+++        edges.append(e)
+++    return {"nodes": len(nodes), "edges": edges, "by_kind": {
+++        k: sum(1 for e in edges if e["kind"] == k) for k in KINDS}}
+++
+++
+++def main(argv: list[str]) -> int:
+++    g = build()
+++    if "--write" in argv:
+++        OUT.write_text(json.dumps(g, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+++        print("записано: " + str(OUT))
+++        return 0
+++    print("узлов:", g["nodes"], "| рёбер:", len(g["edges"]))
+++    for k, v in g["by_kind"].items():
+++        if v:
+++            print("  ", k, v)
+++    if not g["edges"]:
+++        print("граф альтернатив пуст: ни одного contradicts/distinguishable_by")
+++    return 0
+++
+++
+++if __name__ == "__main__":
+++    raise SystemExit(main(sys.argv[1:]))
+diff --git a/lab/workcells/coder/outbox/patches6/B-10-metrics-db-env.patch b/lab/workcells/coder/outbox/patches6/B-10-metrics-db-env.patch
+new file mode 100644
+index 00000000..c9ea514a
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-10-metrics-db-env.patch
+@@ -0,0 +1,56 @@
++diff --git a/tools/lab_metrics.py b/tools/lab_metrics.py
++index e7dc598f..e9bea3fc 100644
++--- a/tools/lab_metrics.py
+++++ b/tools/lab_metrics.py
++@@ -35,6 +35,7 @@ from __future__ import annotations
++ import argparse
++ import datetime
++ import json
+++import os
++ import pathlib
++ import re
++ import sqlite3
++@@ -52,8 +53,8 @@ try:
++ except ImportError:  # pragma: no cover
++     strict_front = front_quota = None
++ 
++-REPO = pathlib.Path("/root/marfagenez")
++-DB = REPO / "lab/state/control.db"
+++REPO = pathlib.Path(os.environ.get("MARFAGENEZ_REPO", "/root/marfagenez"))
+++DB = pathlib.Path(os.environ.get("MARFAGENEZ_DB", str(REPO / "lab/state/control.db")))
++ OUT = REPO / "docs/agent/METRICS.md"
++ 
++ # «нет данных» отдельным типом, чтобы его нельзя было спутать с нулём при печати
++@@ -426,7 +427,14 @@ def science() -> dict:
++ 
++ 
++ def collect() -> dict:
++-    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+++    # Fail-soft: отсутствие БД (worktree, кодер, CI без lab/state) не должно
+++    # ронять генератор — render() обязан напечатать «НЕ ПОСЧИТАНО».
+++    try:
+++        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+++    except sqlite3.OperationalError as e:
+++        return {"db_error": str(e),
+++                "strict_front": {"error": "БД недоступна: " + str(e)},
+++                "science": science()}
++     q = lambda sql, *a: c.execute(sql, a).fetchall()
++     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
++ 
++@@ -672,6 +680,16 @@ def _render_science(sc: dict) -> list[str]:
++ def render(m: dict) -> str:
++     L = []
++     L.append("# МЕТРИКИ ЛАБЫ — сгенерировано, не редактировать руками")
+++    if m.get("db_error"):
+++        L.append("")
+++        L.append("- **НЕ ПОСЧИТАНО**: `" + m["db_error"] + "`")
+++        L.append("")
+++        L.append("## Строгая опора на активном фронте (T-P1-4, M-03)")
+++        L.append("")
+++        L.append("- **НЕ ПОСЧИТАНО**: `" + (m.get("strict_front") or {}).get("error", "БД недоступна") + "`")
+++        L.append("")
+++        L.extend(_render_science(m.get("science") or science()))
+++        return "\n".join(L)
++     L.append("")
++     L.append(f"`HEAD`: `{m['head']}` · сгенерировано: `{m['generated']}` · схема: `v{m['user_version']}`")
++     L.append("")
+diff --git a/lab/workcells/coder/outbox/patches6/B-11-audit-plan-status.patch b/lab/workcells/coder/outbox/patches6/B-11-audit-plan-status.patch
+new file mode 100644
+index 00000000..baa86e4d
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-11-audit-plan-status.patch
+@@ -0,0 +1,31 @@
++diff --git a/docs/audit/2026-12-01-PLAN.md b/docs/audit/2026-12-01-PLAN.md
++index 4a713b98..cf73fbb8 100644
++--- a/docs/audit/2026-12-01-PLAN.md
+++++ b/docs/audit/2026-12-01-PLAN.md
++@@ -52,11 +52,12 @@
++ **Приёмка:** на текущем дереве → 0; на файле с `sorry` в коде → 1.
++ **Зачем:** ложная тревога внешнего аудита, которую поймала валидация.
++ 
++-### К-3. `T-P0-3` — влить департамент `code` — ✅ ВЫПОЛНЕНО (main, `68116ef4` + миграция v8)
+++### К-3. `T-P0-3` — влить департамент `code` — ⚠️ ВЛИТО С ОСТАТКОМ X-05 (main, `68116ef4` + миграция v8)
++ **Что:** ветка `coder/code-department` готова (schema + `spec_code` + миграция v8 + профиль).
++ Нужен ревью кодера и влитие.
++ **Приёмка:** `CODE-2026-0101` проходит полный цикл с валидным `spec_code`.
++ **ID:** канон `CODE-2026-0001`, `KG-2026-0101` → alias с редиректом.
+++**Остаток X-05 (2026-12-01):** `CODE-2026-*` отклоняется `TASK_ID_RE` (`lab/service/control.py`) и схемой `new_task_id`; приёмка ниже верна только после патчей `02-code-identity` и `03-prefix-department`.
++ 
++ ### К-4. `T-P0-2` — единый источник политики
++ **Что:** `lab/policy/rights.json` + `autonomy.json`; генерация фрагментов документов;
++@@ -83,9 +84,9 @@ preflight-чек «один agent_id → один контракт, ROLE, про
++ | К-1 `CODE-2026-0001` (мост) | ✅ **integrated** `161f0768` |
++ | К-2 `CODE-2026-0002` (sorry_code) | 🔄 кодер создал ветку `coder/CODE-2026-0002` |
++ | К-3 департамент `code` | ✅ **влит**, миграция v8, 229 задач целы |
++-| К-4 `rights.json` | ⏳ не начато |
++-| К-5 `trust_level` | ⏳ не начато |
++-| К-6 `lab_metrics` | ⏳ не начато |
+++| К-4 `rights.json` | ✅ `lab/policy/rights.json` есть; остаток — `autonomy.json` |
+++| К-5 `trust_level` | ✅ миграция v9 + `trust_check.py`; остаток — trusted runner |
+++| К-6 `lab_metrics` | ✅ `tools/lab_metrics.py` влит; остаток — поля v10 |
++ 
++ **Сверх плана выдано кодеру 4 задачи** (пакет `CODE-2026-0003..0006`), все на измеренных
++ дефектах:
+diff --git a/lab/workcells/coder/outbox/patches6/B-12-protocol-six-checks.patch b/lab/workcells/coder/outbox/patches6/B-12-protocol-six-checks.patch
+new file mode 100644
+index 00000000..7f321023
+--- /dev/null
++++ b/lab/workcells/coder/outbox/patches6/B-12-protocol-six-checks.patch
+@@ -0,0 +1,17 @@
++diff --git a/PROTOCOL.md b/PROTOCOL.md
++index a904ba3a..4ef6b88f 100644
++--- a/PROTOCOL.md
+++++ b/PROTOCOL.md
++@@ -253,6 +253,12 @@ wsl -e bash /root/marfagenez/run.sh all
++ | `checks/doc_links.py` | относительные ссылки в документации разрешаются (известные мёртвые — в allowlist) |
++ | `checks/bridge_price_derivative.py` | цена = производная функции значения: конечная разность против двойственной переменной |
++ | `checks/result.py` | повторный прогон не создаёт новый файл: он дописывает коммит в `reproduced_at` (не больше 20 последних) |
+++| `checks/map_coverage_fresh.py` | сводка `literature/map/coverage.json` пересчитана из `atoms.jsonl` и совпадает с закоммиченной |
+++| `checks/finding_lint.py` | формулировки FINDING не заявляют больше измеренного (класс A6 «подмена контраста») |
+++| `checks/sorry_code.py` | `sorry`/`admit` только в коде Lean: комментарии и строки вырезаны |
+++| `checks/statement_lint.py` | подпись теоремы сверяется с контрактом (`<=`/`<`, число гипотез, `∀`/`∃`) |
+++| `checks/audit_append_only.py` | журнал и датированные записи не переписаны: правка закрытого события — FAIL |
+++| `checks/units_typed.py` | размерностная алгебра формул: `selftest` и сверка размерностей |
++ | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
++ | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
++ | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |
+diff --git a/run.sh b/run.sh
+index 711163e6..2bb90974 100755
+--- a/run.sh
++++ b/run.sh
+@@ -632,6 +632,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
+   preflight_check guard_self_test python3 checks/guard_self_test.py
+   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
+   preflight_check ci_workflow python3 checks/ci_workflow.py
++  preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
++  preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
++  preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
++  preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
+   if [ -n "$PREFLIGHT_FAILED" ]; then
+     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
+     return 1

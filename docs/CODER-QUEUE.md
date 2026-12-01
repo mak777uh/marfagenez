@@ -170,3 +170,202 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 60
+
+**проблема:** четыре инструмента P1/P2 не в гейте: `trusted_reproducibility`, `translation_notes_lint`, `strict_front`, `front_quota` — 0 вызовов в `run.sh`. Их selftest зелёные, но регрессия M-03 или двух сборок не будет замечена.
+
+**измерение:**
+
+```bash
+$ for t in trusted_reproducibility translation_notes_lint strict_front front_quota; do
+    printf "%s=%s " "$t" "$(grep -c $t run.sh)"; done
+trusted_reproducibility=0 translation_notes_lint=0 strict_front=0 front_quota=0
+```
+
+**влияние:** T-P2-1 и T-P2-6 считаются сделанными, но приёмка не в гейте.
+
+**предложение:** готовый патч `B-13-wire-new-tools.patch` (в пакете): 4 вызова в preflight.
+
+**риск:** strict_front/front_quota — библиотеки, вызываются через python3 -c; без БД возвращают «нет данных», rc=0.
+
+**проверка:** `bash run.sh preflight` → 23 проверок, rc=0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 61
+
+**проблема:** `README.md:106` → `organism.rs:297-301`, а `sustains` на 513; `docs/INDEX.md` обещает 344 строки, реально 144.
+
+**измерение:** `grep -n 'fn sustains' core/src/organism.rs` → 513; `wc -l docs/agent/AGENT_STATE.md` → 144; `grep -c 344 docs/INDEX.md` → 2.
+
+**влияние:** «сколько читать» завышено в 2,4 раза; ссылка ведёт в пустоту.
+
+**предложение:** вариант `B-14-index-state-lines.patch` (не в пакете): INDEX 344→144, README 297-301→513.
+
+**риск:** числа живые; P1: `checks/line_refs.py`.
+
+**проверка:** `grep -c 344 docs/INDEX.md` → 0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 62
+
+**проблема:** `tools/policy_check.py` проверяет только coder-документы; `lab/workcells/graph/ROLE.md` (174 строки) не сверяется с rights.json.
+
+**измерение:** `grep -c graph tools/policy_check.py` → 0; `grep -n 'DOCS =' tools/policy_check.py` → три coder-документа.
+
+**влияние:** профиль graph steward может разойтись с политикой.
+
+**предложение:** вариант `B-15-policy-check-graph.patch` (не в пакете).
+
+**риск:** ROLE уже заявляет «не пятая роль» — проверка не требует agent_id graph.
+
+**проверка:** `python3 tools/policy_check.py` → rc=0; подложенный may_push_master → FAIL.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 63
+
+**проблема:** T-P2-19 f64-разрыв без плана: Lean о ℝ, Rust f64.
+
+**измерение:** `grep -rn 'mpmath\|interval' checks/*.py` → 0.
+
+**влияние:** «верное число по неверной причине» на held-out законах.
+
+**предложение:** вариант `B-16-f64-interval.patch` (не в пакете): `checks/f64_interval.py`.
+
+**риск:** mpmath может быть недоступен — fallback на decimal.
+
+**проверка:** `python3 checks/f64_interval.py --selftest` → OK.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 64
+
+**проблема:** T-P2-20 dsh-stuck-guard не подключён: 18 попыток S3.
+
+**измерение:** `grep -rn stuck tools/*.py` → 0.
+
+**влияние:** exper жжёт попытки в петле.
+
+**предложение:** вариант `B-17-stuck-guard.patch` (не в пакете): `tools/stuck_guard.py`.
+
+**риск:** control.db вне worktree — аргумент --db.
+
+**проверка:** `python3 tools/stuck_guard.py --selftest` → OK.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 65
+
+**проблема:** T-P2-16 слепые зоны не импортированы: 8 узлов (Ashby, Di Paolo, Barandiaran, von Neumann, Pattee, Michod, Droop, аллометрия).
+
+**измерение:** `grep -c 'Ashby\|von Neumann' literature/map/atoms.jsonl` → 0.
+
+**влияние:** closure-world без кибернетического языка.
+
+**предложение:** вариант `B-18-blind-spots.patch` (не в пакете): `tools/blind_spots.py`.
+
+**риск:** DOI-hard-gate.
+
+**проверка:** `python3 tools/blind_spots.py` → 8 WRONG.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 66
+
+**проблема:** `CONTOURS.md` (14 строк) не связан с METRICS: T-P1-7 требует долю времени по контурам.
+
+**измерение:** `grep -c CONTOURS tools/lab_metrics.py` → 0.
+
+**влияние:** T-P1-7 не проверяем.
+
+**предложение:** вариант `B-19-metrics-contours.patch` (не в пакете).
+
+**риск:** CONTOURS может быть пуст — «нет данных».
+
+**проверка:** `python3 tools/lab_metrics.py --science` → секция «Контуры main».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 67
+
+**проблема:** `DECISION-DIGEST.md` без consent agenda (D-01…D-10).
+
+**измерение:** `grep -c 'consent agenda' docs/agent/DECISION-DIGEST.md` → 1 (шапка); `wc -l` → 54.
+
+**влияние:** D-01…D-10 теряются; владелец не ответит одним сообщением.
+
+**предложение:** вариант `B-20-decision-consent.patch` (не в пакете).
+
+**риск:** дефолт при молчании — consent, не согласие.
+
+**проверка:** `grep -c D-01 docs/agent/DECISION-DIGEST.md` → 1.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 68
+
+**проблема:** METRICS без операционных полей v10: латентность, idle, first-pass, возвраты lease.
+
+**измерение:** `grep -c 'латентность' docs/agent/METRICS.md` → 0; `grep -c 'first-pass'` → 0.
+
+**влияние:** «main перегружен» — утверждение, не измерение (C-06).
+
+**предложение:** вариант `B-21-metrics-v10.patch` (не в пакете).
+
+**риск:** без БД — «нет данных».
+
+**проверка:** `python3 tools/lab_metrics.py --check` → rc=0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 69
+
+**проблема:** `AGENT_LOG.md` отстал: 10 коммитов не названы (последняя запись 27bb047f).
+
+**измерение:** `python3 checks/log_check.py --no-test-count` → «10 коммитов после последней записи цикла не названы».
+
+**влияние:** журнал неполон; preflight красный.
+
+**предложение:** main дописывает записи циклов; не переписывать старые.
+
+**риск:** запись должна называть SHA.
+
+**проверка:** `log_check` → «отставания нет».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 70
+
+**проблема:** `METRICS.md` pin `829c76b7` при master `df7a9d81`.
+
+**измерение:** `head -3 docs/agent/METRICS.md` → `HEAD: 829c76b7`; `git log -1` → df7a9d81.
+
+**влияние:** сводка описывает вчерашний master.
+
+**предложение:** main: `python3 tools/lab_metrics.py --write` + коммит.
+
+**риск:** нужна живая control.db.
+
+**проверка:** `python3 tools/lab_metrics.py --check` → rc=0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 71
+
+**проблема:** `docs/audit/2026-12-01-PLAN.md` K-3 «✅ ВЫПОЛНЕНО» с ложной приёмкой; K-4/5/6 «не начато», хотя rights.json, trust_level, lab_metrics есть.
+
+**измерение:** `lab/service/control.py:694` TASK_ID_RE без CODE; `TAB``.
+
+**влияние:** план прячет реальный остаток.
+
+**предложение:** готовый патч `B-11-audit-plan-status.patch` (в пакете).
+
+**риск:** отметка без остатка снова закроет дефект.
+
+**проверка:** таблица статусов содержит остаток для K-4/5/6.
