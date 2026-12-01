@@ -87,3 +87,18 @@ main заберёт по имени `coder/CODE-2026-0002`.
 3. **`git push` может зависать** и молча вернуть rc=0. Висит >1 мин — скажи main.
 4. **MTU 1400** обязателен (при 8500 TLS вешается). Watchdog чинит сам.
 5. НЕ гоняй `run.sh all` — 10–20 минут всей машины.
+
+
+---
+
+## СДАНО
+
+### CODE-2026-0002 — checks/sorry_code.py (sorry/admit только в коде)
+- Ветка: coder/CODE-2026-0002 (от origin/master @ 806cd78a); коммиты: 7774ebc0 + этот.
+- Файлы (только новые): checks/sorry_code.py, tools/tests/test_sorry_code.sh; + эта секция docs/CODER-QUEUE.md. Существующие checks/ не трогал; канон не трогал.
+
+1. Сделано: checks/sorry_code.py — посимвольный Lean-лексер; считает sorry/admit (точное слово, не часть идентификатора и не приклеенное к апострофу) только в исполняемом коде laws/**/*.lean; игнорирует строчные комментарии -- …, вложенные блочные /- … -/, строковые литералы "…" (escape); rc=0 чисто / rc=1 найдено + файл:строка; нумерация строк не сдвигается; usage: python3 checks/sorry_code.py [путь …] (default laws). Тест tools/tests/test_sorry_code.sh.
+2. Проверено: python3 -m py_compile rc=0; bash -n rc=0; bash tools/tests/test_sorry_code.sh rc=0 ALL OK; приёмка (a) laws/ -> 0 rc=0, (b) theorem foo : P := by sorry -> rc=1 + файл:строка, (c) комментарии -> 0, (d) /- sorry -/ -> 0, +вложенность +строки +admit +sorryAx, (e) reproduce; python3 checks/sorry_code.py laws rc=0; сырой grep -r sorry laws/ даёт 2, оба внутри /-! … -/ комментария laws/Medium/FoldPeriodic.lean:6,12 (false-positive устранён); python3 -m unittest discover -s lab/tests -t . rc=0 Ran 124 tests, OK (skipped=1); python3 -m compileall -q rc=0 (pre-existing SyntaxWarnings); git diff --check rc=0; LF.
+3. Не проверено: отдельный Git Bash на Windows; полный run.sh all; Lean-сборка laws/ (проверяю лексинг, не компилирую Lean); идеальность лексера на всех Lean-конструкциях.
+4. Риски: Lean-лексинг эвристический (не полный парсер Lean); word-boundary исключает sorry'/admitX, но контекст за границами слова; файлы не UTF-8 читаются с replace; основной смысл задачи — ложная тревога grep vs лексер.
+5. От main: merge ветки; прогнать приёмку (a)-(e); не запускать run.sh all.
