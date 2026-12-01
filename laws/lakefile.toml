@@ -11,3 +11,8 @@ scope = "leanprover-community"
 
 [[lean_lib]]
 name = "Legacy"
+
+# Port probe for mcdoll/DynamicalSystems (Apache-2.0): Lyapunov + LaSalle.
+# NOT part of any default target: nothing in Medium/Legacy may import it.
+[[lean_lib]]
+name = "PortProbe"
