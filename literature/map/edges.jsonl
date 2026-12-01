@@ -3589,3 +3589,43 @@
 {"from": "GAP16-70-0008", "to": "GAP16-22-0003", "type": "supports", "note": "error-free template switch versus mutagenic TLS mirrors B. subtilis pathway choice"}
 {"from": "GAP16-70-0008", "to": "GAP16-70-0002", "type": "supports", "note": "ubiquitylated PCNA is the platform Pol kappa uses for both its modes"}
 {"from": "GAP16-70-0008", "to": "GAP16-70-0006", "type": "supports", "note": "same K164 ubiquitylation enriches Pol eta in late-replicating domains"}
+{"from": "GAP16-71-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "structure-specific unhooking nuclease is the incision step of ICL information processing"}
+{"from": "GAP16-71-0001", "to": "GAP16-71-0005", "type": "supports", "note": "SXE unhooking generates the adduct/DSB intermediates Pol kappa then bypasses"}
+{"from": "GAP16-71-0001", "to": "GAP16-71-0002", "type": "supports", "note": "unhooked lesion is the substrate for FAN1-TLS versus POLQ/HELQ end-joining choice"}
+{"from": "GAP16-71-0001", "to": "GAP16-56-0002", "type": "supports", "note": "crosslink repair is part of the regulated DDR signal-transduction network"}
+{"from": "GAP16-71-0001", "to": "GAP16-70-0003", "type": "supports", "note": "lesion adduct chemistry mirrors AP-MOX polymerase-specific TLS reading"}
+{"from": "GAP16-71-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "mutagenic pathway choice between bypass and end joining is a fork-fate code"}
+{"from": "GAP16-71-0002", "to": "GAP16-22-0007", "type": "supports", "note": "ICL SNV-versus-deletion choice parallels meiotic HR/NCO pathway bias"}
+{"from": "GAP16-71-0002", "to": "GAP16-70-0001", "type": "supports", "note": "REV1/3 bypass arm is the same mutasome axis Rev1 regulates"}
+{"from": "GAP16-71-0002", "to": "GAP16-70-0007", "type": "supports", "note": "SNV and deletion classes are mutational-signature readouts of repair choice"}
+{"from": "GAP16-71-0002", "to": "GAP16-71-0003", "type": "supports", "note": "defined-lesion mutagenesis approach mirrors colibactin signature dissection"}
+{"from": "GAP16-71-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "microbiome-derived genotoxin writes host mutation signatures via FA-TLS"}
+{"from": "GAP16-71-0003", "to": "GAP16-70-0002", "type": "supports", "note": "Pol kappa-REV1-Pol zeta complex is the same dual-mode TLS axis"}
+{"from": "GAP16-71-0003", "to": "GAP16-70-0006", "type": "supports", "note": "Pol eta dependence continues its lesion-specific bypass role"}
+{"from": "GAP16-71-0003", "to": "GAP16-70-0007", "type": "supports", "note": "T>A at alkylation sites is a signature-class mutation like UV photoproduct classes"}
+{"from": "GAP16-71-0003", "to": "GAP16-44-0004", "type": "supports", "note": "environmental/microbial cue is bridged to genome information by repair"}
+{"from": "GAP16-71-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "three-tier conserved machine is a layered information architecture for ICL repair"}
+{"from": "GAP16-71-0004", "to": "GAP16-70-0008", "type": "supports", "note": "ID2 monoubiquitination parallels PCNA-K164 as a modification-encoded router"}
+{"from": "GAP16-71-0004", "to": "GAP16-22-0006", "type": "supports", "note": "scaffolded effector recruitment mirrors the TLS mutasome logic"}
+{"from": "GAP16-71-0004", "to": "GAP16-56-0002", "type": "supports", "note": "ATR/Chk1 phosphorylation of ID2 is DDR signal transduction at the lesion"}
+{"from": "GAP16-71-0004", "to": "GAP16-71-0006", "type": "supports", "note": "B-L-100 assembly logic explains FAAP100 dosage sensitivity"}
+{"from": "GAP16-71-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "lesion-structure-dependent polymerase choice is a chemical information code"}
+{"from": "GAP16-71-0005", "to": "GAP16-70-0002", "type": "supports", "note": "direct extension of Pol kappa dual-mode finding to aldehyde/cisplatin ICLs"}
+{"from": "GAP16-71-0005", "to": "GAP16-70-0001", "type": "supports", "note": "Rev1-dependent extension is the same Rev1 scaffold axis"}
+{"from": "GAP16-71-0005", "to": "GAP16-71-0001", "type": "supports", "note": "SXE-incised intermediates are the substrates Pol kappa bypasses"}
+{"from": "GAP16-71-0005", "to": "GAP16-22-0003", "type": "supports", "note": "error-free versus error-prone ICL tolerance choice mirrors B. subtilis stress routing"}
+{"from": "GAP16-71-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "core-complex seed dosage encodes developmental severity of repair failure"}
+{"from": "GAP16-71-0006", "to": "GAP16-71-0004", "type": "supports", "note": "B-L-100 heterotrimer is the assembly root of the minimal FA machine"}
+{"from": "GAP16-71-0006", "to": "GAP16-70-0008", "type": "supports", "note": "single-active-FANCL mirrors single-residue modification routing at PCNA"}
+{"from": "GAP16-71-0006", "to": "GAP16-22-0001", "type": "supports", "note": "DSB/ICL response timing and severity link to DSB-response organization"}
+{"from": "GAP16-71-0006", "to": "GAP16-56-0002", "type": "supports", "note": "developmental lethality of FA loss is a DDR-fate extreme"}
+{"from": "GAP16-71-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "mRNA methylation licensing repair capacity is upstream information control"}
+{"from": "GAP16-71-0007", "to": "GAP16-44-0002", "type": "supports", "note": "FBL Nm modification joins the writer-eraser-reader stress-adaptation layer"}
+{"from": "GAP16-71-0007", "to": "GAP16-44-0003", "type": "supports", "note": "nucleolar FBL links RNA modification to condensate-associated processing"}
+{"from": "GAP16-71-0007", "to": "GAP16-71-0004", "type": "supports", "note": "FANCD2 supply gates the ID2 clamp that drives FA repair"}
+{"from": "GAP16-71-0007", "to": "GAP16-67-0005", "type": "supports", "note": "post-transcriptional codes over repair/ribosome factors share regulatory logic"}
+{"from": "GAP16-71-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "FANCA hub couples genome maintenance to translation as pleiotropic information"}
+{"from": "GAP16-71-0008", "to": "GAP16-67-0006", "type": "supports", "note": "ribosome-biogenesis defect links FA to the same disease axis as rDNA stress"}
+{"from": "GAP16-71-0008", "to": "GAP16-44-0006", "type": "supports", "note": "compartment-specific translation echoes RBP-guided RNA sorting logic"}
+{"from": "GAP16-71-0008", "to": "GAP16-71-0006", "type": "supports", "note": "FANCA is the most mutated FA gene; hub dysfunction explains severity spectrum"}
+{"from": "GAP16-71-0008", "to": "GAP16-71-0007", "type": "supports", "note": "translation-layer dysregulation complements the mRNA-stability layer on FANCD2"}
