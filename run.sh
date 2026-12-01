@@ -1034,6 +1034,29 @@ do_inbox() {
   return $rc
 }
 
+do_sorrycode() {
+  section "Код без sorry/admit (sorry_code)"
+  # checks/sorry_code.py (CODE-2026-0002) считает sorry/admit ТОЛЬКО в коде Lean,
+  # игнорируя комментарии (-- и /- -/ вложенные) и строковые литералы.
+  # Грубый `grep sorry` даёт ложные на комментариях laws/Medium/FoldPeriodic.lean.
+  # До 01.12 проверка существовала, но в гейт не была подключена (находка P-3 кодера).
+  if [ ! -f checks/sorry_code.py ]; then
+    echo "    SKIP: checks/sorry_code.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 checks/sorry_code.py laws >"$out" 2>&1; then
+    echo "    OK: sorry/admit в коде laws/ не найдены"
+  else
+    rc=1
+    echo "    FAIL: sorry/admit в коде"
+    sed -n '1,8p' "$out" | sed 's/^/      /'
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1054,6 +1077,7 @@ case "$WHAT" in
   mapdrift) do_mapdrift; keep $? mapdrift ;;
   findinglint) do_findinglint; keep $? findinglint ;;
   inbox) do_inbox; keep $? inbox ;;
+  sorrycode) do_sorrycode; keep $? sorrycode ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
