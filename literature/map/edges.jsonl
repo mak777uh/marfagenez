@@ -4349,3 +4349,43 @@
 {"from": "GAP16-89-0008", "to": "GAP16-89-0004", "type": "supports", "note": "detection specificity matters when substrate classes are tested"}
 {"from": "GAP16-89-0008", "to": "GAP16-68-0003", "type": "supports", "note": "stem-loop preference parallels non-B structure recognition logic"}
 {"from": "GAP16-89-0008", "to": "GAP16-86-0005", "type": "supports", "note": "structure-over-sequence selection parallels splice-site context scoring"}
+{"from": "GAP16-90-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "tail-length-as-clock is information design at the mRNA lifetime level"}
+{"from": "GAP16-90-0001", "to": "GAP16-90-0002", "type": "supports", "note": "CCR4-NOT PABPC-overrun is the commit step inside the heterogeneous complex"}
+{"from": "GAP16-90-0001", "to": "GAP16-90-0005", "type": "supports", "note": "SMG5/7 recruits CCR4-NOT to execute NMD decay branch"}
+{"from": "GAP16-90-0001", "to": "GAP16-64-0004", "type": "supports", "note": "deadenylase logic parallels PARN telomere-length Goldilocks balance"}
+{"from": "GAP16-90-0001", "to": "GAP16-44-0005", "type": "supports", "note": "NMD decay output parallels C. elegans oxygen-sensing decay layer"}
+{"from": "GAP16-90-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "≥8 coexisting complexes is modular information architecture"}
+{"from": "GAP16-90-0002", "to": "GAP16-90-0001", "type": "supports", "note": "deadener module composition explains two-exonuclease division of labor"}
+{"from": "GAP16-90-0002", "to": "GAP16-90-0007", "type": "supports", "note": "RBP interactome landing pad explains P-body condensate recruitment"}
+{"from": "GAP16-90-0002", "to": "GAP16-44-0003", "type": "supports", "note": "condensate localization parallels modification-reader condensate integration"}
+{"from": "GAP16-90-0002", "to": "GAP16-60-0008", "type": "supports", "note": "isoform-level control parallels alternative-splicing metabolic information layer"}
+{"from": "GAP16-90-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "deadener-as-timer is environment-responsive information design"}
+{"from": "GAP16-90-0003", "to": "GAP16-90-0001", "type": "supports", "note": "Pan2-Pan3 is the second conserved deadener engine in the review framework"}
+{"from": "GAP16-90-0003", "to": "GAP16-90-0004", "type": "supports", "note": "poly(A)-seq checkpoint parallels NMD substrate surveillance logic"}
+{"from": "GAP16-90-0003", "to": "GAP16-45-0003", "type": "supports", "note": "pathogen-specific QC checkpoint parallels selection-loop information strategies"}
+{"from": "GAP16-90-0003", "to": "GAP16-60-0008", "type": "supports", "note": "390 stabilized virulence mRNAs parallels cancer isoform metabolic layer"}
+{"from": "GAP16-90-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "perturbation-tolerance modulators are robustness-encoded information design"}
+{"from": "GAP16-90-0004", "to": "GAP16-90-0005", "type": "supports", "note": "SMG1:8:9 phosphorylates UPF1 in the same NMD cascade reviewed mechanistically"}
+{"from": "GAP16-90-0004", "to": "GAP16-86-0005", "type": "supports", "note": "NMD isoform-resolution filter is the prior positional rule this complex enforces"}
+{"from": "GAP16-90-0004", "to": "GAP16-44-0005", "type": "supports", "note": "NMD-as-sensor parallels oxygen-sensing NMD in C. elegans"}
+{"from": "GAP16-90-0004", "to": "GAP16-44-0008", "type": "supports", "note": "SEC13 NMD moonlighting parallels SMG-complex multi-role architecture"}
+{"from": "GAP16-90-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "three-channel translational error detection is layered surveillance design"}
+{"from": "GAP16-90-0005", "to": "GAP16-90-0001", "type": "supports", "note": "SMG5/7-CCR4-NOT branch uses the deadener-decapping pipeline"}
+{"from": "GAP16-90-0005", "to": "GAP16-90-0004", "type": "supports", "note": "SMG6/SMG5-7 outputs sit downstream of SMG1:8:9 phosphorylation"}
+{"from": "GAP16-90-0005", "to": "GAP16-44-0008", "type": "supports", "note": "ER-stress NMD factor parallels translation-coupled QC layers"}
+{"from": "GAP16-90-0005", "to": "GAP16-86-0005", "type": "supports", "note": "EJC positional rule is the isoform-filter logic NMD executes"}
+{"from": "GAP16-90-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "SUMO-as-solubility-switch is post-translational information control"}
+{"from": "GAP16-90-0006", "to": "GAP16-44-0003", "type": "supports", "note": "modification-regulated condensates parallel m6A-condensate integration"}
+{"from": "GAP16-90-0006", "to": "GAP16-90-0007", "type": "supports", "note": "SG-P-body segregation parallels P-body assembly control axis"}
+{"from": "GAP16-90-0006", "to": "GAP16-90-0008", "type": "supports", "note": "G3BP2 mark parallels LENG8 nucleation module in SG lifecycle"}
+{"from": "GAP16-90-0006", "to": "GAP16-89-0003", "type": "supports", "note": "self-marking to prevent aberrant granule/immune activation parallels editing self-mark"}
+{"from": "GAP16-90-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "storage-vs-decay condensate is a tunable fate-decision layer"}
+{"from": "GAP16-90-0007", "to": "GAP16-90-0006", "type": "supports", "note": "P-body dynamics regulated by same granule-homeostasis machinery"}
+{"from": "GAP16-90-0007", "to": "GAP16-90-0001", "type": "supports", "note": "P-body decay machinery executes the deadener-decapping pipeline"}
+{"from": "GAP16-90-0007", "to": "GAP16-44-0003", "type": "supports", "note": "condensate proteome parallels modification-driven condensate formation"}
+{"from": "GAP16-90-0007", "to": "GAP16-60-0008", "type": "supports", "note": "cancer metabolic rewiring parallels isoform metabolic information layer"}
+{"from": "GAP16-90-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "hierarchical multi-seed assembly is modular condensate design"}
+{"from": "GAP16-90-0008", "to": "GAP16-90-0006", "type": "supports", "note": "LENG8 nucleation complements G3BP2 SUMOylation in SG lifecycle control"}
+{"from": "GAP16-90-0008", "to": "GAP16-44-0003", "type": "supports", "note": "stress-responsive condensate parallels modification-condensate axis"}
+{"from": "GAP16-90-0008", "to": "GAP16-89-0001", "type": "supports", "note": "stress-granule sequestration parallels RNAi-surveillance antagonism logic"}
+{"from": "GAP16-90-0008", "to": "GAP16-90-0007", "type": "supports", "note": "SG/P-body balance parallels P-body assembly regulation axis"}
