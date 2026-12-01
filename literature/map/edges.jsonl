@@ -2789,3 +2789,43 @@
 {"from": "GAP16-50-0008", "to": "GAP16-50-0003", "type": "supports", "note": "directly contrasts scaffold-dependent versus scaffold-independent Prdx relays"}
 {"from": "GAP16-50-0008", "to": "GAP16-50-0002", "type": "supports", "note": "ASK1/JNK/p38 output links ROS signaling to stress/inflammation transcription"}
 {"from": "GAP16-50-0008", "to": "GAP16-49-0005", "type": "supports", "note": "ASK1 redox relay feeds apoptosis and cell-cycle decisions under oxidative stress"}
+{"from": "GAP16-51-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "condensate degradability is an information strategy for deciding what autophagy clears"}
+{"from": "GAP16-51-0001", "to": "GAP16-51-0002", "type": "supports", "note": "SQSTM1/p62 condensates concentrate cargo recognized by selective autophagy receptors"}
+{"from": "GAP16-51-0001", "to": "GAP16-51-0003", "type": "supports", "note": "material state and accessibility determine whether aggregates become aggrephagy-competent"}
+{"from": "GAP16-51-0001", "to": "GAP16-51-0006", "type": "supports", "note": "nutrient/stress cues converge on mTOR to regulate the condensate network"}
+{"from": "GAP16-51-0001", "to": "GAP16-37-0001", "type": "supports", "note": "condensate-autophagy axis is a proteostasis quality-control layer"}
+{"from": "GAP16-51-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "receptor PTMs tune cargo-recognition information in selective autophagy"}
+{"from": "GAP16-51-0002", "to": "GAP16-51-0001", "type": "supports", "note": "receptors organize condensates into degradation-competent mesoscale fields"}
+{"from": "GAP16-51-0002", "to": "GAP16-51-0005", "type": "supports", "note": "same p62/NDP52/OPTN receptor logic is reused for xenophagy cargo recognition"}
+{"from": "GAP16-51-0002", "to": "GAP16-51-0003", "type": "supports", "note": "UBA/LIR receptor architecture underlies aggrephagy cargo capture"}
+{"from": "GAP16-51-0002", "to": "GAP16-44-0001", "type": "supports", "note": "PTM regulation of receptors parallels post-transcriptional control of information carriers"}
+{"from": "GAP16-51-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "stepwise aggrephagy is a staged information strategy for oversized cargo"}
+{"from": "GAP16-51-0003", "to": "GAP16-51-0002", "type": "supports", "note": "aggrephagy depends on receptor clustering and LIR/UBA recognition"}
+{"from": "GAP16-51-0003", "to": "GAP16-51-0006", "type": "supports", "note": "mTORC1/AMPK nutrient-energy signals gate autophagy initiation"}
+{"from": "GAP16-51-0003", "to": "GAP16-37-0001", "type": "supports", "note": "aggregate clearance is core proteostasis quality control"}
+{"from": "GAP16-51-0003", "to": "GAP16-50-0001", "type": "supports", "note": "aggregate remodeling links redox/proteotoxic stress to autophagic clearance"}
+{"from": "GAP16-51-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "mitophagy outcome is context-dependent information within MQC"}
+{"from": "GAP16-51-0004", "to": "GAP16-51-0005", "type": "supports", "note": "PINK1-Parkin axis mediates both protective xenophagy and exploited mitophagy in TB"}
+{"from": "GAP16-51-0004", "to": "GAP16-51-0006", "type": "supports", "note": "nutrient/energy stress and ISR buffer mitochondria before terminal mitophagy"}
+{"from": "GAP16-51-0004", "to": "GAP16-50-0001", "type": "supports", "note": "mitochondrial ROS thresholds are candidate nodes in mitophagy decisions"}
+{"from": "GAP16-51-0004", "to": "GAP16-45-0001", "type": "supports", "note": "antibacterial versus pathogen-exploited mitophagy is immune information warfare"}
+{"from": "GAP16-51-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "xenophagy converts vacuolar damage into degradative immune information"}
+{"from": "GAP16-51-0005", "to": "GAP16-51-0002", "type": "supports", "note": "ubiquitin/galectin signals recruit the same selective autophagy receptor set"}
+{"from": "GAP16-51-0005", "to": "GAP16-51-0004", "type": "supports", "note": "xenophagy and mitophagy compete for shared autophagic machinery in infection"}
+{"from": "GAP16-51-0005", "to": "GAP16-45-0001", "type": "supports", "note": "xenophagy is a cell-autonomous innate defense layer against intracellular pathogens"}
+{"from": "GAP16-51-0005", "to": "GAP16-49-0001", "type": "supports", "note": "phagosomal/vacuolar damage signaling parallels organelle stress surveillance"}
+{"from": "GAP16-51-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "metabolites are information-bearing regulators of autophagic flux"}
+{"from": "GAP16-51-0006", "to": "GAP16-38-0001", "type": "supports", "note": "nutrient/amino-acid sensing via mTOR/AMPK directly controls autophagy initiation"}
+{"from": "GAP16-51-0006", "to": "GAP16-51-0007", "type": "supports", "note": "mTORC1-TFEB/TFE3 is the lysosomal branch of nutrient-regulated autophagy"}
+{"from": "GAP16-51-0006", "to": "GAP16-51-0001", "type": "supports", "note": "nutrient cues converge on mTOR to regulate condensate-autophagy network"}
+{"from": "GAP16-51-0006", "to": "GAP16-37-0001", "type": "supports", "note": "constitutive autophagy maintains basal proteostasis/metabolic homeostasis"}
+{"from": "GAP16-51-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "lysosomal mTORC1-TFEB/TFE3 converts nutrient state into degradative capacity"}
+{"from": "GAP16-51-0007", "to": "GAP16-51-0006", "type": "supports", "note": "TFEB/TFE3 noncanonical mTORC1 branch implements nutrient-regulated autophagy/lysosome biogenesis"}
+{"from": "GAP16-51-0007", "to": "GAP16-38-0001", "type": "supports", "note": "Rag/Ragulator amino-acid sensing at lysosome is a nutrient-information node"}
+{"from": "GAP16-51-0007", "to": "GAP16-51-0008", "type": "supports", "note": "lysosomal signaling platforms also gate secretory autophagy through TRPML channels"}
+{"from": "GAP16-51-0007", "to": "GAP16-49-0001", "type": "supports", "note": "lysosomal biostasis integrates with ER/proteostasis stress responses"}
+{"from": "GAP16-51-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "secretory autophagy is an information route diverts degradative machinery to secretion"}
+{"from": "GAP16-51-0008", "to": "GAP16-51-0006", "type": "supports", "note": "autophagosome-lysosome machinery is repurposed for unconventional secretion"}
+{"from": "GAP16-51-0008", "to": "GAP16-51-0007", "type": "supports", "note": "TRPML/PIP signaling parallels lysosomal mTORC1 nutrient-information control"}
+{"from": "GAP16-51-0008", "to": "GAP16-50-0001", "type": "supports", "note": "lysosomal Ca2+ channels link redox/ion signaling to autophagic outcomes"}
+{"from": "GAP16-51-0008", "to": "GAP16-44-0001", "type": "supports", "note": "leaderless MIF secretion shows autophagy can encode noncanonical cargo information"}
