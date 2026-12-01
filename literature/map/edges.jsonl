@@ -3949,3 +3949,43 @@
 {"from": "GAP16-79-0008", "to": "GAP16-74-0002", "type": "supports", "note": "BRCA1/PARP1 resolution role extends their canonical repair functions"}
 {"from": "GAP16-79-0008", "to": "GAP16-78-0006", "type": "supports", "note": "lncRNA regulators are the RNA-layer counterpart of chromatin information"}
 {"from": "GAP16-79-0008", "to": "GAP16-45-0001", "type": "supports", "note": "CSR listed among physiological R-loop functions ties immunity axis"}
+{"from": "GAP16-80-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "single-molecule wrapping geometry is quantitative information readout of replisome state"}
+{"from": "GAP16-80-0001", "to": "GAP16-79-0005", "type": "supports", "note": "mtSSB-RNA-annealing antagonism parallels hybrid-vs-protein coating competition"}
+{"from": "GAP16-80-0001", "to": "GAP16-77-0003", "type": "supports", "note": "displaced-strand coating is the mitochondrial analog of lagging-strand ssDNA management"}
+{"from": "GAP16-80-0001", "to": "GAP16-78-0004", "type": "supports", "note": "replisome factor stoichiometry parallels replication-coupled assembly dependencies"}
+{"from": "GAP16-80-0001", "to": "GAP16-70-0005", "type": "supports", "note": "ssDNA stabilization by mtSSB parallels TLS-factor ssDNA protection logic"}
+{"from": "GAP16-80-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "intrinsic unwinding vs exonuclease opposition is encoded catalytic antagonism"}
+{"from": "GAP16-80-0002", "to": "GAP16-69-0001", "type": "supports", "note": "initiation-strand-separation extends origin-firing licensing logic to organelle genome"}
+{"from": "GAP16-80-0002", "to": "GAP16-80-0001", "type": "supports", "note": "mtSSB enhancement couples the two core replisome factors"}
+{"from": "GAP16-80-0002", "to": "GAP16-79-0003", "type": "supports", "note": "fork-junction destabilization parallels R-loop hybrid geometry at forks"}
+{"from": "GAP16-80-0002", "to": "GAP16-76-0001", "type": "supports", "note": "exonuclease proofreading parallels BER lesion-excision economy"}
+{"from": "GAP16-80-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "per-strand timing readout is information encoded in asynchronous scheduling"}
+{"from": "GAP16-80-0003", "to": "GAP16-69-0001", "type": "supports", "note": "OriH/OriL usage parallels origin-selection licensing in nucleus"}
+{"from": "GAP16-80-0003", "to": "GAP16-44-0001", "type": "supports", "note": "POLRMT and PrimPol priming ties transcription machinery to replication initiation"}
+{"from": "GAP16-80-0003", "to": "GAP16-80-0002", "type": "supports", "note": "priming pathway feeds the strand-separation machinery atomically"}
+{"from": "GAP16-80-0003", "to": "GAP16-56-0002", "type": "supports", "note": "quiescence-to-proliferation switch is a cell-state checkpoint input"}
+{"from": "GAP16-80-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "catalytic vs accessory subunit lesions are separable failure information"}
+{"from": "GAP16-80-0004", "to": "GAP16-80-0008", "type": "supports", "note": "D260A proofreading lesion is the molecular lesion behind mutator phenotype"}
+{"from": "GAP16-80-0004", "to": "GAP16-73-0005", "type": "supports", "note": "mtDNA lesion spectrum parallels nuclear damage-recognition repair routing"}
+{"from": "GAP16-80-0004", "to": "GAP16-56-0002", "type": "supports", "note": "deletion/depletion thresholds phenocopy checkpoint-relevant genome instability"}
+{"from": "GAP16-80-0004", "to": "GAP16-75-0001", "type": "supports", "note": "fork-stalling POLG2 lesions link replication-blockage to repair pathway choice"}
+{"from": "GAP16-80-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "transcript-protein discordance shows repair capacity is post-transcriptionally encoded"}
+{"from": "GAP16-80-0005", "to": "GAP16-76-0001", "type": "supports", "note": "mitochondrial BER extends the nuclear BER axis into organelle compartment"}
+{"from": "GAP16-80-0005", "to": "GAP16-76-0004", "type": "supports", "note": "leukocyte BER markers are a peripheral readout of systemic repair state"}
+{"from": "GAP16-80-0005", "to": "GAP16-80-0007", "type": "supports", "note": "same BER pathway whose failure drives the neuroinflammation axis"}
+{"from": "GAP16-80-0005", "to": "GAP16-56-0002", "type": "supports", "note": "metabolic confounders mirror checkpoint-context dependence of damage response"}
+{"from": "GAP16-80-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "stoichiometry-dependence is dosage-encoded information at the nucleoid"}
+{"from": "GAP16-80-0006", "to": "GAP16-78-0004", "type": "supports", "note": "nucleoid packaging parallels replication-coupled chromatin assembly logic"}
+{"from": "GAP16-80-0006", "to": "GAP16-80-0007", "type": "supports", "note": "DAMP release is the shared output of TFAM-loss and BER-failure paths"}
+{"from": "GAP16-80-0006", "to": "GAP16-45-0001", "type": "supports", "note": "innate immune activation by mtDNA DAMPs extends immunity axis"}
+{"from": "GAP16-80-0006", "to": "GAP16-64-0001", "type": "supports", "note": "copy-number control parallels telomere-length homeostasis bookkeeping"}
+{"from": "GAP16-80-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "lesion-to-DAMP conversion is damage information repurposed as immune signal"}
+{"from": "GAP16-80-0007", "to": "GAP16-45-0001", "type": "supports", "note": "cGAS-STING and inflammasome sensing is the canonical immune-information endpoint"}
+{"from": "GAP16-80-0007", "to": "GAP16-76-0001", "type": "supports", "note": "BER-first-line-defense framing completes the repair-economy picture"}
+{"from": "GAP16-80-0007", "to": "GAP16-80-0005", "type": "supports", "note": "neuron vulnerability mirrors the leukocyte BER perturbation measured clinically"}
+{"from": "GAP16-80-0007", "to": "GAP16-56-0002", "type": "supports", "note": "self-perpetuating damage cycle is checkpoint-adjacent stress amplification"}
+{"from": "GAP16-80-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "single-residue editing to organism phenotype is causal information injection"}
+{"from": "GAP16-80-0008", "to": "GAP16-80-0004", "type": "supports", "note": "polg-1 mouse and pPOLG-D260A pig are the same proofreading-loss axis scaled"}
+{"from": "GAP16-80-0008", "to": "GAP16-73-0005", "type": "supports", "note": "somatic mtDNA mutation load parallels lesion-accumulation repair deficit"}
+{"from": "GAP16-80-0008", "to": "GAP16-80-0007", "type": "supports", "note": "mutator phenotype is the in-vivo substrate for the BER-neuroinflammation mechanism"}
+{"from": "GAP16-80-0008", "to": "GAP16-56-0002", "type": "supports", "note": "premature senescence/apoptosis output engages DDR-adjacent cell-fate decisions"}
