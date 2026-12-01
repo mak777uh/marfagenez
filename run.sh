@@ -1012,6 +1012,28 @@ do_findinglint() {
   return $rc
 }
 
+do_inbox() {
+  section "Почта main (inbox_gate)"
+  # 01.12: у main висело 19 непрочитанных, среди них ROOT CAUSE бут-лупа WSL и
+  # сообщение о его фиксе. main чинил не то. tools/inbox.py существовал, его не звали.
+  # Это ГЕЙТ: rc=1 при непрочитанных — завершить цикл без чтения почты нельзя.
+  if [ ! -f tools/inbox_gate.py ]; then
+    echo "    SKIP: tools/inbox_gate.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 tools/inbox_gate.py --agent main >"$out" 2>&1; then
+    echo "    OK: непрочитанных нет"
+  else
+    rc=1
+    echo "    FAIL: есть непрочитанные сообщения"
+    sed -n '1,12p' "$out" | sed 's/^/      /'
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1031,6 +1053,7 @@ case "$WHAT" in
   policy) do_policy; keep $? policy ;;
   mapdrift) do_mapdrift; keep $? mapdrift ;;
   findinglint) do_findinglint; keep $? findinglint ;;
+  inbox) do_inbox; keep $? inbox ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight

@@ -28,6 +28,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import subprocess
 import sys
@@ -38,6 +39,43 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import planted_defects as pd  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# МАРКЕР ЗАЩИТЫ (2026-12-01, найдено main):
+# если прогон убит poweroff'ом МЕЖДУ мутацией и восстановлением, мутация остаётся в
+# дереве. Найдено вживую: core/src/organ.rs содержал
+#     if *energy <= f64::NEG_INFINITY   вместо  if *energy <= 0.0
+# то есть организм НЕ УМИРАЛ НИКОГДА — любой прогон дал бы ложный научный результат.
+# Теперь: перед мутацией пишем маркер (список таргетов), после восстановления стираем;
+# при СТАРТЕ, если маркер есть, сначала восстанавливаем всё из git.
+MARKER = pathlib.Path("/var/tmp/marfagene_recall_exam_in_progress.json")
+
+
+def recover_from_previous_crash(root: pathlib.Path) -> list[str]:
+    """Восстановить таргеты, оставшиеся мутированными после убитого прогона."""
+    if not MARKER.exists():
+        return []
+    try:
+        targets = json.loads(MARKER.read_text(encoding="utf-8")).get("targets", [])
+    except Exception:
+        targets = []
+    fixed = []
+    for t in targets:
+        r = subprocess.run(["git", "-C", str(root), "checkout", "--", t],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            fixed.append(t)
+    MARKER.unlink(missing_ok=True)
+    return fixed
+
+
+def mark_in_progress(targets: list[str]) -> None:
+    MARKER.parent.mkdir(parents=True, exist_ok=True)
+    MARKER.write_text(json.dumps({"targets": targets}), encoding="utf-8")
+
+
+def clear_marker() -> None:
+    MARKER.unlink(missing_ok=True)
+
+
 REPORT = ROOT / "docs" / "agent" / "GATE-RECALL.md"
 DEFAULT_TIMEOUT = 420
 #: Экзамен честен только на закоммиченной инструментации: сценарии красят
