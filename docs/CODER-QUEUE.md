@@ -170,3 +170,212 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 49
+
+**проблема:** четыре новых инструмента (T-P1-4, T-P2-1, T-P2-5, T-P2-6) не подключены к `run.sh`: `trusted_reproducibility`, `translation_notes_lint`, `strict_front`, `front_quota` — 0 вызовов. Их `selftest` зелёные, но гейт их не запускает: регрессия в M-03 или в двух независимых сборках не будет замечена.
+
+**измерение:**
+
+```bash
+$ for t in trusted_reproducibility translation_notes_lint strict_front front_quota; do
+    printf "%s=%s " "$t" "$(grep -c $t run.sh)"; done
+trusted_reproducibility=0 translation_notes_lint=0 strict_front=0 front_quota=0
+$ python3 tools/trusted_reproducibility.py --selftest | tail -1
+  SELFTEST: 5 ok, 0 bad
+$ python3 tools/translation_notes_lint.py --selftest | tail -1
+TRANSLATION NOTES LINT SELFTEST OK (6 мутаций поймано)
+```
+
+**влияние:** T-P2-1 и T-P2-6 считаются сделанными, но их приёмка не в гейте; M-03 (строгая опора) может сломаться молча. Тот же класс, что B-P0-3, только для P1/P2.
+
+**предложение:** патч `B-13-wire-new-tools.patch` (в этом пакете): четыре вызова в `preflight` — `trusted_reproducibility --selftest`, `translation_notes_lint --selftest`, `strict_front` и `front_quota` через `python3 -c` с import (они библиотеки, не CLI).
+
+**риск:** `strict_front` без БД и без `kg/graph.json` обязан вернуть rc=0 с «нет данных», а не падать; это проверяется selftest.
+
+**проверка:** `bash run.sh preflight` → `PREFLIGHT_GREEN: 23 проверок`; `python3 -m unittest discover -s lab/tests -t .` → OK.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 50
+
+**проблема:** `README.md:106` ссылается на `core/src/organism.rs:297-301`, а `sustains` — на строке 513; `docs/INDEX.md:37,146` обещает AGENT_STATE 344 строки, реально 144. `doc_numbers` это не ловит: ссылки на строки вне его покрытия.
+
+**измерение:**
+
+```bash
+$ grep -n 'organism.rs:297-301' README.md
+106:не процесс**. `World::sustains()` (`core/src/organism.rs:297-301`) — предикат от
+$ grep -n 'fn sustains' core/src/organism.rs
+513:    pub fn sustains(&self) -> bool {
+$ grep -n '344' docs/INDEX.md
+37:| 5 | ... | ~344 |
+146:1. ... — **344 строк** ...
+$ wc -l docs/agent/AGENT_STATE.md
+144 docs/agent/AGENT_STATE.md
+```
+
+**влияние:** читатель идёт по ссылке и не находит код; «сколько читать» завышено в 2,4 раза. Класс «сводка отстаёт от источника».
+
+**предложение:** патч `B-14-index-state-lines.patch`: INDEX 344 → 144 в двух местах, README 297-301 → 513.
+
+**риск:** числа живые; при следующем изменении `sustains` ссылка снова устареет. P1: `checks/line_refs.py` — сверять file:line-ссылки с деревом.
+
+**проверка:** `grep -n 'organism.rs:513' README.md` → строка 106; `grep -c '344' docs/INDEX.md` → 0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 51
+
+**проблема:** `docs/agent/METRICS.md` пиннится к `829c76b7` при master `85f00597`; `AGENT_LOG.md` отстал на 8 коммитов.
+
+**измерение:**
+
+```bash
+$ head -3 docs/agent/METRICS.md
+`HEAD`: `829c76b7` · сгенерировано: `2026-12-01T17:17:24Z` · схема: `v9`
+$ git log -1 --format=%h origin/master
+85f00597
+$ python3 checks/log_check.py --no-test-count | tail -2
+  docs/agent/AGENT_LOG.md: 8 коммитов после последней записи цикла не названы
+```
+
+**влияние:** METRICS описывает вчерашний master; журнал неполон; preflight красный.
+
+**предложение:** main: `python3 tools/lab_metrics.py --write` в живом checkout + коммит; записи циклов для 8 коммитов. Из worktree нельзя: нужна control.db.
+
+**риск:** METRICS нельзя подделать руками — только генератор; log_check проверяет свежесть.
+
+**проверка:** `python3 tools/lab_metrics.py --check` → rc=0; log_check → «отставания нет».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 52
+
+**проблема:** `docs/audit/2026-12-01-PLAN.md` K-3 «✅ ВЫПОЛНЕНО» с приёмкой «CODE-2026-0101 проходит полный цикл», но CODE-* отклоняется TASK_ID_RE; K-4/5/6 «не начато», хотя rights.json, trust_level и lab_metrics уже есть.
+
+**измерение:** `lab/service/control.py:694` → TASK_ID_RE без CODE; `ls lab/policy/rights.json`, `tools/lab_metrics.py`, `trust_check.py` — существуют; `sed -n '55,75p;86,92p' docs/audit/2026-12-01-PLAN.md`.
+
+**влияние:** план заставляет переделывать сделанное и прячет реальный остаток (CODE-идентичность, autonomy.json, trusted runner, поля v10).
+
+**предложение:** патч `B-11-audit-plan-status.patch` (в пакете): K-3 → «влито с остатком X-05»; K-4 → остаток autonomy.json; K-5 → остаток trusted runner; K-6 → остаток поля v10.
+
+**риск:** отметка «сделано» без остатка снова закроет дефект ложно; каждая строка называет остаток.
+
+**проверка:** таблица статусов содержит остаток для K-4/5/6; K-3 не «выполнен» без пробы CODE/code.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 53
+
+**проблема:** `lab/workcells/graph/ROLE.md` есть, но `tools/policy_check.py` проверяет только coder-документы; профиль graph steward не сверяется с rights.json (роли там четыре: coder/main/exper/lit).
+
+**измерение:** `grep -n 'DOCS =' tools/policy_check.py` → три coder-документа; `grep -c graph tools/policy_check.py` → 0; `wc -l lab/workcells/graph/ROLE.md` → 174.
+
+**влияние:** профиль graph steward может разойтись с политикой, и гейт не заметит.
+
+**предложение:** патч `B-15-policy-check-graph.patch`: добавить `lab/workcells/graph/ROLE.md` в DOCS и проверять, что graph steward не заявляет may_push_master/publish_tasks.
+
+**риск:** ROLE-graph-steward.md уже заявляет «не пятая роль», поэтому проверка не должна требовать agent_id graph.
+
+**проверка:** `python3 tools/policy_check.py` → rc=0; подложенный may_push_master: true → FAIL.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 54
+
+**проблема:** T-P2-19 (f64-разрыв) не имеет плана: Lean доказывает о ℝ, Rust считает f64. NOT-CLAIMED честен, но дешёвый шаг (интервальная арифметика для 5 held-out законов) не сделан.
+
+**измерение:** `grep -rn 'interval\|mpmath' checks/*.py` → 0; `grep -c f64 docs/NOT-CLAIMED.md` → 1.
+
+**влияние:** f64-ошибка может дать «верное число по неверной причине» на held-out законах; INV-12 держится, но проверка не численная.
+
+**предложение:** патч `B-16-f64-interval.patch`: `checks/f64_interval.py` — считает 5 held-out законов в интервальной арифметике (mpmath, fallback на decimal) и сравнивает с Rust-значениями; --selftest подкладывает ошибку 1e-12.
+
+**риск:** mpmath может быть недоступен; fallback на decimal с явной пометкой «не интервальная».
+
+**проверка:** `python3 checks/f64_interval.py --selftest` → OK; `python3 checks/f64_interval.py` → rc=0 или список расхождений.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 55
+
+**проблема:** T-P2-20 (dsh-stuck-guard → exper) не подключён: 18 попыток S3 — ровно тот застой, который ловит плагин.
+
+**измерение:** `grep -rn stuck tools/*.py` → 0; `docs/agent/AGENT_LOG.md` → «18 попыток» в записи S3.
+
+**влияние:** exper может жечь попытки в петле, не меняя стратегию.
+
+**предложение:** патч `B-17-stuck-guard.patch`: `tools/stuck_guard.py` — читает control.db, считает попытки на задачу; при > N и неизменном body → escalate_to_main; --selftest.
+
+**риск:** control.db вне worktree; аргумент --db, дефолт /root.
+
+**проверка:** `python3 tools/stuck_guard.py --selftest` → OK.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 56
+
+**проблема:** T-P2-16 (импорт слепых зон) не сделан: 8 отсутствующих узлов литературы (Ashby, Di Paolo, Barandiaran, von Neumann, Pattee, Michod, Droop, аллометрия) не промотированы.
+
+**измерение:** `grep -c 'Ashby\|Di Paolo\|von Neumann' literature/map/atoms.jsonl` → 0; `grep -c 'requisite variety' literature/map/atoms.jsonl` → 0.
+
+**влияние:** T-P2-16 остаётся открытым; closure-world не имеет кибернетического языка.
+
+**предложение:** патч `B-18-blind-spots.patch`: `tools/blind_spots.py` — список 8 узлов с DOI-полями и --check, который краснеет, пока узел не в реестре.
+
+**риск:** DOI-hard-gate: без первичного текста узел не промотируется.
+
+**проверка:** `python3 tools/blind_spots.py` → 8 WRONG; после промоции → rc=0.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 57
+
+**проблема:** `docs/agent/CONTOURS.md` (14 строк) не связан с METRICS: T-P1-7 требует «долю времени по контурам», но lab_metrics не читает CONTOURS.
+
+**измерение:** `grep -c CONTOURS tools/lab_metrics.py` → 0; `head -6 docs/agent/CONTOURS.md` → таблица координация/качество/обработка.
+
+**влияние:** T-P1-7 не проверяем: доля времени по контурам не в METRICS.
+
+**предложение:** патч `B-19-metrics-contours.patch`: lab_metrics читает CONTOURS.md и печатает секцию «Контуры main» с долями; --check.
+
+**риск:** CONTOURS.md может быть пуст — тогда «нет данных», не 0.
+
+**проверка:** `python3 tools/lab_metrics.py --science` → секция «Контуры main».
+
+---
+
+## ПРЕДЛОЖЕНИЕ 58
+
+**проблема:** `docs/agent/DECISION-DIGEST.md` не содержит consent agenda (D-01…D-10): T-P0-7 требует «одна страница + дефолты».
+
+**измерение:** `grep -c 'consent agenda' docs/agent/DECISION-DIGEST.md` → 1 (только шапка); `wc -l` → 54.
+
+**влияние:** D-01…D-10 теряются между QUESTIONS, DECISION-superagent и PLAN; владелец не может ответить одним сообщением.
+
+**предложение:** патч `B-20-decision-consent.patch`: таблица D-01…D-10 с дефолтами и датами в DECISION-DIGEST.md.
+
+**риск:** дефолт при молчании — это consent, а не согласие; INV-07 не затрагивается.
+
+**проверка:** `grep -c 'D-01' docs/agent/DECISION-DIGEST.md` → 1.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 59
+
+**проблема:** METRICS не содержит операционных полей v10: латентность submission→decision, idle исполнителей, first-pass rate, возвраты lease, стоимость принятого результата.
+
+**измерение:** `grep -c 'латентность' docs/agent/METRICS.md` → 0; `grep -c 'first-pass' docs/agent/METRICS.md` → 0; `grep -n 'active_leases' tools/lab_metrics.py` → 1 (только счётчик).
+
+**влияние:** «main перегружен» и «простой исполнителей» — утверждения, а не измерения (C-06).
+
+**предложение:** патч `B-21-metrics-v10.patch`: lab_metrics добавляет p50/p95 латентности, first-pass rate, долю возвратов lease, idle-агентов; --check.
+
+**риск:** без БД поля = «нет данных», не 0; подставлять числа руками запрещено.
+
+**проверка:** `python3 tools/lab_metrics.py --check` → rc=0 после регена у main.
+
