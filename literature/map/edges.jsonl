@@ -3029,3 +3029,43 @@
 {"from": "GAP16-56-0008", "to": "GAP16-56-0006", "type": "supports", "note": "step-wise cohesion removal extends meiosis I logic"}
 {"from": "GAP16-56-0008", "to": "GAP16-56-0003", "type": "supports", "note": "metaphase arrest depends on SAC/separase checkpoint coupling"}
 {"from": "GAP16-56-0008", "to": "GAP16-54-0002", "type": "supports", "note": "oocyte aging/aneuploidy links genome integrity to repair/senescence states"}
+{"from": "GAP16-57-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "PCP clusters encode in-plane tissue polarity through size-dependent amplification"}
+{"from": "GAP16-57-0001", "to": "GAP16-57-0007", "type": "supports", "note": "mammalian Dvl oligomerization stabilizes the same asymmetric puncta"}
+{"from": "GAP16-57-0001", "to": "GAP16-57-0004", "type": "supports", "note": "two-complex PCP code underlies convergent extension orientation"}
+{"from": "GAP16-57-0001", "to": "GAP16-57-0002", "type": "supports", "note": "Arrow-LRP co-receptor is required for PCP establishment"}
+{"from": "GAP16-57-0001", "to": "GAP16-54-0005", "type": "supports", "note": "collective migration coordinators echo junctional polarity reinforcement"}
+{"from": "GAP16-57-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Arrow-LRP adds a Wnt co-receptor input to PCP establishment"}
+{"from": "GAP16-57-0002", "to": "GAP16-57-0001", "type": "supports", "note": "co-receptor requirement enables robust cluster polarization"}
+{"from": "GAP16-57-0002", "to": "GAP16-57-0004", "type": "supports", "note": "Fz-Dsh PCP signaling is the noncanonical branch of convergent extension"}
+{"from": "GAP16-57-0002", "to": "GAP16-57-0007", "type": "supports", "note": "Fz recruitment connects co-receptor input to Dvl puncta"}
+{"from": "GAP16-57-0002", "to": "GAP16-36-0001", "type": "supports", "note": "Wnt/PCP intersects developmental morphogen signaling"}
+{"from": "GAP16-57-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Celsr1 cis-dimerization preserves polarity through division"}
+{"from": "GAP16-57-0003", "to": "GAP16-57-0001", "type": "supports", "note": "junctional PCP clusters must be re-established after mitosis"}
+{"from": "GAP16-57-0003", "to": "GAP16-57-0004", "type": "supports", "note": "Celsr1/Fz6/Vangl2 are core PCP complex components"}
+{"from": "GAP16-57-0003", "to": "GAP16-54-0007", "type": "supports", "note": "dividing cells parallel keratinocyte state transitions in confined repair"}
+{"from": "GAP16-57-0003", "to": "GAP16-56-0007", "type": "supports", "note": "mitotic exit polarity restoration parallels staged division logic"}
+{"from": "GAP16-57-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Prickle/Ror tune opposing PCP complexes for convergent extension"}
+{"from": "GAP16-57-0004", "to": "GAP16-57-0001", "type": "supports", "note": "cluster polarity is the cellular basis of CE orientation"}
+{"from": "GAP16-57-0004", "to": "GAP16-57-0007", "type": "supports", "note": "Dvl-Vangl interaction is stabilized by Dvl oligomerization"}
+{"from": "GAP16-57-0004", "to": "GAP16-54-0004", "type": "supports", "note": "convergent extension is collective migration under geometric constraints"}
+{"from": "GAP16-57-0004", "to": "GAP16-46-0001", "type": "supports", "note": "CE timing is a developmental temporal program"}
+{"from": "GAP16-57-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Crb-MyoII antagonism encodes apical shape information"}
+{"from": "GAP16-57-0005", "to": "GAP16-57-0006", "type": "supports", "note": "Crumbs is part of apical polarity network maintaining homeostasis"}
+{"from": "GAP16-57-0005", "to": "GAP16-57-0008", "type": "supports", "note": "Crumbs also feeds Hippo polarity in neuroblasts"}
+{"from": "GAP16-57-0005", "to": "GAP16-54-0004", "type": "supports", "note": "apical constriction parallels protrusion/tension control in migration"}
+{"from": "GAP16-57-0005", "to": "GAP16-40-0001", "type": "supports", "note": "MyoII contractility is a mechanical information output"}
+{"from": "GAP16-57-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "apical polarity network gates homeostasis and proliferation"}
+{"from": "GAP16-57-0006", "to": "GAP16-57-0005", "type": "supports", "note": "Crumbs/Myosin antagonism is one apical polarity module"}
+{"from": "GAP16-57-0006", "to": "GAP16-57-0008", "type": "supports", "note": "polarity loss permits cell-cycle entry and random spindle orientation"}
+{"from": "GAP16-57-0006", "to": "GAP16-54-0001", "type": "supports", "note": "epithelial repair depends on maintained polarity/homeostasis"}
+{"from": "GAP16-57-0006", "to": "GAP16-45-0001", "type": "supports", "note": "polarity loss in cancer connects to immune/tissue surveillance"}
+{"from": "GAP16-57-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "Dvl oligomerization stabilizes transmembrane PCP puncta"}
+{"from": "GAP16-57-0007", "to": "GAP16-57-0001", "type": "supports", "note": "cluster stability determines PCP polarization fidelity"}
+{"from": "GAP16-57-0007", "to": "GAP16-57-0002", "type": "supports", "note": "Fz6/Dvl puncta are downstream of Arrow-LRP PCP input"}
+{"from": "GAP16-57-0007", "to": "GAP16-57-0004", "type": "supports", "note": "Dvl-Vangl modulation fits two-complex PCP logic"}
+{"from": "GAP16-57-0007", "to": "GAP16-53-0008", "type": "supports", "note": "punctate junctional assemblies resemble contact-site organization"}
+{"from": "GAP16-57-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "Par/aPKC converts apical polarity into fate and spindle information"}
+{"from": "GAP16-57-0008", "to": "GAP16-57-0005", "type": "supports", "note": "Crumbs feeds Hippo polarity in the same apical network"}
+{"from": "GAP16-57-0008", "to": "GAP16-57-0006", "type": "supports", "note": "apical cortex polarity organizes mitotic spindle orientation"}
+{"from": "GAP16-57-0008", "to": "GAP16-56-0007", "type": "supports", "note": "spindle orientation is part of spatiotemporal division control"}
+{"from": "GAP16-57-0008", "to": "GAP16-54-0007", "type": "supports", "note": "asymmetric fate determinants parallel EMT/MET state coding in repair"}
