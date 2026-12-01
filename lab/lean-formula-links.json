@@ -26,6 +26,66 @@
       ],
       "review_status": "main_accepted",
       "review_note": "Второй случай опровержения: два квадратичных канала дают показатель 1/2, а не 1/3 — показатель следует за ПОРЯДКОМ ведущего члена, не за числом каналов."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "net_zero_iff_maintenance_eq_threshold",
+      "relation": "formalizes",
+      "assumptions": [
+        "income maintenance damageRate repairCost : ℝ"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Формула F-004 записывает 'жива <=> приход >= расход' через приход/расход(поддержание+починка+издержки). Теорема доказывает: netPerStep = 0 <=> maintenance = deathThreshold, то есть граница жизни. Величины совпадают по смыслу: income~приход, maintenance~поддержание, repairCost~починка."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "net_pos_of_maintenance_lt_threshold",
+      "relation": "formalizes",
+      "assumptions": [
+        "income maintenance damageRate repairCost : ℝ",
+        "maintenance < deathThreshold income damageRate repairCost"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Прямое следствие для случая 'приход > расход': при поддержании ниже порога смерти баланс строго положителен."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "net_neg_of_threshold_lt_maintenance",
+      "relation": "formalizes",
+      "assumptions": [
+        "income maintenance damageRate repairCost : ℝ",
+        "deathThreshold income damageRate repairCost < maintenance"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Обратный случай: поддержание выше порога -> баланс отрицателен (смерть)."
+    },
+    {
+      "formula_id": "F-032",
+      "declaration": "repair_capacity_floor_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "decay qmin repairScale C : ℝ"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "F-032 спрашивает 'при каком подавлении ремонтная способность падает ниже пола'; теорема доказывает эквивалентность падения ниже пола и соотношения параметров. Связь указана самим документом: 'записаны в laws/Medium/RepairCapacity.lean'."
+    },
+    {
+      "formula_id": "F-032",
+      "declaration": "stationary_capacity_meets_floor_iff",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "main_accepted",
+      "review_note": "Стационарная способность достигает пола — вторая половина вопроса F-032."
+    },
+    {
+      "formula_id": "F-032",
+      "declaration": "capacity_step_error",
+      "relation": "implements",
+      "assumptions": [
+        "C0 tau gamma load C : ℝ"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Дискретный контракт C(t): F-032 явно предупреждает, что это НЕ ledger core/src/compartment.rs. relation=implements, не formalizes, чтобы не завышать доверие."
     }
   ]
 }
