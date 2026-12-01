@@ -4309,3 +4309,43 @@
 {"from": "GAP16-88-0008", "to": "GAP16-88-0007", "type": "supports", "note": "XCI spread is the spatial instance of stochastic attractor dynamics"}
 {"from": "GAP16-88-0008", "to": "GAP16-44-0001", "type": "supports", "note": "stochastic epigenetic states parallel environmental m6A sensing"}
 {"from": "GAP16-88-0008", "to": "GAP16-86-0006", "type": "supports", "note": "noise-tolerant surveillance parallels splice-site noise filtering"}
+{"from": "GAP16-89-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "locus-specific RNAi veto is information design at substrate level"}
+{"from": "GAP16-89-0001", "to": "GAP16-89-0002", "type": "supports", "note": "ADR-2 binding parallels ADAR1 multi-domain dsRNA engagement"}
+{"from": "GAP16-89-0001", "to": "GAP16-89-0007", "type": "supports", "note": "isoform-specific dsRNA occupancy explains editing-independent effects"}
+{"from": "GAP16-89-0001", "to": "GAP16-87-0004", "type": "supports", "note": "small-RNA surveillance antagonism parallels piRNA self-nonself partitioning"}
+{"from": "GAP16-89-0001", "to": "GAP16-86-0006", "type": "supports", "note": "initiation-step-only block parallels splice-site noise filtering layer"}
+{"from": "GAP16-89-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "editing-as-self-mark couples catalysis to immune discrimination"}
+{"from": "GAP16-89-0002", "to": "GAP16-89-0003", "type": "supports", "note": "MDA5 suppression is the mechanistic core of immune regulation"}
+{"from": "GAP16-89-0002", "to": "GAP16-89-0007", "type": "supports", "note": "four-isoform architecture underlies pleiotropic functions"}
+{"from": "GAP16-89-0002", "to": "GAP16-45-0003", "type": "supports", "note": "interferonopathy phenotype parallels innate immune axis disease links"}
+{"from": "GAP16-89-0002", "to": "GAP16-88-0008", "type": "supports", "note": "epigenetic vs post-transcriptional self-marking are parallel memory layers"}
+{"from": "GAP16-89-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "wobble-distortion veto is geometry-encoded immune information"}
+{"from": "GAP16-89-0003", "to": "GAP16-89-0002", "type": "supports", "note": "ADAR1p150 isoform specificity matches catalytic requirement"}
+{"from": "GAP16-89-0003", "to": "GAP16-89-0006", "type": "supports", "note": "CEI quantifies the cytoplasmic subset MDA5 actually senses"}
+{"from": "GAP16-89-0003", "to": "GAP16-45-0005", "type": "supports", "note": "type-I interferon output parallels cytokine signaling axes"}
+{"from": "GAP16-89-0003", "to": "GAP16-84-0005", "type": "supports", "note": "helical distortion parallels non-B structure decoding by sensors"}
+{"from": "GAP16-89-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "enzymatic cleavage converts chemical mark into countable readout"}
+{"from": "GAP16-89-0004", "to": "GAP16-89-0005", "type": "supports", "note": "editome profiling enables the cross-species landscape comparison"}
+{"from": "GAP16-89-0004", "to": "GAP16-89-0007", "type": "supports", "note": "predicted regulatory proteins reflect isoform/RBP competition"}
+{"from": "GAP16-89-0004", "to": "GAP16-60-0003", "type": "supports", "note": "variant-vs-editing ambiguity parallels splice isoform quantification noise"}
+{"from": "GAP16-89-0004", "to": "GAP16-86-0002", "type": "supports", "note": "deep-model site prediction parallels splice-site scoring models"}
+{"from": "GAP16-89-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "primate Alu-driven editing is evolutionary information-layer expansion"}
+{"from": "GAP16-89-0005", "to": "GAP16-89-0006", "type": "supports", "note": "CEI exploits the same Alu-dsRNA compartment brain editing occupies"}
+{"from": "GAP16-89-0005", "to": "GAP16-89-0007", "type": "supports", "note": "18M-edit pleiotropy contextualizes brain recoding density"}
+{"from": "GAP16-89-0005", "to": "GAP16-88-0005", "type": "supports", "note": "brain-region specificity parallels epigenetic memory spatial patterning"}
+{"from": "GAP16-89-0005", "to": "GAP16-64-0006", "type": "supports", "note": "neural editing disease links parallel telomere-disease information axes"}
+{"from": "GAP16-89-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "risk-weighted index is signal design for immune surveillance"}
+{"from": "GAP16-89-0006", "to": "GAP16-89-0003", "type": "supports", "note": "CEI targets exactly the dsRNA structures MDA5 reads"}
+{"from": "GAP16-89-0006", "to": "GAP16-89-0005", "type": "supports", "note": "primate Alu enrichment explains CEI human specificity"}
+{"from": "GAP16-89-0006", "to": "GAP16-45-0001", "type": "supports", "note": "infection-induced editing detection parallels immune-state biomarker axes"}
+{"from": "GAP16-89-0006", "to": "GAP16-88-0002", "type": "supports", "note": "Alu methylation status modulates the same repeats CEI scores"}
+{"from": "GAP16-89-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "catalysis/binding decoupling is modular information design"}
+{"from": "GAP16-89-0007", "to": "GAP16-89-0002", "type": "supports", "note": "structural basis explains isoform functional divergence"}
+{"from": "GAP16-89-0007", "to": "GAP16-89-0004", "type": "supports", "note": "site-directed editing tools build on the specificity mapped by REX-seq/InoDREAM"}
+{"from": "GAP16-89-0007", "to": "GAP16-86-0004", "type": "supports", "note": "programmable RNA targeting parallels engineered splice modulation"}
+{"from": "GAP16-89-0007", "to": "GAP16-44-0004", "type": "supports", "note": "RBP competition parallels m6A reader/writer occupancy logic"}
+{"from": "GAP16-89-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "negative result constrains substrate grammar to intramolecular stems"}
+{"from": "GAP16-89-0008", "to": "GAP16-89-0001", "type": "supports", "note": "self-dsRNA definition excludes intermolecular NAT duplexes"}
+{"from": "GAP16-89-0008", "to": "GAP16-89-0004", "type": "supports", "note": "detection specificity matters when substrate classes are tested"}
+{"from": "GAP16-89-0008", "to": "GAP16-68-0003", "type": "supports", "note": "stem-loop preference parallels non-B structure recognition logic"}
+{"from": "GAP16-89-0008", "to": "GAP16-86-0005", "type": "supports", "note": "structure-over-sequence selection parallels splice-site context scoring"}
