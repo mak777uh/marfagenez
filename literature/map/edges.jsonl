@@ -3709,3 +3709,43 @@
 {"from": "GAP16-73-0008", "to": "GAP16-69-0008", "type": "supports", "note": "N-terminal autoinhibition latch parallels MCM3 safety-latch gating"}
 {"from": "GAP16-73-0008", "to": "GAP16-68-0003", "type": "supports", "note": "nucleosome engagement at SHL +/-6 ties repair remodeling to chromatin architecture"}
 {"from": "GAP16-73-0008", "to": "GAP16-56-0002", "type": "supports", "note": "CSB loss is a Cockayne DDR phenotype extreme"}
+{"from": "GAP16-74-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "paralog complex identity encodes filament build-versus-cap functions"}
+{"from": "GAP16-74-0001", "to": "GAP16-74-0002", "type": "supports", "note": "complex exchange remodels the same paralog pool between capped and assembly-competent states"}
+{"from": "GAP16-74-0001", "to": "GAP16-70-0008", "type": "supports", "note": "end-capping of RAD51 filaments parallels PCNA modification routing of polymerase choice"}
+{"from": "GAP16-74-0001", "to": "GAP16-64-0005", "type": "supports", "note": "RAD51 paralog loss phenocopies FA/telomere-maintenance defects"}
+{"from": "GAP16-74-0001", "to": "GAP16-56-0002", "type": "supports", "note": "paralog mutations are hereditary cancer/Fanconi DDR lesions"}
+{"from": "GAP16-74-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "autoinhibited octamer to activated pentamer is a literal state-machine transition"}
+{"from": "GAP16-74-0002", "to": "GAP16-74-0001", "type": "supports", "note": "X3CDX2 pentamer is the activated product of the XRCC3-complex lineage"}
+{"from": "GAP16-74-0002", "to": "GAP16-69-0008", "type": "supports", "note": "safety-latch logic: occluded DNA-binding surface gated by partner exchange"}
+{"from": "GAP16-74-0002", "to": "GAP16-73-0003", "type": "supports", "note": "stepwise activation licensing mirrors TFIIH derepression ordering"}
+{"from": "GAP16-74-0002", "to": "GAP16-44-0002", "type": "supports", "note": "complex-identity code parallels writer-eraser-reader PTM networks"}
+{"from": "GAP16-74-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "loop extrusion converts 3D genome architecture into search-space reduction"}
+{"from": "GAP16-74-0003", "to": "GAP16-68-0003", "type": "supports", "note": "TAD-bounded scanning connects homology search to chromatin topology codes"}
+{"from": "GAP16-74-0003", "to": "GAP16-74-0008", "type": "supports", "note": "end-tethering state and loop-anchored search are complementary proximity mechanisms"}
+{"from": "GAP16-74-0003", "to": "GAP16-66-0007", "type": "supports", "note": "cohesin extrusion is the same motor used in developmental chromosome organization"}
+{"from": "GAP16-74-0003", "to": "GAP16-56-0002", "type": "supports", "note": "NIPBL depletion HR defect is a DDR-capacity phenotype"}
+{"from": "GAP16-74-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "RAD54 versus RAD54B partitioning splits HR into coded sub-pathways"}
+{"from": "GAP16-74-0004", "to": "GAP16-74-0001", "type": "supports", "note": "filament stabilization by RAD54B complements BCDX2/XRCC3 assembly-capping logic"}
+{"from": "GAP16-74-0004", "to": "GAP16-70-0005", "type": "supports", "note": "SDSA versus dHJ-resolution choice parallels TLS pathway selection by lesion chemistry"}
+{"from": "GAP16-74-0004", "to": "GAP16-72-0005", "type": "supports", "note": "redundant resolution backends mirror MMR excision redundancy"}
+{"from": "GAP16-74-0004", "to": "GAP16-56-0002", "type": "supports", "note": "RAD54B DSB-repair requirement is a core DDR function"}
+{"from": "GAP16-74-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "phase-specific kinase redundancy encodes pathway choice in time"}
+{"from": "GAP16-74-0005", "to": "GAP16-74-0008", "type": "supports", "note": "Sae2/CtIP resection licensing connects to Tel1-Rad9 end architecture"}
+{"from": "GAP16-74-0005", "to": "GAP16-56-0002", "type": "supports", "note": "PLK1/PLK3 are checkpoint-kinase arms of the DDR"}
+{"from": "GAP16-74-0005", "to": "GAP16-69-0001", "type": "supports", "note": "cell-cycle gating of resection parallels once-per-cycle licensing windows"}
+{"from": "GAP16-74-0005", "to": "GAP16-22-0007", "type": "supports", "note": "resection commits ends away from NHEJ toward homology-directed repair"}
+{"from": "GAP16-74-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "shieldin-CST is an adaptor complex translating chromatin marks into end-processing chemistry"}
+{"from": "GAP16-74-0006", "to": "GAP16-74-0007", "type": "supports", "note": "fill-in synthesis on recessed tails is the same polymerase-handoff logic as TMEJ"}
+{"from": "GAP16-74-0006", "to": "GAP16-56-0002", "type": "supports", "note": "53BP1-shieldin axis is a DDR pathway-choice checkpoint"}
+{"from": "GAP16-74-0006", "to": "GAP16-44-0002", "type": "supports", "note": "AID/CSR context ties end joining to programmed mutagenesis information"}
+{"from": "GAP16-74-0006", "to": "GAP16-64-0001", "type": "supports", "note": "CST complex dual role at telomeres and DSBs links end-protection codes"}
+{"from": "GAP16-74-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "single-nucleotide trimming plus handoff is iterative microhomology search encoded as a cycle"}
+{"from": "GAP16-74-0007", "to": "GAP16-74-0006", "type": "supports", "note": "Pol-zeta fill-in downstream of shieldin parallels Pol-theta fill-in synthesis"}
+{"from": "GAP16-74-0007", "to": "GAP16-70-0008", "type": "supports", "note": "error-prone polymerase deployment under damage parallels TLS polymerase routing"}
+{"from": "GAP16-74-0007", "to": "GAP16-22-0007", "type": "supports", "note": "TMEJ is the backup end-joining arm when HR/NHEJ fail"}
+{"from": "GAP16-74-0007", "to": "GAP16-56-0002", "type": "supports", "note": "HR-deficient cancer Pol-theta dependency is synthetic-lethal DDR logic"}
+{"from": "GAP16-74-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "checkpoint scaffold oligomerization writes end architecture as repair-choice information"}
+{"from": "GAP16-74-0008", "to": "GAP16-74-0003", "type": "supports", "note": "end-tethering and loop-anchored scanning both enforce donor proximity"}
+{"from": "GAP16-74-0008", "to": "GAP16-74-0005", "type": "supports", "note": "Sae2 resection stimulation and checkpoint damping are coupled in the same axis"}
+{"from": "GAP16-74-0008", "to": "GAP16-56-0002", "type": "supports", "note": "Rad9-Rad53 is the canonical checkpoint transduction module"}
+{"from": "GAP16-74-0008", "to": "GAP16-64-0001", "type": "supports", "note": "MRX/MRN end processing at telomeres shares the Sae2/CtIP axis logic"}
