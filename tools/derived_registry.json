@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "artifact": "literature/map/coverage.json",
+      "sources": [
+        "literature/map/atoms.jsonl",
+        "literature/map/edges.jsonl"
+      ],
+      "generator": "tools/map.py coverage",
+      "check": "tools/map.py coverage --check",
+      "auto_regen_hook": "tools/map_ingest.py::_regen_coverage",
+      "recall_class": "map_coverage_drift",
+      "owner": "lit"
+    }
+  ]
+}
