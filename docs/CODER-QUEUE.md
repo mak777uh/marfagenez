@@ -170,3 +170,32 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 85
+
+**проблема:** на чистом `origin/master c8f6a692` тесты падают: `Ran 195 tests`, `FAILED (errors=1, skipped=1)`. Причина — `tools/lab_metrics.py`: `collect()` открывает БД без fail-soft и падает с `OperationalError: unable to open database file`. Тест `test_strict_front.test_metrics_render_never_hides_error` требует «НЕ ПОСЧИТАНО» вместо traceback.
+
+**измерение:**
+
+```bash
+$ git log -1 --format=%h origin/master
+c8f6a692
+$ python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -2
+Ran 195 tests in 160.524s
+FAILED (errors=1, skipped=1)
+$ python3 tools/lab_metrics.py; echo rc=$?
+sqlite3.OperationalError: unable to open database file
+rc=1
+```
+
+**влияние:** гейт не может быть зелёным ни в worktree, ни у кодера, ни в CI без живой БД.
+
+**предложение:** готовый патч `B-29-metrics-fail-soft.patch` (patches10): fail-soft в `collect()` — при недоступной БД возвращать `db_error` + `strict_front.error`, а `render()` печатает «НЕ ПОСЧИТАНО» и секцию «Строгая опора на активном фронте».
+
+**риск:** дефолт `/root` остаётся; забытая переменная даст «НЕ ПОСЧИТАНО», а не traceback. Тест проверяет именно это.
+
+**проверка:** `python3 -m unittest lab.tests.test_strict_front -v` → OK; `python3 -m unittest discover -s lab/tests -t .` → OK (skipped=1); `python3 tools/lab_metrics.py` → «НЕ ПОСЧИТАНО» без traceback.
+

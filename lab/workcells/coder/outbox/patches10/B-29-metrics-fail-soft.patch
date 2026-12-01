@@ -1,0 +1,38 @@
+diff --git a/tools/lab_metrics.py b/tools/lab_metrics.py
+index f28a7e93..2234c9b2 100644
+--- a/tools/lab_metrics.py
++++ b/tools/lab_metrics.py
+@@ -431,7 +431,15 @@ def science() -> dict:
+ 
+ 
+ def collect() -> dict:
+-    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
++    # Fail-soft: БД может отсутствовать (worktree, кодер, CI без lab/state).
++    # Тогда render() обязан печатать «НЕ ПОСЧИТАНО», а не падать traceback-ом
++    # (test_strict_front.test_metrics_render_never_hides_error).
++    try:
++        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
++    except sqlite3.OperationalError as e:
++        return {"db_error": str(e),
++                "strict_front": {"error": "БД недоступна: " + str(e)},
++                "science": science()}
+     q = lambda sql, *a: c.execute(sql, a).fetchall()
+     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
+ 
+@@ -677,6 +685,16 @@ def _render_science(sc: dict) -> list[str]:
+ def render(m: dict) -> str:
+     L = []
+     L.append("# МЕТРИКИ ЛАБЫ — сгенерировано, не редактировать руками")
++    if m.get("db_error"):
++        L.append("")
++        L.append("- **НЕ ПОСЧИТАНО**: `" + m["db_error"] + "`")
++        L.append("")
++        L.append("## Строгая опора на активном фронте (T-P1-4, M-03)")
++        L.append("")
++        L.append("- **НЕ ПОСЧИТАНО**: `" + (m.get("strict_front") or {}).get("error", "БД недоступна") + "`")
++        L.append("")
++        L.extend(_render_science(m.get("science") or science()))
++        return "\n".join(L)
+     L.append("")
+     L.append(f"`HEAD`: `{m['head']}` · сгенерировано: `{m['generated']}` · схема: `v{m['user_version']}`")
+     L.append("")
