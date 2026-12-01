@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "roles": {
+    "coder": {
+      "agent_id": "coder",
+      "instance_id": "worker-wsl-1",
+      "department": "code",
+      "git": {
+        "may_push_branches": ["coder/**"],
+        "may_push_master": false,
+        "may_force_push": false,
+        "may_amend": false,
+        "may_rebase": false,
+        "may_add_all": false,
+        "merge_master_by": "main",
+        "pr_by": "main"
+      },
+      "claim": {"required": true, "fallback": "main_claims_on_behalf", "agent_id": "coder", "instance_id": "worker-wsl-1", "heartbeat_min": 15, "no_claim_loop": true, "one_task_at_a_time": true},
+      "publish_tasks": false,
+      "publish_by": "main",
+      "write_scope_roots": ["tools/", "checks/", "lab/workcells/coder/", "docs/CODER-OPERATIONS.md", "docs/WORKER-INSTRUCTIONS.md", "lab/workcells/coder/ROLE.md", "lab/policy/"],
+      "read_roots": ["~/marfagenez"],
+      "forbidden_roots": ["/root", "lab/state/control.db", "literature/map/", "kg/", "laws/", "lab/MAIN.md", "lab/CHARTER.md", ".coord/", "C:\\111\\wsl-bridge\\watcher.sh", "C:\\111\\env\\secrets"],
+      "task_channel": "docs/CODER-QUEUE.md",
+      "protected_canon": ["literature/map/", "kg/", "laws/", "docs/FORMULA-*", "lab/MAIN.md", "lab/CHARTER.md", ".coord/"]
+    },
+    "main": {
+      "agent_id": "main",
+      "department": "main",
+      "git": {"may_push_branches": ["*"], "may_push_master": true, "may_force_push": false, "may_amend": false, "may_rebase": false},
+      "claim": {"required": false},
+      "publish_tasks": true,
+      "publish_by": "main",
+      "merge": true,
+      "accept": ["accepted", "needs_work", "rejected"]
+    },
+    "exper": {
+      "agent_id": "exper",
+      "department": "research",
+      "git": {"may_push_branches": [], "may_push_master": false, "may_force_push": false, "may_amend": false, "may_rebase": false},
+      "claim": {"required": true, "fallback": "main_claims_on_behalf"},
+      "publish_tasks": false,
+      "lease": true
+    },
+    "lit": {
+      "agent_id": "lit",
+      "department": "research",
+      "git": {"may_push_branches": [], "may_push_master": false, "may_force_push": false, "may_amend": false, "may_rebase": false, "uses_git": false},
+      "claim": {"required": true, "fallback": "main_claims_on_behalf"},
+      "publish_tasks": false
+    }
+  }
+}
