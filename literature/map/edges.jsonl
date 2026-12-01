@@ -3229,3 +3229,43 @@
 {"from": "GAP16-61-0008", "to": "GAP16-61-0005", "type": "supports", "note": "motor/adaptor sorting controls endosome fate"}
 {"from": "GAP16-61-0008", "to": "GAP16-61-0007", "type": "supports", "note": "recycling endosome sorting gates Gαs availability"}
 {"from": "GAP16-61-0008", "to": "GAP16-38-0001", "type": "supports", "note": "prolonged cAMP signaling couples to metabolic homeostasis"}
+{"from": "GAP16-62-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "heterogeneity is a mitochondrial information code"}
+{"from": "GAP16-62-0001", "to": "GAP16-62-0003", "type": "supports", "note": "pearling adds a third morphology mode to fusion/fission"}
+{"from": "GAP16-62-0001", "to": "GAP16-62-0004", "type": "supports", "note": "cristae organization underlies heterogeneity"}
+{"from": "GAP16-62-0001", "to": "GAP16-62-0005", "type": "supports", "note": "IMS spacing sets local diffusion/gradients"}
+{"from": "GAP16-62-0001", "to": "GAP16-59-0005", "type": "supports", "note": "hypoxia remodels cristae/OXPHOS within heterogeneity code"}
+{"from": "GAP16-62-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "MFN2 mutants reveal fusion-fission crosstalk"}
+{"from": "GAP16-62-0002", "to": "GAP16-62-0001", "type": "supports", "note": "fission/fusion balance generates subpopulations"}
+{"from": "GAP16-62-0002", "to": "GAP16-62-0004", "type": "supports", "note": "dynamics intersect cristae/MICOS organization"}
+{"from": "GAP16-62-0002", "to": "GAP16-59-0005", "type": "supports", "note": "metabolic state feeds back into mitochondrial morphology"}
+{"from": "GAP16-62-0002", "to": "GAP16-38-0001", "type": "supports", "note": "OCR/ECAR couple morphology to nutrient state"}
+{"from": "GAP16-62-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "pearling is a distinct reversible dynamic"}
+{"from": "GAP16-62-0003", "to": "GAP16-62-0001", "type": "supports", "note": "pearling expands heterogeneity beyond fission/fusion"}
+{"from": "GAP16-62-0003", "to": "GAP16-62-0007", "type": "supports", "note": "pearling linked to mtDNA-nucleoid spacing"}
+{"from": "GAP16-62-0003", "to": "GAP16-51-0004", "type": "supports", "note": "sustained pearling may gate mitophagy/transfer hypotheses"}
+{"from": "GAP16-62-0003", "to": "GAP16-53-0001", "type": "supports", "note": "Ca2+/ER contact context shapes pearling criteria"}
+{"from": "GAP16-62-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "MICOS/MIMAS organize inner membrane information"}
+{"from": "GAP16-62-0004", "to": "GAP16-62-0001", "type": "supports", "note": "cristae gates shape functional subpopulations"}
+{"from": "GAP16-62-0004", "to": "GAP16-62-0006", "type": "supports", "note": "CHCHD3 is the MICOS-SAM bridge"}
+{"from": "GAP16-62-0004", "to": "GAP16-62-0008", "type": "supports", "note": "MICOS can assemble before respiratory competence"}
+{"from": "GAP16-62-0004", "to": "GAP16-55-0005", "type": "supports", "note": "inner-membrane protein sorting parallels secretory QC"}
+{"from": "GAP16-62-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "SPRIZ sets IMS volume as architectural parameter"}
+{"from": "GAP16-62-0005", "to": "GAP16-62-0004", "type": "supports", "note": "IMS spacing constrains cristae/MICOS geometry"}
+{"from": "GAP16-62-0005", "to": "GAP16-62-0001", "type": "supports", "note": "membrane spacing tunes heterogeneity/diffusion"}
+{"from": "GAP16-62-0005", "to": "GAP16-53-0001", "type": "supports", "note": "OMM-IMM tether is an intra-organelle contact"}
+{"from": "GAP16-62-0005", "to": "GAP16-38-0001", "type": "supports", "note": "Ca2+ uptake links spacing to metabolic signaling"}
+{"from": "GAP16-62-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "CHCHD3 dose controls cristae junction integrity"}
+{"from": "GAP16-62-0006", "to": "GAP16-62-0004", "type": "supports", "note": "MIC19 bridges SAM50-MIC60 in MIB"}
+{"from": "GAP16-62-0006", "to": "GAP16-62-0005", "type": "supports", "note": "junction stability depends on membrane spacing"}
+{"from": "GAP16-62-0006", "to": "GAP16-62-0008", "type": "supports", "note": "MICOS assembly precedes respiration across eukaryotes"}
+{"from": "GAP16-62-0006", "to": "GAP16-58-0004", "type": "supports", "note": "OMA1 cleavage links proteostasis to cristae architecture"}
+{"from": "GAP16-62-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "mtDNA damage uses repair/tolerance/degradation choices"}
+{"from": "GAP16-62-0007", "to": "GAP16-62-0003", "type": "supports", "note": "nucleoid spacing couples pearling to genome maintenance"}
+{"from": "GAP16-62-0007", "to": "GAP16-62-0001", "type": "supports", "note": "heterogeneity includes mtDNA/genetic stability"}
+{"from": "GAP16-62-0007", "to": "GAP16-51-0004", "type": "supports", "note": "PINK1-Parkin mitophagy removes heavily damaged mitochondria"}
+{"from": "GAP16-62-0007", "to": "GAP16-59-0005", "type": "supports", "note": "mtDNA damage feeds stress/metabolic signaling"}
+{"from": "GAP16-62-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "MICOS assembly precedes respiratory competence"}
+{"from": "GAP16-62-0008", "to": "GAP16-62-0004", "type": "supports", "note": "trypanosome MICOS retains OMM/IMM interactions"}
+{"from": "GAP16-62-0008", "to": "GAP16-62-0006", "type": "supports", "note": "conserved MICOS subunits include CHCHD3/MIC19"}
+{"from": "GAP16-62-0008", "to": "GAP16-62-0001", "type": "supports", "note": "non-respiring precursor cristae are an ancestral heterogeneity state"}
+{"from": "GAP16-62-0008", "to": "GAP16-59-0005", "type": "supports", "note": "respiratory competence gates hypoxia/metabolic adaptation"}
