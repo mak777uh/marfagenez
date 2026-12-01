@@ -2949,3 +2949,43 @@
 {"from": "GAP16-54-0008", "to": "GAP16-54-0005", "type": "supports", "note": "paracrine Ccl27 coordinates fibroblast/keratinocyte repair like migration coordinators"}
 {"from": "GAP16-54-0008", "to": "GAP16-36-0001", "type": "supports", "note": "biomaterial instructive cues parallel microbiome-derived host cues"}
 {"from": "GAP16-54-0008", "to": "GAP16-46-0001", "type": "supports", "note": "sequential keratinocyte/fibroblast phases encode repair timing"}
+{"from": "GAP16-55-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "UGGT1 decodes folding state into reglucosylation QC information"}
+{"from": "GAP16-55-0001", "to": "GAP16-55-0002", "type": "supports", "note": "reglucosylation/calnexin retention parallels mannose-trimming release logic"}
+{"from": "GAP16-55-0001", "to": "GAP16-55-0005", "type": "supports", "note": "ER folding sensor feeds ERQC export/degradation decisions"}
+{"from": "GAP16-55-0001", "to": "GAP16-49-0001", "type": "supports", "note": "glycoprotein folding QC intersects ER stress/UPR load sensing"}
+{"from": "GAP16-55-0001", "to": "GAP16-51-0006", "type": "supports", "note": "misfolded glycoprotein clearance can route to ERAD/autophagy-like disposal"}
+{"from": "GAP16-55-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "mannose trimming is a glycan-encoded release/degradation signal"}
+{"from": "GAP16-55-0002", "to": "GAP16-55-0001", "type": "supports", "note": "calnexin/calreticulin cycle depends on UGGT1 reglucosylation state"}
+{"from": "GAP16-55-0002", "to": "GAP16-55-0006", "type": "supports", "note": "stress glycoproteome remodeling centers on mannose-trimming bottleneck"}
+{"from": "GAP16-55-0002", "to": "GAP16-49-0001", "type": "supports", "note": "ERAD handoff is part of ER stress proteostasis response"}
+{"from": "GAP16-55-0002", "to": "GAP16-51-0006", "type": "supports", "note": "lectin release to ERAD parallels selective degradation decisions"}
+{"from": "GAP16-55-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "ERGIC integrates trafficking flux with stress and immune information"}
+{"from": "GAP16-55-0003", "to": "GAP16-55-0004", "type": "supports", "note": "ERGIC sorting consumes COPII/COPI output from ERES"}
+{"from": "GAP16-55-0003", "to": "GAP16-55-0005", "type": "supports", "note": "ERGIC is a core early secretory pathway stress node"}
+{"from": "GAP16-55-0003", "to": "GAP16-53-0008", "type": "supports", "note": "ERGIC/Golgi interface is a membrane-organization contact-like hub"}
+{"from": "GAP16-55-0003", "to": "GAP16-49-0001", "type": "supports", "note": "unconventional secretion/autophagy links ERGIC to stress adaptation"}
+{"from": "GAP16-55-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Sec16/Sec12/Tango1 encode spatial identity for cargo export"}
+{"from": "GAP16-55-0004", "to": "GAP16-55-0003", "type": "supports", "note": "ERES-generated carriers feed ERGIC sorting hub"}
+{"from": "GAP16-55-0004", "to": "GAP16-55-0007", "type": "supports", "note": "ER export architecture disruption reroutes PMM2-CDG Mmp cargo"}
+{"from": "GAP16-55-0004", "to": "GAP16-52-0001", "type": "supports", "note": "ERES/Golgi coupling is intracellular trafficking information parallel to NPC gating"}
+{"from": "GAP16-55-0004", "to": "GAP16-46-0001", "type": "supports", "note": "dynamic ERES turnover encodes temporal secretory demand"}
+{"from": "GAP16-55-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "ER/Golgi stress signaling gates export/degrade/reflux decisions"}
+{"from": "GAP16-55-0005", "to": "GAP16-55-0003", "type": "supports", "note": "ERGIC is part of early SP coordinated by stress responses"}
+{"from": "GAP16-55-0005", "to": "GAP16-55-0008", "type": "supports", "note": "Golgi/secretory glycosylation is one arm of glycosylation network"}
+{"from": "GAP16-55-0005", "to": "GAP16-49-0001", "type": "supports", "note": "ER stress response is upstream of secretion QC"}
+{"from": "GAP16-55-0005", "to": "GAP16-45-0001", "type": "supports", "note": "secreted proteins are immune/information outputs to multicellular systems"}
+{"from": "GAP16-55-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "glycopeptidoform remodeling makes stress glycosylation measurable information"}
+{"from": "GAP16-55-0006", "to": "GAP16-55-0002", "type": "supports", "note": "mannose trimming bottleneck connects QC release to stress remodeling"}
+{"from": "GAP16-55-0006", "to": "GAP16-55-0005", "type": "supports", "note": "ER stress rewires the same secretory QC system reviewed here"}
+{"from": "GAP16-55-0006", "to": "GAP16-49-0001", "type": "supports", "note": "ER stress is the perturbation driving glycoproteome remodeling"}
+{"from": "GAP16-55-0006", "to": "GAP16-51-0006", "type": "supports", "note": "remodeled glycans affect maturation/trafficking and clearance decisions"}
+{"from": "GAP16-55-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "PMM2-CDG shows organelle-state information overriding glycan-state expectations"}
+{"from": "GAP16-55-0007", "to": "GAP16-55-0004", "type": "supports", "note": "secretory pathway morphology disruption acts at ER/Golgi trafficking nodes"}
+{"from": "GAP16-55-0007", "to": "GAP16-55-0008", "type": "supports", "note": "CDG is a disease node in glycosylation network perturbation"}
+{"from": "GAP16-55-0007", "to": "GAP16-50-0001", "type": "supports", "note": "stress-induced secretory disruption parallels redox/stress signaling to trafficking"}
+{"from": "GAP16-55-0007", "to": "GAP16-54-0005", "type": "supports", "note": "collective tissue pathology in CDG links trafficking defects to repair-relevant states"}
+{"from": "GAP16-55-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "UDP-GlcNAc couples metabolism to cross-pathway glycosylation information"}
+{"from": "GAP16-55-0008", "to": "GAP16-55-0005", "type": "supports", "note": "secretory-pathway glycosylation is embedded in broader network"}
+{"from": "GAP16-55-0008", "to": "GAP16-55-0006", "type": "supports", "note": "ER stress remodeling is one perturbation propagating through glycan network"}
+{"from": "GAP16-55-0008", "to": "GAP16-55-0007", "type": "supports", "note": "PMM2-CDG exemplifies CDG perturbation across glycosylation pathways"}
+{"from": "GAP16-55-0008", "to": "GAP16-40-0001", "type": "supports", "note": "metabolic/ mechanical context modulates glycosylation network outputs"}
