@@ -1,0 +1,148 @@
+# TOOLS-REGISTRY — все инструменты лабы
+
+Реестр: что есть, откуда взято, чем проверяется, что НЕ внедрено и почему.
+Обновлять при добавлении инструмента. Запись без строки в этом файле считается
+несуществующей (как правило «инструмент без вызова» — P-009).
+
+Дата ревизии: **2026-12-01**. Источник статусов — `run.sh`, `watcher.sh`, `docs/PROBLEMS.md`.
+
+---
+
+## 1. Как понять, что инструмент живой
+
+Три уровня, все три обязательны:
+
+| уровень | что значит | как проверить |
+|---|---|---|
+| **есть** | файл существует | `ls tools/foo.py` |
+| **вызывается** | встроен в `run.sh` или `watcher.sh` | `grep -rn foo run.sh /mnt/c/111/wsl-bridge/watcher.sh` |
+| **проверен** | есть тест, который краснеет при поломке | `bash tools/tests/test_foo.sh` |
+
+**Правило дня 01.12:** инструмент без вызова равен отсутствию. За день так
+пропали: `inbox.py` (19 непрочитанных), `policy_check`, `map_coverage_fresh`,
+`sorry_code`, `finding_lint`. Все — написаны и не подключены.
+
+---
+
+## 2. Проверки (checks/) — в гейте
+
+| инструмент | что проверяет | секция гейта | откуда |
+|---|---|---|---|
+| `checks/sorry_code.py` | `sorry`/`admit` **только в коде** Lean (не в комментариях) | `sorrycode` | кодер CODE-2026-0002 |
+| `checks/finding_lint.py` | запрещённые формулировки FINDING (класс A6 «подмена контраста») | `findinglint` | main, T-P1-1 |
+| `checks/statement_lint.py` | подпись теоремы: `≤`→`<`, число гипотез, кванторы. **Не требует реестра связей** | `statementlint` | кодер CODE-2026-0010 |
+| `checks/audit_append_only.py` | `AGENT_LOG.md` нельзя переписать задним числом (range/per-commit) | `auditappend` | кодер impl-pack, P-12 |
+| `checks/units_typed.py` | размерность формулы по экспонентам (M·L·T·N) | `units` | **по образцу `Physlib`** |
+| `checks/lean_refs.py` | ссылки `I-NNN`/`C-NNN` в законах существуют | `lean` | было |
+| `checks/lean_tautology.py` | нет теорем-тавтологий (`(h:p):p`) | `lean` | было |
+| `checks/lean_axioms.py` | аксиомы только `propext`, `Classical.choice`, `Quot.sound` | `lean` | было |
+| `checks/map_coverage_fresh.py` | `coverage.json` не отстал от `atoms.jsonl` | `mapdrift` | кодер CODE-2026-0006 |
+| `checks/gate_recall_exam.py` | экзамен мутаций гейта (recall) | `recall` | было |
+| `checks/planted_defects.py` | подложенные дефекты в `kg/` | `kg` | было |
+| `checks/recall_exam_sandboxed.sh` | экзамен в песочнице | — | кодер impl-pack, P-10 |
+| `checks/change_eval.py` → `tools/change_eval.py` | оценка изменения | — | кодер impl-pack, P-9 |
+
+## 3. Политика и доки
+
+| инструмент | что делает | секция | откуда |
+|---|---|---|---|
+| `tools/policy_check.py` | сверяет доки с `lab/policy/rights.json` | `policy` | кодер CODE-2026-0007 |
+| `tools/policy_render.py` | генерирует секции доков из `rights.json` | — | кодер |
+| `tools/policy_closure.py` | замыкание прав (P-13) | — | кодер impl-pack |
+| `lab/policy/rights.json` | **единый источник** прав 4 ролей + обязанности | — | кодер |
+| `lab/policy/audit-append-only-allowlist.json` | разрешённые перестановки в журнале | — | кодер |
+
+## 4. Автоматика (работает из watcher, без вызова руками)
+
+| инструмент | что делает | частота | лог |
+|---|---|---|---|
+| `tools/inbox_sync.py` | непрочитанные ВСЕХ агентов → `docs/agent/MAIL-INBOX.md` | 60 с | `/var/log/inbox-sync.log` |
+| `tools/coder_sync.py` | все ветки `coder/*` + новый `docs/CODER-INBOX.md` | 60 с | `/var/log/coder-sync.log` |
+| `tools/inbox_gate.py` | **гейт**: непрочитанные = красный | секция `inbox` | — |
+| `mtu-watchdog.sh` | MTU 1400 на всех поднятых интерфейсах | 30 с | `/var/log/mtu.log` |
+
+**Почему автоматика, а не «не забывать»:** у main было 19 непрочитанных, включая
+ROOT CAUSE бут-лупа WSL. Ручная проверка работает только когда вспомнил.
+
+## 5. Lean и Mathlib
+
+| инструмент | что делает | когда использовать |
+|---|---|---|
+| `lab/toolchain.py` | находит `lake`/`lean` **без PATH** | всегда, если код зовёт Lean |
+| `tools/lean_changed.sh` | проверяет **только изменённые** модули (обычно 0–3) | **дневная работа** |
+| `tools/lean_stepwise.sh` | все 72 модуля **по 6**, с чекпойнтом | `run.sh leanfull`, разово |
+| `tools/lean_solo_peak.py` | замер пика памяти одного модуля | диагностика OOM |
+
+**Цифры (01.12):** один модуль = **6,6 ГиБ RSS** = Mathlib. 72 в одном процессе = OOM.
+`run.sh lean` = 0 ГиБ (модули не менялись), `run.sh leanfull` = по одному.
+
+**⚠️ НЕ запускать `lake build` целиком в задаче.** Это 72 × 6,6 ГиБ.
+
+## 6. Данные и метрики
+
+| инструмент | что делает | секция |
+|---|---|---|
+| `tools/lab_metrics.py` | метрики из `control.db` → `docs/agent/METRICS.md` | — |
+| `tools/contour_time.py` | доля времени main по 3 контурам → `docs/agent/CONTOURS.md` | — |
+| `tools/decision_digest.py` | что ждёт решения → `docs/agent/DECISION-DIGEST.md` | — |
+| `tools/submission_drift.py` | сдача в БД vs результат в дереве | — |
+| `tools/stale_leases.py` | lease без процесса исполнителя | — |
+| `tools/executor_idle.py` / `executor_ready.py` | может ли исполнитель взять задачу | — |
+| `tools/checks_coverage.py` | сколько `checks/*.py` подключено к гейту | — |
+| `tools/trust_check.py` | уровень доверия валидации (`trust_level`) | — |
+
+## 7. Мост WSL ↔ Windows
+
+| инструмент | что делает |
+|---|---|
+| `/mnt/c/111/wsl-bridge/watcher.sh` | исполняет `cmd/*.sh` → `out/*.out`, `cmd/fast/*` → `out/fast/*` |
+| `/usr/local/bin/start-bridges.sh` | `flock`-синглтон: watcher + probe + win_bridge |
+| `/usr/local/bin/mtu-watchdog.sh` | MTU 1400 (Zapret приносит 8500 → TLS висит) |
+| `tools/bridge_put.sh` / `tools/bridge_seq.sh` | класть команды в очередь, читать результаты |
+
+**Правило:** в `cmd/` не класть команды, управляющие самим мостом (P-018 — петля).
+
+---
+
+## 8. Внешние источники — что взято и что НЕТ
+
+### `PhyslibAITools/Physlib` — Lean-библиотека физики (1621 файл, 488 теорем)
+
+Путь: `C:\Users\Admin\AppData\Local\PhyslibAITools\Physlib`. Лицензия Apache 2.0.
+Автор: Joseph Tooby-Smith. Разделы: ClassicalMechanics, QuantumMechanics,
+StatisticalMechanics, Thermodynamics, QFT, Cosmology, Relativity, Units, …
+
+| что | взято? | почему |
+|---|---|---|
+| **идея `Dimension B` как `CommGroup` экспонент** | ✅ **да** | → `checks/units_typed.py` |
+| **семантика единиц (M·L·T, рациональные экспоненты)** | ✅ **да** | в `units_typed.py` |
+| правила `AGENTS.md`: нет `axiom`, нет `sorry`, нет `True`, нет `∃x,True` | ⚠️ частично | у нас `sorry_code` + `lean_tautology`; `axiom` не проверяется |
+| `Physlib/Units/*.lean` целиком | ❌ **нет** | требуют их Mathlib |
+| Mathlib-кэш Physlib | ❌ **нет** | Lean `v4.35.0` ≠ наш `v4.36.0-rc2`, oleans несовместимы |
+| `Physlib/*.lean` (1621 файл) | ❌ **нет** | та же причина + наш предмет свой |
+| Population dynamics | ❌ **в Physlib нет** | поиск fitness/selection/mortality — 0 по существу |
+
+**Вывод по Physlib:** библиотека формализует физику (поля, кванты, космология).
+Популяционной динамики там нет — наш предмет свой. Ценность была в **методе**
+размерностной алгебры, и он перенесён.
+
+**Если понадобится ещё:** читать `Physlib/Units/API-map.md` (27 КБ) — карта API единиц.
+
+### Что ещё может пригодиться (не проверено)
+
+| источник | что может дать | статус |
+|---|---|---|
+| `Physlib/QuantumInfo/Capacity` | `k-out-of-m` архитектура (наша `Q-021 → μ(q)`) | не смотрели детально |
+| `Physlib/Physlib/ProbabilisticTheory` | стохастические каналы (наша `F-018`) | не смотрели |
+| `Physlib/scripts/lint/exemptions/Theorems.txt` | реестр «общеизвестных» теорем | идея для нашего `theorem` vs `lemma` |
+
+---
+
+## 9. Как добавить инструмент
+
+1. Файл в `checks/` (проверка) или `tools/` (утилита).
+2. **Строка в этом реестре** — иначе инструмента нет.
+3. Подключить: секция в `run.sh` (гейт) или хук в `watcher.sh` (автоматика).
+4. `--selftest` — чтобы можно было проверить сам чекер без дерева.
+5. Тест в `tools/tests/` — чтобы поломка была видна.
+6. Проверить на **реальных данных**: краснеет ли на подложенном дефекте, молчит ли на чистом.
