@@ -87,16 +87,57 @@ def db_messages(last: str) -> list[dict]:
     return out
 
 
-def coder_branches(last: str) -> list[dict]:
-    """Коммиты в ветках coder/* новее last."""
+def _fetch_quietly() -> None:
+    """Подтянуть origin, чтобы увидеть ветки, которые кодер только что запушил.
+
+    Без этого main_inbox смотрел только локальные refs/heads/coder, а кодер
+    пушит в origin: ветка `coder/deep-research-3-pack-2026-12-02` была невидима.
+    """
     try:
-        r = subprocess.run(
-            ["git", "for-each-ref", "--sort=-committerdate",
-             "--format=%(committerdate:iso)%00%(refname:short)%00%(subject)",
-             "refs/heads/coder"],
-            cwd=str(REPO), capture_output=True, text=True, timeout=60)
+        subprocess.run(["git", "fetch", "--quiet", "origin"],
+                       cwd=str(REPO), capture_output=True, text=True, timeout=90)
     except (OSError, subprocess.SubprocessError):
-        return []
+        pass
+
+
+def coder_branches(last: str) -> list[dict]:
+    """Коммиты в ветках coder/* — И ЛОКАЛЬНЫХ, И УДАЛЁННЫХ (origin).
+
+    Практика 02.12: кодер запушил `coder/deep-research-3-pack-2026-12-02`,
+    а main_inbox звал `refs/heads/coder` и ничего не видел: в локальном
+    репозитории этой ветки не было. Теперь читаем оба пространства имён.
+    """
+    _fetch_quietly()
+    out: list[dict] = []
+    for pattern in ("refs/heads/coder", "refs/remotes/origin/coder"):
+        try:
+            r = subprocess.run(
+                ["git", "for-each-ref", "--sort=-committerdate",
+                 "--format=%(committerdate:iso)%00%(refname:short)%00%(subject)",
+                 pattern],
+                cwd=str(REPO), capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        for line in r.stdout.splitlines():
+            parts = line.split("\x00")
+            if len(parts) < 3:
+                continue
+            at, branch, subj = parts[0], parts[1], parts[2]
+            # убрать префикс origin/ в имени для читаемости
+            branch = branch.replace("origin/", "")
+            out.append({"src": "coder", "id": branch, "from": "coder", "at": at,
+                        "text": subj[:200], "is_new": at > last})
+    # дедупликация по (id, at)
+    seen = set()
+    uniq = []
+    for m in out:
+        key = (m["id"], m["at"])
+        if key in seen:
+            continue
+        seen.add(key)
+        uniq.append(m)
+    uniq.sort(key=lambda x: x["at"], reverse=True)
+    return uniq[:40]
     out = []
     for line in r.stdout.splitlines():
         parts = line.split("\x00")

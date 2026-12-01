@@ -106,10 +106,10 @@ theorem kernel_step_subset_iff (F : α → α) (K : Set α) :
     Kstep F K = K ↔ ∀ x ∈ K, F x ∈ K := by
   constructor
   · intro h x hx
-    have hmem : x ∈ Kstep F K := h ▸ hx
+    have hmem : x ∈ Kstep F K := h.symm ▸ hx
     exact hmem.2
   · intro h
-    exact Set.Subset.antisymm (kernel_step_subset F K) fun x hx => ⟨hx, h hx⟩
+    exact Set.Subset.antisymm (kernel_step_subset F K) fun x hx => ⟨hx, h x hx⟩
 
 /-! ## (2) Убывание цепочки -/
 
@@ -124,8 +124,10 @@ theorem kernel_antitone (F : α → α) (K : Set α) (n : ℕ) :
     Iter F K (n + 1) ⊆ Iter F K n := by
   induction n with
   | zero => exact kernel_step_subset F K
-  | succ m ih =>
-    exact (kernel_step_subset F (Iter F K m)).trans ih
+  | succ m _ih =>
+    -- Цель: Iter (m+2) ⊆ Iter (m+1). По определению Iter (m+2) = Kstep (Iter (m+1)),
+    -- и это ровно kernel_step_subset. Гипотеза индукции здесь не нужна.
+    exact kernel_step_subset F (Iter F K (m + 1))
 
 /-! ## (3) Неподвижность ⟹ инвариантность -/
 
@@ -146,8 +148,10 @@ theorem kernel_antitone (F : α → α) (K : Set α) (n : ℕ) :
 theorem kernel_fixed_is_invariant (F : α → α) (K : Set α)
     (h : Kstep F K = K) : MapsTo F K K := by
   intro x hx
-  have hmem : F x ∈ Kstep F K := by rw [h]; exact hx
-  exact hmem.2
+  -- h : Kstep F K = K. Из x ∈ K следует x ∈ Kstep F K (через h в обратную сторону).
+  have hxk : x ∈ Kstep F K := h.symm ▸ hx
+  -- x ∈ Kstep F K = K ∩ F ⁻¹' K, значит F x ∈ K.
+  exact hxk.2
 
 /-- **`kernel_fixed_is_invariant_iff`**: неподвижность шага и инвариантность —
 эквивалентны.
@@ -228,7 +232,8 @@ theorem kernel_iter_fixed_point (F : α → α) (K : Set α) (h : MapsTo F K K) 
 theorem kernel_sInf_invariant (F : α → α) (S : Set (Set α))
     (hS : ∀ s ∈ S, MapsTo F s s) :
     MapsTo F (sInf S) (sInf S) := by
-  intro x hx
-  exact Set.mem_sInf.mp (Set.mem_sInf.mpr fun s hs => hS s hs (Set.mem_sInf.mp hx s hs))
+  intro x hx s hs
+  -- x ∈ sInf S значит x ∈ s для любого s ∈ S (sInf_le: sInf S ⊆ s).
+  exact hS s hs (sInf_le hs hx)
 
 end Medium

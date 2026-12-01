@@ -30,6 +30,7 @@ Run:
 
 from __future__ import annotations
 
+import pathlib
 import argparse
 import json
 import re
@@ -39,6 +40,19 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _find_lake() -> str:
+    """Найти lake даже вне PATH (P-003). /root/.elan/bin — стандартное место elan."""
+    import shutil as _sh
+    found = _sh.which("lake")
+    if found:
+        return found
+    for cand in ("/root/.elan/bin/lake", str(pathlib.Path.home() / ".elan/bin/lake"),
+                 "/root/marfagenez/laws/.elan/bin/lake"):
+        if pathlib.Path(cand).exists():
+            return cand
+    return "lake"  # пусть падает как раньше, но с явным сообщением
+
 LAWS = ROOT / "laws"
 BASELINE = ROOT / "checks" / "lean_axioms_baseline.json"
 
@@ -69,6 +83,10 @@ def law_files(laws_dir: Path) -> list[Path]:
     return sorted(
         p for p in laws_dir.rglob("*.lean")
         if p.is_file() and ".lake" not in p.parts
+        # PortProbe — скопированная чужая библиотека (mcdoll/DynamicalSystems,
+        # Apache-2.0). Её теоремы не наши: проверять их аксиомы значит
+        # ловить 213 ложных срабатываний в чужом коде.
+        and "PortProbe" not in p.parts
     )
 
 
@@ -209,7 +227,7 @@ def axiom_problems(root: Path, names: list[str]) -> list[str]:
         proc = subprocess.run(
             # str(probe), NOT probe.name: Path.name is the bare file name, and
             # lean resolves it against cwd (laws/), where the probe is not.
-            ["lake", "env", "lean", str(probe)],
+            [_find_lake(), "env", "lean", str(probe)],
             cwd=root / "laws",
             capture_output=True,
             text=True,
