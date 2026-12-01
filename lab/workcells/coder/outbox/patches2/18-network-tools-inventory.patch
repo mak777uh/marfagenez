@@ -1,0 +1,79 @@
+diff --git a/docs/NETWORK-TOOLS.md b/docs/NETWORK-TOOLS.md
+new file mode 100644
+index 00000000..a7af158d
+--- /dev/null
++++ b/docs/NETWORK-TOOLS.md
+@@ -0,0 +1,25 @@
++# Сетевые инструменты: инвентарь и правило `network_profile=none`
++
++**Дата:** 2026-12-01. **База:** 2215b0ba. **Метод:** чтение файлов, без запуска.
++
++| инструмент | сетевой вызов | проверяет `network_profile` |
++|---|---|---|
++| §tools/semantic_search.py§ | да | нет |
++| §tools/epmc.py§ | да | нет |
++| §tools/kg_check_verify.py§ | да | нет |
++| §tools/doi_cache_update.py§ | да | нет |
++
++## Правило
++
++Задача с `network_profile=none` не должна транзитивно вызывать сетевой
++инструмент. Если инструмент умеет ходить в сеть, он обязан:
++
++1. проверять `network_profile` задачи **до** первого запроса;
++2. при `none` отказывать с внятным rc, а не молча возвращать пустой результат;
++3. иметь `--offline` / `--selftest`, не требующий сети.
++
++## Приёмка
++
++- `python3 tools/network_inventory.py` — rc=0, список совпадает с деревом;
++- подложенный сетевой вызов при `network_profile=none` → rc!=0 (класс MC-14);
++- ни один `except: pass` не глотает сетевую ошибку (`tools/silent_except.py`).
+diff --git a/tools/network_inventory.py b/tools/network_inventory.py
+new file mode 100644
+index 00000000..06d6361b
+--- /dev/null
++++ b/tools/network_inventory.py
+@@ -0,0 +1,42 @@
++"""tools/network_inventory.py — какие инструменты умеют ходить в сеть (read-only).
++
++Сканирует `tools/` и `checks/` на `urllib/requests/http` и на проверку
++`network_profile`. Это инвентарь, не запрет: список обязан быть полным, чтобы
++задача с `network_profile=none` не调用 сетевой инструмент транзитивно.
++
++    python3 tools/network_inventory.py
++"""
++from __future__ import annotations
++
++import pathlib
++import sys
++
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++NET = ("urllib", "requests", "http.client", "socket.")
++GUARD = "network_profile"
++
++
++def main() -> int:
++    rows = []
++    for base in ("tools", "checks"):
++        for p in sorted((ROOT / base).rglob("*.py")):
++            rel = p.relative_to(ROOT).as_posix()
++            try:
++                s = p.read_text(encoding="utf-8")
++            except OSError:
++                continue
++            net = any(k in s for k in NET)
++            if not net:
++                continue
++            rows.append((rel, GUARD in s))
++    print("инструмент | сетевой вызов | проверяет network_profile")
++    for rel, g in rows:
++        print(rel + " | да | " + ("да" if g else "НЕТ"))
++    bad = [r for r, g in rows if not g]
++    print()
++    print("всего сетевых: " + str(len(rows)) + "; без проверки профиля: " + str(len(bad)))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

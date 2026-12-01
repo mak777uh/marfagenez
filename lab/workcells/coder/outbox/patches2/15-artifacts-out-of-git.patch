@@ -1,0 +1,40 @@
+diff --git a/.gitignore b/.gitignore
+index 4fd8c12f..19ea6cbf 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -86,3 +86,11 @@ scratch/*.log
+ 
+ # runtime-маркер свежести эмбеддингов (kg.py build ставит, build_embeddings снимает) — НЕ коммитить
+ kg/.embeddings_dirty
++
++# Крупные бинарники и производные артефакты: внешний blob-store, не git.
++# Доказательство: 60 PDF в papers/ (72 МБ), 237 файлов scratch/ (29 МБ),
++# 34 CSV в results/ — они раздувают clone/fetch и историю.
++papers/*.pdf
++scratch/*
++!scratch/.gitkeep
++results/**/*.csv
+diff --git a/docs/ARTIFACTS-EXTERNAL.md b/docs/ARTIFACTS-EXTERNAL.md
+new file mode 100644
+index 00000000..a30c00ae
+--- /dev/null
++++ b/docs/ARTIFACTS-EXTERNAL.md
+@@ -0,0 +1,18 @@
++# Внешние артефакты (не в git)
++
++`papers/*.pdf`, `scratch/*`, `results/**/*.csv` — крупные бинарники и
++производные данные. Они живут во внешнем blob-store, а в репозитории
++остаётся манифест `path + sha256` (INV-09: content-addressed).
++
++**Что сделать main (одноразово):**
++
++```bash
++git rm --cached $(git ls-files 'papers/*.pdf' 'results/**/*.csv')
++git commit -m "chore: убрать PDF/CSV из индекса (манифест во внешнем store)"
++```
++
++Историю **не переписывать** (no force/amend/rebase): `.git` остаётся 197 МБ, но
++новые коммиты больше не растут. Чистка истории — отдельное решение владельца.
++
++**Что уже сделано:** `.gitignore` покрывает `papers/*.pdf`, `scratch/*`,
++`results/**/*.csv`; `git status` после этого чистый.

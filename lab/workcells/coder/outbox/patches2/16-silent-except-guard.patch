@@ -1,0 +1,148 @@
+diff --git a/tools/silent_except.py b/tools/silent_except.py
+new file mode 100644
+index 00000000..0bec779c
+--- /dev/null
++++ b/tools/silent_except.py
+@@ -0,0 +1,100 @@
++"""tools/silent_except.py — `except: pass` — это молчаливый отказ rc=0 (класс MC-13).
++
++Инвариент: гейт, который не может провалиться, — не гейт. `except ...: pass`
++гасит ошибку и возвращает успех: ровно тот дефект, который дважды ломал лабу
++(`P-1..P-6`, `P-017`/`P-018`). Прибор должен краснеть на каждый новый случай
++и на `--write` — синхронизировать базовый список.
++
++    python3 tools/silent_except.py            # check
++    python3 tools/silent_except.py --write    # принять текущие как базовые
++    python3 tools/silent_except.py --selftest
++"""
++from __future__ import annotations
++
++import json
++import pathlib
++import re
++import sys
++
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++BASE = ROOT / "tools" / "silent_except_baseline.json"
++EXC = re.compile(r"^\s*except\s*(?:(?!\bas\b)[^:\n])*:\s*(?:#.*)?$")
++
++SKIP = ("tools/silent_except.py",)
++
++
++def scan() -> dict[str, int]:
++    out: dict[str, int] = {}
++    for p in sorted(ROOT.rglob("*.py")):
++        rel = p.relative_to(ROOT).as_posix()
++        if any(rel.startswith(s) for s in ("target", ".lake", "scratch")):
++            continue
++        if rel in SKIP:
++            continue
++        try:
++            lines = p.read_text(encoding="utf-8").splitlines()
++        except OSError:
++            continue
++        n = 0
++        for i, line in enumerate(lines):
++            if not EXC.match(line):
++                continue
++            nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
++            if nxt in ("pass", "..."):
++                n += 1
++        if n:
++            out[rel] = n
++    return out
++
++
++def main(argv: list[str]) -> int:
++    now = scan()
++    if "--selftest" in argv:
++        import tempfile
++        bad = 0
++        with tempfile.TemporaryDirectory() as d:
++            tmp = pathlib.Path(d) / "m.py"
++            cases = [
++                ("bare except-pass", "try:\n    pass\nexcept Exception:\n    pass\n", True),
++                ("except-as pass", "try:\n    pass\nexcept Exception as e:\n    pass\n", False),
++                ("bare except ellipsis", "try:\n    pass\nexcept:\n    ...\n", True),
++                ("except-as raise", "try:\n    pass\nexcept ValueError as e:\n    raise\n", False),
++            ]
++            for label, text, want in cases:
++                tmp.write_text(text, encoding="utf-8")
++                lines = tmp.read_text(encoding="utf-8").splitlines()
++                got = False
++                for i, line in enumerate(lines):
++                    if not EXC.match(line):
++                        continue
++                    nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
++                    if nxt in ("pass", "..."):
++                        got = True
++                ok = got == want
++                bad += 0 if ok else 1
++                print("  " + ("OK  " if ok else "FAIL") + " " + label + " -> " + str(got))
++        print("selftest: " + ("OK" if bad == 0 else "FAIL"))
++        return 1 if bad else 0
++    base = json.loads(BASE.read_text(encoding="utf-8")) if BASE.exists() else {}
++    if "--write" in argv:
++        BASE.write_text(json.dumps(now, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
++                        encoding="utf-8")
++        print("базовый список принят: " + str(sum(now.values())) + " в " + str(len(now)) + " файлах")
++        return 0
++    bad = 0
++    for rel, n in sorted(now.items()):
++        if base.get(rel) != n:
++            print("  WRONG " + rel + ": " + str(n) + " (базово " + str(base.get(rel, 0)) + ")")
++            bad += 1
++    for rel in base:
++        if rel not in now:
++            print("  OK-fixed " + rel + ": больше нет except-pass")
++    if bad:
++        print("РАСХОЖДЕНИЙ: " + str(bad))
++        return 1
++    print("silent-except: новых молчаливых отказов нет (" + str(sum(now.values())) + " базовых)")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main(sys.argv[1:]))
+diff --git a/tools/silent_except_baseline.json b/tools/silent_except_baseline.json
+new file mode 100644
+index 00000000..c7bac887
+--- /dev/null
++++ b/tools/silent_except_baseline.json
+@@ -0,0 +1,36 @@
++{
++  "checks/ingest_integrity.py": 1,
++  "checks/log_check.py": 1,
++  "checks/result.py": 3,
++  "checks/result_commit_test.py": 1,
++  "lab/cf_common.py": 1,
++  "lab/formula_opportunity_detector.py": 1,
++  "lab/service/control.py": 2,
++  "lab/service/v2_ops.py": 4,
++  "lab/validators/lean_candidate_runner.py": 2,
++  "pipelines/4106/we_analyze.py": 1,
++  "pipelines/4107/b_analyze.py": 2,
++  "pipelines/4107/b_run_leased.py": 1,
++  "results/experiments/EXP-2026-4106/we_analyze.py": 1,
++  "results/experiments/EXP-2026-4107/b_analyze.py": 2,
++  "results/experiments/EXP-2026-4107/b_run_leased.py": 1,
++  "results/experiments/EXP-2026-4109/harness/dq5_run_leased_4109.py": 2,
++  "tools/coder_sync.py": 1,
++  "tools/coord.py": 5,
++  "tools/dq5/dq5_record_hardware.py": 1,
++  "tools/dq5/dq5_run_leased.py": 2,
++  "tools/dq6/dq6_analyze.py": 2,
++  "tools/dq6/dq6_record_environment.py": 1,
++  "tools/dq6/dq6_run_leased.py": 3,
++  "tools/executor_idle.py": 2,
++  "tools/inbox_sync.py": 2,
++  "tools/ingest_safe.py": 1,
++  "tools/kg_inbox.py": 4,
++  "tools/lab_metrics.py": 2,
++  "tools/litsearch.py": 1,
++  "tools/map_ingest.py": 2,
++  "tools/mde_power.py": 1,
++  "tools/probe_bridge.py": 3,
++  "tools/submission_drift.py": 1,
++  "tools/win_bridge.py": 2
++}

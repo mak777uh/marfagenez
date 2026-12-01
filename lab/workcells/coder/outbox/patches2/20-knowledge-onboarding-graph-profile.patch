@@ -1,0 +1,15 @@
+diff --git a/docs/ONBOARDING-KNOWLEDGE-AGENT.md b/docs/ONBOARDING-KNOWLEDGE-AGENT.md
+index 0dbebe20..b0bccb5e 100644
+--- a/docs/ONBOARDING-KNOWLEDGE-AGENT.md
++++ b/docs/ONBOARDING-KNOWLEDGE-AGENT.md
+@@ -5,6 +5,10 @@
+ 
+ ---
+ 
++> **Профиль `graph steward`.** Связи в `kg/` ведёт режим knowledge, а не отдельный
++> департамент: `lab/workcells/knowledge/ROLE-graph-steward.md`. Права — в
++> `lab/policy/rights.json`; `python3 tools/policy_check.py` не должен краснеть.
++
+ ## 0. Зачем всё это: мы ищем слона
+ 
+ Проект marfagenez исследует один вопрос (GOAL.md §1): какие свойства среды и

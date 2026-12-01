@@ -1,0 +1,173 @@
+diff --git a/lab/schemas/v1/validation.schema.json b/lab/schemas/v1/validation.schema.json
+index 04a63e1f..c943bbf6 100644
+--- a/lab/schemas/v1/validation.schema.json
++++ b/lab/schemas/v1/validation.schema.json
+@@ -5,30 +5,68 @@
+   "description": "Результат работы validation runner по зарегистрированному профилю из trusted gate tree. Содержит recommendation, но не решение: Decision принимает main. N/A не считается зелёным; пропуск проверки обязан быть явным и видимым. Если candidate diff затрагивает protected gate/build-файлы, добавляется escalate_to_main и авто-зелёный невозможен.",
+   "type": "object",
+   "required": [
+-    "schema", "id", "submission_id", "bundle_sha256",
+-    "validator_profile", "validator_version",
+-    "gate_script_sha256", "sandbox_image_digest",
+-    "toolchain", "checks",
+-    "recommendation", "reason",
+-    "started_at", "finished_at", "created_at"
++    "schema",
++    "id",
++    "submission_id",
++    "bundle_sha256",
++    "validator_profile",
++    "validator_version",
++    "gate_script_sha256",
++    "sandbox_image_digest",
++    "toolchain",
++    "checks",
++    "recommendation",
++    "reason",
++    "started_at",
++    "finished_at",
++    "created_at",
++    "trust_level"
+   ],
+   "additionalProperties": false,
+   "properties": {
+-    "schema": { "const": "validation/v1" },
+-    "id": { "type": "string", "minLength": 1, "pattern": "^VAL-" },
+-    "submission_id": { "type": "string", "minLength": 1 },
+-    "bundle_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+-    "validator_profile": { "type": "string", "minLength": 1 },
+-    "validator_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+-    "gate_script_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+-    "sandbox_image_digest": { "type": "string", "minLength": 1 },
++    "schema": {
++      "const": "validation/v1"
++    },
++    "id": {
++      "type": "string",
++      "minLength": 1,
++      "pattern": "^VAL-"
++    },
++    "submission_id": {
++      "type": "string",
++      "minLength": 1
++    },
++    "bundle_sha256": {
++      "$ref": "common.schema.json#/$defs/sha256"
++    },
++    "validator_profile": {
++      "type": "string",
++      "minLength": 1
++    },
++    "validator_version": {
++      "type": "string",
++      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
++    },
++    "gate_script_sha256": {
++      "$ref": "common.schema.json#/$defs/sha256"
++    },
++    "sandbox_image_digest": {
++      "type": "string",
++      "minLength": 1
++    },
+     "toolchain": {
+       "type": "object",
+       "additionalProperties": true,
+       "properties": {
+-        "python": { "type": "string" },
+-        "rust": { "type": "string" },
+-        "lean": { "type": "string" }
++        "python": {
++          "type": "string"
++        },
++        "rust": {
++          "type": "string"
++        },
++        "lean": {
++          "type": "string"
++        }
+       }
+     },
+     "network_log_artifact": {
+@@ -40,16 +78,26 @@
+       "minItems": 1,
+       "items": {
+         "type": "object",
+-        "required": ["name", "rc"],
++        "required": [
++          "name",
++          "rc"
++        ],
+         "additionalProperties": false,
+         "properties": {
+-          "name": { "type": "string", "minLength": 1 },
+-          "rc": { "type": "integer" },
++          "name": {
++            "type": "string",
++            "minLength": 1
++          },
++          "rc": {
++            "type": "integer"
++          },
+           "skipped_reason": {
+             "type": "string",
+             "description": "Явное обоснование пропуска. Пропуск без причины не допускается."
+           },
+-          "evidence": { "type": "string" }
++          "evidence": {
++            "type": "string"
++          }
+         }
+       }
+     },
+@@ -58,11 +106,45 @@
+       "default": false,
+       "description": "true, если candidate diff затронул trusted gate/build-файлы. Валидация не даёт авто-зелёный."
+     },
+-    "recommendation": { "$ref": "common.schema.json#/$defs/recommendation" },
+-    "reason": { "type": "string", "minLength": 1 },
+-    "started_at": { "$ref": "common.schema.json#/$defs/rfc3339" },
+-    "finished_at": { "$ref": "common.schema.json#/$defs/rfc3339" },
+-    "logs_artifact": { "type": "string" },
+-    "created_at": { "$ref": "common.schema.json#/$defs/rfc3339" }
++    "recommendation": {
++      "$ref": "common.schema.json#/$defs/recommendation"
++    },
++    "reason": {
++      "type": "string",
++      "minLength": 1
++    },
++    "started_at": {
++      "$ref": "common.schema.json#/$defs/rfc3339"
++    },
++    "finished_at": {
++      "$ref": "common.schema.json#/$defs/rfc3339"
++    },
++    "logs_artifact": {
++      "type": "string"
++    },
++    "created_at": {
++      "$ref": "common.schema.json#/$defs/rfc3339"
++    },
++    "trust_level": {
++      "enum": [
++        "manual",
++        "automated_local",
++        "trusted_reproduced",
++        "unknown"
++      ],
++      "description": "T-P0-4 / X-06: уровень доверия записи. Повышение только через две независимые сборки; исторические записи остаются manual/unknown."
++    },
++    "runner_identity": {
++      "type": "string",
++      "description": "Кто выполнял: agent_id + boot_id, либо hosted-runner."
++    },
++    "gate_sha": {
++      "type": "string",
++      "description": "git SHA гейта, которым получена запись."
++    },
++    "evidence_ref": {
++      "type": "string",
++      "description": "content-addressed артефакт с сырыми данными, не пересказ."
++    }
+   }
+ }

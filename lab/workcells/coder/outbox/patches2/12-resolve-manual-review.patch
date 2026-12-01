@@ -1,0 +1,59 @@
+diff --git a/lab/cli/main.py b/lab/cli/main.py
+index 77605e50..ecad7b42 100644
+--- a/lab/cli/main.py
++++ b/lab/cli/main.py
+@@ -82,6 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
+     wm.add_argument("--timeout", type=int, required=True)
+ 
+     cx = sub.add_parser("cancel", help="отмена задачи main (graceful; manual_review закрывается сразу)")
++    rp = sub.add_parser("resolve-review", help="закрыть manual_review явным решением main (X-09)")
++    rp.add_argument("--task", required=True)
++    rp.add_argument("--decision", required=True, choices=["accepted", "rejected", "waiting_main"])
++    rp.add_argument("--reason", required=True)
+     cx.add_argument("--task", required=True)
+     cx.add_argument("--actor", default="main")
+     cx.add_argument("--reason", default="")
+@@ -216,6 +220,8 @@ def run(args, cp) -> dict:
+         return cp.ack(args.message, args.agent)
+     if cmd == "message-send":
+         return cp.send_message(_json_file(args.file))
++    if cmd == "resolve-review":
++        return cp.resolve_manual_review(args.task, args.decision, args.reason, actor="main")
+     if cmd == "reap":
+         return cp.reap()
+     if cmd == "projections":
+diff --git a/lab/service/v2_ops.py b/lab/service/v2_ops.py
+index 119f0166..c515026b 100644
+--- a/lab/service/v2_ops.py
++++ b/lab/service/v2_ops.py
+@@ -1675,3 +1675,30 @@ class V2OpsMixin:
+ 
+ class ControlPlane2(V2OpsMixin, ControlPlane):
+     """Ядро Фазы 2 + вторая серия операций; единый писатель для CLI и агентов."""
++
++    def resolve_manual_review(self, task_id: str, decision: str, reason: str,
++                              actor: str = "main") -> dict:
++        """X-09 / T-P2-2: manual_review закрывается только явным решением.
++
++        Рекомендация валидатора не равна решению (INV-08). Запись получает
++        trust_level='manual' и причину; решение аудируется.
++        """
++        if decision not in ("accepted", "rejected", "waiting_main"):
++            raise BadRequest("недопустимое решение: " + decision)
++        if not reason.strip():
++            raise BadRequest("решение без причины не принимается")
++        with self.connect() as c:
++            row = c.execute("SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()
++            if row is None:
++                raise NotFound("задачи " + task_id + " нет")
++            if row["status"] != "manual_review":
++                raise Conflict("задача " + task_id + " не в manual_review (сейчас " + row["status"] + ")")
++            # manual_review — тупик:Consumers исчерпаны попытки. Решение main
++            # возвращает задачу в очередь (waiting_main) либо закрывает её.
++            target = "rejected" if decision == "rejected" else "waiting_main"
++            c.execute("UPDATE tasks SET status=? WHERE id=? AND status='manual_review'",
++                      (target, task_id))
++            self._audit(c, actor, "task.resolve_manual_review", "task", task_id,
++                        {"decision": decision, "reason": reason, "trust_level": "manual"})
++        return {"task_id": task_id, "decision": decision, "status": target,
++                "trust_level": "manual", "reason": reason}

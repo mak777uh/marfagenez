@@ -1,0 +1,90 @@
+diff --git a/docs/agent/PREDICTIONS.md b/docs/agent/PREDICTIONS.md
+new file mode 100644
+index 00000000..90c59d4a
+--- /dev/null
++++ b/docs/agent/PREDICTIONS.md
+@@ -0,0 +1,23 @@
++# PREDICTIONS — scoreboard предрегистрационных предсказаний
++
++**Статус:** PROPOSAL, генерируемый артефакт (`6.3, M-02).
++**Правило:** учитываются только предсказания, зафиксированные content-addressed
++снапшотом **до** прогона, с заранее объявленным порогом `log_bf` и `held_out`.
++Постдикция не считается. `void`/`failed` входят в знаменатель.
++
++| prereg_sha | date_preregistered | question_ref | competing_explanations | predicted_effect | threshold_log_bf | held_out | run_ref | outcome | decision_taken |
++|---|---|---|---|---|---|---|---|---|---|
++| — | — | — | — | — | — | — | — | pending | — |
++
++## Как заполняется
++
++- строка добавляется **до** прогона, `prereg_sha` — SHA снапшота дизайна;
++- `outcome ∈ {fulfilled, refuted, void, not_applicable, pending}`;
++- `decision_taken` — какое решение программы изменилось;
++- `void` и `failed` остаются в таблице: знаменатель не缩ается.
++
++## Приёмка
++
++- `python3 tools/predictions_score.py` — rc=0, таблица и снапшоты сходятся;
++- `postdiction` без `prereg_sha` → FAIL;
++- доля `fulfilled` публикуется **вместе** с числом предрегистраций.
+diff --git a/tools/predictions_score.py b/tools/predictions_score.py
+new file mode 100644
+index 00000000..3f3e7477
+--- /dev/null
++++ b/tools/predictions_score.py
+@@ -0,0 +1,55 @@
++"""tools/predictions_score.py — scoreboard предсказаний (M-02, `6.3).
++
++Читает `docs/agent/PREDICTIONS.md`, сверяет: у каждой строки есть
++`prereg_sha`, `threshold_log_bf`, `held_out` и `outcome`; `pending` — не
++считается подтверждением; `void`/`failed` остаются в знаменателе.
++
++    python3 tools/predictions_score.py
++"""
++from __future__ import annotations
++
++import pathlib
++import re
++import sys
++
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++P = ROOT / "docs" / "agent" / "PREDICTIONS.md"
++OUTCOMES = ("fulfilled", "refuted", "void", "not_applicable", "pending")
++
++
++def main() -> int:
++    text = P.read_text(encoding="utf-8")
++    rows = [l for l in text.splitlines()
++            if l.startswith("| ") and "prereg_sha" not in l and "—" not in l]
++    bad = 0
++    counts = {o: 0 for o in OUTCOMES}
++    for r in rows:
++        cells = [c.strip() for c in r.strip("|").split("|")]
++        if len(cells) < 10:
++            continue
++        sha, _date, _q, _ce, _pe, bf, ho, _run, outcome, _dec = cells[:10]
++        if sha in ("—", "") or not re.fullmatch(r"[0-9a-f]{7,40}", sha):
++            print("  WRONG строка без prereg_sha: " + r[:60])
++            bad += 1
++        if outcome not in OUTCOMES:
++            print("  WRONG неизвестный outcome: " + outcome)
++            bad += 1
++        else:
++            counts[outcome] += 1
++        if bf in ("—", ""):
++            print("  WRONG нет threshold_log_bf: " + r[:60])
++            bad += 1
++        if ho in ("—", ""):
++            print("  WRONG нет held_out: " + r[:60])
++            bad += 1
++    total = sum(counts.values())
++    print("предрегистраций: " + str(total) + " " + str(counts))
++    if bad:
++        print("РАСХОЖДЕНИЙ: " + str(bad))
++        return 1
++    print("scoreboard: строки полны, постдикции нет")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

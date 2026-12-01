@@ -1,0 +1,34 @@
+diff --git a/lab/schemas/v1/review.schema.json b/lab/schemas/v1/review.schema.json
+new file mode 100644
+index 00000000..96160f73
+--- /dev/null
++++ b/lab/schemas/v1/review.schema.json
+@@ -0,0 +1,28 @@
++{
++  "$schema": "http://json-schema.org/draft-07/schema#",
++  "$id": "review.schema.json",
++  "title": "Независимое ревью как артефакт (X-09, `4.7)",
++  "description": "Ревью существует только как файл: reviewer_id != author_id, объект ревью зафиксирован по SHA, перечислены опровержения, которые пробовали. Без этого файла «независимое ревью» не считается состоявшимся.",
++  "type": "object",
++  "required": ["schema", "id", "reviewer_id", "author_id", "reviewed_object_sha", "statement_review", "axiom_list", "counterexamples_tried", "verdict", "trust_level", "created_at"],
++  "properties": {
++    "schema": {"const": "review/v1"},
++    "id": {"type": "string", "minLength": 1},
++    "reviewer_id": {"type": "string", "minLength": 1},
++    "author_id": {"type": "string", "minLength": 1},
++    "reviewed_object_sha": {"$ref": "common.schema.json#/$defs/sha256"},
++    "object_kind": {"enum": ["formula", "finding", "experiment", "code", "task", "policy"]},
++    "statement_review": {"type": "string", "description": "Что именно проверено в формулировке, а не в числе."},
++    "axiom_list": {"type": "array", "items": {"type": "string"}, "description": "Явные предпосылки, которые ревьюер считает скрытыми."},
++    "counterexamples_tried": {"type": "array", "items": {"type": "string"}},
++    "verdict": {"enum": ["confirmed", "refuted", "needs_work", "not_applicable"]},
++    "trust_level": {"enum": ["manual", "automated_local", "trusted_reproduced", "unknown"]},
++    "created_at": {"$ref": "common.schema.json#/$defs/timestamp"}
++  },
++  "allOf": [
++    {
++      "if": {"properties": {"verdict": {"const": "confirmed"}}},
++      "then": {"properties": {"trust_level": {"enum": ["automated_local", "trusted_reproduced"]}}}
++    }
++  ]
++}
