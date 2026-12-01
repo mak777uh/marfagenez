@@ -5,7 +5,7 @@
 ## Что в ветке
 
 1. `lab/workcells/coder/outbox/MARFAGENEZ-AUDIT-3-PLAN.md` — план всех пунктов обоих аудитов (49 строк матрицы), вердикты, приёмки, порядок P0–P4.
-2. `lab/workcells/coder/outbox/patches5/` — 12 готовых патчей (B-01…B-12), проверены на 85f00597: 12/12 apply-ok.
+2. `lab/workcells/coder/outbox/patches5/` — 12 готовых патчей (B-01…B-12), проверены на ee96cead: 12/12 apply-ok, 168 тестов OK после B-10.
 3. `docs/CODER-QUEUE.md` — предложения 49–59 (11 блоков, формат проблема/измерение/влияние/предложение/риск/проверка).
 
 ## Что нужно от тебя
@@ -18,7 +18,7 @@
 
 ## Проверено
 
-- 12/12 патчей применяются к 85f00597 без конфликтов;
+- 12/12 патчей применяются к ee96cead без конфликтов (apply-ok=12, fail=0);
 - после применения doc_numbers/protocol_checks/ci_workflow → rc=0;
 - `unittest` → OK (skipped=1), 168 тестов (после B-10);
 - `check_derived`, `questions_count`, `strict_support` → rc=0;
