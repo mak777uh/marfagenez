@@ -1,0 +1,16 @@
+{
+  "schema": "toolchain/v1",
+  "lean_toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "verus_version": "0.2026.11.22.1ce6a59",
+  "ci_python": "3.12",
+  "ci_rust_toolchain": "1.100.0-x86_64-unknown-linux-gnu",
+  "ci_apt": [
+    "shellcheck"
+  ],
+  "local": {
+    "python": "Python 3.14.4",
+    "node": "v22.23.5",
+    "z3": "Z3 version 4.13.3 - 64 bit",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  }
+}
