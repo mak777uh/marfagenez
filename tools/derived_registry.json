@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "description": "Реестр производных артефактов (X-07, §4.5): источник + генератор + чек + recall_class.",
   "artifacts": [
     {
       "artifact": "literature/map/coverage.json",
@@ -12,6 +13,29 @@
       "auto_regen_hook": "tools/map_ingest.py::_regen_coverage",
       "recall_class": "map_coverage_drift",
       "owner": "lit"
+    },
+    {
+      "artifact": "docs/agent/METRICS.md",
+      "sources": [
+        "lab/state/control.db",
+        "git:HEAD"
+      ],
+      "generator": "tools/lab_metrics.py",
+      "check": "tools/lab_metrics.py --check",
+      "auto_regen_hook": null,
+      "recall_class": "metrics_drift",
+      "owner": "main"
+    },
+    {
+      "artifact": "docs/QUESTIONS.md",
+      "sources": [
+        "docs/QUESTIONS.md"
+      ],
+      "generator": "tools/questions_count.py",
+      "check": "tools/questions_count.py",
+      "auto_regen_hook": null,
+      "recall_class": "questions_drift",
+      "owner": "main"
     }
   ]
 }

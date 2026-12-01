@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import pathlib
 import re
 import sqlite3
@@ -52,8 +53,8 @@ try:
 except ImportError:  # pragma: no cover
     strict_front = front_quota = None
 
-REPO = pathlib.Path("/root/marfagenez")
-DB = REPO / "lab/state/control.db"
+REPO = pathlib.Path(os.environ.get("MARFAGENEZ_REPO", "/root/marfagenez"))
+DB = pathlib.Path(os.environ.get("MARFAGENEZ_DB", str(REPO / "lab/state/control.db")))
 OUT = REPO / "docs/agent/METRICS.md"
 
 # «нет данных» отдельным типом, чтобы его нельзя было спутать с нулём при печати
@@ -426,7 +427,14 @@ def science() -> dict:
 
 
 def collect() -> dict:
-    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    # Fail-soft: отсутствие БД (worktree, кодер, CI без lab/state) не должно
+    # ронять генератор — render() обязан напечатать «НЕ ПОСЧИТАНО».
+    try:
+        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    except sqlite3.OperationalError as e:
+        return {"db_error": str(e),
+                "strict_front": {"error": "БД недоступна: " + str(e)},
+                "science": science()}
     q = lambda sql, *a: c.execute(sql, a).fetchall()
     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
 
@@ -672,6 +680,16 @@ def _render_science(sc: dict) -> list[str]:
 def render(m: dict) -> str:
     L = []
     L.append("# МЕТРИКИ ЛАБЫ — сгенерировано, не редактировать руками")
+    if m.get("db_error"):
+        L.append("")
+        L.append("- **НЕ ПОСЧИТАНО**: `" + m["db_error"] + "`")
+        L.append("")
+        L.append("## Строгая опора на активном фронте (T-P1-4, M-03)")
+        L.append("")
+        L.append("- **НЕ ПОСЧИТАНО**: `" + (m.get("strict_front") or {}).get("error", "БД недоступна") + "`")
+        L.append("")
+        L.extend(_render_science(m.get("science") or science()))
+        return "\n".join(L)
     L.append("")
     L.append(f"`HEAD`: `{m['head']}` · сгенерировано: `{m['generated']}` · схема: `v{m['user_version']}`")
     L.append("")
