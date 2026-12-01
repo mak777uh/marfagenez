@@ -4189,3 +4189,43 @@
 {"from": "GAP16-85-0008", "to": "GAP16-85-0001", "type": "supports", "note": "CENP-A occupancy loss shows the epigenetic mark is fragile"}
 {"from": "GAP16-85-0008", "to": "GAP16-79-0001", "type": "supports", "note": "centromeric R-loops are the R-loop axis made concrete"}
 {"from": "GAP16-85-0008", "to": "GAP16-45-0001", "type": "supports", "note": "BRCA1 tumor-suppressor role extends genome-instability axis"}
+{"from": "GAP16-86-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ordered helicase cascade is layered disassembly information"}
+{"from": "GAP16-86-0001", "to": "GAP16-86-0008", "type": "supports", "note": "DHX15 appears in both activation proofreading and termination — same motor, different gate"}
+{"from": "GAP16-86-0001", "to": "GAP16-86-0006", "type": "supports", "note": "QC arm of termination executes the surveillance that noise requires"}
+{"from": "GAP16-86-0001", "to": "GAP16-60-0001", "type": "supports", "note": "SF3b/U2 spliceosome context extends the U2 axis"}
+{"from": "GAP16-86-0001", "to": "GAP16-55-0001", "type": "supports", "note": "folding-sensor logic parallels spliceosome state-sensing QC"}
+{"from": "GAP16-86-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "stored conformational energy is a physical information primitive"}
+{"from": "GAP16-86-0002", "to": "GAP16-60-0001", "type": "supports", "note": "SF3B1 clamps the BSL — same complex, latch vs reader roles"}
+{"from": "GAP16-86-0002", "to": "GAP16-86-0008", "type": "supports", "note": "U2/branch helix formed here is the substrate CDK11 gate protects"}
+{"from": "GAP16-86-0002", "to": "GAP16-86-0006", "type": "supports", "note": "loaded-spring explains fidelity at the commitment step noise exploits"}
+{"from": "GAP16-86-0002", "to": "GAP16-68-0003", "type": "supports", "note": "supercoiled stored energy parallels plectoneme torsional storage"}
+{"from": "GAP16-86-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "timed residue choreography is scheduled catalysis information"}
+{"from": "GAP16-86-0003", "to": "GAP16-86-0008", "type": "supports", "note": "Bact formation this remodel enables is the state CDK11 gates"}
+{"from": "GAP16-86-0003", "to": "GAP16-86-0001", "type": "supports", "note": "first-step chemistry precedes the termination cascade"}
+{"from": "GAP16-86-0003", "to": "GAP16-84-0002", "type": "supports", "note": "helicase/motor cohort parallels G4-resolution enzyme specialization"}
+{"from": "GAP16-86-0003", "to": "GAP16-60-0005", "type": "supports", "note": "RBP-guided spliceosome core extends RBP information axis"}
+{"from": "GAP16-86-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "gene-specific reaction order is temporal splice-site grammar"}
+{"from": "GAP16-86-0004", "to": "GAP16-60-0002", "type": "supports", "note": "splicing-vs-3prime-processing competition is the same commitment-catalysis decoupling"}
+{"from": "GAP16-86-0004", "to": "GAP16-86-0007", "type": "supports", "note": "exon definition is the pairing grammar the U1 relay executes"}
+{"from": "GAP16-86-0004", "to": "GAP16-86-0005", "type": "supports", "note": "slowpoke order determines which isoforms reach NMD"}
+{"from": "GAP16-86-0004", "to": "GAP16-60-0003", "type": "supports", "note": "non-canonical order extends the intron-end code axis"}
+{"from": "GAP16-86-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "positional EJC marks are splice-written decay licenses"}
+{"from": "GAP16-86-0005", "to": "GAP16-44-0005", "type": "supports", "note": "NMD environmental sensing extends the C. elegans oxygen axis"}
+{"from": "GAP16-86-0005", "to": "GAP16-44-0008", "type": "supports", "note": "SEC13 NMD moonlighting parallels pathway competition"}
+{"from": "GAP16-86-0005", "to": "GAP16-86-0004", "type": "supports", "note": "splicing order writes the isoform pool NMD filters"}
+{"from": "GAP16-86-0005", "to": "GAP16-86-0006", "type": "supports", "note": "noise products are cleared by the same surveillance NMD belongs to"}
+{"from": "GAP16-86-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "error-tolerant sampling is information strategy under uncertainty"}
+{"from": "GAP16-86-0006", "to": "GAP16-86-0002", "type": "supports", "note": "proofreading at branch recognition counters stochastic invasion errors"}
+{"from": "GAP16-86-0006", "to": "GAP16-86-0001", "type": "supports", "note": "surveillance degradation requires the termination/discard machinery"}
+{"from": "GAP16-86-0006", "to": "GAP16-60-0007", "type": "supports", "note": "acidosis SR sequestration is another noise-input channel"}
+{"from": "GAP16-86-0006", "to": "GAP16-60-0008", "type": "supports", "note": "noise layer sits under the metabolic isoform information axis"}
+{"from": "GAP16-86-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "single-file relay is minimal-information coupling design"}
+{"from": "GAP16-86-0007", "to": "GAP16-86-0004", "type": "supports", "note": "relay handoff implements the exon-definition pairing"}
+{"from": "GAP16-86-0007", "to": "GAP16-60-0001", "type": "supports", "note": "U1-to-B transition is the U2-spliceosome assembly route"}
+{"from": "GAP16-86-0007", "to": "GAP16-86-0006", "type": "supports", "note": "U1 elongation feedback suppresses premature-termination noise"}
+{"from": "GAP16-86-0007", "to": "GAP16-79-0008", "type": "supports", "note": "transcription-coupled processing parallels R-loop balance at elongation"}
+{"from": "GAP16-86-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "phosphorylation-state gate is modification-encoded authorization"}
+{"from": "GAP16-86-0008", "to": "GAP16-86-0003", "type": "supports", "note": "the gate protects the active-site-remodel program it precedes"}
+{"from": "GAP16-86-0008", "to": "GAP16-86-0001", "type": "supports", "note": "same DHX15-SUGP1 module terminates what activation proofreads"}
+{"from": "GAP16-86-0008", "to": "GAP16-60-0001", "type": "supports", "note": "SF3B1/SF3B6 are the U2-spliceosome regulatory surface"}
+{"from": "GAP16-86-0008", "to": "GAP16-84-0005", "type": "supports", "note": "helicase proofreading parallels G4-motor substrate discrimination"}
