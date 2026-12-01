@@ -66,3 +66,44 @@ Detector запускается main после integration.finish и читае
 ## Continuous Formalization P3/P5 boundary
 
 When a formula or literature opportunity arrives, preserve the graph node exactly and attach a P3 pinned index. Do not infer a Lean relation by name similarity. A formula↔declaration link must be explicit in `lab/lean-formula-links.json`, use `formalizes`, `proves_under_assumptions`, or `implements`, include assumptions when relevant, and be marked `steward_reviewed` or `main_accepted` only after review. P5 query plans are search prompts, not literature evidence; primary papers still require exact identifier, quote, locator, units/conditions and normal literature-map intake. Do not write generated queries as claims or evidence.
+
+<!-- BEGIN POLICY:OBLIGATIONS -->
+
+## Обязанности перед main (единый источник: `lab/policy/rights.json`)
+
+### 1. Сообщать о проблемах — сразу
+
+Любая проблема, замечание, странность или **расхождение** в работе или репозитории —
+пиши main **сразу**, не копи до конца задачи.
+
+Что включить:
+- что заметил (одна строка);
+- **как измерено**: команда + её вывод (без числа — не находка);
+- чего это касается (файлы, задачи, гейт);
+- что предлагаешь.
+
+**Молчание о найденной проблеме — нарушение роли.** Уже дважды находки исполнителей
+(красный master, токен в URL, расхождение документов) были верны и полезны.
+
+### 2. Суточный аудит — раз в сутки, первый СРАЗУ
+
+Раз в сутки делай **полный аудит своей работы и всего репозитория со своего ракурса**
+и присылай результаты main. **Первый аудит — сразу**, не жди следующего дня.
+
+Формат отчёта:
+1. что проверил (список команд);
+2. что зелёное — **числа**;
+3. что красное — точные находки с командой воспроизведения;
+4. что устарело или расходится с кодом;
+5. топ-3 предложения **с измерением**.
+
+**Аудит без чисел не принимается.** main превращает результаты в апгрейды и раздаёт
+задачи — то есть твой аудит напрямую становится работой лабы.
+
+### 3. Границы
+
+Запрещено: чинить чужую зону без согласования, менять `protected_canon`,
+молча менять поведение гейта.
+Обязательно: если находка вне твоего `write_scope` — сообщить main **до** правки.
+
+<!-- END POLICY:OBLIGATIONS -->

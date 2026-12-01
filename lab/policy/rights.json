@@ -6,7 +6,9 @@
       "instance_id": "worker-wsl-1",
       "department": "code",
       "git": {
-        "may_push_branches": ["coder/**"],
+        "may_push_branches": [
+          "coder/**"
+        ],
         "may_push_master": false,
         "may_force_push": false,
         "may_amend": false,
@@ -15,39 +17,270 @@
         "merge_master_by": "main",
         "pr_by": "main"
       },
-      "claim": {"required": true, "fallback": "main_claims_on_behalf", "agent_id": "coder", "instance_id": "worker-wsl-1", "heartbeat_min": 15, "no_claim_loop": true, "one_task_at_a_time": true},
+      "claim": {
+        "required": true,
+        "fallback": "main_claims_on_behalf",
+        "agent_id": "coder",
+        "instance_id": "worker-wsl-1",
+        "heartbeat_min": 15,
+        "no_claim_loop": true,
+        "one_task_at_a_time": true
+      },
       "publish_tasks": false,
       "publish_by": "main",
-      "write_scope_roots": ["tools/", "checks/", "lab/workcells/coder/", "docs/CODER-OPERATIONS.md", "docs/WORKER-INSTRUCTIONS.md", "lab/workcells/coder/ROLE.md", "lab/policy/"],
-      "read_roots": ["~/marfagenez"],
-      "forbidden_roots": ["/root", "lab/state/control.db", "literature/map/", "kg/", "laws/", "lab/MAIN.md", "lab/CHARTER.md", ".coord/", "C:\\111\\wsl-bridge\\watcher.sh", "C:\\111\\env\\secrets"],
+      "write_scope_roots": [
+        "tools/",
+        "checks/",
+        "lab/workcells/coder/",
+        "docs/CODER-OPERATIONS.md",
+        "docs/WORKER-INSTRUCTIONS.md",
+        "lab/workcells/coder/ROLE.md",
+        "lab/policy/"
+      ],
+      "read_roots": [
+        "~/marfagenez"
+      ],
+      "forbidden_roots": [
+        "/root",
+        "lab/state/control.db",
+        "literature/map/",
+        "kg/",
+        "laws/",
+        "lab/MAIN.md",
+        "lab/CHARTER.md",
+        ".coord/",
+        "C:\\111\\wsl-bridge\\watcher.sh",
+        "C:\\111\\env\\secrets"
+      ],
       "task_channel": "docs/CODER-QUEUE.md",
-      "protected_canon": ["literature/map/", "kg/", "laws/", "docs/FORMULA-*", "lab/MAIN.md", "lab/CHARTER.md", ".coord/"]
+      "protected_canon": [
+        "literature/map/",
+        "kg/",
+        "laws/",
+        "docs/FORMULA-*",
+        "lab/MAIN.md",
+        "lab/CHARTER.md",
+        ".coord/"
+      ],
+      "obligations": {
+        "report_problems": {
+          "required": true,
+          "what": "Любая проблема, замечание, странность или расхождение в работе или репозитории",
+          "how_fast": "сразу, как заметил; не копить до конца задачи",
+          "channel": "main",
+          "include": [
+            "что заметил",
+            "как измерено (команда + вывод)",
+            "чего это касается",
+            "что предлагаешь"
+          ],
+          "rule": "молчание о найденной проблеме — нарушение роли"
+        },
+        "daily_repo_audit": {
+          "required": true,
+          "cadence": "раз в сутки",
+          "first_run": "сразу при получении этой инструкции (не ждать следующего дня)",
+          "scope": "своя работа + весь репозиторий со своего ракурса",
+          "deliver_to": "main",
+          "format": [
+            "что проверил (список)",
+            "что зелёное (числа)",
+            "что красное (точные находки с командой)",
+            "что устарело/расходится",
+            "топ-3 предложения с измерением"
+          ],
+          "rule": "аудит без чисел не принимается; main превращает результаты в задачи и апгрейды"
+        },
+        "guard": {
+          "forbidden": [
+            "чинить чужую зону без согласования",
+            "менять protected_canon",
+            "молча менять поведение гейта"
+          ],
+          "must": [
+            "сообщать main о находке ДО правки, если находка вне write_scope"
+          ]
+        }
+      }
     },
     "main": {
       "agent_id": "main",
       "department": "main",
-      "git": {"may_push_branches": ["*"], "may_push_master": true, "may_force_push": false, "may_amend": false, "may_rebase": false},
-      "claim": {"required": false},
+      "git": {
+        "may_push_branches": [
+          "*"
+        ],
+        "may_push_master": true,
+        "may_force_push": false,
+        "may_amend": false,
+        "may_rebase": false
+      },
+      "claim": {
+        "required": false
+      },
       "publish_tasks": true,
       "publish_by": "main",
       "merge": true,
-      "accept": ["accepted", "needs_work", "rejected"]
+      "accept": [
+        "accepted",
+        "needs_work",
+        "rejected"
+      ],
+      "obligations": {
+        "report_problems": {
+          "required": true,
+          "what": "Любая проблема, замечание, странность или расхождение в работе или репозитории",
+          "how_fast": "сразу, как заметил; не копить до конца задачи",
+          "channel": "main",
+          "include": [
+            "что заметил",
+            "как измерено (команда + вывод)",
+            "чего это касается",
+            "что предлагаешь"
+          ],
+          "rule": "молчание о найденной проблеме — нарушение роли"
+        },
+        "daily_repo_audit": {
+          "required": true,
+          "cadence": "раз в сутки",
+          "first_run": "сразу при получении этой инструкции (не ждать следующего дня)",
+          "scope": "своя работа + весь репозиторий со своего ракурса",
+          "deliver_to": "main",
+          "format": [
+            "что проверил (список)",
+            "что зелёное (числа)",
+            "что красное (точные находки с командой)",
+            "что устарело/расходится",
+            "топ-3 предложения с измерением"
+          ],
+          "rule": "аудит без чисел не принимается; main превращает результаты в задачи и апгрейды"
+        },
+        "guard": {
+          "forbidden": [
+            "чинить чужую зону без согласования",
+            "менять protected_canon",
+            "молча менять поведение гейта"
+          ],
+          "must": [
+            "сообщать main о находке ДО правки, если находка вне write_scope"
+          ]
+        }
+      }
     },
     "exper": {
       "agent_id": "exper",
       "department": "research",
-      "git": {"may_push_branches": [], "may_push_master": false, "may_force_push": false, "may_amend": false, "may_rebase": false},
-      "claim": {"required": true, "fallback": "main_claims_on_behalf"},
+      "git": {
+        "may_push_branches": [],
+        "may_push_master": false,
+        "may_force_push": false,
+        "may_amend": false,
+        "may_rebase": false
+      },
+      "claim": {
+        "required": true,
+        "fallback": "main_claims_on_behalf"
+      },
       "publish_tasks": false,
-      "lease": true
+      "lease": true,
+      "obligations": {
+        "report_problems": {
+          "required": true,
+          "what": "Любая проблема, замечание, странность или расхождение в работе или репозитории",
+          "how_fast": "сразу, как заметил; не копить до конца задачи",
+          "channel": "main",
+          "include": [
+            "что заметил",
+            "как измерено (команда + вывод)",
+            "чего это касается",
+            "что предлагаешь"
+          ],
+          "rule": "молчание о найденной проблеме — нарушение роли"
+        },
+        "daily_repo_audit": {
+          "required": true,
+          "cadence": "раз в сутки",
+          "first_run": "сразу при получении этой инструкции (не ждать следующего дня)",
+          "scope": "своя работа + весь репозиторий со своего ракурса",
+          "deliver_to": "main",
+          "format": [
+            "что проверил (список)",
+            "что зелёное (числа)",
+            "что красное (точные находки с командой)",
+            "что устарело/расходится",
+            "топ-3 предложения с измерением"
+          ],
+          "rule": "аудит без чисел не принимается; main превращает результаты в задачи и апгрейды"
+        },
+        "guard": {
+          "forbidden": [
+            "чинить чужую зону без согласования",
+            "менять protected_canon",
+            "молча менять поведение гейта"
+          ],
+          "must": [
+            "сообщать main о находке ДО правки, если находка вне write_scope"
+          ]
+        }
+      }
     },
     "lit": {
       "agent_id": "lit",
       "department": "research",
-      "git": {"may_push_branches": [], "may_push_master": false, "may_force_push": false, "may_amend": false, "may_rebase": false, "uses_git": false},
-      "claim": {"required": true, "fallback": "main_claims_on_behalf"},
-      "publish_tasks": false
+      "git": {
+        "may_push_branches": [],
+        "may_push_master": false,
+        "may_force_push": false,
+        "may_amend": false,
+        "may_rebase": false,
+        "uses_git": false
+      },
+      "claim": {
+        "required": true,
+        "fallback": "main_claims_on_behalf"
+      },
+      "publish_tasks": false,
+      "obligations": {
+        "report_problems": {
+          "required": true,
+          "what": "Любая проблема, замечание, странность или расхождение в работе или репозитории",
+          "how_fast": "сразу, как заметил; не копить до конца задачи",
+          "channel": "main",
+          "include": [
+            "что заметил",
+            "как измерено (команда + вывод)",
+            "чего это касается",
+            "что предлагаешь"
+          ],
+          "rule": "молчание о найденной проблеме — нарушение роли"
+        },
+        "daily_repo_audit": {
+          "required": true,
+          "cadence": "раз в сутки",
+          "first_run": "сразу при получении этой инструкции (не ждать следующего дня)",
+          "scope": "своя работа + весь репозиторий со своего ракурса",
+          "deliver_to": "main",
+          "format": [
+            "что проверил (список)",
+            "что зелёное (числа)",
+            "что красное (точные находки с командой)",
+            "что устарело/расходится",
+            "топ-3 предложения с измерением"
+          ],
+          "rule": "аудит без чисел не принимается; main превращает результаты в задачи и апгрейды"
+        },
+        "guard": {
+          "forbidden": [
+            "чинить чужую зону без согласования",
+            "менять protected_canon",
+            "молча менять поведение гейта"
+          ],
+          "must": [
+            "сообщать main о находке ДО правки, если находка вне write_scope"
+          ]
+        }
+      }
     }
-  }
+  },
+  "obligations_version": 1
 }

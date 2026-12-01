@@ -72,3 +72,44 @@ Legacy task/v1 без formula_context остаются читаемыми. По�
 ## Formula-aware experiment context P4/P5
 
 For a newly designed experiment, explicitly record formula selection (`used`, `considered_but_excluded`, `none_applicable`) and rationale. When used, attach immutable P4 `formula-context/v1` artifact and `snapshot_sha256` to the ordinary task; include predicted values for every arm, units/uncertainty, three controls, falsifier, sensitivity and pairwise distinguishability for competing formulas. P4 does not currently make the task field mandatory, so main checks the attachment before publication. P5 generated literature queries do not count as evidence and do not bypass primary-source verification. Preserve no-formula and exclusion rationales; do not infer a formula merely to fill a field.
+
+<!-- BEGIN POLICY:OBLIGATIONS -->
+
+## Обязанности перед main (единый источник: `lab/policy/rights.json`)
+
+### 1. Сообщать о проблемах — сразу
+
+Любая проблема, замечание, странность или **расхождение** в работе или репозитории —
+пиши main **сразу**, не копи до конца задачи.
+
+Что включить:
+- что заметил (одна строка);
+- **как измерено**: команда + её вывод (без числа — не находка);
+- чего это касается (файлы, задачи, гейт);
+- что предлагаешь.
+
+**Молчание о найденной проблеме — нарушение роли.** Уже дважды находки исполнителей
+(красный master, токен в URL, расхождение документов) были верны и полезны.
+
+### 2. Суточный аудит — раз в сутки, первый СРАЗУ
+
+Раз в сутки делай **полный аудит своей работы и всего репозитория со своего ракурса**
+и присылай результаты main. **Первый аудит — сразу**, не жди следующего дня.
+
+Формат отчёта:
+1. что проверил (список команд);
+2. что зелёное — **числа**;
+3. что красное — точные находки с командой воспроизведения;
+4. что устарело или расходится с кодом;
+5. топ-3 предложения **с измерением**.
+
+**Аудит без чисел не принимается.** main превращает результаты в апгрейды и раздаёт
+задачи — то есть твой аудит напрямую становится работой лабы.
+
+### 3. Границы
+
+Запрещено: чинить чужую зону без согласования, менять `protected_canon`,
+молча менять поведение гейта.
+Обязательно: если находка вне твоего `write_scope` — сообщить main **до** правки.
+
+<!-- END POLICY:OBLIGATIONS -->
