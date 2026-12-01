@@ -55,9 +55,29 @@ git log --oneline -3
 
 ## 3. Как брать задачи
 
-Доску читает main. **Задачи тебе ставит main сообщением** — claim и lease не нужны, ты не в очереди.
+**КОНТРАКТ CLAIM (X-03, решение main 01.12):** ты берёшь задачи через **claim**, как все
+исполнители. Молчаливых исключений в лабе нет — это правило `lab/CHARTER.md`.
 
-**Первая задача:** `KG-2026-0101` — см. `docs/CODER-TASK-0001-watcher-collision.md`.
+```bash
+# claim задачи своего департамента (когда департамент code зарегистрирован)
+python3 /root/marfagenez/lab/cli/main.py --db /root/marfagenez/lab/state/control.db \
+  claim --agent coder --instance worker-wsl-1 --department code
+
+# heartbeat каждые ~15 мин, пока задача у тебя
+python3 /root/marfagenez/lab/cli/main.py --db /root/marfagenez/lab/state/control.db \
+  heartbeat <round> --agent coder
+```
+
+**Если `/root` не читается** (у тебя нет доступа к базе) — это норма: main публикует задачу
+и присылает тебе её `id` + `spec`; ты выполняешь, отдаёшь ветку `coder/<taskid>`, а claim в базе
+main делает от твоего `agent_id`. Фактический исполнитель фиксируется в submission
+(`agent_id=coder`, `instance_id=worker-wsl-1`).
+
+**Правило:** одна задача одновременно. Пустая очередь → одна попытка, отчёт main, пауза.
+Claim-петля запрещена.
+
+**Первая задача:** `CODE-2026-0001` (бывш. `KG-2026-0101`) — мост, см.
+`docs/CODER-TASK-0001-watcher-collision.md`.
 
 Непонятная постановка → спроси main, не додумывай. Но и не тяни: ясную задачу делай сразу.
 
