@@ -990,6 +990,28 @@ do_mapdrift() {
   return $rc
 }
 
+do_findinglint() {
+  section "Формулировки FINDING (finding_lint)"
+  # T-P1-1, слепой класс A6 "подмена контраста": конкретный контраст заменён
+  # расплывчатым. paper_claims читает только PAPER-draft, FINDING не читал никто.
+  # Не линтер языка: список КОНКРЕТНЫХ фраз, каждая с объяснением, что прячет.
+  if [ ! -f checks/finding_lint.py ]; then
+    echo "    SKIP: checks/finding_lint.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 checks/finding_lint.py >"$out" 2>&1; then
+    echo "    OK: известных подмен контраста нет"
+  else
+    rc=1
+    echo "    FAIL: найдена подмена контраста"
+    sed -n '2,8p' "$out" | sed 's/^/      /'
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1008,6 +1030,7 @@ case "$WHAT" in
   agents) do_agents; keep $? agents ;;
   policy) do_policy; keep $? policy ;;
   mapdrift) do_mapdrift; keep $? mapdrift ;;
+  findinglint) do_findinglint; keep $? findinglint ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
