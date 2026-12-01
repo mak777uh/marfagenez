@@ -2709,3 +2709,43 @@
 {"from": "GAP16-48-0008", "to": "GAP16-48-0005", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
 {"from": "GAP16-48-0008", "to": "GAP16-48-0002", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
 {"from": "GAP16-48-0008", "to": "GAP16-38-0001", "type": "supports", "note": "IEV/FEV explore-exploit links diving MVT, patch-leaving, seal experience and metabolic constraints"}
+{"from": "GAP16-49-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "BiP-released UPR transducers are a canonical information strategy: sensor state chooses survival, remodeling or death"}
+{"from": "GAP16-49-0001", "to": "GAP16-49-0002", "type": "supports", "note": "MERC-localized PERK/IRE1/chaperones extend the same transducer logic into organelle-contact signaling"}
+{"from": "GAP16-49-0001", "to": "GAP16-49-0005", "type": "supports", "note": "persistent UPR switches from survival project to death program, the upstream trigger for autophagy/apoptosis decision"}
+{"from": "GAP16-49-0001", "to": "GAP16-37-0001", "type": "supports", "note": "UPR QC of protein folding is the ER counterpart of mitochondrial protein-quality-control tiers"}
+{"from": "GAP16-49-0001", "to": "GAP16-38-0001", "type": "supports", "note": "ATF4 amino-acid/metabolic targets link ER stress sensing to nutrient-state information"}
+{"from": "GAP16-49-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "chaperone-tuned sensor detection and pathway cross-talk are signal-integration information processing"}
+{"from": "GAP16-49-0002", "to": "GAP16-49-0001", "type": "supports", "note": "integration review supplies the mechanism by which MERC-localized UPR actors are regulated"}
+{"from": "GAP16-49-0002", "to": "GAP16-49-0003", "type": "supports", "note": "ATF4/ATF6N/XBP1S convergence on CHOP motivates the ATF4-GADD34-CHOP triangle model"}
+{"from": "GAP16-49-0002", "to": "GAP16-49-0005", "type": "supports", "note": "DR5/RIDD/XBP1U timer mechanisms feed the autophagy-versus-apoptosis decision"}
+{"from": "GAP16-49-0002", "to": "GAP16-44-0001", "type": "supports", "note": "IRE1-dependent XBP1 splicing and RIDD are post-transcriptional/RNA information strategies"}
+{"from": "GAP16-49-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "feedback loops inside PERK branch are a dynamical information strategy for stress-response tuning"}
+{"from": "GAP16-49-0003", "to": "GAP16-49-0002", "type": "supports", "note": "ATF4-GADD34-CHOP triangle is one concrete cross-talk module within integrated UPR signaling"}
+{"from": "GAP16-49-0003", "to": "GAP16-49-0004", "type": "supports", "note": "GADD34:PP1 dephosphorylation of eIF2α is the recovery arm of the same PERK branch"}
+{"from": "GAP16-49-0003", "to": "GAP16-49-0005", "type": "supports", "note": "ATF4/CHOP autophagy-apoptosis ordering is the molecular basis of the life-or-death switch"}
+{"from": "GAP16-49-0003", "to": "GAP16-37-0001", "type": "supports", "note": "ER stress feedback loops parallel proteostasis quality-control decisions in other organelles"}
+{"from": "GAP16-49-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "eIF2α phosphorylation/dephosphorylation is a temporal information code for stress severity and duration"}
+{"from": "GAP16-49-0004", "to": "GAP16-49-0003", "type": "supports", "note": "GADD34/CReP are the phosphatase feedback that closes the ATF4-GADD34-CHOP triangle"}
+{"from": "GAP16-49-0004", "to": "GAP16-49-0005", "type": "supports", "note": "early versus late UPR stages set the window for autophagy before irreversible apoptosis"}
+{"from": "GAP16-49-0004", "to": "GAP16-38-0001", "type": "supports", "note": "ISR integrates ER stress with amino-acid/nutrient and metabolic stress information"}
+{"from": "GAP16-49-0004", "to": "GAP16-44-0001", "type": "supports", "note": "selective translation of ATF4/CHOP/BiP under eIF2α-P is RNA-level regulatory information"}
+{"from": "GAP16-49-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "autophagy/apoptosis bistability is a decision strategy that trades reversibility against commitment"}
+{"from": "GAP16-49-0005", "to": "GAP16-49-0002", "type": "supports", "note": "UPR branch cross-talk supplies the feedback architecture for the life-and-death choice"}
+{"from": "GAP16-49-0005", "to": "GAP16-49-0003", "type": "supports", "note": "ATF4/CHOP autophagy gene classes instantiate the survival arm of the decision"}
+{"from": "GAP16-49-0005", "to": "GAP16-49-0006", "type": "supports", "note": "autophagy-dependent survival requires selective clearance such as ER-phagy when ER stress persists"}
+{"from": "GAP16-49-0005", "to": "GAP16-12-0001", "type": "supports", "note": "stress level and duration determine which timescale of UPR response dominates"}
+{"from": "GAP16-49-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "lipid-dependent receptor-cargo coupling is an information gate deciding what ER material is cleared"}
+{"from": "GAP16-49-0006", "to": "GAP16-49-0005", "type": "supports", "note": "ER-phagy is a survival-effector downstream of the autophagy branch of the ER-stress decision"}
+{"from": "GAP16-49-0006", "to": "GAP16-49-0007", "type": "supports", "note": "cargo coupling at autophagic sites complements receptor engagement of core autophagy machinery"}
+{"from": "GAP16-49-0006", "to": "GAP16-37-0001", "type": "supports", "note": "ER-phagy extends proteostasis quality control to organelle-scale clearance"}
+{"from": "GAP16-49-0006", "to": "GAP16-38-0001", "type": "supports", "note": "neutral lipid and phospholipid status link nutrient/lipid information to ER clearance capacity"}
+{"from": "GAP16-49-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "ER-phagy receptors act as cargo-recognition information modules wired to core autophagy machinery"}
+{"from": "GAP16-49-0007", "to": "GAP16-49-0006", "type": "supports", "note": "receptor-core machinery engagement is required before cargo-coupled ER-phagy can proceed"}
+{"from": "GAP16-49-0007", "to": "GAP16-49-0005", "type": "supports", "note": "selective ER clearance supports the autophagy arm against excessive ER stress"}
+{"from": "GAP16-49-0007", "to": "GAP16-37-0001", "type": "supports", "note": "ER-phagy is organelle quality control analogous to mitochondrial/ER proteostasis tiers"}
+{"from": "GAP16-49-0007", "to": "GAP16-45-0001", "type": "supports", "note": "receptor selectivity parallels immune receptor specificity in recognizing damaged self"}
+{"from": "GAP16-49-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "cargo-selective ERGI-2/3-UCP coupling shows trafficking machinery can encode secretory demand as UPR information"}
+{"from": "GAP16-49-0008", "to": "GAP16-49-0001", "type": "supports", "note": "UNC-9 overload engages the IRE-1-XBP-1 arm of the same UPR transducer logic"}
+{"from": "GAP16-49-0008", "to": "GAP16-49-0002", "type": "supports", "note": "cargo-selective sensing is a concrete example of UPR signal integration with trafficking"}
+{"from": "GAP16-49-0008", "to": "GAP16-49-0006", "type": "supports", "note": "IRE-1-XBP-1 activation reduces abnormal UNC-9 accumulation via autophagy/clearance programs"}
+{"from": "GAP16-49-0008", "to": "GAP16-15-0001", "type": "supports", "note": "developmental/critical-window-like cargo bursts can be sensed by the same ER quality-control system"}
