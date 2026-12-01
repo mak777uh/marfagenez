@@ -97,7 +97,7 @@ class Base(unittest.TestCase):
 
 class TestSchemaMigration(Base):
     def test_user_version_and_idempotent_init(self):
-        self.assertEqual(self.cp.user_version(), 7)
+        self.assertEqual(self.cp.user_version(), 8)
         tables = {r[0] for r in self.db().execute(
             "SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertIn("proposals", tables)
@@ -114,7 +114,7 @@ class TestSchemaMigration(Base):
         ).fetchone()[0]
         self.assertEqual(before, 6)
         self.cp.init()
-        self.assertEqual(self.cp.user_version(), 7)
+        self.assertEqual(self.cp.user_version(), 8)
         after = self.db().execute(
             "SELECT COUNT(*) FROM audit_events WHERE action='schema.migrate'"
         ).fetchone()[0]
