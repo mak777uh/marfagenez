@@ -1,6 +1,7 @@
 # `F-028`: adder, sizer, timer — откуда взялось `CV²_s = ln 4 − 1`
 
 **Дата:** 25.11.2026. **Агент:** `main`. **Воспроизведение:** `python3 tools/adder_noise.py`.
+**Статус:** `derived` — правило s_d=a·s_b+b выведено, CV²=ln4-1 при beta=1/2; tools/adder_noise.py.
 
 ## Запись в узле
 
