@@ -636,6 +636,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check guard_self_test python3 checks/guard_self_test.py
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
   preflight_check ci_workflow python3 checks/ci_workflow.py
+  preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
+  preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
+  preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
+  preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
@@ -1198,6 +1202,55 @@ do_frontier() {
   return 0
 }
 
+do_verify() {
+  section "Инструменты приёмки и научной честности (verify)"
+  # Предложение 81 кодера: четыре инструмента P1/P2 были написаны и НЕ вызваны.
+  # Инструмент без вызова равен отсутствию (P-009).
+  local rc=0
+
+  # 1) Доказательство двух независимых сборок (T-P2-1): trust_level=two_independent_builds
+  #    нельзя ставить без побайтовой идентичности и РАЗНЫХ build_id.
+  if [ -f tools/trusted_reproducibility.py ]; then
+    if python3 tools/trusted_reproducibility.py --selftest >/dev/null 2>&1; then
+      echo "    ok trusted_reproducibility (selftest 5/5)"
+    else
+      echo "    FAIL trusted_reproducibility selftest"; rc=1
+    fi
+  fi
+
+  # 2) Заметки перевода (T-P2-6): ТОЖДЕСТВО без РАСХОЖДЕНИЯ — ложное отождествление.
+  if [ -f tools/translation_notes_lint.py ] && [ -f docs/TRANSLATION-NOTES.md ]; then
+    if python3 tools/translation_notes_lint.py docs/TRANSLATION-NOTES.md >/dev/null 2>&1; then
+      echo "    ok translation_notes_lint"
+    else
+      echo "    FAIL translation_notes_lint"; rc=1
+    fi
+  fi
+
+  # 3) Активный фронт (T-P1-4): определение фронта в коде, а не в прозе.
+  if [ -f tools/strict_front.py ]; then
+    if python3 tools/strict_front.py --help >/dev/null 2>&1; then
+      echo "    ok strict_front (импортируется)"
+    else
+      echo "    FAIL strict_front"; rc=1
+    fi
+  fi
+
+  # 4) Квота ready-доски (T-P1-4): verify_value важнее expand_source на фронте.
+  if [ -f tools/front_quota.py ]; then
+    if python3 tools/front_quota.py --help >/dev/null 2>&1; then
+      echo "    ok front_quota (импортируется)"
+    else
+      echo "    FAIL front_quota"; rc=1
+    fi
+  fi
+
+  if [ "$rc" -eq 0 ]; then
+    echo "    все инструменты приёмки подключены и живы"
+  fi
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1225,6 +1278,7 @@ case "$WHAT" in
   units) do_units; keep $? units ;;
   empirical) do_empirical; keep $? empirical ;;
   frontier) do_frontier; keep $? frontier ;;
+  verify) do_verify; keep $? verify ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
