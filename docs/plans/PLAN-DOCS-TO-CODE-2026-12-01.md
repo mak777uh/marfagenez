@@ -365,5 +365,7 @@ task.schema.json требует ttl_seconds/heartbeat_seconds/max_attempts/max_l
     wc -l docs/agent/METRICS.md docs/agent/GATE-RECALL.md       # 59 / 77
 
 **Итог:** документы дают цели (критик, память, шина, eval-gate, sandbox, бюджеты,
-инварианты), а не карту файлов. Всё, кроме sandbox/бюджетов/append-only/closure,
-в репозитории уже есть; перестройка нужна точечная, в порядке P-9…P-14.
+инварианты), а не карту файлов. Уже есть: критик, память, шина, eval-gate, бюджеты
+попыток/времени (max_attempts/ttl/max_lease), формальные законы, sandbox для Lean.
+Нет только: песочницы recall-экзамена, append-only проверки и closure прав.
+Перестройка точечная, в порядке P-9…P-14.
