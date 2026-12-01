@@ -1,0 +1,17 @@
+diff --git a/PROTOCOL.md b/PROTOCOL.md
+index a904ba3a..4ef6b88f 100644
+--- a/PROTOCOL.md
++++ b/PROTOCOL.md
+@@ -253,6 +253,12 @@ wsl -e bash /root/marfagenez/run.sh all
+ | `checks/doc_links.py` | относительные ссылки в документации разрешаются (известные мёртвые — в allowlist) |
+ | `checks/bridge_price_derivative.py` | цена = производная функции значения: конечная разность против двойственной переменной |
+ | `checks/result.py` | повторный прогон не создаёт новый файл: он дописывает коммит в `reproduced_at` (не больше 20 последних) |
++| `checks/map_coverage_fresh.py` | сводка `literature/map/coverage.json` пересчитана из `atoms.jsonl` и совпадает с закоммиченной |
++| `checks/finding_lint.py` | формулировки FINDING не заявляют больше измеренного (класс A6 «подмена контраста») |
++| `checks/sorry_code.py` | `sorry`/`admit` только в коде Lean: комментарии и строки вырезаны |
++| `checks/statement_lint.py` | подпись теоремы сверяется с контрактом (`<=`/`<`, число гипотез, `∀`/`∃`) |
++| `checks/audit_append_only.py` | журнал и датированные записи не переписаны: правка закрытого события — FAIL |
++| `checks/units_typed.py` | размерностная алгебра формул: `selftest` и сверка размерностей |
+ | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
+ | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
+ | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |

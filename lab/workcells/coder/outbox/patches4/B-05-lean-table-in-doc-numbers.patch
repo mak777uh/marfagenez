@@ -1,0 +1,61 @@
+diff --git a/checks/doc_numbers.py b/checks/doc_numbers.py
+index 6baa9e51..84d965b6 100644
+--- a/checks/doc_numbers.py
++++ b/checks/doc_numbers.py
+@@ -225,6 +225,48 @@ def _lean_counts(root: pathlib.Path) -> tuple[int, int, int, int]:
+     return medium, legacy, lean_all, lean_with
+ 
+ 
++#: Markdown-таблица библиотек Lean: | `Medium` | 61 | 311 | ... .
++#: Первый столбец — библиотека, второй — файлы, третий — теоремы. Таблица
++#: живёт в README и раньше не попадала ни под один маркер: счётчик «317 в
++#: 67 файлах» был верен, а строка «Medium | 61 | 311» — нет, и гейт молчал.
++BT = chr(96)
++LEAN_TABLE_ROW = re.compile(
++    "^\\|\\s*" + BT + "(Medium|Legacy)" + BT + "\\s*\\|\\s*(\\d{1,4})\\s*\\|\\s*(\\d{1,4})\\s*\\|"
++    , re.MULTILINE,
++)
++
++
++def _lean_table_problems(root: pathlib.Path) -> list[str]:
++    counts = {}
++    for lib in ("Medium", "Legacy"):
++        files = sorted((root / "laws" / lib).glob("*.lean"))
++        thms = 0
++        with_th = 0
++        for p_ in files:
++            n = len(re.findall(r"^(theorem|lemma) ",
++                               p_.read_text(encoding="utf-8"), re.MULTILINE))
++            thms += n
++            with_th += 1 if n else 0
++        counts[lib] = (len(files), with_th, thms)
++    bad = []
++    for rel in DOCS:
++        path = root / rel
++        if not path.exists():
++            continue
++        text = path.read_text(encoding="utf-8")
++        for m in LEAN_TABLE_ROW.finditer(text):
++            lib, files, thms = m.group(1), int(m.group(2)), int(m.group(3))
++            total, with_th, want_thms = counts[lib]
++            if files not in (total, with_th):
++                bad.append(rel + ": таблица Lean, " + lib + ": файлов " + str(files)
++                           + ", а в дереве " + str(total) + " (" + str(with_th)
++                           + " с теоремами)")
++            if thms != want_thms:
++                bad.append(rel + ": таблица Lean, " + lib + ": теорем " + str(thms)
++                           + ", а в дереве " + str(want_thms))
++    return bad
++
++
+ def check(root: pathlib.Path) -> list[str]:
+     """Every problem: wording, unit counts, Lean file counts. The red list."""
+     real = _tree_counts(root)
+@@ -265,6 +307,7 @@ def check(root: pathlib.Path) -> list[str]:
+                         f"{rel}: claims {num} Lean files but the tree has "
+                         f"{lean_all} ({lean_with} with theorems)"
+                     )
++    problems += _lean_table_problems(root)
+     return problems
+ 
+ 
