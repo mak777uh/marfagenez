@@ -1,0 +1,99 @@
+{
+  "schema": "empirical-lean-links/v1",
+  "note": "Цепочка passed-эксперимент -> утверждение -> Lean-теорема. Правило: docs/FINDING-LEAN.md. Заполнено 2026-12-01 по трём passed-FINDING.",
+  "links": [
+    {
+      "finding": "FINDING-EXP-2026-4108.md",
+      "outcome": "passed",
+      "claim": "при gamma = gamma* ошибка C' - C* = C - C* постоянна: решение приближается к границе асимптотически, конечного пересечения нет",
+      "formalizable": "yes",
+      "theorem": "Medium.RepairCapacity.error_preserved_at_critical",
+      "theorem_status": "in_progress",
+      "derived_from": ["Medium.CompartmentDiscrete.capacity_step_error"],
+      "empirical_evidence": "25 прогонов, 5/5 gates; GATE 3: gamma=1.00 -> BoundaryAsymptotic (C(200s) в 1e-12 от Cmin), gamma=0.99 -> Alive, gamma=1.01 -> Collapse",
+      "assumptions_not_proved": [
+        "gamma* определён в RepairCapacity как (C0-Cmin)/(tau*d*Cmin) — проверено при формулировке",
+        "эксперимент прогонял discrete-версию capacityStep, теорема — про непрерывную форму"
+      ],
+      "formula": "F-032",
+      "review_status": "unreviewed"
+    },
+    {
+      "finding": "FINDING-EXP-2026-4108.md",
+      "outcome": "passed",
+      "claim": "ниже критического gamma ошибка строго убывает по модулю (Alive), выше — растёт (Collapse)",
+      "formalizable": "yes",
+      "theorem": "Medium.RepairCapacity.error_decays_below_critical",
+      "theorem_status": "in_progress",
+      "derived_from": ["Medium.CompartmentDiscrete.capacity_step_error"],
+      "empirical_evidence": "GATE 3: gamma=0.99 -> Alive, gamma=1.01 -> Collapse; GATE 5: dt in {0.02,0.01,0.005,0.0025} — исходы неизменны",
+      "assumptions_not_proved": [
+        "|1 - 1/tau - gamma*load| < 1 предполагается как условие теоремы, не выводится"
+      ],
+      "formula": "F-032",
+      "review_status": "unreviewed"
+    },
+    {
+      "finding": "FINDING-EXP-2026-4107.md",
+      "outcome": "passed",
+      "claim": "лестница d монотонна по aurd_abs: full > half > third для arms A-control/D-half/D-third",
+      "formalizable": "no",
+      "theorem": null,
+      "missing": [
+        "политика ремонта v = min(k_d*d, cap, ...) отсутствует в Lean",
+        "шаг повреждения d -> d' отсутствует в Lean",
+        "aurd_abs = sum(d)/T определено в драйвере, не в Lean"
+      ],
+      "empirical_evidence": "7/7 предсказаний, 16/16 контролей, repeat_byte_identical",
+      "assumptions_not_proved": [],
+      "formula": null,
+      "review_status": "unreviewed",
+      "why_important": "это карта, что добавлять в Lean следующим: модель политики ремонта и шаг повреждения"
+    },
+    {
+      "finding": "FINDING-EXP-2026-4107.md",
+      "outcome": "passed",
+      "claim": "P3_b3_freezes_at_ko2: при n < k замирание состояния",
+      "formalizable": "no",
+      "theorem": null,
+      "missing": [
+        "k-out-of-m логика (n < k => cap_now = 0) отсутствует в Lean",
+        "это свойство Rust-драйвера, не формулы"
+      ],
+      "empirical_evidence": "P3_b3_freezes_at_ko2 = выполнено",
+      "assumptions_not_proved": [],
+      "formula": null,
+      "review_status": "unreviewed"
+    },
+    {
+      "finding": "FINDING-EXP-2026-4107.md",
+      "outcome": "passed",
+      "claim": "repeat_byte_identical: два запуска побайтово идентичны",
+      "formalizable": "no",
+      "theorem": null,
+      "missing": [
+        "это тавтология в Lean: F x = F x — доказывать нечего (checks/lean_tautology.py запрещает)"
+      ],
+      "empirical_evidence": "run1/run2 = True",
+      "assumptions_not_proved": [],
+      "formula": null,
+      "review_status": "unreviewed",
+      "why_tautology": "детерминизм функции — свойство кода, а не утверждение о мире"
+    },
+    {
+      "finding": "FINDING-EXP-2026-4106.md",
+      "outcome": "passed",
+      "claim": "P3_erase221_primary: стирание износа сдвигает выживаемость (медиана 25.8, CI [14.4, 45.2])",
+      "formalizable": "unknown",
+      "theorem": null,
+      "missing": [
+        "требует формализации KM-выживаемости и стирания износа, которых в Lean нет",
+        "P2_erase600_shift НЕ прошёл (p=0.146) — часть эффекта не подтверждена"
+      ],
+      "empirical_evidence": "P3_erase221_primary=да (p=0.0005), P2_erase600_shift=нет, P5_base_replication=да",
+      "assumptions_not_proved": [],
+      "formula": null,
+      "review_status": "unreviewed"
+    }
+  ]
+}

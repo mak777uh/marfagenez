@@ -1153,6 +1153,33 @@ do_units() {
   return $rc
 }
 
+do_empirical() {
+  section "Эмпирика -> Lean (empirical_scan)"
+  # Правило docs/LEAN-FROM-EMPIRICS.md: passed-эксперимент обязан иметь Lean-следствие
+  # в lab/empirical-lean-links.json — либо теорему, либо явный список missing.
+  # Покрыто 01.12: 4108 -> две теоремы (доказываются), 4107 -> три missing
+  # (политика ремонта и k-out-of-m в Lean отсутствуют), 4106 -> unknown.
+  if [ ! -f tools/empirical_scan.py ]; then
+    echo "    SKIP: tools/empirical_scan.py отсутствует"
+    return 0
+  fi
+  if ! python3 tools/empirical_scan.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest empirical_scan"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 tools/empirical_scan.py --gaps >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "    OK: все passed-эксперименты покрыты реестром"
+  else
+    echo "    ПРОБЕЛ: passed-эксперимент без Lean-следствия"
+    grep -E "^    FINDING" "$out" | head -5 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1178,6 +1205,7 @@ case "$WHAT" in
   statementlint) do_statementlint; keep $? statementlint ;;
   auditappend) do_auditappend; keep $? auditappend ;;
   units) do_units; keep $? units ;;
+  empirical) do_empirical; keep $? empirical ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
