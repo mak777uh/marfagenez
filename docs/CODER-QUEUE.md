@@ -170,3 +170,64 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 16
+
+**проблема:** департамент `code` влит (`68116ef4`, миграция v8), но канонический ID `CODE-YYYY-NNNN` **нельзя опубликовать**: `ControlPlane2.TASK_ID_RE` и `common.schema.json#/$defs/new_task_id` не содержат `CODE`. Единственный обход — публиковать код-задачу как `KG-*` с `department=code`, то есть ровно тот identity drift, который аудит назвал C-34/X-05. При этом `docs/audit/2026-12-01-PLAN.md` K-3 помечен «✅ ВЫПОЛНЕНО», а его приёмка — «`CODE-2026-0101` проходит полный цикл с валидным `spec_code`». Приёмка ложная.
+
+**измерение:** база `14749850`; живая проба на временной БД (живой `control.db` не трогался):
+
+```bash
+$ python3 - <<'PY'
+# ControlPlane2 + make_task из lab/tests/test_v2_ops.py; tempfile-БД
+...
+PY
+PUBLISHED  id=KG-2026-0101     dept=code        -> KG-2026-0101
+REJECTED   id=CODE-2026-0011   dept=code        -> BadRequest: task id не по контракту: CODE-2026-0011
+PUBLISHED  id=EXP-2026-0901    dept=knowledge   -> EXP-2026-0901
+
+$ grep -n 'TASK_ID_RE =' lab/service/control.py
+694:    TASK_ID_RE = re.compile(r"^(?:(?:EXP|MATH|KG)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$")
+
+$ python3 - <<'PY'
+import json,re,pathlib
+c=json.loads(pathlib.Path('lab/schemas/v1/common.schema.json').read_text())
+p=c['$defs']['new_task_id']['pattern']
+print(p, bool(re.fullmatch(p,'CODE-2026-0001')))
+PY
+^(EXP|MATH|KG)-[0-9]{4}-[0-9]{4}$ False
+
+$ grep -rn '\$ref.*new_task_id' lab | wc -l
+0
+$ grep -rn 'CODE-' lab/tests | wc -l
+0
+$ sed -n '55,58p' docs/audit/2026-12-01-PLAN.md
+### К-3. T-P0-3 — влить департамент code — ✅ ВЫПОЛНЕНО (main, 68116ef4 + миграция v8)
+**Приёмка:** CODE-2026-0101 проходит полный цикл с валидным spec_code.
+```
+
+Три факта в одном: (1) `CODE` отклоняется на последнем шаге публикации; (2) `KG/code` проходит, поэтому исторический alias — не «редирект», а единственный работающий путь; (3) префикс не связан с департаментом — `EXP/knowledge` тоже проходит. `new_task_id` при этом мёртв: 0 `$ref`, 0 тестов с `CODE-`.
+
+**влияние:** роль `coder` не может опубликовать задачу под своим каноническим ID (D-06, `docs/PROPOSAL-CODER-DEPARTMENT.md` §2.3, `lab/MAIN.md` §12). Код-работа учитывается как knowledge: `lab_metrics`/impact-rate/очередь искажают атрибуцию, а K-3 создаёт ложное «закрыто». Это же объясняет, почему первая задача кодера существует и как `KG-2026-0101`, и как `CODE-2026-0001`. Гейт не может поймать дефект: `lab/tests` не содержит ни одного `CODE-`.
+
+**предложение:** (1) `lab/service/control.py:694` — добавить `CODE` в `TASK_ID_RE`: `^(?:(?:EXP|MATH|KG|CODE)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$`. (2) `lab/schemas/v1/common.schema.json:72–76` — добавить `CODE` в `new_task_id` и обновить описание (EXP/MATH/KG/CODE). (3) `lab/tests/test_v2_ops.py` (или новый `test_task_identity.py`) — четыре случая: `CODE/code` публикуется; `KG/code` отклоняется; `EXP/knowledge` отклоняется; legacy `P*/S*` по-прежнему публикуется. (4) `docs/audit/2026-12-01-PLAN.md` — переоткрыть K-3 residual; `docs/PROPOSAL-CODER-DEPARTMENT.md` — статус «department merged, ID validation residual». (5) P1 отдельно: alias `KG-2026-0101 → CODE-2026-0001` с редиректом и проверка префикс↔департамент; **не** в этом патче, потому что исторические `KG/code` должны остаться читаемыми.
+
+**риск:** низкий: `CODE` — расширение, не сужение; существующие ID не ломаются. `new_task_id` — мёртвое определение, его правка сама по себе ничего не меняет: функциональна именно `TASK_ID_RE`. Нельзя закрывать дыру через `allOf/if` в `task.schema.json`: кастомный `_validate_schema_subset` поддерживает только фиксированный набор ключей и на `allOf/if` падает fail-closed. Alias и строгую связь префикс↔департамент не смешивать с P0: иначе исторические задачи станут «невалидными».
+
+**проверка:** после патча:
+```bash
+$ python3 -m unittest lab.tests.test_v2_ops -v     # новые 4 случая зелёные
+$ python3 - <<'PY'                                 # та же проба, что выше
+...
+PY
+PUBLISHED  CODE-2026-0011  code
+REJECTED   KG-2026-0101    code
+REJECTED   EXP-2026-0901   knowledge
+$ bash run.sh preflight; echo rc=$?                # без новых красных; 15 закрывает старые 3
+```
+Минимальная приёмка: `CODE/code` проходит `publish_task`; `KG/code` и `EXP/knowledge` — нет; `unittest` не меньше 124 OK; K-3 больше не называется «выполненным» без этой пробы.
+
+**зависимость:** не заменяет предложение 15 (оно чинит гейт); 16 чинит идентичность. Удобнее после 15, чтобы приёмка шла на зелёном preflight, но функционально независимо.
+
