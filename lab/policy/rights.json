@@ -278,6 +278,16 @@
           ]
         },
         "record_problems": "нашёл проблему — запиши в docs/PROBLEMS.md в том же цикле"
+      },
+      "experiments": {
+        "self_service": true,
+        "set_up_tasks": true,
+        "run_fully": true,
+        "validation_required": false,
+        "authority": "owner-order-2026-12-01; docs/DECISION-exper-experiment-autonomy.md",
+        "scope": "department=experiments: дизайн, драйвер, сетка, контроли, прогон, фиксация результата",
+        "excludes": "сдачи, меняющие канон/мастер (формулы в мастер, integrations, protected-зоны): валидация и Decision main сохраняются",
+        "report": "журнал прогона + краткий отчёт main по факту (информирование, не запрос разрешения)"
       }
     },
     "lit": {
