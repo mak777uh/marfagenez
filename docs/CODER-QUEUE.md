@@ -170,3 +170,37 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 72
+
+**проблема:** pre-commit хук пропускает коммит, который добавляет новую проверку в `run.sh` без строки в `PROTOCOL.md`. Хук вызывает только `doc_numbers`; `protocol_checks` стоит в preflight, но в pre-commit не вызывается. Красный гейт может быть закоммичен, и preflight узнает об этом позже.
+
+**измерение:**
+
+```bash
+$ rm -rf /tmp/hooktest && cp -r /tmp/wtX /tmp/hooktest && cd /tmp/hooktest
+$ git config core.hooksPath .githooks
+$ python3 - <<'PY'
+# в run.sh добавлен вызов checks/planted_new.py без строки в PROTOCOL
+PY
+$ python3 checks/protocol_checks.py | tail -2
+PROTOCOL и гейт разошлись: 1 проблем
+$ sh .githooks/pre-commit; echo hook rc=$?
+Числа в документах совпадают с деревом.
+hook rc=0
+$ git commit -m test
+[detached HEAD f5e60bf8] test
+ 1 file changed, 1 insertion(+)
+```
+
+**влияние:** новая проверка без строки PROTOCOL попадает в master, и гейт краснеет уже после коммита, а не до.
+
+**предложение:** патч `B-22-precommit-protocol.patch`: добавить в `.githooks/pre-commit` вызов `python3 checks/protocol_checks.py` после `doc_numbers`. Тогда коммит с новой проверкой без строки PROTOCOL краснеет до коммита.
+
+**риск:** `protocol_checks` должен быть зелёным на чистом дереве (сейчас да); иначе хук заблокирует все коммиты. Проверяется на чистом worktree.
+
+**проверка:** подложенный коммит краснеет, чистый проходит: `sh .githooks/pre-commit` → rc=1 на подложенном, rc=0 на чистом.
+
