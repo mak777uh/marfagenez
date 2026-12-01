@@ -3869,3 +3869,43 @@
 {"from": "GAP16-77-0008", "to": "GAP16-76-0006", "type": "supports", "note": "ligation completion is the shared terminal gate with BER nick sealing"}
 {"from": "GAP16-77-0008", "to": "GAP16-70-0008", "type": "supports", "note": "template switching via TPR implicates TLS-like polymerase behavior"}
 {"from": "GAP16-77-0008", "to": "GAP16-56-0002", "type": "supports", "note": "genome-instability output feeds DDR surveillance and cancer etiology"}
+{"from": "GAP16-78-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "scaffold-plus-cargo separation is platform-mediated information routing"}
+{"from": "GAP16-78-0001", "to": "GAP16-78-0005", "type": "supports", "note": "PIP-motif multivalency is how PCNA implements scaffold selectivity"}
+{"from": "GAP16-78-0001", "to": "GAP16-77-0001", "type": "supports", "note": "PCNA toolbelt extends from repair enzymes to histone chaperones"}
+{"from": "GAP16-78-0001", "to": "GAP16-69-0008", "type": "supports", "note": "PCNA loading parallels licensed clamp choreography at origins"}
+{"from": "GAP16-78-0001", "to": "GAP16-56-0002", "type": "supports", "note": "repair-coupled assembly links chromatin restoration to DDR surveillance"}
+{"from": "GAP16-78-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "polymerase sensing its histone cargo is feedback-coded coordination"}
+{"from": "GAP16-78-0002", "to": "GAP16-78-0003", "type": "supports", "note": "FACT is the same chaperone that escorts parental histones across the fork"}
+{"from": "GAP16-78-0002", "to": "GAP16-77-0003", "type": "supports", "note": "Okazaki synthesis rate couples to chromatin assembly status"}
+{"from": "GAP16-78-0002", "to": "GAP16-69-0001", "type": "supports", "note": "fork-embedded sensing parallels origin-proximity licensing logic"}
+{"from": "GAP16-78-0002", "to": "GAP16-56-0002", "type": "supports", "note": "naked-DNA exposure is the stress signal feeding checkpoint axis"}
+{"from": "GAP16-78-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "escort-with-steppingstones is itinerant information transport"}
+{"from": "GAP16-78-0003", "to": "GAP16-78-0004", "type": "supports", "note": "random tetramer distribution is the mechanism behind inheritance dilution"}
+{"from": "GAP16-78-0003", "to": "GAP16-77-0003", "type": "supports", "note": "histone escort parallels polymerase recruitment along the fork"}
+{"from": "GAP16-78-0003", "to": "GAP16-56-0002", "type": "supports", "note": "MCM2-HBD histone handoff sits inside fork-protection complex axis"}
+{"from": "GAP16-78-0003", "to": "GAP16-68-0001", "type": "supports", "note": "topological strain of fork passage is what histones must survive"}
+{"from": "GAP16-78-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "two-tier temporal architecture is staged information restoration"}
+{"from": "GAP16-78-0004", "to": "GAP16-78-0001", "type": "supports", "note": "CAF-1 tetrasome-first assembly is the molecular implementation"}
+{"from": "GAP16-78-0004", "to": "GAP16-72-0003", "type": "supports", "note": "semi-conservative methylation inheritance parallels strand-discrimination logic"}
+{"from": "GAP16-78-0004", "to": "GAP16-76-0004", "type": "supports", "note": "DNMT1 maintenance parallels BER backup of epigenetic marks"}
+{"from": "GAP16-78-0004", "to": "GAP16-56-0002", "type": "supports", "note": "post-replication maturation window is checkpoint-timed"}
+{"from": "GAP16-78-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "avidity-based discrimination is analog-to-digital selection coding"}
+{"from": "GAP16-78-0005", "to": "GAP16-77-0001", "type": "supports", "note": "same PCNA selectivity problem solved for repair enzymes"}
+{"from": "GAP16-78-0005", "to": "GAP16-78-0001", "type": "supports", "note": "PIP1+PIP2 redundancy defines CAF-1 docking architecture"}
+{"from": "GAP16-78-0005", "to": "GAP16-70-0002", "type": "supports", "note": "polymerase choice via interaction motifs parallels TLS polymerase routing"}
+{"from": "GAP16-78-0005", "to": "GAP16-56-0002", "type": "supports", "note": "silencing maintenance underlies heterochromatin DDR compartmentalization"}
+{"from": "GAP16-78-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "pre-loaded modifications make new histones self-describing cargo"}
+{"from": "GAP16-78-0006", "to": "GAP16-78-0003", "type": "supports", "note": "three features formalize the recycle-deposit-modify triad"}
+{"from": "GAP16-78-0006", "to": "GAP16-78-0008", "type": "supports", "note": "stem-loop SLBP regulation is the supply-side half of the same economy"}
+{"from": "GAP16-78-0006", "to": "GAP16-44-0002", "type": "supports", "note": "ncRNA and variant routing are trans-acting information layers"}
+{"from": "GAP16-78-0006", "to": "GAP16-56-0002", "type": "supports", "note": "histone scarcity activates replication-stress responses"}
+{"from": "GAP16-78-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "paralog address-routing is multiplexed information addressing"}
+{"from": "GAP16-78-0007", "to": "GAP16-78-0006", "type": "supports", "note": "ASF1B/H3.3 axis is the variant arm of new-histone information flow"}
+{"from": "GAP16-78-0007", "to": "GAP16-44-0002", "type": "supports", "note": "developmental-stage expression pattern is temporal addressing of chromatin info"}
+{"from": "GAP16-78-0007", "to": "GAP16-56-0002", "type": "supports", "note": "ASF1A repair/senescence role ties chaperone routing to DDR"}
+{"from": "GAP16-78-0007", "to": "GAP16-70-0005", "type": "supports", "note": "compensatory paralog function mirrors backup polymerase pathways"}
+{"from": "GAP16-78-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "supply-chain gating is upstream information control of chromatin state"}
+{"from": "GAP16-78-0008", "to": "GAP16-78-0006", "type": "supports", "note": "SLBP/NPAT regulation is the transcriptional input to new-histone pool"}
+{"from": "GAP16-78-0008", "to": "GAP16-78-0007", "type": "supports", "note": "importin/chaperone trafficking parallels ASF1 paralog routing"}
+{"from": "GAP16-78-0008", "to": "GAP16-76-0001", "type": "supports", "note": "CMA/proteasome disposal parallels repair-pathway degradation logic"}
+{"from": "GAP16-78-0008", "to": "GAP16-56-0002", "type": "supports", "note": "histone scarcity and spacing defects feed genome-instability surveillance"}
