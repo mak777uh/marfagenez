@@ -3109,3 +3109,43 @@
 {"from": "GAP16-58-0008", "to": "GAP16-38-0001", "type": "supports", "note": "GCN2 nutrient sensing has disease-relevant activation variants"}
 {"from": "GAP16-58-0008", "to": "GAP16-58-0005", "type": "supports", "note": "uncharged tRNA/ribosome stalling connect elongation to ISR"}
 {"from": "GAP16-58-0008", "to": "GAP16-46-0001", "type": "supports", "note": "stress-kinase timing intersects temporal adaptation programs"}
+{"from": "GAP16-59-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "HIF heterodimer assembly on extended DNA is a structural information code"}
+{"from": "GAP16-59-0001", "to": "GAP16-59-0002", "type": "supports", "note": "HIF heterodimers are the stabilized output of PHD/VHL oxygen decoding"}
+{"from": "GAP16-59-0001", "to": "GAP16-59-0004", "type": "supports", "note": "HIF-3alpha isoforms diversify the same heterodimer logic"}
+{"from": "GAP16-59-0001", "to": "GAP16-59-0005", "type": "supports", "note": "HIF/HRE complexes are augmented by condensate/epigenetic context"}
+{"from": "GAP16-59-0001", "to": "GAP16-44-0001", "type": "supports", "note": "transcription factor assembly parallels epitranscriptomic information layers"}
+{"from": "GAP16-59-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "PHD/FIH hydroxylation converts oxygen into degradation signal"}
+{"from": "GAP16-59-0002", "to": "GAP16-59-0003", "type": "supports", "note": "VHL recognizes hydroxylated HIF as E3 substrate"}
+{"from": "GAP16-59-0002", "to": "GAP16-59-0008", "type": "supports", "note": "EGLN1/PHD2 and EPAS1/HIF-2a are the altitude axis"}
+{"from": "GAP16-59-0002", "to": "GAP16-59-0007", "type": "supports", "note": "plant PCO/N-degron is a convergent oxygen-to-proteolysis sensor"}
+{"from": "GAP16-59-0002", "to": "GAP16-50-0001", "type": "supports", "note": "PHD activity is Fe/O2/redox coupled"}
+{"from": "GAP16-59-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "VHL expands substrate routing beyond HIF"}
+{"from": "GAP16-59-0003", "to": "GAP16-59-0002", "type": "supports", "note": "canonical VHL-HIF axis depends on PHD hydroxylation"}
+{"from": "GAP16-59-0003", "to": "GAP16-59-0004", "type": "supports", "note": "HIF-3alpha isoforms modulate VHL/HIF output"}
+{"from": "GAP16-59-0003", "to": "GAP16-51-0006", "type": "supports", "note": "ubiquitin/proteostasis networks intersect autophagy quality control"}
+{"from": "GAP16-59-0003", "to": "GAP16-49-0001", "type": "supports", "note": "VHL loss mimics proteostatic stress in ccRCC"}
+{"from": "GAP16-59-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "HIF3A splicing creates activator/antagonist isoform code"}
+{"from": "GAP16-59-0004", "to": "GAP16-59-0001", "type": "supports", "note": "HIF-3alpha isoforms alter heterodimer outputs"}
+{"from": "GAP16-59-0004", "to": "GAP16-59-0005", "type": "supports", "note": "HIF-3alpha targets include autophagy/ER stress genes"}
+{"from": "GAP16-59-0004", "to": "GAP16-50-0001", "type": "supports", "note": "HIF-3alpha integrates developmental and redox cues"}
+{"from": "GAP16-59-0004", "to": "GAP16-54-0001", "type": "supports", "note": "hypoxia adaptation intersects repair/regeneration programs"}
+{"from": "GAP16-59-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "hypoxia condenses transcriptional/epigenetic machinery"}
+{"from": "GAP16-59-0005", "to": "GAP16-59-0001", "type": "supports", "note": "condensates augment HIF/HRE regulatory context"}
+{"from": "GAP16-59-0005", "to": "GAP16-44-0001", "type": "supports", "note": "oxygen-sensitive demethylases/dioxygenases are epigenetic sensors"}
+{"from": "GAP16-59-0005", "to": "GAP16-51-0006", "type": "supports", "note": "phase separation parallels selective autophagy condensate logic"}
+{"from": "GAP16-59-0005", "to": "GAP16-56-0007", "type": "supports", "note": "hypoxia-driven genome architecture affects cell-fate decisions"}
+{"from": "GAP16-59-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "MPK9 phosphorylation tunes ERF-VII hypoxia output"}
+{"from": "GAP16-59-0006", "to": "GAP16-59-0007", "type": "supports", "note": "ERF-VII stability is controlled by PCO/N-degron and MAPK input"}
+{"from": "GAP16-59-0006", "to": "GAP16-38-0001", "type": "supports", "note": "hypoxia signaling intersects nutrient/energy sensing"}
+{"from": "GAP16-59-0006", "to": "GAP16-54-0001", "type": "supports", "note": "submergence tolerance is a repair-like stress program"}
+{"from": "GAP16-59-0006", "to": "GAP16-50-0001", "type": "supports", "note": "oxygen/redox state modulates MAPK-ERF signaling"}
+{"from": "GAP16-59-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "PCO Fe/O2 coupling routes ERF-VII to degradation"}
+{"from": "GAP16-59-0007", "to": "GAP16-59-0002", "type": "supports", "note": "convergent with PHD/VHL oxygen-dependent degradation"}
+{"from": "GAP16-59-0007", "to": "GAP16-59-0006", "type": "supports", "note": "ERF-VII factors are the plant hypoxia transcription code"}
+{"from": "GAP16-59-0007", "to": "GAP16-36-0001", "type": "supports", "note": "iron availability links metabolism to oxygen signaling"}
+{"from": "GAP16-59-0007", "to": "GAP16-51-0006", "type": "supports", "note": "N-degron proteasomal routing parallels ubiquitin QC"}
+{"from": "GAP16-59-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "Sherpa variants damp EPAS1/EGLN1 transcription under chronic hypoxia"}
+{"from": "GAP16-59-0008", "to": "GAP16-59-0002", "type": "supports", "note": "EGLN1/PHD2 and EPAS1/HIF-2a are the adaptive axis"}
+{"from": "GAP16-59-0008", "to": "GAP16-59-0003", "type": "supports", "note": "HIF-2a/EPO output is tuned by VHL-pathway genetics"}
+{"from": "GAP16-59-0008", "to": "GAP16-38-0001", "type": "supports", "note": "chronic hypoxia adaptation is a metabolic set-point problem"}
+{"from": "GAP16-59-0008", "to": "GAP16-46-0001", "type": "supports", "note": "altitude adaptation is a temporal/conditional program"}
