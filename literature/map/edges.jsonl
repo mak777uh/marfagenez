@@ -3629,3 +3629,43 @@
 {"from": "GAP16-71-0008", "to": "GAP16-44-0006", "type": "supports", "note": "compartment-specific translation echoes RBP-guided RNA sorting logic"}
 {"from": "GAP16-71-0008", "to": "GAP16-71-0006", "type": "supports", "note": "FANCA is the most mutated FA gene; hub dysfunction explains severity spectrum"}
 {"from": "GAP16-71-0008", "to": "GAP16-71-0007", "type": "supports", "note": "translation-layer dysregulation complements the mRNA-stability layer on FANCD2"}
+{"from": "GAP16-72-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "strand discrimination is the core information problem of genome maintenance"}
+{"from": "GAP16-72-0001", "to": "GAP16-69-0007", "type": "supports", "note": "replication-coupled nicks and methylation states are fork-written information read post-replicatively"}
+{"from": "GAP16-72-0001", "to": "GAP16-72-0006", "type": "supports", "note": "dam hemimethylation review supplies the molecular detail of the E. coli discrimination signal"}
+{"from": "GAP16-72-0001", "to": "GAP16-72-0004", "type": "supports", "note": "the nick signal feeds the MutL endonuclease excision machinery"}
+{"from": "GAP16-72-0001", "to": "GAP16-45-0003", "type": "supports", "note": "loss of discrimination fidelity underlies the mutator phenotypes that feed selection"}
+{"from": "GAP16-72-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "excision termination is an encoded stop-signal in the repair program"}
+{"from": "GAP16-72-0002", "to": "GAP16-72-0001", "type": "supports", "note": "5-prime-directed excision consumes the nick/gap strand signal"}
+{"from": "GAP16-72-0002", "to": "GAP16-72-0004", "type": "supports", "note": "RPA-termination finding is the mechanistic core of redundant excision review"}
+{"from": "GAP16-72-0002", "to": "GAP16-22-0004", "type": "supports", "note": "processive-nuclease attenuation parallels polymerase fidelity control logic"}
+{"from": "GAP16-72-0002", "to": "GAP16-70-0004", "type": "supports", "note": "error suppression at the excision step mirrors TLS error-proneness being pathway-gated"}
+{"from": "GAP16-72-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "repair proteins double as checkpoint sensors — damage information routed to cell fate"}
+{"from": "GAP16-72-0003", "to": "GAP16-56-0002", "type": "supports", "note": "ATR-Chk1 recruitment by MutS/MutL is DDR signal transduction at lesions"}
+{"from": "GAP16-72-0003", "to": "GAP16-70-0003", "type": "supports", "note": "O6-meG:T bypass outcome is lesion-chemistry-specific TLS reading"}
+{"from": "GAP16-72-0003", "to": "GAP16-72-0008", "type": "supports", "note": "futile-repair cytotoxicity model is the TMZ-sensitivity axis in GBM"}
+{"from": "GAP16-72-0003", "to": "GAP16-72-0007", "type": "supports", "note": "MutLalpha-MPG axis is the alternative cytotoxicity route beyond futile repair"}
+{"from": "GAP16-72-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "conserved recognition core with redundant excision backends is a robustness architecture"}
+{"from": "GAP16-72-0004", "to": "GAP16-72-0001", "type": "supports", "note": "MutH-dam versus MutL-endonuclease nicking are the two strand-discrimination implementations"}
+{"from": "GAP16-72-0004", "to": "GAP16-69-0007", "type": "supports", "note": "PCNA/beta-clamp loading at replication nicks couples excision targeting to fork information"}
+{"from": "GAP16-72-0004", "to": "GAP16-22-0003", "type": "supports", "note": "error-free versus mutagenic outcome parallels B. subtilis stress repair routing"}
+{"from": "GAP16-72-0004", "to": "GAP16-70-0008", "type": "supports", "note": "PCNA clamp is the shared information scaffold for both MMR targeting and TLS routing"}
+{"from": "GAP16-72-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "non-canonical MMR-BER convergence expands the repair information network"}
+{"from": "GAP16-72-0005", "to": "GAP16-72-0004", "type": "supports", "note": "MutLbeta-MBD4 axis is a noncanonical branch of the redundant excision landscape"}
+{"from": "GAP16-72-0005", "to": "DIP49-0006", "type": "supports", "note": "MBD4 joins OGG1-family glycosylases as lesion-specific BER readers"}
+{"from": "GAP16-72-0005", "to": "GAP16-72-0001", "type": "supports", "note": "T:G mismatch recognition by MutSalpha reuses canonical sensor logic"}
+{"from": "GAP16-72-0005", "to": "GAP16-45-0003", "type": "supports", "note": "CpG>TpG suppression is genome-stability information relevant to selection"}
+{"from": "GAP16-72-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "transient methylation asymmetry is a written-then-read informational state"}
+{"from": "GAP16-72-0006", "to": "GAP16-72-0001", "type": "supports", "note": "hemimethylation is the molecular substrate of methyl-directed MMR"}
+{"from": "GAP16-72-0006", "to": "GAP16-69-0007", "type": "supports", "note": "oriC/SeqA gating couples hemimethylation to replication-initiation information"}
+{"from": "GAP16-72-0006", "to": "GAP16-33-0003", "type": "supports", "note": "epigenetic information systems share the written-state-read-by-machinery logic"}
+{"from": "GAP16-72-0006", "to": "GAP16-44-0002", "type": "supports", "note": "methylation-state sensing parallels m6A writer-eraser-reader information networks"}
+{"from": "GAP16-72-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "cross-pathway enzyme activation shows repair pathways share regulatory information"}
+{"from": "GAP16-72-0007", "to": "GAP16-72-0003", "type": "supports", "note": "MutLalpha-MPG is the non-futile-repair cytotoxicity branch for alkylation"}
+{"from": "GAP16-72-0007", "to": "GAP16-72-0005", "type": "supports", "note": "both findings establish MMR as a BER/glycosylase cofactor"}
+{"from": "GAP16-72-0007", "to": "DIP59-0004", "type": "supports", "note": "abasic-site generation extends the BER-capacity model of damage response"}
+{"from": "GAP16-72-0007", "to": "GAP16-70-0003", "type": "supports", "note": "SN2-versus-SN1 lesion chemistry selects different cytotoxicity mechanisms"}
+{"from": "GAP16-72-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "repair status flips from tumor suppressor to resistance writer depending on lesion context"}
+{"from": "GAP16-72-0008", "to": "GAP16-72-0003", "type": "supports", "note": "futile-repair ATR axis is the molecular basis of TMZ cytotoxicity"}
+{"from": "GAP16-72-0008", "to": "GAP16-70-0007", "type": "supports", "note": "TMZ-signature hypermutation is a mutational-signature readout of MMR loss"}
+{"from": "GAP16-72-0008", "to": "GAP16-45-0003", "type": "supports", "note": "hypermutation fuels clonal selection and immune-visible neoantigens"}
+{"from": "GAP16-72-0008", "to": "GAP16-70-0003", "type": "supports", "note": "TLS-mediated lesion tolerance is lesion-chemistry-specific bypass"}
