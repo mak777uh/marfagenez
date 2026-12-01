@@ -7,15 +7,3 @@ index cdb73018..25bb6198 100755
  
  python3 checks/doc_numbers.py --check || exit 1
 +python3 checks/protocol_checks.py || exit 1
-diff --git a/run.sh b/run.sh
-index 81e0c270..233142ac 100755
---- a/run.sh
-+++ b/run.sh
-@@ -636,7 +636,6 @@ preflight_check map_coverage python3 tools/map.py coverage --check
-   preflight_check guard_self_test python3 checks/guard_self_test.py
-   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
-   preflight_check ci_workflow python3 checks/ci_workflow.py
--  preflight_check planted_new python3 checks/planted_new.py
-   if [ -n "$PREFLIGHT_FAILED" ]; then
-     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
-     return 1
