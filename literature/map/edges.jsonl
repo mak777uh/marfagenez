@@ -3669,3 +3669,43 @@
 {"from": "GAP16-72-0008", "to": "GAP16-70-0007", "type": "supports", "note": "TMZ-signature hypermutation is a mutational-signature readout of MMR loss"}
 {"from": "GAP16-72-0008", "to": "GAP16-45-0003", "type": "supports", "note": "hypermutation fuels clonal selection and immune-visible neoantigens"}
 {"from": "GAP16-72-0008", "to": "GAP16-70-0003", "type": "supports", "note": "TLS-mediated lesion tolerance is lesion-chemistry-specific bypass"}
+{"from": "GAP16-73-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ruler-encoded incision geometry is layered information processing of lesions"}
+{"from": "GAP16-73-0001", "to": "GAP16-73-0005", "type": "supports", "note": "XPG-TFIIH interfaces are the molecular basis of PInC coordination"}
+{"from": "GAP16-73-0001", "to": "GAP16-73-0003", "type": "supports", "note": "TFIIH ruler function requires the derepressed helicase state"}
+{"from": "GAP16-73-0001", "to": "GAP16-56-0002", "type": "supports", "note": "XP/CS disease mutations cluster mechanistically in the DDR machine"}
+{"from": "GAP16-73-0001", "to": "GAP16-70-0003", "type": "supports", "note": "lesion-structure diversity is read by the same verification logic as TLS choice"}
+{"from": "GAP16-73-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "two-sensor coverage code matches damage chemistry to detector"}
+{"from": "GAP16-73-0002", "to": "GAP16-73-0006", "type": "supports", "note": "DDB2 SUMO-ubiquitin relay times the UV-DDB handoff to XPC"}
+{"from": "GAP16-73-0002", "to": "GAP16-73-0001", "type": "supports", "note": "XPC-RAD23B detection feeds the PInC assembly"}
+{"from": "GAP16-73-0002", "to": "GAP16-70-0007", "type": "supports", "note": "CPD-versus-6-4PP differential repair parallels photoproduct-class codes"}
+{"from": "GAP16-73-0002", "to": "GAP16-22-0003", "type": "supports", "note": "GG-NER versus TC-NER routing mirrors error-free/error-prone pathway choice"}
+{"from": "GAP16-73-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "stepwise derepression is ordered information release gating helicase activity"}
+{"from": "GAP16-73-0003", "to": "GAP16-73-0001", "type": "supports", "note": "derepressed TFIIH is the ruler inside PInC"}
+{"from": "GAP16-73-0003", "to": "GAP16-73-0002", "type": "supports", "note": "XPCc recruits holo-TFIIH after lesion verification begins"}
+{"from": "GAP16-73-0003", "to": "GAP16-69-0007", "type": "supports", "note": "ATP-gated CAK release parallels separable licensing steps in replication"}
+{"from": "GAP16-73-0003", "to": "GAP16-56-0002", "type": "supports", "note": "TFIIH kinase module links repair to cell-cycle/transcription signaling"}
+{"from": "GAP16-73-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "topology resetting makes physical substrate state part of repair licensing"}
+{"from": "GAP16-73-0004", "to": "GAP16-68-0003", "type": "supports", "note": "supercoiling buffer failure at stalled RNAPII connects to apical plectoneme organization"}
+{"from": "GAP16-73-0004", "to": "GAP16-73-0008", "type": "supports", "note": "CSB scaffold remodeling is the enzymatic core of TC-NER licensing"}
+{"from": "GAP16-73-0004", "to": "GAP16-70-0008", "type": "supports", "note": "CRL4-CSA ubiquitylation parallels PCNA-K164 modification routing"}
+{"from": "GAP16-73-0004", "to": "GAP16-44-0002", "type": "supports", "note": "writer-eraser-reader logic extended to ubiquitin clearance codes"}
+{"from": "GAP16-73-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "modular interfaces encode reaction-coordinate position in repair"}
+{"from": "GAP16-73-0005", "to": "GAP16-73-0001", "type": "supports", "note": "XPG-XPD interface is the coordination node inside PInC"}
+{"from": "GAP16-73-0005", "to": "GAP16-73-0003", "type": "supports", "note": "catalytic competence requires the derepressed TFIIH state"}
+{"from": "GAP16-73-0005", "to": "GAP16-22-0007", "type": "supports", "note": "pathway-choice logic: recruitment versus catalysis are separable gates"}
+{"from": "GAP16-73-0005", "to": "GAP16-56-0002", "type": "supports", "note": "NER completion defects are DDR signaling failures"}
+{"from": "GAP16-73-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "SUMO-to-ubiquitin relay is a timed information handoff between repair factors"}
+{"from": "GAP16-73-0006", "to": "GAP16-73-0002", "type": "supports", "note": "DDB2 PTM timing controls the UV-DDB to XPC handover"}
+{"from": "GAP16-73-0006", "to": "GAP16-44-0002", "type": "supports", "note": "sequential PTMs mirror writer-eraser-reader modification networks"}
+{"from": "GAP16-73-0006", "to": "GAP16-70-0008", "type": "supports", "note": "ubiquitin-code routing parallels PCNA modification logic"}
+{"from": "GAP16-73-0006", "to": "GAP16-69-0002", "type": "supports", "note": "timed handover resembles once-per-cycle licensing gates"}
+{"from": "GAP16-73-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "processivity licensing converts search into directed incision on chromatin"}
+{"from": "GAP16-73-0007", "to": "GAP16-73-0001", "type": "supports", "note": "XPA rigging in PInC is the structural basis of processive licensing"}
+{"from": "GAP16-73-0007", "to": "GAP16-73-0005", "type": "supports", "note": "XPA-dependent complex maturation precedes XPG incision competence"}
+{"from": "GAP16-73-0007", "to": "GAP16-68-0002", "type": "supports", "note": "chromatin accessibility of lesions links to architecture-decoded repair geometry"}
+{"from": "GAP16-73-0007", "to": "GAP16-56-0002", "type": "supports", "note": "XP-A severity is a DDR-fate extreme of repair failure"}
+{"from": "GAP16-73-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "scaffold plus gated remodeler is a layered repair-machine architecture"}
+{"from": "GAP16-73-0008", "to": "GAP16-73-0004", "type": "supports", "note": "Rad26/CSB remodeling implements the TC-NER topology-resetting step"}
+{"from": "GAP16-73-0008", "to": "GAP16-69-0008", "type": "supports", "note": "N-terminal autoinhibition latch parallels MCM3 safety-latch gating"}
+{"from": "GAP16-73-0008", "to": "GAP16-68-0003", "type": "supports", "note": "nucleosome engagement at SHL +/-6 ties repair remodeling to chromatin architecture"}
+{"from": "GAP16-73-0008", "to": "GAP16-56-0002", "type": "supports", "note": "CSB loss is a Cockayne DDR phenotype extreme"}
