@@ -1,0 +1,40 @@
+{"from": "GAP16-85-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "sequence-independent centromere specification is pure epigenetic information"}
+{"from": "GAP16-85-0001", "to": "GAP16-85-0007", "type": "supports", "note": "propagation timing is the maintenance half of epigenetic specification"}
+{"from": "GAP16-85-0001", "to": "GAP16-79-0001", "type": "supports", "note": "R-loop axis intersects centromeric transcription byproducts"}
+{"from": "GAP16-85-0001", "to": "GAP16-78-0001", "type": "supports", "note": "centromeric chromatin states extend the chromatin-information axis"}
+{"from": "GAP16-85-0001", "to": "GAP16-44-0001", "type": "supports", "note": "cenRNA transcription extends the ncRNA information axis"}
+{"from": "GAP16-85-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "one chaperone writes a whole kinetochore — concentrated write machinery"}
+{"from": "GAP16-85-0002", "to": "GAP16-85-0004", "type": "supports", "note": "Mis18→HJURP recruitment is upstream of CENP-C→M18BP1 targeting"}
+{"from": "GAP16-85-0002", "to": "GAP16-85-0003", "type": "supports", "note": "HJURP is the chaperone that cenRNA targets"}
+{"from": "GAP16-85-0002", "to": "GAP16-85-0005", "type": "supports", "note": "de novo kinetochore proves CCAN can self-assemble from CENP-A"}
+{"from": "GAP16-85-0002", "to": "GAP16-56-0001", "type": "supports", "note": "functional kinetochore implies checkpoint-competent attachments"}
+{"from": "GAP16-85-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "RNA-based addressing is a distinct information channel for histone deposition"}
+{"from": "GAP16-85-0003", "to": "GAP16-85-0002", "type": "supports", "note": "cenRNA delivers cargo to the same HJURP/CENP-A complex"}
+{"from": "GAP16-85-0003", "to": "GAP16-85-0006", "type": "supports", "note": "transcriptional stalling at centromeres parallels fission-yeast mechanism"}
+{"from": "GAP16-85-0003", "to": "GAP16-79-0001", "type": "supports", "note": "centromeric transcription generates the R-loop substrate"}
+{"from": "GAP16-85-0003", "to": "GAP16-44-0001", "type": "supports", "note": "lncRNA targeting role extends non-coding RNA axis"}
+{"from": "GAP16-85-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "CENP-C→M18BP1→HJURP is a three-stage recruitment program"}
+{"from": "GAP16-85-0004", "to": "GAP16-85-0005", "type": "supports", "note": "CCAN structural core and recruitment roles meet at CENP-C"}
+{"from": "GAP16-85-0004", "to": "GAP16-85-0007", "type": "supports", "note": "mitotic-exit coupling matches the G1 loading window"}
+{"from": "GAP16-85-0004", "to": "GAP16-85-0008", "type": "supports", "note": "CENP-A assembly output is what BRCA1 protects"}
+{"from": "GAP16-85-0004", "to": "GAP16-69-0001", "type": "supports", "note": "cell-cycle-gated loading parallels origin-firing licensing windows"}
+{"from": "GAP16-85-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "two separable kinetochore programs are layered information architecture"}
+{"from": "GAP16-85-0005", "to": "GAP16-85-0002", "type": "supports", "note": "HJURP-derived kinetochores confirm the mark-writing arm"}
+{"from": "GAP16-85-0005", "to": "GAP16-85-0001", "type": "supports", "note": "CENP-A-positive vs -negative kinetochores test epigenetic sufficiency"}
+{"from": "GAP16-85-0005", "to": "GAP16-85-0004", "type": "supports", "note": "CENP-C dual N/C-terminal roles mirror the recruitment cascade"}
+{"from": "GAP16-85-0005", "to": "GAP16-56-0001", "type": "supports", "note": "Ndc80/CPC recruitment implies attachment and checkpoint machinery"}
+{"from": "GAP16-85-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "sequence-encoded competence via stalled RNAPII is layered encoding"}
+{"from": "GAP16-85-0006", "to": "GAP16-85-0003", "type": "supports", "note": "human cenRNA and yeast stalling are the same transcriptional strategy"}
+{"from": "GAP16-85-0006", "to": "GAP16-85-0001", "type": "supports", "note": "sequence features refine the epigenetic-specification model"}
+{"from": "GAP16-85-0006", "to": "GAP16-44-0001", "type": "supports", "note": "promoter/TSS architecture extends transcriptional-information axis"}
+{"from": "GAP16-85-0006", "to": "GAP16-82-0001", "type": "supports", "note": "stalled polymerase as roadblock parallels fork-protection logic"}
+{"from": "GAP16-85-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "mitosis-gated copying is temporal information encoding"}
+{"from": "GAP16-85-0007", "to": "GAP16-85-0001", "type": "supports", "note": "SNAP pulse-chase measures the epigenetic mark directly"}
+{"from": "GAP16-85-0007", "to": "GAP16-85-0004", "type": "supports", "note": "G1 loading window is when M18BP1/HJURP act"}
+{"from": "GAP16-85-0007", "to": "GAP16-69-0001", "type": "supports", "note": "replication-independent loading parallels licensing decoupling"}
+{"from": "GAP16-85-0007", "to": "GAP16-78-0001", "type": "supports", "note": "chromatin-state copying extends the chromatin-information axis"}
+{"from": "GAP16-85-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "R-loop surveillance preserves information fidelity of the mark"}
+{"from": "GAP16-85-0008", "to": "GAP16-85-0003", "type": "supports", "note": "cenRNA upregulation in BRCA1 loss links the two centromere-RNA findings"}
+{"from": "GAP16-85-0008", "to": "GAP16-85-0001", "type": "supports", "note": "CENP-A occupancy loss shows the epigenetic mark is fragile"}
+{"from": "GAP16-85-0008", "to": "GAP16-79-0001", "type": "supports", "note": "centromeric R-loops are the R-loop axis made concrete"}
+{"from": "GAP16-85-0008", "to": "GAP16-45-0001", "type": "supports", "note": "BRCA1 tumor-suppressor role extends genome-instability axis"}
