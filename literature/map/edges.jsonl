@@ -3389,3 +3389,43 @@
 {"from": "GAP16-65-0008", "to": "GAP16-39-0004", "type": "supports", "note": "eat-me/clearance signals contrast with PANoptotic DAMP release"}
 {"from": "GAP16-65-0008", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA crisis export parallels PANoptotic danger signaling"}
 {"from": "GAP16-65-0008", "to": "GAP16-65-0004", "type": "supports", "note": "necroptosis is one executable arm of PANoptosis"}
+{"from": "GAP16-66-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "phase-separated AXIN integrates mechanical and ligand inputs into a Wnt fate decision"}
+{"from": "GAP16-66-0001", "to": "GAP16-57-0002", "type": "supports", "note": "LRP5/6 co-receptor logic is reused for canonical Wnt signalosome formation"}
+{"from": "GAP16-66-0001", "to": "GAP16-57-0007", "type": "supports", "note": "Dvl/AXIN oligomerization and DIX-mediated polymerization parallel PCP puncta stabilization"}
+{"from": "GAP16-66-0001", "to": "GAP16-66-0002", "type": "supports", "note": "AXIN phase separation is the physical basis of signalosome versus destruction-complex routing"}
+{"from": "GAP16-66-0001", "to": "GAP16-40-0007", "type": "supports", "note": "mechanical cues are treated as instructive inputs comparable to morphogens"}
+{"from": "GAP16-66-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Wnt signalosome assembly is a multi-module information computation"}
+{"from": "GAP16-66-0002", "to": "GAP16-66-0001", "type": "supports", "note": "AXIN condensates determine whether the same circuit makes signalosome or destruction complex"}
+{"from": "GAP16-66-0002", "to": "GAP16-57-0002", "type": "supports", "note": "Arrow-LRP5/6 receptor logic extends to canonical Wnt/PCP receptor organization"}
+{"from": "GAP16-66-0002", "to": "GAP16-57-0007", "type": "supports", "note": "Dvl oligomerization is a shared Wnt receptor-clustering mechanism"}
+{"from": "GAP16-66-0002", "to": "GAP16-41-0002", "type": "supports", "note": "endocytic trafficking shapes receptor signaling just as it shapes BMP gradients"}
+{"from": "GAP16-66-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "MIB1 writes BMP gain by controlling receptor abundance"}
+{"from": "GAP16-66-0003", "to": "GAP16-41-0002", "type": "supports", "note": "BMP morphogen signaling uses receptor-level trafficking and interpretation"}
+{"from": "GAP16-66-0003", "to": "GAP16-52-0001", "type": "supports", "note": "SMAD nuclear translocation passes through the NPC information gateway"}
+{"from": "GAP16-66-0003", "to": "GAP16-66-0004", "type": "supports", "note": "BMP receptor-SMAD output is reused in valvular calcification signaling"}
+{"from": "GAP16-66-0003", "to": "GAP16-51-0001", "type": "supports", "note": "ubiquitin/E3 control of receptor abundance parallels selective-degradation condensate logic"}
+{"from": "GAP16-66-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "BMP2-SMAD/MAPK converts oxidative stress into osteogenic information"}
+{"from": "GAP16-66-0004", "to": "GAP16-66-0003", "type": "supports", "note": "MIB1/BMPR2 abundance is an upstream gain control for BMP-SMAD output"}
+{"from": "GAP16-66-0004", "to": "GAP16-41-0002", "type": "supports", "note": "BMP signaling in development and disease shares receptor-trafficking logic"}
+{"from": "GAP16-66-0004", "to": "GAP16-50-0006", "type": "supports", "note": "redox/NRF2-type control intersects ROS-driven calcific signaling"}
+{"from": "GAP16-66-0004", "to": "GAP16-40-0007", "type": "supports", "note": "valvular mechanical stress and ROS are coupled instructive inputs"}
+{"from": "GAP16-66-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "HNF1A-Hedgehog-GLI3 is a lineage-fate information loop"}
+{"from": "GAP16-66-0005", "to": "GAP16-41-0005", "type": "supports", "note": "Hedgehog gradient robustness is upstream of Gli processing and fate choice"}
+{"from": "GAP16-66-0005", "to": "GAP16-52-0001", "type": "supports", "note": "GLI3/HNF1A nuclear effects depend on selective nucleocytoplasmic transport"}
+{"from": "GAP16-66-0005", "to": "GAP16-66-0006", "type": "supports", "note": "ciliary Hedgehog/Gli3 processing is shared between gut fate and disc homeostasis"}
+{"from": "GAP16-66-0005", "to": "GAP16-42-0005", "type": "supports", "note": "regional identity is written by combinatorial positional codes like Hox"}
+{"from": "GAP16-66-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "EVC couples ciliary Hedgehog state to disc ECM information"}
+{"from": "GAP16-66-0006", "to": "GAP16-66-0005", "type": "supports", "note": "GLI3 processing logic is conserved across posterior foregut and disc contexts"}
+{"from": "GAP16-66-0006", "to": "GAP16-41-0005", "type": "supports", "note": "Hedgehog pathway activity patterns tissue-scale patterning and maintenance"}
+{"from": "GAP16-66-0006", "to": "GAP16-40-0006", "type": "supports", "note": "primary cilia are sensory/mechanochemical signaling organelles like TRP-gated channels"}
+{"from": "GAP16-66-0006", "to": "GAP16-62-0001", "type": "supports", "note": "organelle/cellular heterogeneity is encoded in spatial signaling states"}
+{"from": "GAP16-66-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "GRB2 conformational-condensate code sets RTK signaling thresholds"}
+{"from": "GAP16-66-0007", "to": "GAP16-38-0006", "type": "supports", "note": "PI3K-AKT-mTOR and RAS-MAPK outputs are shared metabolic signaling arms"}
+{"from": "GAP16-66-0007", "to": "GAP17-07-0001", "type": "supports", "note": "surface condensates organize membrane traffic and signaling geometry"}
+{"from": "GAP16-66-0007", "to": "GAP16-37-0004", "type": "supports", "note": "condensate material state is translated into signaling fate like stress-granule logic"}
+{"from": "GAP16-66-0007", "to": "GAP16-66-0008", "type": "supports", "note": "GRB2 is the adaptor layer upstream of the RAS ecosystem"}
+{"from": "GAP16-66-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "oncogenic RAS is an adaptive ecosystem of allele, membrane and feedback information"}
+{"from": "GAP16-66-0008", "to": "GAP16-66-0007", "type": "supports", "note": "GRB2/SOS recruitment is a key RTK input into RAS nucleotide control"}
+{"from": "GAP16-66-0008", "to": "GAP16-38-0006", "type": "supports", "note": "insulin/IGF and growth-factor signaling converge on PI3K-AKT-mTOR/RAS"}
+{"from": "GAP16-66-0008", "to": "GAP16-59-0006", "type": "supports", "note": "MAPK phosphorylation codes are reused across stress and oncogenic contexts"}
+{"from": "GAP16-66-0008", "to": "GAP16-62-0001", "type": "supports", "note": "membrane nanocluster heterogeneity parallels organelle-state information coding"}
