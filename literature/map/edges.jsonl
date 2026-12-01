@@ -2989,3 +2989,43 @@
 {"from": "GAP16-55-0008", "to": "GAP16-55-0006", "type": "supports", "note": "ER stress remodeling is one perturbation propagating through glycan network"}
 {"from": "GAP16-55-0008", "to": "GAP16-55-0007", "type": "supports", "note": "PMM2-CDG exemplifies CDG perturbation across glycosylation pathways"}
 {"from": "GAP16-55-0008", "to": "GAP16-40-0001", "type": "supports", "note": "metabolic/ mechanical context modulates glycosylation network outputs"}
+{"from": "GAP16-56-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "radiation DDR integrates damage, cell-cycle stage and fate decisions"}
+{"from": "GAP16-56-0001", "to": "GAP16-56-0002", "type": "supports", "note": "ATM/ATR/CHK/p53 execution layer descends from early DDR genetics"}
+{"from": "GAP16-56-0001", "to": "GAP16-56-0003", "type": "supports", "note": "G2/M checkpoint arrest connects DNA damage to SAC/segregation gating"}
+{"from": "GAP16-56-0001", "to": "GAP16-54-0002", "type": "supports", "note": "senescence/apoptosis outputs parallel nuclear damage integrator logic"}
+{"from": "GAP16-56-0001", "to": "GAP16-50-0001", "type": "supports", "note": "ROS from radiation feeds redox stress information alongside DDR"}
+{"from": "GAP16-56-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "DDR is a constitutive signal-transduction layer for damage information"}
+{"from": "GAP16-56-0002", "to": "GAP16-56-0001", "type": "supports", "note": "historical DDR genetics explains ATM/ATR/CHK/p53 wiring"}
+{"from": "GAP16-56-0002", "to": "GAP16-56-0004", "type": "supports", "note": "checkpoint arrest delays anaphase until separase brakes are released"}
+{"from": "GAP16-56-0002", "to": "GAP16-46-0001", "type": "supports", "note": "constitutive cell-cycle signaling parallels circadian temporal encoding"}
+{"from": "GAP16-56-0002", "to": "GAP16-55-0005", "type": "supports", "note": "damage-induced arrest/secretion intersects secretory stress responses"}
+{"from": "GAP16-56-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "BUB/MCC/APC gate verifies kinetochore attachment information"}
+{"from": "GAP16-56-0003", "to": "GAP16-56-0004", "type": "supports", "note": "SAC holds APC/securin until separase can be safely released"}
+{"from": "GAP16-56-0003", "to": "GAP16-56-0007", "type": "supports", "note": "kinetochore-microtubule sensing is part of spindle motor-sensor logic"}
+{"from": "GAP16-56-0003", "to": "GAP16-56-0006", "type": "supports", "note": "meiosis I reuses SAC logic for homolog segregation"}
+{"from": "GAP16-56-0003", "to": "GAP16-56-0008", "type": "supports", "note": "oocyte metaphase arrest depends on separase/cohesin checkpoint timing"}
+{"from": "GAP16-56-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "separase timing is the anaphase execution bit of checkpoint logic"}
+{"from": "GAP16-56-0004", "to": "GAP16-56-0003", "type": "supports", "note": "SAC prevents premature separase activation before attachment"}
+{"from": "GAP16-56-0004", "to": "GAP16-56-0005", "type": "supports", "note": "securin/cyclin-B1 brakes are elaborated by lamin B1 regulation"}
+{"from": "GAP16-56-0004", "to": "GAP16-56-0008", "type": "supports", "note": "oocytes add alternating separase inhibition windows"}
+{"from": "GAP16-56-0004", "to": "GAP16-51-0006", "type": "supports", "note": "failed chromosome segregation can route cells to death/autophagy outcomes"}
+{"from": "GAP16-56-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "lamin B1 couples NE mechanics to separase timing"}
+{"from": "GAP16-56-0005", "to": "GAP16-56-0004", "type": "supports", "note": "securin/cyclin-B1/Sgo2-MAD2 brakes converge on separase"}
+{"from": "GAP16-56-0005", "to": "GAP16-56-0003", "type": "supports", "note": "SAC controls APC/C release of separase inhibitors"}
+{"from": "GAP16-56-0005", "to": "GAP16-56-0007", "type": "supports", "note": "lamin loss causing spindle defects ties NE state to spindle motor"}
+{"from": "GAP16-56-0005", "to": "GAP16-54-0003", "type": "supports", "note": "LINC/nesprin mechanosensing parallels lamin-NE force coupling"}
+{"from": "GAP16-56-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "meiosis I rewrites checkpoint/cohesion logic for homologs"}
+{"from": "GAP16-56-0006", "to": "GAP16-56-0003", "type": "supports", "note": "SAC and CPC error correction monitor MI attachments"}
+{"from": "GAP16-56-0006", "to": "GAP16-56-0004", "type": "supports", "note": "APC/C-securin/cyclin degradation gates separase at AI"}
+{"from": "GAP16-56-0006", "to": "GAP16-56-0008", "type": "supports", "note": "Rec8 cohesin protection prefigures oocyte Sgo2 logic"}
+{"from": "GAP16-56-0006", "to": "GAP16-46-0001", "type": "supports", "note": "meiotic timing is a specialized temporal program"}
+{"from": "GAP16-56-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "segregation is a staged motor-sensor computation"}
+{"from": "GAP16-56-0007", "to": "GAP16-56-0003", "type": "supports", "note": "checkpoint signaling senses kinetochore-microtubule state"}
+{"from": "GAP16-56-0007", "to": "GAP16-56-0004", "type": "supports", "note": "spindle motor output is executed by separase/cohesin cleavage"}
+{"from": "GAP16-56-0007", "to": "GAP16-54-0004", "type": "supports", "note": "matrix defects stalling migration parallels spindle/kinetochore sensing constraints"}
+{"from": "GAP16-56-0007", "to": "GAP16-53-0007", "type": "supports", "note": "spatially organized machineries share contact/gating logic"}
+{"from": "GAP16-56-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "oocyte separase clock encodes two-division cohesion timing"}
+{"from": "GAP16-56-0008", "to": "GAP16-56-0004", "type": "supports", "note": "cyclin B1-Cdk1/securin dual inhibition controls separase"}
+{"from": "GAP16-56-0008", "to": "GAP16-56-0006", "type": "supports", "note": "step-wise cohesion removal extends meiosis I logic"}
+{"from": "GAP16-56-0008", "to": "GAP16-56-0003", "type": "supports", "note": "metaphase arrest depends on SAC/separase checkpoint coupling"}
+{"from": "GAP16-56-0008", "to": "GAP16-54-0002", "type": "supports", "note": "oocyte aging/aneuploidy links genome integrity to repair/senescence states"}
