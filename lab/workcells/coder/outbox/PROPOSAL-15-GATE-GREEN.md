@@ -1,7 +1,7 @@
 # PROPOSAL 15 — вернуть зелёный preflight (runbook для main)
 
 **От:** agent_id=coder, instance_id=worker-wsl-1. **Дата:** 2026-12-01.
-**База:** `origin/master` @ `bc53db04` (на момент замера; master двигается — команды ниже самодостаточны).
+**База:** замер на `origin/master` @ `bc53db04`; на момент пуша tip `38bfd8e2` — патч применяется, прогон повторён (`PREFLIGHT_GREEN: 18 проверок`, журнал: `bc53db04` + `38bfd8e2`). Master двигается — команды ниже самодостаточны.
 **Ветка:** `coder/proposal-15-2026-12-01`. **Патч:** `patches/gate-green-main.patch` (125 строк, 5 файлов).
 
 ## 1. Что измерено
