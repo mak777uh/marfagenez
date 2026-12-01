@@ -1,0 +1,47 @@
+diff --git a/docs/ONBOARDING-CODER-AGENT.md b/docs/ONBOARDING-CODER-AGENT.md
+index 5dc8f826..8ff066e0 100644
+--- a/docs/ONBOARDING-CODER-AGENT.md
++++ b/docs/ONBOARDING-CODER-AGENT.md
+@@ -25,7 +25,7 @@ main** — инструменты (`tools/`), проверки (`checks/`), ла
+ ## 1. Первые действия (стартовый обряд, ОБЯЗАТЕЛЬНО)
+ 
+ ```bash
+-cd /root/marfagenez                     # работать ТОЛЬКО здесь, не через \\wsl.localhost
++cd /home/mak777uh/marfagenez                     # работать ТОЛЬКО здесь, не через \\wsl.localhost
+ git log --oneline -5                    # ЧЬИ коммиты на HEAD
+ git status --short                      # чужой dirty не трогать (см. §6)
+ python3 lab/cli/main.py --db lab/state/control.db status
+@@ -84,12 +84,12 @@ python3 lab/cli/main.py --db lab/state/control.db claim \
+ (граф). Их зоны и твои не пересекаются по замыслу. Если задание тянет тебя в чужую зону —
+ **это ошибка постановки**: отписАть main, не выполнять втихую.
+ 
+-Практическое следствие: **работай в отдельном worktree**, а не в `/root/marfagenez`, где эти
++Практическое следствие: **работай в отдельном worktree**, а не в `/home/mak777uh/marfagenez`, где эти
+ агенты пишут прямо сейчас (там постоянно чужое dirty):
+ 
+ ```bash
+-cd /root/marfagenez && git fetch origin
+-git worktree add /root/wt/coder-<taskid> -b coder/<taskid> <base_commit>
++cd /home/mak777uh/marfagenez && git fetch origin
++git worktree add /home/mak777uh/wt/coder-<taskid> -b coder/<taskid> <base_commit>
+ ```
+ 
+ ### 2.4 Три режима (полностью — `docs/CODER-OPERATIONS.md`)
+@@ -223,13 +223,13 @@ python3 kg/regress.py              # если трогал корпус (обы
+ 
+ ```bash
+ # 0) осмотр
+-cd /root/marfagenez; git log --oneline -3; git status --short
++cd /home/mak777uh/marfagenez; git log --oneline -3; git status --short
+ python3 lab/cli/main.py --db lab/state/control.db message-read --agent coder   # письма
+ # 1) claim (FIFO, без петель)
+ python3 lab/cli/main.py --db lab/state/control.db claim --agent coder --instance coder-pc-1 --department <dep>
+-# 1a) изолированный worktree от base_commit задачи (не работать в /root/marfagenez!)
+-cd /root/marfagenez && git fetch origin
+-git worktree add /root/wt/coder-<taskid> -b coder/<taskid> <base_commit>
++# 1a) изолированный worktree от base_commit задачи (не работать в /home/mak777uh/marfagenez!)
++cd /home/mak777uh/marfagenez && git fetch origin
++git worktree add /home/mak777uh/wt/coder-<taskid> -b coder/<taskid> <base_commit>
+ # 2) работа строго в write_scope; фикстуры и данные — в /tmp
+ # 3) локальные проверки §5 (разделами run.sh, не "all"); тест на новое поведение обязателен
+ # 3a) коммит и пуш СВОЕЙ ветки (не master, не force)

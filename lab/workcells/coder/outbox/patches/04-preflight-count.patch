@@ -1,0 +1,24 @@
+diff --git a/run.sh b/run.sh
+index 6bc6eb46..e4476121 100755
+--- a/run.sh
++++ b/run.sh
+@@ -612,6 +612,10 @@ run_preflight() {
+     return 0
+   fi
+   PREFLIGHT_FAILED=""
++  # The banner is derived from the calls below, not typed: a literal drifted
++  # once (19 calls printed as 18) and a green gate hid the discrepancy.
++  local preflight_total
++  preflight_total=$(grep -cE '^[[:space:]]*preflight_check[[:space:]]' "$0")
+   section "Preflight: дешёвые проверки до тяжёлого гейта"
+   preflight_check log_check python3 checks/log_check.py --no-test-count
+   preflight_check doc_numbers python3 checks/doc_numbers.py
+@@ -636,7 +640,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
+     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
+     return 1
+   fi
+-  echo "PREFLIGHT_GREEN: 18 проверок"
++  echo "PREFLIGHT_GREEN: $preflight_total проверок"
+   return 0
+ }
+ 

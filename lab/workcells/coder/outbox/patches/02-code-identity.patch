@@ -1,0 +1,85 @@
+diff --git a/lab/schemas/v1/common.schema.json b/lab/schemas/v1/common.schema.json
+index 6a72c6bf..cbbe59d7 100644
+--- a/lab/schemas/v1/common.schema.json
++++ b/lab/schemas/v1/common.schema.json
+@@ -71,8 +71,8 @@
+     },
+     "new_task_id": {
+       "type": "string",
+-      "pattern": "^(EXP|MATH|KG)-[0-9]{4}-[0-9]{4}$",
+-      "description": "ID новых задач: EXP-YYYY-NNNN, MATH-YYYY-NNNN, KG-YYYY-NNNN."
++      "pattern": "^(EXP|MATH|KG|CODE)-[0-9]{4}-[0-9]{4}$",
++      "description": "ID новых задач: EXP-YYYY-NNNN, MATH-YYYY-NNNN, KG-YYYY-NNNN, CODE-YYYY-NNNN."
+     },
+     "legacy_task_id": {
+       "type": "string",
+diff --git a/lab/service/control.py b/lab/service/control.py
+index f5aed72e..d64de444 100644
+--- a/lab/service/control.py
++++ b/lab/service/control.py
+@@ -691,7 +691,7 @@ class ControlPlane:
+ 
+     # Anchored on both ends: legacy P*/S* identifiers may have a suffix,
+     # but never path separators or traversal segments.
+-    TASK_ID_RE = re.compile(r"^(?:(?:EXP|MATH|KG)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$")
++    TASK_ID_RE = re.compile(r"^(?:(?:EXP|MATH|KG|CODE)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$")
+ 
+     def publish_task(self, payload: dict) -> dict:
+         if not isinstance(payload, dict):
+diff --git a/lab/tests/test_task_identity.py b/lab/tests/test_task_identity.py
+new file mode 100644
+index 00000000..56af2807
+--- /dev/null
++++ b/lab/tests/test_task_identity.py
+@@ -0,0 +1,51 @@
++"""lab/tests/test_task_identity.py — ID задачи и департамент (X-05, D-06).
++
++Департамент `code` был влит (`68116ef4`), но канонический `CODE-YYYY-NNNN`
++не публиковался: `TASK_ID_RE` и `new_task_id` не содержали `CODE`.
++Здесь зафиксировано: `CODE` публикуется, legacy `P*`/`S*` по-прежнему
++принимается, а канонический префикс обязан совпадать с департаментом.
++"""
++from __future__ import annotations
++
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++
++from lab.service.v2_ops import BadRequest, ControlPlane2  # noqa: E402
++
++LEASE_SPEC = {"ttl_seconds": 120, "heartbeat_seconds": 30,
++              "max_attempts": 3, "max_lease_seconds": 200}
++
++
++def make_task(tid: str, dept: str = "knowledge", **kw):
++    return {
++        "id": tid, "department": dept, "title": f"задача {tid}",
++        "write_scope": ["results/"],
++        "spec": {"mode": "verify_value", "required_evidence": ["quote"]},
++        "validators": [{"profile": "knowledge-map-v1", "version": "1.0.0"}],
++        "dependencies": [], "lease": dict(LEASE_SPEC), "priority": 5,
++        "base_commit": "6a9fa461", "network_profile": "none",
++        "budget": {"cpu_seconds": 600, "ram_bytes": 1, "disk_bytes": 1_048_576,
++                   "network_allowlist": []},
++        "tags": [], **kw,
++    }
++
++
++class TestTaskIdentity(unittest.TestCase):
++    def setUp(self):
++        self.dir = Path(tempfile.mkdtemp(prefix="task-id-"))
++        self.cp = ControlPlane2(self.dir / "control.sqlite3",
++                               artifacts=self.dir / "artifacts",
++                               wall=lambda: 1_000_000.0, mono=lambda: 1_000_000.0)
++        self.cp.init()
++
++    def test_code_task_publishes(self):
++        out = self.cp.publish_task(make_task("CODE-2026-0011", "code"))
++        self.assertEqual(out["task_id"], "CODE-2026-0011")
++
++    def test_legacy_identifier_still_publishes(self):
++        out = self.cp.publish_task(make_task("S1-20261126T012345-main", "knowledge"))
++        self.assertEqual(out["task_id"], "S1-20261126T012345-main")

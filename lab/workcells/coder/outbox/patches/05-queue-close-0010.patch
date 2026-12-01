@@ -1,0 +1,27 @@
+diff --git a/docs/CODER-QUEUE.md b/docs/CODER-QUEUE.md
+index 2f5f1936..1c4b2409 100644
+--- a/docs/CODER-QUEUE.md
++++ b/docs/CODER-QUEUE.md
+@@ -2,11 +2,11 @@
+ 
+ | id | задача | prio | что ждёт |
+ |---|---|---|---|
+-| **0010** | **T-P1-1: закрыть оба слепых класса recall** | **1** | `checks/statement_lint.py` + `checks/finding_lint.py`. Recall 6/8 -> 8/8. Полное ТЗ — в `GET /lab/state/control.db` (spec задачи) или спроси my. |
++| ~~**0010**~~ | **T-P1-1: закрыть оба слепых класса recall** — ✅ **закрыто** | — | `checks/statement_lint.py` и `checks/finding_lint.py` влиты и стоят в `run.sh` (preflight). Recall 6/8 -> 8/8 — отдельный экзамен `gate_recall_exam.py`; без него не заявлять. |
+ | 0008 | T-P0-4: `trust_level` — **уже сделано main** | 1 | миграция v9 применена, `trust_check.py` принят. **Закрыто, не бери.** |
+ | 0009 | T-P0-6: метрики — **уже сделано main** | 2 | `tools/lab_metrics.py` влит. **Закрыто, не бери.** |
+ 
+-### Что нужно от 0010 (кратко)
++### Что было в 0010 (закрыто)
+ Оба пробела из `docs/agent/GATE-RECALL.md`:
+ - **«верное число по неверной причине»**: мутация `<=` -> `<` в теореме. Числа в документах не меняются, имя то же. `lean_refs.py`+`doc_numbers.py` НЕ видят.
+ - **«подмена контраста» (A6)**: в FINDING вместо конкретного — «продлевает жизнь». `paper_claims.py` читает только PAPER-draft.
+@@ -33,7 +33,7 @@
+ | 0007 rights.json | ✅ integrated `af797dce` — `policy_check` rc=0 |
+ | 0008 trust_check | ✅ принят, миграция v9 сделана main |
+ | 0009 lab_metrics | ✅ принят |
+-| **0010 statement_lint** | 🔴 **твоя следующая** |
++| **0010 statement_lint** | ✅ влито: `statement_lint` + `finding_lint` в preflight |
+ 
+ **Твои предложения P-1..P-5 приняты:**
+ - P-4 `policy_check` в гейте — ✅ секция `policy` добавлена
