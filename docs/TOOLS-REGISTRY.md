@@ -4,7 +4,7 @@
 Обновлять при добавлении инструмента. Запись без строки в этом файле считается
 несуществующей (как правило «инструмент без вызова» — P-009).
 
-Дата ревизии: **2026-12-01**. Источник статусов — `run.sh`, `watcher.sh`, `docs/PROBLEMS.md`.
+Дата ревизии: **2026-12-01** (T-P2-2: review/v1 + resolve-manual-review). Источник статусов — `run.sh`, `watcher.sh`, `docs/PROBLEMS.md`.
 
 ---
 
@@ -92,6 +92,11 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 | `tools/executor_idle.py` / `executor_ready.py` | может ли исполнитель взять задачу | — |
 | `tools/checks_coverage.py` | сколько `checks/*.py` подключено к гейту | — |
 | `tools/trust_check.py` | уровень доверия валидации (`trust_level`) | — |
+| `lab/validators/review_artifact.py` | валидатор артефакта `review/v1`: схема + `reviewer_id != author_id` + `commands` + покрытие checks VAL-записи. `--selftest` = 9 дефектов | тест `lab/tests/test_review_artifact.py` |
+| `lab/schemas/v1/review.schema.json` | структура steward-ревью рядом с VAL (аудит §4.7): кто, что, чем, чем отличается от автора | эталон `review.example.json` |
+| `lab/service/v2_ops.py` → `record_review` / `resolve_manual_review` | запись ревью (T-P2-2) и резолюция `manual_review` как запись, а не строка reason | `lab-cli review-record`, `lab-cli resolve-manual-review` |
+| `lab-cli resolve-manual-review --task --resolution {cancelled,reissued,dismissed,retried} --reason` | закрыть задачу в `manual_review` (только main); `retried` честно отказывает | тест `TestManualReviewResolution` |
+| `lab-cli manual-review-status` / `reviews-for --submission` | что висит в `manual_review` без резолюции / какие ревью есть у сдачи | — |
 | `tools/translation_notes_lint.py` | **T-P2-6**: формат `docs/TRANSLATION-NOTES.md` — обязательные поля записи, вердикт из закрытого списка, запрет `ТОЖДЕСТВО` без строки `РАСХОЖДЕНИЕ`, названный уровень источника. `--selftest` | — (`python3 tools/translation_notes_lint.py docs/TRANSLATION-NOTES.md`) |
 
 ## 7. Мост WSL ↔ Windows

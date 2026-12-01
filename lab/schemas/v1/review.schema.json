@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v1/review.schema.json",
+  "title": "Артефакт steward-ревью review/v1",
+  "description": "Машиночитаемая запись о том, КТО проверял, ЧТО, КАКОЙ командой и чем отличается от автора. Лежит рядом с validation-записью того же submission и того же bundle. Схема закрыта (additionalProperties=false): если поля нет — проверки не было, а не «наверное, была». Инвариант «ревьюер != автор» проверяет сервис (lab/service/v2_ops.py:record_review) до записи, а не только эта схема: различие по agent_id требуется здесь, а подписывающий principal сверяется с payload в коде.",
+  "type": "object",
+  "required": [
+    "schema", "id", "submission_id", "validation_id", "bundle_sha256",
+    "reviewer_id", "reviewer_role", "author_id", "independence",
+    "reviewed_object_sha", "reviewed_at",
+    "statement_review", "axiom_list", "counterexamples_tried",
+    "commands", "checks_covered", "method",
+    "verdict", "trust_level", "reason", "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "review/v1" },
+    "id": { "type": "string", "minLength": 1, "pattern": "^REV-" },
+    "submission_id": { "type": "string", "minLength": 1 },
+    "validation_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^VAL-",
+      "description": "VAL-запись, рядом с которой лежит это ревью. Пара (submission,bundle) сверяется в сервисе."
+    },
+    "bundle_sha256": { "$ref": "common.schema.json#/$defs/sha256" },
+    "author_id": {
+      "$ref": "common.schema.json#/$defs/agent_id",
+      "description": "agent_id автора сдачи, берётся из submissions.agent_id, а не со слов ревьюера."
+    },
+    "reviewer_id": {
+      "$ref": "common.schema.json#/$defs/agent_id",
+      "description": "agent_id ревьюера. Обязан отличаться от author_id; сверяется с principal, записавшим артефакт."
+    },
+    "reviewer_role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Роль/профиль ревьюера: main, steward, math critic, ..."
+    },
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "verified_by", "shared_attempt_with_author"],
+      "description": "На каком основании ревью считается независимым. basis — ЧТО доказывает независимость, verified_by — КТО/ЧТО это установило (сервис сверяет agent_id).",
+      "properties": {
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Конкретное основание: нет общей попытки/иной канал получения материала. Пустая строка не проходит."
+        },
+        "verified_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Чем установлено: например service/reviewer_id-vs-submission-author, attempt-ledger."
+        },
+        "shared_attempt_with_author": {
+          "type": "boolean",
+          "description": "true означает «ревью на той же попытке, что и сдача» — это не независимое ревью; валидатор такой документ отклоняет."
+        }
+      }
+    },
+    "reviewed_object_sha": {
+      "$ref": "common.schema.json#/$defs/git_sha",
+      "description": "Коммит/дерево, на котором ревьюер видел объект ревью. Нужен, чтобы «проверял» нельзя было сказать про другой код."
+    },
+    "statement_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checked", "summary"],
+      "properties": {
+        "checked": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1 },
+        "findings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "axiom_list": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Фактический список аксиом, на которые опирается проверенный объект. Пустой массив — допустим и означает «проверено, аксиом нет»; отсутствие поля означает «не проверяли»."
+    },
+    "counterexamples_tried": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Как ревьюер пытался опровергнуть утверждение. Пустой список допустим для не-научных ревью, но поле обязательно: молчание о попытках — это не отсутствие попыток."
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "description": "ЧЕМ проверял: воспроизводимые команды. Ревью без команды — декларация, а не аудируемый факт (аудит §4.7).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cmd", "rc"],
+        "properties": {
+          "cmd": { "type": "string", "minLength": 1 },
+          "rc": { "type": "integer" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "checks_covered": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Имена из validation.checks, которые это ревью действительно покрывает. Сервис сверяет с записью VAL: сослаться на несуществующую проверку нельзя."
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Как проверялось: побайтовое воспроизведение, разбор формулировки, независимый прогон, чтение кода."
+    },
+    "verdict": {
+      "$ref": "common.schema.json#/$defs/recommendation",
+      "description": "Рекомендация ревьюера. По-прежнему не решение: Decision принимает main."
+    },
+    "trust_level": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Уровень доверия ревью (см. lab/trust_level семантику). manual/unknown не повышается ревью автоматически."
+    },
+    "reason": { "type": "string", "minLength": 1 },
+    "reviewed_at": { "$ref": "common.schema.json#/$defs/rfc3339" },
+    "created_at": { "$ref": "common.schema.json#/$defs/rfc3339" }
+  }
+}

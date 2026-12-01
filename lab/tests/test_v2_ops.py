@@ -32,6 +32,51 @@ def bundle_sha(task_id: str, artifacts) -> str:
                          "artifacts": artifacts}))
 
 
+
+def make_review(submission: dict, validation_id: str, *,
+                review_id: str = "REV-0001", reviewer: str = "main",
+                verdict: str = "accepted",
+                trust_level: str = "two_independent_builds") -> dict:
+    """Артефакт review/v1 рядом с VAL-записью (T-P2-2).
+
+    Почему фикстура в тестах: с T-P2-2 `accepted` без ревью от НЕ-автора
+    невозможен, и каждый сценарий приёмки обязан передавать ревьюера явно —
+    иначе тест кодировал бы отменённый контракт.
+    """
+    return {
+        "schema": "review/v1",
+        "id": review_id,
+        "submission_id": submission["id"],
+        "validation_id": validation_id,
+        "bundle_sha256": submission["bundle_sha256"],
+        "author_id": submission["agent_id"],
+        "reviewer_id": reviewer,
+        "reviewer_role": "main/steward",
+        "independence": {
+            "basis": "у ревьюера нет попытки по этой задаче; материал получен "
+                     "только из immutable bundle",
+            "verified_by": "service/reviewer_id-vs-submission-author",
+            "shared_attempt_with_author": False,
+        },
+        "reviewed_object_sha": "6a9fa461",
+        "statement_review": {"checked": True,
+                             "summary": "формулировка не сильнее данных"},
+        "axiom_list": [],
+        "counterexamples_tried": ["граница при нулевой нагрузке"],
+        "commands": [
+            {"cmd": "python3 -m unittest discover -s lab/tests -t .", "rc": 0,
+             "evidence": "Ran 131 tests"},
+        ],
+        "checks_covered": ["trusted_gate", "cross_links"],
+        "method": "побайтовое воспроизведение + независимый прогон гейта",
+        "verdict": verdict,
+        "trust_level": trust_level,
+        "reason": "артефакты воспроизводятся, чисел в тексте не больше, чем в данных",
+        "reviewed_at": "2026-11-28T00:02:00Z",
+        "created_at": "2026-11-28T00:02:05Z",
+    }
+
+
 def make_task(tid: str, dept: str = "knowledge", priority: int = 5, **kw):
     return {
         "id": tid, "department": dept, "title": f"задача {tid}",
@@ -97,7 +142,7 @@ class Base(unittest.TestCase):
 
 class TestSchemaMigration(Base):
     def test_user_version_and_idempotent_init(self):
-        self.assertEqual(self.cp.user_version(), 9)
+        self.assertEqual(self.cp.user_version(), 10)
         tables = {r[0] for r in self.db().execute(
             "SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertIn("proposals", tables)
@@ -112,9 +157,10 @@ class TestSchemaMigration(Base):
         before = self.db().execute(
             "SELECT COUNT(*) FROM audit_events WHERE action='schema.migrate'"
         ).fetchone()[0]
-        self.assertEqual(before, 8)
+        # v2..v10 = 9 миграций (T-P2-2 добавил v10: артефакты ревью и резолюции)
+        self.assertEqual(before, 9)
         self.cp.init()
-        self.assertEqual(self.cp.user_version(), 9)
+        self.assertEqual(self.cp.user_version(), 10)
         after = self.db().execute(
             "SELECT COUNT(*) FROM audit_events WHERE action='schema.migrate'"
         ).fetchone()[0]
@@ -529,12 +575,20 @@ class TestValidationDecisionIntegration(Base):
             self.cp.decide_submission(
                 "SUB-0801", "VAL-0801", "accepted", "accept", actor="subagent"
             )
+        # T-P2-2: accepted без артефакта ревью от не-автора запрещён. Проверяем
+        # именно отсутствие ревью: 0801 его ещё не получил.
+        with self.assertRaisesRegex(Conflict, "review/v1"):
+            self.cp.decide_submission(
+                "SUB-0801", "VAL-0801", "accepted", "accept"
+            )
         self.assertInvariants()
 
     def test_main_can_accept_negative_scientific_result_after_green_validation(self):
         submission, lease = self._submit("KG-2026-0802")
         self.cp.record_validation(self._validation(
             submission, "VAL-0802", recommendation="needs_work"))
+        self.cp.record_review(make_review(submission, "VAL-0802", review_id="REV-0802"),
+                              "main")
         decision = self.cp.decide_submission(
             "SUB-0802", "VAL-0802", "accepted",
             "Эксперимент корректен; отрицательный исход сохранён.",
@@ -597,6 +651,8 @@ class TestValidationDecisionIntegration(Base):
         digest = prerequisite["artifacts"][0]["sha256"]
         self.cp.record_validation(self._validation(
             prerequisite, "VAL-0806"))
+        self.cp.record_review(make_review(prerequisite, "VAL-0806", review_id="REV-0806"),
+                              "main")
         self.cp.decide_submission(
             "SUB-0806", "VAL-0806", "accepted", "воспроизводимый результат"
         )
@@ -628,6 +684,8 @@ class TestValidationDecisionIntegration(Base):
     def test_integration_pins_base_checks_scope_and_finishes(self):
         submission, _ = self._submit("KG-2026-0804")
         self.cp.record_validation(self._validation(submission, "VAL-0804"))
+        self.cp.record_review(make_review(submission, "VAL-0804", review_id="REV-0804"),
+                              "main")
         self.cp.decide_submission(
             "SUB-0804", "VAL-0804", "accepted", "воспроизводится"
         )
@@ -731,6 +789,8 @@ class TestValidationDecisionIntegration(Base):
     def test_failed_integration_is_audited_and_retry_creates_new_attempt(self):
         submission, _ = self._submit("KG-2026-0805")
         self.cp.record_validation(self._validation(submission, "VAL-0805"))
+        self.cp.record_review(make_review(submission, "VAL-0805", review_id="REV-0805"),
+                              "main")
         self.cp.decide_submission(
             "SUB-0805", "VAL-0805", "accepted", "gate green"
         )

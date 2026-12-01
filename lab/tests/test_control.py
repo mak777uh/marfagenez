@@ -34,6 +34,51 @@ def bundle_sha(task_id: str, artifacts) -> str:
                          "artifacts": artifacts}))
 
 
+
+def make_review(submission: dict, validation_id: str, *,
+                review_id: str = "REV-0001", reviewer: str = "main",
+                verdict: str = "accepted",
+                trust_level: str = "two_independent_builds") -> dict:
+    """Артефакт review/v1 рядом с VAL-записью (T-P2-2).
+
+    Почему фикстура в тестах: с T-P2-2 `accepted` без ревью от НЕ-автора
+    невозможен, и каждый сценарий приёмки обязан передавать ревьюера явно —
+    иначе тест кодировал бы отменённый контракт.
+    """
+    return {
+        "schema": "review/v1",
+        "id": review_id,
+        "submission_id": submission["id"],
+        "validation_id": validation_id,
+        "bundle_sha256": submission["bundle_sha256"],
+        "author_id": submission["agent_id"],
+        "reviewer_id": reviewer,
+        "reviewer_role": "main/steward",
+        "independence": {
+            "basis": "у ревьюера нет попытки по этой задаче; материал получен "
+                     "только из immutable bundle",
+            "verified_by": "service/reviewer_id-vs-submission-author",
+            "shared_attempt_with_author": False,
+        },
+        "reviewed_object_sha": "6a9fa461",
+        "statement_review": {"checked": True,
+                             "summary": "формулировка не сильнее данных"},
+        "axiom_list": [],
+        "counterexamples_tried": ["граница при нулевой нагрузке"],
+        "commands": [
+            {"cmd": "python3 -m unittest discover -s lab/tests -t .", "rc": 0,
+             "evidence": "Ran 131 tests"},
+        ],
+        "checks_covered": ["trusted_gate", "cross_links"],
+        "method": "побайтовое воспроизведение + независимый прогон гейта",
+        "verdict": verdict,
+        "trust_level": trust_level,
+        "reason": "артефакты воспроизводятся, чисел в тексте не больше, чем в данных",
+        "reviewed_at": "2026-11-28T00:02:00Z",
+        "created_at": "2026-11-28T00:02:05Z",
+    }
+
+
 def make_task(tid: str, dept: str = "knowledge", priority: int = 5, **kw):
     payload = {
         "id": tid, "department": dept, "title": f"задача {tid}",
@@ -391,6 +436,29 @@ class TestClaimFencing(Base):
             "finished_at": "2026-11-28T00:00:01Z",
             "created_at": "2026-11-28T00:00:02Z",
         })
+        # T-P2-2: accepted требует артефакта ревью от не-автора. Здесь автор —
+        # fast-01, ревьюер — main, то есть независимое ревью существует как факт.
+        self.cp.record_review({
+            "schema": "review/v1", "id": "REV-DEP-LIFECYCLE",
+            "submission_id": submission_id, "validation_id": validation_id,
+            "bundle_sha256": bundle, "author_id": "fast-01", "reviewer_id": "main",
+            "reviewer_role": "main/steward",
+            "independence": {
+                "basis": "у main нет попытки по этой задаче; материал из immutable bundle",
+                "verified_by": "service/reviewer_id-vs-submission-author",
+                "shared_attempt_with_author": False,
+            },
+            "reviewed_object_sha": "6a9fa461",
+            "statement_review": {"checked": True, "summary": "формулировка не сильнее данных"},
+            "axiom_list": [], "counterexamples_tried": ["граница при нулевой нагрузке"],
+            "commands": [{"cmd": "python3 -m unittest discover -s lab/tests -t .",
+                          "rc": 0, "evidence": "Ran 131 tests"}],
+            "checks_covered": ["trusted-gate"],
+            "method": "независимый прогон гейта на bundle_sha256",
+            "verdict": "accepted", "trust_level": "two_independent_builds",
+            "reason": "артефакты воспроизводятся", "reviewed_at": "2026-11-28T00:00:03Z",
+            "created_at": "2026-11-28T00:00:04Z",
+        }, "main")
         decision = self.cp.decide_submission(
             submission_id, validation_id, "accepted", "accepted for dependency test"
         )
