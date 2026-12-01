@@ -3989,3 +3989,43 @@
 {"from": "GAP16-80-0008", "to": "GAP16-73-0005", "type": "supports", "note": "somatic mtDNA mutation load parallels lesion-accumulation repair deficit"}
 {"from": "GAP16-80-0008", "to": "GAP16-80-0007", "type": "supports", "note": "mutator phenotype is the in-vivo substrate for the BER-neuroinflammation mechanism"}
 {"from": "GAP16-80-0008", "to": "GAP16-56-0002", "type": "supports", "note": "premature senescence/apoptosis output engages DDR-adjacent cell-fate decisions"}
+{"from": "GAP16-81-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "checkpoint-free substrate promiscuity is information admission without proofreading"}
+{"from": "GAP16-81-0001", "to": "GAP16-76-0001", "type": "supports", "note": "modified-nucleoside incorporation parallels BER substrate recognition economy"}
+{"from": "GAP16-81-0001", "to": "GAP16-73-0005", "type": "supports", "note": "damage-bearing nucleotides entering DNA feed lesion-recognition repair routing"}
+{"from": "GAP16-81-0001", "to": "GAP16-80-0005", "type": "supports", "note": "salvage-derived pool perturbation mirrors leukocyte BER/metabolic confounding"}
+{"from": "GAP16-81-0001", "to": "GAP16-79-0005", "type": "supports", "note": "rNTP/dNTP imbalance links to ribonucleotide and R-loop hybrid chemistry"}
+{"from": "GAP16-81-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "feedback-tiered supply control is metabolic information processing"}
+{"from": "GAP16-81-0002", "to": "GAP16-81-0001", "type": "supports", "note": "salvage as the unregulated arm complements checkpointed de novo"}
+{"from": "GAP16-81-0002", "to": "GAP16-80-0003", "type": "supports", "note": "tissue-selective nucleotide operating limits parallel mtDNA replication-state dependence"}
+{"from": "GAP16-81-0002", "to": "GAP16-81-0003", "type": "supports", "note": "purinosome spatial organization extends compartmentalized metabolism"}
+{"from": "GAP16-81-0002", "to": "GAP16-56-0002", "type": "supports", "note": "nutrient/stress signalling instructing flux is checkpoint-adjacent input"}
+{"from": "GAP16-81-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "organelle-as-metabolon is spatial encoding of biosynthetic information"}
+{"from": "GAP16-81-0003", "to": "GAP16-80-0004", "type": "supports", "note": "TK2/DGUOK mitochondrial arm parallels POLG mtDNA-maintenance machinery"}
+{"from": "GAP16-81-0003", "to": "GAP16-80-0001", "type": "supports", "note": "mitochondrial salvage enzymes extend the mtSSB/replisome dependency web"}
+{"from": "GAP16-81-0003", "to": "GAP16-81-0002", "type": "supports", "note": "mTORC1-responsive purinosome is the spatial tier of dynamic regulation"}
+{"from": "GAP16-81-0003", "to": "GAP16-56-0002", "type": "supports", "note": "hypoxia-driven enzyme relocalization is stress-state reconfiguration"}
+{"from": "GAP16-81-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "R2-to-p53R2 subunit switch is cell-state-encoded pool control"}
+{"from": "GAP16-81-0004", "to": "GAP16-81-0003", "type": "supports", "note": "mitochondrial salvage predominance in quiescence is the organelle arm"}
+{"from": "GAP16-81-0004", "to": "GAP16-81-0005", "type": "supports", "note": "DCTPP1 pool balancing and RRM2B purine depletion are complementary pool lesions"}
+{"from": "GAP16-81-0004", "to": "GAP16-80-0004", "type": "supports", "note": "MDS phenotype parallels POLG mtDNA depletion disorders"}
+{"from": "GAP16-81-0004", "to": "GAP16-56-0002", "type": "supports", "note": "damage-induced p53R2 is checkpoint-coupled supply induction"}
+{"from": "GAP16-81-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "purine-selective depletion shows pool composition is readable genotype information"}
+{"from": "GAP16-81-0005", "to": "GAP16-81-0004", "type": "supports", "note": "same RNR small-subunit axis controls S-phase and quiescent pools"}
+{"from": "GAP16-81-0005", "to": "GAP16-81-0006", "type": "supports", "note": "SAMHD1 preferential degradation is the catabolic arm of pool homeostasis"}
+{"from": "GAP16-81-0005", "to": "GAP16-80-0004", "type": "supports", "note": "MDDS links dNTP supply to mtDNA depletion disease spectrum"}
+{"from": "GAP16-81-0005", "to": "GAP16-64-0001", "type": "supports", "note": "postmitotic mtDNA maintenance parallels telomere-length bookkeeping"}
+{"from": "GAP16-81-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "three-pathway pool control is a metabolic information architecture"}
+{"from": "GAP16-81-0006", "to": "GAP16-81-0001", "type": "supports", "note": "salvage kinases are the second arm of the tripartite pool economy"}
+{"from": "GAP16-81-0006", "to": "GAP16-81-0008", "type": "supports", "note": "allosteric RNR tuning is the mechanism behind pool-driven mutagenesis"}
+{"from": "GAP16-81-0006", "to": "GAP16-73-0005", "type": "supports", "note": "mutation-rate consequences route through lesion-recognition repair capacity"}
+{"from": "GAP16-81-0006", "to": "GAP16-56-0002", "type": "supports", "note": "antimetabolite therapy exploits pool-checkpoint coupling"}
+{"from": "GAP16-81-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "substrate-limited reverse transcriptase is fuel-gated information output"}
+{"from": "GAP16-81-0007", "to": "GAP16-64-0001", "type": "supports", "note": "telomere-length bounds are maintained by nucleotide availability"}
+{"from": "GAP16-81-0007", "to": "GAP16-81-0001", "type": "supports", "note": "DCK/PNP salvage routing is the same promiscuous-kinase economy"}
+{"from": "GAP16-81-0007", "to": "GAP16-81-0005", "type": "supports", "note": "SAMHD1 controls both purine depletion and telomerase activation extent"}
+{"from": "GAP16-81-0007", "to": "GAP16-81-0006", "type": "supports", "note": "dNTP pool composition constrains genome maintenance beyond replication"}
+{"from": "GAP16-81-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "allosteric-site mutation is a tunable information knob on pool composition"}
+{"from": "GAP16-81-0008", "to": "GAP16-81-0006", "type": "supports", "note": "pool-driven tumorigenesis instantiates the cancer-genome-instability axis"}
+{"from": "GAP16-81-0008", "to": "GAP16-81-0005", "type": "supports", "note": "RRM1 specificity and RRM2B subunit are the two ends of RNR control"}
+{"from": "GAP16-81-0008", "to": "GAP16-73-0005", "type": "supports", "note": "elevated mutation rate from pool imbalance parallels polymerase-proofreading loss"}
+{"from": "GAP16-81-0008", "to": "GAP16-56-0002", "type": "supports", "note": "earlier tumor onset under pool stress is checkpoint-context-dependent outcome"}
