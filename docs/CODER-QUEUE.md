@@ -192,7 +192,7 @@ TRANSLATION NOTES LINT SELFTEST OK (6 мутаций поймано)
 
 **влияние:** T-P2-1 и T-P2-6 считаются сделанными, но их приёмка не в гейте; M-03 (строгая опора) может сломаться молча. Тот же класс, что B-P0-3, только для P1/P2.
 
-**предложение:** патч `B-13-wire-new-tools.patch` (в этом пакете): четыре вызова в `preflight` — `trusted_reproducibility --selftest`, `translation_notes_lint --selftest`, `strict_front` и `front_quota` через `python3 -c` с import (они библиотеки, не CLI).
+**предложение:** вариант `B-13-wire-new-tools.patch` (не в пакете, описание): четыре вызова в `preflight` — `trusted_reproducibility --selftest`, `translation_notes_lint --selftest`, `strict_front` и `front_quota` через `python3 -c` с import (они библиотеки, не CLI).
 
 **риск:** `strict_front` без БД и без `kg/graph.json` обязан вернуть rc=0 с «нет данных», а не падать; это проверяется selftest.
 
@@ -220,7 +220,7 @@ $ wc -l docs/agent/AGENT_STATE.md
 
 **влияние:** читатель идёт по ссылке и не находит код; «сколько читать» завышено в 2,4 раза. Класс «сводка отстаёт от источника».
 
-**предложение:** патч `B-14-index-state-lines.patch`: INDEX 344 → 144 в двух местах, README 297-301 → 513.
+**предложение:** вариант `B-14-index-state-lines.patch` (не в пакете): INDEX 344 → 144 в двух местах, README 297-301 → 513.
 
 **риск:** числа живые; при следующем изменении `sustains` ссылка снова устареет. P1: `checks/line_refs.py` — сверять file:line-ссылки с деревом.
 
@@ -261,7 +261,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** план заставляет переделывать сделанное и прячет реальный остаток (CODE-идентичность, autonomy.json, trusted runner, поля v10).
 
-**предложение:** патч `B-11-audit-plan-status.patch` (в пакете): K-3 → «влито с остатком X-05»; K-4 → остаток autonomy.json; K-5 → остаток trusted runner; K-6 → остаток поля v10.
+**предложение:** готовый патч `B-11-audit-plan-status.patch` (в пакете): K-3 → «влито с остатком X-05»; K-4 → остаток autonomy.json; K-5 → остаток trusted runner; K-6 → остаток поля v10.
 
 **риск:** отметка «сделано» без остатка снова закроет дефект ложно; каждая строка называет остаток.
 
@@ -277,7 +277,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** профиль graph steward может разойтись с политикой, и гейт не заметит.
 
-**предложение:** патч `B-15-policy-check-graph.patch`: добавить `lab/workcells/graph/ROLE.md` в DOCS и проверять, что graph steward не заявляет may_push_master/publish_tasks.
+**предложение:** вариант `B-15-policy-check-graph.patch` (не в пакете): добавить `lab/workcells/graph/ROLE.md` в DOCS и проверять, что graph steward не заявляет may_push_master/publish_tasks.
 
 **риск:** ROLE-graph-steward.md уже заявляет «не пятая роль», поэтому проверка не должна требовать agent_id graph.
 
@@ -293,7 +293,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** f64-ошибка может дать «верное число по неверной причине» на held-out законах; INV-12 держится, но проверка не численная.
 
-**предложение:** патч `B-16-f64-interval.patch`: `checks/f64_interval.py` — считает 5 held-out законов в интервальной арифметике (mpmath, fallback на decimal) и сравнивает с Rust-значениями; --selftest подкладывает ошибку 1e-12.
+**предложение:** вариант `B-16-f64-interval.patch` (не в пакете): `checks/f64_interval.py` — считает 5 held-out законов в интервальной арифметике (mpmath, fallback на decimal) и сравнивает с Rust-значениями; --selftest подкладывает ошибку 1e-12.
 
 **риск:** mpmath может быть недоступен; fallback на decimal с явной пометкой «не интервальная».
 
@@ -309,7 +309,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** exper может жечь попытки в петле, не меняя стратегию.
 
-**предложение:** патч `B-17-stuck-guard.patch`: `tools/stuck_guard.py` — читает control.db, считает попытки на задачу; при > N и неизменном body → escalate_to_main; --selftest.
+**предложение:** вариант `B-17-stuck-guard.patch` (не в пакете): `tools/stuck_guard.py` — читает control.db, считает попытки на задачу; при > N и неизменном body → escalate_to_main; --selftest.
 
 **риск:** control.db вне worktree; аргумент --db, дефолт /root.
 
@@ -325,7 +325,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** T-P2-16 остаётся открытым; closure-world не имеет кибернетического языка.
 
-**предложение:** патч `B-18-blind-spots.patch`: `tools/blind_spots.py` — список 8 узлов с DOI-полями и --check, который краснеет, пока узел не в реестре.
+**предложение:** вариант `B-18-blind-spots.patch` (не в пакете): `tools/blind_spots.py` — список 8 узлов с DOI-полями и --check, который краснеет, пока узел не в реестре.
 
 **риск:** DOI-hard-gate: без первичного текста узел не промотируется.
 
@@ -341,7 +341,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** T-P1-7 не проверяем: доля времени по контурам не в METRICS.
 
-**предложение:** патч `B-19-metrics-contours.patch`: lab_metrics читает CONTOURS.md и печатает секцию «Контуры main» с долями; --check.
+**предложение:** вариант `B-19-metrics-contours.patch` (не в пакете): lab_metrics читает CONTOURS.md и печатает секцию «Контуры main» с долями; --check.
 
 **риск:** CONTOURS.md может быть пуст — тогда «нет данных», не 0.
 
@@ -357,7 +357,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** D-01…D-10 теряются между QUESTIONS, DECISION-superagent и PLAN; владелец не может ответить одним сообщением.
 
-**предложение:** патч `B-20-decision-consent.patch`: таблица D-01…D-10 с дефолтами и датами в DECISION-DIGEST.md.
+**предложение:** вариант `B-20-decision-consent.patch` (не в пакете): таблица D-01…D-10 с дефолтами и датами в DECISION-DIGEST.md.
 
 **риск:** дефолт при молчании — это consent, а не согласие; INV-07 не затрагивается.
 
@@ -373,7 +373,7 @@ $ python3 checks/log_check.py --no-test-count | tail -2
 
 **влияние:** «main перегружен» и «простой исполнителей» — утверждения, а не измерения (C-06).
 
-**предложение:** патч `B-21-metrics-v10.patch`: lab_metrics добавляет p50/p95 латентности, first-pass rate, долю возвратов lease, idle-агентов; --check.
+**предложение:** вариант `B-21-metrics-v10.patch` (не в пакете): lab_metrics добавляет p50/p95 латентности, first-pass rate, долю возвратов lease, idle-агентов; --check.
 
 **риск:** без БД поля = «нет данных», не 0; подставлять числа руками запрещено.
 
