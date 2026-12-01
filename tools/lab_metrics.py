@@ -41,6 +41,17 @@ import sqlite3
 import subprocess
 import sys
 
+# T-P1-4: метрика M-03 «строгая опора на активном фронте» живёт отдельным модулем
+# (tools/strict_front.py): операционный слой считает control.db, а M-03 — по kg/ и
+# вердиктам сшивки. Импорт мягкий: пропавший модуль не должен ронять METRICS, но и
+# не должен молчать — ошибка попадёт в отчёт отдельной строкой.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # tools/ не пакет
+try:
+    import strict_front  # noqa: E402
+    import front_quota  # noqa: E402
+except ImportError:  # pragma: no cover
+    strict_front = front_quota = None
+
 REPO = pathlib.Path("/root/marfagenez")
 DB = REPO / "lab/state/control.db"
 OUT = REPO / "docs/agent/METRICS.md"
@@ -477,7 +488,23 @@ def collect() -> dict:
         "n_tasks": n_tasks,
         "n_validations": n_validations,
         "agent_state_lines": agent_state_lines,
+        "strict_front": _strict_front(),
     }
+
+
+def _strict_front() -> dict:
+    """M-03 строгой опоры на фронте; ошибка возвращается данными, не исключением.
+
+    ПОЧЕМУ так: METRICS — пиннутый артефакт, его проверяют --check и читает main.
+    Исключение сломало бы генерацию всех остальных чисел из-за одного нового.
+    Но молчаливое «—» тоже неверно: строка об ошибке видна в отчёте.
+    """
+    if strict_front is None:
+        return {"error": "tools/strict_front.py не найден"}
+    try:
+        return strict_front.strict_front(REPO)
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"{type(e).__name__}: {e}"}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -648,7 +675,7 @@ def render(m: dict) -> str:
     L.append("")
     L.append(f"`HEAD`: `{m['head']}` · сгенерировано: `{m['generated']}` · схема: `v{m['user_version']}`")
     L.append("")
-    L.append("> Генерируется `python3 tools/lab_metrics.py --write` из `lab/state/control.db`.")
+    L.append("> Генерируется `python3 tools/lab_metrics.py --write` из `lab/state/control.db`, документов репозитория, `kg/graph.json` и вердиктов сшивки (T-P1-4).")
     L.append("> Проверка свежести: `python3 tools/lab_metrics.py --check` (rc=1 если устарело).")
     L.append("> Т-П0-6: числа считаются из базы, а не руками.")
     L.append("> Т-П2-5: научный слой (разделы 1–5) считается из документов репозитория.")
@@ -696,6 +723,19 @@ def render(m: dict) -> str:
     for a, s in m["agents"]:
         L.append(f"| `{a}` | {s} |")
     L.append("")
+    # T-P1-4: целевая метрика §6.2 ставится выше служебного «Здоровья»: целевое
+    # число не должно выглядеть приложением к audit_chain.
+    sf = m.get("strict_front") or {}
+    if "error" in sf:
+        L.append("## Строгая опора на активном фронте (T-P1-4, M-03)")
+        L.append("")
+        L.append(f"- **НЕ ПОСЧИТАНО**: `{sf['error']}`")
+        L.append("")
+    elif sf:
+        L.extend(strict_front.render_front(m))
+        # число без правила не исполняется, правило без готовых ID — тоже:
+        # квота печатает конкретные узлы, на которые main публикует задачи.
+        L.extend(front_quota.render_quota(front_quota.ready_quota(REPO)))
     L.append("## Здоровье")
     L.append("")
     L.append(f"- `audit_chain_ok`: **{m['audit_chain_ok']}**")
