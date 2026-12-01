@@ -692,6 +692,10 @@ class ControlPlane:
     # Anchored on both ends: legacy P*/S* identifiers may have a suffix,
     # but never path separators or traversal segments.
     TASK_ID_RE = re.compile(r"^(?:(?:EXP|MATH|KG|CODE)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$")
+    # A canonical prefix names one department. Legacy P*/S* identifiers are
+    # imported history: they keep their department and are never re-issued.
+    PREFIX_DEPARTMENT = {"EXP": "experiments", "MATH": "formulas",
+                         "KG": "knowledge", "CODE": "code"}
 
     def publish_task(self, payload: dict) -> dict:
         if not isinstance(payload, dict):
@@ -724,6 +728,11 @@ class ControlPlane:
             _validate_relative_path(scope, allow_glob=True, allow_trailing_slash=True)
         if not self.TASK_ID_RE.match(payload["id"]):
             raise BadRequest(f"task id не по контракту: {payload['id']}")
+        prefix = re.match(r"^(EXP|MATH|KG|CODE)-", payload["id"])
+        if prefix and self.PREFIX_DEPARTMENT[prefix.group(1)] != payload["department"]:
+            raise BadRequest(
+                f"префикс {prefix.group(1)} не совпадает с департаментом "
+                f"{payload['department']}")
         sha = _task_version_digest(payload)
         payload["task_version_sha256"] = sha
         _validate_task_schema(payload)

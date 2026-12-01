@@ -49,3 +49,15 @@ class TestTaskIdentity(unittest.TestCase):
     def test_legacy_identifier_still_publishes(self):
         out = self.cp.publish_task(make_task("S1-20261126T012345-main", "knowledge"))
         self.assertEqual(out["task_id"], "S1-20261126T012345-main")
+
+    def test_canonical_prefix_must_match_department(self):
+        cases = (
+            ("KG-2026-0101", "code"),
+            ("EXP-2026-0901", "knowledge"),
+            ("CODE-2026-0012", "knowledge"),
+            ("MATH-2026-0001", "experiments"),
+        )
+        for tid, dept in cases:
+            with self.subTest(tid=tid, dept=dept):
+                with self.assertRaisesRegex(BadRequest, "не совпадает с департаментом"):
+                    self.cp.publish_task(make_task(tid, dept))
