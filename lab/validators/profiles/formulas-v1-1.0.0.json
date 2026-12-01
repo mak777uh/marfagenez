@@ -1,0 +1,53 @@
+{
+  "profile": "formulas-v1",
+  "version": "1.0.0",
+  "description": "Профиль валидации submissions отдела formulas (Lean/Verus): доказательство собирается lake build, 0 sorry, теорема доказывает ровно заявленное, единицы и статусы A-C честные, границы write-scope соблюдены.",
+  "checks": [
+    {
+      "name": "intake_blobs_sha256",
+      "description": "sha256 всех intake-блобов бандла совпадают с заявленными в submission"
+    },
+    {
+      "name": "write_scope_paths",
+      "description": "все артефакты лежат строго внутри write_scope задачи"
+    },
+    {
+      "name": "base_commit_source_match",
+      "description": "base_commit задачи является предком HEAD ветки, из которой сдан бандл"
+    },
+    {
+      "name": "lake_build_green",
+      "description": "lake build проходит без ошибок на результирующем дереве"
+    },
+    {
+      "name": "no_sorry",
+      "description": "в новых доказательствах нет sorry/admit; аксиомы только propext/Classical.choice/Quot.sound"
+    },
+    {
+      "name": "statement_matches",
+      "description": "теорема доказывает ровно заявленное (расхождение формулировки — брак)"
+    },
+    {
+      "name": "units_and_status",
+      "description": "единицы сверены с docs/UNITS-AUDIT.md, статус (verified/derived/postulated) честный"
+    },
+    {
+      "name": "formula_template",
+      "description": "документ следует docs/FORMULA-TEMPLATE.md: вывод шагами, связь Q-NNN, прогноз для модели"
+    },
+    {
+      "name": "lean_refs_valid",
+      "description": "ссылки I-NNN и C-NNN в laws существуют (python3 checks/lean_refs.py rc=0)"
+    },
+    {
+      "name": "no_check_weakening",
+      "description": "пороги проверок не ослаблены; своя правка проверки — только новой версией профиля"
+    }
+  ],
+  "registered_by": "main",
+  "registered_at": "2026-12-01T08:55:00Z",
+  "precedents": [
+    "S3-formulas-v3-r1"
+  ],
+  "note": "Профиль зарегистрирован 01.12 по итогам аудита: задачи департамента formulas ссылались на formulas-v1/1.0.0, но файла профиля не было — дефект того же рода, что закрывали для knowledge 30.11 (MSG-EXPER-S7-DEDUP). Допускается подмножество проверок по постановке."
+}
