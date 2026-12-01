@@ -1,0 +1,40 @@
+{"from": "GAP16-87-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "somatic PIWI TGS extends genome-defense beyond germline"}
+{"from": "GAP16-87-0001", "to": "GAP16-87-0003", "type": "supports", "note": "Aedes somatic piRNA defense is the arthropod-wide pattern the ERV paper generalizes"}
+{"from": "GAP16-87-0001", "to": "GAP16-87-0007", "type": "supports", "note": "Piwi6 TGS is the nuclear arm of the two-pathway biogenesis system"}
+{"from": "GAP16-87-0001", "to": "GAP16-45-0001", "type": "supports", "note": "somatic piRNA defense parallels adaptive-immunity clonal coverage logic"}
+{"from": "GAP16-87-0001", "to": "GAP16-64-0008", "type": "supports", "note": "subtelomeric heterochromatin mosaic parallels TE-locus silencing domains"}
+{"from": "GAP16-87-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "heterotypic ping-pong is amplification-topology information"}
+{"from": "GAP16-87-0002", "to": "GAP16-87-0004", "type": "supports", "note": "Squ-Spn-E gate operates inside the nuage whose concentration is dispensable"}
+{"from": "GAP16-87-0002", "to": "GAP16-87-0007", "type": "supports", "note": "heterotypic cycle is the ping-pong arm of biogenesis"}
+{"from": "GAP16-87-0002", "to": "GAP16-86-0006", "type": "supports", "note": "stochastic amplification noise parallels splice-site noise tolerance"}
+{"from": "GAP16-87-0002", "to": "GAP16-60-0005", "type": "supports", "note": "RBP cofactor logic parallels RALY poly-U guide reading"}
+{"from": "GAP16-87-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "convergent piRNA defense is repeated independent information strategy"}
+{"from": "GAP16-87-0003", "to": "GAP16-87-0001", "type": "supports", "note": "somatic niche defense generalized across insect orders"}
+{"from": "GAP16-87-0003", "to": "GAP16-87-0007", "type": "supports", "note": "lineage-specific biogenesis variants of the same silencing code"}
+{"from": "GAP16-87-0003", "to": "GAP16-45-0002", "type": "supports", "note": "cross-reactivity coverage parallels T-cell degeneracy strategy"}
+{"from": "GAP16-87-0003", "to": "GAP16-79-0006", "type": "supports", "note": "antiviral piRNA defense extends R-loop immune-information axis"}
+{"from": "GAP16-87-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "condensate dispensability separates scaffold from catalysis"}
+{"from": "GAP16-87-0004", "to": "GAP16-87-0002", "type": "supports", "note": "Squ-Spn-E acts on amplification that survives nuage loss"}
+{"from": "GAP16-87-0004", "to": "GAP16-87-0007", "type": "supports", "note": "biogenesis persists without granule concentration"}
+{"from": "GAP16-87-0004", "to": "GAP16-44-0006", "type": "supports", "note": "RNP sorting compartment parallels RBP-guided RNA localization"}
+{"from": "GAP16-87-0004", "to": "GAP16-44-0007", "type": "supports", "note": "membraneless granule logic parallels RAV organelle sorting"}
+{"from": "GAP16-87-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "two-tier hub couples precursor supply to silencing execution"}
+{"from": "GAP16-87-0005", "to": "GAP16-87-0007", "type": "supports", "note": "Pzg licenses the cluster transcription that feeds biogenesis"}
+{"from": "GAP16-87-0005", "to": "GAP16-87-0001", "type": "supports", "note": "nuclear Piwi recruitment parallels Piwi6 TGS machinery"}
+{"from": "GAP16-87-0005", "to": "GAP16-68-0008", "type": "supports", "note": "epigenetic licensing parallels flipon conformation-encoded information"}
+{"from": "GAP16-87-0005", "to": "GAP16-60-0001", "type": "supports", "note": "transcription-initiation coupling parallels SF3b information hub"}
+{"from": "GAP16-87-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "enhancer surveillance is post-specification identity policing"}
+{"from": "GAP16-87-0006", "to": "GAP16-87-0007", "type": "supports", "note": "pre-pachytene piRNAs are the fetal arm of the same biogenesis"}
+{"from": "GAP16-87-0006", "to": "GAP16-44-0004", "type": "supports", "note": "dosage-dependent repression parallels environmental RNA-modification sensing"}
+{"from": "GAP16-87-0006", "to": "GAP16-45-0008", "type": "supports", "note": "germ-cell fate surveillance parallels long-lived memory maintenance"}
+{"from": "GAP16-87-0006", "to": "GAP16-79-0005", "type": "supports", "note": "identity policing parallels R-loop neurological-disease axis"}
+{"from": "GAP16-87-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "two-pathway biogenesis is core piRNA information architecture"}
+{"from": "GAP16-87-0007", "to": "GAP16-87-0001", "type": "supports", "note": "TGS/PTGS split underlies Piwi6 somatic silencing"}
+{"from": "GAP16-87-0007", "to": "GAP16-87-0002", "type": "supports", "note": "ping-pong amplification is what Squ-Spn-E gates"}
+{"from": "GAP16-87-0007", "to": "GAP16-87-0008", "type": "supports", "note": "metazoan Dicer-independence contrasts plant phasiRNA dependence"}
+{"from": "GAP16-87-0007", "to": "GAP16-44-0001", "type": "supports", "note": "SUMOylation-regulated silencing parallels epitranscriptomic sensing"}
+{"from": "GAP16-87-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "convergent reproductive sRNA is repeated independent strategy"}
+{"from": "GAP16-87-0008", "to": "GAP16-87-0007", "type": "supports", "note": "phasiRNA is the plant counterpart of piRNA biogenesis logic"}
+{"from": "GAP16-87-0008", "to": "GAP16-87-0003", "type": "supports", "note": "male-fertility enforcement parallels insect ovarian defense niche"}
+{"from": "GAP16-87-0008", "to": "GAP16-45-0005", "type": "supports", "note": "rearrangement-coded diversity parallels V(D)J information strategy"}
+{"from": "GAP16-87-0008", "to": "GAP16-60-0008", "type": "supports", "note": "developmentally timed sRNA parallels metabolic isoform information layer"}
