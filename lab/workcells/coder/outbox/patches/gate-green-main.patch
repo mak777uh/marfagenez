@@ -1,0 +1,125 @@
+diff --git a/.github/workflows/gate.yml b/.github/workflows/gate.yml
+index 61d911d2..0b82340f 100644
+--- a/.github/workflows/gate.yml
++++ b/.github/workflows/gate.yml
+@@ -26,6 +26,8 @@ jobs:
+     steps:
+       - name: Checkout
+         uses: actions/checkout@v4
++        with:
++          fetch-depth: 0
+ 
+       - name: Rust toolchain
+         uses: dtolnay/rust-toolchain@stable
+diff --git a/PROTOCOL.md b/PROTOCOL.md
+index a904ba3a..3f79afc6 100644
+--- a/PROTOCOL.md
++++ b/PROTOCOL.md
+@@ -202,7 +202,7 @@ cargo run --release --bin trace -- --policy stay --steps 500 --every 10
+ wsl -e bash /root/marfagenez/run.sh all
+ ```
+ 
+-Гейт запускает **59** разных python-проверок `checks/*.py` плюс JS/SH, Rust и Lean. Их два разных рода, и путать
++Гейт запускает **77** проверок `checks/*.py` плюс JS/SH, Rust и Lean. Их два разных рода, и путать
+ их нельзя: **судящие** проверки решают, зелёный ли прогон, а **экспериментальные** перепроверяют
+ свои числа и падают, если модель сдвинулась.
+ 
+@@ -253,6 +253,10 @@ wsl -e bash /root/marfagenez/run.sh all
+ | `checks/doc_links.py` | относительные ссылки в документации разрешаются (известные мёртвые — в allowlist) |
+ | `checks/bridge_price_derivative.py` | цена = производная функции значения: конечная разность против двойственной переменной |
+ | `checks/result.py` | повторный прогон не создаёт новый файл: он дописывает коммит в `reproduced_at` (не больше 20 последних) |
++| `checks/map_coverage_fresh.py` | сводка `literature/map/coverage.json` пересчитана из `atoms.jsonl` и совпадает с закоммиченной; расхождение — дрейф с числами (read-only) |
++| `checks/finding_lint.py` | формулировки FINDING не заявляют больше измеренного (T-P1-1, класс A6 «подмена контраста»): нужны число/знак/условие |
++| `checks/sorry_code.py` | `sorry`/`admit` только в коде Lean: комментарии (вложенные) и строки вырезаны; гейт `laws` |
++| `checks/statement_lint.py` | подпись теоремы сверяется с контрактом (`<=`/`<`, число гипотез, `∀`/`∃`): ловит «верное число по неверной причине» |
+ | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
+ | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
+ | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |
+diff --git a/checks/log_check.py b/checks/log_check.py
+index 37b5358e..8a471a3a 100644
+--- a/checks/log_check.py
++++ b/checks/log_check.py
+@@ -83,6 +83,8 @@ FROZEN = (
+     # finding. Rewriting them would be falsifying the record, and the live numbers are checked in the
+     # documents that state them as current.
+     "docs/agent/AGENT-HISTORY.md",
++    # Mail is a record of what was said on a date, like the journal.
++    "docs/CODER-MAIL.md",
+ )
+ FROZEN_PREFIX = ("docs/FINDING-", "docs/SYNTHESIS-", "docs/LAW-")
+ 
+@@ -306,8 +308,15 @@ def live_sorry(directory: Path) -> list[str]:
+     return hits
+ 
+ 
++#: A file whose name carries a date is a record of the tree on that date:
++#: docs/audit/2026-12-01-VALIDATION.md quotes inbox/watcher counts, not repo counts.
++DATE_IN_NAME = re.compile(r"20\d\d-\d\d-\d\d")
++
++
+ def is_frozen(rel: str) -> bool:
+-    return rel in FROZEN or rel.startswith(FROZEN_PREFIX)
++    if rel in FROZEN or rel.startswith(FROZEN_PREFIX):
++        return True
++    return bool(DATE_IN_NAME.search(rel.rsplit("/", 1)[-1]))
+ 
+ 
+ def markdown_files() -> list[Path]:
+@@ -519,7 +528,19 @@ def selftest() -> int:
+         ("fires: a real count beside a code span",
+          "| Rust тестов | **192** | `cargo test` |", [], True),
+     ]
++    # A dated file is a record: skipping it is the point, not a hole.
++    frozen_cases = [
++        ("docs/audit/2026-12-01-PLAN.md", True),
++        ("docs/CODER-MAIL.md", True),
++        ("docs/BRIEF-for-models.md", False),
++        ("docs/agent/AGENT_LOG.md", False),
++    ]
+     bad = 0
++    for rel, want in frozen_cases:
++        got = is_frozen(rel)
++        if got != want:
++            bad += 1
++        print(f"  {'OK  ' if got == want else 'FAIL'} is_frozen({rel}) = {got}")
+     for name, line, above, should_flag in cases:
+         lines = above + [line]
+         window = " ".join(lines).lower()
+@@ -614,7 +635,7 @@ def selftest() -> int:
+     print(f"  {'OK  ' if cache_ok else 'FAIL'} skipped despite a warm cache  "
+           f"(got={(passed, failed, how)})")
+ 
+-    total = len(cases) + 4 + len(journal) + len(coverage) + 1
++    total = len(cases) + len(frozen_cases) + 4 + len(journal) + len(coverage) + 1
+     print(f"selftest: {total - bad}/{total}")
+     return 1 if bad else 0
+ 
+diff --git a/docs/BRIEF-for-models.md b/docs/BRIEF-for-models.md
+index 07363033..95a8dc0a 100644
+--- a/docs/BRIEF-for-models.md
++++ b/docs/BRIEF-for-models.md
+@@ -18,7 +18,7 @@ Mathlib** и **Verus**, и **Python/баш-гейт** (`checks/`, `run.sh`), к
+ **участие в формировании условий собственного существования**. Модель строится так, чтобы эти три вещи были
+ **измерены**, а не постулированы.
+ 
+-**Масштаб.** <!-- live:tests -->488<!-- /live --> тестов Rust, 317 теорем Lean, 73 проверки в гейте, **371 находка** в `docs/FINDING-*.md`, **564 записей прогонов**
++**Масштаб.** <!-- live:tests -->488<!-- /live --> тестов Rust, 317 теорем Lean, 77 проверок в гейте, **371 находка** в `docs/FINDING-*.md`, **564 записей прогонов**
+ в `results/`, **53 раздела** в реестре `POSITIVE.md`, **7** документов о закрытии линий.
+ 
+ ---
+diff --git a/docs/LAWS.md b/docs/LAWS.md
+index 38ed5d94..9906dbc2 100644
+--- a/docs/LAWS.md
++++ b/docs/LAWS.md
+@@ -198,9 +198,9 @@ $$\text{время ответа} \approx \left(\frac{B}{\sigma}\right)^2$$
+ 
+ ---
+ 
+-*МАРФАГЕНЕЗ++ · 150 заметок · 317 теорем · 488 тестов · 73 проверки*
++*МАРФАГЕНЕЗ++ · 150 заметок · 317 теорем · 488 тестов · 77 проверок*
+ 
+-Числа пересчитаны 2026-11-15, каждое — одной командой:
++Числа пересчитаны 2026-12-01, каждое — одной командой:
+ `ls docs/FINDING-*.md docs/SYNTHESIS-*.md | wc -l`;
+ `grep -rhc '^theorem\|^lemma' laws --include='*.lean' | paste -sd+ | bc`;
+ `grep -rc '#\[test\]' --include='*.rs' . | awk -F: '{s+=$2} END {print s}'`;

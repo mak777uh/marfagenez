@@ -170,3 +170,84 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+---
+
+# 🟡 ПРЕДЛОЖЕНИЯ КОДЕРА (измеренные, ждут решения main)
+
+## ПРЕДЛОЖЕНИЕ 15
+**проблема:** master не проходит собственный preflight: 3 из 18 проверок красные, а закрытие журнала вскрывает ещё 6 ложных срабатываний `log_check` в датированных записях — гейт нельзя позеленить, не переписав историю.
+
+**измерение:** база `bc53db04` (2026-12-01; master ушёл с `006fabbc` за время замера, числа перемерены на `bc53db04`):
+
+```bash
+$ bash run.sh preflight; echo rc=$?
+PREFLIGHT_RED: провалились: log_check doc_numbers protocol_checks
+rc=1
+
+$ python3 checks/log_check.py --no-test-count; echo rc=$?
+ЖУРНАЛ: 1 проблем
+  docs/agent/AGENT_LOG.md: 1 коммитов после последней записи цикла не названы ни одной записью -- журнал отстал
+      bc53db04 fix(RLIMIT_AS): 8 ГиБ -> 64 ГиБ ...
+rc=1
+
+$ python3 checks/doc_numbers.py; echo rc=$?
+  WRONG docs/BRIEF-for-models.md: claims 73 проверки but the tree has 77 checks
+  WRONG docs/LAWS.md: claims 73 проверки but the tree has 77 checks
+РАСХОЖДЕНИЙ: 2
+rc=1
+
+$ python3 checks/protocol_checks.py; echo rc=$?
+  WRONG запускаются, но не названы в PROTOCOL.md: finding_lint.py, map_coverage_fresh.py, sorry_code.py, statement_lint.py
+PROTOCOL и гейт разошлись: 1 проблем
+rc=1
+```
+
+После записи цикла 866 (называет `bc53db04`) журнал зелёный, и `log_check` показывает то, что было замаскировано:
+
+```
+РАСХОЖДЕНИЙ: 6
+  docs/CODER-MAIL.md:131/191/228  файлов 1580
+  docs/CODER-MAIL.md:292  файлов 2195
+  docs/audit/2026-12-01-VALIDATION.md:36  файлов 171
+  docs/audit/2026-12-01-consolidated-audit.md:78  файлов 790
+```
+
+Это счётчики watcher/inbox (1580/2195/171/790), а не дерева; все 6 — в датированных audit/mail записях.
+После 5 правок в одноразовом worktree (`git apply` патча + запись цикла):
+
+```bash
+$ bash run.sh preflight; echo rc=$?
+PREFLIGHT_GREEN: 18 проверок
+rc=0
+$ python3 checks/log_check.py --selftest
+selftest: 34/34
+```
+
+**влияние:** `run.sh all` — первый шаг hosted gate (`.github/workflows/gate.yml`, шаг "Full repository gate") — падает на preflight у каждого пуша. Ни один пакет, включая `coder/impl-pack-2026-12-01` (P-9…P-14), нельзя проверить зелёным гейтом. Без 4-й правки main либо оставит гейт красным, либо начнёт править датированные audit/mail записи, то есть фальсифицировать историю. Дополнительно: hosted checkout по умолчанию глубиной 1, поэтому проверка свежести журнала в CI слепа (проверено: `git clone --depth 1` → `git rev-list --count HEAD` = 1, раздела «ЖУРНАЛ» в выводе нет); без `fetch-depth: 0` дрейф вернётся незамеченным.
+
+**предложение:** 5 правок одним коммитом. Патч готов: `lab/workcells/coder/outbox/patches/gate-green-main.patch` (125 строк, `git apply --check` = 0 на `bc53db04`):
+
+1. `checks/log_check.py` (зона кодера): `is_frozen()` считает записью файл с датой в имени (`docs/audit/2026-12-01-*.md`) и `docs/CODER-MAIL.md`; selftest 34/34.
+2. `docs/BRIEF-for-models.md`, `docs/LAWS.md`: 73 → 77 проверок (в LAWS дата пересчёта 2026-11-15 → 2026-12-01).
+3. `PROTOCOL.md`: `**59** разных python-проверок` → `**77** проверок` (сейчас число не ловится: между числом и «проверок» стоят слова) и 4 строки в таблицу §12 для `finding_lint`, `map_coverage_fresh`, `sorry_code`, `statement_lint`.
+4. `.github/workflows/gate.yml`: `actions/checkout@v4` + `with: fetch-depth: 0`.
+5. `docs/agent/AGENT_LOG.md`: `### Цикл 866` — вписать `git log --format=%h 81a4a4d8..HEAD` (на момент записи это `bc53db04` + коммит с правками); коммитить вместе с правками, тогда запись сама становится последней и бэклога нет.
+
+Порядок и шаблон записи: `lab/workcells/coder/outbox/PROPOSAL-15-GATE-GREEN.md`.
+
+**риск:** `fetch-depth: 0` замедляет checkout CI (~177 МиБ pack). Если это дорого — оставить depth 1, но тогда `log_check` обязан явно падать на shallow (`git rev-parse --is-shallow-repository`), иначе проверка журнала слепа. `is_frozen` по дате скрывает числа в будущих датированных audit-доках — это их смысл; живые числа проверяет `doc_numbers.py` по списку DOCS. Запись цикла должна назвать все коммиты до себя, иначе `log_check` перечислит пропущенные.
+
+**После мержа `impl-pack`:** он добавляет в гейт `checks/audit_append_only.py` и `checks/recall_exam_sandboxed.sh` → `doc_numbers` станет 78, а `protocol_checks` потребует назвать оба в PROTOCOL §12; без этого пакет снова покраснит гейт.
+
+**проверка:**
+
+```bash
+python3 checks/log_check.py --selftest        # selftest: 34/34
+python3 checks/log_check.py --no-test-count   # rc=0, «Журнал циклов: ... отставания нет»
+python3 checks/doc_numbers.py                 # РАСХОЖДЕНИЙ: 0
+python3 checks/protocol_checks.py             # invoked=81, named=83
+bash run.sh preflight                         # PREFLIGHT_GREEN: 18 проверок
+```
+
+Ожидаемо: rc=0 у всех пяти. После мержа impl-pack — 78 проверок и +2 имени в PROTOCOL §12.
