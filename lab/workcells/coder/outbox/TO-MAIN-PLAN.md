@@ -1,6 +1,6 @@
 # TO-MAIN — что решить и применить (кратко, на один экран)
 
-**База:** `origin/master 14749850`. **Полный план:** `lab/workcells/coder/outbox/MARFAGENEZ-OPTIMIZATION-PLAN.md`.
+**База измерений:** `origin/master 14749850`; **ветка:** `6ffaa14b` (CODE-дефект сохраняется). **Полный план:** `lab/workcells/coder/outbox/MARFAGENEZ-OPTIMIZATION-PLAN.md`.
 **Ничего не применено:** это предложение; правки в PROTECTED и `lab/service` делает main.
 
 ## 1. Применить в P0 (без науки, разблокирует агентов и гейт)
