@@ -153,3 +153,15 @@ fast-полосу. main переписал на `ls`+`awk` → 0,043 с (293×).
 5. **Токен из URL убран** — аутентификация через `~/.git-credentials` (600).
 6. НЕ гоняй `run.sh all` — 10–20 минут всей машины.
 7. Департамент `code` введён (миграция v8), задачи помечены `department=code`.
+
+
+---
+
+## CODE-2026-0005 — покрытие функций в checks (tools/checks_coverage.py)
+- Ветка: coder/CODE-2026-0005 (от origin/master @ 173b6de6); +эта секция. Файл (только новый): tools/checks_coverage.py; checks/* НЕ трогал; run.sh не трогал; read-only.
+
+1. Сделано: tools/checks_coverage.py — отчёт (НЕ гейт, rc=0 всегда): какие checks/*.py упомянуты в run.sh (checks/X.py), какие НЕ упомянуты; у неупомянутых есть ли if __name__ == "__main__" (standalone); числа total/connected/unconnected/unconnected+__main__/candidates; таблица; рекомендованные кандидаты на удаление или подключение. reproduce: python3 tools/checks_coverage.py [REPO_ROOT].
+2. Проверено: python3 -m py_compile rc=0; реальный прогон -> total checks/*.py 255, connected (in run.sh) 73, unconnected 182, unconnected+__main__ 137, candidates 137, rc=0; cross-check ls checks/*.py=255 + grep -oE checks/X.py run.sh|sort -u=73; LF. (Заметка: main говорил "82 из 255"; мой лексер считает 73 уник. checks/X.py в run.sh; числа честные.)
+3. Не проверено: Git Bash; run.sh all; интерпретация кандидатов (решает main); варианты ссылок checks/ без .py.
+4. Риски: детекция "упомянуто в run.sh" по regex checks/NAME.py; __main__ детекция эвристическая; кандидаты = unconnected+__main__ (или все unconnected); не удаляет/не подключает; master конкурентный; предсуществующее красное master (v8) не связано.
+5. От main: merge; прогнать reproduce; решить по списку кандидатов; не менять checks молча.
