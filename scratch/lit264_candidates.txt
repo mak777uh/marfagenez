@@ -1,0 +1,1124 @@
+
+### PMC13721983 hits=415
+1. pmc Sci Adv Sci Adv 2850 sciadv 101653440 sciadv Science Advances 2375-2548 American Association for the Advancement of Science PMC13721983 PMC13721983.1 13721983 13721983 42962017 10.1126/sciadv.aed7314 aed7314 1 Research Article Biomedicine and Life Sciences SciAdv r-articles Cell Biology Molecular Biology Cell Biology RNA binding by ADARs prevents RNA interference from attacking self-produced dsRNA ADAR RNA binding shields self-dsRNA from RNAi https://orcid.org/0000-0002-8326-660X Ganem Nabeel S.
+2. Funding acquisition Resources Supervision Writing - review &amp; editing 3 https://orcid.org/0000-0002-5973-5218 Lamm Ayelet T.
+3. Conceptualization Data curation Formal analysis Funding acquisition Investigation Methodology Project administration Resources Software Supervision Validation Visualization Writing - original draft Writing - review &amp; editing 1 * 1 Faculty of Biology, Technion–Israel Institute of Technology, Technion City, Haifa 32000, Israel.
+4. 2 Technion Center for Structural Biology (TCSB), Technion Human Health Initiative (THHI), Technion–Israel Institute of Technology, Haifa, Israel.
+5. 3 Department of Biology, Indiana University, Bloomington, IN 47405, USA.
+6. Email: ayeletla@technion.ac.il † These authors contributed equally to this work.
+7. 30 10 2026 30 10 2026 12 44 524279 eaed7314 22 12 2025 25 9 2026 30 10 2026 31 10 2026 27 11 2026 Copyright © 2026 The Authors, some rights reserved; exclusive licensee American Association for the Advancement of Science.
+8. Distributed under a Creative Commons Attribution NonCommercial License 4.0 (CC BY-NC).
+9. 2026 The Authors https://creativecommons.org/licenses/by-nc/4.0/ This is an open-access article distributed under the terms of the Creative Commons Attribution-NonCommercial license , which permits use, distribution, and reproduction in any medium, so long as the resultant use is not for commercial advantage and provided the original work is properly cited.
+10. RNA binding by ADARs prevents RNA interference from attacking self-produced dsRNA 31 8 2025 2025.08.28.672520 bioRxiv 10.1101/2025.08.28.672520 PMC12407824 40909659 The ability of an organism to distinguish between self and foreign double-stranded RNA (dsRNA) is central to eliciting an immune response when needed while preventing autoimmunity.
+11. Using Caenorhabditis elegans , we investigated the interplay between two host pathways that regulate dsRNA expression and function, adenosine-to-inosine RNA editing by adenosine deaminases that act on RNA (ADARs), and RNA interference (RNAi).
+12. We found that the number of small interfering RNAs (siRNAs) targeting edited genes is significantly up-regulated in ADAR mutant animals.
+13. In addition, despite an almost complete depletion of primary siRNAs generated from editing sites in wild-type animals, secondary siRNAs are generated from edited transcripts, suggesting that ADARs antagonize only the first step of RNAi processing.
+14. We show that ADARs interfere with the efficacy of exogenous RNAi in vivo, likely to prevent trans-silencing, and provide evidence that ADR-2 binding to dsRNA is required for efficient RNAi suppression.
+15. This work sheds light on how RNA editing safeguards self-dsRNAs against immune recognition and by-product degradation.
+16. http://dx.doi.org/10.13039/100000002 National Institutes of Health R35GM156459 http://dx.doi.org/10.13039/501100003977 Israel Science Foundation 1080/23 The Binational Israel-USA Science Foundation 2023134 The NSF-BSF Molecular and Cellular Biosciences (MCB) 2018738 J.
+17. Taub Biological Research pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC INTRODUCTION Adenosine-to-inosine (A-to-I) RNA editing is one of the most abundant RNA modifications in the human transcriptome and is observed across all metazoans studied to date ( 1 – 4 ).
+18. The editing process occurs specifically on double-stranded RNA (dsRNA) and is catalyzed by the adenosine deaminases that act on RNA (ADARs) family of enzymes ( 5 ).
+19. Editing sites mainly reside in repetitive genomic structures, in introns and within the 3′ untranslated region (UTR) of genes ( 6 – 15 ).
+20. The scope of the developmental and regulatory role of RNA editing is just beginning to emerge.
+21. However, it is well established that RNA editing is essential in mammals, and altered editing patterns in humans and mice have been linked to autoimmune diseases, neuropathological disorders, and various tumors ( 16 ).
+22. Studies in mammals have also suggested that RNA editing prevents inappropriate activation of the interferon response by self-produced dsRNAs ( 17 – 19 ).
+23. ADARs affect the interferon reaction both by editing and by binding to dsRNA [reviewed in ( 20 – 22 )].
+24. While not essential, disrupting editing in Caenorhabditis elegans and Drosophila results in behavioral and neural defects ( 23 – 32 ).
+25. elegans , there are two ADAR genes, adr-1 and adr-2 ( 26 ).
+26. ADR-2 is the only active enzyme; however, both genes are part of the editing process ( 33 ).
+27. ADR-1 was shown to bind dsRNA and to regulate RNA editing efficiency of specific adenosines by promoting the interaction of ADR-2 with substrates ( 32 , 34 , 35 ).
+28. Mutations in either adr-1 or adr-2 are not lethal but cause developmental defects, including chemotaxis defects, changes in lifespan, egg laying defects, and others ( 25 , 26 , 32 , 36 – 38 ).
+29. elegans , RNA editing is thought to have an antagonistic effect on RNA interference (RNAi).
+30. Indications come from transcriptomics studies, which showed enrichment of small interfering RNAs (siRNAs) in hyperedited genomic regions in the absence of ADARs ( 38 – 41 ).
+31. It has also been shown that genes in proximity to editing-enriched regions, pseudogenes, and long noncoding RNAs (lncRNAs) are down-regulated in ADAR mutants and that this down-regulation is dependent on RNAi ( 38 , 39 ).
+32. In addition, some phenotypes observed in ADAR mutant worms are rescued by introducing another mutation in RNAi machinery factors ( rde-1 and rde-4 ) ( 42 ).
+33. elegans laid the groundwork for the study of RNAi in many different organisms ( 43 ).
+34. elegans generate two populations of small RNAs ( 44 ).
+35. The first population contains primary siRNAs, which are cleaved from dsRNA by Dicer and have a 5′ monophosphate.
+36. Primary siRNAs can be 26–nucleotide (nt) siRNA products of the endogenous RNAi pathway or 23-nt siRNA products of viral infection.
+37. Recently, endogenous 23H-RNAs were also identified ( 45 ).
+38. elegans are 21- to 22-nt siRNAs, referred to as secondary siRNAs.
+39. These secondary siRNAs are polymerized by RNA-dependent RNA polymerase (RdRPs) and have a 5′ triphosphate ( 46 ).
+40. RRF-3 is an RdRP protein required for 26G endo-siRNA biogenesis ( 47 ).
+41. Worms harboring a mutation in rrf-3 gene exhibit hypersensitivity and stronger silencing by the RNAi machinery ( 48 ).
+42. Removing rrf-3 together with mutations in ADAR genes causes developmental abnormalities ( 38 ).
+43. These phenotypes were rescued by introducing additional mutations in other antiviral RNAi factors, such as DRH-1 (which is involved in RNAi processing of viral RNA), RDE-1 (which is needed for exogenous RNAi), and others ( 38 ).
+44. In another study, both ADAR genes and the eri-6\7 pathway were shown to regulate the silencing of long terminal repeat retrotransposons and endogenous viral elements ( 49 ).
+45. Together, these studies suggest that RNA editing by ADARs in C.
+46. elegans protects dsRNA from RNAi, presumably to prevent an aberrant immune response by RNAi against self-produced dsRNAs.
+47. However, how ADARs interfere with RNAi processing and at which stage is not yet known.
+48. Possible hypotheses on how RNA editing prevents RNAi are that accumulation of inosine prevents Dicer from binding the dsRNA, that A-to-I nucleotide changes alter the structure of dsRNA to prevent Dicer binding, or that ADR-1 and ADR-2 compete with Dicer for binding dsRNA [reviewed in ( 50 )].
+49. ADR-2 was shown to have editing-independent functions, for example, it regulates the switch between spermatogenesis and oogenesis ( 51 ), possibly through its RNA binding activity.
+50. In addition, the subcellular localization of ADR-2 may affect its function.
+51. ADR-2 nuclear localization is regulated by ADBP-1 ( 52 , 53 ).
+52. However, ADR-2, even in the cytoplasm, can edit dsRNAs but to a lesser extent ( 52 , 54 ).
+53. To further understand the relationship between RNA editing and RNAi, we analyzed the amount and structure of siRNAs generated from editing sites in nonrepetitive regions and specifically from the 3′UTRs of genes.
+54. In addition, we studied whether exogenous RNAi is affected by RNA editing.
+55. RESULTS Primary and secondary siRNAs are up-regulated at 3′UTR edited genes in ADAR mutant worms Several studies in C.
+56. elegans showed that RNA editing prevents processing of dsRNAs by RNAi ( 38 – 41 , 49 ).
+57. To better understand how RNA editing antagonizes RNAi, we sought to comprehensively examine the siRNA repertoire in cells.
+58. Therefore, we generated siRNA libraries from wild-type and ADAR mutant worms at the embryo stage, in which editing is strongest ( 55 ).
+59. First, we used the QsRNA-seq method ( 56 ) to capture 5′ monophosphate primary siRNAs.
+60. In addition, we sequenced RNAs from a modified protocol that added a dephosphorylation step before 5′-ligation to capture secondary siRNAs.
+61. Because the dephosphorylation step does not distinguish between primary and secondary siRNAs, some primary siRNAs remain in the libraries, albeit at very low levels ( 47 ).
+62. To ensure a stringent analysis, we focused on editing sites in nonrepetitive regions identified in our previous work ( 32 , 39 ).
+63. We specifically focused on 3′UTR edited genes to use sites that are unambiguously related to genes and exhibit high editing levels ( 39 ).
+64. These 3′UTRs were also shown to have dsRNA structures ( 38 ).
+65. In addition, we used two ADAR mutant strains with different deletion alleles [ adr-1 (gv6) ; adr-2 (gv42) and adr-1 (tm668) ; adr-2 (ok735) ; see Materials and Methods].
+66. First, by comparing the number of siRNAs aligned to each gene between wild-type and ADAR mutants (data S1), we identified genes with at least twofold more siRNAs in ADAR mutants than in wild type [adjusted P ( P -adj) &lt; 0.05 for each method of siRNA library preparation, primary, or secondary].
+67. To test whether the genes with increased siRNAs in ADAR mutants are down-regulated at the mRNA level, we tested their expression using previously published RNA sequencing (RNA-seq) data ( 39 ) that were generated in parallel with the siRNA libraries analyzed herein.
+68. We did not observe significant mRNA down-regulation of genes enriched in primary siRNAs in both ADAR mutant worms compared to all genes ( Fig.
+69. However, a mild mRNA down-regulation was observed for genes enriched in secondary siRNAs in both ADAR mutant worms compared to all genes ( Fig.
+70. Analyzing only 3′UTR edited genes enriched in siRNAs in ADAR mutants, we found that these genes are significantly down-regulated at the mRNA level ( Fig.
+71. This result is consistent with down-regulated expression of 3′UTR edited genes previously observed in ADAR mutants ( 39 ).
+72. Comparing counts per gene of primary siRNAs in wild-type and ADAR mutant worms, we observed that 3′UTR edited genes have a significant up-regulation in the number of siRNAs in ADAR mutant worms ( Fig.
+73. However, for secondary siRNAs, this up-regulation was only observed for one of the ADAR deletion mutant strains, adr-1 (tm668) ; adr-2 (ok735) ( Fig.
+74. In addition, 3′UTR edited genes had a very low number of primary siRNAs in wild-type worms ( Fig.
+75. We concluded that in the absence of RNA editing, 3′UTR edited genes are down-regulated and accumulate both primary and secondary siRNAs.
+76. Down-regulation of mRNA expression and accumulation of siRNAs in ADAR mutants were in several previous studies ( 38 – 41 ), suggesting a tight connection between mRNA expression, RNA editing, and siRNA accumulation.
+77. 3′UTR edited genes are enriched for siRNAs in ADAR mutant worms.
+78. Log scale plots presenting normalized mRNA sequence counts ( A and B ), primary siRNAs sequence counts ( C ), or secondary siRNA sequence counts ( D ) of genes from at least three biological replicas in wild-type (N2) worms compared to ADAR mutant worms [ adr-1 (tm668) ; adr-2 (ok735) ].
+79. The red line is the regression line for all genes.
+80. Genes enriched in secondary siRNAs in ADAR mutant worms are marked in cyan [(A) and (B)], and their regression line is presented in cyan.
+81. Genes enriched in primary siRNAs in ADAR mutant worms are marked in purple [(A) and (B)], and their regression line is presented in purple.
+82. 3′UTR edited genes are marked in cyan [(C) and (D)], and their regression line is presented in cyan.
+83. (A) No statistical significance was found between genes with enriched primary siRNAs (purple) compared to all genes.
+84. A mild down-regulation was found between genes enriched in secondary siRNAs (cyan) compared to all genes.
+85. (B) 3′UTR edited genes enriched for both primary (purple) and secondary siRNAs (cyan) are slightly down-regulated compared to all genes.
+86. (C) Primary siRNAs from 3′UTR edited genes (cyan) are up-regulated compared to primary siRNAs from all genes.
+87. (D) Secondary siRNAs from 3′UTR edited genes (cyan) are up-regulated compared to secondary siRNAs from all genes.
+88. Primary siRNAs are not generated from edited sites We further examined the structure and size of siRNAs generated from mRNA editing sites.
+89. This analysis was limited to small RNA sequences with antisense alignment to genes and 3′UTR editing sites in nonrepetitive regions that are well annotated ( 32 ).
+90. For both primary and secondary siRNAs, there was a significant enrichment of 23-mer siRNAs at editing sites in both ADAR mutant worms compared to the wild-type worms ( Fig.
+91. A similar trend was observed for all sequences aligned to the transcriptome for primary siRNAs but not for secondary siRNAs ( Fig.
+92. As the secondary siRNA library preparation does not select against primary siRNAs, it is possible that the 23-mer enrichment observed in the secondary siRNA-seq of both ADAR mutants is a result of 23-mer primary siRNA enrichment.
+93. The size distribution of primary and secondary siRNAs in the entire transcriptome was as expected, reflecting the different RNAi pathways: For primary siRNAs, there was enrichment for 22- and 23-mers from exogenous and viral RNAi, and for secondary siRNAs, the majority were RdRP products, e.g., 22-mers ( Fig.
+94. However, in primary siRNA libraries, most sequences aligned to editing sites were 23-mers, mainly reflecting the exogenous and viral RNAi pathways ( Fig.
+95. This observation has also been reported previously ( 38 , 41 , 45 ), suggesting that RNA editing mainly antagonizes the viral RNAi pathway, which targets the same substrates, RNA with secondary structures.
+96. To determine whether the enrichment of siRNAs in ADAR mutants at editing sites is specific to 23-mer siRNAs, we focused on specific primary antisense siRNAs.
+97. We chose 26-mer to compare endogenous siRNAs to 23-mer viral siRNAs and 25-mer as a control for siRNAs not associated with a certain pathway.
+98. For this analysis, we combined all biological replicates of primary siRNA databases for each strain.
+99. The analysis was restricted to previously identified edited genes that had aligned siRNAs ( 39 ).
+100. We found that 23-mer siRNAs are more aligned to edited genes than 25- or 26-mer siRNAs (fig.
+
+### PMC12907492 hits=213
+1. pmc Cell Insight Cell Insight 4431 cellin 9918557775706676 Cell Insight 2772-8927 Elsevier PMC12907492 PMC12907492.1 12907492 12907492 41705210 10.1016/j.cellin.2026.100299 S2772-8927(26)00002-7 100299 1 Review Structural and mechanistic basis of ADAR1-mediated RNA editing and immune regulation Deng Xiangyu a 1 Elsharkawy Mariam a 1 Gao Yang yg60@rice.edu a b ⁎ a Department of Biosciences, Rice University, Houston, TX, 77005, United States b Center for Nanoscale Imaging Sciences, Rice University, Houston, TX, 77005, United States ⁎ Corresponding author.
+2. yg60@rice.edu 1 These authors contributed equally.
+3. 4 2026 24 1 2026 5 2 507440 100299 22 12 2025 20 1 2026 21 1 2026 24 01 2026 17 02 2026 25 09 2026 © 2026 The Authors 2026 https://creativecommons.org/licenses/by/4.0/ This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).
+4. Adenosine deaminase acting on RNA 1 (ADAR1) is a central regulator of innate immunity.
+5. By binding to and catalyzing adenosine-to-inosine deamination within double-stranded RNAs, ADAR1 mitigates the immunogenicity of self-derived RNAs and preserves cellular homeostasis.
+6. In this review, we summarize recent structural and mechanistic advances that illuminate key features of ADAR1 architecture, including how its multi-domains engage dsRNA substrates and contribute to substrate selectivity.
+7. Integrated with decades of biochemical and genetic studies, these insights refine our understanding of ADAR1's catalytic mechanism, domain-specific activities, and roles in suppressing immune signaling.
+8. We further highlight emerging knowledge on ADAR1's RNA substrate landscape, its interactions with protein partners, and the mechanistic principles that underlie its broad RNA editing and immune regulatory functions, with implications for disease pathogenesis and therapeutic RNA editing.
+9. Keywords ADAR1 RNA editing dsRNA recognition Innate immune regulation pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY 1 Introduction The innate immune system relies on pathogen-associated molecular patterns (PAMPs) to distinguish self from non-self molecules and initiate host defense responses ( Akira et al., 2006 ; Gordon, 2002 ).
+10. Double-stranded RNA (dsRNA) molecules, which represent replication intermediates produced during virus infections, serve as critical PAMPs that activate various RNA sensors to trigger interferon responses ( Hur, 2019 ).
+11. However, endogenous RNAs can also form dsRNA structures, which, if misrecognized as non-self, may aberrantly activate immune sensors and drive autoimmune disorders ( Chen and Hur, 2022 ; Reich and Bass, 2019 ).
+12. Thus, active mechanisms are required to discriminate self-derived dsRNAs from pathogenic counterparts to prevent harmful hyperactivation of innate immunity.
+13. Adenosine deaminase acting on RNA 1 (ADAR1) is a key immune surveillance factor of dsRNA ( Bass, 2002 ; Kim et al., 1994 ).
+14. Supporting its essential function, ADAR1 knockout in mice results in embryonic lethality due to unchecked interferon responses ( Hartner et al., 2004 ; Wang et al., 2004 ).
+15. In humans, ADAR1 mutations cause Aicardi–Goutières syndrome (AGS), a severe interferonopathy marked by constitutive interferon signaling ( Nakahama et al., 2021 ; Rice et al., 2012 ; Tang et al., 2021 ).
+16. Adenosine deamination by ADAR enzymes converts adenosine (A) to inosine (I), which base-pairs preferentially with cytidine (C) rather than uridine (U).
+17. Because cellular machinery interprets inosine as guanosine (G), A-to-I editing manifests as A-to-G changes that can alter RNA coding potential in translation, splicing, and silencing ( Bass, 2002 ; Kawahara et al., 2007 ; Rueter et al., 1999 ; Tang et al., 2020 ).
+18. The unique ability of ADAR1 for programmable RNA recoding has attracted extensive interest in harnessing it for therapeutic RNA editing.
+19. Guide RNA-directed editing tools leveraging endogenous ADAR1 offer a promising platform for precise and programmable correction of disease-associated mutations ( Bertoli et al., 2025 ; Booth et al., 2023 ; Katrekar et al., 2019 ; Merkle et al., 2019 ; Qu et al., 2019 ; Sun et al., 2025 ).
+20. While in dsRNA, I:U pairs resemble G:U wobble pairs but are more dynamic and undergo increased base-pair opening ( Müller-Hermes et al., 2025 ).
+21. When editing occurs at multiple adjacent sites, the cumulative destabilization can weaken or remodel local RNA secondary structures ( Bass, 2002 ; Reich and Bass, 2019 ).
+22. Indeed, ADAR1 was initially hypothesized to function as an RNA helicase because extensive editing can produce an apparent “unwinding” effect ( Bass and Weintraub, 1988 ; Wagner et al., 1989 ).
+23. Through binding to and editing of diverse dsRNAs, ADAR1 can efficiently reduce the immunogenicity of endogenous dsRNAs, thereby restraining aberrant immune activation ( Li and Walkley, 2025 ; Quin et al., 2021 ).
+24. Genetic studies suggest that ADAR1 plays a central role in regulating RNA sensors MDA5, PKR, and ZBP1: lethality of ADAR1 knockout can be rescued by combined knockout of MDA5 and PKR, and mutations affecting ADAR1 Z-RNA binding induce ZBP1-mediated cell death( de Reuver et al., 2022 ; Hu et al., 2023 ; Hubbard et al., 2022 ; Li et al., 2022 ; Liddicoat et al., 2015 ; Mannion et al., 2014 ; Sun et al., 2025 ; Zhang et al., 2022 ).
+25. Notably, these immune sensors recognize distinct RNA substrates, suggesting that ADAR1 must engage and edit diverse endogenous dsRNAs to antagonize multiple pathways.
+26. These observations highlight several unresolved questions: What are the endogenous ADAR1 substrates for different immune sensors’ regulation?
+27. How does ADAR1 use its multiple domains to bind and edit these dsRNAs for immune regulation?
+28. How do ADAR1 interaction partners modulate ADAR1 editing and other RNA metabolic pathways?
+29. In this review, we will focus on the structural features of ADAR1 and emerging insights into its RNA substrates and interacting proteins, while referring readers to other recent excellent reviews for in-depth discussions of genetics, physiological, and pathological roles of ADAR1 ( Baker and Slack, 2022 ; de Reuver and Maelfait, 2024 ; Heraud-Farlow and Walkley, 2020 ; Li and Walkley, 2025 ; Marônek et al., 2025 ).
+30. 2 Structure and mechanism of ADAR1 ADAR enzymes share a conserved domain organization, consisting of a number of N-terminal RNA-binding modules and a C-terminal Zn 2+ -dependent deaminase domain ( Bass, 2002 ).
+31. ADAR1 has the most complex architecture, containing two Z-RNA–binding domains (ZBDα and ZBDβ) followed by three double-stranded RNA-binding domains (RBDs 1–3) and a deaminase domain, and both a nuclear export signal (NES) and a nuclear localization signal (NLS).
+32. Human cells also express the shorter ADAR1 p110 isoform, which lacks ZBDα and NES, as well as two paralogs: ADAR2, which has two RBDs but no ZBDs or NES, and ADAR3, which contains two RBDs but an inactive deaminase domain and lacks NES ( Bass, 2002 ).
+33. These isoforms differ in domain composition, subcellular localization, and tissue distribution.
+34. Among them, the interferon-inducible ADAR1 p150 isoform serves as the principal suppressor of aberrant innate immune activation, consistent with its expanded domain repertoire, cytoplasmic localization, and likely broader substrate promiscuity ( Ahmad et al., 2018 ; Hartner et al., 2004 ; Li et al., 2022 ; Liddicoat et al., 2015 ; Quin et al., 2021 ; Sun et al., 2025 ; Tang et al., 2021 ).
+35. In this section, we summarize the unique structural features of ADAR1 in comparison with its paralogs to understand its role in immune regulation.
+36. 2.1 Deaminase domain Structures of ADAR1 and ADAR2 deaminase domains in complex with dsRNA substrates have revealed a conserved architecture ( Fig.
+37. All ADAR active sites contain a catalytic Zn 2+ ion coordinated by the His–Glu–X 55 –PCX 65 C motifs, where the glutamate functions as the catalytic base for water deprotonation and subsequent hydrolytic deamination of adenosine ( Fisher and Beal, 2024 ; Macbeth et al., 2005 ).
+38. In addition, ADAR1 and ADAR2 both bind a buried inositol hexakisphosphate (IP 6 ) molecule that stabilizes the deaminase fold ( Deng et al., 2025 ; Macbeth et al., 2005 ).
+39. A conserved Gly-Glu-Gly (GEG) motif within a flexible loop of the deaminase domain plays a central role in target adenosine recognition and editing.
+40. During RNA editing, the GEG motif penetrates the dsRNA minor groove and extrudes the target adenosine from the duplex, positioning it for hydrolytic deamination ( Fig.
+41. The glutamate within the GEG motif (E488 in ADAR2; E1008 in ADAR1) fills the vacated space and pairs with the orphan base, giving them a preference for U or C opposite the edited adenosine ( Deng et al., 2025 ; Matthews et al., 2016 ; Thuy-Boun et al., 2020 ).
+42. Although both enzymes frequently target sites within a 5′-UAG-3′ motif, their sequence-readout mechanisms differ.
+43. ADAR2 makes direct backbone contacts with the −1 U and +1 G near the GEG motif, and sequence deviations strongly reduce its activity ( Fig.
+44. In contrast, ADAR1 does not interrogate the −1 and + 1 positions as stringently.
+45. Its key residue, E1008 with its sidechain and backbone, also senses the +1 base, but does so on the non-editing strand for an “A” preference ( Fig.
+46. In addition, ADAR1 readily tolerates consecutive mismatches immediately 5′ of the edited adenosine, further contributing to its broader substrate permissiveness ( Fig.
+47. Although ADAR3 retains the conserved catalytic zinc center, essential residues for the base-flipping and deamination steps are missing or mispositioned, rendering it inactive ( Chen et al., 2000 ).
+48. 1 Structural basis of ADAR1-mediated RNA editing and immune regulation.
+49. (A) Structure of the ADAR1–dsRNA complex (PDB: 9B83 ).
+50. The deaminase domain contacts a short (∼10 bp) dsRNA region surrounding the editing site.
+51. (B) Structure of the ADAR2–dsRNA complex (PDB: 6VFF ).
+52. ADAR2 engages a substantially longer (∼25 bp) dsRNA footprint than ADAR1.
+53. The E1008 occupies the vacated space created by base flipping and interacts with the orphan base (U31).
+54. E1008 also engages the adenine on the non-editing strand (A32).
+55. Residues E488Q and S486 make direct backbone-mediated contacts with the editing strand bases (U12 and G14), enforcing a constrained geometry at the editing site.
+56. Compared with ADAR1 (C), the distance between the U12 base and the E488Q Cα (∼3.8 Å) reflects tighter positioning that favors a canonical U–A base pair than a G-C base pair at the −1 position.
+57. (E) In the ADAR1–dsRNA complex, binding of the deaminase domain induces pronounced remodeling of the duplex relative to an ideal A-form helix (gray).
+58. Labeled AAA-CCC mismatches highlight locally distorted regions near the editing site, reflecting ADAR1 tolerance of mismatches.
+59. The RNA-binding loop (residues A970–K999) adopts an open conformation stabilized by an auxiliary Zn 2+ -binding site.
+60. (F) In the ADAR1–dsRNA complex, ADAR2 binding preserves a similar A-form RNA geometry (gray), relying on an extended RNA-binding interface formed by both the RNA-binding loop (residues C451–L480) and RBD2 to stably engage a well-paired duplex.
+61. (G) Dimerization interface of the ADAR1 deaminase domain.
+62. D1023 from Monomer A forms key stabilizing interactions that anchor the opposing catalytic loop in Monomer B.
+63. (H) Dimerization interface of the ADAR2 deaminase domain.
+64. D503 occupies an analogous position to D1023 in ADAR1 and mediates critical dimerization contacts.
+65. (I) Structural overlay of ADAR1 RBD3 (pink; PDB: 7ZLQ ) and ADAR2 RBD2 (blue; PDB: 6VFF ) bound to an A-form dsRNA, showing a conserved dsRBD fold and shared RNA-binding geometry.
+66. In both domains, conserved residues in helix α1, the β1–β2 loop, and helix α2 mediate minor-groove recognition through backbone contacts, including the invariant glutamate in α1, histidine in the β1–β2 loop, and the KKxxK motif in α2.
+67. (J) Crystal structure of the ADAR1 ZBDα bound to Z-RNA (PDB: 2GXB ).
+68. ZBDα adopts a winged helix–turn–helix fold and recognizes the zig-zag backbone of left-handed Z-RNA.
+69. (K) Working model for ADAR1 action on endogenous dsRNA.
+70. ADAR1 is proposed to engage dsRNA substrates through multivalent interactions involving ZBDs and RBDs, followed by one-dimensional sliding and local sampling by the deaminase domain.
+71. Editing and competition for immunogenic dsRNA suppresses activation of cytoplasmic RNA sensors, including ZBP1, MDA5, and PKR, thereby maintaining immune homeostasis.
+72. 1 ADAR1 deaminase domain contacts only a 10 bp RNA around the edited base, ∼3–4 bp 5′ arm of the adenosine, and a ∼6 bp 3′ arm of the adenosine ( Fig.
+73. In contrast, ADAR2 engages a substantially longer dsRNA segment, including ∼10–11 bp on the 5′ side and ∼7–8 bp (or 13–14 bp if the RBD2 is bound) on the 3′ side ( Fig.
+74. This difference arises in part from an alternative conformation of an RNA-binding loop, residues 970–999 in ADAR1 and residues 451–480 in ADAR2 ( Fig.
+75. The loop contacts the 5′ side of dsRNA in ADAR2 ( Fig.
+76. 1 (F)), whereas in ADAR1, H988 within this loop forms an auxiliary Zn 2+ -binding site with C1081, C1082, and H1103, stabilizing an “open” conformation that limits direct RNA contacts ( Fig.
+77. Moreover, ADAR2 only induces constrained local adjustments to the helix during base flipping, including slight minor groove widening and shearing of flanking base pairs ( Fig.
+78. In contrast, ADAR1 remodels the 5′ arm of the duplex, introducing local distortions that disrupt hydrogen bonding between base pairs to help accommodate mismatches ( Fig.
+79. This structural flexibility allows ADAR1 to act on short non-ideal or mismatched RNAs and underlies its much broader sequence and structural tolerance compared with ADAR2.
+80. Both ADAR1 and ADAR2 deaminase domains were found to form asymmetric homodimers, with one protomer inserting a conserved dimerization helix into the second protomer's catalytic surface ( Fig.
+81. As a result, only one protomer is catalytically competent.
+82. In ADAR1, the second protomer additionally provides K1115 for dsRNA interaction, a feature absent in ADAR2.
+83. Mutation of the key D1023 within the ADAR1 dimerization helix abolishes editing ( Deng et al., 2025 ).
+84. In ADAR2, mutation of the analogous residue D503 strongly disrupts dimerization but still permits activity on some RNAs, indicating substrate-dependent requirements for ADAR2 dimers ( Thuy-Boun et al., 2020 ).
+85. The dimerization interface is highly conserved across ADARs ( Fig.
+86. 1 (G) and (H)), and ADAR1–ADAR2 heterodimers have been detected in cells, implying possible cooperative or competitive regulation ( Anantharaman et al., 2017 ; Ashley et al., 2024 ; Thuy-Boun et al., 2020 ).
+87. AlphaFold2 predictions indicate that ADAR3 can also heterodimerize with ADAR1 and ADAR2 and always poises its dimerization loop across active sites of ADAR1 or ADAR2 for possible inhibitory regulation of editing ( Fisher and Beal, 2024 ).
+88. 2.2 RBD domains ADAR1 contains three RBDs, whereas ADAR2 and ADAR3 each contain two.
+89. Each RBD is ∼70 amino acids and adopts the canonical α1–β1–β2–β3–α2 fold, engaging one face of an A-form duplex across two adjacent minor grooves ( Fig.
+90. 1 (I)) ( Rehwinkel and Mehdipour, 2025 ; Stefl et al., 2006 ).
+91. dsRNA recognition relies on three conserved features: a glutamate in α1 that contacts ribose 2′-OH groups, a histidine in the β1–β2 loop that probes the minor groove, and a KKxxK motif in α2 that binds the phosphate backbone ( Ryter, 1998 ; Thomas and Beal, 2017 ).
+92. Early NMR structures suggested that ADAR2 RBDs might contribute to sequence readout through minor-groove interactions with specific bases ( Stefl et al., 2010 ), while subsequent biochemical and structural analyses have not supported this model ( Thomas and Beal, 2017 ).
+93. The RBD adjacent to the deaminase domain, RBD3 in ADAR1 and RBD2 in ADAR2, plays an important role in deamination.
+94. Deleting or mutating RBD3 in ADAR1 severely reduces dsRNA binding and abolishes editing, confirming its essential role in substrate engagement ( Deng et al., 2025 ).
+95. However, ADAR1 RBD3 has only been captured on the 3′ arm of the dsRNA in an inactive state, with the RBD3–deaminase linker occupying the active site.
+96. In catalytically competent structures of ADAR1, RBD3 appears disordered in the electron microscope map, possibly because of its non-specific RNA binding or significant flexibility ( Deng et al., 2025 ).
+97. In contrast, ADAR2 RBD2 has been captured adjacent to the deaminase domain in active complexes, where it clamps the 3′ arm of the dsRNA through canonical dsRBD–minor-groove interactions ( Fig.
+98. This architecture allows ADAR2 to bind tightly to long, uninterrupted A-form helices but may limit its ability to accommodate mismatches and structural irregularities.
+99. Notably, the ADAR2 deaminase domain retains activity without RBD2, in contrast to the strict RBD3 requirement observed for ADAR1 ( Deng et al., 2025 ; Thuy-Boun et al., 2020 ).
+100. This distinction is further reflected in engineered RNA-editing systems with the CRISPR-Cas13 platform ( Cox et al., 2017 ): the ADAR2 deaminase domain, when fused to Cas13, can efficiently engage dsRNA and support site-specific editing ( Ishikawa et al., 2025 ); whereas fusion of the ADAR1 deaminase domain to Cas13 inhibits target editing by endogenous ADAR1, highlighting the strict dependence of ADAR1 on RBD3 for productive RNA engagement ( Qu et al., 2019 ).
+
+### PMC13501140 hits=552
+1. pmc Nucleic Acids Res Nucleic Acids Res 4 nar 0411011 nar Nucleic Acids Research 0305-1048 1362-4962 Oxford University Press PMC13501140 PMC13501140.1 13501140 13501140 42635125 10.1093/nar/gkag845 gkag845 1 RNA and RNA–protein complexes AcademicSubjects/SCI00010 Distinguishing self from non-self RNA by editing-specific inosine patterns Varada Rajagopal Conceptualization Data curation Formal analysis Investigation Methodology Center of Anatomy and Cell Biology, Division of Cell &amp; Developmental Biology, Medical University of Vienna , Schwarzspanierstrasse 17, Vienna A-1090 , Austria Leuchtenberger Alina F Formal analysis Investigation Software Center for Integrative Bioinformatics Vienna (CIBIV) Max Perutz Labs Vienna Biocenter Campus (VBC), Dr.
+2. Email: Michael.Jantsch@meduniwien.ac.at Rajagopal Varada, Alina F Leuchtenberger and Cornelia Vesely should be regarded as Joint First Authors.
+3. 2026 https://creativecommons.org/licenses/by/4.0/ This is an Open Access article distributed under the terms of the Creative Commons Attribution License ( https://creativecommons.org/licenses/by/4.0/ ), which permits unrestricted reuse, distribution, and reproduction in any medium, provided the original work is properly cited.
+4. Abstract The cytoplasmic antiviral sensor MDA5 is activated by double-stranded RNAs.
+5. Endogenous double-stranded RNAs are modified by the A-to-I RNA-editing ADAR family to prevent activation of MDA5.
+6. In vivo , cytoplasmic ADAR1p150 is critically required to suppress MDA5 activation, yet the editing signature of all ADAR isoforms is strongly overlapping in mice.
+7. Further, it is not clear how A-to-I modifications in dsRNA prevent MDA5 activation.
+8. Here we show that 3′ UTRs harboring inverted repeats activate MDA5 in vitro and in cells.
+9. In vitro editing by either ADAR isoform leads to editing at overlapping hotspot regions and prevents MDA5 activation in vitro and in cells.
+10. Remarkably, only inosines introduced by RNA editing are capable of suppressing MDA5 activation, while replacing guanosines with inosines during in vitro transcription has no impact on MDA5 activation.
+11. A comparison of inosines introduced by ADAR1p150 in vitro , in cells, and in vivo suggests that a small number of A-to-I conversions may be critically required to suppress MDA5 activation.
+12. As those critical editing events are predominantly altering A:U basepairs into I:U wobble basepairs, we suggest that the helical distortion introduced by those wobble pairs may prevent MDA5 polymerization and thus downstream activation of the type I interferon response.
+13. Graphical Abstract Graphical Abstract For image description, please refer to the figure legend and surrounding text.
+14. Austrian Science Fund 10.13039/501100002428 F80-07 F80-03 ZK57-B28 National Health and Medical Research Council 10.13039/501100000925 GNT2018098 pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY Introduction Viral infection can lead to the accumulation of cytoplasmic double-stranded RNAs (dsRNAs).
+15. In mammalian host cells, these RNAs are typically recognized by cellular dsRNA-binding proteins such as melanoma differentiation antigen 5 (MDA5) and protein kinase RNA-activated (PKR) [ 1 , 2 ].
+16. When MDA5 binds dsRNAs, it polymerizes and hydrolyses ATP while testing the dsRNA quality.
+17. Aggregation of the CARD domains of MDA5 leads to downstream activation of MAVS [ 3 , 4 ].
+18. This, in turn, leads to activation of antiviral responses and interferon production.
+19. PKR activation, in contrast, leads to translational shutdown [ 5 , 6 ].
+20. Interestingly, dsRNAs are also abundantly formed by base pairing of repetitive elements that are located in inverted orientation within endogenous transcripts [ 7 ].
+21. In mammals, repetitive elements of the short interspersed element (SINE) family are most abundant and therefore frequently form intramolecular double-stranded regions [ 8 ].
+22. Endogenous dsRNAs are normally masked as “self” by A-to-I RNA editing through adenosine deaminases acting on RNA (ADARs), which prevents inadvertent activation of antiviral signaling [ 9 – 11 ].
+23. In mammals, ADAR1 ( Adar ) and ADAR2 ( Adarb1 ) can edit dsRNAs.
+24. An interferon-inducible ADAR1p150 isoform is mainly localized to the cytoplasm and is critically required to suppress antiviral signaling, while a constitutively expressed ADAR1p110 isoform also edits endogenous dsRNAs but is not sufficient to suppress antiviral signaling [ 12 , 13 ].
+25. Indeed, the extended amino terminus of ADAR1p150 carries a Z-DNA binding domain that also regulates antiviral responses by sensing RNAs in Z-conformation [ 14 ].
+26. Further, ADAR1p150 has also been shown to suppress activation of PKR [ 15 , 16 ].
+27. Consistently, ADAR1 depletion leads to the accumulation of dsRNAs, subsequent stress granule formation, and activation of dsRNA-binding proteins such as MDA5 or PKR and others to dsRNAs [ 17 – 19 ].
+28. ADAR2 is also localized to the nucleus but its expression is restricted to a few tissues, including nervous tissue and the gastrointestinal tract.
+29. In humans, reduced ADAR1 activity leads to Aicardi–Goutières syndrome [ 20 – 22 ], and it is generally believed that the underlying cause is the inadvertent activation of the antiviral sensor MDA5.
+30. This notion is corroborated by the situation in mice where the embryonic lethality of mice with a catalytically inactive ADAR1 can be fully rescued by a concomitant MDA5 deletion [ 10 ].
+31. While the editing substrates of ADAR1 and ADAR2 seem distinct in humans, a large overlap in editing sites is seen in mice [ 23 , 24 ].
+32. Still, neither ADAR2 nor ADAR1p110 can genetically substitute for loss of ADAR1p150.
+33. Loss of ADAR1p150 triggers the innate immune system in mice, leading to embryonic lethality [ 25 , 26 ].
+34. The spectrum of human disease mutations suggests the same to be true in humans.
+35. Thus, ADAR1p150 can suppress immune responses via three different pathways.
+36. The ZBD in ADAR1p150 seemingly competes for RNAs in Z-conformation.
+37. Mutations in the ZBD lead to an activation of Z-RNA binding protein (ZBP), subsequently inducing necroptosis [ 27 ].
+38. The dsRBDs of ADAR1 seemingly compete with PKR for the binding of dsRNA but may also physically interact with PKR to prevent PKR activation [ 15 , 16 ].
+39. Lastly, the catalytic activity of ADAR1 is essential to prevent activation of MDA5 [ 10 , 14 , 28 ].
+40. Despite the large overlap in editing patterns between ADAR1p150, ADAR1p110, and ADAR2 observed in mice, only ADAR1p150 seems critically required to antagonize MDA5 and PKR activation [ 12 ].
+41. ADAR1p110 deficiency leads to a high postnatal lethality but lack of ADAR1p110 activity does not lead to MDA5 activation [ 29 ].
+42. This finding is quite surprising given that both ADAR1p110 and ADAR1p150 show a significant overlap in the targeted sites.
+43. Given that inhibition of ADAR1p150 can activate the innate immune system and can help to overcome PD1 checkpoint blockade, an important suppressor of cancer immune therapies, it is important to identify endogenous RNAs that can activate MDA5 in the absence of ADAR1 [ 30 ].
+44. Likewise, it is necessary to understand how editing of endogenous dsRNAs can prevent MDA5 activation.
+45. To address these points, we have characterized endogenous dsRNAs in the mouse that can activate MDA5 when not edited.
+46. Importantly, using in vivo and in vitro editing assays, we decipher editing sites critically required to suppress an innate immune response.
+47. We can show that selective introduction of a few inosines by RNA editing at a few critical sites is sufficient to repress innate immune activation and stress signaling.
+48. In contrast, stochastic substitution of guanosines by inosines during in vitro transcription in ds RNAs fails to suppress MDA5 activation and stress signaling.
+49. This indicates that I:U wobble basepairs may suppress MDA5 activation while I:C basepairs fail to do so.
+50. Materials and methods Ethics statement Mouse breeding of genetically modified strains was performed in the mouse facility of the Medical University of Vienna.
+51. Mouse breeding and handling were approved by the in-house animal committee and the Federal Ministry for Science and Education, permit numbers BMWFW-66.009/0267-WF/V/3b/2017 and BMWFW-66.009/0268-WF/V/3b/2017.
+52. For organ removal, animals were euthanized within 12 days postpartum by cervical dislocation.
+53. Mice Adar-deficient mice were obtained from the Seeburg lab [ 25 ].
+54. MAVS-deficient mice were obtained from the Jackson Laboratories [ 6 ].
+55. Double mutant mice were generated by intercrossing these strains followed by backcrossing to Bl6 J .
+56. Genotyping was performed by PCR on finger biopsies.
+57. Total RNA isolation from mouse liver Liver tissues from 8–9 days old Mavs −/− and Adar1 −/− /Mavs −/− mutant mice were extracted and weighed, with 100 mg used for total RNA isolation.
+58. Briefly, 1 ml of TRIzol and 1.4 mm zirconium oxide beads were added to 100 mg of liver tissue in 2 ml screw-cap tubes.
+59. The tissues were homogenized using a tissue homogenizer (MP Biomedicals).
+60. Following homogenization, 200 μl of chloroform was added and mixed well.
+61. Samples were centrifuged at 4°C, 15 000 rpm for 15 min to separate into layers.
+62. The aqueous layer was collected, and an equal volume of PCI (phenol:chloroform:isoamyl alcohol) was added, followed by another centrifugation at 4°C, 15 000 rpm for 10 min.
+63. The aqueous layer was again collected, and an equal volume of chloroform was added, followed by centrifugation at 4°C, 15 000 rpm for 10 min.
+64. To the final aqueous layer, 2× the volume of 96% ethanol and 1/10 volume of 3M sodium acetate (pH 5.3) were added.
+65. The tubes were kept at −20°C for a minimum of 2 h or overnight for RNA precipitation.
+66. Afterwards, the samples were centrifuged at 4°C, 15 000 rpm for 15 min.
+67. The supernatant was discarded, and 1 ml of 70% ethanol was added to the tubes, which were centrifuged again under the same conditions.
+68. The supernatant was discarded, and the pellets were dried at 37°C for ~5 min.
+69. Finally, the pellets were resuspended in the desired volume of nuclease-free DEPC-treated ddH 2 O.
+70. The RNA samples were treated with DNase I (NEB) to remove genomic DNA contamination.
+71. For each sample, 10 μl of 10× DNase I Reaction Buffer, 15 μl DNase I (DNase-free), 1 μl RNase Inhibitor, and 74 μl nuclease-free ddH 2 O were added.
+72. After DNase I treatment, samples were extracted with 2× PCI, 1× chloroform, and 96% ethanol.
+73. RNA was quantified by Qubit fluorimetry (Thermo Fisher, Waltham, MA).
+74. Isolation of RNA from Adar1p150 -/- mice Immortalized mouse embryonic fibroblasts (MEFs) were generated from Adar1p150 −/− mice as previously described [ 12 ].
+75. The cells were plated in 10 cm dishes and treated for 24 h with 250 U/ml recombinant murine interferon beta (PBL Assay Science; PBL-12405) or vehicle.
+76. RNA was extracted using the Nucleospin RNA plus RNA extraction kit (Machery Nagel) according to the manufacturer’s instructions.
+77. The RNA was then dried in Novogene RNA ambient tubes for international shipping at room temperature.
+78. Purification of recombinant MDA5 protein Murine MDA5 cDNA was cloned into a pET-24a-d(+) vector with a His-tag and expressed in BL21 (DE3) Rosetta E.
+79. Expression was induced overnight at 20°C with 0.1 mM IPTG.
+80. Cells were suspended in a buffer containing 20 mM Tris–HCl (pH 8.0), 500 mM NaCl, 2 mM DTT, 10% glycerol, 1 mM PMSF, 0.1% Triton X-100, and 10 mM imidazole.
+81. Cells were lysed with 1 mg/ml lysozyme for 30 min at 25°C, followed by 10 µg/ml DNase I treatment for 30 min at 25°C, and sonication.
+82. The lysate was centrifuged at 30 000 rpm for 20 min at 4°C and filtered through 0.45 µm sterile filters before loading onto a Ni-NTA column.
+83. The recombinant protein was purified by Ni-NTA chromatography using an imidazole gradient and then subjected to size exclusion chromatography in a buffer containing 20 mM HEPES (pH 7.5), 150 mM NaCl, and 2 mM DTT.
+84. The purified protein was stored in a buffer with 20 mM HEPES (pH 7.5), 150 mM NaCl, 2 mM DTT, and 30% glycerol.
+85. The quality of the recombinant protein was verified by sodium dodecyl sulfate–polyacrylamide gel electrophoresis (SDS–PAGE).
+86. Gel electrophoresis To check the quality of RNAs, 1 µg of RNA was mixed with 2× RNA loading dye (Thermo Scientific) and heated at 70°C for 3 min.
+87. The samples were then loaded onto an 8M Urea PAGE (6% acrylamide) gel alongside the RNA RiboRuler High Range RNA Ladder (Thermo Scientific).
+88. After electrophoresis, the gel was stained with EtBr.
+89. RNase protection assay and RNA library preparation Total RNA isolated from the liver tissue of ADAR1 WT and ADAR1-deficient mice was kept at 70°C for 5 min and allowed to refold in a buffer containing 20 mM HEPES (pH 7.5), 50 mM NaCl, 2 mM MgCl₂ at room temperature for 15 min.
+90. The RNA was then incubated with recombinant purified MDA5Δ2CARD protein in a buffer containing 20 mM HEPES (pH 7.5), 50 mM NaCl, 2 mM MgCl₂, and 2 mM DTT.
+91. Next, 2 μg of total RNA from WT and ADAR1-deficient mice was incubated with increasing amounts of recombinant MDA5Δ2CARD protein (100–400 μM) in the presence of 1 mM ATP at 25°C for 10 min.
+92. The samples were then treated with a 1:100 dilution of RNase A/T1 mix (Thermo Scientific) for 5 min to digest unbound RNAs.
+93. Untreated samples and samples treated with only RNA and RNase served as controls.
+94. RNase A/T1 digestion was quenched by adding five volumes of TRIzol reagent, and RNA was isolated using the 2× PCI, 1× CI, and 96% ethanol precipitation method.
+95. The samples were then loaded onto an 8M Urea PAGE (6% acrylamide) gel to check for protected RNA species.
+96. Protected RNA was purified using the RNAeasy Mini Kit (QIAGEN) to remove small digestion products.
+97. rRNA was depleted with the NEBNext rRNA Depletion Kit (E6310, E6350).
+98. Using the manufacturer’s protocol, cDNA libraries were prepared with the NEBNext Ultra II Directional RNA Library Prep Kit for Illumina (NEB E7760, E7765).
+99. RNA-seq data analysis The cDNA libraries were quality-controlled using a Bioanalyzer at the Medical University of Vienna Core Sequencing Facility.
+100. Libraries from control samples (no MDA5 and no RNase) and MDA5-protected samples from both WT and ADAR1 mutant groups were diluted to 0.5 nmol.
+
+### PMC13737063 hits=506
+1. The images or other third party material in this article are included in the article's Creative Commons licence, unless indicated otherwise in a credit line to the material.
+2. If material is not included in the article's Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder.
+3. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/ .
+4. Adenosine-to-inosine (A-to-I) RNA editing is one of the most abundant RNA modifications and is involved in multiple critical biological processes; however, the precise localization of inosine and the mechanisms governing their selective editing remain incompletely understood.
+5. Integrating high-accuracy detection technologies with deep learning models can accelerate our understanding of the selective positioning and functional implications of A-to-I editing.
+6. To address these challenges, this study simultaneously developed RNA inosine sequencing by endonuclease V (EndoV) and XRN-1 (REX-seq), a highly sensitive and accurate detection method for inosine sites, and Inosine Deep Residual Enhanced Attention Model (InoDREAM), a predictive deep learning framework.
+7. REX-seq combines EndoV cleavage specificity with XRN-1 exonuclease activity to enable comprehensive A-to-I editome profiling while maintaining accurate gene expression quantification.
+8. Using this method, we identified 590,249 high-confidence inosine sites in HEK293T cells, including 84,645 novel sites.
+9. Leveraging the high-confidence A-to-I editing sites identified by REX-seq, we developed InoDREAM, which successfully predicted multiple regulatory proteins that exhibit specific binding affinity to A-to-I edited transcripts while simultaneously identifying disease-associated mutation sites and relevant cis -regulatory elements that are functionally linked to RNA editing events.
+10. These findings provide novel mechanistic insights into both the molecular regulation of RNA editing and its pathophysiological implications in disease development.
+11. This process is catalyzed by the adenosine deaminase acting on RNA (ADAR) enzyme family through the deamination of adenosine to inosine in RNA molecules, significantly increasing transcriptomic diversity and functional complexity 2 .
+12. A-to-I RNA editing serves as a crucial post-transcriptional modification that governs essential physiological processes, including neurodevelopment and immune homeostasis.
+13. Conversely, the dysregulation of A-to-I RNA editing contributes directly to neurodegenerative diseases, autoimmune disorders, and malignant transformation in cancer 3 – 7 .
+14. The precise detection of inosine sites is a prerequisite for elucidating their biological functions and associations with disease mechanisms.
+15. Because inosine pairs with guanine during reverse transcription, adenosine (A)-to-guanosine (G) base transitions in transcriptome sequencing are typically used to identify A-to-I editing sites 8 .
+16. However, this method cannot distinguish between DNA single-nucleotide mutations and sequencing system errors, introducing a large number of false-positive inosine signals 9 ; even when genomic DNA sequencing data are integrated, the RNA‒DNA difference (RDD)-based editing site identification method still cannot eliminate the impact of sequence alignment errors 10 .
+17. Furthermore, a large number of inosine sites are located in repetitive regions, where short-read sequencing inevitably produces a certain proportion of misalignments 11 .
+18. This inherent technical limitation makes accurate identification of A-to-I editing sites one of the most challenging technical problems in current epitranscriptomics research, particularly when studying low-abundance editing events or complex genomic regions, where this issue becomes even more prominent.
+19. Based on chemical reactions and enzymatic conversion, a variety of specific RNA inosine modification detection technologies have been developed, such as the iSeq 12 method utilizing the enzymatic cleavage activity of ribonuclease T1 (RNase T1), acrylonitrile-based chemical reaction methods such as ICE 13 and ICE-seq 14 , and endonuclease V (EndoV)-based methods such as EndoVIPER-seq 15 , hEndoV-seq 16 , and Slic-seq 17 .
+20. While iSeq can specifically recognize inosine sites, its low enrichment efficiency results in insufficient detection sensitivity; acrylonitrile-based chemical labeling techniques exhibit cross-reactivity with both pseudouridine and uridine, leading to significant off-target effects.
+21. Although EndoV-based methods demonstrate high site specificity, they still have notable technical limitations.
+22. First, these methods alter the original stoichiometric ratios of RNA editing sites during enrichment, making absolute quantification impossible.
+23. Second, the enrichment strategy causes loss of gene expression profile information.
+24. More importantly, the periodate oxidation step required for 3′ end processing in these methods introduces severe non-specific RNA degradation, particularly for low-input samples.
+25. These inherent shortcomings prevent current methods from simultaneously meeting the dual requirements of highly specific quantitative analysis of transcriptome-wide RNA editing sites and gene expression analysis, greatly limiting the application prospects of RNA editing research in precision medicine.
+26. In recent years, machine learning-based models have advanced rapidly to better elucidate the patterns and mechanisms of RNA A-to-I editing sites.
+27. Although GIREMI 18 enables the genome-independent detection of editing sites, it struggles to distinguish edits overlapping with single nucleotide polymorphisms (SNPs) and exhibits reduced accuracy in non-repetitive genomic regions.
+28. Newer methods, such as the DEMINING framework, employ deep neural networks (DNNs) to distinguish A-to-I edits from DNA mutations using sequence context features, achieving high classification accuracy.
+29. However, these computational approaches remain constrained by RNA sequencing (RNA-seq) data quality 19 .
+30. Third-generation sequencing technologies (e.g., Oxford Nanopore sequencing) detect base modifications by monitoring changes in electrical signals as nucleic acid molecules pass through nanopores.
+31. Tools such as Dinopore 20 and DeepEdit 21 enable not only RNA editing identification but also resolution of single-molecule co-editing patterns, providing novel insights into the cooperative effects and functional consequences of editing events.
+32. However, third-generation sequencing remains limited in clinical scalability due to the complexity of nanopore decoding, reducing accuracy for low-abundance modifications.
+33. High input requirements, cost, and sequence-context-dependent signal variations further constrain sensitivity and practicality 22 , 23 .
+34. Alternatively, deep learning-based neural network prediction tools, such as MultiRM 24 and EditPredict 25 , can predict RNA modifications using only genomic sequences, circumventing the immediate requirement for direct experimental sequencing.
+35. These tools integrate reported RNA modification sites and employ deep learning computational methods to achieve high-accuracy, low-cost modification site prediction, but their performance is constrained by the accuracy of upstream modification detection data.
+36. For example, EditPredict was trained on 4.67 million computationally derived A-to-I editing sites from the REDIportal database 26 , most of which lack experimental validation; this limitation in training data accuracy restricts the model’s predictive performance and biological interpretability.
+37. Currently, most machine learning models for RNA modification prediction prioritize algorithmic performance over in-depth exploration of interpretability and biological significance.
+38. This limitation not only hinders breakthroughs in understanding the biological functions of RNA modifications but also significantly impedes their practical applications in precision medicine.
+39. Here, we present a synergistic methodological framework that integrates RNA inosine sequencing by EndoV and XRN-1 (REX-seq), an optimized EndoV-based profiling technique, with Inosine Deep Residual Enhanced Attention Model (InoDREAM), an interpretable deep learning model.
+40. By leveraging the specific cleavage capability of EndoV alongside XRN-1 exonuclease properties, REX-seq yields high-accuracy (&gt; 99%) empirical data on RNA editing dynamics.
+41. This high-quality dataset, in turn, empowers the InoDREAM framework to decipher the underlying mechanisms of A-to-I editing in regulating the recognition of RNA-binding proteins (RBPs), secondary structure stability, and cis -regulatory elements.
+42. Together, this integrated REX-seq-InoDREAM axis establishes a unified analytical platform that not only provides a high-precision tool for epitranscriptomics research but also offers new perspectives for understanding the biological functions of RNA editing.
+43. Results Strand-specific truncation in REX-seq mediated by EndoV and XRN-1 EndoV cleaves at the second phosphodiester bond downstream of inosine, generating 3′-hydroxyl and 5′-phosphate termini 27 .
+44. As extensively demonstrated in our prior Slic-seq studies and classic biochemical characterizations, EndoV exhibits stringent specificity for recognizing and cleaving inosine residues within RNA molecules, enabling precise detection of characteristic truncation signatures at inosine loci in RNA-seq profiles.
+45. XRN-1 exonuclease, a 5′-monophosphate-dependent 5′→3′ ribonuclease, efficiently degrades RNA fragments bearing 5′-monophosphate termini 28 .
+46. Building on this, we developed REX-seq, a novel high-throughput platform that integrates dual-enzyme activity for RNA editing detection.
+47. This strategy involves EndoV-mediated recognition and cleavage of inosine residues to generate 5′-monophosphorylated termini, followed by XRN-1-catalyzed degradation of downstream fragments initiated by these termini.
+48. We additionally performed an in vitro enzymatic specificity assay using fragmented HEK293T mRNA to confirm that XRN-1 strictly requires a 5′-phosphate terminus for its exonuclease activity (Supplementary Fig.
+49. Notably, transcripts that remain uncleaved by EndoV (with native 5′-hydroxyl termini) are resistant to XRN-1 digestion, thereby preserving both intact non-edited transcripts and 5′-terminal fragments of inosine-containing RNAs in sequencing libraries (Fig.
+50. Through this enzymatic approach, sequencing libraries concurrently manifest inosine-specific cleavage signatures and retain complete transcript expression profiles (Supplementary Dataset S1 ).
+51. By selectively removing EndoV-generated 5′-monophosphate fragments, this method prevents systematic quantification errors caused by fragmentation of inosine-containing transcripts (where cleavage of inosine-containing RNAs produces multiple countable fragments and leads to overrepresentation in sequencing libraries), enabling simultaneous base-resolution editing site identification and transcriptome-wide expression profiling.
+52. To systematically evaluate the impact of XRN-1-mediated downstream fragment degradation on editing level quantification, we compared editing levels between REX-seq and conventional RNA-seq at 71,666 overlapping Alu sites (Supplementary Fig.
+53. S2a shows the distribution of Δ (REX-seq minus RNA-seq editing level) stratified by distance from the 5′ end, revealing a modest positive bias within the first 50 bp (median Δ = +0.0349) that diminishes to near zero beyond 50 bp (median Δ = 0.0000).
+54. S2b directly examines the shadowing effect by plotting REX-seq coverage as a function of distance from the 5′ end of each cluster, confirming that XRN-1-mediated degradation reduces downstream coverage, although this effect is localized, and coverage subsequently recovers.
+55. S2c depicts the trend of the mean Δ between REX-seq and RNA-seq within clusters, showing a more pronounced bias near the 5′ end that converges to zero near 50 bp and remains stable thereafter, indicating high concordance between REX-seq and RNA-seq editing levels at downstream sites.
+56. Collectively, these results demonstrate that REX-seq exhibits only a mild 5′ bias confined to approximately the first 50 bp of clusters (Δ &lt; 0.1) and that editing levels at downstream sites are reliably recovered.
+57. 1 Identification and validation of A-to-I RNA editing sites with REX-seq.
+58. a Schematic illustration of the single-base resolution of A-to-I detection in RNA by REX-seq.
+59. A-to-I editing sites are identified as A-to-G (positive strand) and T-to-C (negative strand) mutations occurring at the 1 bp upstream position from EndoV cleavage sites.
+60. b In vitro enzymatic validation of EndoV and XRN-1 processing.
+61. A 60-nt RNA substrate bearing an inosine at position 34 was treated with EndoV alone or sequentially with EndoV and XRN-1 and analyzed by denaturing PAGE.
+62. EndoV cleavage yields two fragments: an upstream 5′-hydroxylated fragment (35 nt, upper) and a downstream 5′-monophosphorylated fragment (25 nt, lower).
+63. c Overlap of A-to-I RNA editing sites identified by REX-seq between two biological replicates.
+64. d Mutation profiles at the second base of the reads following EndoV treatment.
+65. The bar plot illustrates the frequencies of 12 mutation types occurring at the second nucleotide position in sequencing reads from two independent Endo V-digested samples.
+66. e Pairwise comparison of truncated reads at A-to-I sites ( r = 0.94).
+67. Scatter plot displays the correlation of normalized truncated read counts between two experimental samples.
+68. f Replicate correlation of log 2 (FPKM (Fragments Per Kilobase of transcript per Million mapped reads)) values in REX-seq and RNA-seq ( r = 0.99).
+69. For library construction, we employed a strand-specific sequencing strategy that yields distinct strand-specific distribution patterns of sequencing signals.
+70. The cleavage signatures at inosine sites were localized at the +1 position downstream of terminal G nucleotides on the forward strand and appeared at the –1 position upstream of C nucleotides on the reverse strand.
+71. This bidirectional cross-validation significantly enhanced the detection accuracy of RNA inosine modifications (Fig.
+72. Next, through in vitro validation using 60-nt synthetic RNA containing inosine modifications, we confirmed that EndoV specifically and efficiently cleaves at inosine sites, whereas XRN-1 selectively degrades only the downstream 5′-phosphorylated fragments generated by EndoV cleavage.
+73. RNA strands lacking inosine modifications remained intact with 5′-OH termini, rendering them resistant to XRN-1 digestion (Fig.
+74. Using this approach, we identified 419,642 and 383,695 inosine sites in two biological replicates of HEK293T cell mRNA, with 213,088 sites common to both replicates (Fig.
+75. Systematic analysis of base substitutions immediately upstream of cleavage sites revealed that A-to-G transitions accounted for 99.32%–99.34% of all mutation types (Fig.
+76. 1d ), which is consistent with the expected biochemical signature of inosine sites.
+77. To further validate the reproducibility of REX-seq, we performed an additional independent experiment in HEK293T cells.
+78. Three biological replicates yielded 304,999 consensus editing sites.
+79. Comparison with the two original replicates revealed that 123,641 sites were shared across all three datasets, and 62.6% of the newly identified sites overlapped with at least one original replicate (Supplementary Fig.
+80. Mutation profiling of the new dataset revealed 99.29% A-to-G substitutions (Supplementary Fig.
+81. S3b ), which is consistent with the 99.3% observed initially.
+82. These results confirm the high reproducibility and specificity of REX-seq across independent experiments.
+83. To assess the cleavage efficiency of EndoV in the REX-seq workflow, we classified the sequencing reads at each detected inosine site into three categories: cleaved modified reads (truncated A-to-G reads), uncleaved modified reads (full-length A-to-G reads), and background unmodified reads (Supplementary Fig.
+84. Cleavage efficiency was defined as the proportion of cleaved modified reads among all modified reads.
+85. Across all 704,328 detected inosine sites, the global cleavage efficiency averaged 89.3%, with uncleaved modified reads accounting for only 10.7% of the total modified signals (Supplementary Fig.
+86. This efficiency was consistently maintained across different RNA editing levels and sequencing coverages (Supplementary Fig.
+87. S4d, e ), indicating that EndoV cleavage operates robustly on the majority of target sites regardless of their editing frequency or expression abundance.
+88. The stoichiometric measurements of inosine sites showed excellent reproducibility between biological replicates ( r = 0.94; Fig.
+89. Most importantly, the expression levels of inosine-containing genes quantified by REX-seq were highly correlated with those obtained by conventional RNA-seq data ( r = 0.99; Fig.
+90. 1f ), confirming the ability of REX-seq to simultaneously achieve transcriptome-wide inosine quantification and gene expression profiling.
+91. REX-seq vs conventional methods for A-to-I RNA editing detection Comparative analysis of REX-seq and other high-throughput sequencing methods in HEK293T cells revealed that REX-seq-covered sites comprised 60.9% of the Slic-seq dataset (Fig.
+92. 2a ), with overlap rates of 22.66% against EndoVIPER-seq (Fig.
+93. To systematically evaluate the performance of REX-seq, we performed a side-by-side comparison with established RNA editing profiling methods, including Slic-seq, EndoVIPER, and ICE-seq, using identical input material from human brain tissues.
+94. We first assessed the technical reproducibility of each method.
+95. Given the similar biochemical basis between REX-seq and Slic-seq, we compared the reproducibility of the truncated-read signals between biological replicates.
+96. Both methods showed high reproducibility, with REX-seq achieving a Pearson correlation coefficient of r = 0.969 between biological replicates, which was comparable to that of Slic-seq ( r = 0.970) (Supplementary Fig.
+97. Furthermore, &gt; 99.3% of mutation signals associated with REX-seq truncation sites were A-to-G transitions, supporting the high specificity of inosine-dependent detection (Supplementary Fig.
+98. 2 Characterization of A-to-I editing sites detected by REX-seq: methodological comparison, genomic features, and functional profiles.
+99. The numbers of identified editing sites and their overlap proportions are shown in the Venn diagrams.
+100. d Distribution of A-to-I RNA editing sites in HEK293T cells.
+
+### PMC12203800 hits=347
+1. Email: alun@biomed.au.dk Correspondence may also be addressed to Conghui Li .
+2. Email: conghui.li@bio.ku.dk Correspondence may also be addressed to Jacob B.
+3. Email: jacob.hansen@bio.ku.dk Correspondence may also be addressed to Jinrong Huang.
+4. Email: huangjinrong@genomics.cn Conghui Li, Wei Lv and Zhiwei He should be regarded as Joint First Authors.
+5. Published by Oxford University Press on behalf of Nucleic Acids Research.
+6. 2025 https://creativecommons.org/licenses/by-nc/4.0/ This is an Open Access article distributed under the terms of the Creative Commons Attribution-NonCommercial License ( https://creativecommons.org/licenses/by-nc/4.0/ ), which permits non-commercial re-use, distribution, and reproduction in any medium, provided the original work is properly cited.
+7. For commercial re-use, please contact reprints@oup.com for reprints and translation rights for reprints.
+8. All other permissions can be obtained through our RightsLink service via the Permissions link on the article page on our site—for further information please contact journals.permissions@oup.com .
+9. Abstract Adenosine-to-inosine (A-I) RNA editing is one of the most abundant post-transcriptional RNA modification processes.
+10. However, the roles of A-I RNA editing in the evolution and functions of primate brains are underexplored.
+11. Here, we perform whole-genome and whole-transcriptome sequencing of 39 anatomically defined brain regions of adult Macaca fascicularis and identify 2 782 079 A-I editing sites, including 2009 recoding sites enriched in genes related to neurotransmission functions.
+12. Most of macaque brain A-I editing sites are detected in the cerebral cortex, cerebellum, and amygdala.
+13. The brain A-I editing activity is associated with the estimated proportion of neurons to some extent.
+14. Comparison of A-I editing in mouse, pig, macaque, and human brains reveals that primates exhibit higher editing levels, specifically enriched in genes encoding neurotransmitter receptors.
+15. We identify 478 598 conserved brain editing sites between human and macaque brains, mostly found in the cerebral cortex and enriched in genes related to the cytoskeletal system and ubiquitin-dependent protein degradation pathway.
+16. Our study sheds light on the importance of post-transcriptional A-I RNA editing in the evolution and function of nervous systems.
+17. Deamination of adenosine (A) into inosine (I), which is catalyzed by adenosine deaminase RNA (ADAR)-specific proteins, is the most prevalent form of RNA editing [ 3–5 ].
+18. It has been shown that RNA editing events are involved in the evolution and physiology of the mammalian central nervous system, particularly in neurotransmission [ 6–8 ].
+19. The overall RNA editing levels in the human brain are notably elevated compared to that in nonprimate species, primarily attributed to remarkable editing events found within primate-specific Alu sequences [ 9–11 ].
+20. Recent population genetic analyses have revealed that the evolution of RNA editing events in nonhuman primates (NHPs) is associated with purifying selection and G-A mutations [ 12–14 ], but the role of these RNA editing events in the evolution of primate brain functions still remains to be addressed.
+21. In humans, mutations in ADAR1 have been linked to Aicardi–Goutières syndrome [ 15 ] and dystonia [ 16 ].
+22. Biallelic ADAR2 mutations have been found to be associated with intellectual disability, microcephaly, and seizures [ 17 ].
+23. Abnormalities in the RNA editing process have been found to be associated with various disorders, such as psoriasis [ 18 ], autism spectrum disorder, schizophrenia, amyotrophic lateral sclerosis, and Alzheimer’s disease [ 19–22 ], making A-I RNA editing a promising biomarker for disease diagnosis and treatment [ 23–25 ].
+24. Initiatives such as Allen Brain Atlas, Human Protein Atlas, and Human Cell Atlas have, with complementary strategies, mapped the gene expression landscape in brain cells and regions.
+25. Owing to the importance of PTMs in RNA functions, a new initiative known as the Human RNome Project has recently been started to map all the RNA modifications in human transcripts ( https://humanrnomeproject.org/ ).
+26. Previously, we have mapped the brain-wide RNA editing landscape in pigs [ 26 ].
+27. The significance of RNA editing in brain-related functions and the greater cognitive abilities observed in humans compared to pigs suggest a possible association between the expansion of RNA editing in primates and their enhanced cognition abilities.
+28. To further investigate this hypothesis, an unbiased, comprehensive comparison of RNA editing events between humans and NHPs on a large scale is required.
+29. Macaca fascicularis , also known as the crab-eating macaque, is one of the most studied NHP species in the context of primate neuroevolution [ 27 , 28 ].
+30. Here, we report the complete mapping of the A-I RNA editing across 39 anatomically defined subregions in the macaque brain.
+31. We discover many A-I editing events, including recoding editing events that exhibit brain regional-specific editing patterns.
+32. We identify 589 evolutionally conserved editing sites between pig, macaque, and human brains, which exhibit higher editing levels in the primates (human &gt; macaque &gt; pig).
+33. Nearly half a million common A-I RNA editing sites were identified between human and macaque brains, mostly found in the cerebral cortex.
+34. Eighty percent of these common A-I RNA editing sites were edited at a similar level between humans and macaques.
+35. However, 15% of the remaining A-I RNA editing sites are human-biased (higher edited in the human brain than the macaque brain) and 5% are macaque-biased.
+36. Materials and methods Ethics statement This study received approval for all experimental protocols from the Institutional Animal Care and Use Committee of Huazhen Bioscience (permit no.
+37. HZ2019027) and the Institutional Review Board on Ethics Committee of Beijing Genomics Institute (BGI; permit nos.
+38. Collection of animal tissues One female and two male macaques, each around 6 years of age, were sourced from the Huazhen Laboratory Animal Breeding Centre in Guangzhou, China.
+39. Animals were maintained in a facility free from specific pathogens under control conditions.
+40. The macaques were anesthetized using a combination of ketamine hydrochloride (at a dosage of 10 mg per kg) and sodium pentobarbital (at a dosage of 40 mg per kg) before humane euthanasia was performed by exsanguination.
+41. The macaque brain was promptly extracted and immersed in chilled phosphate-buffered saline buffer for 2 min, facilitating the removal of blood and tissue firming.
+42. Subsequently, the brain was sectioned into coronal slaps at predetermined points: the frontal lobe/olfactory tract, optic chiasm, and the area between the hypothalamus and cerebral peduncle.
+43. These slaps were then bisected to reveal all principal brain structures.
+44. Samples from one half of the brain were fixed in a 4% paraformaldehyde phosphate-buffered saline solution for 7 days, and then preserved in a 0.1% sodium azide phosphate-buffered saline solution at 4°C.
+45. For messenger RNA (mRNA) analysis, a comprehensive dissection of all regions was performed to ensure the collection of samples encompassing every cell layer, as outlined in Fig.
+46. The samples were obtained from five structures: cerebral cortex, cerebellum, brainstem, hippocampus, and spinal cord, which were distributed across 39 subregions (refer to Supplementary Data S1 ).
+47. For whole-genome sequencing (WGS) analysis, fresh liver tissue of each sample was collected.
+48. Genome-wide RNA editing landscape in macaque brain.
+49. ( A ) The pipeline of A-to-I RNA editing analysis.
+50. The 39 subregions are organized into 10 brain regions.
+51. The regions are as follows: ctx, cerebral cortex; hp, hippocampal formation; am, amygdala; bg, basal ganglia; hy, hypothalamus; th, thalamus; mb, midbrain; pm, pons and medulla; cb, cerebellum; and sc, spinal cord.
+52. ( B ) Proportions of A-I RNA editing sites within genic regions.
+53. The pie chart shows the proportion of unique sites and repetitive sites within the coding sequences (CDS).
+54. ( C ) Proportions of A-I RNA editing sites within repetitive regions.
+55. ( D ) Percentages of editing sites occurring in clusters (at least three sites within a 100-bp window) across intron, 5′ untranslated regions (UTR), 3′ UTR, and CDS.
+56. ( E ) Percentages of editing sites occurring in clusters in SINE/Alu and LINE/L1.
+57. ( F-G ) Nucleotide frequency in the flanking sequences (5 bp upstream and downstream) of the editing sites and randomly selected genomic “A” and “T” sites ( F , sense strand; G , antisense strand).
+58. WGS and mapping Genomic DNA was extracted from the liver tissue of each macaque.
+59. DNA libraries were prepared using the MGIEasy Universal DNA Library Prep Kit and sequenced on the BGISEQ-500 platform, producing 100-base paired-end reads.
+60. fascicularis genome (ensembl_release-102) with parameter “mem -t 4 -M -Y -R” using BWA (version 0.7.15-r1140) [ 29 ].
+61. An average depth of 53× was obtained for each macaque.
+62. RNA-seq mapping and gene count normalization To extract RNA from macaque brain tissues, the tissue was mechanically pulverized in liquid nitrogen using a Dounce homogenizer.
+63. Total RNA was then extracted using TRIzol reagent (Invitrogen), followed by ribosomal RNA (rRNA) depletion with the MGIEasy rRNA Depletion Kit (MGI Tech, China) to enrich for mRNA and noncoding RNAs.
+64. The enriched RNAs were fragmented and used for cDNA synthesis with N6 random primers.
+65. After end repair and adapter ligation compatible with the BGISEQ platform, the complementary DNA (cDNA) libraries were quality-checked using an Agilent 2100 Bioanalyzer (Agilent Technologies) and sequenced on a BGISEQ-500 for 100-bp paired-end reads, with an average of 260 million reads per library.
+66. fascicularis transcriptome ( Macaca_fascicularis _5.0) with parameter “ bowtie2 -q --phred33 --sensitive --dpad 0 --gbar 99999999 --mp 1, 1 --np 1 --score-min L, 0, -0.1 -I 1 -X 1000 --no-mixed --no-discordant” by bowtie2 (version 2.2.5) [ 30 ].
+67. The gene counts of each sample were computed using RSEM (version 1.2.12) [ 31 ].
+68. For comparisons between samples, the gene counts were normalized to TPM (transcript per million).
+69. De novo RNA editing identification The rigorous criteria were conducted in the A-I RNA editing identification as previously described [ 26 ].
+70. De novo RNA editing identification involved the analysis of each sample individually to generate a list of editing sites using RES-Scanner [ 32 ].
+71. The input for RES-Scanner consisted of both initially prealigned RNA reads and recuperated prealigned RNA reads in BAM format, along with prealigned DNA-seq reads.
+72. Potential PCR-generated duplications within DNA or RNA reads were eliminated through SAMtools (version 0.1.19) [ 33 ].
+73. On average, each sample yielded 260 million RNA reads that were uniquely mapped and used for the analysis of RNA editing.
+74. RNA reads with a quality score below 30 were removed, and candidate sites were required to be detected in at least two samples with an editing level of ≥5%.
+75. Each site necessitated a minimum of 10 total RNA reads that provided support for both edited and nonedited states, enabling accurate quantification of editing levels.
+76. Ultimately, a sum of 2 782 079 A-I RNA editing sites were successfully identified; these sites refers to unique genomic positions.
+77. Owing to the rigorous criteria applied during the initial round, certain authentic positive editing sites were overlooked in specific samples.
+78. For instance, sites with minimal editing levels (&lt;5%) or limited edited coverage (&lt;3 supporting edited reads) were disregarded.
+79. Consequently, when calculating the global editing activity of each sample, a subsequent iteration of RNA editing site identification was conducted to recapture these omitted editing sites.
+80. A more lenient criterion was implemented: every candidate site was required with an editing level &gt;0 and ≥1 edited RNA read supporting editing.
+81. Nonetheless, each site necessitated a minimum of 10 total RNA reads that provided support for both edited and nonedited states, enabling accurate quantification of editing levels.
+82. False discovery rate of A-to-I RNA editing Following Tan et al.
+83. ’s approach [ 34 ], which treated all non-A-to-I mismatches as false positives and assumed equal error rates across all 12 possible mismatch types, we adapted this method for our unstranded data by conservatively estimating noise as 1/5 of non-A-to-I edits.
+84. Using this approach, we calculated the false discovery rate (FDR) for A-to-I RNA editing events genome-wide, with specific analyses in CDS and repetitive regions.
+85. Editing level calculation The editing level for each site was computed by dividing the count of Gs by the combined count of As and Gs.
+86. The As and Gs from distinct samples within the identical subregion or region were pooled to determine the site’s editing level at the level of the subregion or region.
+87. For each sample, the global editing activity was derived by dividing the total count of Gs by the aggregated count of As and Gs across all editing sites.
+88. Collection of external data and differential RNA editing analysis between species A-I RNA editing sites in a human brain atlas and a mouse atlas were downloaded from REDIportal ( http://srv00.recas.ba.infn.it/atlas/index.html ) [ 35 ].
+89. In addition, we incorporated 1517 CDS editing sites from Gabay et al.
+90. The genome-wide profiling of RNA editing events in pigs was downloaded from https://www.synapse.org/PBRe [ 26 ].
+91. To compare editing sites between mouse, pig, macaque, and human, the coordinates of human editing sites were converted to coordinates of the mouse, pig, and macaque reference genome using the liftover tool and the “hg19ToMm10.over.chain.gz,” “hg19ToSusScrll.over.chain.gz,” and “hg19ToMacFas5.over.chain.gz” files from UCSC ( http://genome.ucsc.edu ).
+92. When comparing editing levels, conserved sites between species with an editing level difference of at least 20% and an FDR below 0.01 are considered biased sites.
+93. Principal component analysis Principal component analysis (PCA) was conducted on the editing sites present in all subregions of the macaque brain, which exhibited coverage of at least ten RNA reads.
+94. To account for inter-individual variability, PCA was conducted under the principle that each subregion must include at least two samples from different individuals.
+95. Following this criterion, regions were either merged or samples were selectively excluded (annectant gyrus, entorhinal), resulting in PCA analysis being performed on 30 subregions (refer to Subregion1 of Supplementary Data S1 ).
+96. The PCA analysis was executed utilizing the prcomp function within the R programming language.
+97. Region-specific RNA editing identification All sites required a minimum 25% editing level.
+98. Region-enriched sites are characterized by an editing level surpassing that of any other region by at least 20% within a singular region.
+99. Group-enriched sites necessitate an editing level that is at least 20% greater in more than one but less than one-third of regions (two to three regions in this study), relative to any other region.
+100. Lastly, region-enhanced sites are identified by an editing level that exceeds the average across all regions by at least 20%.
+
+### PMC13508285 hits=445
+1. pmc Genome Biol Genome Biol 7 genbio 100960660 Genome Biology 1474-7596 1474-760X BMC PMC13508285 PMC13508285.1 13508285 13508285 42310695 10.1186/s13059-026-04154-3 4154 1 Research A cytoplasmic index for quantifying immune-related A-to-I RNA editing Cohen-Fultheim Roni 1 2 Twersky Itamar 1 2 Krupkin Haim 1 2 4 Roth Shalom Hillel 1 2 Levanon Erez Y.
+2. You do not have permission under this licence to share adapted material derived from this article or parts of it.
+3. The images or other third party material in this article are included in the article's Creative Commons licence, unless indicated otherwise in a credit line to the material.
+4. If material is not included in the article's Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder.
+5. To view a copy of this licence, visit http://creativecommons.org/licenses/by-nc-nd/4.0/ .
+6. Background Distinguishing self from non-self is a major challenge for the immune system.
+7. Endogenous cytoplasmic double-stranded RNA (dsRNA) can mimic viral RNA and activate immune sensors like MDA5.
+8. ADAR1-mediated adenosine-to-inosine editing disrupts base-pairing to suppress immunogenicity of these endogenous structures.
+9. Global editing indices are widely used to probe this crucial ADAR1 function.
+10. However, they are dominated by nuclear pre‑mRNA edits with limited immune relevance.
+11. Here we present the cytoplasmic editing index (CEI) that quantifies editing specifically within inverted Alu repeats in 3′ untranslated regions of mature cytoplasmic transcripts, which potentially form cytosolic dsRNA structures carrying higher immunological risk.
+12. Results Analyzing over 25,000 RNA-sequencing samples, we demonstrate CEI captures ADAR1p150 activity and outperforms the global editing index in terms of sensitivity and signal-to-noise, enabling sharper tissue-specific profiling, enhanced detection power of infection‑induced editing changes, and stronger association with cancer prognoses.
+13. An open-source, cloud-native pipeline delivers end‑to‑end, reproducible analysis at very low cost, supporting immediate, scalable adoption.
+14. Conclusions CEI provides a refined metric for quantifying immune-relevant RNA editing, revealing previously obscured tissue- and disease-specific editing landscapes.
+15. The accompanying open-source, cloud-native pipeline enables broad adoption of high-quality editing analysis across research settings.
+16. This approach offers new opportunities for investigating ADAR1's role in immunity, infection, and cancer, with potential applications in biomarker development and therapeutic intervention strategies.
+17. Graphical abstract Supplementary Information The online version contains supplementary material available at 10.1186/s13059-026-04154-3.
+18. Among the ADAR enzymes, ADAR1 (ADAR) plays a central role in innate immune regulation.
+19. Endogenous dsRNAs that resemble viral RNA may be recognized by cytoplasmic RNA sensors and aberrantly activate antiviral pathways, most notably through the MDA5–MAVS axis and PKR, leading to type I interferon (IFN) response [ 4 – 6 ].
+20. Editing by ADAR1 disrupts the base-pairing of the immunogenic self-dsRNAs to the extent that they are no longer recognized by MDA5, or marks them otherwise, preventing inappropriate activation of the antiviral cellular immune system [ 7 – 10 ].
+21. Aberrant editing has been associated with several autoimmune disorders [ 11 – 22 ], and complete loss of ADAR1 is embryonic-lethal due to MDA5-mediated auto-immunity [ 7 – 9 , 23 – 25 ].
+22. In humans, the vast majority of editing events occur within primate-specific Alu retrotransposons [ 26 – 32 ].
+23. These elements are abundant in primate genomes [ 33 , 34 ], and frequently form long intramolecular dsRNA structures by pairing of neighboring inverted repeats [ 29 , 35 ].
+24. Most Alu elements lie in intronic and intergenic regions [ 34 , 36 ].
+25. Of the small fraction incorporated into mature mRNAs, Alu elements are especially enriched in noncoding regions, mainly the 3′ untranslated regions (3′UTRs).
+26. These elements may result in dsRNA structures that engage the cytoplasmic innate immune sensors such as MDA5 [ 7 – 9 , 35 ].
+27. Given the essential function of A-to-I editing in preventing inappropriate immune activation, there is growing interest in accurate quantification of editing activity [ 32 , 37 – 44 ].
+28. Current quantitative methods remain limited in interpretability and precision.
+29. The simplest method — counting edited sites — fails to account for the uneven distribution of Alu element coverage and the typically low editing frequency at individual sites within them.
+30. Accordingly, it is highly sensitive to sequencing depth and does not provide a robust estimate for enzymatic activity [ 45 ].
+31. More advanced metrics, such as the Alu editing index (AEI) [ 39 ], calculate a global score by averaging Alu editing frequencies across the human genome, weighted by expression levels.
+32. While these are useful for gauging overall ADAR activity [ 14 , 16 , 17 , 20 , 21 , 46 – 64 ], they conflate signals from heterogeneous transcripts and subcellular compartments including intronic or nuclear-retained RNAs.
+33. The pre-mRNA structures are rarely seen in the cytoplasm [ 65 ] and are therefore invisible to the cytoplasmic innate immune sensors.
+34. Previous analysis [ 66 ] has found that only ~ 0.15% of putative dsRNA structures in pre-mRNA exist in mature mRNAs.
+35. Furthermore, the vast majority of the global editing signal is due to a very large number of weakly edited Alu repeats [ 39 , 67 ], whose structure is largely insensitive to ADAR1 perturbation.
+36. [ 68 ] demonstrated that only 1–2% of cellular dsRNAs are truly immunogenic when unedited, bringing the number of critical MDA5 substrates to hundreds or thousands rather than millions.
+37. Consequently, aggregate genome-wide editing indices that are mostly dominated by weakly-edited nuclear structures lack specificity for immune-relevant substrates and may be insensitive to the subtle dynamics of editing that regulate innate immunity.
+38. To address this gap, we introduce a cytoplasmic editing index (CEI): a biologically informed metric that specifically quantifies A-to-I editing events within putative cytoplasmic dsRNAs – clusters of inverted Alu elements residing in 3′UTRs, which are expected to form long intramolecular dsRNA structures capable of activating cytoplasmic immune sensors [ 69 ].
+39. Integrating both structural and spatial constraints, this metric provides focused measurement of editing in immunologically relevant substrates.
+40. The full repertoire of immunogenic dsRNAs remains undefined.
+41. Current evidence [ 25 , 68 , 69 ] suggests that only a fraction of cytoplasmic Alu – Alu duplexes are immunostimulatory, and that additional immunogenic dsRNAs may arise from non‑ Alu regions [ 19 , 69 , 70 ].
+42. Nevertheless, we propose using the editing status of Alu elements likely to encounter cytoplasmic dsRNA sensors as a biologically meaningful proxy for ADAR1p150 activity, which correlates with its immunosuppressive function.
+43. We demonstrate that the CEI provides enhanced sensitivity for detecting immunologically relevant editing changes and serves as a valuable tool for investigating RNA editing across diverse biological contexts.
+44. Benchmarking across over 25,000 RNA-seq samples from infectious disease and normal tissue datasets, we show that the CEI robustly captures editing dynamics under diverse conditions.
+45. To support broad adoption, we provide an accessible, cost-efficient cloud-computing framework enabling scalable and systematic quantification of immunogenic dsRNA editing across diverse experimental settings.
+46. Results A targeted and scalable index for cytoplasmic A-to-I RNA editing To develop a cytoplasmic editing index that captures immunologically relevant dsRNA substrates, we first established quantitative criteria for identifying Alu elements with immunogenic potential (Fig.
+47. We defined inverted 3′UTR clusters as regions containing ≥ 2 Alu elements (each &gt; 200 bp) with at least one element oriented in each direction, enabling intramolecular dsRNA formation (Fig.
+48. The selected regions are both retained in cytoplasmic transcripts and capable of forming stable secondary structures detectable by cellular dsRNA sensors.
+49. 1 Cloud-based pipeline and biological rationale for quantifying cytoplasmic versus global A-to-I RNA editing.
+50. a Biological rationale of the cytoplasmic editing index.
+51. For an RNA molecule to trigger immune activation, it must (1) localize to the cytoplasm and (2) adopt a double-stranded conformation therein.
+52. Following transcription and splicing, mRNAs are transported to the cytoplasm.
+53. Reversely oriented Alu repeats in the 3′UTRs can fold into intramolecular double-stranded RNA (dsRNA) structures.
+54. When these cytoplasmic duplexes are insufficiently edited, they are recognized by cellular innate immune pathways and trigger type-I interferon responses.
+55. The cytoplasmic editing index specifically quantifies editing within these immunologically relevant dsRNA substrates.
+56. RNA-seq samples are (1) retrieved, (2) processed through a modular cloud pipeline, and (3) analyzed for A-to-I editing patterns.
+57. The pipeline is designed for high-throughput processing and optimized for efficient deployment across diverse dataset sizes, with compatibility across multiple cloud-computing environments.
+58. Each pipeline step operates with minimal computational requirements (virtual CPU and RAM allocations shown beside icons), with processing costs of approximately $0.10 per sample (for GCP and AWS platforms).
+59. The containerized Nextflow implementation enables portable deployment to any Nextflow-compatible cloud or local computing environment.
+60. Complete parameter specifications are detailed in Methods .
+61. The cytoplasmic editing index is calculated exclusively from RNA-seq reads mapped to inverted Alu clusters within 3′UTRs ( Methods ).
+62. These clusters are likely to form long, intramolecular dsRNA structures that remain stable after splicing and nuclear export.
+63. By contrast, the global Alu editing index encompasses reads aligned to any genomic Alu element, regardless of orientation, size or genomic context Applying these criteria genome-wide (hg38), we identified 3,343 Alu elements across 895 genes within structured 3′UTR Alu clusters (see Methods ).
+64. The cytoplasmic editing index (CEI) is defined as the aggregate A-to-I editing level calculated exclusively across these immunologically relevant Alu elements.
+65. For comparison, we computed the global Alu editing index (AEI), which aggregates editing across 1,113,103 genomic Alu elements (merged contiguous elements of any length) irrespective of orientation or transcriptomic context [ 39 ].
+66. The computational strategies underlying both indices are summarized in Fig.
+67. To enable large-scale comparative analysis of cytoplasmic vs.
+68. global editing patterns, we developed a cost-efficient, modular, cloud-based computational pipeline that retrieves RNA-seq data, performs preprocessing, alignment, and quantifies expression and editing (Fig.
+69. The input file for this workflow is a list of Sequence Read Archive (SRA) sample accession codes.
+70. Resource allocation is optimized for each step, resulting in a per-sample processing cost of ~ US $0.10 (Fig.
+71. We validated our approach by analyzing 36,334 publicly available RNA-seq samples from diverse contexts — infectious disease studies (15,649 samples; Additional file 2: Table S1), GTEx [ 71 ] (9,602 samples) and TCGA [ 72 ] (11,083 samples) — demonstrating robust scalability across heterogeneous datasets.
+72. All pipeline scripts and reference files are open-access to support reproducibility ( Methods ).
+73. Few Alu clusters contribute to the CEI First, we characterize the 3,343 Alu elements within 3′UTRs contributing to the CEI, and their genomic architecture.
+74. We compared these to the 5,344 elements in uniformly oriented Alu clusters, including singletons (one isolated 3′UTR Alu element) or tandem repeats (Fig.
+75. The latter are not expected to form cytoplasmic intramolecular dsRNAs.
+76. Furthermore, uniformly oriented clusters are present in ~ five-fold more genes than inverted clusters (Fig.
+77. Similarly, analysis of murine B1 and B2 repeat clusters in mouse 3′UTRs show that uniformly oriented clusters dominate and inverted clusters are restricted to far fewer genes (Fig.
+78. These results suggest conserved evolutionary constraints against dsRNA-forming configurations in 3′UTRs.
+79. 2 Structural constraint on inverted versus tandem Alu clusters in human 3′UTRs.
+80. Inverted Alu clusters can fold into intramolecular dsRNA that can be edited by ADAR and can activate cytoplasmic RNA sensors if unedited, whereas tandem Alu clusters lack complementary elements and do not form dsRNA.
+81. b Orientation breakdown of Alu elements in human 3′UTRs (3,343 inverted and 5,344 uniformly oriented elements).
+82. Each element is assigned to the largest cluster size in which it participates within each orientation (singleton, pair or ≥ 3).
+83. Eighty elements appear in both orientation classes (reflecting different transcript isoforms) and are thus counted twice.
+84. Uniformly oriented elements predominate and are overwhelmingly singletons, whereas inverted elements, though fewer overall, make the majority of multi-element clusters.
+85. c Number of human genes harboring inverted and tandem 3′UTR Alu clusters.
+86. There are 104 genes exhibiting both types, each in a different isoform.
+87. d Orientation breakdown of B1/B2 elements in mouse 3′UTRs (650 inverted and 3,184 uniformly oriented elements).
+88. Three B1 elements and one B2 element appear in both orientation classes (reflecting different transcript isoforms) and are thus counted twice.
+89. Uniformly oriented elements predominate, as seen in human (b).
+90. e Same as c for mouse B1/B2 clusters (Euler diagram).
+91. f Distribution of the largest Alu cluster per gene (cluster found in the transcript whose 3′UTR has the largest number of Alu elements among all gene’s transcripts), stratified by orientation.
+92. Right inset: possible tandem and inverted configurations for cluster sizes 2–4, and expected inverted:tandem ratios under a random-orientation model (see Methods ).
+93. expected number of genes with inverted Alu clusters.
+94. Labels above each bar indicate gene counts per category; empirical inverted:tandem ratios (bottom, sizes 2–4) compare to right inset expectations.
+95. Inverted Alu clusters span a broader size range than tandem Alu clusters, reflecting the larger combinatorial space of mixed orientations.
+96. Nevertheless, inverted Alu clusters are consistently rarer than expected (panel c), indicating negative selection against dsRNA-forming configurations.
+97. g Depletion of inverted clusters relative to the random model.
+98. Bars represent the observed proportion of inverted clusters divided by the proportion expected when orientations are assigned at equal probability (for Alu cluster sizes with &gt; 10 genes per orientation; Methods ; Additional file 1: Fig.
+99. Values &lt; 100% indicate underrepresentation, consistent with selective constraint against dsRNA-forming orientations.
+100. The proportion of observed inverted clusters declines with cluster size (χ 2 test, no multiple testing correction for the three tests; Additional file 1: Fig.
+
+### PMC12266145 hits=312
+1. pmc Nucleic Acids Res Nucleic Acids Res 4 nar 0411011 nar Nucleic Acids Research 0305-1048 1362-4962 Oxford University Press PMC12266145 PMC12266145.1 12266145 12266145 40671518 10.1093/nar/gkaf672 gkaf672 1 AcademicSubjects/SCI00010 Critical Reviews and Perspectives ADARs: pleiotropy in function, versatility in application Zhang Yifan Department of Bioengineering, University of California , San Diego, CA , 92093, United States Bryant Jack Department of Bioengineering, University of California , San Diego, CA , 92093, United States Herron Laura Department of Bioengineering, University of California , San Diego, CA , 92093, United States https://orcid.org/0000-0002-3383-1287 Mali Prashant Department of Bioengineering, University of California , San Diego, CA , 92093, United States To whom correspondence should be addressed.
+2. Email: pmali@ucsd.edu Yifan Zhang, Jack Bryant and Laura Herron should be regarded as Joint First Authors.
+3. Published by Oxford University Press on behalf of Nucleic Acids Research.
+4. 2025 https://creativecommons.org/licenses/by-nc/4.0/ This is an Open Access article distributed under the terms of the Creative Commons Attribution-NonCommercial License ( https://creativecommons.org/licenses/by-nc/4.0/ ), which permits non-commercial re-use, distribution, and reproduction in any medium, provided the original work is properly cited.
+5. For commercial re-use, please contact reprints@oup.com for reprints and translation rights for reprints.
+6. All other permissions can be obtained through our RightsLink service via the Permissions link on the article page on our site—for further information please contact journals.permissions@oup.com .
+7. Abstract RNA processing is essential for proper cellular function, contributing to protein and cell state diversity, and is often dysregulated in diseased states.
+8. A key subset of RNA regulators is the double-stranded RNA-specific adenosine deaminase (ADAR) protein family, which hydrolytically deaminates double-stranded RNA, causing an adenosine-to-inosine edit (A-to-I).
+9. Active ubiquitously throughout the body, this pleiotropic protein family plays critical roles in embryonic patterning, neurological function, and immune regulation.
+10. Their aberrant activity has in turn been implicated in a spectrum of disorders, including cancer, metabolic diseases, and autoimmune conditions.
+11. By instead purposefully modulating their activity, ADARs have been leveraged to create a versatile toolset for transcriptome engineering.
+12. This includes enabling programmable RNA editing, controlled RNA splicing, reversibly modulating protein interactions, and altering cellular inflammation.
+13. Here, we review the pleiotropic functions and versatile applications of ADARs, as well as outline areas for growth and potential new avenues in both therapeutics and research.
+14. Graphical Abstract Graphical Abstract National Institutes of Health 10.13039/100000002 R01HG012351 Department of Defense 10.13039/100000005 W81XWH-22–1-0401 pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC Introduction Since its identification in the late 1980s [ 1 ], the adenosine deaminase acting on RNA (ADAR) protein family has emerged as a pivotal regulator of RNA processing and protein diversity.
+15. In humans, ADAR activity accounts for more than 18 million RNA edits spanning thousands of genes, and influences diverse biological processes from neural function to innate immunity [ 2–7 ].
+16. Although ADAR enzymes act broadly, they demonstrate higher efficiency on certain motifs and secondary structures, indicating that editing can be precisely targeted [ 8 ].
+17. Harnessing this specificity holds significant promise for site-directed RNA editing, and has shown progressive improvement with the growing insights into ADAR specificity, recruitment, and function in both normal physiology and disease [ 3 , 9–11 ].
+18. This review explores the four mammalian ADAR isoforms, examining strategies to engineer site-directed genome editing and highlighting the broader significance of ADAR activity beyond canonical A-to-I editing function, in particular their impact on innate immune regulation.
+19. ADAR proteins bind double-stranded RNA (dsRNA) and hydrolytically deaminate adenosines to inosines (A-to-I), which are interpreted as guanosines by cellular machinery [ 12 ].
+20. The resultant inosine modification alters RNA folding, degradation, and RNA-protein interactions [ 13 ].
+21. Inverted Alu repeats act as powerful ADAR recruiters as they can pair with each other to create hyper-edited, long, stable, double-stranded regions.
+22. While Alu regions only account for 10% of the human genome, 99% of ADAR-mediated editing occurs in them [ 14–16 ].
+23. Additionally, ADAR proteins can interact with other RNA-binding proteins (RBPs), and ADAR isoforms with nonfunctional deaminases may outcompete other RBPs for dsRNA substrates [ 17 , 18 ].
+24. ADARs are highly conserved throughout the metazoan clade, playing a critical role in physiological processes in the brain, immune system, and embryonic development [ 19–22 ].
+25. For instance, ADARs act as an essential editor of neuroreceptors, help endogenous dsRNA avoid triggering an innate immune response, and critically regulate RNA processing during embryonic development.
+26. As ADARs are linked to these essential processes, their aberrant activity has detrimental effects.
+27. ADAR mutations resulting in hypo-editing are linked to metabolic and neurodegenerative diseases, while hyper-editing is associated with aggressive cancers [ 23 ].
+28. While we will present what is known of ADAR activity and regulation, more work is required to fully characterize ADAR proteins and all their native roles.
+29. Recent work has shown ADAR’s selective deamination can be utilized for novel, site-directed RNA editing platforms, further motivating the need to better understand and engineer ADAR’s innate activity.
+30. At the core of these programmable RNA editing methods is a sequence-specific “guide” that creates a stabilized, ADAR-editable, dsRNA region by pairing with endogenous RNA.
+31. With appropriate guide design, endogenous ADARs may be directly recruited, or exogenously delivered ADARs may be used instead [ 24 , 25 ].
+32. The ubiquitous and systemic relevance of ADAR-driven effects offers a unique opportunity for therapeutic development, despite many remaining hurdles.
+33. Utmost is ADAR recruitment and sensitivity in tissues with little ADAR expression or dampened RNA editing activity.
+34. Operating in an already complex biological environment requires careful consideration of off-target effects, endogenous interference, and variable activity across guides and effectors.
+35. We first review how these systems have been engineered and then discuss both current and envisioned applications of RNA-editing platforms, in addition to highlighting necessary improvements.
+36. With careful understanding of ADAR biology and improved RNA engineering principles, researchers will be able to advance programmable ADAR-driven RNA editing systems for a broad range of targeting and sensing applications.
+37. Protein structure The known mammalian ADAR protein family includes four major isoforms that differ in biological functions and expression patterns produced by three genes: the constitutive ADAR1 p110 and interferon-inducible ADAR1 p150 by ADAR, ADAR2 by ADARB1, and ADAR3 by ADARB2 (Fig.
+38. ADAR1 p150 is the only major isoform to include a nuclear export signal that enables it to translocate between the cytoplasm and nucleus, though it primarily localizes to the cytoplasm [ 27 ].
+39. ADAR1 p110, ADAR2, and ADAR3 lack a nuclear export signal and are almost exclusively found in the nucleus [ 28–32 ].
+40. All isoforms contain N-terminal dsRNA binding domains (dsRBDs), a nuclear import signal, and a conserved C-terminal deamination domain, which is inactive in ADAR3 [ 33 ].
+41. The nuclear localization signal of the two ADAR1 isoforms is atypical and overlaps with the third dsRNA binding domain [ 34 ].
+42. The dsRBDs recognize nonspecific double-stranded regions longer than 15 bp in addition to specific motifs; upon recognition, they form homodimers, which are crucial for efficient editing [ 35–39 ].
+43. Both ADAR1 isoforms include Z-domains, which facilitate binding to immunogenic left-handed RNA or DNA (Z-RNA, Z-DNA) [ 40 ].
+44. However, while both isoforms include a Zβ domain, only ADAR1 p150 includes a Zα domain, which binds to Z-RNA or Z-DNA at a much higher rate than Zβ does [ 41 ].
+45. Additionally, ADAR3 includes an arginine-rich R domain, allowing it to also bind to single-stranded RNA [ 42 , 43 ].
+46. These structural differences lead to subtle variations in substrate preferences.
+47. ( A ) Domain structure of four ADAR isoforms, ADAR1 p150, ADAR1 p110, ADAR2, and ADAR3, highlighting each of their catalytic and functional domains.
+48. ( B ) Heatmap of ADAR expression across human tissues in transcripts per million (TPM), data provided by GTEXportal.org .
+49. ( C ) Schematic of ADAR-mediated editing of dsRNA and the possible, novel, amino acid mutations that may occur.
+50. Of all possible ADAR-mediated edits, 31 will create missense mutations, and 2 will create nonstop mutations.
+51. Twelve amino acids and two stop codons can be edited to create a different amino acid, and 10 amino acids can be created.
+52. Amino acids are color-coded based on their polarity or charge.
+53. The Sankey diagram was created using sankeymatic.com .
+54. Native functions ADAR1 and innate immunity ADAR1 is ubiquitously expressed in virtually all tissues, with the highest relative expression levels and activity among ADAR proteins (Fig.
+55. It is suggested that ADAR1 primarily edits non-specifically within long double-stranded regions [ 45 ].
+56. Due to this ubiquitous expression and nonspecific substrate targeting, ADAR1 labels a wide variety of endogenously occurring dsRNA as “self” through editing [ 46 ].
+57. This masking prevents an antiviral-immune response by other cytosolic dsRNA sensors and is critical for modulating innate immune function.
+58. The innate immune system recognizes conserved motifs in pathogens’ dsRNA, which is characteristic of viral infection, eventually triggering an interferon (IFN) response [ 47 , 48 ].
+59. In the absence of ADAR1 editing, dsRNA is bound by RIG-I-like receptors and melanoma-differentiation-associated gene 5 (MDA-5), which recruit the mitochondrial antiviral signaling protein (MAVS) and trigger IFN responses [ 6 , 20 , 46 , 49–51 ].
+60. Both type I and type II IFN-stimulated genes become highly expressed, hindering cellular function and initiating a stress response [ 52 , 53 ].
+61. It is hypothesized that this stress response causes the lethal defects in hematopoiesis and widespread apoptosis in ADAR null zebrafish and mice embryos [ 54–56 ].
+62. In humans, Aicardi–Goutières syndrome (AGS), an inflammatory autoimmune and neurological disease, can be caused by mutations in ADAR1, which leads to a persistent type I IFN response and clinically presents with microcephaly, developmental delays, and seizures [ 57 ].
+63. ADAR1 also regulates innate immunity through interactions with the protein kinase R (PKR) pathway.
+64. PKR is a dsRNA-binding protein that helps phosphorylate IκBα through the IKK complex, thus activating nuclear factor kappa-B (NF-κB), which induces cytokine and chemokine production, signaling an infection to immune cells [ 58–62 ].
+65. Activated PKR also phosphorylates eukaryotic initiation factor 2a (eIF2α) to inhibit protein synthesis, consequently leading to cellular growth arrest [ 63 ].
+66. It is also known to phosphorylate p38 and JNK, triggering the MAPK proinflammatory signaling pathway [ 64 ].
+67. ADAR-mediated dsRNA editing and destabilization render dsRNA unrecognizable by PKR, preventing autophosphorylation and complex downstream pathways from activating [ 64–67 ].
+68. Beyond substrate editing, it is thought that the primary mechanism of ADAR-based PKR inhibition is editing-independent, direct interaction with PKR [ 68 ].
+69. ADAR1 and PKR co-immunoprecipitate in a variety of cell types and ADAR overexpression reduces endogenous PKR levels [ 67–69 ].
+70. In particular, the dsRBD3 of ADAR has been shown to cause this effect, reducing activation by competitively binding dsRNA and interacting with PKR [ 65 , 68 ].
+71. ADAR/MAVS knockout mice pups die upon birth due to a PKR-induced integrated stress response, while ADAR/MAVS/PKR knockout pups survive until adulthood, further highlighting this important connection [ 68 ].
+72. PACT has been shown to work cooperatively with ADAR1 to reduce this abhorrent response [ 70 ].
+73. While this mechanism is theorized to be entirely editing independent, the ADAR1 R790E mutant found unable to interact with and inhibit PKR is also unable to edit dsRNA despite intact dsRBDs [ 68 ].
+74. PKR activity is also essential for AGS disease phenotype in AdarP195A/ADARp150 − mice [ 53 ].
+75. While exact structures are still needed, this work proposes that inhibition occurs when an ADAR dimer is anchored to the dsRNA by a single dsRBDIII, leaving the second dsRBDIII free to bind the kinase domain of a dimerized PKR that is attached to the same dsRNA.
+76. ADAR1 p150 inhibits activation of MDA-5 and MAVS by editing dsRNA substrates that would otherwise interact with these two proteins [ 71 , 72 ].
+77. As these proteins induce ADAR1 p150 via IFN responses, the p150 isoform can act as a negative regulator of itself.
+78. This is indicative of some of the regulatory mechanisms over ADAR activity that must be elucidated to better understand and engineer ADAR therapeutics.
+79. Targeted editing by ADAR2 ADAR2 (ADARB1) is most highly expressed in the brain and peripheral nervous system, though it is also expressed at a lower rate throughout the heart, digestive tract, and reproductive organs (Fig.
+80. ADAR2 is considered to have higher specificity than ADAR1, typically editing specific sites on short dsRNA sequences with mismatches, while ADAR1 prefers long repeat regions [ 73 , 75 ].
+81. It is responsible for many ADAR-mediated protein recoding events enabled by the 33 possible ADAR-mediated codon switches (Fig.
+82. Variations in substrate preferences result from differences in binding domain composition, though binding strength does not necessarily correlate to editing activity [ 75 ].
+83. It is most notable for its essential activity of editing glutamine (Q) to arginine (R) in the GluA2 subunit of the glutamate-gated α-amino-3-hydroxy-5-methyl-4-isoxazolepropionic acid (AMPA) receptor found in 99% of healthy adult humans [ 77 ].
+84. Without the Q/R edit, this glutamate-gated ion channel found throughout the CNS will be calcium ion permeable and cause excitotoxicity, abnormal physiology, behavior, and function [ 78 , 79 ].
+85. Other essential membrane proteins recoded by ADAR2 include the 5-HT2C serotonin receptor, KV1.1 voltage-gated potassium channel, and GABAA receptor subunit α3 [ 80–83 ].
+86. RNA editing throughout the brain serves to increase protein diversity and add another dimension to the atlas of potential cell states [ 10 ].
+87. Dysregulation of editing in the brain has pathological effects and is associated with neurological conditions such as epilepsy, Alzheimer’s, and amyotrophic lateral sclerosis (ALS) [ 84–86 ].
+88. Competitive inhibition by ADAR3 ADAR3 (ADARB2) is almost exclusively expressed in the brain and at a much lower level than any of the other ADAR isoforms [ 19 , 74 ].
+89. While ADAR3 has a nonfunctional deaminase, its binding to RNA transcripts is inversely correlated with ADAR1 editing and therefore may act as an inhibitor of A-to-I deamination in the brain [ 42 ].
+90. It is capable of competing with ADAR1 and ADAR2 for double-stranded substrates, which may be how it inhibits editing activity [ 32 , 87 ].
+91. As ADAR3 has distinct substrate preferences, its expression can dramatically alter the RNA editing profile of certain brain transcripts rather than agnostically reducing transcriptome-wide editing [ 19 ].
+92. Despite low global ADAR3 expression, it displays highest expression in the CNS regions of the hippocampus, substantia nigra, amygdala, and spinal cord (Fig.
+93. In mice, ADAR3 knockout results in long- and short-term memory deficits as well as development of anxious behaviors [ 88 ].
+94. It is suggested that this knockout impacts the gene expression networks of synaptic function and neurogenesis, though more work is required to confirm [ 88 ].
+95. Alternately, ADAR3 is significantly overexpressed in the hippocampal transcriptome of late-onset Alzheimer’s disease patients [ 89 ].
+96. As insufficient GRIA2 Q/R editing is also characteristic for these patients, it has been proposed that overexpressed ADAR3 binding outcompetes ADAR2 at the Q/R editing site [ 89 , 90 ].
+97. Dysregulation of ADAR3 in either direction is deleterious to the hippocampus and memory health.
+98. ADAR protein interactions Beyond editing RNA, there are numerous instances of ADAR interacting directly with other proteins, which impacts the function of both species.
+99. As mentioned previously, ADAR1 interacts extensively with PKR to regulate innate immunity [ 65 , 68 ].
+100. ADAR1 cooperates with HuR, another RNA-binding protein, to stabilize AU-rich regions in the 3′ UTR [ 44 ].
+
+### PMC13445718 hits=240
+1. pmc Genome Res Genome Res 102 genores 9518021 GENOME Genome Research 1088-9051 1549-5469 Cold Spring Harbor Laboratory Press PMC13445718 PMC13445718.1 13445718 13445718 41819598 10.1101/gr.280820.125 1 Research A transcriptome-wide systematic search does not detect A-to-I RNA editing in cis -antisense RNA duplexes Rosenwasser et al.
+2. No evidence for cis -antisense A-to-I RNA editing http://orcid.org/0009-0008-6282-2612 Rosenwasser Zohar 1 2 http://orcid.org/0000-0002-9099-5157 Cohen-Fultheim Roni 1 2 Shliefer Ofir 1 2 http://orcid.org/0000-0002-3641-4198 Levanon Erez Y.
+3. 1 2 4 http://orcid.org/0000-0001-8681-3202 Eisenberg Eli 3 4 1 Mina and Everard Goodman Faculty of Life Sciences, Bar-Ilan University, Ramat Gan 5290002, Israel; 2 The Institute of Nanotechnology and Advanced Materials, Bar-Ilan University, Ramat Gan 5290002, Israel; 3 Raymond and Beverly Sackler School of Physics and Astronomy, Tel Aviv University, Tel Aviv 6997801, Israel 4 These authors contributed equally to this work.
+4. Corresponding authors: elieis@post.tau.ac.il , erez.levanon@biu.ac.il 5 2026 36 5 519215 916 923 20 4 2025 2 3 2026 01 05 2026 07 08 2026 24 08 2026 © 2026 Rosenwasser et al.; Published by Cold Spring Harbor Laboratory Press 2026 https://creativecommons.org/licenses/by-nc/4.0/ This article, published in Genome Research , is available under a Creative Commons License (Attribution-NonCommercial 4.0 International), as described at http://creativecommons.org/licenses/by-nc/4.0/ .
+5. A-to-I RNA editing, catalyzed by the adenosine deaminase acting on RNA (ADAR) enzymes, is a posttranscriptional process that modifies RNA sequences and diversifies the transcriptome.
+6. ADARs bind to double-stranded RNA (dsRNA), and their specificity and efficiency are affected by the structural properties of these substructures.
+7. In most cases, the dsRNA structure arises from homology between two segments of the same RNA molecule that fold into RNA stem structures.
+8. Another possible source of dsRNA is cotranscription of sense and antisense strands of the same genomic region.
+9. Binding of these complementary, naturally occurring, antisense transcripts (NATs) results in a perfect RNA duplex, which may be targeted by ADARs.
+10. To explore the scope of ADAR editing of NAT-derived dsRNA, we examine editing levels at genome locations where both strands are transcribed.
+11. Our findings indicate that editing is rare in regions for which both strands cotranscribe.
+12. Moreover, even when RNA editing does occur in NAT regions, it is typically associated with secondary structures on a single strand, suggesting that editing depends on intramolecular structures rather than binding of NATs.
+13. Israel Science Foundation 10.13039/501100003977 2637/23 867/25 Foundation Fighting Blindness 10.13039/100001116 pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC Double-stranded RNA (dsRNA) structures play a vital role in the intricate balance of the immune system.
+14. Sensing of viral dsRNA by pattern recognition receptors, such as melanoma differentiation–associated protein 5 (MDA5), triggers the innate immune response through the mitochondrial antiviral signaling protein (MAVS) pathway, leading to the production of interferons and proinflammatory cytokines ( Feng et al.
+15. Although this antiviral defense mechanism is essential for combating infections, inappropriate activation by self-derived dsRNA can result in unnecessary immune activation, potentially leading to autoinflammatory or autoimmune diseases ( Peisley et al.
+16. 2013 ; Chen and Hur 2022 ; de Reuver and Maelfait 2024 ).
+17. In fact, long and nearly perfect dsRNA structures undergo strong negative selection and are depleted from the genome ( Barak et al.
+18. Adenosine deaminase acting on RNA (ADAR) enzymes are essential in preventing the immune system from mistakenly identifying self-derived dsRNA as a viral threat, thereby suppressing unwanted immune responses ( Mannion et al.
+19. ADARs deaminate adenosine (A) within dsRNA substrates into inosine (I), thus disrupting base-pairing of immunogenic dsRNAs, or marking them otherwise, to prevent their recognition as viral by MDA5 and suppress inappropriate activation of the innate immune response ( Liddicoat et al.
+20. Recent studies have highlighted the intricate interplay between ADAR enzymes and the MAVS pathway.
+21. For instance, it was shown that ADAR1 dampens MAVS signaling not only by editing the dsRNA but also through competitive binding of these substrates ( Hu et al.
+22. 2023 ), underscoring the multifaceted regulatory role of ADARs in dsRNA metabolism.
+23. Endogenous dsRNAs often arise from base-pairing between complementary regions within the same RNA molecule, resulting in folding of single-stranded RNA molecules into intramolecular hairpin or stem-loop structures.
+24. These structures are often targeted by ADARs and edited.
+25. A-to-I editing occurs frequently in repetitive elements that fold into stable secondary structures ( Morse et al.
+26. For example, the vast majority of mRNA editing in humans occurs within Alu repetitive elements.
+27. These ∼300 bp elements are abundant and make up ∼10% of the genome.
+28. Binding of neighboring, reversely aligned, Alu elements results in stable intramolecular secondary structures, which are targeted by ADARs ( Athanasiadis et al.
+29. Indeed, the editing level of Alu elements depends on the distance between the element and its neighboring reversely oriented Alu element ( Bazak et al.
+30. However, an additional potential source for endogenous dsRNAs is intermolecular pairing of natural antisense transcripts (NATs).
+31. cis -NATs are endogenous RNA molecules transcribed from two opposing strands of the same genomic locus ( Vanhée-Brossollet and Vaquero 1998 ; Lavorgna et al.
+32. Advancements in RNA sequencing (RNA-seq) technology have facilitated identification and characterization of widespread cis -NAT expression ( Ozsolak and Milos 2011 ).
+33. Several independent studies have shown that NAT expression is common in many species.
+34. In humans, between 5% and 20% of all genes were found to have a cis antisense counterpart ( Shendure and Church 2002 ; Yelin et al.
+35. 2008 ), and similar results were reported for the mouse ( Kiyosawa et al.
+36. In addition, many long intergenic noncoding RNAs (lincRNAs) have been identified as antisense transcripts, further contributing to the prevalence of antisense transcription ( Derrien et al.
+37. 2012 ; Pelechano and Steinmetz 2013 ; Werner et al.
+38. Because of their perfect complementarity, binding of two NATs can, theoretically, generate long stretches of uninterrupted dsRNA.
+39. Studies have shown that perfectly paired dsRNA longer than ∼50 bp undergoes extensive ADAR-mediated editing, as demonstrated in synthetic dsRNA substrates ( Bass and Weintraub 1988 ; Wagner et al.
+40. 1991 ; Polson and Bass 1994 ; Bass 1997 ), viral dsRNA ( Pfaller et al.
+41. 2018 ), and engineered guide RNA systems ( Katrekar et al.
+42. If they exist, these long perfect dsRNAs may pose a risk of triggering the immune system and also serve as perfect editing substrates for ADAR enzymes ( Feng et al.
+43. A recent report has provided evidence supporting A-to-I editing in certain cis -NAT formations ( Li et al.
+44. However, compelling evidence for widespread in vivo ADAR-mediated editing of endogenous NATs remains elusive ( Neeman et al.
+45. Although nearly all editing sites result from the folding of single-stranded RNA, there is considerable interest in understanding the full scope of intramolecular cis -NAT editing.
+46. It has been argued that most ADAR targets do not pose an immunogenic risk, and the search for the few critical targets is ongoing ( Li et al.
+47. cis -NAT editing targets, which are long and perfect dsRNAs, are prime candidates for critical ADAR targets.
+48. Identifying these may help to better understand ADAR's role in preventing inappropriate immune activation.
+49. In this study, we systematically investigate whether intermolecular pairing of cis -NATs is a prevalent source of ADAR editing substrates in the human transcriptome.
+50. Specifically, we aim to determine how common editing is in regions where both strands are transcribed, assess whether such editing originates from intermolecular dsRNA structures, and evaluate evidence for coordinated editing activity on both strands.
+51. Results We employed a genomic-based approach to identify candidate regions in the human genome in which both strands are expressed and edited concurrently ( Fig.
+52. Exploring the nature of ADAR substrates in regions where both strands are expressed.
+53. A double-stranded RNA (dsRNA) structure, essential for ADAR activity, may arise from either intramolecular folding of the transcript or pairing with a naturally occurring antisense transcript.
+54. ( Top ) We identify genomic regions exhibiting expression of both the plus (green) and minus (pink) strands.
+55. ( Middle ) dsRNAs may form due to intermolecular pairing of antisense transcripts ( left ) or intramolecular secondary structures ( right ).
+56. In both cases, ADAR may bind and edit the dsRNA structures.
+57. In this work, we aim to map systematically the scope of cis -NAT dependent editing.
+58. Define putative cis -NATs regions To investigate the possibility of dsRNA structures forming due to pairing of cis -NAT transcripts, we first searched for genomic regions that potentially can give rise to cis -NAT editing.
+59. Our strategy involved two complementary approaches.
+60. First, we focused on identifying regions exhibiting extensive editing on at least one strand and tested whether the editing may be associated with cis -NAT transcription.
+61. Complementarily, we focused on regions exhibiting expression of both strands and tested whether they undergo editing.
+62. To detect highly edited regions, we employed the hyperediting approach (Methods) ( Porath et al.
+63. This approach looks for clusters of A-to-G mismatches, which are a clear and specific signal of A-to-I editing.
+64. cis -NAT duplexes are perfectly paired, typically &gt;50 bp.
+65. Thus, they are expected to be extensively edited ( Bass and Weintraub 1988 ; Wagner et al.
+66. 1991 ; Polson and Bass 1994 ; Bass 1997 ; Pfaller et al.
+67. Accordingly, we anticipated these regions would be detectable with the hyperediting approach.
+68. Large clusters of mismatches of other types are rare, and thus, this method allows determining the edited strand even for unstranded RNA-seq data: A-to-G clusters attest for editing on the positive strand, whereas T-to-C clusters (as observed when mapping the reads to the positive strand, i.e., the reference genome sequence) attest for editing of an RNA molecule that was expressed from the negative strand.
+69. We analyzed RNA-seq data from the Genotype-Tissue Expression (GTEx) database ( Lonsdale et al.
+70. 2013 ), encompassing 8603 samples across 47 tissues from 548 donors, and identified 899,142 regions, ≥50 bp long, in which A-to-I hyperediting was observed on at least one strand (for at least one sample).
+71. For comparison, the number of hyperedited regions for all other mismatch types combined is 278,728 ( Supplemental Fig.
+72. Although the search itself is not inherently biased toward Alu elements, we found that 77.8% of hyperedited regions overlapped Alu repeats ( Levanon et al.
+73. Alu elements tend to cluster in the genome, and two oppositely oriented Alu ’s that appear in proximity are likely to create a stable dsRNA that is a substrate for ADAR-mediated editing ( Bazak et al.
+74. Thus, editing in these repeats is probably due to intramolecular binding.
+75. We discarded these Alu regions and kept only 199,689 regions (22.2%) non- Alu regions for further analysis ( Fig.
+76. Defining putative cis -NAT regions using three approaches.
+77. Putative cis -NATs were identified in two ways: (1) searching for genomic regions expressed from both strands using stranded RNA-seq expression data ( left ) and gene annotation data ( middle ) and (2) searching GTEx data for regions that are hyperedited on at least one strand ( right ).
+78. Alu regions were excluded as they are likely to form dsRNA structures due to two oppositely oriented elements on the same strand.
+79. Regions exhibiting expression of both strands and editing levels exceeding the background were considered putative cis -NAT regions.
+80. For each of these remaining regions, we calculated, for each sample and for each strand, the editing index ( Roth et al.
+81. 2019 ), defined as the weighted average over the mismatch levels observed across a region.
+82. Here, too, we assumed T-to-C mismatches represent A-to-G editing events on the opposite strand.
+83. Thus, A-to-G index measures editing in transcripts expressed from the positive strand, whereas T-to-C index is a measure of editing of RNA molecules transcribed from the reverse strand.
+84. We defined regions as expressed and edited in a given sample if coverage exceeded 100 A nucleotides and 100 T nucleotides and the editing index for each of the two strands was &gt;0.5%.
+85. To minimize the effect of isolated genomic polymorphisms and suppress detection noise, we required each editing index to be supported by at least three mismatches sites (i.e., at least three sites showing A-to-G mismatches).
+86. Additionally, to avoid false positives due to alignment noise, we excluded index values that were not at least 10-fold higher than the indices calculated for each of the other 10 mismatch types.
+87. To assess the robustness of these thresholds, we performed sensitivity analyses using various parameter combinations ( Supplemental Fig.
+88. These filters resulted in the identification of 3181 regions with expression and editing on both strands, which serve as candidates for cis -NAT-mediated editing.
+89. We verified that the results are not very sensitive to the detection parameters ( Supplemental Fig.
+90. As a complementary approach, we first defined regions as NAT regions based on their expression profile and then looked into the editing levels therein.
+91. Strand-specific expression and RNA editing levels were calculated using a second RNA-seq data set, including 216 stranded RNA-seq samples from 45 different tissues ( Lorenzi et al.
+92. We consider a region of ≥50 bp to be expressed on both strands if its aggregated coverage (over all samples) was greater than 10 reads for each of the two strands.
+93. We found 20,154 such regions and kept only 19,813 of them that did not overlap with Alu repeats ( Fig.
+94. We then calculated the editing index for these regions using the abovementioned criteria.
+95. This approach yielded only six NAT candidate regions exhibiting expression and editing on both strands.
+96. In addition, the GENCODE database, a well-regarded repository of gene annotations, was utilized to search for cis -NAT regions.
+97. We identified 12,793 genomic regions annotated as being expressed from both the positive and negative DNA strands (regardless of whether they are expressed concurrently).
+98. Exclusion of regions located within Alu repeats and calculation of editing index per region using the abovementioned criteria resulted in only one additional candidate region, located in the MDM2 gene.
+99. The main reason for the low number of regions detected using the complementary approach, as compared with the hyperediting one, is the need for sufficient reads coverage.
+100. We merged the candidate regions from the two approaches, resulting in 8184 suspected regions.
+
+### PMC13730806 hits=488
+1. 2026 https://creativecommons.org/licenses/by/4.0/ Published by the Royal Society under the terms of the Creative Commons Attribution License http://creativecommons.org/licenses/by/4.0/ , which permits unrestricted use, provided the original author and source are credited.
+2. Abstract Cells must continuously distinguish cellular-derived RNA from pathogenic RNA to mount effective antiviral responses while avoiding harmful autoinflammation.
+3. Cytoplasmic RNA-sensing receptors, including RIG-I-like receptors, PKR, OAS-RNase L and ZBP1, detect RNA primarily through molecular features such as structure (double- versus single-stranded), modification state and subcellular localization rather than sequence.
+4. While these are characteristics of viral nucleic acids, mammalian genomes generate abundant self-derived double-stranded RNA (dsRNA), including from transposable elements, antisense transcription and RNA processing intermediates, which exist in the cytoplasm.
+5. This review describes our current understanding of how cells achieve self-tolerance through the active regulation of endogenous RNA.
+6. These mechanisms comprise epigenetic silencing of repetitive elements, RNA modifications (such as A-to-I editing and m 6 A), precise splicing, regulated nuclear export and decay, circRNA buffering, protein shielding and dedicated RNA degradation pathways.
+7. Insights from rare inherited monogenic interferonopathies and murine models illustrate how perturbations in these pathways lead to inappropriate activation of cytoplasmic RNA sensors and inflammatory disease when cellular dsRNA is mistakenly recognized as non-self.
+8. We highlight how dysregulated dsRNA homeostasis contributes to common autoimmune and neuroinflammatory disorders.
+9. Understanding how cells regulate endogenous dsRNA is crucial for defining disease mechanisms and developing new therapeutic strategies.
+10. innate immunity RNA modification RNA type I interferon double-stranded RNA autoinflammation self-tolerance National Health and Medical Research Council Australia (NHMRC) http://dx.doi.org/10.13039/501100000925 GNT1183553 GNT1182453 GNT2018098 GNT2026053 NHMRC Centre of Excellence in Nucleic Acid Sensing GNT2035500 NHMRC Centre of Excellence in Inflammation GNT2035298 Australian Research Council Discovery Project DP260102385 DP260104008 Rebecca L.
+11. Cooper Medical Research Foundation http://dx.doi.org/10.13039/501100001061 The Victorian State Government Operational Infrastructure Support Scheme pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY 1.
+12. The RNA problem Genomic DNA contains the information plan for an organism and is strictly compartmentalized within the nucleus and mitochondria.
+13. Consequently, the presence of cytosolic DNA is fundamentally aberrant, signalling cell damage, cell death or a DNA pathogen and demands an immediate response regardless of origin [ 1 ].
+14. Gene expression requires transcribing DNA into ribonucleic acid (RNA) species that travel from the nucleus to the cytoplasm.
+15. Beyond canonical messenger RNAs (mRNAs), transfer RNAs (tRNAs) and ribosomal RNAs (rRNAs), a vast proportion of the genome is transcribed into non-coding species, including long non-coding RNAs (lncRNAs), microRNAs and circular RNAs (circRNAs).
+16. The obligatory export of host RNA creates a core immunological challenge: distinguishing ‘self’-derived cytosolic RNA from foreign viral nucleic acids [ 2 ].
+17. This becomes more complex in primates where retrotransposons, such as Alu elements that comprise up to 11% of the human genome, can form long double-stranded RNA (dsRNA) structures transcribed as inverted repeats.
+18. The evolutionarily conserved cytoplasmic nucleic acid sensing system (also known as the innate immune sensing system) uses molecular features of nucleic acids, rather than specific sequence motifs, to enable ‘self’ versus ‘non-self’ discrimination [ 2–5 ].
+19. This system needs to discern the cell's own RNA from potentially damaging RNA pathogens.
+20. Sensors of RNA Cells express a diverse set of pattern-recognition receptors (PRRs) that survey RNA based on its structure (e.g.
+21. single- versus double-stranded), length, chemical modification and subcellular localization ( figure 1 ) [ 2 ].
+22. RNA surveillance occurs predominantly within cytosolic and endosomal compartments, with additional layers of regulation imposed by nuclear RNA processing and quality control mechanisms.
+23. While individual RNA-sensing PRRs are specialized to detect distinct classes of RNA, there is a degree of redundancy in the ligand-binding preferences.
+24. Importantly, immunogenic RNAs are not solely of pathogen origin, but can also arise from host genomic material [ 6–9 ], particularly under conditions of cellular stress.
+25. While RIG-I–like receptors (RLRs) and toll-like receptors (TLRs) act as primary drivers of type I interferon (IFN) and pro-inflammatory cytokine expression, other sensors trigger complementary stress responses, including translational arrest (PKR), targeted RNA cleavage (OAS-RNase L) and programmed cell death (ZBP1) ( figure 1 and table 1 ).
+26. Cytoplasmic RNA sensors survey different aspects of RNA.
+27. The different cytoplasmic RNA sensors assess/detect/interact with/bind to different characteristics of RNA to determine their response.
+28. RIG-I preferentially detects short dsRNA molecules bearing a 5′ triphosphate (5′ppp) or diphosphate group (5′pp).
+29. MDA5 binds and assembles into filaments that are particularly stable on long regions of dsRNA duplexes.
+30. PKR has a biochemical preference for shorter dsRNA substrates and, upon binding, undergoes dimerization and trans autophosphorylation to activate its kinase activity.
+31. OAS-RNaseL is distinct from the other sensors illustrated in that it is a two-part signalling mechanism.
+32. OAS1, 2 and 3 proteins have a varied substrate preference, which may be reflective of the number of OAS domains each has: OAS1 interacts with shorter dsRNA (approx.
+33. 18 bp); OAS2 requires a minimum of approximately 35 bp dsRNA for activation, while OAS3 binds to approximately 40–60 bp lengths of dsRNA.
+34. Upon binding, OAS proteins oligomerizing ATP into 2′–5′-oligoadenylates (2–5A), a second messenger that activates RNaseL.
+35. ZBP1 binds to Z-form dsRNA, which is an atypical high-energy, left-handed double-helical conformation of dsRNA that is distinct from most RNA in the cell.
+36. With maximal activation observed for duplexes ≥79 bp — sequence-independent recognition that requires contact with 2′-hydroxyl groups within the minor groove of A-form RNA; tolerates mismatches and bulges — activation is enhanced by a 5′-triphosphate moiety on RNAs with limited secondary structures [ 37 ] — triggered by viral genomes across ssRNA, dsRNA and dsDNA viruses — endogenous substrates include non-coding retrotransposons (such as Alu elements), mitochondrial RNAs, small nucleolar RNAs and transfer RNAs [ 38 , 39 ] — bound and suppressed under homeostatic conditions by short, imperfect endogenous circular RNAs (approx.
+37. 16–26 bp duplexes) [ 40 ] — Eif2ak2 -deficient (PKR knock-out) mice: viable and largely normal when housed conventionally and not challenged [ 41 , 42 ] — undergoes dimerization and trans autophosphorylation to phosphorylate eIF2α, resulting in global translation suppression and stress granule formation — indirectly drives apoptosis by depleting pro-survival proteins and promoting pro-apoptotic factors (ATF4, CHOP) or via direct interaction with FADD [ 43 ] — interacts directly with IκB to activate NF-κB driven inflammatory transcription and drives type I IFN via IRF3 [ 44 ] — contributes to autoinflammation and the integrated stress response (ISR) when cellular dsRNAs accumulate owing to epigenetic relaxation (e.g.
+38. loss of SETDB1, TRIM28/KAP1 and HUSH) or defective RNA degradation pathways (e.g.
+39. XRN1 depletion) [ 45–47 ] — heterozygous EIF2AK2 variants have been linked to early-onset generalized dystonia [ 48–50 ] ZBP1 (Z-DNA/RNA-binding protein 1; DAI / DLM-1) — structure-specific sensor that binds exclusively to Z-RNA (an atypical high-energy, left-handed double-helical conformation of dsRNA with a zigzagging sugar-phosphate backbone) via its N-terminal Z-α domains, without sequence dependence [ 51 ] — viral ligands include semi-complementary sub-genomic viral RNA products forming panhandles and corkscrews (e.g.
+40. 18 bp); OAS2 requires a minimum of 35 bp; OAS3 binds longer 40–60 bp dsRNA with higher avidity [ 58–60 ] — activating ligands include viral replication intermediates (e.g.
+41. from flaviviruses, picornaviruses and coronaviruses/SARS-CoV-2) targeted via specific intracellular or Golgi membrane localizations [ 61 ] — Rnasel -deficient (RNase L knock-out) mice: viable and normal when unchallenged [ 42 ] — mouse genetics is highly complex owing to expanded paralogues—featuring eight paralogues of Oas1 ( Oas1a-1h ), Oas2 and Oas3 and two OasL genes ( OasL1 and OasL2 )—confounding direct comparisons to humans — cell lines/models expressing a germline gain-of-function variant in OAS1 (A76V) — combined multi-knock-out models (e.g.
+42. RLRs and other DExD/H-box RNA helicases The RLR family comprises three members, retinoic acid—inducible gene I (RIG-I, encoded by DDX58 ), melanoma differentiation—associated protein 5 (MDA5, encoded by IFIH1 ) and Laboratory of Genetics and Physiology 2 (LGP2, encoded by DHX58 ).
+43. All family members have a central DExD/H box RNA helicase motif which, with their carboxy-terminal domains, is responsible for RNA recognition.
+44. Upon ligand engagement, MDA5 forms length-dependent filaments on dsRNA, whereas RIG-I recognizes 5′-triphosphorylated dsRNA ends.
+45. Binding to dsRNA induces conformational changes that expose and multimerize their N-terminal caspase activation and recruitment domains (CARDs), enabling homotypic CARD–CARD interactions with mitochondrial antiviral signalling protein (MAVS) [ 19 ].
+46. MAVS oligomerizes into a prion-like filament on the mitochondria that serves as a signalling platform for the activation of TANK-binding kinase 1 (TBK1) and IκB kinase-ε (IKKε), which activate IFN regulatory factor 3 (IRF3) and IRF7 and nuclear factor kappa B (NF-κB), respectively.
+47. IRF3, IRF7 and NF-κB translocate to the nucleus and induce the expression of type I IFN subtypes and inflammatory genes [ 10 , 19 ].
+48. LGP2 lacks CARDs and independent signal-transducing activity; instead, it modulates RIG-I and MDA5 activation [ 34 ].
+49. Extensive studies have identified that RIG-I preferentially binds to double-stranded RNA (dsRNA) molecules bearing a 5′ triphosphate or diphosphate group [ 11 , 12 ], with the most immunogenic dsRNAs forming a blunt end [ 13 , 14 ].
+50. Biochemical studies indicate the minimal requirement for RIG-I sensing is dsRNA that is blunt-ended, while the length of the dsRNA is less critical.
+51. 5′ppp and 5′pp dsRNA are commonly produced during replication of dsRNA and single-stranded RNA (ssRNA) viruses.
+52. RIG-I is critical to activation of the innate immune response to RNA viruses; RIG-I-deficient mice are highly susceptible to influenza A/B, paramyxoviruses, vesicular stomatitis virus (VSV), respiratory syncytial virus (RSV) and various flaviviruses (reviewed in [ 79 ]).
+53. However, nascent mRNA and some RNA polymerase III transcripts can also bear a 5′ppp end that must be shielded by RNA-binding proteins (RBPs; e.g.
+54. 7SL RNA shielding by SRP9/14 [ 80 ]) or dephosphorylated from a tri- to a mono-phosphate (e.g.
+55. RIG-I is able to further discriminate immunogenic dsRNAs by steric exclusion of RNAs from its binding pocket which possess 2′-O-methylation at the 5′-terminal nucleotide [ 82 ].
+56. Host mRNAs acquire a cap containing 2′-O-methylation in the nucleus following transcription, before export to the cytoplasm, thereby rendering them non-stimulatory to RIG-I.
+57. MDA5 - activating dsRNA features are not yet fully defined outside of a preference for long double-stranded RNA.
+58. Initial biochemical and structural studies using the synthetic ligand, poly(I:C), established MDA5 as a sensor of long dsRNA (approx.
+59. MDA5 binds dsRNA in a sequence-independent manner and assembles into filaments that are particularly stable on long RNA duplexes [ 83 ].
+60. In cells, this length dependence is demonstrated by preferential activation of MDA5 by high molecular weight poly(I:C), whereas low molecular weight poly(I:C) activates RIG-I [ 15 ].
+61. These studies have been supported by biochemical and cryo-electron microscopy analysis of filament formation of MDA5 complexed with dsRNA, which, for cellular RNA species, includes those derived from inverted Alu elements [ 83 , 84 ].
+62. These findings have supported the prevailing model that MDA5 detects long dsRNA generated during viral replication.
+63. However, this model does not fully account for poly(I:C) being heterogeneous in length and containing single-stranded overhangs capable of forming higher-order or branched RNA structures, raising the possibility that dsRNA complexity rather than duplex length alone contributes to MDA5 activation.
+64. Studies of virus infection further complicate our understanding of MDA5 ligand sensing.
+65. MDA5 is essential for type I IFN induction following infection with picornaviruses such as encephalomyocarditis virus (EMCV) [ 24 , 25 ].
+66. MDA5 is also triggered by viruses with dsRNA or dsDNA genomes.
+67. Although dsRNA is a typical replication intermediate across diverse viral families, fractionation and RNA-purification studies suggest that MDA5 agonists are not strictly limited to viral dsRNA duplexes.
+68. Instead, MDA5-stimulatory activity maps to high-molecular-weight RNA fractions containing both single- and double-stranded RNA, and in some cases derives predominantly from one strand of viral RNA rather than from annealed duplexes [ 25 ].
+69. Furthermore, a recent preprint found that upon infection with SARS-CoV-2 or encephalomyocarditis virus, MDA5 bound primarily to endogenous unspliced transcripts [ 85 ].
+70. Taken with observations made with poly(I:C), these studies suggest that more complex dsRNA motifs or higher-order structures, shaped by viral replication, splicing and RNA-binding proteins, and host cofactors such as LGP2, may define the cellular-derived ligands sensed by MDA5.
+71. Further studies defining these ligands with precision remain an open question in the field.
+72. In addition to the canonical RIG-I-like receptors, several DExD/H-box RNA helicases act as accessory sensors or signalling modulators that enhance RNA-sensing in a cell-type-specific manner.
+73. For example, DHX36 unwinds guanine-rich RNA sequences (G-quadruplex (G4) structures) and facilitates PKR and RIG-I activation by promoting formation of stress granules [ 75 ].
+74. DDX1 directly binds long dsRNA and, together with DDX21 and DHX36, forms a cytosolic complex in myeloid cells and dendritic cells that drives inflammatory gene transcription via the toll-like receptor adaptor protein, TRIF [ 76 ].
+75. DDX60 has been reported to enhance RIG-I-dependent responses, although its direct RNA-binding activity has not been clearly elucidated.
+76. Collectively, these helicases do not function as stand-alone pattern recognition receptors themselves, but act as structure- and localization-sensitive cofactors that stabilize RNA–sensor interactions, scaffold signalling complexes to tune activation according to dsRNA topology and cellular context.
+77. These contrast with other DExD/H-box RNA helicases, such as DDX3X and DHX9, which unwind dsRNA and prevent sensing (discussed below).
+78. Other cytosolic dsRNA sensors Protein kinase R (PKR) is a serine/threonine kinase that senses short dsRNA duplexes (&gt;33 bp).
+79. Constitutively expressed at low basal levels, PKR expression is upregulated by type I IFN signalling.
+80. Structural analysis reveals three domains: two N-terminal double-stranded RNA-binding domains (dsRBD1 and dsRBD2) connected via a flexible linker to a C-terminal kinase domain.
+81. In the resting state, PKR exists as an inactive, unphosphorylated monomer.
+82. Upon dsRNA binding, PKR dimerizes and trans-autophosphorylates, activating its kinase domain [ 86 ].
+83. Active PKR dimers then phosphorylate the alpha subunit of the eukaryotic translation initiation factor 2 (eIF2α), resulting in the suppression of global protein translation.
+84. Translation blockade results in the rapid formation of stress granules.
+85. Stress granules are membrane-less organelles composed of mRNA and proteins and act as platforms for initiation of innate immunity (reviewed in [ 87 ]).
+86. In an infection setting, inhibition of protein translation is beneficial as it blocks viral replication while preserving host RNAs within the stress granules until the cell returns to homeostasis.
+87. PKR also directly interacts with IκB to unleash NFκB driven inflammatory gene transcription [ 44 ] and drives type I IFN expression via IRF3.
+88. PKR-mediated translational inhibition can indirectly drive apoptosis by depleting short-lived pro-survival proteins and promoting the preferential expression of pro-apoptotic factors, including ATF4 and CHOP [ 43 ].
+89. Furthermore, PKR can directly induce apoptosis through interaction with the Fas-associated death domain protein (FADD).
+90. Like RLRs, PKR can be triggered by dsRNA generated from a variety of viral genomes, including ssRNA, dsRNA and dsDNA viruses (reviewed in [ 88 ]).
+91. Moreover, endogenous RNAs reported to activate PKR include non-coding retrotransposons such as Alu elements, mitochondrial RNAs [ 38 ], small nucleolar RNAs [ 39 ] and transfer RNAs, all of which can form compact dsRNA structures.
+92. To date, a defining feature that discriminates immunogenic from non-activating RNA ligands for PKR remains unclear, but both murine and human genetics have established clear interactions between other dsRNA-binding proteins, including MDA5 and the dsRNA-modifying enzyme ADAR1 [ 89 , 90 ].
+93. This suggests that there may be dsRNA substrates that have features that attract multiple dsRNA sensors, and how these interact and compete for substrates may be important in both a viral and homeostatic response.
+94. PKR recognition of dsRNA is length- and structure-dependent but considered sequence-independent.
+95. It requires contact with 2′-hydroxyl groups within the minor groove of A-form RNA for binding [ 91 ] and can tolerate mismatches and imperfect duplexes, including bulges that can be structurally straightened upon binding [ 92 , 93 ].
+96. Early biochemical studies defined 33 base pairs as the minimal dsRNA length required for activation, with maximal activation observed for duplexes ≥79 base pairs [ 94 ], consistent with a model in which a single dsRNA scaffold promotes PKR dimerization.
+97. Rather than binding statically, PKR dynamically scans along dsRNA to interact and dimerize with adjacent PKR molecules, driving activation [ 95 ].
+98. Single-stranded RNA elements can further modulate PKR activation; dsRNAs shorter than 33 base pairs can bind to PKR if flanked by single-stranded regions of 10–15 nucleotides [ 92 ], and a 5′-triphosphate moiety can strongly enhance PKR activation by RNAs with limited secondary structures [ 37 ].
+99. ZBP1 (Z-DNA/RNA–binding protein 1; also known as DAI or DLM-1) is a cytosolic nucleic acid sensor that couples recognition of aberrant dsRNAs with cell death.
+100. ZBP1 contains two N-terminal Zα domains, two receptor-interacting serine/threonine protein (RIP) homotypic interaction motifs (RHIM1 and RHIM2) and a C-terminal signalling domain that is crucial for signal transduction.
+
+### PMC13121243 hits=156
+1. pmc Front Cell Dev Biol Front Cell Dev Biol 2593 frontcdb 101630250 Front.
+2. Frontiers in Cell and Developmental Biology 2296-634X Frontiers Media SA PMC13121243 PMC13121243.1 13121243 13121243 42058149 10.3389/fcell.2026.1788799 1788799 1 Mini Review Orchestrating innate immunity through RNA editing and helicase activity: ADAR1, dsRNA sensors, and tumor immune evasion Minakuchi et al.
+3. Writing - review and editing Villanueva Jessie Writing - review and editing Molecular and Cellular Oncogenesis Program, Ellen and Ronald Caplan Cancer Center, The Wistar Institute , Philadelphia , PA , United States * Correspondence: Moeko Minakuchi, mminakuchi@wistar.org 14 4 2026 2026 14 506080 1788799 15 1 2026 24 2 2026 16 3 2026 14 04 2026 29 04 2026 07 05 2026 Copyright © 2026 Minakuchi, Salvino and Villanueva.
+4. 2026 Minakuchi, Salvino and Villanueva https://creativecommons.org/licenses/by/4.0/ This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY) .
+5. The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal is cited, in accordance with accepted academic practice.
+6. No use, distribution or reproduction is permitted which does not comply with these terms.
+7. Dysregulated dsRNA editing and RNA metabolism in cancer contribute to immune evasion, highlighting the critical role of RNA structural regulation in disease.
+8. Intracellular RNA structures regulate gene expression, innate immunity, genome stability, and cell fate.
+9. Among these, double-stranded RNA (dsRNA) is particularly important; exogenous dsRNA typically originates from viral infection, whereas endogenous dsRNA arises from repetitive elements or transcriptional errors, allowing cells to distinguish “self” from “non-self.” The RNA-editing enzyme Adenosine Deaminase Acting on RNA 1 (ADAR1) prevents inappropriate innate immune activation by catalyzing adenosine-to-inosine (A-to-I) editing of endogenous dsRNA.
+10. RNA helicases complement this function by remodeling RNA structures and resolving nucleic acid hybrids, maintaining RNA homeostasis and immune surveillance.
+11. Recent studies have revealed an interplay between ADAR1 and RNA helicases that regulate dsRNA immunogenicity and R-loop dynamics, establishing this network as a key determinant of tumor immunity.
+12. Dysregulated RNA editing and structural regulation in cancer further underscore the potential of targeting these pathways therapeutically, providing strategies beyond conventional gene- or protein-centered approaches.
+13. In this review, we summarize current insights into how ADAR1 and RNA helicases control RNA structure, emphasize their roles in innate immune sensing, and discuss emerging approaches to modulate RNA editing and RNA architecture for therapeutic benefit.
+14. Taken together, research in this area positions RNA structural control as a central determinant of immune homeostasis and a promising frontier in cancer therapy.
+15. ADAR1 dsRNA sensors helicase activity RNA editing tumor immune evasion The author(s) declared that financial support was received for this work and/or its publication.
+16. This work was supported by the Melanoma Research Foundation.
+17. Related work in our laboratory is partially supported by the Melanoma Research Foundation (MRF; Project Number: 1301487).
+18. pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY section-at-acceptance Cancer Cell Biology 1 Introduction RNA is more than just genetic information between DNA and proteins.
+19. Its structural versatility enables a wide range of functions within the cell.
+20. Although inherently single-stranded, RNA molecules can fold into intricate secondary structures through intra-molecular base pairing ( Wan et al., 2011 ).
+21. These conformations not only influence gene expression, translational efficiency, RNA stability, and subcellular localization, but also play integral roles in maintaining cellular homeostasis, orchestrating stress responses, and guiding cell fate decisions ( Wan et al., 2011 ; Dethoff et al., 2012 ).
+22. Among these structural elements, dsRNA has emerged as a critical signaling molecule.
+23. While traditionally associated with exogenous viral RNAs, recent studies have revealed that dsRNA can also arise endogenously from repetitive elements, transcriptional dysregulation, and the accumulation of reverse transcribed products ( Mu et al., 2016 ; Chen and Hur, 2022 ; Kassiotis, 2023 ).
+24. Endogenous dsRNA is recognized as “self” to prevent excessive innate immune activation ( Chen and Hur, 2022 ).
+25. This recognition is mainly mediated through ADAR1-mediated A-to-I editing and regulation of dsRNA sensing pathways ( Pestal et al., 2015 ; Schlee and Hartmann, 2016 ; Rice et al., 2012 ; Liddicoat et al., 2015 ).
+26. The secondary structures of dsRNAs influence interactions with ADAR1 and sensing molecules, thereby contributing to self/non-self-discrimination.
+27. The dynamic remodeling of RNA structures via A-to-I editing by ADAR1 or unwinding by RNA helicases enables the modulation of immunogenicity and the fine-tuning of gene regulatory networks ( Liddicoat et al., 2015 ; Nishikura, 2016 ; Linder and Jankowsky, 2011 ; Mannion et al., 2014 ; Rehwinkel and Gack, 2020 ).
+28. Although the precise identity of immunogenic dsRNAs has not yet been fully established, recent studies suggest that a restricted subset of dsRNAs, for which ADAR1-mediated editing is particularly important, contributes to Melanoma differentiation-associated protein 5 (MDA5)-dependent responses ( Sun T.
+29. Given that MDA5 preferentially binds long, continuous dsRNA structures, whereas Protein kinase R (PKR) is less dependent on dsRNA length and can be activated by localized double-stranded regions ( Chen and Hur, 2022 ), the RNA species responsible for activating each sensor may not be identical ( Cottrell et al., 2024a ).
+30. Here, “immunogenic dsRNA” refers to cytosolic dsRNA species that can activate innate immune sensors such as MDA5 (encoded by IFIH1 ) and PKR (encoded by EIF2AK2 ).
+31. This review focuses on two principal regulators of RNA structural dynamics: ADAR1-mediated RNA editing and RNA helicase-mediated unwinding, emphasizing their roles in shaping the intracellular RNA landscape and coordinating immune surveillance ( Figure 1 ).
+32. FIGURE 1 The dsRNA-mediated innate immune response regulated by ADAR1 or DHX9.
+33. Endogenous dsRNA localized in the cytoplasm binds to ADAR1p150 and/or DHX9 and undergoes editing, thereby evading recognition by the dsRNA sensors and innate immune receptors PKR and MDA5.
+34. Diagram showing how ADAR1 and DHX9 regulate dsRNA.
+35. ADAR1edits dsRNA, and DHX9 alters RNA structure as a helicase.
+36. This affects sensing by innate immune receptors (e.g., MDA5 and PKR), leading to interferon production, translation shutdown and cellular stress responses.
+37. 2 Overview of ADAR1-mediated RNA editing ADAR1 catalyzes the conversion of adenosine (A) to inosine (I) within dsRNA, with inosine read as guanosine (G) by ribosomes and reverse transcriptase.
+38. While ADAR1 can edit coding regions, ADAR2 primarily mediates site-specific recoding, whereas ADAR1 mainly targets non-coding repetitive elements and structured regions ( Nishikura, 2016 ; Bass, 2002 ; Nishikura, 2010 ).
+39. ADAR1 editing is chemically irreversible, but the dynamic synthesis and degradation of RNA molecules allow the cellular RNA pool to be continuously reshaped, making the biological effects of editing context-dependent ( Rehwinkel and Mehdipour, 2025 ; Solomon et al., 2017 ).
+40. Human ADAR1 has two major isoforms: the constitutive nuclear ADAR1p110 and the interferon-inducible cytoplasmic ADAR1p150.
+41. ADAR1p110 has been reported to associated with pro-tumorigenic activity in cancers such as triple-negative breast cancer (TNBC) and hepatocellular carcinoma (HCC), suggesting it may modulate tumor pathways ( Morales et al., 2022 ), influence the immune microenvironment, and stabilize CD24 mRNA ( Sun L.
+42. It has also been reported that the regulation of telomere-specific R-loops, which contribute to genome stability and cell survival of telomerase-reactivated cells ( Shiromoto et al., 2021 ).
+43. Dysregulated R-loops can cause DNA damage, cytoplasmic nucleic acid accumulation, and type I interferon activation ( Lee et al., 2025 ), though the direct link between ADAR1p110-regulated telomeric R-loops and IFN remains unclear.
+44. ADAR1p150 contains a unique N-terminal Z-DNA/Z-RNA binding domain (Zα) and is upregulated during viral infection or cellular stress.
+45. By editing endogenous dsRNA, it prevents activation of cytosolic sensors such as RIG-I-like receptors, acting as a negative regulator of innate immunity and distinguishing self from non-self RNA ( Liddicoat et al., 2015 ; Mannion et al., 2014 ).
+46. In cancer, ADAR1p150 has been shown to play roles in distinguishing self from non-self RNA and in suppressing innate immunity, whereas much remains unknown about ADAR1p110.
+47. 3 ADAR1 in immune regulation and disease Loss of ADAR1 function can lead to the accumulation of unedited endogenous dsRNA, potentially contributing to aberrant innate immune activation and the development of autoinflammatory or autoimmune diseases such as Aicardi Goutières syndrome ( Rice et al., 2012 ).
+48. In cancer, some tumor cells depend on ADAR1 for survival ( Gannon et al., 2018 ; Ishizuka et al., 2019 ).
+49. Loss of ADAR1 increases the immunogenicity of endogenous dsRNA, activating dsRNA sensors and sensitizing tumors to innate immune responses.
+50. Notably, increased expression of the ADAR1p150 isoform in tumor cells has been implicated as a central mechanism by which cancer adapts to interferon signaling and evades immune surveillance ( Kung et al., 2021 ).
+51. While these findings underscore the roles of ADAR1 in immunity and cancer, several key questions remain regarding the context in which ADAR1 inhibition effectively sensitizes tumor cells, such as specific genetic mutations, epigenetic states, and the broader immune context, all of which have yet to be clearly defined.
+52. 4 RNA helicases in RNA structure remodeling and immune modulation RNA helicases are a class of enzymes that utilize the energy derived from ATP hydrolysis to unwind RNA secondary structures and dynamically remodel RNA-protein complexes.
+53. These helicases play essential roles throughout the RNA life cycle, including transcription, splicing, translation, nuclear export, and RNA surveillance and degradation ( Linder and Jankowsky, 2011 ).
+54. Recently, increasing attention has been directed toward their roles in the regulation of replication stress through the resolution of RNA: DNA hybrid structures known as R-loops, as well as in innate immune regulation by enhancing type I interferon (IFN-I) signaling in response to endogenous and exogenous dsRNA ( Soulat et al., 2008 ; Chenhe et al., 2021 ; Szappanos et al., 2018 ; Choi et al., 2021 ; Cristini et al., 2018 ; Murayama et al., 2024 ; Mersaoui et al., 2019 ; Song et al., 2017 ; Zhang et al., 2011 ; Goodier et al., 2012 ; Skourti-Stathaki et al., 2011 ; Crossley et al., 2023 ; Miller et al., 2015 ).
+55. Recent studies have shown that dysregulated R-loop accumulation can lead to the activation of cytosolic sensors such as Cyclic GMP-AMP synthase (cGAS) and Toll-like receptor 3 (TLR3), activating Interferon regulatory factor 3 (IRF3) signaling and type I interferon responses ( Lee et al., 2025 ; Crossley et al., 2023 ; Zannini et al., 2024 ) More recent work has reported that the N-terminal dsRNA-binding domain of DExH-box helicase 9 (DHX9) alone can suppress PKR activation, indicating that helicase activity may not always be required ( Cottrell et al., 2024b ).
+56. Together, these findings highlight the possibility that the RNA helicases employ multiple mechanisms, including direct dsRNA binding, to regulate innate immune signaling and stress responses.
+57. These degrees of functional redundancy or cooperation among distinct helicases, as well as how their subcellular localization and activity are dynamically regulated under inflammatory or tumor microenvironmental conditions, remain poorly understood.
+58. 5 Relationship between ADAR and RNA helicases Recent studies have reported that ADAR1 interacts with multiple RNA helicases, regulating its RNA editing activity as well as contributing to genome stability through editing-independent mechanism.
+59. This section introduces the interactions between ADAR1 and RNA helicases.
+60. 5.1 Suppression of ADAR-mediated RNA editing by RNA helicases Some RNA helicases are known to suppress ADAR-mediated A-to-I editing.
+61. For example, using an ADAR2-dependent reporter system (CREDITS and scCREDITS), DExD-Box Helicase 39B (DDX39B) was found to prevent dsRNA accumulation and act as a global repressor of A-to-I editing in a helicase- and ATPase activity-dependent manner ( Wei et al., 2025 ).
+62. Although these findings were obtained using ADAR2 reporters, the mechanisms may also be relevant to ADAR1-mediated editing, and experimental validation using ADAR1 substrates is expected in the future.
+63. In addition, DHX9 has been reported to suppress editing of ADAR1-specific substrates in cancer cells, is overexpressed in tumors, and contributes to cancer development in a helicase activity-dependent manner ( Hong et al., 2018 ).
+64. 5.2 Potential promotion of ADAR1 editing and cooperation by RNA helicases ADAR1p110 and ADAR1p150 reside in distinct ribonucleoprotein (RNP) environments, and some of their interactions are dependent on dsRNA binding.
+65. Following interferon stimulation, core interactomes are largely maintained, but additional proximal interactions with components of antiviral stress granules are induced, providing proteomic evidence for potential editing modulators ( Vukić et al., 2024 ).
+66. Cross-referencing these interactors with previously published RNA editing datasets suggested that several of these RNA binding proteins (RBPs) may function as modulators of A-to-I editing.
+67. However, direct functional validation remains limited ( Vukić et al., 2024 ).
+68. In addition, DEAD-box helicase 3 X-linked (DDX3X) physically interacts with ADAR1, and dual depletion of both proteins amplifies type I interferon responses in breast cancer, such as MCF7 ( Choi et al., 2021 ).
+69. showed that DDX3X can enhance ADAR1-mediated dsRNA editing in a reporter assay, although editing of endogenous RNAs was not directly tested, and further analysis is required ( Choi et al., 2021 ).
+70. 5.3 Editing-independent ADAR1–helicase coordination and genome stability Under replication stress, ADAR1 maintains genome stability through multifaced, editing-independent mechanisms.
+71. Initially, it recruits DNA Topoisomerase II Binding Protein 1 (TOPBP1) to stall replication forks, facilitating Ataxia telangiectasia and Rad3 related (ATR) activation.
+72. Upon formation of R-loops, ADAR1 relocates to these structures, relieving its inhibitory effect on TOPBP1 and further promoting ATR signaling.
+73. Finally, ADAR1 engages RNA helicases such as DHX9 and DDX21 to resolve R-loops, thereby preventing genome instability and supporting proper DNA replication ( Zhang et al., 2023 ).
+74. Importantly, defective R-loop processing provides a direct mechanistic link to innate immune activation.
+75. Persistent RNA: DNA hybrids interfere with replication fork progression and induce replication stress, which can cause fork collapse and DNA double-strand breaks ( Brickner et al., 2022 ).
+76. These lesions increase the formation of micronuclei, whose rupture exposes genomic DNA to the cytosol, where it is sensed by cGAS and activates Stimulator of interferon genes (STING)-dependent type I interferon responses ( Crossley et al., 2023 ; Zannini et al., 2024 ).
+77. In parallel, unresolved R-loops may generate aberrant RNA species or cytosolic dsRNA that activate dsRNA sensors such as MDA5.
+78. Therefore, dysregulation of R-loop processing connects genome instability, replication stress, and cytosolic nucleic acid accumulation to innate immune activation, suggesting that the ADAR1–helicase interactions may serve as a critical checkpoint for cellular homeostasis and immune surveillance.
+79. 5.4 Conceptual models of ADAR1-helicase interactions Taken together, these findings suggest the following models for the mechanisms by which ADAR1 and helicases interact.
+80. 5.4.1 Model 1: RNA helicase-mediated control of ADAR substrates model In this model, RNA helicases reduce ADAR-mediated editing by unwinding dsRNA substrates, thereby limiting duplex stability and substrate availability for A-to-I conversion.
+81. Examples include DDX39B and DHX9, which have been reported to suppress editing under specific conditions.
+82. 5.4.2 Model 2: substrate remodeling and modulation model Helicases may modulate or fine-tune ADAR1 function by remodeling RNA secondary structures, organizing RNP complexes, or shaping RNA condensates.
+83. Rather than simply competing for substrates, helicases may optimize substrate accessibility or influence spatial organization of editing complexes.
+84. 5.4.3 Model 3: editing independent genome stability model In this framework, ADAR1 cooperates with helicases independently of catalytic editing to regulate R-loop dynamics and replication stress responses.
+85. By recruiting helicases such as DHX9 and DDX21, ADAR1 is thought to contribute to the maintenance of genome stability, which may in turn indirectly influence cytosolic nucleic acid accumulation and innate immune activation.
+86. Importantly, these models are not mutually exclusive and may coexist within the same cellular context, depending on RNA substrate features, interferon signaling status, and replication stress conditions.
+87. 6 Therapeutic outlook: targeting ADAR1-helicase network in cancer and innate immunity As research on the Type I IFN signaling pathway triggered by nucleic acid recognition in tumor cells advances, its potential for cancer immunotherapy is becoming increasingly clear.
+88. By targeting the immune evasion mechanisms employed by tumors, it is possible to enhance immune responses and improve the effectiveness of existing treatments.
+89. Ultimately, overcoming the obstacles that tumors impose on innate immune pathways could lead to more effective and targeted cancer therapies.
+90. 6.1 ADAR1 inhibitors Several conceptual classes of ADAR1-targeting strategies have been proposed, but these compounds may primarily act through indirect or off-target mechanisms, which could pose certain limitations fro their therapeutic application ( Table 1 ) ( O’Connell et al., 1997 ; Crews et al., 2023 ; Mendoza et al., 2023 ; Hang et al., 2010 ; Wang et al., 2025 ; Zhang et al., 2025 ; Smoak et al., 2025 ; Choudhry, 2021 ).
+91. Catalytic Deaminase Inhibitors: Compounds designed to suppress A-to-I editing by mimicking adenosine substrates include nucleoside analogs such as 8-azanebularine.
+92. Additionally, Fludarabine-Cl (ZYS-1) targets the catalytic active site, but these compounds primarily act through indirect or off-target mechanisms, which may limit their therapeutic applicability ( O’Connell et al., 1997 ; Mendoza et al., 2023 ; Wang et al., 2025 ; Zhang et al., 2025 ; Smoak et al., 2025 ).
+93. RNA-Binding Domain Modulators: Compounds targeting domains such as the ADAR1p150-specific Zα domain (Alendronate, Etidronate, and Zoledronate) aim to selectively modulate interferon-inducible ADAR1 functions, but their efficacy and selectivity have not yet been experimentally evaluated ( Choudhry, 2021 ).
+94. Isoform-Specific Regulators: Agents altering the balance between ADAR1p110 and p150 isoforms, such as Rebecsinib, may enhance innate immune activation, but direct enzymatic inhibition is not yet been established ( Crews et al., 2023 ).
+95. TABLE 1 ADAR1 and RNA helicase inhibitors: recent developments, mechanisms of action, and translational challenges.
+96. Target Compound name Mechanism Translational challenges References Year ADAR1p150 Zα domain Alendronate Targets the ADAR1p150-specific Zα domain and modulates interferon-inducible activity.
+97. Compounds evaluated by molecular docking and molecular dynamics simulation.
+98. Choudhry (2021) 2021 Etidronate Zoledronate ADAR1p150 Rebecsinib Modulates ADAR1p150 expression through splicing inhibition.
+99. Indirectly affects ADAR1 expression through splicing inhibition.
+100. (2023) 2023 ADAR1 8-Azanebularine It is a nucleoside analog that needs to be incorporated into ADAR1’s substrate dsRNA for use.
+
+### PMC13635509 MISSING/SMALL
+
+### PMC13576434 hits=415
+1. pmc Mol Cell Mol Cell 319 nihpa 9802571 Molecular cell 1097-2765 1097-4164 pmc-is-collection-domain yes pmc-collection-title NIHPA Author Manuscripts PMC13576434 PMC13576434.1 13576434 13576434 NIHMS2205889 42664967 10.1016/j.molcel.2026.08.001 NIHMS2205889 NIHPA2205889 1 Article dsRNAscan maps human dsRNAome revealing conservation, intermolecular dsRNA, and correlates of ADAR dependency Andrews Ryan J.
+2. 1 1 Department of Biochemistry, University of Utah, Salt Lake City, UT, USA 2 Lead Contact Author Contributions R.J.A designed and performed the experiments, analyzed the data, and drafted the manuscript.
+3. B.L.B supervised the research, provided guidance throughout the study, and contributed to the writing and revision of the manuscript.
+4. Corresponding: bbass@biochem.utah.edu , ryan.andrews@biochem.utah.edu 15 10 2026 28 8 2026 86 20 521531 4200 4218.e4 02 09 2026 16 09 2026 16 09 2026 16 10 2026 This file is available for text mining.
+5. It may also be used consistent with the principles of fair use under the copyright law.
+6. SUMMARY The human transcriptome contains millions of A-to-I editing sites arising from an unclear number of poorly characterized dsRNAs.
+7. Editing sites reveal the presence of dsRNA, but this method is limited by transcription levels, read depth, ADAR expression, and cannot identify unedited dsRNA.
+8. To address these limitations, we developed dsRNAscan.
+9. Applying dsRNAscan to the human genome predicted 5 million dsRNAs mostly in repetitive and intergenic regions.
+10. Machine learning models trained on A-to-I editing and RNA structure probing data identified ~2.4 million high-confidence predictions, which were enriched at dsRNA-binding protein binding sites.
+11. Additionally, we predicted hundreds of dsRNAs conserved across vertebrates and observed thousands of editing enriched regions suspected to arise from intermolecular dsRNAs formed with sense-antisense transcripts.
+12. Quantifying expression of intramolecular and intermolecular dsRNAs accessible to cytoplasmic immune sensors revealed that their ratio correlated with ADAR dependency across cancer cell lines.
+13. The human dsRNAome is available as a resource at https://dsrna.chpc.utah.edu/ .
+14. eTOC Blurb Andrews and Bass develop dsRNAscan to predict millions of double-stranded RNA structures across the human genome.
+15. ADAR editing and structure probing data classify ~2.4 million predictions as high-confidence, enabling prediction of intermolecular dsRNAs, conserved dsRNAs, and quantification of dsRNA burden as a correlate to cell death after ADAR knockout.
+16. Graphical Abstract pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access no pmc-prop-olf no pmc-prop-manuscript yes pmc-prop-open-manuscript yes pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes INTRODUCTION RNA sequencing-based methods are used to infer A-to-I (Adenosine to Inosine) editing sites, 1 which are catalyzed by A denosine d e a minases acting on R NA (ADARs)—enzymes that exclusively bind and edit dsRNA.
+17. 2 A-to-I editing analyses reveal that the human genome encodes a surprising amount of dsRNA, serving as the substrate for over 15 million editing sites.
+18. 3 , 4 The presence of ADAR editing sites is the gold standard for positively identifying dsRNA that exists in vivo and has been used across multiple organisms.
+19. 5 – 7 However, RNA-seq based methods have limitations: they are dependent on transcription, read depth, and/or sufficient ADAR expression levels.
+20. 8 Further, using an approach based on editing cannot identify unedited dsRNA.
+21. Consequently, the dsRNA-forming potential of RNAs that are lowly transcribed or in tissues with low ADAR expression, remains unknown.
+22. Additionally, it is rare that structures of edited sequences are proven, and only a limited number have undergone secondary structure predictions, 6 , 9 , 10 so it is unclear how structurally diverse RNA editing substrates are; for example, how often do they contain bulges, mismatches, and internal loops, and how rare are perfectly paired dsRNAs?
+23. To address these outstanding questions, we devised dsRNAscan, a sequence-based, editing-neutral, computational approach to predict dsRNA formation.
+24. We utilized dsRNAscan to analyze the human genome, creating a dsRNAome that predicts over five million putative dsRNAs with ≥25 base pairs (bps).
+25. To determine which predictions were most likely to form, we validated predictions against A-to-I editing sites and RNA structure probing data from 10 transcriptome-wide experiments, enabling development of three machine learning models that together identified ~2.4 million high-confidence predictions.
+26. In the search for immunogenic dsRNA, we focused on high-confidence dsRNAs accessible to cytoplasmic immune sensors, finding that long, highly paired intramolecular dsRNAs were exceptionally rare in mature transcripts.
+27. However, since dsRNAscan predicts intramolecular dsRNA, editing sites not explained by our predictions served as candidates for identifying intermolecular dsRNAs, revealing natural antisense transcripts predicted to form dsRNA in the cytoplasm.
+28. 11 – 14 Using Cancer Dependency Map 15 data, we demonstrated that the balance between intermolecular and intramolecular dsRNA burden correlated with ADAR dependency across cancer cell lines, establishing functional relevance for our predictions.
+29. Finally, we identified several hundred conserved dsRNAs, highlighting candidate structures with potential regulatory roles.
+30. Results were converted into standardized file formats including base pair (.bp) files that can be used to easily visualize span and magnitude of dsRNA as large arcs on genome browsers, 16 and GFF3/BED files that can be used to analyze dsRNAs alongside a multitude of existing genomic datasets.
+31. These analyses resulted in dsRNA annotations for the human genome and are available as a resource or download at ( https://dsrna.chpc.utah.edu/ ).
+32. RESULTS dsRNAscan predicted over five million dsRNAs dsRNAscan utilizes a scanning window approach to predict dsRNA across the genome ( Figure 1A ; see Methods).
+33. Each genomic strand was fragmented into 10,000 nucleotide windows, a size chosen because most long-range intramolecular interactions in the transcriptome span less than 10,000 nts.
+34. 17 , 18 Successive windows were created by stepping forward 150 nts until the genome was covered by &gt;20 million overlapping windows.
+35. Within each window the einverted algorithm first identified sequences capable of forming dsRNA.
+36. Coordinates of dsRNA arms were recorded, and intervening sequences defined as loops ( Figure 1A ).
+37. We modified einverted to recognize GU mismatches, since these favorable bps are often in RNA structures.
+38. With GU pairs scoring positively, we calculated a score based on number of base pairs (matches), internal loops (mismatches), and bulges (gaps) ( Figure 1B ).
+39. We limited our search to dsRNAs with at least 25 bps, the minimum number of base pairs required to reach a score of 75.
+40. RNAduplex was then used to estimate thermodynamic stability of einverted results, construct dot bracket notation structures, and base pair percentages.
+41. As a final filter, predictions with less than 70% base pairs were discarded.
+42. Rooted in the idea that RNA transcription is pervasive, 19 , 20 our approach was designed to map the full potential of dsRNA formation in the transcribed human genome.
+43. Implementing this across the human genome resulted in the prediction of 5.1 million dsRNAs ( https://dsrna.chpc.utah.edu/shiny/dsrna/ ) ADAR editing sites are the gold standard method for identifying sequences that form dsRNA in vivo .
+44. Therefore, we next overlaid our prediction coordinates with RNA editing coordinates from the REDIportal database, which contains ~16 million unique editing sites predicted from over 9642 RNA-seq samples 3 , 4 ; these editing sites comprise an aggregation of editing sites from diverse tissues, and importantly, do not make any discrimination between editing from ADAR1p150, ADAR1p110 or ADAR2.
+45. 21 Only dsRNAs containing more than one editing site on each arm were categorized as edited ( Figure 1C ).
+46. Also, since most editing in animal genomes maps to repetitive sequences, 7 , 22 which comprise roughly 50% of the human genome, 23 we further categorized dsRNAs as either “repetitive” or “non-repetitive”.
+47. All dsRNA arms were intersected with repetitive elements including simple repeats, long terminal repeats, LINE retroelements, Alu retroelements and other SINE elements; dsRNA intersecting any one of these elements was categorized as repetitive, while those without any intersection were categorized as non-repetitive.
+48. While roughly 50% of the genome is composed of repetitive sequences, over 90% of dsRNAs and &gt;99% of edited dsRNAs intersected repetitive elements ( Figure 1D ), while non-repetitive sequences were predicted to form around half a million dsRNAs with just 4,597 overlapping editing sites.
+49. These categorical results were consistent with current knowledge of RNA editing, which largely occurs in repetitive elements.
+50. Short dsRNA helices are the foundation of RNA secondary structure, and these interact to form three-dimensional structures required for RNA function.
+51. Helices in functional RNA structures are typically ~8 bps long before being interrupted by mismatches, bulges, or loops.
+52. 24 By contrast, we were interested in the rod-shaped dsRNAs that lack tertiary interactions and are bound by dsRNA binding proteins.
+53. While such structures can be hundreds of bps long, typically at least two turns of the helix defines the minimum length for biologically relevant protein binding.
+54. For example, PKR is not robustly activated unless a dsRNA is ~30 bps long, 25 and some of the shortest, functional ADAR substrates are smaller than 30 bps.
+55. 26 Thus, we set minimum dsRNA length to 25 bps, with the upper limit defined by the 10,000 nt window size, which limited the maximum dsRNA length to 5000 bp, well above the length of any known intramolecular dsRNA.
+56. 27 Indeed 99% of predicted dsRNA structures were between 30 and 1000 bps ( Figure 1E ).
+57. We noted distinct differences between edited/unedited and repetitive/non-repetitive dsRNA predictions ( Table S1 ; Figure 1E ).
+58. For repetitive dsRNAs, those encompassing editing sites were longer than those that were unedited (median 297 vs 87 bps).
+59. Non-repetitive dsRNAs were shorter overall, with unedited predictions even shorter (median 144 vs.
+60. Next, for each dsRNA we counted the number of contiguous, uninterrupted bps ( Figure 1F ) and found that edited dsRNAs had longer stretches of uninterrupted bps than unedited (median 29 vs.
+61. 12 bps), with the trend similar for repetitive and non-repetitive dsRNAs ( Table S1 ).
+62. Edited dsRNAs also had a higher percentage of bps than unedited dsRNAs ( Table S1 ; Figure 1G ), and correspondingly, had lower free energies ( Table S1 ; Figure 1H ).
+63. Loop lengths, defined as the length of RNA intervening the arms, were more consistent between groups at around 2000 bps on average, but there was a peak in loop lengths less than 100 nt for non-repetitive edited dsRNAs ( Table S1 ; Figure 1I ), likely representing smaller structures like primary miRNAs.
+64. We next analyzed genomic distribution of repetitive and non-repetitive dsRNAs to uncover patterns of enrichment.
+65. Repetitive dsRNAs were prevalent throughout the genome, averaging around 2 dsRNAs predicted per 1 kb of genomic sequence (1.7 dsRNAs/kb; Figure 2A ), albeit some locations were more dense than others.
+66. For example, consistent with earlier reports inferring dsRNA based on editing sites, 6 we predicted the highest density of repetitive dsRNA on chr19 which has abundant repetitive elements.
+67. 28 , 29 By comparison, non-repetitive dsRNAs were sparse, averaging ~2 dsRNAs per mega base of genomic sequence.
+68. For the most part, non-repetitive dsRNAs were spread evenly throughout the genome, but interestingly, 19 out of 24 chromosomes had their highest non-repetitive dsRNA density within 3 million bps of their chromosomal tip ( Figure 2B ).
+69. It is unclear if this enrichment is related to observations from C.
+70. elegans that also found dsRNA enrichment at chromosomal tips.
+71. 30 Next, all dsRNAs and editing sites were annotated based on their presence or absence in an annotated gene locus ( Figure 2C ).
+72. While known RNA editing sites were mostly in protein coding, lncRNA, or ncRNA genes, accounting for 74% of all editing sites ( Figure 2D ; top left), only 51% of our predicted dsRNAs were encompassed in gene loci ( Figure 2D ; top right ).
+73. When found in protein coding genes, the vast majority of predicted dsRNAs ( Figure 2D , bottom left ) and editing sites ( Figure 2D , bottom right ) were intronic, and when predicted in exons, they were mostly in 3′UTRs, less so in coding sequences (CDS), and most rarely in 5′UTRs.
+74. Finally, when looking at the genic distribution of dsRNAs based on their repetitive/editing status, we found similar genomic distributions across all categories except unedited repetitive dsRNAs which were more likely to be intergenic ( Figure 2E ), suggesting that intergenic regions may encode dsRNAs that are unedited simply because they are not readily expressed.
+75. High-confidence dsRNA predictions more strongly agree with RNA structure probing data To estimate the confidence of dsRNA predictions we employed machine learning (ML) classification to score predicted dsRNAs based on their similarity to edited dsRNAs and/or agreement with RNA structure probing data.
+76. We first trained a decision forest classification model ( Figure 3A ; Figure S1 ) to learn the properties of edited dsRNA.
+77. Training with just five structural properties—length, free energy of formation, longest contiguous base pair count, loop length, and percent paired—plus a simple binary feature indicating whether the dsRNA was genic or not, performed well at discriminating between edited and unedited dsRNAs, correctly classifying 96.4% of edited dsRNAs and identifying 23.9% of unedited predictions as high-confidence ADAR substrates (Stability model; Figure 3B ).
+78. Consistent with the hypothesis that some dsRNA predictions were unedited because they were not expressed, 75% of the highest confidence unedited predictions were intergenic (compared to 58% of edited dsRNAs).
+79. Therefore, we also trained a transcriptionally aware model, using the same GTEx data used to identify editing sites in REDIportal.
+80. Indeed, when we included read depths from GTEx tissues, we observed a boost in performance corresponding with a reduction of unedited but high-confidence predictions (23.9% to 14.2%; Figure 3B ).
+81. While the GTEx and Stability models agreed on 1.7 million high-confidence predictions ( Figure 3C ), the Stability model identified substantially more unique predictions (471k) compared to the GTEx model (58k).
+82. The overall ability of both models to distinguish editing status across the full dsRNAscan dataset was strong ( AUC 0.961 for GTEx vs 0.914 for Stability model; Figure 3D ), but the GTEx model’s ability to correctly identify unexpressed false positives resulted in higher overall precision ( Figure 3E ).
+83. To substantiate these models and further characterize predicted dsRNAs based on their likelihood to form, we utilized RNA structure probing data.
+84. We systematically compared predicted dsRNA structures against reactivity scores from 10 transcriptome-wide RNA structure probing studies.
+85. 31 – 40 To quantify agreement between probing data and predicted structures, we scored how well reactivity values distinguished predicted paired from unpaired nucleotides per arm using receiver operating characteristic area under the curve (AUC) analysis.
+86. 41 AUC scores near 1 indicate strong agreement, 0.5 indicate random chance, and scores below 0.5 indicate predicted structures disagree with probing data.
+87. For each dsRNA, we also evaluated an alternative hypothesis that proposes if dsRNA arms do not hybridize, they instead fold locally.
+88. To test this, we simulated local folding of each arm using RNAfold and calculated local folding AUC scores for comparison ( Figure 3F ).
+89. To ensure meaningful AUC scores, we selected ~100k dsRNA arms that overlapped exonic regions (where reactivity data is most abundant) and excluded structures with insufficient reactivity coverage or too few paired/unpaired nucleotides for reliable pattern detection (see Methods).
+90. This yielded 13,789 dsRNAs covered by ~2.5 experimental datasets on average (34,517 AUC calculations in total), where the typical dsRNA tested had a median of 56 paired and 17 unpaired nucleotides with probing data ( Figure S2A ).
+91. All results, including low power predictions, can be viewed via an interactive dsRNA browser ( https://dsrna.chpc.utah.edu/api/dsrna-browser ).
+92. While AUC scores were modest overall ( Figure 2SB ), dsRNA predictions agreed with RNA structure probing slightly better than local folding revealing a dsRNA advantage over local folding (i.e.
+93. the difference between dsRNA and local folding AUC; Figure 3G ).
+94. Importantly, filtering for sufficient probing data created a bimodal distribution of dsRNA AUC scores that enhanced interpretability by highlighting dsRNA structures that clearly agreed or disagreed with probing data ( Figure S2B ).
+95. Remarkably, the dsRNA advantage increased 6-to-8 fold as ML scores increased for both models ( Figure 3G ; Figure S2C ).
+96. At low confidence, local folding performed better than dsRNA predictions.
+97. In contrast, at high-confidence, dsRNA performed substantially better demonstrating that dsRNA predictions with higher ML scores agreed more strongly with RNA structure probing data than local folding predictions.
+98. This advantage was independent of sequence length ( Figure S3 ), ensuring that decreased folding accuracy for long RNA sequences was not confounding factor.
+99. 42 , 43 Since fewer than 1% of dsRNA predictions could be examined with RNA structure probing data, we trained a structure probing model to classify predicted dsRNAs based on likelihood to agree with in vivo probing data.
+100. As input, the model received the same five structural properties used earlier: length, free energy, percent base pairing, loop length, and maximum contiguous helix, but instead of training on whether a prediction was edited, it was trained on dsRNA agreement with structure probing data (see Methods).
