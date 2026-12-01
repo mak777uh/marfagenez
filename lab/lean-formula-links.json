@@ -3,7 +3,7 @@
   "links": [
     {
       "formula_id": "F-018",
-      "declaration": "twoLinearChannels_refute_count_law",
+      "declaration": "Medium.twoLinearChannels_refute_count_law",
       "relation": "proves_under_assumptions",
       "assumptions": [
         "a b ε x x8 : ℝ",
@@ -17,7 +17,7 @@
     },
     {
       "formula_id": "F-018",
-      "declaration": "twoQuadraticChannels_refute_count_law",
+      "declaration": "Medium.twoQuadraticChannels_refute_count_law",
       "relation": "proves_under_assumptions",
       "assumptions": [
         "c d ε x x64 : ℝ",
@@ -29,7 +29,7 @@
     },
     {
       "formula_id": "F-004",
-      "declaration": "net_zero_iff_maintenance_eq_threshold",
+      "declaration": "Medium.net_zero_iff_maintenance_eq_threshold",
       "relation": "formalizes",
       "assumptions": [
         "income maintenance damageRate repairCost : ℝ"
@@ -39,7 +39,7 @@
     },
     {
       "formula_id": "F-004",
-      "declaration": "net_pos_of_maintenance_lt_threshold",
+      "declaration": "Medium.net_pos_of_maintenance_lt_threshold",
       "relation": "formalizes",
       "assumptions": [
         "income maintenance damageRate repairCost : ℝ",
@@ -50,7 +50,7 @@
     },
     {
       "formula_id": "F-004",
-      "declaration": "net_neg_of_threshold_lt_maintenance",
+      "declaration": "Medium.net_neg_of_threshold_lt_maintenance",
       "relation": "formalizes",
       "assumptions": [
         "income maintenance damageRate repairCost : ℝ",
@@ -61,7 +61,7 @@
     },
     {
       "formula_id": "F-032",
-      "declaration": "repair_capacity_floor_iff",
+      "declaration": "Medium.CompartmentDiscrete.repair_capacity_floor_iff",
       "relation": "formalizes",
       "assumptions": [
         "decay qmin repairScale C : ℝ"
@@ -71,7 +71,7 @@
     },
     {
       "formula_id": "F-032",
-      "declaration": "stationary_capacity_meets_floor_iff",
+      "declaration": "Medium.CompartmentDiscrete.stationary_capacity_meets_floor_iff",
       "relation": "formalizes",
       "assumptions": [],
       "review_status": "main_accepted",
@@ -79,13 +79,141 @@
     },
     {
       "formula_id": "F-032",
-      "declaration": "capacity_step_error",
+      "declaration": "Medium.CompartmentDiscrete.capacity_step_error",
       "relation": "implements",
       "assumptions": [
         "C0 tau gamma load C : ℝ"
       ],
       "review_status": "main_accepted",
       "review_note": "Дискретный контракт C(t): F-032 явно предупреждает, что это НЕ ledger core/src/compartment.rs. relation=implements, не formalizes, чтобы не завышать доверие."
+    },
+    {
+      "formula_id": "F-021",
+      "declaration": "Medium.feed_share",
+      "relation": "implements",
+      "assumptions": [
+        "M r t₀ : ℝ"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-021 делит поток ассимиляции на κ·J_A (поддержание сомы) и (1−κ)·J_A (рост/размножение). Прямого Lean-определения κ нет, но арифметика доли записана: laws/Medium/Capacity.lean:73 `feed_share M r t₀ := M * r / t₀` — доля возврата клетки на каждого едока, и laws/Medium/Capacity.lean:76 `feed_share_equals_give_back` доказывает `feed_share M r t₀ * t₀ = M * r` при t₀≠0: доля умножить на стоимость единицы есть целое. Это ровно форма «κ·J_A» из F-021 при κ = t₀/(M·r), но Lean называет величины иначе, поэтому relation=implements (арифметика доли), не formalizes (самого κ в Lean нет). Проверено: grep -n 'kappa' laws/Medium/*.lean не находит деклараций κ."
+    },
+    {
+      "formula_id": "F-012",
+      "declaration": "Medium.selection_raises_mean",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "μ : Measure ℝ, IsProbabilityMeasure μ",
+        "popTrait survTrait : ℝ → ℝ, обе интегрируемы",
+        "popTrait ≤ᵐ[μ] survTrait"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-012 записывает уравнение Прайса Δz̄ = Cov(w,z)/w̄ + E[w·Δz]/w̄. Lean НЕ доказывает это тождество: проверено grep по laws — ни `Cov`, ни `Price`, ни `delta z` не встречаются. Доказывается более слабое: законы/Medium/Probability.lean:38 `selection_raises_mean` — если у выживших признак не меньше почти всюду, то их среднее не меньше среднего популяции, то есть первый (отборочный) член Прайса неотрицателен при неотрицательной ковариации. relation=proves_under_assumptions, потому что доказывается частный случай/следствие, а всё тождество Прайса — нет. НЕ ставить formalizes: это было бы завышением."
+    },
+    {
+      "formula_id": "F-012",
+      "declaration": "Medium.finite_population_selection",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "μ : Measure ℝ, IsProbabilityMeasure μ",
+        "popTrait survTrait : ℝ → ℝ, обе интегрируемы",
+        "popTrait ≤ᵐ[μ] survTrait"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "То же отборочное утверждение, переведённое на конечную популяцию клеток «мостом» конечная популяция = вероятностная мера: laws/Medium/Bridge.lean:44 `finite_population_selection`. Это ближе к F-012, чем абстрактная теорема о мере, потому что Прайс считает среднее по конечной популяции. По-прежнему proves_under_assumptions: доказывается монотонность отборочного слагаемого, а не разложение Cov + E[Δz]."
+    },
+    {
+      "formula_id": "F-006",
+      "declaration": "Medium.le_equilibrium_iff",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "M r x : ℝ",
+        "0 < r"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-006 (складка Chao, Πλ-критерий) в Lean целиком НЕ записана: проверено grep по laws — ни `Chao`, ни `Pi`, ни `lambda` в смысле Πλ не встречаются. Доказывается алгебра равновесия той же модели шага: laws/Medium/Regimes.lean:90 `le_equilibrium_iff` — `x ≤ equilibrium M r x ↔ x ≤ M * r` при 0<r, где equilibrium(M,r,x) = M + x − x/r (laws/Medium/Field.lean). Это лемма, из которой выводится «сколько едоков помещается» — ось, к которой F-006 прикладывает Пλ. relation=proves_under_assumptions: Lean даёт равновесие, но НЕ порог 1/6 и НЕ показатель (h_c − h)^(−1/2). НЕ ставить formalizes."
+    },
+    {
+      "formula_id": "F-019",
+      "declaration": "Medium.full_regime_iff",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "M r t₀ k : ℝ",
+        "0 < r",
+        "0 < t₀"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-019 — критерий существования равновесия Chao в форме Πλ ≤ 1/6. Точного порога 1/6 в Lean нет (grep `1/6` по laws/Medium — только в комментариях, не в statements). Записано родственное точное утверждение: laws/Medium/Regimes.lean:113 `full_regime_iff` — полный режим (никого не урезают) ⟺ k ≤ feedCapacity M r t₀ = M*r/t₀. Плюс laws/Medium/Capacity.lean:49 `equilibrium_nonneg_iff` — равновесие c* неотрицательно ℝ t*(1−r) ≤ M*r. Это существование равновесия при условии на параметры, то есть та же роль, что у критерия, но порог другой и асимметрия a не входит. relation=proves_under_assumptions."
+    },
+    {
+      "formula_id": "F-014",
+      "declaration": "Medium.twoAxes_rate_budget",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "L Lstar v vstar : ℝ",
+        "0 < Lstar",
+        "0 < vstar",
+        "twoAxes L Lstar v vstar  (L/L* + (v/v*)² ≤ 1)"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-014 оценивает порог полосы без возвращающей силы δ_c ≈ σ_g·√(2 ln N) — вывести его Lean не может (нет N, нет σ_g в теоремах). Доказывается более слабое: сам закон полосы. laws/Medium/TwoAxes.lean:67 `twoAxes_rate_budget` — при условии L/L* + (v/v*)² ≤ 1 скорость ограничена остатком бюджета: v² ≤ (1 − L/L*)·v*². Это ровно форма «порог = бюджет по нагрузке × предел по скорости» из F-014, но без вывода δ_c из ln N. relation=proves_under_assumptions; НЕ formalizes."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.net_pos_of_maintenance_lt_threshold",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "income maintenance damageRate repairCost : ℝ",
+        "maintenance < deathThreshold income damageRate repairCost"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-001 задаёт кумулятивную опасность H(T)=∫μ и «смерть при H=1». Функции H в Lean нет (grep `cumulative`, `hazard` по laws — пусто). Доказывается тот случай, где накопление уже завершилось и остаётся знак баланса: laws/Medium/DeathLaw.lean:90 `net_pos_of_maintenance_lt_threshold` — при поддержании ниже порога шаговый баланс строго положителен, то есть H растёт и T(до H=1) конечно. Это ВЫЖИВАНИЕ, а не момент смерти — теорема утверждает более слабое, чем F-001, поэтому proves_under_assumptions (не formalizes)."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.net_zero_iff_maintenance_eq_threshold",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "income maintenance damageRate repairCost : ℝ"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-024 строит V(K) как множество стартов, живущих в K вечно, и полосу по α. Оператор F⁻¹ и итерация K_{i+1} = K_i ∩ F⁻¹(K_i) в Lean НЕ записаны (grep `Viab`, `kernel` по laws — пусто). Доказывается одна компонента границы ядра, и только она: laws/Medium/DeathLaw.lean:76 `net_zero_iff_maintenance_eq_threshold` — граница по параметру maintenance в одношаговой модели ровно там, где netPerStep = 0. F-024 в docs/FORMULA-ROUND2-F-024.md сама говорит, что «C* > Cmin — одна компонента ядра, а не всё ядро». relation=proves_under_assumptions: утверждается более слабое (одна гиперплоскость, а не проекция всего V). НЕ formalizes."
+    },
+    {
+      "formula_id": "F-028",
+      "declaration": "Medium.feed_fixed_point",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "M r t : ℝ",
+        "r ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-028: s_d = a·s_b + b и «устойчивость распределения ⟺ |a| < 2». Ни |a| < 2, ни CV²_s = ln4−1 в Lean нет (grep по laws: `ln 4`, `adder`, `sizer` — пусто). Доказывается устойчивость родственной линейной карты: laws/Medium/Feed.lean:59 `feed_fixed_point` — точка M − t/r неподвижна для feedStep, и laws/Medium/Feed.lean:65 `feed_fixed_point_unique` — она единственная при r≠0. Коэффициент этой карты a = 1 − r, условие |a| < 2 ⟺ 0 < r < 2 совпадает с доменом теорем (0 < r). То есть Lean доказывает устойчивость для a из семейства, но не общее условие F-028. relation=proves_under_assumptions."
+    },
+    {
+      "formula_id": "F-028",
+      "declaration": "Medium.feed_fixed_point_unique",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "M r t c : ℝ",
+        "r ≠ 0",
+        "feedStep M r t c = c"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Вторая половина того же: единственность неподвижной точки линейной карты (laws/Medium/Feed.lean:65). В F-028 это часть «устойчивость распределения» — без единственности стационарная дисперсия не определена. По-прежнему более слабое, чем F-028 (нет условия |a| < 2 и нет σ²/(1 − (a/2)²))."
+    },
+    {
+      "formula_id": "F-002",
+      "declaration": "Medium.cellLevel_fixed_unsaturated",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "M r k t : ℝ",
+        "0 < r",
+        "r ≤ 1",
+        "0 ≤ M",
+        "k * t ≤ M * r"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-002 спрашивает, когда рекуррентность Dₙ₊₁ = h·Dₙ + b даёт конечное плато, а когда только выглядит установившимся; ответ — при h < 1 плато есть и оно устойчиво. Своей рекуррентности D в Lean нет (grep `D_star`, `decay h` по laws — пусто). Доказывается устойчивость плато для карты клетки: laws/Medium/Settled.lean:69 `cellLevel_fixed_unsaturated` — при 0<r≤1 и k·t ≤ M·r уровень неподвижен (а laws/Medium/Convergence.lean:107 `gap_shrinks` даёт сжатие зазора при r<1). Аналог h — это (1 − r); утверждение «плато существует и устойчиво при параметре из интервала» переносится, но величины другие. relation=proves_under_assumptions, НЕ formalizes."
     }
   ]
 }
