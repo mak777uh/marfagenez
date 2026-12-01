@@ -125,3 +125,15 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## CODE-2026-0010 (T-P1-1) — закрыть оба слепых класса recall
+- Ветка: coder/CODE-2026-0010 (от origin/master @405e06b6); +эта секция. Новые файлы: checks/statement_lint.py, checks/finding_lint.py, tools/tests/test_statement_finding_lint.sh. Существующие checks/ не трогал; docs/agent/GATE-RECALL.md не трогал (автогенерат gate_recall_exam); protected/не тронут.
+
+1. Сделано: statement_lint.py — сверка формулировки теоремы: реляционные операторы (<=/>=/</>/=, ≤/≥/≠; catch <= -> < ослабление), число гипотез, ∀/∃, числа; --compare A B rc=1 при дрейфе + имя; --selftest. finding_lint.py — FINDING-*.md должен иметь число или знак/условие; расплывчатые 'продлевает жизнь' без числа/знака -> rc=1 + файл. тест + reproduce.
+2. Проверено: py_compile rc=0; (a) finding_lint на реальном дереве rc=0 (372 FINDING-*.md), statement_lint laws 322 теорем rc=0; (b) <= -> < --compare rc=1 + имя ( мутация 'верное число по неверной причине'), +hypothesis rc=1, selftest rc=0; (c) 'продлевает жизнь; позднее — нет' -> rc=1 + имя (подмена контраста A6), конкретный FINDING (0.5 / damage >= 1.0 / 100) -> rc=0; (d) baseline 124 rc=0 OK(skipped=1); gate_recall_exam --selftest rc=0; test ALL OK rc=0; LF.
+3. Не проверено: Git Bash; реальный 'must_catch' сценарий gate_recall_exam (каталог мутаций выбирает main/экзамен, не автор — INV-15); полный recall 6/8->8/8 (считает gate_recall_exam); интеграция в run.sh/гейт (решает main).
+4. Риск: сигнатуры эвристические; statement_lint ловит мутации, только если извлечение стабильно; finding_lint риск ложных срабатываний на мета-прозе; не дублировать catalog gate_recall_exam; конкурентный master; не трогать GATE-RECALL.md.
+5. От main: включить statement_lint/finding_lint в recall/гейт; прогнать gate_recall_exam (мутации выбирает экзамен, INV-15); проверить 6/8->8/8 реально; не править GATE-RECALL.md руками.
