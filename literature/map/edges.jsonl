@@ -3149,3 +3149,43 @@
 {"from": "GAP16-59-0008", "to": "GAP16-59-0003", "type": "supports", "note": "HIF-2a/EPO output is tuned by VHL-pathway genetics"}
 {"from": "GAP16-59-0008", "to": "GAP16-38-0001", "type": "supports", "note": "chronic hypoxia adaptation is a metabolic set-point problem"}
 {"from": "GAP16-59-0008", "to": "GAP16-46-0001", "type": "supports", "note": "altitude adaptation is a temporal/conditional program"}
+{"from": "GAP16-60-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "SF3b branchpoint recognition is a spliceosome information step"}
+{"from": "GAP16-60-0001", "to": "GAP16-60-0003", "type": "supports", "note": "U2AF/SF3b recognize intron ends and branchpoints respectively"}
+{"from": "GAP16-60-0001", "to": "GAP16-60-0008", "type": "supports", "note": "SF3B1 mutations reprogram cancer glycolytic isoforms"}
+{"from": "GAP16-60-0001", "to": "GAP16-59-0005", "type": "supports", "note": "spliceosome dysregulation parallels hypoxia condensate programs"}
+{"from": "GAP16-60-0001", "to": "GAP16-44-0001", "type": "supports", "note": "splicing output intersects epitranscriptomic marks"}
+{"from": "GAP16-60-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "splicing and 3′ processing compete for pre-mRNA information"}
+{"from": "GAP16-60-0002", "to": "GAP16-60-0001", "type": "supports", "note": "SF3b/U2 disruption activates IPA sites"}
+{"from": "GAP16-60-0002", "to": "GAP16-60-0003", "type": "supports", "note": "U1/U2AF/SF3b define canonical intron recognition"}
+{"from": "GAP16-60-0002", "to": "GAP16-58-0002", "type": "supports", "note": "premature termination links to cotranslational decay quality control"}
+{"from": "GAP16-60-0002", "to": "GAP16-60-0008", "type": "supports", "note": "processing competition shapes cancer isoform output"}
+{"from": "GAP16-60-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "U2AF/snRNA modifications expand splice-site grammar"}
+{"from": "GAP16-60-0003", "to": "GAP16-60-0004", "type": "supports", "note": "U2AF/PPT recognition is reused in embryo splice definition"}
+{"from": "GAP16-60-0003", "to": "GAP16-44-0001", "type": "supports", "note": "m6A in U1/U6 snRNA is an epitranscriptomic splice input"}
+{"from": "GAP16-60-0003", "to": "GAP16-60-0002", "type": "supports", "note": "non-canonical introns test splicing/processing competition"}
+{"from": "GAP16-60-0003", "to": "GAP16-59-0005", "type": "supports", "note": "snRNA modification is another low-oxygen/epigenetic sensor layer"}
+{"from": "GAP16-60-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "U2AF1/PPT dosage gates zygotic splicing activation"}
+{"from": "GAP16-60-0004", "to": "GAP16-60-0003", "type": "supports", "note": "PPT/U2AF recognition is conserved across species"}
+{"from": "GAP16-60-0004", "to": "GAP16-41-0001", "type": "supports", "note": "embryonic alternative exons encode developmental information"}
+{"from": "GAP16-60-0004", "to": "GAP16-46-0001", "type": "supports", "note": "ZGA timing is a temporal information boundary"}
+{"from": "GAP16-60-0004", "to": "GAP16-60-0008", "type": "supports", "note": "isoform selection later rewires cancer metabolism"}
+{"from": "GAP16-60-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "RALY poly-U targeting is a cis splicing code"}
+{"from": "GAP16-60-0005", "to": "GAP16-60-0006", "type": "supports", "note": "RALY and hnRNP F are parallel sequence-specific splicing regulators"}
+{"from": "GAP16-60-0005", "to": "GAP16-60-0008", "type": "supports", "note": "RALY splicing alterations occur in tumors"}
+{"from": "GAP16-60-0005", "to": "GAP16-58-0002", "type": "supports", "note": "exon skipping can create NMD/decay substrates"}
+{"from": "GAP16-60-0005", "to": "GAP16-44-0001", "type": "supports", "note": "RBP-splicing links to RNA processing information"}
+{"from": "GAP16-60-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "hnRNP F qRRM reads G-rich RNA for splicing"}
+{"from": "GAP16-60-0006", "to": "GAP16-60-0005", "type": "supports", "note": "hnRNP F parallels RALY as sequence-specific splicing factor"}
+{"from": "GAP16-60-0006", "to": "GAP16-60-0007", "type": "supports", "note": "SR/hnRNP balance is perturbed by acidosis phase transitions"}
+{"from": "GAP16-60-0006", "to": "GAP16-60-0008", "type": "supports", "note": "hnRNP F high-glucose splicing links metabolism to isoforms"}
+{"from": "GAP16-60-0006", "to": "GAP16-45-0001", "type": "supports", "note": "FOXP3/YAP splicing connects to immune/cell-fate programs"}
+{"from": "GAP16-60-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "acidosis phase-separates SR factors into exon-skipping mode"}
+{"from": "GAP16-60-0007", "to": "GAP16-60-0006", "type": "supports", "note": "SR-rich factors oppose hnRNP-driven skipping"}
+{"from": "GAP16-60-0007", "to": "GAP16-59-0005", "type": "supports", "note": "pH-dependent condensate/speckle transitions are stress inputs"}
+{"from": "GAP16-60-0007", "to": "GAP16-50-0001", "type": "supports", "note": "tumor acidosis/redox state modulates splicing machinery"}
+{"from": "GAP16-60-0007", "to": "GAP16-60-0008", "type": "supports", "note": "exon skipping contributes to cancer metabolic isoforms"}
+{"from": "GAP16-60-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "isoform switching encodes glycolytic metabolic strategy"}
+{"from": "GAP16-60-0008", "to": "GAP16-38-0001", "type": "supports", "note": "glycolysis splicing intersects nutrient/energy sensing"}
+{"from": "GAP16-60-0008", "to": "GAP16-59-0005", "type": "supports", "note": "hypoxia/lactylation modify spliceosome as stress-epigenetic input"}
+{"from": "GAP16-60-0008", "to": "GAP16-60-0001", "type": "supports", "note": "SF3B1/cancer splicing drives metabolic isoforms"}
+{"from": "GAP16-60-0008", "to": "GAP16-60-0007", "type": "supports", "note": "acidosis is one splicing input to cancer metabolism"}
