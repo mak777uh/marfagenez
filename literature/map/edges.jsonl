@@ -3789,3 +3789,43 @@
 {"from": "GAP16-75-0008", "to": "GAP16-75-0001", "type": "supports", "note": "iterative processing observed in vitro matches in-vivo maturation steps"}
 {"from": "GAP16-75-0008", "to": "GAP16-73-0007", "type": "supports", "note": "processive versus distributive licensing parallels NER XPA logic"}
 {"from": "GAP16-75-0008", "to": "GAP16-56-0002", "type": "supports", "note": "80 percent spontaneous DSB coverage defines DDR capacity baseline"}
+{"from": "GAP16-76-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "two-step catalytic logic with a second incision is layered information processing of lesions"}
+{"from": "GAP16-76-0001", "to": "GAP16-76-0006", "type": "supports", "note": "AP-lyase incision feeds the nick that LigIIIalpha must seal in chromatin"}
+{"from": "GAP16-76-0001", "to": "GAP16-76-0003", "type": "supports", "note": "bifunctional lyases bypass APE1 but still need 3-prime end processing"}
+{"from": "GAP16-76-0001", "to": "GAP16-73-0001", "type": "supports", "note": "damage-recognition then incision parallels NER lesion verification logic"}
+{"from": "GAP16-76-0001", "to": "GAP16-68-0001", "type": "supports", "note": "non-B lesion conformations link BER substrates to topology codes"}
+{"from": "GAP16-76-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "partner-base readout is a two-input verification code for excision authorization"}
+{"from": "GAP16-76-0002", "to": "GAP16-76-0008", "type": "supports", "note": "same MUTYH chemistry is position-gated by nucleosome access"}
+{"from": "GAP16-76-0002", "to": "GAP16-76-0001", "type": "supports", "note": "MutY is a monofunctional glycosylase feeding the shared AP pipeline"}
+{"from": "GAP16-76-0002", "to": "GAP16-72-0004", "type": "supports", "note": "strand-discrimination by mismatch context parallels MMR strand signals"}
+{"from": "GAP16-76-0002", "to": "GAP16-70-0008", "type": "supports", "note": "error-avoidance via on-hold states parallels TLS polymerase gating"}
+{"from": "GAP16-76-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "paralog routing by substrate class is functional specialization of one fold"}
+{"from": "GAP16-76-0003", "to": "GAP16-76-0004", "type": "supports", "note": "APE2 backup and APE1-loss compensation are the same redundancy space"}
+{"from": "GAP16-76-0003", "to": "GAP16-75-0007", "type": "supports", "note": "APE2 feeding MMEJ parallels 53BP1-RIF1 backup end-joining roles"}
+{"from": "GAP16-76-0003", "to": "GAP16-56-0002", "type": "supports", "note": "ATR-Chk1 activation via APE2 links BER to checkpoint signaling"}
+{"from": "GAP16-76-0003", "to": "GAP16-76-0006", "type": "supports", "note": "APE1 incision product is the nick substrate for LigIIIalpha"}
+{"from": "GAP16-76-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "clone-specific compensation shows essentiality is a network property"}
+{"from": "GAP16-76-0004", "to": "GAP16-76-0003", "type": "supports", "note": "backup AP-lyases are the molecular basis of APE1-loss tolerance"}
+{"from": "GAP16-76-0004", "to": "GAP16-56-0002", "type": "supports", "note": "MRN-ATM signaling compensates when the primary nuclease is absent"}
+{"from": "GAP16-76-0004", "to": "GAP16-69-0008", "type": "supports", "note": "TDG demethylation repair parallels licensed-origin information gating"}
+{"from": "GAP16-76-0004", "to": "GAP16-71-0008", "type": "supports", "note": "epigenetic marking repair parallels FA-pathway licensing of intermediates"}
+{"from": "GAP16-76-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "insert-then-fail is a fidelity check written into the reaction sequence"}
+{"from": "GAP16-76-0005", "to": "GAP16-76-0007", "type": "supports", "note": "ligation failure generates the 5-prime-adenylate lesions APTX erases"}
+{"from": "GAP16-76-0005", "to": "GAP16-70-0002", "type": "supports", "note": "nucleotide-pool sanitation parallels TLS substrate-channeling logic"}
+{"from": "GAP16-76-0005", "to": "GAP16-76-0001", "type": "supports", "note": "Pol-beta gap filling is the resynthesis arm of the BER pipeline"}
+{"from": "GAP16-76-0005", "to": "GAP16-56-0002", "type": "supports", "note": "gamma-H2AX strand-break signaling reports failed repair to DDR"}
+{"from": "GAP16-76-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "positional access window encodes repair permission in chromatin geometry"}
+{"from": "GAP16-76-0006", "to": "GAP16-76-0008", "type": "supports", "note": "same entry/exit access rule governs MUTYH excision on nucleosomes"}
+{"from": "GAP16-76-0006", "to": "GAP16-75-0006", "type": "supports", "note": "LigIIIalpha nick sealing parallels LigIV end joining as terminal gates"}
+{"from": "GAP16-76-0006", "to": "GAP16-73-0008", "type": "supports", "note": "nucleosome-positioned incision parallels NER access on chromatin"}
+{"from": "GAP16-76-0006", "to": "GAP16-68-0001", "type": "supports", "note": "superhelical location is a topological coordinate of repair access"}
+{"from": "GAP16-76-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "repair-of-repair closes the loop on abortive chemistry"}
+{"from": "GAP16-76-0007", "to": "GAP16-76-0005", "type": "supports", "note": "Pol-beta oxidized insertion is a direct source of abortive-ligation substrates"}
+{"from": "GAP16-76-0007", "to": "GAP16-76-0006", "type": "supports", "note": "APTX deadenylation rescues nicks upstream of LigIIIalpha sealing"}
+{"from": "GAP16-76-0007", "to": "GAP16-72-0003", "type": "supports", "note": "direct reversal of a chemical adduct parallels MMR proofreading logic"}
+{"from": "GAP16-76-0007", "to": "GAP16-44-0002", "type": "supports", "note": "RNA-DNA junction handling links BER to ribonucleotide surveillance"}
+{"from": "GAP16-76-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "steric exclusion converts chromatin position into a repair-permission bit"}
+{"from": "GAP16-76-0008", "to": "GAP16-76-0002", "type": "supports", "note": "MUTYH chemistry is unchanged; only access is gated by the NCP"}
+{"from": "GAP16-76-0008", "to": "GAP16-76-0006", "type": "supports", "note": "entry/exit accessibility window is shared by glycosylase and ligase"}
+{"from": "GAP16-76-0008", "to": "GAP16-73-0002", "type": "supports", "note": "lesion accessibility on nucleosomes parallels NER two-sensor coverage"}
+{"from": "GAP16-76-0008", "to": "GAP16-45-0001", "type": "supports", "note": "mutation-signature geography links repair access to cancer etiology"}
