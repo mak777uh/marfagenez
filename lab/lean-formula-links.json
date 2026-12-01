@@ -214,6 +214,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "F-002 спрашивает, когда рекуррентность Dₙ₊₁ = h·Dₙ + b даёт конечное плато, а когда только выглядит установившимся; ответ — при h < 1 плато есть и оно устойчиво. Своей рекуррентности D в Lean нет (grep `D_star`, `decay h` по laws — пусто). Доказывается устойчивость плато для карты клетки: laws/Medium/Settled.lean:69 `cellLevel_fixed_unsaturated` — при 0<r≤1 и k·t ≤ M·r уровень неподвижен (а laws/Medium/Convergence.lean:107 `gap_shrinks` даёт сжатие зазора при r<1). Аналог h — это (1 − r); утверждение «плато существует и устойчиво при параметре из интервала» переносится, но величины другие. relation=proves_under_assumptions, НЕ formalizes."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kernel_step_subset",
+      "relation": "formalizes",
+      "assumptions": [
+        "Kstep определён как K ∩ F ⁻¹' K"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Формула пишет K_{i+1} = K_i ∩ F⁻¹(K_i) и что цепочка убывает. Теорема доказывает ровно это включение для произвольных F и K: любой шаг отбрасывает слой."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kernel_antitone",
+      "relation": "formalizes",
+      "assumptions": [
+        "Kstep определён как K ∩ F ⁻¹' K"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Формула требует K_{i+1} ⊆ K_i на КАЖДОМ шаге; теорема даёт это для всех n по индукции, и гипотеза индукции не нужна — каждый шаг независимо отбрасывает слой."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kernel_fixed_is_invariant",
+      "relation": "formalizes",
+      "assumptions": [
+        "Kstep F K = K предполагается"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ключевая связь: если шаг оставил множество неизменным, оно ИНВАРИАНТНО (MapsTo F K K). Это и есть утверждение F-024, что остановка по неизменности равносильна нахождению ядра выживания, а не эвристике."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kernel_fixed_is_invariant_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "Kstep F K = K ↔ ∀ x ∈ K, F x ∈ K"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Обе импликации: неподвижность шага равносильна инвариантности множества. Формула использует это как критерий остановки."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kernel_sInf_invariant",
+      "relation": "formalizes",
+      "assumptions": [
+        "S — семейство инвариантных множеств"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Пересечение инвариантных множеств инвариантно, значит V(K) как наибольшее инвариантное подмножество определено корректно: его нельзя сузить, не потеряв выживающие старты."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kernel_iter_fixed_point",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "MapsTo F K K предполагается"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если K уже инвариантно, итерация шага его не меняет."
     }
   ]
 }
