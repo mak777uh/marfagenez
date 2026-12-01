@@ -3909,3 +3909,43 @@
 {"from": "GAP16-78-0008", "to": "GAP16-78-0007", "type": "supports", "note": "importin/chaperone trafficking parallels ASF1 paralog routing"}
 {"from": "GAP16-78-0008", "to": "GAP16-76-0001", "type": "supports", "note": "CMA/proteasome disposal parallels repair-pathway degradation logic"}
 {"from": "GAP16-78-0008", "to": "GAP16-56-0002", "type": "supports", "note": "histone scarcity and spacing defects feed genome-instability surveillance"}
+{"from": "GAP16-79-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "orientation-dependent trapping is geometric information encoding"}
+{"from": "GAP16-79-0001", "to": "GAP16-68-0002", "type": "supports", "note": "topological lock extends supercoiling logic to hybrid geometry"}
+{"from": "GAP16-79-0001", "to": "GAP16-77-0003", "type": "supports", "note": "fork-encountered polymerase parallels distributive lagging synthesis"}
+{"from": "GAP16-79-0001", "to": "GAP16-74-0005", "type": "supports", "note": "head-on fork collapse feeds DSB repair pathway choice"}
+{"from": "GAP16-79-0001", "to": "GAP16-56-0002", "type": "supports", "note": "stall-and-collapse output activates replication-stress checkpoint"}
+{"from": "GAP16-79-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "drug-resistance screen as phenotype oracle is fitness-landscape reading"}
+{"from": "GAP16-79-0002", "to": "GAP16-74-0001", "type": "supports", "note": "HELZ enables the same HR pathway BRCA1 initiates"}
+{"from": "GAP16-79-0002", "to": "GAP16-77-0004", "type": "supports", "note": "RNA-DNA hybrid resolution parallels RNase H2 excision economy"}
+{"from": "GAP16-79-0002", "to": "GAP16-75-0001", "type": "supports", "note": "HR-versus-NHEJ outcome is pathway-choice information"}
+{"from": "GAP16-79-0002", "to": "GAP16-56-0002", "type": "supports", "note": "etoposide sensitivity links hybrid homeostasis to DDR output"}
+{"from": "GAP16-79-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "interactor-purification plus functional coupling is proximity-coded machinery"}
+{"from": "GAP16-79-0003", "to": "GAP16-74-0001", "type": "supports", "note": "transcription-coupled HR extends canonical sister-chromatid repair"}
+{"from": "GAP16-79-0003", "to": "GAP16-74-0003", "type": "supports", "note": "BRCA2-DSS1 module is the recruitment scaffold for resolvase"}
+{"from": "GAP16-79-0003", "to": "GAP16-78-0004", "type": "supports", "note": "transcriptionally active regions couple chromatin state to repair routing"}
+{"from": "GAP16-79-0003", "to": "GAP16-56-0002", "type": "supports", "note": "estrogen-induced transcriptional stress is checkpoint-relevant input"}
+{"from": "GAP16-79-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "telomere-specific R-loop hijack is positional reuse of conflict machinery"}
+{"from": "GAP16-79-0004", "to": "GAP16-64-0001", "type": "supports", "note": "T-loop and shelterin context define end-protection information"}
+{"from": "GAP16-79-0004", "to": "GAP16-64-0005", "type": "supports", "note": "ALT recombination exploits the same end-replication problem space"}
+{"from": "GAP16-79-0004", "to": "GAP16-68-0001", "type": "supports", "note": "G-rich repeat topology drives hybrid propensity"}
+{"from": "GAP16-79-0004", "to": "GAP16-56-0002", "type": "supports", "note": "telomeric TRC feeds ATR/PARP-targetable stress axis"}
+{"from": "GAP16-79-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "post-mitotic vulnerability shows information cost scales with transcription load"}
+{"from": "GAP16-79-0005", "to": "GAP16-76-0004", "type": "supports", "note": "APOBEC deamination of displaced ssDNA parallels BER substrate chemistry"}
+{"from": "GAP16-79-0005", "to": "GAP16-45-0001", "type": "supports", "note": "CSR R-loop dependence links immunity machinery to hybrid biology"}
+{"from": "GAP16-79-0005", "to": "GAP16-56-0002", "type": "supports", "note": "cell-cycle re-entry converts post-mitotic cells to replication-stress phenotype"}
+{"from": "GAP16-79-0005", "to": "GAP16-70-0005", "type": "supports", "note": "error-prone processing of hybrid-associated lesions parallels TLS tolerance"}
+{"from": "GAP16-79-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "hybrid-as-signal converts structural defect into immune information"}
+{"from": "GAP16-79-0006", "to": "GAP16-45-0001", "type": "supports", "note": "AGS and trypanosome switching are immune-system R-loop consumers"}
+{"from": "GAP16-79-0006", "to": "GAP16-78-0006", "type": "supports", "note": "ncRNA and chromatin layers modulate hybrid accessibility"}
+{"from": "GAP16-79-0006", "to": "GAP16-73-0005", "type": "supports", "note": "innate sensing of hybrids parallels lesion-recognition repair logic"}
+{"from": "GAP16-79-0006", "to": "GAP16-56-0002", "type": "supports", "note": "interferon output is downstream of DDR-adjacent stress"}
+{"from": "GAP16-79-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "resistance-associated upregulation is adaptive information rewiring"}
+{"from": "GAP16-79-0007", "to": "GAP16-74-0001", "type": "supports", "note": "senataxin depletion phenocopies HR-factor loss under drug pressure"}
+{"from": "GAP16-79-0007", "to": "GAP16-56-0002", "type": "supports", "note": "cisplatin crosslinks feed the same DDR that senses hybrids"}
+{"from": "GAP16-79-0007", "to": "GAP16-76-0001", "type": "supports", "note": "locus-specific R-loop elevation parallels lesion-distribution repair maps"}
+{"from": "GAP16-79-0007", "to": "GAP16-77-0007", "type": "supports", "note": "same helicase family logic as bacterial lagging-strand tracking"}
+{"from": "GAP16-79-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "multi-enzyme cleanup catalog is a repair-capacity information map"}
+{"from": "GAP16-79-0008", "to": "GAP16-68-0002", "type": "supports", "note": "topoisomerase I prevention links supercoiling control to hybrid suppression"}
+{"from": "GAP16-79-0008", "to": "GAP16-74-0002", "type": "supports", "note": "BRCA1/PARP1 resolution role extends their canonical repair functions"}
+{"from": "GAP16-79-0008", "to": "GAP16-78-0006", "type": "supports", "note": "lncRNA regulators are the RNA-layer counterpart of chromatin information"}
+{"from": "GAP16-79-0008", "to": "GAP16-45-0001", "type": "supports", "note": "CSR listed among physiological R-loop functions ties immunity axis"}
