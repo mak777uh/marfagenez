@@ -153,3 +153,16 @@ fast-полосу. main переписал на `ls`+`awk` → 0,043 с (293×).
 5. **Токен из URL убран** — аутентификация через `~/.git-credentials` (600).
 6. НЕ гоняй `run.sh all` — 10–20 минут всей машины.
 7. Департамент `code` введён (миграция v8), задачи помечены `department=code`.
+
+
+---
+
+## CODE-2026-0004 — быстрый гейт без Lean (tools/gate_fast.sh)
+- Ветка: coder/CODE-2026-0004 (от origin/master @ 173b6de6); +эта секция. Файл (только новый): tools/gate_fast.sh; run.sh не трогал; логи/трейсы не трогал.
+
+1. Сделано: tools/gate_fast.sh — быстрый прогон секций БЕЗ Lean, порядок (дешёвые первыми) test reach dispatcher kg claims audit agents lab; каждая bash run.sh <section> с timeout 300 (GATE_FAST_TIMEOUT); печать секция | результат | время; rc=0 все зелёные / rc=1 иначе + поимённо красные + tail лога; НЕ запускать lean/verus/exp/build (+preflight/all; явный guard, rc=2 на попытку); логи в GATE_LOG_DIR или mktemp. reproduce: bash tools/gate_fast.sh.
+2. Проверено: bash -n rc=0; реальный прогон bash tools/gate_fast.sh на чистом origin/master-worktree -> rc=1, honest; (b) красные->rc=1+имена; (c) lean/verus/exp/build не вызываются + печать; (a) total ~620 s + honest TIMEOUT.
+3. ЧЕСТНО НЕ ЗЕЛЁНОЕ (предсуществующее на master, НЕ моё; мой скрипт лишь репортит):
+   test | FAIL(rc=1) (шаг cargo test --release --tests); claims | TIMEOUT(300 s) (verify_all.js); lab | FAIL(rc=1) (python3 -m unittest; test_user_version_and_idempotent_init user_version 8 != 7 — миграция v8, тест assert==7); reach/dispatcher/kg/audit/agents OK. total 620 s. GIT FAST rc=1. run.sh NOT run.sh all. Я НЕ правлю существующие checks/, НЕ чиню cargo/v8/claims.
+4. Риски: секции зависят от окружения/сети/Rust/Lean-cache (Lean НЕ запускается, но test->cargo test --release может требовать сборку Rust); timeout honest; total может превышать 10 мин если секции висят до 300; master конкурентный.
+5. От main: merge; прогнать (a)-(d); решить судьбу предсуществующих красных (cargo test, v8 vs assert==7, claims timeout); НЕ run.sh all.
