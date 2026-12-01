@@ -92,10 +92,22 @@ Validation выдаёт `recommendation`; научное и инженерное
 
 Разрешено: самостоятельный выбор реализации, структуры функций и тестов в рамках задания.
 Требует main (не делать самому): правка существующих проверок и гейта, изменение схемы задачи,
-новые зависимости и пакеты, любые действия с `git push`/`amend`/`rebase`, модификация канона,
+новые зависимости и пакеты, `git push` в `master`, force-push, `amend`, `rebase`, модификация канона,
 расширение департаментов и добавление validator profile.
 
 ## Заготовка задач (ещё не опубликованы)
 
 - `CODE-2026-0001` — `watcher.sh`: отказ при коллизии номера команды вместо молчаливого `rm -f`
   (см. `docs/CODER-TASK-0001-watcher-collision.md`).
+
+<!-- BEGIN POLICY -->
+# Координация и права (из lab/policy/rights.json, role=coder)
+
+- agent_id=coder, instance_id=worker-wsl-1, department=code
+- git push: только ветки `coder/**`; **may_push_master=false**; force=false; amend=false; rebase=false; add -A=false
+- merge в master / PR: main; в master не пушить
+- claim: required=true, fallback=main_claims_on_behalf, one_task_at_a_time=true, no_claim_loop; claim делает main от agent_id
+- publish_tasks=false (publish by main); task channel: docs/CODER-QUEUE.md
+- write_scope_roots: `tools/`, `checks/`, `lab/workcells/coder/`, `docs/CODER-OPERATIONS.md`, `docs/WORKER-INSTRUCTIONS.md`, `lab/workcells/coder/ROLE.md`, `lab/policy/`
+- forbidden_roots: `/root`, `lab/state/control.db`, `literature/map/`, `kg/`, `laws/`, `lab/MAIN.md`, `lab/CHARTER.md`, `.coord/`, `C:\111\wsl-bridge\watcher.sh`, `C:\111\env\secrets`
+<!-- END POLICY -->

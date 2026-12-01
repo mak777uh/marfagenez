@@ -323,3 +323,15 @@ python3 lab/cli/main.py --db lab/state/control.db submit <submission.json> --ide
 6. **CRLF**: мост — Windows-ФС. Файлы писать с LF, иначе `bad interpreter` и красный `git diff --check`.
 7. **Номера команд моста** — из состояния, не из памяти (см. задачу KG-2026-0101): fast уже 1465,
    длинные 1462, а не 1297/999, как считалось по передаче.
+
+<!-- BEGIN POLICY -->
+# Координация и права (из lab/policy/rights.json, role=coder)
+
+- agent_id=coder, instance_id=worker-wsl-1, department=code
+- git push: только ветки `coder/**`; **may_push_master=false**; force=false; amend=false; rebase=false; add -A=false
+- merge в master / PR: main; в master не пушить
+- claim: required=true, fallback=main_claims_on_behalf, one_task_at_a_time=true, no_claim_loop; claim делает main от agent_id
+- publish_tasks=false (publish by main); task channel: docs/CODER-QUEUE.md
+- write_scope_roots: `tools/`, `checks/`, `lab/workcells/coder/`, `docs/CODER-OPERATIONS.md`, `docs/WORKER-INSTRUCTIONS.md`, `lab/workcells/coder/ROLE.md`, `lab/policy/`
+- forbidden_roots: `/root`, `lab/state/control.db`, `literature/map/`, `kg/`, `laws/`, `lab/MAIN.md`, `lab/CHARTER.md`, `.coord/`, `C:\111\wsl-bridge\watcher.sh`, `C:\111\env\secrets`
+<!-- END POLICY -->
