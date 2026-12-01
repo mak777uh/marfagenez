@@ -153,3 +153,15 @@ fast-полосу. main переписал на `ls`+`awk` → 0,043 с (293×).
 5. **Токен из URL убран** — аутентификация через `~/.git-credentials` (600).
 6. НЕ гоняй `run.sh all` — 10–20 минут всей машины.
 7. Департамент `code` введён (миграция v8), задачи помечены `department=code`.
+
+
+---
+
+## CODE-2026-0006 — чинить дрейф карты (checks/map_coverage_fresh.py)
+- Ветка: coder/CODE-2026-0006 (от origin/master @ 173b6de6); +эта секция. Файл (только новый): checks/map_coverage_fresh.py; **literature/map/ НЕ менял** (только читаю); tools/map.py не трогал; канон не трогал; существующие checks/ не правил.
+
+1. Сделано: checks/map_coverage_fresh.py — rc=0 если literature/map/coverage.json == свежий пересчёт; rc=1 если дрейф; пересчёт atoms/domains/works/high_without_formula_or_quote из literature/map/atoms.jsonl (как tools/map.py coverage --check); поимённо какие ключи отличаются (в файле X, по свежему пересчёту Y) + recomputed JSON; read-only; самодостаточный; [ROOT]. reproduce: python3 checks/map_coverage_fresh.py.
+2. Проверено: py_compile rc=0; (a) свежее дерево -> rc=0 (atoms 2072, works 1490, domains 54, high_without_formula_or_quote 0); сверка с tools/map.py coverage --check rc=0; (b) фикстура-копия с coverage.atoms+1 -> rc=1 + atoms: в файле 2073, по свежему пересчёту 2072; реальное дерево НЕ изменено (повтор rc=0); LF. (Не гонял run.sh all; базовая линия master имеет предсуществующее красное v8 — не связано.)
+3. Не проверено: Git Bash; run.sh all; поведение на битых/неполных atoms.jsonl; main сам применит проверку в гейт (задача лишь добавляет проверку, не включает в run.sh).
+4. Риски: пересчёт дублирует логику tools/map.py coverage (эвристики work-key/domain); при изменении формата atoms.jsonl — синхронизировать; конкурентный master; не добавлено в run.sh автоматически.
+5. От main: merge; прогнать reproduce; включить в гейт; не менять literature/map.
