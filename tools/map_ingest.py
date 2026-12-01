@@ -738,6 +738,34 @@ def commit_batch(
             lock_fh.close()
 
 
+def _regen_coverage() -> None:
+    """Пересчитать литературную сводку после успешного ингеста (шов 861ef).
+
+    Сводку ``literature/map/coverage.json`` писали только интеграционные циклы
+    DEVIN, поэтому каждая партия lit поднимала карту и оставляла сводку
+    устаревшей — чек ``map_coverage`` краснел на hosted-гейте
+    (01.12: 2000/1418 против 2040/1458). Регенерация в самом инструменте
+    закрывает шов у источника, а не после факта.
+
+    Не фатально: если регенерация упала, ингест уже состоялся — печатаем
+    предупреждение, карта и рёбра не откатываются.
+    """
+    import subprocess
+    try:
+        res = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "map.py"), "coverage"],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"ПРЕДУПРЕЖДЕНИЕ: сводка coverage.json не пересчитана: {exc}",
+              file=sys.stderr)
+        return
+    if res.returncode != 0:
+        print(f"ПРЕДУПРЕЖДЕНИЕ: tools/map.py coverage вернул rc={res.returncode}; "
+              "проверь литературную сводку", file=sys.stderr)
+    else:
+        print("сводка coverage.json пересчитана")
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__.strip().splitlines()[0])
@@ -918,6 +946,10 @@ def main(argv: list[str]) -> int:
             return 1 if all_rejected else 0
         if report_path is not None:
             print(f"отчёт: {report_path}")
+        # Запись реально произошла (не dry-run): обновляем сводку карты,
+        # иначе map_coverage покраснеет на следующем гейте (шов 861ef).
+        if accepted:
+            _regen_coverage()
         return 1 if all_rejected else 0
     except RuntimeError as exc:
         print(f"КРИТИЧНО: {exc}", file=sys.stderr)
