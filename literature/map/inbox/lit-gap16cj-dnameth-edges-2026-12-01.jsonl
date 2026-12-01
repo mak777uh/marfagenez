@@ -1,0 +1,40 @@
+{"from": "GAP16-88-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "absence-reading autoinhibition is negative-sensor information design"}
+{"from": "GAP16-88-0001", "to": "GAP16-88-0002", "type": "supports", "note": "CXXC protection explains why PMDs map to heterochromatin not CGIs"}
+{"from": "GAP16-88-0001", "to": "GAP16-88-0006", "type": "supports", "note": "DNMT1 maintenance is the reader arm RdDM writes into"}
+{"from": "GAP16-88-0001", "to": "GAP16-44-0003", "type": "supports", "note": "writer-eraser-reader network parallels m6A information layer"}
+{"from": "GAP16-88-0001", "to": "GAP16-60-0001", "type": "supports", "note": "domain-encoded sensing parallels SF3b structural information hub"}
+{"from": "GAP16-88-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "PMD accumulation is maintenance-error information trace"}
+{"from": "GAP16-88-0002", "to": "GAP16-88-0001", "type": "supports", "note": "heterochromatin is where CXXC-independent methylation dominates"}
+{"from": "GAP16-88-0002", "to": "GAP16-88-0003", "type": "supports", "note": "TET oxidation is the demethylation arm balancing maintenance loss"}
+{"from": "GAP16-88-0002", "to": "GAP16-79-0006", "type": "supports", "note": "retrotransposon derepression triggers innate immunity like R-loop axis"}
+{"from": "GAP16-88-0002", "to": "GAP16-64-0008", "type": "supports", "note": "pericentromeric fragility parallels subtelomeric heterochromatin mosaic"}
+{"from": "GAP16-88-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "sequence-context encoding makes demethylation a computed landscape"}
+{"from": "GAP16-88-0003", "to": "GAP16-88-0001", "type": "supports", "note": "5hmC poor DNMT1 recognition is the erasure side of CXXC logic"}
+{"from": "GAP16-88-0003", "to": "GAP16-88-0005", "type": "supports", "note": "TET-dependent demethylation competetes with H3K9me3 memory recovery"}
+{"from": "GAP16-88-0003", "to": "GAP16-68-0005", "type": "supports", "note": "base-flipping chemistry parallels R-loop resolution helicases"}
+{"from": "GAP16-88-0003", "to": "GAP16-84-0008", "type": "supports", "note": "sequence-context preference parallels G4/rG4 interface decoding"}
+{"from": "GAP16-88-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "reciprocal methylation-dependent binding is two-key epigenetic lock"}
+{"from": "GAP16-88-0004", "to": "GAP16-88-0005", "type": "supports", "note": "ICR protection logic parallels H19-DMR memory recovery"}
+{"from": "GAP16-88-0004", "to": "GAP16-88-0001", "type": "supports", "note": "Zfp57/Gzf1 readers parallel CXXC absence-sensing on unmethylated alleles"}
+{"from": "GAP16-88-0004", "to": "GAP16-45-0001", "type": "supports", "note": "parent-of-origin monoallelic expression parallels clonal selection coverage"}
+{"from": "GAP16-88-0004", "to": "GAP16-64-0001", "type": "supports", "note": "allele-specific chromatin codes parallel shelterin dual-use ends"}
+{"from": "GAP16-88-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "H3K9me3-carried memory is mark-transfer epigenetic inheritance"}
+{"from": "GAP16-88-0005", "to": "GAP16-88-0004", "type": "supports", "note": "H19-DMR recovery instantiates ICR imprinting maintenance"}
+{"from": "GAP16-88-0005", "to": "GAP16-88-0008", "type": "supports", "note": "intergenerational recovery is multistable memory across divisions"}
+{"from": "GAP16-88-0005", "to": "GAP16-44-0004", "type": "supports", "note": "environmental epimutation parallels m6A stress-sensing bridge"}
+{"from": "GAP16-88-0005", "to": "GAP16-79-0005", "type": "supports", "note": "germline reprogramming parallels R-loop neurological disease axis"}
+{"from": "GAP16-88-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "self-reinforcing RdDM loop is positive-feedback silencing amplifier"}
+{"from": "GAP16-88-0006", "to": "GAP16-87-0008", "type": "supports", "note": "plant RdDM parallels phasiRNA/piRNA germline defense"}
+{"from": "GAP16-88-0006", "to": "GAP16-88-0002", "type": "supports", "note": "RdDM writes the heterochromatin methylation maintenance reads"}
+{"from": "GAP16-88-0006", "to": "GAP16-60-0008", "type": "supports", "note": "dosage-dependent AGO methylation parallels metabolic isoform layer"}
+{"from": "GAP16-88-0006", "to": "GAP16-45-0002", "type": "supports", "note": "AGO5 PTGS arm parallels T-cell cross-reactivity coverage"}
+{"from": "GAP16-88-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "wave-pinned silencing spread is spatially bounded information propagation"}
+{"from": "GAP16-88-0007", "to": "GAP16-88-0008", "type": "supports", "note": "XCI multistability is the chromatin-memory instance modeled stochastically"}
+{"from": "GAP16-88-0007", "to": "GAP16-68-0003", "type": "supports", "note": "3D chromosome spread parallels apical supercoiling domain organization"}
+{"from": "GAP16-88-0007", "to": "GAP16-64-0008", "type": "supports", "note": "escape-gene mosaic parallels subtelomeric heterochromatin position effects"}
+{"from": "GAP16-88-0007", "to": "GAP16-44-0006", "type": "supports", "note": "lncRNA-guided silencing parallels RBP-guided RNA sorting"}
+{"from": "GAP16-88-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "residence-time formalism quantifies epigenetic memory durability"}
+{"from": "GAP16-88-0008", "to": "GAP16-88-0005", "type": "supports", "note": "H3K9me3 memory recovery is a multistable chromatin circuit"}
+{"from": "GAP16-88-0008", "to": "GAP16-88-0007", "type": "supports", "note": "XCI spread is the spatial instance of stochastic attractor dynamics"}
+{"from": "GAP16-88-0008", "to": "GAP16-44-0001", "type": "supports", "note": "stochastic epigenetic states parallel environmental m6A sensing"}
+{"from": "GAP16-88-0008", "to": "GAP16-86-0006", "type": "supports", "note": "noise-tolerant surveillance parallels splice-site noise filtering"}

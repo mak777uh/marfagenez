@@ -1,35 +1,35 @@
 # REPO-MAP — карта репозитория
 
-Обновлено `2026-12-01 19:50` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
+Обновлено `2026-12-02 00:31` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
 
 > Генерируется из файлов и базы. Руками не править — правьте `TOP_PURPOSE` в скрипте.
 
-`HEAD` `0abdb164` · ahead `0` · Lean **72** · checks **261** · tools **134** · тестов **8** · FINDING **372** · FORMULA **57** · проблем **23**
+`HEAD` `af053147` · ahead `0` · Lean **82** · checks **263** · tools **152** · тестов **13** · FINDING **372** · FORMULA **57** · проблем **24**
 
 ## Где что лежит
 
 | каталог | файлов | что там |
 |---|---|---|
-| `.coord/` | 2701 | координация — КАНОН |
+| `.coord/` | 2397 | координация — КАНОН |
 | `.github/` | 2 | CI |
-| `checks/` | 273 | проверки гейта + эксперименты |
+| `checks/` | 275 | проверки гейта + эксперименты |
 | `core/` | 198 | Rust-движок: организмы, компоненты, мир (cargo) |
-| `docs/` | 761 | документы: формулы, FINDING, аудиты, онбординг |
-| `exports/` | 10 | экспорты для внешних читателей |
+| `docs/` | 786 | документы: формулы, FINDING, аудиты, онбординг |
+| `exports/` | 1 | экспорты для внешних читателей |
 | `kg/` | 37 | граф знаний (NDJSON) — КАНОН |
-| `lab/` | 1929 | control plane: сервис, CLI, схемы, политика, тесты |
-| `lab-drafts/` | 24 | черновики задач и сообщений |
-| `laws/` | 80 | Lean: законы и теоремы (72 модуля, Mathlib) |
-| `literature/` | 1450 | литературная карта — КАНОН |
+| `lab/` | 117 | control plane: сервис, CLI, схемы, политика, тесты |
+| `lab-drafts/` | 1 | черновики задач и сообщений |
+| `laws/` | 99 | Lean: законы и теоремы (72 модуля, Mathlib) |
+| `literature/` | 1243 | литературная карта — КАНОН |
 | `papers/` | 85 | исходники статей |
 | `pipelines/` | 20 | конвейеры обработки |
 | `probes/` | 11 | зонды |
 | `research/` | 3 | исследовательские заметки |
-| `results/` | 887 | результаты прогонов экспериментов |
-| `scratch/` | 1373 | черновики |
+| `results/` | 883 | результаты прогонов экспериментов |
+| `scratch/` | 339 | черновики |
 | `skills/` | 4 | навыки агентов |
 | `task-drafts/` | 3 | черновики постановок |
-| `tools/` | 169 | утилиты лабы (метрики, мост, синки) |
+| `tools/` | 186 | утилиты лабы (метрики, мост, синки) |
 | `verus/` | 1 | Verus (верификация Rust) |
 | `viz/` | 10 | визуализация |
 
@@ -63,6 +63,11 @@
 | `statementlint` | 0 |
 | `auditappend` | 1 |
 | `units` | 1 |
+| `empirical` | 1 |
+| `frontier` | 0 |
+| `verify` | 0 |
+| `disk` | 1 |
+| `maininbox` | 1 |
 
 ## Что работает само (watcher, без вызова)
 
@@ -70,12 +75,14 @@
 |---|---|---|
 | `tools/inbox_sync.py` | 60 с | `/var/log/inbox-sync.log` |
 | `tools/coder_sync.py` | 60 с | `/var/log/coder-sync.log` |
+| `tools/main_inbox.py` | 60 с | `/var/log/main-inbox.log` |
 | `tools/repo_map.py` | 60 с | `/var/log/repo-map.log` |
+| `tools/disk_guard.py` | 60 с | `/var/log/disk-guard.log` |
 
 Почты и ветки: `docs/agent/MAIL-INBOX.md`, `docs/CODER-INBOX.md`.
 Мост: `/mnt/c/111/wsl-bridge/watcher.sh` исполняет `cmd/*.sh` → `out/*.out`.
 
-## Не подключено (294) — кандидаты в P-009
+## Не подключено (306) — кандидаты в P-009
 
 Файлы есть, но `run.sh` и watcher их не зовут. Это может быть эксперимент,
 а может быть забытая защита. Проверять по одному.
@@ -89,12 +96,14 @@
 - `tools/change_eval.py`
 - `tools/chao_threshold.py`
 - `tools/check_c6.py`
+- `tools/check_derived.py`
 - `tools/check_osmotic.py`
 - `tools/checks_coverage.py`
 - `tools/claim_inventory.py`
 - `tools/closure_condition.py`
 - `tools/collapse.py`
 - `tools/contour_time.py`
+- `tools/contradiction_graph.py`
 - `tools/core_budget.py`
 - `tools/core_lineage.py`
 - `tools/core_model.py`
@@ -103,9 +112,7 @@
 - `tools/core_variable.py`
 - `tools/cost_table.py`
 - `tools/cuticle_cost.py`
-- `tools/dcap_bounds.py`
-- `tools/dcritical.py`
-- … и ещё 269
+- … и ещё 281
 
 ## Ключевые файлы
 

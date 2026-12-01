@@ -1,180 +1,87 @@
 # CODER INBOX — что сделал кодер и ещё не разобрано
 
-Обновлено `2026-12-01 17:39`
+Обновлено `2026-12-02 00:32`
 
 > Генерируется `tools/coder_sync.py` из watcher. У кодера НЕТ доступа
 > к /root и НЕТ сообщений в control.db — вся его работа в ветках `coder/*`
 > и в его outbox. Этот файл — чтобы не терять её.
 
-## НОВОЕ / ОБНОВЛЕНО: 19
+## НОВОЕ / ОБНОВЛЕНО: 7
 
-### 🆕 `coder/CODE-2026-0001` — 7 коммитов
-*2026-12-01 11:24 · 5462d5f793e3 · 15 файлов*
+### 🆕 `coder/proposal-72-2026-12-01` — 3 коммитов
+*2026-12-01 22:20 · 69be7e0cedd2 · 2 файлов*
 
-coder: добавить раздел «Координация с main» в docs/WORKER-INSTRUCTIONS.md + сообщение main
-
-- `docs/CODER-OPERATIONS.md`
-- `docs/CODER-TASK-0001-watcher-collision.md`
-- `docs/ONBOARDING-CODER-AGENT.md`
-- `docs/WORKER-INSTRUCTIONS.md`
-- `lab/workcells/coder/ROLE.md`
-
-### 🆕 `coder/plan-docs-code` — 3 коммитов
-*2026-12-01 16:45 · db930a2f01b4 · 2 файлов*
-
-coder: план — итог: бюджеты/Learn-sandbox уже есть, открыты P-9/P-12/P-13
-
-- `docs/plans/PLAN-DOCS-TO-CODE-2026-12-01.md`
-- `lab/workcells/coder/outbox/PLAN-DOCS-TO-CODE-2026-12-01.md`
-
-### 🆕 `coder/CODE-2026-0002` — 2 коммитов
-*2026-12-01 11:31 · 2b32ead79198 · 3 файлов*
-
-coder: CODE-2026-0002 - СДАНО в docs/CODER-QUEUE.md (7774ebc0, ветка, 5 пунктов)
-
-- `checks/sorry_code.py`
-- `docs/CODER-QUEUE.md`
-- `tools/tests/test_sorry_code.sh`
-
-### 🆕 `coder/CODE-2026-0003` — 2 коммитов
-*2026-12-01 11:55 · 5a6104ec5d0d · 2 файлов*
-
-coder: CODE-2026-0003 - СДАНО (8bb41d16, ветка, честный статус + предсуществующее красное 
+coder: proposal 72 — патч перебазирован на b6bccbe3
 
 - `docs/CODER-QUEUE.md`
-- `tools/tests/run_tool_smoke.sh`
+- `lab/workcells/coder/outbox/patches7/B-22-precommit-protocol.patch`
 
-### 🆕 `coder/CODE-2026-0004` — 2 коммитов
-*2026-12-01 12:14 · 8cf71ed9a3e3 · 2 файлов*
+### 🆕 `coder/research-engine-pack-2026-12-01` — 3 коммитов
+*2026-12-01 23:14 · 7f23f620413b · 18 файлов*
 
-coder: CODE-2026-0004 - СДАНО (e75a9647, honest status + pre-existing red)
-
-- `docs/CODER-QUEUE.md`
-- `tools/gate_fast.sh`
-
-### 🆕 `coder/CODE-2026-0005` — 2 коммитов
-*2026-12-01 12:16 · 4523c934710e · 2 файлов*
-
-coder: CODE-2026-0005 - СДАНО (6fc2e006, numbers 255/73/182/137)
+coder: аудит A+B — полное покрытие 61 пункта + предложения 78-81
 
 - `docs/CODER-QUEUE.md`
-- `tools/checks_coverage.py`
+- `lab/workcells/coder/outbox/AUDIT-COVERAGE.md`
+- `lab/workcells/coder/outbox/MARFAGENEZ-RESEARCH-ENGINE-PLAN.md`
+- `lab/workcells/coder/outbox/TO-MAIN-RESEARCH-ENGINE.md`
+- `lab/workcells/coder/outbox/patches6/B-01-gate-wiring-fail-closed.patch`
 
-### 🆕 `coder/CODE-2026-0006` — 2 коммитов
-*2026-12-01 12:18 · 39cb81420983 · 2 файлов*
+### 🆕 `coder/optimization-plan-2026-12-01` — 2 коммитов
+*2026-12-01 18:20 · 30244f29d1c0 · 2 файлов*
 
-coder: CODE-2026-0006 - СДАНО (35a00f38, a/b/c; literature/map не трогал)
+coder: plan — зафиксировать базу ветки 6ffaa14b (master ушёл после замера)
 
-- `checks/map_coverage_fresh.py`
-- `docs/CODER-QUEUE.md`
+- `lab/workcells/coder/outbox/MARFAGENEZ-OPTIMIZATION-PLAN.md`
+- `lab/workcells/coder/outbox/TO-MAIN-PLAN.md`
 
-### 🆕 `coder/CODE-2026-0007` — 2 коммитов
-*2026-12-01 12:27 · 228d3d87611e · 8 файлов*
+### 🆕 `coder/p0-pack-2026-12-01` — 1 коммитов
+*2026-12-01 18:44 · c47b43706cfe · 11 файлов*
 
-coder: CODE-2026-0007 - СДАНО (21a04056, a-e; PROTECTED не тронут)
-
-- `docs/CODER-OPERATIONS.md`
-- `docs/CODER-QUEUE.md`
-- `docs/WORKER-INSTRUCTIONS.md`
-- `lab/policy/rights.json`
-- `lab/workcells/coder/ROLE.md`
-
-### 🆕 `coder/CODE-2026-0008` — 2 коммитов
-*2026-12-01 12:57 · d038b79bd837 · 2 файлов*
-
-coder: CODE-2026-0008 частично — tools/trust_check.py; migration v9 control.db за main (89
+coder: P0-пакет для main — 9 патчей + предложения 16-23 (проверено в чистом worktree)
 
 - `docs/CODER-QUEUE.md`
-- `tools/trust_check.py`
+- `lab/workcells/coder/outbox/P0-PACK.md`
+- `lab/workcells/coder/outbox/patches/01-gate-green.patch`
+- `lab/workcells/coder/outbox/patches/02-code-identity.patch`
+- `lab/workcells/coder/outbox/patches/03-prefix-department.patch`
 
-### 🆕 `coder/CODE-2026-0010` — 2 коммитов
-*2026-12-01 14:06 · 31d022865937 · 4 файлов*
+### 🆕 `coder/p1-pack-2026-12-01` — 1 коммитов
+*2026-12-01 19:00 · 5275b44b4ccf · 14 файлов*
 
-coder: CODE-2026-0010 - СДАНО (3de668df, a-e; INV-15 соблюдён; GATE-RECALL не трогал)
+coder: P1-пакет — 12 патчей + предложения 24-35 (реестр производных, trust_level, resolve-
 
-- `checks/finding_lint.py`
-- `checks/statement_lint.py`
 - `docs/CODER-QUEUE.md`
-- `tools/tests/test_statement_finding_lint.sh`
+- `lab/workcells/coder/outbox/P1-PACK.md`
+- `lab/workcells/coder/outbox/patches2/10-derived-registry-meta-check.patch`
+- `lab/workcells/coder/outbox/patches2/11-validation-trust-level.patch`
+- `lab/workcells/coder/outbox/patches2/12-resolve-manual-review.patch`
 
-### 🆕 `coder/worker-setup` — 2 коммитов
-*2026-12-01 09:00 · bf5cece6420d · 5 файлов*
+### 🆕 `coder/proposal-16-2026-12-01` — 1 коммитов
+*2026-12-01 18:18 · 0d5062dfcb7f · 1 файлов*
 
-coder: единая инструкция работника, ТЗ KG-2026-0101, кадр роли
-
-- `docs/CODER-OPERATIONS.md`
-- `docs/CODER-TASK-0001-watcher-collision.md`
-- `docs/ONBOARDING-CODER-AGENT.md`
-- `docs/WORKER-INSTRUCTIONS.md`
-- `lab/workcells/coder/ROLE.md`
-
-### 🆕 `coder/bos-audit-message` — 1 коммитов
-*2026-12-01 14:20 · a6f6b0c03438 · 1 файлов*
-
-coder: сообщение bos/main — полный аудит + рекомендации (read-only)
-
-- `lab/workcells/coder/outbox/BOS-AUDIT-2026-12-01.md`
-
-### 🆕 `coder/bos-code-audit` — 1 коммитов
-*2026-12-01 14:25 · 45d2524c5898 · 1 файлов*
-
-coder: сообщение bos/main — глубокий аудит кода (90 swallow-except + решения)
-
-- `lab/workcells/coder/outbox/BOS-CODE-AUDIT-2026-12-01.md`
-
-### 🆕 `coder/full-review` — 1 коммитов
-*2026-12-01 16:07 · 4dcdaa360d47 · 2 файлов*
-
-coder: полное ревью + ПРЕДЛОЖЕНИЕ 8 + автопробуждения перезапущены
-
-- `docs/audit/CODER-REVIEW-2026-12-01.md`
-- `lab/workcells/coder/outbox/CODER-REVIEW-2026-12-01.md`
-
-### 🆕 `coder/full-review-2` — 1 коммитов
-*2026-12-01 16:12 · ccd646709e80 · 2 файлов*
-
-coder: review 2 - all code + all agents work (read-only)
-
-- `docs/audit/CODER-REVIEW2-2026-12-01.md`
-- `lab/workcells/coder/outbox/CODER-REVIEW2-2026-12-01.md`
-
-### 🆕 `coder/hourly-proposal-7` — 1 коммитов
-*2026-12-01 14:40 · a29d23b9ee39 · 1 файлов*
-
-coder: ПРЕДЛОЖЕНИЕ 7 — 87 silent except (42 файла) fail-closed
+coder: proposal 16 — CODE-2026-* нельзя опубликовать; K-3 приёмка ложная
 
 - `docs/CODER-QUEUE.md`
 
-### 🆕 `coder/impl-pack-2026-12-01` — 1 коммитов
-*2026-12-01 17:03 · 75d1260599ae · 10 файлов*
+### 🆕 `coder/proposal-48-2026-12-01` — 1 коммитов
+*2026-12-01 21:09 · 2a11cb0332dc · 1 файлов*
 
-coder: пакет внедрения — 4 инструмента (P-9/P-10/P-12/P-13), allowlist, патч run.sh, план 
+coder: proposal 48 — тесты падают на чистом master (lab_metrics без БД)
 
-- `checks/audit_append_only.py`
-- `checks/recall_exam_sandboxed.sh`
-- `lab/policy/audit-append-only-allowlist.json`
-- `lab/workcells/coder/outbox/BRANCH-TRIAGE-2026-12-01.md`
-- `lab/workcells/coder/outbox/IMPLEMENTATION-PACK-2026-12-01.md`
-
-### 🆕 `coder/plan-from-docs` — 1 коммитов
-*2026-12-01 15:11 · b956e5c9d6cb · 2 файлов*
-
-coder: план изменений на основе 2 документов x реальный код (read-only; 20 терминов = 0)
-
-- `docs/plans/PLAN-FROM-DOCS-2026-12-01.md`
-- `lab/workcells/coder/outbox/PLAN-FROM-DOCS-2026-12-01.md`
-
-### 🆕 `coder/repo-analysis-proposals` — 1 коммитов
-*2026-12-01 14:18 · 4242225a3e36 · 1 файлов*
-
-coder: полный аудит репо (read-only) + рекомендации bos/main
-
-- `docs/audit/coder-full-audit-2026-12-01.md`
+- `docs/CODER-QUEUE.md`
 
 ## Все ветки с работой
 
 | ветка | коммитов | когда |
 |---|---|---|
+| `coder/proposal-72-2026-12-01` | 3 | 2026-12-01 22:20 |
+| `coder/research-engine-pack-2026-12-01` | 3 | 2026-12-01 23:14 |
+| `coder/optimization-plan-2026-12-01` | 2 | 2026-12-01 18:20 |
+| `coder/p0-pack-2026-12-01` | 1 | 2026-12-01 18:44 |
+| `coder/p1-pack-2026-12-01` | 1 | 2026-12-01 19:00 |
+| `coder/proposal-16-2026-12-01` | 1 | 2026-12-01 18:18 |
+| `coder/proposal-48-2026-12-01` | 1 | 2026-12-01 21:09 |
 | `coder/CODE-2026-0001` | 7 | 2026-12-01 11:24 |
 | `coder/plan-docs-code` | 3 | 2026-12-01 16:45 |
 | `coder/CODE-2026-0002` | 2 | 2026-12-01 11:31 |
