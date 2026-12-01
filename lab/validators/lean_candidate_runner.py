@@ -539,9 +539,17 @@ def _set_limits(memory_mib: int, cpu_seconds: int) -> None:
     resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
     if hasattr(resource, "RLIMIT_NPROC"):
         resource.setrlimit(resource.RLIMIT_NPROC, (128, 128))
-    memory = memory_mib * 1024 * 1024
+    # RLIMIT_AS НЕЗАВИСИМО от RSS-бюджета (01.12, эксперимент exper -11).
+    # Lean на модуле с Mathlib резервирует 19,2 ГиБ ВИРТУАЛЬНОГО
+    # пространства при 6,3 ГиБ реальной памяти (VmPeak 20 156 772 КБ).
+    # Прежний код ставил RLIMIT_AS = memory_mib -> создание потока
+    # падало "failed to create thread: Resource temporarily unavailable"
+    # (SIGABRT) ЗАДОЛГО до исчерпания RSS. Так умерли 4 прогона a19.
+    # Проверено: тот же модуль с ulimit 64 ГиБ -> rc=0 за 8,75 с.
+    # RSS по-прежнему ограничен sampler-ом: RSS=занято, AS=зарезервировано.
     if hasattr(resource, "RLIMIT_AS"):
-        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+        address_space = 64 * 1024 * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (address_space, address_space))
 
 
 def run_in_sandbox(argv: list[str], timeout_seconds: int,
