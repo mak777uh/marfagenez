@@ -125,3 +125,15 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## CODE-2026-0008 (T-P0-4) — ЧАСТИЧНО / заблокировано для coder
+- Ветка: coder/CODE-2026-0008 (от origin/master); +эта секция. Файл: **tools/trust_check.py** (только новый, read-only).
+
+1. Сделано (моя часть): tools/trust_check.py — claim-lint rc=1 (TRUST_INFLATION) если вывод/claim ссылается на trusted reproduction (trusted_reproduced / two_independent_builds / две сборки / two independent builds / побайтово-две) при trust_level < two_independent_builds; trust_level in {manual,local_build,two_independent_builds,unknown} (historical->manual/unknown); JSON-запись(и) + read-only sqlite validations (mode=ro) + --text; rc=0 иначе. reproduce: python3 tools/trust_check.py ...
+2. Проверено: py_compile rc=0; (c) подлог trust_level=manual + "две сборки"/trusted_reproduced -> rc=1 + число; top-level two_independent_builds+trusted_reproduced -> rc=0; manual без claim -> rc=0; rc=1 только на inflation.
+3. НЕ проверено / ЗА МАСТЕРОМ (честно, не делаю): (a) **миграция v9 в lab/state/control.db (ADD validations.trust_level, user_version 8->9, исторические->manual/unknown)** — я **не пишу control.db**, она **нет в моей копии**, **/root закрыт**, **lab/state/control.db forbidden + «единственный писатель control plane»**, canon; (b) полный 124 на реальной мигрированной БД; (d) reproduce против реальной БД. Моя проверка готова и пройдёт после v9 main.
+4. Риски: точное имя уровней в main (CODE-2026-0008 vs audit trusted_reproduced/automated_local); claim-регекс эвристический; sqlite read-only; trust_level ещё не мигрирован main.
+5. От main: **применить миграцию v9 (control.db) отдельно**; выбрать checks/claims_lint vs tools/trust_check; уточнить терминологию trust_level; затем приёмка (a)-(d). Я НЕ правлю run.sh/checks/DB.
