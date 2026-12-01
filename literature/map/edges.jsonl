@@ -3269,3 +3269,43 @@
 {"from": "GAP16-62-0008", "to": "GAP16-62-0006", "type": "supports", "note": "conserved MICOS subunits include CHCHD3/MIC19"}
 {"from": "GAP16-62-0008", "to": "GAP16-62-0001", "type": "supports", "note": "non-respiring precursor cristae are an ancestral heterogeneity state"}
 {"from": "GAP16-62-0008", "to": "GAP16-59-0005", "type": "supports", "note": "respiratory competence gates hypoxia/metabolic adaptation"}
+{"from": "GAP16-63-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "plant peroxins define a conserved buildable compartment"}
+{"from": "GAP16-63-0001", "to": "GAP16-63-0003", "type": "supports", "note": "PTS/PEX import route is extended by RRBP1 ER insertion"}
+{"from": "GAP16-63-0001", "to": "GAP16-63-0004", "type": "supports", "note": "PEX3/PEX19 PMP targeting failure triggers mitochondrial QC"}
+{"from": "GAP16-63-0001", "to": "GAP16-63-0008", "type": "supports", "note": "PEX5/PTS import feeds CDC48-regulated peroxin turnover"}
+{"from": "GAP16-63-0001", "to": "GAP16-53-0007", "type": "supports", "note": "ER-contact peroxisome biogenesis parallels plant PEX16/PEX3 path"}
+{"from": "GAP16-63-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "MDVs are a vesicular peroxisome-biogenesis route"}
+{"from": "GAP16-63-0002", "to": "GAP16-63-0001", "type": "supports", "note": "de novo peroxisomes still require conserved PEX import"}
+{"from": "GAP16-63-0002", "to": "GAP16-62-0001", "type": "supports", "note": "MDVs link mitochondrial heterogeneity to peroxisome supply"}
+{"from": "GAP16-63-0002", "to": "GAP16-62-0003", "type": "supports", "note": "vesicle budding shares membrane-dynamics logic with pearling"}
+{"from": "GAP16-63-0002", "to": "GAP16-51-0004", "type": "supports", "note": "oxidative-stress MDV cargo feeds mitochondrial QC/mitophagy context"}
+{"from": "GAP16-63-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "RRBP1 is an early translation-coupled insertion checkpoint"}
+{"from": "GAP16-63-0003", "to": "GAP16-63-0001", "type": "supports", "note": "RRBP1 acts upstream of PEX3/PEX19/PEX16 membrane insertion"}
+{"from": "GAP16-63-0003", "to": "GAP16-63-0004", "type": "supports", "note": "loss of insertion factors reroutes PMPs to mitochondrial QC"}
+{"from": "GAP16-63-0003", "to": "GAP16-58-0004", "type": "supports", "note": "ribosome-proximal labeling parallels RQC/translation surveillance"}
+{"from": "GAP16-63-0003", "to": "GAP16-62-0001", "type": "supports", "note": "peroxisome loss reshapes organelle heterogeneity"}
+{"from": "GAP16-63-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "mislocalized PMPs use mitochondrial E3s as degradation router"}
+{"from": "GAP16-63-0004", "to": "GAP16-63-0003", "type": "supports", "note": "RRBP1 loss phenocopies biogenesis-factor depletion upstream of import"}
+{"from": "GAP16-63-0004", "to": "GAP16-62-0001", "type": "supports", "note": "mitochondrial accumulation couples peroxisome failure to mito proteostasis"}
+{"from": "GAP16-63-0004", "to": "GAP16-58-0004", "type": "supports", "note": "ubiquitin/proteasome routing mirrors translation-coupled QC logic"}
+{"from": "GAP16-63-0004", "to": "GAP16-51-0004", "type": "supports", "note": "PBD mitochondrial dysfunction may amplify via PMP accumulation"}
+{"from": "GAP16-63-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "PEX11β separates peroxisomal fission from mitochondrial fission"}
+{"from": "GAP16-63-0005", "to": "GAP16-62-0002", "type": "supports", "note": "shared DRP1/MFF/FIS1 machinery but distinct PEX11β control"}
+{"from": "GAP16-63-0005", "to": "GAP16-62-0001", "type": "supports", "note": "fission balance sets peroxisome number like mito network heterogeneity"}
+{"from": "GAP16-63-0005", "to": "GAP16-63-0001", "type": "supports", "note": "ether-linked phospholipid output depends on peroxisome abundance"}
+{"from": "GAP16-63-0005", "to": "GAP16-38-0001", "type": "supports", "note": "neural progenitor fate links organelle dynamics to developmental signaling"}
+{"from": "GAP16-63-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "peroxisomes compensate cardiolipin loss via catalase/plasmalogen"}
+{"from": "GAP16-63-0006", "to": "GAP16-63-0001", "type": "supports", "note": "PEX14/PEX19 import and GNPAT/AGPS plasmalogen pathway are conserved outputs"}
+{"from": "GAP16-63-0006", "to": "GAP16-63-0007", "type": "supports", "note": "PEX5 ubiquitination/pexophagy is the counter-regulatory turnover arm"}
+{"from": "GAP16-63-0006", "to": "GAP16-59-0005", "type": "supports", "note": "ISR/metabolic rewiring parallels hypoxia/stress information strategies"}
+{"from": "GAP16-63-0006", "to": "GAP16-62-0001", "type": "supports", "note": "peroxisome-mitochondria proximity integrates redox compensation"}
+{"from": "GAP16-63-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "USP30-PEX5 deubiquitination gates pexophagy"}
+{"from": "GAP16-63-0007", "to": "GAP16-63-0006", "type": "supports", "note": "same PEX5 code links Barth compensation to diabetic tubular injury"}
+{"from": "GAP16-63-0007", "to": "GAP16-63-0008", "type": "supports", "note": "ubiquitin signals on PEX5/PEX22 connect selective autophagy to UPS turnover"}
+{"from": "GAP16-63-0007", "to": "GAP16-51-0004", "type": "supports", "note": "pexophagy parallels mitophagy receptor/ubiquitin logic"}
+{"from": "GAP16-63-0007", "to": "GAP16-58-0004", "type": "supports", "note": "DUB/UPS regulation mirrors proteostasis information control"}
+{"from": "GAP16-63-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "CDC48 redox switch controls peroxisome-associated protein degradation"}
+{"from": "GAP16-63-0008", "to": "GAP16-63-0007", "type": "supports", "note": "PEX22 turnover complements PEX5/pexophagy ubiquitin code"}
+{"from": "GAP16-63-0008", "to": "GAP16-63-0001", "type": "supports", "note": "PTS1/PTS2-PEX5/PEX7 import supplies substrates to PexAD"}
+{"from": "GAP16-63-0008", "to": "GAP16-62-0006", "type": "supports", "note": "redox-sensitive proteostasis echoes MICOS/OMA1 architecture control"}
+{"from": "GAP16-63-0008", "to": "GAP16-59-0005", "type": "supports", "note": "H2O2 sensing links peroxisomal ROS to stress signaling output"}
