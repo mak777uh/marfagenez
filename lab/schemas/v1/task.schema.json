@@ -231,7 +231,8 @@
       "required": [
         "mode",
         "hypothesis",
-        "controls"
+        "controls",
+        "falsification"
       ],
       "additionalProperties": true,
       "properties": {
@@ -331,6 +332,11 @@
             }
           },
           "description": "Immutable formula-context/v1 snapshot; optional for legacy task/v1 compatibility."
+        },
+        "falsification": {
+          "type": "string",
+          "minLength": 15,
+          "description": "T-P1-3: какое конкретное наблюдение опровергнет гипотезу. Поле уже использовалось в 14 задачах experiments — аудит называл его discriminating_prediction; в проекте имя falsification, второе не вводим."
         }
       }
     },
