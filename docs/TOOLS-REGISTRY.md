@@ -92,6 +92,7 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 | `tools/executor_idle.py` / `executor_ready.py` | может ли исполнитель взять задачу | — |
 | `tools/checks_coverage.py` | сколько `checks/*.py` подключено к гейту | — |
 | `tools/trust_check.py` | уровень доверия валидации (`trust_level`) | — |
+| `tools/translation_notes_lint.py` | **T-P2-6**: формат `docs/TRANSLATION-NOTES.md` — обязательные поля записи, вердикт из закрытого списка, запрет `ТОЖДЕСТВО` без строки `РАСХОЖДЕНИЕ`, названный уровень источника. `--selftest` | — (`python3 tools/translation_notes_lint.py docs/TRANSLATION-NOTES.md`) |
 
 ## 7. Мост WSL ↔ Windows
 
