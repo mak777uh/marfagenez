@@ -1123,6 +1123,32 @@ do_auditappend() {
   return $rc
 }
 
+do_units() {
+  section "Размерности формул (units_typed)"
+  # По образцу Physlib/Units/Dimension.lean: размерность = вектор экспонент,
+  # умножение складывает. Ловит P-004 (kappa*n^2/p с лишней размерностью)
+  # машинно, а не чтением UNITS-AUDIT руками. Без Mathlib: 200 строк, работает везде.
+  if [ ! -f checks/units_typed.py ]; then
+    echo "    SKIP: checks/units_typed.py отсутствует"
+    return 0
+  fi
+  if ! python3 checks/units_typed.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest размерностной алгебры"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/units_typed.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "    OK: размерности формул сходятся"
+  else
+    echo "    РАСХОЖДЕНИЕ (P-004):"
+    grep -E "^    [a-z]|лишнее" "$out" | head -6 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1147,6 +1173,7 @@ case "$WHAT" in
   leanfull) do_leanfull; keep $? leanfull ;;
   statementlint) do_statementlint; keep $? statementlint ;;
   auditappend) do_auditappend; keep $? auditappend ;;
+  units) do_units; keep $? units ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
