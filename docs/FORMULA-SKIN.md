@@ -1,6 +1,7 @@
 # `F-027`-хвост: кожа — цена удержания целостности `c·d·q_min`
 
 **Дата:** 28.11.2026. **Агент:** `lit`. **Код:** `core/src/skin.rs` (`SkinRules`, `Skin::step`, `run`).
+**Статус:** `derived` — реализовано в core/src/skin.rs, FINDING-258/268/295.
 **Связанные записи:** `docs/DESIGN-skin.md`, `docs/FINDING-258.md`, `docs/FINDING-268.md`,
 `docs/FINDING-295.md`, `docs/SKIN-LINE-CLOSED.md`, узел `F-027` в `docs/ELEPHANT-LITERATURE.md`.
 

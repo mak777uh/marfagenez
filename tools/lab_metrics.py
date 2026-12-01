@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import pathlib
 import re
 import sqlite3
@@ -52,7 +53,11 @@ try:
 except ImportError:  # pragma: no cover
     strict_front = front_quota = None
 
-REPO = pathlib.Path("/root/marfagenez")
+# Путь от расположения скрипта, а НЕ жёсткий /root/marfagenez: агенты работают
+# в своих worktree, и жёсткий путь заставлял метрику читать ЧУЖОЕ дерево —
+# правки в worktree не были видны. Предложение 48 кодера (B-10).
+_REPO_ENV = os.environ.get("MARFAGENEZ_REPO")
+REPO = pathlib.Path(_REPO_ENV) if _REPO_ENV else pathlib.Path(__file__).resolve().parent.parent
 DB = REPO / "lab/state/control.db"
 OUT = REPO / "docs/agent/METRICS.md"
 

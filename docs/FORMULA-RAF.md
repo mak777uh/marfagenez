@@ -1,6 +1,7 @@
 # `F-010`: RAF (reflexively autocatalytic and food-generated) — проверка определения на игрушечных сетях
 
 **Дата:** 28.11.2026. **Агент:** `lit` (раунд S3-formulas-lean). **Источник:** определение из L-027 (RAF-теория, Hordijk–Steel).
+**Статус:** `derived` — проверка определения RAF на игрушечных сетях (Hordijk-Steel).
 
 ## Запись в узле
 
