@@ -3349,3 +3349,43 @@
 {"from": "GAP16-64-0008", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA transcription is repressed by the same subtelomeric domains"}
 {"from": "GAP16-64-0008", "to": "GAP16-52-0003", "type": "supports", "note": "boundary/insulator logic parallels NPC assembly boundaries"}
 {"from": "GAP16-64-0008", "to": "GAP16-60-0006", "type": "supports", "note": "heterochromatin remodelers gate noncoding RNA expression"}
+{"from": "GAP16-65-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "BCL-2 family converts stress signals into a cross-modal death decision"}
+{"from": "GAP16-65-0001", "to": "GAP16-49-0005", "type": "supports", "note": "ER-stress survival/apoptosis choice uses the same BCL-2 rheostat"}
+{"from": "GAP16-65-0001", "to": "GAP16-50-0002", "type": "supports", "note": "ROS are dual-use inputs into apoptotic and non-apoptotic death"}
+{"from": "GAP16-65-0001", "to": "GAP16-22-0002", "type": "supports", "note": "p53 dynamics gate arrest versus apoptosis through BCL-2 family state"}
+{"from": "GAP16-65-0001", "to": "GAP16-65-0004", "type": "supports", "note": "BCL-2-family modulation intersects caspase-to-necroptosis switching"}
+{"from": "GAP16-65-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Bax shuttling encodes a reversible mitochondrial commitment checkpoint"}
+{"from": "GAP16-65-0002", "to": "GAP16-62-0001", "type": "supports", "note": "mitochondrial heterogeneity shapes where Bax can engage MOMP"}
+{"from": "GAP16-65-0002", "to": "GAP16-49-0005", "type": "supports", "note": "ER-stress death decisions share the same mitochondrial commitment logic"}
+{"from": "GAP16-65-0002", "to": "GAP16-50-0008", "type": "supports", "note": "redox relays tune the oxidative inputs that disrupt Bax retrotranslocation"}
+{"from": "GAP16-65-0002", "to": "GAP16-65-0001", "type": "supports", "note": "Bax is the execution arm of the BCL-2 family rheostat"}
+{"from": "GAP16-65-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "death-receptor location and adaptor identity select apoptosis vs necroptosis"}
+{"from": "GAP16-65-0003", "to": "GAP16-39-0004", "type": "supports", "note": "phosphatidylserine externalization is the silent-clearance branch of DR apoptosis"}
+{"from": "GAP16-65-0003", "to": "GAP16-39-0005", "type": "supports", "note": "membrane phospholipid code shapes DR death output"}
+{"from": "GAP16-65-0003", "to": "GAP16-47-0003", "type": "supports", "note": "microglial pruning uses eat-me signals downstream of apoptosis"}
+{"from": "GAP16-65-0003", "to": "GAP16-65-0004", "type": "supports", "note": "caspase inhibition reroutes DR input into necroptosis"}
+{"from": "GAP16-65-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "off-target caspase inhibition reveals a hidden necroptotic information branch"}
+{"from": "GAP16-65-0004", "to": "GAP16-56-0001", "type": "supports", "note": "infection/ROS stress feeds the same death-modality decision network"}
+{"from": "GAP16-65-0004", "to": "GAP16-50-0007", "type": "supports", "note": "Keap1/Nrf2 redox control intersects infection-driven necroptosis"}
+{"from": "GAP16-65-0004", "to": "GAP16-51-0005", "type": "supports", "note": "danger sensing and xenophagy-like clearance parallel necroptotic DAMP release"}
+{"from": "GAP16-65-0004", "to": "GAP16-65-0008", "type": "supports", "note": "necroptosis is one arm of the PANoptotic integration module"}
+{"from": "GAP16-65-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "gasdermin substrate state converts caspase output into pyroptosis"}
+{"from": "GAP16-65-0005", "to": "GAP16-49-0003", "type": "supports", "note": "UPR feedback decides survival versus death upstream of the caspase-gasdermin switch"}
+{"from": "GAP16-65-0005", "to": "GAP16-50-0002", "type": "supports", "note": "ROS/oxidative stress are shared triggers for apoptosis and pyroptosis"}
+{"from": "GAP16-65-0005", "to": "GAP16-22-0002", "type": "supports", "note": "p53 dynamics influence whether mitochondrial apoptosis stays silent or becomes lytic"}
+{"from": "GAP16-65-0005", "to": "GAP16-65-0006", "type": "supports", "note": "mtDNA-cGAS-STING provides an upstream danger input to pyroptosis"}
+{"from": "GAP16-65-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "mtDNA stress is decoded by cGAS-STING into NLRP3 pyroptosis"}
+{"from": "GAP16-65-0006", "to": "GAP16-62-0007", "type": "supports", "note": "mtDNA damage/release links organelle integrity to cytosolic immunity"}
+{"from": "GAP16-65-0006", "to": "GAP16-50-0006", "type": "supports", "note": "NRF2-KEAP1 redox control modulates the ROS inputs to mtDNA stress"}
+{"from": "GAP16-65-0006", "to": "GAP16-51-0005", "type": "supports", "note": "DAMP sensing parallels xenophagy danger-recognition logic"}
+{"from": "GAP16-65-0006", "to": "GAP16-65-0005", "type": "supports", "note": "pyroptosis is the lytic endpoint of the apoptosis-pyroptosis switch"}
+{"from": "GAP16-65-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "ferroptosis encodes death as an iron-redox-lipid threshold"}
+{"from": "GAP16-65-0007", "to": "GAP16-50-0006", "type": "supports", "note": "NRF2-KEAP1 antioxidant control gates ferroptotic susceptibility"}
+{"from": "GAP16-65-0007", "to": "GAP16-50-0007", "type": "supports", "note": "redox-information channels tune lipid peroxidation outcomes"}
+{"from": "GAP16-65-0007", "to": "GAP16-62-0007", "type": "supports", "note": "mitochondrial iron/mtDNA stress intersects ferroptotic redox state"}
+{"from": "GAP16-65-0007", "to": "GAP16-65-0008", "type": "supports", "note": "ferroptosis can be integrated into PANoptotic death programs"}
+{"from": "GAP16-65-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "PANoptosome integrates multiple death modalities into one inflammatory output"}
+{"from": "GAP16-65-0008", "to": "GAP16-49-0005", "type": "supports", "note": "stress-survival decisions feed the PANoptotic integration hub"}
+{"from": "GAP16-65-0008", "to": "GAP16-39-0004", "type": "supports", "note": "eat-me/clearance signals contrast with PANoptotic DAMP release"}
+{"from": "GAP16-65-0008", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA crisis export parallels PANoptotic danger signaling"}
+{"from": "GAP16-65-0008", "to": "GAP16-65-0004", "type": "supports", "note": "necroptosis is one executable arm of PANoptosis"}
