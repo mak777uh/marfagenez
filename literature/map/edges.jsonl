@@ -2869,3 +2869,43 @@
 {"from": "GAP16-52-0008", "to": "GAP16-37-0001", "type": "supports", "note": "karyopherin dysfunction links proteostasis collapse to mislocalization and condensation"}
 {"from": "GAP16-52-0008", "to": "GAP16-51-0001", "type": "supports", "note": "suppression of aberrant condensation parallels condensate degradability control"}
 {"from": "GAP16-52-0008", "to": "GAP16-46-0001", "type": "supports", "note": "age-related transport decline intersects temporal/circadian information fidelity"}
+{"from": "GAP16-53-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "MCSs are conserved inter-organelle information hubs for homeostasis"}
+{"from": "GAP16-53-0001", "to": "GAP16-53-0005", "type": "supports", "note": "endosomes are one cellular hub using MCS modes described for organelles"}
+{"from": "GAP16-53-0001", "to": "GAP16-53-0008", "type": "supports", "note": "VAP/ORP/ESYT interactome underlies ER contact organization"}
+{"from": "GAP16-53-0001", "to": "GAP16-47-0001", "type": "supports", "note": "glial MCS specialization connects to glial information processing"}
+{"from": "GAP16-53-0001", "to": "GAP16-38-0001", "type": "supports", "note": "metabolic adaptation at neuronal MCSs links to nutrient/metabolic sensing"}
+{"from": "GAP16-53-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "viruses rewire MCS information networks for replication"}
+{"from": "GAP16-53-0002", "to": "GAP16-53-0001", "type": "supports", "note": "vMCSs exploit the same cell-type/context-dependent MCS logic"}
+{"from": "GAP16-53-0002", "to": "GAP16-53-0008", "type": "supports", "note": "viral hijack targets conserved VAP/ORP/ESYT tether systems"}
+{"from": "GAP16-53-0002", "to": "GAP16-53-0004", "type": "supports", "note": "lipid-transfer modules at contacts are repurposed by viruses"}
+{"from": "GAP16-53-0002", "to": "GAP16-45-0001", "type": "supports", "note": "pathogen MCS remodeling is adversarial immune-information interference"}
+{"from": "GAP16-53-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "combined plant stress is encoded via organelle contact retrograde codes"}
+{"from": "GAP16-53-0003", "to": "GAP16-50-0001", "type": "supports", "note": "ROS is one shared stress signal transformed at organelle contacts"}
+{"from": "GAP16-53-0003", "to": "GAP16-49-0001", "type": "supports", "note": "UPR/autophagy thresholds intersect contact-site stress integration"}
+{"from": "GAP16-53-0003", "to": "GAP16-46-0001", "type": "supports", "note": "stress memory and timing resemble temporal information encoding"}
+{"from": "GAP16-53-0003", "to": "GAP16-23-0001", "type": "supports", "note": "plant environmental timing/stress cues extend ecological information strategies"}
+{"from": "GAP16-53-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Ist2-Osh system couples tethering to directional lipid exchange"}
+{"from": "GAP16-53-0004", "to": "GAP16-53-0008", "type": "supports", "note": "ORP coiled-coil organization is part of the same tether/lipid-transfer network"}
+{"from": "GAP16-53-0004", "to": "GAP16-53-0005", "type": "supports", "note": "endosome contacts use analogous non-vesicular lipid exchange"}
+{"from": "GAP16-53-0004", "to": "GAP16-38-0001", "type": "supports", "note": "PS/PI(4)P exchange links membrane lipid information to metabolic state"}
+{"from": "GAP16-53-0004", "to": "GAP16-39-0001", "type": "supports", "note": "anionic lipid routing parallels annexin Ca2+/membrane signal reading"}
+{"from": "GAP16-53-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "endosomes route organelle information through three exchange modes"}
+{"from": "GAP16-53-0005", "to": "GAP16-53-0001", "type": "supports", "note": "endosomal MCS modes exemplify organelle contact communication"}
+{"from": "GAP16-53-0005", "to": "GAP16-53-0006", "type": "supports", "note": "lysosome repair via VPS13C is an endosome/lysosome contact function"}
+{"from": "GAP16-53-0005", "to": "GAP16-51-0006", "type": "supports", "note": "endosomal sorting intersects autophagy nutrient-state control"}
+{"from": "GAP16-53-0005", "to": "GAP16-17-0003", "type": "supports", "note": "intercellular/vesicular signaling parallels microbial secretion strategies"}
+{"from": "GAP16-53-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "VPS13C converts damage cues into lipid-delivery repair information"}
+{"from": "GAP16-53-0006", "to": "GAP16-53-0008", "type": "supports", "note": "OSBP/ORP platforms at contacts depend on same tether network"}
+{"from": "GAP16-53-0006", "to": "GAP16-51-0007", "type": "supports", "note": "lysosomal repair connects to lysosomal homeostasis/autophagy regulation"}
+{"from": "GAP16-53-0006", "to": "GAP16-37-0001", "type": "supports", "note": "damage repair is a proteostasis/compartment-integrity strategy"}
+{"from": "GAP16-53-0006", "to": "GAP16-47-0001", "type": "supports", "note": "lysosomal damage response intersects glial/neuronal proteostasis"}
+{"from": "GAP16-53-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "ACBD5 ER-peroxisome contact gates Ca2+ uptake and positioning"}
+{"from": "GAP16-53-0007", "to": "GAP16-53-0001", "type": "supports", "note": "peroxisome contacts exemplify context-specific organelle hubs"}
+{"from": "GAP16-53-0007", "to": "GAP16-39-0001", "type": "supports", "note": "Ca2+ uptake parallels annexin-regulated Ca2+/membrane information"}
+{"from": "GAP16-53-0007", "to": "GAP16-37-0001", "type": "supports", "note": "peroxisome-metabolite exchange supports compartmental proteostasis"}
+{"from": "GAP16-53-0007", "to": "GAP16-52-0005", "type": "supports", "note": "Ca2+ signaling modules echo gated transport/signaling through barriers"}
+{"from": "GAP16-53-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "FRET-FLIM reveals nanoscale MCS protein organization as information"}
+{"from": "GAP16-53-0008", "to": "GAP16-53-0004", "type": "supports", "note": "ORP5/8 coiled-coil oligomerization underlies lipid-transfer positioning"}
+{"from": "GAP16-53-0008", "to": "GAP16-53-0006", "type": "supports", "note": "OSBP/ORP platforms in lysosomal repair use same interactome"}
+{"from": "GAP16-53-0008", "to": "GAP16-53-0002", "type": "supports", "note": "viral MCS remodeling targets this VAP/ORP/ESYT network"}
+{"from": "GAP16-53-0008", "to": "GAP16-39-0001", "type": "supports", "note": "Ca2+-responsive ESYT1 links contact organization to Ca2+ homeostasis"}
