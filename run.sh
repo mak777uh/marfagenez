@@ -948,6 +948,48 @@ keep() {
 }
 
 RC=0
+do_policy() {
+  section "Политика ролей (lab/policy/rights.json)"
+  # P-4 (coder, CODE-2026-0007): документы прав расходились с единым источником
+  # и это молча ломало работу. policy_check сверяет доки с rights.json.
+  if [ ! -f tools/policy_check.py ]; then
+    echo "    SKIP: tools/policy_check.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 tools/policy_check.py >"$out" 2>&1; then
+    echo "    OK: документы согласованы с rights.json"
+  else
+    rc=1
+    echo "    FAIL: POLICY_DRIFT"
+    sed -n '1,10p' "$out" | sed 's/^/      /'
+  fi
+  rm -f "$out"
+  return $rc
+}
+
+do_mapdrift() {
+  section "Свежесть карты (coverage.json)"
+  # P-5 (CODE-2026-0006): дрейф сводки случался дважды; крюк авто-регена есть,
+  # но проверка в гейте не вызывалась — теперь вызывается.
+  if [ ! -f checks/map_coverage_fresh.py ]; then
+    echo "    SKIP: checks/map_coverage_fresh.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 checks/map_coverage_fresh.py >"$out" 2>&1; then
+    echo "    OK: $(tail -1 "$out")"
+  else
+    rc=1
+    echo "    FAIL: MAP_COVERAGE_DRIFT"
+    sed -n '1,6p' "$out" | sed 's/^/      /'
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -964,6 +1006,8 @@ case "$WHAT" in
   audit)  do_audit;  keep $? audit ;;
   export) do_export; keep $? export ;;
   agents) do_agents; keep $? agents ;;
+  policy) do_policy; keep $? policy ;;
+  mapdrift) do_mapdrift; keep $? mapdrift ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
