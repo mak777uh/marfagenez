@@ -1099,6 +1099,30 @@ do_statementlint() {
   return 0
 }
 
+do_auditappend() {
+  section "Журнал аудита неизменяем (audit_append_only)"
+  # P-12 (кодер, CODE impl-pack): docs/agent/AGENT_LOG.md 12 619 строк, но НИ ОДИН
+  # чек не проверял, что прошлые записи не переписаны. log_check следит только за
+  # свежестью. Если след можно править, остальные проверки бессмысленны.
+  # Режим range: содержимое 50 версий назад должно целиком встречаться в HEAD
+  # (перестановка при merge не краснит, правка/удаление — краснит).
+  if [ ! -f checks/audit_append_only.py ]; then
+    echo "    SKIP: checks/audit_append_only.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/audit_append_only.py --commits "${AUDIT_APPEND_COMMITS:-50}"     >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    tail -2 "$out" | sed 's/^/    /'
+  else
+    echo "    FAIL: журнал переписан"
+    tail -6 "$out" | sed 's/^/      /'
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1122,6 +1146,7 @@ case "$WHAT" in
   sorrycode) do_sorrycode; keep $? sorrycode ;;
   leanfull) do_leanfull; keep $? leanfull ;;
   statementlint) do_statementlint; keep $? statementlint ;;
+  auditappend) do_auditappend; keep $? auditappend ;;
   recall)  do_recall;  keep $? recall ;;
   all)
     run_preflight
