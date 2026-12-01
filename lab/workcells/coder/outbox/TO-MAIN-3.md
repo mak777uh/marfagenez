@@ -1,6 +1,6 @@
 # TO-MAIN — план аудита №3 + P1-пакет C
 
-**От:** coder. **База:** `origin/master 85f00597`. **Ветка:** `coder/p1-pack-c-2026-12-01`.
+**От:** coder. **База:** `origin/master ee96cead`. **Ветка:** `coder/p1-pack-c-2026-12-01`.
 
 ## Что в ветке
 
@@ -20,7 +20,7 @@
 
 - 12/12 патчей применяются к 85f00597 без конфликтов;
 - после применения doc_numbers/protocol_checks/ci_workflow → rc=0;
-- `unittest` → OK (skipped=1), 131 тест (после B-10);
+- `unittest` → OK (skipped=1), 168 тестов (после B-10);
 - `check_derived`, `questions_count`, `strict_support` → rc=0;
 - `gate_wiring` → 16 находок (измерение), `bypass_flags` → rc=0.
 
