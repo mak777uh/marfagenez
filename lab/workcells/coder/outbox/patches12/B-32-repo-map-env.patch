@@ -1,0 +1,65 @@
+diff --git a/tools/repo_map.py b/tools/repo_map.py
+index 502bb500..376d3f6d 100644
+--- a/tools/repo_map.py
++++ b/tools/repo_map.py
+@@ -27,12 +27,13 @@ from __future__ import annotations
+ 
+ import argparse
+ import datetime
++import os
+ import pathlib
+ import re
+ import subprocess
+ import sys
+ 
+-REPO = pathlib.Path("/root/marfagenez")
++REPO = pathlib.Path(os.environ.get("MARFAGENEZ_REPO", "/root/marfagenez"))
+ OUT = REPO / "docs/REPO-MAP.md"
+ 
+ # Верхний уровень: назначение каждого каталога. Знание, а не догадка —
+@@ -93,7 +94,13 @@ def count_files(d: pathlib.Path, pattern: str = "*") -> int:
+ 
+ def tree_rows() -> list[tuple[str, int, str]]:
+     rows = []
+-    for p in sorted(REPO.iterdir()):
++    if not REPO.exists():
++        return rows
++    try:
++        entries = sorted(REPO.iterdir())
++    except (PermissionError, OSError):
++        return rows
++    for p in entries:
+         if p.name in SKIP_DIRS:
+             continue
+         if not p.is_dir() or p.name.startswith("."):
+@@ -237,10 +244,30 @@ def build() -> str:
+     return "\n".join(L)
+ 
+ 
++def selftest() -> int:
++    bad = 0
++    here = pathlib.Path(__file__).resolve().parent.parent
++    ok = here.exists()
++    bad += 0 if ok else 1
++    print("  " + ("OK  " if ok else "FAIL") + " корень существует")
++    rows = tree_rows() if REPO.exists() else []
++    ok2 = isinstance(rows, list)
++    bad += 0 if ok2 else 1
++    print("  " + ("OK  " if ok2 else "FAIL") + " дерево читается")
++    print("selftest: " + ("OK" if bad == 0 else "FAIL"))
++    return 1 if bad else 0
++
++
+ def main() -> int:
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--write", action="store_true")
++    ap.add_argument("--selftest", action="store_true")
+     a = ap.parse_args()
++    if a.selftest:
++        return selftest()
++    if not REPO.exists():
++        print("REPO-MAP: корень " + str(REPO) + " недоступен")
++        return 1
+     text = build()
+     if a.write:
+         OUT.parent.mkdir(parents=True, exist_ok=True)

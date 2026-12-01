@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 88
+
+**проблема:** `tools/repo_map.py` (255 строк, генерирует `docs/REPO-MAP.md`) жёстко зашивает корень `/root/marfagenez` и падает с `PermissionError` вне главного клона. Нет `--selftest`, не в `run.sh`, не в реестре производных.
+
+**измерение:**
+
+```bash
+$ python3 tools/repo_map.py; echo rc=$?
+PermissionError: [Errno 13] Permission denied: '/root/marfagenez'
+rc=1
+$ grep -c selftest tools/repo_map.py
+0
+$ grep -c repo_map run.sh
+0
+```
+
+**влияние:** карта репозитория не работает ни из worktree, ни у кодера; карта не генерируется.
+
+**предложение:** патч `B-32-repo-map-env.patch`: `MARFAGENEZ_REPO` с дефолтом, fail-soft при недоступном корне, `--selftest`.
+
+**риск:** дефолт `/root` остаётся; забытая переменная даст внятный «корень недоступен», не traceback.
+
+**проверка:** `python3 tools/repo_map.py --selftest` → OK; `MARFAGENEZ_REPO=/tmp/q8 python3 tools/repo_map.py` → rc=0.
+
