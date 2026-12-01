@@ -691,7 +691,7 @@ class ControlPlane:
 
     # Anchored on both ends: legacy P*/S* identifiers may have a suffix,
     # but never path separators or traversal segments.
-    TASK_ID_RE = re.compile(r"^(?:(?:EXP|MATH|KG)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$")
+    TASK_ID_RE = re.compile(r"^(?:(?:EXP|MATH|KG|CODE)-\d{4}-\d{4}|[PS][A-Za-z0-9._-]+)$")
 
     def publish_task(self, payload: dict) -> dict:
         if not isinstance(payload, dict):

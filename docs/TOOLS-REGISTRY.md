@@ -116,7 +116,7 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 
 ## 8. Внешние источники — что взято и что НЕТ
 
-### `PhyslibAITools/Physlib` — Lean-библиотека физики (1621 файл, 488 теорем)
+### `PhyslibAITools/Physlib` — Lean-библиотека физики, внешняя (не наше дерево)
 
 Путь: `C:\Users\Admin\AppData\Local\PhyslibAITools\Physlib`. Лицензия Apache 2.0.
 Автор: Joseph Tooby-Smith. Разделы: ClassicalMechanics, QuantumMechanics,
@@ -129,7 +129,7 @@ StatisticalMechanics, Thermodynamics, QFT, Cosmology, Relativity, Units, …
 | правила `AGENTS.md`: нет `axiom`, нет `sorry`, нет `True`, нет `∃x,True` | ⚠️ частично | у нас `sorry_code` + `lean_tautology`; `axiom` не проверяется |
 | `Physlib/Units/*.lean` целиком | ❌ **нет** | требуют их Mathlib |
 | Mathlib-кэш Physlib | ❌ **нет** | Lean `v4.35.0` ≠ наш `v4.36.0-rc2`, oleans несовместимы |
-| `Physlib/*.lean` (1621 файл) | ❌ **нет** | та же причина + наш предмет свой |
+| `Physlib/*.lean` (внешняя) | ❌ **нет** | та же причина + наш предмет свой |
 | Population dynamics | ❌ **в Physlib нет** | поиск fitness/selection/mortality — 0 по существу |
 
 **Вывод по Physlib:** библиотека формализует физику (поля, кванты, космология).

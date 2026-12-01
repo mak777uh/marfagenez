@@ -1,0 +1,1225 @@
+1. Biology (Basel) Biology (Basel) 2312 biology 101587988 biology Biology 2079-7737 Multidisciplinary Digital Publishing Institute (MDPI) PMC5371998 PMC5371998.1 5371998 5371998 28125021 10.3390/biology6010005 biology-06-00005 1 Review A Molecular View of Kinetochore Assembly and Function Musacchio Andrea 1 2 * Desai Arshad 3 4 * McIntosh J.
+2. Richard Academic Editor 1 Department of Mechanistic Cell Biology, Max Planck Institute of Molecular Physiology, Otto-Hahn Straße 11, Dortmund 44227, Germany 2 Centre for Medical Biotechnology, Faculty of Biology, University Duisburg-Essen, Essen 45117, Germany 3 Ludwig Institute for Cancer Research, La Jolla, CA 92093, USA 4 Department of Cellular &amp; Molecular Medicine, 9500 Gilman Dr., La Jolla, CA 92093, USA * Correspondence: andrea.musacchio@mpi-dortmund.mpg.de (A.M.); abdesai@ucsd.edu (A.D.); Tel.: +49-231-133-2101 (A.M.); +1-858-534-9698 (A.D.); Fax: +49-231-133-2199 (A.M.) 24 1 2017 3 2017 6 1 290180 5 13 12 2016 17 1 2017 01 03 2017 10 04 2017 11 11 2023 © 2017 by the authors.
+3. 2017 https://creativecommons.org/licenses/by/4.0/ Licensee MDPI, Basel, Switzerland.
+4. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license ( http://creativecommons.org/licenses/by/4.0/ ).
+5. Kinetochores are large protein assemblies that connect chromosomes to microtubules of the mitotic and meiotic spindles in order to distribute the replicated genome from a mother cell to its daughters.
+6. Kinetochores also control feedback mechanisms responsible for the correction of incorrect microtubule attachments, and for the coordination of chromosome attachment with cell cycle progression.
+7. Finally, kinetochores contribute to their own preservation, across generations, at the specific chromosomal loci devoted to host them, the centromeres.
+8. They achieve this in most species by exploiting an epigenetic, DNA-sequence-independent mechanism; notable exceptions are budding yeasts where a specific sequence is associated with centromere function.
+9. In the last 15 years, extensive progress in the elucidation of the composition of the kinetochore and the identification of various physical and functional modules within its substructure has led to a much deeper molecular understanding of kinetochore organization and the origins of its functional output.
+10. Here, we provide a broad summary of this progress, focusing primarily on kinetochores of humans and budding yeast, while highlighting work from other models, and present important unresolved questions for future studies.
+11. centromere kinetochore cell division mitosis meiosis KMN CCAN CENP-A pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY 1.
+12. An Overview of Kinetochore Structure and Functions In eukaryotes, the kinetochore is a proteinaceous multi-subunit assembly whose main function is to generate load-bearing attachments of sister chromatids (the replicated chromosomes held together by the protein complex cohesin) to spindle microtubules during cell division (mitosis or meiosis) ( Figure 1 A).
+13. Kinetochores couple sister chromatids to dynamic microtubules during congression and anaphase, allowing their separation and partition to the daughter cells [ 1 , 2 , 3 ].
+14. Kinetochores assemble on a specialized chromatin locus named the centromere (which, when large enough to be observed, coincides with the primary constriction on chromosome spreads in karyotype analysis) [ 4 , 5 , 6 ].
+15. Even if the name ‘centromere’ implies a position at the center of the chromosome, centromeres in different organisms can occupy very different positions, and are generally defined as metacentric (if they are in the middle of the chromosome), acrocentric (if they separate chromosome arms of different length), or telocentric (if they are positioned very close to a chromosome’s end).
+16. In organisms, such as nematodes, several insects, and lower plants, centromeres extend along the entire length of the chromosome (so-called holocentric centromeres, in opposition to spatially delimited monocentric centromeres).
+17. The size of the chromosome segment required to assemble a functional kinetochore varies wildly from species to species, from ~125 base pairs (bps) in Saccharomyces cerevisiae to one or more million bps in humans.
+18. Most centromeres are defined by a specific chromatin signature rather than a specific DNA sequence (with notable exceptions discussed in Section 2 ).
+19. This property is generally referred to as epigenetic specification of centromeres [ 4 , 5 , 6 ].
+20. Despite the considerable compositional and positional variety of centromeres, a common molecular architecture is clearly discernible in kinetochores across the eukaryotic world, with the significant known exception of kinetoplastids (see Section 8 ).
+21. Besides mediating interactions with spindle microtubules, kinetochores are mechanosensors that control stability of microtubule attachment to favor the bi-orientation of sister chromatids (or of the bivalents during meiosis), instead of incomplete or incorrect configurations such as mono-orientation, syntelic attachment, or merotelic attachment [ 9 ].
+22. This property of kinetochores is generally referred to as error correction, and its molecular basis remains rather poorly understood.
+23. The pioneering experiments of Nicklas and colleagues [ 10 ], as well as more recent functional analyses [ 11 , 12 , 13 ], suggest that the development of tension within the kinetochore or between sister kinetochores contributes to discerning correct attachment from incorrect ones (see chapter by Lampson and Grishchuk, reference [ 14 ]).
+24. Kinetochores also regulate the spindle assembly checkpoint (SAC, also named the metaphase checkpoint), a feedback mechanism required to couple the initiation of mitotic exit with the completion of sister chromatid bi-orientation [ 15 , 16 ].
+25. The trigger of mitotic exit is the inactivation of mitotic Cyclin-dependent kinase (CDK) activity and the activation of the protease activity that eliminates sister chromatid cohesion.
+26. Both processes are regulated by Ubiquitin-dependent proteolysis, and the SAC inhibits this regulated proteolysis to prevent premature mitotic exit in presence of unattached or improperly attached kinetochores (see chapter by Ajit Joglekar, reference [ 17 ]).
+27. There is overlap between the functions of the SAC as a mechanism to gain time when chromosome attachment is incomplete or erroneous, and the function of the error correction apparatus that aims to favor bi-orientation.
+28. Indeed, common molecular machinery regulates these processes, at least at the apex of the pathway.
+29. The ultrastructure of the vertebrate kinetochore is described based on early electron microscopy (EM) studies employing glutaraldehyde fixation that identified kinetochores as trilaminar structures, approximately 250 nm wide and 80 nm deep, with an electron-opaque inner plate juxtaposed to the centromeric chromatin, a translucent gap layer, and an electron-opaque, chromatin-distal outer plate apparently embedding the plus ends of spindle microtubules (defined as end-on attachment, Figure 1 B) [ 7 , 18 ].
+30. Furthermore, in the absence of microtubules, a fibrous structure named the corona becomes apparent externally to the outer plate [ 19 , 20 , 21 , 22 , 23 ] ( Figure 1 C).
+31. The corona, which is not morphologically discernable following microtubule binding, triggers a significant expansion of the kinetochore in a crescent-like shape [ 7 , 8 , 24 , 25 , 26 ] ( Figure 1 D,E).
+32. Studies with improved fixation (high pressure freezing followed by freeze substitution) failed to confirm the existence of a clearly defined trilaminar plate structure in the kinetochore, and have rather redefined the kinetochore as a disordered fibrous mesh in which the plus ends of microtubules are embedded [ 8 , 27 , 28 ].
+33. Depolymerizing protofilaments of microtubules were shown to establish connections to the kinetochore through slender fibrils [ 29 ] ( Figure 1 F).
+34. A significant limitation in our understanding of kinetochores until the early 2000s was that a molecular description of their architecture was largely missing.
+35. The advent of mass spectrometry-based proteomics and functional genomics has led to substantial progress in the identification of kinetochore subunits and sub-complexes, their reconstitution and purification, and their structural characterization at high-resolution by X-ray crystallography and EM [ 3 ].
+36. In particular, the structure of most of the components of the outer kinetochore is now known, or can be inferred through cross-linking experiments, and parts of the inner kinetochore are also beginning to be characterized.
+37. Below, we first present a brief summary of studies on the centromere and its epigenetic definition.
+38. We then review progress toward defining the structural organization of kinetochores, with references to older foundational work and to accompanying chapters in this issue that focus on the functional output of kinetochores, including microtubule-dependent force generation, error correction, and the SAC (see references [ 14 , 17 , 30 ]).
+39. In our discussion of kinetochore structural organization, we will focus on human kinetochores and lessons from recent biochemical reconstitution efforts but will refer to work in other models to highlight important parallels/differences, and also to present questions that emerge from cross-model comparisons.
+40. The Centromere As discussed in the previous section, the centromere is the specialized chromatin region on which kinetochores assemble.
+41. The DNA sequence at the centromere, however, varies considerably from organism to organism.
+42. cerevisiae centromeres (usually designated as CENs) have overall conserved sequence features among the 16 chromosomes and are sufficient for kinetochore assembly [ 31 , 32 , 33 , 34 , 35 ].
+43. cerevisiae and related fungi, is referred to as a point centromere [ 36 ] ( Figure 2 A–C).
+44. The complexity of centromeres in most other organisms, however, vastly exceeds that of the S.
+45. In the majority of model systems studied to date, centromeres consist of highly repetitive DNA elements, including retro-transposons or tandem repeat arrays, or combinations of both [ 4 , 6 , 37 ].
+46. These centromeres span chromosome regions in a range from tens of thousands to millions bps, and have therefore been defined as regional centromeres [ 36 ].
+47. For instance, human centromeres consist of a large number of tandem 171-bps repeats, called α-satellite repeats, which extend within domains of ~0.2–4.0 Mbps [ 38 ] ( Figure 2 D–F).
+48. Tandem repetitive sequences, unrelated to those in humans, are also identified at centromeres of mice, fission yeast, flies, and plants, among others [ 4 , 6 , 37 ].
+49. These complex regional centromeres have a central portion where the kinetochore is assembled, flanked by pericentromeric regions that are often also repetitive, heterochromatic in nature and accumulate cohesin complexes.
+50. cerevisiae , it has not been possible to identify, in these larger and more complex centromeres, a univocal relation between the underlying sequence of the centromere and the ability to seed a kinetochore [ 4 , 6 , 37 ].
+51. For instance, conversion of a non-functional centromere to a functional one on mini-chromosomes can occur in the absence of apparent sequence, structural, or chemical changes in S.
+52. Stably inherited dicentric chromosomes (chromosomes with two distinct repeat arrays normally associated with centromere function) invariably show inactivation of one of the two predicted centromeres, indicating that the DNA sequence is insufficient to establish the kinetochore [ 40 , 41 ].
+53. On the same line, functional neo-centromeres can form at euchromatic regions of human supernumerary marker chromosomes in the absence of alphoid DNA [ 42 , 43 , 44 ], showing that repetitive DNA is not necessary for a functional centromere.
+54. Similarly, acentric (i.e., centromere lacking) chromosome fragments produced by irradiation can be transmitted quite faithfully in D.
+55. melanogaster cells because they acquire neo-centromere activity at non-repetitive sequences [ 45 ].
+56. That the presence of repetitive sequences is not an absolute requirement for centromere identity is also supported by the observation that centromeres of several organisms are devoid of them [ 46 , 47 , 48 , 49 , 50 ].
+57. Repetitive sequences, however, are likely to contribute to the stabilization of centromere organization and function.
+58. Evolutionarily new centromeres (ENCs), which are initially generated by centromere repositioning in non-repetitive, “gene desert” regions of the genome without additional chromosomal changes, re-acquire repetitive DNA sequences in short evolutionary times [ 51 , 52 , 53 ].
+59. Collectively, the observations discussed in the previous paragraph provided the foundation for the idea that centromeres in most organisms are defined epigenetically rather than through specific DNA sequences [ 54 , 55 , 56 ].
+60. Over the years, the search for crucial determinants of epigenetic specification of centromere identity has narrowed to CENP-A (also called CenH3) [ 57 , 58 ].
+61. CENP-A is a histone H3 variant [ 59 , 60 , 61 ] ( Figure 3 A).
+62. (Specific features of CENP-A that distinguish it from canonical H3 are discussed in Section 2 .) With some exceptions [ 62 ], CENP-A is present at functional centromeres, from S.
+63. cerevisiae (where it is called Cse4) to humans [ 61 , 63 , 64 ].
+64. CENP-A is required for kinetochore recruitment of all other kinetochore components [ 65 , 66 , 67 , 68 , 69 ], and is sufficient to promote kinetochore assembly when targeted artificially to ectopic locations [ 70 , 71 , 72 , 73 , 74 , 75 , 76 ].
+65. While the association of CENP-A, a crucial epigenetic factor, with the sequence-specific yeast centromere may seem counterintuitive, it is important to note that CENP-A not only serves as an epigenetic mark but also functions as the foundation for kinetochore assembly (as discussed in Section 3 ), and this latter function is retained by S.
+66. cerevisiae , the CEN DNA-binding CBF3 complex helps target CENP-A Cse4 , making propagation of CENP-A nucleosomes genetically specified and restricted to a specific location.
+67. The concept of epigenetic specification in other species relates to the fact that the presence of CENP-A on a defined segment of DNA is (largely) sequence independent, yet extremely stable and self-propagating at that particular locus (the centromere) through multiple cell generations.
+68. The molecular basis for this phenomenon is discussed in Section 7 .
+69. Why do centromeres in most species rely on an epigenetic identity and vary so significantly in sequence despite their essential role in cell division?
+70. And why do active centromeres accumulate repetitive DNA sequences?
+71. While definitive answers to these questions remain to be obtained, some current hypotheses are mentioned here in brief.
+72. With regards to the first question, the ‘centromere drive’ hypothesis posits that asymmetry of chromosome segregation in oocytes, where only a quarter of the genome is transmitted to the egg while the rest is discarded in polar bodies, leads to a genetic conflict that drives rapid centromere evolution [ 81 ].
+73. This hypothesis has received support from evidence of adaptive evolution in centromere/kinetochore proteins [ 82 , 83 ] and from analysis of centromere activity in mouse strains with variation in centromeric repeats [ 84 ].
+74. A different but not mutually exclusive idea is that the foundation for kinetochore assembly requires a chromatin state that is defined largely by architectural instead of sequence constraints, thereby reducing selection pressure to maintain specific sequences.
+75. Provided that this chromatin architecture can be inherited through division, such a model would explain centromere variation also in species that lack asymmetric segregation during meiosis.
+76. For the question regarding presence of repeats at centromeres, neocentromeres lacking repeats have been shown to be more sensitive to missegregation and to localize lower amounts of the error correction machinery [ 85 ], implicating repeats in segregation accuracy.
+77. pombe [ 86 , 87 ] is that repetitive sequences trigger heterochromatin formation, which in turn promotes cohesin complex enrichment that both mechanically strengthens the centromere and promotes localization of error correction machinery.
+78. Such a model would link optimal centromere functionality to repeat accumulation, potentially accounting for why repeats have independently accrued at centromeres of divergent species.
+79. The CCAN Despite considerable diversity of centromere organization in different organisms, kinetochores share significant similarity in their biochemical composition in evolution [ 88 , 89 ].
+80. Early inroads into the identification of proteins present at kinetochores were made when sera from patients diagnosed with the autoimmune syndrome CREST (Calcinosis, Reynaud’s syndrome, Esophaegal dysmotility, Sclerodactyly, Telangiectasia) detected centromeres in cells [ 90 ].
+81. Subsequent work with these anti-centromere antibodies (ACA) let to the identification of three antigens, which were named CENP-A, CENP-B, and CENP-C, where CENP stands for centromeric protein [ 57 , 58 ].
+82. Subsequent work led to the identification of the coding sequence of the polypeptides to which these antigens belonged [ 61 , 91 , 92 ].
+83. In the following years, additional human CENPs were identified, including CENP-H and CENP-I, the latter related to a previously identified fission yeast protein, Mis6 [ 93 , 94 , 95 ].
+84. Subsequent analyses of the CENP-A, CENP-H, and CENP-I associated proteomes in vertebrate cells led to the identification of several new CENPs, including CENP-K, CENP-L, CENP-M, CENP-N, CENP-O, CENP-P, CENP-Q, CENP-R, CENP-S, CENP-T, CENP-U (also known as CENP-50), CENP-W, and CENP-X [ 96 , 97 , 98 , 99 , 100 , 101 ].
+85. This set of CENPs is now collectively identified as constitutive centromere associated network (CCAN), a name emphasizing localization of at least a subset of CCAN subunits at centromeres throughout the cell cycle [ 100 , 102 ].
+86. The CCAN proteins localize to the most chromatin-proximal region of the kinetochore [ 103 , 104 , 105 , 106 ] ( Figure 2 D).
+87. Biochemical reconstitution and reciprocal dependency for kinetochore recruitment indicate that the majority of the CCAN assembly can be subdivided into 4 discrete entities ( Figure 2 D): the CENP-LN complex [ 107 , 108 , 109 , 110 ], the CENP-HIKM complex [ 80 , 110 , 111 , 112 , 113 , 114 , 115 ], the CENP-OPQRU complex [ 100 , 115 , 116 ] and the CENP-TWSX complex [ 100 , 101 ].
+88. These CCAN sub-complexes are probably constitutive, i.e., the stability of their subunits depends critically on reciprocal interactions in their cognate complex.
+89. These building blocks further interact as discussed later in this section.
+90. cerevisiae [ 107 , 114 , 115 , 117 , 118 , 119 ], which are collectively identified as the Ctf19 complex ( Figure 2 A).
+91. A notable exception is the 4-subunit CBF3 complex ( Figure 2 B,C), a cognate binding partner of the CEN DNA of S.
+92. CEN DNA contains three major regions of sequence similarity, named CDEI, CDEII, and CDEIII [ 35 ].
+93. CDEII, which has an AT content of ~90%, is the binding site for the CENP-A Cse4 nucleosome (discussed in more detail in Subsection 3.2) [ 120 , 121 , 122 ], whereas CDEI and CDEIII bind respectively to the general transcription factor Cbf1 and to CBF3 [ 34 , 123 , 124 , 125 ].
+94. Furthermore, CBF3 and Cbf1 interact, establishing a bridge between CDEI and CDEIII that contains the CENP-A Cse4 nucleosome [ 126 , 127 , 128 , 129 ].
+95. While the CENP-A Cse4 nucleosome may be intrinsically left-handed (see Section 3.2 ), it has been proposed that CBF3 may configure a right-handed DNA loop [ 130 , 131 , 132 ].
+96. Surprisingly, CCAN subunits, with the notable exception of CENP-C, have not been found to date in certain lineages, e.g., in D.
+97. This apparent loss in species that rely on CENP-A-based kinetochores for chromosome segregation, together with variation in the phenotypic impact of removal of CCAN subunits in species where they are present, highlights that much still remains to be understood about the structural and functional contributions of these four CCAN complexes at the kinetochore.
+98. Structural Organization of the CENP-A Nucleosome CENP-A retains several properties of histone H3 ( Figure 3 A).
+99. It interacts tightly with histone H4, and is incorporated in vitro and in vivo into canonical octameric nucleosomes with histones H2A and H2B that share many structural features of the canonical H3-containing nucleosomes, including a left-handed DNA writhe [ 79 , 134 , 135 , 136 , 137 , 138 , 139 , 140 , 141 , 142 , 143 , 144 ].
+100. CENP-A nucleosomes have looser terminal contacts in comparison to H3 nucleosomes and protect a shorter DNA core (~100–120 bps) in nuclease protection assays, a property enhanced by CENP-C binding [ 77 , 120 , 136 , 141 , 145 , 146 , 147 ].
+101. Alternative models for the organization of CENP-A-containing nucleosomes have been proposed in recent years, and readers are referred to comprehensive recent discussions [ 148 , 149 ].
+102. Given the importance that direct recognition of CENP-A plays in kinetochore assembly and stability, understanding the effective organization of the CENP-A nucleosome and its dynamic changes during the cell cycle is of great importance.
+103. To date, successful in vitro reconstitution of physical interaction of inner kinetochore proteins with CENP-A has been limited to octameric nucleosomes [ 79 , 110 , 141 , 150 , 151 ].
+104. These high-affinity interactions occur at thermodynamic equilibrium and may account for the remarkable long-term stability of CENP-A in chromatin in vivo [ 141 , 152 , 153 ].
+105. Thus, thermodynamic stability is a benchmark against which alternative models for the role of CENP-A in kinetochore assembly will have to be tested.
+106. This consideration does not detract from the possibility that structural changes in the organization of the CENP-A nucleosome occur during the cell cycle (e.g., during DNA replication) [ 148 ].
+107. Recognition of CENP-A by CCAN Subunits So far, two CCAN subunits, CENP-C and CENP-N ( Figure 2 D), have been found to interact directly with CENP-A and exhibits specificity for CENP-A versus H3 nucleosomes [ 76 , 79 , 110 , 140 , 150 , 151 ].
+108. CENP-N binds directly to the CENP-A centromere-targeting domain (CATD, Figure 3 A) of CENP-A [ 150 ].
+109. The CATD comprises residues in the α1–α2 (L1) loop and the α2 helix of CENP-A and harbors the highest concentration of sequence differences between CENP-A and H3, with a preponderance of these in the L1 loop, which is also the only solvent-exposed region of the CATD ( Figure 3 A).
+110. The CATD is required for incorporation in centromeric chromatin, and is also sufficient, when grafted onto the equivalent position of H3, for loading of the H3 chimera to centromeres [ 135 , 139 ].
+111. The latter property likely reflects a second requirement of the CATD (besides CENP-N binding), the interaction with a specific CENP-A chaperone required for incorporation of CENP-A into chromatin (see Section 7 ).
+112. CENP-C, on the other hand, interacts with the acidic patch of H2A and H2B as well as with the divergent C-terminal tail of CENP-A [ 76 , 79 , 140 , 154 ] ( Figure 3 B).
+113. Two sequence-related regions of CENP-C, the central region and the CENP-C motif, have been implicated, each on its own right, in the interaction with the CENP-A nucleosome ( Figure 3 C) [ 79 ].
+114. The central region and the CENP-C motif each encompass ~25 residues, and contain several conserved positively charged residues near their N-terminus and two aromatic residues near their C-terminus.
+115. The N-terminal positively charged region interacts with the acidic patch of H2A and H2B on the CENP-A nucleosome, a region that has been implicated in the interaction of canonical H3 nucleosomes with different target proteins [ 155 , 156 , 157 ].
+116. The aromatic residues, on the other hand, interact with the C-terminal tail of CENP-A, which is known to be necessary for CENP-C binding [ 69 , 70 , 76 , 151 , 154 , 158 ] ( Figure 3 C).
+117. Despite relatively modest evolutionary sequence conservation, a common trait of the CENP-A C-terminal tail is that its sequence is considerably more hydrophobic than that of H3 (Leu-Glu-Glu-Gly-Leu-Gly and Glu-Arg-Ala in human CENP-A versus H3, respectively, Figure 3 A).
+118. Thus, rather than a specific amino acid sequence, the higher hydrophobicity of the C-terminal tail of CENP-A may be key for specific recognition by CENP-C [ 79 ].
+119. Despite their being related in sequence, the central region and the CENP-C motif of CENP-C do not have the same potential for kinetochore recruitment.
+120. The central region is necessary and sufficient to promote CENP-A nucleosome binding in vitro and kinetochore targeting in vivo [ 79 , 151 , 159 , 160 , 161 , 162 , 163 , 164 , 165 , 166 ].
+121. The CENP-C motif, on the other hand, is insufficient for kinetochore targeting, but can be recruited to kinetochores as part of a larger C-terminal fragment capable of homo-dimerization with endogenous CENP-C through a C-terminal ‘Mif2-homology’ cupin-like domain [ 162 , 163 , 164 , 167 , 168 ].
+122. Furthermore, while not sufficient for centromere recruitment in the absence of endogenous CENP-C, the CENP-C motif and the dimerization domain contribute to the robustness of CENP-C recruitment to kinetochores [ 151 , 165 ].
+123. In vitro, CENP-C and CENP-N show relatively modest selectivity for CENP-A over H3, with differences in dissociation constant of between 5- and 10-fold [ 110 , 151 ].
+124. It is unlikely that these differences, in the absence of other factors, account for the exquisite selectivity of kinetochore targeting of these proteins to CENP-A nucleosomes, which are greatly outnumbered by H3 nucleosomes at centromeres and in the rest of the genome [ 169 ].
+125. Dimerization of CENP-C through its C-terminal cupin-like domain ( Figure 3 C) suggests a role for multi-valency as a source of additional selectivity for the interaction of CENP-C with centromeric CENP-A nucleosomes [ 79 ].
+126. A second source of selectivity may derive from the interaction, within the CCAN of CENP-C and CENP-N, which recognize distinct features of the CENP-A nucleosome [ 110 , 151 ].
+127. Post-translational modifications of histones have also been implicated as a potential factor in the selective recognition of CENP-A nucleosomes [ 170 , 171 ].
+128. In addition to CENP-C and CENP-N, the CENP-HIKM complex ( Figure 2 D) also contributes to CENP-A binding affinity, but this complex interacts equally well with CENP-A and H3 nucleosomes, and with linear DNA [ 110 ].
+129. Importantly, however, CENP-C, CENP-HIKM, and CENP-LN interact in a tight 7-subunit complex, the CENP-CHIKMLN complex [ 110 ], whose stability builds on multiple interactions of its subunits, including direct interactions of CENP-HIKM or CENP-LN with CENP-C [ 2 , 108 , 109 , 110 , 166 ].
+130. A comprehensive view of the structural organization of the CENP-CHIKMLN complex is currently missing.
+131. cerevisiae and of human CENP-M have been obtained and negative-stain single particle EM reconstructions have been generated for CENP-HIKM [ 108 , 111 ].
+132. CENP-M is structurally and evolutionary related to Ras family small GTPases.
+133. It has lost all signature motifs previously implicated in GTP binding and hydrolysis by small GTPases, and is therefore considered a pseudo-GTPase [ 111 ].
+134. Biochemical reconstitution demonstrated that CENP-M is required to stabilize CENP-I, predicted to have a α-solenoid fold of β-karyopherins [ 111 ].
+135. cerevisiae whereas CENP-H, -I, and -K all have orthologs in this organism ( Figure 2 A,D) [ 88 ].
+136. The CENP-TWSX Complex The CENP-TW and CENP-SX subcomplexes ( Figure 2 D) associate to form the tetrameric CENP-TWSX complex.
+137. All four subunits in this tetrameric complex possess histone fold domains.
+138. CENP-T contains additional N-terminal sequences, whose function in kinetochore assembly is discussed in Section 4 .
+139. While CENP-TW and CENP-SX form stable entities in isolation and can have distinct biological functions [ 172 , 173 , 174 ], the tetrameric CENP-TWSX assembly was proposed to form a nucleosome-like structure flanking the CENP-A nucleosome at centromeres [ 175 ].
+140. However, rigorous structural and functional evidence for this hypothesis is lacking.
+141. In vitro, the CENP-TWSX complex induces positive DNA supercoiling, contrarily to H3 and CENP-A nucleosomes (and to the isolated CENP-TW and CENP-SX complexes), which induce negative supercoiling [ 176 ].
+142. When incubated with in vitro reconstituted H3 or CENP-A di-nucleosomes and visualized by negative-stain EM, two tetramers of CENP-TWSX bound preferentially to the ~100 bp inter-nucleosome linker DNA rather than nucleosome-bound DNA, but the limited resolution did not allow discriminating whether the two CENP-TWSX tetramers formed a nucleosome-like structure on the linker DNA; in addition, nuclease cleavage did not identify the pattern normally observed with canonical nucleosomes [ 176 ].
+143. DNA binding by CENP-TWSX requires the histone fold domains of CENP-T and CENP-W [ 100 , 175 , 176 ].
+144. No evidence of DNA sequence selectivity for these domains has been reported.
+145. In contrast to CENP-A, the pool of CENP-TW turns over relatively rapidly at centromeres, and with a cell cycle-regulated pattern, with centromere incorporation in late S-phase and G2 [ 177 ].
+146. Incorporation of CENP-TW at the kinetochore has not been shown to require histone chaperones.
+147. Rather, in both humans and yeast, kinetochore recruitment of CENP-T Cnn1 appears to depend, in addition to DNA binding, on a direct interaction with other CCAN subunits, and in particular with the CENP-HIKM complex [ 78 , 111 , 113 , 178 ].
+148. CENP-T recruitment is also affected by the N-terminal tail of CENP-A, in both fission yeast and humans [ 70 , 179 ], although the biochemical basis for this effect is to date unclear.
+149. Furthermore, ablation of either CENP-TW or CENP-SX has a distinct effect on outer kinetochore stability [ 100 , 101 , 178 ].
+150. These observations detract from the hypothesis of a nucleosome-like structure flanking the CENP-A nucleosome, and rather suggest that CENP-TW binds DNA weakly and requires concomitant binding to other CCAN subunits at the inner kinetochore for its recruitment.
+151. The CENP-OPQRU Complex CENP-O, -P, -Q, -R, and -U ( Figure 2 D) associate into a complex [ 109 , 180 ].
+152. Recruitment of CENP-OPQRU to the kinetochore requires CENP-CHIKMLN [ 96 , 97 ].
+153. Loss of this complex does not affect localization of other inner kinetochore components and the functional importance of this complex at vertebrate kinetochores appears to vary in different systems [ 109 , 181 , 182 ].
+154. A role in chromosome congression, at least partly operating through microtubule-binding sites in the CENP-Q and CENP-U subunits, as well as through recruitment of the microtubule motor CENP-E to kinetochores, has been reported [ 182 , 183 , 184 ].
+155. Furthermore, CENP-U has been implicated in kinetochore recruitment of Polo-like kinase 1 (Plk1), an important regulator of kinetochore-microtubule attachments [ 185 , 186 ].
+156. Thus, this complex is relatively peripheral in the organization of the CCAN in vertebrates and may contribute to chromosome segregation via recruitment of motor and kinase activities.
+157. In budding yeast, where the CENP-O/P/Q/U/R–related complex is known as the COMA complex (for Ctf19, Okp1, Ame1 and Mcm21), two of the subunits, Ctf19 and Mcm21 (homologous to CENP-P and CENP-O, respectively), are non-essential for viability but are required for accurate segregation [ 187 ].
+158. These subunits harbor RWD domains related to those observed in the Spc24/Spc25 subunits of the Ndc80 complex and the Knl1 C-terminus [ 116 ].
+159. Deletion of Ctf19 or Mcm21 disrupts proper replication timing and cohesin complex accumulation in the pericentromeric region [ 188 , 189 , 190 ].
+160. Interestingly, the other two subunits, Ame1 and Okp1 (homologous to CENP-U and CENP-Q, respectively) are essential for viability and Ame1 has been shown to directly interact with the Mis12 complex of the KMN network via a motif whose selective mutation is lethal [ 191 ].
+161. These results suggest a potentially more significant role for the COMA complex in inner-outer kinetochore linkage in budding yeast than has been observed for the CENP-O/P/Q/U/R complex in vertebrates.
+162. CENP-Q is essential in mouse embryonic stem cells but not in mouse fibroblasts [ 181 ]; whether this difference in phenotype arises from a differential role in kinetochore assembly is not known.
+163. It will be important to elucidate the functions of this peripheral CCAN complex and determine the reasons for distinct effects of its loss in different systems and in different contexts within the same species.
+164. CENP-B CENP-B, the only specific DNA binding protein at mammalian centromeres, binds to the conserved 17-bp CENP-B-box, many copies of which are disseminated in centromeric α-satellite DNA repeats [ 192 ] ( Figure 2 E).
+165. CENP-B shares sequence homology with transposases encoded by the pogo family of DNA transposons [ 193 ] and appears to have arisen from them.
+166. A role of CENP-B in centromere stability has been questioned because of its limited conservation (CENP-B like proteins are thought to have arisen from transposases independently in fungi, insects and mammals), because CENP-B boxes are absent from neocentromeres, and because there are chromosomes (such as the human Y chromosome) that lack CENP-B boxes altogether.
+167. Furthermore, deletion of CENP-B in mice does not affect viability [ 194 , 195 , 196 ].
+168. Nonetheless, a role for CENP-B in centromere stability is suggested by its requirement for the de novo establishment of centromeres on human artificial chromosomes built using centromere-enriched satellite DNA [ 197 , 198 ], and from the fact that its deletion increases chromosome instability [ 199 , 200 ].
+169. Several recent and older observations support a role of CENP-B in the stabilization of centromere structure.
+170. For instance, CENP-B appears to contribute to the phasing of CENP-A nucleosomes on centromeric DNA and to the typical unwrapping of its nucleosomal termini [ 146 ], and it increases the stability of reconstituted CENP-A nucleosomes [ 201 ], likely through a direct interaction with the N-terminal region of CENP-A [ 199 ].
+171. Furthermore, CENP-B binds directly to CENP-C, supporting a second pathway of CENP-C recruitment in addition to that based on the interaction of CENP-C with the CENP-A C-terminal tail [ 159 , 199 ].
+172. These interactions of CENP-B may be largely redundant with other stabilizing interactions at centromeres, but their importance is exposed following perturbation of normal CENP-A function [ 199 ].
+173. Summary This section illustrates the important concept that inner kinetochores are built by evolutionary conserved interactions of CCAN subunits with the CENP-A nucleosome.
+174. In line with the theory that centromere identity is determined epigenetically in most organisms (the notable exception being budding yeasts, where a specific sequence is recognized by the CBF3 complex to direct CENP-A loading), none of these interactions, appears to require specific DNA sequences, except for those made by CENP-B, which is not conserved even throughout vertebrates and is not essential but may contribute to kinetochore stability when present.
+175. The evolutionary presence/absence and phenotypic effect of CCAN subunit inhibitions, with the possible exception of CENP-C, are also surprisingly variable, with kinetochores of well-studied models such as C.
+176. melanogaster lacking the entire repertoire except for CENP-C [ 62 , 88 , 89 , 133 ].
+177. These greatly simplified kinetochores appear to entirely rely on CENP-C being a linker between the CENP-A nucleosome and the outer kinetochore, as discussed in Section 5 .
+178. This variation raises intriguing questions about the functional roles of this large group of inner kinetochore proteins that will be important to address in future studies.
+179. The Outer Kinetochore The outer kinetochore is the (main) platform for end-on microtubule binding by the kinetochore and responsible for transducing the force generated by depolymerizing microtubules to move chromosomes.
+180. The core of the outer kinetochore is a 10-subunit protein assembly known as KMN (for Knl1 complex, Mis12 complex, Ndc80 complex, described in Figure 2 ) [ 115 , 202 , 203 , 204 , 205 , 206 , 207 , 208 , 209 , 210 , 211 , 212 ].
+181. The three sub-complexes (Knl1, Mis12, and Ndc80) exercise clearly distinct functions as summarized below.
+182. The Ndc80 Complex The 4-subunit Ndc80 complex is the primary microtubule receptor at the kinetochore [ 209 , 213 ].
+183. Its four subunits contain large segments of coiled-coil, flanked by globular domains ( Figure 4 A).
+184. The complex is dumbbell-shaped and has a long axis of approximately 55 to 60 nm ( Figure 4 A,B).
+185. Microtubule-binding, mediated by the N-terminal regions of the Ndc80 and Nuf2 subunits, and kinetochore-targeting, mediated by the C-terminal regions of the Spc24 and Spc25 subunits, occupy opposite ends of the complex [ 214 , 215 , 216 , 217 , 218 ].
+186. Crystal structures of isolated globular domains of Ndc80 complex subunits, and of engineered Ndc80 complexes lacking most of the coiled-coil (named Ndc80 Bonsai and Ndc80 Dwarf ), revealed that the microtubule-binding region of the Ndc80 complex consists of a pair of tightly packed calponin-homology (CH) domains in the Nuf2 and Ndc80 (also called Hec1) subunits [ 216 , 218 , 219 ].
+187. The latter are structural paralogs, whose overall domain organization, an N-terminal CH domain adjoined by a coiled-coil segment, is also found in three Intraflagellar Transport (IFT) complex B subunits, IFT81, IFT57, and CLUAP1 [ 220 ].
+188. Visualization by cryo-electron microscopy of Ndc80 Bonsai bound to microtubules demonstrated a direct interaction of the CH domain of the Ndc80 subunit with the microtubule lattice with a spacing of 4 nm along each protofilament, indicative of interactions of the CH domain with both tubulin monomers [ 209 , 221 , 222 ] ( Figure 4 C).
+189. The interaction engages a region of the Ndc80 CH domain, designated toe, which gathers several positively charged residues previously shown to mediate high-affinity microtubule binding, and which has been proposed to act as a conformational sensor for straight protofilaments [ 221 , 223 ].
+190. In addition to the CH domains, an ~80-residue, highly basic and structurally disordered N-terminal tail of the Ndc80 subunit has been functionally implicated in the Ndc80-microtubule interaction in vitro and in cells [ 213 , 216 , 218 , 224 , 225 , 226 ] ( Figure 4 A).
+191. The N-terminal tail may contain two distinct functional segments.
+192. One segment, running from residues 47–68 (of human Ndc80), has been implicated directly in microtubule binding through an interaction with E-hooks (the negatively charged C-terminal tails of α- and β-tubulin) of tubulin protomers in the adjacent protofilament [ 222 ].
+193. Another segment, preceding the E-hook binding region, has been implicated in inter-Ndc80 complex interactions along the same protofilament [ 221 , 222 ].
+194. Collectively, these interactions may be responsible for the ability of the Ndc80 complex to form clusters on the microtubule lattice [ 218 , 221 , 222 ], and suggest that binding of Ndc80 complexes to microtubules may be cooperative.
+195. As explained more thoroughly below, however, a microtubule-binding site in the kinetochore engages a relatively small number of Ndc80 complexes (probably 6 to 10) in an end-on configuration.
+196. Whether Ndc80 complexes can interact inter-molecularly in this setting, and whether their binding to microtubules is cooperative, remains controversial [ 227 , 228 , 229 ].
+197. We additionally note that deletions of the Ndc80 tail in S.
+198. elegans do not exhibit the severe phenotypic consequences expected for a major defect in kinetochore-microtubule interactions [ 230 , 231 , 232 ]; in contrast, mutations in conserved CH domain residues have severe consequences in all systems where they have been analyzed.
+199. Thus, the precise role of the N-terminal tail of Ndc80 in kinetochore-microtubule interactions remains an important question for future investigation.
+200. While the mechanism of the interaction of Ndc80 with microtubules and with itself requires further investigation, it is clear that the N-terminal tail of Ndc80 regulates microtubule binding.
+201. Aurora B kinase, a major regulator of kinetochore-microtubule attachment [ 14 ], phosphorylates up to nine sites in the human Ndc80 N-terminal tail [ 213 , 216 , 218 , 221 , 222 , 224 , 225 , 226 , 229 , 233 ].
+202. Phosphorylation neutralizes the intrinsic positive charge of the Ndc80 N-terminal domain, greatly decreasing the binding affinity of the Ndc80 complex for microtubules in vitro [ 209 , 216 , 218 , 225 , 226 ].
+203. elegans Ndc80 is also the target of regulation by a protein complex that recruits and activates the dynein motor at kinetochores [ 232 ]; see Section 5.3 below.
+204. The Mis12 and Knl1 Complexes The Mis12 complex is an interaction hub that promotes KMN assembly through its binding sites for both the Ndc80 complex and the Knl1 complex, and that connects the KMN with the inner kinetochore through interactions with CENP-C and CENP-T.
+205. Previous low-resolution negative stain EM analyses depicted the Mis12 complex (known as MIND complex in S.
+206. cerevisiae ) as a ~20 nm rod [ 234 , 235 , 236 , 237 ].
+207. When Mis12 and Ndc80 are combined and their structure is examined by negative stain or rotary shadowing EM, they appear as ~90-nm particles, indicating that they interact ‘in series’ [ 238 , 239 ] ( Figure 4 D).
+208. Recent crystal structures of the human and yeast complexes demonstrate that the four subunits of the Mis12 complex are structural paralogs with high helical content ( Figure 4 E).
+209. They pair in Dsn1:Nsl1 and Mis12:Pmf1 sub-complexes, that meet in a central stalk domain.
+210. The N- and C-termini of all four subunits cluster at opposite ends of the rod [ 240 , 241 ].
+211. Linear motifs near the C-termini of the Nsl1 and Dsn1 subunits of the Mis12 complex, invisible in the crystal structure, provide binding sites for the RWD domains in the C-terminal region of the Spc24 and Spc25 subunits of the Ndc80 complex [ 234 , 240 , 241 , 242 ].
+212. The stalk of the Mis12 complex, together with a ~20-residue C-terminal motif in Nsl1, also provides a binding site for Knl1, the largest outer kinetochore subunit (2316 residues in humans) ( Figure 5 ).
+213. With the exception of the last ~500 residues, Knl1 is largely intrinsically disordered, and contains an array of protein docking motifs, including a canonical binding site for the PP1 phosphatase very near the N-terminus, and multiple Met-Glu-Leu-Thr (MELT) repeats, identified to act, after phosphorylation by the Mps1 kinase on the conserved Thr residue, as docking sites for the SAC protein complex Bub1:Bub3 [ 15 , 17 ] ( Figure 5 ).
+214. The Knl1 C-terminal region, on the other hand, consists of a predicted coiled-coil followed by tandem RWD domains, and is therefore structurally related to Spc24, Spc25, CENP-O, and CENP-P, suggesting a common evolutionary origin of these proteins [ 116 , 235 ].
+215. The RWD domain mediates a direct interaction of Knl1 with the Mis12 complex, whereas Zwint binds to a more extended domain additionally comprising the coiled-coil region [ 234 , 235 , 241 ].
+216. With some variations, the description of the outer kinetochore in the previous paragraphs applies to yeast and human kinetochores alike.
+217. In addition, in the case of the outer kinetochore, exceptions have emerged in the course of evolution.
+218. melanogaster , for instance, no ortholog of Dsn1 or Zwint was identified, whereas two closely related and functionally redundant paralogs of Pmf1 Nnf1 (Nnf1a and Nnf1b) exist [ 243 , 244 , 245 , 246 ].
+219. Furthermore, the unconventional SNARE family member Snap29 was recently shown to localize to kinetochores and to be required for KMN assembly in this organism [ 247 ].
+220. In biochemical reconstitutions, the Drosophila Mis12 complex is highly stable in the absence of Dsn1 (unlike the human and yeast complexes) [ 245 , 246 ].
+221. Significant adaptation of the Nsl1 sequence at residues implicated in Dsn1 binding by the structures of the human and yeast Mis12 complex explain this result (not shown).
+222. elegans , where the KMN components are all present and were shown to self-associate in biochemical reconstitutions, there are some notable sequence variations, e.g., C.
+223. elegans Knl1 lacks the tandem RWD domains at the C-terminus and the RWD domains of Spc24 and Spc25 appear severely diminished.
+224. Knl1 family proteins also exhibit widespread and recurrent evolution of repeats in their N-terminal region [ 248 ].
+225. The reasons for these variations are currently unclear.
+226. Nonetheless, relative to the CCAN, KMN is broadly conserved, likely reflecting its essential involvement in microtubule attachment and scaffolding of the SAC.
+227. Complexity of the Kinetochore Microtubule Interfaces Understanding the role of Ndc80 complex in the generation of dynamic load-bearing attachments during chromosome congression and segregation is a primary goal of current research (see review by Asbury and colleagues, reference [ 30 ]).
+228. Classic in vitro studies demonstrated that kinetochores can hold on to a depolymerizing microtubule end [ 249 ] and, more significantly, a depolymerizing microtubule generates significant force that is capable of moving chromosomes bound via their kinetochores [ 250 , 251 ].
+229. These studies inspired efforts to analyze if the Ndc80 complex, the widely conserved outer kinetochore-localized microtubule-binding complex, acts as a coupler that is able to harness the force generated by a depolymerizing microtubule end.
+230. When immobilized on beads at sufficiently high concentrations, the Ndc80 complex is sufficient to create load-bearing attachments to depolymerizing microtubules [ 29 , 227 , 252 ].
+231. Individual, soluble Ndc80 complexes, on the other hand, are unable to track depolymerizing microtubule ends [ 253 ].
+232. These experiments suggest that clustering on beads enables the establishment of multiple microtubule attachments, and that the latter are required for microtubule plus-end tracking during depolymerization.
+233. Clustering of multiple Ndc80 complexes at kinetochores is likely to achieve a similar effect.
+234. It is important to note, however, that Ndc80 is not the sole player in linking kinetochores to microtubules.
+235. Additional microtubule-binding proteins and motors identified there include the SKA and Dam1 complexes, Kif18a, MCAK, SKAP:Astrin, XMAP215/CH-TOG, CENP-E, CENP-F, and Dynein [ 9 , 254 ].
+236. The functions of these proteins at kinetochores are discussed in the essays from Maiato, Lampson and Grishchuk, and Asbury and colleagues ([ 14 , 30 , 255 ]), and here we limit the discussion to a brief account of the SKA and the Dam1 complexes, two sequence and structurally unrelated microtubule binders with complementary phylogenetic distributions that have emerged as playing a fundamental role in microtubule coupling at kinetochores [ 256 , 257 , 258 , 259 ].
+237. The human SKA complex and the budding yeast Dam1 complex can track dynamic microtubules, and interact with their cognate Ndc80 complex specifically when bound to microtubules [ 253 , 260 , 261 , 262 , 263 , 264 , 265 ].
+238. The Aurora B kinase phosphorylates the SKA and Dam1 complexes to reduce their binding affinity for kinetochores [ 264 , 265 , 266 , 267 ], in line with a regulatory scheme that identifies the Aurora B kinase as a negative regulator of the strength of the attachment of kinetochores to microtubules, and as a crucial actor in the correction of improper kinetochore-microtubule attachments (see reviews by Lampson and Grishchuk and by Asbury and colleagues [ 14 , 30 ]).
+239. In a recent twist, the SKA complex was also shown to stimulate Aurora B activity [ 268 ].
+240. Structural and biochemical work on the SKA complex has started to elucidate its organization and mechanism of action [ 253 , 269 , 270 , 271 ].
+241. The SKA complex is a trimer of the Ska1, Ska2, and Ska3 subunits.
+242. It is ‘W’ shaped, and consists of dimers of triple helical bundles of the three subunits [ 269 ].
+243. The C-terminal domain of the Ska1 subunit contains a winged-helix motif that interacts with surface-exposed regions of tubulin that are insensitive to microtubule curvature, while the unstructured C-terminal region of Ska3 facilitates the interaction of Ska1 with microtubules [ 271 ].
+244. The Dam1 complex is a heterodecamer [ 272 , 273 ], and individual heterodecamers assemble into rings that encircle the microtubule surface [ 274 , 275 , 276 , 277 ].
+245. Both the SKA and Dam1 complexes are dependent on the Ndc80 complex for their kinetochore localization in cells and enhance the microtubule coupling ability of the Ndc80 complex in vitro.
+246. These findings suggest that the concerted action of Ndc80 and SKA/Dam1 complexes underlies the load-bearing attachments made at kinetochores but the detailed mechanistic basis for their concerted action remains to be elucidated.
+247. Linkages between the Inner and the Outer Kinetochore 5.1.
+248. Two Mechanisms Link Inner and Outer Kinetochores The outer kinetochore is linked to the inner kinetochore via two different mechanisms ( Figure 6 ).
+249. In the first mechanism, CENP-C directly binds to the Mis12 complex [ 165 , 238 , 240 , 241 , 245 , 278 , 279 ], which in turn binds to the Ndc80 complex and Knl1.
+250. In the second mechanism, the RWD domains in the Spc24 and Spc25 subunits of the Ndc80 complex directly interact with the intrinsically disordered N-terminal extension of CENP-T [ 75 , 113 , 239 , 242 , 279 , 280 , 281 , 282 ].
+251. We summarize below the detailed understanding of these two mechanisms in yeast and vertebrates and their relative importance in outer kinetochore assembly in different systems.
+252. CENP-C (and its yeast homolog Mif2) binds directly to the Mis12 complex through an ~45-residue N-terminal motif, an interaction captured in the recent co-crystal structures of the yeast and human Mis12 MIND complexes discussed in the previous section [ 240 , 241 ] ( Figure 4 E).
+253. cerevisiae , the 4-subunit COMA complex (Ctf19:Okp1:Mcm21:Ame1), which is part of the yeast CCAN Ctf19 complex and whose subunits are related to those in the CENP-OPQRU complex, helps reinforce the interaction of CENP-C Mif2 with Mis12 MIND [ 191 ].
+254. In both yeast and humans, Aurora B kinase regulates the Mis12 MIND :CENP-C Mif2 interaction by phosphorylation of two serine residues (Ser100 and Ser109 in humans) that reside in closely spaced, positively charged motifs in a disordered region of Dsn1 [ 280 , 283 , 284 , 285 , 286 , 287 ].
+255. Aurora B phosphorylation of Dsn1 increases the binding affinity of CENP-C for the Mis12 complex by approximately two orders of magnitude, through relief of a competitive inhibitory mechanism in which the unphosphorylated Dsn1 region binds and masks in an intra-Mis12-complex manner the CENP-C binding region [ 240 , 241 ].
+256. The significance of this regulation, which likely requires the presence of Aurora B kinase activity at centromeres, may be to stabilize the CENP-C:Mis12 complex interaction exclusively in the proximity of kinetochores.
+257. The RWD domains in the Spc24 and Spc25 subunits of the Ndc80 complex interact directly with two related, short sequence motifs in the first 100 residues of the intrinsically disordered N-terminal extension of CENP-T (consisting of approximately 450 residues in humans) [ 75 , 113 , 239 , 242 , 279 , 280 , 281 , 282 ].
+258. In humans, this interaction requires CDK phosphorylation of the CENP-T motifs, but the equivalent interaction of Spc24:Spc25 with CENP-T Cnn1 in S.
+259. cerevisiae may not require phosphorylation [ 242 , 279 , 281 ].
+260. At least in vitro, the two Ndc80 complex-binding motifs of CENP-T can be occupied concomitantly, suggesting that this mechanism can recruit up to two Ndc80 complexes per CENP-T molecule [ 113 , 239 ].
+261. The motifs on CENP-T are closely related to the Spc24:Spc25-binding motif in Dsn1 (discussed in the previous section) [ 242 ].
+262. Not surprisingly, therefore, recent crystal structures demonstrated that the Dsn1 and CENP-T motifs bind Spc24:Spc25 through a largely similar mechanism [ 240 ].
+263. In an interesting recent twist, it was realized that CENP-T also contributes to kinetochore recruitment of the Mis12 complex [ 239 , 280 , 288 ].
+264. This is promoted by a direct interaction of the Mis12 complex with a distinct, non-canonical CDK phosphorylation site on human CENP-T, Ser201 [ 239 ].
+265. Thus, at human kinetochores, a single N-terminal tail of CENP-T can, after appropriate phosphorylation, promote the localization of up to three Ndc80 complexes, two through a direct interaction, and one indirectly through the Mis12 complex ( Figure 6 ).
+266. These biochemical data are consistent with analysis in human cells, where CENP-T depletion reduces Ndc80 complex localization at kinetochores to a third of that in controls, without affecting CENP-C localization (See Section 5.2 below).
+267. The presence of two mechanisms for linking the outer and inner kinetochore raises the question why these two linkages are needed and whether they are widely employed.
+268. In all systems tested, CENP-C inhibition leads to severe defects and lethality (with the exception of S.
+269. pombe , where a suppressor mutation can improve growth of a CENP-C null mutant that is extremely sick and missegregates chromosomes at high frequency [ 166 ].
+270. Depletion or deletion of CENP-T results in extensive outer kinetochore assembly and chromosome alignment defects in chicken and human cells [ 100 , 176 , 279 , 280 , 287 , 288 ].
+271. In addition, chicken CENP-T can generate ectopic microtubule attachment sites that support chromosome segregation in the absence of CENP-C [ 75 ], and a chimeric construct in which the N-terminal region of CENP-T replaced the entire N-terminal domain of CENP-C appeared to support chromosome segregation [ 288 ].
+272. Surprisingly, however, a deletion mutant of the CENP-T ortholog Cnn1 in S.
+273. cerevisiae is viable and the absence of CENP-T does not significantly reduce the amount of Ndc80 recruited to kinetochores in this system [ 242 , 282 , 289 ].
+274. elegans , which lack all CCAN subunits with the exception of CENP-C (see Section 3 ), the interaction of CENP-C with the Mis12 complex is likely the only linkage between the inner and outer kinetochore.
+275. Consistent with this notion, a tight CENP-C interaction with the Mis12 complex has been observed in biochemical reconstitutions of the D.
+276. Thus, from the analysis in different models to date, it appears that the CENP-C–outer kinetochore linkage is more commonly employed, although in the vertebrate species analyzed to date the CENP-T linkage makes the more dominant contribution to Ndc80 complex recruitment.
+277. pombe CENP-T is needed to address whether its essential function relates to outer kinetochore assembly.
+278. More broadly, asking precisely why two types of linkages have evolved to link the inner and outer kinetochore and asking whether there is a functional specialization of these linkages are important questions for future studies.
+279. In summary, the plan of kinetochore assembly from the chromatin layer to the outer kinetochore has been now delineated in significant detail.
+280. Crucial features of this assembly plan include: (1) Recruitment of all kinetochore proteins ultimately depends on specific interactions with CENP-A.
+281. CENP-C, CENP-N, and CENP-T, which have been implicated as the proteins at the base of the kinetochore, require CENP-A for their localization; (2) Both CENP-C and CENP-N bind directly to the CENP-A nucleosome; (3) CENP-T does not bind directly to the CENP-A nucleosome, but appears to recognize a combination of the CENP-HIKM complex (which interacts directly with CENP-C and CENP-NL) and naked DNA, possibly in a linker region neighboring the CENP-A nucleosome; (4) CENP-C creates a direct linkage between CENP-A (and its associated CCAN subunits) and the KMN network, binding concomitantly to both, and acting in analogy to a ‘blueprint’ to order kinetochore assembly; (5) CENP-T plays an analogous bridging function, and its N-terminal region can even replace the N-terminal region of CENP-C involved in Mis12 binding in an engineered context.
+282. The latter observation suggests that CENP-C and CENP-T might be distantly related in evolution.
+283. These principles, which summarize a vast body of literature, were recently implemented in the biochemical reconstitution of a 21-subunit kinetochore particle containing the CENP-A nucleosome, the CENP-CHIKMLN complex, and the KMN network [ 110 ].
+284. The reconstituted complex was shown to be sufficient to associate the CENP-A nucleosome with microtubules in vitro, demonstrating that its components can create a linkage between DNA associated with CENP-A and microtubules.
+285. Lacking from the reconstitution were the CENP-TW (and CENP-SX) complex and the CENP-OPQRU complex.
+286. The latter binds directly and with high affinity to the CENP-CHIKMLN complex, whereas incorporation of the former might require, as suggested above, a more complex chromatin template than a single CENP-A nucleosome.
+287. A reconstitution approach also has the potential to fully define the CEN DNA-based kinetochore in S.
+288. cerevisiae that is built on a single well-positioned CENP-A nucleosome and binds to a single microtubule.
+289. Work on isolated kinetochore particles purified from S.
+290. cerevisiae has begun to illustrate the overall structural organization of this unit kinetochore and its microtubule binding modes [ 290 , 291 ] ( Figure 7 ).
+291. When imaged by negative stain EM, the kinetochore particles had a central core of ~37 nm diameter, and were radially surrounded by 5 to 7 globular domains with ~21 nm diameter.
+292. When bound to microtubules, the particles appeared to contain a 50-nm ring structure surrounding the microtubule (likely the Dam1 complex), linked through a fibrous network (likely the Ndc80 complex) to the globular region.
+293. Two sites of microtubule attachment were visible, one coinciding with the ring structure and one at the junction of the fibrous structure with the globular region [ 291 ].
+294. Continued analysis of yeast kinetochore particles and of human kinetochore reconstitutions of the type described recently should yield detailed insight into the structure and microtubule interaction properties of a unit kinetochore module in the foreseeable future.
+295. Stoichiometry of Kinetochore Subunits Estimates of the stoichiometry of human kinetochore composition were recently obtained through distinct experimental efforts, including biochemical reconstitution combined with analytical ultracentrifugation, and measurements of fluorescence intensity ratios in cells [ 110 , 288 ].
+296. Biochemical reconstitution suggests that there are two CCAN complexes per CENP-A nucleosome [ 110 ].
+297. As explained above, both CENP-C and CENP-T interact directly with the Mis12 complex, but their binding is mutually exclusive, implying that each of the two CCAN subunits has the potential to recruit the Mis12 complex independently [ 239 ].
+298. Thus, if two copies of CENP-C and CENP-T associate with a CENP-A nucleosome, and each of them recruits Mis12, four Mis12 complexes will associated with the CENP-A nucleosome.
+299. Because each Mis12 complex also carries tightly bound Ndc80 and Knl1 complexes, as predicted by biochemical reconstitution experiments, at least four of each should be present.
+300. Furthermore, each CENP-T can also directly recruit up to two additional Ndc80 complexes, depending on the degree of saturation of phosphorylation and binding [ 113 , 239 ].
+301. These numbers, summarized in Figure 8 , are in excellent agreement with those obtained by quantification of fluorescence intensity at kinetochores [ 288 ].
+302. cerevisiae , early fluorescence measurements suggested ~8 KMN per centromeric CENP-A Cse4 nucleosome (or, more precisely, 8-fold higher fluorescence intensity for KMN subunits relative to CENP-A Cse4 in the cluster of 16 centromeres).
+303. As deletion of the CENP-T ortholog Cnn1 does not reduce kinetochore-localized Ndc80, which is in contrast to what is observed in human cells, how this stoichiometry is achieved remains at present unclear.
+304. Temporal Framework of Kinetochore Assembly and Disassembly The majority of CCAN subunits display continued centromere localization (defined as co-localization with CENP-A foci) during the cell cycle and, in most cases, negligible turnover rates [ 292 , 293 , 294 , 295 ].
+305. Nonetheless, studies on the reciprocal dependencies of CCAN subunits during the cell cycle indicate clear differences between interphase and mitosis.
+306. For instance, CENP-C localization to centromeres appears to depend on CENP-HIKM subunits during interphase but not in mitosis (for instance see references [ 80 , 110 , 111 , 296 ]).
+307. New kinetochore incorporation of CENP-TW, CENP-N, and CENP-U may occur during DNA replication [ 177 , 297 , 298 , 299 ].
+308. The kinetochore levels of CENP-OPQRU subunits, on the other hand, appear to decrease as cells enter mitosis [ 294 , 300 ].
+309. The molecular basis for cell cycle-dependent regulation of CCAN subunit loading and stability is largely unknown.
+310. Phosphorylation likely plays a role in these processes [ 301 ].
+311. Mitotic maturation of kinetochores focuses mainly on the creation of the outer kinetochore.
+312. In vertebrate cells, the KMN subunits are not localized with CENP-A foci in G1, but begin to be recruited in S-phase and G2, with the Ndc80 complex being the last to be recruited, due to its exclusion from the nuclear compartment and to its dependence on CDK activity for kinetochore localization [ 239 , 242 , 279 , 281 , 292 , 302 ].
+313. melanogaster , KMN assembly may only occur later, in prophase, but follows a similar assembly order, with the Mis12 complex and Knl1 Spc105 assembly leading to Ndc80 complex recruitment after nuclear envelope breakdown [ 303 ].
+314. As already clarified above, stabilization of the interaction of Mis12 with CENP-C might be an initiating trigger in KMN assembly on kinetochores.
+315. The components of the KMN network, on the other hand, disassemble from kinetochores at anaphase [ 292 ].
+316. Probably the most dramatic physical transformation of regional kinetochores in metazoans is the formation of crescent-like shapes on their surface [ 7 , 8 , 24 , 25 , 26 ].
+317. This phenomenon precedes end-on microtubule binding by the Ndc80 complex, and is believed to increase the likelihood of microtubule capture as well as to promote SAC signaling [ 8 , 27 ].
+318. Proteins involved in this expansion had been previously localized to the kinetochore corona and include the microtubule motor CENP-E [ 26 ], the large (~400 kD) microtubule-binding protein CENP-F [ 8 , 304 ], and the dynein/dynactin motor complex along with its kinetochore targeting adaptors, the Rod-Zwilch-ZW10 (RZZ) complex [ 305 ].
+319. RZZ’s largest subunit, Rod, is structurally related to clathrin [ 306 ], pointing to its oligomerization as a possible driver of corona expansion.
+320. As clarified in more detail in the chapter by Maiato and colleagues [ 255 ], the RZZ complex is required for kinetochore recruitment of the minus-end directed motor cytoplasmic Dynein.
+321. This function of RZZ requires an additional protein named Spindly, which additionally acts as an adaptor capable of stimulating Dynein motility [ 232 , 307 , 308 , 309 , 310 , 311 , 312 , 313 ].
+322. Kinetochore localization of Spindly requires the RZZ complex and farnesylation on a Cys residue near the C-terminus of Spindly [ 314 , 315 ].
+323. Interestingly, the motor protein CENP-E and the microtubule-binding component CENP-F that also localize to the corona region of the kinetochore are both farnesylated [ 316 , 317 ].
+324. Upon conversion of kinetochore attachments from lateral to end-on, i.e., when Ndc80 gains the upper hand in the attachment mechanism, the shape of kinetochores converts from an extended crescent to a smaller, plate-like appearance [ 8 , 27 ].
+325. This shape change is associated with the motor-dependent release of the Dynein:Dynactin:Spindly:RZZ complex from kinetochores towards spindle poles [ 318 , 319 , 320 , 321 , 322 , 323 , 324 , 325 ].
+326. The central spindle assembly checkpoint component, the Mad1:Mad2 complex, is also removed from kinetochores through this mechanism, effectively terminating SAC signaling by the kinetochore [ 325 , 326 , 327 , 328 , 329 , 330 , 331 ].
+327. This brief section highlights that kinetochore assembly is regulated in response to cell cycle cues and kinetochore composition changes in response to microtubule attachment.
+328. Defining precisely how regulation operates in these two contexts is an important challenge for the future.
+329. Organization of the Chromatin Foundation of the Kinetochore in Regional Centromeres The above sections have focused on discrete, high-affinity stoichiometric physical interactions of kinetochore subunits that build the kinetochore on its chromatin foundation.
+330. This type of approach is helping define the assembly unit of the human kinetochore, which we propose has a CENP-A and H3.3 dinucleosome as its foundation ( Figure 8 ).
+331. The remarkable progress made on understanding high-affinity stoichiometric interactions masks a relative paucity of information on how the regional or holocentric centromeres of most metazoan species, where a small number of CENP-A nucleosomes are interspersed with a large excess of H3 nucleosomes, are organized to form a multi-microtubule binding kinetochore.
+332. While it is generally assumed that individual CENP-A nucleosomes will recruit machinery resembling the unit kinetochore module described above [ 332 , 333 ], how these modules are clustered and organized to build a ‘surface’ with a high density of kinetochore components on a CENP-A nucleosomal platform is not known.
+333. pombe , ~10–15 CENP-A Cnp1 nucleosomes in the 10 kb centromeric central core region drive the assembly of kinetochores capable of binding three microtubules [ 334 , 335 ].
+334. At human centromeres, which bind ~20 microtubules, current estimates indicate that ~100 CENP-A nucleosomes are present but are dispersed in a large centromeric DNA region in which CENP-A is largely substoichiometric relative to H3 (roughly 1 to 25) [ 169 ].
+335. Within such large repetitive centromere regions, CENP-A may be enriched in arrays forming discrete sub-domains [ 336 , 337 , 338 ].
+336. How centromeric chromatin folds to expose the CENP-A domains for kinetochore assembly is currently unclear, and several models have been discussed [ 6 ].
+337. cerevisiae have suggested that the high density of cohesin flanking centromeres may aid extrusion of loops on the termini of which CENP-A Cse4 nucleosomes are present.
+338. This line of thinking, stimulated by models of chromatin polymer properties, suggests that the 16 kinetochores of budding yeast may be organized in a manner that resembles multi-microtubule binding kinetochores of metazoans [ 339 , 340 , 341 ] ( Figure 7 ).
+339. In the holocentric nematode Caenorhabditis elegans , CENP-A occupies non-repetitive regions of 10–12 kb dispersed across about half of the genome and is excluded from loci that are transcribed in the germline and early embryo [ 342 ]; for a different view that suggests the presence of focused spots of functional CENP-A in C.
+340. elegans , in addition to the pattern summarize above, see [ 343 ]).
+341. Notably, in this holocentric species, CENP-A removal, but not CENP-C removal, causes chromosome structure/condensation defects [ 344 ], suggesting that CENP-A chromatin, independently of its role in kinetochore assembly, has a propensity to coordinate structural organization of chromatin, potentially via its intrinsic properties or via effectors other than those required to build a kinetochore.
+342. As discussed in Section 5 , the assembly unit of a kinetochore likely contains multiple Ndc80 complexes.
+343. Modulation by Aurora B phosphorylation of the binding affinity of each of these complexes for microtubules (see Section 4 ) likely gives rise to a considerable dynamic range of microtubule binding affinities.
+344. While kinetochores built on point centromeres bind a single microtubule, those built on regional centromeres bind multiple microtubules, but it is currently unclear whether a kinetochore module within regional kinetochores is associated with a single or multiple microtubules.
+345. In modeling studies, a random distribution of Ndc80 complexes on the kinetochore surface proves more versatile in comparison to the clustering into discrete regions binding a single microtubule [ 229 , 233 ].
+346. Whether the scattering model is compatible with the kinetochore construction principles we have illustrated, however, remains to be clarified.
+347. This section illustrates a major gap in our understanding of kinetochore structure in a majority of species—how the dispersed and rare CENP-A nucleosomes at repetitive centromeres are collected and organized to form a base for kinetochore assembly.
+348. The properties of this complex chromatin domain are also relatively poorly understood.
+349. This gap in turn leaves open the important question how microtubule-binding sites are organized to efficiently capture and couple dynamic microtubules and how multiple microtubule-binding sites are coordinated.
+350. Recent work is beginning to reveal the importance of transcriptional activity at centromeres that may contribute to centromere structural organization.
+351. Repeats at centromeres are transcribed and active RNA polymerase II is detected at centromeres [ 345 , 346 , 347 , 348 ].
+352. In addition, complexes implicated in transcription, most notably the FACT complex that remodels chromatin during transcription, has been co-purified with CENP-A chromatin in multiple independent studies, has been implicated in CENP-A loading, and was recently reported to interact with CENP-T [ 97 , 99 , 112 , 349 ].
+353. Numerous concepts are currently being explored on the role of transcriptional activity, including creation of paused transcription sites, generation of centromeric RNAs that somehow act in centromere assembly, and generation of a chromatin state that is conducive to CENP-A loading [ 350 , 351 , 352 ].
+354. The Propagation of Centromeric Chromatin A fundamental requirement for the epigenetic specification of centromeres is that the pool of CENP-A be maintained through cell division.
+355. In the absence of specific recognition of the underlying DNA sequence, this process is likely to be directed by the existing pool of CENP-A [ 72 ].
+356. In vertebrates, incorporation of new CENP-A at centromeres occurs after mitotic exit, from mitotic telophase till early G1 phase [ 135 , 153 , 177 , 299 , 353 ].
+357. The CENP-A pool is then distributed, without new incorporation, to the sister chromatids during DNA replication, with the resulting gaps being probably filled with histone H3.3 [ 354 ].
+358. Thus, sister chromatids enter mitosis with half as much CENP-A as that present on the parental chromosome before replication.
+359. In the absence of sequence-specific interactions with DNA, a crucial unresolved question is if CENP-A positional information is retained during DNA replication, when the nucleosome structure of the centromere is likely to become temporarily perturbed, and if so, how.
+360. Once incorporated into chromatin, CENP-A is not further evicted, showing negligible dissociation kinetics [ 141 , 152 , 153 , 295 , 355 ].
+361. Several factors involved in the deposition of new CENP-A have emerged [ 4 , 6 ] ( Figure 9 ).
+362. The Mis18 complex, first identified based on a mutant in S.
+363. pombe , includes Mis18 (orthologous to human paralogs Mis18α and Mis18β) and Mis16 (orthologous to human proteins RbAp46/48, and acting as histone chaperones in several histone modification complexes) [ 339 , 356 , 357 , 358 , 359 ].
+364. The Mis18 complex further interacts with M18BP1 (Mis18 binding protein 1, also known as Knl2) [ 356 , 357 , 358 , 362 , 363 ].
+365. pombe , but two recently identified proteins, Mis19/Eic1 and Mis20/Eic2 may act as functional orthologs of M18BP1 in this organism [ 364 , 365 ].
+366. The Mis18 complex, in conjunction with M18BP1, mediates a cell-cycle-regulated interaction with kinetochores that ultimately promotes the localization of a CENP-A selective histone chaperone known in vertebrates as HJURP (Holliday Junction-Recognizing Protein) [ 366 , 367 , 368 ].
+367. Functional orthologs with limited sequence similarity to HJURP exist in S.
+368. melanogaster (named Scm3 and Cal1) [ 369 , 370 , 371 , 372 , 373 , 374 , 375 , 376 , 377 , 378 , 379 ].
+369. HJURP, which may form functional dimers [ 380 ], contains an N-terminal Scm3-homology domain that binds pre-nucleosomal CENP-A [ 73 , 75 , 158 , 381 , 382 , 383 , 384 ].
+370. Its central region, on the other hand, mediates binding to M18BP1 and is required for kinetochore recruitment [ 73 , 385 , 386 ].
+371. The precise mechanism of kinetochore recruitment of the Mis18 complex and HJURP remains unclear, but interactions with CCAN subunits, including CENP-I Mis6 and CENP-C, have been identified [ 75 , 158 , 374 , 378 , 385 , 387 , 388 , 389 , 390 , 391 ].
+372. cerevisiae , on the other hand, Scm3 is recruited through an interaction with the CBF3 complex [ 371 ].
+373. CENP-A deposition is tightly coordinated with cell cycle progression in a manner distinct from canonical histone H3, which is deposited concomitantly with DNA replication in S-phase.
+374. In vertebrates, incorporation of new CENP-A is limited to telophase and early G1, when CDK activity is suppressed [ 392 , 393 , 394 , 395 ].
+375. The increase in CDK activity that precedes the initiation of DNA replication may be sufficient for inhibition of CENP-A deposition, implicating pre-mitotic Cdk2 kinase activity in complex with Cyclin E and Cyclin A as potential negative regulators of this process.
+376. A major target of this regulation is M18BP1, which CDKs phosphorylate at multiple sites, preventing its interaction with Mis18 subunits and its kinetochore recruitment [ 392 , 395 , 396 ].
+377. Inhibition of CENP-A deposition through phosphorylation of HJURP and CENP-A has also been described [ 393 , 394 , 396 , 397 ].
+378. The activity of another kinase, Polo-like Kinase 1 (Plk1), on the other hand, is required for the incorporation of new CENP-A [ 395 ].
+379. Suppression of CDK activity in the G2 phase of the cell cycle results in ectopic and Plk1-dependent incorporation of CENP-A, suggesting that Plk1 is required for CENP-A deposition but does not contribute to cell cycle phase coordination.
+380. Like CDKs, Plk1 also targets the Mis18:M18BP1 complex, but the precise interactions controlled by this kinase remain to be discovered.
+381. The molecular mechanism of new CENP-A deposition remains unclear [ 5 ].
+382. Factors implicated in CENP-A deposition, or in its stable maintenance at centromeres, include the chromatin remodeling FACT complex, the histone chaperone NPM1/nucleophosmin, the GTPase-activating protein MgcRacGAP, And-1, and Condensin II [ 99 , 112 , 349 , 368 , 398 , 399 , 400 , 401 , 402 , 403 , 404 , 405 ].
+383. The RSF and MgcRacGAP, the latter identified as a binding partner of [ 363 ] P1/Knl2, have been implicated specifically in the maintenance of newly incorporated CENP-A [ 400 ].
+384. Several DNA and histone post-translational modifications have been implicated in CENP-A loading, including DNA methylation by DNMT3B, possibly through interactions with the C-terminal region of CENP-C and with Mis18α [ 406 , 407 ], acetylation [ 402 , 408 , 409 ], and histone H3K4 dimethylation [ 410 , 411 ].
+385. As clarified above, during DNA replication the chromosome levels of CENP-A are reduced by 50%.
+386. It has been proposed that the CENP-A ‘vacancies’ generated at this stage are filled by placeholder histone H3.3 [ 354 ].
+387. New CENP-A deposition in telophase and early G1 may therefore require the eviction of the H3.3 previously used to fill the CENP-A vacancy, and its replacement with CENP-A.
+388. Existing kinetochores provide a recruitment platform for the CENP-A deposition machinery, limiting its function to existing centromeres.
+389. The amount of CENP-A on each chromosome appears to be constant through generations, implying that each CENP-A may only trigger a single cycle of CENP-A incorporation [ 412 , 413 ].
+390. Like other histone replacement reactions [ 414 ], rapid replacement of H3 with CENP-A is likely to require a source of energy.
+391. The ATPase carrying out the replacement has not yet been identified with certainty.
+392. Two chromatin-remodeling enzymes, Chd1 and RSF, have been implicated in CENP-A deposition in human cells [ 99 , 112 , 401 ], while Chd1 appears to be dispensable for CENP-A deposition in D.
+393. If the CENP-A deposition reaction implies the substitution of H3.3 with CENP-A, a crucial question is how the CENP-A deposition machinery targets a specific H3.3 nucleosome neighboring CENP-A.
+394. Likely, there are specific molecular features that designate it as the nucleosome to be replaced.
+395. We suggest that the C-terminal region of CENP-C is responsible for this labeling function ( Figure 9 ).
+396. As explained in Section 3 , the N-terminal region of CENP-C, comprising a succession of binding sites for Mis12, the CENP-CHIKMLN complex, and CENP-A, is required for kinetochore assembly [ 110 , 165 ].
+397. However, CENP-C contains a second nucleosome-binding motif, the CENP-C motif, and we surmise that it mediates the association with a second nucleosome.
+398. Our speculative working model is that the structure recognized by the CENP-A deposition machinery is a CENP-A:H3 dinucleosome in which CENP-C acts as a bridge between the two nucleosomes.
+399. After eviction of H3 and deposition of CENP-A, the deposition reaction is complete and the deposition machinery dissociates.
+400. This model predicts that the core kinetochore module in regional kinetochores is a dinucleosome structure.
+401. One of the nucleosomes has permanent identity as CENP-A, being bound to the N-terminal region of CENP-C where all CCAN subunits stably assemble.
+402. The second one, bound to the C-terminal region of CENP-C (implicated in recruitment of the CENP-A deposition machinery, as observed above), toggles between two identities (H3 and CENP-A) during the cell cycle ( Figure 9 ).
+403. While this hypothesis requires considerable further scrutiny, it is consistent with studies showing that human CENP-A nucleosomes are enriched on units of ~340 bps consisting of two α-satellite repeats separated by a CENP-B box, and on which CENP-B, CENP-C, and CENP-T also appear to co-exist with two CENP-A molecules in a single complex [ 77 , 78 , 416 ].
+404. Dimeric repeat units are observed in other mammals [ 417 ].
+405. cerevisiae , where a specific DNA motif defines the centromere, only the organization of the “permanent” CENP-A nucleosome is preserved, while CBF3 functionally replaces the second nucleosome by providing direct DNA recognition and by recruiting the Scm3 chaperone.
+406. In this organism, deposition of new Cse4 occurs concomitantly with DNA replication [ 355 , 418 ].
+407. Unconventional Kinetochores Our discussion above has focused on kinetochore assembly that occurs on CENP-A nucleosomal chromatin.
+408. The picture we present, in which CENP-A nucleosomal chromatin recruits CCAN components that recruit KMN complexes that in turn recruit other microtubule-interacting proteins and SAC machinery, is true in budding and fission yeast, D.
+409. However, notable exceptions to this picture have been found and have the potential to reveal core principles on how kinetochores are built to couple to microtubules and ensure chromosome segregation.
+410. The most striking exception found to date is in kinetoplastids, where proteins that are homologous to the majority of the kinetochore proteins we discussed here (CENP-A, CCAN, KMN) have not been found.
+411. Based on tagging and proteomic analysis, 20 kinetochore proteins have been identified in the kinetoplastid Trypanosoma brucei [ 419 ] and their detailed characterization should reveal how this divergent kinetochore is built and operates.
+412. Based on weak homology to the Ndc80 and Nuf2 coiled-coils, a very recent study identified a new kinetochore-localized protein in T.
+413. brucei that is important for chromosome segregation [ 420 ].
+414. Although this protein lacks the calponin homology (CH) domains of Ndc80 and Nuf2 that mediate microtubule binding, the sequence homology in the coiled coil suggests divergence from an ancestral Ndc80/Nuf2-like protein.
+415. Kinetoplastids are classified as belonging to a diverse group of eukaryotes (known as the Excavata) that are distinct from the group that contains the commonly studied model organisms (known as the Opisthokonta).
+416. Giardia intestinalis , a diplomonad that is also classified as belonging to the Excavata group, does have a CENP-A-like histone and KMN proteins.
+417. Thus, kinetoplastids exhibit extreme divergence of ancestral components together with emergence of new kinetochore machinery, the reasons for which are currently mysterious.
+418. A second exception to the canonical kinetochore assembly pathway is observed in holocentric insect species, which have independently arisen multiple times.
+419. In at least four independent lineages of insects where holocentricity evolved, CENP-A and CENP-C appear to have been lost but KMN components are still present [ 62 ].
+420. Thus, these holocentric insect lineages appear to build their kinetochores on a different foundation than CENP-A.
+421. elegans , where the mitotic kinetochore requires CENP-A for assembly and follows the canonical pathway but the meiotic kinetochore in oocytes is built independently of CENP-A and CENP-C [ 421 ].
+422. Defining how the holocentric insect kinetochore is built independently of CENP-A and assessing whether an epigenetic inheritance mechanism, similar to what is observed with a CENP-A based kinetochore foundation, is also operating in these species will be very revealing.
+423. Conclusions In this review, we have focused on the structural organization of the kinetochore.
+424. It is with this largely evolutionarily conserved scaffold that the kinetochore performs its complex functions, including error correction, spindle assembly checkpoint control, and chromosome alignment and segregation.
+425. While a detailed mechanistic understanding of kinetochore dynamics is still lacking, our grasp of kinetochore architecture inspires molecular hypotheses on the molecular changes to kinetochore architecture that distinguish microtubule-bound and -unbound states and their signaling properties.
+426. Acknowledgments Andrea Musacchio acknowledges funding by the European Research Council (ERC) AdG RECEPIANCE (No.
+427. 669686) and the DFG’s Collaborative Research Centre (CRC) 1093.
+428. Arshad Desai acknowledges funding from the NIH (GM074215) and the Ludwig Institute for Cancer Research.
+429. Harrison, Alexey Khodjakov, Sue Biggins, Tamir Gonen, Pim Huis in ‘t Veld, and J.
+430. Richard McIntosh contributed original figure panels.
+431. Author Contributions Andrea Musacchio and Arshad Desai discussed the content of the review and wrote it.
+432. Conflicts of Interest The authors declare no conflict of interest.
+433. 2014 6 a015826 10.1101/cshperspect.a015826 24984773 PMC4067989 2.
+434. Kinetochore assembly and function through the cell cycle Chromosoma 2016 125 645 659 10.1007/s00412-016-0608-3 27376724 3.
+435. Progress in the structural and functional characterization of kinetochores Curr.
+436. 2016 37 152 163 10.1016/j.sbi.2016.03.003 27039078 4.
+437. The molecular basis for centromere identity and function Nat.
+438. 2016 17 16 29 10.1038/nrm.2015.5 26601620 PMC8603311 5.
+439. A network of players in H3 histone variant deposition and maintenance at centromeres Biochim.
+440. Acta 2014 1839 241 250 10.1016/j.bbagrm.2013.11.008 24316467 6.
+441. The centromere: Chromatin foundation for the kinetochore machinery Dev.
+442. Cell 2014 30 496 508 10.1016/j.devcel.2014.08.016 25203206 PMC4160344 7.
+443. The formation, structure, and composition of the mammalian kinetochore and kinetochore fiber Int.
+444. 1982 79 1 58 6185450 10.1016/s0074-7696(08)61672-1 8.
+445. Adaptive changes in the kinetochore architecture facilitate proper spindle assembly Nat.
+446. 2015 17 1134 1144 10.1038/ncb3223 26258631 PMC4553083 9.
+447. Microtubule attachment and spindle assembly checkpoint signalling at the kinetochore Nat.
+448. 2013 14 25 37 10.1038/nrm3494 23258294 PMC3762224 10.
+449. Spindle fiber tension and the reorientation of mal-oriented chromosomes J.
+450. 1969 43 40 50 10.1083/jcb.43.1.40 5824068 PMC2107850 11.
+451. Kinetochore stretching inactivates the spindle assembly checkpoint J.
+452. 2009 184 383 390 10.1083/jcb.200811028 19188492 PMC2646554 12.
+453. Intrakinetochore stretch is associated with changes in kinetochore phosphorylation and spindle assembly checkpoint activity J.
+454. 2009 184 373 381 10.1083/jcb.200808130 19193623 PMC2646557 13.
+455. Welcome to a new kind of tension: Translating kinetochore mechanics into a wait-anaphase signal J.
+456. 2010 123 825 835 10.1242/jcs.064790 20200228 PMC2831757 14.
+457. Mechanisms to Avoid and Correct Erroneous Kinetochore-Microtubule Attachments Biology (Basel) 2017 6 10.3390/biology6010001 PMC5371994 28067761 15.
+458. The Molecular Biology of Spindle Assembly Checkpoint Signaling Dynamics Curr.
+459. 2015 25 R1002 R1018 10.1016/j.cub.2015.08.051 26485365 16.
+460. Signalling dynamics in the spindle checkpoint response Nat.
+461. 2014 15 736 747 10.1038/nrm3888 25303117 PMC4283840 17.
+462. A Cell Biological Perspective on Past, Present and Future Investigations of the Spindle Assembly Checkpoint Biology (Basel) 2016 5 E44 10.3390/biology5040044 27869759 PMC5192424 18.
+463. The fine structure of the kinetochore of a mammalian cell in vitro Chromosoma 1966 19 28 43 10.1007/BF00332792 5912064 19.
+464. Kinetochores are transported poleward along a single astral microtubule during chromosome attachment to the spindle in newt lung cells J.
+465. 1990 110 81 95 10.1083/jcb.110.1.81 2295685 PMC2115982 20.
+466. Structure of the colcemid-treated PtK1 kinetochore outer plate as determined by high voltage electron microscopic tomography J.
+467. 1993 120 301 312 10.1083/jcb.120.2.301 8421050 PMC2119508 21.
+468. The ultrastructure and spatial organization of the metaphase kinetochore in mitotic rat cells J.
+469. 1967 19 19 44 10.1016/S0022-5320(67)80058-3 5339062 22.
+470. The microtubule-dependent motor centromere-associated protein E (CENP-E) is an integral component of kinetochore corona fibers that link centromeres to spindle microtubules J.
+471. 1997 139 435 447 10.1083/jcb.139.2.435 9334346 PMC2139792 23.
+472. Localization of CENP-E in the fibrous corona and outer plate of mammalian kinetochores from prometaphase through anaphase Chromosoma 1997 106 446 455 10.1007/s004120050266 9391217 24.
+473. Microtubule-dependent changes in assembly of microtubule motor proteins and mitotic spindle checkpoint proteins at PtK1 kinetochores Mol.
+474. Cell 2001 12 1995 2009 10.1091/mbc.12.7.1995 11451998 PMC55648 25.
+475. Kinetochore function is controlled by a phospho-dependent coexpansion of inner and outer components J.
+476. 2015 210 899 916 10.1083/jcb.201506020 26347137 PMC4576862 26.
+477. Modulation of CENP-E organization at kinetochores by spindle microtubule attachment Cell Motil.
+478. 1996 35 121 133 10.1002/(SICI)1097-0169(1996)35:2&lt;121::AID-CM5&gt;3.0.CO;2-D 8894282 27.
+479. Unattached kinetochores rather than intrakinetochore tension arrest mitosis in taxol-treated cells J.
+480. 2016 212 307 319 10.1083/jcb.201412139 26833787 PMC4748573 28.
+481. The outer plate in vertebrate kinetochores is a flexible network with multiple microtubule interactions Nat.
+482. 2007 9 516 522 10.1038/ncb1576 17435749 PMC2895818 29.
+483. Fibrils connect microtubule tips with kinetochores: A mechanism to couple tubulin dynamics to chromosome motion Cell 2008 135 322 333 10.1016/j.cell.2008.08.038 18957206 PMC2746696 30.
+484. Anaphase A: Melting microtubules give mitosis its meaning Biology (Basel) Submitted 2017 31.
+485. Genomic substitutions of centromeres in Saccharomyces cerevisiae Nature 1983 305 23 28 10.1038/305023a0 6350891 32.
+486. Isolation of a yeast centromere and construction of functional small circular chromosomes Nature 1980 287 504 509 10.1038/287504a0 6999364 33.
+487. Nucleotide sequence comparisons and functional analysis of yeast centromere DNAs Cell 1982 29 235 244 10.1016/0092-8674(82)90108-8 7049398 34.
+488. A 240 kd multisubunit protein complex, CBF3, is a major component of the budding yeast centromere Cell 1991 64 717 725 10.1016/0092-8674(91)90501-O 1997204 35.
+489. Functional selection and analysis of yeast centromeric DNA Cell 1985 42 913 921 10.1016/0092-8674(85)90287-9 2996783 36.
+490. The centromere: Hub of chromosomal activities Science 1995 270 1591 1594 10.1126/science.270.5242.1591 7502067 37.
+491. Anarchic centromeres: Deciphering order from apparent chaos Curr.
+492. 2014 26 41 50 10.1016/j.ceb.2013.09.004 24529245 PMC3978670 38.
+493. The past, present, and future of human centromere genomics Genes (Basel) 2014 5 33 50 10.3390/genes5010033 24683489 PMC3966626 39.
+494. A novel epigenetic effect can alter centromere function in fission yeast Cell 1994 79 865 874 10.1016/0092-8674(94)90075-2 8001123 40.
+495. Visualization of centromere proteins CENP-B and CENP-C on a stable dicentric chromosome in cytological spreads Chromosoma 1989 98 1 12 10.1007/BF00293329 2475307 41.
+496. Identification of centromeric antigens in dicentric Robertsonian translocations: CENP-C and CENP-E are necessary components of functional centromeres Hum.
+497. 1995 4 2189 2197 10.1093/hmg/4.12.2189 8634687 42.
+498. A functional marker centromere with no detectable alpha-satellite, satellite III, or CENP-B protein: Activation of a latent centromere?
+499. A functional neo-centromere formed through activation of a latent human centromere and consisting of non-alpha-satellite DNA Nat.
+500. Human centromere repositioning “in progress” Proc.
+501. USA 2004 101 6542 6547 10.1073/pnas.0308637101 15084747 PMC404081 45.
+502. Localization of centromere function in a Drosophila minichromosome Cell 1995 82 599 609 10.1016/0092-8674(95)90032-2 7664339 PMC3209481 46.
+503. Chickens possess centromeres with both extended tandem repeats and short non-tandem-repetitive sequences Genome Res.
+504. 2010 20 1219 1228 10.1101/gr.106245.110 20534883 PMC2928500 47.
+505. Comparative and demographic analysis of orang-utan genomes Nature 2011 469 529 533 10.1038/nature09687 21270892 PMC3060778 48.
+506. Uncoupling of satellite DNA and centromeric function in the genus equus PLoS Genet.
+507. 2010 6 e1000845 10.1371/journal.pgen.1000845 20169180 PMC2820525 49.
+508. Genome sequence, comparative analysis, and population genetics of the domestic horse Science 2009 326 865 867 10.1126/science.1178158 19892987 PMC3785132 50.
+509. Centromeric DNA sequences in the pathogenic yeast Candida albicans are all different and unique Proc.
+510. USA 2004 101 11374 11379 10.1073/pnas.0404318101 15272074 PMC509209 51.
+511. 1999 9 1184 1188 10.1101/gr.9.12.1184 10613840 PMC311001 52.
+512. Centromere repositioning in mammals Heredity (Edinb) 2012 108 59 67 10.1038/hdy.2011.101 22045381 PMC3238114 53.
+513. Evolutionary formation of new centromeres in macaque Science 2007 316 243 246 10.1126/science.1140615 17431171 54.
+514. Centromeric chromatin and epigenetic effects in kinetochore assembly Cell 1998 93 313 316 10.1016/S0092-8674(00)81157-5 9590163 55.
+515. The case for epigenetic effects on centromere identity and function Trends Genet.
+516. 1997 13 489 496 10.1016/S0168-9525(97)01298-5 9433139 56.
+517. Centromeres take flight: Alpha satellite and the quest for the human centromere Cell 1998 93 317 320 10.1016/S0092-8674(00)81158-7 9590164 57.
+518. Identification of a family of human centromere proteins using autoimmune sera from patients with scleroderma Chromosoma 1985 91 313 321 10.1007/BF00328227 2579778 58.
+519. Discovering centromere proteins: From cold white hands to the A, B, C of CENPs Nat.
+520. A 17-kD centromere protein (CENP-A) copurifies with nucleosome core particles and with histones J.
+521. 1987 104 805 815 10.1083/jcb.104.4.805 3558482 PMC2114441 60.
+522. Purification of the centromere-specific protein CENP-A and demonstration that it is a distinctive histone Proc.
+523. USA 1991 88 3734 3738 10.1073/pnas.88.9.3734 2023923 PMC51527 61.
+524. Human CENP-A contains a histone H3 related histone fold domain that is required for targeting to the centromere J.
+525. 1994 127 581 592 10.1083/jcb.127.3.581 7962047 PMC2120219 62.
+526. Recurrent loss of CenH3 is associated with independent transitions to holocentricity in insects eLife 2014 3 10.7554/eLife.03676 25247700 PMC4359364 63.
+527. Immunolocalization of cenp-a suggests a distinct nucleosome structure at the inner kinetochore plate of active centromeres Curr.
+528. 1997 7 901 904 10.1016/S0960-9822(06)00382-4 9382805 64.
+529. A mutation in CSE4, an essential gene encoding a novel chromatin-associated protein in yeast, causes chromosome nondisjunction and cell cycle arrest at mitosis Genes Dev.
+530. Functional analysis of kinetochore assembly in Caenorhabditis elegans J.
+531. 2001 153 1209 1226 10.1083/jcb.153.6.1209 11402065 PMC2192036 66.
+532. HCP-4, a CENP-C-like protein in Caenorhabditis elegans , is required for resolution of sister centromeres J.
+533. 2001 153 1199 1208 10.1083/jcb.153.6.1199 11402064 PMC2192019 67.
+534. Early disruption of centromeric chromatin organization in centromere protein a (cenpa) null mice Proc.
+535. USA 2000 97 1148 1153 10.1073/pnas.97.3.1148 10655499 PMC15551 68.
+536. Mapping the assembly pathways that specify formation of the trilaminar kinetochore plates in human cells J.
+537. 2006 175 41 53 10.1083/jcb.200606020 17030981 PMC2064494 69.
+538. A two-step mechanism for epigenetic specification of centromere identity and function Nat.
+539. 2013 15 1056 1066 10.1038/ncb2805 23873148 PMC4418506 70.
+540. Both tails and the centromere targeting domain of cenp-a are required for centromere establishment J.
+541. 2015 208 521 531 10.1083/jcb.201412011 25713413 PMC4347640 71.
+542. Mislocalization of the Drosophila centromere-specific histone CID promotes formation of functional ectopic kinetochores Dev.
+543. Cell 2006 10 303 315 10.1016/j.devcel.2006.01.014 16516834 PMC3192491 72.
+544. Drosophila CENH3 is sufficient for centromere formation Science 2011 334 686 690 10.1126/science.1206880 22053052 73.
+545. Hjurp is a cenp-a chromatin assembly factor sufficient to form a functional de novo kinetochore J.
+546. 2011 194 229 243 10.1083/jcb.201012017 21768289 PMC3144403 74.
+547. Specification of kinetochore-forming chromatin by the histone h3 variant cenp-a J.
+548. 2001 114 3529 3542 11682612 10.1242/jcs.114.19.3529 75.
+549. The CCAN recruits CENP-A to the centromere and forms the structural core for kinetochore assembly J.
+550. 2013 200 45 60 10.1083/jcb.201210106 23277427 PMC3542802 76.
+551. In vitro centromere and kinetochore assembly on defined chromatin templates Nature 2011 477 354 358 10.1038/nature10379 21874020 PMC3175311 77.
+552. A unique chromatin complex occupies young alpha-satellite arrays of human centromeres Sci.
+553. 2015 1 e1400234 10.1126/sciadv.1400234 25927077 PMC4410388 78.
+554. CENPT bridges adjacent CENPA nucleosomes on young human alpha-satellite dimers Genome Res.
+555. 2016 26 1178 1187 10.1101/gr.204784.116 27384170 PMC5052034 79.
+556. A conserved mechanism for centromeric nucleosome recognition by centromere protein cenp-c Science 2013 340 1110 1113 10.1126/science.1235532 23723239 PMC3763809 80.
+557. Cenp-c is a blueprint for constitutive centromere-associated network assembly within human kinetochores J.
+558. 2015 210 11 22 10.1083/jcb.201412028 26124289 PMC4494010 81.
+559. Conflict begets complexity: The evolution of centromeres Curr.
+560. 2002 12 711 718 10.1016/S0959-437X(02)00351-9 12433586 82.
+561. Adaptive evolution of centromere proteins in plants and animals J.
+562. Adaptive evolution of foundation kinetochore proteins in primates Mol.
+563. 2010 27 1585 1597 10.1093/molbev/msq043 20142441 PMC2912471 84.
+564. Centromere strength provides the cell biological basis for meiotic drive and karyotype evolution in mice Curr.
+565. 2014 24 2295 2300 10.1016/j.cub.2014.08.017 25242031 PMC4189972 85.
+566. Epigenetic centromere specification directs aurora B accumulation but is insufficient to efficiently correct mitotic errors J.
+567. 2010 190 177 185 10.1083/jcb.201001035 20643881 PMC2930274 86.
+568. Recruitment of cohesin to heterochromatic regions by swi6/hp1 in fission yeast Nat.
+569. Requirement of heterochromatin for cohesion at centromeres Science 2001 294 2539 2542 10.1126/science.1064027 11598266 88.
+570. Family matters: Structural and functional conservation of centromere-associated proteins from yeast to humans Trends Cell Biol.
+571. 2013 23 260 269 10.1016/j.tcb.2013.01.010 23481674 89.
+572. Phylogenetic and structural analysis of centromeric DNA and kinetochore proteins Genome Biol.
+573. 2006 7 R23 10.1186/gb-2006-7-3-r23 16563186 PMC1557759 90.
+574. Autoantibody to centromere (kinetochore) in scleroderma sera Proc.
+575. USA 1980 77 1627 1631 10.1073/pnas.77.3.1627 6966403 PMC348550 91.
+576. Molecular cloning of cdna for cenp-b, the major human centromere autoantigen J.
+577. 1987 104 817 829 10.1083/jcb.104.4.817 2435739 PMC2114438 92.
+578. Cenp-c, an autoantigen in scleroderma, is a component of the human inner kinetochore plate Cell 1992 70 115 125 10.1016/0092-8674(92)90538-N 1339310 93.
+579. Cenp-i is essential for centromere function in vertebrate cells Dev.
+580. Cell 2002 2 463 476 10.1016/S1534-5807(02)00144-2 11970896 94.
+581. Characterization of a novel kinetochore protein, cenp-h J.
+582. 1999 274 27343 27346 10.1074/jbc.274.39.27343 10488063 95.
+583. Mis6, a fission yeast inner centromere protein, acts during g1/s and forms specialized chromatin required for equal segregation Cell 1997 90 131 143 10.1016/S0092-8674(00)80320-7 9230309 96.
+584. The cenp-h-i complex is required for the efficient incorporation of newly synthesized cenp-a into centromeres Nat.
+585. The human CENP-A centromeric nucleosome-associated complex Nat.
+586. Proteomics analysis of the centromere complex from HeLa interphase cells: UV-damaged DNA binding protein 1 (DDB-1) is a component of the CEN-complex, while BMI-1 is transiently co-localized with the centromeric region in interphase Genes Cells 2004 9 105 120 10.1111/j.1365-2443.2004.00705.x 15009096 99.
+587. Comprehensive analysis of the icen (interphase centromere complex) components enriched in the cenp-a chromatin of human cells Genes Cells 2006 11 673 684 10.1111/j.1365-2443.2006.00969.x 16716197 100.
+588. CCAN makes multiple contacts with centromeric DNA to provide distinct pathways to the outer kinetochore Cell 2008 135 1039 1052 10.1016/j.cell.2008.10.019 19070575 101.
+589. The CENP-S complex is essential for the stable assembly of outer kinetochore structure J.
+590. 2009 186 173 182 10.1083/jcb.200903100 19620631 PMC2717651 102.
+591. Molecular architecture of the kinetochore-microtubule interface Nat.
+592. In vivo protein architecture of the eukaryotic kinetochore with nanometer scale accuracy Curr.
+593. 2009 19 694 699 10.1016/j.cub.2009.02.056 19345105 PMC2832475 104.
+594. Protein architecture of the human kinetochore microtubule attachment site Cell 2009 137 672 684 10.1016/j.cell.2009.03.035 19450515 PMC2699050 105.
+595. The architecture of ccan proteins creates a structural integrity to resist spindle forces and achieve proper intrakinetochore stretch Dev.
+596. Cell 2014 30 717 730 10.1016/j.devcel.2014.08.003 25268173 PMC4237209 106.
+597. Molecular architecture of a kinetochore-microtubule attachment site Nat.
+598. 2006 8 581 585 10.1038/ncb1414 16715078 PMC2867088 107.
+599. Chl4p and iml3p are two new members of the budding yeast outer kinetochore Mol.
+600. Cell 2003 14 460 476 10.1091/mbc.E02-08-0517 12589047 PMC149985 108.
+601. An Iml3-Chl4 heterodimer links the core centromere to factors required for accurate chromosome segregation Cell Rep.
+602. 2013 5 29 36 10.1016/j.celrep.2013.08.036 24075991 PMC3888643 109.
+603. The CENP-L-N Complex Forms a Critical Node in an Integrated Meshwork of Interactions at the Centromere-Kinetochore Interface Mol.
+604. Cell 2015 60 886 898 10.1016/j.molcel.2015.10.027 26698661 PMC4690846 110.
+605. Insights from biochemical reconstitution into the architecture of human kinetochores Nature 2016 537 249 253 10.1038/nature19333 27580032 111.
+606. The pseudo gtpase cenp-m drives human kinetochore assembly eLife 2014 3 e02978 10.7554/eLife.02978 25006165 PMC4080450 112.
+607. Cenp-h-containing complex facilitates centromere deposition of cenp-a in cooperation with fact and chd1 Mol.
+608. Cell 2009 20 3986 3995 10.1091/mbc.E09-01-0065 19625449 PMC2743618 113.
+609. Ccan assembly configures composite binding interfaces to promote cross-linking of ndc80 complexes at the kinetochore Curr.
+610. 2016 26 2370 2378 10.1016/j.cub.2016.07.005 27524485 114.
+611. Ctf3p, the mis6 budding yeast homolog, interacts with mcm22p and mcm16p at the yeast outer kinetochore Genes Dev.
+612. 2002 16 101 113 10.1101/gad.949302 11782448 PMC155308 115.
+613. Hierarchical assembly of the budding yeast kinetochore from multiple subcomplexes Genes Dev.
+614. 2003 17 2902 2921 10.1101/gad.1144403 14633972 PMC289150 116.
+615. RWD domain: A recurring module in kinetochore architecture shown by a Ctf19-Mcm21 complex structure EMBO Rep.
+616. 2012 13 216 222 10.1038/embor.2012.1 22322944 PMC3323139 117.
+617. A putative protein complex consisting of Ctf19, Mcm21, and Okp1 represents a missing link in the budding yeast kinetochore Genes Dev.
+618. 1999 13 1140 1155 10.1101/gad.13.9.1140 10323865 PMC316948 118.
+619. Evidence that the MIF2 gene of Saccharomyces cerevisiae encodes a centromere protein with homology to the mammalian centromere protein CENP-C Mol.
+620. Cell 1995 6 793 807 10.1091/mbc.6.7.793 7579695 PMC301241 119.
+621. Quantitative proteomic analysis of purified yeast kinetochores identifies a PP1 regulatory subunit Genes Dev.
+622. 2009 23 2887 2899 10.1101/gad.1865909 19948764 PMC2800092 120.
+623. The centromeric nucleosome of budding yeast is perfectly positioned and covers the entire centromere Proc.
+624. USA 2011 108 12687 12692 10.1073/pnas.1104978108 21768332 PMC3150906 121.
+625. Cse4p is a component of the core centromere of Saccharomyces cerevisiae Cell 1998 94 607 613 10.1016/S0092-8674(00)81602-5 9741625 122.
+626. Centromere identity is specified by a single centromeric nucleosome in budding yeast Proc.
+627. USA 2007 104 14706 14711 10.1073/pnas.0706985104 17804787 PMC1976213 123.
+628. Isolation of a Saccharomyces cerevisiae centromere DNA-binding protein, its human homolog, and its possible role as a transcription factor Mol.
+629. 1987 7 403 409 10.1128/MCB.7.1.403 3550420 PMC365082 124.
+630. Probing the architecture of a simple kinetochore using DNA-protein crosslinking J.
+631. 1997 139 1383 1396 10.1083/jcb.139.6.1383 9396745 PMC2132615 125.
+632. Simple centromere, complex kinetochore: Linking spindle microtubules and centromeric DNA in budding yeast J.
+633. 2002 157 199 203 10.1083/jcb.200201052 11956223 PMC2199245 126.
+634. Interaction of yeast kinetochore proteins with centromere-protein/transcription factor Cbf1 Proc.
+635. USA 2000 97 12583 12588 10.1073/pnas.97.23.12583 11070082 PMC18807 127.
+636. Tripartite organization of centromeric chromatin in budding yeast Proc.
+637. USA 2012 109 243 248 10.1073/pnas.1118898109 22184235 PMC3252899 128.
+638. Ndc10 is a platform for inner kinetochore assembly in budding yeast Nat.
+639. 2012 19 48 55 10.1038/nsmb.2178 22139014 PMC3252399 129.
+640. Nonhistone Scm3 binds to AT-rich DNA to organize atypical centromeric nucleosome of budding yeast Mol.
+641. Cell 2011 43 369 380 10.1016/j.molcel.2011.07.009 21816344 PMC6993184 130.
+642. Centromeric nucleosomes induce positive DNA supercoils Cell 2009 138 104 113 10.1016/j.cell.2009.04.049 19596238 PMC2725230 131.
+643. Histone H3-variant Cse4-induced positive DNA supercoiling in the yeast plasmid has implications for a plasmid origin of a chromosome centromere Proc.
+644. USA 2011 108 13671 13676 10.1073/pnas.1101944108 21807992 PMC3158187 132.
+645. DNA Topology and Global Architecture of Point Centromeres Cell Rep.
+646. 2015 13 667 677 10.1016/j.celrep.2015.09.039 26489472 133.
+647. Evolutionary Turnover of Kinetochore Proteins: A Ship of Theseus?
+648. 2016 26 498 510 10.1016/j.tcb.2016.01.005 26877204 PMC4914419 134.
+649. Kinetochore components recognized by human autoantibodies are present on mononucleosomes Mol.
+650. 1985 5 173 186 10.1128/MCB.5.1.173 2580229 PMC366692 135.
+651. Assembly of CENP-A into centromeric chromatin requires a cooperative array of nucleosomal DNA contact sites J.
+652. 1997 136 501 513 10.1083/jcb.136.3.501 9024683 PMC2134286 136.
+653. Human centromere protein a (cenp-a) can replace histone h3 in nucleosome reconstitution in vitro Proc.
+654. USA 2000 97 7266 7271 10.1073/pnas.130189697 10840064 PMC16534 137.
+655. Crystal structure of the human centromeric nucleosome containing cenp-a Nature 2011 476 232 235 10.1038/nature10258 21743476 138.
+656. Biophysical characterization of the centromere-specific nucleosome from budding yeast J.
+657. 2011 286 4021 4026 10.1074/jbc.M110.189340 21115484 PMC3030402 139.
+658. Structural determinants for generating centromeric chromatin Nature 2004 430 578 582 10.1038/nature02766 15282608 140.
+659. CENP-C directs a structural transition of CENP-A nucleosomes mainly through sliding of DNA gyres Nat.
+660. 2016 23 204 208 10.1038/nsmb.3175 26878239 PMC4893769 141.
+661. Cenp-c reshapes and stabilizes cenp-a nucleosomes at the centromere Science 2015 348 699 703 10.1126/science.1259308 25954010 PMC4610723 142.
+662. The structure of (CENP-A-H4)(2) reveals physical features that mark centromeres Nature 2010 467 347 351 10.1038/nature09323 20739937 PMC2946842 143.
+663. CENP-A-containing nucleosomes: Easier disassembly versus exclusive centromeric localization J.
+664. 2007 370 555 573 10.1016/j.jmb.2007.04.064 17524417 144.
+665. An epigenetic mark generated by the incorporation of CENP-A into centromeric nucleosomes Proc.
+666. USA 2007 104 5008 5013 10.1073/pnas.0700390104 17360341 PMC1829255 145.
+667. Replacement of histone h3 with cenp-a directs global nucleosome array condensation and loosening of nucleosome superhelical termini Proc.
+668. USA 2011 108 16588 16593 10.1073/pnas.1113621108 21949362 PMC3189058 146.
+669. The octamer is the major form of cenp-a nucleosomes at human centromeres Nat.
+670. 2013 20 687 695 10.1038/nsmb.2562 23644596 PMC3760417 147.
+671. Cenp-a confers a reduction in height on octameric nucleosomes Nat.
+672. 2013 20 763 765 10.1038/nsmb.2574 23644598 PMC3676451 148.
+673. Epigenetic centromere propagation and the nature of CENP-a nucleosomes Cell 2011 144 471 479 10.1016/j.cell.2011.02.002 21335232 PMC3061232 149.
+674. Nucleosomal composition at the centromere: A numbers game Chromosome Res.
+675. 2013 21 27 36 10.1007/s10577-012-9335-7 23328870 PMC3601254 150.
+676. Centromere assembly requires the direct recognition of CENP-A nucleosomes by CENP-N Nat.
+677. 2009 11 896 902 10.1038/ncb1899 19543270 PMC2704923 151.
+678. Dual recognition of CENP-A nucleosomes is required for centromere assembly J.
+679. 2010 189 1143 1155 10.1083/jcb.201001013 20566683 PMC2894454 152.
+680. Long-Term Retention of CENP-A Nucleosomes in Mammalian Oocytes Underpins Transgenerational Inheritance of Centromere Identity Curr.
+681. 2016 26 1110 1116 10.1016/j.cub.2016.02.061 27040782 PMC4846481 153.
+682. Propagation of centromeric chromatin requires exit from mitosis J.
+683. 2007 176 795 805 10.1083/jcb.200701066 17339380 PMC2064054 154.
+684. A cell-free CENP-A assembly system defines the chromatin requirements for centromere maintenance J.
+685. 2015 209 789 801 10.1083/jcb.201503132 26076692 PMC4477859 155.
+686. Structural basis of silencing: Sir3 BAH domain in complex with a nucleosome at 3.0 A resolution Science 2011 334 977 982 10.1126/science.1210915 22096199 PMC4098850 156.
+687. The nucleosomal surface as a docking station for kaposi’s sarcoma herpesvirus lana Science 2006 311 856 861 10.1126/science.1120541 16469929 157.
+688. Structure of RCC1 chromatin factor bound to the nucleosome core particle Nature 2010 467 562 566 10.1038/nature09321 20739938 PMC3168546 158.
+689. HJURP involvement in de novo CenH3(CENP-A) and CENP-C recruitment Cell Rep.
+690. 2015 11 22 32 10.1016/j.celrep.2015.03.013 25843710 159.
+691. CENP-B interacts with CENP-C domains containing Mif2 regions responsible for centromere localization J.
+692. 2004 279 5934 5946 10.1074/jbc.M306477200 14612452 160.
+693. Identification of overlapping DNA-binding and centromere-targeting domains in the human kinetochore protein CENP-C Mol.
+694. 1996 16 3576 3586 10.1128/MCB.16.7.3576 8668174 PMC231353 161.
+695. Cenp-c binds the alpha-satellite DNA in vivo at specific centromere domains J.
+696. 2002 115 2317 2327 12006616 10.1242/jcs.115.11.2317 162.
+697. In vivo functional dissection of human inner kinetochore protein cenp-c J.
+698. 2002 140 39 48 10.1016/S1047-8477(02)00506-3 12490152 163.
+699. Mutational analysis of the central centromere targeting domain of human centromere protein C, (CENP-C) Exp.
+700. 2002 275 81 91 10.1006/excr.2002.5495 11925107 164.
+701. Domains required for CENP-C assembly at the kinetochore Mol.
+702. Cell 1995 6 1049 1059 10.1091/mbc.6.8.1049 7579707 PMC301262 165.
+703. Dissection of CENP-C-directed centromere and kinetochore assembly Mol.
+704. Cell 2009 20 4246 4255 10.1091/mbc.E09-05-0378 19641019 PMC2754938 166.
+705. CENP-C functions as a scaffold for effectors with essential kinetochore functions in mitosis and meiosis Dev.
+706. Cell 2009 17 334 343 10.1016/j.devcel.2009.08.004 19758558 167.
+707. Structural and functional dissection of Mif2p, a conserved DNA-binding kinetochore protein Mol.
+708. Cell 2008 19 4480 4491 10.1091/mbc.E08-03-0297 18701705 PMC2555937 168.
+709. Characterization of internal DNA-binding and C-terminal dimerization domains of human centromere/kinetochore autoantigen CENP-C in vitro: Role of DNA-binding and self-associating activities in kinetochore organization Chromosome Res.
+710. 1997 5 132 141 10.1023/A:1018422325569 9146917 169.
+711. The quantitative architecture of centromeric chromatin eLife 2014 3 e02137 10.7554/eLife.02137 25027692 PMC4091408 170.
+712. Histone h4 lys 20 monomethylation of the cenp-a nucleosome is essential for kinetochore assembly Dev.
+713. Cell 2014 29 740 749 10.1016/j.devcel.2014.05.001 24960696 PMC4081567 171.
+714. Posttranslational modification of cenp-a influences the conformation of centromeric chromatin Proc.
+715. USA 2013 110 11827 11832 10.1073/pnas.1300325110 23818633 PMC3718089 172.
+716. A histone-fold complex and fancm form a conserved DNA-remodeling complex to maintain genome stability Mol.
+717. Cell 2010 37 865 878 10.1016/j.molcel.2010.01.039 20347428 PMC2847587 173.
+718. Mhf1-mhf2, a histone-fold-containing protein complex, participates in the fanconi anemia pathway via fancm Mol.
+719. Cell 2010 37 879 886 10.1016/j.molcel.2010.01.036 20347429 PMC2848122 174.
+720. The FANCM/FAAP24 complex is required for the DNA interstrand crosslink-induced checkpoint response Mol.
+721. Cell 2010 39 259 268 10.1016/j.molcel.2010.07.005 20670894 PMC2928996 175.
+722. Cenp-t-w-s-x forms a unique centromeric chromatin structure with a histone-like fold Cell 2012 148 487 501 10.1016/j.cell.2011.11.061 22304917 PMC3277711 176.
+723. The centromeric nucleosome-like cenp-t-w-s-x complex induces positive supercoils into DNA Nucleic Acids Res.
+724. 2014 42 1644 1655 10.1093/nar/gkt1124 24234442 PMC3919578 177.
+725. Premitotic assembly of human cenps -t and -w switches centromeric chromatin to a mitotic state PLoS Biol.
+726. 2011 9 e1001082 10.1371/journal.pbio.1001082 21695110 PMC3114758 178.
+727. Whole-proteome genetic analysis of dependencies in assembly of a vertebrate kinetochore J.
+728. 2015 211 1141 1156 10.1083/jcb.201508072 26668330 PMC4687880 179.
+729. The cenp-a n-tail confers epigenetic stability to centromeres via the cenp-t branch of the ccan in fission yeast Curr.
+730. 2015 25 348 356 10.1016/j.cub.2014.11.060 25619765 PMC4318777 180.
+731. CENP-O class proteins form a stable complex and are required for proper kinetochore function Mol.
+732. Cell 2008 19 843 854 10.1091/mbc.E07-06-0556 18094054 PMC2262965 181.
+733. The cenp-o complex requirement varies among different cell types Chromosome Res.
+734. 2014 22 293 303 10.1007/s10577-014-9404-1 24481920 PMC4129241 182.
+735. Chromosome congression is promoted by CENP-Q- and CENP-E-dependent pathways J.
+736. 2015 128 171 184 10.1242/jcs.163659 25395579 PMC4282051 183.
+737. Cenp-u cooperates with hec1 to orchestrate kinetochore-microtubule attachment J.
+738. 2011 286 1627 1638 10.1074/jbc.M110.174946 21056971 PMC3020771 184.
+739. Molecular control of kinetochore-microtubule dynamics and chromosome oscillations Nat.
+740. 2010 12 319 329 10.1038/ncb2033 20228811 PMC2909587 185.
+741. Mammalian polo-like kinase 1-dependent regulation of the pbip1-cenp-q complex at kinetochores J.
+742. 2011 286 19744 19757 10.1074/jbc.M111.224105 21454580 PMC3103353 186.
+743. Self-regulated plk1 recruitment to kinetochores by the plk1-pbip1 interaction is critical for proper chromosome segregation Mol.
+744. Cell 2006 24 409 422 10.1016/j.molcel.2006.10.016 17081991 187.
+745. Ctf19p: A novel kinetochore protein in Saccharomyces cerevisiae and a potential link between the kinetochore and mitotic spindle J.
+746. 1999 145 15 28 10.1083/jcb.145.1.15 10189365 PMC2148226 188.
+747. Establishment of cohesion at the pericentromere by the Ctf19 kinetochore subcomplex and the replication fork-associated factor, Csm3 PLoS Genet.
+748. 2009 5 e1000629 10.1371/journal.pgen.1000629 19730685 PMC2727958 189.
+749. Pericentromeric sister chromatid cohesion promotes kinetochore biorientation Mol.
+750. Cell 2009 20 3818 3827 10.1091/mbc.E09-04-0330 19605555 PMC2735481 190.
+751. Kinetochores coordinate pericentromeric cohesion and early DNA replication by cdc7-dbf4 kinase recruitment Mol.
+752. Cell 2013 50 661 674 10.1016/j.molcel.2013.05.011 23746350 PMC3679449 191.
+753. A cooperative mechanism drives budding yeast kinetochore assembly downstream of cenp-a J.
+754. 2014 206 509 524 10.1083/jcb.201403081 25135934 PMC4137059 192.
+755. A human centromere antigen (CENP-B) interacts with a short specific sequence in alphoid DNA, a human centromeric satellite J.
+756. 1989 109 1963 1973 10.1083/jcb.109.5.1963 2808515 PMC2115871 193.
+757. Tiggers and DNA transposon fossils in the human genome Proc.
+758. USA 1996 93 1443 1448 10.1073/pnas.93.4.1443 8643651 PMC39958 194.
+759. Centromere protein b null mice are mitotically and meiotically normal but have lower body and testis weights J.
+760. 1998 141 309 319 10.1083/jcb.141.2.309 9548711 PMC2148459 195.
+761. The cenpb gene is not essential in mice Chromosoma 1998 107 570 576 10.1007/s004120050343 9933410 196.
+762. Centromeric protein b null mice are viable with no apparent abnormalities Dev.
+763. 1998 201 135 143 10.1006/dbio.1998.9005 9740654 197.
+764. Cenp-b controls centromere formation depending on the chromatin context Cell 2007 131 1287 1300 10.1016/j.cell.2007.10.045 18160038 198.
+765. CENP-B box is required for de novo centromere chromatin assembly on human alphoid DNA J.
+766. 2002 159 765 775 10.1083/jcb.200207112 12460987 PMC2173396 199.
+767. DNA sequence-specific binding of cenp-b enhances the fidelity of human centromere function Dev.
+768. Cell 2015 33 314 327 10.1016/j.devcel.2015.03.020 25942623 PMC4421092 200.
+769. Cenp-a is dispensable for mitotic centromere function after initial centromere/kinetochore assembly Cell Rep.
+770. 2016 17 2394 2404 10.1016/j.celrep.2016.10.084 27880912 PMC5134894 201.
+771. Stable complex formation of cenp-b with the cenp-a nucleosome Nucleic Acids Res.
+772. 2015 43 4909 4922 10.1093/nar/gkv405 25916850 PMC4446444 202.
+773. Identification of two novel components of the human NDC80 kinetochore complex J.
+774. 2004 279 13076 13085 10.1074/jbc.M310224200 14699129 203.
+775. The highly conserved ndc80 complex is required for kinetochore assembly, chromosome congression, and spindle checkpoint activity Genes Dev.
+776. 2003 17 101 114 10.1101/gad.1040903 12514103 PMC195965 204.
+777. Knl-1 directs assembly of the microtubule-binding interface of the kinetochore in c.
+778. 2003 17 2421 2435 10.1101/gad.1126303 14522947 PMC218079 205.
+779. A conserved Mis12 centromere complex is linked to heterochromatic HP1 and outer kinetochore protein Zwint-1 Nat.
+780. The Ndc80p complex from Saccharomyces cerevisiae contains conserved centromere components and has a function in chromosome segregation J.
+781. 2001 152 349 360 10.1083/jcb.152.2.349 11266451 PMC2199619 207.
+782. Architecture of the budding yeast kinetochore reveals a conserved molecular core J.
+783. 2003 163 215 222 10.1083/jcb.200305100 14581449 PMC2173538 208.
+784. A conserved protein network controls assembly of the outer kinetochore and its ability to sustain tension Genes Dev.
+785. 2004 18 2255 2268 10.1101/gad.1234104 15371340 PMC517519 209.
+786. The conserved KMN network constitutes the core microtubule-binding site of the kinetochore Cell 2006 127 983 997 10.1016/j.cell.2006.09.039 17129783 210.
+787. Interactions between centromere complexes in Saccharomyces cerevisiae Mol.
+788. Cell 2003 14 4931 4946 10.1091/mbc.E03-06-0419 14565975 PMC284796 211.
+789. An Mtw1 complex promotes kinetochore biorientation that is monitored by the Ipl1/Aurora protein kinase Dev.
+790. Cell 2003 5 735 745 10.1016/S1534-5807(03)00322-8 14602074 212.
+791. The human Mis12 complex is required for kinetochore assembly and proper chromosome segregation J.
+792. 2006 173 9 17 10.1083/jcb.200509158 16585270 PMC2063780 213.
+793. Kinetochore microtubule dynamics and attachment stability are regulated by Hec1 Cell 2006 127 969 982 10.1016/j.cell.2006.09.047 17129782 214.
+794. Structure of a central component of the yeast kinetochore: The Spc24p/Spc25p globular domain Structure 2006 14 1003 1009 10.1016/j.str.2006.04.007 16765893 215.
+795. Molecular organization of the Ndc80 complex, an essential kinetochore component Proc.
+796. USA 2005 102 5363 5367 10.1073/pnas.0501168102 15809444 PMC555962 216.
+797. The Ndc80/HEC1 complex is a contact point for kinetochore-microtubule attachment Nat.
+798. Architecture of the human ndc80-hec1 complex, a critical constituent of the outer kinetochore J.
+799. 2005 280 29088 29095 10.1074/jbc.M504070200 15961401 218.
+800. Implications for kinetochore-microtubule attachment from the structure of an engineered ndc80 complex Cell 2008 133 427 439 10.1016/j.cell.2008.03.020 18455984 PMC4754795 219.
+801. Conserved Tetramer Junction in the Kinetochore Ndc80 Complex Cell Rep.
+802. 2016 17 1915 1922 10.1016/j.celrep.2016.10.065 27851957 PMC5131873 220.
+803. A divergent calponin homology (NN-CH) domain defines a novel family: Implications for evolution of ciliary IFT complex B proteins Bioinformatics 2014 30 899 902 10.1093/bioinformatics/btt661 24257188 221.
+804. The ndc80 kinetochore complex forms oligomeric arrays along microtubules Nature 2010 467 805 810 10.1038/nature09423 20944740 PMC2957311 222.
+805. Multimodal microtubule binding by the Ndc80 kinetochore complex Nat.
+806. 2012 19 1161 1167 10.1038/nsmb.2411 23085714 PMC3492541 223.
+807. Structural organization of the kinetochore-microtubule interface Curr.
+808. 2012 24 48 56 10.1016/j.ceb.2011.11.003 22154944 PMC3294040 224.
+809. Temporal changes in Hec1 phosphorylation control kinetochore-microtubule attachment stability during mitosis J.
+810. 2011 124 622 634 10.1242/jcs.072629 21266467 PMC3031373 225.
+811. Kinetochore attachments require an interaction between unstructured tails on microtubules and Ndc80(Hec1) Curr.
+812. 2008 18 1785 1791 10.1016/j.cub.2008.11.007 19026542 PMC3145211 226.
+813. Kinetochore-microtubule attachment relies on the disordered N-terminal tail domain of Hec1 Curr.
+814. 2008 18 1778 1784 10.1016/j.cub.2008.08.012 19026543 PMC2753282 227.
+815. The ndc80 kinetochore complex directly modulates microtubule dynamics Proc.
+816. USA 2012 109 16113 16118 10.1073/pnas.1209615109 22908300 PMC3479545 228.
+817. Assembling the protein architecture of the budding yeast kinetochore-microtubule attachment using FRET Curr.
+818. 2014 24 1437 1446 10.1016/j.cub.2014.05.014 24930965 PMC4320969 229.
+819. Multisite phosphorylation of the NDC80 complex gradually tunes its microtubule-binding affinity Mol.
+820. Cell 2015 26 1829 1844 10.1091/mbc.E14-11-1539 25808492 PMC4436829 230.
+821. Mimicking ndc80 phosphorylation triggers spindle assembly checkpoint signalling EMBO J.
+822. 2009 28 1099 1110 10.1038/emboj.2009.62 19300438 PMC2683709 231.
+823. Molecular requirements for the formation of a kinetochore-microtubule interface by Dam1 and Ndc80 complexes J.
+824. 2013 200 21 30 10.1083/jcb.201210091 23277429 PMC3542791 232.
+825. Crosstalk between microtubule attachment complexes ensures accurate chromosome segregation Science 2013 342 1239 1242 10.1126/science.1246232 24231804 PMC3885540 233.
+826. Accurate phosphoregulation of kinetochore-microtubule affinity requires unconstrained molecular interactions J.
+827. 2014 206 45 59 10.1083/jcb.201312107 24982430 PMC4085703 234.
+828. The mis12 complex is a protein interaction hub for outer kinetochore assembly J.
+829. 2010 190 835 852 10.1083/jcb.201002070 20819937 PMC2935574 235.
+830. Modular assembly of rwd domains on the mis12 complex underlies outer kinetochore organization Mol.
+831. Cell 2014 53 591 605 10.1016/j.molcel.2014.01.019 24530301 236.
+832. Molecular architecture and assembly of the yeast kinetochore mind complex J.
+833. 2010 190 823 834 10.1083/jcb.201002059 20819936 PMC2935576 237.
+834. Molecular architecture and connectivity of the budding yeast mtw1 kinetochore complex J.
+835. 2011 405 548 559 10.1016/j.jmb.2010.11.012 21075115 PMC3017645 238.
+836. Direct binding of cenp-c to the mis12 complex joins the inner and outer kinetochore Curr.
+837. 2011 21 391 398 10.1016/j.cub.2010.12.039 21353556 PMC3074538 239.
+838. Molecular basis of outer kinetochore assembly on cenp-t eLife 2016 10.7554/eLife.21007 28012276 PMC5241120 240.
+839. Structure of the mind complex defines a regulatory focus for yeast kinetochore assembly Cell 2016 167 1014 1027 10.1016/j.cell.2016.10.011 27881300 PMC5856483 241.
+840. Structure of the mis12 complex and molecular basis of its interaction with cenp-c at human kinetochores Cell 2016 167 1028 1040 10.1016/j.cell.2016.10.005 27881301 PMC5101189 242.
+841. A structural basis for kinetochore recruitment of the ndc80 complex via two distinct centromere receptors EMBO J.
+842. 2013 32 409 423 10.1038/emboj.2012.356 23334295 PMC3567489 243.
+843. Molecular analysis of core kinetochore composition and assembly in Drosophila melanogaster PLoS ONE 2007 2 e478 10.1371/journal.pone.0000478 17534428 PMC1868777 244.
+844. Spatial organization of a ubiquitous eukaryotic kinetochore protein network in drosophila chromosomes Chromosoma 2007 116 385 402 10.1007/s00412-007-0103-y 17333235 PMC1950589 245.
+845. Insights from the reconstitution of the divergent outer kinetochore of Drosophila melanogaster Open Biol.
+846. 2016 6 10.1098/rsob.150236 26911624 PMC4772808 246.
+847. Network of protein interactions within the drosophila inner kinetochore Open Biol.
+848. 2016 6 10.1098/rsob.150238 26911623 PMC4772809 247.
+849. An essential step of kinetochore formation controlled by the snare protein snap29 EMBO J.
+850. 2016 35 2223 2237 10.15252/embj.201693991 27647876 PMC5069552 248.
+851. Widespread recurrent patterns of rapid repeat evolution in the kinetochore scaffold knl1 Genome Biol.
+852. 2015 7 2383 2393 10.1093/gbe/evv140 26254484 PMC4558858 249.
+853. Polewards chromosome movement driven by microtubule depolymerization in vitro Nature 1988 331 499 504 10.1038/331499a0 3340202 250.
+854. Microtubule depolymerization promotes particle and chromosome movement in vitro J.
+855. 1991 112 1165 1175 10.1083/jcb.112.6.1165 1999468 PMC2288901 251.
+856. Force production by disassembling microtubules Nature 2005 438 384 388 10.1038/nature04132 16292315 252.
+857. The ndc80 kinetochore complex forms load-bearing attachments to dynamic microtubule tips via biased diffusion Cell 2009 136 865 875 10.1016/j.cell.2008.12.045 19269365 PMC2749323 253.
+858. The kinetochore-bound ska1 complex tracks depolymerizing microtubules and binds to curved protofilaments Dev.
+859. Cell 2012 23 968 980 10.1016/j.devcel.2012.09.012 23085020 PMC3500403 254.
+860. 2004 117 5461 5477 10.1242/jcs.01536 15509863 255.
+861. Mechanisms of chromosome congression during mitosis Biology (Basel) 2017 10.3390/biology6010013 PMC5372006 28218637 256.
+862. Stable kinetochore-microtubule interactions depend on the ska complex and its new component ska3/c13orf3 EMBO J.
+863. 2009 28 1442 1452 10.1038/emboj.2009.96 19360002 PMC2669960 257.
+864. The human kinetochore ska1 complex facilitates microtubule depolymerization-coupled motility Dev.
+865. Cell 2009 16 374 385 10.1016/j.devcel.2009.01.011 19289083 PMC2746561 258.
+866. Comparative profiling identifies c13orf3 as a component of the ska complex required for mammalian cell division EMBO J.
+867. 2009 28 1453 1465 10.1038/emboj.2009.114 19387489 PMC2684023 259.
+868. Saccharomyces cerevisiae duo1p and dam1p, novel proteins involved in mitotic spindle function J.
+869. 1998 143 1029 1040 10.1083/jcb.143.4.1029 9817759 PMC2132964 260.
+870. The dam1 kinetochore complex harnesses microtubule dynamics to produce force and movement Proc.
+871. USA 2006 103 9873 9878 10.1073/pnas.0602249103 16777964 PMC1502546 261.
+872. The dam1 ring binds microtubules strongly enough to be a processive as well as energy-efficient coupler for chromosome motion Proc.
+873. USA 2008 105 15423 15428 10.1073/pnas.0807859105 18824692 PMC2563122 262.
+874. Different assemblies of the dam1 complex follow shortening microtubules by distinct mechanisms Proc.
+875. USA 2008 105 6918 6923 10.1073/pnas.0801811105 18460602 PMC2383981 263.
+876. The dam1 kinetochore ring complex moves processively on depolymerizing microtubule ends Nature 2006 440 565 569 10.1038/nature04409 16415853 264.
+877. Cooperation of the dam1 and ndc80 kinetochore complexes enhances microtubule coupling and is regulated by aurora b J.
+878. 2010 189 713 723 10.1083/jcb.200910142 20479468 PMC2872917 265.
+879. The dam1 complex confers microtubule plus end-tracking activity to the ndc80 kinetochore complex J.
+880. 2010 189 641 649 10.1083/jcb.200912021 20479465 PMC2872915 266.
+881. Phospho-regulation of kinetochore-microtubule attachments by the aurora kinase ipl1p Cell 2002 111 163 172 10.1016/S0092-8674(02)00973-X 12408861 267.
+882. Aurora b controls kinetochore-microtubule attachments by inhibiting ska complex-kmn network interaction J.
+883. 2012 196 563 571 10.1083/jcb.201109001 22371557 PMC3307695 268.
+884. The ska complex promotes aurora b activity to ensure chromosome biorientation J.
+885. 2016 215 77 93 10.1083/jcb.201603019 27697923 PMC5057281 269.
+886. Structural and functional organization of the ska complex, a key component of the kinetochore-microtubule interface Mol.
+887. Cell 2012 46 274 286 10.1016/j.molcel.2012.03.005 22483620 270.
+888. Structural basis for microtubule recognition by the human kinetochore ska complex Nat.
+889. 2014 5 10.1038/ncomms3964 24413531 PMC3923297 271.
+890. Ska3 ensures timely mitotic progression by interacting directly with microtubules and ska1 microtubule binding domain Sci.
+891. The yeast dash complex forms closed rings on microtubules Nat.
+892. Formation of a dynamic kinetochore- microtubule interface through assembly of the dam1 ring complex Mol.
+893. Cell 2005 17 277 290 10.1016/j.molcel.2004.12.019 15664196 274.
+894. The dam1 ring binds to the e-hook of tubulin and diffuses along the microtubule Mol.
+895. Cell 2011 22 457 466 10.1091/mbc.E10-10-0841 21169562 PMC3038644 275.
+896. Molecular architecture of the dam1 complex-microtubule interaction Open Biol.
+897. 2016 6 10.1098/rsob.150237 26962051 PMC4821239 276.
+898. Architecture of the dam1 kinetochore ring complex and implications for microtubule-driven assembly and force-coupling mechanisms Nat.
+899. Subunit organization in the dam1 kinetochore complex and its ring around microtubules Mol.
+900. Cell 2011 22 4335 4342 10.1091/mbc.E11-07-0659 21965284 PMC3216659 278.
+901. Cenp-c is a structural platform for kinetochore assembly Curr.
+902. 2011 21 399 405 10.1016/j.cub.2011.02.005 21353555 279.
+903. Induced ectopic kinetochore assembly bypasses the requirement for cenp-a nucleosomes Cell 2011 145 410 422 10.1016/j.cell.2011.03.031 21529714 PMC3085131 280.
+904. Distinct organization and regulation of the outer kinetochore kmn network downstream of cenp-c and cenp-t Curr.
+905. 2015 25 671 677 10.1016/j.cub.2015.01.059 25660545 PMC4348146 281.
+906. Cenp-t provides a structural platform for outer kinetochore assembly EMBO J.
+907. 2013 32 424 436 10.1038/emboj.2012.348 23334297 PMC3567495 282.
+908. Cenp-t proteins are conserved centromere receptors of the ndc80 complex Nat.
+909. Aurora b phosphorylates spatially distinct targets to differentially regulate the kinetochore-microtubule interface Mol.
+910. Cell 2010 38 383 392 10.1016/j.molcel.2010.02.034 20471944 PMC2873218 284.
+911. The aurora b kinase promotes inner and outer kinetochore interactions in budding yeast Genetics 2013 194 785 789 10.1534/genetics.113.150839 23636741 PMC3697981 285.
+912. Phosphorylation of hsmis13 by aurora b kinase is essential for assembly of functional kinetochore J.
+913. 2008 283 26726 26736 10.1074/jbc.M804207200 18640974 PMC2546542 286.
+914. Aurora b kinase and protein phosphatase 1 have opposing roles in modulating kinetochore assembly J.
+915. 2008 181 241 254 10.1083/jcb.200710019 18426974 PMC2315672 287.
+916. Multiple assembly mechanisms anchor the kmn spindle checkpoint platform at human mitotic kinetochores J.
+917. 2015 208 181 196 10.1083/jcb.201407074 25601404 PMC4298689 288.
+918. A quantitative description of ndc80 complex linkage to human kinetochores Nat.
+919. 2015 6 10.1038/ncomms9161 26345214 PMC4569735 289.
+920. Cnn1 inhibits the interactions between the kmn complexes of the yeast kinetochore Nat.
+921. 2012 14 614 624 10.1038/ncb2495 22561345 PMC3438452 290.
+922. Tension directly stabilizes reconstituted kinetochore-microtubule attachments Nature 2010 468 576 579 10.1038/nature09594 21107429 PMC3108429 291.
+923. The structure of purified kinetochores reveals multiple microtubule-attachment sites Nat.
+924. 2012 19 925 929 10.1038/nsmb.2358 22885327 PMC3443262 292.
+925. Cdk-dependent phosphorylation and nuclear exclusion coordinately control kinetochore assembly state J.
+926. 2013 201 23 32 10.1083/jcb.201301006 23530067 PMC3613690 293.
+927. Cenp-h, a constitutive centromere component, is required for centromere targeting of cenp-c in vertebrate cells EMBO J.
+928. 2001 20 4603 4617 10.1093/emboj/20.16.4603 11500386 PMC125570 294.
+929. The cenp-a nac/cad kinetochore complex controls chromosome congression and spindle bipolarity EMBO J.
+930. 2007 26 5033 5047 10.1038/sj.emboj.7601927 18007590 PMC2140114 295.
+931. Dynamics of inner kinetochore assembly and maintenance in living cells J.
+932. 2008 180 1101 1114 10.1083/jcb.200710052 18347072 PMC2290840 296.
+933. Cenp-c is involved in chromosome segregation, mitotic checkpoint function, and kinetochore assembly Mol.
+934. Cell 2007 18 2155 2168 10.1091/mbc.E07-01-0045 17392512 PMC1877116 297.
+935. Step-wise assembly, maturation and dynamic behavior of the human cenp-p/o/r/q/u kinetochore sub-complex PLoS ONE 2012 7 e44717 10.1371/journal.pone.0044717 23028590 PMC3445539 298.
+936. Dynamics of cenp-n kinetochore binding during the cell cycle J.
+937. 2011 124 3871 3883 10.1242/jcs.088625 22100916 PMC3225271 299.
+938. Live-cell imaging reveals sustained centromere binding of cenp-t via cenp-a and cenp-b J.
+939. Biophotonics 2008 1 245 254 10.1002/jbio.200810014 19412974 300.
+940. The human kinetochore proteins nnf1r and mcm21r are required for accurate chromosome segregation EMBO J.
+941. 2006 25 4033 4049 10.1038/sj.emboj.7601293 16932742 PMC1560365 301.
+942. Identification of mitosis-specific phosphorylation in mitotic chromosome-associated proteins J Proteome Res 2016 15 3331 3341 10.1021/acs.jproteome.6b00512 27504668 302.
+943. Knl1 and the cenp-h/i/k complex coordinately direct kinetochore assembly in vertebrates Mol.
+944. Cell 2008 19 587 594 10.1091/mbc.E07-10-1051 18045986 PMC2230600 303.
+945. Spatiotemporal dynamics of spc105 regulates the assembly of the drosophila kinetochore Open Biol.
+946. 2012 2 10.1098/rsob.110032 22645658 PMC3352094 304.
+947. The spatial arrangement of chromosomes during prometaphase facilitates spindle assembly Cell 2011 146 555 567 10.1016/j.cell.2011.07.012 21854981 PMC3291198 305.
+948. Rod-zw10-zwilch: A key player in the spindle checkpoint Trends Cell Biol.
+949. 2005 15 386 392 10.1016/j.tcb.2005.05.003 15922598 306.
+950. Structural analysis of the rzz complex reveals common ancestry with multisubunit vesicle tethering machinery Structure 2010 18 616 626 10.1016/j.str.2010.02.014 20462495 307.
+951. Activation of cytoplasmic dynein motility by dynactin-cargo adapter complexes Science 2014 345 337 341 10.1126/science.1254198 25035494 PMC4224444 308.
+952. Spindly/ccdc99 is required for efficient chromosome congression and mitotic checkpoint regulation Mol.
+953. Cell 2010 21 1968 1981 10.1091/mbc.E09-04-0356 20427577 PMC2883941 309.
+954. Mitotic control of kinetochore-associated dynein and spindle orientation by human spindly J.
+955. 2009 185 859 874 10.1083/jcb.200812167 19468067 PMC2711594 310.
+956. 3rd A new mechanism controlling kinetochore-microtubule interactions revealed by comparison of two dynein-targeting components: Spdl-1 and the rod/zwilch/zw10 complex Genes Dev.
+957. 2008 22 2385 2399 10.1101/gad.1687508 18765790 PMC2532926 311.
+958. Zw10 helps recruit dynactin and dynein to the kinetochore J.
+959. 1998 142 763 774 10.1083/jcb.142.3.763 9700164 PMC2148168 312.
+960. Spindly, a novel protein essential for silencing the spindle assembly checkpoint, recruits dynein to the kinetochore J.
+961. 2007 177 1005 1015 10.1083/jcb.200702062 17576797 PMC2064361 313.
+962. Spdl-1 functions as a kinetochore receptor for mdf-1 in caenorhabditis elegans J.
+963. 2008 183 187 194 10.1083/jcb.200805185 18936247 PMC2568016 314.
+964. Preventing farnesylation of the dynein adaptor spindly contributes to the mitotic defects caused by farnesyltransferase inhibitors Mol.
+965. Cell 2015 26 1845 1856 10.1091/mbc.E14-11-1560 25808490 PMC4436830 315.
+966. A novel role of farnesylation in targeting a mitotic checkpoint protein, human spindly, to kinetochores J.
+967. 2015 208 881 896 10.1083/jcb.201412085 25825516 PMC4384735 316.
+968. Farnesylation of cenp-f is required for g2/m progression and degradation after mitosis J.
+969. 2002 115 3403 3414 12154071 10.1242/jcs.115.17.3403 317.
+970. Farnesyl transferase inhibitors block the farnesylation of cenp-e and cenp-f and alter the association of cenp-e with the microtubules J.
+971. 2000 275 30451 30457 10.1074/jbc.M003469200 10852915 318.
+972. In vivo dynamics of the rough deal checkpoint protein during drosophila mitosis Curr.
+973. 2004 14 56 61 10.1016/j.cub.2003.12.025 14711415 319.
+974. Cytoplasmic dynein/dynactin drives kinetochore protein transport to the spindle poles and has a role in mitotic spindle checkpoint inactivation J.
+975. 2001 155 1159 1172 10.1083/jcb.200105093 11756470 PMC2199338 320.
+976. Dynein light intermediate chain: An essential subunit that contributes to spindle checkpoint inactivation Mol.
+977. Cell 2008 19 4918 4929 10.1091/mbc.E08-05-0483 18799620 PMC2575169 321.
+978. Dynein light intermediate chain 1 is required for progress through the spindle assembly checkpoint EMBO J.
+979. 2009 28 902 914 10.1038/emboj.2009.38 19229290 PMC2670866 322.
+980. Direct role of dynein motor in stable kinetochore-microtubule attachment, orientation, and alignment J.
+981. 2008 182 1045 1054 10.1083/jcb.200710106 18809721 PMC2542467 323.
+982. Bipolar spindle attachments affect redistributions of zw10, a drosophila centromere/kinetochore component required for accurate chromosome segregation J.
+983. 1996 134 1127 1140 10.1083/jcb.134.5.1127 8794856 PMC2120981 324.
+984. Kinetochore dynein: Its dynamics and role in the transport of the rough deal checkpoint protein Nat.
+985. 2001 3 1001 1007 10.1038/ncb1101-1001 11715021 325.
+986. Removal of spindly from microtubule-attached kinetochores controls spindle checkpoint silencing in human cells Genes Dev.
+987. 2010 24 957 971 10.1101/gad.1886810 20439434 PMC2861194 326.
+988. Recruitment of mad2 to the kinetochore requires the rod/zw10 complex Curr.
+989. 2005 15 856 861 10.1016/j.cub.2005.03.052 15886105 327.
+990. The rzz complex requires the n-terminus of knl1 to mediate optimal mad1 kinetochore localization in human cells Open Biol.
+991. 2015 5 10.1098/rsob.150160 26581576 PMC4680571 328.
+992. Zw10 links mitotic checkpoint signaling to the structural kinetochore J.
+993. 2005 169 49 60 10.1083/jcb.200411118 15824131 PMC1351127 329.
+994. Cenp-i and aurora b act as a molecular switch that ties rzz/mad1 recruitment to kinetochore attachment status J.
+995. 2014 205 541 554 10.1083/jcb.201307137 24862574 PMC4033774 330.
+996. Knl1-bubs and rzz provide two separable pathways for checkpoint activation at human kinetochores Dev.
+997. Cell 2015 35 600 613 10.1016/j.devcel.2015.11.012 26651294 331.
+998. Distinct domains in bub1 localize rzz and bubr1 to kinetochores to regulate the checkpoint Nat.
+999. 2015 6 10.1038/ncomms8162 26031201 PMC4458899 332.
+1000. The centromere-kinetochore complex: A repeat subunit model J.
+1001. 1991 113 1091 1110 10.1083/jcb.113.5.1091 1828250 PMC2289018 333.
+1002. Molecular architecture of the kinetochore-microtubule attachment site is conserved between point and regional centromeres J.
+1003. 2008 181 587 594 10.1083/jcb.200803027 18474626 PMC2386099 334.
+1004. Point centromeres contain more than a single centromere-specific cse4 (cenp-a) nucleosome J.
+1005. 2011 195 573 582 10.1083/jcb.201106036 22084307 PMC3257525 335.
+1006. Quantitative single-molecule microscopy reveals that cenp-a(cnp1) deposition occurs during g2 in fission yeast Open Biol.
+1007. 2012 2 10.1098/rsob.120078 22870388 PMC3411111 336.
+1008. Conserved organization of centromeric chromatin in flies and humans Dev.
+1009. Cell 2002 2 319 330 10.1016/S1534-5807(02)00135-1 11879637 PMC3192492 337.
+1010. Centromeric chromatin exhibits a histone modification pattern that is distinct from both euchromatin and heterochromatin Nat.
+1011. 2004 11 1076 1083 10.1038/nsmb845 15475964 PMC1283111 338.
+1012. A super-resolution map of the vertebrate kinetochore Proc.
+1013. USA 2010 107 10484 10489 10.1073/pnas.1002325107 20483991 PMC2890832 339.
+1014. DNA loops generate intracentromere tension in mitosis J.
+1015. 2015 210 553 564 10.1083/jcb.201502046 26283798 PMC4539978 340.
+1016. The spatial segregation of pericentric cohesin and condensin in the mitotic spindle Mol.
+1017. Cell 2013 24 3909 3919 10.1091/mbc.E13-06-0325 24152737 PMC3861086 341.
+1018. Cohesin, condensin, and the intramolecular centromere loop together generate the mitotic chromatin spring J.
+1019. 2011 193 1167 1180 10.1083/jcb.201103138 21708976 PMC3216333 342.
+1020. An inverse relationship to germline transcription defines centromeric chromatin in c.
+1021. Elegans Nature 2012 484 534 537 10.1038/nature10973 22495302 PMC3538161 343.
+1022. Holocentromeres are dispersed point centromeres localized at transcription factor hotspots eLife 2014 3 e02025 10.7554/eLife.02025 24714495 PMC3975580 344.
+1023. Molecular analysis of mitotic chromosome condensation using a quantitative time-resolved fluorescence microscopy assay Proc.
+1024. USA 2006 103 15097 15102 10.1073/pnas.0606993103 17005720 PMC1622782 345.
+1025. Mitotic noncoding rna processing promotes kinetochore and spindle assembly in xenopus J.
+1026. 2016 214 133 141 10.1083/jcb.201604029 27402954 PMC4949451 346.
+1027. Mitotic transcription installs sgo1 at centromeres to coordinate chromosome segregation Mol.
+1028. Cell 2015 59 426 436 10.1016/j.molcel.2015.06.018 26190260 347.
+1029. Rna as a structural and regulatory component of the centromere Annu.
+1030. 2012 46 443 453 10.1146/annurev-genet-110711-155419 22974300 348.
+1031. Active transcription and essential role of rna polymerase ii at the centromere during mitosis Proc.
+1032. USA 2012 109 1979 1984 10.1073/pnas.1108705109 22308327 PMC3277563 349.
+1033. The cenp-t/-w complex is a binding partner of the histone chaperone fact Genes Dev.
+1034. 2016 30 1313 1326 10.1101/gad.275073.115 27284163 PMC4911930 350.
+1035. A long non-coding rna is required for targeting centromeric protein a to the human centromere eLife 2014 3 e03254 10.7554/eLife.03254 25117489 PMC4145801 351.
+1036. Repetitive centromeric satellite rna is essential for kinetochore formation and cell division J.
+1037. 2014 207 335 349 10.1083/jcb.201404097 25365994 PMC4226727 352.
+1038. Sequence features and transcriptional stalling within centromere DNA promote establishment of cenp-a chromatin PLoS Genet.
+1039. 2015 11 e1004986 10.1371/journal.pgen.1004986 25738810 PMC4349457 353.
+1040. Incorporation of drosophila cid/cenp-a and cenp-c into centromeres during early embryonic anaphase Curr.
+1041. 2007 17 237 243 10.1016/j.cub.2006.11.051 17222555 354.
+1042. H3.3 is deposited at centromeres in s phase as a placeholder for newly assembled cenp-a in g(1) phase Nucleus 2011 2 146 157 10.4161/nucl.2.2.15211 21738837 PMC3127096 355.
+1043. Stable kinetochore-microtubule attachment constrains centromere positioning in metaphase Curr.
+1044. 2004 14 1962 1967 10.1016/j.cub.2004.09.086 15530400 356.
+1045. Mis16 and mis18 are required for cenp-a loading and histone deacetylation at centromeres Cell 2004 118 715 729 10.1016/j.cell.2004.09.002 15369671 357.
+1046. Priming of centromere for cenp-a recruitment by human hmis18alpha, hmis18beta, and m18bp1 Dev.
+1047. Cell 2007 12 17 30 10.1016/j.devcel.2006.11.002 17199038 358.
+1048. Mis17 is a regulatory module of the mis6-mal2-sim4 centromere complex that is required for the recruitment of cenh3/cenp-a in fission yeast PLoS ONE 2011 6 e17761 10.1371/journal.pone.0017761 21445296 PMC3061866 359.
+1049. Rbap46/48(lin-53) is required for holocentromere assembly in caenorhabditis elegans Cell Rep.
+1050. 2016 14 1819 1828 10.1016/j.celrep.2016.01.065 26904949 360.
+1051. Centromere localization and function of mis18 requires yippee-like domain-mediated oligomerization EMBO Rep.
+1052. 2016 17 496 507 10.15252/embr.201541520 26921242 PMC4818781 361.
+1053. Licensing of centromeric chromatin assembly through the mis18alpha-mis18beta heterotetramer Mol.
+1054. Cell 2016 61 774 787 10.1016/j.molcel.2016.02.014 26942680 PMC4935545 362.
+1055. Functional genomics identifies a myb domain-containing protein family required for assembly of cenp-a chromatin J.
+1056. 2007 176 757 763 10.1083/jcb.200701065 17339379 PMC2064049 363.
+1057. Cdk-regulated dimerization of m18bp1 on a mis18 hexamer is necessary for cenp-a loading eLife 2017 6 10.7554/eLife.23352 28059702 PMC5245964 364.
+1058. Schizosaccharomyces pombe centromere protein mis19 links mis16 and mis18 to recruit cenp-a through interacting with nmd factors and the swi/snf complex Genes Cells 2014 19 541 554 10.1111/gtc.12152 24774534 365.
+1059. Eic1 links mis18 with the ccan/mis6/ctf19 complex to promote cenp-a assembly Open Biol.
+1060. 2014 4 10.1098/rsob.140043 24789708 PMC4043117 366.
+1061. Hjurp is a cell-cycle-dependent maintenance and deposition factor of cenp-a at centromeres Cell 2009 137 485 497 10.1016/j.cell.2009.02.040 19410545 367.
+1062. Centromere-specific assembly of cenp-a nucleosomes is mediated by hjurp Cell 2009 137 472 484 10.1016/j.cell.2009.02.039 19410544 PMC2747366 368.
+1063. Xenopus hjurp and condensin ii are required for cenp-a assembly J.
+1064. 2011 192 569 582 10.1083/jcb.201005136 21321101 PMC3044122 369.
+1065. Domain architectures of the scm3p protein provide insights into centromere function and evolution Cell Cycle 2007 6 2511 2515 10.4161/cc.6.20.4793 17704645 PMC2394858 370.
+1066. Scm3, an essential saccharomyces cerevisiae centromere protein required for g2/m progression and cse4 localization Proc.
+1067. USA 2007 104 10571 10576 10.1073/pnas.0703178104 17548816 PMC1885823 371.
+1068. Scm3 is essential to recruit the histone h3 variant cse4 to centromeres and to maintain a functional kinetochore Mol.
+1069. Cell 2007 26 853 865 10.1016/j.molcel.2007.05.013 17569568 372.
+1070. Fission yeast scm3: A cenp-a receptor required for integrity of subkinetochore chromatin Mol.
+1071. Cell 2009 33 299 311 10.1016/j.molcel.2009.01.019 19217404 PMC2697330 373.
+1072. Nonhistone scm3 and histones cenh3-h4 assemble the core of centromere-specific nucleosomes Cell 2007 129 1153 1164 10.1016/j.cell.2007.04.026 17574026 374.
+1073. 2014 204 313 329 10.1083/jcb.201305036 24469636 PMC3912524 375.
+1074. Fission yeast scm3 mediates stable assembly of cnp1/cenp-a into centromeric chromatin Mol.
+1075. Cell 2009 33 287 298 10.1016/j.molcel.2009.01.017 19217403 PMC2677390 376.
+1076. Common ancestry of the cenp-a chaperones scm3 and hjurp Cell 2009 137 1173 1174 10.1016/j.cell.2009.06.010 19563746 PMC4397584 377.
+1077. Genome-wide analysis reveals a cell cycle-dependent mechanism controlling centromere propagation J.
+1078. 2008 183 805 818 10.1083/jcb.200806038 19047461 PMC2592830 378.
+1079. Detrimental incorporation of excess cenp-a/cid and cenp-c into drosophila centromeres is prevented by limiting amounts of the bridging factor cal1 J.
+1080. 2010 123 3768 3779 10.1242/jcs.067934 20940262 379.
+1081. Co-evolving cenp-a and cal1 domains mediate centromeric cenp-a deposition across drosophila species Dev.
+1082. Cell 2016 37 136 147 10.1016/j.devcel.2016.03.021 27093083 PMC4861639 380.
+1083. Dimerization of the cenp-a assembly factor hjurp is required for centromeric nucleosome deposition EMBO J.
+1084. 2013 32 2113 2124 10.1038/emboj.2013.142 23771058 PMC3730228 381.
+1085. Hjurp binds cenp-a via a highly conserved n-terminal domain and mediates its deposition at centromeres Proc.
+1086. USA 2010 107 1349 1354 10.1073/pnas.0913709107 20080577 PMC2824361 382.
+1087. Recognition of the centromere-specific histone cse4 by the chaperone scm3 Proc.
+1088. USA 2011 108 9367 9371 10.1073/pnas.1106389108 21606327 PMC3111289 383.
+1089. Structure of a cenp-a-histone h4 heterodimer in complex with chaperone hjurp Genes Dev.
+1090. 2011 25 901 906 10.1101/gad.2045111 21478274 PMC3084024 384.
+1091. Structural basis for recognition of centromere histone variant cenh3 by the chaperone scm3 Nature 2011 472 234 237 10.1038/nature09854 21412236 PMC3077455 385.
+1092. Hjurp is involved in the expansion of centromeric chromatin Mol.
+1093. Cell 2015 26 2742 2754 10.1091/mbc.E15-02-0094 26063729 PMC4571335 386.
+1094. Mitotic regulator mis18beta interacts with and specifies the centromeric assembly of molecular chaperone holliday junction recognition protein (hjurp) J.
+1095. 2014 289 8326 8336 10.1074/jbc.M113.529958 24519934 PMC3961659 387.
+1096. Cenp-c recruits m18bp1 to centromeres to promote cenp-a chromatin assembly J.
+1097. 2011 194 855 871 10.1083/jcb.201106079 21911481 PMC3207292 388.
+1098. Differential binding partners of the mis18alpha/beta yippee domains regulate mis18 complex recruitment to centromeres Cell Rep.
+1099. 2016 15 2127 2135 10.1016/j.celrep.2016.05.004 27239045 PMC4899240 389.
+1100. Cenp-c facilitates the recruitment of m18bp1 to centromeric chromatin Nucleus 2012 3 101 110 10.4161/nucl.18955 22540025 PMC3337164 390.
+1101. Requirement of mis6 centromere connector for localizing a cenp-a-like protein in fission yeast Science 2000 288 2215 2219 10.1126/science.288.5474.2215 10864871 391.
+1102. Cenp-c and cenp-i are key connecting factors for kinetochore and cenp-a assembly J.
+1103. 2015 128 4572 4587 10.1242/jcs.180786 26527398 PMC4696500 392.
+1104. Cdk activity couples epigenetic centromere inheritance to cell cycle progression Dev.
+1105. Cell 2012 22 52 63 10.1016/j.devcel.2011.10.014 22169070 393.
+1106. Dynamic phosphorylation of cenp-a at ser68 orchestrates its cell-cycle-dependent deposition at centromeres Dev.
+1107. Cell 2015 32 68 81 10.1016/j.devcel.2014.11.030 25556658 394.
+1108. Phosphorylation and DNA binding of hjurp determine its centromeric recruitment and function in cenh3(cenp-a) loading Cell Rep.
+1109. 2014 8 190 203 10.1016/j.celrep.2014.06.002 25001279 395.
+1110. Polo-like kinase 1 licenses cenp-a deposition at centromeres Cell 2014 158 397 411 10.1016/j.cell.2014.06.016 25036634 PMC4192726 396.
+1111. A dual inhibitory mechanism sufficient to maintain cell-cycle-restricted cenp-a assembly Mol.
+1112. Cell 2016 10.1016/j.molcel.2016.11.021 28017591 PMC5250512 397.
+1113. Regulating the timing of cenp-a nucleosome assembly by phosphorylation Dev.
+1114. Cell 2015 32 1 2 10.1016/j.devcel.2014.12.020 25584791 398.
+1115. The fact complex interacts with the e3 ubiquitin ligase psh1 to prevent ectopic localization of cenp-a Genes Dev.
+1116. 2014 28 1815 1826 10.1101/gad.243113.114 25128498 PMC4197964 399.
+1117. Establishment of centromeric chromatin by the cenp-a assembly factor cal1 requires fact-mediated transcription Dev.
+1118. Cell 2015 34 73 84 10.1016/j.devcel.2015.05.012 26151904 PMC4495351 400.
+1119. A small gtpase molecular switch regulates epigenetic centromere maintenance by stabilizing newly incorporated cenp-a Nat.
+1120. Active establishment of centromeric cenp-a chromatin by rsf complex J.
+1121. 2009 185 397 407 10.1083/jcb.200903088 19398759 PMC2700388 402.
+1122. A novel role for the histone acetyltransferase hat1 in the cenp-a/cid assembly pathway in Drosophila melanogaster Nucleic Acids Res.
+1123. 2016 44 2145 2159 10.1093/nar/gkv1235 26586808 PMC4797270 403.
+1124. Acidic nucleoplasmic DNA-binding protein (and-1) controls chromosome congression by regulating the assembly of centromere protein a (cenp-a) at centromeres J.
+1125. 2013 288 1480 1488 10.1074/jbc.M112.429266 23184928 PMC3548461 404.
+1126. Factors that promote h3 chromatin integrity during transcription prevent promiscuous deposition of cenp-a(cnp1) in fission yeast PLoS Genet.
+1127. 2012 8 e1002985 10.1371/journal.pgen.1002985 23028377 PMC3447972 405.
+1128. Fission yeast mcl1 interacts with scf(pof3) and is required for centromere formation Biochem.
+1129. 2006 350 125 130 10.1016/j.bbrc.2006.09.024 16997270 406.
+1130. Dnmt3b interacts with constitutive centromere protein cenp-c to modulate DNA methylation and the histone code at centromeric regions Hum.
+1131. 2009 18 3178 3193 10.1093/hmg/ddp256 19482874 PMC2722982 407.
+1132. Roles of mis18alpha in epigenetic regulation of centromeric chromatin and cenp-a loading Mol.
+1133. Cell 2012 46 260 273 10.1016/j.molcel.2012.03.021 22516971 408.
+1134. Gcn5p plays an important role in centromere kinetochore function in budding yeast Mol.
+1135. 2008 28 988 996 10.1128/MCB.01366-07 18039853 PMC2223381 409.
+1136. Kat7/hbo1/myst2 regulates cenp-a chromatin assembly by antagonizing suv39h1-mediated centromere inactivation Dev.
+1137. Cell 2016 37 413 427 10.1016/j.devcel.2016.05.006 27270040 PMC4906249 410.
+1138. Epigenetic engineering shows h3k4me2 is required for hjurp targeting and cenp-a assembly on a synthetic human kinetochore EMBO J.
+1139. 2011 30 328 340 10.1038/emboj.2010.329 21157429 PMC3025471 411.
+1140. Breaking the hac barrier: Histone h3k9 acetyl/methyl balance regulates cenp-a assembly EMBO J.
+1141. 2012 31 2391 2402 10.1038/emboj.2012.82 22473132 PMC3364751 412.
+1142. Transgenerational propagation and quantitative maintenance of paternal centromeres depends on cid/cenp-a presence in drosophila sperm PLoS Biol.
+1143. 2012 10 e1001434 10.1371/journal.pbio.1001434 23300376 PMC3531477 413.
+1144. Inheritance of the cenp-a chromatin domain is spatially and temporally constrained at human centromeres Epigenet.
+1145. Chromatin 2016 9 10.1186/s13072-016-0071-7 27252782 PMC4888493 414.
+1146. Atp-driven exchange of histone h2az variant catalyzed by swr1 chromatin remodeling complex Science 2004 303 343 348 10.1126/science.1090701 14645854 415.
+1147. Cenh3/cid incorporation is not dependent on the chromatin assembly factor chd1 in drosophila PLoS ONE 2010 5 e10120 10.1371/journal.pone.0010120 20396651 PMC2852906 416.
+1148. Definition of a second dimeric subfamily of human alpha satellite DNA Nucleic Acids Res.
+1149. 1989 17 2769 2782 10.1093/nar/17.7.2769 2785682 PMC317656 417.
+1150. New insights into centromere organization and evolution from the white-cheeked gibbon and marmoset Mol.
+1151. 2009 26 1889 1900 10.1093/molbev/msp101 19429672 PMC2734153 418.
+1152. Cse4 is part of an octameric nucleosome in budding yeast Mol.
+1153. Cell 2009 35 794 805 10.1016/j.molcel.2009.07.022 19782029 PMC2757638 419.
+1154. Discovery of unconventional kinetochores in kinetoplastids Cell 2014 156 1247 1258 10.1016/j.cell.2014.01.049 24582333 PMC3978658 420.
+1155. Trypanosome outer kinetochore proteins suggest conservation of chromosome segregation machinery across eukaryotes J.
+1156. 2016 10.1083/jcb.201608043 28034897 PMC5294786 421.
+1157. Differential role of cenp-a in the segregation of holocentric c.
+1158. Elegans chromosomes during meiosis and mitosis Nat.
+1159. 2005 7 1248 1255 10.1038/ncb1331 16273096 Figure 1 Kinetochore morphology in vertebrate cells ( A ) Schematic showing the attachment of chromosomes to spindle microtubules through kinetochores; ( B ) Early work on the kinetochore identified inner and outer plates, separated by a translucent layer.
+1160. Microtubules terminate end-on on the kinetochore outer plate.
+1161. Arrowheads indicate inner plate (IP), outer plate (OP), translucent layer (TL), and kinetochore microtubules (MT).
+1162. Image reproduced with permission from reference [ 7 ]; ( C ) The corona (Co) is a fibrous structure that is more clearly visible on kinetochores prior to microtubule attachment.
+1163. Image reproduced with permission from reference [ 7 ]; ( D , E ) Prior to microtubule attachment ( D ), vertebrate kinetochores adopt a crescent-like shape.
+1164. The latter is not visible on fully congressed and bi-oriented kinetochores.
+1165. See also reference [ 8 ]; ( F ) Left: at metaphase, the distributions of two proteins in the inner and outer kinetochores (NDC80 and CENP-A respectively), are similar; Right: After treatment with a microtubule-depolymerizing drug (nocodazole), proteins in the corona (not shown) and in the outer kinetochore undergo an expansion and form the crescent-like shape already shown in D .
+1166. See also reference [ 8 ]; ( G ) A prometaphase PtK2 cell prepared for electron microscopy by high-pressure freezing and freeze-substitution in glutaraldehyde and Osmium tetroxide.
+1167. The cell was then embedded in plastic, serial-sectioned with 300 nm sections, and imaged by serial tilting.
+1168. A 3D reconstruction was computed by back-projection, using the IMOD software package.
+1169. The slice shown here is about 5 nm thick, and represents the average of two consecutive tomographic planes.
+1170. Arrowheads indicate slender fibrils connecting the end of microtubules to the kinetochore.
+1171. Figure 2 Schematic summary of the structural organization of budding yeast and human kinetochores.
+1172. Related colors highlight conserved components/complexes.
+1173. cerevisiae kinetochore with subunit names; ( B ) The S.
+1174. cerevisia e centromere (CEN) DNA is stereotyped and contains CDEI, CDEII, and CDEIII regions, which bind CBF1, Cse4 CENP-A , and CBF3, respectively; ( C ) Folding of CEN DNA around a Cse4 nucleosome brings CBF1 and CBF3 in close proximity; ( D ) Schematic of the H.
+1175. Orthologous complexes are shown in the same order as in ( A ); ( E ) The unit of human centromere assembly may consist of a pair of α-satellite repeats, each precisely wrapping around a nucleosome.
+1176. One of the two α-satellite repeats carries a CENP-B box.
+1177. The CENP-TW complex may interact in the inter-nucleosomal region through its histone-fold domain (HFDs) [ 77 , 78 ].
+1178. Repeats of this unit give rise to α-satellite arrays, which in turn may organize themselves in higher order repeats (HORs); ( F ) The human centromere arises from folding of centromeric chromatin in three dimensions to facilitate the participation of several CENP-A nucleosomes in kinetochore assembly.
+1179. Figure 3 The CENP-A nucleosome and its specific recognition by CENP-C.
+1180. ( A ) Comparison of H3 and CENP-A primary, secondary, tertiary, and quaternary structure.
+1181. Sequence and structure changes concentrate in the N-terminal region, in the L1 segment of the CATD, and in the C-terminal region; ( B ) Structure of the complex of the CENP-C motif bound to a nucleosome containing a chimeric histone H3 with grafted hydrophobic C-terminal peptide of CENP-A [ 79 ]; ( C ) Scheme illustrating the organization of CENP-C as a “blueprint” for kinetochore assembly along the outer to inner kinetochore axis [ 80 ].
+1182. laevis , the CENP-A nucleosome structure is human, and the CENP-C motif-bound structure has a Drosophila nucleosome core particle (in which the human CENP-A tail was grafted onto H3) bound to a rat CENP-C motif.
+1183. Figure 4 The NDC80 and MIS12 complexes of the KMN network.
+1184. ( A ) The NDC80 complex is highly elongated and interacts with microtubules via calponin-homology (CH) domains in the N-terminal regions of NDC80 and NUF2.
+1185. A basic N-terminal tail preceding the NDC80 CH domain (depicted as unstructured) is subject to Aurora kinase phosphorylation ( Ps in black circle s) and regulates microtubule binding.
+1186. A long coiled-coil, interrupted by a loop ( white arrowhead ) terminates in a tetramerization domain with SPC24 and SPC25.
+1187. The latter start with coiled-coils and terminate with RWD domains ( red arrowhead ), which interact with the MIS12 complex; ( B ) Rotary shadowing electron microscopy of the NDC80 complex, showing its characteristic dumbbell shape, and an overall length of ~65 nm.
+1188. Pim Huis in ‘t Veld, Max Planck Institute of Molecular Physiology, Dortmund (Germany) [ 239 ]; ( C ) Model from cryo-EM studies of the Ndc80 Bonsai complex bound to the microtubule lattice.
+1189. Only a single α-tubulin:β-tubulin dimer is shown, with two Ndc80 Bonsai complexes bound via the toe region; ( D ) Complexes of the NDC80C and MIS12C are ~85 nm in length; ( E ) Structural organization of the MIS12 complex bound to the N-terminal region of CENP-C [ 241 ].
+1190. Figure 5 Orchestration of the spindle assembly checkpoint (SAC) by the KMN network SAC components are recruited via the Knl1 subunit that is 2316 residues in humans and is largely disordered.
+1191. Exceptions are a predicted coiled-coil around residues 1850–2100, and the C-terminal tandem RWD domains, whose crystal structure is shown [ 235 ].
+1192. The RWD region of Knl1 binds directly to the MIS12 complex [ 234 , 235 ].
+1193. The N-terminal half of Knl1 contains multiple MELT repeats (Met-Glu-Leu-Thr) that are targeted by Mps1 kinase (which in turn requires Aurora B kinase to become activated).
+1194. Each MELT repeat has the potential to assemble active SAC complexes that signal lack of microtubule attachment and arrest the cell cycle in mitosis.
+1195. Figure 6 Linkages between the inner and outer kinetochore.
+1196. Structures of a portion of the NDC80 complex (the N-terminal globular domains of NDC80 and NUF2 are not shown), the MIS12 complex and the C-terminal kinetochore-targeting domain of KNL1 are used to depict a KMN particle in humans.
+1197. ( A ) The first linkage is formed by the interaction of a KMN particle with the N-terminal region of CENP-C.
+1198. This interaction is enhanced by Aurora B phosphorylation of residues (S100 and S109) in the N-terminal region of the DSN1 subunit of the MIS12 complex; ( B ) The second linkage involves the interaction of up to two NDC80 complexes with two CDK1-phosphorylated residues (T11 &amp; T85) in the N-terminal region of CENP-T, as well as of a second entire KMN recruited via a CDK1-dependent interaction of the MIS12 complex with S201 of CENP-T [ 239 ].
+1199. In vitro, CENP-C and CENP-T bind to the MIS12 complex within the KMN network competitively, implying that they cannot be bound to the same KMN [ 239 ].
+1200. Figure 7 Images and structural model of budding yeast kinetochore particles.
+1201. ( A ) Negative stain electron micrographs showing a kinetochore particle isolated from S.
+1202. Images in this panel and in C courtesy of Sue Biggins and Tamir Gonen; ( B ) A rendered image with possible molecular interpretation of the negatively stained particles showing MIND MIS12 :CENP-C complexes departing from a central “hub” and connecting with Ndc80 complexes.
+1203. Image reproduced with permission from reference [ 240 ]; ( C ) Negative stain electron micrographs showing a S.
+1204. cerevisiae kinetochore particle bound to the end of a taxol-stabilized microtubule [ 291 ].
+1205. Image courtesy of Sue Biggins and Tamir Gonen; ( D ) The structure in ( B ) is shown to surround the microtubule in end-on configuration.
+1206. The Dam1 complex stabilizes the arrangement by surrounding the microtubule.
+1207. Image reproduced with permission from reference [ 240 ].
+1208. Figure 8 A model for the assembly unit of the human kinetochore.
+1209. The kinetochore assembly unit is depicted as being organized on a CENP-A-H3.3 dinucleosome.
+1210. ( A ) A primary determinant of the stoichiometry of kinetochore subunits is the valency of the CENP-A nucleosome, which confers the potential to interact with two CCAN complexes, as shown in work of in vitro reconstitution of kinetochore assembly [ 110 ].
+1211. Because CENP-C and CENP-T each carries a full KMN network, and CENP-T additionally carries two NDC80 complexes, there are four MIS12 and KNL1 complexes per CENP-A nucleosome, and up to 8 NDC80 complexes.
+1212. CENP-C has the potential to interact with two nucleosomes (see Figure 3 ), with one of them (the one bound to the CENP-C central region) is a CENP-A nucleosome permanently marked by interactions with stably bound CCAN subunits.
+1213. As clarified in Figure 9 , we speculate that the identity of the second nucleosome, which binds to the CENP-C motif, varies during the cell cycle, alternating between CENP-A and H3.3.
+1214. The C-terminal dimerization domain of CENP-C might “seal” this design.
+1215. During mitosis, the second nucleosome is an H3.3 nucleosome; ( B ) This speculative design is compatible with the existence of the tandem α-satellite structures already discussed in Figure 2 .
+1216. CENP-TW is proposed to bind in the inter-nucleosomal linker region, near the CENP-B box.
+1217. Figure 9 Cell cycle-regulated replenishment of CENP-A nucleosomes New.
+1218. CENP-A incorporation takes place after mitotic exit, early in G1 phase ( bottom ).
+1219. It is driven by an existing, active CENP-A nucleosome (e.g., because bound to CCAN subunits), and directed on a neighboring nucleosome.
+1220. Here, we hypothesize that the neighboring nucleosome in humans is already bound to the CENP-C motif of CENP-C.
+1221. An active MIS18 complex, including M18BP1, recruits HJURP, which binds to pre-nucleosomal CENP-A.
+1222. The C-terminal region of CENP-C has been implicated in this reaction, which also requires PLK1 activity.
+1223. A chromatin-remodeling factor and other chromatin-associated factors promote extraction of H3.3 and its replacement with CENP-A through an ATP-dependent reaction.
+1224. The resulting configuration ( top ) persists until DNA replication (S-phase), when CENP-A “vacancies” caused by distribution of CENP-A to the sister chromatids during DNA replication, are filled with H3.3.
+1225. This configuration then persists through the rest of the cell cycle until mitotic exit, because the CENP-A loading machinery is inhibited by CDK activity ( middle ).

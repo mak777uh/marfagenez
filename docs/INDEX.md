@@ -34,7 +34,7 @@
 | 3 | [`AGENTS.md`](../AGENTS.md) | **контракт эксперимента**: шесть правил, каждое проверяется скриптом | ~155 |
 | 4 | [`docs/WORK-LOOPS.md`](WORK-LOOPS.md) | **как работать**: круги A/B/C/D, признаки тупика, откуда брать импакт | ~200 |
 | 4b | [`docs/WHERE-WE-ARE.md`](WHERE-WE-ARE.md) | весь путь: что держится, что опровергнуто, чего нет | ~290 |
-| 5 | [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md) | что делать прямо сейчас (короткий файл; история — в `AGENT-HISTORY.md`) | ~344 |
+| 5 | [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md) | что делать прямо сейчас (короткий файл; история — в `AGENT-HISTORY.md`) | ~144 |
 
 **Потом** — в зависимости от задачи: [`POSITIVE.md`](../POSITIVE.md) (что установлено, с командами) или
 [`docs/QUESTIONS.md`](QUESTIONS.md) (что открыто).
@@ -143,7 +143,7 @@ wsl -e bash /root/marfagenez/run.sh all      # ожидается «ВСЁ ЗЕ�
 
 ## 6. Известные дефекты структуры (честно)
 
-1. [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md) — **344 строк** (после разделения состояние/архив 2026-11-26, цикл 828); читать последние разделы. История — в `AGENT-HISTORY.md`, статусы задач — в очереди `lab/state/control.db`.
+1. [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md) — **144 строки** (после разделения состояние/архив 2026-11-26, цикл 828); читать последние разделы. История — в `AGENT-HISTORY.md`, статусы задач — в очереди `lab/state/control.db`.
 2. `.dsh-switchman/` — восемь версий `RESEARCH-BRIEF-*` (локальная директория, в git не входит);
    актуальность по имени не определить — см. локальный `RESEARCH-BRIEF-INDEX.md`.
 3. В `docs/WHERE-WE-ARE.md` две записи про одну линию структур (`215–228` — первая, `215–246` — итоговая).

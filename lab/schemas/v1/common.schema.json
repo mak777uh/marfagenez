@@ -71,8 +71,8 @@
     },
     "new_task_id": {
       "type": "string",
-      "pattern": "^(EXP|MATH|KG)-[0-9]{4}-[0-9]{4}$",
-      "description": "ID новых задач: EXP-YYYY-NNNN, MATH-YYYY-NNNN, KG-YYYY-NNNN."
+      "pattern": "^(EXP|MATH|KG|CODE)-[0-9]{4}-[0-9]{4}$",
+      "description": "ID новых задач: EXP-YYYY-NNNN, MATH-YYYY-NNNN, KG-YYYY-NNNN, CODE-YYYY-NNNN."
     },
     "legacy_task_id": {
       "type": "string",

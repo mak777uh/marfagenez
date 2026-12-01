@@ -84,7 +84,18 @@ FROZEN = (
     # documents that state them as current.
     "docs/agent/AGENT-HISTORY.md",
 )
-FROZEN_PREFIX = ("docs/FINDING-", "docs/SYNTHESIS-", "docs/LAW-")
+FROZEN_PREFIX = (
+    "docs/FINDING-", "docs/SYNTHESIS-", "docs/LAW-",
+    # Зеркала почты и исторические аудиты: их числа описывают момент записи, а не
+    # текущее дерево. Переписывать их = подделывать запись (тот же принцип, что у
+    # FINDING). CODER-INBOX/CODER-MAIL генерируются watcher'ом из сообщений агентов
+    # и цитируют то, что агент писал в тот момент.
+    "docs/CODER-INBOX.md", "docs/CODER-MAIL.md", "docs/audit/",
+    # Реестр инструментов описывает ВНЕШНИЕ библиотеки (Physlib: 1621 файл, 488
+    # теорем не в нашем дереве) и историю их внедрения. Числа там — про чужое.
+    "docs/TOOLS-REGISTRY.md",
+    "docs/agent/METRICS.md",  # генерируется tools/lab_metrics.py: числа отражают его определения, а не log_check
+)
 
 #: Wording that marks a mention as a record of the past, not a live claim.
 #: A marker that the gate does not recognise is worse than no marker: the

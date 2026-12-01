@@ -1,0 +1,462 @@
+1. Cell Biol 482 jcellbiol 0375356 The Journal of Cell Biology 0021-9525 1540-8140 The Rockefeller University Press PMC3542802 PMC3542802.1 3542802 3542802 23277427 10.1083/jcb.201210106 201210106 1 Research Articles Article The CCAN recruits CENP-A to the centromere and forms the structural core for kinetochore assembly CCAN has two distinct roles Hori Tetsuya 1 2 3 Shang Wei-Hao 1 2 Takeuchi Kozo 1 2 Fukagawa Tatsuo 1 2 1 Department of Molecular Genetics, National Institute of Genetics , and 2 The Graduate University for Advanced Studies (SOKENDAI), Mishima, Shizuoka 411-8540, Japan 3 Japan Science and Technology Agency, Precursory Research for Embryonic Science and Technology (PRESTO), Kawaguchi, Saitama 332-0012, Japan Correspondence to Tatsuo Fukagawa: tfukagaw@lab.nig.ac.jp T.
+2. 7 1 2013 200 1 218091 45 60 22 10 2012 6 12 2012 07 07 2013 07 07 2013 01 03 2013 07 07 2013 © 2013 Hori et al.
+3. 2013 https://creativecommons.org/licenses/by-nc-sa/3.0/ This article is distributed under the terms of an Attribution–Noncommercial–Share Alike–No Mirror Sites license for the first six months after the publication date (see http://www.rupress.org/terms ).
+4. After six months it is available under a Creative Commons License (Attribution–Noncommercial–Share Alike 3.0 Unported license, as described at http://creativecommons.org/licenses/by-nc-sa/3.0/ ).
+5. Reductionism at the vertebrate kinetochore 200 1 7 1 2013 7 8 The Journal of Cell Biology 10.1083/jcb.201212005 PMC3542803 23277428 Engineered kinetochores reveal distinct functions of the CCAN in recruiting CENP-A to the centromere and acting as a structural core to directly recruit kinetochore proteins.
+6. CENP-A acts as an important epigenetic marker for kinetochore specification.
+7. However, the mechanisms by which CENP-A is incorporated into centromeres and the structural basis for kinetochore formation downstream of CENP-A remain unclear.
+8. Here, we used a unique chromosome-engineering system in which kinetochore proteins are targeted to a noncentromeric site after the endogenous centromere is conditionally removed.
+9. Using this system, we created two distinct types of engineered kinetochores, both of which were stably maintained in chicken DT40 cells.
+10. Ectopic targeting of full-length HJURP, CENP-C, CENP-I, or the CENP-C C terminus generated engineered kinetochores containing major kinetochore components, including CENP-A.
+11. In contrast, ectopic targeting of the CENP-T or CENP-C N terminus generated functional kinetochores that recruit the microtubule-binding Ndc80 complex and chromosome passenger complex (CPC), but lack CENP-A and most constitutive centromere-associated network (CCAN) proteins.
+12. Based on the analysis of these different engineered kinetochores, we conclude that the CCAN has two distinct roles: recruiting CENP-A to establish the kinetochore and serving as a structural core to directly recruit kinetochore proteins.
+13. pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC-SA Introduction The kinetochore provides the critical chromosomal interface with microtubules from the mitotic spindle for faithful chromosome segregation during mitosis.
+14. Recent studies have revealed that the kinetochore is specified on centromeric chromatin by sequence-independent epigenetic mechanisms ( Black and Cleveland, 2011 ; Perpelescu and Fukagawa, 2011 ).
+15. The centromere-specific histone H3 variant CENP-A is a key epigenetic marker because all active centromeres, including natural or experimentally induced neocentromeres, contain CENP-A ( Ishii et al., 2008 ; Marshall et al., 2008 ; Shang et al., 2010 ; Perpelescu and Fukagawa, 2011 ; Black and Cleveland, 2011 ; Burrack and Berman, 2012 ).
+16. In addition, ectopic localization of CENP-A to noncentromeric loci induces kinetochore-like structures in vertebrate or Drosophila melanogaster cells ( Barnhart et al., 2011 ; Guse et al., 2011 ; Mendiburo et al., 2011 ), which suggests that CENP-A is an upstream factor for kinetochore assembly.
+17. Several molecules including Mis16/RbAp46, the Mis18 complex, and HJURP are involved in CENP-A recruitment to centromeres ( Hayashi et al., 2004 ; Fujita et al., 2007 ; Dunleavy et al., 2009 ; Foltz et al., 2009 ).
+18. However, it is still unknown how centromeres are specified by CENP-A through these molecules.
+19. In addition to CENP-A, a group of 16 chromatin-proximal proteins termed the constitutive centromere-associated network (CCAN) also associate with centromeric chromatin.
+20. The CENP-T-W-S-X complex, a CCAN component, directly binds to centromeric DNA using a histone-like structure ( Hori et al., 2008 ; Nishino et al., 2012 ).
+21. CENP-T has its histone-like domain at the C terminus and also has an extended N-terminal region, which is critical for its association with outer kinetochore proteins ( Gascoigne et al., 2011 ; Suzuki et al., 2011 ).
+22. Thus, CENP-T interacts with both centromeric chromatin and microtubule-binding kinetochore complexes.
+23. To support this model, we previously transiently expressed a CENP-T–LacI fusion to target it to a noncentromere LacO locus and observed formation of a kinetochore-like structure at this site ( Gascoigne et al., 2011 ).
+24. The CCAN component CENP-C also has DNA-binding activity ( Saitoh et al., 1992 ; Yang et al., 1996 ) and connects with the outer kinetochore Mis12 complex ( Przewloka et al., 2011 ; Screpanti et al., 2011 ).
+25. Transient targeting of CENP-C to a noncentromere LacO locus induces the recruitment of some outer kinetochore proteins, similar to CENP-T ( Gascoigne et al., 2011 ).
+26. In each case, these ectopic kinetochore-like structures lacked CENP-A.
+27. Such experiments using ectopic localization of kinetochore proteins provide useful information to understand kinetochore assembly.
+28. However, as transient expression of proteins was used previously, there were questions regarding whether CENP-T or CENP-C are able to induce formation of a “stable” kinetochore structure in the absence of CENP-A.
+29. Thus, it is critical to define how the CCAN contributes to centromere specification and how the CCAN functions as a structural core for outer kinetochore assembly to establish functional kinetochores.
+30. To address these questions, we developed a unique experimental system in which an endogenous centromere is conditionally removed ( Shang et al., 2010 ; Gascoigne et al., 2011 ) after the ectopic localization of kinetochore components to a noncentromere LacO locus of the chicken chromosome Z.
+31. After growth and selection, we isolated stable cell lines in which the endogenous centromere of chromosome Z was completely removed, but a functional kinetochore is formed at the noncentromeric LacO locus by the ectopic targeting of LacI fusion proteins.
+32. Using this experimental system, we isolated two distinct types of engineered kinetochores.
+33. The first type of ectopic kinetochore, formed by the targeting of full-length of HJURP, CENP-C, CENP-I, or the C-terminus of CENP-C, contains the full complement of kinetochore components including CENP-A.
+34. The second type of engineered kinetochore, formed by ectopic targeting of the CENP-T N terminus (1–530 aa) or CENP-C N terminus (1–643 aa), lacks CENP-A and most CCAN proteins, but recruits the microtubule-binding Ndc80 complex and the chromosome passenger complex (CPC).
+35. Based on these results, we conclude that the CCAN has two distinct roles: recruiting CENP-A to establish the kinetochore and serving as a structural core to recruit the Ndc80 complex and the CPC independently of CENP-A.
+36. CENP-C possesses dual roles, with its N terminus acting as a structural platform and its C terminus directing the recruitment of CENP-A.
+37. Results Ectopic localization of inner kinetochore proteins causes efficient kinetochore formation at a noncentromere locus We previously demonstrated that the chicken Z chromosome contains a centromere of 30–50 kb lacking the tandem repetitive sequences typically found in other vertebrates ( Shang et al., 2010 ).
+38. We further established an experimental system to conditionally excise the Z chromosome centromere using chromosome engineering ( Shang et al., 2010 ).
+39. Here, we combined centromere excision with ectopic localization of each kinetochore protein to a noncentromere locus using the LacO–LacI system ( Fig.
+40. We generated GFP (N-terminal)/LacI (C-terminal) double fusion constructs with multiple different kinetochore proteins, including the CENP-T N terminus (1–530 aa), CENP-C, CENP-I, Spc24, and the CENP-A–specific chaperone HJURP ( Dunleavy et al., 2009 ; Foltz et al., 2009 ).
+41. We confirmed that the CENP-C, CENP-I, and Spc24 fusion proteins were stably expressed and localized to both the LacO locus and the endogenous centromere ( Fig.
+42. We detected the HJURP-LacI fusion at the LacO locus ( Fig.
+43. 1 B ), but not endogenous centromeres, because HJURP localized to centromeres only in G1 ( Dunleavy et al., 2009 ; Foltz et al., 2009 ).
+44. The CENP-T N terminus also localized only to the LacO locus because of the absence of its C-terminal centromere-targeting domain ( Fig.
+45. After expression of the LacI fusion protein, we removed the endogenous centromere from chromosome Z by activation of Cre recombinase using hydroxytamoxifen (OHT) addition and isolated the surviving clones (see timeline in Fig.
+46. After removal of the endogenous centromere in cells expressing GFP-LacI, we isolated surviving clones at rate of 1–2 × 10 −5 , similar to the rate observed in cells lacking the LacI fusion protein ( Fig.
+47. Analysis of the surviving clones demonstrated that chromosome Z lacking the centromere had fused to another chromosome or acquired a neocentromere to prevent loss of the chromosome.
+48. By analyzing the position of the neocentromeres of these surviving clones, we did not detect neocentromeres at the LacO locus (unpublished data).
+49. In contrast to cells expressing GFP-LacI, the survival rate was increased 200–2,000 times in cells expressing LacI fusions to the CENP-T N terminus, CENP-C, CENP-I, or HJURP ( Fig.
+50. In the surviving clones for each of these diverse LacI fusions, an ectopic kinetochore was formed at the LacO locus.
+51. We will refer to these stable selected cell lines with the ectopic kinetochore at the LacO locus after removal of endogenous Z centromere as CT 1–530 -LacI/ΔZcen (for CENP-T 1–530), CC-LacI/ΔZcen (for CENP-C), CI-LacI/ΔZcen (for CENP-I), or HJ-LacI/ΔZcen (for HJURP) cell lines.
+52. We tested cells with various copy numbers of LacO repeats and found that 256 copies displayed the highest efficiency for isolating surviving clones (Fig.
+53. Thus, we used 256 LacO repeats for all further experiments.
+54. We also used an independent cell line in which the LacO sequence was integrated at a different locus and found that ectopic kinetochores were similarly formed at the LacO locus after expression of LacI fusions with CENP-T N terminus or HJURP (unpublished data).
+55. Ectopic localization of CCAN proteins causes efficient kinetochore formation at a noncentromere locus.
+56. (A) An experimental design to examine kinetochore formation at a noncentromeric locus after removal of endogenous centromere of chromosome Z.
+57. The 256 copies of LacO repeats are integrated on the 3.79-Mb locus of chromosome Z in DT40 cells (LacO locus).
+58. GFP/LacI double fusion constructs with multiple different proteins (X) were expressed in cells with the LacO locus.
+59. The endogenous centromere of chromosome Z was removed by activation of Cre-recombinase (OHT addition).
+60. After removal of endogenous centromere, surviving clones were isolated.
+61. Surviving cells are expected to have an ectopic kinetochore at the LacO locus on chromosome Z.
+62. (B) Localization of GFP/LacI double fusion with multiple different proteins at the LacO locus before removal of endogenous centromere.
+63. All tested fusion proteins localize into the LacO locus.
+64. (C) The survival rate of cells after removal of endogenous centromere of chromosome Z in each assay.
+65. The survival rate was increased in cells expressing LacI fusion to CENP-C (CC), CENP-I (CI), HJURP, or CENP-T N terminus (CT1–530), compared with that of cells expressing GFP-LacI or lacking LacI fusion protein.
+66. The survival rate was not increased in cells expressing LacI-Spc24.
+67. The assay was completed once for each experiment except for CENP-C fusion.
+68. In contrast to the formation of stable ectopic kinetochores for CENP-C, CENP-I, CENP-T, and HJURP, expression of a GFP-Spc24-LacI fusion did not increase the survival rate after excision of the endogenous centromere.
+69. This suggests that the Spc24-LacI fusion did not induce kinetochore formation at the LacO locus, even though Ndc80 was recruited to the LacO locus (Fig.
+70. Spc24 is a component of the Ndc80 complex, which interacts directly with microtubules ( Cheeseman et al., 2006 ; DeLuca et al., 2006 ; Alushin et al., 2010 ; DeLuca and Musacchio, 2012 ).
+71. This data suggests that the presence of a microtubule-binding complex at the LacO locus is not sufficient for kinetochore function and that other factors are required for formation of functional kinetochores in vertebrate cells.
+72. Together, these results demonstrate that it is possible to generate engineered ectopic kinetochores that are stably propagated after removal of the endogenous centromere.
+73. CENP-T–derived ectopic kinetochores are IPTG-sensitive, whereas HJURP-, CENP-C–, or CENP-I–induced kinetochores are IPTG-independent To analyze the features of the kinetochores induced by ectopic localization of the selected kinetochore proteins to the LacO locus, we next added IPTG into each surviving cell line.
+74. Addition of IPTG disrupts the interaction of LacI fusion proteins with the LacO sequences.
+75. Thus, after IPTG addition, we tested the requirement of each LacI fusion protein to maintain kinetochore function at the LacO locus.
+76. Cell growth and the fidelity of chromosome segregation in clones with ectopic kinetochores induced by LacI fusions to full-length CENP-C (CC-LacI/ΔZcen cells), CENP-I (CI-LacI/ΔZcen cells), or HJURP (HJ-LacI/ΔZcen cells) were indistinguishable in the absence or presence of IPTG ( Fig.
+77. Consistent with this, we did not detect loss of chromosome Z in CC-LacI/ΔZcen, CI-LacI/ΔZcen, or HJ-LacI/ΔZcen cells in the absence or presence of IPTG ( Figs.
+78. These data indicate that these LacI fusion proteins are not necessary to maintain kinetochore function at the LacO locus after the kinetochore has been formed, which suggests that other kinetochore components that were recruited to the LacO locus are able to stably propagate a kinetochore structure at this site.
+79. Indeed, CENP-A, CENP-C, CENP-T, and Ndc80 all localized to the CENP-C–, CENP-I–, and HJURP-derived kinetochores ( Fig.
+80. As CENP-A has been proposed to act as an epigenetic mark for functional kinetochores, we also performed chromatin immunoprecipitation (ChIP) experiments with anti-CENP-A antibodies to test CENP-A incorporation into the LacO locus.
+81. Indeed, we detected LacO sequences in CENP-A immunoprecipitates in cells with the CENP-C–, CENP-I–, or HJURP-derived kinetochores ( Fig.
+82. Two distinct types of engineered kinetochores at the LacO locus were created.
+83. (A) Growth curve of the stable selected cell lines with the ectopic kinetochore at the LacO locus after removal of endogenous centromere of chromosome Z in the presence (red line) or absence of IPTG (black line).
+84. Each cell line was referred to as CC-LacI/ΔZcen (for CENP-C–LacI expression), CI-LacI/ΔZcen (for CENP-I–LacI expression), or HJ-LacI/ΔZcen (for HJURP-LacI expression).
+85. This measurement was completed once in each cell line.
+86. (B) Representative images of chromosome Z (Z) stained by the Z-specific probe (red) during anaphase of CC-LacI/ΔZcen, CI-LacI/ΔZcen, or HJ-LacI/ΔZcen cells after addition of IPTG.
+87. Arrows indicate FISH signals by a Z chromosome–specific satellite probe.
+88. (C) Localization of CENP-A, CENP-C, CENP-T, and Ndc80 at the LacO locus in CC-LacI/ΔZcen, CI-LacI/ΔZcen, or HJ-LacI/ΔZcen cells.
+89. These proteins were detected at the LacO locus as red signals.
+90. To define the chromosome Z, the Z-specific satellite probes are hybridized (green) on the q arm of chromosome Z (Zq).
+91. These experiments were performed in the absence of IPTG.
+92. Arrows indicate red signals stained with each antibody.
+93. (D) CENP-A–associated DNAs were isolated by ChIP with anti–CENP-A antibodies from CC-LacI/ΔZcen, CI-LacI/ΔZcen, or HJ-LacI/ΔZcen cells.
+94. Cells expressing GFP-LacI were also used as a control.
+95. The chromatin was isolated as a mononucleosome fraction digested with MNase.
+96. The CENP-A–associated DNAs were hybridized with a probe containing the LacO sequence or a centromere DNA from chromosome 5.
+97. LacO sequences were detected in CENP-A immunoprecipitates in CC-LacI/ΔZcen, CI-LacI/ΔZcen, or HJ-LacI/ΔZcen cells, but not in GFP-LacI cells.
+98. (E) Growth curve of CT 1–530 -LacI/ΔZcen cells in the presence or absence of IPTG.
+99. After addition of IPTG, these cells rapidly died (red solid line).
+100. This measurement was completed once in each condition.
+101. (F) Representative images of lagging chromosome Z stained by the Z-specific probe (red) during anaphase of CT 1–530 -LacI/ΔZcen cells after addition of IPTG.
+102. (G) Examination of loss or gain of chromosome Z after addition of IPTG to CT 1–530 -LacI/ΔZcen cells.
+103. As a control, numbers of chromosome 1 were also scored.
+104. Chromosome Z was lost in &gt;80% of cells at 24 h and 48 h after the addition of IPTG (top).
+105. Loss or gain of chromosome 1 was not observed after addition of IPTG to CT 1–530 -LacI/ΔZcen cells (bottom).
+106. This experiment was completed once in each condition (CT 1–530 -LacI/+Zcen +IPTG, n = 223; CT 1–530 -LacI/ΔZcen 0 h, n = 140; 24 h, n = 201; 48 h, n = 94).
+107. (H) CENP-A–associated DNAs isolated by ChIP with anti–CENP-A antibodies from CT 1–530 -LacI/ΔZcen cells were hybridized with a probe containing the LacO sequence or a centromere DNA from chromosome 5.
+108. LacO sequences were not detected in CENP-A immunoprecipitates in CT 1–530 -LacI/ΔZcen cells.
+109. In contrast, cells with ectopic kinetochores induced by LacI fusion to the CENP-T N terminus (CT 1–530 -LacI/ΔZcen cells) stopped growing after addition of IPTG and died rapidly ( Figs.
+110. We frequently observed lagging chromosomes in these cells after addition of IPTG ( Fig.
+111. Indeed, based on FISH analysis, chromosome Z was lost in &gt;80% of cells after the addition of IPTG ( Fig.
+112. We note that ∼20% cells did not express the LacI–CENP-T fusion, which caused chromosome loss even in the absence of IPTG ( Fig.
+113. We observed similar IPTG sensitivity for ectopic kinetochores induced by a LacI fusion with full-length CENP-T (Fig.
+114. These results indicate that the CENP-T–LacI fusion is essential to maintain the function of the induced kinetochore at the LacO locus.
+115. Consistent with the lack of a stable kinetochore structure in the absence of the LacI fusion, we found that LacO sequences are not present in CENP-A immunoprecipitates from CENP-T–derived kinetochores ( Figs.
+116. 2 H and S2 E), which indicates that CENP-A is not recruited to these sites.
+117. In total, the ectopic kinetochores induced by CENP-T are different from those induced by CENP-C, CENP-I, or HJURP with the latter proteins required to create, but not to maintain a functional kinetochore structure.
+118. In contrast, CENP-T–LacI functions as a structural platform that is necessary to maintain kinetochore function at the LacO locus.
+119. The CENP-C N and C termini play distinct roles in kinetochore assembly The LacI fusion to full-length CENP-C induced formation of a complete kinetochore structure, including CENP-A, at the LacO locus ( Fig.
+120. We next sought to define the domains of CENP-C that are responsible for this activity ( Fig.
+121. We found that expression of LacI fusions to the CENP-C N terminus (1–643 aa) or C terminus (601–864 aa) both induced efficient kinetochore formation at the LacO locus ( Fig.
+122. We note that the CENP-C C terminus, including the Mif2 homology domain, forms a homodimer based on previous analyses of CENP-C/Mif2 ( Cohen et al., 2008 ).
+123. We will refer to these stable selected cell lines with the ectopic kinetochores induced by the CENP-C N terminus (1–643 aa) or C terminus (601–864 aa) at the LacO locus as CC 1–643 -LacI/ΔZcen or CC 601–864 -LacI/ΔZcen cell lines, respectively ( Fig.
+124. However, although stable cell lines were obtained for each fusion, these cell lines displayed differing sensitivity to IPTG.
+125. CC 601–864 -LacI/ΔZcen cells recruited a full range of kinetochore proteins including CENP-A, and showed growth that was insensitive to IPTG ( Fig.
+126. In contrast, after the addition of IPTG, CC 1–643 -LacI/ΔZcen cells stopped growing, displayed lagging chromosomes and chromosome loss, and rapidly died ( Fig.
+127. S3 ), similar to cell lines with CENP-T–derived kinetochores.
+128. In addition, CENP-A was absent from LacO sequences in CC 1–643 -LacI/ΔZcen cell lines based on ChIP analysis ( Fig.
+129. Characterization of the CENP-C–derived kinetochores.
+130. (A) Diagram showing the chicken CENP-C sequence and the tested deletion constructs for the LacO–LacI–based kinetochore induction assay shown in Fig.
+131. The yellow box shows a putative binding domain with the Mis12 complex.
+132. Mif2 II and Mif2 III show homology regions with yeast Mif2 (red).
+133. The survival rate of cells after removal of native centromere of chromosome Z in cells expressing each LacI fusion construct with multiple deletions is shown in the diagram (right).
+134. The survival rate was increased in cells expressing LacI fusion with CENP-C (1–643) or CENP-C (601–864).
+135. The assay was completed twice for CC full-length, once for CC 1–643 , once for CC 74–643 , once for CC 1–165 , twice for CC 601–761 , and three times for CC 601–864 .
+136. (B) Growth curve of CC 601–864 -LacI/ΔZcen cells in the presence (red line) or absence of IPTG (black line).
+137. This measurement was completed once in each condition.
+138. (C) Localization of CENP-A, CENP-C, CENP-T, and Ndc80 at the LacO locus in CC 601–864 -LacI/ΔZcen cells.
+139. These experiments were performed in the absence of IPTG.
+140. Arrows indicate red signals stained with each antibody.
+141. (D) CENP-A–associated DNAs isolated by ChIP with anti–CENP-A antibodies from CC 601–864 -LacI/ΔZcen cells were hybridized with a probe containing the LacO sequence or a centromere DNA from chromosome 5.
+142. (E) Growth curve of CC 1–643 -LacI/ΔZcen cells in the presence or absence of IPTG.
+143. This measurement was completed once in each condition.
+144. (F) Representative images of lagging chromosome Z stained by the Z-specific probe (red) during anaphase of CC 1–643 -LacI/ΔZcen cells after addition of IPTG.
+145. (G) Examination of loss or gain of chromosome Z after addition of IPTG to CC 1–643 -LacI/ΔZcen cells (top).
+146. As a control, numbers of chromosome 1 were also scored (bottom).
+147. Chromosome Z was lost in &gt;80% of cells at 48 h after the addition of IPTG.
+148. Loss or gain of chromosome 1 was not observed after addition of IPTG to CC 1–643 -LacI/ΔZcen cells.
+149. This experiment was completed once in each condition (CC 1–643 -LacI/+Zcen +IPTG, n = 229; CC 1–643 -LacI/ΔZcen 0 h, n = 281; 24 h, n = 235; 48 h, n = 204).
+150. (H) CENP-A–associated DNAs isolated by ChIP with anti-CENP-A antibodies from CC 1–643 -LacI/ΔZcen cells were hybridized with a probe containing the LacO sequence or a centromere DNA from chromosome 5.
+151. LacO sequences were not detected in CENP-A immunoprecipitates in CC 1–643 -LacI/ΔZcen cells.
+152. (I) Localization of Mis12 at the LacO locus in cells expressing LacI fusions with CENP-C (1–643), CENP-C (74–643), or CENP-C (1–165).
+153. Mis12 signals were detected in cells expressing LacI fusion with CENP-C (1–643), but not detected in cells expressing LacI fusions with CENP-C (74–643) or CENP-C (1–165).
+154. Arrows indicate the position of the LacO sequence.
+155. The CENP-C N terminus has been shown to interact directly with the Mis12 complex ( Gascoigne et al., 2011 ; Przewloka et al., 2011 ; Screpanti et al., 2011 ).
+156. To test whether the recruitment of the Mis12 complex by the CENP-C N terminus is essential for ectopic kinetochore formation, we analyzed Mis12 localization to the LacO locus in cells expressing CENP-C (1–643 aa), CENP-C (74–643 aa), or CENP-C (1–165 aa) before removal of the endogenous centromere ( Fig.
+157. We detected Mis12 localization in cells expressing CENP-C (1–643 aa) at the LacO locus in which ectopic kinetochores efficiently formed ( Fig.
+158. 3, A and I ), but not in cells expressing CENP-C (74–643 aa) or CENP-C (1–165 aa) at the LacO locus, in which ectopic kinetochores were not formed ( Fig.
+159. In total, we conclude that CENP-C has dual roles for kinetochore assembly, with the N terminus (1–643 aa) acting as a structural core to assemble outer kinetochore through recruitment of the Mis12 complex and the C terminus (601–864 aa) functioning to form full kinetochores through the recruitment of CENP-A.
+160. The CENP-T and CENP-C N termini–derived kinetochores lack CENP-A and CCAN proteins Although CT 1–530 -LacI/ΔZcen and CC 1–643 -LacI/ΔZcen cells stopped growing after IPTG addition, both cell lines grew well in the absence of IPTG ( Fig.
+161. To confirm that chromosome segregation in these cells is normal, we examined the behavior of chromosome Z with CENP-T N terminus– or CENP-C N terminus–derived kinetochores by a live-cell imaging.
+162. The duration of mitosis (from NEBD to anaphase onset) in both cell lines was ∼30 min in the absence of IPTG, similar to wild-type cells ( Fig.
+163. In addition, lagging chromosomes were rarely detected in these cell lines in the absence of IPTG ( Fig.
+164. 4 B ), although we did observe lagging chromosomes in the presence of IPTG ( Fig.
+165. These observations confirm that both CENP-T N terminus– and CENP-C N terminus–derived kinetochores are functional in the absence of IPTG.
+166. We next examined the localization of other proteins to these ectopically derived kinetochores.
+167. Based on immunofluorescence analysis, we did not detect CENP-A, CENP-C, CENP-H, or CENP-O at the LacO locus in CT 1–530 -LacI/ΔZcen cells ( Fig.
+168. 4 C , top) or CENP-A, CENP-T, CENP-H, and CENP-O at the LacO locus in CC 1–643 -LacI/ΔZcen cells ( Fig.
+169. As both CT 1–530 -LacI/ΔZcen and CC 1–643 -LacI/ΔZcen cells grew well, these localization data strongly suggest that CENP-A and most CCAN proteins are dispensable for kinetochore function if CENP-T N terminus or CENP-C N terminus is constitutively targeted to chromosomes using an independent means.
+170. The CENP-T and CENP-C N terminus–derived kinetochores are functional.
+171. (A) Mitotic progression of CT 1–530 -LacI/ΔZcen, CC 1–643 -LacI/ΔZcen, or wild-type DT40 cells observed by live-cell imaging under a microscope in the absence of IPTG.
+172. (B) Numbers of anaphase cells with normal or abnormal segregation of chromosome Z in CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells (in the absence of IPTG).
+173. It is rare to detect cells with abnormal segregation of chromosome Z in the absence of IPTG.
+174. GFP-LacI/Zp-ter LacO cells were used as a control.
+175. This measurement was completed once (GFP-LacI/Zp-ter LacO, n = 139; CT 1–530 -LacI/ΔZcen, n = 122; CC 1–643 -LacI/ΔZcen, n = 229).
+176. (C) Localization of CCAN (top), outer kinetochore (middle), and checkpoint proteins (bottom) at the LacO locus in CT 1–530 -LacI/ΔZcen cells.
+177. Each tested protein is shown in red and the LacI fusion with CENP-T (1–530) is shown in green.
+178. All tested CCAN proteins were not detected at the LacO locus, but outer kinetochore and checkpoint proteins were detected.
+179. (D) Localization of CCAN (top), outer kinetochore (middle), and checkpoint proteins (bottom) at the LacO locus in CC 1–643 -LacI/ΔZcen cells.
+180. Each tested protein is shown in red and the LacI fusion with CENP-C (1–643) is shown in green.
+181. Arrows indicate the position of the LacO sequence.
+182. (E) Relative signal intensities of Ndc80 or Mis12 at the LacO locus compared with those at endogenous kinetochores in CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells.
+183. (F) Summary of the localization results of various kinetochore proteins at the LacO locus in CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells.
+184. +, positive localization at the LacO locus; −, negative localization at the LacO locus.
+185. We next tested whether the microtubule-binding kinetochore proteins are recruited to CENP-T N terminus– or CENP-C N terminus–derived kinetochores in CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells.
+186. We detected Ndc80 and KNL1 at ectopic kinetochores formed by the CENP-T N terminus or CENP-C N terminus ( Fig.
+187. In addition, most checkpoint proteins were loaded at these ectopic kinetochores when CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells were treated with the microtubule-depolymerizing drug nocodazole ( Fig.
+188. Although outer kinetochore proteins were detected at both CENP-T N terminus– and CENP-C N terminus–derived kinetochores, the localization of these proteins based on their relative signal intensities were different between CENP-T N terminus– and CENP-C N terminus–derived kinetochores ( Fig.
+189. Ndc80 localization to CENP-T N terminus–derived kinetochores was stronger than to CENP-C N terminus kinetochores.
+190. In contrast, Mis12 localization at CENP-T N terminus kinetochores was weaker than that observed at CENP-C N terminus kinetochores.
+191. These differences are consistent with the distinct localization requirements observed in CENP-C– or CENP-T–deficient cells ( Kwon et al., 2007 ; Cheeseman et al., 2008 ; Hori et al., 2008 ; Gascoigne et al., 2011 ), and with the stoichiometries that we have previously observed after transient expression of the CENP-T and CENP-C N termini to ectopic loci ( Gascoigne et al., 2011 ).
+192. Overall, all tested inner kinetochore (CCAN) proteins failed to localize to CENP-T N terminus– and CENP-C N terminus–derived ectopic kinetochores, whereas the tested outer kinetochore proteins were effectively targeted, indicating that the CENP-T or CENP-C N termini bypass the function of the CCAN proteins to recruit outer kinetochore proteins and form a functional kinetochore.
+193. Creation of the CENP-T–derived kinetochores on plasmid DNA In the previous section, we generated CENP-T or CENP-C N terminus–derived kinetochores on chromosome Z, which bypass the requirement for most CCAN components and recruit outer kinetochore components to create a functional kinetochore-like structure.
+194. Therefore, targeting of CENP-T to any unit of DNA should similarly generate a kinetochore-like structure on that DNA.
+195. To test this, we transiently introduced a LacO-containing plasmid DNA into cells expressing LacI-fused CENP-T (1–530) ( Fig.
+196. This plasmid was retained in only 15.1% of control cells expressing GFP-LacI 24 h after transfection and was completely lost by 32 h.
+197. In contrast, the plasmid was maintained in 51.1% of CENP-T (1–530)–LacI expressing cells at 32 h ( Fig.
+198. Live-cell imaging analysis demonstrated that many plasmids were distributed to daughter cells during chromosome segregation in CENP-T–LacI–expressing cells, although the plasmid was easily lost in GFP-LacI–expressing cells ( Fig.
+199. Importantly, we found that Ndc80 localized to the LacO-containing plasmid in cells expressing CENP-T–LacI ( Fig.
+200. We conclude that the CENP-T N terminus is sufficient to recruit the Ndc80 complex to generate the kinetochore-like structure on plasmid DNA.
+201. The kinetochore-like structure is generated on the LacO-containing plasmid DNA in cells expressing LacI fusion with CENP-T N terminus.
+202. (A) The LacO-containing plasmids were transiently introduced into cells expressing LacI fusion with CENP-T N terminus (1–530).
+203. After introduction of the plasmids, cells were characterized at each time point.
+204. (B) Percentage of cells retaining the LacO plasmids at each time point after introduction of the plasmids into cells expressing LacI fusion with CENP-T N terminus (1–530).
+205. The plasmids were also introduced into cells expressing GFP-LacI fusion.
+206. The plasmids were retained in 51.1% of cells expressing LacI fusion with CENP-T N terminus (1–530) at 32 h after transfection, whereas all plasmids were lost in all cells expressing GFP-LacI fusion at 32 h after transfection.
+207. This experiment was completed once (cell with CT 1–530 , n &gt; 340; cell with GFP-LacI, n &gt; 160).
+208. (C) Behavior of the LacO-containing plasmids (green) during mitosis of cell expressing LacI fusion with CENP-T N terminus (1–530) (top) or GFP-LacI fusion (bottom).
+209. Cells were observed by live-cell imaging under a microscope.
+210. Many plasmids were segregated into daughter cells expressing LacI fusion with CENP-T N terminus (1–530) (see 9 min of top panel), whereas many plasmids were lost in cells expressing GFP-LacI fusion.
+211. (D) Localization of Ndc80 on the LacO-containing plasmids.
+212. Colocalization of CENP-T–LacI with Ndc80 was observed (left and middle), whereas colocalization of GFP-LacI with Ndc80 was not observed (right).
+213. The CPC is recruited to the inner centromere at ectopic CENP-T– or CENP-C–derived kinetochores In addition to outer kinetochore components, kinetochores require the function of inner centromere proteins that contribute to the spindle checkpoint and sister chromatid cohesion ( Ruchaud et al., 2007 ; Carmena et al., 2009 ).
+214. Threonine 3 of histone H3 is phosphorylated at the inner centromere coupled with the CPC recruitment ( Kelly et al., 2010 ; Wang et al., 2010 ; Yamagishi et al., 2010 ).
+215. Therefore, we tested whether the CPC and T3 phosphorylation of histone H3 were present at the inner centromere region of ectopic induced kinetochores.
+216. Indeed, we detected the CPC proteins Aurora B and Survivin and phosphorylated histone H3 between sister ectopic kinetochores induced by either the CENP-T or CENP-C N terminus at the LacO locus ( Fig.
+217. 6 A ), which indicates that inner centromere proteins are recruited to these ectopic kinetochores.
+218. In addition, we observed that the distance between sister kinetochores induced by the CENP-T or CENP-C N terminus on the LacO locus was increased, but that sisters were not completely separated by the presence of tension from spindle microtubules ( Fig.
+219. S5, A–C ), which suggests that sister chromatid cohesion was established and protected at these ectopic kinetochore regions.
+220. The CPC and KNL1 are recruited into the CENP-T or CENP-C N terminus–derived kinetochores.
+221. (A) Localization of Aurora B, Survivin, and phosphorylated T3 of histone H3 (H3T3ph) at the LacO locus in CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells.
+222. Each protein is shown in red and CENP-T–LacI or CENP-C–LacI signals are shown in green.
+223. Aurora B, Survivin, and H3T3ph are detected in the inner centromere between sister kinetochores induced by both CENP-T and CENP-C N termini at the LacO locus.
+224. (B) Localization of Ndc80, Nsl1, KNL1, Bub1, Aurora B, and H3T3ph at the LacO locus in cells expressing LacI fusion with CENP-T (1–530) (top), CENP-T (1–120) (middle), or CENP-T (90–530) (bottom).
+225. CENP-T derivatives are shown in green at the LacO locus.
+226. (C) Localization of Ndc80, Mis12, KNL1, Bub1, Aurora B, and H3T3ph at the LacO locus in cells expressing LacI fusion with CENP-C (1–643) (top) or CENP-C (74–643) (bottom).
+227. CENP-C derivatives are shown in green at the LacO locus.
+228. Arrows indicate the position of the LacO sequence.
+229. (D) Localization of Bub1, Aurora B, or H3T3ph in KNL1-deficient DT40 cells (bottom, KNL1 OFF).
+230. Top panels show localization of Bub1, Aurora B, or H3T3ph in DT40 cells expressing KNL1 (KNL1 ON).
+231. Bub1 localization was abolished in KNL1 OFF cells (bottom).
+232. Whereas Aurora B and H3T3ph signals were concentrated on inner centromere in KNL1 ON cells, these signals were diffused along chromosome axis in KNL1 OFF cells.
+233. The Ndc80 complex is necessary but not sufficient for functional kinetochore formation Ectopic targeting of the CENP-T N terminus or CENP-C N terminus is sufficient to induce the recruitment of outer kinetochore and inner centromere proteins to form a functional kinetochore ( Figs.
+234. We next sought to determine which region of CENP-T or CENP-C is responsible for directing kinetochore assembly.
+235. We have previously shown that the N-terminal 100 aa of CENP-T is necessary for the localization of the Ndc80 complex to kinetochores ( Gascoigne et al., 2011 ).
+236. Consistent with this, we observed that Ndc80 was recruited to the LacO locus in cells expressing a LacI fusion to the extreme CENP-T N terminus (1–120), whereas Ndc80 was not detected on the LacO locus in cells expressing an N-terminal deletion of CENP-T (90–530)–LacI ( Fig.
+237. The inability to recruit Ndc80 to the LacO locus in the CENP-T (90–530)–LacI fusion prevented kinetochore formation (Fig.
+238. Although Ndc80 was recruited to the LacO locus in cells expressing the CENP-T–LacI N terminus (1–120), functional kinetochore formation was not induced in these cells after removal of endogenous centromere (Fig.
+239. Similarly, recruitment of the Ndc80 complex by targeting Spc24 to the LacO locus did not induce kinetochore formation ( Figs.
+240. These results indicate that the Ndc80 complex is necessary but not sufficient for functional kinetochore formation.
+241. Consistent with this, cells expressing a LacI fusion to the extreme CENP-T N terminus (1–120) lacked detectable KNL1, Bub1, or the CPC at the LacO locus ( Fig.
+242. In addition, deletion of the CENP-T N terminus caused mislocalization of KNL1, Bub1, and CPC ( Fig.
+243. We also focused on the CENP-C N terminus, which is responsible for binding of the Mis12 complex ( Gascoigne et al., 2011 ; Przewloka et al., 2011 ; Screpanti et al., 2011 ).
+244. Although the CENP-C N terminus (1–643 aa) induced assembly of IPTG-sensitive kinetochores, an N-terminal deletion of this region (74–643 aa) did not induce kinetochore assembly ( Fig.
+245. Consistent with this, we did not detect KNL1, Bub1, or the CPC at the LacO locus in cells expressing the CENP-C–LacI N terminus deletion (74–643) ( Fig.
+246. The localization of the CPC to centromeres is mediated by Bub1 ( Yamagishi et al., 2010 ), and Bub1 associates with KNL1 ( Kiyomitsu et al., 2007 ).
+247. Thus, we hypothesized that KNL1 recruitment is essential for functional kinetochore formation for the CENP-T or CENP-C N termini–derived kinetochores.
+248. Consistent with this, we found that the centromere localization of Bub1 and the CPC were abolished in KNL1-deficient DT40 cells ( Fig.
+249. Theses results demonstrate that the N-terminal region of CENP-T (1–89 aa) is required for recruiting the Ndc80 complex and that both the CENP-T N terminus and the middle region of CENP-T (121–530) are required for the localization of KNL1, Bub1, and CPC to centromeres.
+250. The CENP-C N terminus (1–73) is also essential to recruit KNL1 through an interaction with the Mis12 complex.
+251. In total, we conclude that the presence of both the Ndc80 complex at outer kinetochores and the CPC recruited by the KNL1–Bub1 pathway to inner centromeres is necessary to form a functional kinetochore in the CENP-T or CENP-C N terminus–derived kinetochores.
+252. Discussion In vertebrates, the kinetochore is specified on centromeric chromatin by sequence-independent epigenetic mechanisms.
+253. Recent work suggests that CENP-A is an important epigenetic marker for the kinetochore specification ( Black and Cleveland, 2011 ; Perpelescu and Fukagawa, 2011 ).
+254. In support of this idea, several groups demonstrated that ectopic localization of CENP-A to noncentromere loci induces a kinetochore-like structure in vertebrate or Drosophila cells ( Barnhart et al., 2011 ; Guse et al., 2011 ; Mendiburo et al., 2011 ).
+255. This suggests that CENP-A functions as a mark for kinetochore assembly.
+256. However, it was unclear how CENP-A is targeted and maintained at centromeric chromatin and how functional kinetochores are formed after the specification of this site by CENP-A.
+257. Here, we developed a unique experimental system to directly test the functional role of kinetochore proteins during kinetochore assembly.
+258. Our work demonstrates that the CCAN has two distinct roles: recruiting CENP-A to establish a kinetochore and providing a structural core to recruit outer kinetochore and inner centromere proteins ( Fig.
+259. Model of kinetochore assembly in the engineered kinetochores.
+260. (A) Molecular architecture of the CENP-T or CENP-C N terminus–derived kinetochores.
+261. CENP-A and CCAN proteins are not detected in both the CENP-T or CENP-C N terminus–derived kinetochores.
+262. Function of these kinetochores is sensitive to IPTG addition.
+263. The CENP-T N terminus directly binds to the Ndc80 complex and the CENP-C N terminus binds to the Mis12 complex, which associates with the Ndc80 complex.
+264. Although both kinetochores do not contain CENP-A and CCAN, the CPC is recruited.
+265. If CENP-T or CENP-C N terminus were steadily supplied to the LacO locus, functional kinetochores would be formed.
+266. This indicates that CENP-T or CENP-C N terminus is sufficient for formation of functional kinetochores in the absence of CENP-A and most CCAN proteins.
+267. (B) Kinetochore formation at the LacO locus induced by LacI fusion with HJURP, CENP-I, full-length CENP-C, or CENP-C C terminus (601–864).
+268. These kinetochores are resistant to addition of IPTG, and full kinetochore components are recruited.
+269. CENP-I and CENP-C C terminus function as a mark for CENP-A incorporation.
+270. Once a full kinetochore is formed at the LacO locus, Lac-I fusions with HJURP, CENP-I, or CENP-C proteins are dispensable.
+271. Characterization of this type of kinetochore suggests that a major function of CENP-C or CENP-I is recruitment of CENP-A.
+272. The CCAN functions to recruit CENP-A The ectopic localization of HJURP, CENP-C, or CENP-I LacI fusion proteins induced kinetochore formation at the noncentromeric LacO locus.
+273. However, in these cells, once a kinetochore was formed, the LacI fusion protein became dispensable for kinetochore function.
+274. This suggests that a major function of these proteins is to mark centromere position and recruit CENP-A ( Fig.
+275. We and others have previously demonstrated that the localization of CENP-C and CENP-I occurs downstream of CENP-A at endogenous kinetochores ( Nishihashi et al., 2002 ; Goshima et al., 2003 ; Régnier et al., 2005 ; Liu et al., 2006 ; Okada et al., 2006 ), which suggests that CENP-C or CENP-I recognizes and is targeted to the CENP-A containing chromatin.
+276. We also have demonstrated that deposition of newly synthesized CENP-A at centromeres depends on CENP-H/I–associated proteins ( Okada et al., 2006 ).
+277. Considering these previous results together with the experiments presented here, we propose the following model.
+278. CENP-A is initially deposited at centromeres through the CENP-A–specific chaperone HJURP, and the CCAN is subsequently targeted to CENP-A–containing chromatin.
+279. After mitosis, additional CENP-A must be supplied to the centromeres ( Jansen et al., 2007 ).
+280. At this stage, newly synthesized CENP-A is targeted into centromeres using the CCAN as a mark ( Fig.
+281. Once CENP-A is recruited to this site, the pathways that act to recruit additional outer kinetochore proteins act to assemble a full functional kinetochore at this locus.
+282. The CCAN serves a structural platform for outer kinetochore assembly In contrast to kinetochores induced by full-length HJURP, CENP-C, or CENP-I, kinetochores induced by the CENP-T or CENP-C N terminus require the LacI fusion protein for both the establishment and maintenance of these synthetic kinetochores ( Fig.
+283. This is because CENP-A is not recruited to the CENP-T or CENP-C N termini–derived kinetochores and thus lacks the ability to epigenetically propagate this structure in the absence of the DNA-binding LacI protein.
+284. Instead, the LacO sequences are essential for the LacI fusion protein with the CENP-T N terminus or CENP-C N terminus proteins to generate a kinetochore structure.
+285. Even if CENP-A is not targeted to these sites, chromosome segregation in cells with a CENP-T or CENP-C N terminus–derived kinetochore is normal, indicating that these fusions are sufficient to serve as a structural platform for outer kinetochore assembly.
+286. Most CCAN proteins were absent from these kinetochores, but are required at endogenous kinetochores.
+287. We propose that the CCAN functions in two important ways: (1) The CCAN recruits CENP-A to mark centromere position; and (2) the CCAN functions to target and maintain CENP-T and CENP-C at kinetochores.
+288. CENP-T and CENP-C in turn function as a structural platform for outer kinetochore assembly.
+289. CENP-C has dual roles for kinetochore formation Our molecular dissection experiments revealed that the CENP-C C terminus functions to recruit CENP-A, whereas the CENP-C N terminus serves as a structural platform for outer kinetochore assembly through its interaction with the Mis12 complex.
+290. CENP-C is a conserved inner kinetochore protein, which shows sequence similarity with budding yeast Mif2 ( Saitoh et al., 1992 ; Brown, 1995 ).
+291. The Mif2 homology region is restricted to the C-terminal region of CENP-C, which possesses the CENP-A recruiting activity in our assay, suggesting that this activity may be conserved.
+292. Recent work has proposed that the conserved C-terminal region of CENP-C binds to M18BP1/KNL2 ( Moree et al., 2011 ; Dambacher et al., 2012 ).
+293. Therefore, it is possible that the CENP-C C terminus recruits CENP-A through its interaction with M18BP1/KNL2.
+294. We observed that the CENP-C C terminus (601–864) could localize endogenous kinetochores (unpublished data), which suggests that this domain may be critical for kinetochore specification.
+295. (2010) demonstrated that the middle region of human CENP-C (426–537 aa) directly interacts with the CENP-A nucleosome.
+296. We did not observe centromere formation at the LacO locus induced by localization of chicken CENP-C (74–643 aa), which contains the potential CENP-A–binding region, suggesting that the direct binding of CENP-A nucleosome for CENP-C is not sufficient to recruit CENP-A.
+297. CENP-C forms a dimer ( Cohen et al., 2008 ) and CENP-C (74–643 aa) is likely to lack dimerization activity.
+298. Dimerization may be important for the recruitment of CENP-A by CENP-C.
+299. Consistent with this, CENP-C (601–761 aa), which lacks the dimerization domain, did not induce kinetochore formation at the LacO locus, whereas CENP-C (601–864 aa), which has the CENP-A recruiting activity, forms a dimer.
+300. The CENP-C N terminus serves as a structural platform for outer kinetochore assembly.
+301. Although the extreme 70-aa region of the CENP-C N terminus is essential for the Mis12 binding and is required for kinetochore assembly, CENP-C (1–165) did not induce outer kinetochore assembly in our assay.
+302. However, as we observed formation of IPTG-sensitive kinetochores by expression of LacI fusions with CENP-C (1–324) (unpublished data), multiple regions within the N-terminal region (1–324 aa) of CENP-C may be required for recruitment of Mis12 complex and outer kinetochore assembly.
+303. In total, the CENP-C C-terminal 200-aa region including the conserved dimerization domain is essential for CENP-A recruitment, and the N-terminal region of CENP-C is essential for outer kinetochore assembly.
+304. Both the Ndc80 complex and KNL1 are necessary to form a functional kinetochore An important aspect of kinetochore function is the generation of an interface with microtubules from the mitotic spindle.
+305. As the Ndc80 complex localizes to outer kinetochores and binds to microtubules directly, localization of the Ndc80 complex to kinetochores is an essential step in the formation of a functional kinetochore.
+306. The CENP-T or CENP-C N-terminus either directly or indirectly recruits the Ndc80 complex to the LacO locus, which is necessary for functional kinetochore formation.
+307. However, the Ndc80 complex is not sufficient for kinetochore formation, as ectopic localization of the Ndc80 complex (using Spc24 or CENP-T[1–120] LacI fusions) did not induce kinetochore formation ( Figs.
+308. We propose that, in addition to recruiting the Ndc80 complex to kinetochores, recruitment of the CPC is also essential to form a functional kinetochore and that the CENP-T or CENP-C N terminus is responsible for CPC recruitment through the KNL1–Bub1 pathway ( Fig.
+309. We demonstrated that the middle region of CENP-T is required for the localization of KNL1 and Bub1.
+310. The CENP-C N terminus also recruits KNL1 to kinetochores through the Mis12 complex–KNL1 interaction, which facilitates CPC recruitment ( Fig.
+311. In addition to recruiting the CPC to centromeres, the middle region of CENP-T contributes to kinetochore stretching ( Suzuki et al., 2011 ).
+312. CENP-T (1–120)–LacI recruits the Ndc80 complex to the LacO locus, but does not induce kinetochore formation ( Fig.
+313. This may be caused by defects in kinetochore flexibility or the way in which Ndc80 is positioned with respect to the DNA.
+314. Conformational changes of CENP-T governed by the CENP-T middle region may create an organization and dynamic rearrangement of the microtubule interface that is necessary for the correct attachment of kinetochores to microtubules.
+315. We conclude that multifunctionality of CENP-T and CENP-C allows the creation of artificial kinetochores at noncentromeric regions.
+316. Toward the creation of a stable artificial chromosome In yeast, ectopic localization of the microtubule-binding Dam1 complex to a noncentromeric region induced formation of functional synthetic kinetochores on a plasmid-based minichromosome ( Kiermaier et al., 2009 ; Lacefield et al., 2009 ).
+317. In vertebrate cells, it has been complicated to use plasmid systems because plasmid DNA is not correctly replicated or stably maintained.
+318. Therefore, we have developed a unique chromosome-engineering system and demonstrated that creation of an artificial kinetochore can maintain an artificial chromosome.
+319. “First-generation” artificial chromosomes were created using α-satellite DNA, which spans the human centromere region ( Harrington et al., 1997 ; Ikeno et al., 1998 ).
+320. However, establishing stable cell lines with these artificial chromosomes occurs with very low efficiency, and the structure of these artificial chromosomes is typically rearranged after introduction of the chromosome vector into cells.
+321. In addition, the α-satellite DNA-derived artificial chromosomes cannot be easily controlled and manipulated because it is unclear how kinetochore proteins are assembled on the long α-satellite arrays.
+322. Artificial kinetochores generated using targeting of kinetochore proteins in cells provide a much more applicable approach.
+323. Indeed, we demonstrated that ectopic targeting can generate CENP-T–derived kinetochore-like structures on plasmid DNA ( Fig.
+324. Our experimental approach has provided important insights into the basic mechanisms of kinetochore assembly and will also be useful for the creation of artificial chromosomes in vertebrate cells for therapeutic or industrial purposes.
+325. Materials and methods Deletion of centromere DNA and ectopic targeting of LacI fusion proteins Target constructs containing LoxP sequence or LacO sequence and several LacI fusion constructs were created by a standard method.
+326. Belmont (University of Illinois at Urbana-Champaign, Champaign, IL).
+327. DNA constructs were transfected with an electroporator (Gene Pulser II; Bio-Rad Laboratories) into DT40 cells.
+328. All DT40 cells were cultured at 38°C in Dulbecco’s modified Eagle’s medium supplemented with 10% fetal calf serum, 1% chicken serum, 2-mercaptoethanol, penicillin, and streptomycin.
+329. To activate the Cre-recombinase (Mer-Cre-Mer), 4-hydroxytamoxifen (OHT; Sigma-Aldrich) was added to the culture medium to a final concentration of 100 nM ( Shang et al., 2010 ).
+330. Reth (Max Planck Institute of Immunobiology and Epigenetics, Freiburg, Germany).
+331. KNL1 conditional knockout cell lines were previously created ( Cheeseman et al., 2008 ).
+332. In these cells, exon 8 and 9 of KNL1 were disrupted and expression of KNL1 was sustained by KNL1 cDNA under the tetracycline-responsive promoter.
+333. If tetracycline were added to these cells, KNL1 expression was suppressed.
+334. FISH and immunofluorescence DT40 metaphase spreads were prepared by the cytospin method and fixed in 4% paraformaldehyde for 15 min at room temperature.
+335. After a brief treatment with 0.5% NP-40 in PBS, glass slides were dehydrated in ethanol.
+336. Chromosome DNAs were heat-denatured at 95°C for 5 min.
+337. DNA probes were labeled with Biotin-16-dUTP (Roche) by nick translation procedure.
+338. Probe DNAs were denatured at 75°C for 10 min, and hybridization was performed at 37°C in a humidity chamber overnight.
+339. Slides were washed and Z chromosome detected by Z-specific macrosatellite DNA ( Hori et al., 1996 ) was used as a probe.
+340. Some of these antibodies were used in previous studies ( Kline et al., 2006 ; Okada et al., 2006 ; Hori et al., 2008 ).
+341. Several GFP or mCherry fusion constructs were also used to examine protein localization.
+342. Immunofluorescence and FISH images were collected with a cooled charge-coupled device camera (Cool Snap HQ; Roper Scientific) mounted on an inverted microscope (IX71; Olympus) with a 100× objective lens together with a filter wheel.
+343. We also used the high-speed spinning disc confocal system (Yokogawa) to collect images.
+344. Z-sections ( n = 15–25) were acquired at 0.3-µm steps.
+345. All subsequent analysis and processing of images were performed using MetaMorph software (Molecular Devices).
+346. ChIP For immunoprecipitation of DT40 cells with anti–CENP-A antibodies, a nuclear fraction of cells was collected and digested with excess MNase (60 U/ml; Takara Bio Inc.) at 37°C for 20 min.
+347. The samples were solubilized, incubated with protein G Sepharose bead (GE Healthcare)–conjugated anti–CENP-A antibodies for 2–4 h at 4°C, and washed 4 times with 1 ml of buffer B (20 mM Tris-HCl, pH 8.0, 5 mM EDTA, 500 mM NaCl, and 0.2% Tween 20).
+348. DNA was extracted from immunoprecipitates and Southern hybridization was performed using a LacO sequence or centromere sequence from chromosome 5 as a probe.
+349. Live-cell imaging Cells were stained with Hoechst 33342 for 10–15 min at a final concentration of 100 ng/ml and washed with culture medium.
+350. Fluorescently stained cells expressing GFP-fused CENP-T (1–530)– or CENP-C (1–643)–LacI were observed with a confocal scanner box (Cell Voyager CV1000; Yokogawa) with an oil immersion objective lens (Plan-Apochromat 60×, NA 1.40).
+351. Time-lapse images of living cells were recorded at 5-min intervals with an exposure time of 0.2 s.
+352. Z sections ( n = 15–25) for GFP signals were acquired at 0.3-µm steps for each time point.
+353. Hoechst 33342 images were collected with a single image at each time point to avoid cell damage.
+354. S1 shows characterization of the CENP-T–derived kinetochores.
+355. S2 demonstrates characterization of both ITPG-sensitive and -insensitive kinetochores.
+356. S3 shows cell-cycle analysis for the CENP-C N terminus–derived kinetochores.
+357. S4 shows abnormal mitotic progression of CT 1–530 -LacI/ΔZcen or CC 1–643 -LacI/ΔZcen cells in the presence of IPTG.
+358. S5 demonstrates that centromere cohesion is normal in the CENP-T or CENP-C N terminus–derived kinetochores.
+359. Online supplemental material is available at http://www.jcb.org/cgi/content/full/jcb.201210106/DC1 .
+360. Supplementary Material Supplemental Material The authors are very grateful to K.
+361. Cheeseman for useful comments and for critical reading of the manuscript, M.
+362. Reth for providing us a Mer-Cre-Mer plasmid, and A.
+363. This work was supported by Grants-in-Aid for Scientific Research from the Ministry of Education, Culture, Sports, Science and Technology (MEXT) of Japan and the Cabinet Office of the Government of Japan through its Funding Program for Next Generation World-Leading Researchers to T.
+364. Hori is supported by Precursory Research for Embryonic Science and Technology of the Japan Science and Technology Agency and by Grants-in-Aid for Scientific Research from MEXT.
+365. Abbreviations used in this paper: CCAN constitutive centromere-associated network ChIP chromatin immunoprecipitation CPC chromosome passenger complex Alushin G.M.
+366. 2010 The Ndc80 kinetochore complex forms oligomeric arrays along microtubules .
+367. 467 : 805 – 810 10.1038/nature09423 20944740 PMC2957311 Barnhart M.C.
+368. 2011 HJURP is a CENP-A chromatin assembly factor sufficient to form a functional de novo kinetochore .
+369. 194 : 229 – 243 10.1083/jcb.201012017 21768289 PMC3144403 Black B.E.
+370. 2011 Epigenetic centromere propagation and the nature of CENP-a nucleosomes .
+371. 144 : 471 – 479 10.1016/j.cell.2011.02.002 21335232 PMC3061232 Brown M.T.
+372. 1995 Sequence similarities between the yeast chromosome segregation protein Mif2 and the mammalian centromere protein CENP-C .
+373. 160 : 111 – 116 10.1016/0378-1119(95)00163-Z 7628703 Burrack L.S.
+374. 2012 Flexibility of centromere and kinetochore structures .
+375. 28 : 204 – 212 10.1016/j.tig.2012.02.003 22445183 PMC3340520 Carmena M.
+376. 2009 Making the Auroras glow: regulation of Aurora A and B kinase function by interacting proteins .
+377. 21 : 796 – 805 10.1016/j.ceb.2009.09.008 19836940 PMC2806521 Carroll C.W.
+378. 2010 Dual recognition of CENP-A nucleosomes is required for centromere assembly .
+379. 189 : 1143 – 1155 10.1083/jcb.201001013 20566683 PMC2894454 Cheeseman I.M.
+380. 2006 The conserved KMN network constitutes the core microtubule-binding site of the kinetochore .
+381. 127 : 983 – 997 10.1016/j.cell.2006.09.039 17129783 Cheeseman I.M.
+382. 2008 KNL1 and the CENP-H/I/K complex coordinately direct kinetochore assembly in vertebrates .
+383. 19 : 587 – 594 10.1091/mbc.E07-10-1051 18045986 PMC2230600 Cohen R.L.
+384. 2008 Structural and functional dissection of Mif2p, a conserved DNA-binding kinetochore protein .
+385. 19 : 4480 – 4491 10.1091/mbc.E08-03-0297 18701705 PMC2555937 Dambacher S.
+386. 2012 CENP-C facilitates the recruitment of M18BP1 to centromeric chromatin .
+387. 3 : 101 – 110 10.4161/nucl.18955 22540025 PMC3337164 DeLuca J.G.
+388. 2012 Structural organization of the kinetochore-microtubule interface .
+389. 24 : 48 – 56 10.1016/j.ceb.2011.11.003 22154944 PMC3294040 DeLuca J.G.
+390. 2006 Kinetochore microtubule dynamics and attachment stability are regulated by Hec1 .
+391. 127 : 969 – 982 10.1016/j.cell.2006.09.047 17129782 Dunleavy E.M.
+392. 2009 HJURP is a cell-cycle-dependent maintenance and deposition factor of CENP-A at centromeres .
+393. 137 : 485 – 497 10.1016/j.cell.2009.02.040 19410545 Foltz D.R.
+394. 2009 Centromere-specific assembly of CENP-a nucleosomes is mediated by HJURP .
+395. 137 : 472 – 484 10.1016/j.cell.2009.02.039 19410544 PMC2747366 Fujita Y.
+396. 2007 Priming of centromere for CENP-A recruitment by human hMis18alpha, hMis18beta, and M18BP1 .
+397. 12 : 17 – 30 10.1016/j.devcel.2006.11.002 17199038 Gascoigne K.E.
+398. 2011 Induced ectopic kinetochore assembly bypasses the requirement for CENP-A nucleosomes .
+399. 145 : 410 – 422 10.1016/j.cell.2011.03.031 21529714 PMC3085131 Goshima G.
+400. 2003 Human centromere chromatin protein hMis12, essential for equal segregation, is independent of CENP-A loading pathway .
+401. 160 : 25 – 39 10.1083/jcb.200210005 12515822 PMC2172742 Guse A.
+402. 2011 In vitro centromere and kinetochore assembly on defined chromatin templates .
+403. 477 : 354 – 358 10.1038/nature10379 21874020 PMC3175311 Harrington J.J.
+404. 1997 Formation of de novo centromeres and construction of first-generation human artificial microchromosomes .
+405. 15 : 345 – 355 10.1038/ng0497-345 9090378 Hayashi T.
+406. 2004 Mis16 and Mis18 are required for CENP-A loading and histone deacetylation at centromeres .
+407. 118 : 715 – 729 10.1016/j.cell.2004.09.002 15369671 Hori T.
+408. 1996 Characterization of DNA sequences constituting the terminal heterochromatin of the chicken Z chromosome .
+409. 2008 CCAN makes multiple contacts with centromeric DNA to provide distinct pathways to the outer kinetochore .
+410. 135 : 1039 – 1052 10.1016/j.cell.2008.10.019 19070575 Ikeno M.
+411. 1998 Construction of YAC-based mammalian artificial chromosomes .
+412. 16 : 431 – 439 10.1038/nbt0598-431 9592390 Ishii K.
+413. 2008 Heterochromatin integrity affects chromosome reorganization after centromere dysfunction .
+414. 321 : 1088 – 1091 10.1126/science.1158699 18719285 Jansen L.E.
+415. 2007 Propagation of centromeric chromatin requires exit from mitosis .
+416. 176 : 795 – 805 10.1083/jcb.200701066 17339380 PMC2064054 Kelly A.E.
+417. 2010 Survivin reads phosphorylated histone H3 threonine 3 to activate the mitotic kinase Aurora B .
+418. 330 : 235 – 239 10.1126/science.1189505 20705815 PMC3177562 Kiermaier E.
+419. 2009 A Dam1-based artificial kinetochore is sufficient to promote chromosome segregation in budding yeast .
+420. 11 : 1109 – 1115 10.1038/ncb1924 19684577 Kiyomitsu T.
+421. 2007 Human Blinkin/AF15q14 is required for chromosome alignment and the mitotic checkpoint through direct interaction with Bub1 and BubR1 .
+422. 13 : 663 – 676 10.1016/j.devcel.2007.09.005 17981135 Kline S.L.
+423. 2006 The human Mis12 complex is required for kinetochore assembly and proper chromosome segregation .
+424. 173 : 9 – 17 10.1083/jcb.200509158 16585270 PMC2063780 Kwon M.S.
+425. 2007 CENP-C is involved in chromosome segregation, mitotic checkpoint function, and kinetochore assembly .
+426. 18 : 2155 – 2168 10.1091/mbc.E07-01-0045 17392512 PMC1877116 Lacefield S.
+427. 2009 Recruiting a microtubule-binding complex to DNA directs chromosome segregation in budding yeast .
+428. 11 : 1116 – 1120 10.1038/ncb1925 19684576 PMC2752306 Liu S.T.
+429. 2006 Mapping the assembly pathways that specify formation of the trilaminar kinetochore plates in human cells .
+430. 175 : 41 – 53 10.1083/jcb.200606020 17030981 PMC2064494 Marshall O.J.
+431. 2008 Neocentromeres: new insights into centromere structure, disease development, and karyotype evolution .
+432. 82 : 261 – 282 10.1016/j.ajhg.2007.11.009 18252209 PMC2427194 Mendiburo M.J.
+433. 2011 Drosophila CENH3 is sufficient for centromere formation .
+434. 334 : 686 – 690 10.1126/science.1206880 22053052 Moree B.
+435. 2011 CENP-C recruits M18BP1 to centromeres to promote CENP-A chromatin assembly .
+436. 194 : 855 – 871 10.1083/jcb.201106079 21911481 PMC3207292 Nishihashi A.
+437. 2002 CENP-I is essential for centromere function in vertebrate cells .
+438. 2 : 463 – 476 10.1016/S1534-5807(02)00144-2 11970896 Nishino T.
+439. 2012 CENP-T-W-S-X forms a unique centromeric chromatin structure with a histone-like fold .
+440. 148 : 487 – 501 10.1016/j.cell.2011.11.061 22304917 PMC3277711 Okada M.
+441. 2006 The CENP-H-I complex is required for the efficient incorporation of newly synthesized CENP-A into centromeres .
+442. 8 : 446 – 457 10.1038/ncb1396 16622420 Perpelescu M.
+443. 120 : 425 – 446 10.1007/s00412-011-0330-0 21751032 Przewloka M.R.
+444. 2011 CENP-C is a structural platform for kinetochore assembly .
+445. 21 : 399 – 405 10.1016/j.cub.2011.02.005 21353555 Régnier V.
+446. 2005 CENP-A is required for accurate chromosome segregation and sustained kinetochore association of BubR1 .
+447. 25 : 3967 – 3981 10.1128/MCB.25.10.3967-3981.2005 15870271 PMC1087704 Ruchaud S.
+448. 2007 Chromosomal passengers: conducting cell division .
+449. 1992 CENP-C, an autoantigen in scleroderma, is a component of the human inner kinetochore plate .
+450. 70 : 115 – 125 10.1016/0092-8674(92)90538-N 1339310 Screpanti E.
+451. 2011 Direct binding of Cenp-C to the Mis12 complex joins the inner and outer kinetochore .
+452. 21 : 391 – 398 10.1016/j.cub.2010.12.039 21353556 PMC3074538 Shang W.H.
+453. 2010 Chickens possess centromeres with both extended tandem repeats and short non-tandem-repetitive sequences .
+454. 20 : 1219 – 1228 10.1101/gr.106245.110 20534883 PMC2928500 Suzuki A.
+455. 2011 Spindle microtubules generate tension-dependent changes in the distribution of inner kinetochore proteins .
+456. 193 : 125 – 140 10.1083/jcb.201012050 21464230 PMC3082190 Wang F.
+457. 2010 Histone H3 Thr-3 phosphorylation by Haspin positions Aurora B at centromeres in mitosis .
+458. 330 : 231 – 235 10.1126/science.1189435 20705812 PMC2967368 Yamagishi Y.
+459. 2010 Two histone marks establish the inner centromere and chromosome bi-orientation .
+460. 330 : 239 – 243 10.1126/science.1194498 20929775 Yang C.H.
+461. 1996 Identification of overlapping DNA-binding and centromere-targeting domains in the human kinetochore protein CENP-C .
+462. 16 : 3576 – 3586 8668174 10.1128/mcb.16.7.3576 PMC231353

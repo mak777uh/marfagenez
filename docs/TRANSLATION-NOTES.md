@@ -80,7 +80,7 @@
 ## 2. Сопоставления
 
 Обозначения величин — из [TOOLS-REGISTRY.md](TOOLS-REGISTRY.md) и `docs/FORMULA-*.md`;
-фактические значения — из [POSITIVE.md](POSITIVE.md) §4.7–4.14 (уровень B, есть команда).
+фактические значения — из [POSITIVE.md](../POSITIVE.md) §4.7–4.14 (уровень B, есть команда).
 
 ### 2.1. `μ(q)` и `μ = floor + rate·(1−q)^p + λ·damage` ↔ Karin–Alon, `X` и «порог `X_C`»
 
@@ -490,7 +490,7 @@ python3 tools/translation_notes_lint.py docs/TRANSLATION-NOTES.md
 | Karin–Alon на людях | в тексте есть параметры для человека и вывод Гомпертца — нами **не** сверялось | не требуется для этой заметки |
 
 **Ошибка чтения, найденная по ходу (вне русла задачи, но связанная).** В
-[POSITIVE.md](POSITIVE.md) §8.3 и в [SEARCH-PLAN.md](SEARCH-PLAN.md) Karin–Alon названы
+[POSITIVE.md](../POSITIVE.md) §8.3 и в [SEARCH-PLAN.md](SEARCH-PLAN.md) Karin–Alon названы
 «прямым аналогом нашего `h = 1`».
 Заметка **не оспаривает** эту формулировку (она верна для `h`), но фиксирует: **она не
 распространяется на `μ(q)`**, а в `QUESTIONS.md` Q-017 они стоят в одной строке таблицы

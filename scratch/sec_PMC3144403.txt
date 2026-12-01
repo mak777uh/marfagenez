@@ -1,0 +1,494 @@
+1. Cell Biol 482 jcellbiol 0375356 The Journal of Cell Biology 0021-9525 1540-8140 The Rockefeller University Press PMC3144403 PMC3144403.1 3144403 3144403 21768289 10.1083/jcb.201012017 201012017 1 Research Articles Article HJURP is a CENP-A chromatin assembly factor sufficient to form a functional de novo kinetochore HJURP and centromere assembly Barnhart Meghan C.
+2. 1 1 Department of Biochemistry and Molecular Genetics, University of Virginia Medical School, Charlottesville, VA 22908 2 Department of Biochemistry and Biophysics, University of Pennsylvania, Philadelphia, PA 19104 Correspondence to Daniel R.
+3. 25 7 2011 194 2 198851 229 243 3 12 2010 22 6 2011 25 01 2012 25 01 2012 25 06 2024 © 2011 Barnhart et al.
+4. 2011 https://creativecommons.org/licenses/by-nc-sa/3.0/ This article is distributed under the terms of an Attribution–Noncommercial–Share Alike–No Mirror Sites license for the first six months after the publication date (see http://www.rupress.org/terms ).
+5. After six months it is available under a Creative Commons License (Attribution–Noncommercial–Share Alike 3.0 Unported license, as described at http://creativecommons.org/licenses/by-nc-sa/3.0/ ).
+6. The histone chaperone HJURP is a chromatin assembly factor that recruits CENP-A nucleosomes to centromeric chromatin.
+7. Centromeres of higher eukaryotes are epigenetically marked by the centromere-specific CENP-A nucleosome.
+8. New CENP-A recruitment requires the CENP-A histone chaperone HJURP.
+9. In this paper, we show that a LacI (Lac repressor) fusion of HJURP drove the stable recruitment of CENP-A to a LacO (Lac operon) array at a noncentromeric locus.
+10. Ectopically targeted CENP-A chromatin at the LacO array was sufficient to direct the assembly of a functional centromere as indicated by the recruitment of the constitutive centromere-associated network proteins, the microtubule-binding protein NDC80, and the formation of stable kinetochore–microtubule attachments.
+11. An amino-terminal fragment of HJURP was able to assemble CENP-A nucleosomes in vitro, demonstrating that HJURP is a chromatin assembly factor.
+12. Furthermore, HJURP recruitment to endogenous centromeres required the Mis18 complex.
+13. Together, these data suggest that the role of the Mis18 complex in CENP-A deposition is to recruit HJURP and that the CENP-A nucleosome assembly activity of HJURP is responsible for centromeric chromatin assembly to maintain the epigenetic mark.
+14. pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement no pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY-NC-SA Introduction Centromeric chromatin is defined by the incorporation of a unique nucleosome containing the histone H3 variant CENP-A (centromere protein-A), which distinguishes this locus from general chromatin.
+15. Centromeric chromatin plays an integral role in organizing and controlling chromosome segregation.
+16. The centromere is the site of microtubule attachment and checkpoint signaling during mitosis and also organizes the constitutive centromere components throughout the cell cycle ( Cleveland et al., 2003 ; Musacchio and Salmon, 2007 ; Cheeseman and Desai, 2008 ).
+17. The human centromere contains hundreds of thousands to millions of base pairs of DNA arranged in α-satellite higher order repeats ( Cleveland et al., 2003 ; Schueler and Sullivan, 2006 ; Allshire and Karpen, 2008 ).
+18. Despite the characteristic α-satellite DNA content of centromeres, the existence of stable dicentric chromosomes in which a single centromeric region remains “active” and the formation of neocentromeres at non–α-satellite repeat regions have led to the understanding that centromere specification is an epigenetic process ( Marshall et al., 2008 ).
+19. The mechanism by which CENP-A is assembled at preexisting centromeric sites, whether at canonical centromeres or neocentromeres, remains unclear.
+20. The presence of the CENP-A nucleosome within centromeric chromatin directs the recruitment of a large set of proteins present at the centromere throughout the cell cycle ( Musacchio and Salmon, 2007 ).
+21. These proteins can be divided into partially overlapping subcomplexes, including the CENP-A nucleosome-associated complex (CENP-A NAC ), CENP-A distal components, and CENP-H–I complexes, and are collectively termed the constitutive centromere-associated network (CCAN; Obuse et al., 2004 ; Foltz et al., 2006 ; Okada et al., 2009 ).
+22. CENP-N and CENP-C, within the CENP-A NAC , are able to independently discern centromeric CENP-A–containing chromatin from general chromatin by directly recognizing the CENP-A nucleosome ( Carroll et al., 2009 , 2010 ).
+23. Several models have been proposed to explain how CENP-A nucleosomes may be differentiated from H3.1 nucleosomes.
+24. One model predicts an octameric CENP-A–containing nucleosome with a more compact structure relative to the histone H3.1 nucleosome ( Black et al., 2007 ; Camahort et al., 2009 ; Sekulic et al., 2010 ).
+25. Also proposed are changes in the CENP-A nucleosome composition that include single copies of each of the four core histones, a lack of histones H2A and H2B, or the inclusion of the nonhistone component Scm3 ( Dalal et al., 2007 ; Mizuguchi et al., 2007 ; Williams et al., 2009 ).
+26. Finally, it has been suggested that centromeric nucleosomes wrap DNA in a right-handed path around the CENP-A/CenH3-containing histone core, in contrast to the left-handed wrapping of the canonical H3 nucleosome ( Furuyama and Henikoff, 2009 ).
+27. All of these distinctions may contribute to the selective assembly of CENP-A nucleosomes into centromeric loci or to the recruitment of a unique set of proteins to the centromeric chromatin.
+28. The redistribution of preexisting CENP-A nucleosomes between newly synthesized sister DNA strands during S phase necessitates the incorporation of new CENP-A nucleosomes during each round of cell division to maintain centromeric identity.
+29. Distinct histone chaperones for the different histone H3 variants function to couple the deposition of the appropriate histone variant to a unique site within the genome at distinct times during the cell cycle ( Ransom et al., 2010 ).
+30. In the case of vertebrates, new CENP-A is recruited to centromeres in a prenucleosomal complex with HJURP during early G1 ( Jansen et al., 2007 ; Dunleavy et al., 2009 ; Foltz et al., 2009 ; Shuaib et al., 2010 ; Bernad et al., 2011 ).
+31. Point centromeres of Saccharomyces cerevisiae and regional centromeres of Schizosaccharomyces pombe also require the HJURP homologue Scm3 for the recruitment of their respective CENP-A homologues.
+32. The interaction between HJURP and CENP-A depends on the centromere-targeting domain (CATD) of CENP-A ( Black et al., 2004 ; Foltz et al., 2009 ).
+33. The CATD is a portion of the histone-fold domain of CENP-A that confers structural changes that alter the shape, surface, and conformational flexibility of the complexes into which CENP-A assembles, relative to its conventional counterpart H3 ( Black et al., 2007 ; Sekulic et al., 2010 ).
+34. This same region dictates the interaction of CENP-A with the Scm3 domain of HJURP as well as CENP-A’s association with the constitutive centromere protein CENP-N ( Carroll et al., 2009 ; Foltz et al., 2009 ).
+35. These data suggest that the structural differences imparted by the CATD mediate the correct localization and incorporation of the variant within the genome and the recruitment of the appropriate proteins required for building the centromere.
+36. New CENP-A nucleosome assembly also requires the human Mis18 complex (Mis18α, Mis18β, and Mis18BP1 hsKNL2 ; also known as M18BP1; Fujita et al., 2007 ; Maddox et al., 2007 ).
+37. This complex is initially recruited to centromeres during telophase and remains associated with CENP-A–containing chromatin during G1.
+38. pombe homologue of Mis18 is required for the localization of Scm3 and CENP-A to centromeres ( Camahort et al., 2007 ; Mizuguchi et al., 2007 ; Stoler et al., 2007 ; Pidoux et al., 2009 ; Williams et al., 2009 ).
+39. In vertebrates, Mis18 is not found as part of the CENP-A–HJURP prenucleosomal complex nor is it associated with isolated CENP-A nucleosomes, but it is contained within CENP-A–containing chromatin ( Foltz et al., 2006 ; Maddox et al., 2007 ).
+40. Because it localizes to centromeres just before new CENP-A loading, it is hypothesized that Mis18 primes the centromere for CENP-A deposition through a mechanism that may involve histone acetylation ( Hayashi et al., 2004 ; Fujita et al., 2007 ).
+41. Recruitment of HJURP to a noncentromeric LacO (Lac operon) array is sufficient to drive the stable association of CENP-A at the array and to recreate a functional centromere.
+42. The HJURP-deposited CENP-A at the array is competent to recruit CCAN proteins and the kinetochore protein NDC80 and form stable microtubule attachments during mitosis.
+43. A fragment of HJURP that contains the Scm3 domain is able to specifically assemble CENP-A nucleosomes in vitro.
+44. We additionally show the Mis18 complex is required for HJURP recruitment to endogenous centromeres.
+45. However, when this recruitment step is bypassed by tethering HJURP to the LacO array, CENP-A deposition can still occur in the absence of Mis18 at this noncentromeric location.
+46. Together, our data delineate the roles of Mis18 and HJURP in the recruitment of CENP-A and its assembly into nucleosomes.
+47. Results HJURP recruitment is sufficient to drive CENP-A deposition into chromatin HJURP is required for CENP-A deposition and is localized to centromeres during early G1 when new CENP-A is incorporated into centromeres ( Jansen et al., 2007 ; Dunleavy et al., 2009 ; Foltz et al., 2009 ).
+48. We hypothesized that recruitment of HJURP may couple CENP-A delivery and nucleosome assembly at centromeres by chaperoning CENP-A to centromeres and providing intrinsic CENP-A deposition activity.
+49. If true, HJURP recruitment to a noncentromeric site should be sufficient to dictate the site of CENP-A nucleosome deposition.
+50. We ectopically localized HJURP to a noncentromeric site within the genome by expressing a LacI (Lac repressor)-HJURP fusion protein in U2OS cells containing 200 copies of a 256×LacO/96×tetracycline-responsive element (TRE) array on chromosome 1 ( Janicki et al., 2004 ).
+51. We then determined whether CENP-A deposition occurred at this site.
+52. LacO/TRE U2OS cells were transiently transfected with either mCherry-LacI or the mCherry-LacI-HJURP fusion (hereafter called LacI or LacI-HJURP).
+53. GFP-TetR (tet repressor) was cotransfected to independently determine the location of the array.
+54. The LacI-HJURP and GFP-TetR fusion proteins successfully localized to and marked the LacO/TRE array ( Fig.
+55. When HJURP was localized at the array, endogenous CENP-A was also enriched in 61.3% of transfected cells, 48 h after transfection ( Fig.
+56. This was in contrast to 1% of cells showing CENP-A colocalization with the array when the LacI control was expressed, demonstrating the LacO/TRE array did not consistently overlap with an endogenous centromere ( Fig.
+57. HJURP-dependent CENP-A recruitment and incorporation into the LacO/TRE array.
+58. (A and B) Recruitment of endogenous CENP-A to the LacO/TRE array in the presence of LacI-HJURP or LacI-HJURP Scm3 .
+59. All LacI constructs have an N-terminal mCherry tag.
+60. Representative images of preextracted cells treated with 0 mM IPTG (A) or 10 mM IPTG (B) for 1 h before fixation.
+61. Endogenous CENP-A was detected using a monoclonal anti–CENP-A antibody.
+62. mCherry-LacI fusions of HJURP or HJURP Scm3 and GFP-TetR markers are transiently transfected at equal ratios, and DNA is visualized using DAPI.
+63. (C) Quantification of CENP-A staining at the LacO/TRE array.
+64. Error bars represent the standard deviations between two experiments.
+65. At least 30 cells per condition were analyzed; n = 2.
+66. In the case of IPTG treatment, cells in which the residual mCherry signal was still visible at the array were excluded.
+67. (D) Quantification of the amount of CENP-A at the array in LacI-HJURP– and LacI-HJURP Scm3 –transfected cells with and without treatment with IPTG (&gt;28 cells/condition).
+68. Middle lines in each box represent the mean integrated intensity for each condition, and whiskers represent the maximum and minimum intensities observed.
+69. We disrupted the LacI interaction with the LacO array using IPTG to determine whether CENP-A was stably associated with the underlying chromatin or whether it was tethered at the array solely through its interaction with LacI-HJURP.
+70. We expected that the portion of the CENP-A tethered at the array through its binding to LacI-HJURP would be removed by treatment with IPTG.
+71. Any remaining CENP-A signal at the array after IPTG treatment would indicate stable association of CENP-A with the DNA.
+72. Cells were treated with 10 mM IPTG for 1 h before fixation, 48 h after transfection.
+73. Under these conditions, LacI-HJURP was no longer visible at the array in cells counted for CENP-A stability (array marked by GFP-TetR; Fig.
+74. CENP-A persisted at the array in 51.6% of IPTG-treated cells in which LacI-HJURP was no longer visible.
+75. We observed a 46% decrease in the mean intensity of the CENP-A at the arrays in cells treated with IPTG ( Fig.
+76. 1 D ), which is consistent with a subset of CENP-A being tethered at the array through HJURP.
+77. The stable association of CENP-A with the LacO DNA after removal of HJURP is consistent with the assembly of CENP-A–containing chromatin at the array ( Fig.
+78. Alternatively, the CENP-A observed after removal of HJURP may persist as a prenucleosomal form pending its assembly by other factors, similar to what has been proposed previously in RSF1 knockdowns ( Perpelescu et al., 2009 ).
+79. We used an NIH3T3 cell line containing a LacO-SceI-TRE array to demonstrate that the stable recruitment of CENP-A by LacI-HJURP was not a unique property of the U2OS cells or the genomic location of the array ( Soutoglou et al., 2007 ).
+80. Transfected YFP–CENP-A was recruited to the LacO array when LacI-HJURP was expressed and remained stably associated with the array when the cells were treated with IPTG, similar to what we observed in the U2OS cell line ( Fig.
+81. The extent of homology between the yeast Scm3 proteins and HJURP is contained within a small 52–amino acid stretch in the amino terminus of HJURP ( Sanchez-Pulido et al., 2009 ).
+82. A fragment of HJURP that contains the Scm3 homology domain is sufficient to mediate the interaction of CENP-A and HJURP but is not able to direct HJURP to centromeres ( Fig.
+83. It is reasonable to suppose that HJURP and Scm3 mediate similar functions with respect to CENP-A nucleosome deposition; therefore, we tested whether the region of HJURP that includes the Scm3 homology domain (HJURP Scm3 ), which can interact with CENP-A but is unable to localize to centromeres, is sufficient to direct the stable association of CENP-A at the array.
+84. HJURP Scm3 was fused to mCherry-LacI (called LacI-HJURP Scm3 ) and transfected into the LacO–containing U20S cells.
+85. Targeting LacI-HJURP Scm3 resulted in the recruitment of endogenous CENP-A to the array in 39.9% of cells after 48 h in culture, similar to the full-length protein ( Fig.
+86. We removed LacI-HJURP Scm3 from the array using IPTG, and endogenous CENP-A remained associated with the chromatin in 32.8% of cells, similar to full-length HJURP ( Fig.
+87. LacI-HJURP Scm3 recruited less CENP-A to the array ( Fig.
+88. 1 D ); however, the proportion of CENP-A retained at the array in LacI-HJURP Scm3 –transfected, IPTG-treated cells was greater than full-length HJURP.
+89. Cells transfected with LacI-HJURP Scm3 showed only a 5% decrease in mean CENP-A intensity at the array when treated with IPTG relative to controls.
+90. CENP-A deposition by HJURP recruits CENP-A nucleosome-associated proteins The recruitment of constitutive centromere proteins is thought to depend on the presence of CENP-A, as indicated by affinity purifications, siRNA, and knockout experiments ( Obuse et al., 2004 ; Régnier et al., 2005 ; Foltz et al., 2006 ; Liu et al., 2006 ).
+91. In vitro, CENP-N and CENP-C are able to directly and selectively recognize the CENP-A nucleosome ( Carroll et al., 2009 , 2010 ).
+92. To test the ability of CENP-A nucleosomes to determine the recruitment of the constitutive centromere, we examined whether components of the CENP-A NAC are recruited to the LacO array after CENP-A was stably associated there using LacI-HJURP (as in Fig.
+93. LacO/TRE U2OS cells were cotransfected with LacI-HJURP and GFP-tagged constructs expressing CENP-C, CENP-N, CENP-M, or CENP-T and fixed 72 h later.
+94. Only cells with endogenous CENP-A present at the array and a GFP-CENP signal at the centromeres were analyzed.
+95. We observed the recruitment of GFP-tagged CENP-C, CENP-N, CENP-M, and CENP-T in 12–28% of cotransfected cells ( Fig.
+96. CENP-N was most strongly recruited and selectively interacts with intact CENP-A nucleosomes but does not recognize the prenucleosomal heterotetramer, suggesting CENP-A assembled at the array may be nucleosomal ( Carroll et al., 2009 ).
+97. GFP signal was never observed at the array for any of the GFP-tagged CENP-A NAC proteins when cells were cotransfected with the LacI control construct ( Fig.
+98. HJURP-deposited CENP-A recruits constitutive centromere proteins.
+99. (A) LacO/TRE U2OS cells were transiently transfected with LacI-HJURP and constructs expressing LAP (GFP localization and purification)-tagged CENP-C, CENP-M, CENP-N, or CENP-T.
+100. Cells were preextracted and fixed 72 h after transfection.
+101. The presence of CENP-A was assessed using antibodies against endogenous CENP-A.
+102. (B) LacI control images for LAP-CENP-C–T, indicating that recruitment is never observed in the absence of CENP-A.
+103. (C) Graph showing the percentage of doubly transfected (GFP and LacI-HJURP) U2OS LacO/TRE cells with endogenous CENP-A present at the array, which also recruited the indicated constitutive centromere proteins (≥30 cells per condition; error bars represent standard deviation).
+104. Ectopic centromeres formed by HJURP act as kinetochores during mitosis The stable association of CENP-A at the array and the subsequent recruitment of constitutive centromere proteins prompted us to investigate whether mitosis-specific kinetochore proteins would also be recruited to the array.
+105. To address this, we immunostained mitotic chromosome spreads for the microtubule-binding kinetochore protein NDC80 and observed its recruitment to the LacO array in 40% of cells transfected with LacI-HJURP Scm3 ( Fig.
+106. Endogenous centromeres exhibit a unique morphology in mitotic chromosomes called a constriction.
+107. In the LacI-HJURP Scm3 –transfected cells in which NDC80 is recruited to the array, we observed a second region of constriction at the array in addition to the constriction present at the endogenous centromere consistent with the array acting as a functional kinetochore.
+108. Recruitment of CENP-A by HJURP Scm3 mediates kinetochore formation at the LacO array.
+109. (A) Mitotic chromosome spreads from U20S-LacO/TRE cells transfected with LacI or LacI-HJURP Scm3 , arrested in nocodazole, and stained with antibodies for NDC80.
+110. (B) Monastrol-arrested cells transfected with LacI or LacI-HJURP Scm3 and immunostained for centromere marker CENP-T.
+111. Radial distribution plots describe the mean centromere position (black circle) in the cells measured (&gt;26 cells per condition) relative to the center of the DNA mass.
+112. The array position is diagrammed relative to the center of the DNA mass as blue triangles (LacI) or red diamonds (LacI-HJURP Scm3 ).
+113. The gray circle represents one standard deviation from the mean centromere position.
+114. The LacI-HJURP Scm3 array falls within the centromere region in 69% of transfected cells versus 15% for LacI controls.
+115. (C) Selective stabilization of kinetochore-bound microtubules through cold treatment demonstrates the LacI-HJURP Scm3 arrays form stable microtubule interactions similar to endogenous centromeres.
+116. (D) LacO-SceI-TRE NIH3T3 cells were transfected with YFP–histone H2B and followed by live-cell imaging as they progress through mitosis.
+117. Times are given relative to the last frame when cells were in metaphase.
+118. Arrows indicate the array, and asterisks indicate nonchromatin-bound unspecific LacI staining.
+119. (E) Insets taken from images in D show the behavior of the array (red in merge) and YFP-H2B (green in merge) for (1 and 2) LacI-HJURP Scm3 at 6 and 9 min into anaphase, respectively.
+120. Cells were treated with the Eg5 inhibitor Monastrol to demonstrate that the array behaves similarly to endogenous centromeres during mitosis.
+121. Under these conditions, cells fail to separate their spindle poles during prometaphase and arrest in mitosis with their centromeres oriented toward the central pole and the telomeres toward the periphery.
+122. The array of the U2OS cells is incorporated near the telomere of chromosome 1 ( Janicki et al., 2004 ) and is located away from the central cluster of centromeres, as identified by CENP-T staining in control cells (LacI transfected; Fig.
+123. However, when LacI-HJURP Scm3 is expressed, we observe the array closer to the center of the monopolar mitotic structure, consistent with the array acting as a centromere and binding microtubules (LacI-HJURP Scm3 transfected; Fig.
+124. We predicted that cells in which ectopic centromeres were successfully assembled at the LacO array should form stable microtubule attachments and cause errors in chromosome segregation caused by the presence of two active centromeres on a single chromosome.
+125. As expected, cold-stabilized microtubules, characteristic of kinetochore fibers ( Brinkley and Cartwright, 1975 ), were observed to terminate at several LacO arrays assembled by LacI-HJURP Scm3 in metaphase cells ( Fig.
+126. Consistent with an interaction between microtubules of the mitotic spindle and the LacO array, cells transfected with LacI-HJURP Scm3 exhibited lagging chromosomes during anaphase ( Fig.
+127. The lagging chromosomes contained the LacO array ( Fig.
+128. 3 E ), which suggests that the array of each chromosome is interacting with microtubules emanating from both spindle poles in a merotelic-like arrangement.
+129. These data support our findings that HJURP-assembled ectopic centromeres at the array can mimic centromeric CENP-A nucleosomes through their ability to recruit CENP-A NAC proteins and assemble a functioning kinetochore.
+130. In vitro assembly of CENP-A nucleosomes by HJURP Scm3 It is unclear whether HJURP is required only to stabilize and deliver prenucleosomal CENP-A to centromeres or whether HJURP is also actively involved in the assembly of CENP-A nucleosomes at the centromere.
+131. Based on the ability of HJURP to drive the stable association of CENP-A at the LacO array, we hypothesized that HJURP plays an active role in the deposition of CENP-A nucleosomes at centromeres.
+132. We assessed the ability of HJURP to assemble CENP-A–containing nucleosomes in an in vitro chromatin assembly assay using purified recombinant proteins independent of other assembly factors.
+133. The assembly of nucleosomes in this assay is assessed on closed circular plasmid DNA by monitoring the formation of topoisomers ( Lusser and Kadonaga, 2004 ).
+134. Because the Scm3 domain of HJURP is able to bind CENP-A and we demonstrated the stable association of CENP-A at the LacO array in response to LacI-HJURP Scm3 expression, we reasoned that this fragment of HJURP should be sufficient to assemble CENP-A nucleosomes.
+135. Maltose-binding protein (MBP)–tagged HJURP Scm3 containing amino acids 1–208 was expressed in bacteria and purified ( Fig.
+136. As hypothesized, when incubated with CENP-A and histones H4, H2A, and H2B, HJURP Scm3 was indeed able to assemble CENP-A nucleosomes as indicated by the accumulation of faster migrating topoisomers ( Fig.
+137. The accumulation of fully supercoiled plasmids increased with increasing the amounts of HJURP Scm3 ( Fig.
+138. HJURP-assembled CENP-A nucleosomes protected the expected ∼150 bp of DNA after micrococcal nuclease digest ( Fig.
+139. HJURP Scm3 is sufficient to assemble CENP-A nucleosomes in vitro.
+140. (A) Plasmid supercoiling assays were conducted using recombinant MBP-tagged HJURP Scm3 and recombinant CENP-A octamer (including histones H4, H2A, and H2B) or histone H3.1 octamer to assess the relative ability of HJURP to assemble CENP-A– and H3.1-containing nucleosomes.
+141. The relaxed DNA lane contains topoisomerase-treated supercoiled (S.C.) plasmid DNA.
+142. HJURP Scm3 induced supercoiling more efficiently in the presence of CENP-A relative to H3.1.
+143. (B) Line scans across topoisomers within conditions presented in A.
+144. Boxes indicate the location of the maximally assembled topoisomers.
+145. (C) Assembly reactions from A containing H3.1 and CENP-A are graphed here as fold intensity over reactions containing no HJURP Scm3 .
+146. (D) Assembly reactions in A (using HJURP Scm3 ) or assembly reactions using NPM1 digested with micrococcal nuclease to show DNA protection of the assembled species.
+147. A dotted line was drawn to indicate the migration of a 200-bp fragment.
+148. General histone chaperones are often promiscuous in their ability to bind and assemble histones into nucleosomes as exemplified by dNAP ( Drosophila melanogaster nucleosome assembly protein), which is capable of directly interacting with all four core histones and has been shown to assemble both histone H3 and CENP-A chromatin ( Figs.
+149. 5 A and S3 B; Yoda et al., 2000 ; Park and Luger, 2006 ).
+150. We next examined whether the assembly activity of MBP-HJURP Scm3 was specific for CENP-A–containing nucleosomes.
+151. HJURP Scm3 was not able to efficiently assemble nucleosomes when CENP-A was replaced with histone H3.1 ( Fig.
+152. 4, A–C ), which is consistent with the inability of HJURP to bind histone H3–H4 ( Foltz et al., 2009 ) and supporting its role as a CENP-A–specific assembly factor.
+153. Although the degree of assembly of CENP-A nucleosomes correlates with the amount of HJURP Scm3 present in the reaction, the limited amount of supercoiling observed in H3 assembly reactions did not increase as increasing amounts of HJURP Scm3 were titrated into the reactions ( Fig.
+154. This suggests that the limited degree of supercoiling observed with histone H3 does not reflect chaperone-mediated assembly.
+155. Together, these data support the hypothesis that HJURP is a CENP-A–specific chromatin assembly factor possessing the intrinsic ability to deposit CENP-A nucleosomes into DNA.
+156. HJURP Scm3 -assembled CENP-A nucleosomes are negatively supercoiled and contain H2A and H2B.
+157. (A and B) Supercoiling assay comparing assembly efficiencies of chaperones dNAP, NPM1, and HJURP Scm3 with CENP-A histone octamers (CENP-A–H4 and H2A/H2B) in A or with CENP-A–H4 alone in B.
+158. CENP-A–H4 levels added to the reactions were varied from 1 to 2× compared with the amount of CENP-A–H4 present in the reactions in A.
+159. (C) Integrated intensities of maximally supercoiled populations were measured from reactions in A and B.
+160. Values are graphed as fold-maximally supercoiled heterotetramer to octamer.
+161. (D) Supercoiling assay showing assembly activities (top) for dNAP, HJURP Scm3 , and NPM1.
+162. Supercoiled DNA was separated by agarose gel electrophoresis with (bottom) or without (top) the DNA intercalating agent chloroquine to distinguish negatively and positively supercoiled DNA.
+163. The minus signs indicate no addition of chaperone.
+164. The white line indicates that intervening lanes have been spliced out.
+165. Because both HJURP and NPM1 (nucleophosmin 1) are consistently copurified with prenucleosomal CENP-A and NPM1 has been shown previously to act as a histone chaperone for histone H3 nucleosomes ( Okuwaki et al., 2001 ), we sought to determine whether NPM1 might contribute to CENP-A nucleosome deposition ( Frehlick et al., 2007 ; Dunleavy et al., 2009 ; Foltz et al., 2009 ; Shuaib et al., 2010 ).
+166. NPM1 was expressed and purified from bacteria (Fig.
+167. S3 A) and eluted from a size exclusion column as a pentamer ( Okuwaki et al., 2001 ).
+168. Like dNAP and HJURP Scm3 , NPM1 was also able to assemble CENP-A–containing nucleosomes onto plasmid DNA ( Figs.
+169. When NPM1 and HJURP were both present in the assay, we did not observe an increase in assembly efficiency (unpublished data).
+170. cerevisiae is reported to form a centromeric subnucleosomal particle with histone H4 that lacks histones H2A and H2B and may include Scm3 (the homologue of HJURP; Mizuguchi et al., 2004 ; Stoler et al., 2007 ; Williams et al., 2009 ).
+171. Subnucleosomal H3–H4 heterotetramer complexes can be deposited onto DNA templates, resulting in supercoiling ( Peterson et al., 2007 ), and recently, Shuaib et al.
+172. (2010) demonstrated the ability of HJURP to deposit a single CENP-A–H4 heterotetramer into DNA.
+173. We determined whether HJURP Scm3 was able to assemble extended arrays of CENP-A–H4 heterotetramers into plasmid DNA and to compare the extent of supercoiling induced by heterotetramer assembly relative to octameric CENP-A assembly.
+174. We observed plasmid supercoiling around CENP-A–H4 heterotetramers in response to all three assembly factors tested; although, in each case, the degree of supercoiling was less than that observed with the CENP-A octamers, which included H2A and H2B ( Figs.
+175. When the amount of CENP-A–H4 heterotetramer was increased by twofold in the reaction over the amount in the octamer assemblies, dNAP became as efficient as in the presence of all four histones.
+176. However, NPM1 and HJURP Scm3 continued to yield a lesser degree of plasmid supercoiling around the CENP-A–H4 heterotetramer ( Fig.
+177. These observations are consistent with either a lesser activity of HJURP Scm3 for the assembly of CENP-A–containing heterotetramers or with a decreased degree of supercoiling per heterotetramer.
+178. It has been reported that CENP-A–containing nucleosomes positively supercoil DNA in Drosophila and S.
+179. cerevisiae , in contrast to the negative supercoiling produced by canonical histone H3-containing nucleosomes ( Furuyama and Henikoff, 2009 ).
+180. We separated HJURP Scm3 -induced topoisomers in the presence of chloroquine, an intercalating drug that allows for the detection of both positive and negative supercoiling by a shift in the topoisomers.
+181. Positively supercoiled DNA will shift toward faster migrating species in the presence of chloroquine, and negatively supercoiled DNA will shift toward more slowly migrating species ( Lusser and Kadonaga, 2004 ).
+182. MBP-HJURP Scm3 –assembled CENP-A–containing nucleosomes induced negative supercoils as indicated by the upward shift in the gel ( Fig.
+183. 5 D , bottom), contrary to what has been observed for the Drosophila CID (centromere identifier) and budding yeast Cse4 nucleosomes.
+184. These data suggest human CENP-A nucleosomes assembled by their native chaperone include histones H2A and H2B and are wrapped in a left-handed direction, similar to canonical H3.1-containing nucleosomes.
+185. HJURP centromeric localization is dependent on the Mis18 complex at centromeres HJURP and the Mis18 complex are both required for the recruitment of newly synthesized CENP-A to the centromere; however, the function of the Mis18 complex in CENP-A assembly remains unclear.
+186. It was not known whether Mis18 and HJURP are required for independent events in CENP-A deposition or whether the action of the Mis18 complex is required for HJURP recruitment.
+187. To address this question, Mis18α, Mis18BP1 hsKNL2 , or HJURP were knocked down by siRNA treatment in HeLa cell lines that stably express either GFP-tagged Mis18α or GFP-tagged HJURP.
+188. The GFP-tagged proteins behave similarly to endogenous proteins, as the proportion of cells with centromeric GFP-Mis18α or GFP-HJURP increases significantly when we enrich for cells in early G1 (Fig.
+189. Knockdown of Mis18α by siRNA reduced GFP-Mis18α protein levels to below 25% of mock-treated levels after 48 h ( Fig.
+190. HJURP siRNA reduced endogenous HJURP to below 25% of normal cellular levels while also substantially decreasing the level of the GFP-tagged protein ( Fig.
+191. Centromeric localization of GFP-tagged Mis18α was abolished after Mis18α siRNA treatment ( Fig.
+192. Antibodies that recognize CENP-T were used to identify centromeres.
+193. Treating cells with siRNA against Mis18BP1 hsKNL2 did not lower the protein level of the exogenous GFP-Mis18α ( Fig.
+194. 6 A ) but did abolish Mis18α localization at centromeres ( Fig.
+195. 6, C and D ) consistent with previous findings ( Fujita et al., 2007 ).
+196. Recruitment of HJURP to centromeres requires the Mis18 complex.
+197. (A and B) Cellular extracts from siRNA-treated and control cell lines were analyzed by Western blotting using anti-GFP (A) or anti-HJURP antibodies (B).
+198. Dilution series were generated from mock-treated HeLa GFP-Mis18α (A) or parental HeLa (B) cells.
+199. (C) Stable GFP-Mis18α cells lines were treated with siRNA against Mis18α, Mis18BP1 hsKNL2 , HJURP, or GAPDH (control).
+200. Representative images of siRNA-treated GFP-Mis18α cells were selected in which a midbody was clearly present (differential interference contrast [DIC], arrows) to show the cell was in early G1.
+201. DAPI staining was overlaid onto the differential interference contrast image.
+202. (D) Mean percentage of GFP-Mis18α centromere-positive nuclei from a population of ≥57 cells in each siRNA treatment from two experiments.
+203. Here, stable HeLa GFP-HJURP cells were treated with the same siRNAs.
+204. (F) Mean percentage of GFP-HJURP centromere-positive nuclei from a population of ≥135 cells in each siRNA treatment from two experiments.
+205. HJURP siRNA completely eliminated centromeric localization of the GFP-tagged HJURP protein after 48 h ( Fig.
+206. In contrast, siRNA knockdown of HJURP did not alter the localization pattern of GFP-Mis18α to centromeres as compared with the glyceraldehyde 3-phosphate dehydrogenase (GAPDH) control nor did it decrease the protein level of GFP-Mis18α ( Fig.
+207. Importantly, siRNA against either Mis18α or Mis18BP1 hsKNL2 eliminated HJURP recruitment to centromeres ( Fig.
+208. 6, E and F ) while not affecting the level of endogenous or GFP-tagged HJURP ( Fig.
+209. Therefore, the Mis18 complex is required for HJURP recruitment to centromeres, suggesting that the lack of CENP-A deposition in Mis18 knockdown experiments results from the inability to recruit HJURP ( Fujita et al., 2007 ; Maddox et al., 2007 ).
+210. To determine whether the Mis18 complex is also required for the function of HJURP in recruiting and stabilizing CENP-A, we performed siRNA knockdown of Mis18BP1 hsKNL2 in the LacO-containing U2OS cells.
+211. Mis18BP1 hsKNL2 protein was reduced to &lt;90% of endogenous levels by siRNA treatment of U20S cells as indicated by immunoblotting and by the loss of centromeric CENP-A ( Fig.
+212. The stability of endogenous CENP-A at the LacO array in LacI-HJURP Scm3 –transfected cells was unaffected by Mis18BP1 hsKNL2 depletion after IPTG treatment ( Fig.
+213. Similar numbers of CENP-A–containing arrays were observed in GAPDH and Mis18BP1 hsKNL2 siRNA-treated cells after treatment with IPTG ( Fig.
+214. We conclude that the requirement for the Mis18 complex can be bypassed by directly targeting HJURP to DNA.
+215. The Mis18 complex is not required for CENP-A deposition at the LacO/TRE array.
+216. (A) Representative images of endogenous CENP-A recruitment in U2OS-LacO cells treated with 15 mM IPTG after 72 h of either GAPDH or Mis18BP1 hsKNL2 siRNA treatment.
+217. Cells had been transiently transfected with LacI-HJURP Scm3 and GFP-TetR 48 h before fixation.
+218. Cells were transfected after an initial 24 h siRNA treatment to ensure Mis18BP1 hsKNL2 depletion before CENP-A establishment at the array.
+219. (B) Cellular extracts from GAPDH and Mis18BP1 hsKNL2 siRNA-treated cells were analyzed by Western blotting using an anti-Mis18BP1 hsKNL2 antibody.
+220. (C) Quantification of CENP-A staining at the LacO/TRE array marked by GFP-TetR after 72 h of GAPDH or Mis18BP1 hsKNL2 siRNA treatment and 1 h of 15 mM IPTG treatment.
+221. At least 30 cells per condition were analyzed; n = 2.
+222. Error bars represent the standard deviation between the two experiments.
+223. The p-value between GAPDH and Mis18BP1 hsKNL2 is 0.3609.
+224. Discussion Determination of the site of centromere assembly is an epigenetic process that depends on the Mis18 complex and the CENP-A–specific chaperone HJURP during early G1.
+225. Here, we have demonstrated that recruitment of HJURP to the centromere requires the Mis18 complex.
+226. By targeting HJURP to an ectopic location using the LacI/LacO system, we have bypassed the need for Mis18-mediated centromere recruitment of HJURP to assess the role of HJURP in CENP-A deposition independently of the context of the endogenous centromere.
+227. Targeting HJURP to the LacO array demonstrates that the recruitment of HJURP is the process that determines the site of CENP-A nucleosome deposition and, subsequently, the assembly of the associated constitutive centromere and mitotic kinetochore ( Fig.
+228. Furthermore, we have determined that HJURP is directly responsible for CENP-A nucleosome assembly in vitro.
+229. Together, these data demonstrate that HJURP recognizes the centromere through the action of the Mis18 complex and that HJURP’s intrinsic ability to assemble CENP-A nucleosomes is an integral step in the epigenetic mechanism by which centromeres are stably propagated.
+230. (A) HJURP is recruited to centromeres through the action of Mis18.
+231. During G1, HJURP directly assembles CENP-A nucleosomes at centromeres along with histones H2A and H2B.
+232. The recruitment of HJURP is the critical step in determining the site of the centromere.
+233. (B) Redirecting HJURP to an integrated LacO array bypasses the requirement for Mis18, results in deposition of CENP-A, and is sufficient to form a functional kinetochore.
+234. The CENP-A nucleosome is independently recognized by two components of the CENP-A NAC /CCAN, CENP-N and CENP-C ( Carroll et al., 2009 , 2010 ), and both of these proteins are recruited to the LacO arrays containing CENP-A.
+235. In vitro, CENP-N is unable to bind the CENP-A–H4 heterotetramer but uniquely recognizes the CENP-A–containing nucleosome assembled with histone H4, H2A, and H2B.
+236. The recruitment of CENP-N to the LacO array indicates the presence of assembled CENP-A nucleosomes.
+237. The CENP-T–W complex is localized in close proximity to the CENP-A nucleosome at centromeres, although it has been proposed to interact directly with histone H3 chromatin at the centromere ( Foltz et al., 2006 ; Hori et al., 2008 ).
+238. We observed CENP-T recruitment to the array, suggesting the incorporation of CENP-A is able to organize the array relative to surrounding H3 nucleosomes in a way that reflects the arrangements present at endogenous centromeres.
+239. Recently, it has been demonstrated that recruitment of CENP-T and CENP-C are sufficient to build an ectopic centromere using the LacO system ( Gascoigne et al., 2011 ), which is consistent with our work showing recruitment of CENP-T and CENP-C to the CENP-A–containing arrays that go on to assemble functional kinetochores.
+240. Data examining the ability of CENP-A deposition to drive centromere and kinetochore formation have been somewhat mixed.
+241. In human cell lines, overexpression of CENP-A can lead to incorporation of CENP-A throughout the chromatin with an accompanying relocalization of CENP-C; however, these regions do not support kinetochore formation during mitosis ( Van Hooser et al., 2001 ).
+242. Recruitment of CENP-A to the LacO array is successful at reconstituting centromere and kinetochore activity.
+243. This may be caused by an enrichment of CENP-A at the LacO arrays relative to that deposited into general chromatin by overexpression.
+244. Alternatively, the kinetochore activity of the LacO array may reflect a contribution of HJURP-mediated assembly on the CENP-A nucleosomes at the array, as opposed to overexpression-induced chromatin incorporation of CENP-A, which may occur through HJURP-independent mechanisms.
+245. The overexpression of CID in Drosophila was more successful in recapitulating centromere and kinetochore formation than overexpression in human cell lines.
+246. In this case, CID overexpression resulted in its accumulation throughout the chromatin and the assembly of centromere-like regions that recruited CENP-C and mediated microtubule attachments.
+247. These ectopic centromeres were restricted to a subset of sites within the chromatin ( Heun et al., 2006 ).
+248. In our experiments in which CENP-A deposition is restricted to a single location along the chromosome, we observed that not all cells recruited the constitutive centromere proteins and assembled kinetochores at the CENP-A–assembled array.
+249. The restricted recruitment of CENP-A NAC proteins to the array may reflect differences in the state of the underlying chromatin.
+250. Transcriptional activity or modification state of chromatin can negatively impact centromere formation in human artificial chromosomes ( Nakano et al., 2008 ; Bergmann et al., 2011 ) and may inhibit the ability of HJURP to deposit CENP-A, acting as a way to avoid spurious CENP-A deposition into noncentromeric loci.
+251. Alternatively, a stepwise maturation of the CENP-A–containing region toward a functional centromere may require multiple cell cycles and depend on cell cycle–specific assembly of centromere proteins.
+252. Likewise, additional chromatin-remodeling steps after CENP-A nucleosome deposition mediated by RSF1 or MGCRacGAP could influence both long-term stability of CENP-A nucleosomes and the assembly of the constitutive centromere ( Perpelescu et al., 2009 ; Lagana et al., 2010 ).
+253. Histone H3 variants partner with distinct chaperone complexes to facilitate their different temporal and spatial incorporation within the genome.
+254. Histone H3.1 nucleosome incorporation is coupled to DNA synthesis through an interaction between the p150 subunit of the chromatin assembly factor complex (CAF1) and proliferating cell nuclear antigen ( Shibahara and Stillman, 1999 ; Moggs et al., 2000 ).
+255. The assembly of H3.3-containing nucleosomes occurs independently of DNA synthesis and is accomplished through HIRA, ATRX, and DAXX ( Tagami et al., 2004 ; Drané et al., 2010 ; Goldberg et al., 2010 ; Wong et al., 2010 ).
+256. Here, we demonstrate the activity of the CENP-A chaperone/assembly factor HJURP is coupled to the centromere through the recruitment by the Mis18 complex.
+257. pombe contains a single Mis18 protein that directly interacts with Scm3 ( Pidoux et al., 2009 ).
+258. However, HJURP Scm3 , which contains the regions of significant homology between Scm3 and HJURP, does not demonstrate centromeric localization on its own, suggesting the mechanism of HJURP centromeric recruitment in vertebrates is different from Scm3 recruitment in yeast, possibly through a priming mechanism as previously proposed ( Fujita et al., 2007 ).
+259. Several models for the composition of the CENP-A nucleosome have been proposed, including tetrameric forms that contain a single copy of each histone as well as hexameric forms that lack H2A and H2B but incorporate the yeast HJURP homologue Scm3.
+260. In human cells, HJURP is present at centromeres during early G1 when new CENP-A nucleosomes are being actively recruited.
+261. Similar to a previous study using full-length HJURP ( Shuaib et al., 2010 ), HJURP Scm3 is able to assemble CENP-A–H4 heterotetramers into DNA to some degree ( Fig.
+262. 5 ); however, the assembly mediated by HJURP Scm3 is processive and maximally efficient in the presence of histones H2A and H2B.
+263. These data suggest human HJURP assembles an octameric nucleosome.
+264. Consistent with a centromeric nucleosome containing two copies of CENP-A, disruption of the CENP-A dimerization interface precludes the ability of CENP-A to accumulate at centromeres ( Camahort et al., 2009 ; Sekulic et al., 2010 ).
+265. After deposition by HJURP, further remodeling by additional factors may mediate the conversion of the centromeric nucleosome into the hexameric and/or tetrameric forms observed by others ( Dalal et al., 2007 ; Mizuguchi et al., 2007 ; Furuyama and Henikoff, 2009 ; Dimitriadis et al., 2010 ).
+266. In addition to HJURP, several other chromatin assembly factors have been implicated in the assembly of the human centromeres.
+267. 5 ) and histone H3 nucleosomes ( Okuwaki et al., 2001 ).
+268. NPM1 is associated with the CENP-A–HJURP prenucleosomal complex ( Dunleavy et al., 2009 ; Foltz et al., 2009 ; Shuaib et al., 2010 ).
+269. The exact role of NPM1 in CENP-A deposition remains somewhat unclear, but it is reasonable to suppose that its assembly activity for CENP-A may play a role in centromere activity given its presence in the CENP-A prenucleosomal complex and at the centromere.
+270. In addition, three previously described chromatin-remodeling complexes, FACT (facilitates chromatin transcription), CHD1, and RSF (remodeling and spacing factor) are also associated with the centromere and are important for the stable assembly of CENP-A–containing chromatin ( Obuse et al., 2004 ; Foltz et al., 2006 ; Okada et al., 2009 ; Perpelescu et al., 2009 ).
+271. However, CHD1 appears to be dispensable in Drosophila for CID deposition ( Podhraski et al., 2010 ).
+272. The activity of RSF1 appears to be restricted to mid-G1 well after new CENP-A nucleosome deposition by HJURP, which immediately follows mitosis ( Jansen et al., 2007 ; Perpelescu et al., 2009 ).
+273. The period of RSF1 recruitment may represent a remodeling event whereby the centromere is reorganized in preparation for the ensuing S phase and mitosis.
+274. Budding yeast and higher eukaryotes use Scm3/HJURP proteins for the common purpose of depositing CENP-A nucleosomes but use disparate mechanisms to determine the site of recruitment ( Shivaraju et al., 2011 ).
+275. In the case of budding yeast, the DNA sequence defines the site of CENP-A deposition, whereas in higher eukaryotes, the site of new CENP-A incorporation is influenced by the location of the preexisting CENP-A nucleosomes.
+276. Epigenetic inheritance requires the recruitment of HJURP through the activity of the Mis18 complex dictating the site of CENP-A nucleosome deposition.
+277. Materials and methods siRNA treatment HeLa cell lines expressing either GFP-Mis18α or GFP-HJURP were plated at 8 × 10 5 cells in 6-well plates.
+278. The next day, cells were transfected with 5 nM Silencer Select siRNAs (Invitrogen) using RNAiMAX (Invitrogen).
+279. siRNA sequences were as follows: Mis18α, 5′-GAAGAUGUCUUGAAAGCAUTT-3′; Mis18BP1 hsKNL2 (C14orf106), 5′-GGAUAUCCAAAUUAUCUCATT-3′; and HJURP, 5′-CAAGUAUGGAAGUUCGAUATT-3′.
+280. The next day, one third of the plating volume of DME with 10% heat-inactivated FBS was added.
+281. For Western blot analysis, cells were harvested 48 h after siRNA treatment with PBS + 3 mM EDTA and counted, and whole-cell lysates were made in SDS-PAGE sample buffer.
+282. Lysates from 10 5 cells per lane were separated on 10% SDS-PAGE gel and transferred to nitrocellulose.
+283. Blots were incubated in primary anti-GFP or anti-HJURP ( Foltz et al., 2009 ) antibody overnight at 4°C and in secondary (Jackson ImmunoResearch Laboratories, Inc.) for 1 h at 4°C.
+284. For U2OS-LacO cells, they were plated at 8 × 10 4 cells in 24-well plates onto poly-lysine coverslips.
+285. They were transfected after 24 h with 5 nM Silencer Select siRNAs (same sequence as mentioned previously in this paragraph for Mis18BP1 hsKNL2 siRNA).
+286. After 24 h in siRNA, cells were transiently transfected with mCherry-LacI-HJURP Scm3 and GFP-TetR using Effectene (QIAGEN) into the media still containing the siRNA.
+287. After 8 h of transfection, the media were removed, and cells were retreated with siRNA.
+288. Cells were then incubated for 48 h and treated with 15 mM IPTG (Sigma-Aldrich) for 1 h before preextraction, fixation, and staining for endogenous CENP-A as described in the following section.
+289. Cell culture, transfections, and immunocytochemistry HeLa or U2OS-LacO-TRE (a gift from S.
+290. Janicki, Wistar Institute, Philadelphia, PA) cells were plated to poly-lysine–coated coverslips at 1.6 × 10 5 cells per well in 6-well or 0.8 × 10 5 cells per well in 24-well plates, respectively.
+291. Cells were then transfected 24 h later with 0.2–0.25 µg plasmid DNA (24-well plate) or 1 µg (6-well plate) using GeneJuice (EMD) or Effectene.
+292. Misteli, National Cancer Institute, Bethesda, MD) were transfected with Lipofectamine 2000 (Invitrogen).
+293. Live-cell imaging was conducted in the NIH3T3-LacO cell line at 37°C in Leibovitz L15 media including 10% FBS after 48 h of transfection.
+294. Single-plane images were collected at 1-min intervals on a microscope (Deltavision; Applied Precision) equipped with an environmental chamber (WeatherStation; Applied Precision) maintained at 37°C.
+295. HeLa cells were preextracted with 0.1% Triton X-100 in PBS for 3 min, fixed with 4% formaldehyde in PBS for 10 min, and then quenched by the addition of 100 mM Tris, pH 7.5, for another 10 min at room temperature.
+296. HeLa cells were blocked in 2% FBS and 2% BSA in 0.1% Triton X-100–PBS.
+297. U2OS LacO/TETr cells were treated with 0 or 10 mM IPTG for 1 h in DME GlutaMAX media before fixation and then preextracted in PHEM buffer (60 mM Pipes, 25 mM Hepes, 10 mM EGTA, 2 mM MgCl 2 ) using 0.1% Triton X-100 for 3 min and finally fixed with 4% paraformaldehyde in PBS for 10 min at room temperature.
+298. The cells were quenched for 5 min in 100 mM Tris-HCl followed by a 1-h block in 2% FBS, 2% BSA, and 0.1% Triton X-100 in PBS.
+299. Centromeres were visualized with a rabbit polyclonal anti–CENP-T (from D.
+300. Cleveland, Ludwig Institute for Cancer Research, San Diego, CA) antibody or monoclonal CENP-A at 1:1,000 dilution (ab13939; Abcam), and DNA was stained with 0.2 mg/ml DAPI.
+301. Donkey anti–rabbit Cy5-conjugated (111175003; Jackson ImmunoResearch Laboratories, Inc.) secondary antibodies were used for detection, and coverslips were mounted with ProLong (Invitrogen).
+302. GFP-TetR marker detection was enhanced in mitotic spreads and the Mis18BP1 hsKNL2 siRNA experiment by staining with a rabbit anti-GFP antibody (1:500) and donkey anti–rabbit FITC-conjugated secondary antibody (711095152; Jackson ImmunoResearch Laboratories, Inc.).
+303. All micrograph images were collected using a 100× oil immersion objective lens (numerical aperture = 1.40; Olympus) on a deconvolution microscope (DeltaVision) using a camera (CoolSNAP HQ 2 ; Photometrics).
+304. The acquisition software used was SoftWoRX from Applied Precision.
+305. Images were deconvolved and presented as stacked images.
+306. Images within cell lines treated with different siRNAs were collected with identical exposure times and scaled equally.
+307. Intensities in live-cell and fixed images were analyzed using MetaMorph 7.7 (Molecular Devices).
+308. mCherry and YFP signals in live-cell images were subjected to local background subtraction.
+309. For determining siRNA knockdown, nuclei with all CENP-T foci colocalized with GFP-HJURP were scored as GFP-HJURP positive.
+310. Cells that had GFP-Mis18α at all centromeres with a maximum intensity &gt;7,600 arbitrary units were scored as GFP-Mis18α positive.
+311. To assess CENP-A intensity at the LacO/TRE array, images of mCherry-LacI-HJURP– or mCherry-LacI-HJURP Scm3 –transfected and fixed/immunostained U2OS-LacO cells with or without IPTG treatment 48 h after transfection were taken under identical exposure conditions and analyzed for CENP-A intensity at the array using MetaMorph 7.7.
+312. CENP-A signal was subjected to local background subtraction.
+313. Intensity measurements were made per a set area, and the integrated intensities over this area for each group of cells were graphed.
+314. Mitotic chromosome spreads U2OS-LacO cells were arrested overnight in 0.1 ug/ml nocodazole in DME GlutaMAX media 32 h after transfection.
+315. Mitotic cells were harvested using a transfer pipette to blow cells off the plate.
+316. Cells were spun down, washed in PBS, and resuspended at 10 6 cells/ml in a hypotonic solution (20 mM Hepes, pH 7.0, 1 mM MgCl 2 , 0.2 mM CaCl 2 , 20 mM KCl, LPC [10 µg/ml leupeptin, 10 µg/ml pepstatin A, and 10 µg/ml chymostatin], and 0.5 ug/ml nocodazole/colcemid).
+317. After a 10-min incubation in the hypotonic solution, cells were spun onto glass slides using a cytospin (30,000 cells/slide), immediately hydrated with PBS, and then fixed and immunostained as described (see previous section).
+318. The anti–mouse NDC80 antibody was used at a 1:500 dilution (GTX70268; GeneTex).
+319. Monastrol arrest For U2OS-LacO, cells transfected for 48 h with mCherry-LacI-HJURP Scm3 or mCherry-LacI, as described above, were arrested overnight in 50 µM Monastrol in DME GlutaMAX media.
+320. Mitotic cells were harvested by mitotic blow off, spun down, rinsed with PBS, and then resuspended at 10 6 cells/ml.
+321. Using a cytospin, 30,000 cells/slide were spun onto a glass slide.
+322. Cells were immunostained with an anti–rabbit CENP-T antibody (described in the previous section).
+323. For the quantification, 26 transfected Monastrol-arrested cells were imaged per condition (LacI or LacI-HJURP Scm3 ).
+324. An ellipsoid was drawn to encompass the DNA, and the position of each centromere in each cell was measured relative to the center of this ellipsoid using ImageJ (National Institutes of Health).
+325. The black circle represents the mean centromere position over all the cells analyzed.
+326. The next gray circle represents one standard deviation from this mean.
+327. The blue triangles (LacI) and red diamonds (LacI-HJURP Scm3 ) represent the array positions relative to the center of the ellipsoid in each of the 26 cells measured ( Fig.
+328. Cold stable microtubules Cells were transfected as indicated in the previous section with either mCherry-LacI or mCherry-LacI-HJURP Scm3 and synchronized using a double thymidine block.
+329. After the second block, cells were released until they were entering mitosis.
+330. Cells were then placed on ice and treated with ice-cold media for 10 min.
+331. Cells were then cofixed (2% paraformaldehyde and 0.5% Triton X-100 in PHEM buffer) and immunostained for CENP-T and tubulin (using an FITC-conjugated tubulin antibody).
+332. Recombinant protein purification Recombinant proteins were expressed in the Rosetta (DE3) pLysS bacterial strain.
+333. Bacteria expressing His-tagged dNAP1 were sonicated in lysis buffer containing 50 mM sodium phosphate, pH 7.5, 500 mM NaCl, 10 mM imidazole, 10% glycerol, 10 mM β-glycerophosphate, 0.2 mM PMSF, and 0.5 mM benzamidine and purified by Ni–nitrilotriacetic acid (NTA) affinity chromatography.
+334. dNAP1 was further purified by size exclusion chromatography on a Superose 6 column in buffer containing 10 mM Hepes/KOH, pH 7.6, 10 mM KCl, 0.1 mM EDTA, 10% glycerol, 0.01% NP-40, 10 mM β-glycerophosphate, 0.2 mM PMSF, and 1 mM DTT followed by anion exchange chromatography on an UnoQ (Bio-Rad Laboratories) column.
+335. The topoisomerase I catalytic domain ( Shaiu and Hsieh, 1998 ) was purified as described previously ( Fyodorov and Kadonaga, 2003 ).
+336. Bacterial lysates were sonicated in 50 mM sodium phosphate, pH 7.0, 0.5 M NaCl, 15% (vol/vol) glycerol, and 0.1% (vol/vol) NP-40 and purified by Ni-NTA affinity chromatography.
+337. A codon-biased human CENP-A was coexpressed with histone H4 from a bicistronic vector ( Black et al., 2004 ).
+338. The CENP-A–histone H4 heterotetramer was purified by hydroxyapatite chromatography followed by cation exchange chromatography.
+339. Khorasanizadeh, Burnham Institute, Orlando, FL) were individually expressed and purified by size exclusion chromatography in 7 M guanidinium HCl, 20 mM Tris-HC1, pH 7.5, and 10 mM DTT on a Sephacryl S-200 column followed by cation exchange chromatography in 7 M deionized urea, 20 mM sodium acetate, pH 5.2, 5 mM 2-mercaptoethanol, and 1 mM Na-EDTA as described previously ( Luger et al., 1999 ).
+340. His-NPM1 bacterial pellets were resuspended in buffer containing 50 mM Na-phosphate, pH 8.0, 300 mM NaCl, 10 mM imidazole, 10 mM β-glycerophosphate, 1.5 mM MgCl 2 , and 0.5 mM PMSF and supplemented with 1 mg/ml lysozyme.
+341. The mixture was incubated on ice for 30 min and then lysed by using a French press.
+342. 1% Triton X-100 was added, and the solution was centrifuged at 26,900 g for 10 min at 4°C.
+343. The supernatant was incubated with Ni-NTA agarose beads (QIAGEN) for 1.5 h at 4°C.
+344. Beads were washed three times with buffer (50 mM Na-phosphate buffer, pH 8.0, 300 mM NaCl, 20 mM imidazole, 10 mM β-glycerophosphate, 1.5 mM MgCl 2 , and 0.5 mM PMSF) and finally eluted in elution buffer (50 mM Na-phosphate buffer, pH 8.0, 150 mM NaCl, 250 mM imidazole, 10 mM β-glycerophosphate, 1.5 mM MgCl 2 , and 1 mM DTT).
+345. MBP-HJURP Scm3 bacterial pellets were resuspended in lysis buffer (25 mM Tris-Cl, pH 7.2, 200 mM NaCl, 20 mM MgCl 2 , 10% glycerol, 5 mM β-mercaptoethanol, 10 mM β-glycerophosphate, 0.2 mM PMSF, 1 mM benzamidine, and LPC), stirred on ice for 30 min, and sonicated until no longer viscous.
+346. The sample was then centrifuged at 26,900 g for 15 min at 4°C, and the supernatant was incubated with amylose resin (New England Biolabs, Inc.) for 1 h at 4°C.
+347. After washing the beads in 10 bead volumes of washing buffer (25 mM Tris-Cl, pH 7.2, 200 mM NaCl, 20 mM MgCl 2 , 10% glycerol, 5 mM β-mercaptoethanol, 10 mM β-glycerophosphate, 0.5 mM PMSF, 1 mM benzamidine, and LPC), the protein was eluted from beads in elution buffer (25 mM Tris-Cl, pH 7.2, 200 mM NaCl, 20 mM MgCl 2 , 10% glycerol, 5 mM β-mercaptoethanol, 10 mM β-glycerophosphate, and 10 mM maltose).
+348. Nucleosome assembly In buffer 1 (20 mM Hepes, pH 7.9, 1 mM EDTA, 10% glycerol, 150 mM NaCl, and 0.1 mg/ml BSA), purified histones (octamer, H3–H4 tetramer, and H2A/H2B dimers) and the purified chaperone were combined in a total volume of 20 µl and incubated at 37°C for 15–30 min (chaperone/histone mix).
+349. In a separate reaction, 0.25 µg pUC19 plasmid DNA was added to buffer 2 (20 mM Hepes, pH 7.9, 1 mM EDTA, 10% glycerol, and 150 mM NaCl) containing purified topoisomerase I.
+350. This mixture was incubated for 20 min at 37°C and then combined with the chaperone/histone mix followed by an incubation period of 3 h at 37°C.
+351. Where indicated, 3 mM CaCl 2 was added, and reactions were treated with 3 U micrococcal nuclease (S1 nuclease; Roche) for 10 min at 37°C.
+352. The assembly reaction was stopped by addition of EDTA to a final concentration of 50 mM.
+353. 100 µl glycogen stop buffer (20 mM EDTA, pH 8.0, 200 mM NaCl, 1% SDS, and 0.25 mg/ml glycogen) and 10 µg proteinase K were added, and the protein digestion was performed at 37°C for 30–60 min.
+354. Recovery of DNA was achieved by phenol-chloroform extraction and ethanol precipitation.
+355. Topoisomers were separated in 0.8% TBE (89 mM Tris base, 89 mM boric acid, 2 mM EDTA) agarose gels with or without 4.6 µM chloroquine and subsequently stained with ethidium bromide.
+356. S1 demonstrates the recruitment of CENP-A by LacI-HJURP in an NIH3T3 cell line containing a stable LacO-SceI-TRE array as well as live-cell imaging of the CENP-A stability in the NIH3T3 cells after IPTG washout in LacI-HJURP– and LacI-HJURP Scm3 –transfected cells.
+357. S2 shows that the Scm3 domain of HJURP is not sufficient to target human HJURP to centromeres.
+358. S3 shows the purifications of the recombinant MBP-HJURP Scm3 , NPM1, and dNAP assembly factors used in the supercoiling assays in Figs.
+359. 4 and 5 as well as a supercoiling assay showing the efficiency of dNAP in assembling H3.1- versus CENP-A–containing nucleosomes.
+360. S4 shows the enrichment at centromeres of our GFP-HJURP and GFP-Mis18 constructs upon synchronization of cells in G1 using a double thymidine block.
+361. Video 2 shows the cell expressing HJURP Scm3 from Fig.
+362. Online supplemental material is available at http://www.jcb.org/cgi/content/full/jcb.201012017/DC1 .
+363. We give thanks to Sepideh Khorasanizadeh, Tom Misteli, Andrew Holland, Don Cleveland, and Susan Janicki for reagents.
+364. We also thank Alexandra Lusser, Jonathan Gaba, and Agnes Sabat for technical assistance and Todd Stukenberg and Dan Burke for comments on this manuscript.
+365. Foltz was supported by the American Cancer Society.
+366. Barnhart was supported by a Cell and Molecular Biology training grant (National Institutes of Health T32 GM008136).
+367. Black is supported by a research grant (National Institutes of Health GM82989), a Career Award in the Biomedical Sciences from the Burroughs Wellcome Fund, and a Rita Allen Foundation Scholar Award.
+368. Bassett has been supported by the Penn Structural Biology Training Grant (National Institutes of Health GM08275) and a predoctoral fellowship from the American Heart Association.
+369. Abbreviations used in this paper: CATD centromere-targeting domain CCAN constitutive centromere-associated network GAPDH glyceraldehyde 3-phosphate dehydrogenase MBP maltose-binding protein NTA nitrilotriacetic acid TRE tetracycline-responsive element Allshire R.C.
+370. 2008 Epigenetic regulation of centromeric chromatin: old dogs, new tricks?
+371. 9 : 923 – 937 10.1038/nrg2466 19002142 PMC2586333 Bergmann J.H.
+372. 2011 Epigenetic engineering shows H3K4me2 is required for HJURP targeting and CENP-A assembly on a synthetic human kinetochore .
+373. 30 : 328 – 340 10.1038/emboj.2010.329 21157429 PMC3025471 Bernad R.
+374. 2011 Xenopus HJURP and condensin II are required for CENP-A assembly .
+375. 192 : 569 – 582 10.1083/jcb.201005136 21321101 PMC3044122 Black B.E.
+376. 2004 Structural determinants for generating centromeric chromatin .
+377. 430 : 578 – 582 10.1038/nature02766 15282608 Black B.E.
+378. 2007 An epigenetic mark generated by the incorporation of CENP-A into centromeric nucleosomes .
+379. 104 : 5008 – 5013 10.1073/pnas.0700390104 17360341 PMC1829255 Brinkley B.R.
+380. Jr 1975 Cold-labile and cold-stable microtubules in the mitotic spindle of mammalian cells .
+381. 253 : 428 – 439 10.1111/j.1749-6632.1975.tb19218.x 1056753 Camahort R.
+382. 2007 Scm3 is essential to recruit the histone h3 variant cse4 to centromeres and to maintain a functional kinetochore .
+383. 26 : 853 – 865 10.1016/j.molcel.2007.05.013 17569568 Camahort R.
+384. 2009 Cse4 is part of an octameric nucleosome in budding yeast .
+385. 35 : 794 – 805 10.1016/j.molcel.2009.07.022 19782029 PMC2757638 Carroll C.W.
+386. 2009 Centromere assembly requires the direct recognition of CENP-A nucleosomes by CENP-N .
+387. 11 : 896 – 902 10.1038/ncb1899 19543270 PMC2704923 Carroll C.W.
+388. 2010 Dual recognition of CENP-A nucleosomes is required for centromere assembly .
+389. 189 : 1143 – 1155 10.1083/jcb.201001013 20566683 PMC2894454 Cheeseman I.M.
+390. 2008 Molecular architecture of the kinetochore-microtubule interface .
+391. 9 : 33 – 46 10.1038/nrm2310 18097444 Cleveland D.W.
+392. 2003 Centromeres and kinetochores: from epigenetics to mitotic checkpoint signaling .
+393. 112 : 407 – 421 10.1016/S0092-8674(03)00115-6 12600307 Dalal Y.
+394. 2007 Tetrameric structure of centromeric nucleosomes in interphase Drosophila cells .
+395. 5 : e218 10.1371/journal.pbio.0050218 17676993 PMC1933458 Dimitriadis E.K.
+396. 2010 Tetrameric organization of vertebrate centromeric nucleosomes .
+397. 107 : 20317 – 20322 10.1073/pnas.1009563107 21059934 PMC2996678 Drané P.
+398. 2010 The death-associated protein DAXX is a novel histone chaperone involved in the replication-independent deposition of H3.3 .
+399. 24 : 1253 – 1265 10.1101/gad.566910 20504901 PMC2885661 Dunleavy E.M.
+400. 2009 HJURP is a cell-cycle-dependent maintenance and deposition factor of CENP-A at centromeres .
+401. 137 : 485 – 497 10.1016/j.cell.2009.02.040 19410545 Foltz D.R.
+402. 2006 The human CENP-A centromeric nucleosome-associated complex .
+403. 2009 Centromere-specific assembly of CENP-a nucleosomes is mediated by HJURP .
+404. 137 : 472 – 484 10.1016/j.cell.2009.02.039 19410544 PMC2747366 Frehlick L.J.
+405. 2007 New insights into the nucleophosmin/nucleoplasmin family of nuclear chaperones .
+406. 29 : 49 – 59 10.1002/bies.20512 17187372 Fujita Y.
+407. 2007 Priming of centromere for CENP-A recruitment by human hMis18alpha, hMis18beta, and M18BP1 .
+408. 12 : 17 – 30 10.1016/j.devcel.2006.11.002 17199038 Furuyama T.
+409. 2009 Centromeric nucleosomes induce positive DNA supercoils .
+410. 138 : 104 – 113 10.1016/j.cell.2009.04.049 19596238 PMC2725230 Fyodorov D.V.
+411. 2003 Chromatin assembly in vitro with purified recombinant ACF and NAP-1 .
+412. 371 : 499 – 515 10.1016/S0076-6879(03)71037-4 14712724 Gascoigne K.E.
+413. 2011 Induced ectopic kinetochore assembly bypasses the requirement for CENP-A nucleosomes .
+414. 145 : 410 – 422 10.1016/j.cell.2011.03.031 21529714 PMC3085131 Goldberg A.D.
+415. 2010 Distinct factors control histone variant H3.3 localization at specific genomic regions .
+416. 140 : 678 – 691 10.1016/j.cell.2010.01.003 20211137 PMC2885838 Hayashi T.
+417. 2004 Mis16 and Mis18 are required for CENP-A loading and histone deacetylation at centromeres .
+418. 118 : 715 – 729 10.1016/j.cell.2004.09.002 15369671 Heun P.
+419. 2006 Mislocalization of the Drosophila centromere-specific histone CID promotes formation of functional ectopic kinetochores .
+420. 10 : 303 – 315 10.1016/j.devcel.2006.01.014 16516834 PMC3192491 Hori T.
+421. 2008 CCAN makes multiple contacts with centromeric DNA to provide distinct pathways to the outer kinetochore .
+422. 135 : 1039 – 1052 10.1016/j.cell.2008.10.019 19070575 Janicki S.M.
+423. 2004 From silencing to gene expression: real-time analysis in single cells .
+424. 116 : 683 – 698 10.1016/S0092-8674(04)00171-0 15006351 PMC4942132 Jansen L.E.
+425. 2007 Propagation of centromeric chromatin requires exit from mitosis .
+426. 176 : 795 – 805 10.1083/jcb.200701066 17339380 PMC2064054 Lagana A.
+427. 2010 A small GTPase molecular switch regulates epigenetic centromere maintenance by stabilizing newly incorporated CENP-A .
+428. 12 : 1186 – 1193 10.1038/ncb2129 21102442 Liu S.T.
+429. 2006 Mapping the assembly pathways that specify formation of the trilaminar kinetochore plates in human cells .
+430. 175 : 41 – 53 10.1083/jcb.200606020 17030981 PMC2064494 Luger K.
+431. 1999 Preparation of nucleosome core particle from recombinant histones .
+432. 304 : 3 – 19 10.1016/S0076-6879(99)04003-3 10372352 Lusser A.
+433. 2004 Strategies for the reconstitution of chromatin .
+434. 2007 Functional genomics identifies a Myb domain–containing protein family required for assembly of CENP-A chromatin .
+435. 176 : 757 – 763 10.1083/jcb.200701065 17339379 PMC2064049 Marshall O.J.
+436. 2008 Neocentromeres: new insights into centromere structure, disease development, and karyotype evolution .
+437. 82 : 261 – 282 10.1016/j.ajhg.2007.11.009 18252209 PMC2427194 Mizuguchi G.
+438. 2004 ATP-driven exchange of histone H2AZ variant catalyzed by SWR1 chromatin remodeling complex .
+439. 303 : 343 – 348 10.1126/science.1090701 14645854 Mizuguchi G.
+440. 2007 Nonhistone Scm3 and histones CenH3-H4 assemble the core of centromere-specific nucleosomes .
+441. 129 : 1153 – 1164 10.1016/j.cell.2007.04.026 17574026 Moggs J.G.
+442. 2000 A CAF-1-PCNA-mediated chromatin assembly pathway triggered by sensing DNA damage .
+443. 20 : 1206 – 1218 10.1128/MCB.20.4.1206-1218.2000 10648606 PMC85246 Musacchio A.
+444. 2007 The spindle-assembly checkpoint in space and time .
+445. 2008 Inactivation of a human kinetochore by specific targeting of chromatin modifiers .
+446. 14 : 507 – 522 10.1016/j.devcel.2008.02.001 18410728 PMC2311382 Obuse C.
+447. 2004 Proteomics analysis of the centromere complex from HeLa interphase cells: UV-damaged DNA binding protein 1 (DDB-1) is a component of the CEN-complex, while BMI-1 is transiently co-localized with the centromeric region in interphase .
+448. 9 : 105 – 120 10.1111/j.1365-2443.2004.00705.x 15009096 Okada M.
+449. 2009 CENP-H-containing complex facilitates centromere deposition of CENP-A in cooperation with FACT and CHD1 .
+450. 20 : 3986 – 3995 10.1091/mbc.E09-01-0065 19625449 PMC2743618 Okuwaki M.
+451. 2001 Function of nucleophosmin/B23, a nucleolar acidic protein, as a histone chaperone .
+452. 506 : 272 – 276 10.1016/S0014-5793(01)02939-8 11602260 Park Y.J.
+453. 2006 Structure and function of nucleosome assembly proteins .
+454. 84 : 549 – 558 10.1139/o06-088 16936827 Perpelescu M.
+455. 2009 Active establishment of centromeric CENP-A chromatin by RSF complex .
+456. 185 : 397 – 407 10.1083/jcb.200903088 19398759 PMC2700388 Peterson S.
+457. 2007 NAP1 catalyzes the formation of either positive or negative supercoils on DNA on basis of the dimer-tetramer equilibrium of histones H3/H4 .
+458. 46 : 8634 – 8646 10.1021/bi6025215 17595058 Pidoux A.L.
+459. 2009 Fission yeast Scm3: A CENP-A receptor required for integrity of subkinetochore chromatin .
+460. 33 : 299 – 311 10.1016/j.molcel.2009.01.019 19217404 PMC2697330 Podhraski V.
+461. 2010 CenH3/CID incorporation is not dependent on the chromatin assembly factor CHD1 in Drosophila .
+462. 5 : e10120 10.1371/journal.pone.0010120 20396651 PMC2852906 Ransom M.
+463. 2010 Chaperoning histones during DNA replication and repair .
+464. 140 : 183 – 195 10.1016/j.cell.2010.01.004 20141833 PMC3433953 Régnier V.
+465. 2005 CENP-A is required for accurate chromosome segregation and sustained kinetochore association of BubR1 .
+466. 25 : 3967 – 3981 10.1128/MCB.25.10.3967-3981.2005 15870271 PMC1087704 Sanchez-Pulido L.
+467. 2009 Common ancestry of the CENP-A chaperones Scm3 and HJURP .
+468. 137 : 1173 – 1174 10.1016/j.cell.2009.06.010 19563746 PMC4397584 Schueler M.G.
+469. 2006 Structural and functional dynamics of human centromeric chromatin .
+470. 7 : 301 – 313 10.1146/annurev.genom.7.080505.115613 16756479 Sekulic N.
+471. 2010 The structure of (CENP-A-H4)(2) reveals physical features that mark centromeres .
+472. 467 : 347 – 351 10.1038/nature09323 20739937 PMC2946842 Shaiu W.L.
+473. 1998 Targeting to transcriptionally active loci by the hydrophilic N-terminal domain of Drosophila DNA topoisomerase I .
+474. 18 : 4358 – 4367 9632819 10.1128/mcb.18.7.4358 PMC109019 Shibahara K.
+475. 1999 Replication-dependent marking of DNA by PCNA facilitates CAF-1-coupled inheritance of chromatin .
+476. 96 : 575 – 585 10.1016/S0092-8674(00)80661-3 10052459 Shivaraju M.
+477. 2011 Scm3 is a centromeric nucleosome assembly factor .
+478. 286 : 12016 – 12023 10.1074/jbc.M110.183640 21317428 PMC3069404 Shuaib M.
+479. 2010 HJURP binds CENP-A via a highly conserved N-terminal domain and mediates its deposition at centromeres .
+480. 107 : 1349 – 1354 10.1073/pnas.0913709107 20080577 PMC2824361 Soutoglou E.
+481. 2007 Positional stability of single double-strand breaks in mammalian cells .
+482. 9 : 675 – 682 10.1038/ncb1591 17486118 PMC2442898 Stoler S.
+483. 2007 Scm3, an essential Saccharomyces cerevisiae centromere protein required for G2/M progression and Cse4 localization .
+484. 104 : 10571 – 10576 10.1073/pnas.0703178104 17548816 PMC1885823 Tagami H.
+485. 2004 Histone H3.1 and H3.3 complexes mediate nucleosome assembly pathways dependent or independent of DNA synthesis .
+486. 116 : 51 – 61 10.1016/S0092-8674(03)01064-X 14718166 Van Hooser A.A.
+487. 2001 Specification of kinetochore-forming chromatin by the histone H3 variant CENP-A .
+488. 114 : 3529 – 3542 11682612 10.1242/jcs.114.19.3529 Williams J.S.
+489. 2009 Fission yeast Scm3 mediates stable assembly of Cnp1/CENP-A into centromeric chromatin .
+490. 33 : 287 – 298 10.1016/j.molcel.2009.01.017 19217403 PMC2677390 Wong L.H.
+491. 2010 ATRX interacts with H3.3 in maintaining telomere structural integrity in pluripotent embryonic stem cells .
+492. 20 : 351 – 360 10.1101/gr.101477.109 20110566 PMC2840985 Yoda K.
+493. 2000 Human centromere protein A (CENP-A) can replace histone H3 in nucleosome reconstitution in vitro .
+494. 97 : 7266 – 7271 10.1073/pnas.130189697 10840064 PMC16534

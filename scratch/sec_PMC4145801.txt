@@ -1,0 +1,618 @@
+1. Correction: A long non-coding RNA is required for targeting centromeric protein A to the human centromere 4 4 3 2015 e07239 eLife PMC4348981 25738305 Correction: A long non-coding RNA is required for targeting centromeric protein A to the human centromere 7 1 11 2018 e41593 eLife PMC6211826 30383536 The centromere is a specialized chromatin region marked by the histone H3 variant CENP-A.
+2. Although active centromeric transcription has been documented for over a decade, the role of centromeric transcription or transcripts has been elusive.
+3. Here, we report that centromeric α-satellite transcription is dependent on RNA Polymerase II and occurs at late mitosis into early G1, concurrent with the timing of new CENP-A assembly.
+4. Inhibition of RNA Polymerase II-dependent transcription abrogates the recruitment of CENP-A and its chaperone HJURP to native human centromeres.
+5. Biochemical characterization of CENP-A associated RNAs reveals a 1.3 kb molecule that originates from centromeres, which physically interacts with the soluble pre-assembly HJURP/CENP-A complex in vivo, and whose down-regulation leads to the loss of CENP-A and HJURP at centromeres.
+6. This study describes a novel function for human centromeric long non-coding RNAs in the recruitment of HJURP and CENP-A, implicating RNA-based chaperone targeting in histone variant assembly.
+7. eLife digest Before a cell divides, it copies its chromosomes.
+8. Initially, the two copies of each chromosome remain linked via their centromeres.
+9. These regions also serve as the attachment sites for the proteins that pull these two copies apart, and eventually segregate the chromosomes equally between the two newly formed cells.
+10. Chromosome segregation is the main function of centromeres; and in most organisms, the DNA in these regions is highly repetitive and is not thought to encode any proteins.
+11. However, it has been observed that cells need enzymes called RNA polymeraseswhich transcribe stretches of DNA into RNA moleculesto be able to separate the copies of their chromosomes correctly.
+12. This suggests that RNAs transcribed from centromeres might be required for cell division, but the identity and function of these RNAs remained elusive.
+13. Quénet and Dalal have now discovered that an RNA polymerase localizes to the DNA in human centromeres and produces RNA molecules during the early stages of the cell cycle.
+14. Two proteins–one called CENP-A and another that functions as its chaperone–that normally bind to the centromere and determine its structure were found less often in this region of the chromosome if the activity of the RNA polymerase was inhibited.
+15. Qunet and Dalal identified a specific RNA molecule that is transcribed from the centromeric DNA, which directly binds to the CENP-A protein and its chaperone before CENP-A is assembled onto the centromeric DNA.
+16. Reducing the levels of this RNA within the cells made them unable to separate their chromosomes correctly during cell divisions.
+17. Qunet and Dalal also demonstrated that this centromeric RNA is needed to specifically target both the CENP-A protein, via its chaperone, to the centromere.
+18. The findings of Qunet and Dalal demonstrate that RNAs produced from a specific part of the chromosome can help target DNA-binding proteins back to that region's DNA sequence.
+19. Following on from this work, the next challenge will be to determine if other RNA molecules are used for the same purpose in humans and other species.
+20. nociception sensory circuit sensory neuron behavior interneuron larva Research organism D.
+21. melanogaster http://dx.doi.org/10.13039/100000054 National Cancer Institute Center for Cancer Research, Intramural Research Program Dalal Yamini The funders had no role in study design, data collection and interpretation, or the decision to submit the work for publication.
+22. pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf yes pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY Author impact statement A non-coding RNA-based targeting mechanism could potentially epigenetically maintain specialized chromatin structures, such as the centromere, in vivo.
+23. Introduction Specialized chromatin domains called centromeres play an essential role in chromosome segregation, serving as a platform for kinetochore complex formation, which in turn binds spindle microtubules at mitosis ( Verdaasdonk and Bloom, 2011 ).
+24. Although centromeric DNA sequence is not uniform across species, centromere function is conserved ( Sullivan, 2009 ).
+25. In humans, AT-rich 171 bp α-satellite repeats lacking any known genes are the primary DNA component of the centromere ( Waye and Willard, 1987 ).
+26. Centromeres are characterized by the presence of the centromeric histone H3 variant (CENH3/CENP-A in human).
+27. Centromeric chromatin has long been considered heterochromatic, despite exhibiting a bivalent organization with heterochromatin-like post-translational modifications (PTMs), such as H3 and H4 hypo-acetylation, and transcription-coupled PTMs, including dimethylation on H3 lysine 4 (H3K4me2) ( Sullivan and Karpen, 2004 ; Heintzman et al., 2007 ; Zhou et al., 2011 ).
+28. The function of such bivalent modifications has remained mysterious.
+29. Indeed, despite the common assumption that centromeres are largely dormant, a number of recent studies have pointed to the importance of transcription at centromeres in multiple organisms, which appears to be essential for the maintenance of centromere integrity ( Hall et al., 2012 ).
+30. Chemical inhibition of either RNA Polymerase I (RNAPI), or RNA Polymerase II (RNAPII), results in loss of the inner kinetochore protein CENP-C, and in chromosome mis-segregation ( Wong et al., 2007 ; Chan et al., 2012 ).
+31. Centromeric RNA components also seem to contribute to the structural integrity of the mitotic centromere ( Wong et al., 2007 ).
+32. However, the exact timing of centromeric transcription, the polymerase involved, the identity of centromeric RNAs and their precise role in maintaining native centromere integrity in human cells has been elusive.
+33. In this study, we report that centromeric RNAs play a critical role in the maintenance of the human centromere in vivo.
+34. Using chromatin immunoprecipitation (IP), and immunofluorescence (IF) on chromatin fibers, we find that RNAPII, in conjunction with TATA-box binding protein (TBP) localizes to, and actively transcribes native human centromeres from late mitosis to early G1 (eG1).
+35. Biochemical purification and sequencing of the RNA associated with human centromeric chromatin at eG1 reveals a 1.3 kb long transcript.
+36. This RNA physically interacts with CENP-A and its chaperone HJURP (Holliday junction recognition protein) in the pre-assembly soluble state in vivo.
+37. Targeted sequence-specific knockdown of the transcript results in the formation of multipolar spindles and lagging chromosomes in subsequent mitoses, leading to chromosome instability.
+38. IF analysis of centromeric chromatin fibers demonstrates that these cellular and nuclear phenotypes arise specifically from the abrogation of CENP-A and HJURP localization to the centromere.
+39. Together, our data describe a direct physical role for a centromeric long non-coding RNA (lncRNA) in HJURP targeting, subsequent CENP-A loading, and the maintenance of centromere integrity.
+40. Our study supports the possibility that an lncRNA-based mechanism is involved in targeting CENP-A and its chaperone HJURP to the centromere.
+41. Results RNAPII is associated with native human centromeres at eG1 Centromeric transcription has been previously described in human cells, and RNAPII has been implicated in this process ( Saffery et al., 2003 ; Wong et al., 2007 ; Bergmann et al., 2011 ; Chan et al., 2012 ).
+42. To investigate the timing of centromeric transcription, we used synchronized HeLa cells at G2, eG1, and G1/S to track the activated form of RNAPII (i.e., serine two phosphorylated, RNAPII S2P ) on centromeric chromatin fibers throughout the cell cycle by IF ( Figure 1—figure supplement 1 ).
+43. RNAPII S2P co-localizes with the inner kinetochore protein CENP-B and centromeric α-satellite DNA specifically at eG1 ( Figure 1A , Figure 1—figure supplement 2A ).
+44. We also noted that TBP, a partner of RNAPII normally involved in transcription initiation ( Vannini and Cramer, 2012 ), is localized on eG1 CENP-A-rich fibers ( Figure 1A ).
+45. These data suggest that centromeres are actively transcribed by RNAPII machinery at eG1.
+46. Active RNA Polymerase II (RNAPII S2P ) and TATA-box binding protein (TBP) are associated with centromeric chromatin at early G1 (eG1).
+47. ( A ) Chromatin fibers prepared from synchronized HeLa cells at eG1, G1/S, and G2 phases were co-stained for RNAPII S2P and TBP (green) with centromeric proteins CENP-B and CENP-A (red), respectively.
+48. The DAPI raw image is shown for a representative chromatin fiber (cyan).
+49. Three independent experiments were performed and in each, a minimum of five fibers were analyzed per slide (co-localization on the same chromatin fiber at eG1: between CENP-B and RNAPII S2P = 10/15; and between CENP-A and TBP = 9/16).
+50. ( B ) CENP-A, CENP-C or RNAPII S2P were immunoprecipitated, and co-purifying partners were detected on Western blots (1.5% of input and UB, 75% of IP).
+51. Co-IF, co-immunofluorescence; IP, immunoprecipitate; UB, unbound.
+52. 10.7554/eLife.03254.004 Figure 1—figure supplement 1.
+53. Scheme presenting the strategy for HeLa cell synchronization and treatment with drugs (actinomycin D or α-amanitin) inhibiting either RNA Polymerase I or RNA Polymerase II activity.
+54. HeLa cells were synchronized in G1/S phase by two consecutives treatments of thymidine, and then released until G2 (9 hr), mitosis (M; 10 hr), and early G1 (eG1; 11 hr) cell cycle phases.
+55. The synchronization and the potential effect of actinomycin D or α-amanitin treatment (2 hr) were assessed by cell cycle analysis.
+56. 10.7554/eLife.03254.005 Figure 1—figure supplement 2.
+57. Active RNA Polymerase II (RNAPII S2P ) is associated with centromeric α-satellite sequences on chromatin fibers at early G1 (eG1).
+58. ( A ) RNAPII S2P (green) was co-stained with centromeric α-satellite DNA FISH probe (red) on chromatin fibers from eG1-synchronized cells.
+59. Three independent experiments were performed, and a minimum of five fibers were counted per slide (co-localization on the same chromatin fiber: between CENP-B and centromeric α-satellite DNA = 11/15).
+60. ( B ) The progressive accumulation of mono-nucleosomes after chromatin digestion (0.5–8 min) with MNase was analyzed on agarose gel.
+61. The arrow indicates the chosen MNase time used for experiments in the manuscript.
+62. ( C ) Chromatin extract was incubated in presence of agarose beads and co-precipitated proteins were analyzed on Western blot (1.5% of input and UB, 75% of IP).
+63. FISH, fluorescence in situ hybridization; co-IF, co-immunofluorescence; IP, immunoprecipitate; UB, unbound.
+64. We next sought to establish whether there was a physical interaction between CENP-A chromatin and RNAPII.
+65. In order to achieve this, we extracted chromatin from non-synchronized cells after a short MNase digestion, to obtain long chromatin arrays that are rich in tri-, tetra-, and penta-nucleosomes ( Figure 1—figure supplement 2B ).
+66. From this input chromatin, centromeric chromatin was immunoprecipitated with specific antibodies against either CENP-A, or the inner kinetochore protein CENP-C or no antibody (mock IP).
+67. The mock IP control shows no enrichment of any of the centromeric proteins tested ( Figure 1—figure supplement 2C ).
+68. As expected, Western blots revealed reciprocal co-purification of CENP-A and CENP-C ( Figure 1B , left and middle panels).
+69. RNAPII and its partner TBP also co-purified with CENP-A and CENP-C ( Figure 1B , left and middle panels).
+70. To further establish an interaction between RNAPII and centromeric proteins, we performed the reciprocal experiment, precipitating RNAPII S2P from solubilized chromatin, and testing for centromeric partners.
+71. While Western blots revealed little or no interaction of RNAPII with CENP-C, a robust and reproducible binding of RNAPII to TBP and CENP-A was observed ( Figure 1B , right panel).
+72. Thus, active RNAPII machinery is physically associated with CENP-A chromatin at eG1.
+73. RNAPII transcribes native human centromeres at late mitosis-eG1 Recent studies have indicated that RNAPII transcribes centromeres at mitosis ( Chan et al., 2012 ).
+74. However, our RNAPII localization data above showed RNAPII enrichment occurs primarily at eG1 ( Figure 1A ).
+75. To examine the consequence of eG1 RNAPII localization at centromeres, HeLa cells were synchronized at G2, mitosis and eG1, and briefly treated (2 hr) with drugs to specifically block either RNAPI (actinomycin D) or RNAPII (α-amanitin) activity ( Figure 1—figure supplement 1 ) ( Bensaude, 2011 ).
+76. After RNA extraction and retro-transcription, we determined the expression of control genes and centromeric α-satellite repeats by semi-quantitative PCR.
+77. As expected, actinomycin D and α-amanitin inhibited transcription of target genes of RNAPI (e.g., 18S rRNA) or RNAPII (e.g., GAPDH), respectively ( Figure 2 , left and middle graphs).
+78. Compared to non-treated conditions, actinomycin D treatment or α-amanitin treatment in G2 phase had no impact on centromeric α-satellite expression ( Figure 2 , right graph).
+79. Consistent with a previous study ( Chan et al., 2012 ), RNAPII inhibition in mitotic cells revealed a decrease (15.6%) in centromeric transcripts ( Figure 2 , right graph).
+80. However, when RNAPII was blocked in eG1, a larger reduction (35.1%) was observed ( Figure 2 , right graph).
+81. These results suggest that RNAPII transcribes centromeres not solely at mitosis, but also throughout eG1.
+82. Transcription of centromeres is dependent on RNA Polymerase II (RNAPII) and occurs at early G1 (eG1).
+83. G2 (green), mitotic (M; blue), and eG1 (black) synchronized cells were treated 2 hr with either actinomycin D or α-amanitin, to block RNA Polymerase I or RNAPII, respectively.
+84. After RNA purification and retro-transcription, expression levels of control target genes (18S rRNA and GAPDH) and centromeric α-satellite transcripts were assessed by semi-quantitative PCR.
+85. The graph represents the average of three biological replicates, the y-axis plots the ratio (± SD) of gene expression after treatment (actinomycin D or α-amanitin) compared to the non-treated condition.
+86. p-values indicating statistical significance are presented where appropriate above the histograms.
+87. *p&gt;0.1, **0.001 &lt; p &lt; 0.05, and ***p&lt;0.001.
+88. Centromeric transcription at early G1 (eG1) is required for HJURP and CENP-A targeting to the centromere The synchrony of centromeric transcription and CENP-A recruitment onto centromeres at late mitosis-eG1 led us to examine whether active transcription is required for CENP-A loading.
+89. To test this hypothesis, we briefly treated eG1-synchronized cells with α-amanitin (2 hr) to block RNAPII activity as above, and quantified potential changes in intensity for CENP-A or CENP-B IF signal using ImageJ.
+90. Consistent with its role as a constitutive centromeric DNA-binding protein ( Verdaasdonk and Bloom, 2011 ), CENP-B staining intensity was heterogeneous ( Figure 3B , Figure 3—figure supplement 1 ), but identical in both non-treated (NT) and α-amanitin-treated cells ( Figure 3A,B ; Supplementary file 1 ), demonstrating that its localization is independent of centromeric transcription.
+91. Whereas punctate CENP-A spots can be seen under both conditions, when RNAPII was blocked, the intensity of the CENP-A signal was decreased by ∼50% in cells ( Figure 3A,B ; Supplementary file 1 ).
+92. To ensure that this decrease was not due to reduced expression of CENP-A or its chaperone HJURP, total levels of both proteins were quantified by Western blot.
+93. No noticeable changes in protein levels were detected upon α-amanitin treatment ( Figure 3—figure supplement 1B ).
+94. These data indicate that equal amounts of CENP-A and HJURP were available at eG1, but potentially unable to load at the centromere.
+95. RNA Polymerase II (RNAPII)-dependent transcription is required for the recruitment of CENP-A and its chaperone HJURP onto the centromere at early G1 (eG1).
+96. ( A ) eG1 synchronized HeLa cells were treated or not (NT) with α-amanitin (α-ama) for 2 hr before staining for centromeric proteins CENP-A or CENP-B (green).
+97. The DAPI raw image is shown for a representative cell (cyan).
+98. Three independent experiments were performed and in each, a minimum of 30 cells were analyzed per slide.
+99. ( B ) Signal intensity of CENP-A and CENP-B spots from (A) was quantified using ImageJ, and relative ratios of α-amanitin vs non-treated conditions were determined.
+100. Means ± SD from three independent experiments is represented on the graph.
+101. Quantification values are tabulated in Supplementary file 1 .
+102. ( C ) Centromeric proteins CENP-A and CENP-B (red) were co-stained with HJURP (green) and RNAPII phosphorylated on serine 2 (RNAPII S2P , green), respectively, on centromeric chromatin fibers prepared from eG1 synchronized cells treated or not with α-amanitin for 2 hr (cyan, DAPI).
+103. Three independent experiments were performed and in each, a minimum of five chromatin fibers were analyzed per slide (co-localization on the same chromatin fiber after α-amanitin compared to non-treated: between CENP-B and RNAPII S2P = 9/15 vs 10/15; and between CENP-A and HJURP = 2/15 vs 9/15).
+104. 10.7554/eLife.03254.008 Figure 3—figure supplement 1.
+105. Inhibition of RNA Polymerase II-dependent transcription at early G1 (eG1) does not affect CENP-A and HJURP protein levels.
+106. ( A ) eG1-synchronized HeLa cells were treated with α-amanitin for 2 hr before staining for centromeric protein CENP-B (green) and DAPI (cyan).
+107. The heterogeneity of the CENP-B signal on a picture is shown with magnification of one cell with high signal (1 and 2) and low signal (3 and 4).
+108. ( B ) eG1-synchronized cells were treated, or not, with α-amanitin (2 hr), before total protein extraction, and the expression levels of CENP-A and HJURP were quantified by Western blot.
+109. The graph represents the average of three biological replicates, the y-axis plots the ratio (±SD) of protein level after α-amanitin compared to the non-treated condition for CENP-A and HJURP Western blot, respectively.
+110. The decrease of CENP-A signal at centromeres during eG1 after RNAPII inhibition might be due to either the loss of pre-existing CENP-A, or a defect in targeting of newly synthesized CENP-A by its chaperone HJURP.
+111. To discriminate between these two hypotheses, we analyzed the localization of CENP-A, CENP-B, RNAPII S2P , and HJURP on chromatin fibers, with or without α-amanitin treatment at eG1.
+112. Consistent with the known effect of α-amanitin on RNAPII (i.e., blocking RNAPII elongation without inducing the release of RNAPII) ( Nguyen et al., 1996 ; Bensaude, 2011 ), inhibition of transcription did not affect RNAPII S2P localization onto the centromeric fiber ( Figure 3C , first top panel).
+113. Similarly, CENP-B localization onto centromeric chromatin fibers remained unaffected as well ( Figure 3C , first panel).
+114. Consistent with the whole cell data presented above ( Figure 3A,B ), after RNAPII inhibition, not only were CENP-A signals reduced on chromatin fibers ( Figure 3C , second panel), HJURP was almost completely lost ( Figure 3C , second panel).
+115. The loss of HJURP ( Figure 3C ) combined with the ∼50% decrease of CENP-A signal after α-amanitin treatment ( Figure 3B ), suggests that RNAPII-dependent transcription is required for the targeting of HJURP, and for the subsequent loading of new CENP-A to the centromeric chromatin fiber at eG1.
+116. A 1.3 kb centromeric RNA binds the soluble HJURP/CENP-A pre-assembly complex at early G1 (eG1) Previous data have documented the existence of ncRNA at centromeres in multiple species ( Hall et al., 2012 ).
+117. In humans, no genes have been annotated within native centromeres, suggesting a transcription event at α-satellite DNA repeats most likely leads to the synthesis of ncRNAs.
+118. In order to characterize potential centromeric transcripts, we sought to purify them biochemically.
+119. Total RNAs were extracted from cells, DNase I treated to remove genomic contamination, separated on denaturing gels, transferred to Northern blots, and subjected to hybridization with radiolabelled centromeric α-satellite probes, in order to reveal potential complementary transcripts.
+120. Northern blots revealed a unique centromeric RNA species migrating at approximately ∼1.3 kb ( Figure 4A , Figure 4—figure supplement 1A ).
+121. Control experiments were performed to exclude the possibility of trace genomic DNA contamination contributing to the 1.3 kb band.
+122. Treatment of RNA samples with RNase A ( Figure 4—figure supplement 1B ), or purification of RNA from cells treated with α-amanitin ( Figure 4—figure supplement 1C ), both demonstrated the absence of the 1.3 kb band on Northern blots, supporting the interpretation that the 1.3 kb band derives solely from an RNA species.
+123. The pre-assembly soluble HJURP/CENP-A complex binds a 1.3 kb centromeric transcript at early G1 (eG1).
+124. ( A ) Total RNAs from HeLa cells were separated on denaturing gel and visualized by Northern blot with radiolabeled centromeric α-satellite probes.
+125. ( B ) Co-immunoprecipitated RNAs by CENP-A or HJURP were analyzed by Northern blot as in ( A ).
+126. CF, chromatin fraction; IP, immunoprecipitate; MW, molecular weight; SF, soluble fraction; UB, unbound.
+127. 10.7554/eLife.03254.010 Figure 4—figure supplement 1.
+128. ( A ) To determine the size of the centromeric α-satellite transcripts, the graph of the distance (in y) between the border of the Northern blot and each band of the molecular weight as a function of the number of bases was made.
+129. The distance of the centromeric α-satellite transcript band was analyzed using the standard curve from this graph to deduce its size.
+130. ( B ) Total RNAs treated with RNase A were separated on a denaturing gel, and revealed by Northern blot with radiolabeled centromeric α-satellite probes.
+131. ( C ) eG1-synchronized cells were treated, or not, with α-amanitin (2 hr).
+132. RNAs were processed and analyzed on Northern blot as in ( B ) to examine whether trace DNA contamination could yield the same band as in ( A ).
+133. 10.7554/eLife.03254.011 Figure 4—figure supplement 2.
+134. HJURP and CENP-A display potential RNA binding residues.
+135. RNA binding residues in CENP-A, H3, Scm3, and HJURP were predicted by computational analysis using the BindN + program.
+136. Binding residues are labeled with ‘+’ and in red, whereas non-binding residues are labeled with ‘−’ and in green.
+137. The confidence of binding potential ranges from low (0) to high (9).
+138. 10.7554/eLife.03254.012 Figure 4—figure supplement 3.
+139. Scheme presenting the strategy for RNA-chromatin immunoprecipitation, RNA purification, and sub-cloning for sequencing.
+140. 10.7554/eLife.03254.013 Figure 4—figure supplement 4.
+141. Mock IPs demonstrate specificity of the 1.3 kb RNA binding to CENP-A and HJURP.
+142. ( A ) CENP-A and HJURP were immunoprecipitated from eG1 cells, separated on SDS-PAGE and revealed on Western blot (1.5% of input and UB, 100% of IP).
+143. To exclude non-specific binding of CENP-A or HJURP to the secondary beads, immunoprecipitation was performed with beads in the absence of antibody (mock IP).
+144. ( B ) RNAs immunoprecipitated from the mock IP in (A) were analyzed on Northern blot using radiolabeled centromeric α-satellite probes.
+145. CF, chromatin fraction; IP, immunoprecipitate; MW, molecular weight; SF, soluble fraction; UB, unbound.
+146. The inhibition of transcription was accompanied by the loss of CENP-A and HJURP at the centromere during eG1 ( Figure 3C ), and our results above ( Figure 4A ) supported the possibility of a unique RNA species present at centromeres in eG1.
+147. A logical prediction arising from these data is that centromeric transcripts might physically associate with the soluble pre-assembly HJURP/CENP-A complex in vivo.
+148. Indeed, computational RNA-binding prediction algorithms revealed potential RNA binding residues in both HJURP and CENP-A ( Figure 4—figure supplement 2 ; Wang et al., 2010 ).
+149. Thus, to further test this hypothesis, we probed for physical interactions between CENP-A and its chaperone HJURP with centromeric α-satellite transcripts.
+150. After a brief MNase digestion of eG1-synchronized cells, we immunoprecipitated CENP-A and HJURP from both, the soluble fraction (composed of free histones and nuclear factors, SF), and the chromatin fraction (composed of chromatin and associated complexes, CF) (Experimental Scheme, Figure 4—figure supplement 3 ).
+151. CENP-A and HJURP complexes were immunoprecipitated from SF and CF.
+152. Mock IPs pulled down neither CENP-A nor HJURP ( Figure 4—figure supplement 4A ).
+153. Consistent with HJURP chaperoning CENP-A at eG1 ( Dunleavy et al., 2009 ; Foltz et al., 2009 ; Shuaib et al., 2010 ), these proteins co-purified from both SF and CF ( Figure 4—figure supplement 4A ).
+154. From these IPs, RNAs were purified, electrophoresed, transferred to Northern blots, and subsequently hybridized to the same radiolabelled centromeric α-satellite probes as above ( Figure 4A ).
+155. These Northern blots revealed no RNA signal in the mock IP ( Figure 4—figure supplement 4B ).
+156. In contrast, the 1.3 kb RNA is physically associated with CENP-A in both SF and CF ( Figure 4B ), and interacts with HJURP only in the SF ( Figure 4B ).
+157. These data provide evidence that the 1.3 kb centromeric RNA physically associates with the soluble HJURP/CENP-A pre-assembly complex at eG1.
+158. CENP-A associated RNA localizes to centromeres We next sought to purify, clone using a conventional TOPO T/A cloning strategy and sequence CENP-A-associated RNA (Experimental Scheme, Figure 4—figure supplement 3 ).
+159. This sequencing approach was moderately successful, yielding one sequence of ~675 nucleotides (cenRNA#1, Figure 5—figure supplement 1 ).
+160. This RNA sequence is unique and contains four semi-regular spaced 28 bp repeats with a weak homology (~52%) to the canonical CENP-B box ( Supplementary file 2 ), but does not map to the currently annotated human genome sequence, to any other organisms, or to plasmids.
+161. Over the course of the subsequent two years after publication, we made additional attempts to map centromeric RNAs, turning to a high-throughput approach coupled to CENP-A and HJURP RIP-Seq.
+162. These data yielded ~435 centromeric-mapping RNA sequences ( Quénet et al., 2016 ), which, by RNA FISH localize to centromeres (unpublished).
+163. However, the initial cloned CenRNA#1 sequence did not map to this database of centromeric RNAs.
+164. This led us to re-sequence 6 clones of CenRNA#1, which led to the rescue of 12 N’s and 27 base calls changed in the 675bp sequence ( Figure 1 ).
+165. We then performed an expanded sequence search across multiple sequence databases beyond the publicly available NCBI catalog, including the HeLa genome (after obtaining permission from the HeLa DGAP working group), as well as an industrial database for cloning vectors Supplementary files 2 , 3 , 4 .
+166. Much to our dismay, we discovered that cenRNA#1 arose largely from fusions of adapters used in the RNA cloning approach and described in Pfeffer et al.
+167. Based on this evidence, we no longer believe that the original sequence provided for putative cenRNA#1 represents a human centromeric transcript.
+168. The identified cenRNA#1 transcript associated with CENP-A has a centromeric origin.
+169. ( A ) CENP-A (green) was co-stained with Xist DNA FISH probe (FISH Xist DNA , red) on chromatin fibers (cyan, DAPI).
+170. Two independent experiments were performed and in each, a minimum of eight chromatin fibers were analyzed per slide (co-localization on the same chromatin fiber between CENP-A and FISHXist DNA = 0/18).
+171. ( B ) Chromatin fibers were either co-stained by IF/FISH with CENP-A (green) and cenRNA#1 DNA (red), or IF/double-FISH with CENP-A (green), cenRNA#1 DNA (red) and centromeric α-satellite probes (gray).
+172. The DAPI raw image is shown for a representative chromatin fiber (cyan).
+173. Two independent experiments were performed and in each, a minimum of eight chromatin fibers were analyzed per slide (co-localization on the same chromatin fiber between CENP-A and cenRNA#1 DNA and FISH α-satellite compared to no co-localization = 9/20 vs 11/20).
+174. FISH, fluorescencein situ hybridization; IF, immunofluorescence.
+175. 10.7554/eLife.03254.015 Figure 5—figure supplement 1.
+176. RNAs immunoprecipitated with CENP-A were retro-transcribed and subcloned.
+177. One 675 nucleotide long sequence called cenRNA#1 was obtained by sequencing, and is reported here.
+178. 10.7554/eLife.03254.025 Figure 5—figure supplement 2.
+179. Alignment of the original cenRNA1 with new sequencing results.
+180. Adjustment was performed when similar uncalled bases (12 N’s) or called bases (27) were found in the six clones (~6% of total sequence changed).
+181. 10.7554/eLife.03254.026 Figure 5—figure supplement 3.
+182. Map of re-sequenced cenRNA#1 Sequence alignments revealed that cenRNA#1 is principally composed of adapters used for cloning step described in (Pfeffer et al., 2005).
+183. Only full-length, 100% identical locations of Pfeffer et al.
+184. sequences are indicated (except at sequence ends).
+185. 10.7554/eLife.03254.016 Figure 5—figure supplement 4.
+186. shRNA cenRNA#1 -transfected cells have a cell survival defect.
+187. ( A ) 6 days post-transfection of shRNA scram or shRNA cenRNA#1 , cell morphology was observed by phase contrast microscopy.
+188. ( B ) Cells were treated as in (A) and stained for β-actin (green) and DAPI (cyan) to reveal alterations in cell morphology.
+189. cDNA, complementary DNA; IF, immunofluorescence ; NT, non-treated.
+190. 10.7554/eLife.03254.027 Figure 5—figure supplement 5.
+191. The down-regulation of cenRNA#1 leads to chromosome defects.
+192. shRNA cenRNA#1 -transfected cells have a cell survival defect.
+193. (A) Transfected HeLa cells with cenRNA#1 was synchronized at mitosis - early G1.
+194. Then, cells were stained for CENP-C (marker of centromeres) and α-tubulin (marker of mitotic spindle).
+195. Mitoses were categorized for their chromosome defects (lagging chromosomes, chromosomal bridges or multi-polar spindles-MPS).
+196. (B) Mitotic defects were counted and percentages were diagrammed.
+197. In our initial version, we seek to assess the functional role of cenRNA#1 by an shRNA strategy to down-regulate specifically its expression ( Figure 5—figure supplement 1 ).
+198. The two shRNAs were generated from the putative sequence of cenRNA#1, against the 28bp repeat element sequence.
+199. Cells were transfected with control scrambled (shRNA scram ) or shRNA cenRNA#1 constructs, and selected with puromycin Cells transfected with shRNA scram displayed no changes in morphology and density, whereas cells treated with shRNA cenRNA#1 displayed significant loss of cell density (down by ~70%, relative to control), and presented aberrant morphology ( Figure 5—figure supplement 4A and 2B ).
+200. Based on the re-sequencing results, three base calls within each shRNA were changed, which removes their uniqueness within cenRNA#1 and changes the percent identity to 26/29 bases ( Supplementary file 6 ).
+201. Neither shRNA had a significant match to the human genome or known transcripts.
+202. However, the best hit is to a lncRNA on chromosome 3 (15/29 bases), which is proximal to the centromere, but not in the pericentromere ( Supplementary file 7 ).
+203. This proximity may potentially explain the positive IF/FISH signal observed in our initial manuscript of CENP-A with cenRNA#1DNA probe ( Figure 5 ).
+204. An independent reproduction of the down-regulation of cenRNA#1 by shRNA approach yielded the same chromosome defect as before (M.
+205. To re-test whether some fraction of cenRNA#1 matching sequence plays a role in chromosomal integrity, we next designed a locked nucleic acid antisense oligonucleotide (LNA ASO) and analyzed mitosis integrity.
+206. Indeed, LNA ASO targeting cenRNA#1 led to modestly increased rates of lagging chromosomes and cells with multi-polar spindles, when compared to either un-transfected, mock transfected, or scrambled transfected cells (28% and 13% compared to 10% and 3% for scrambled control; ( Figure 5—figure supplement 5 ).
+207. This result may suggest a potential function for some fraction of this non-centromeric sequence on chromosome segregation and mitotic integrity, but which is not connected to the main findings of our original manuscript.
+208. Targeting destruction of centromeric α-satellite transcripts results in severe mitotic defects We were curious whether it was the act of centromeric transcription alone, or the product of transcription (i.e., centromeric RNAs), that was necessary for HJURP and CENP-A targeting to the centromere at eG1.
+209. To distinguish between these hypotheses, we further examined functional consequences arising from the targeted loss of total centromeric α-satellite RNA, without inhibiting RNAPII transcription.
+210. Using the centromeric α-satellite consensus sequence ( Waye and Willard, 1987 ), we designed two shRNAs targeting α-satellite sequences (shRNA sat1 and shRNA sat2 ) to destroy centromeric transcripts ( Figure 6—figure supplement 1A ).
+211. At 6 days post-transfection with the control scrambled (shRNA scram ) or shRNA sat constructs and puromycin selection, the expression level of centromeric α-satellite transcript was analyzed by qtPCR.
+212. Compared to control shRNA scram , cells transfected with shRNA sat constructs displayed a significant decrease (∼70%) of the centromeric α-satellite transcript ( Figure 6— figure supplement 1B ), confirming targeted destruction was accomplished.
+213. Evaluation of cell morphology by phase contrast microscopy revealed that shRNA sat -transfected cells were less dense (down by ∼70%, relative to control) and exhibited abnormal morphology ( Figure 6A ).
+214. Phenotypes included a large and flat cytoplasm, cellular protrusions, and multinucleate cells ( Figure 6A ).
+215. To better elucidate cell defects, we stained with β-actin, which revealed cells with several nuclei and atypical shape ( Figure 6B ).
+216. Reduced cell density and morphological abnormalities could result from cells exiting the replicative cell cycle and undergoing senescence ( Kuilman et al., 2010 ).
+217. We performed β-galactosidase staining to test for senescence ( Bandyopadhyay et al., 2005 ).
+218. Senescent BJ cells were used as positive control, and displayed the expected blue color after the β-galactosidase assay ( Figure 6—figure supplement 2 ).
+219. However, no significant increase in senescence was seen in either shRNA scram or shRNA sat -transfected cells ( Figure 6—figure supplement 2 ).
+220. Targeted down-regulation of centromeric α-satellite transcript results in mitotic defect.
+221. ( A ) Six days post-transfection of empty vector, control scrambled (shRNA scram ), or α-satellite shRNA (shRNA sat1 , shRNA sat2 ), cell morphology was observed by phase contrast microscopy.
+222. ( B ) Cells were treated as in (A) and stained for β-actin (green) and DAPI (cyan) to reveal alterations in cell morphology.
+223. ( C ) Cells were treated as in (A), synchronized in mitosis and stained for α-tubulin (green), CENP-B (red) and DAPI (cyan/blue).
+224. Three independent experiments were performed and in each, a minimum of 30 cells were analyzed per slide.
+225. 10.7554/eLife.03254.018 Figure 6—figure supplement 1.
+226. Down-regulation of centromeric RNAs by a targeted shRNA approach.
+227. ( A ) The centromeric α-satellite consensus sequence was used to design α-satellite shRNA (shRNA sat1 and shRNA sat2 ) compared to control shRNA containing a scrambled sequence (shRNA scram ).
+228. Residues of the CENP-B box are marked by a black box, and the sequences of shRNA sat1/2 are underlined.
+229. ( B ) Centromeric α-satellite transcript level after transfection of shRNA scram , shRNA sat1 , or shRNA sat2 was measured by qtPCR.
+230. The graph represents the average of three biological replicates, with relative expression (±SD) of α-satellite transcript in shRNA sat -transfected cells compared to shRNA scram -transfected cells.
+231. 10.7554/eLife.03254.019 Figure 6—figure supplement 2.
+232. Down-regulation of centromeric transcripts does not induce senescence.
+233. Six days post-transfection of empty vector, control scrambled (shRNA scram ) or α-satellite shRNA (shRNA sat1 or shRNA sat2 ), the potential senescent status of transfected cells was tested by a β-galactosidase assay.
+234. Senescent BJ cells were used as positive control (blue).
+235. The kinds of cellular morphological changes observed above ( Figure 6A,B ) have previously been linked to defects in cell division, specifically in mitosis ( Carone et al., 2013 ).
+236. To test this alternative possibility, shRNA-transfected cells were synchronized at mitosis, and at 6 days post-transfection, stained for markers of mitotic spindles (α-tubulin) and centromeres (CENP-B), respectively.
+237. shRNA scram -transfected cells displayed normal mitotic structures ( Figure 6C ).
+238. In contrast, almost half (42.2%) of shRNA sat -transfected cells presented abnormal mitoses, with multipolar spindles and lagging chromosomes ( Figure 6C ).
+239. Targeting destruction of centromeric α-satellite transcripts results in abrogation of CENP-A and HJURP targeting at early G1 (eG1) A mechanistic explanation for the observed mitotic aberrances in the centromeric transcript depleted cells ( Figure 6C ) could be loss of centromere integrity, driven by deficient targeting of HJURP/CENP-A complexes to centromeres.
+240. We were curious whether the loss of centromeric transcripts directly abrogated CENP-A and HJURP localization at centromere.
+241. Because the loss of centromeric transcripts resulted in reduced cell density and mitotic defects ( Figure 6 ), there were insufficient cells for biochemical experiments.
+242. Thus, we turned to chromatin fibers to investigate this issue.
+243. After synchronization at eG1, chromatin fibers were isolated from shRNA scram cells, or the few remaining of shRNA sat -transfected cells, and stained for RNAPII and centromeric proteins.
+244. In both, shRNA scram - or shRNA sat -transfected cells, RNAPII S2P remains associated with centromeric chromatin fibers ( Figure 7 , first top panel), confirming that RNAPII localization and transcription of centromeres are independent of centromeric transcripts.
+245. Additionally, CENP-B and CENP-C localization was also unaffected at centromeres ( Figure 7 , second and third panels).
+246. In contrast, on centromeric fibers from shRNA sat -transfected cells, CENP-A and HJURP were barely detectable ( Figure 7 , fourth and fifth panels).
+247. These data suggest that at eG1, CENP-A targeting through its chaperone HJURP is dependent not just on active transcription itself, nor on processes that facilitate centromeric transcription ( Barnhart et al., 2011 ; Wang et al., 2014 ), but specifically requires the presence of centromeric transcripts.
+248. The long-term loss of these centromeric transcripts leads to mitotic defects ( Figure 6 ), which are physically underpinned by the loss of HJURP recruitment and CENP-A loading ( Figure 7 ) to native centromeres.
+249. Targeted down-regulation of centromeric α-satellite abrogates HJURP/CENP-A targeting to centromeric chromatin at early G1 (eG1).
+250. Chromatin fibers were prepared from shRNA scram , shRNA sat1 , or shRNA sat2 -transfected cells synchronized at eG1.
+251. To visualize centromeric domains, co-IF was performed for CENP-B (red), CENP-C (green) and RNA Polymerase II (phosphorylated on serine 2, RNAPII S2P , green), whereas CENP-A (red) and HJURP (red) antibodies were co-stained with a DNA FISH probe against centromeric α-satellite DNA repeats (green).
+252. The DAPI raw image is shown for a representative chromatin fiber (cyan).
+253. Three independent experiments were performed and in each, five chromatin fibers were analyzed per slide (co-localization on the same chromatin fiber in shRNA sat1 or shRNA sat2 -transfected cells: between CENP-B and RNAPII S2P = 9/15 and 8/15; CENP-B and CENP-C = 14/15 and 13/15; between CENP-A and centromeric α-satellite DNA = 3/15 and 1/15; between HJURP and centromeric α-satellite DNA = 1/15 and 0/15, respectively).
+254. FISH, fluorescence in situ hybridization; IF, immunofluorescence.
+255. 10.7554/eLife.03254.021 Figure 7—figure supplement 1.
+256. .A speculative model proposing a mechanism by which centromeric long non-coding RNAs target soluble HJURP/CENP-A complexes to centromeres at early G1 (eG1).
+257. Discussion Active transcription is thought to be essential for centromere structure and function ( Saffery et al., 2003 ; Wong et al., 2007 ; Bergmann et al., 2011 ; Chan et al., 2012 ).
+258. In this study, we investigated the mechanistic contribution of transcription, and centromeric transcripts, to centromeric integrity.
+259. We show that RNAPII and TBP are loaded onto and transcribe human centromeric chromatin at eG1 ( Figure 1 ).
+260. This cell cycle regulated centromeric transcription is required for the synthesis of centromeric RNAs ( Figure 2 ).
+261. Biochemical purification and analysis reveal a 1.3 kb transcript which is physically associated with CENP-A and HJURP in the soluble pre-assembly state ( Figure 4 ).
+262. Targeted destruction of this centromeric RNA leads to the loss of centromere integrity and subsequent mitotic and cellular defects ( Figure 6 ), which are mechanistically underpinned by the loss of HJURP and CENP-A recruitment to centromeres at eG1 ( Figure 7 ).
+263. Altogether, these data reveal a hitherto unsuspected function for lncRNAs in RNA-dependent chaperone targeting to centromeres in human cells ( Figure 7—figure supplement 1 ).
+264. Several specific questions arise from our observations.
+265. First, no active genes have ever been described in human centromeres, making the identification of RNAPII ( Figure 1 ; Saffery et al., 2003 ) and TBP at the centromere surprising.
+266. Because the repetitive nature of centromeric α-satellite DNA has thus far disallowed complete sequencing, successful annotation of transcriptional motifs that may exist in human centromeres remains to be accomplished.
+267. Our data show that centromeric transcription is an event integral to the epigenetic maintenance of centromere integrity, and discovering precisely where such motifs lie within active centromeres is an exciting avenue of research.
+268. Second, our functional characterization of a 1.3 kb centromeric lncRNA deriving from centromeric transcription reveals its interaction with CENP-A and HJURP at eG1.
+269. Specific depletion of centromeric α-satellite transcripts affects the recruitment of both CENP-A and HJURP proteins, directly implicating centromeric RNA in CENP-A and HJURP targeting onto centromeres at eG1.
+270. We note that previous data have shown that HJURP loading is also dependent on its interaction with the Mis18 complex, in a CDK1-dependent manner ( Barnhart et al., 2011 ; Moree et al., 2011 ; Müller et al., 2014 ; Wang et al., 2014 ).
+271. However, mutations of CDK1-phosphorylated sites in HJURP only partially abrogate its recruitment in vivo, highlighting the existence of other hitherto unknown CENP-A loading factors ( Wang et al., 2014 ).
+272. We speculate centromeric lncRNAs are, in fact, the missing factor.
+273. Thus, of immediate interest is the elucidation of the structure of the 1.3 kb centromeric RNA with its cognate binding domains in CENP-A and HJURP.
+274. Third, the exact molecular process involved in targeting lncRNA-nucleoprotein complexes to centromeres is an unexpected and novel avenue to pursue.
+275. For example, whereas it is well known that Xist RNA binds its cognate DNA locus only in cis ( Plath et al., 2002 ), it is unknown if centromeric transcripts can bind in cis solely to the centromere of origin, or in trans, across all centromeres.
+276. An attractive possibility is centromeric RNAs originate from multiple centromeres and serve a redundant function to ensure accurate targeting of CENP-A/HJURP to homologous centromeres.
+277. Fourth, our study has potential evolutionary implications.
+278. Prior studies have described RNA originating from centromeres in multiple species ( Bouzinba-Segard et al., 2006 ; Carone et al., 2009 ).
+279. In mouse cells, a 120 nucleotide minor satellite RNA is associated with centromeres ( Bouzinba-Segard et al., 2006 ), and in tammar wallaby, centromeric transcription results in the production of ∼40 nucleotides crasiRNAs (centromere repeats-associated short interacting RNAs) ( Carone et al., 2009 ; Lindsay et al., 2012 ; Carone et al., 2013 ).
+280. A logical explanation for the difference in size of ncRNAs generated in different organisms may be the divergent nature of the centromeric DNA sequences across species, which in turn may lead to divergence in the type of centromeric RNAs produced.
+281. However, despite this difference, over-expression or down-regulation of mouse minor satellite RNA, or crasiRNAs in tammar wallaby, or the 1.3 kb centromeric human RNA identified in our study, leads to similar cellular and mitotic defects.
+282. Our data reveal that such RNAs generated from human centromeric transcription bind HJURP and CENP-A in the soluble form and that mitotic loss seen in cells depleted of these lncRNAs is specifically linked to abrogation of HJURP-mediated targeting of CENP-A.
+283. Thus, our data suggest an evolutionarily conserved basis for the phenomena of centromeric transcription seen in other organisms.
+284. We speculate that accurate CENP-A targeting onto active centromeres probably requires a dual-lock system, coupling chromatin-bound centromeric factors (such as Mis18), which facilitate cell-cycle regulated centromeric transcription, which in turn results in the production of a lncRNA/CENP-A/chaperone complex that can effectively target CENP-A back to pre-existing active centromeric sites ( Figure 7—figure supplement 1 ).
+285. It is noteworthy that transcription-coupled, chaperone-mediated histone variant assembly governs much of chromatin biology.
+286. Our report potentially reveals an RNA-based mechanism by which specialized histone-variant driven chromatin structures might be maintained in vivo.
+287. Materials and methods LNA ASO sequence and LNA probes LNA ASOs were designed and purchased by QIAGEN (previously Exiqon).
+288. Supplementary file 9 lists sequences of these LNA ASO sequence.
+289. Down-regulation of cenRNA#1 Transfection of HeLa cells with LNA ASO were conducted as in (Bui et al., 2017).
+290. Briefly, cells were seeded 24 hours before transfection to allow no more than 75% confluency, and transfected using Lonza’s Amaxa Cell Line Nucleofector Kit R (Cat #VCA-1001) with Amaxa Biosystems Nucleofector II electroporation system using program O-005.
+291. After transfection, cells were grown on coverslips with fresh DMEM medium.
+292. Immuno-fluorescence of mitotic cells The day following LNA ASO transfection, cells were synchronized with a double thymidine block and released for 10.5 hours on the third day, to enrich for anaphase-cytokinesis staged cells.
+293. IF experiments were performed as described previously ( Bui et al., 2012 ).
+294. Cells were fixed with 4% paraformaldehyde in 1X PBS (#14190-144; Gibco by Life Technologies) for 15 min, permeabilized with 0.5% Triton X-100 in 1X PBS for 10 min, and blocked with 3% bovine serum albumin (BSA, #BP9706-100; Fisher Scientific) in 1X PBS.
+295. Coverslips were immuno-stained for CENP-C and α-tubulin for one hour each ( Supplementary file 8 ).
+296. After three washes in 1X PBS, 0.1% Tween (#P7949-500ML; Sigma-Aldrich), cells were incubated with secondary antibody (goat anti-guinea pig or anti-mouse IgG (H+L) secondary antibodies, Alexa Fluor568 and Alexa Fluor488 conjugates (Thermo Fisher Scientific)) in 1X PBS for 1 hour at RT in the dark.
+297. Finally, cells were washed three times for 5 min at RT.
+298. Coverslips were mounted with anti-fade mounting medium Prolong Gold with DAPI.
+299. Microscopy observation and analysis IF slides were observed with a DeltaVision Elite RT microscopy imaging system (GE Healthcare) controlling an interline charge-coupled device camera (Coolsnap) mounted on an inverted microscope (IX-70; Olympus).
+300. Images were captured by using a 60X objective at 0.2μm z-sections and analyzed with Image J (1.50e; Java 1.6.0_20).
+301. Antibodies Antibodies are commercially available, except the custom CENP-A antibody (available upon request) used for CENP-A detection on Western blot.
+302. Supplementary file 8 lists all antibodies used for each experiment.
+303. Cell culture and RNA polymerase inhibition HeLa cells were grown at 37°C in a humidified atmosphere containing 5% CO 2 , in Dulbecco's modified Eagle's medium high in glucose and L-glutamine (#11965; Gibco, Grand Island, NY) supplemented with 10% Fetal Bovine Serum (#26140 – 079; Gibco) and 1X Pen/Strep solution (#10378 – 016; Gibco).
+304. All synchronizations were done by double thymidine block (0.5 mM, #T9250; Sigma-Aldrich, Saint Louis, MO).
+305. After a first block of 19 hr, cells were released for 9 hr, followed by a second thymidine block of 16 hr.
+306. Cells then were released for the appropriate time (9 hr for G2, 10 hr for mitosis, and 11 hr for eG1, Figure 1—figure supplement 1 ).
+307. Cells were stained with propidium iodide (#P817045, Invitrogen, Grand Island, NY) and analyzed on a FACScalibur (Becton Dickinson, San Jose, CA).
+308. Synchronized cells were treated with either 0.2 μg/ml of actinomycin D (#A2263, Sigma-Aldrich) or 2 μg/ml of α-amanitin (#A1410; Sigma-Aldrich) to analyze the effect of RNAPI and RNAPII inhibition, respectively, on centromere transcription.
+309. RNA extraction, retro-transcription and polymerase chain reaction (PCR) RNAs were extracted by Trizol reagent (#15596 – 026; Ambion, Grand Island, NY) according to manufacturer protocol.
+310. Briefly, cells were resuspended in Trizol, and following 5 min incubation at room temperature (RT), 200 μl of chloroform (#BP1145-1, Fisher Scientific, Pittsburgh, PA) was added.
+311. After centrifugation at 12,000 rpm for 15 min at 4°C, the clear phase was mixed with 500 μl of isopropanol (#534021, Sigma-Aldrich) and centrifuged.
+312. The pellet was washed with 75% ethanol (diluted from 100% ethanol, #61509 – 0010, Acros Organics, Pittsburgh, PA) and resuspended in water complemented with DNase I buffer, DNase I (#M0303; New England Biolabs NEB, Ipswich, MA), and RNase inhibitor (#M0314, NEB) to avoid genomic DNA contamination.
+313. After incubation for 30 min at 37°C, the DNase I activity was inhibited by addition of 5 mM EDTA (#351-027-721, Quality Biological, Gaithersburg, MD) and incubation at 65°C for 10 min.
+314. RNAs were purified a second time by phenol:chloroform:isoamyl alcohol (25:24:1; #AC327115000) method and ethanol precipitated.
+315. RNAs were conserved at −80°C until further analysis.
+316. After quantification by UV-spectroscopy (230, 260, and 280 nm) and verification of RNA quality on 1.5% agarose gel, equivalent concentrations of RNA were subjected to retro-transcription, using the SuperScript III First-Strand Synthesis System with random hexamer primers (#18080 – 051), and amplified with Takara PCR kit (#RR001B; Clontech Laboratories Inc., Mountain View, CA).
+317. Control reactions without the reverse transcriptase or complementary DNA were performed to rule out DNA contamination and non-specific amplification, respectively.
+318. Primer sequences are included in Supplementary file 3 ( Dunham et al., 1992 ).
+319. PCR conditions were defined for each analyzed sequence.
+320. The setup for GAPDH and centromeric α-satellite were 3 min 94°C; [10 s 98°C, 30 s 57°C, 30 s 72°C] 30 cycles; 5 min 72°C.
+321. The conditions for 18S rRNA were 3 min 94°C; [10 s 98°C, 30 s 52°C, 30 s 72°C] 30 cycles; 5 min 72°C.
+322. Finally, the PCR status for cenRNA#1 were 3 min 94°C; [10 s 98°C, 30 s 57°C, 30 s 72°C] 45 cycles; 5 min 72°C.
+323. Immunofluorescence (IF) Cells were grown on poly-D-Lysine-treated coverslips in six-well plate and synchronized by double thymidine block.
+324. After two washes with cold 1× PBS, they were prefixed for 30 s with cold 4% paraformaldehyde (PFA, #15714 s; Electron Microscopy Sciences, Hatfield, PA) in PEM (80 mM K-PIPES pH6.8, 5 mM EGTA pH7.0, 2 mM MgCl 2 ).
+325. Following three washes with cold PEM, soluble proteins were extracted for 5 min on ice with 0.5% Triton X-100 (#327372500, Acros Organics) in CSK (10 mM PIPES pH6.8, 100 mM NaCl, 300 mM sucrose, 1 mM EGTA, 3 mM MgCl 2 ).
+326. Slides were then incubated with fresh 4% PFA in PEM for 40 min on ice.
+327. After three washes with PEM, cells were permeabilized with 0.5% Triton X-100 in PEM for 30 min at RT, washed again three times, and blocked in 1×— TBS, 3% Bovine Serum Albumin, 5% normal goat serum (#005-000-121; Jackson ImmunoResearch, West Grove, PA) for 1 hr at RT.
+328. Finally cells were incubated with the primary antibody diluted in 1×— TBS, 1% Bovine Serum Albumin, 5% normal goat serum over-night (O/N) at 4°C in a humidified chamber.
+329. Slides were washed three times for 5 min at RT with 1×— TBS, 0.1% Tween 20 (#P7949, Sigma-Aldrich), and incubated with secondary antibody for 1 hr at RT.
+330. After washing, the same protocol was repeated for co-IF, and then cells were stained with DAPI (4′,6-diamidino-2-phenylindole, #D9542; Sigma-Aldrich) in 1×— TBS and mounted with mowiol solution ( Amé et al., 2009 ).
+331. Briefly, cells were fixed with 2% PFA, 1× PBS for 10 min on ice.
+332. After three washes with 1× PBS, 0.1% Triton X-100, 1% Bovine Serum Albumin, cells were incubated with the primary antibody diluted in 1× PBS, 0.1% Triton X-100, 1% Bovine Serum Albumin, 5% normal goat serum O/N at 4°C in a humidified chamber.
+333. Slides were washed three times for 5 min at RT and incubated with secondary antibody for 1 hr at RT.
+334. After washing, cells were stained with DAPI in 1× PBS and mounted with mowiol solution.
+335. Chromatin fiber protocol was adapted from Sullivan (2010) .
+336. Trypsinized HeLa cells were incubated in hypotonic buffer (75 mM KCl) for 10 min at RT, before cytospining for 10 min at 400 rpm.
+337. Slides were immersed in freshly prepared fiber lysis buffer (2.5 mM Tris HCl pH7.5, 0.5 M NaCl, 1% Triton X-100, 0.4 M urea) for 15 min at RT, then in fixation buffer (4% formaldehyde (#F8775; Sigma-Aldrich), 1X PBS, final pH 7.4) for 10 min at RT, and finally in permeabilization buffer (1X PBS; 0.1% Triton X-100) for 7 min at RT.
+338. After blocking (1X PBS, 0.5% Bovine Serum Albumin, 0.01% Triton X-100), chromatin fibers were stained O/N at 4°C in a humidified chamber with primary antibody diluted in blocking solution complemented with 1% normal goat serum.
+339. Slides were washed three times for 5 min at RT with 1X PBS, 0.05% Tween 20, before incubation with secondary antibody for 1 hr at RT.
+340. After washing, the protocol was repeated for co-IF, and the fibers were then stained with DAPI in 1× PBS and mounted with mowiol solution.
+341. When FISH was performed, antibody protein complexes were crosslinked (8% formaldehyde diluted in distilled water) for 10 min at RT, denaturated in 70% formamide (#F47670; Sigma-Aldrich), 2X SSC buffer (#46 – 020 CM, Corning, Manassas, VA) for 8 min at 78°C, and then incubated with denaturated probed (tagged with biotin-16-dUTP [#11093070910, Roche, Indianapolis, IN] or Cy TM 5 dUTP [#PA55022, GE Healthcare, Pittsburgh, PA] by nick translation method) O/N at 37°C in a humidified chamber.
+342. Slides were washed 5 min at 45°C three times with 50% formamide, 2X SSC solution, and four times with 2X SSC, 0.05% Tween 20 solution.
+343. Slides were blocked in 4X SSC, 0.1% Tween 20, 3% Bovine Serum Albumin for 30 min at RT.
+344. Following the incubation with the secondary antibody at 37°C for 1 hr, slides were washed four times for 5 min each at 45°C with 4X SSC, 0.1% Tween 20, stained with DAPI in 2X SSC, and mounted coverslip with mowiol solution.
+345. All samples were observed with a DeltaVision RT system (Applied Precision, Issaquah, WA) controlling an interline charge-coupled device camera (Coolsnap, Roper Scientific, Martinsried, Germany) mounted on an inverted microscope (IX-70; Olympus, Center Valley, PA).
+346. Images were captured by using a 60×— at 0.2 μm z sections for cell and 100×— objective at 0.1 μm z sections for chromatin fiber, deconvolved, and projected by using softWoRx (Applied Precision).
+347. Three independent experiments were performed and in each, 5–10 chromatin fibers or 30–50 cells were analyzed per slide.
+348. IF analysis To quantify IF signals, the acquisition of pictures for all samples of an experiment was performed with the same time of exposure during the same day to avoid variability from the instrument.
+349. Using ImageJ (ImageJ 1.43U), signal intensity of each CENP-A or CENP-B spot inside of the nucleus (as defined by the DAPI staining) was extracted.
+350. The background level of the nucleus was subtracted from the average value of the spot intensity per cell.
+351. For each experiment, the average value of the spot intensity per cell and the ratio signal intensity in treated condition vs signal intensity in non-treated condition was measured.
+352. The mean and standard deviation values of three experiments are presented in the Supplementary file 1 .
+353. Chromatin extraction and immunoprecipitation (IP) Five F175 flasks of HeLa cells (70–80% of confluence) were used for IP.
+354. Cells were trypsinized (#25300; Gibco) and washed three times with cold 1× PBS, 0.1% Tween 20 coupled with 5 min centrifugation at 800 rpm at 4°C.
+355. Nuclei were isolated in TM2 buffer (20 mM Tris HCl pH8, 2 mM MgCl 2 , 0.5 mM PMSF) complemented with 0.5% NP40 substitute (#74385, Sigma-Aldrich), and washed once with TM2 buffer.
+356. Chromatin was digested 2 min at 37°C with 0.2 unit/ml of MNase (#N3755; Sigma-Aldrich) in 0.1 M TE buffer (0.1 M NaCl, 10 mM Tris HCl pH8, 0.2 mM EGTA) complemented with 2 mM CaCl 2 .
+357. The reaction was stopped by addition of 10 mM EGTA and transferred to ice.
+358. After centrifugation for 5 min at 800 rpm at 4°C, the nuclear pellet was resuspended in 1 ml low-salt buffer (0.5× PBS, 5 mM EGTA, 0.5 mM PMSF, protease inhibitor cocktail [#05892953001; Roche]), and the chromatin was extracted O/N at 4°C in an end-over-end rotator.
+359. An aliquot of the supernatant obtained after centrifugation for 5 min at 8000 rpm at 4°C was saved as input (1.5%).
+360. At 4°C, sample was precleared with protein A/G Plus agarose beads (#sc-2003; Santa Cruz Biotechnology, Dallas, TX) for 30 min at 4°C in an end-over-end rotator, incubated with the primary antibody for 4 hr, followed by IP with protein A/G Plus agarose beads for 2 hr.
+361. After centrifugation, an aliquot was saved as unbound (UB, 1.5%), and the bead-associated IP was washed three times with low-salt buffer, and stored at −20°C in Laemmli buffer (30 μl) for Western blot analysis.
+362. RNA-chromatin IP and RNA purification A general scheme is presented on Figure 4—figure supplement 3 .
+363. Five F175 flasks of eG1-synchronized HeLa cells (70–80% of confluency) were used for IP.
+364. After trypsinization, cells were washed two times with cold 1× PBS, 0.1% Tween 20, fixed 10 min at RT with 1% formaldehyde, quenched by addition of 125 mM glycine, and washed twice with cold 1X PBS, 0.1% Tween 20.
+365. Samples were treated as described above (i.e., Chromatin extraction and immunoprecipitation) in presence of 10 mM Ribonucleoside Vanadyl Complex (RVC, #1402; NEB).
+366. After centrifugation 5 min at 800 rpm at 4°C following the MNase digestion, the supernatant was saved and named soluble fraction, whereas the nuclear pellet was suspended in 1 ml low-salt buffer (0.5× PBS, 5 mM EGTA, 0.5 mM PMSF, protease inhibitor cocktail, 10 mM RVC) and chromatin was extracted O/N at 4°C.
+367. The supernatant obtained after centrifugation 5 min at 8000 rpm at 4°C was named chromatin fraction.
+368. IPs were performed as described previously with both fractions (i.e., Chromatin extraction and immunoprecipitation).
+369. After washes, bead-associated IPs were divided in two equal samples for protein analysis by Western blot and for RNA study.
+370. For RNA study, RNA protein complexes were eluted from protein A/G Plus agarose beads by incubation in an end-over-end rotator for 15 min at RT with 250 μl elution buffer (1% SDS; 0.1 M NaHCO 3 ).
+371. The supernatant was saved and the elution step was repeated once more.
+372. All samples (input, unbound and IP) were denatured at 65°C for 2 hr with 200 mM NaCl.
+373. Proteins were digested with 20 μg of proteinase K (#AM2548; Ambion) in the presence of 40 mM Tris HCl pH6.5, 10 mM EDTA at 42°C for 45 min.
+374. To avoid genomic DNA contamination, samples were treated with DNase I for 30 min at 37°C.
+375. The reaction was stopped by addition of 5 mM EDTA, and RNAs were purified by phenol:chloroform:isoamyl alcohol method and ethanol precipitation.
+376. Samples were stored at 80°C until further use in retro-transcription PCR and Northern blot.
+377. Western blot Samples in Laemmli buffer were denatured 5 min at 95°C, plunged on ice for 2 min, loaded into a 4 20% SDS-PAGE (#456 – 1093; Biorad, Hercules, CA) for separation in 1×— Tris Glycine SDS Running Buffer (#161 – 0732; Biorad), and transferred to Whatman nitrocellulose membrane (#10439396; Sigma-Aldrich) in Tris Glycine transfer buffer (#351-087-131; Quality Biological) diluted in 20% ethanol.
+378. Membrane was blocked in Odyssey blocking buffer (#927 – 40000; Li-Cor, Lincoln, NE) diluted in 1× PBS (1:1) at RT for 1 hr, and incubated with primary antibody diluted in blocking buffer complemented with 0.1% Tween 20 O/N at 4°C.
+379. After three washes in 1× PBS, 0.1% Tween 20, the membrane was incubated with the secondary antibody conjugated to IRDye680 (#926 – 68072 and #926 – 68073; Li-Cor) diluted in blocking buffer complemented with 0.1% Tween 20% and 0.05% SDS for 1 hr at RT.
+380. The membrane was washed in the same conditions than previously and proteins were detected by scan on Odyssey CLx scanner (Li-Cor).
+381. Protein quantification eG1-synchronized HeLa cells treated with α-amanitin (as described in Cell culture and RNA Polymerase inhibition) were resuspended in lysis buffer (20 mM Tris HCl pH7.5, 400 mM NaCl, 2 mM dithiothreitol, 1% Nonidet P40 substitute, 0.5 mM PMSF, protease inhibitor cocktail).
+382. After three cycles of freezing and thawing, extract was centrifuged for 20 min at 12,000 rpm at 4°C.
+383. The cleared suspension was quantified by UV spectroscopy, and 50 μg of proteins were resuspended in Laemmli buffer.
+384. After separation into a 4 20% SDS-PAGE, transfer to a nitrocellulose membrane and incubation with primary and secondary antibodies (as described in Western Blot), proteins were detected by scan on Odyssey CLx scanner and quantified with ImageStudioLite software (Li-Cor).
+385. For each experiment, the ratio of signal intensity in treated condition vs signal intensity in non-treated condition was measured.
+386. The means and standard deviations of three experiments are presented in the figure.
+387. Northern blot Northern blotting protocol was adapted from Summer et al.
+388. (2009) and http://archive.bio.ed.ac.uk/ribosys/protocols/website_Northern_blotting.pdf.
+389. 5 μg of Trizol extracted RNAs or 1 μg of immunoprecipitated RNAs was separated on 4% urea PAGE against 0.5×— TBE buffer at 25 W for 90 min.
+390. RNAs were transferred to Amersham Hybond-NX membrane (#RPN203T; GE Healthcare) for 2 hr at 65 V, UV-cross-linked, blocked for 1 hr in SES buffer (0.5 M Na 3 PO 4 pH7.2, 7% [wt/vol] SDS, 1 mM EDTA), and hybridized O/N at 37°C with radiolabelled α-satellite probes (end-labeling method using primer extension-system AMV reverse transcriptase kit, #E3030; Promega, Madison, WI) diluted in SES buffer.
+391. Membrane was washed in 6×— SSPE (1.08 M NaCl, 0.06 M NaH 2 PO 4 , 20 mM EDTA, pH adjusted to 7.4) two times for 15 min at 37°C and two times for 30 min at 42°C.
+392. Blot was exposed to P32-sensitive film (Hyblot CL film, #E3012; Denville, Saint Laurent, Canada) at −80°C to reveal the potential interaction for a short (&lt;24 hr) or long (&gt;24 hr) period of time.
+393. The sequences of the radiolabeled probes are indicated in Supplementary file 10 .
+394. Computational analysis Computational prediction of RNA binding residues was performed with BindN + program ( http://bioinfo.ggc.org/bindn+/ ) with a specificity equal to 85% ( Wang et al., 2010 ).
+395. We used human CENP-A ( P49450 ), H3.1 ( P68431 ) and HJURP ( Q8NCD3 ), and Scm3 ( Q12334 ) protein sequences from uniprot database.
+396. Transfection with shRNA pGFP-V-RS plasmids expressing shRNA sequence were purchased from Origine (Rockville, MD).
+397. Two controls were used for each experiment: the empty vector (#TR30007) and the vector expressing scrambled sequence cassette (#TR30013; shRNA scram 5′-GCACTACCAGAGCTAACTCAGATAGTACT-3′).
+398. Two shRNA sequence cassettes were designed from the centromeric α-satellite consensus sequence ( Waye and Willard, 1987 ): shRNA sat1 5′-TGTGTGCATTCAACTCACAGAGTTG-3′ and shRNA sat2 5′-CAACTCACAGAGTTGAACCTTCCTT-3′ ( Figure 6—figure supplement 1 ); and from the cenRNA#1 sequence ( Figure 5—figure supplement 1 ): shRNA cenRNA#1 5′-TGCTAGACAGCCAATGCAATTCCTCATTA-3′.
+399. Cells were transfected with Escort II Transfection Reagent (#L6037; Sigma-Aldrich) following manufacturer instruction.
+400. 48 hr after transfection, the medium was replaced every 2 days with fresh medium complemented with 0.5 μg/ml puromycin (#A1113802; Gibco) to select transfected cells.
+401. At day 6, cells were either treated for IF or RNA extraction.
+402. Quantitative PCR (qtPCR) To detect α-satellite expression level in shRNA-transfected cells, RNAs were extracted, quantified by UV-spectroscopy, and equal quantities were retro-transcribed using Superscript III First-Strand Synthesis kit as described above (i.e., RNA extraction, retro-transcription, and Polymerase Chain Reaction).
+403. To perform qtPCR, complementary DNAs (cDNAs) samples were prepared using the iQ SYBR Green supermix (#170–8880; Biorad) following manufacturer's protocol.
+404. Control reactions without the cDNA were performed to rule out non-specific amplification.
+405. The qtPCR was run on Step one plus Real time PCR system (Applied Biosystem, Grand Island, NY).
+406. Primer sequences are available on Supplementary file 3 .
+407. The comparative cycle threshold (C T ) method was used to analyze the expression level of α-satellite transcripts.
+408. C T values were normalized against the average C T value of the housekeeping gene β-actin.
+409. The ΔΔC T values were determined from the scrambled shRNA samples.
+410. Relative fold differences (2− ΔΔCT ) are indicated on figure.
+411. β-galactosidase assay Senescent cells were detected using the protocol developed by Itahana et al.
+412. Briefly, 6 days post transfection with shRNA, HeLa cells grown in a six-well plate were washed two times in 1× PBS, fixed 5 min at RT with 3.7% formaldehyde in 1X PBS, and washed twice with 1X PBS.
+413. Cells were stained with the X-gal staining solution (1 mg/ml of X-gal [#B9146; Sigma-Aldrich], 40 mM citric acid/sodium phosphate buffer pH 6.0, 5 mM potassium ferricyanide [#702587; Sigma-Aldrich], 5 mM potassium ferrocyanide [#P3289; Sigma-Aldrich], 150 mM NaCl, 2 mM MgCl 2 ) O/N at 37°C.
+414. After rinsing, cells were observed under a light microscope for blue color, indicator of senescence.
+415. Statistical analysis Standard deviation was determined for all quantification measures.
+416. To test the significance of these measures, a two-tailed, paired Student's t test was performed.
+417. The p-value is indicated on the figures or tables each time it was evaluated.
+418. Funding Information This paper was supported by the following grant: http://dx.doi.org/10.13039/100000054 National Cancer Institute Center for Cancer Research, Intramural Research Program to Yamini Dalal.
+419. Acknowledgements We thank Shiv Grewal (LBMB, NCI), Tom Misteli (LRBGE, NCI), Rachel O'Neill, and members of our lab for thoughtful discussion and critical feedback; Trent Bowen and Rajbir Gill for technical assistance; David Sturgill for assistance with computational analysis; and James McNally (LRBGE, NCI) and Kathy McKinnon (Vaccine Branch, NCI) for the access to microscopy facility and FACS core facility, respectively.
+420. YD and DQ are supported by the Intramural Research Program of the Center for Cancer Research at the National Cancer Institute/NIH.
+421. David Sturgill (staff bioinformatician, LRBGE, NCI) discovered the correct identity of cenRNA1 by performing the extensive analysis discussed in the correction, and Dr.
+422. Minh Bui (lab biologist, LRBGE, NCI) performed rigorous ASO/LNA analysis to understand why the cenRNA1 knockdown yielded a mitotic defect observed in the original manuscript.
+423. Additional information Competing interests No competing interests declared.
+424. Author contributions Conception and design, Acquisition of data, Analysis and interpretation of data, Drafting or revising the article, Contributed unpublished essential data or reagents.
+425. Conception and design, Analysis and interpretation of data, Drafting or revising the article.
+426. Additional files 10.7554/eLife.03254.022 Supplementary file 1.
+427. RNA Polymerase II inhibition results in CENP-A loss at centromere at early G1.
+428. eG1 synchronized cells were treated 2 hr with or without α-amanitin and stained for centromeric protein CENP-A or CENP-B.
+429. After image acquisition, immunofluorescent signals were quantified using ImageJ.
+430. Alignment of cenRNA#1 28bp repeat to CENP-B box 10.7554/eLife.03254.029 Supplementary file 3.
+431. Best alignment hits for cenRNA#1 regions without contiguous full-length adapter sequences.
+432. List of databases and sequences questioned to identify cenRNA#1 origin.
+433. Best alignment hits for cenRNA#1 regions without contiguous full-length adapter sequences.
+434. References Amé JC Hakmé A Quenet D Fouquerel E Dantzer F Schreiber V 2009 Detection of the nuclear poly(ADP-ribose)-metabolizing enzymes and activities in response to DNA damage Methods in Molecular Biology 464 267 283 10.1007/978-1-60327-461-6_15 18951190 Bandyopadhyay D Gatza C Donehower LA Medrano EE 2005 Analysis of cellular senescence in culture in vivo: the Senescence-Associated β-Galactosidase assay Current Protocols in Cell Biology 27 18.9.1 18.918 10.1002/0471143030.cb1809s27 18228464 Barnhart MC Kuich PH Stellfox ME Ward JA Bassett EA Black BE Foltz DR 2011 HJURP is a CENP-A chromatin assembly factor sufficient to form a functional de novo kinetochore The Journal of Cell Biology 194 229 243 10.1083/jcb.201012017 21768289 PMC3144403 Bensaude O 2011 Inhibiting eukaryotic transcription: which compound to choose?
+435. A lightly edited version of the letter sent to the authors after peer review is shown, indicating the most substantive concerns; minor comments are not usually included.
+436. Your manuscript titled, A centromeric long non-coding RNA is required for CENP-A targeting to the human centromere, was reviewed by three experts in the field and by a member of the Board of Reviewing Editors (BRE).
+437. After a full discussion of the study and the reviews, I am happy to report that the reviewers and the BRE member found the study of great interest to the journal, and therefore, we are happy to consider a revised manuscript addressing the following issues.
+438. I have also included the full-reviewers' comments at the bottom of this letter, which contain minor issues and textual modifications that need to be addressed in the revised manuscript.
+439. 1) Your report of the 665 bp portion of the 1.3 kb sequence lacks alpha satellite, even though it was picked up on a Northern blot using alpha satellite as probes.
+440. Please provide more details concerning the probe and also repeat a Northern that is reprobed with this 665-bp sequence to determine whether the sequence identified is actually present in the RNA.
+441. This point needs to be clarified for our reviewers and readership.
+442. 2) Provide negative and positive controls for the experiments as suggested by all three reviewers (the detailed reviews are included below).
+443. 3) Provide quantification for the results for Figures 1a, 3c, 4c, and 6.
+444. 4) Identify the genomic region from where the centromeric RNA originates.
+445. One reviewer has suggested that you could clone the full length RNA, and validate more carefully its implication in CENP-A deposition (further information regarding the reviewer's suggestion is included below).
+446. Reviewer #1 How typical centromeres, such as those of humans, are targeted for function remains poorly understood.
+447. Whereas it might be assumed that alpha satellite is necessary and sufficient, because all human centromeres are embedded in alpha satellite, the occurrence of neocentromeres implies that alpha satellite is not sufficient for localization of the centromere foundation protein, the histone H3 variant CENP-A.
+448. A chaperone protein, HJURP, has been identified as being a requirement, and it is known that at least some alpha satellite sequences are transcribed, but these finding do not provide a clue as to how centromeres are maintained throughout the cell cycle.
+449. Now the authors show that transcription during early G1 is necessary for correct localization of CENP-A and describe an RNA sequence component of the CENP-A assembly complex that is required for normal centromere function.
+450. The data supporting these major novel points are convincing, making this study an exciting advance in understanding how centromeres are maintained.
+451. Although the importance of the central findings justify publication in eLife , there were some issues that need to be addressed.
+452. 1) The authors report that a search for a 665 bp portion of the 1.3 kb sequence failed to find it in the human or any other genome.
+453. Oddly, this portion lacks alpha satellite, even though it was picked up on a Northern blot using alpha satellite as probe.
+454. Some details are needed concerning exactly what the probe was.
+455. It would seem surprising if the 665-bp sequence is also absent from human short-read archives, as there is no reason to expect there to be a bias against a centromere-linked sequence in unassembled short reads produced from whole genomic DNA.
+456. If the sequence is not also found there, then some rational explanation for the phantom nature of this sequence would be welcome.
+457. For example, perhaps it derives from an as-yet unidentified endogenous RNA virus particle.
+458. In any case, the Northern should be reprobed with this 665-bp sequence to determine whether the sequence identified is actually present in the RNA.
+459. 2) Figure 1B: All 3 IPs show enrichment relative to Input and Unbound.
+460. A negative control is needed for this experiment to verify that some of the enrichment isn't a technical artifact, such as background chromatin preferentially sticking to beads or some other systematic bias.
+461. Reviewer #2 This manuscript presents an interesting idea, namely that a long noncoding RNA associates with HJURP and CENP-A and facilitates CENPa nucleosome assembly in early G1.
+462. I think the idea is consistent with the data, but I think there are many aspects of the experiments that could be significantly improved to be more convincing.
+463. In general, the experiments need more controls and quantification to be interpretable.
+464. 1) Its not clear if the shRNAs actually target the novel RNA sequence that the authors identified, they target a-sat which colocalizes with the novel RNA sequence.
+465. Why not design a shRNA to knock down the identified RNA sequence, show it is depleted by northern, and then perform the functional assays?
+466. The significance of the sequence identified is otherwise unclear.
+467. 2) No negative controls for the western blots in Figure 1b.
+468. Also, there are multiple bands detected for CENP-C and TBP, which bands are the relevant bands?
+469. 3) No positive control for Figure 4figure supplement 1B (-RNAse).
+470. 4) Background is too high in mock IP Figure 4figure supplement 4 to know if there is any significant pull down in the mock IPs.
+471. There is a lot of smearing in part B that does not seem to be as prevalent as Figure 4 S1C.
+472. 6) A lot is riding on the chromatin fiber experiments.
+473. In the figure legends, there are indications of repeats and number of fibers, but there is no quantification of the results for Figures 1a, 3c, 4c, and 6.
+474. Colocalization is very difficult/impossible to see in the figures as presented.
+475. Reviewer #3 In this study, Quenet and Dalal investigated the mechanism of human CENP-A deposition at centromeres during early G1 phase of the cell cycle.
+476. Using immuno-precipitation and chromatin fibers imaging, they were able to identify a single 1.3 kb centromeric RNA that is claimed to play a critical role in CENP-A targeting and deposition at centromeres.
+477. The identified RNA molecule interacts with the soluble pre-assembly HJURP and CENP-A complexes in vivo.
+478. Its down-regulation is suggested to result in the loss of CENP-A and HJURP from centromeres and to subsequent chromosome instability.
+479. The 1.3 kb molecule is transcribed by RNA Polymerase II from centromeric DNA.
+480. Accordingly, inhibition of RNA Polymerase II transcription abrogates the recruitment of both CENP-A and its chaperone HJURP to centromeres.
+481. Overall, I think this work provides some interesting observation but they are too preliminary and contradictory to deserve publication in the present form.
+482. The authors need to seriously revise the paper, strengthen the biochemistry experiments and to validate their model in vivo and in vitro.
+483. The manuscript in its present form exhibits several caveats.
+484. The most important issues are listed below: 1) Figure 1B, the Western Blot.
+485. The signal with the anti-CENP-C antibody is very weak (just slightly above the background).
+486. The authors should present a more convincing blot.
+487. 2) Mounting evidence supports the hypothesis that an RNA component is involved in centromere function; although how RNAs participate in centromere formation in mammals has remained unknown.
+488. This study identifies a novel RNA component but fail to provide convincing evidence for its implication in CENP-A deposition.
+489. The proposed model for RNA guided CENP-A deposition is interesting but the identified 1.3 kb RNA molecule is very questionable.
+490. In Figure 4B, the size of the RNA identified in the HJURP complex (1.3 Kb) is different from the one identified in the CENP-A complex (1.1 Kb).
+491. 3) To be convincing, the authors need to identify the genomic region from where this centromeric RNA originates.
+492. They should clone the full length RNA and validate more carefully its implication in CENP-A deposition.
+493. The two shRNAs presented in Figure 5 are useless since they were designed against the ?-satellite RNA and not against the 1.3 Kb RNA identified in this study.
+494. What is the relationship between ?-satellite RNA and the 1.3 Kb RNA?
+495. Why the authors are not able to detect the association of CENP-A with ?-satellite RNA as previously described by others (Ferri et al.
+496. 2009 Aug;37(15):5071-80 ; Wong et al., Genome Res.
+497. 4) Figure 4figure supplement 2 predicts the presence of several RNA binding motifs in HJURP and CENP-A but fail to provide a single experimental evidence for such interaction.
+498. The authors should reconstitute this interaction in vitro and map the interaction motifs either in CENP-A or HJURP.
+499. They should next mutate these motifs and validate their functional relevance in vivo.
+500. 5) Is it possible that the overexpression of the 1.3 kb RNA affects the centromere function and CENP-A deposition?
+501. 10.7554/eLife.03254.037 Author response We thank the senior editor and all 3 reviewers for their positive comments and excellent experimental suggestions, both of which helped us strengthen the conclusions of our manuscript, namely that cell-cycle regulated non-coding 1.3kb centromeric RNAs participate in targeting HJURP and CENP-A to the human centromere, and that one such CENP-A-associated lncRNA (cenRNA#1) is important for cell integrity.
+502. Reviewer #1 [] Although the importance of the central findings justify publication in eLife, there were some issues that need to be addressed.
+503. 1) The authors report that a search for a 665 bp portion of the 1.3 kb sequence failed to find it in the human or any other genome.
+504. Oddly, this portion lacks alpha satellite, even though it was picked up on a Northern blot using alpha satellite as probe.
+505. Some details are needed concerning exactly what the probe was.
+506. It would seem surprising if the 665-bp sequence is also absent from human short-read archives, as there is no reason to expect there to be a bias against a centromere-linked sequence in unassembled short reads produced from whole genomic DNA.
+507. If the sequence is not also found there, then some rational explanation for the phantom nature of this sequence would be welcome.
+508. For example, perhaps it derives from an as-yet unidentified endogenous RNA virus particle.
+509. In any case, the Northern should be reprobed with this 665-bp sequence to determine whether the sequence identified is actually present in the RNA.
+510. We note that DNA FISH experiments (Figure 5B) demonstrate the centromeric origin of cenRNA#1, which we originally cloned from CENP-A IPs.
+511. The logical assumption we made is that this transcript is one of the 1.3 kb RNA species observed by Northern blot using centromeric ?-satellite probe (Figure 4B).
+512. However as the reviewer notes, the identified CenRNA#1 is curious because no significant alignment to the current human genome build can be detected (nor to any other DNA sequences extant in the literature).
+513. Similarity to ?-satellite and chromosome X-HOR is just under the 60% cutoff used in Hasson et al.
+514. However, a weak similarity to canonical CENP-B box has been observed within this sequence for four periodically spaced 28-bp repeats (data not shown).
+515. Thus, the lack of robust identification of this sequence relative to known centromeric sequences remains a major puzzle.
+516. There are several possibilities that might contribute to this issue: i) Low frequency centromeric repeats from which cenRNA#1 arises were either not enriched efficiently in the Hasson et al study (peak calling relies on tag densities above a certain cutoff, and different CENP-A antibodies have variable specificities ( Gill, Walkiewicz et al, in revision )); ii) As the reviewer suggests, this RNA arises from currently unidentified low frequency centromeric sequences.
+517. iii) The RNA is spliced, but we think this unlikely.
+518. iv) The RNA is unstable, making full cloning technically challenging .
+519. We probed Northern blots with the cenRNA#1 sequence, and despite our best efforts were unable to obtain a robust signal.
+520. This supports the possibility that full length cenRNA#1 is either at low abundance or is unstable.
+521. Instability in the full-length construct could also explain why alpha-satellite consensus sequence (through which the cenRNA was cloned) are lacking in the 665bp.
+522. Thus, we specifically state in the main manuscript that we were unable to detect this RNA using Northern blots.
+523. Importantly, reviewer comments prompted us to directly assay the functional biological relevance of cenRNA#1 by performing a targeted knockdown using shRNA CEN#1 construct (Figure 5figure supplement 1).
+524. Reassuringly, after shRNA CEN#1 treatment, cells display far lower density (reduced by 70%), and abnormal morphology, with very few mitotics relative to control shRNA (Figure 5figure supplement 2).
+525. This phenotype is reminiscent to cells depleted of all centromeric ?-satellite transcripts (Figure 6).
+526. Combined with the DNA FISH experiments (Figure 5), this new piece of data lends support to the interpretation that cenRNA#1 is indeed involved in centromeric integrity.
+527. Further genetic and biochemical characterization of cenRNA#1, and other cenRNAs is currently a major effort in the lab.
+528. 2)Figure 1B: All 3 IPs show enrichment relative to Input and Unbound.
+529. A negative control is needed for this experiment to verify that some of the enrichment isn't a technical artifact, such as background chromatin preferentially sticking to beads or some other systematic bias.
+530. We agree and apologize for leaving it out in the original version.
+531. A mock IP control showing the specificity of the three immuno-precipitations in Figure 1B, is presented in Figure 1figure supplement 2C.
+532. Reviewer #2 This manuscript presents an interesting idea, namely that a long noncoding RNA associates with HJURP and CENP-A and facilitates CENPa nucleosome assembly in early G1.
+533. I think the idea is consistent with the data, but I think there are many aspects of the experiments that could be significantly improved to be more convincing.
+534. In general, the experiments need more controls and quantification to be interpretable.
+535. We thank the reviewer for finding the data support our interpretation that ncRNAs are involved in CENP-A/HJURP targeting.
+536. 1) Its not clear if the shRNAs actually target the novel RNA sequence that the authors identified, they target a-sat which colocalizes with the novel RNA sequence.
+537. Why not design a shRNA to knock down the identified RNA sequence, show it is depleted by northern, and then perform the functional assays?
+538. The significance of the sequence identified is otherwise unclear.
+539. An shRNA designed specifically against cenRNA#1 (Figure 5figure supplement 1) can be seen to strongly affects cell viability and morphology (Figure 5figure supplement 2), 70% lower cell density and abnormal cell morphology, as well as very few mitotics.
+540. These phenotypes are similar to those we obtained with the total centromeric ?-satellite RNA knockdown.
+541. Further biochemical and genetic characterization of cenRNA#1 (as well as other cenRNAs) is currently underway, but outside the scope of this manuscript.
+542. 2) No negative controls for the western blots inFigure 1b.
+543. Also, there are multiple bands detected for CENP-C and TBP, which bands are the relevant bands?
+544. To test the specificity of the immuno-precipitations in Figure 1B, we present a mock IP control in which the different proteins involved in this study were examined (CENP-A, TBP, CENP-C and RNAPII).
+545. As can be seen, these proteins are observed in input and unbound, but not in the mock IP.
+546. To detect TBP protein on Western Blot, we used the Abcam TBP antibody (ab63766), which, according the manufacturer reveals two bands- the lower band (?45kDa) is TBP, whereas the upper band (?50kDa) has an unknown identity.
+547. A perfect antibody to reveal endogenous CENP-C protein on Western Blot does not currently exist, a problem known to plague the field.
+548. However, a band ?140kDa has been observed with several CENP-C antibodies including the Santa Cruz antibody (sc11285) presented in Figure 1B.
+549. Thus, the expected band for CENP-C is the lower band on each blot presented.
+550. 3) No positive control forFigure 4figure supplement 1B(-RNAse).
+551. In the initial version of the manuscript, Figure 4figure supplement 1B only presented the RNA sample treated with RNAse.
+552. This experiment was performed with the same RNA sample used in Figure 4, but treated with RNAse before loading on a separate gel.
+553. This choice of running two different gels was to avoid the possibility that RNAse may diffuse and degrade RNAs loaded in neighboring wells.
+554. We performed new Northern Blot and loaded both samples on the same gel.
+555. The result is presented on Figure 4figure supplement 1B.
+556. 4) Background is too high in mock IPFigure 4figure supplement 4to know if there is any significant pull down in the mock IPs.
+557. There is a lot of smearing in part B that does not seem to be as prevalent asFigure 4S1C.
+558. The HJURP Western blot for the soluble fraction mock control in Figure 4figure supplement 4A was changed, for a new one with a lower background.
+559. However, we constantly observe this higher background in the IP lane after incubation with HJURP antibody.
+560. We hope that this new blot will convince Reviewer 2.
+561. There is also this smearing signal in the Northern blot for the mock control.
+562. We were unsuccessful to have a better blot to present in the new version of the manuscript, as the quantity of DNA extracted after IP is low and we performed the experiment with 1?g of RNA.
+563. The mock control for Figure 4B is presented in Figure 4figure supplement 4B.
+564. This control shows the absence of 1.3kb RNA molecule in IP lane when CENP-A or HJURP are not immuno-precipitated.
+565. 6) A lot is riding on the chromatin fiber experiments.
+566. In the figure legends, there are indications of repeats and number of fibers, but there is no quantification of the results forFigures 1a, 3c, 4c, and 6.
+567. Colocalization is very difficult/impossible to see in the figures as presented.
+568. Optical chromatin fiber mapping experiments constitute a powerful technique to examine the localization of proteins at the chromatin level.
+569. However, quantification of the immuno-fluorescent signal on chromatin fibers is unlikely to be informative as the signal intensity often varies from one experiment to another.
+570. In our view, the information gained from such experiments is qualitative, providing a binary observation of the presence/absence or the distribution of the studied protein(s), not absolute amount (e.g., Sullivan &amp; Karpen 2004; Sullivan et al.
+571. This is why we quantified CENP-A and CENP-B signals on whole cells in Figure 3, and not on chromatin fibers.
+572. We suggest a more meaningful measure is the number of analyzed centromeric chromatin fibers that display a particular phenotype, thus yielding a quantifiable index of the robustness of the given observation.
+573. These data are added on each figure legend presenting chromatin fibers (Figures 1A, 3C, 5A, 5B, 7, Figure 1figure supplement 2A).
+574. Reviewer #3 [] Overall, I think this work provides some interesting observation but they are too preliminary and contradictory to deserve publication in the present form.
+575. The authors need to seriously revise the paper, strengthen the biochemistry experiments and to validate their model in vivo and in vitro.
+576. The manuscript in its present form exhibits several caveats.
+577. The most important issues are listed below: 1)Figure 1B, the Western Blot.
+578. The signal with the anti-CENP-C antibody is very weak (just slightly above the background).
+579. The authors should present a more convincing blot.
+580. Several CENP-C antibodies were tested, but none of them gave us a better result than the one presented in Figure 1B.
+581. Although the CENP-C signal is admittedly, weak, this result is reproducible, and therefore we are convinced by our interpretation.
+582. 2) Mounting evidence supports the hypothesis that an RNA component is involved in centromere function; although how RNAs participate in centromere formation in mammals has remained unknown.
+583. This study identifies a novel RNA component but fail to provide convincing evidence for its implication in CENP-A deposition.
+584. The proposed model for RNA guided CENP-A deposition is interesting but the identified 1.3 kb RNA molecule is very questionable.
+585. InFigure 4B, the size of the RNA identified in the HJURP complex (1.3 Kb) is different from the one identified in the CENP-A complex (1.1 Kb).
+586. In Figure 4B, the observed difference in size results from a smiling migration, that is evident upon looking at the standard ladder at the far right (three ladders were used in this experiment, and we cropped out the one to the right in the initial version of the manuscript).
+587. Thus, there is no discrepancy in the size of the RNA identified in the HJURP complex and in the CENP-A complex.
+588. 3) To be convincing, the authors need to identify the genomic region from where this centromeric RNA originates.
+589. They should clone the full length RNA and validate more carefully its implication in CENP-A deposition.
+590. The two shRNAs presented inFigure 5are useless since they were designed against the ?-satellite RNA and not against the 1.3 Kb RNA identified in this study.
+591. What is the relationship between ?-satellite RNA and the 1.3 Kb RNA?
+592. Why the authors are not able to detect the association of CENP-A with ?-satellite RNA as previously described by others (Ferri et al.
+593. 2009 Aug;37(15):5071-80 ; Wong et al., Genome Res.
+594. Using RNA-immuno-precipitation followed by Northern blot, we revealed an interaction between CENP-A and 1.3kb RNAs which are detected by centromeric ?-satellite primers.
+595. These data suggest that in human cells this histone variant binds ?-satellite RNAs whose size is 1.3 kb, as previously described by Ferri et al.
+596. (Genome Research, 2007) did not revealed an association of CENP-A and ?-satellite RNA, but instead used CENPC, INCENP and ?-satellite transcript.
+597. We did not test this possibility in our model, as we focused on the role of centromeric transcript in CENP-A and HJURP localization at centromeres.
+598. Figures 5 and 7 show the importance of these centromeric ?-satellite transcripts in the targeting of CENP-A and HJURP, as their down-regulation affects the centromeric localization of these two proteins.
+599. These data are key results, because they show, for the first time, the importance of centromeric RNAs in CENP-A and HJURP targeting.
+600. In order to better characterize these transcripts, we sequenced RNAs co-purified with CENP-A, and identified one sequence (cenRNA#1).
+601. We agree with Reviewer 2 and 3 that showing it is involved in cell integrity, is important.
+602. We provide this experiment in Figure 5figure supplement 2, designing an shRNA against cenRNA#1, and observing dramatic loss of cell density (by 70%), and abnormal cell morphology.
+603. We also see the number of mitotic cells is reduced in cells transfected with shRNA cenRNA#1 (data not shown).
+604. Ongoing studies are focused on a complete biochemical and genetic characterization of this and other ncRNAs associated with CENP-A, but this is outside the scope of this initial first description of RNA involvement in CENP-A/HJURP deposition.
+605. 4)Figure 4figure supplement 2predicts the presence of several RNA binding motifs in HJURP and CENP-A but fail to provide a single experimental evidence for such interaction.
+606. The authors should reconstitute this interaction in vitro and map the interaction motifs either in CENP-A or HJURP.
+607. They should next mutate these motifs and validate their functional relevance in vivo.
+608. We agree with Reviewer 3 about the importance of in vitro characterization of RNACENP-A and RNA-HJURP interaction.
+609. Indeed, we are very excited about these next series of experiments.
+610. However, we believe this set of experiments constitutes an obvious follow-up project, and is outside the scope of this manuscript.
+611. 5) Is it possible that the overexpression of the 1.3 kb RNA affects the centromere function and CENP-A deposition?
+612. Several lines of evidence in the literature suggest that the expression level of centromeric RNAs in essential for the integrity of the centromere (for review, Hall et al.
+613. (PNAS, 2006) showed the forced accumulation of the mouse centromeric repeat transcripts (120 nucleotide long) leads to chromosome missegregation.
+614. In addition, it has been shown using human artificial chromosome, the alteration of the post-translational modifications associated with centromeres, may increase or decrease the level of transcription at this chromatin domain.
+615. In both situations, the structure and function of centromere are affected ( e.g.
+616. , chromosome missegregation, loss of centromeric proteins) (Bergmann et al., EMBO J.
+617. However, the over-expression of centromeric RNAs observed after stress suggests this alteration may also be a response to environmental conditions (Jolly et al., JCB 2004, Bouzinba-Segard et al., PNAS, 2006).
+618. Indeed, the over-expression of cenRNAs is currently being analyzed in the lab, but is outside the scope of this manuscript.

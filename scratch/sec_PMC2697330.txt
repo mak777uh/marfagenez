@@ -1,0 +1,447 @@
+1. Cell 445 elsevierwt 9802571 Molecular Cell 1097-2765 1097-4164 pmc-is-collection-domain yes pmc-collection-title Elsevier Sponsored Documents PMC2697330 PMC2697330.1 2697330 2697330 19217404 10.1016/j.molcel.2009.01.019 S1097-2765(09)00063-X 1 Article Fission Yeast Scm3: A CENP-A Receptor Required for Integrity of Subkinetochore Chromatin Pidoux Alison L.
+2. alison.pidoux@ed.ac.uk 1 4 ∗ Choi Eun Shik 1 4 Abbott Johanna K.R.
+3. 1 4 5 Liu Xingkun 2 Kagansky Alexander 1 Castillo Araceli G.
+4. 1 Richardson William 3 Rappsilber Juri 1 He Xiangwei 2 Allshire Robin C.
+5. robin.allshire@ed.ac.uk 1 ∗∗ 1 Wellcome Trust Centre for Cell Biology and Institute of Cell Biology, School of Biological Sciences, The University of Edinburgh, 6.34 Swann Building, Edinburgh EH9 3JR, Scotland, UK 2 Department of Molecular and Human Genetics, Baylor College of Medicine, Houston, TX 77030, USA 3 MRC Human Genetics Unit, Crewe Road, Edinburgh EH4 2XU, Scotland, UK ∗ Corresponding author alison.pidoux@ed.ac.uk ∗∗ Corresponding author robin.allshire@ed.ac.uk 4 These authors contributed equally to this work 5 Present address: Lincoln University, Canterbury 7647, New Zealand 6 Present address: Departamento de Genética, Universidad de Malaga, 29010 Malaga, Spain 13 2 2009 33 3-3 138 299 311 14 10 2008 23 12 2008 27 1 2009 13 02 2009 23 06 2009 20 09 2026 © 2009 ELL &amp; Excerpta Medica.
+6. https://creativecommons.org/licenses/by/3.0/ Open Access under CC BY 3.0 license Fission Yeast Scm3 Mediates Stable Assembly of Cnp1 (CENP-A) into Centromeric Chromatin 33 3 13 2 2009 287 298 Molecular cell 10.1016/j.molcel.2009.01.017 PMC2677390 19217403 Summary The mechanisms ensuring specific incorporation of CENP-A at centromeres are poorly understood.
+7. Mis16 and Mis18 are required for CENP-A localization at centromeres and form a complex that is conserved from fission yeast to human.
+8. Fission yeast sim1 mutants that alleviate kinetochore domain silencing are defective in Scm3 Sp , the ortholog of budding yeast Scm3 Sc .
+9. Scm3 Sp depends on Mis16/18 for its centromere localization and like them is recruited to centromeres in late anaphase.
+10. Importantly, Scm3 Sp coaffinity purifies with CENP-A Cnp1 and associates with CENP-A Cnp1 in vitro, yet localizes independently of intact CENP-A Cnp1 chromatin and is differentially released from chromatin.
+11. While Scm3 Sc has been proposed to form a unique hexameric nucleosome with CENP-A Cse4 and histone H4 at budding yeast point centromeres, we favor a model in which Scm3 Sp acts as a CENP-A Cnp1 receptor/assembly factor, cooperating with Mis16 and Mis18 to receive CENP-A Cnp1 from the Sim3 escort and mediate assembly of CENP-A Cnp1 into subkinetochore chromatin.
+12. DNA PROTEINS pmc-status-qastatus 0 pmc-status-live yes pmc-status-embargo no pmc-status-released yes pmc-prop-open-access yes pmc-prop-olf no pmc-prop-manuscript no pmc-prop-legally-suppressed no pmc-prop-has-pdf no pmc-prop-has-supplement yes pmc-prop-pdf-only no pmc-prop-suppress-copyright no pmc-prop-is-real-version no pmc-prop-is-scanned-article no pmc-prop-preprint no pmc-prop-in-epmc yes pmc-license-ref CC BY Published: February 12, 2009 Introduction Kinetochores in most eukaryotes are located in a specific chromosomal region, the centromere, and coordinate accurate chromosome segregation.
+13. The incorporation of the histone H3 variant CENP-A (also known as CenH3, Drosophila CID, C.
+14. pombe Cnp1) in place of normal H3 is critical for the kinetochore assembly at centromeres.
+15. This unusual subkinetochore chromatin is assembled only at active centromeres (reviewed in Cleveland et al., 2003 ).
+16. Although CENP-A and kinetochores tend to be associated with specific sequences residing at centromeres, it is generally accepted that CENP-A chromatin assembly is epigenetically regulated ( Karpen and Allshire, 1997; Sullivan et al., 2001; Sullivan, 2001 ).
+17. Most compelling is the finding that kinetochore proteins can assemble on noncentromeric DNA and form neocentromeres at novel sites spontaneously or when CENP-A levels are artificially elevated.
+18. Once established at these new sites, mechanisms must exist to recognize this CENP-A and allow it to be renewed and propagated during cell division.
+19. In addition, nascent CENP-A must normally be directed to sites of existing CENP-A chromatin for assembly into chromatin and be prevented from assembling into non-centromeric loci.
+20. Pulse-chase experiments in human cells indicate that CENP-A is incorporated at centromeres in telophase-G1 so that new CENP-A is deposited following centromere segregation ( Jansen et al., 2007 ).
+21. Consistent with this, during the rapid divisions in Drosophila embryos, new CENP-A accumulates at centromeres in anaphase ( Schuh et al., 2007 ).
+22. It seems likely that canonical histone H3 is first deposited during S phase and subsequently replaced or that nucleosomal gaps are created and then filled ( Furuyama et al., 2006; Shelby et al., 2000; Sullivan and Karpen, 2001 ).
+23. However, little is known about the components that direct assembly of new CENP-A at centromeres in telophase-G1.
+24. In fission yeast, CENP-A is incorporated at centromeres during S phase and G2 ( Dunleavy et al., 2007; Takahashi et al., 2005; Takayama et al., 2008 ); however, proteins required for CENP-A incorporation associate with centromeres in late anaphase but are released in early mitosis ( Fujita et al., 2007 ).
+25. Thus, anaphase/telophase appears to be a key point in the cell cycle for regulating and permitting CENP-A deposition.
+26. The histone-binding protein RbAp46/48 is known to participate in a number of histone transactions and has been reported to copurify with Drosophila CENP-A and promote CENP-A chromatin assembly in vitro.
+27. In fission yeast cells the RpAp48 protein (Mis16) is concentrated at centromeres but dissociates briefly in early mitosis and reappears in anaphase ( Furuyama et al., 2006; Hayashi et al., 2004 ).
+28. The RbAp46/48 histone-binding proteins associate with the Mis18 complex, which is also involved in CENP-A deposition.
+29. The human complex consists of Mis18α, Mis18β, and Mis18BP1 (also known as KNL2 [ Maddox et al., 2007 ]); all three proteins accumulate at human centromeres in a codependent manner between telophase and G1 and are required for the deposition of newly synthesized CENP-A.
+30. Fission yeast Mis16 and Mis18 physically interact and depend on each other for their localization at centromeres ( Hayashi et al., 2004 ).
+31. Like Mis16, Mis18 transiently leaves centromeres from early mitosis until anaphase, when it again localizes to centromeres.
+32. It has been proposed that Mis18 and associated proteins may prime the centromere (following the successful completion of metaphase/anaphase) and thus permit the incorporation of CENP-A in subsequent cell-cycle stages ( Fujita et al., 2007; Jansen et al., 2007; Maddox et al., 2007 ).
+33. However, although RbAp46/48 associate with Drosophila CENP-A, no association of CENP-A with Mis16/RbAp46/48 or Mis18 has been reported in other systems.
+34. Thus, the connection between the Mis18 complex and CENP-A incorporation remains unexplained.
+35. Critical residues in the histone fold domain of CENP-A differ from canonical H3 and define the CATD domain required to target CENP-A to centromeres ( Black et al., 2007; Sullivan et al., 1994 ).
+36. Comparative affinity purification of CENP-A versus H3.3 mononucleosomes has allowed the identification of proteins that specifically associate with CENP-A nucleosomes including both subunits of FACT, a histone chaperone involved in nucleosome disassembly and reassembly ( Foltz et al., 2006; Obuse et al., 2004b ).
+37. In addition, the CENP-A-nucleosome-associated complex and more distal components have been identified ( Foltz et al., 2006; Obuse et al., 2004a; Okada et al., 2006 ).
+38. However, the role of these proteins in CENP-A deposition has not been explored in detail.
+39. Thus, although many CENP-A-interacting proteins are known, our knowledge of the specific chaperones required to mediate the CENP-A chromatin assembly is surprisingly sparse.
+40. We previously identified Sim3 in fission yeast, a homolog of the histone-binding protein NASP/N1-N2, which associates with CENP-A and is required for its efficient deposition at centromeres ( Dunleavy et al., 2007 ).
+41. However, Sim3 is distributed throughout the nucleoplasm, suggesting that its role is to escort CENP-A to centromeres and hand it over to centromere-associated incorporation factors.
+42. The Mis18 complex is clearly a good candidate for this function, but a specific centromere-associated receptor for CENP-A has not been identified in organisms with regional, epigenetically regulated centromeres.
+43. cerevisiae centromeres are streamlined so that 125 bp of DNA is wrapped around a single CENP-A Cse4 nucleosome and is sufficient to specify centromere function.
+44. In contrast, in fission yeast CENP-A Cnp1 associates with a central domain of ∼12 kb flanked by heterochromatin on both sides ( Pidoux and Allshire, 2004 ).
+45. cerevisiae the Scm3 Sc protein is required for centromere association of CENP-A Cse4 ( Camahort et al., 2007; Mizuguchi et al., 2007; Stoler et al., 2007 ) and has been proposed to form part of an unusual centromeric nucleosome with Scm3, perhaps forming a stable hexameric complex with a Cse4-H4 tetramer ( Mizuguchi et al., 2007 ).
+46. It is not known if such Scm3 nucleosomes, devoid of H2A-H2B, are a general feature of centromeric chromatin in other organisms.
+47. cerevisiae Scm3 associates with Ndc10, a component of the CBF3 DNA-binding complex that binds the 15 bp CDEIII centromere element and is absolutely required to specify centromere function.
+48. Thus, it is possible that the function of Scm3, its connections with CENP-A Cse4 , and the nature of the CENP-A nucleosomes differs between organisms.
+49. Here we identify and characterize the Scm3 protein of fission yeast.
+50. pombe Scm3 (Scm3 Sp ) is a centromere-associated protein that binds CENP-A Cnp1 and is required to maintain the integrity of CENP-A Cnp1 chromatin.
+51. Scm3 Sp is released from chromatin independently of CENP-A Cnp1 .
+52. Furthermore Scm3 Sp , like Mis16 and Mis18, dissociates from centromeres between early mitosis and anaphase.
+53. Reciprocal to this, Scm3 Sp remains associated with centromeres in CENP-A Cnp1 mutants, where CENP-A Cnp1 is lost from centromeres and replaced with H3.
+54. Thus, Scm3 Sp is unlikely to be an integral component of CENP-A Cnp1 nucleosomes, since its association with chromatin is uncoupled from CENP-A Cnp1 .
+55. We propose that Scm3 Sp acts to receive CENP-A Cnp1 at centromeres and, in cooperation with Mis16 and Mis18, mediates its incorporation into nucleosomes in place of H3.
+56. Results sim1 Mutants Are Defective in Kinetochore Integrity Due to Lesions in the Gene Encoding the S.
+57. pombe Scm3 Ortholog Fission yeast has three centromeres of 40, 65, and 110 kb, each composed of two distinct chromatin domains (reviewed in Pidoux and Allshire, 2004 ).
+58. The outer repeats are coated in heterochromatin, whereas nucleosomes composed of the centromere-specific histone H3 variant CENP-A (CENP-A Cnp1 : Cnp1 in S.
+59. pombe ) occupy the central domain chromatin and comprise subkinetochore chromatin ( Partridge et al., 2000; Takahashi et al., 2000 ).
+60. Transcriptional silencing is imposed on marker genes inserted within either domain ( Allshire et al., 1994, 1995 ).
+61. Wild-type strains harboring the arg3 + gene in the central core ( cnt1:arg3 + ) of centromere 1 grow slowly on plates without arginine ( Figure 1 A), indicating that the arg3 + gene is silenced.
+62. Mutants that alleviate silencing of marker genes inserted into the central core region have facilitated identification of kinetochore proteins and factors required for assembly of subkinetochore chromatin ( Dunleavy et al., 2007; Pidoux et al., 2003 ).
+63. The three sim1 alleles isolated in this screen specifically alleviate ( Pidoux et al., 2003 ; data not shown) silencing within the central domain subkinetochore chromatin.
+64. sim1 mutants are temperature sensitive for growth ( Figure 1 A).
+65. As in other mutants affecting kinetochore integrity, the smeared micrococcal nuclease digestion pattern of the central domain is disrupted in sim1 mutants (see Figure S1 available online).
+66. Cytological analyses of sim1 mutants indicate that they have dramatic chromosome segregation defects such as chromosome nondisjunction, aberrant anaphase with lagging chromosomes, and overcondensed chromatin ( Figures 1 B and S2 ).
+67. The sim1 + gene was identified by complementation of the sim1 mutant phenotypes with a plasmid-borne genomic library.
+68. Complementing plasmids contained the ORF SPAPB1A10.02 and sequencing from genomic DNA of the PCR-amplified ORF identified S281L, L73F, and L56F missense mutations in sim1-15 , sim1-106 , and sim1-139 , respectively.
+69. Database searches and alignments revealed that the Sim1 protein shares similarity with S.
+70. cerevisiae Scm3 and related fungal proteins as reported ( Aravind et al., 2007 ).
+71. The L73F and L56F mutations lie in conserved residues within the region of Scm3 Sc that binds CENP-A Cse4 ( Figure 1 C).
+72. Deletion of the gene encoding this Scm3-like protein (henceforth referred to as the scm3 + gene; scm3-15 , scm3-106 , and scm3-139 alleles; and Scm3 Sp protein) in diploids followed by tetrad dissection indicate that it is essential for viability ( Figure S3 ).
+73. Scm3 Is Required for Incorporation of CENP-A Cnp1 into Central Core Chromatin The phenotypes of scm3 mutants are suggestive of defective CENP-A Cnp1 chromatin integrity as previously seen in cnp1 , sim3 , and sim4 mutants ( Castillo et al., 2007; Dunleavy et al., 2007; Pidoux et al., 2003 ).
+74. We therefore examined whether CENP-A Cnp1 incorporation at centromeres is affected in scm3 mutants.
+75. Following growth at 36°C, wild-type, scm3-15 , scm3-106 , and scm3-139 cells were stained with anti-CENP-A Cnp1 and anti-Sad1 (a spindle pole body [SPB] protein [ Hagan and Yanagida, 1995 ]).
+76. In G2, centromeres gather at the SPB on the nuclear periphery ( Funabiki et al., 1993 ), forming a characteristic single spot of CENP-A Cnp1 .
+77. In wild-type cells, CENP-A Cnp1 is detected as a single dot but is undetectable when Scm3 Sp function is compromised in scm3 mutants ( Figure 1 D).
+78. Consistent with this, chromatin immunoprecipitation (ChIP) shows that the level of CENP-A Cnp1 in subkinetochore chromatin ( cnt1 ) is dramatically reduced in scm3-15 , scm3-106 , and scm3-139 cells relative to wild-type cells at 36°C ( Figure 1 E).
+79. In wild-type cells the central domain is underrepresented in anti-histone H3 ChIP, and the level of H3 is increased in cells with reduced CENP-A Cnp1 at centromeres ( Castillo et al., 2007 ).
+80. In keeping with this, a reciprocal increase in the levels of H3 associated with the central core region is observed in scm3-106 ( Figure 1 F).
+81. Scm3 Sp Associates with Centromeres in a Cell-Cycle-Dependent Manner The deposition of CENP-A could be influenced by many factors, including changes in the relative levels of histones, histone posttranslation modifications, nuclear import, defects in histone chaperones, or chromatin assembly factors.
+82. However, a protein that is required for CENP-A deposition, resides specifically at centromeres, and physically interacts with CENP-A is likely to play a direct and specific role in the assembly of CENP-A nucleosomes.
+83. To examine the localization of Scm3 Sp , the endogenous gene was fused with GFP.
+84. Our initial analyses indicated that Scm3 Sp -GFP colocalizes with CENP-A Cnp1 during interphase, but in contrast to CENP-A Cnp1 it appears to dissociate from centromeres at the onset of mitosis and to reassociate in telophase ( Figure S4 ).
+85. Single kinetochore signals are clearly seen for CENP-A Cnp1 during mitosis, whereas no signal is observed for Scm3 Sp .
+86. Similar localization patterns were seen upon costaining with anti-Scm3 Sp antibodies ( Figure S4 ).
+87. To pinpoint more precisely the timing of Scm3 Sp departure/arrival at centromeres, wild-type cells expressing Scm3 Sp -GFP were stained with anti-Cdc11 antibodies to decorate SPBs ( Krapp et al., 2001 ) and anti-GFP to detect Scm3 Sp .
+88. Pole-to-pole separation allows the stages of mitosis to be determined; Scm3-GFP is at centromeres in G2 but dissociates just after spindle formation (SPB separation) and reassociates following sister-chromatid segregation to the poles, in mid-late anaphase B ( Figure 2 A).
+89. This temporal pattern of localization is reminiscent of that described previously for Mis16 and Mis18 ( Fujita et al., 2007; Hayashi et al., 2004 ).
+90. Examination of cells expressing Scm3 Sp -GFP and Mis16-myc revealed that they colocalize at centromeres and that their relative timing of reassociation in mitosis is similar ( Figure 2 B).
+91. This and previous analyses ( Fujita et al., 2007 ) suggest that dissociation of Scm3 Sp , Mis16, and Mis18 from centromeres is coincident with spindle formation in early mitosis and that they reassemble at centromeres in mid-anaphase B after chromosome disjunction.
+92. Thus, Scm3 Sp , Mis16, and Mis18 may function together.
+93. This dynamic behavior contrasts with that of CENP-A Cnp1 , which remains at centromeres throughout mitosis ( Figure S4 ) ( Takahashi et al., 2000; Takayama et al., 2008 ).
+94. The association of Scm3 Sp -GFP with centromeres was also analyzed by ChIP with anti-GFP antibodies.
+95. Like CENP-A Cnp1 , Scm3 Sp -GFP is enriched in the central domain ( cnt1 ; Figure 2 C) but not in the centromeric outer repeats.
+96. Using primer pairs spaced across the entire ∼12 kb central domain of cen1 , it is clear that Scm3 Sp -GFP is not restricted to discrete pockets within the central domain, but like CENP-A Cnp1 is distributed across the entire domain ( Figure S5 ).
+97. The scm3-106 and scm3-139 alleles were also fused to GFP.
+98. Examination of fixed cells indicated that Scm3 Sp -106-GFP and Scm3 Sp -139-GFP mutant proteins remain localized at centromeres ( Figure 3 A), though in some cells a reduction in signal intensity was observed.
+99. Mutant Scm3 is recruited to centromeres, even though CENP-A Cnp1 localization is clearly lost ( Figure 3 B).
+100. ChIP confirms that Scm3 Sp -106-GFP and Scm3 Sp -139-GFP mainly remains at centromeres even when CENP-A Cnp1 levels are reduced ( Figure 3 C).
+101. Thus, mutant Scm3 protein appears to be defective in mediating the deposition of CENP-A Cnp1 , despite the fact that it localizes at centromeres.
+102. Importantly, this observation, and the fact that Scm3 Sp -GFP dissociates from centromeres in mitosis while CENP-A Cnp1 remains, uncouple Scm3 Sp and CENP-A cnp1 localization from each other and indicate that Scm3 Sp may not be an integral component of a CENP-A-H4-Scm3 Sp variant nucleosome in fission yeast.
+103. CENP-A Cnp1 Extraction from Chromatin Is Distinct from Scm3 Sp Analyses in budding yeast have suggested that Scm3 Sc forms part of an unusual single nucleosome that contains CENP-A Cse4 , H4, and Scm3 Sc , but no H2A-H2B.
+104. It has been proposed that this may represent a key feature of subkinetochore nucleosomes ( Mizuguchi et al., 2007 ).
+105. As described above, Scm3 Sp association with and release from centromeres is not directly linked to the formation of CENP-A Cnp1 nucleosomes.
+106. We performed ChIP on cells expressing H2B-FLAG ( Zofall and Grewal, 2007 ) and confirmed that it is detectable in the central core as shown previously ( Maruyama et al., 2006 ).
+107. However, by using primers across centromere 1 we observe that H2B-FLAG enrichment follows a similar pattern to H3 ( Figure S7 ), which has been shown to be underrepresented in the central domain compared to euchromatin ( Castillo et al., 2007 ).
+108. This observation suggests that CENP-A Cnp1 nucleosomes may lack H2A/B, although there may be other explanations (see Discussion ).
+109. To investigate further whether unusual nucleosomes such as those proposed for S.
+110. cerevisiae might exist at fission yeast centromeres, we performed a MNase digestion time course on nuclei and, following centrifugation, assessed the relative proportions of Scm3 Sp -TAP and CENP-A Cnp1 -TAP released from the insoluble chromatin pellet into the soluble fraction.
+111. Most CENP-A Cnp1 -TAP and bulk histones are released into the pellet after 2–10 min of MNase treatment, whereas Scm3 Sp -TAP remains tightly associated with the pellet even after 20 min digestion ( Figures 4 and S8 ).
+112. This demonstrates that Scm3 Sp and CENP-A Cnp1 do not extract from chromatin under the same conditions; Scm3 Sp -TAP remains insoluble, whereas CENP-A Cnp1 is released into the supernatant along with oligomeric nucleosome particles and other histones.
+113. Taken together, our analyses suggest that Scm3 Sp might act to assemble CENP-A Cnp1 into subkinetochore chromatin at these regional centromeres, but it is unlikely to be an integral component of CENP-A Cnp1 nucleosomes themselves in fission yeast.
+114. Scm3 Localization Requires Sim4, Mis6, Mis16, and Mis18, but Not CENP-A Cnp1 As Scm3 Sp , Mis16, and Mis18 display highly similar temporal localization during the cell cycle, we investigated dependency relationships between these proteins.
+115. We examined whether Scm3 Sp localization is affected by temperature-sensitive conditional mutations in Mis16 and Mis18 and other kinetochore proteins including CENP-A Cnp1 , Sim4, and Mis6 ( Figure 5 A).
+116. Reciprocally, we determined if the localization of Mis6-HA, Sim4-GFP, Mis16-GFP, or Mis18-GFP is disrupted in the scm3-139 mutant ( Figure 6 ).
+117. Scm3 Sp -GFP is lost from centromeres in mis16-53 and mis18-262 mutants and also in sim4-193 and mis6-302 at 36°C.
+118. However, in cells with defective CENP-A Cnp1 ( cnp1-1 ), which have dramatically reduced levels of CENP-A Cnp1 at centromeres, Scm3 Sp -GFP remains at centromeres.
+119. Cells with defective Mis12, or that lack CENP-C Cnp3 ( cnp3 Δ), or the CENP-A Cnp1 escort Sim3 ( sim3 Δ), also retain Scm3 Sp -GFP at centromeres ( Figure S9 ).
+120. This indicates that the maintenance of Scm3 Sp at centromeres is independent of CENP-A Cnp1 -containing chromatin but that its localization is dependent on other kinetochore proteins (Sim4 and Mis6) known to affect the maintenance of CENP-A Cnp1 at centromeres.
+121. This is underscored by the fact that individual cells with strong Scm3 Sp -GFP staining but undetectable CENP-A Cnp1 are common in cnp1-1 ( Figure S6 and data not shown).
+122. In agreement with these localization data, ChIP analyses shows that Scm3 Sp -GFP levels drop significantly in the central domain in sim4-193 , mis6-302 , mis16-53 , and mis18-262 , but not in cnp1-1 ( Figure 5 B).
+123. Mis6-HA, Sim4-GFP, Mis16-GFP, and Mis18-GFP were found to remain at centromeres in scm3-139 cells at 36°C ( Figure 6 ).
+124. Thus, the localization to centromeres of the three proteins (Mis16, Mis18, and Scm3 Sp ) that display dynamic behavior in mitosis is unaffected by defects in Scm3 Sp .
+125. These analyses suggest that Mis18 and Mis16 are required to recruit Scm3 Sp to centromeres but that loss of Scm3 Sp function does not affect the recruitment of Mis16, Mis18, or Scm3 Sp .
+126. However, these three proteins are required to maintain CENP-A Cnp1 at centromeres ( Figures 1 D and 1E above; Hayashi et al., 2004 ), suggesting that the recruitment of Scm3 Sp by Mis16-Mis18 to the central domain is critical for the incorporation of CENP-A Cnp1 in place of H3.
+127. In addition, we have observed synthetic phenotypes (synthetic lethality or growth retardation) between scm3 (sim1) mutants and cnp1 , sim3 , sim4 , mis6 , mis16 , and mis18 mutants ( Pidoux et al., 2003 ; and data not shown).
+128. Overexpression of CENP-A Cnp1 suppresses scm3 , mis16 , mis18 , sim4 , mis6 , and sim3 mutants ( Pidoux et al., 2003; Hayashi et al., 2004 ), and overexpression of Scm3 Sp suppresses sim3 and sim4 mutants ( Pidoux et al., 2003 ).
+129. These genetic interactions are strongly suggestive of functional interactions between Scm3 Sp and other proteins involved in CENP-A Cnp1 assembly.
+130. Scm3 Sp Physically Associates with CENP-A Cnp1 and Mis18 Mis16 and Mis18 have been reported to coimmunoprecipitate, indicating that they associate in a complex ( Hayashi et al., 2004 ).
+131. However, although Mis16 and Mis18 affect CENP-A Cnp1 recruitment to centromeres, neither has been found in association with CENP-A Cnp1 .
+132. A possible role for Scm3 Sp might be to act as the receptor for CENP-A Cnp1 at the central domain of centromeres after delivery by the Sim3 escort ( Dunleavy et al., 2007 ).
+133. This scenario predicts that Scm3 Sp would interact with CENP-A Cnp1 .
+134. In strains expressing CENP-A Cnp1 -TAP and Scm3 Sp -myc, from their own promoter at the endogenous locus, Scm3 Sp -myc is pulled down with CENP-A Cnp1 -TAP.
+135. Reciprocally, in Scm3 Sp -TAP strains overexpressing GFP-tagged CENP-A Cnp1 , CENP-A Cnp1 -GFP is pulled down with Scm3 Sp -TAP ( Figure 7 A).
+136. Scm3 Sp -myc is also pulled down with sheep anti-Cnp1 serum ( Figure S10 ).
+137. Interestingly, in cells lacking the CENP-A Cnp1 escort Sim3 ( sim3 Δ), the interaction between Scm3-TAP and overexpressed CENP-A Cnp1 -GFP is disrupted, suggesting that Sim3 is required to facilitate interactions between CENP-A Cnp1 and Scm3 Sp ( Figure S10 ).
+138. This may be consistent with the Sim3 handing over CENP-A Cnp1 to Scm3 Sp .
+139. To determine if Scm3 Sp can directly interact with CENP-A Cnp1 , we tested if 35 S-labeled Scm3 Sp can associate in vitro with recombinant GST, GST-H3, and GST-CENP-A Cnp1 .
+140. 35 S-Scm3 Sp is pulled down with GST-CENP-A Cnp1 more efficiently than with GST-H3 ( Figure 7 B).
+141. These analyses suggest that Scm3 Sp may have a preference for binding CENP-A Cnp1 but can bind H3.
+142. Interactions with other histones are not unexpected if Scm3 Sp is involved in events that remove H3 and deposit CENP-A Cnp1 in its place.
+143. To determine if Scm3 Sp can physically interact with itself, we incubated 35 S-Scm3 Sp with GST-Scm3 Sp ; Scm3 Sp self-associates ( Figure 7 C), consistent with the dimerization reported for S.
+144. In addition, we find that 35 S-Mis18, but not 35 S-Mis16 or 35 S-Sim3, can associate with GST-Scm3 Sp in vitro ( Figure 7 C).
+145. This may indicate that Scm3 Sp can be recruited to centromeres by direct association with Mis18.
+146. cerevisiae , formed around a single CENP-A Cse4 nucleosome, are the most thoroughly dissected and understood ( Westermann et al., 2007 ).
+147. Our comprehension of regional centromeres containing arrays of CENP-A nucleosomes, such as those of fission yeast and metazoa, is less well developed.
+148. However, genetic and affinity purification approaches have had a major impact on defining their protein composition ( Foltz et al., 2006; Hayashi et al., 2004; Liu et al., 2005; Obuse et al., 2004a, 2004b; Okada et al., 2006; Pidoux et al., 2003 ).
+149. cerevisiae Scm3 Sc was originally identified as a multicopy suppressor of a histone fold mutation in CENP-A Cse4 ( Chen et al., 2000; Stoler et al., 2007 ).
+150. Scm3 Sc was shown to affinity purify with CENP-A Cse4 and to be a component of kinetochore chromatin ( Camahort et al., 2007; Mizuguchi et al., 2007 ).
+151. We identified fission yeast Scm3 Sp through a screen for mutants defective in marker gene silencing in the central domain of a fission yeast centromere ( Pidoux et al., 2003 ).
+152. Our analyses demonstrate that Scm3 Sp plays a critical and conserved role at regional centromeres where it is required to maintain CENP-A Cnp1 chromatin and kinetochore integrity to allow normal chromosome segregation.
+153. In common with other proteins identified in the central domain silencing screen such as Sim4, Sim3, and CENP-A Cnp1 itself, Scm3 Sp (Sim1) function is required for normal amounts of CENP-A Cnp1 at centromeres.
+154. In restrictive conditions, scm3 mutants have dramatically reduced CENP-A Cnp1 levels at centromeres, and a concomitant increase in H3 ( Figure 1 ).
+155. This phenotype is consistent with a role for Scm3 Sp in either assembly or maintenance of CENP-A Cnp1 at centromeres.
+156. In support of a role in CENP-A Cnp1 assembly, analyses indicate that Scm3 is required for incorporation of newly synthesized CENP-A Cnp1 ( Figure S11 ), although this could also be interpreted as ineffective retention of new CENP-A Cnp1 once assembled.
+157. Sim3 (a NASP/N1-N2 ortholog) is a soluble nucleoplasmic protein that associates with CENP-A Cnp1 and may escort CENP-A Cnp1 to centromeres ( Dunleavy et al., 2007 ).
+158. In contrast, we have shown that Scm3 Sp is a centromere component residing in the subkinetochore central domain.
+159. Unlike the majority of centromere proteins in fission yeast that remain centromere associated throughout the cell cycle, Scm3 Sp dissociates from the centromere upon entry into mitosis and returns in late anaphase.
+160. Consistent with this, the accompanying paper demonstrates that Scm3 is absent from central core chromatin in mitotically blocked cells ( Williams et al., 2009 [this issue of Molecular Cell ]).
+161. Thus, Scm3 Sp displays the same cell-cycle-dependent pattern of localization as Mis16 and Mis18.
+162. Human Mis18 and Mis18BP/KNL2 proteins also associate with centromeres in telophase/early G1 and precede CENP-A Cnp1 deposition upon mitotic exit ( Fujita et al., 2007; Jansen et al., 2007; Maddox et al., 2007 ).
+163. Each of these proteins has been shown to be required for CENP-A localization at centromeres and have been placed at the top of the hierarchy of kinetochore proteins.
+164. However, none of these proteins have been found to associate with CENP-A.
+165. We have shown that Mis16 and Mis18 are required for Scm3 Sp association with centromeres.
+166. Conversely, Scm3 Sp is not required for localization of Mis16 and Mis18.
+167. In addition, Scm3 Sp can associate with both CENP-A Cnp1 and Mis18, and the accompanying paper reports a 2-hybrid interaction between Scm3 Sp and Mis16 ( Williams et al., 2009 ).
+168. Thus, genetic and biochemical evidence suggests that Scm3 Sp could be the link between Mis16/Mis18 and CENP-A Cnp1 and its deposition.
+169. Proteins of the Mis6 complex are dependent on Mis16 and Mis18 for centromere association ( Hayashi et al., 2004 ), even though Mis6 complex proteins are located at the centromere throughout the cell cycle.
+170. One interpretation is that Mis16 and Mis18 are required for their recruitment but not retention at the centromere, and thus Mis16 and Mis18 are released in mitosis without affecting Mis6, Sim4, or other components.
+171. Both mis6 and sim4 mutants display a dramatic decrease in CENP-A Cnp1 levels at centromeres.
+172. Proteins of the orthologous CENP-H/I complex in vertebrate cells have also been shown to affect localization of CENP-A ( Okada et al., 2006 ).
+173. We find that Scm3 Sp localization is dependent on both Mis6 and Sim4.
+174. Our observations suggest that Scm3 Sp (in conjunction with other proteins such as Mis16 and Mis18) is the mediator of CENP-A Cnp1 deposition and the protein through which the CENP-A Cnp1 -depletion phenotypes of mis16 , mis18 , sim4 , and mis6 mutants are expressed.
+175. The defect in Scm3 mutants is not due to an inability to localize—they remain at centromeres while CENP-A Cnp1 is delocalized—suggesting that they are defective in the interaction with, or deposition of, CENP-A Cnp1 .
+176. Among Scm3 Sp , Mis16, and Mis18, only Scm3 Sp has been found to bind CENP-A Cnp1 ; it is a good candidate for being a centromere-associated receptor or assembly factor for incoming CENP-A.
+177. Our data point to a model in which Mis16 and Mis18 are required to recruit Scm3 Sp , which acts as a receptor for CENP-A Cnp1 and ensures its deposition at centromeres ( Figure 7 D).
+178. The fact that histone H3 levels increase at centromeres in cells with impaired Scm3 Sp function suggests that it is required for the replacement of histone H3 with CENP-A Cnp1 .
+179. This may occur coincident with centromere replication or in G2 ( Castillo et al., 2007; Takayama et al., 2008 ).
+180. cerevisiae centromeres, H2A and H2B have been found to be diminished, and in vitro Scm3 Sc can cause the release of H2A and H2B from preformed CENP-A Cse4 octamers to form a stable 1:1:1 hexameric complex with CENP-A and H4.
+181. Thus, it has been proposed that Scm3 Sc participates in the formation of a unique type of CENP-A Cse4 nucleosome at S.
+182. cerevisiae centromeres and that similar irregular CENP-A nucleosomes might play a pivotal role at regional centromeres ( Mizuguchi et al., 2007 ).
+183. Our and other analyses indicate that CENP-A Cnp1 is enriched within the central domain (∼12 kb) at fission yeast centromeres ( Takahashi et al., 2000 ).
+184. Reciprocally, H3 is underrepresented ( Castillo et al., 2007 ).
+185. Our ChIP analysis suggests that H2B is similarly reduced ( Figure S7 ), and in agreement, the accompanying paper shows that H2A and H2B as well as H3 are highly diminished in the central core domain, and that this is dependent on Scm3 Sp function ( Williams et al., 2009 ).
+186. These observations are consistent with the interpretation that CENP-A Cnp1 nucleosomes lack H2A-H2B, although it is also possible that the lower apparent enrichment might instead reflect a less stable association of H2A-H2B dimers with CENP-A Cnp1 nucleosomes compared to canonical H3 nucleosomes ( Henikoff, 2008 ).
+187. From what is known about the process of nucleosome disassembly and reassembly, it is likely that the replacement of H3 with CENP-A may initiate with the release of H2A-H2B to allow access and removal of H3 ( Williams and Tyler, 2007 ).
+188. cerevisiae centromeres, H3 was found to increase at centromeres in the absence of Scm3 Sc ( Camahort et al., 2007 ; although this was not detected by others, Mizuguchi et al., 2007 ), suggesting that Scm3 Sc may aid replacement of H3 with CENP-A Cse4 .
+189. It is possible that the mechanism by which Scm3 Sc , in cooperation with Ndc10, promotes CENP-A Cse4 assembly at S.
+190. cerevisiae centromeres operates to effectively trap a CENP-A Cse4 -H4 tetrameric intermediate in the process of remodeling an H3-containing octamer and it is this that remains associated with Scm3 Sc and tethered to centromere DNA via Ndc10.
+191. In other organisms such as fission yeast with regional centromeres, the process may remain dynamic, allowing some H2A-H2B reassociation following deposition of CENP-A in place of H3.
+192. In Drosophila and human cells, most CENP-A nucleosomes have been reported to contain CENP-A, H4, H2A, and H2B, which may be octamers or tetrameric hemisomes ( Blower et al., 2002; Dalal et al., 2007; Foltz et al., 2006 ).
+193. Scm3-like proteins can be readily identified in fungi, but it has not been possible to recognize orthologs in more complex eukaryotes ( Aravind et al., 2007 ).
+194. Since centromeric DNA and the CENP-A variant itself are rapidly evolving, it is conceivable that Scm3-related proteins exist in metazoans but are not currently recognizable.
+195. The identification of proteins occupying the same functional niche may eventually resolve this.
+196. Our analyses indicate that Scm3 Sp is unlikely to be part of an unusual CENP-A Cnp1 nucleosome in fission yeast, as CENP-A Cnp1 behavior can be uncoupled from that of Scm3 Sp : first, Scm3 Sp is released at mitosis, whereas CENP-A Cnp1 remains centromere associated; second, Scm3 Sp remains chromatin associated under conditions that release nucleosome particles and solubilize most CENP-A Cnp1 ; third, CENP-A Cnp1 is lost from centromeres in scm3 mutants but the mutant Scm3 Sp protein remains centromere associated; and fourth, in the CENP-A Cnp1 mutant cnp1-1 , where centromeres are rendered nonfunctional, most CENP-A Cnp1 is lost but Scm3 Sp remains at centromeres.
+197. Fission yeast Scm3 Sp clearly behaves differently from S.
+198. cerevisiae Scm3 in that its association with centromeres is cell cycle dependent.
+199. It seems reasonable to propose that a Mis16-Mis18-Scm3 Sp complex is formed at fission yeast centromeres and this facilitates the deposition of CENP-A Cnp1 .
+200. Fission yeast CENP-A Cnp1 has been shown to be deposited during S and G2 stages of the cell cycle ( Dunleavy et al., 2007; Takayama et al., 2008 ), raising the issue of why the Mis16, Mis18, and Scm3 proteins are released from centromeres between early mitosis and anaphase B.
+201. Several putative CDK phosphorylation sites are present in the Mis16, Mis18, and Scm3 Sp proteins.
+202. It is possible that, when CDK levels are high upon entry into mitosis, Mis16, Mis18, or Scm3 Sp become phosphorylated and this simply leads to their dissociation; dephosphorylation following anaphase would allow them to rebind.
+203. Indeed, we have found that at least serine 127 of Scm3 Sp is phosphorylated at a putative CDK site, although it is not known if this modification is cell cycle regulated or that it regulates Scm3 Sp localization ( Figures 1 C and S12 ).
+204. The dissociation/reassociation of Mis16, Mis18, and Scm3 Sp might represent a key regulatory event in the cell cycle; the successful segregation of sister centromeres to opposite poles in anaphase might be a signal that subsequently permits the rebinding of Mis16, Mis18, and Scm3 Sp .
+205. This could act to link CENP-A replenishment at a particular centromere to the performance of that kinetochore in mitosis ( Ahmad and Henikoff, 2002; Carroll and Straight, 2006; Mellone and Allshire, 2003 ).
+206. However, experiments in human cells indicate that CENP-A is replenished in cells that complete an aberrant mitosis without microtubules in the absence of the spindle assembly checkpoint ( Jansen et al., 2007 ).
+207. Thus, there is currently no evidence that a marking system operates during mitosis to permit CENP-A deposition at centromeres that have functioned correctly in terms of achieving a bioriented state and segregating accurately.
+208. It is conceivable that the cell-cycle-regulated localization of Mis16, Mis18, and Scm3 Sp may just be a passive reflection of other events that alter kinetochore configuration upon chromosome condensation in mitosis to accommodate other proteins involved in making and monitoring microtubule attachments.
+209. However, the regulation of Mis18 and associated proteins during the cell cycle is conserved.
+210. In human cells, the orthologs Mis18 (Mis18α and Mis18β) and the associated Mis18BP/KNL2 proteins only associate with centromeres for a brief period between telophase and mid-G1 ( Fujita et al., 2007; Maddox et al., 2007 ).
+211. Interestingly, the deposition of CENP-A is normally only observed in this same window of the cell cycle, immediately after mitotic exit in early G1 ( Jansen et al., 2007 ).
+212. Since hMis18α, hMis18β, and Mis18BP are critical for CENP-A deposition, this suggests that the recruitment of these Mis18 proteins is required for the incorporation of CENP-A into subkinetochore chromatin.
+213. In fission yeast, Mis16, Mis18, and Scm3 Sp associate with centromeres from anaphase B through S phase and G2 but are released in early mitosis.
+214. CENP-A Cnp1 is incorporated at fission yeast centromeres in S phase and G2 phases of the cell cycle ( Takayama et al., 2008 ).
+215. Although it appears that the timing of CENP-A deposition differs between fission yeast and metazoa, in a normal fission yeast cell cycle, G1 is extremely short, with G1 and S phases occurring rapidly upon exit from mitosis (at the time of cytokinesis), meaning that CENP-A Cnp1 deposition also closely follows mitosis in fission yeast.
+216. The return of Scm3 to centromeres in late mitosis may be necessary and permissive for CENP-A Cnp1 assembly, but association of another factor or a modification later in the cell cycle may additionally be required for it to actually happen.
+217. Regardless of the specifics of timing in different systems, recruitment of Mis18 and associated proteins such as Scm3 Sp or hMis18BP appears to be a key conserved step in mediating CENP-A deposition.
+218. Experimental Procedures Cell Growth and Manipulation Standard genetic and molecular techniques were followed.
+219. Fission yeast methods were as described ( Moreno et al., 1991 ).
+220. Identification of the sim1 + /scm3 + Gene For cloning of sim1 + / scm3 + ORF, sim1-106 was transformed with a genomic library (pDB), and complementing plasmids were identified and partially sequenced.
+221. pombe genome sequence was incomplete, and further sequencing of the region was performed by the Sanger Centre.
+222. This allowed identification of SPAPB1A10.02 as the sim1 + ORF.
+223. Mutant alleles were sequenced by PCR amplification from mutant genomic DNA.
+224. Although 11 sim1 mutant alleles were identified in the original sim screen, sequencing revealed that these comprised only three different mutations.
+225. As each of the 11 mutants was independently isolated, this suggests either that the mutants were pre-existing in the population before mutagenesis (by UV of S.
+226. pombe on plates), or that these mutations particularly strongly induce the desired phenotype.
+227. For tagging of endogenous scm3 with GFP, an ∼500 bp fragment of the 3′ end of the ORF was amplified by PCR and cloned into pDM84 (see Dunleavy et al., 2007 ).
+228. The resultant plasmid was linearized with BglII and transformed into S.
+229. Correct integration was confirmed by PCR and sequencing.
+230. As the mutations in scm1-106 and scm3-139 are near the N terminus, this method was also used to tag these mutant alleles.
+231. ChIP If appropriate, cells were shifted to restrictive temperature (36°C) for 6 hr before fixation.
+232. The H2B-FLAG was a gift from Shiv Grewal ( Zofall and Grewal, 2007 ).
+233. ChIP was performed as described ( Pidoux et al., 2003; Castillo et al., 2007; Dunleavy et al., 2007 ), or with the following modifications.
+234. Cells were fixed with 1% PFA for 20 min at room temperature and lysed with Fastprep (3 times 20 s at maximum speed).
+235. Extracts were centrifuged for 15 min at 14,000 rpm at 4°C to purify insoluble fraction (pellet), which is enriched with chromatin.
+236. The supernatant containing the soluble fraction was discarded and the pellet was washed twice with lysis buffer.
+237. Chromatin was solubilized by shearing with the Bioruptor sonicator (24 min, 30 s On and 30 s Off at “High” [200 W] position).
+238. For immunoprecipitation, 10 μl of anti-Cnp1 antiserum, 3 μl of anti-H3C antibody (Abcam, ab1791), or 1.5 μl of anti-GFP antibody (Invitrogen, A-11122) and either protein G (for anti-CENP-A Cnp1 ) or protein A (for anti-H3C and anti-GFP) Sepharose beads were used.
+239. ChIPs were analyzed by multiplex PCR and quantification of ethidium bromide-stained gels, as described ( Pidoux et al., 2003; Castillo et al., 2007 ).
+240. Cytology Immunolocalization was performed as described ( Pidoux et al., 2003; Castillo et al., 2007 ).
+241. If appropriate, cells were shifted to restrictive temperature (36°C) for 6 hr before fixation.
+242. Cells were fixed for 7–10 min with 3.7% formaldehyde.
+243. Fixation of cells for tubulin staining used formaldehyde and 0.05% glutaraldehyde as described ( Dunleavy et al., 2007 ).
+244. Alexa Fluor 594- and 488-coupled secondary antibodies were used at 1:1000 (Invitrogen).
+245. Microscopy was performed using a Zeiss Imaging 2 microscope using a 100× 1.3 NA Plan-Apochromat objective.
+246. Image acquisition was controlled using Metamorph software (Universal Imaging Corporation).
+247. Identical exposures were used for different strains in the same experiment.
+248. For display of images, maximum intensity was determined for, for example, Cnp1 staining in wild-type, and this maximum was applied for scaling of all wild-type and mutant images.
+249. FITC and TRITC channels were scaled in this way; DAPI images were autoscaled.
+250. In Vitro Binding Assays In vitro binding experiments were performed as described ( Dunleavy et al., 2007 ) except that pull-downs were performed in cold PBS containing 5 mg/ml BSA.
+251. mis16 + and mis18 + ORFs were PCR amplified from cDNA.
+252. Nucleosome Preparation An established procedure was used for nucleosome preparation ( Song et al., 2008 ).
+253. The nuclei were digested by 100 U/ml of micrococcal nuclease (Roche) for 5 min at 36°C.
+254. The reaction was stopped by adding modified TAP buffer (1 mM DTT, 5 mM EDTA, 5 mM EGTA, 50 mM NaCl, 10 mM Tris-HCl [pH 8.0], 0.1% NP40).
+255. The mono or dinucleosomes were confirmed by electrophoresis.
+256. Coimmunoprecipitation of Scm3 and CENP-A Cnp1 A modified of a previously described procedure was used to prepare cytoplasmic and nuclear extract ( Bhargava et al., 1972 ).
+257. Immunoprecipitation from extracts were performed with Rabbit IgG-agarose (A2909, Sigma).
+258. After binding for 2∼4 hr at 4°C, the beads were washed three times with IPP150 buffer (10 mM Tris-Cl [pH 8.0], 150 mM NaCl, and 0.1% NP40) and eluted in SDS buffer (1% SDS, TE).
+259. Commercial antibodies used for western blotting included C-myc (9E10; Santa Cruz), GFP (B-2) (sc-9996; Santa Cruz), and Peroxidase-antiperoxidase (PAP) antibody (P-1291; Sigma).
+260. Western blots were developed using ECL reagents (Amersham Biosciences).
+261. For the pull-down of Sim1-13myc using sheep anti-Cnp1 serum ( Figure S8 ), immunoprecipitation was performed as described ( Dunleavy et al., 2007 ).
+262. Immunoaffinity Purification Immunoaffinity purifications were performed essentially as described ( Oeffinger et al., 2007 ) with the following modifications: S.
+263. pombe cultures were grown to the cell density of 10 7 cells/ml in PMG complete media supplemented with 1 μM thiamine to partially repress the expression of Scm3-GFP fusion protein.
+264. For each sample, 7.5 g of cells, milled in solid phase, were used.
+265. Immunoprecipitations were performed using the protein A Dynabeads coupled to anti-GFP antibody (Invitrogen, A11122) for 90 min.
+266. After washes Dynabeads with immunoprecipitated material were subjected to on-bead Tryptic digestion.
+267. After the digestion, samples were acidified by adding TFA to a final concentration of 0.1% and spun onto StageTips as described elsewhere ( Rappsilber et al., 2003, 2007 ).
+268. Peptides were eluted in 20 μl of 80% acetonitrile and 0.5% acetic acid and were concentrated to 2 μl (Concentrator 5301, Eppendorf AG).
+269. They were then diluted to 5 μl by 0.1% TFA and injected for LC-MS/MS analysis.
+270. Analysis of Incorporation of Newly Synthesized GFP-Cnp1 Induction was performed as described ( Dunleavy et al., 2007 ), with modifications.
+271. Wild-type (FY8481) and scm3-139 (FY12454, 12455) strains were taken from YES plates containing 10% glucose and grown overnight at 25°C (permissive temperature) to mid-log-phase in PMG containing 10% glucose to maintain repression of the inv1 promoter.
+272. Cells were then washed and transferred to normal PMG (2% glucose) and grown at 32°C (restrictive temperature for scm3-139 ).
+273. After 3 hr, cells were washed with dH 2 O and transferred to PMG containing 4% sucrose to induce the expression of GFP-Cnp1 from the inv1 promoter.
+274. Wild-type cultures were observed periodically by live-cell fluorescence microscopy to determine when GFP-Cnp1 became expressed and localized at centromeres.
+275. When approximately 70% of wild-type cells showed a bright spot at centromeres, an aliquot of cells from wild-type and scm3-139 cultures was fixed with 3% formaldehyde for 7 min (induced time point 1; total of 6 hr at 32°C).
+276. Additional time points were taken after an additional 30 and 60 min (induced time points 2 and 3).
+277. Cells maintained in repressed conditions (PMG 2% glucose) were also analyzed.
+278. Cells were examined by fluorescence microscopy (described elsewhere in manuscript).
+279. Images were acquired using identical exposures, scaling, and processes to ensure that they are directly comparable.
+280. Samples were also taken for western blotting to confirm expression of GFP-Cnp1 in all strains; sheep anti-GFP (from K.
+281. Hardwick), mouse anti-α-tubulin loading control (from K.
+282. Mass Spectrometry Analysis An LTQ-Orbitrap mass spectrometer (ThermoElectron) was coupled online to an Agilent 1100 binary nanopump and an HTC PAL autosampler (CTC).
+283. To prepare an analytical column with a self-assembled particle frit ( Ishihama et al., 2002 ) C18 material (ReproSil-Pur C18-AQ 3 mm; Dr.
+284. Maisch, GmbH) was packed into a spray emitter (75 μm ID, 8 μm opening, 70 mm length; New Objectives) using an air-pressure pump (Proxeon).
+285. Mobile phase A consisted of water, 5% acetonitrile, and 0.5% acetic acid; mobile phase B consisted of acetonitrile and 0.5% acetic acid.
+286. The gradient went from 0% to 20% buffer B in 75 min and then to 80% B in 13 min at 300 nl/min flow.
+287. The six most intense peaks of the MS scan were selected in the ion trap for MS 2 , (normal scan, wideband activation, filling 5 × 10 5 ions for MS scan, 10 4 ions for MS 2 , maximum fill time 100 ms, dynamic exclusion for 180 s).
+288. Raw files were processed using DTAsupercharge 0.62 (a kind gift from M.
+289. The generated peak lists were searched against the SGD database (version 11.05.2007) using Mascot 2.0 with the parameters: monoisotopic masses, 8 ppm peptide tolerance, and 0.6 Da MS/MS tolerance, ESI TRAP parameters, fully tryptic specificity, with two missed cleavage sites allowed, and including serine-threonine phosphorylation.
+290. The results were parsed through MSQuant ( http://msquant.sourceforge.net/ ), and a cutoff 5 ppm peptide tolerance was applied to the recalibrated list.
+291. Peptides with scores 25 and higher were reported and in individual cases manually validated.
+292. Histone H3 variants specify modes of chromatin assembly Proc.
+293. USA 99 Suppl 4 2002 16477 16484 12177448 10.1073/pnas.172403699 PMC139911 Allshire R.C.
+294. Position effect variegation at fission yeast centromeres Cell 76 1994 157 169 8287474 10.1016/0092-8674(94)90180-5 Allshire R.C.
+295. Mutations derepressing silent centromeric domains in fission yeast disrupt chromosome segregation Genes Dev.
+296. 9 1995 218 233 7851795 10.1101/gad.9.2.218 Aravind L.
+297. Domain architectures of the Scm3p protein provide insights into centromere function and evolution Cell Cycle 6 2007 2511 2515 17704645 10.4161/cc.6.20.4793 PMC2394858 Bhargava M.M.
+298. Isolation of high molecular weight DNA from yeast nuclei Anal.
+299. 49 1972 276 284 4562899 10.1016/0003-2697(72)90266-7 Black B.E.
+300. Centromere identity maintained by nucleosomes assembled with histone H3 containing the CENP-A targeting domain Mol.
+301. Cell 25 2007 309 322 17244537 10.1016/j.molcel.2006.12.018 Blower M.D.
+302. Conserved organization of centromeric chromatin in flies and humans Dev.
+303. Cell 2 2002 319 330 11879637 10.1016/s1534-5807(02)00135-1 PMC3192492 Camahort R.
+304. Scm3 is essential to recruit the histone h3 variant cse4 to centromeres and to maintain a functional kinetochore Mol.
+305. Cell 26 2007 853 865 17569568 10.1016/j.molcel.2007.05.013 Carroll C.W.
+306. Centromere formation: from epigenetics to self-assembly Trends Cell Biol.
+307. 16 2006 70 78 16412639 10.1016/j.tcb.2005.12.008 Castillo A.G.
+308. Plasticity of fission yeast CENP-A chromatin driven by relative levels of histone H3 and H4 PLoS Genet.
+309. 3 2007 e121 17677001 10.1371/journal.pgen.0030121 PMC1934396 Chen Y.
+310. The N terminus of the centromere H3-like protein Cse4p performs an essential function distinct from that of the histone fold domain Mol.
+311. 20 2000 7037 7048 10958698 10.1128/mcb.20.18.7037-7048.2000 PMC88778 Cleveland D.W.
+312. Centromeres and kinetochores: from epigenetics to mitotic checkpoint signaling Cell 112 2003 407 421 12600307 10.1016/s0092-8674(03)00115-6 Dalal Y.
+313. Tetrameric structure of centromeric nucleosomes in interphase Drosophila cells PLoS Biol.
+314. 5 2007 e218 17676993 10.1371/journal.pbio.0050218 PMC1933458 Dunleavy E.M.
+315. A NASP (N1/N2)-related protein, Sim3, binds CENP-A and is required for its deposition at fission yeast centromeres Mol.
+316. Cell 28 2007 1029 1044 18158900 10.1016/j.molcel.2007.10.010 PMC2193228 Foltz D.R.
+317. The human CENP-A centromeric nucleosome-associated complex Nat.
+318. Priming of centromere for CENP-A recruitment by human hMis18alpha, hMis18beta, and M18BP1 Dev.
+319. Cell 12 2007 17 30 17199038 10.1016/j.devcel.2006.11.002 Funabiki H.
+320. Cell cycle-dependent specific positioning and clustering of centromeres and telomeres in fission yeast J.
+321. 121 1993 961 976 8388878 10.1083/jcb.121.5.961 PMC2119680 Furuyama T.
+322. Chaperone-mediated assembly of centromeric chromatin in vitro Proc.
+323. USA 103 2006 6172 6177 16601098 10.1073/pnas.0601686103 PMC1431717 Hagan I.
+324. The product of the spindle formation gene sad1+ associates with the fission yeast spindle pole body and is essential for viability J.
+325. 129 1995 1033 1047 7744953 10.1083/jcb.129.4.1033 PMC2120497 Hayashi T.
+326. Mis16 and Mis18 are required for CENP-A loading and histone deacetylation at centromeres Cell 118 2004 715 729 15369671 10.1016/j.cell.2004.09.002 Henikoff S.
+327. Nucleosome destabilization in the epigenetic regulation of gene expression Nat.
+328. Microcolumns with self-assembled particle frits for proteomics J.
+329. 979 2002 233 239 12498253 10.1016/s0021-9673(02)01402-4 Jansen L.E.
+330. Propagation of centromeric chromatin requires exit from mitosis J.
+331. 176 2007 795 805 17339380 10.1083/jcb.200701066 PMC2064054 Karpen G.H.
+332. The case for epigenetic effects on centromere identity and function Trends Genet.
+333. 13 1997 489 496 9433139 10.1016/s0168-9525(97)01298-5 Krapp A.
+334. pombe cdc11p, together with sid4p, provides an anchor for septation initiation network proteins on the spindle pole body Curr.
+335. 11 2001 1559 1568 11676915 10.1016/s0960-9822(01)00478-x Liu X.
+336. Molecular analysis of kinetochore architecture in fission yeast EMBO J.
+337. 24 2005 2919 2930 16079914 10.1038/sj.emboj.7600762 PMC1187945 Maddox P.S.
+338. Functional genomics identifies a Myb domain-containing protein family required for assembly of CENP-A chromatin J.
+339. 176 2007 757 763 17339379 10.1083/jcb.200701065 PMC2064049 Maruyama T.
+340. Histone H2B mutations in inner region affect ubiquitination, centromere function, silencing and chromosome segregation EMBO J.
+341. 25 2006 2420 2431 16688222 10.1038/sj.emboj.7601110 PMC1478186 Mellone B.G.
+342. Stretching it: putting the CEN(P-A) in centromere Curr.
+343. 13 2003 191 198 12672497 10.1016/s0959-437x(03)00019-4 Mizuguchi G.
+344. Nonhistone Scm3 and histones CenH3-H4 assemble the core of centromere-specific nucleosomes Cell 129 2007 1153 1164 17574026 10.1016/j.cell.2007.04.026 Moreno S.
+345. Molecular genetic analysis of fission yeast Schizosaccharomyces pombe Methods Enzymol.
+346. 194 1991 795 823 2005825 10.1016/0076-6879(91)94059-l Obuse C.
+347. A conserved Mis12 centromere complex is linked to heterochromatic HP1 and outer kinetochore protein Zwint-1 Nat.
+348. 6 2004 1135 1141 15502821 10.1038/ncb1187 Obuse C.
+349. Proteomics analysis of the centromere complex from HeLa interphase cells: UV-damaged DNA binding protein 1 (DDB-1) is a component of the CEN-complex, while BMI-1 is transiently co-localized with the centromeric region in interphase Genes Cells 9 2004 105 120 15009096 10.1111/j.1365-2443.2004.00705.x Oeffinger M.
+350. Comprehensive analysis of diverse ribonucleoprotein complexes Nat.
+351. Methods 4 2007 951 956 17922018 10.1038/nmeth1101 Okada M.
+352. The CENP-H-I complex is required for the efficient incorporation of newly synthesized CENP-A into centromeres Nat.
+353. 8 2006 446 457 16622420 10.1038/ncb1396 Partridge J.F.
+354. Distinct protein interaction domains and protein spreading in a complex centromere Genes Dev.
+355. Sim4: a novel fission yeast kinetochore protein required for centromeric silencing and chromosome segregation J.
+356. 161 2003 295 307 12719471 10.1083/jcb.200212110 PMC2172903 Pidoux A.L.
+357. Kinetochore and heterochromatin domains of the fission yeast centromere Chromosome Res.
+358. 12 2004 521 534 15289660 10.1023/B:CHRO.0000036586.81775.8b Rappsilber J.
+359. Stop and go extraction tips for matrix-assisted laser desorption/ionization, nanoelectrospray, and LC/MS sample pretreatment in proteomics Anal.
+360. 75 2003 663 670 12585499 10.1021/ac026117i Rappsilber J.
+361. Protocol for micro-purification, enrichment, pre-fractionation and storage of peptides for proteomics using StageTips Nat.
+362. Protocols 2 2007 1896 1906 17703201 10.1038/nprot.2007.261 Schuh M.
+363. Incorporation of Drosophila CID/CENP-A and CENP-C into centromeres during early embryonic anaphase Curr.
+364. 17 2007 237 243 17222555 10.1016/j.cub.2006.11.051 Shelby R.D.
+365. Chromatin assembly at kinetochores is uncoupled from DNA replication J.
+366. 151 2000 1113 1118 11086012 10.1083/jcb.151.5.1113 PMC2174364 Song J.S.
+367. A high-resolution map of nucleosome positioning on a fission yeast centromere Genome Res.
+368. 18 2008 1064 1072 18411404 10.1101/gr.075374.107 PMC2493395 Stoler S.
+369. Scm3, an essential Saccharomyces cerevisiae centromere protein required for G2/M progression and Cse4 localization Proc.
+370. USA 104 2007 10571 10576 17548816 10.1073/pnas.0703178104 PMC1885823 Sullivan K.F.
+371. A solid foundation: functional specialization of centromeric chromatin Curr.
+372. 11 2001 182 188 11250142 10.1016/s0959-437x(00)00177-5 Sullivan K.F.
+373. Human CENP-A contains a histone H3 related histone fold domain that is required for targeting to the centromere J.
+374. 127 1994 581 592 7962047 10.1083/jcb.127.3.581 PMC2120219 Sullivan B.
+375. Centromere identity in Drosophila is not determined in vivo by replication timing J.
+376. 154 2001 683 690 11514585 10.1083/jcb.200103001 PMC2196454 Sullivan B.A.
+377. Determining centromere identity: cyclical stories and forking paths Nat.
+378. 2 2001 584 596 11483983 10.1038/35084512 Takahashi K.
+379. Requirement of Mis6 centromere connector for localizing a CENP-A-like protein in fission yeast Science 288 2000 2215 2219 10864871 10.1126/science.288.5474.2215 Takahashi K.
+380. Two distinct pathways responsible for the loading of CENP-A to centromeres in the fission yeast cell cycle Philos.
+381. 360 2005 595 606 15897182 10.1098/rstb.2004.1614 PMC1569465 Takayama Y.
+382. Biphasic incorporation of centromeric histone CENP-A in fission yeast Mol.
+383. Cell 19 2008 682 690 18077559 10.1091/mbc.E07-05-0504 PMC2230595 Westermann S.
+384. Structures and functions of yeast kinetochore complexes Annu.
+385. 76 2007 563 591 17362199 10.1146/annurev.biochem.76.052705.160607 Williams S.K.
+386. Transcriptional regulation by chromatin disassembly and reassembly Curr.
+387. 17 2007 88 93 17307351 10.1016/j.gde.2007.02.001 Williams J.S.
+388. Fission yeast Scm3 mediates stable assembly of Cnp1/CENP-A into centromeric chromatin Mol.
+389. Cell 33 2009 287 298 this issue 19217403 10.1016/j.molcel.2009.01.017 PMC2677390 Zofall M.
+390. HULC, a histone H2B ubiquitinating complex, modulates heterochromatin independent of histone methylation in fission yeast J.
+391. 282 2007 14065 14072 17363370 10.1074/jbc.M700292200 Supplemental Data Document S1.
+392. Twelve Figures Acknowledgments We thank the Allshire Lab and K.
+393. This research was supported by the following: AICR (A.L.P.
+394. in part), EMBO-LTF (E.S.C.), MRC UK (W.R.), MRC studentship (J.K.R.A.), MRC Strategic Grant (G0301153 to R.C.A.), Ministerio de Educacion y Ciencia, Spain (A.G.C.
+395. in part), and an EC Marie-Curie Excellence Grant (MEXT-CT-014171 to J.R.).
+396. Core funding from MRC UK (to R.C.A.) allowed initiation; Wellcome Trust (065061/Z to R.C.A.) and NIH (RO1 GM068676 to X.H.) allowed completion.
+397. The Supplemental Data include 12 figures and can be found with this article online at http://www.cell.com/molecular-cell/supplemental/S1097-2765(09)00063-X .
+398. Figure 1 sim1 Mutants Are Defective in Centromeric Silencing, Chromosome Segregation, and CENP-A Cnp1 Association with the Centromere (A) Five-fold dilutions of the indicated strains were spotted on nonselective or medium lacking arginine to assay for alleviation of silencing at the central core ( cnt1:arg3 + ).
+399. To assess temperature sensitivity, strains were spotted onto YES + phloxine B at the indicated temperatures; dead cells stain dark pink.
+400. (B) Chromosome segregation defects in sim1 mutants.
+401. Cells were shifted to the restrictive temperature of 36°C for 6 hr, before fixation and processing for immunofluorescence with anti-tubulin (TAT1) antibodies (green) and DAPI staining (red).
+402. Spindle length indicates that cells on left in wild-type and sim1-15 are in metaphase, and all other cells are in anaphase.
+403. pombe Sim1/Scm3 (SPAPB1A10.02) is predicted to be 37.6 kDa.
+404. Blue: equivalent to region of Scm3 Sc that binds CENP-A Cse4 ( Mizuguchi et al., 2007 ).
+405. Red: amino acid changes in sim1-139 (L56F), sim1-106 (L73F), and sim1-15 (S281L).
+406. Violet: phosphorylated tryptic peptide detected by LC MS/MS at S127 ( Figure S12 ).
+407. Bottom: Alignment of conserved region within the CENP-A Cse4 binding domain of S.
+408. cerevisiae Scm3 Sc (aa 74–169) with residues 21–116 of S.
+409. Amino acid changes in sim1-139 (L56F) and sim1-106 (L73F) are indicated.
+410. Cells were shifted to 36°C for 6 hr, before fixation and processing for immunofluorescence with Sad1 antibodies to decorate spindle pole bodies (SPB; red) and provide a marker for approximate position of centromeres, labeled with anti - Cnp1/CENP-A Cnp1 antisera (Cnp1; green).
+411. (E) ChIP for CENP-A Cnp1 in the indicated strains, incubated at 36°C for 6 hr prior to fixation.
+412. Primer pairs specific for central core ( cnt ) and a euchromatic control locus ( fbp1 ) were used in multiplex PCR and used to calculate enrichment in IP relative to total input chromatin (T).
+413. (F) ChIP for histone H3 (H3) and CENP-A Cnp1 (C) and in wild-type and sim1-106 .
+414. Figure 2 Scm3 Sp Is a Kinetochore Protein that Is Recruited in Late Anaphase (A) Immunofluorescence of cells expressing Scm3-GFP stained with antibodies to GFP (green) and Cdc11 (SPB; red) and DAPI (blue).
+415. Based on morphology and SPB separation, cells were assigned to cell cycle stages: G2; PM, premetaphase (prophase and prometaphase); M, metaphase; A, anaphase; T, telophase; G1; S phase.
+416. (B) Immunofluorescence of cells expressing Scm3-GFP and Mis16-myc stained with antibodies to GFP (green) and myc (red) and DAPI.
+417. Multiplex PCR indicates that Scm3-GFP is associated with central core domain ( cnt ) but not a euchromatic control locus ( fbp1 ) or centromeric outer repeats ( otr ).
+418. Figure 3 Scm3 Sp Mutant Proteins Remain Localized at the Centromere, but CENP-A Cnp1 Is Lost (A) Strains expressing Scm3-GFP, Scm3-106-GFP, or Scm3-139-GFP were shifted to 36°C for 6 hr, fixed, and processed for immunofluorescence using anti-GFP (Scm3-GFP; green), anti-Cdc11 antibodies (SPB; red), and DAPI (blue).
+419. Identical exposures and processing were performed, to ensure that wild-type and mutant images are comparable.
+420. (B) As (A), except antibodies are anti-GFP (green) and anti-Cnp1 (red).
+421. (C) Strains expressing Scm3-GFP, Scm3-106-GFP, and Scm3-139-GFP were shifted to 36°C for 6 hr, fixed, and analyzed by ChIP with anti-Cnp1/CENP-A Cnp1 (C) and anti-GFP (G, Scm3-GFP) antibodies.
+422. Figure 4 Scm3 Sp Does Not Extract with CENP-A Cnp1 from Chromatin Extraction of CENP-A Cnp1 from chromatin by MNase digestion.
+423. Nuclei were prepared from cells in which endogenous scm3 + and cnp1 + genes were TAP-tagged.
+424. After progressive MNase digestion as labeled, total nuclei digestion mixtures (T) were separated into soluble supernatant (S) and nuclei pellets (P) by centrifugation.
+425. Samples were subject to DNA extraction and electrophoresis (upper panel) or protein extraction and western blotting (lower panel).
+426. Bands labeled with an asterisk are nonspecific proteins detected by the antibody.
+427. Figure S8 shows that bulk histones (H4) are also released into supernatant.
+428. Figure 5 Localization of Scm3 Sp Is Dependent on Mis6, Sim4, Mis16, Mis18, but Not CENP-A Cnp1 (A) Wild-type, cnp1-1 , mis6-302 , sim4-193 , mis16-53 , and mis18-262 strains expressing Scm3-GFP were shifted to 36°C for 6 hr, fixed, and processed for immunofluorescence using anti-GFP (Scm3-GFP; green), anti-Cdc11 antibodies (SPB; red), and DAPI (blue).
+429. Identical exposures and processing were performed to ensure that wild-type and mutant images are comparable.
+430. (B) ChIP of Scm3-GFP in the indicated strains shifted to 36°C for 6 hr before fixation and analysis by ChIP with anti-Cnp1/CENP-A Cnp1 (C) and anti-GFP (G, Scm3-GFP) antibodies.
+431. Part of same experiment shown in Figure 3 C; wild-type control identical.
+432. Figure 6 Kinetochore Proteins Remain Localized in scm3 Mutants Wild-type and scm3-139 mutants expressing Mis6-HA, Sim4-GFP, Mis16-GFP, and Mis18-GFP were shifted to 36°C for 6 hr, fixed, and processed for immunofluorescence.
+433. For Mis6-HA cells antibodies are SPB (anti-Sad1; red) and anti-HA (Mis6-HA: green).
+434. For GFP-tagged strains antibodies are SPB (anti-Cdc11; red) and anti-GFP (Sim4, Mis16, Mis18: green).
+435. Identical exposures and processing were performed to ensure that wild-type and mutant images are comparable.
+436. Cells were assigned to cell-cycle stages (see Figure 2 A legend).
+437. Figure 7 Scm3 Sp Associates with Itself, CENP-A Cnp1 , and Mis18 (A) Coaffinity purification of Scm3 Sp and CENP-A Cnp1 .
+438. Strains expressing the following tagged protein(s) were analyzed: Scm3-13myc only, both Scm3-13myc and CENP-A Cnp1 -CTAP, CENP-A Cnp1 -GFP only, or both CENP-A Cnp1 -GFP and Scm3-CTAP.
+439. Tagged genes were expressed with the native promoters at their endogenous loci, except that CENP-A Cnp1 -GFP was overexpressed (labeled with “oe”).
+440. IgG beads were used for affinity purification from cell extracts.
+441. Input samples (I) and bead-bound samples (B) were subject to western blotting using the indicated antibodies.
+442. (Left) 35 S-labeled Scm3 Sp was produced by in vitro transcription-translation in reticulocyte lysate (see [C], right panel) and incubated with GST, GST-Cnp1, or GST-H3.
+443. Complexes were pulled down with glutathione agarose, washed, and analyzed by SDS-PAGE and fluorography.
+444. (C) 35 S-labeled Sim3, Scm3 Sp , Mis16, and Mis18 were produced (right panel) and used in vitro binding assay with GST or GST- Scm3 Sp (left panel).
+445. The Mis6/Sim4 complex and Mis16/Mis18 are required to recruit Scm3 Sp to centromeres.
+446. Scm3 Sp acts as a receptor at the centromere for incoming CENP-A Cnp1 from the Sim3 escort-chaperone.
+447. In conjunction with Mis16/Mis18 and other factors, Scm3 Sp mediates the incorporation of CENP-A Cnp1 (C) in subkinetochore chromatin in place of H3.
