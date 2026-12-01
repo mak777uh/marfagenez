@@ -376,6 +376,9 @@ class TestCancellation(Base):
 
 class TestFormulaContextTaskContract(Base):
     def _experiment_task(self, task_id, formula_context=None):
+        # T-P1-3 (01.12): falsification стало ОБЯЗАТЕЛЬНЫМ opportunistically for
+        # experiments. Тест ниже проверяет легаси-совместимость formula_context,
+        # а не отсутствие falsification, поэтому поле добавлено в фикстуру.
         spec = {
             "mode": "experiment",
             "hypothesis": "testable threshold relation",
@@ -384,6 +387,7 @@ class TestFormulaContextTaskContract(Base):
                 "silent": "negative control",
                 "specific": "specificity control",
             },
+            "falsification": "если порог не сдвигается при удвоении нагрузки — гипотеза ложна",
         }
         if formula_context is not None:
             spec["formula_context"] = formula_context
