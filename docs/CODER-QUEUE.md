@@ -170,3 +170,32 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 89
+
+**проблема:** 14 инструментов приняты в последних коммитах, но не подключены к `run.sh`: check_derived, contradiction_graph, kg_mining, lab_metrics, lean_batch, maw_profile, novelty_check, prereg_check, questions_count, strict_support, system_state и др. Приёмка «инструмент работает» гейтом не проверяется.
+
+**измерение:**
+
+```bash
+$ python3 checks/accepted_tools_wired.py
+  WRONG принят, но не подключён: tools/check_derived.py
+  WRONG принят, но не подключён: tools/kg_mining.py
+  WRONG принят, но не подключён: tools/lab_metrics.py
+  WRONG принят, но не подключён: tools/system_state.py
+  ...
+РАСХОЖДЕНИЙ: 14
+rc=1
+```
+
+**влияние:** принятый инструмент может сломаться незаметно; гейт не отличает работающий от сломанного.
+
+**предложение:** патч `B-33-accepted-tools-wired.patch`: `checks/accepted_tools_wired.py` — список берётся из git-истории, а не из реестра.
+
+**риск:** старые принятые инструменты тоже попадают в отчёт; это ожидаемо.
+
+**проверка:** `python3 checks/accepted_tools_wired.py --selftest` → OK; после подключения 14 → 0.
+
