@@ -1,0 +1,40 @@
+{"from": "GAP16-117-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "eRNA = unstable bidirectional enhancer transcript as regulatory signal"}
+{"from": "GAP16-117-0001", "to": "GAP16-114-0002", "type": "supports", "note": "roX lncRNA parallels eRNA as chromatin-engaging regulatory RNA"}
+{"from": "GAP16-117-0001", "to": "GAP16-37-0004", "type": "supports", "note": "BRD4/YTHDC1 condensates parallel stress-granule phase separation"}
+{"from": "GAP16-117-0001", "to": "GAP16-79-0008", "type": "supports", "note": "eRNA-induced R-loops parallel cancer R-loop balance"}
+{"from": "GAP16-117-0001", "to": "GAP16-90-0002", "type": "supports", "note": "exosome degradation parallels CCR4-NOT decay machinery"}
+{"from": "GAP16-117-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "intragenic eRNAs = stimulus-decoded temporal enhancer code"}
+{"from": "GAP16-117-0002", "to": "GAP16-117-0001", "type": "supports", "note": "intragenic eRNAs are a subclass of the bidirectional eRNA class"}
+{"from": "GAP16-117-0002", "to": "GAP16-114-0006", "type": "supports", "note": "noncanonical epigenetic RNA role parallels roX moonlighting"}
+{"from": "GAP16-117-0002", "to": "GAP16-88-0007", "type": "supports", "note": "XCI wave-pinning parallels stimulus-gated enhancer spread"}
+{"from": "GAP16-117-0002", "to": "GAP16-46-0003", "type": "supports", "note": "eRNA temporal patterns parallel ncRNA oscillatory control nodes"}
+{"from": "GAP16-117-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "SNAI1e = cis eRNA scaffolding BRD4 at its own enhancer"}
+{"from": "GAP16-117-0003", "to": "GAP16-117-0001", "type": "supports", "note": "BRD4 recruitment is a core eRNA effector mechanism"}
+{"from": "GAP16-117-0003", "to": "GAP16-117-0006", "type": "supports", "note": "MYC-eRNA feedforward parallels SNAI1e positive feedback"}
+{"from": "GAP16-117-0003", "to": "GAP16-44-0001", "type": "supports", "note": "TGF-beta cue sensing parallels epitranscriptomic environmental sensing"}
+{"from": "GAP16-117-0003", "to": "GAP16-85-0003", "type": "supports", "note": "enhancer transcription parallels centromere Pol II transcription"}
+{"from": "GAP16-117-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "MYC eRNA-YEATS2 = PTM-gated epigenetic amplifier"}
+{"from": "GAP16-117-0004", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA-protein recruitment is a conserved eRNA mechanism"}
+{"from": "GAP16-117-0004", "to": "GAP16-117-0006", "type": "supports", "note": "MYC-bound eRNA layer parallels MERG1 cis-targeting"}
+{"from": "GAP16-117-0004", "to": "GAP16-44-0003", "type": "supports", "note": "PTM-gated RNA-protein interaction parallels modification-integrated regulation"}
+{"from": "GAP16-117-0004", "to": "GAP16-109-0008", "type": "supports", "note": "super-enhancer control parallels 3D-genome engineering axis"}
+{"from": "GAP16-117-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "CpoxeRNA = trans-acting eRNA riding CTCF/cohesin loops"}
+{"from": "GAP16-117-0005", "to": "GAP16-117-0001", "type": "supports", "note": "trans-acting mode extends cis eRNA paradigm"}
+{"from": "GAP16-117-0005", "to": "GAP16-74-0003", "type": "supports", "note": "loop-extrusion homology search parallels eRNA-mediated looping"}
+{"from": "GAP16-117-0005", "to": "GAP16-114-0002", "type": "supports", "note": "chromatin engagement parallels roX-MSL engagement"}
+{"from": "GAP16-117-0005", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA lncRNA parallels trans-acting architectural RNA"}
+{"from": "GAP16-117-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "MYC-eRNA cis layer = oncogenic amplifier with druggable ASO handle"}
+{"from": "GAP16-117-0006", "to": "GAP16-117-0004", "type": "supports", "note": "MYC eRNA-YEATS2 parallels MERG1-MYC promoter recruitment"}
+{"from": "GAP16-117-0006", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA-RBP recruitment is the shared cis mechanism"}
+{"from": "GAP16-117-0006", "to": "GAP16-87-0006", "type": "supports", "note": "enhancer-mapped small RNAs parallel piRNA enhancer mapping"}
+{"from": "GAP16-117-0006", "to": "GAP16-109-0003", "type": "supports", "note": "ASO delivery parallels targeted-insertion therapeutic strategies"}
+{"from": "GAP16-117-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "REDDIT = editing-based sensor decoding ephemeral eRNA transcription"}
+{"from": "GAP16-117-0007", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA detection requires sensors beyond base-pairing"}
+{"from": "GAP16-117-0007", "to": "GAP16-116-0003", "type": "supports", "note": "nascent-transcript probing parallels cotranscriptional structure probing"}
+{"from": "GAP16-117-0007", "to": "GAP16-107-0001", "type": "supports", "note": "ribozyme processing parallels 2A recoding element logic"}
+{"from": "GAP16-117-0007", "to": "GAP16-115-0006", "type": "supports", "note": "spliced/unspliced quantification parallels velocity measurement constraints"}
+{"from": "GAP16-117-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "TE-derived eRNAs = evolvable regulatory substrate in cereals"}
+{"from": "GAP16-117-0008", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA repertoire expansion parallels bidirectional enhancer transcription"}
+{"from": "GAP16-117-0008", "to": "GAP16-87-0006", "type": "supports", "note": "TE/snoRNA enhancer mapping parallels piRNA enhancer dosage"}
+{"from": "GAP16-117-0008", "to": "GAP16-68-0002", "type": "supports", "note": "genome-architecture decoding parallels CB-RNA-seq atlas building"}
+{"from": "GAP16-117-0008", "to": "GAP16-105-0003", "type": "supports", "note": "regulatory atlas parallels spatial ATAC-seq regulatory context"}
