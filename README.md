@@ -309,11 +309,11 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **543 теоремы (516 + 27), 0 живых `sorry`**:
+`laws/` — две библиотеки, **584 теоремы (516 + 27), 0 живых `sorry`**:
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
-| `Medium` | 87 | 516 | модель клетки, организма, среды |
+| `Medium` | 92 | 557 | модель клетки, организма, среды |
 | `Legacy` | 7 | 27 | стена, гонка, наклон, насыщение |
 
 Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
@@ -550,21 +550,21 @@ marfagenez/
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->87<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->516<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->543<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->92<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->557<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->584<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `85645e2e`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `27747016`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **95** `.lean` |
-| Теоремы и леммы | **543** |
+| Модули Lean `Medium` + `Legacy` | **100** `.lean` |
+| Теоремы и леммы | **584** |
 | Связи теорема ↔ формула | **124** |
 | Формул со связями | **28** |
 
@@ -607,6 +607,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/dcritical2.py` | Точка невозврата, версия 2: ремонт ограничен доступным грузом. |
 | `tools/decision_digest.py` | tools/decision_digest.py — что ждёт решения main, одним экраном (T-P0-7). |
 | `tools/deepen_boundary.py` | Пересчёт цен границы к одной форме: P/A = J * dmu — и проверка, что из этого следует. |
+| `tools/design_reprioritize.py` | tools/design_reprioritize.py — очередь дизайнов можно ПЕРЕПИСАТЬ по Lean-контексту. |
 | `tools/dimensionless.py` | Пороги безразмерных чисел: совпадают они или зависят от геометрии? |
 | `tools/dimensionless_regimes.py` | Таблица «безразмерное число → режим» по итогам сшивки двух карт. |
 | `tools/dip.py` | Дип-ресерчер: очередь задач и приём отчётов. |

@@ -12737,3 +12737,78 @@ missing.
 - **lit-280:** GAP16-105 batch — 8 атомов, карта 2344 -> 2352 ячеек на момент нашего приёма, +40 рёбер. Тема: spatial transcriptomics information strategies — самый пустой остаток (spatial_RNA 1 упоминание; pool EuropePMC ~34661). Восемь атомов: (1) Salus-STS sequencing-based ST — random 30-bp spatial barcode, complexity >10^18 на >1 cm², capture addresses ~100 um -> <1 um, median 13,834 UMIs + 4,199 genes per 10x10 um bin (saturation 0.43) на mouse testis; UMI dedup убирает PCR duplicates; SAM+Otsu сегментация границ; cell-cell communication networks там, где Slide-seq 10 um (668 UMIs/bin) не справился; (2) Spatial-ATAC-Hi-C — microfluidic joint-profiling 3D genome organization + chromatin accessibility на tissue slides: horizontal A1-A50 × vertical B1-B50 barcodes -> 2,500 spatially barcoded pixels; mouse/human brain: distinct chromatin architecture neuronal vs non-neuronal; glioblastoma/astrocytoma: spatially resolved SVs/CNVs + tumor clones; (3) spatial ATAC-seq NF-PanNETs — 12 treatment-naive specimens across grades: 6 spatial clusters + 93,119 DACRs; stroma-proximal MYC/FOX proliferative vs distal SNAI invasive programs; grade-associated regulatory states in tumor/immune/stromal compartments; explicit caveat: spatial coupling, не causal direction; (4) Decoder-FFPE-seq — dendrimeric DNA coordinate barcoding + RNA-to-DNA probe conversion + blotting-assisted barcoding на high barcode-density Decoder slides; FFPE cross-linking/fragmentation/degradation overcome; >2.6-fold sensitivity, single-cell resolution (8-um spots); lncRNA + viral RNA spatial coregulatory networks in OSCC; два CD8+ T-cell subpopulations pre/post chemoimmunotherapy; (5) segmentation benchmarking — 11 image/transcriptomics/multimodal methods × 15 datasets × 5 technologies × 12 tissue types; biologically informed metrics (segmentation quality, transcript recovery, cell composition, morphology, expression purity, spatial organization); errors propagate to phenotyping/pattern discovery/LR inference; Nextflow pipeline; (6) SpaHCC — heterogeneous graph learning: scRNA + ST + prior ligand-receptor knowledge; uncertain cell-to-spot mapping + limited local spatial info addressed; AD: recurrent excitatory-neuron NRXN/FLRT2 modules (synaptic remodeling + inflammation); cSCC/PDAC spatial interpretability; (7) SVP — spatially variable functional programs: MCA embedding + weighted cell-gene graph + global/local autocorrelation + bivariate spatial autocorrelation quantifies coupling; PDAC: hypoxic + ECM-remodeling niche co-localized with low immune activity; calibrated statistics, scalable; (8) CauSTI — causal-prior-guided variational graph autoencoder: spatial proximity defines tissue graph, LR evidence gives directional constraints; direction-specific CCC vs CellPhoneDB/CellChat/NicheNet/stLearn/SpaTalk/COMMOT which treat neighborhood and LR priors as separate scores. Коммиты после прошлой записи: `b465273a` (coverage.json lit-280); чужие коммиты: `27747016` (DensityAlgebra), `e2b6d504` (DriftAtlas Lean-бандл exper), `dd644c14` (PeriodAlgebra proposal 99), `ab6e6111` (BodySizeAlgebra proposal 97), `f69a594e` (ThresholdAlgebra proposal 96). Проверки: gate_kg_fail_closed 9/9 ok; kg_edges ok (1212 узлов, 921 ребро); map_contract 2352 ячеек/4991 ребро; literature_contract 112/112; embeddings_fresh ok (384 dim); map_coverage_fresh ok (2352 atoms, 1769 works); ingest_integrity 29/29; log_check rc=0. Приём: `ingest_safe --agent lit` принял 8/8 атомов и +40 рёбер, `DOI проверено 8 из 8`, ingest-отчёт `literature/map/ingest-lit280.md`. Источники: `PMC13785562` doi 10.1038/s41467-026-78854-6 (Salus-STS Nat Commun), `PMC13645645` doi 10.1038/s41592-026-03217-4 (Spatial-ATAC-Hi-C Nat Methods), `PMC13695138` doi 10.1016/j.isci.2026.117953 (spatial ATAC-seq NF-PanNETs iScience), `PMC13721974` doi 10.1126/sciadv.ady5085 (Decoder-FFPE-seq Sci Adv), `PMC13736688` doi 10.1038/s41592-026-03272-x (segmentation benchmark Nat Methods), `PMC13674867` doi 10.1371/journal.pcbi.1014835 (SpaHCC PLoS Comput Biol), `PMC13772109` doi 10.1002/advs.78741 (SVP Adv Sci), `PMC13642683` doi 10.3389/fcell.2026.1943696 (CauSTI Front Cell Dev Biol). Запасные: `PMC13392384` (single-phage profiling Nat Commun), `PMC13510697` (bloodstream infections single-cell Sci Adv), `PMC13298581` (next-gen in situ review Genes), `PMC13677061` (AI in spatial transcriptomics Brief Bioinform), `PMC13616284` (embryonic mouse lung mapping Adv Sci). Проверки цитат: `verify_lit280.py`: atoms 8, edges 40, quotes 64, missing 0, dup 0, bad_edge_refs 0 (после замен 4 header/prefix + 5 dedup). Инцидент: stray '<' в JATS-конвертации PMC13785562 ел ~58k символов при tag-strip — нейтрализован '＜', как и в 6 других scratch-файлах батча. Предыдущий коммит ветки: `3828a84f`.
 
 - **lit-281:** GAP16-106 batch — 8 атомов, карта 2352 -> 2360 ячеек на момент нашего приёма, +40 рёбер. Тема: i-motif / non-B DNA information strategies — самый пустой остаток (i-motif 0 упоминаний; pool EuropePMC десятки тысяч). Восемь атомов: (1) cellular landscape review — cytosine-rich four-stranded DNA as context-dependent genome regulators; i-motif-specific antibodies, in-cell NMR, genome-wide profiling; parallels/contrasts with G4; transient reversible formation, mutually exclusive or co-existing dynamics; pH-sensitive folding (acidic fold / neutral ssDNA); (2) regulatory/therapeutic review — C·C+ protonated base pairs, hydrogen bonding, compact tetrahelical fold (PDB 8PMB, 3 C·C+ pairs), four intercalated antiparallel strands; oncogene promoters + telomeres + centromeres + rDNA; protein/ligand interactions modulate transcription; hnRNP K unfolds KRAS i-motif; targeting strategy; (3) alpha-HL nanopore single-molecule — c-MycC52 pH/voltage-driven folding: transient vestibule trapping, pH-dependent current signatures (volume+kinetics), CTMC kinetic modeling, 1 vs 3 M KCl ionic-strength effects; sensitive platform for subtle conformational stability; (4) polyamine disruptors — spermine/spermidine/putrescine selectively destabilize i-motifs over other DNA forms; in silico docking + CD/SPR/thermal melting on hTeloC/HIF-1A/BCL2/VEGF-A; first in cellulo antibody evidence; transcriptomics: putative i-motif promoter genes preferentially altered; endogenous structure-specific destabilizers; (5) i-Motif-gated nanoassembly — iM+DNA-AgNC/ACP co-assembly; acidic cariogenic pH → i-motif fold → Ag+ release → antibacterial vs cariogenic biofilm; DNA protonation stabilizes ACP vs acid dissolution to pH 4.0 → enamel-like crystals; pH-gated conditional chemistry; (6) cytosine-rich LPS aptamers — magnetic-bead SELEX 4 LPS preps → 3 aptamers binding 5 distinct LPS; acidic pH i-motif-like transitions BUT binding maximal at neutral pH → acidic fold NOT functional recognition conformation; mutational analysis C-rich architecture required; (7) SD-SELEX — strand-displacement polymerase fixes structure-induced amplification bias; Taq stalling/template-switching on structured templates; G4 in ~1/4 DNA, 1/6 RNA aptamers; SELEX success <30%; SD-SELEX preserves G4 representation, enriches thrombin aptamer; (8) NA-CDQuant — CD from qualitative fingerprint to quantitative structure prediction: spectral deconvolution + 18 curated reference signatures; resolves composite spectra of coexisting conformations; conformational equilibria govern degradation resistance/recognition/batch consistency for NA therapeutics. Коммиты после прошлой записи: `3c990036` (coverage.json lit-281); чужой коммит: `526f5e1b` (design_reprioritize owner rule — lab may rewrite design queue from Lean/graph signals). Проверки: gate_kg_fail_closed 9/9 ok; kg_edges ok (1212 узлов, 921 ребро); map_contract 2360 ячеек/5031 ребро; literature_contract 112/112; embeddings_fresh ok (384 dim); map_coverage_fresh ok (2360 atoms, 1777 works); ingest_integrity 29/29; log_check rc=0 (3 doc-number foreign drift — REPO-MAP/D-Q8, не моя зона). Приём: `ingest_safe --agent lit` принял 8/8 атомов и +40 рёбер, `DOI проверено 8 из 8`, ingest-отчёт `literature/map/ingest-lit281.md`. Источники: `PMC13063574` doi 10.1186/s13059-026-04044-8 (cellular landscape Genome Biol), `PMC13399303` doi 10.31744/einstein_journal/2026rw1900 (i-motifs review Einstein J), `PMC13629166` doi 10.1021/acs.analchem.6c04361 (alpha-HL nanopore c-MycC52 Anal Chem), `PMC13488054` doi 10.1016/j.omtn.2026.103031 (polyamines Mol Ther Nucleic Acids), `PMC13782946` doi 10.1016/j.bioactmat.2026.11.011 (i-motif nanoassembly Bioact Mater), `PMC13693271` doi 10.1021/acsmeasuresciau.6c00157 (LPS aptamers ACS Meas Sci Au), `PMC13752511` doi 10.1093/nar/gkag1186 (SD-SELEX NAR), `PMC13663790` doi 10.1073/pnas.2617882123 (NA-CDQuant PNAS). Запасные: `PMC13704504` (Non-B DNA metabolism/inflammation Genes), `PMC13746874` (molecular origami neuroscience Front Neurosci), `PMC13295757` (PRISM pH-responsive DNA Theranostics), `PMC13474911` (QuaDB predictor Biomed Pharmacother), `PMC13801300` (mechanical rupture tension-gate Biomolecules), `PMC13258996` (DNA nanomachines biosensing Sensors). Проверки цитат: `verify_lit281.py`: atoms 8, edges 40, quotes 64, missing 0, dup 0, bad_edge_refs 0 (после замен 11 intra-atom dedup). Инцидент-класс: stray '<' в JATS/BioC текстах обработан нейтрализацией '＜' при конвертации (урок lit-280). Предыдущий коммит ветки: `0f9adb37`.
+- **main-2026-12-02-gate-files:** `coder` (proposal 98) нашёл, что у ВСЕХ агентов
+  preflight красный: `checks/policy_check.py` не попал в мой коммит `c0e10757` при
+  переносе из `tools/` — файл остался `??` untracked, а `run.sh` уже на него
+  ссылался. Исправлено коммитом `85645e2e`. Причина глубже: `git mv` создаёт
+  untracked-файл, мой явный `git add` его не содержал, а `git add -u` (по
+  изменённым) тоже нет. Добавлено: `checks/gate_files_exist.py` — каждый файл,
+  на который ссылается `run.sh`, должен быть НА ДИСКЕ И В GIT; второе опаснее
+  первого, потому что после checkout у другого агента файла не будет. Чекер сразу
+  нашёл ещё одну дыру: `run.sh` строка 979 ссылалась на `tools/policy_check.py`,
+  которого уже нет (я перенёс в `checks/`). Подключён в preflight и PROTOCOL.
+  Коммиты цикла: `85645e2e`, `7be272a4`.
+
+- **main-2026-12-02-design-reprio:** ПРАВИЛО ВЛАДЕЛЬЦА: «лаба может после чтения
+  теорем или графа перед дизайном МЕНЯТЬ сами дизайны и их очередь, так как
+  импактнее для цели». Это не «прочитать и продолжить» — это ПРАВО ПЕРЕПИСАТЬ
+  ПЛАН. `tools/design_reprioritize.py` даёт три сигнала: ДУБЛЬ (дизайн проверяет
+  доказанное — снять или переписать на СЛЕДСТВИЕ), ПРОБЕЛ (формула без Lean и
+  без FINDING — поднять), СЛЕДСТВИЕ (доказано, но не проверено — поднять).
+  Четвёртая категория — ЗАМОРОЖЕНО (вердикт not_formalizable с причиной, F-011):
+  не долг и не пробел. Границы права записаны: менять только на основании Lean
+  или графа, каждое изменение с причиной, валидация плана владельцем 26.11 НЕ
+  отменяется. Правило в `AGENTS.md` и `lab/MAIN.md`, секция гейта `designqueue`.
+  Заодно: `DensityAlgebra.lean` (8 теорем) — Density.lean содержал определение
+  densityOf(G)=a+b/G и 3 следствия, но не структуру; добавлено
+  density_excess_halves (при удвоении G избыток падает ВДВОЕ — говорит о
+  показателе 1, при b/G² падал бы вчетверо), density_mono_anti, предел в рабочей
+  форме. Принят Lean-бандл exper DriftAtlas (9 теорем, D-Q7o): инвариант d²/4
+  подтверждён (+1.47/+2.10/+1.90% при пороге 15%), раннее «опровержение +153.6%»
+  списано на сеточный артефакт (c=7.01e-7 на h=0.001 против 2.55e-7 на
+  сходящейся). Коммиты цикла: `e2b6d504`, `27747016`.
+  Коммиты цикла: `f69a594e`, `ab6e6111`, `dd644c14`, `e2b6d504`, `27747016`.
+
+- **main-2026-12-02-теоремы-в-связи:** фронт формул закрыт, поэтому взят следующий:
+  **469 из 584 теорем были БЕЗ связи с формулой** — 80% инвентаря, который по
+  правилу §3 не считается. Присоединено 68: `CapacityLaw` (10 теорем про
+  afterTakes/едаков → `F-004` «приход ≥ расход», включая три численные опорные
+  точки settle_r080_k4/r020_k1/r060_k3), `EdgeWidth` (11 теорем D-Q7 →
+  `F-024` форма границы/ядро и `F-026` модели ширины: степенная ПОБЕДИЛА,
+  аффинный пол ОПРОВЕРГНУТ — форма отвергнутой модели нужна, иначе сравнение
+  не имеет смысла), `Capacity` (51 теорема, автоматически по имени →
+  `F-004`). Связей: 124 → 196. Теорем без связи: 469 → 401. Автоматические
+  связи помечены `review_status: auto_linked` — связь по имени есть эвристика,
+  и метка это фиксирует, а не прячет. Коммиты цикла: `526f5e1b`.
+
+- **main-2026-12-02-bundles-linked:** присоединено ещё 108 теорем из бандлов exper
+  к формулам: ShockShape 24, DriftRace 21, Viability 16, MonitorGap 15,
+  TailLaw 12, CapScale 11, DriftAtlas 9. Эти бандлы НЕ инвентарь: каждый сделан
+  по результату серии D-Q7 и проверяет выживание, поэтому связь осмысленна.
+  ShскShape и MonitorGap -> `F-026` (зерно среды: мониторинг против формы),
+  DriftRace/Viability/TailLaw/CapScale/DriftAtlas -> `F-024` (ядро выживания).
+  Найдено при этом: `review_status: auto_linked` НЕ входит в схему индексера
+  (допустимы только unreviewed/steward_reviewed/main_accepted) — 159 связей
+  приведены к `unreviewed`, а автоматичность помечена префиксом «АВТО-СВЯЗЬ
+  (по имени/бандлу, НЕ проверена человеком)» в review_note, чтобы эвристика
+  была видна, а не спрятана. Связей: 196 → 304. Теорем без связи: 401 → 293
+  (за два хода 469 → 293). Коммиты цикла: `02f1d9d3`, `d434d0e1`.
+
+- **main-2026-12-02-genome-design:** владелец указал на корневой разрыв: репродукция
+  есть, но выключена (`birth_threshold = INFINITY`, `max_population = 0`);
+  ребёнок копирует ПОЛИТИКУ родителя (`Policy::{Stay,Random,Remember,Memory,…}`)
+  с мутацией 0.27 (нейтраль, `FINDING-221`), но **организация не наследуется**.
+  Код это признаёт прямо (`core/src/life.rs:45`): «What is not inherited: the
+  organisation. There is no gene, no heritable variation of structure». Разрыв
+  задокументирован, но не закрыт. ПОСТАВЛЕН ДИЗАЙН `D-Q13` (первым в очереди):
+  разделить строение и поведение — `Genome { n_compartments, membrane_share,
+  division_rule, repair_priority, memory_depth }` с `genome_mutation` 0.01…0.05,
+  оставив `policy_mutation` 0.27 для тактики. ПРОВЕРЯЕМЫЙ ПРОГНОЗ: две популяции
+  с ОДИНАКОВОЙ политикой (все `Memory`) и разным разбросом генома должны
+  разойтись по приспособленности. ОПРОВЕРГАЮЩЕЕ (P3, записано ДО прогона): рост
+  < 10% за 200 поколений ⇒ геном нейтрален, дизайн не работает. Проверено перед
+  постановкой: `lean_context --check-design` замечаний нет; в Lean генома НЕТ
+  (grep пуст), `F-023`/`F-031` — выживание строения, не наследование — пробел
+  чистый. Найдено попутно: парсер очереди не принимал формат «Кандидат D-Q13»
+  (лов��л только «Кандидат в майнинге») — исправлен, дизайнов видно 8 вместо 7.
+  Коммиты цикла: `781025ec`.

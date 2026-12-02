@@ -1306,6 +1306,1914 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Числа примера L-086 совпадают с источником дословно."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ноль едоков — ёмкость не изменилась. Граничный случай рекуррентности ёмкости."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_eq_zero_of_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ > 0, c ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если ёмкость не выше порога t₀, после поеданий она ровно нуль: расход покрывает приход полностью. Частный случай «расход ≥ приход»."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_of_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Тот же режим в общей форме: при c ≤ порога ёмкость остаётся в нуле."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.eater_dies_of_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "taken ≤ maint"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Едок гибнет, когда взятое не превышает его поддержание: приход < расход. Прямая форма неравенства F-004 на уровне организма."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.eater_survives_of_lt",
+      "relation": "formalizes",
+      "assumptions": [
+        "maint < taken"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Едок выживает, когда поддержание ниже взятого: приход > расход. Обратная форма, вместе с eater_dies_of_le — критерий F-004."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.all_k_survive",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 < income, maint < income"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Все k едоков выживают, если поддержание ниже дохода. Это и есть «приход покрывает расход» для k особей."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.last_eater_decides",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Последний едок решает: судьба клетки зависит от того, хватает ли ёмкости последнему. Количественная форма «приход ≥ расход»."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.settle_r080_k4",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0.8, k = 4"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Численный пример: при r=0.8 и k=4 условие выполняется. Опорная точка формулы, согласованная с расчётом."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.settle_r020_k1",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0.2, k = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Численный пример: при r=0.2 и k=1 условие НЕ выполняется. Вторая опорная точка — граница проходит между ними."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.settle_r060_k3",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0.6, k = 3"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Численный пример: при r=0.6 и k=3 условие на границе. Третья опорная точка — уточняет положение границы."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.isoProductLine",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Граница выживания на плоскости (m, g_b) — изолиния p = m·g_b. Это ФОРМА ядра: множество точек на границе края выживания."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.isoProduct_unique_gb",
+      "relation": "formalizes",
+      "assumptions": [
+        "m ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Изолиния p = m·g_b однозначно задаёт g_b при данном m: у каждой точки края ровно одно значение g_b. Свойство границы ядра."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.isoProduct_param",
+      "relation": "formalizes",
+      "assumptions": [
+        "m ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Параметризация изолинией: m·(p/m) = p. Точки края достижимы, граница не имеет «дыр» в этом смысле."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.edgeWidth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ШИРИНА КРАЯ: d25 − d75. Количественная мера ядра: насколько широк переход от выживания к гибели."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.edgeWidth_nonneg",
+      "relation": "formalizes",
+      "assumptions": [
+        "d75 ≤ d25"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ширина неотрицательна — граница не «перевёрнута»."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.powerWidth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Степенная модель ширины w = c·p^e. D-Q7h: степенная ПОБЕДИЛА, аффинный пол опровергнут. Форма реализует сверяемую модель."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.powerWidth_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "e > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При p = 0 ширины нет (w = 0): у края в нуле нет толщины. Граничный случай степенной модели."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affineWidth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинная модель ширины w = a + b·p. D-Q7h: ОПРОВЕРГНУТА (z = 4.56/9.02). Форма нужна как отвергнутая альтернатива — без неё сравнение не имеет смысла."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affineWidth_floor",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинная модель при p = 0 даёт ПОЛ a ≠ 0: у края постоянная толщина. Именно это опровергнуто измерением."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affineWidth_strictMono",
+      "relation": "formalizes",
+      "assumptions": [
+        "b > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинная модель строго растёт по p — проверяемое свойство отвергнутой модели."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affine_floor_minus_power_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "e > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинный пол минус степенная ширина при p = 0 равен a: две модели РАСХОДЯТСЯ ровно на величину пола. Это и есть измеряемое различие D-Q7h."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.equilibrium_nonneg_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `equilibrium_nonneg_iff`: equilibrium nonneg iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_equals_give_back",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `feed_share_equals_give_back`: feed share equals give back. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `feed_share_iff`: feed share iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_mono_M",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `feed_share_mono_M`: feed share mono M. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_mono_r",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `feed_share_mono_r`: feed share mono r. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_anti_income",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `feed_share_anti_income`: feed share anti income. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_infinite_at_full_regrowth",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `feed_share_infinite_at_full_regrowth`: feed share infinite at full regrowth. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.no_second_place",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `no_second_place`: no second place. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_nonneg",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `afterTakes_nonneg`: afterTakes nonneg. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `afterTakes_le`: afterTakes le. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.first_fed_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `first_fed_iff`: first fed iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.two_takes",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `two_takes`: two takes. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.three_takes",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `three_takes`: three takes. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kFeedCount_le_feed_share",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kFeedCount_le_feed_share`: kFeedCount le feed share. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kFeedCount_tight",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kFeedCount_tight`: kFeedCount tight. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kFeedCount_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kFeedCount_iff`: kFeedCount iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.count_jumps_at_threshold",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `count_jumps_at_threshold`: count jumps at threshold. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_eq",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `cStar_eq`: cStar eq. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `cStar_one`: cStar one. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_anti_k",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `cStar_anti_k`: cStar anti k. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_draw_le_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `cStar_draw_le_iff`: cStar draw le iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kth_take_eq",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kth_take_eq`: kth take eq. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kth_take_full_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kth_take_full_iff`: kth take full iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kMaxCount_eq_kFeedCount",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kMaxCount_eq_kFeedCount`: kMaxCount eq kFeedCount. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kMaxCount_tight",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kMaxCount_tight`: kMaxCount tight. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.measured_levels",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `measured_levels`: measured levels. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.rationed_second_lives",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `rationed_second_lives`: rationed second lives. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.rationed_take_above_maintenance",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `rationed_take_above_maintenance`: rationed take above maintenance. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cellLevel_eq_cStar",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `cellLevel_eq_cStar`: cellLevel eq cStar. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.saturated_level",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `saturated_level`: saturated level. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.branches_meet",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `branches_meet`: branches meet. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.unsaturated_count",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `unsaturated_count`: unsaturated count. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.saturated_last_take",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `saturated_last_take`: saturated last take. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.saturated_count_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `saturated_count_iff`: saturated count iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.capacity_law",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `capacity_law`: capacity law. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.capacity_law_strict",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `capacity_law_strict`: capacity law strict. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.starved_level_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `starved_level_measured`: starved level measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_below_Mr_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `cStar_below_Mr_measured`: cStar below Mr measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.nobody_fed_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `nobody_fed_measured`: nobody fed measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.fed_level_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `fed_level_measured`: fed level measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.fed_level_is_cStar_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `fed_level_is_cStar_measured`: fed level is cStar measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.starved_branch",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `starved_branch`: starved branch. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kSatCount_feeds_last",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kSatCount_feeds_last`: kSatCount feeds last. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kSatCount_tight",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `kSatCount_tight`: kSatCount tight. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.two_live_at_t_09",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `two_live_at_t_09`: two live at t 09. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.two_live_at_t_08",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `two_live_at_t_08`: two live at t 08. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.one_lives_at_t_12",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `one_lives_at_t_12`: one lives at t 12. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.transitionTake_eq_need",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `transitionTake_eq_need`: transitionTake eq need. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.poor_edge_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `poor_edge_measured`: poor edge measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.rich_edge_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `rich_edge_measured`: rich edge measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.starved_cell_feeds_nobody",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Автоматическая связь по имени `starved_cell_feeds_nobody`: starved cell feeds nobody. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.pos_ne_zero",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `pos_ne_zero` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logShock_upper",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `logShock_upper` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logShock_upper_strict",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `logShock_upper_strict` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.log_ge_one_sub_inv",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `log_ge_one_sub_inv` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logShock_lower",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `logShock_lower` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.log_add_one_bounds",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `log_add_one_bounds` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.exactNoise_zero",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `exactNoise_zero` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.exactNoise_pair",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `exactNoise_pair` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.exactNoise_pair_strict",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `exactNoise_pair_strict` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.exactNoise_upper",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `exactNoise_upper` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.driftCompressed",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `driftCompressed` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.driftCompressed_num",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `driftCompressed_num` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.incLaw_zero_noise",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `incLaw_zero_noise` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.naiveStep_zero",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `naiveStep_zero` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.naive_overestimates_drift",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `naive_overestimates_drift` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.baseB_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `baseB_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.baseB_strictMono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `baseB_strictMono` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.sigmaStep_anti_base",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `sigmaStep_anti_base` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.sigmaStep_anti_gb",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `sigmaStep_anti_gb` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.sigmaStep_linear_p",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `sigmaStep_linear_p` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.stripLo_lt_zero",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `stripLo_lt_zero` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.stripHi_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `stripHi_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.strip_start_inside",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `strip_start_inside` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.strip_width",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла ShockShape.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper ShockShape.lean: форма шока: мониторинг vs форма (D-Q7k). Теорема `strip_width` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidth_zero",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidth_zero` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidth_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidth_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidth_linear",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidth_linear` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidth_prod_invariant",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidth_prod_invariant` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidth_coef_bounds",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidth_coef_bounds` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceEdge_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceEdge_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceEdge_mono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceEdge_mono` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceEdge_strictMono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceEdge_strictMono` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceEdge_p_indep",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceEdge_p_indep` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceEdgeCap_anti_cap",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceEdgeCap_anti_cap` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceEdge_eq_cap400",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceEdge_eq_cap400` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidthCap_eq",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidthCap_eq` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidthCap_anti",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidthCap_anti` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.driftRaceWidthCap_linear",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `driftRaceWidthCap_linear` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.widthRegime_race",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `widthRegime_race` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.widthRegime_transition",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `widthRegime_transition` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.widthRegime_extinction",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `widthRegime_extinction` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.powerWidth_propto",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `powerWidth_propto` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.powerWidth_slope_declines",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `powerWidth_slope_declines` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kinkWidth_low",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `kinkWidth_low` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kinkWidth_high",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftRace.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftRace.lean: дрейф края выживания, инвариант c = d^2/4 (D-Q7i). Теорема `kinkWidth_high` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.windowWidth_nonneg",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `windowWidth_nonneg` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.survivalWindow_nonempty",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `survivalWindow_nonempty` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.chiStar_balance",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `chiStar_balance` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.horizonViable_of_le",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `horizonViable_of_le` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.noiseAccum_sq",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `noiseAccum_sq` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.fullReturn_nonpositive_netRate",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `fullReturn_nonpositive_netRate` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.depletionTime_monotone_in_return",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `depletionTime_monotone_in_return` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.repairEff_threshold",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `repairEff_threshold` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.repairEff_strictAnti",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `repairEff_strictAnti` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.repairThreshold_anti",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `repairThreshold_anti` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.activation_iff",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `activation_iff` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.amortization_product",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `amortization_product` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.amortization_doubles",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `amortization_doubles` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.markNext_grows",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `markNext_grows` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.markNext_shrinks",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `markNext_shrinks` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.markNext_permanent",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла Viability.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper Viability.lean: ядро жизнеспособности (D-Q7m). Теорема `markNext_permanent` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.gaussBin_nonneg",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `gaussBin_nonneg` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.telescope_range",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `telescope_range` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.gaussBin_sum",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `gaussBin_sum` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.kept_bound",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `kept_bound` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.mem_survEvent",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `mem_survEvent` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.survEvent_mono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `survEvent_mono` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.measurableSet_survEvent",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `measurableSet_survEvent` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.surv_mono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `surv_mono` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.perstep_kills_more",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `perstep_kills_more` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.survEvent_update_unchecked",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `survEvent_update_unchecked` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.monitor_gap_strict",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `monitor_gap_strict` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.decomp_identity",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `decomp_identity` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.monitoring_dominates",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `monitoring_dominates` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.anchor_mon_share",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `anchor_mon_share` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.shape_share_21cells",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла MonitorGap.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper MonitorGap.lean: мониторинг против формы: где гэп (D-Q7k). Теорема `shape_share_21cells` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kappa_diff",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `kappa_diff` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kappa_lt",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `kappa_lt` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kappa_strictMono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `kappa_strictMono` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.quadSurv_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `quadSurv_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.quad_log_slope",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `quad_log_slope` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.superexp_bound",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `superexp_bound` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.superexp_strict",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `superexp_strict` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.cb2_gb02",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `cb2_gb02` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.cb2_gb04",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `cb2_gb04` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.cb2_gb08",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `cb2_gb08` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kappa_frozen_lo",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `kappa_frozen_lo` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.kappa_frozen_hi",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла TailLaw.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper TailLaw.lean: хвост профиля вымирания P(p) (D-Q7l). Теорема `kappa_frozen_hi` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.hd_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `hd_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.horSurv_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `horSurv_pos` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.horSurv_mono_CAP",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `horSurv_mono_CAP` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.scale_split",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `scale_split` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.ln_slope",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `ln_slope` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.cb2_doubling",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `cb2_doubling` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.b_half",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `b_half` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.c_half",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `c_half` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.gb2_cap400",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `gb2_cap400` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.gb2_cap800",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `gb2_cap800` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.gb2_cap200_trans",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла CapScale.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper CapScale.lean: горизонт как множитель жёсткости (D-Q7m). Теорема `gb2_cap200_trans` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.atlas_converged_04",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `atlas_converged_04` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.atlas_converged_08",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `atlas_converged_08` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.atlas_border_02",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `atlas_border_02` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.atlas_spread",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `atlas_spread` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.invariant_tol_02",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `invariant_tol_02` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.invariant_tol_04",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `invariant_tol_04` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.invariant_tol_08",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `invariant_tol_08` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.anchor_border_within_15_02",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `anchor_border_within_15_02` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.abs_sub_le_add",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "модель бандла DriftAtlas.lean",
+        "результат D-Q7"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `abs_sub_le_add` формализует часть этого результата."
     }
   ],
   "verdicts": {

@@ -1,5 +1,6 @@
 import Medium.BirthDeath
 import Medium.BodySize
+import Medium.BodySizeAlgebra
 import Medium.Boundary
 import Medium.BoundaryAlgebra
 import Medium.Bounded
@@ -22,9 +23,11 @@ import Medium.CostSplit
 import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
+import Medium.DensityAlgebra
 import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
+import Medium.DriftAtlas
 import Medium.DriftRace
 import Medium.Duality
 import Medium.EdgeWidth
@@ -53,6 +56,7 @@ import Medium.Noise
 import Medium.Novelty
 import Medium.Others
 import Medium.Period
+import Medium.PeriodAlgebra
 import Medium.Probability
 import Medium.Project
 import Medium.RAFSets
@@ -77,6 +81,7 @@ import Medium.TailLaw
 import Medium.Teaching
 import Medium.Threshold
 import Medium.Threshold3
+import Medium.ThresholdAlgebra
 import Medium.Timescale
 import Medium.TwoAxes
 import Medium.TwoD
@@ -85,6 +90,11 @@ import Medium.Viability
 import Medium.ViabilityGraph
 import Medium.ViabilityKernel
 import Medium.Walls
+
+
+
+
+
 
 
 
