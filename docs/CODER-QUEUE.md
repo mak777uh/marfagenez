@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 171
+
+**проблема:** отсутствует Mathlib-модуль, фиксирующий `(sqrt x)^2 = x` и `(sqrt (x^2))^2 = x^2`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/SqSqrt.lean   # import Mathlib
+rc=0   # 0 sorry; uses Real.sq_sqrt + sq_nonneg
+```
+
+**влияние:** нечего импортировать; сводит к одной лемме.
+
+**предложение:** патч `M-02-sqsqrt.patch` — НОВЫЙ `laws/Legacy/SqSqrt.lean`: sq_sqrt_nonneg, sqrt_sq_nonneg. `import Mathlib`; mathlib собран в главном репо; без качания/дубликата.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-02-sqsqrt.patch   # apply-ok
+$ lake env lean laws/Legacy/SqSqrt.lean
+# rc=0, 2 теоремы, 0 sorry
+```

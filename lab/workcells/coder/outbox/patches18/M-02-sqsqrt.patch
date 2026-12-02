@@ -1,0 +1,17 @@
+diff --git a/laws/Legacy/SqSqrt.lean b/laws/Legacy/SqSqrt.lean
+new file mode 100644
+index 00000000..7b878f26
+--- /dev/null
++++ b/laws/Legacy/SqSqrt.lean
+@@ -0,0 +1,11 @@
++import Mathlib
++
++namespace Marfagenez.SqSqrt
++
++/-- **Square root inverts squaring on non-negatives.** -/
++theorem sq_sqrt_nonneg (x : ℝ) (h : 0 ≤ x) : (Real.sqrt x) ^ 2 = x := Real.sq_sqrt h
++
++/-- **Square root of a square squares back.** -/
++theorem sqrt_sq_nonneg (x : ℝ) : (Real.sqrt (x ^ 2)) ^ 2 = x ^ 2 := Real.sq_sqrt (sq_nonneg x)
++
++end Marfagenez.SqSqrt
