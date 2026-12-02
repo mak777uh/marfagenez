@@ -170,3 +170,37 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 101
+
+**проблема:** `checks/log_check.py` теряет 24 теоремы: `laws/ShockShape.integration.lean` лежит на верхнем уровне `laws/`, а `main()` считает только `Medium` и `Legacy`. Итог 584+96(PortProbe)=680 против `doc_numbers` 704.
+
+**измерение:**
+
+```bash
+$ python3 checks/log_check.py --no-test-count | grep Всего:
+Всего:  584 теорем в 97 файлах
+$ python3 -c "...doc_numbers.count_theorems..."
+704
+$ grep -cE "^(theorem|lemma) " laws/ShockShape.integration.lean
+24
+```
+
+**влияние:** счётчик расходится с `doc_numbers` на 24 (doc-vs-code); сводки «сколько теорем» врут.
+
+**предложение:** патч `B-44-logcheck-top-level.patch`: добавить `count_top_level()` (только `laws/*.lean`, без rglob — иначе двойной счёт Medium/Legacy/PortProbe) и включить `top_thm` в `total_thm`/`known_thm`.
+
+**риск:** минимальный; `checks/` в write_scope coder. Отдельно остаётся красный журнал (`AGENT_LOG.md` отстал на 6 коммитов) — это main.
+
+**проверка:**
+
+```bash
+$ git apply --check B-44-logcheck-top-level.patch   # apply-ok
+$ python3 checks/log_check.py --no-test-count | grep -E "Top-level|Всего:"
+Top-level: 24 теорем в 1 файлах
+Всего:  608 теорем в 98 файлах
+# 608 + 96 (PortProbe) = 704 = doc_numbers
+```
