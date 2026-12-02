@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 131
+
+**проблема:** отсутствует базовый Std-only модуль порядка.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Ord.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для расщепления порядка.
+
+**предложение:** патч `B-74-ord.patch` — НОВЫЙ `laws/Legacy/Ord.lean`: le_iff_lt_or_eq, lt_iff_le_not_le, max_le_iff. Только `import Std`, `omega`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-74-ord.patch   # apply-ok
+$ lake env lean laws/Legacy/Ord.lean
+# rc=0, 3 теоремы, 0 sorry
+```

@@ -1,0 +1,23 @@
+diff --git a/laws/Legacy/Ord.lean b/laws/Legacy/Ord.lean
+new file mode 100644
+index 00000000..1ff1c2f4
+--- /dev/null
++++ b/laws/Legacy/Ord.lean
+@@ -0,0 +1,17 @@
++import Std
++
++namespace Marfagenez.Ord
++
++/-- Weak order splits into strict or equal. -/
++theorem le_iff_lt_or_eq (a b : Nat) : a <= b ↔ a < b ∨ a = b := by
++  omega
++
++/-- Strict order is weak order plus non-reflection. -/
++theorem lt_iff_le_not_le (a b : Nat) : a < b ↔ a <= b ∧ ¬ b <= a := by
++  omega
++
++/-- Bound on a maximum bounds both parts. -/
++theorem max_le_iff (a b c : Nat) : max a b <= c ↔ a <= c ∧ b <= c := by
++  omega
++
++end Marfagenez.Ord
