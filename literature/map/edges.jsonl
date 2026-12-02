@@ -5589,3 +5589,43 @@
 {"from": "GAP16-120-0008", "to": "GAP16-120-0004", "type": "supports", "note": "CAT-tail synthesis defect is the mechanistic core of the disease alleles"}
 {"from": "GAP16-120-0008", "to": "GAP16-120-0005", "type": "supports", "note": "failed CAT-tail degradation connects to proteotoxic aggregation"}
 {"from": "GAP16-120-0008", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA/modification-enzyme disease axis parallels NEMF translational-QC disease axis"}
+{"from": "GAP16-121-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "RAN translation = initiation requirement bypassed; repeat sequence itself encodes protein output"}
+{"from": "GAP16-121-0001", "to": "GAP16-113-0002", "type": "supports", "note": "non-ATG translation parallels tmRNA template-switching as alternative output channel"}
+{"from": "GAP16-121-0001", "to": "GAP16-107-0003", "type": "supports", "note": "frameshift-prone repeat structures are upstream trigger of aberrant products"}
+{"from": "GAP16-121-0001", "to": "GAP16-121-0002", "type": "supports", "note": "foundational catalog extended by mechanistic frameshift/RAN challenge review"}
+{"from": "GAP16-121-0001", "to": "GAP16-119-0007", "type": "supports", "note": "repeat-RNA toxicity parallels Z-RNA/ZBP1 sensing of aberrant transcripts"}
+{"from": "GAP16-121-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "repeat-driven frameshifting + RAN initiation = two distinct noncanonical decoding modes"}
+{"from": "GAP16-121-0002", "to": "GAP16-107-0003", "type": "supports", "note": "frameshifting across CAG tracts is same phenomenon class as recoding axes"}
+{"from": "GAP16-121-0002", "to": "GAP16-107-0007", "type": "supports", "note": "elongation-phase slippage complements initiation-phase non-AUG start"}
+{"from": "GAP16-121-0002", "to": "GAP16-121-0003", "type": "supports", "note": "initiation machinery factor set follows from structure-dependent triggers"}
+{"from": "GAP16-121-0002", "to": "GAP16-116-0001", "type": "supports", "note": "hairpin structure dependence parallels structure-probing information strategies"}
+{"from": "GAP16-121-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "defined factor set (helicases/eIF4F/RPS25/ZNF598/eIF2D) operationalizes AUG bypass"}
+{"from": "GAP16-121-0003", "to": "GAP16-120-0003", "type": "supports", "note": "ZNF598 collision sensor directly implicated in DPR synthesis machinery"}
+{"from": "GAP16-121-0003", "to": "GAP16-121-0005", "type": "supports", "note": "factor set explains sense-vs-antisense initiation divergence"}
+{"from": "GAP16-121-0003", "to": "GAP16-113-0002", "type": "supports", "note": "eIF4A dependence parallels helicase requirement of tmRNA rescue"}
+{"from": "GAP16-121-0003", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA/modification-enzyme disease axis parallels translation-factor disease axis"}
+{"from": "GAP16-121-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "per-frame cis-elements show DPR identity is encoded by flanking intron, not repeat alone"}
+{"from": "GAP16-121-0004", "to": "GAP16-121-0002", "type": "supports", "note": "GR frame rules out frameshifting-from-GA model of the challenge review"}
+{"from": "GAP16-121-0004", "to": "GAP16-121-0005", "type": "supports", "note": "intronic initiation sites set up the antisense AUG discovery"}
+{"from": "GAP16-121-0004", "to": "GAP16-110-0005", "type": "supports", "note": "SART3/splice coupling parallels selective-autophagy receptor logic of QC routing"}
+{"from": "GAP16-121-0004", "to": "GAP16-115-0001", "type": "supports", "note": "length/structure-dependent initiation parallels velocity-informed rate control"}
+{"from": "GAP16-121-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "sense vs antisense use different initiation codes — strand-specific information routing"}
+{"from": "GAP16-121-0005", "to": "GAP16-121-0003", "type": "supports", "note": "eIF2D sense-only requirement confirms factor-set divergence"}
+{"from": "GAP16-121-0005", "to": "GAP16-121-0004", "type": "supports", "note": "canonical AUG antisense contrasts intron-driven noncanonical sense logic"}
+{"from": "GAP16-121-0005", "to": "GAP16-107-0007", "type": "supports", "note": "start-codon choice redundancy parallels stop-codon readthrough plasticity"}
+{"from": "GAP16-121-0005", "to": "GAP16-120-0007", "type": "supports", "note": "failed sense-targeted trials mirror tiered-response need for alternative QC axes"}
+{"from": "GAP16-121-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "aggregate interactome reads out which cellular information systems each DPR attacks"}
+{"from": "GAP16-121-0006", "to": "GAP16-121-0007", "type": "supports", "note": "chaperone sequestration complements transport-machinery disruption as toxicity routes"}
+{"from": "GAP16-121-0006", "to": "GAP16-120-0005", "type": "supports", "note": "chaperone depletion parallels CAT-tail aggregation proteotoxicity"}
+{"from": "GAP16-121-0006", "to": "GAP16-110-0005", "type": "supports", "note": "proteasome/chaperone sequestration parallels aggrephagy substrate management"}
+{"from": "GAP16-121-0006", "to": "GAP16-37-0004", "type": "supports", "note": "dense cytoplasmic aggregates echo condensate-phase information compartmentalization"}
+{"from": "GAP16-121-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "patient-length DPRs dismantle Ran-cycle transport — direct mechanistic toxicity"}
+{"from": "GAP16-121-0007", "to": "GAP16-121-0006", "type": "supports", "note": "transport disruption and chaperone sequestration are parallel DPR damage routes"}
+{"from": "GAP16-121-0007", "to": "GAP16-121-0008", "type": "supports", "note": "DPR accumulation is what exosome surveillance acts to suppress"}
+{"from": "GAP16-121-0007", "to": "GAP16-120-0008", "type": "supports", "note": "nucleocytoplasmic transport defect parallels NEMF neurodegeneration axis"}
+{"from": "GAP16-121-0007", "to": "GAP16-104-0005", "type": "supports", "note": "membrane/nuclear-envelope damage parallels apoptosis rheostat information coupling"}
+{"from": "GAP16-121-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "exosome co-translational surveillance = dedicated QC tier for noncanonical translation"}
+{"from": "GAP16-121-0008", "to": "GAP16-121-0001", "type": "supports", "note": "RAN translation-coupled decay directly counters the multi-frame output catalog"}
+{"from": "GAP16-121-0008", "to": "GAP16-120-0007", "type": "supports", "note": "NSD/NGD surveillance parallels EDF1-tiered RQC collision response"}
+{"from": "GAP16-121-0008", "to": "GAP16-113-0002", "type": "supports", "note": "exosome clearance parallels tmRNA-mediated template destruction at stalls"}
+{"from": "GAP16-121-0008", "to": "GAP16-121-0007", "type": "supports", "note": "EXOSC3 suppression of DPR production counters transport-toxicity accumulation"}
