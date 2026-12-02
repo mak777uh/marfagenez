@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Generate/check live numeric markers in Markdown from the repository tree.
 
+Числа теорем и Lean-файлов здесь не считаются: их считает
+`checks/theorem_count.py` по определению `PROTOCOL.md` §12 (`^theorem`/`^lemma`
+с первого столбца, комментарии вырезаны, `Medium`+`Legacy`, `PortProbe`
+отдельно; файлы — ДВА числа: на диске и «несут теоремы»). Три прибора со своим
+счётом дали в документах 633 / 613 / 595 / 744 одновременно; четвёртого быть
+не должно.
+
 Examples:
     python3 tools/live_numbers.py --write
     python3 tools/live_numbers.py --check
@@ -13,6 +20,11 @@ import pathlib
 import re
 import sys
 import tempfile
+
+#: Определение счётчика теорем — одно на репозиторий (`checks/theorem_count.py`,
+#: PROTOCOL.md §12). Путь добавляется так же, как в `tools/map_ingest.py`.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "checks"))
+from theorem_count import count_tree  # noqa: E402
 
 MARKER = re.compile(
     r"<!--\s*live:([a-z][a-z0-9_]*)\s*-->(\d+)<!--\s*/live\s*-->"
@@ -42,23 +54,32 @@ def measure(root: pathlib.Path) -> dict[str, int]:
     test_files = len(_files(root / "core" / "tests", ".rs"))
     src_files = len(list(core_src.glob("*.rs"))) if core_src.exists() else 0
     bin_files = len(list((core_src / "bin").glob("*.rs"))) if (core_src / "bin").exists() else 0
-    medium = list((root / "laws" / "Medium").glob("*.lean"))
-    legacy = list((root / "laws" / "Legacy").glob("*.lean"))
-
-    def theorem_count(files: list[pathlib.Path]) -> int:
-        return sum(
-            len(re.findall(r"^(?:theorem|lemma)\s+", p.read_text(encoding="utf-8"), re.MULTILINE))
-            for p in files
-        )
+    tree = count_tree(root)
+    medium = tree["libraries"]["Medium"]
+    legacy = tree["libraries"]["Legacy"]
+    total = tree["total"]
+    port = tree["separate"]["PortProbe"]
 
     return {
         "tests": tests,
         "test_files": test_files,
         "src_files": src_files,
         "bin_files": bin_files,
-        "medium_files": len(medium),
-        "medium_theorems": theorem_count(medium),
-        "lean_theorems": theorem_count(medium + legacy),
+        # Два числа файлов на библиотеку (PROTOCOL §12): «на диске» и «несут
+        # теоремы». Оба — живые числа, и оба обязаны быть в документе, иначе
+        # одно из них пишется рукой и стареет.
+        "medium_files": medium.files_on_disk,
+        "medium_with_theorems": medium.files_with_theorems,
+        "medium_theorems": medium.theorems,
+        "legacy_files": legacy.files_on_disk,
+        "legacy_with_theorems": legacy.files_with_theorems,
+        "legacy_theorems": legacy.theorems,
+        "lean_files": total.files_on_disk,
+        "lean_with_theorems": total.files_with_theorems,
+        "lean_theorems": total.theorems,
+        # внешний порт: считается, но в живое число не входит (§12)
+        "portprobe_files": port.files_on_disk,
+        "portprobe_theorems": port.theorems,
         "exp_scripts": len(list((root / "checks").glob("exp*.py"))),
     }
 

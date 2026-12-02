@@ -596,6 +596,7 @@ do_dispatcher() {
 PREFLIGHT_FAILED=""
 preflight_check() {
   local label="$1"; shift
+  PREFLIGHT_RUN=$((PREFLIGHT_RUN + 1))
   local started ended rc
   started=$(date +%s)
   "$@"
@@ -614,8 +615,12 @@ run_preflight() {
     return 0
   fi
   PREFLIGHT_FAILED=""
+  PREFLIGHT_RUN=0
   # The banner is derived from the calls below, not typed: a literal drifted
   # once (19 calls printed as 18) and a green gate hid the discrepancy.
+  # 02.12: grep по файлу считал и те проверки, что стояли ПОСЛЕ return 0 и не
+  # исполнялись никогда (10 штук). Теперь печатается число ФАКТИЧЕСКИ
+  # исполненных, а расхождение с числом найденных в файле — красный.
   local preflight_total
   preflight_total=$(grep -cE '^[[:space:]]*preflight_check[[:space:]]' "$0")
   section "Preflight: дешёвые проверки до тяжёлого гейта"
@@ -646,12 +651,6 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
   preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
   preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
-  if [ -n "$PREFLIGHT_FAILED" ]; then
-    echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
-    return 1
-  fi
-  echo "PREFLIGHT_GREEN: $preflight_total проверок"
-  return 0
   # СУДЯЩИЕ ЧЕКЕРЫ в preflight (proposal 95): чекер вне preflight может не
   # запуститься перед коммитом, и gate_wiring считает это дырой.
   # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
@@ -665,8 +664,24 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check policy_check python3 checks/policy_check.py
   preflight_check sorry_code python3 checks/sorry_code.py
   preflight_check statement_lint python3 checks/statement_lint.py
+  preflight_check lean_copies_match python3 checks/lean_copies_match.py
+  preflight_check lean_copies_match_selftest python3 checks/lean_copies_match.py --selftest
+  preflight_check theorem_count_selftest python3 checks/theorem_count.py --selftest
   preflight_check units_typed python3 checks/units_typed.py
-  preflight_check inbox_gate python3 tools/inbox_gate.py
+  preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
+  # inbox_gate живёт в секции do_inbox (run.sh inbox), а не в preflight: он
+  # требует --agent, и дубль здесь падал с rc=2 «required: --agent».
+  if [ -n "$PREFLIGHT_FAILED" ]; then
+    echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
+    return 1
+  fi
+  if [ "$PREFLIGHT_RUN" -ne "$preflight_total" ]; then
+    echo "PREFLIGHT_RED: исполнено $PREFLIGHT_RUN проверок, а в файле найдено $preflight_total"
+    echo "  значит часть preflight_check недостижима (return до них) — это дефект гейта, не проверки"
+    return 1
+  fi
+  echo "PREFLIGHT_GREEN: $PREFLIGHT_RUN проверок"
+  return 0
 
 }
 

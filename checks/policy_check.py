@@ -23,11 +23,16 @@ from pathlib import Path
 
 # reuse renderer
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 try:
     from policy_render import BEGIN, END, render_policy  # type: ignore
-except Exception:
-    BEGIN = "<!-- BEGIN POLICY -->"; END = "<!-- END POLICY -->"
-    def render_policy(rights, role="coder"): return ""
+except Exception as exc:  # pragma: no cover - защита от тихого согласия
+    # Раньше здесь подставлялся рендер, возвращающий "", и КАЖДЫЙ POLICY-блок
+    # объявлялся расходящимся: проверка не могла позеленеть никогда, а гейт
+    # этого не видел, потому что стояла после `return 0` (02.12).
+    print(f"POLICY_CHECK_BROKEN: не удалось импортировать policy_render: {exc}")
+    print("  проверка не имеет права сравнивать с пустой строкой — это не расхождение, а поломка инструмента")
+    sys.exit(2)
 
 DOCS = ["docs/CODER-OPERATIONS.md", "docs/WORKER-INSTRUCTIONS.md", "lab/workcells/coder/ROLE.md"]
 REQUIRED_ROLES = ["coder", "main", "exper", "lit"]

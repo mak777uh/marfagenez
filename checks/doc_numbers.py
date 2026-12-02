@@ -46,6 +46,13 @@ import re
 import sys
 import tempfile
 
+# Счётчик теорем — ОДИН на репозиторий: `checks/theorem_count.py` (определение —
+# PROTOCOL.md §12). Здесь он только вызывается: своя копия счёта была третьей,
+# и именно она давала «864», пока README показывал 744 — документы спорили не о
+# числе, а о приборе. Импорт после DOCS, чтобы sys.path не влиял на чтение файлов.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from theorem_count import count_tree  # noqa: E402
+
 DOCS = [
     "README.md",
     "PROTOCOL.md",
@@ -122,15 +129,17 @@ def check_outcome_wording(root: pathlib.Path) -> list[str]:
 
 
 def count_theorems(root: pathlib.Path) -> int:
-    """Theorem and lemma declarations under `laws/`."""
-    total = 0
-    for p in (root / "laws").rglob("*.lean"):
-        if ".lake" in p.parts:
-            continue
-        total += len(
-            re.findall(r"^(theorem|lemma) ", p.read_text(encoding="utf-8"), re.MULTILINE)
-        )
-    return total
+    """Живое число теорем — по определению PROTOCOL.md §12, а не своё.
+
+    Считает `checks/theorem_count.py`: `^theorem`/`^lemma` с первого столбца,
+    комментарии вырезаны, `laws/Medium` + `laws/Legacy`, `PortProbe` отдельно.
+
+    Прежняя версия этой функции считала ВСЁ `laws/` (`rglob`): Medium+Legacy,
+    PortProbe и интеграционные копии вместе — 864 на дереве 02.12, тогда как
+    README показывал 744, и оба числа были «верны» каждый по своему прибору.
+    Разница и была тем спором о 633/613/595, который закрывает §12.
+    """
+    return count_tree(root)["total"].theorems
 
 
 def count_tests(root: pathlib.Path) -> int:
@@ -214,56 +223,62 @@ def _tree_counts(root: pathlib.Path) -> dict[str, int]:
 
 
 def _lean_counts(root: pathlib.Path) -> tuple[int, int, int, int]:
-    medium = len(list((root / "laws" / "Medium").glob("*.lean")))
-    legacy = len(list((root / "laws" / "Legacy").glob("*.lean")))
-    lean_all = medium + legacy
-    lean_with = 0
-    for sub in ("Medium", "Legacy"):
-        for p_ in (root / "laws" / sub).glob("*.lean"):
-            if re.search(r"^(theorem|lemma) ", p_.read_text(encoding="utf-8"), re.MULTILINE):
-                lean_with += 1
-    return medium, legacy, lean_all, lean_with
+    """(файлов Medium, файлов Legacy, всего на диске, из них с теоремами)."""
+    tree = count_tree(root)
+    medium = tree["libraries"]["Medium"].files_on_disk
+    legacy = tree["libraries"]["Legacy"].files_on_disk
+    return medium, legacy, tree["total"].files_on_disk, tree["total"].files_with_theorems
 
 
 #: Markdown-таблица библиотек Lean: | `Medium` | 61 | 311 | ... .
 #: Первый столбец — библиотека, второй — файлы, третий — теоремы. Таблица
 #: живёт в README и раньше не попадала ни под один маркер: счётчик «317 в
 #: 67 файлах» был верен, а строка «Medium | 61 | 311» — нет, и гейт молчал.
+#: Таблица библиотек Lean: `| `Medium` | 113 | 111 | 709 | … |` — библиотека,
+#: файлов на диске, из них с теоремами, теорем. Два столбца файлов, а не один:
+#: PROTOCOL §12 требует называть оба числа, потому что «113 файлов с теоремами»
+#: и «111 файлов с теоремами» — разные утверждения об одном дереве (на диске
+#: 113, несут теоремы 111). Пока столбец был один, таблица принимала любое из
+#: двух чисел молча — то есть не проверяла ни одного осмысленно.
 BT = chr(96)
+_CELL = r"[^|]*?(\d{1,4})[^|]*"
 LEAN_TABLE_ROW = re.compile(
-    "^\\|\\s*" + BT + "(Medium|Legacy)" + BT + "\\s*\\|\\s*(\\d{1,4})\\s*\\|\\s*(\\d{1,4})\\s*\\|"
-    , re.MULTILINE,
+    "^\\|\\s*" + BT + "(Medium|Legacy)" + BT + "\\s*\\|"
+    + _CELL + "\\|" + _CELL + "\\|" + _CELL + "\\|",
+    re.MULTILINE,
 )
 
 
 def _lean_table_problems(root: pathlib.Path) -> list[str]:
-    counts = {}
-    for lib in ("Medium", "Legacy"):
-        files = sorted((root / "laws" / lib).glob("*.lean"))
-        thms = 0
-        with_th = 0
-        for p_ in files:
-            n = len(re.findall(r"^(theorem|lemma) ",
-                               p_.read_text(encoding="utf-8"), re.MULTILINE))
-            thms += n
-            with_th += 1 if n else 0
-        counts[lib] = (len(files), with_th, thms)
-    bad = []
+    """Таблицу Lean читаем по столбцам и сверяем все три числа с деревом."""
+    tree = count_tree(root)
+    bad: list[str] = []
+    seen: set[tuple[str, str]] = set()
     for rel in DOCS:
         path = root / rel
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8")
         for m in LEAN_TABLE_ROW.finditer(text):
-            lib, files, thms = m.group(1), int(m.group(2)), int(m.group(3))
-            total, with_th, want_thms = counts[lib]
-            if files not in (total, with_th):
-                bad.append(rel + ": таблица Lean, " + lib + ": файлов " + str(files)
-                           + ", а в дереве " + str(total) + " (" + str(with_th)
-                           + " с теоремами)")
-            if thms != want_thms:
+            lib = m.group(1)
+            on_disk, with_th, thms = (int(m.group(2)), int(m.group(3)), int(m.group(4)))
+            want = tree["libraries"][lib]
+            seen.add((rel, lib))
+            if on_disk != want.files_on_disk:
+                bad.append(rel + ": таблица Lean, " + lib + ": файлов на диске " + str(on_disk)
+                           + ", а в дереве " + str(want.files_on_disk))
+            if with_th != want.files_with_theorems:
+                bad.append(rel + ": таблица Lean, " + lib + ": из них с теоремами " + str(with_th)
+                           + ", а в дереве " + str(want.files_with_theorems))
+            if thms != want.theorems:
                 bad.append(rel + ": таблица Lean, " + lib + ": теорем " + str(thms)
-                           + ", а в дереве " + str(want_thms))
+                           + ", а в дереве " + str(want.theorems))
+    # Таблица — единственное место, где проверяются ОБА числа файлов. Если она
+    # исчезла (или переехала), проверка не должна молча стать пустой.
+    for lib in ("Medium", "Legacy"):
+        if ("README.md", lib) not in seen:
+            bad.append("README.md: нет строки таблицы Lean для `" + lib + "` — "
+                       "проверка двух чисел файлов не работала бы")
     return bad
 
 

@@ -33,6 +33,11 @@
 | `checks/statement_lint.py` | подпись теоремы: `≤`→`<`, число гипотез, кванторы. **Не требует реестра связей** | `statementlint` | кодер CODE-2026-0010 |
 | `checks/audit_append_only.py` | `AGENT_LOG.md` нельзя переписать задним числом (range/per-commit) | `auditappend` | кодер impl-pack, P-12 |
 | `checks/units_typed.py` | размерность формулы по экспонентам (M·L·T·N) | `units` | **по образцу `Physlib`** |
+| `checks/theorem_count.py` | **единственный** счётчик теорем и файлов Lean (определение — PROTOCOL §12): `^theorem`/`^lemma` с первого столбца, комментарии вырезаны, Medium+Legacy, PortProbe отдельно; у файлов два числа — на диске и «несут теоремы» | `preflight` | main, T2 |
+| `tools/readme_regen.py` | перегенерирует блок `<!-- README:auto:start/end -->`; `--check` в гейте, `--write` для приведения | `readme` | main, T2 |
+| `tools/fix_prose_numbers.py` | прозаические числа Lean рядом с маркерами: `--check` по умолчанию (ничего не пишет), `--write` приводит к дереву | — | main, T2 |
+| `tools/reg_artifact_audit.py` | **T10**: чем перепроверить каждую строку `lab/workcells/experiments/results/REGISTRY.md` — сверяет таблицу-легенду «артефакт» с деревом (бандл в git / вне git, `controls.json`, `GATE 4` в FINDING, ссылки `MSG-*` в `control.db`, `summary.json` прогона) и краснеет на расхождении. `--report` / `--check` / `--selftest` (12/12, planted defect); `--write` нет намеренно — правку легенды делает человек | вне гейта: секцию `run.sh` заводит main (`run.sh` — точка слияния T1/T2) |
+| `checks/lean_copies_match.py` | копия `.integration.lean` против модуля: имена теорем (с порядком) и тело доказательств; `#print` не в счёт; probe-исключения только с причиной | `preflight` | main, T4 |
 | `checks/instruction_consistency.py` | инструкции не противоречат политике: `.coord/` не пишется, «только по приказу» не при `self_service`, `git add -A` не разрешён при запрете в `rights.json` (X-1..X-4, A1) | `preflight` | main, A1 |
 | `checks/lean_refs.py` | ссылки `I-NNN`/`C-NNN` в законах существуют | `lean` | было |
 | `checks/lean_tautology.py` | нет теорем-тавтологий (`(h:p):p`) | `lean` | было |

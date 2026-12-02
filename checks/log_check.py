@@ -70,6 +70,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+#: Счётчик теорем — ОДИН на репозиторий: `checks/theorem_count.py` держит код и
+#: selftest, PROTOCOL.md §12 держит то же определение словами. Здесь оно не
+#: повторяется: три копии одного счёта и дали 633 / 613 / 595 / 744 сразу.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from theorem_count import Counts, count as count_library  # noqa: E402
+
 #: Files that are a dated record of a past state, not a live claim.
 FROZEN = (
     "LESSONS.md",
@@ -178,29 +184,43 @@ TEST_UNIT_RE = re.compile(r"(?:тест\w*|test\w*)", re.IGNORECASE)
 TEST_CACHE = ROOT / "core" / "target" / "log_check-test-count.json"
 
 
-def count_theorems(directory: Path) -> tuple[int, int]:
-    """(files that contain a theorem, theorems) for one library directory.
+def count_theorems(directory: Path) -> Counts:
+    """Три числа одной библиотеки — по ОДНОМУ определению (PROTOCOL.md §12).
 
-    A file with no theorem is not counted: `laws/Medium` has 56 `.lean` files
-    but the claim "317 theorems in N files" is about files that carry them.
+    **Что считается.**
+
+    * Объявление с ключевым словом `theorem` или `lemma` в НАЧАЛЕ строки
+      (`^theorem` / `^lemma`, первый столбец). Локальная лемма с отступом
+      (`have`, `lemma` внутри `where`) объявлением библиотеки НЕ является: у
+      неё нет имени в пространстве имён модуля, и `#print axioms` её не видит.
+    * Комментарии вырезаются ДО счёта: закомментированная теорема — не
+      теорема, и `sorry` в комментарии — не `sorry`.
+    * В живое число входят `laws/Medium` + `laws/Legacy`. `laws/PortProbe`
+      (порт внешней библиотеки mcdoll/DynamicalSystems) считается ОТДЕЛЬНО и
+      в число не входит; интеграционные копии `laws/*.integration.lean` — тоже
+      (это те же утверждения под теми же именами, за их дрейфом следит
+      отдельная проверка).
+    * Файлы — ДВА числа, оба обязательны и оба живут в возврате:
+      `files_on_disk` (сколько `.lean` лежит в каталоге) и
+      `files_with_theorems` (сколько из них несут хотя бы одно объявление).
+      `laws/Medium` — 113 на диске, 111 с теоремами; фраза «113 файлов с
+      теоремами» подменяет одно число другим, и это дефект документа, а не
+      округление.
+
+    **Почему одна функция.** Их было три: своя здесь, своя в
+    `tools/live_numbers.py` (`^(theorem|lemma)`, Medium+Legacy) и своя в
+    `checks/doc_numbers.py` (всё `laws/`, вместе с PortProbe и копиями). Из
+    трёх приборов вышли 633 / 613 / 595 / 744 в документах — спорили не числа,
+    а определения. Поэтому счёт живёт в `checks/theorem_count.py`, здесь —
+    определение словами и вызов; `--selftest` модуля краснеет на подложенной
+    теореме в комментарии, на лемме с отступом и на файле без объявлений.
+
+    `rglob`, а не `glob`: `laws/PortProbe` лежит в ПОДКАТАЛОГАХ
+    (`PortProbe/Stability/Lyapunov.lean` и т.д.). С `glob` порт давал (0, 0),
+    и разница с `doc_numbers` (595 против 499) объяснялась ошибкой прибора,
+    а не определением (proposal 92 кодера).
     """
-    with_theorems = 0
-    total = 0
-    # rglob, а не glob: laws/PortProbe лежит в ПОДКАТАЛОГАХ
-    # (PortProbe/Stability/Lyapunov.lean и т.д.). С glob порт давал (0,0),
-    # и разница с doc_numbers (595 vs 499) объяснялась ошибкой прибора,
-    # а не определением (proposal 92 кодера).
-    for f in sorted(directory.rglob("*.lean")):
-        if ".lake" in f.parts:
-            continue
-        n = 0
-        for line in f.read_text(encoding="utf-8").splitlines():
-            if line.startswith("theorem ") or line.startswith("lemma "):
-                n += 1
-        if n:
-            with_theorems += 1
-            total += n
-    return with_theorems, total
+    return count_library(directory)
 
 
 def test_counts_in(line: str) -> list[int]:
@@ -660,33 +680,40 @@ def main() -> int:
     run_tests = "--no-test-count" not in sys.argv
     tests_passed, tests_failed, how = count_tests(ROOT / "core", allow_run=run_tests)
 
-    med_files, med_thm = count_theorems(ROOT / "laws" / "Medium")
-    leg_files, leg_thm = count_theorems(ROOT / "laws" / "Legacy")
-    total_thm = med_thm + leg_thm
-    total_files = med_files + leg_files
+    medium = count_theorems(ROOT / "laws" / "Medium")
+    legacy = count_theorems(ROOT / "laws" / "Legacy")
+    total = medium + legacy
     sorries = live_sorry(ROOT / "laws")
 
-    known_thm = {med_thm, leg_thm, total_thm}
-    known_files = {med_files, leg_files, total_files}
+    known_thm = {medium.theorems, legacy.theorems, total.theorems}
+    # Два числа файлов на библиотеку (PROTOCOL §12): «на диске» и «несут
+    # теоремы». Оба законны как живое число — но только с уточнением, какое
+    # именно; гейт уточнение прочитать не может, поэтому принимает оба, а
+    # требует его §12. Обратная сторона честная: «113 файлов с теоремами»
+    # здесь НЕ ловится — ловится оно в `checks/doc_numbers.py`, который знает
+    # таблицу Lean по столбцам.
+    known_files = {
+        medium.files_on_disk, medium.files_with_theorems,
+        legacy.files_on_disk, legacy.files_with_theorems,
+        total.files_on_disk, total.files_with_theorems,
+    }
     # A skipped or crashed run must not become a number that matches the docs
     # by accident: `0` would flag every claim, and any other guess would be
     # worse. When the count is unknown, test claims are not checked, and the
     # gate says so instead of passing silently.
     known_tests = {tests_passed} if how in ("measured", "cache") else set()
 
-    print(f"Medium: {med_thm} теорем в {med_files} файлах")
-    print(f"Legacy: {leg_thm} теорем в {leg_files} файлах")
-    print(f"Всего:  {total_thm} теорем в {total_files} файлах")
+    print(f"Medium: {medium}")
+    print(f"Legacy: {legacy}")
+    print(f"Всего:  {total}")
 
-    # ОПРЕДЕЛЕНИЕ (proposal 92 кодера): считать можно по-разному.
-    # log_check отвечает на «сколько НАШИХ теорем» — Medium+Legacy.
-    # doc_numbers считает ВСЁ дерево, включая PortProbe (порт mcdoll/DynamicalSystems).
-    # Без явной метки разница читается как ошибка.
-    port = ROOT / "laws" / "PortProbe"
-    if port.exists():
-        _pf, _pt = count_theorems(port)
-        if _pt:
-            print(f"  (внешние (PortProbe), не наши: {_pt} теорем — doc_numbers их считает, log_check нет)")
+    # ОПРЕДЕЛЕНИЕ (PROTOCOL.md §12, код — `checks/theorem_count.py`): живое
+    # число — Medium+Legacy. PortProbe — порт mcdoll/DynamicalSystems — считается
+    # ОТДЕЛЬНО и в число не входит; с 02.12 так считают все три прибора, и
+    # «doc_numbers считает всё дерево» больше не отличие между ними.
+    port = count_theorems(ROOT / "laws" / "PortProbe")
+    if port.theorems:
+        print(f"  (PortProbe, внешний порт, в живое число не входит: {port})")
     if how == "skipped":
         print("Rust тестов: не проверялись (--no-test-count)")
     elif how == "failed-to-run":
