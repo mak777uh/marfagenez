@@ -854,6 +854,150 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Знак x ≤ 0: обратное неравенство. Нужно, потому что премия может быть отрицательной (σ²/(2λ̄²) вычитается). Без этого случая граница F-016 не покрывает весь диапазон. [принято от coder, proposal 199]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.survival_pos",
+      "relation": "formalizes",
+      "assumptions": [
+        "H ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Выживание положительно: exp(−H) > 0. Базовое свойство S=exp(−H). [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.survival_le_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "H ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Выживание ≤ 1: exp(−H) ≤ 1 при H ≥ 0. Вероятность не превышает единицу. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.cumHazard_mono",
+      "relation": "formalizes",
+      "assumptions": [
+        "му нигде не отрицательна"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "H(t) монотонна: кумулятивная опасность не убывает. Ключевое свойство интеграла от неотрицательной плотности. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.survival_antitone",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "S антитонна: S убывает там, где H растёт. Связь H и S — не декларация, а следствие. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.hazard_one_time",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "Момент H=1 — когда кумулятивная опасность достигает единицы. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.survival_at_hazard_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "mu0 > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "S в момент H=1 равен exp(−1)=0.3679. Это 63.2-й ПРОЦЕНТИЛЬ, а НЕ среднее время жизни — самое частое смешение в записях. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.median_time",
+      "relation": "formalizes",
+      "assumptions": [
+        "mu0 > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Медиана = ln2/mu0. Отдельная величина, отличная от момента H=1. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.mean_lifetime",
+      "relation": "formalizes",
+      "assumptions": [
+        "mu0 > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Среднее = 1/mu0. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.hazard_one_time_eq_mean",
+      "relation": "formalizes",
+      "assumptions": [
+        "постоянный риск"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "СОВПАДЕНИЕ H=1 со средним — свойство ПОСТОЯННОГО риска, а не общий факт. Теорема формализует границу: при переменном риске они расходятся. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.median_lt_hazard_one",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "Медиана меньше момента H=1: порядок величин, который нельзя путать. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.form_quadratic_factor",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "Разложение квадратного по p неравенства прихода/расхода формы: сводит его к корням. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formThreshold_pos",
+      "relation": "formalizes",
+      "assumptions": [
+        "условия"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "p* положителен: порог существует как положительное число. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formThreshold_root",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "p* — корень I0*p^2 − B*p − C = 0. Связь порога с уравнением, а не с формулой-заклинанием. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formAlive_iff_threshold",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "ЖИВОЙ ⟺ p* ≤ p. Это ЭКВИВАЛЕНТНОСТЬ, а не следствие в одну сторону. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formAlive_of_threshold_le",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "Достаточность: p ≥ p* ⇒ жив. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.not_formAlive_of_lt_threshold",
+      "relation": "formalizes",
+      "assumptions": [],
+      "review_status": "unreviewed",
+      "review_note": "Необходимость: p < p* ⇒ не жив. [formalizer, 02.12]"
     }
   ],
   "verdicts": {

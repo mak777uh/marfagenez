@@ -118,7 +118,11 @@ theorem recovery_needs_more (cost overhead : ℝ) (h : 0 < overhead) :
 
 То есть возврат «не бесплатен» ни при какой модели. -/
 theorem recovery_cost_positive (cost overhead : ℝ)
-    (h : 0 < cost + overhead) : 0 < cost + overhead := h
+    (hc : 0 < cost) (ho : 0 < overhead) : 0 < cost + overhead := by
+  -- СОДЕРЖАТЕЛЬНО: сумма двух положительных положительна. Прежняя версия
+  -- имела заключение `0 < cost + overhead`, равное гипотезе `h`, и доказательство
+  -- `= h` — то есть ничего не доказывала. Найдено `checks/lean_tautology.py`.
+  linarith
 
 /-- **`asymmetry_is_irreversible`**: после растворения одной «уплаты» цены
 НЕ хватает — нужна надбавка.
