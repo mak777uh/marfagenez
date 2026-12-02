@@ -1,0 +1,22 @@
+{
+  "schema": "experiment-campaigns/v1",
+  "_comment": "TEMPLATE ONLY. This file is not active. main/owner creates lab/policy/experiment-campaigns.json with a real campaign before any confirmatory run.",
+  "campaigns": [
+    {
+      "id": "CAMP-TEMPLATE-2026-12",
+      "status": "suspended",
+      "authorized_by": "UNSET-OWNER-MUST-AUTHORIZE",
+      "authorized_at": "2026-12-01T00:00:00Z",
+      "expires_at": "2026-12-31T23:59:59Z",
+      "budget_units": 100,
+      "spent_units": 0,
+      "scope": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "design_ids": [],
+      "notes": "Template. Replace authorized_by, scope and design_ids; set status=active only by explicit owner order."
+    }
+  ]
+}

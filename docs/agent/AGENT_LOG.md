@@ -13206,3 +13206,62 @@ identifier (то есть low), не больше.
   `quote_status`, которого в моей версии `map_ingest` нет. Тот же эффект даёт мой
   `map_evidence_tests.py` A7/A8.
 - **lit-294:** GAP16-119 batch — 8 атомов, карта 2456 -> 2464 ячеек на момент нашего приёма, +40 рёбер. Тема: Z-RNA / ZBP1 innate immune sensing information strategies — Z-RNA/ZBP1=7 упоминаний в карте; pool ~867. Восемь атомов: (1) NAR 2026 ASFV I73R — вирусный белок целиком из одного Zα-домена: triple-functional (Z-binding + B-to-Z conversion + LLPS induction), лучший конвертер среди Zα включая человеческий ADAR1 Zα, сохраняет конверсию при Y48I мутации Z-binding сайта; цитоплазматические конденсаты с dsRNA/Z-DNA/Z-RNA в инфицированных клетках; разделение Z-binding-dependent/-independent функций через LLPS; (2) Cancer Biol Ther 2026 ADAR1 Zα review — p150 Zα связывает ZNA и подавляет MDA5/PKR/ZBP1-driven активацию -> tumor immune evasion; Zα-домен есть только у ADAR1-p150 и ZBP1 среди млекопитающих; дефекты Zα-ZNA оси unleash ZBP1 immunopathology (Nature studies); Zα = селективная druggable цель сохраняющая p110 homeostasis; (3) Mol Cell 2023 ADAR1p150 — A-to-I editing маркирует endogenous dsRNA как self подавляя MDA5; потеря цитоплазматического p150/dsRBD -> PKR activation; двойной KO MDA5+PKR полностью спасает embryonic lethality Adar1p150-/- до adulthood vs limited rescue поодиночке; разрешён in-vivo vs cell-line discrepancy (PKR dominant in culture, MDA5 in vivo); (4) iScience 2026 ADAR1 p150 tumor — p150 overexpressed в раках коррелирует с immunosuppressive TME; ablation -> type I IFN cold->hot tumors; myeloid-specific p150 deletion синергизирует anti-PD-1 через antigen presentation; Zα domain disruption alone recapitulates complete ADAR1 ablation -> immunogenic dsRNA accumulation; AGS Zα missense mutations (N173S/P193A) показывают druggable window; (5) PLoS Pathog 2025 HSV-1 — ADAR1-PKR association предотвращает PKR activation; ADAR1 deficiency -> PKR hyperactivation -> eIF2α translational arrest -> impaired viral replication; ICP34.5/ISRIB rescue; ADAR1 loss -> Z-RNA accumulation -> ZBP1 activation backup death pathway; (6) CIMB 2025 in silico ADAR1 — homology models + MD/PCA: dsRBD3+CDD stable, ZBDs+dsRBD1/2 extensive flexibility в inter-domain loops -> conformational selection/fly-casting RNA recognition; full-length structure unresolved; framework для structure-based inhibitor design; (7) R Soc Open Biol 2026 endogenous dsRNA — self-tolerance через active regulation: epigenetic silencing repeats, A-to-I/m6A, precise splicing, nuclear export/decay, circRNA buffering, protein shielding, dedicated degradation; Alu = 11% human genome -> long dsRNA inverted repeats; sensor-specific ligand preferences (RIG-I 5'pp blunt, MDA5 long filaments, PKR short dsRNA dimerization, OAS length-tuned, ZBP1 Z-form); interferonopathies показывают mistaken non-self -> inflammatory disease; (8) Immunol Cell Biol 2026 dsRNA sensing — ZBP1 detects Z-conformation dsRNA -> context-dependent necroptosis/pyroptosis/apoptosis; HSV-1/IAV infection activates ZBP1 by HOST-derived RNA (paradigm shift); phase separation = new sensor regulation layer; multi-sensor coincident activation (MAVS cytokines + PKR shutdown + OAS cleavage). Коммиты после прошлой записи: `07f1fa12` (coverage.json lit-294) + merge `e500bd2f` (origin/master, AGENT_LOG conflict resolved keep-both); чужие коммиты на master: `bc73f55c` (Э0 LIT-AUDIT-BASELINE), `b0fd5f8d` (Э4 SEARCH-METHOD), `bb2a7da9` (Э1 audit внедрение), `bf7a67f0`+`651246ef` (F-001/F-004 formalizer work), `c69ea811` (PROPOSED-LINKS applied), `b7b41029` (proposals_applied checker), `b99a1b18` (lit_status_audit proposal 202). Проверки: map_contract 2464 ячеек/5551 рёбер; kg_edges ok (1218 узлов, 927 рёбер, 114 isolated legacy 511); gate_kg_fail_closed 9/9; embeddings_fresh ok (384 dim, 1218 узлов); literature_contract 112/112; map_coverage_fresh ok (2464 atoms, 1881 works); log_check rc=0 — 3 doc-number drifts (REPO-MAP x2, D-Q8 — чужие). ingest_integrity 26/29 — те же 3 foreign FAIL (map_ingest six-status WIP, НЕ наш приём). Приём: `ingest_safe --agent lit --report literature/map/ingest-lit294.md` принял 8/8 атомов и +40 рёбер, DOI проверено 8 из 8. Источники: `PMC13728637` doi 10.1093/nar/gkag1008 (ASFV I73R Zα NAR), `PMC13733150` doi 10.1080/15384047.2026.2749935 (ADAR1 Zα cancer review), `PMC13289476` doi 10.1016/j.molcel.2023.09.018 (ADAR1p150 MDA5/PKR Mol Cell), `PMC13217884` doi 10.1016/j.isci.2026.115978 (ADAR1 p150 tumor iScience), `PMC12011305` doi 10.1371/journal.ppat.1012452 (HSV-1 ADAR1 PKR PLoS Pathog), `PMC12651035` doi 10.3390/cimb47110958 (in silico ADAR1 CIMB), `PMC13730806` doi 10.1098/rsob.260111 (endogenous dsRNA self-tolerance R Soc Open Biol), `PMC13743910` doi 10.1111/imcb.70163 (cytosolic dsRNA sensing Immunol Cell Biol). Запасные: `PMC12487924` (ZBP1 PCD review), `PMC13639999` (ZBP1/IFI16), `PMC13737574` (self/non-self discrimination), `PMC13778631` (non-canonical nucleic acids). DOI все 12 проверены idconv — коллизий нет. Fetch-урок: 5 BioC good + 7 stubs -> efetch JATS recovery -> 12 usable. Проверки цитат: `verify_lit294.py`: atoms 8, edges 40, quotes 64, missing 0, dup 0, bad_edge_refs 0 (после патчей: 1 needle miss — 'HSV-1 utilizes' vs текст 'herpes simplex virus 1 utilizes'; 1 key mismatch 'in-silico'->'insilico'; 3 U+2010 hyphen needles в PMC13743910 (RIG‐I/host‐derived/Z‐conformation); 5 intra-atom dups от парных needles в одном предложении -> заменены distinct sentences; урок: U+2010 non-ASCII hyphen в JATS-текстах — needle должен обходить дефисы). Честно: coverage-коммит `07f1fa12` подхватил laws/README.md live-numbers (96 файлов/598 теорем — хук auto-regen, числа совпадают с деревом). Предыдущий коммит ветки: `0e1318cd`.
+
+- **main-2026-12-02-experimenter-audit:** ПРИНЯТ АУДИТ КОНТУРА ЭКСПЕРИМЕНТОВ.
+  Владелец указал, что пришёл аудит с ГОТОВЫМИ БЛОКАМИ ВНЕДРЕНИЯ — проверил, все
+  10 файлов на месте, 6/6 selftest OK, и подключил к гейту секцией `experiments`.
+  ЧТО ДОБАВЛЕНО (аддитивно, ничего не запускается, ни один гейт не снят):
+    lab/schemas/v2/experiment-{spec,passport,campaigns}.schema.json
+    lab/policy/experiment-campaigns.example.json
+    lab/validators/experiment_spec_check.py  JSON-Schema + 16 правил R001..R016,
+                        selftest ловит 13 мутаций
+    tools/experiment_prerun.py               Pre-run Gate G001..G010, fail-closed
+    tools/experiment_passport.py             паспорт, уровень доверия ВЫЧИСЛЯЕТСЯ
+                        ИЗ ХЭШЕЙ: self_reported -> mechanically_checked ->
+                        independently_reproduced -> trusted_reproduced; без
+                        trusted runner потолок mechanically_checked, и это записано
+    tools/evidence_integrate.py              пишет ТОЛЬКО предложение в
+                        lab/state/evidence-inbox/, ОТКАЗЫВАЕТСЯ писать в kg/,
+                        laws/, checks/ — то есть не может подделать канон
+    tools/experiment_opportunity.py          прозрачный scoring, исключает отвеченное
+    tools/experiment_metrics.py              метрики научной полноты
+  ИЗМЕРЕНО НА ЖИВОМ ДЕРЕВЕ: bundles 9, bundles_complete 0, with_prereg 9,
+  with_finding 9, with_deviations 9. То есть 9 бандлов DQ7I..DQ7Q: у всех есть
+  prereg и FINDING, но НИ ОДИН не полный по критериям v2.
+  ВАЖНОЕ РАСХОЖДЕНИЕ С АУДИТОМ: он писал «P0 автономия: MAIN.md:346-347 «только
+  по явному приказу» vs 335-336 «приказ не требуется»». ПРОВЕРЕНО: строки
+  «только по явному приказу» в lab/MAIN.md СЕЙЧАС НЕТ, `docs/DECISION-exper-
+  experiment-autonomy.md` СУЩЕСТВУЕТ (ссылка не битая), а в
+  `lab/policy/rights.json` блок `exper.roles.experiments` содержит
+  self_service=true, run_fully=true, validation_required=false с authority на
+  тот самый DECISION. То есть P0 автономия уже решена ДО этого аудита — он
+  смотрел более старый срез. Тем не менее инструменты полезны и приняты: они
+  превращают «кампания один раз» из правила в проверяемый Pre-run Gate.
+  ПРАВИЛО ДОВЕРИЯ принято целиком: без trusted runner уровень
+  trusted_reproduced НЕДОСТИЖИМ, и это записано в инструменте, а не только в
+  документации. Это честнее, чем объявлять независимую воспроизводимость там,
+  где её нет.
+
+- **main-2026-12-02-controls-finding:** ИЗМЕРЕНО, ЧТО КОНТРОЛЕЙ В DQ7 НЕТ.
+  `with_controls_file: 0` из метрик experimenter-аудита выглядело как дефект
+  метрики. Построил `tools/controls_extract.py` (selftest 8/8), чтобы извлечь
+  контроли из FINDING в проверяемый файл. РЕЗУЛЬТАТ:
+    бандлов 9 (DQ7I..DQ7Q): с controls.json 0, с описанным GATE 4 0,
+    упоминающих fires/silent/specific/sham — **0 из 9**.
+  То есть метрика ПРАВА: **девять экспериментов проведены без описанных
+  контролей**. Это приговор работе, а не инструменту.
+  НЕ СТАЛ ЗАПОЛНЯТЬ: у бандлов есть GATE 1 (primary/isolation), GATE 2 (C*),
+  GATE 3 (граница), GATE 5 (dt-convergence) — соблазн объявить их контролями,
+  но изоляция НЕ контроль: она не проверяет «сработало бы без механизма».
+  Правило из `evidence_integrate` (отказывается писать в канон) применил к себе.
+  НАЙДЕНЫ И ИСПРАВЛЕНЫ ДВА ДЕФЕКТА МОЕГО ИНСТРУМЕНТА, оба поймал до отчёта:
+  (1) не тот каталог — писал в `results/experiments/`, а `experiment_metrics`
+    смотрит в `lab/workcells/experiments/results/`; три файла записаны, метрика
+    показывала 0. Урок: сверять путь с тем, кто его читает.
+  (2) ЛОЖНЫЙ `not_applicable` — fallback-регулярка ловила любое слово «контрол»
+    и выдавала четыре `not_applicable` у DQ7J, где `GATE 4` нет вовсе.
+    `not_applicable` это ВЕРДИКТ, выдумывать нельзя. Fallback убран.
+  Оба дефекта — ОДИН КЛАСС: инструмент отвечал «есть контроли» утвердительно там,
+  где данных нет. Ровно то, против чего строились `proposals_applied` и
+  `map_edge_semantics`. Записано в `docs/CONTROLS-FINDING.md`, отправлено не будет:
+  это вывод для `exper`, он увидит через журнал.

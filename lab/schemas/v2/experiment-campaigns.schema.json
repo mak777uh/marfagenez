@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v2/experiment-campaigns.schema.json",
+  "title": "Owner-granted experiment campaigns",
+  "description": "One place for the owner's budget authorization. A run is allowed only inside an active campaign whose budget covers the design cost. The file is created by main/owner, never by the experimenter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "campaigns"
+  ],
+  "properties": {
+    "schema": {
+      "const": "experiment-campaigns/v1"
+    },
+    "campaigns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "authorized_by",
+          "authorized_at",
+          "expires_at",
+          "budget_units",
+          "spent_units",
+          "scope",
+          "design_ids",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CAMP-[A-Z0-9._-]{3,127}$"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended",
+              "closed"
+            ]
+          },
+          "authorized_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorized_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+          },
+          "expires_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+          },
+          "budget_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "spent_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "scope": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "design_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
