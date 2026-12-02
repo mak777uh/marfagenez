@@ -176,22 +176,22 @@
 
 ## ПРЕДЛОЖЕНИЕ 90
 
-**проблема:** два гейтовых счётчика теорем расходятся на 96: `log_check` считает 332, `doc_numbers` — 428. Причина: `log_check` обходит только `laws/Medium` и `laws/Legacy`, а `laws/PortProbe/**` (96 теорем в 8 файлах) не попадает в `total`.
+**проблема:** pre-commit хук блокирует ЛЮБОЙ коммит: `doc_numbers --check` красный (7 расхождений), а хук вызывает его и выходит с rc=1. Репозиторий нельзя закоммитить, пока числа не приведены к дереву.
 
 **измерение:**
 
 ```bash
-$ python3 checks/log_check.py --no-test-count | grep Всего:
-Всего:  332 теорем в 69 файлах
-$ python3 -c "import sys;sys.path.insert(0,'.');import checks.doc_numbers as d,pathlib;print(d.count_theorems(pathlib.Path('.')))"
-428
+$ git commit -m test
+  WRONG PROTOCOL.md: claims 70 Lean files but tree has 74
+  WRONG README.md: таблица Lean, Medium: теорем 315, а в дереве 334
+РАСХОЖДЕНИЙ: 7
+commit blocked by pre-commit hook
 ```
 
-**влияние:** гейт красный по `log_check` (25 расхождений), прибор лжёт на 96 теорем.
+**влияние:** ни один агент не может ни коммитить, ни пушить; работа стоит.
 
-**предложение:** патч `B-04x`: `log_check` добавляет подсчёт `laws/PortProbe` в `total` (Medium + Legacy + PortProbe).
+**предложение:** main: `python3 checks/doc_numbers.py --write` в `PROTOCOL.md`, `NOT-CLAIMED.md`, `laws/README.md`, `README.md`. Патч `B-34-logcheck-recursive-theorems.patch` чинит второй счётчик (`log_check` терял 96 теорем `PortProbe`).
 
-**риск:** документы всё ещё говорят 317/331 — их обновляет main; прибор станет прав.
+**риск:** до регена коммиты невозможны; `--no-verify` — обход, не решение.
 
-**проверка:** `log_check` → `Всего: 428 теорем в 77 файлах`, совпадает с `doc_numbers`.
-
+**проверка:** `python3 checks/doc_numbers.py` → rc=0; `git commit` проходит без обхода.
