@@ -5269,3 +5269,43 @@
 {"from": "GAP16-112-0008", "to": "GAP16-112-0005", "type": "supports", "note": "ssdRNA diversity motivates minority-class augmentation"}
 {"from": "GAP16-112-0008", "to": "GAP16-105-0001", "type": "supports", "note": "sequence classification parallels spatial feature extraction"}
 {"from": "GAP16-112-0008", "to": "GAP16-90-0002", "type": "supports", "note": "substrate-vs-product discrimination parallels decay-machinery logic"}
+{"from": "GAP16-113-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "hybrid tRNA/mRNA molecule = chimeric information carrier"}
+{"from": "GAP16-113-0001", "to": "GAP16-113-0004", "type": "supports", "note": "mechanism details ground the druggable differences"}
+{"from": "GAP16-113-0001", "to": "GAP16-113-0003", "type": "supports", "note": "SmpB mRNA-channel occupancy parallels bL27 gatekeeping"}
+{"from": "GAP16-113-0001", "to": "GAP16-107-0001", "type": "supports", "note": "template exchange parallels translational recoding axis"}
+{"from": "GAP16-113-0001", "to": "GAP16-102-0001", "type": "supports", "note": "hybrid RNA parallels mitochondrial RNA strategies"}
+{"from": "GAP16-113-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "proto-tmRNA origin = evolutionary information strategy"}
+{"from": "GAP16-113-0002", "to": "GAP16-113-0001", "type": "supports", "note": "modern hybrid descends from proposed proto-form"}
+{"from": "GAP16-113-0002", "to": "GAP16-13-0001", "type": "supports", "note": "RNA-world transition parallels bet-hedging axis"}
+{"from": "GAP16-113-0002", "to": "GAP16-104-0001", "type": "supports", "note": "ancient RNA parallels vault/Y-RNA deep-evolution axis"}
+{"from": "GAP16-113-0002", "to": "GAP16-22-0006", "type": "supports", "note": "coevolution parallels scaffolded complexity logic"}
+{"from": "GAP16-113-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "steric gatekeeper = physical information barrier"}
+{"from": "GAP16-113-0003", "to": "GAP16-113-0004", "type": "supports", "note": "bL27 requirement grounds druggable-difference mechanism"}
+{"from": "GAP16-113-0003", "to": "GAP16-113-0007", "type": "supports", "note": "KKL-2098 binding site parallels dual-mechanism inhibitors"}
+{"from": "GAP16-113-0003", "to": "GAP16-109-0001", "type": "supports", "note": "selective inhibitor parallels programmable-editing specificity"}
+{"from": "GAP16-113-0003", "to": "GAP16-110-0004", "type": "supports", "note": "ribosome protection parallels organelle QC axis"}
+{"from": "GAP16-113-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "mechanistic divergence = separable information channels"}
+{"from": "GAP16-113-0004", "to": "GAP16-113-0007", "type": "supports", "note": "selective window parallels dual-mechanism drug design"}
+{"from": "GAP16-113-0004", "to": "GAP16-113-0008", "type": "supports", "note": "alternative rescue pathways parallel prophage switch"}
+{"from": "GAP16-113-0004", "to": "GAP16-22-0006", "type": "supports", "note": "hybrid-state mechanics parallels scaffolded catalysis"}
+{"from": "GAP16-113-0004", "to": "GAP16-18-0007", "type": "supports", "note": "bacterial defense parallels immune-targeting axis"}
+{"from": "GAP16-113-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "genomic integration hotspot = mobile information element"}
+{"from": "GAP16-113-0005", "to": "GAP16-113-0008", "type": "supports", "note": "prophage integration parallels genomic-island dynamics"}
+{"from": "GAP16-113-0005", "to": "GAP16-105-0001", "type": "supports", "note": "covariance models parallel spatial feature methods"}
+{"from": "GAP16-113-0005", "to": "GAP16-112-0001", "type": "supports", "note": "sequence database parallels mirtronDB resource axis"}
+{"from": "GAP16-113-0005", "to": "GAP16-45-0001", "type": "supports", "note": "HGT integration parallels clonal-selection dynamics"}
+{"from": "GAP16-113-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "redundant anti-stall factors = layered rescue information"}
+{"from": "GAP16-113-0006", "to": "GAP16-113-0001", "type": "supports", "note": "EF-P prevents stalls upstream of tmRNA rescue"}
+{"from": "GAP16-113-0006", "to": "GAP16-113-0004", "type": "supports", "note": "polyproline stall parallels druggable trans-translation divergence"}
+{"from": "GAP16-113-0006", "to": "GAP16-111-0004", "type": "supports", "note": "physiological anti-stall parallels exercise-TFEB axis"}
+{"from": "GAP16-113-0006", "to": "GAP16-19-0002", "type": "supports", "note": "stress-response factors parallel trained-immunity logic"}
+{"from": "GAP16-113-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "dual-mechanism drug = two-channel information disruption"}
+{"from": "GAP16-113-0007", "to": "GAP16-113-0003", "type": "supports", "note": "acylaminooxadiazole class parallels KKL-2098 site"}
+{"from": "GAP16-113-0007", "to": "GAP16-113-0004", "type": "supports", "note": "selective toxicity parallels eukaryotic cross-reactivity axis"}
+{"from": "GAP16-113-0007", "to": "GAP16-18-0007", "type": "supports", "note": "antibacterial targeting parallels immune-defense axis"}
+{"from": "GAP16-113-0007", "to": "GAP16-45-0001", "type": "supports", "note": "species-specific potency parallels clonal-selection logic"}
+{"from": "GAP16-113-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "rescue-pathway switch = regulatory information rewiring"}
+{"from": "GAP16-113-0008", "to": "GAP16-113-0004", "type": "supports", "note": "ArfA/RF2 alternative parallels mechanistic divergence"}
+{"from": "GAP16-113-0008", "to": "GAP16-113-0005", "type": "supports", "note": "prophage excision parallels genomic-island integration"}
+{"from": "GAP16-113-0008", "to": "GAP16-89-0001", "type": "supports", "note": "nonstop-ORF regulation parallels RNA-editing information layer"}
+{"from": "GAP16-113-0008", "to": "GAP16-13-0001", "type": "supports", "note": "environmental switching parallels bet-hedging axis"}
