@@ -1571,7 +1571,7 @@ do_oracles() {
   # Оракулы ниже — НЕЗАВИСИМАЯ реализация по формуле, сверка по битам f64.
   # Механизмы охватываются ПО ОДНОМУ; поле и RNG отдельно от энергии.
   local rc=0 out
-  for chk in oracle_energy_step oracle_field_regrow; do
+  for chk in oracle_energy_step oracle_field_regrow oracle_field_step; do
     if [ ! -f "checks/$chk.py" ]; then
       echo "    FAIL: checks/$chk.py отсутствует"
       rc=1
