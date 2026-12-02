@@ -1,36 +1,30 @@
-/-
-  Medium — the complete library.
-
-  Every file is imported here, so `lake build` compiles all of them.
-  Before 2026-11-11 only 13 of 48 files were imported, and 35 were never
-  compiled at all. This file fixes that.
--/
-
+import Medium.BirthDeath
 import Medium.BodySize
-import Medium.Field
-import Medium.FoldPeriodic
-import Medium.Convergence
-import Medium.Feed
-import Medium.Capacity
-import Medium.CapacityLaw
-import Medium.DeathLaw
-import Medium.Crowding
-import Medium.Regimes
 import Medium.Boundary
 import Medium.Bounded
 import Medium.Bridge
 import Medium.Bridge2
 import Medium.Budget
+import Medium.Capacity
+import Medium.CapacityLaw
+import Medium.ChannelExponents
 import Medium.Child
 import Medium.Choice
 import Medium.Circle
+import Medium.CompartmentDiscrete
 import Medium.Compression
+import Medium.Convergence
 import Medium.Corrected
+import Medium.Crowding
+import Medium.DeathLaw
 import Medium.Density
 import Medium.Dimension
 import Medium.Effort
+import Medium.Feed
 import Medium.Feedback
+import Medium.Field
 import Medium.Filling
+import Medium.FoldPeriodic
 import Medium.Growing
 import Medium.Growth
 import Medium.Insurance
@@ -46,6 +40,9 @@ import Medium.Period
 import Medium.Probability
 import Medium.Project
 import Medium.Radial
+import Medium.Regimes
+import Medium.RepairCapacity
+import Medium.RepairRecords
 import Medium.Responding
 import Medium.Reweight
 import Medium.Rotation
@@ -62,10 +59,15 @@ import Medium.Threshold
 import Medium.Threshold3
 import Medium.Timescale
 import Medium.TwoAxes
-import Medium.RepairRecords
-import Medium.RepairCapacity
-import Medium.CompartmentDiscrete
-import Medium.ChannelExponents
-import Medium.TwoDeaths
 import Medium.TwoD
+import Medium.TwoDeaths
 import Medium.Walls
+
+/-
+  Medium — the complete library.
+
+  Every file is imported here, so `lake build` compiles all of them.
+  Before 2026-11-11 only 13 of 48 files were imported, and 35 were never
+  compiled at all. This file fixes that.
+-/
+
