@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 141
+
+**проблема:** отсутствует базовый Std-only модуль умножения.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/MulBasic.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.mul.
+
+**предложение:** патч `B-84-mulbasic.patch` — НОВЫЙ `laws/Legacy/MulBasic.lean`: mul_comm, mul_assoc, mul_one, mul_zero. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-84-mulbasic.patch   # apply-ok
+$ lake env lean laws/Legacy/MulBasic.lean
+# rc=0, 4 теоремы, 0 sorry
+```

@@ -1,0 +1,27 @@
+diff --git a/laws/Legacy/MulBasic.lean b/laws/Legacy/MulBasic.lean
+new file mode 100644
+index 00000000..c5e5573f
+--- /dev/null
++++ b/laws/Legacy/MulBasic.lean
+@@ -0,0 +1,21 @@
++import Std
++
++namespace Marfagenez.MulBasic
++
++/-- Multiplication is commutative. -/
++theorem mul_comm (a b : Nat) : a * b = b * a := by
++  exact Nat.mul_comm a b
++
++/-- Multiplication is associative. -/
++theorem mul_assoc (a b c : Nat) : (a * b) * c = a * (b * c) := by
++  exact Nat.mul_assoc a b c
++
++/-- One is a right identity. -/
++theorem mul_one (a : Nat) : a * 1 = a := by
++  exact Nat.mul_one a
++
++/-- Zero annihilates. -/
++theorem mul_zero (a : Nat) : a * 0 = 0 := by
++  exact Nat.mul_zero a
++
++end Marfagenez.MulBasic
