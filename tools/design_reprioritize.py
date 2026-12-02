@@ -49,7 +49,7 @@ LAWS = REPO / "laws"
 FINDINGS = REPO / "docs"
 
 DECL = re.compile(r"^\s*(?:theorem|lemma)\s+([A-Za-z_][\w'.]*)", re.M)
-DESIGN = re.compile(r"^## (?:Кандидат в майнинге |Черновик )?(D-Q\d+[a-z]?)\s*[—–-]\s*(.+)$", re.M)
+DESIGN = re.compile(r"^## (?:Кандидат в майнинге |Кандидат |Черновик )?(D-Q\d+[a-z]?)\s*[—–-]\s*(.+)$", re.M)
 
 
 def theorems() -> dict[str, str]:
