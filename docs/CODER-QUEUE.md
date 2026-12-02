@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 149
+
+**проблема:** отсутствует базовый Std-only модуль конкатенации списков.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListAppend.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.append.
+
+**предложение:** патч `B-92-listappend.patch` — НОВЫЙ `laws/Legacy/ListAppend.lean`: append_assoc, append_nil, nil_append. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-92-listappend.patch   # apply-ok
+$ lake env lean laws/Legacy/ListAppend.lean
+# rc=0, 3 теоремы, 0 sorry
+```

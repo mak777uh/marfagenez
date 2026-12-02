@@ -1,0 +1,24 @@
+diff --git a/laws/Legacy/ListAppend.lean b/laws/Legacy/ListAppend.lean
+new file mode 100644
+index 00000000..ae6b788e
+--- /dev/null
++++ b/laws/Legacy/ListAppend.lean
+@@ -0,0 +1,18 @@
++import Std
++
++namespace Marfagenez.ListAppend
++
++/-- Append is associative. -/
++theorem append_assoc {α : Type} (l1 l2 l3 : List α) :
++    (l1 ++ l2) ++ l3 = l1 ++ (l2 ++ l3) := by
++  simp
++
++/-- Empty on the right. -/
++theorem append_nil {α : Type} (l : List α) : l ++ [] = l := by
++  simp
++
++/-- Empty on the left. -/
++theorem nil_append {α : Type} (l : List α) : [] ++ l = l := by
++  simp
++
++end Marfagenez.ListAppend
