@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/SqAddGe.lean b/laws/Legacy/SqAddGe.lean
+new file mode 100644
+index 00000000..40cf5371
+--- /dev/null
++++ b/laws/Legacy/SqAddGe.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.SqAddGe
++
++/-- **x² + y² ≥ 2xy.** -/
++theorem sq_add_sq_ge_two_mul (x y : ℝ) : x ^ 2 + y ^ 2 ≥ 2 * x * y := by nlinarith [sq_nonneg (x - y)]
++
++end Marfagenez.SqAddGe
