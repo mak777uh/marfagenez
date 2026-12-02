@@ -264,6 +264,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/audit_append_only.py` | журнал и датированные записи не переписаны: правка закрытого события — FAIL |
 | `checks/units_typed.py` | размерностная алгебра формул: `selftest` и сверка размерностей |
 | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
+| `checks/accepted_tools_wired.py` | каждый принятый инструмент из `tools/` назван в `run.sh`: инструмент без вызова равен отсутствию (P-009). Добавлен после случая 02.12, когда 13 принятых инструментов лежали мёртвыми (proposal 89 кодера) |
 | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
 | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |
 | `kg/node-refs.json` | связи «выведено из» между узлами графа (`derived_from`): формулы, чьё «Откуда» указывает на литературные сводки `L-*`, а не на ячейки карты |
