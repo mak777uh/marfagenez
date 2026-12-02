@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/Distrib.lean b/laws/Legacy/Distrib.lean
+new file mode 100644
+index 00000000..6f14adaf
+--- /dev/null
++++ b/laws/Legacy/Distrib.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.Distrib
++
++/-- Left distributivity. -/
++theorem mul_add_distrib_left (a b c : Nat) : a * (b + c) = a * b + a * c := by
++  exact Nat.mul_add a b c
++
++/-- Right distributivity. -/
++theorem add_mul_distrib_right (a b c : Nat) : (a + b) * c = a * c + b * c := by
++  exact Nat.add_mul a b c
++
++end Marfagenez.Distrib

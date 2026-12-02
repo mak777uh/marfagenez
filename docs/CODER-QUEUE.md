@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 142
+
+**проблема:** отсутствует базовый Std-only модуль дистрибутивности.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Distrib.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для дистрибутивности.
+
+**предложение:** патч `B-85-distrib.patch` — НОВЫЙ `laws/Legacy/Distrib.lean`: mul_add_distrib_left (`Nat.mul_add`), add_mul_distrib_right (`Nat.add_mul`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-85-distrib.patch   # apply-ok
+$ lake env lean laws/Legacy/Distrib.lean
+# rc=0, 2 теоремы, 0 sorry
+```
