@@ -1,0 +1,40 @@
+{"from": "GAP16-95-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "localized mRNA as memory substrate is spatial information strategy"}
+{"from": "GAP16-95-0001", "to": "GAP16-44-0006", "type": "supports", "note": "Imp-ZBP1 axonal transport parallels RBP localization networks"}
+{"from": "GAP16-95-0001", "to": "GAP16-95-0005", "type": "supports", "note": "Imp transport parallels YTHDF2 m6A-addressed axonal transport"}
+{"from": "GAP16-95-0001", "to": "GAP16-47-0004", "type": "supports", "note": "synaptic tagging parallels local proteome control axes"}
+{"from": "GAP16-95-0001", "to": "GAP16-92-0006", "type": "supports", "note": "3'UTR zipcode parallels uORF recoding information layer"}
+{"from": "GAP16-95-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "mRNA localization coupling growth to division is spatial-temporal information design"}
+{"from": "GAP16-95-0002", "to": "GAP16-95-0001", "type": "supports", "note": "yeast bud-tip zipcode parallels neuronal axonal zipcode transport"}
+{"from": "GAP16-95-0002", "to": "GAP16-60-0008", "type": "supports", "note": "cell-cycle coupling parallels cancer state transitions"}
+{"from": "GAP16-95-0002", "to": "GAP16-58-0005", "type": "supports", "note": "kinase-relieved translational repression parallels stress-sensing phosphorylation"}
+{"from": "GAP16-95-0002", "to": "GAP16-69-0003", "type": "supports", "note": "size-coupled division parallels licensing information strategies"}
+{"from": "GAP16-95-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "vesicle-addressed mRNA is compartmentalized information routing"}
+{"from": "GAP16-95-0003", "to": "GAP16-95-0008", "type": "supports", "note": "organellar mRNA attachment is the platform lc3b exploits"}
+{"from": "GAP16-95-0003", "to": "GAP16-37-0001", "type": "supports", "note": "mitochondrial protein import parallels organelle QC surveillance"}
+{"from": "GAP16-95-0003", "to": "GAP16-80-0004", "type": "supports", "note": ">99% nuclear-encoded mitochondrial proteins parallels mtDNA information asymmetry"}
+{"from": "GAP16-95-0003", "to": "GAP16-47-0007", "type": "supports", "note": "compartment-spanning transport parallels proteome partitioning"}
+{"from": "GAP16-95-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "inflammation-gated local translation is state-dependent information access"}
+{"from": "GAP16-95-0004", "to": "GAP16-95-0001", "type": "supports", "note": "ZBP1 mechanism parallels Imp in neurons — same RBP family"}
+{"from": "GAP16-95-0004", "to": "GAP16-45-0003", "type": "supports", "note": "microglial immune function parallels innate immunity strategies"}
+{"from": "GAP16-95-0004", "to": "GAP16-58-0004", "type": "supports", "note": "LPS-triggered remodeling parallels ISR sensor logic"}
+{"from": "GAP16-95-0004", "to": "GAP16-60-0007", "type": "supports", "note": "inflammatory state switch parallels acidosis splicing signal"}
+{"from": "GAP16-95-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "m6A as transport address is epitranscriptome spatial coding"}
+{"from": "GAP16-95-0005", "to": "GAP16-94-0005", "type": "supports", "note": "m6A-tRNA crosstalk parallels m6A transport addressing"}
+{"from": "GAP16-95-0005", "to": "GAP16-89-0003", "type": "supports", "note": "FMRP-m6A interplay parallels RNA-modification immune sensing"}
+{"from": "GAP16-95-0005", "to": "GAP16-44-0003", "type": "supports", "note": "3'UTR elements parallel RBP-target networks"}
+{"from": "GAP16-95-0005", "to": "GAP16-90-0005", "type": "supports", "note": "stability-localization divergence parallels decay-regulon coupling"}
+{"from": "GAP16-95-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "export-factor-dependent pruning is nucleus-to-cytoskeleton information chain"}
+{"from": "GAP16-95-0006", "to": "GAP16-95-0001", "type": "supports", "note": "developmental pruning parallels memory-tagging axonal transport"}
+{"from": "GAP16-95-0006", "to": "GAP16-86-0005", "type": "supports", "note": "post-transcriptional remodeling parallels spliceosome isoform resolution"}
+{"from": "GAP16-95-0006", "to": "GAP16-58-0004", "type": "supports", "note": "ecdysone pulse parallels hormonal stress-sensing input"}
+{"from": "GAP16-95-0006", "to": "GAP16-64-0007", "type": "supports", "note": "developmental remodeling parallels telomere-state transitions"}
+{"from": "GAP16-95-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "mutant RBP sequestering vesicle RNAs is information-layer hijack by disease"}
+{"from": "GAP16-95-0007", "to": "GAP16-95-0003", "type": "supports", "note": "endosomal mRNA platform is the substrate mutant FUS corrupts"}
+{"from": "GAP16-95-0007", "to": "GAP16-95-0008", "type": "supports", "note": "same endosomal RNA addressing system as lc3b transport"}
+{"from": "GAP16-95-0007", "to": "GAP16-60-0007", "type": "supports", "note": "ALS-linked aggregation parallels disease-state molecular transitions"}
+{"from": "GAP16-95-0007", "to": "GAP16-89-0003", "type": "supports", "note": "FUS-m6A interplay parallels modification-sensing in immunity"}
+{"from": "GAP16-95-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "autophagy mRNA translated at site of action is closed-loop spatial coding"}
+{"from": "GAP16-95-0008", "to": "GAP16-95-0003", "type": "supports", "note": "endosomal attachment mechanism is the shared platform"}
+{"from": "GAP16-95-0008", "to": "GAP16-37-0001", "type": "supports", "note": "endosomal clearance parallels mitochondrial QC surveillance"}
+{"from": "GAP16-95-0008", "to": "GAP16-49-0005", "type": "supports", "note": "selective cargo recognition parallels autophagy receptor logic"}
+{"from": "GAP16-95-0008", "to": "GAP16-90-0004", "type": "supports", "note": "local translation feeding clearance parallels decay-machinery coupling"}
