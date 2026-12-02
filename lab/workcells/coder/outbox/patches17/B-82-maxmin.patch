@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/MaxMin.lean b/laws/Legacy/MaxMin.lean
+new file mode 100644
+index 00000000..aa6b4a7b
+--- /dev/null
++++ b/laws/Legacy/MaxMin.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.MaxMin
++
++/-- Maximum distributes over minimum. -/
++theorem max_min_distrib (a b c : Nat) : max a (min b c) = min (max a b) (max a c) := by
++  omega
++
++/-- Minimum distributes over maximum. -/
++theorem min_max_distrib (a b c : Nat) : min a (max b c) = max (min a b) (min a c) := by
++  omega
++
++end Marfagenez.MaxMin

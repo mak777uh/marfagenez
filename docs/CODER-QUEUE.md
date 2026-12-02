@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 139
+
+**проблема:** отсутствует базовый Std-only модуль решётки min/max.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/MaxMin.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для дистрибутивности min/max.
+
+**предложение:** патч `B-82-maxmin.patch` — НОВЫЙ `laws/Legacy/MaxMin.lean`: max_min_distrib, min_max_distrib (`omega`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-82-maxmin.patch   # apply-ok
+$ lake env lean laws/Legacy/MaxMin.lean
+# rc=0, 2 теоремы, 0 sorry
+```
