@@ -405,3 +405,31 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 198
+
+**проблема:** FORMULA-AUDIT «P0→0 порог уходит в ∞» численно, не формализовано.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Dt.lean   # import Mathlib
+rc=0   # 0 sorry; Tendsto + tendsto_inv_nhdsWithin_zero_right + Real.tendsto_log_atTop + const_mul_atTop
+```
+
+**влияние:** `D_crit→∞` при `P0→0⁺`; подтверждает нужду в нижнем пределе/фоновом повреждении (FORMULA-AUDIT #2).
+
+**предложение:** патч `M-29-dcrit-top.patch` — `d_crit_tendsto_atTop`. `import Mathlib`.
+
+**риск:** минимальный; самодостаточный.
+
+**проверка:**
+
+```bash
+$ git apply --check M-29-dcrit-top.patch   # apply-ok
+$ lake env lean laws/Legacy/DcriticalTop.lean
+# rc=0, 0 sorry
+```

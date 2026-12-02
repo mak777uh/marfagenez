@@ -1,0 +1,27 @@
+diff --git a/laws/Legacy/DcriticalTop.lean b/laws/Legacy/DcriticalTop.lean
+new file mode 100644
+index 00000000..0ace6bcd
+--- /dev/null
++++ b/laws/Legacy/DcriticalTop.lean
+@@ -0,0 +1,21 @@
++import Mathlib
++
++open Filter
++
++namespace Marfagenez.Dcritical
++
++/-- `D_crit`. -/
++def Dcrit (C0 P0 Dcap : ℝ) : ℝ := Dcap * Real.log (C0 / P0)
++
++/-- **P0→0⁺ ⇒ D_crit→∞** (FORMULA-AUDIT). -/
++theorem d_crit_tendsto_atTop (C0 Dcap : ℝ) (hC : 0 < C0) (hD : 0 < Dcap) : Tendsto (fun P0 => Dcrit C0 P0 Dcap) (nhdsWithin 0 (Set.Ioi 0)) atTop := by
++  unfold Dcrit
++  apply Filter.Tendsto.const_mul_atTop hD
++  have hdiv : Tendsto (fun P0 => C0 / P0) (nhdsWithin 0 (Set.Ioi 0)) atTop := by
++    have hinv : Tendsto (fun P0 => P0⁻¹) (nhdsWithin 0 (Set.Ioi 0)) atTop := by
++      exact tendsto_inv_nhdsWithin_zero_right.atTop
++    have h := (tendsto_const_nhds.mul hinv)
++    simpa [div_eq_mul_inv] using h
++  exact Real.tendsto_log_atTop.comp hdiv
++
++end Marfagenez.Dcritical
