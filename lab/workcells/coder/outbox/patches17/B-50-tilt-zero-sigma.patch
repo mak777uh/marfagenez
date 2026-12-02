@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/Tilt.lean b/laws/Legacy/Tilt.lean
+index 536004d4..63bd04f8 100644
+--- a/laws/Legacy/Tilt.lean
++++ b/laws/Legacy/Tilt.lean
+@@ -137,4 +137,10 @@ def antitoneProbe (limit : Nat) : Bool :=
+ #eval tilt 1 2
+ #eval tilt 0 3
+ 
++
++/-- **A silent denominator erases the tilt.**
++    With zero noise the slope is undefined-as-zero; alpha = 0. -/
++theorem tilt_zero_sigma (mu : Rat) : tilt mu 0 = 0 := by
++  simp [tilt, Rat.div_def]
++
+ end Marfagenez.Tilt

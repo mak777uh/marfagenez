@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 107
+
+**проблема:** `laws/Legacy/Tilt.lean` (наклон `α = 2μ/σ²`) содержит 3 теоремы и не покрывает случай нулевого шума. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Legacy/Tilt.lean
+3
+$ lake env lean /tmp/tilt/Tilt.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон наклона не имеет граничной теоремы для σ=0; следствие отсутствует.
+
+**предложение:** патч `B-50-tilt-zero-sigma.patch` — +1 теорема: tilt_zero_sigma (tilt μ 0 = 0 через `Rat.div_def` + деление на 0 в `Rat`). Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-50-tilt-zero-sigma.patch   # apply-ok
+$ lake env lean laws/Legacy/Tilt.lean
+# rc=0, 3 -> 4 теоремы, 0 sorry
+```
