@@ -1,0 +1,48 @@
+diff --git a/laws/Medium/BodySize.lean b/laws/Medium/BodySize.lean
+index 1942a2d3..07c73d48 100644
+--- a/laws/Medium/BodySize.lean
++++ b/laws/Medium/BodySize.lean
+@@ -48,4 +48,43 @@ theorem size_ge_base (base rate grow : Nat) :
+   unfold bodySize
+   exact Nat.le_add_right base (rate * grow)
+ 
++
++/-- **Growth is additive in the growth amount.**
++    Splitting the growth into two stages gives the same body as one stage plus
++    the rate times the second stage. -/
++theorem size_add_grow (base rate g1 g2 : Nat) :
++    bodySize base rate (g1 + g2) = bodySize base rate g1 + rate * g2 := by
++  unfold bodySize
++  rw [Nat.mul_add]
++  omega
++
++/-- **The body is monotone in the rate.**
++    A faster rate gives a body at least as large. -/
++theorem size_mono_rate (base rate1 rate2 grow : Nat) (h : rate1 <= rate2) :
++    bodySize base rate1 grow <= bodySize base rate2 grow := by
++  unfold bodySize
++  exact Nat.add_le_add_left (Nat.mul_le_mul_right grow h) base
++
++/-- **The base is additive.**
++    Two bases add: the body of the sum is the sum of the bodies minus the
++    shared base, i.e. the second base is added once. -/
++theorem size_add_base (b1 b2 rate grow : Nat) :
++    bodySize (b1 + b2) rate grow = bodySize b1 rate grow + b2 := by
++  unfold bodySize
++  omega
++
++/-- **A positive rate and growth make the body exceed the base.** -/
++theorem size_pos_of_rate_pos (base rate grow : Nat) (hr : 0 < rate) (hg : 0 < grow) :
++    base < bodySize base rate grow := by
++  unfold bodySize
++  have hmul := Nat.mul_pos hr hg
++  omega
++
++/-- **More growth never shrinks the body.** -/
++theorem size_mono_grow_add (base rate g1 g2 : Nat) :
++    bodySize base rate g1 <= bodySize base rate (g1 + g2) := by
++  unfold bodySize
++  rw [Nat.mul_add]
++  omega
++
+ end Medium

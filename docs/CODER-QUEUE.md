@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 97
+
+**проблема:** `laws/Medium/BodySize.lean` (размер тела `base + rate·grow`) содержит 4 теоремы и не покрывает аддитивность по росту и базе, монотонность по темпу и положительность. Std-only, проверяется без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/BodySize.lean
+4
+$ lake env lean /tmp/bd/BodySize.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** размер тела не имеет аддитивных и монотонных граничных теорем; 5 очевидных следствий отсутствуют.
+
+**предложение:** патч `B-40 bodysize-additive.patch` — +5 теорем: size_add_grow, size_mono_rate, size_add_base, size_pos_of_rate_pos, size_mono_grow_add. Только `import Std`; доказательства через `Nat.mul_add`/`Nat.mul_pos`/`omega`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-40-bodysize-additive.patch   # apply-ok
+$ lake env lean laws/Medium/BodySize.lean
+# rc=0, 4 -> 9 теорем, 0 sorry
+```
