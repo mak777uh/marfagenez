@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 179
+
+**проблема:** отсутствует Mathlib-модуль `(x-y)² = x²-2xy+y²`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/S.lean   # import Mathlib
+rc=0   # 0 sorry; ring
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `M-10-subsq.patch` — НОВЫЙ `laws/Legacy/SubSq.lean`: sub_sq_real. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-10-subsq.patch   # apply-ok
+$ lake env lean laws/Legacy/SubSq.lean
+# rc=0, 1 теорема, 0 sorry
+```
