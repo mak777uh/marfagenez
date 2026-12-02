@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListFlatten.lean b/laws/Legacy/ListFlatten.lean
+new file mode 100644
+index 00000000..0badab21
+--- /dev/null
++++ b/laws/Legacy/ListFlatten.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListFlatten
++
++/-- Flatten over append. -/
++theorem flatten_append {α : Type} (l1 l2 : List (List α)) :
++    (l1 ++ l2).flatten = l1.flatten ++ l2.flatten := by
++  simp
++
++end Marfagenez.ListFlatten

@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 159
+
+**проблема:** отсутствует базовый Std-only модуль flatten.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListFlatten.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.flatten.
+
+**предложение:** патч `B-102-listflatten.patch` — НОВЫЙ `laws/Legacy/ListFlatten.lean`: flatten_append. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-102-listflatten.patch   # apply-ok
+$ lake env lean laws/Legacy/ListFlatten.lean
+# rc=0, 1 теорема, 0 sorry
+```
