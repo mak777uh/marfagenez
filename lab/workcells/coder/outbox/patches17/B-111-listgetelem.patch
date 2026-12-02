@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/ListGetElem.lean b/laws/Legacy/ListGetElem.lean
+new file mode 100644
+index 00000000..b85cb7c7
+--- /dev/null
++++ b/laws/Legacy/ListGetElem.lean
+@@ -0,0 +1,9 @@
++import Std
++
++namespace Marfagenez.ListGetElem
++
++/-- First element of a cons. -/
++theorem getElem_cons_zero {α : Type} (a : α) (l : List α) : (a :: l)[0] = a := by
++  simp
++
++end Marfagenez.ListGetElem
