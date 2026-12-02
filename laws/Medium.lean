@@ -28,6 +28,8 @@ import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
 import Medium.DriftAtlas
+import Medium.DriftInvariant
+import Medium.DriftKernel
 import Medium.DriftRace
 import Medium.Duality
 import Medium.EdgeWidth
@@ -90,6 +92,7 @@ import Medium.Viability
 import Medium.ViabilityGraph
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 

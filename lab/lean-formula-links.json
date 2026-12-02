@@ -3214,6 +3214,46 @@
       ],
       "review_status": "unreviewed",
       "review_note": "АВТО-СВЯЗЬ (по имени/бандлу, НЕ проверена человеком): Бандл exper DriftAtlas.lean: атлас сеточно-сходящихся якорей c(gb) (D-Q7o). Теорема `abs_sub_le_add` формализует часть этого результата."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.saddleNode_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Saddle-node при r=0: единственный корень x=0 (полуустойчивое равновесие). Один из трёх режимов бифуркации."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.saddleNode_no_root_pos",
+      "relation": "formalizes",
+      "assumptions": [
+        "r > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При r>0 корней нет: r+x^2 > 0 всегда. Равновесий нет, поток монотонно растёт."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.saddleNode_two_roots_neg",
+      "relation": "formalizes",
+      "assumptions": [
+        "r < 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При r<0 два корня ±sqrt(-r) — рождение пары равновесий. Корни существуют, потому что -r > 0."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.saddleNode_root_regimes",
+      "relation": "formalizes",
+      "assumptions": [
+        "все три режима"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "СВОДКА: число корней различает три режима (нет / один / два). Это предметное утверждение о бифуркации, а не переписывание тождества. Принято от coder (proposal 173); GAP-02 закрыт ЧАСТИЧНО: полный перевод h <-> Пл не входит."
     }
   ],
   "verdicts": {
