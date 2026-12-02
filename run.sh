@@ -1485,6 +1485,23 @@ do_readme() {
   return $rc
 }
 
+do_designqueue() {
+  section "Очередь дизайнов по Lean-контексту (design_reprioritize)"
+  # Правило владельца (02.12): лаба МОЖЕТ менять дизайны и их очередь после
+  # чтения теорем, если так импактнее для цели. Здесь проверяем, что блок
+  # переприоритизации в DESIGN-QUEUE не устарел.
+  if [ ! -f tools/design_reprioritize.py ]; then
+    echo "    FAIL: tools/design_reprioritize.py отсутствует"
+    return 1
+  fi
+  if ! python3 tools/design_reprioritize.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest design_reprioritize"
+    return 1
+  fi
+  python3 tools/design_reprioritize.py --report 2>&1 | grep -E "^## [0-9]\." | sed "s/^/    /"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1516,6 +1533,7 @@ case "$WHAT" in
   accepted) do_accepted; keep $? accepted ;;
   leancontext) do_leancontext; keep $? leancontext ;;
   readme) do_readme; keep $? readme ;;
+  designqueue) do_designqueue; keep $? designqueue ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;
