@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/Parity.lean b/laws/Legacy/Parity.lean
+new file mode 100644
+index 00000000..5d945ac4
+--- /dev/null
++++ b/laws/Legacy/Parity.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.Parity
++
++/-- Every number is even or odd. -/
++theorem even_or_odd (n : Nat) : n % 2 = 0 ∨ n % 2 = 1 := by
++  omega
++
++/-- Division and remainder reconstruct. -/
++theorem two_mul_div_two_add_mod (n : Nat) : 2 * (n / 2) + n % 2 = n := by
++  omega
++
++end Marfagenez.Parity

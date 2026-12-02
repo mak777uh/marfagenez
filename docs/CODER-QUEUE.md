@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 138
+
+**проблема:** отсутствует базовый Std-only модуль чётности.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Parity.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для чётности.
+
+**предложение:** патч `B-81-parity.patch` — НОВЫЙ `laws/Legacy/Parity.lean`: even_or_odd, two_mul_div_two_add_mod (`omega`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-81-parity.patch   # apply-ok
+$ lake env lean laws/Legacy/Parity.lean
+# rc=0, 2 теоремы, 0 sorry
+```
