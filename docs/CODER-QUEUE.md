@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 114
+
+**проблема:** `laws/Legacy/Saturation.lean` не покрывает идемпотентность разброса.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sat2.lean   # + spread_idempotent
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** не хватает граничной теоремы; следствие отсутствует.
+
+**предложение:** патч `B-57-spread-idempotent.patch` — +1 теорема `spread_idempotent` (`spread (spread f w) w = spread f w`, `Nat.min_assoc`+`Nat.min_self`). Только `import Std`.
+
+**риск:** минимальный; Std-only.
+
+**проверка:**
+
+```bash
+$ git apply --check B-57-spread-idempotent.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, +1 теорема, 0 sorry
+```

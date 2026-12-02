@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/Saturation.lean b/laws/Legacy/Saturation.lean
+index 0198395a..fdd27d2d 100644
+--- a/laws/Legacy/Saturation.lean
++++ b/laws/Legacy/Saturation.lean
+@@ -131,4 +131,10 @@ def monotoneProbe (limit : Nat) : Bool :=
+ #eval spread 9 16
+ #eval spread 9 4
+ 
++
++/-- **Spread is idempotent.** -/
++theorem spread_idempotent (f w : Nat) : spread (spread f w) w = spread f w := by
++  unfold spread
++  rw [Nat.min_assoc, Nat.min_self]
++
+ end Marfagenez.Saturation
