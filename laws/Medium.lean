@@ -36,6 +36,7 @@ import Medium.DensityAlgebra
 import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
+import Medium.Dq7Chain
 import Medium.DriftAtlas
 import Medium.DriftInvariant
 import Medium.DriftKernel

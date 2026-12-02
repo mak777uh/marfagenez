@@ -209,7 +209,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | судящая проверка | что решает |
 |---|---|
 | `cargo test --release` | 496 тестов Rust |
-| `lake build` | <!-- live:lean_theorems -->761<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
+| `lake build` | <!-- live:lean_theorems -->777<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
@@ -417,9 +417,9 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | библиотека | файлов на диске | из них с теоремами | теорем |
 |---|---:|---:|---:|
-| `Medium` | <!-- live:medium_files -->115<!-- /live --> | <!-- live:medium_with_theorems -->113<!-- /live --> | <!-- live:medium_theorems -->726<!-- /live --> |
+| `Medium` | <!-- live:medium_files -->116<!-- /live --> | <!-- live:medium_with_theorems -->114<!-- /live --> | <!-- live:medium_theorems -->742<!-- /live --> |
 | `Legacy` | <!-- live:legacy_files -->10<!-- /live --> | <!-- live:legacy_with_theorems -->9<!-- /live --> | <!-- live:legacy_theorems -->35<!-- /live --> |
-| **всего** | <!-- live:lean_files -->125<!-- /live --> | <!-- live:lean_with_theorems -->122<!-- /live --> | <!-- live:lean_theorems -->761<!-- /live --> |
+| **всего** | <!-- live:lean_files -->126<!-- /live --> | <!-- live:lean_with_theorems -->123<!-- /live --> | <!-- live:lean_theorems -->777<!-- /live --> |
 | `PortProbe` (отдельно) | <!-- live:portprobe_files -->8<!-- /live --> | — | <!-- live:portprobe_theorems -->96<!-- /live --> |
 
 #### Откуда взялись 633, 613 и 595

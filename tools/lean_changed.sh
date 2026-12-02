@@ -64,7 +64,15 @@ for m in $MODULES; do
   f="$LAWS/$m.lean"
   [ -f "$f" ] || { echo "  ? $m (файла нет — удалён?)"; continue; }
   out=$(mktemp)
-  timeout 300 lake env lean "$f" >"$out" 2>&1
+  # Два дефекта были здесь и оба делали проверку неспособной позеленеть честно.
+  # (1) `lake env lean` запускался из КОРНЯ репозитория, где lake-проекта нет:
+  # каждый модуль отвечал «unknown module prefix 'Mathlib'». Теперь запуск из laws/.
+  # (2) `lake env lean <файл>` НЕ строит .olean, поэтому корневой `Medium.lean`,
+  # агрегирующий все модули, падал на «olean does not exist» у только что
+  # добавленного модуля. Теперь проверяется `lake build <модуль>` — он и типизирует,
+  # и оставляет olean, от которого зависит агрегат.
+  mod=${m//\//.}
+  ( cd "$LAWS" && timeout 600 lake build "$mod" ) >"$out" 2>&1
   rc=$?
   if [ "$rc" -eq 0 ] && ! grep -qE '^\s*error' "$out" 2>/dev/null; then
     echo "  ✓ $m"
