@@ -1,0 +1,19 @@
+diff --git a/laws/Medium/Threshold3.lean b/laws/Medium/Threshold3.lean
+index bc9e576d..201a3bc0 100644
+--- a/laws/Medium/Threshold3.lean
++++ b/laws/Medium/Threshold3.lean
+@@ -34,4 +34,14 @@ theorem zero_income_dies
+   exact Nat.not_le.mpr hcost h
+ 
+ 
++
++/-- **A zero cost always survives.** -/
++theorem survives_at_zero_cost (income C : Nat) : 0 <= income * C := Nat.zero_le _
++
++/-- **Survival is monotone downward in the cost.**
++    If a cell survives at cost2 it survives at any cheaper cost1. -/
++theorem survives_of_le_cost (income C cost1 cost2 : Nat)
++    (hc : cost1 <= cost2) (h : cost2 <= income * C) :
++    cost1 <= income * C := Nat.le_trans hc h
++
+ end Medium

@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 106
+
+**проблема:** `laws/Medium/Threshold3.lean` (выживание при `cost ≤ income·C`) содержит 2 теоремы и не покрывает нулевую цену и монотонность по цене. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Threshold3.lean
+2
+$ lake env lean /tmp/th3/Threshold3.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон порога (ч.3) не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-49-threshold3-mono.patch` — +2 теоремы: survives_at_zero_cost, survives_of_le_cost. Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-49-threshold3-mono.patch   # apply-ok
+$ lake env lean laws/Medium/Threshold3.lean
+# rc=0, 2 -> 4 теорем, 0 sorry
+```
