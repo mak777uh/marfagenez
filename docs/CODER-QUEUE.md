@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 130
+
+**проблема:** отсутствует базовый Std-only модуль `Nat`-алгебры; отдельных файлов с этими фактами нет.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Basic.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для простой Nat-отмены/монотонности.
+
+**предложение:** патч `B-73-basic.patch` — НОВЫЙ `laws/Legacy/Basic.lean`: add_right_cancel_iff, add_le_add_iff_right, lt_iff_succ_le. Только `import Std`, `omega`.
+
+**риск:** минимальный; новый файл, не конфликтует; main добавляет import.
+
+**проверка:**
+
+```bash
+$ git apply --check B-73-basic.patch   # apply-ok
+$ lake env lean laws/Legacy/Basic.lean
+# rc=0, 3 теоремы, 0 sorry
+```

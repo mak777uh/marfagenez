@@ -1,0 +1,23 @@
+diff --git a/laws/Legacy/Basic.lean b/laws/Legacy/Basic.lean
+new file mode 100644
+index 00000000..11dee833
+--- /dev/null
++++ b/laws/Legacy/Basic.lean
+@@ -0,0 +1,17 @@
++import Std
++
++namespace Marfagenez.Basic
++
++/-- Cancelling an added constant. -/
++theorem add_right_cancel_iff (a b c : Nat) : a + c = b + c ↔ a = b := by
++  omega
++
++/-- Adding a constant preserves order. -/
++theorem add_le_add_iff_right (a b c : Nat) : a + c <= b + c ↔ a <= b := by
++  omega
++
++/-- Strict order is one-step. -/
++theorem lt_iff_succ_le (a b : Nat) : a < b ↔ a + 1 <= b := by
++  omega
++
++end Marfagenez.Basic
