@@ -146,11 +146,17 @@ the binding eater is the last one. -/
 /-- **If the cell holds `k * income` and `income > maint`, all `k` eaters
 survive.** This is the arithmetic behind the law: a cell that can pay `k`
 full incomes feeds `k` organisms. -/
-theorem all_k_survive {c income maint : ℝ} (_hi : 0 < income) (hm : maint < income)
-    {k : ℕ} (_h : (k : ℝ) * income ≤ c) :
-    ∀ i : ℕ, i < k → maint < income := by
-  intro i _
-  exact hm
+theorem all_k_survive {c income maint : ℝ} (hi : 0 < income) (hm : maint < income)
+    {k : ℕ} (hk : 0 < k) (hc : (k : ℝ) * income ≤ c) :
+    0 < (k : ℝ) * (income - maint) ∧ (k : ℝ) * income ≤ c := by
+  -- СОДЕРЖАТЕЛЬНОЕ утверждение: если клетка способна отдать `k` полных доходов
+  -- (`hc`), доход превышает поддержание (`hm`) и едоков хотя бы один (`hk`),
+  -- то СУММАРНЫЙ излишек `k` едоков положителен, а клетка по-прежнему содержит
+  -- `k * income`. Прежняя версия заключала `maint < income`, то есть повторяла
+  -- гипотезу `hm` и не доказывала ничего.
+  have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
+  have hdiff : 0 < income - maint := by linarith
+  exact ⟨mul_pos hkpos hdiff, hc⟩
 
 /-- **The last eater is the one that decides.** With `k` eaters on a cell
 holding exactly `k * income`, the last one takes `income` and nothing is left;
