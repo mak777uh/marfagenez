@@ -5349,3 +5349,43 @@
 {"from": "GAP16-114-0008", "to": "GAP16-36-0002", "type": "supports", "note": "aging/imprinting parallels early-life immune-metabolic imprinting"}
 {"from": "GAP16-114-0008", "to": "GAP16-111-0004", "type": "supports", "note": "longevity extension parallels exercise-TFEB physiological axis"}
 {"from": "GAP16-114-0008", "to": "GAP16-110-0004", "type": "supports", "note": "stem-cell state control parallels selective-autophagy QC axis"}
+{"from": "GAP16-115-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "embedding faithfulness = validation layer of velocity information channel"}
+{"from": "GAP16-115-0001", "to": "GAP16-115-0007", "type": "supports", "note": "velotest quantifies what benchmarks aggregate"}
+{"from": "GAP16-115-0001", "to": "GAP16-115-0008", "type": "supports", "note": "projection artifacts ground benchmark task design"}
+{"from": "GAP16-115-0001", "to": "GAP16-60-0005", "type": "supports", "note": "splicing-derived signal parallels RALY poly-U code axis"}
+{"from": "GAP16-115-0001", "to": "GAP16-46-0001", "type": "supports", "note": "low-dim distortion parallels circadian oscillator encoding limits"}
+{"from": "GAP16-115-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "tangent-space transport = vector-field information strategy"}
+{"from": "GAP16-115-0002", "to": "GAP16-115-0001", "type": "supports", "note": "graph representation sidesteps embedding distortion"}
+{"from": "GAP16-115-0002", "to": "GAP16-115-0003", "type": "supports", "note": "multimodal extension parallels ATAC-informed CRAK-Velo"}
+{"from": "GAP16-115-0002", "to": "GAP16-66-0007", "type": "supports", "note": "graph-structured hub parallels GRB2 condensate information hub"}
+{"from": "GAP16-115-0002", "to": "GAP16-15-0001", "type": "supports", "note": "state transitions parallel developmental switching windows"}
+{"from": "GAP16-115-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "epigenomic readout supplies missing kinetic parameter"}
+{"from": "GAP16-115-0003", "to": "GAP16-115-0002", "type": "supports", "note": "ATAC layer parallels multimodal graph transport"}
+{"from": "GAP16-115-0003", "to": "GAP16-115-0004", "type": "supports", "note": "semi-mechanistic rates parallel Storm gene-cell parameters"}
+{"from": "GAP16-115-0003", "to": "GAP16-44-0002", "type": "supports", "note": "chromatin-state input parallels m6A stress-adaptation layer"}
+{"from": "GAP16-115-0003", "to": "GAP16-38-0005", "type": "supports", "note": "metabolic-epigenomic coupling parallels sirtuin NAD+ sensing"}
+{"from": "GAP16-115-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "explicit noise model = honest stochastic encoding"}
+{"from": "GAP16-115-0004", "to": "GAP16-115-0003", "type": "supports", "note": "time-dependent rates parallel CRAK-Velo accessibility input"}
+{"from": "GAP16-115-0004", "to": "GAP16-115-0001", "type": "supports", "note": "count-level SDE parallels faithful-embedding validation"}
+{"from": "GAP16-115-0004", "to": "GAP16-49-0001", "type": "supports", "note": "UPR quality-control parallels kinetic quality-control layer"}
+{"from": "GAP16-115-0004", "to": "GAP16-22-0002", "type": "supports", "note": "stochastic dynamics parallel p53 oscillation fate coding"}
+{"from": "GAP16-115-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "cross-modal imputation = spatial information grafting"}
+{"from": "GAP16-115-0005", "to": "GAP16-115-0002", "type": "supports", "note": "spatial graphs parallel GraphVelo manifold transport"}
+{"from": "GAP16-115-0005", "to": "GAP16-115-0006", "type": "supports", "note": "protocol-aware quantification underlies spatial velocity"}
+{"from": "GAP16-115-0005", "to": "GAP16-47-0004", "type": "supports", "note": "activity-to-state coupling parallels OPC myelination axis"}
+{"from": "GAP16-115-0005", "to": "GAP16-85-0003", "type": "supports", "note": "tissue-pattern inference parallels centromere transcription axis"}
+{"from": "GAP16-115-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "protocol orientation = measurement-channel fidelity"}
+{"from": "GAP16-115-0006", "to": "GAP16-115-0001", "type": "supports", "note": "count assignment errors parallel embedding distortion"}
+{"from": "GAP16-115-0006", "to": "GAP16-115-0005", "type": "supports", "note": "5-prime protocols challenge spatial imputation"}
+{"from": "GAP16-115-0006", "to": "GAP16-60-0001", "type": "supports", "note": "splice-state counting parallels SF3B conformational hub"}
+{"from": "GAP16-115-0006", "to": "GAP16-60-0002", "type": "supports", "note": "splicing-competing processing parallels 3-prime competition axis"}
+{"from": "GAP16-115-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "method selection = meta-level information strategy"}
+{"from": "GAP16-115-0007", "to": "GAP16-115-0008", "type": "supports", "note": "17-study benchmark complements 30-method comprehensive eval"}
+{"from": "GAP16-115-0007", "to": "GAP16-115-0001", "type": "supports", "note": "accuracy/stability/usability parallel embedding-faithfulness axis"}
+{"from": "GAP16-115-0007", "to": "GAP16-18-0007", "type": "supports", "note": "scenario guidelines parallel trained-immunity reprogramming logic"}
+{"from": "GAP16-115-0007", "to": "GAP16-45-0003", "type": "supports", "note": "unexpected underperformance parallels mutation-selection economics"}
+{"from": "GAP16-115-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "non-commensurable strategies = encoding trade-off frontier"}
+{"from": "GAP16-115-0008", "to": "GAP16-115-0007", "type": "supports", "note": "eight-task design extends three-dimension benchmark"}
+{"from": "GAP16-115-0008", "to": "GAP16-115-0004", "type": "supports", "note": "negative-control robustness parallels Storm noise modeling"}
+{"from": "GAP16-115-0008", "to": "GAP16-115-0003", "type": "supports", "note": "temporal-modeling groups parallel mechanistic-rate axis"}
+{"from": "GAP16-115-0008", "to": "GAP16-52-0005", "type": "supports", "note": "trade-off frontier parallels cargo-specific transport selectivity"}
