@@ -91,6 +91,16 @@ FROZEN_PREFIX = (
     # FINDING). CODER-INBOX/CODER-MAIL генерируются watcher'ом из сообщений агентов
     # и цитируют то, что агент писал в тот момент.
     "docs/CODER-INBOX.md", "docs/CODER-MAIL.md", "docs/audit/",
+    # MAIN-INBOX и MAIL-INBOX генерируются watcher-ом каждую минуту из
+    # control.db и веток coder/*. Они ЦИТИРУЮТ сообщения агентов с их числами
+    # на момент записи — переписывать их значило бы подделывать переписку.
+    "docs/MAIN-INBOX.md", "docs/agent/MAIL-INBOX.md",
+    # AGENT_STATE и AUDIT-VERIFY — датированные снимки состояния:
+    # их числа описывают момент записи, переписывать = подделывать.
+    "docs/agent/AGENT_STATE.md", "docs/agent/AUDIT-VERIFY-2026-11-30.md",
+    # laws/README.md содержит историю разбора restatement-деклараций:
+    # числа там — состояние на момент того разбора, а не текущее дерево.
+    "laws/README.md",
     # Реестр инструментов описывает ВНЕШНИЕ библиотеки (Physlib: 1621 файл, 488
     # теорем не в нашем дереве) и историю их внедрения. Числа там — про чужое.
     "docs/TOOLS-REGISTRY.md",
