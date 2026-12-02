@@ -1,0 +1,40 @@
+{"from": "GAP16-114-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "initiation-level control = kinetic information strategy"}
+{"from": "GAP16-114-0001", "to": "GAP16-114-0002", "type": "supports", "note": "initiation output presumes functional MSL engagement"}
+{"from": "GAP16-114-0001", "to": "GAP16-60-0001", "type": "supports", "note": "Pol II kinetics parallels spliceosome conformational hub"}
+{"from": "GAP16-114-0001", "to": "GAP16-85-0003", "type": "supports", "note": "chromatin-templated Pol II parallels centromere transcription axis"}
+{"from": "GAP16-114-0001", "to": "GAP16-25-0005", "type": "supports", "note": "H4K16ac parallels promoter epigenetic-state logic"}
+{"from": "GAP16-114-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "karyotype recalibration = copy-number information fix"}
+{"from": "GAP16-114-0002", "to": "GAP16-114-0006", "type": "supports", "note": "roX essentiality grounds its dual MSL/PRC role"}
+{"from": "GAP16-114-0002", "to": "GAP16-69-0007", "type": "supports", "note": "stoichiometry sensing parallels origin-licensing two-step logic"}
+{"from": "GAP16-114-0002", "to": "GAP16-22-0001", "type": "supports", "note": "mis-segregation parallels DSB-response information layering"}
+{"from": "GAP16-114-0002", "to": "GAP16-45-0003", "type": "supports", "note": "selection-driven rescue parallels clonal-selection information loop"}
+{"from": "GAP16-114-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "helicase remodeling = structural information readout"}
+{"from": "GAP16-114-0003", "to": "GAP16-114-0005", "type": "supports", "note": "MLE-roX2 engagement parallels MSL1 recruitment platform"}
+{"from": "GAP16-114-0003", "to": "GAP16-114-0006", "type": "supports", "note": "roX-box exposure parallels roX dual targeting"}
+{"from": "GAP16-114-0003", "to": "GAP16-112-0001", "type": "supports", "note": "lncRNA structure probing parallels mirtron splicing-derived channel"}
+{"from": "GAP16-114-0003", "to": "GAP16-89-0001", "type": "supports", "note": "RNA-level information parallels ADAR editing axis"}
+{"from": "GAP16-114-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "disordered loop = flexible docking information element"}
+{"from": "GAP16-114-0004", "to": "GAP16-114-0005", "type": "supports", "note": "MSL3-MRG parallels MSL1 N-terminal platform"}
+{"from": "GAP16-114-0004", "to": "GAP16-114-0001", "type": "supports", "note": "recruitment defects ground initiation-driven output"}
+{"from": "GAP16-114-0004", "to": "GAP16-114-0008", "type": "supports", "note": "context-dependent MSL binding parallels female ISC roX role"}
+{"from": "GAP16-114-0004", "to": "GAP16-52-0005", "type": "supports", "note": "TF-mediated recruitment parallels cargo-specific NPC transport"}
+{"from": "GAP16-114-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "unstructured N-tail = encoded targeting information"}
+{"from": "GAP16-114-0005", "to": "GAP16-114-0004", "type": "supports", "note": "MSL1 platform parallels MSL3 disordered-loop docking"}
+{"from": "GAP16-114-0005", "to": "GAP16-114-0003", "type": "supports", "note": "zinc-finger TF interactions parallel MLE-roX2 contacts"}
+{"from": "GAP16-114-0005", "to": "GAP16-18-0007", "type": "supports", "note": "multi-TF recruitment parallels trained-immunity reprogramming logic"}
+{"from": "GAP16-114-0005", "to": "GAP16-68-0002", "type": "supports", "note": "X-specific binding parallels genome-architecture decoding"}
+{"from": "GAP16-114-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "dual MSL/PRC wiring = split information channel"}
+{"from": "GAP16-114-0006", "to": "GAP16-114-0008", "type": "supports", "note": "autosomal repression parallels female ISC heterochromatin role"}
+{"from": "GAP16-114-0006", "to": "GAP16-88-0004", "type": "supports", "note": "PRC/H3K27me3 parallels imprinting methylation-code logic"}
+{"from": "GAP16-114-0006", "to": "GAP16-113-0001", "type": "supports", "note": "single RNA dual function parallels tmRNA hybrid strategy"}
+{"from": "GAP16-114-0006", "to": "GAP16-25-0005", "type": "supports", "note": "epigenetic state control parallels HIV-latency promoter logic"}
+{"from": "GAP16-114-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "nonadaptive editing = noise bound on information layer"}
+{"from": "GAP16-114-0007", "to": "GAP16-89-0001", "type": "supports", "note": "ADAR-roX1 parallels ADAR-RNAi antagonism axis"}
+{"from": "GAP16-114-0007", "to": "GAP16-114-0001", "type": "supports", "note": "DC independence of editing grounds initiation-lever claim"}
+{"from": "GAP16-114-0007", "to": "GAP16-112-0001", "type": "supports", "note": "lncRNA modification parallels splicing-derived small-RNA axis"}
+{"from": "GAP16-114-0007", "to": "GAP16-45-0003", "type": "supports", "note": "nonadaptive signal parallels mutation-selection loop economics"}
+{"from": "GAP16-114-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "stress-induced silencing = conserved lncRNA information module"}
+{"from": "GAP16-114-0008", "to": "GAP16-114-0006", "type": "supports", "note": "PRC-linked repression parallels autosomal roX role"}
+{"from": "GAP16-114-0008", "to": "GAP16-36-0002", "type": "supports", "note": "aging/imprinting parallels early-life immune-metabolic imprinting"}
+{"from": "GAP16-114-0008", "to": "GAP16-111-0004", "type": "supports", "note": "longevity extension parallels exercise-TFEB physiological axis"}
+{"from": "GAP16-114-0008", "to": "GAP16-110-0004", "type": "supports", "note": "stem-cell state control parallels selective-autophagy QC axis"}
