@@ -12,6 +12,7 @@ import Medium.ChannelExponents
 import Medium.Child
 import Medium.Choice
 import Medium.Circle
+import Medium.ClosureGraph
 import Medium.CompartmentDiscrete
 import Medium.Compression
 import Medium.Convergence
@@ -70,6 +71,7 @@ import Medium.TwoD
 import Medium.TwoDeaths
 import Medium.Viability
 import Medium.Walls
+
 
 
 

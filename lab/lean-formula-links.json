@@ -536,6 +536,36 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Остаток неотрицателен слева (антитонность F на (−1,0) при F' ≤ 0). Именно эта ветка делает границу третьего порядка верной и на отрицательных ε, т.е. в том режиме, где премия и живёт."
+    },
+    {
+      "formula_id": "F-022",
+      "declaration": "Medium.two_loops_has_inout",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф из двух независимых петель"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Условие замыкания L-061 (у каждой вершины indeg≥1 и outdeg≥1) ВЫПОЛНЕНО для всех 4 вершин контрпримера — проверено перебором."
+    },
+    {
+      "formula_id": "F-022",
+      "declaration": "Medium.two_loops_not_reachable",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф из двух независимых петель"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Но 2 недостижима из 0: из 0 ход только в 1, из 1 только в 0. Значит сильной связности нет, замыкания на всём графе нет."
+    },
+    {
+      "formula_id": "F-022",
+      "declaration": "Medium.closure_condition_not_sufficient",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф из двух независимых петель"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ИТОГ ФОРМУЛЫ: условие степеней необходимо, но НЕ достаточно. Локальная проверка не гарантирует глобальной замкнутости — система может распасться на независимые подсистемы."
     }
   ]
 }

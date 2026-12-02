@@ -1,0 +1,40 @@
+{"from": "GAP16-96-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "adipose endocrine RNA channel is inter-tissue information design"}
+{"from": "GAP16-96-0001", "to": "GAP16-96-0002", "type": "supports", "note": "Dicer-gated adipose miRNA production is the source miR-222 exploits"}
+{"from": "GAP16-96-0001", "to": "GAP16-38-0003", "type": "supports", "note": "adipose metabolic signaling parallels nutrient-sensing axes"}
+{"from": "GAP16-96-0001", "to": "GAP16-45-0005", "type": "supports", "note": "endocrine immune crosstalk parallels systemic signaling strategies"}
+{"from": "GAP16-96-0001", "to": "GAP16-60-0008", "type": "supports", "note": "tissue-specific payload parallels cancer isoform metabolic layer"}
+{"from": "GAP16-96-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "single exosomal miRNA as causal systemic signal is payload-level information design"}
+{"from": "GAP16-96-0002", "to": "GAP16-96-0004", "type": "supports", "note": "miR-222 sorting exemplifies selective EV export mechanisms"}
+{"from": "GAP16-96-0002", "to": "GAP16-38-0002", "type": "supports", "note": "insulin resistance parallels TOR nutrient-growth hub logic"}
+{"from": "GAP16-96-0002", "to": "GAP16-93-0004", "type": "supports", "note": "3'UTR-targeted repression parallels m5C reader mechanisms"}
+{"from": "GAP16-96-0002", "to": "GAP16-58-0005", "type": "supports", "note": "IRS1/AKT suppression parallels stress-sensing phosphorylation logic"}
+{"from": "GAP16-96-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "stable person-specific exRNA phenotype is biofluid information layer"}
+{"from": "GAP16-96-0003", "to": "GAP16-96-0008", "type": "supports", "note": "reference profiles depend on the same pre-analytical rigor"}
+{"from": "GAP16-96-0003", "to": "GAP16-45-0001", "type": "supports", "note": "endocrine-cell signature parallels immune-information readout"}
+{"from": "GAP16-96-0003", "to": "GAP16-64-0004", "type": "supports", "note": "temporal stability parallels epigenetic memory persistence"}
+{"from": "GAP16-96-0003", "to": "GAP16-90-0008", "type": "supports", "note": "quantitative decay-linked profiles parallel surveillance machinery"}
+{"from": "GAP16-96-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "selective miRNA export is addressing-layer design for intercellular info"}
+{"from": "GAP16-96-0004", "to": "GAP16-96-0001", "type": "supports", "note": "adipose transfer is one instance of the export machinery"}
+{"from": "GAP16-96-0004", "to": "GAP16-94-0005", "type": "supports", "note": "miRNA sorting parallels tRNA-modification addressing logic"}
+{"from": "GAP16-96-0004", "to": "GAP16-89-0004", "type": "supports", "note": "RBP-mediated sorting parallels modification-sensing networks"}
+{"from": "GAP16-96-0004", "to": "GAP16-86-0004", "type": "supports", "note": "context-dependent export parallels isoform-resolution logic"}
+{"from": "GAP16-96-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "naked exRNA bioactivity is nonvesicular information channel"}
+{"from": "GAP16-96-0005", "to": "GAP16-96-0006", "type": "supports", "note": "surface vs lumen cargo parallels surface-DNA channel"}
+{"from": "GAP16-96-0005", "to": "GAP16-45-0003", "type": "supports", "note": "TLR/RLR sensing parallels innate immune information strategy"}
+{"from": "GAP16-96-0005", "to": "GAP16-89-0003", "type": "supports", "note": "endosomal TLR sensing parallels MDA5 RNA-modification immune axis"}
+{"from": "GAP16-96-0005", "to": "GAP16-58-0004", "type": "supports", "note": "RNase landscape parallels stress-sensing environmental input"}
+{"from": "GAP16-96-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "surface DNA as distinct cargo channel is compartmentalized information design"}
+{"from": "GAP16-96-0006", "to": "GAP16-96-0005", "type": "supports", "note": "surface-attached nucleic acids parallel naked-exRNA bioactivity"}
+{"from": "GAP16-96-0006", "to": "GAP16-45-0005", "type": "supports", "note": "macrophage polarization shift parallels immune-evasion strategies"}
+{"from": "GAP16-96-0006", "to": "GAP16-60-0007", "type": "supports", "note": "PARP-inhibitor-induced cargo parallels drug-state molecular transitions"}
+{"from": "GAP16-96-0006", "to": "GAP16-95-0007", "type": "supports", "note": "surface cargo parallels endosomal RNA addressing in neurons"}
+{"from": "GAP16-96-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "plant EV-RNA immune channel is cross-kingdom information design"}
+{"from": "GAP16-96-0007", "to": "GAP16-96-0004", "type": "supports", "note": "EV-miRNA sorting parallels mammalian export machinery"}
+{"from": "GAP16-96-0007", "to": "GAP16-45-0001", "type": "supports", "note": "plant defense sRNA parallels innate immunity strategies"}
+{"from": "GAP16-96-0007", "to": "GAP16-91-0002", "type": "supports", "note": "sRNA delivery into pathogen parallels host-virus RNA interface"}
+{"from": "GAP16-96-0007", "to": "GAP16-89-0004", "type": "supports", "note": "sRNA silencing parallels RNA-modification regulatory networks"}
+{"from": "GAP16-96-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "pre-analytical standardization is measurement-layer information integrity"}
+{"from": "GAP16-96-0008", "to": "GAP16-96-0003", "type": "supports", "note": "reference profiles require the same tube/method rigor"}
+{"from": "GAP16-96-0008", "to": "GAP16-60-0004", "type": "supports", "note": "platelet-activation artifacts parallel state-transition confounds"}
+{"from": "GAP16-96-0008", "to": "GAP16-37-0008", "type": "supports", "note": "sample-integrity QC parallels mitochondrial surveillance logic"}
+{"from": "GAP16-96-0008", "to": "GAP16-58-0004", "type": "supports", "note": "processing-time sensitivity parallels stress-sensing temporal logic"}
