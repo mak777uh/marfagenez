@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/Time.lean b/laws/Legacy/Time.lean
+index dd25fa78..98b36cc4 100644
+--- a/laws/Legacy/Time.lean
++++ b/laws/Legacy/Time.lean
+@@ -113,4 +113,14 @@ def distanceProbe (limit : Nat) : Bool :=
+ #eval timeToNarrow 3 1 1
+ #eval timeToNarrow 100 58 1
+ 
++
++/-- **Distance to the wall never exceeds the width.** -/
++theorem distanceToWall_le_b (b spread : Nat) : distanceToWall b spread <= b := by
++  unfold distanceToWall
++  exact Nat.sub_le b spread
++
++/-- **A zero push gives zero time.** -/
++theorem timeToNarrow_zero_mu (b spread : Nat) : timeToNarrow b spread 0 = 0 := by
++  simp [timeToNarrow]
++
+ end Marfagenez.Time

@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 109
+
+**проблема:** `laws/Legacy/Time.lean` (время до сужения `(b-spread+μ-1)/μ`, `μ=0→0`) содержит 4 теоремы и не покрывает верхнюю границу расстояния и нулевой толчок. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Legacy/Time.lean
+4
+$ lake env lean /tmp/tm/Time.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон времени не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-52-time-bounds.patch` — +2 теоремы: distanceToWall_le_b (`Nat.sub_le`), timeToNarrow_zero_mu. Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-52-time-bounds.patch   # apply-ok
+$ lake env lean laws/Legacy/Time.lean
+# rc=0, 4 -> 6 теорем, 0 sorry
+```
