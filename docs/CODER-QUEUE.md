@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 176
+
+**проблема:** отсутствует Mathlib-модуль `1 ≤ 1 + x²`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/O.lean   # import Mathlib
+rc=0   # 0 sorry; le_add_of_nonneg_right + sq_nonneg
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `M-07-oneadd.patch` — НОВЫЙ `laws/Legacy/OneAdd.lean`: one_le_one_add_sq. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-07-oneadd.patch   # apply-ok
+$ lake env lean laws/Legacy/OneAdd.lean
+# rc=0, 1 теорема, 0 sorry
+```

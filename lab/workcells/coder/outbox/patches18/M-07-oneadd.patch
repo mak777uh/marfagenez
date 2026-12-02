@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/OneAdd.lean b/laws/Legacy/OneAdd.lean
+new file mode 100644
+index 00000000..737077a7
+--- /dev/null
++++ b/laws/Legacy/OneAdd.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.OneAdd
++
++/-- **1 + x² ≥ 1.** -/
++theorem one_le_one_add_sq (x : ℝ) : 1 ≤ 1 + x ^ 2 := le_add_of_nonneg_right (sq_nonneg x)
++
++end Marfagenez.OneAdd
