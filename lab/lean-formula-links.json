@@ -626,6 +626,46 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Чем активнее организм, тем меньшую долю тратит на поддержание. Согласуется с таблицей: лыжницы PAL 3.4 -> 0.294, средний PAL 1.7 -> 0.588."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.info_boundary_log",
+      "relation": "formalizes",
+      "assumptions": [
+        "ln q != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точное решение границы В ПОКАЗАТЕЛЕ: ln sigma + nu*ln q = 0 <-> nu = ln sigma/(-ln q). Это sigma*q^nu = 1, переписанное логарифмом."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.info_boundary_positive_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 < sigma, 0 < q < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "В области копирования точная длина положительна ТОГДА И ТОЛЬКО ТОГДА, когда sigma > 1. При sigma <= 1 удержание информации невозможно."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.log_gt_sub_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < q < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "-ln q > 1-q: знаменатель точного решения БОЛЬШЕ классического."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.exact_boundary_less_than_classic",
+      "relation": "formalizes",
+      "assumptions": [
+        "1 < sigma, 0 < q < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Классическая оценка L_max ~ ln sigma/(1-q) ПЕРЕОЦЕНИВАЕТ удержание: точная длина строго меньше. Формула — верхняя граница, а не сама длина."
     }
   ]
 }

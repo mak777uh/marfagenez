@@ -1,0 +1,40 @@
+{"from": "GAP16-98-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ATP-gated dicing with end-preference is boundary-information design"}
+{"from": "GAP16-98-0001", "to": "GAP16-98-0008", "type": "supports", "note": "same Dicer-2 machinery whose TE role is bounded in Aedes"}
+{"from": "GAP16-98-0001", "to": "GAP16-87-0004", "type": "supports", "note": "Dcr-2/Loqs-PD parallels piRNA biogenesis machinery divergence"}
+{"from": "GAP16-98-0001", "to": "GAP16-90-0003", "type": "supports", "note": "dicing outcome feeds the decay/surveillance layer"}
+{"from": "GAP16-98-0001", "to": "GAP16-66-0005", "type": "supports", "note": "helicase-translocase mechanism parallels molecular machine logic"}
+{"from": "GAP16-98-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "chromatin-gated substrate selection is upstream information filtering"}
+{"from": "GAP16-98-0002", "to": "GAP16-98-0007", "type": "supports", "note": "same RDR6/SGS3 axis powers mobile pollen siRNAs"}
+{"from": "GAP16-98-0002", "to": "GAP16-88-0003", "type": "supports", "note": "CHR11/17 remodeler parallels epigenetic-mark write logic"}
+{"from": "GAP16-98-0002", "to": "GAP16-90-0001", "type": "supports", "note": "RQC saturation parallels surveillance-capacity logic"}
+{"from": "GAP16-98-0002", "to": "GAP16-86-0005", "type": "supports", "note": "chromatin-coupled RNA selection parallels splicing-factor recruitment"}
+{"from": "GAP16-98-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "multi-parameter loading code is specificity-by-design"}
+{"from": "GAP16-98-0003", "to": "GAP16-98-0004", "type": "supports", "note": "loading rules are what AGO2 structure implements"}
+{"from": "GAP16-98-0003", "to": "GAP16-87-0001", "type": "supports", "note": "Argonaute class partitioning parallels piRNA/AGO split"}
+{"from": "GAP16-98-0003", "to": "GAP16-94-0003", "type": "supports", "note": "5' nucleotide identity parallels tRNA modification-based decoding"}
+{"from": "GAP16-98-0003", "to": "GAP16-90-0003", "type": "supports", "note": "guide loading parallels decay-machinery target engagement"}
+{"from": "GAP16-98-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "target-assisted assembly is substrate-cooperative information design"}
+{"from": "GAP16-98-0004", "to": "GAP16-98-0003", "type": "supports", "note": "structural mechanism implements the loading rules"}
+{"from": "GAP16-98-0004", "to": "GAP16-97-0003", "type": "supports", "note": "RISC assembly parallels convergent enzyme-architecture logic"}
+{"from": "GAP16-98-0004", "to": "GAP16-83-0002", "type": "supports", "note": "passenger ejection parallels signaling-cascade staged activation"}
+{"from": "GAP16-98-0004", "to": "GAP16-69-0003", "type": "supports", "note": "assembly intermediates parallel licensing checkpoints"}
+{"from": "GAP16-98-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "immune brake via restricted targeting is calibrated information control"}
+{"from": "GAP16-98-0005", "to": "GAP16-98-0003", "type": "supports", "note": "22G-RNA/WAGO axis is the same Argonaute specificity problem"}
+{"from": "GAP16-98-0005", "to": "GAP16-45-0005", "type": "supports", "note": "antibacterial restraint parallels immune-evasion strategy logic"}
+{"from": "GAP16-98-0005", "to": "GAP16-56-0003", "type": "supports", "note": "TCER-1 as checkpoint-like repressor parallels checkpoint deployment"}
+{"from": "GAP16-98-0005", "to": "GAP16-97-0006", "type": "supports", "note": "restricted silencing parallels quiescence-gating restraint logic"}
+{"from": "GAP16-98-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "mobile silencing signal is information spread by design"}
+{"from": "GAP16-98-0006", "to": "GAP16-98-0001", "type": "supports", "note": "same Dcr-2→RISC axis extended systemically"}
+{"from": "GAP16-98-0006", "to": "GAP16-96-0003", "type": "supports", "note": "exosomal siRNA spread parallels exRNA horizontal transfer"}
+{"from": "GAP16-98-0006", "to": "GAP16-45-0005", "type": "supports", "note": "antiviral RNAi parallels immune-defense information strategies"}
+{"from": "GAP16-98-0006", "to": "GAP16-87-0004", "type": "supports", "note": "siRNA/piRNA pathway diversification parallels small-RNA class logic"}
+{"from": "GAP16-98-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "maternal-to-gamete siRNA traffic is developmental information routing"}
+{"from": "GAP16-98-0007", "to": "GAP16-98-0002", "type": "supports", "note": "same SGS3/RDR6/Pol IV axis as chromatin-selected siRNAs"}
+{"from": "GAP16-98-0007", "to": "GAP16-88-0003", "type": "supports", "note": "PMsiRNA parallels RdDM epigenetic-memory logic"}
+{"from": "GAP16-98-0007", "to": "GAP16-69-0004", "type": "supports", "note": "pollen arrest parallels developmental licensing gates"}
+{"from": "GAP16-98-0007", "to": "GAP16-86-0001", "type": "supports", "note": "mobile signal parallels splicing-factor long-range regulation"}
+{"from": "GAP16-98-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "lineage-specific pathway roles are evolutionary contingency evidence"}
+{"from": "GAP16-98-0008", "to": "GAP16-98-0001", "type": "supports", "note": "same Dicer-2 whose TE-regulatory role is bounded here"}
+{"from": "GAP16-98-0008", "to": "GAP16-87-0001", "type": "supports", "note": "piRNA/siRNA division of labor parallels PIWI axis"}
+{"from": "GAP16-98-0008", "to": "GAP16-80-0001", "type": "supports", "note": "TE-rich genome parallels mitochondrial/TE information asymmetry"}
+{"from": "GAP16-98-0008", "to": "GAP16-60-0004", "type": "supports", "note": "no-compensation result parallels state-transition robustness logic"}
