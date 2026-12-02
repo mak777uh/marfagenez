@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/AddSq.lean b/laws/Legacy/AddSq.lean
+new file mode 100644
+index 00000000..72cc5223
+--- /dev/null
++++ b/laws/Legacy/AddSq.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.AddSq
++
++/-- **(x+y)² = x² + 2xy + y².** -/
++theorem add_sq_real (x y : ℝ) : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := add_sq x y
++
++end Marfagenez.AddSq
