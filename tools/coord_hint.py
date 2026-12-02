@@ -110,6 +110,78 @@ HINTS: dict[str, dict] = {
         ],
     },
     # Базовая подсказка, применимая к ЛЮБОЙ задаче производительности.
+    "L1": {
+        "title": "F-021 баланс — проверить, верен ли документ",
+        "hypotheses": [
+            {
+                "h": "Баланс kappa*J_A + (1-kappa)*J_A + Delta = J_M неверен при 0<kappa<1: остаток J_M - J_A зависит от kappa, то есть ДВА разных порога.",
+                "cmd": "cd /root/marfagenez && sed -n '1,80p' docs/FORMULA-ROUND2-F-021.md | grep -nE 'kappa|J_A|J_M|Delta'",
+                "expect": "в документе J_A отождествлён с J_M без учёта kappa — тогда формализация повторит ошибку",
+                "if_not": "Если kappa сокращается, формулируй баланс как два неравенства, а не одно равенство.",
+            },
+            {
+                "h": "Правильный баланс — два порога, а не один.",
+                "cmd": "cd /root/marfagenez && grep -nE 'порог|threshold|critical' docs/FORMULA-ROUND2-F-021.md | head -5",
+                "expect": "один порог, хотя должно быть два",
+                "if_not": "Запиши вердикт not_formalizable с причиной — это тоже результат.",
+            },
+        ],
+    },
+    "L2": {
+        "title": "F-028 CV^2 = ln4-1 — проверить вывод из правила",
+        "hypotheses": [
+            {
+                "h": "CV^2 = ln 4 - 1 НЕ следует из правила s_d = a*s_b + b: при sigma=0 правило даёт 0, а формула 0.386.",
+                "cmd": "cd /root/marfagenez && grep -nE 's_d|s_b|CV|ln 4|ln4' docs/FORMULA-ROUND2-F-028.md | head -8",
+                "expect": "правило и формула опираются на разные предположения (например, лог-нормальность)",
+                "if_not": "Найди, при каких допущениях формула верна, и запиши ИХ явно.",
+            },
+        ],
+    },
+    "L3": {
+        "title": "F-002 плато — граница применимости T(D)",
+        "hypotheses": [
+            {
+                "h": "F-002 выводит плато при ПОСТОЯННОМ T, а core/src/organ.rs::aging_mortality даёт T = 1/mu(D), mu = floor + rate(1-q)^p + lambda*D.",
+                "cmd": "cd /root/marfagenez && sed -n '265,268p' core/src/organ.rs; grep -n 'ГРАНИЦА ПРИМЕНИМОСТИ' docs/FORMULA-ROUND2-F-002.md",
+                "expect": "при T=const и h=0.999 формула даёт 370.4, а измерено 30.027 — постоянный T опровергнут в 12 раз",
+                "if_not": "Формализуй ОБОБЩЕНИЕ: D = delta*T(D)/(1-h) как уравнение, а не подстановку.",
+            },
+        ],
+    },
+    "L4": {
+        "title": "F-011 ниша — R не определена",
+        "hypotheses": [
+            {
+                "h": "F-011 не формализуема: величина экологического изменения R не определена в документе.",
+                "cmd": "cd /root/marfagenez && grep -nE 'R |ниша|Delta R' docs/FORMULA-NICHE.md | head -6",
+                "expect": "документ сам говорит «чтобы посчитать Delta R, нужно знать как...» — то есть R открыта",
+                "if_not": "Если R определена неявно, выпиши её определение и только потом формализуй.",
+            },
+        ],
+    },
+    "L5": {
+        "title": "Bm-линия: сборка в Medium (27 теорем не находятся)",
+        "hypotheses": [
+            {
+                "h": "Новые BmSimplicity/BmSpectral/BmSpectrum лежат в КОРНЕ laws/, а не в laws/Medium/, поэтому их 27 теорем не попадают в цель Medium и lean_axioms пишет «no #print axioms output» для 29 теорем.",
+                "cmd": "cd /root/marfagenez && ls laws/Bm*.lean; grep -c 'Bm' laws/Medium.lean; timeout 900 /root/.elan/bin/lake build Medium 2>&1 | tail -2",
+                "expect": "0 импортов Bm* в Medium.lean и unknown target BmSimplicity",
+                "if_not": "Если импорт есть, проверь .lake/build: возможно нужен lake build после добавления.",
+            },
+        ],
+    },
+    "_hint": {
+        "title": "Общее правило для ЛЮБОЙ задачи линщика",
+        "hypotheses": [
+            {
+                "h": "Сначала проверь, существует ли утверждение: наивная формализация ошибки документа хуже отказа от формализации.",
+                "cmd": "cd /root/marfagenez && python3 checks/lean_tautology.py; python3 checks/lean_axioms.py 2>&1 | tail -2",
+                "expect": "оба чистые; если нет — сначала починить, потом добавлять",
+                "if_not": "Запиши вердикт not_formalizable с причиной. Это принятый результат.",
+            },
+        ],
+    },
     "_general": {
         "title": "Общее правило поиска",
         "hypotheses": [

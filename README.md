@@ -309,11 +309,11 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **633 теорем (516 + 27), 0 живых `sorry`**:
+`laws/` — две библиотеки, **646 теорем (516 + 27), 0 живых `sorry`**:
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
-| `Medium` | 96 | 598 | модель клетки, организма, среды |
+| `Medium` | 97 | 611 | модель клетки, организма, среды |
 | `Legacy` | 10 | 35 | стена, гонка, наклон, насыщение |
 
 Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
@@ -557,14 +557,14 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `b7b41029`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `323f98a3`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **106** `.lean` |
-| Теоремы и леммы | **633** |
+| Модули Lean `Medium` + `Legacy` | **107** `.lean` |
+| Теоремы и леммы | **646** |
 | Связи теорема ↔ формула | **99** |
 | Формул со связями | **21** |
 
@@ -593,6 +593,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/collapse.py` | Сводка порогов по темпам из разных областей и попытка безразмерной оси. |
 | `tools/contour_time.py` | tools/contour_time.py — доля времени main по трём контурам (T-P1-7). |
 | `tools/contradiction_graph.py` | tools/contradiction_graph.py — граф научных альтернатив (аудит A `3.4). |
+| `tools/controls_extract.py` | tools/controls_extract.py — извлечь контроли из FINDING в проверяемый файл. |
 | `tools/coord.py` | Координация нескольких исследовательских агентов в ОБЩЕМ каталоге. |
 | `tools/coord_hint.py` | tools/coord_hint.py — ЧТО искать и КАК, с комментарием результата. |
 | `tools/core_budget.py` | Замкнуть бюджет: сделать ремонт платным и посмотреть, от чего система умирает. |
@@ -916,7 +917,6 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/exp_shadow_price.py` | Return (objective, active_constraint, shadow_price_of_upkeep). |
 | `checks/exp_shape_regulator.py` | EXP-SHAPE-REG: does a band on the cell count hold the size at several targets? |
 | `checks/experiment.py` | Шаблон эксперимента по контракту `AGENTS.md`. |
-| `checks/experiment_spec_check.py` | checks/experiment_spec_check.py — validate experiment-spec/v2 designs. |
 | `checks/export.py` | Экспорт результатов в JS для визуализатора. |
 | `checks/fhn_front.py` | The Nagumo front speed, measured on a LINE, where a front can actually exist. |
 | `checks/fhn_refine.py` | Refine the grid, then ask again: does the pulse travel now? |
@@ -952,6 +952,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/lean_tautology.py` | Reject narrow, syntactic Lean identity proofs; not a general theorem prover. |
 | `checks/life_calibration.py` | Conway's Game of Life, used as a known-answer test for our own instrument. |
 | `checks/lint_runner.py` | checks/lint_runner.py — один исполнитель для проверок, которые являются СПИСКОМ ПРАВИЛ. |
+| `checks/lit_status_audit.py` | Долг доказательности: цитаты fragment/full, которые никто не проверял. |
 | `checks/literature_contract.py` | The literature contract: a record may not claim more than its artifact supports. |
 | `checks/litsearch_contract.py` | A search snapshot is replayable: deduplication and RRF are recomputed from the stored ranks. |
 | `checks/log_check.py` | The numbers in the docs must match the numbers in the tree. |
