@@ -1006,6 +1006,56 @@
       ],
       "review_status": "unreviewed",
       "review_note": "После растворения одной уплаты цены НЕ хватает: income < cost + overhead. Свободный обмен не вернуть по прежней цене."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.decomposition_is_tautology",
+      "relation": "formalizes",
+      "assumptions": [
+        "любые числа"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "I = Ienv + Iind + Icol выполняется для ЛЮБЫХ I, Ienv, Iind, если Icol — остаток. Значит схема ничего не утверждает о мире, пока не задано правило вычисления Icol. Это вывод документа: «схема — ОПРЕДЕЛЕНИЕ разбиения»."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.nonneg_parts_incompatible",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 ≤ I, I < сумма частей"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если части неотрицательны и в сумме больше целого — разбиения нет. В документе при flip=1: I=0, сумма 1."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.gap_positive_at_flip_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "I = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Разность суммы и целого при flip=1 равна 1 > 0. Максимальное рассогласование для бинарной системы."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.iind_may_exceed_full",
+      "relation": "formalizes",
+      "assumptions": [
+        "существование"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Условная информация может быть БОЛЬШЕ безусловной: full=0, iind=1 (случай документа). Это свойство условной информации, не ошибка модели."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.iind_dominates_when_conditional_deterministic",
+      "relation": "formalizes",
+      "assumptions": [
+        "H = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При любом E следующее состояние — ФУНКЦИЯ от X_t (X или 1−X), значит условная информация максимальна: I_ind = H(X_t) = 1 при равномерном X_t. Объясняет, почему I_ind=1 при I=0 — не противоречие."
     }
   ],
   "verdicts": {
