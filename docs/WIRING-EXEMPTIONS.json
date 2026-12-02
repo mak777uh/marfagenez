@@ -10,7 +10,8 @@
     "cell_denominator_audit.py": "lit",
     "coord_hint.py": "main",
     "map_ingest.py": "lit",
-    "controls_extract.py": "experiments"
+    "controls_extract.py": "experiments",
+    "inbox_gate": "main"
   },
   "formula_audit.py": "численный аудит наших формул с ручной интерпретацией вывода; в гейте уже есть formula_units_ceiling и units_symbol_audit, а этот даёт длинный отчёт для чтения",
   "locator_audit.py": "список для чтения: даёт ложные срабатывания на соседних ссылках в одной строке (проверено 25.11.2026: 20 из 34 пар)",
@@ -20,5 +21,6 @@
   "cell_denominator_audit.py": "список для чтения, а не проверка: выдаёт ячейки с несколькими знаменателями для ручной сверки (12 из 1115), но не решает, противоречивы ли числа. Вердиктов не выносит и красным быть не может; почему именно список — docs/DENOMINATOR-AUDIT.md.",
   "coord_hint.py": "инструмент подсказок для агента, а не вердикт: печатает HYPOTHESIS/COMMAND/EXPECT/IF_NOT и оставляет комментарий (--comment), а «гипотезы нет» — не дефект дерева. Роль отчёта о задачах в гейте уже играет checks/coord_cutover.py",
   "map_ingest.py": "приём ВНЕШНИХ партий в карту: ходит в OpenAlex (сеть) и пишет literature/map/atoms.jsonl с durable-транзакцией. В гейте это означало бы сетевую зависимость и запись в чужую территорию; целостность карты в гейте проверяют checks/map_contract.py, checks/map_coverage_fresh.py и секция mapedges",
-  "controls_extract.py": "извлечение контролей из текста FINDING в машинный controls*.json. Сегодня извлекать нечего: в бандлах нет GATE 4 в разбираемом виде (метрика with_controls_file = 0), и подключение инструмента в run.sh делает красным checks/tool_artifacts.py — инструмент с --write обязан оставить артефакт (правило A2). То есть красное здесь принадлежит бандлам, а не инструменту"
+  "controls_extract.py": "извлечение контролей из текста FINDING в машинный controls*.json. Сегодня извлекать нечего: в бандлах нет GATE 4 в разбираемом виде (метрика with_controls_file = 0), и подключение инструмента в run.sh делает красным checks/tool_artifacts.py — инструмент с --write обязан оставить артефакт (правило A2). То есть красное здесь принадлежит бандлам, а не инструменту",
+  "inbox_gate": "вызывается в секции `run.sh inbox` (tools/inbox_gate.py --agent main); в all/preflight не входит осознанно: почта main — это состояние, а не регресс, и проверке нужен --agent. До 02.12 стояла в preflight и падала с rc=2 «required: --agent»"
 }

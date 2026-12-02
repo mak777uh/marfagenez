@@ -62,6 +62,7 @@ DOCS = [
     "docs/CLAIMS.md",
     "docs/LAWS.md",
     "docs/MODEL.md",
+    "docs/UNREPRODUCIBLE.md",
     "docs/WHERE-WE-ARE.md",
     "docs/PAPER-draft.md",
     "laws/README.md",
@@ -101,6 +102,46 @@ COUNT_CLAIM = re.compile(
     r"\b(\d{1,4})\s+(тест\w*|test\w*\b(?!\s+(?:whether|if|that))|наход\w*|finding\w*|провер\w*|check\w*|фигур\w*|figure\w*)",
     re.IGNORECASE,
 )
+
+#: Табличная форма, которую «число-потом-слово» не видит: единица стоит в ячейке
+#: ДО числа — `| Rust теста | **488** |` или `| Rust теста: 488 |`. Живёт здесь,
+#: потому что ровно эти две строки оставались несогласованными, пока `--write`
+#: печатал «синхронизировано», а `log_check` краснел на них же: два прибора
+#: расходились на одной и той же лжи.
+UNIT_TABLE = re.compile(
+    # Между единицей и числом стоит либо граница ячейки, либо двоеточие:
+    # `| Rust теста | **488** |` и `| Rust теста: 488 |` — обе формы живые.
+    r"\|\s*(?:\*\*)?(?:Rust\s+)?(тест\w*|test\w*)(?:\*\*)?\s*(?:\||:)\s*(?:\*\*)?\s*(\d{1,4})",
+    re.IGNORECASE,
+)
+
+
+def _unit_claims(text: str, real: dict[str, int]) -> list[tuple[int, int, str, str]]:
+    """Все заявки «число артефактов» с промежутком, где стоит само число.
+
+    Две формы: число перед единицей (`COUNT_CLAIM`) и число в табличной строке
+    после ячейки с единицей (`UNIT_TABLE`). Возвращает (start, end, key, как_написано).
+    """
+    out: list[tuple[int, int, str, str]] = []
+    for m in COUNT_CLAIM.finditer(text):
+        num = int(m.group(1))
+        if num > MAX_ARTEFACT:
+            continue
+        key = _unit_key(m.group(2))
+        if key is None:
+            continue
+        out.append((m.start(1), m.end(1), key, f"{m.group(1)} {m.group(2)}"))
+    for m in UNIT_TABLE.finditer(text):
+        num = int(m.group(2))
+        if num > MAX_ARTEFACT:
+            continue
+        key = _unit_key(m.group(1))
+        if key is None:
+            continue
+        out.append((m.start(2), m.end(2), key, f"{m.group(1)} | {m.group(2)}"))
+    out.sort()
+    return out
+
 
 # The Lean file count is ambiguous by nature: a document may state the total
 # or the with-theorems count, so the writer must never guess (B7: fail-closed).
@@ -293,19 +334,13 @@ def check(root: pathlib.Path) -> list[str]:
         if not path.exists():
             continue
         text = path.read_text(encoding="utf-8")
-        for m in COUNT_CLAIM.finditer(text):
-            num = int(m.group(1))
-            if num > MAX_ARTEFACT:
+        for start, end, key, shown in _unit_claims(text, real):
+            num = int(text[start:end])
+            if num == real[key]:
                 continue
-            key = _unit_key(m.group(2))
-            if key is None:
+            if _is_historical(text, start, end):
                 continue
-            if num != real[key]:
-                if _is_historical(text, m.start(), m.end()):
-                    continue
-                problems.append(
-                    f"{rel}: claims {num} {m.group(2)} but the tree has {real[key]} {key}"
-                )
+            problems.append(f"{rel}: claims {shown} but the tree has {real[key]} {key}")
     medium, legacy, lean_all, lean_with = _lean_counts(root)
     print(f"      lean: {lean_all} files in Medium+Legacy ({medium}+{legacy}), "
           f"{lean_with} with theorems")
@@ -342,25 +377,21 @@ def write(root: pathlib.Path) -> tuple[list[str], list[str]]:
         with path.open("r", encoding="utf-8", newline="") as f:
             text = f.read()
         stale = []
-        for m in COUNT_CLAIM.finditer(text):
-            num = int(m.group(1))
-            if num > MAX_ARTEFACT:
+        for start, end, key, shown in _unit_claims(text, real):
+            if int(text[start:end]) == real[key]:
                 continue
-            key = _unit_key(m.group(2))
-            if key is None or num == real[key]:
+            if _is_historical(text, start, end):
                 continue
-            if _is_historical(text, m.start(), m.end()):
-                continue
-            stale.append((m, key))
+            stale.append((start, end, key, shown))
         if not stale:
             continue
         out = []
         last = 0
-        for m, key in stale:
-            out.append(text[last:m.start(1)])
+        for start, end, key, shown in stale:
+            out.append(text[last:start])
             out.append(str(real[key]))
-            last = m.end(1)
-            print(f"UPDATED {rel}: {m.group(1)} {m.group(2)} -> {real[key]} {key}")
+            last = end
+            print(f"UPDATED {rel}: {shown} -> {real[key]} {key}")
         out.append(text[last:])
         with path.open("w", encoding="utf-8", newline="") as f:
             f.write("".join(out))

@@ -160,6 +160,18 @@ def build_block() -> str:
     return "\n".join(L)
 
 
+#: Строка происхождения блока: дата и коммит генерации. Это НЕ истина о дереве —
+#: числа блока отдельно проверяют `checks/doc_numbers.py` и `tools/live_numbers.py`.
+#: Поэтому `--check` сравнивает блок без неё: иначе проверка краснеет от каждого
+#: нового коммита, даже когда все числа верны, и её красный привыкают игнорировать.
+PROVENANCE_RE = re.compile(r"(?m)^_Этот блок генерируется.*$")
+
+
+def strip_provenance(text: str) -> str:
+    """Убрать строку происхождения (дата+коммит), оставив содержание блока."""
+    return PROVENANCE_RE.sub("", text)
+
+
 def replace_block(text: str, block: str) -> str:
     i = text.find(START)
     j = text.find(END)
@@ -193,6 +205,13 @@ def selftest() -> int:
     r2 = replace_block(t2, START + "\nб\n" + END)
     case("без маркеров блок вставлен", START in r2 and "## Лицензия" in r2)
     case("числа посчитаны", leap_counts()[0] > 0)
+    b1 = START + "\n_Этот блок генерируется `x` раз в сутки. Обновлён 2026-12-01, коммит `aaa`._\n| A | 1 |\n" + END
+    b2 = START + "\n_Этот блок генерируется `x` раз в сутки. Обновлён 2026-12-03, коммит `bbb`._\n| A | 1 |\n" + END
+    b3 = START + "\n_Этот блок генерируется `x` раз в сутки. Обновлён 2026-12-03, коммит `bbb`._\n| A | 2 |\n" + END
+    case("новый коммит не делает блок устаревшим",
+         strip_provenance(b1).strip() == strip_provenance(b2).strip())
+    case("изменённое число всё равно ловится",
+         strip_provenance(b1).strip() != strip_provenance(b3).strip())
     case("docstring читается", tool_doc(REPO / "tools/lean_context.py") != "")
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
@@ -217,7 +236,7 @@ def main() -> int:
     new = replace_block(text, block)
 
     if a.check:
-        if new.strip() == text.strip():
+        if strip_provenance(new).strip() == strip_provenance(text).strip():
             print("README: авто-блок свежий")
             return 0
         print("README: авто-блок устарел — python3 tools/readme_regen.py --write")

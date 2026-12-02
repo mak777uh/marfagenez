@@ -165,7 +165,12 @@ DERIVED_RE = re.compile(r"теорем-тавтолог|тавтологий и�
 #: and not cell by cell: in `| Rust тестов | **192** |` the noun comes BEFORE
 #: the number, so a number-first pattern cannot see it. `TABLE_ROW_RE` handles
 #: that shape; `TEST_RE` handles prose.
-TEST_RE = re.compile(r"(?<![\d.§])\b(\d{2,4})\W*(?:тест|test)", re.IGNORECASE)
+# Класс дефекта, найденный аудитом 03.12: `\W*` перешагивал и `·`, и `|`, поэтому
+# «tools **177** · тестов **…**» и «64 тестовых средах» читались как заявка о
+# числе тестов дерева. `[^\w·|]*` держит жирный (`**`) и пробелы, но
+# останавливается на разделителе колонок и на маркере списка; `(?!ов\w)`
+# отсекает прилагательное «тестовых».
+TEST_RE = re.compile(r"(?<![\d.§])\b(\d{2,4})[^\w·|]*(?:тест|test)(?!ов\w)", re.IGNORECASE)
 
 #: A markdown table row whose header cell names the unit and whose value cell
 #: carries the number: `| Rust тестов | **210** |`. The unit may be in any
@@ -247,7 +252,10 @@ def test_counts_in(line: str) -> list[int]:
     # outside a span is still a count.
     unit_line = re.sub(r"`[^`]*`", " ", line)
     if TABLE_ROW_RE.match(unit_line) and TEST_UNIT_RE.search(unit_line):
-        for cell in unit_line.strip().strip("|").split("|"):
+        cells = unit_line.strip().strip("|").split("|")
+        for i, cell in enumerate(cells):
+            if not TEST_UNIT_RE.search(cell):
+                continue
             rest = TEST_UNIT_RE.sub(" ", cell)
             # The unit takes its colon with it, and a bare `Rust` qualifier is
             # allowed in front: `| Rust тестов: 210 |` is one claim.
@@ -256,6 +264,17 @@ def test_counts_in(line: str) -> list[int]:
             m = re.fullmatch(r"\s*\**\s*(\d{2,4})\s*\**\s*", rest)
             if m:
                 out.append(int(m.group(1)))
+                continue
+            # Число в СОСЕДНЕЙ ячейке — только если эта ячейка состоит из одной
+            # единицы (`| Rust тестов | **210** |`). Раньше бралось любое «голое»
+            # число в строке, где вообще упомянуты тесты, и строка
+            # `| `lab/` | 290 | … тесты |` читалась как «290 тестов» — ложное
+            # срабатывание на сгенерированной карте репозитория (аудит 03.12).
+            if (re.fullmatch(r"\s*\**\s*(?:Rust\s+)?(?:тест\w*|test\w*)\s*\**\s*", cell)
+                    and i + 1 < len(cells)):
+                m2 = re.fullmatch(r"\s*\**\s*(\d{2,4})\s*\**\s*", cells[i + 1])
+                if m2:
+                    out.append(int(m2.group(1)))
     return out
 
 
