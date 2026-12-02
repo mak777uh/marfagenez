@@ -1056,6 +1056,86 @@
       ],
       "review_status": "unreviewed",
       "review_note": "При любом E следующее состояние — ФУНКЦИЯ от X_t (X или 1−X), значит условная информация максимальна: I_ind = H(X_t) = 1 при равномерном X_t. Объясняет, почему I_ind=1 при I=0 — не противоречие."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logGrowth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение из документа: E[log W] = -sigma^2/2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Логарифм приспособленности при крупном зерне: E[log W] = -sigma^2/2."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.arithMean",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение: E[W] = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Среднее приспособленности при мелком зерне: E[W] = 1 для любого sigma."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logGrowth_negative",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При ненулевой дисперсии логарифм роста отрицателен: дисперсия наказывается."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.geom_mean_decreases",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 <= sigma1, sigma1 < sigma2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Крупное зерно монотонно наказывает дисперсию: -sigma^2/2 СТРОГО убывает. sigma=0 первый, дальше монотонно хуже."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.arithmetic_mean_flat",
+      "relation": "formalizes",
+      "assumptions": [
+        "любые sigma1, sigma2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Мелкое зерно по среднему НЕ различает стратегии вовсе: E[W]=1 при любом sigma."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.grain_difference_structural",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: порядок предпочтений РАЗНЫЙ. По крупному sigma=0 строго лучше любого sigma>0; по мелкому все равны. Смена зерна меняет не величину выигрыша, а ПОРЯДОК — структурное различие, не количественное."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.loss_at_sigma_two",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma = 2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Проигрыш ровно -2 нат за поколение (e^2 ~ 7.4 раза по численности). Документ: «проигрыш составляет 2 ната»."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.loss_is_e_squared",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma = 2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "exp(logGrowth 2) = exp(-2): численность падает в e^2 раз относительно консервативной стратегии."
     }
   ],
   "verdicts": {

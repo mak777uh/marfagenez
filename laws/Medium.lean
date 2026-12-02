@@ -33,6 +33,7 @@ import Medium.Field
 import Medium.Filling
 import Medium.FoldPeriodic
 import Medium.Gompertz
+import Medium.GrainBetHedging
 import Medium.Growing
 import Medium.Growth
 import Medium.ITIDecomp
@@ -80,6 +81,7 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 
