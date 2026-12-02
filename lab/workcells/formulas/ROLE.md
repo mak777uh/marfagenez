@@ -73,28 +73,10 @@ Main запускает lab/formula_opportunity_detector.py как one-shot cons
 
 Treat the P3 index as static source inventory unless a separate explicitly labelled Lean export exists; local Lean export remains untrusted. Never equate a pretty-printed type hash with a kernel expression hash. Do not promote formula LaTeX, untyped `math.structure`, or a Gap `required_test` into an exact formal statement. P4 `formula-context/v1` must pin the index/base commit and retain independent knowledge/formal/empirical statuses, explicit typed variables and units, parameter ranges, preconditions, arm-level numerical predictions and uncertainties, controls, falsifier and sensitivity. Competing formulas require a distinguishability criterion. Do not publish a task or change `laws/`/KG; main reviews and publishes through existing Control Plane.
 
-## Обязанность: вести реестр проблем
+## Общие обязанности и субагенты
 
-Нашёл проблему — **запиши её в `docs/PROBLEMS.md` в том же цикле**, где нашёл.
-Не в отчёт, не в чат: в файл.
+Блок вынесен в единый источник: [`docs/COMMON-OBLIGATIONS.md`].
+Там: механики субагентов, что отдавать, обязательные условия, запреты,
+отметка в отчёте, реестр проблем, реестр инструментов, суточный аудит,
+память машины, отчёт о проблемах main.
 
-Формат:
-```
-### P-NNN. Короткое имя
-- **Где:** файл/место
-- **Что:** симптом и причина
-- **Цена:** сколько стоило (попыток / часов / ГБ)
-- **Статус:** fixed `<sha>` / open / wontfix (причина)
-- **Проверка:** команда, которая это ловит
-- **Открыл:** кто, когда
-```
-
-**Почему это обязанность.** 01.12 сутки ушли на проблемы, каждую из которых кто-то уже
-заметил: `lake` вне PATH (18 попыток), дампы WSL (18,8 ГБ), MTU 8500 (`git push` молча
-не отправлял). Знание, не записанное в файл, не существует — следующий агент ищет то же.
-
-**Не удаляй закрытые записи.** Закрытая проблема — знание: что было и чем проверяется.
-
-**Нет доступа к `/root`** (coder): пиши в свою копию `docs/PROBLEMS.md`, main перенесёт.
-
-Добавлять новые можно всегда, без разрешения. Понижать чужой статус — только с обоснованием.
