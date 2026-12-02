@@ -268,6 +268,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/map_evidence.py` | ШЕСТЬ независимых статусов доказательности: `identifier_resolved`, `bibliography_matched`, `source_access_verified`, `quote_verified`, `locator_verified`, `interpretation_reviewed`. Потолок `confidence=high` только при первых трёх + цитате; заявленную уверенность можно ТОЛЬКО понижать |
 | `checks/map_evidence_tests.py` | adversarial-тесты на обман: цитата из другой статьи, удалённое отрицание, потерянная оговорка, неверный локатор, обзор вместо первоисточника, fragment без текста. 15/15 |
 | `checks/lean_graph.py` | семантический валидатор реестра `lab/lean-formula-links.json`: 13 кодов ошибок, fail-closed. Дополняет `lean_refs` (существование деклараций) — этот проверяет СЕМАНТИКУ связей и формат |
+| `checks/proposals_applied.py` | статусы `*PROPOSED*.json` согласованы с реестром: M-PA1 устаревший `status` при уже применённых записях, M-PA2 ложный `applied` без записей в реестре, M-PA3 план `apply_after_commit` требует файла, которого нет в git |
 | `checks/fnv_parity.py` | оба режима FNV-1a (word в `trace.rs`, byte в `exp_b_unit.rs`) названы и совпадают с независимой Python-реализацией по спецификации: `word=3d51db20ec36e0ca`, `byte=041f68a7a7823685` — различаются, так и должно быть |
 |  `checks/policy_check.py` | права ролей из `lab/policy/rights.json`: действие вне разрешённого набора — провал |
 | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |

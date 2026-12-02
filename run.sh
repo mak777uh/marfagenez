@@ -1717,6 +1717,34 @@ do_leangraph() {
   return $rc
 }
 
+do_proposals() {
+  section "Предложения применены (proposals_applied)"
+  # Инцидент 02.12, ДВАЖДЫ за заход: владелец спросил «всё доделал?» — и оба раза
+  # находилось одно: PROPOSED-LINKS имел status=pending_commit, хотя все 12 связей
+  # уже были внесены (файл вводил в заблуждение), а F-019 не был помечен импортом.
+  # Оба — ОДИН класс: предложение сделано, статус не обновлён. Глазами ищется
+  # долго, машиной — за секунду.
+  if [ ! -f checks/proposals_applied.py ]; then
+    echo "    FAIL: checks/proposals_applied.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/proposals_applied.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest proposals_applied"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/proposals_applied.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    sed "s/^/    /" "$out" | head -2
+  else
+    echo "    FAIL: статусы предложений расходятся с реестром"
+    grep -E "^  M-PA" "$out" | head -4 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1752,6 +1780,7 @@ case "$WHAT" in
   mapedges) do_mapedges; keep $? mapedges ;;
   mapevidence) do_mapevidence; keep $? mapevidence ;;
   leangraph) do_leangraph; keep $? leangraph ;;
+  proposals) do_proposals; keep $? proposals ;;
   priority) do_priority; keep $? priority ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;

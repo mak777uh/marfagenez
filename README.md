@@ -557,7 +557,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `651246ef`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `c69ea811`._
 
 ### Дерево в цифрах
 
@@ -982,6 +982,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/policy_check.py` | tools/policy_check.py - CODE-2026-0007. lab/policy/rights.json is single source of role rights. |
 | `checks/probe_alternating.py` | Why does nothing move on an alternating field? |
 | `checks/probe_boundary.py` | Why does checkerboard_split report on_poor = 19 and never 20? |
+| `checks/proposals_applied.py` | checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено». |
 | `checks/protocol_checks.py` | PROTOCOL.md and the gate must describe the same set of checks — in both directions. |
 | `checks/reach.py` | Which .lean files does the build actually reach? |
 | `checks/readme_features.py` | Does the README still describe the model that exists? |
