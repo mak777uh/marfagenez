@@ -170,3 +170,36 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 95
+
+**проблема:** `checks/gate_wiring.py` (детектор fail-open) не подключён к `run.sh` (0 вхождений), а в `run.sh` 14 секций делают `SKIP: checks/X.py отсутствует`. Значит, удаление любого судящего чекера позеленит гейт (silent rc=0), и это никто не ловит: сам `gate_wiring` красный (21 расхождение), но не запускается.
+
+**измерение:**
+
+```bash
+$ python3 checks/gate_wiring.py 2>&1 | tail -1
+РАСХОЖДЕНИЙ: 21
+$ grep -cE "SKIP: .* отсутствует" run.sh
+14
+$ grep -c gate_wiring run.sh
+0
+$ python3 checks/accepted_tools_wired.py 2>&1 | tail -1
+РАСХОЖДЕНИЙ: 3
+```
+
+**влияние:** класс «молчаливого отказа», который уже дважды ломал лабу; 14 судящих чекеров можно удалить без единого красного; `gate_wiring` существует именно чтобы это ловить, но не в гейте.
+
+**предложение:** добавить в `run.sh` (preflight) секцию `gatewiring`: `python3 checks/gate_wiring.py || rc=1`; 14 `SKIP` для судящих чекеров заменить на `FAIL` (rc=1), `SKIP` оставить только для явного allowlist опциональных инструментов. `run.sh` вне write_scope coder — правку делает main.
+
+**риск:** окружения без опциональных инструментов станут красными; нужен явный allowlist (иначе `--check` будет падать там, где инструмент не установлен).
+
+**проверка:**
+
+```bash
+$ python3 checks/gate_wiring.py; echo rc=$?   # rc=0 после правки
+$ bash run.sh preflight 2>&1 | grep -i gatewiring   # ok gate_wiring
+```
