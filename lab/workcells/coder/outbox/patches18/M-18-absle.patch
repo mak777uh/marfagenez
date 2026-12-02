@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/AbsLe.lean b/laws/Legacy/AbsLe.lean
+new file mode 100644
+index 00000000..4b40b012
+--- /dev/null
++++ b/laws/Legacy/AbsLe.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.AbsLe
++
++/-- **|x| ≤ y ↔ -y ≤ x ∧ x ≤ y.** -/
++theorem abs_le_iff (x y : ℝ) : |x| ≤ y ↔ -y ≤ x ∧ x ≤ y := abs_le
++
++end Marfagenez.AbsLe
