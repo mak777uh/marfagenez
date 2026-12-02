@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/SqSubSq.lean b/laws/Legacy/SqSubSq.lean
+new file mode 100644
+index 00000000..73046828
+--- /dev/null
++++ b/laws/Legacy/SqSubSq.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.SqSubSq
++
++/-- **x² - y² = (x-y)(x+y).** -/
++theorem sq_sub_sq_real (x y : ℝ) : x ^ 2 - y ^ 2 = (x - y) * (x + y) := by ring
++
++end Marfagenez.SqSubSq
