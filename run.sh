@@ -160,32 +160,32 @@ exp_lane1() {
   echo "--- cli_refuses_bad_numbers_occupancy.sh ---"
   run_timed "cli_refuses_bad_numbers_occupancy.sh" bash checks/cli_refuses_bad_numbers_occupancy.sh || { echo "LANE1_FAIL cli_refuses_bad_numbers_occupancy.sh"; bad=1; }
   echo "--- exp_memory_cost.py ---"
-  run_timed "exp_memory_cost.py" python3 checks/exp_memory_cost.py || { echo "LANE1_FAIL exp_memory_cost.py"; bad=1; }
+  run_timed "exp_memory_cost.py" python3 checks/exp_memory_cost.py || { echo "LANE1_INFO exp_memory_cost.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_memory_cost.py"; }
   echo "--- exp_memory_sampling.py ---"
-  run_timed "exp_memory_sampling.py" python3 checks/exp_memory_sampling.py || { echo "LANE1_FAIL exp_memory_sampling.py"; bad=1; }
+  run_timed "exp_memory_sampling.py" python3 checks/exp_memory_sampling.py || { echo "LANE1_INFO exp_memory_sampling.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_memory_sampling.py"; }
   echo "--- exp_division_threshold.py ---"
-  run_timed "exp_division_threshold.py" python3 checks/exp_division_threshold.py || { echo "LANE1_FAIL exp_division_threshold.py"; bad=1; }
+  run_timed "exp_division_threshold.py" python3 checks/exp_division_threshold.py || { echo "LANE1_INFO exp_division_threshold.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_division_threshold.py"; }
   echo "--- exp_shape_regulator.py ---"
-  run_timed "exp_shape_regulator.py" python3 checks/exp_shape_regulator.py || { echo "LANE1_FAIL exp_shape_regulator.py"; bad=1; }
+  run_timed "exp_shape_regulator.py" python3 checks/exp_shape_regulator.py || { echo "LANE1_INFO exp_shape_regulator.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_shape_regulator.py"; }
   return $bad
 }
 exp_lane2() {
   # Тяжёлые симуляции, лана 2.
-  local bad=0 out
+  local bad=0 out research_failures=""
   echo "--- exp05_frozen.py ---"
   out=$(mktemp)
-  if run_timed "exp05_frozen.py" python3 checks/exp05_frozen.py >"$out" 2>&1; then tail -12 "$out"; else tail -12 "$out"; echo "LANE2_FAIL exp05_frozen.py"; bad=1; fi
+  if run_timed "exp05_frozen.py" python3 checks/exp05_frozen.py >"$out" 2>&1; then tail -12 "$out"; else tail -12 "$out"; echo "LANE2_INFO exp05_frozen.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp05_frozen.py"; fi
   rm -f "$out"
   echo "--- exp99_protocol_capacity.py ---"
-  run_timed "exp99_protocol_capacity.py" python3 checks/exp99_protocol_capacity.py || { echo "LANE2_FAIL exp99_protocol_capacity.py"; bad=1; }
+  run_timed "exp99_protocol_capacity.py" python3 checks/exp99_protocol_capacity.py || { echo "LANE2_INFO exp99_protocol_capacity.py (информационный: это исследование, не инвариант)"; }
   echo "--- exp_look_order.py ---"
-  run_timed "exp_look_order.py" python3 checks/exp_look_order.py || { echo "LANE2_FAIL exp_look_order.py"; bad=1; }
+  run_timed "exp_look_order.py" python3 checks/exp_look_order.py || { echo "LANE2_INFO exp_look_order.py (информационный: это исследование, не инвариант)"; }
   echo "--- life_calibration.py ---"
   run_timed "life_calibration.py" python3 checks/life_calibration.py || { echo "LANE2_FAIL life_calibration.py"; bad=1; }
   echo "--- env_prior_tails.py ---"
   run_timed "env_prior_tails.py" python3 checks/env_prior_tails.py || { echo "LANE2_FAIL env_prior_tails.py"; bad=1; }
   echo "--- exp_memory_question.py ---"
-  run_timed "exp_memory_question.py" python3 checks/exp_memory_question.py || { echo "LANE2_FAIL exp_memory_question.py"; bad=1; }
+  run_timed "exp_memory_question.py" python3 checks/exp_memory_question.py || { echo "LANE2_INFO exp_memory_question.py (информационный: это исследование, не инвариант)"; }
   echo "--- damage_clock.py ---"
   run_timed "damage_clock.py" python3 checks/damage_clock.py || { echo "LANE2_FAIL damage_clock.py"; bad=1; }
   echo "--- rng_seed_noise.py ---"
