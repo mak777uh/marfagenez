@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 103
+
+**проблема:** `laws/Medium/Density.lean` (плотность `a + b/G`) содержит 3 теоремы и не покрывает нулевой наклон и монотонность по полу. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Density.lean
+3
+$ lake env lean /tmp/dn/Density.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон плотности не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-46-density-floor.patch` — +2 теоремы: density_zero_b (нулевой наклон → densityOf = a для G≠0), density_mono_a (монотонность по полу a). Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-46-density-floor.patch   # apply-ok
+$ lake env lean laws/Medium/Density.lean
+# rc=0, 3 -> 5 теорем, 0 sorry
+```

@@ -1,0 +1,27 @@
+diff --git a/laws/Medium/Density.lean b/laws/Medium/Density.lean
+index f4454a03..c1969dd6 100644
+--- a/laws/Medium/Density.lean
++++ b/laws/Medium/Density.lean
+@@ -43,4 +43,22 @@ theorem density_zero (a b : Nat) :
+   unfold densityOf
+   rfl
+ 
++
++/-- **Zero correction gives pure floor.**
++    With no slope term, a non-empty lattice has densityOf exactly a. -/
++theorem density_zero_b (a G : Nat) (hG : G ≠ 0) : densityOf a 0 G = a := by
++  unfold densityOf
++  rw [ite_eq_right hG]
++  simp
++
++/-- **Density is monotone in the floor.**
++    Raising a raises the density by the same amount. -/
++theorem density_mono_a (a1 a2 b G : Nat) (h : a1 <= a2) :
++    densityOf a1 b G <= densityOf a2 b G := by
++  unfold densityOf
++  split
++  · simp
++  · apply Nat.add_le_add_right
++    exact h
++
+ end Medium
