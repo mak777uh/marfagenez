@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/AbsMul.lean b/laws/Legacy/AbsMul.lean
+new file mode 100644
+index 00000000..b03a42a3
+--- /dev/null
++++ b/laws/Legacy/AbsMul.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.AbsMul
++
++/-- **|x*y| = |x|*|y|.** -/
++theorem abs_mul_real (x y : ℝ) : |x * y| = |x| * |y| := abs_mul x y
++
++end Marfagenez.AbsMul
