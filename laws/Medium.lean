@@ -1,5 +1,6 @@
 import Medium.BirthDeath
 import Medium.BodySize
+import Medium.BodySizeAlgebra
 import Medium.Boundary
 import Medium.BoundaryAlgebra
 import Medium.Bounded
@@ -86,6 +87,7 @@ import Medium.Viability
 import Medium.ViabilityGraph
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 
