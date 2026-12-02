@@ -553,11 +553,11 @@ marfagenez/
 | Модули Lean `Medium` | <!-- live:medium_files -->96<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->598<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->633<!-- /live --> |
-| Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
+| Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->132<!-- /live --> |
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `cfe44600`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `b0fd5f8d`._
 
 ### Дерево в цифрах
 
@@ -622,9 +622,14 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/eigen_threshold.py` | Порог ошибок Эйгена: единицы, пределы и численная согласованность двух записей. |
 | `tools/empirical_scan.py` | tools/empirical_scan.py — цепочка «passed-эксперимент → Lean-теорема». |
 | `tools/epmc.py` | Europe PMC: поиск по полному тексту и аннотациям — канал, которого у нас не было. |
+| `tools/evidence_integrate.py` | tools/evidence_integrate.py — turn a trustworthy result into *proposed* evidence. |
 | `tools/executor_idle.py` | tools/executor_idle.py — механическая проверка простоя исполнителей (правило §18). |
 | `tools/executor_ready.py` | tools/executor_ready.py — может ли исполнитель ФИЗИЧЕСКИ взять задачу? |
 | `tools/exp_families.py` | Семьи экспериментов: сжать сотни прогонов в семейства, не теряя исходные записи. |
+| `tools/experiment_metrics.py` | tools/experiment_metrics.py — honest metrics for the experimenter contour. |
+| `tools/experiment_opportunity.py` | tools/experiment_opportunity.py — Experiment Opportunity Engine. |
+| `tools/experiment_passport.py` | tools/experiment_passport.py — build an Experiment Passport from a bundle. |
+| `tools/experiment_prerun.py` | tools/experiment_prerun.py — pre-run gate for experiment designs. |
 | `tools/exponent_order.py` | `F-018`: показатель = 1/(порядок ведущего члена) — проверка на числах. |
 | `tools/family_verdicts.py` | Разбор семейств с расходящимися вердиктами: что это на самом деле. |
 | `tools/fit_check.py` | Можно ли различить форму члена скорости на имеющихся данных? |
@@ -708,6 +713,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/rd_model_check.py` | Проверка конкурирующей модели RD (атом FAST-P3-01) на данных RIF: даёт ли она 5-кратное замедление? |
 | `tools/readme_regen.py` | tools/readme_regen.py — автоматический рерайт тех частей README, что стареют. |
 | `tools/repo_map.py` | tools/repo_map.py — карта репозитория, генерируемая из реальности. |
+| `tools/research_priority.py` | Расхождение конфига или входа. Ловится в main -> exit 2. |
 | `tools/reznik_dataset.py` | Reznik 2013, Dataset S1 (XLSX): извлечь таблицы и проверить ранее неверифицированные числа. |
 | `tools/rng_battery.py` | Measure RNG bit balance, serial correlation and Box-Muller tails. |
 | `tools/rng_result_audit.py` | Report historic result records whose RNG pairing cannot be reproduced. |
@@ -910,6 +916,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/exp_shadow_price.py` | Return (objective, active_constraint, shadow_price_of_upkeep). |
 | `checks/exp_shape_regulator.py` | EXP-SHAPE-REG: does a band on the cell count hold the size at several targets? |
 | `checks/experiment.py` | Шаблон эксперимента по контракту `AGENTS.md`. |
+| `checks/experiment_spec_check.py` | checks/experiment_spec_check.py — validate experiment-spec/v2 designs. |
 | `checks/export.py` | Экспорт результатов в JS для визуализатора. |
 | `checks/fhn_front.py` | The Nagumo front speed, measured on a LINE, where a front can actually exist. |
 | `checks/fhn_refine.py` | Refine the grid, then ask again: does the pulse travel now? |
@@ -952,6 +959,8 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/map_contract.py` | Контракт карты: ячейка без доказательства — не ячейка. |
 | `checks/map_coverage_fresh.py` | checks/map_coverage_fresh.py - CODE-2026-0006. literature/map/coverage.json fresh? |
 | `checks/map_edge_semantics.py` | checks/map_edge_semantics.py — семантический контракт рёбер литературной карты. |
+| `checks/map_evidence.py` | Шесть независимых статусов доказательности для ячейки литературной карты. |
+| `checks/map_evidence_tests.py` | checks/map_evidence_tests.py — ADVERSARIAL-тесты доказательности литературной карты. |
 | `checks/mde.py` | Минимально детектируемый эффект (MDE): сколько плеч нужно, чтобы увидеть Δ. |
 | `checks/measure_rotation.py` | Measure the rotation period T_rot directly. |
 | `checks/no_conflict_markers.py` | checks/no_conflict_markers.py — в документах не должно быть маркеров merge. |

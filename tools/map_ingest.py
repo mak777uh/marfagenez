@@ -7,8 +7,17 @@
 
 Правила:
   * атом, не прошедший `checks/map_contract.py`-валидацию, в карту не идёт — он попадает в отчёт;
-  * `locator_status=verified` ставится только по результату проверки в этом прогоне;
-  * если у работы нет названия в OpenAlex — она остаётся `unverified`;
+  * у ячейки ШЕСТЬ независимых статусов (`evidence_status`, правило — `checks/map_evidence.py`):
+    identifier_resolved, bibliography_matched, source_access_verified, quote_verified,
+    locator_verified, interpretation_reviewed;
+  * DOI разрешился ≠ цитата подтверждена ≠ интерпретация верна. `locator_status` оставлен
+    для совместимости и теперь дублирует ТОЛЬКО `identifier_resolved`;
+  * `confidence=high` — лишь при identifier_resolved AND bibliography_matched AND quote_verified;
+    `medium` — при первых двух без цитаты; `low` — остальное. Заявленную в партии уверенность
+    инструмент может только ПОНИЗИТЬ, повысить её нельзя ничем;
+  * цитата, совпавшая с аннотацией, подтверждает только `abstract_read`: `fragment`/`full`
+    требуют сохранённого полного текста, иначе `quote_verified=false`, а не «поверим на слово»;
+  * `interpretation_reviewed` не ставит ни один автоматический прогон — это суждение человека;
   * дубли id и дубли рёбер отбрасываются; конфликт разных строк с одним id отклоняет всю партию;
     * все проверки выполняются до первой записи; atoms/edges/report имеют durable prepare+recovery;
   * `--dry-run` действительно ничего не пишет, включая отчёт.
@@ -37,6 +46,18 @@ import sys
 import tempfile
 import time
 import uuid
+
+# Шесть статусов доказательности — единственный источник правила в checks/map_evidence.py.
+# Копия здесь разошлась бы с чекером: правило одно, импорт один.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "checks"))
+from map_evidence import (  # noqa: E402
+    EVIDENCE_FIELDS,
+    EvidenceError,
+    cap_confidence,
+    check_atom,
+    flat_projection,
+    required_confidence,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAP = ROOT / "literature" / "map"
@@ -138,6 +159,24 @@ def validate(atom: dict) -> list[str]:
         errs.append(f"вид `{atom.get('kind')}`")
     if not isinstance(atom.get("confidence"), str) or atom.get("confidence") not in {"high", "medium", "low"}:
         errs.append(f"уверенность `{atom.get('confidence')}`")
+    # Новый формат статусов, если партия его прислала, обязан быть полным объектом
+    # из шести {ok, how, at}. Форма «истина строкой» — отказ, а не мягкое прочтение.
+    raw_status = atom.get("evidence_status")
+    if raw_status is not None:
+        if not isinstance(raw_status, dict):
+            errs.append("`evidence_status` должен быть объектом")
+        else:
+            unknown = sorted(set(raw_status) - set(EVIDENCE_FIELDS))
+            if unknown:
+                errs.append("`evidence_status`: неизвестные статусы " + ", ".join(unknown))
+            for field in EVIDENCE_FIELDS:
+                entry = raw_status.get(field)
+                if entry is None:
+                    continue
+                if not isinstance(entry, dict):
+                    errs.append(f"`evidence_status.{field}` должен быть объектом {{ok, how, at}}")
+                elif not isinstance(entry.get("ok"), bool):
+                    errs.append(f"`evidence_status.{field}.ok` должен быть bool, не строкой")
 
     works = atom.get("works")
     if works is not None and not isinstance(works, list):
@@ -185,13 +224,6 @@ def norm(text: str | None) -> str:
     text = str(text).casefold()
     text = re.sub(r"[^0-9a-zа-яё\s]+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
-
-
-def quote_found(quote: str | None, abstract: str | None) -> bool | None:
-    """True/False — проверено по аннотации; None — проверять нечем (нет аннотации)."""
-    if not quote or not abstract:
-        return None
-    return norm(quote) in norm(abstract)
 
 
 class StoreOnce(argparse.Action):
@@ -828,32 +860,40 @@ def main(argv: list[str]) -> int:
                 rejected.append((atom_id, "дубль id во входе"))
                 continue
 
-            verified = True
-            quote_broken = False
+            # Шесть статусов считает checks/map_evidence.py; здесь только сбор данных.
             for work in atom.get("works") or []:
                 doi = (work.get("doi") or "").lower()
                 if not doi:
-                    verified = False
                     continue
                 meta = resolved.get(doi)
                 if meta:
                     work["resolved_title"] = meta["title"]
                     work["resolved_year"] = meta["year"]
                     work.setdefault("locator", "doi:" + doi)
-                    if work.get("access") == "abstract":
-                        found = quote_found(work.get("quote"), meta.get("abstract"))
-                        work["quote_found"] = found
-                        if found is False:
-                            quote_broken = True
-                else:
-                    verified = False
-            atom["locator_status"] = "verified" if verified else "unverified"
-            if quote_broken:
-                atom["confidence"] = "low"
-                atom["notes"] = str(atom.get("notes") or "") + " [цитата не найдена в аннотации: проверить текст]"
-            if atom.get("confidence") == "high" and not atom.get("formula") and not any(
+            try:
+                status = check_atom(atom, {d: m for d, m in resolved.items() if m})
+            except EvidenceError as exc:
+                rejected.append((atom_id, f"статусы доказательности: {exc}"))
+                continue
+            atom["evidence_status"] = status
+            # Совместимость: `locator_status` больше НЕ значит «работа проверена»,
+            # он дублирует только «идентификатор разрешился».
+            atom["locator_status"] = (
+                "verified" if status["identifier_resolved"]["ok"] else "unverified")
+            # Уверенность партии можно только понизить до потолка шести статусов.
+            claimed, was_capped = cap_confidence(atom.get("confidence"), status)
+            final = claimed
+            if was_capped:
+                atom["notes"] = (str(atom.get("notes") or "")
+                                 + f" [уверенность понижена {atom.get('confidence')} → {final}:"
+                                   f" недостаёт {', '.join(f for f in EVIDENCE_FIELDS if not status[f]['ok'])}]")
+            # Отдельно и независимо: `high` без формулы И без цитаты — не `high`.
+            # Это правило контракта M10, и оно сохраняется поверх статусов.
+            if final == "high" and not atom.get("formula") and not any(
                     w.get("quote") for w in atom.get("works") or []):
-                atom["confidence"] = "medium"
+                final = "medium"
+            atom["confidence"] = final
+            atom.update(flat_projection(atom))
             existing.append(atom)
             known.add(atom_id)
             incoming_seen.add(atom_id)
@@ -897,6 +937,11 @@ def main(argv: list[str]) -> int:
 
         by_domain = collections.Counter(a["domain"] for a in accepted)
         by_kind = collections.Counter(a["kind"] for a in accepted)
+        ceiling_counts = collections.Counter(
+            required_confidence(a.get("evidence_status") or {}) for a in accepted)
+        quote_checks = collections.Counter(
+            "quote_verified" if (a.get("evidence_status") or {}).get("quote_verified", {}).get("ok")
+            else "not_verified" for a in accepted)
         verified_dois = sum(1 for meta in resolved.values() if meta)
         dup_only = bool(rejected) and all("дубль" in str(reason) for _, reason in rejected)
         all_rejected = bool(incoming) and not accepted and not dup_only
@@ -909,8 +954,13 @@ def main(argv: list[str]) -> int:
                 f"Входных ячеек: {len(incoming)}; принято: **{len(accepted)}**; отклонено: **{len(rejected)}**; "
                 f"рёбер добавлено: {len(edges_new)}.",
                 "",
-                f"DOI проверено через OpenAlex: **{verified_dois} из {len(resolved)}**; непроверенные помечены "
-                "`locator_status: unverified`.",
+                f"DOI проверено через OpenAlex: **{verified_dois} из {len(resolved)}** "
+                "(`identifier_resolved`). Разрешившийся DOI НЕ значит подтверждённую цитату: "
+                "цитата проверяется отдельно (`quote_verified`), у `fragment`/`full` без сохранённого "
+                "полного текста она остаётся `false`, а `confidence` — не выше `medium`.",
+                "",
+                "Потолок уверенности по принятым ячейкам: "
+                + (", ".join(f"{k}={v}" for k, v in sorted(ceiling_counts.items())) or "нет"),
                 "",
                 "## Принято по областям",
                 "",
@@ -919,6 +969,11 @@ def main(argv: list[str]) -> int:
             ]
             lines += [f"| {k} | {v} |" for k, v in sorted(by_domain.items())]
             lines += ["", "По видам: " + ", ".join(f"{k}={v}" for k, v in sorted(by_kind.items())), ""]
+            lines += [
+                "Цитата подтверждена (`quote_verified`): **"
+                + str(quote_checks.get("quote_verified", 0)) + " из " + str(len(accepted)) + "**.",
+                "",
+            ]
             if rejected:
                 lines += ["## Отклонено", "", "| id | причина |", "|---|---|"]
                 lines += [f"| {i} | {why} |" for i, why in rejected[:80]]
