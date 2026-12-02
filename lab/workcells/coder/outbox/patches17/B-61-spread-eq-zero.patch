@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/Saturation.lean b/laws/Legacy/Saturation.lean
+index 0198395a..8a9a8ac0 100644
+--- a/laws/Legacy/Saturation.lean
++++ b/laws/Legacy/Saturation.lean
+@@ -131,4 +131,10 @@ def monotoneProbe (limit : Nat) : Bool :=
+ #eval spread 9 16
+ #eval spread 9 4
+ 
++
++/-- **Spread is zero iff a side is zero.** -/
++theorem spread_eq_zero_iff (f w : Nat) : spread f w = 0 ↔ f = 0 ∨ w = 0 := by
++  unfold spread
++  omega
++
+ end Marfagenez.Saturation
