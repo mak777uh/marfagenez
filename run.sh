@@ -1564,6 +1564,37 @@ do_fnv() {
   return $rc
 }
 
+do_oracles() {
+  section "Оракулы динамики (P0-2): энергия, поле"
+  # P0-2: у динамики Rust не было независимого оракула — все живые проверки
+  # читают выход того же бинарника, и ошибка знака проходит незамеченной.
+  # Оракулы ниже — НЕЗАВИСИМАЯ реализация по формуле, сверка по битам f64.
+  # Механизмы охватываются ПО ОДНОМУ; поле и RNG отдельно от энергии.
+  local rc=0 out
+  for chk in oracle_energy_step oracle_field_regrow; do
+    if [ ! -f "checks/$chk.py" ]; then
+      echo "    FAIL: checks/$chk.py отсутствует"
+      rc=1
+      continue
+    fi
+    if ! python3 "checks/$chk.py" --selftest >/dev/null 2>&1; then
+      echo "    FAIL: selftest $chk"
+      rc=1
+      continue
+    fi
+    out=$(mktemp)
+    if python3 "checks/$chk.py" >"$out" 2>&1; then
+      grep -E "^ОРАКУЛ" "$out" | sed "s/^/    /"
+    else
+      echo "    FAIL: $chk"
+      head -3 "$out" | sed "s/^/      /"
+      rc=1
+    fi
+    rm -f "$out"
+  done
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1598,6 +1629,7 @@ case "$WHAT" in
   designqueue) do_designqueue; keep $? designqueue ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;
+  oracles) do_oracles; keep $? oracles ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;
