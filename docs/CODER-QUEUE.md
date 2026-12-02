@@ -405,3 +405,32 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 199
+
+**проблема:** `F-016` (цена страховки, `log λ_s ≈ log λ̄ − σ²/(2λ̄²)`) проверена численно в `docs/FORMULA-INSURANCE.md`, но строгая граница ошибки квадратичного приближения не формализована; в `lab/lean-formula-links.json` связи для `F-016` нет.
+
+**измерение:**
+
+```bash
+$ lean /tmp/ins.lean   # import Mathlib (prebuilt /root/lean/medium, read-only), lean 4.36.0-rc2
+rc=0   # 4 теоремы, 0 sorry/admit; axioms = propext, Classical.choice, Quot.sound
+# численно (python3): x=0.3 err=0.007364 ≤ 0.009; x=0.9 err=0.146854 ≤ 0.243; x=2.0 err=1.098612 ≤ 2.666667
+```
+
+**влияние:** строгие границы для `F-016`: `x − x²/2 ≤ log(1+x)` при `x ≥ 0`; `log(1+x) ≤ x − x²/2 + x³/3` при `x ≥ 0`; `log(1+x) ≤ x − x²/2` при `−1 < x ≤ 0` (для отрицательных отклонений квадратичная поправка занижает цену); итог `|log(1+x) − (x − x²/2)| ≤ x³/3` при `x ≥ 0`. Формализует порог «σ/λ̄ ≤ 0.3» и асимметрию/плато из аудита.
+
+**предложение:** патч `M-30-insurance.patch` — `laws/Legacy/Insurance.lean`, namespace `Marfagenez.Insurance`: `log_one_add_ge_sub_sq_div_two`, `log_one_add_le_sub_sq_add_cube`, `log_one_add_le_sub_sq_div_two_of_nonpos`, `insurance_error_bound`. `import Mathlib`.
+
+**риск:** минимальный; самодостаточный. Граница `x³/3` — только для `x ≥ 0`; отрицательная ветвь даёт обратное неравенство (тоже доказано).
+
+**проверка:**
+
+```bash
+$ git apply --check M-30-insurance.patch   # apply-ok
+$ lean laws/Legacy/Insurance.lean
+# rc=0, 0 sorry, axioms: propext, Classical.choice, Quot.sound
+```
