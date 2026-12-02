@@ -549,7 +549,7 @@ marfagenez/
 | Rust `#[test]`-атрибуты | <!-- live:tests -->488<!-- /live --> |
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
-| Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
+| Бинарники `core/src/bin` | <!-- live:bin_files -->15<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->92<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->557<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->584<!-- /live --> |
@@ -557,7 +557,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `27747016`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `89d0d6a1`._
 
 ### Дерево в цифрах
 
@@ -565,7 +565,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 |---|---:|
 | Модули Lean `Medium` + `Legacy` | **100** `.lean` |
 | Теоремы и леммы | **584** |
-| Связи теорема ↔ формула | **124** |
+| Связи теорема ↔ формула | **304** |
 | Формул со связями | **28** |
 
 Числа Rust-тестов и экспериментальных скриптов — в таблице «Живые числа дерева» ниже.
@@ -681,6 +681,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/maw_profile.py` | tools/maw_profile.py — MAW-профиль последовательности (минимальные отсутствующие слова). |
 | `tools/mde_power.py` | MDE audit for frozen-ceiling and protocol-capacity result environments. |
 | `tools/memory_guard.py` | tools/memory_guard.py — следить за памятью ноутбука и возвращать её хосту. |
+| `tools/migration_prereg.py` | tools/migration_prereg.py — предрегистрация языковой миграции с дискриминирующим предсказанием. |
 | `tools/new_finding.py` | Выдать агенту свободный номер FINDING и создать файл эксклюзивно. |
 | `tools/noise_threshold.py` | Порог полосы `δ_c ≈ σ_g·√(2 ln N)`: единицы, пределы и вероятность превышения. |
 | `tools/novelty_check.py` | tools/novelty_check.py — нова ли теорема для целевой библиотеки. |
@@ -934,6 +935,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/lean_refs.py` | Мост laws/ <-> реестры: ссылки в заголовках .lean существуют. |
 | `checks/lean_tautology.py` | Reject narrow, syntactic Lean identity proofs; not a general theorem prover. |
 | `checks/life_calibration.py` | Conway's Game of Life, used as a known-answer test for our own instrument. |
+| `checks/lint_runner.py` | checks/lint_runner.py — один исполнитель для проверок, которые являются СПИСКОМ ПРАВИЛ. |
 | `checks/literature_contract.py` | The literature contract: a record may not claim more than its artifact supports. |
 | `checks/litsearch_contract.py` | A search snapshot is replayable: deduplication and RRF are recomputed from the stored ranks. |
 | `checks/log_check.py` | The numbers in the docs must match the numbers in the tree. |
@@ -946,6 +948,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/no_unseeded_random.py` | Do any of the JS checks use `Math.random`? |
 | `checks/observe_vs_act.py` | Наблюдение vs воздействие: три условия на одинаковых начальных состояниях. |
 | `checks/one_vs_population.py` | EXP-05: один организм против популяции. |
+| `checks/oracle_energy_step.py` | checks/oracle_energy_step.py — независимый оракул шага организма, сцена 1. |
 | `checks/paper_claims.py` | A small reader for the paper draft: does the text claim more than the numbers? |
 | `checks/paper_format.py` | Format checks for the paper draft: the invariants that can be enforced by machine. |
 | `checks/paper_long_sentences.py` | Lists the longest sentences in the paper, so they can be read one at a time. |
