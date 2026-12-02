@@ -1,0 +1,18 @@
+diff --git a/laws/Legacy/ListProd.lean b/laws/Legacy/ListProd.lean
+new file mode 100644
+index 00000000..a8e2962e
+--- /dev/null
++++ b/laws/Legacy/ListProd.lean
+@@ -0,0 +1,12 @@
++import Std
++
++namespace Marfagenez.ListProd
++
++/-- Product over append. -/
++theorem prod_append (l1 l2 : List Nat) : (l1 ++ l2).prod = l1.prod * l2.prod := by
++  simp
++
++/-- Product of nil. -/
++theorem prod_nil : ([] : List Nat).prod = 1 := rfl
++
++end Marfagenez.ListProd

@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 164
+
+**проблема:** отсутствует базовый Std-only модуль произведения списка.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListProd.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.prod.
+
+**предложение:** патч `B-107-listprod.patch` — НОВЫЙ `laws/Legacy/ListProd.lean`: prod_append, prod_nil. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-107-listprod.patch   # apply-ok
+$ lake env lean laws/Legacy/ListProd.lean
+# rc=0, 2 теоремы, 0 sorry
+```
