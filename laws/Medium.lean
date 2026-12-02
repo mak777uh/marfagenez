@@ -31,6 +31,7 @@ import Medium.Feedback
 import Medium.Field
 import Medium.Filling
 import Medium.FoldPeriodic
+import Medium.Gompertz
 import Medium.Growing
 import Medium.Growth
 import Medium.InfoBoundary
@@ -77,6 +78,7 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 

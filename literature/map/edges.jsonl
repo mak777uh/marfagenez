@@ -4749,3 +4749,43 @@
 {"from": "GAP16-99-0008", "to": "GAP16-45-0005", "type": "supports", "note": "neutropenia/immunity parallels immune-cell information failure"}
 {"from": "GAP16-99-0008", "to": "GAP16-60-0004", "type": "supports", "note": "leukemia risk parallels cancer-state transitions"}
 {"from": "GAP16-99-0008", "to": "GAP16-97-0003", "type": "supports", "note": "archaeal model for human disease parallels convergent-enzyme logic"}
+{"from": "GAP16-100-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Boolean-logic ligand sensing in folding ensemble is information-encoding design"}
+{"from": "GAP16-100-0001", "to": "GAP16-100-0006", "type": "supports", "note": "tandem aptamer AND-gate is the glycine instance of contiguous-riboswitch architecture"}
+{"from": "GAP16-100-0001", "to": "GAP16-100-0005", "type": "supports", "note": "same aptamer-platform logic underlies TPP drug targeting"}
+{"from": "GAP16-100-0001", "to": "GAP16-84-0006", "type": "supports", "note": "RNA folding ensembles parallel G-quadruplex structural polymorphism"}
+{"from": "GAP16-100-0001", "to": "GAP16-66-0005", "type": "supports", "note": "population-level conformational logic parallels machine-state design"}
+{"from": "GAP16-100-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "single cis-element multiplexing is information-density design"}
+{"from": "GAP16-100-0002", "to": "GAP16-100-0005", "type": "supports", "note": "TPP riboswitch is simultaneously crop lever and antibiotic target"}
+{"from": "GAP16-100-0002", "to": "GAP16-38-0003", "type": "supports", "note": "breaking yield-quality trade-off parallels nutrient-sensing growth axes"}
+{"from": "GAP16-100-0002", "to": "GAP16-80-0001", "type": "supports", "note": "organelle-retained metabolism parallels endosymbiotic information economy"}
+{"from": "GAP16-100-0002", "to": "GAP16-100-0004", "type": "supports", "note": "riboswitch agronomy parallels RNAT bioprocess actuation"}
+{"from": "GAP16-100-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "new thermometer class is a new temperature-information channel"}
+{"from": "GAP16-100-0003", "to": "GAP16-100-0004", "type": "supports", "note": "ROSE-G discovery parallels fourU deployment as process actuator"}
+{"from": "GAP16-100-0003", "to": "GAP16-98-0001", "type": "supports", "note": "temperature-gated translation parallels small-RNA regulatory timing"}
+{"from": "GAP16-100-0003", "to": "GAP16-90-0001", "type": "supports", "note": "5'-UTR structure gating parallels mRNA-surveillance logic"}
+{"from": "GAP16-100-0003", "to": "GAP16-100-0007", "type": "supports", "note": "both are environment-sensing cis-RNA switches"}
+{"from": "GAP16-100-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "inducer-free thermal actuation is autonomous process-information design"}
+{"from": "GAP16-100-0004", "to": "GAP16-100-0003", "type": "supports", "note": "fourU RNAT is the deployed instance of thermometer-class discovery"}
+{"from": "GAP16-100-0004", "to": "GAP16-38-0003", "type": "supports", "note": "carbon partitioning control parallels metabolic-flux information axes"}
+{"from": "GAP16-100-0004", "to": "GAP16-92-0001", "type": "supports", "note": "5'-UTR regulatory RNAs parallel uORF translational control"}
+{"from": "GAP16-100-0004", "to": "GAP16-100-0008", "type": "supports", "note": "both engineer cis-RNA switches for applied control"}
+{"from": "GAP16-100-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "pathogen-specific aptamer divergence is selectable-target information design"}
+{"from": "GAP16-100-0005", "to": "GAP16-100-0002", "type": "supports", "note": "same TPP riboswitch class spans crop and pathogen contexts"}
+{"from": "GAP16-100-0005", "to": "GAP16-45-0005", "type": "supports", "note": "antibiotic targeting parallels immune-defense information axes"}
+{"from": "GAP16-100-0005", "to": "GAP16-60-0004", "type": "supports", "note": "bacterial essentiality parallels cancer-dependency logic"}
+{"from": "GAP16-100-0005", "to": "GAP16-100-0008", "type": "supports", "note": "ligand-binding pocket engineering parallels apdimer design"}
+{"from": "GAP16-100-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "architecture-encoded regulatory bias is phylogenetic information design"}
+{"from": "GAP16-100-0006", "to": "GAP16-100-0001", "type": "supports", "note": "tandem architecture frame explains the glycine AND gate"}
+{"from": "GAP16-100-0006", "to": "GAP16-84-0006", "type": "supports", "note": "phylogenetic ncRNA distribution parallels silencing-crosstalk axes"}
+{"from": "GAP16-100-0006", "to": "GAP16-88-0001", "type": "supports", "note": "clade-biased regulatory strategies parallel epigenetic-inheritance axes"}
+{"from": "GAP16-100-0006", "to": "GAP16-100-0003", "type": "supports", "note": "thermometer class discovery parallels contiguous-family census"}
+{"from": "GAP16-100-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "orthogonal-input integration is multi-channel information design"}
+{"from": "GAP16-100-0007", "to": "GAP16-100-0003", "type": "supports", "note": "environmental sensing parallels temperature-sensing riboswitches"}
+{"from": "GAP16-100-0007", "to": "GAP16-83-0002", "type": "supports", "note": "allosteric metal/proton coupling parallels signaling-switch chemistry"}
+{"from": "GAP16-100-0007", "to": "GAP16-95-0001", "type": "supports", "note": "5'-UTR sensing parallels mRNA-localization determinants"}
+{"from": "GAP16-100-0007", "to": "GAP16-100-0005", "type": "supports", "note": "metal-sensing aptamers parallel TPP aptamer drug targeting"}
+{"from": "GAP16-100-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "rational cooperativity design is engineered information-processing logic"}
+{"from": "GAP16-100-0008", "to": "GAP16-100-0005", "type": "supports", "note": "tetracycline switch optimization parallels riboswitch drug-target engineering"}
+{"from": "GAP16-100-0008", "to": "GAP16-86-0005", "type": "supports", "note": "splice-site switches parallel alternative-splicing information control"}
+{"from": "GAP16-100-0008", "to": "GAP16-91-0001", "type": "supports", "note": "engineered RNA regulators parallel circRNA functional platforms"}
+{"from": "GAP16-100-0008", "to": "GAP16-100-0001", "type": "supports", "note": "two-pocket fusion parallels tandem-aptamer AND logic"}

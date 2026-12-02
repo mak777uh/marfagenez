@@ -886,6 +886,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Точная ошибка положительна: нулевая точность копирования не требуется, граница не ноль."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.gompertz_ratio",
+      "relation": "formalizes",
+      "assumptions": [
+        "R ≠ 0, e^{αx} > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "μ_G(x+t)/μ_G(x) = e^(αt): масштаб R сокращается. Он задаёт УРОВЕНЬ смертности, но не СКОРОСТЬ роста."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.doubling_time",
+      "relation": "formalizes",
+      "assumptions": [
+        "α ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "t_d = ln 2/α даёт РОВНО удвоение опасности: μ_G(x + ln2/α) = 2·μ_G(x)."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.doubling_time_independent_of_R",
+      "relation": "formalizes",
+      "assumptions": [
+        "α ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Время удвоения НЕ зависит от масштаба R: для любых двух R оно одно. Это время удвоения ОПАСНОСТИ, не средней жизни и не популяции."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.alpha_for_eight_years",
+      "relation": "formalizes",
+      "assumptions": [
+        "t_d = 8"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "«Удвоение каждые 8 лет» означает α = ln2/8 ≈ 0.0866 1/год — не свободный параметр, а следствие t_d = ln2/α."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.makeham_minus_gompertz",
+      "relation": "formalizes",
+      "assumptions": [
+        "общие R и α"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "μ_M − μ_G = μ₀: постоянная разность. Константа НЕ возрастная — сдвигает кривую вверх, не меняя наклона."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.makeham_doubling_slower",
+      "relation": "formalizes",
+      "assumptions": [
+        "μ₀ > 0, R > 0, e^{αt} > 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "У Макегама относительный рост опасности МЕДЛЕННЕЕ: постоянная компонента размывает удвоение. Содержательное различие двух моделей."
     }
   ],
   "verdicts": {
