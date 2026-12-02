@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 185
+
+**проблема:** отсутствует Mathlib-модуль `|x-y| ≤ |x|+|y|`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/AS.lean   # import Mathlib
+rc=0   # 0 sorry; abs_sub
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `M-16-abssub.patch` — НОВЫЙ `laws/Legacy/AbsSub.lean`: abs_sub_le. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-16-abssub.patch   # apply-ok
+$ lake env lean laws/Legacy/AbsSub.lean
+# rc=0, 1 теорема, 0 sorry
+```

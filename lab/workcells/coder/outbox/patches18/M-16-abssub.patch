@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/AbsSub.lean b/laws/Legacy/AbsSub.lean
+new file mode 100644
+index 00000000..204364ac
+--- /dev/null
++++ b/laws/Legacy/AbsSub.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.AbsSub
++
++/-- **|x-y| ≤ |x|+|y|.** -/
++theorem abs_sub_le (x y : ℝ) : |x - y| ≤ |x| + |y| := abs_sub x y
++
++end Marfagenez.AbsSub
