@@ -836,6 +836,56 @@
       ],
       "review_status": "unreviewed",
       "review_note": "RAF-условие устойчиво: если выполнено на шаге n, выполнено и на n+1. Значит определение не зависит от выбора шага — достаточно существования одного."
+    },
+    {
+      "formula_id": "F-017",
+      "declaration": "Medium.eigen_boundary_q",
+      "relation": "formalizes",
+      "assumptions": [
+        "σ·q^ν = 1, ν > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "На границе σ·q^ν = 1 критическая q равна exp(−ln σ/ν): логарифмирование даёт ln σ + ν·ln q = 0."
+    },
+    {
+      "formula_id": "F-017",
+      "declaration": "Medium.muCritical",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точная критическая ошибка на основание: μ_c = 1 − exp(−ln σ/ν)."
+    },
+    {
+      "formula_id": "F-017",
+      "declaration": "Medium.one_sub_exp_neg_lt",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "a > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "1 − e^{−a} < a. Доказано через уже проверенное Medium.log_gt_sub_one из F-007: 1 − q < −ln q при q = e^{−a} < 1."
+    },
+    {
+      "formula_id": "F-017",
+      "declaration": "Medium.mu_exact_less_than_approx",
+      "relation": "formalizes",
+      "assumptions": [
+        "1 < σ, 0 < ν"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: точная ошибка μ_c СТРОГО МЕНЬШЕ малошумной оценки ln σ/ν. Приближение завышает допустимую ошибку — разрешает геному быть неточнее, чем можно."
+    },
+    {
+      "formula_id": "F-017",
+      "declaration": "Medium.mu_exact_positive",
+      "relation": "formalizes",
+      "assumptions": [
+        "1 < σ, 0 < ν"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точная ошибка положительна: нулевая точность копирования не требуется, граница не ноль."
     }
   ],
   "verdicts": {

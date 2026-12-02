@@ -1,0 +1,65 @@
+{
+ "task": "D-Q7n",
+ "theory_verdicts_corrected": {
+  "N2_gb0.2": {
+   "gamma_meas": 0.89065,
+   "gamma_dev_pct": -0.7864455113566704,
+   "status_gamma": "PASS",
+   "gammaB2": 1.24014106,
+   "c_meas": 3.2499e-07,
+   "c_dev_pct": 17.44786961078386,
+   "status_c": "FAIL"
+  },
+  "N2_gb0.4": {
+   "gamma_meas": 0.65636,
+   "gamma_dev_pct": 0.0,
+   "status_gamma": "PASS",
+   "gammaB2": 1.2499719839999999,
+   "c_meas": 2.7674e-07,
+   "c_dev_pct": 0.0,
+   "status_c": "PASS"
+  },
+  "N2_gb0.8": {
+   "gamma_meas": 0.40251,
+   "gamma_dev_pct": 2.027831994119267,
+   "status_gamma": "PASS",
+   "gammaB2": 1.275312684,
+   "c_meas": 7.0183e-07,
+   "c_dev_pct": 153.56046099931356,
+   "status_c": "FAIL"
+  },
+  "N3_gb0.4": {
+   "argmin": 0.024,
+   "pstar_pred": 0.02548,
+   "dev_argmin_pct": -5.80847723704866,
+   "status_argmin": "PASS",
+   "Hmin": 0.0005455314387286911,
+   "Hmin_pred": 0.00085239,
+   "dev_Hmin_pct": -35.99978428551589,
+   "status_Hmin": "FAIL",
+   "edge_min": true
+  },
+  "N3_gb0.2": {
+   "argmin": 0.019999999999999997,
+   "pstar_pred": 0.02356,
+   "dev_argmin_pct": -15.110356536502568,
+   "status_argmin": "PASS",
+   "Hmin": 0.0009710631658362807,
+   "Hmin_pred": 0.0009968,
+   "dev_Hmin_pct": -2.5819456424276965,
+   "status_Hmin": "PASS",
+   "edge_min": false
+  },
+  "N3_gb0.8": {
+   "argmin": 0.02,
+   "pstar_pred": 0.02894,
+   "dev_argmin_pct": -30.891499654457498,
+   "status_argmin": "FAIL",
+   "Hmin": 0.00033419317455747524,
+   "Hmin_pred": 0.00066089,
+   "dev_Hmin_pct": -49.43285954433034,
+   "status_Hmin": "FAIL",
+   "edge_min": true
+  }
+ }
+}

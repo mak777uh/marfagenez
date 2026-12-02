@@ -1,0 +1,351 @@
+===== PMC13648278 96382 bytes
+ * BioC-API 20261201 collection.key unknown CC BY 10.1038/s44511-026-00002-y 13648278 13648278 PMC13648278 PMC13648278.1 42852407 2 2 1 Biochemistry Biophysics Structural biology Open Access Th | pH,eRNA,TI
+ * The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. | ARE,TI,TH
+ * If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain per | La,TI,TH
+ * To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/. | TI,TH
+ * surname:Jespersen;given-names:Nathan surname:Prajapati;given-names:Jigneshkumar Dahyabhai surname:Singhal;given-names:Ankush surname:Sanbonmatsu;given-names:Karissa Y. | NMA,Ka,APA
+ * TITLE Subject terms front 1 2026 0 Structural basis for Mg²⁺–glycine synergy in the tandem glycine riboswitch revealed by cryo-EM ABSTRACT abstract 100 Riboswitches are non-coding RNA sequen | riboswitch,riboswitches,ligand
+ * Conformational heterogeneity is fundamental to riboswitch functionality, yet this same attribute makes structural characterization of these mRNA elements challenging. | riboswitch,mRNA,TI
+ * Here, we use cryo-electron microscopy to characterize different structural populations of the glycine riboswitch tandem aptamers, and molecular dynamics simulations to support the observed l | riboswitch,aptamer,aptamers
+ * We find that Mg2+ enables formation of the fully folded “walking man” conformation, which consists of a rigidified core and two dynamic helices, but is insufficient on its own to make this t | Mg2+,TI,TH
+ * In Mg²⁺ conditions alone, approximately one-third of the picked particles are fully folded, whereas two thirds adopt distinct, partially folded states. | PIC,ARE,TI
+ * Glycine interactions further stabilize the fully folded conformation, doubling the relative population of fully folded particles by stabilizing a conserved inter-aptamer Hoogsteen base pair, | aptamer,glycine,glycine
+ * The population data show that glycine and Mg²⁺ operate synergistically: glycine enhances Mg²⁺ localization, while Mg2+ drives glycine recruitment. | Tm,Mg2+,glycine
+ * Our findings indicate that cryo-electron microscopy offers a promising avenue to characterize RNA folding ensembles. | folding,ensemble,TH
+ * INTRO title_1 1503 Introduction INTRO paragraph 1516 RNAs are structurally and functionally heterogeneous molecules that are utilized by all known organisms. | pH,ARE,TI
+ * In bacteria, RNA accounts for nearly 20% of the entire dry mass of the cell. | TI,TH,AS
+ * Despite their abundance, RNA structure is still poorly characterized and difficult to predict when compared to protein structure. | RNA structure,ARE,TI
+ * Indeed, of the &gt;241,000 structures in the PDB in August of 2025, less than 1% are RNA-only structures, and a small fraction of those represent complex structures under 3 Å resolution. | ARE,TI,TH
+ * High-resolution RNA structure determination is hindered by local and global heterogeneity, which complicates single-particle averaging and limits attainable resolution. | single-particle,RNA structure,TI
+ * RNA secondary and tertiary structures are also surprisingly malleable and prone to kinetic trapping in local free energy minima. | tertiary structure,free energy,kinetic trap
+ * Their folds are often highly dependent on solution conditions or minor differences in transcriptional start sites. | NOR,transcription,transcriptional
+ * Consequently, RNA structural characterization methods frequently produce either complex data resulting from the convolved signals of divergent states (as in the case of 2D probing methods or | NMR,pH,X-ray
+ * While these methods are extraordinarily useful for describing some aspects of RNA structure, recent advancements in cryo-electron microscopy (cryo-EM) data collection and processing have mad | cryo-EM,cryo-EM,misfold
+ * INTRO paragraph 3047 Riboswitches are RNA-based regulatory elements residing in mRNA that undergo structural changes in response to specific metabolites like glycine, guanine, SAM, and many  | riboswitch,riboswitches,pH
+ * Structural heterogeneity is therefore fundamental to riboswitch functionality. | riboswitch,TI,MEN
+ * Riboswitches are typically located in 5′-untranslated regions of mRNA, where they operate in cis to either transcriptionally or translationally regulate the expression of downstream genes. | riboswitch,riboswitches,transcription
+ * Notably, riboswitches often control genes that metabolize or transport the very compounds that bind to them, creating an extremely efficient feedback loop. | riboswitch,riboswitches,feedback
+ * Riboswitches generally consist of a ligand-binding aptamer domain, and a regulatory region, called the expression platform. | riboswitch,riboswitches,aptamer
+ * Aptamer domain interactions with the ligand trigger global rearrangements in riboswitch structure, leading to either upregulation (ON-switch) or downregulation (OFF-switch) of target genes. | riboswitch,aptamer,ligand
+ * In some cases, such as in the glycine riboswitch family, homologous ON and OFF switches have both been identified, with downstream genes being evolutionarily linked to the regulatory mechani | riboswitch,glycine,glycine riboswitch
+ * 44511_2026_2_Fig1_HTML.webp.jpg Fig1 FIG fig_title_caption 4158 Overall walking man fold for the holo glycine riboswitch. | riboswitch,Tm,glycine
+ * 44511_2026_2_Fig1_HTML.webp.jpg Fig1 FIG fig_caption 4216 A Secondary structural representation of the tandem glycine riboswitch aptamers, colored to highlight structural elements. | riboswitch,aptamer,aptamers
+ * A schematic representation is included as an inset. | TI,TIO,AS
+ * B Cryo-EM density of the holo glycine riboswitch structure, with the model colored consistent with (A). | riboswitch,cryo-EM,glycine
+ * A triple overlay of raw (mesh), sharpened (gold), and Gaussian-filtered (silhouette) maps is shown on the right to demonstrate how different regions of the model were fit and refined. | La,TH,RA
+ * INTRO paragraph 4717 Glycine riboswitches exhibit unusual functional and mechanistic diversity, extending beyond their simple ON/OFF role. | riboswitch,riboswitches,pH
+ * Different homologs can function as either transcriptional or translational riboswitches and may contain either a single glycine-binding aptamer domain or a pair of aptamer domains (Fig. | riboswitch,riboswitches,aptamer
+ * Riboswitches with two aptamer domains are referred to as “tandem riboswitches” and their functional states are often described using Boolean logic. | riboswitch,riboswitches,aptamer
+ * In the case of the glycine riboswitch, where both aptamers bind glycine molecules to regulate a shared expression platform, an AND logic gate is typically ascribed. | riboswitch,aptamer,aptamers
+===== PMC13066577 83496 bytes
+ * BioC-API 20261201 collection.key PMC13066577 CC BY-NC-ND 10.1038/s41467-026-69730-4 PMC13066577 41764191 69730 3328 Molecular engineering in plants Secondary metabolism Photosynthesis Plant  | pH,plant,stress
+ * You do not have permission under this licence to share adapted material derived from this article or parts of it. | ARE,TI,TH
+ * To view a copy of this licence, visit http://creativecommons.org/licenses/by-nc-nd/4.0/. | TI,TH
+ * surname:Li;given-names:Yufei surname:Li;given-names:Kang surname:Wang;given-names:Guan surname:Chen;given-names:Tong surname:Liu;given-names:Xianqing surname:Zhao;given-names:Qiao surname:Sh | Ka,ING,NAM
+ * surname:Luo;given-names:Jie surname:Lu;given-names:Jiazhi surname:Bulut;given-names:Mustafa surname:Hou;given-names:Huanteng surname:Zaman;given-names:Qamar U. | NAM
+ * surname:Zhang;given-names:Ran surname:Yang;given-names:Zhuang surname:Yang;given-names:Chenkun surname:Zhan;given-names:Chuansong TITLE Subject terms front 17 2026 0 Modulating TPP riboswitc | riboswitch,TPP,TPP riboswitch
+ * The growing global population and increasing environmental stresses make combining stable crop yields with improved nutritional quality a vital objective for sustainable food security. | crop,yield,nutrition
+ * Thiamine pyrophosphate (TPP), the active form of vitamin B1, regulates core metabolism to support both human health and plant stress tolerances. | pH,thiamine,TPP
+ * Here, we show that editing the rice TPP riboswitch elevates multiple micronutrients, simultaneously increasing grain yield, cold tolerance, and blast resistance. | riboswitch,TPP,TPP riboswitch
+ * Mechanistically, these enhancements link to promoted photosynthesis, improved nitrogen use efficiency, and system-wide transcriptional-metabolic reprogramming. | pH,nitrogen,metabolic
+ * Editing homologs in tomato produces similar outcomes, supporting the generalizability of this approach. | tomato,editing,La
+ * Thus, modulating TPP levels offers a viable strategy to synergistically boost crop productivity, nutritional quality, and stress tolerance, which are essential for achieving sustainable food | TPP,crop,nutrition
+ * ABSTRACT abstract 1226 Improving crop yield very often comes at the cost of crop quality and stress resistance. | crop,yield,quality
+ * Here, the authors report that gene editing of the thiamine pyrophosphate riboswitch in rice leads to elevated levels of various vitamins and phytonutrients, as well as resistance to cold and | riboswitch,pH,thiamine
+ * INTRO title_1 1552 Introduction INTRO paragraph 1565 Food security, defined as the sustainable access to sufficient and nutritious food, is a fundamental pillar of global health and socioeco | pH,UTR,stability
+ * The urgency to ensure food security is escalating, driven by a surging global population, diminishing arable land, and increasing climate extremes, which collectively pose substantial threat | anti,La,TI
+ * Current strategies to address food security prioritize dual objectives: enhancing crop yields under both optimal and adverse conditions and improving nutritional quality. | crop,yield,nutrition
+ * However, simultaneously achieving these objectives remains a major challenge, as most research efforts have focused on improving single traits, often overlooking the inherent trade-offs betw | yield,nutrition,stress
+ * INTRO paragraph 2357 Over the past three decades, metabolic engineering and gene editing techniques have been utilized to create a variety of biofortified crops to address nutritional defici | pH,crop,nutrition
+ * Notable examples include “Golden Rice” enriched with β-carotene, riboflavin-rich rice, pyridoxine-enriched rice, folate-fortified rice, 7-dehydrocholesterol-rich tomato, lysine-enhanced maiz | lysine,rice,maize
+ * Although these efforts hold potential for addressing specific micronutrient deficiencies in particular regions or countries, their practical implementation faces substantial nonscientific co | nutrient,limitation,UTR
+ * For instance, Golden Rice, developed over two decades ago, has been repeatedly delayed and even withdrawn from certain markets due to public attitudes and political factors, rather than wide | rice,deficiency,Ago
+ * Moreover, the capacity and transformation efficiency of gene expression vectors are generally insufficient, making it difficult to achieve synergistic enrichment of multiple nutrients in cro | crop,nutrient,UTR
+ * Therefore, the broader and more persistent challenge remains to explore important genetic breeding strategies that have greater public acceptance and can be used to address the crisis of mic | nutrient,UTR,BRE
+ * INTRO paragraph 3956 Beyond these implementation barriers, intrinsic biological constraints, specifically genetic and physiological trade-offs, further complicate the simultaneous improvemen | pH,TI,NET
+ * Pleiotropic effects often lead to unintended consequences. | PIC,CT,CT
+ * For example, the Green Revolution gene sd1 (semi-dwarf 1) increased the harvest index in rice but reduced nitrogen use efficiency and drought tolerance. | evolution,rice,drought
+ * Similarly, mutagenesis of the GL4 gene in rice increased shattering resistance but resulted in a relatively small grain size. | rice,La,TI
+ * In wheat, the dwarfing allele Rht-B1b improved lodging resistance at the cost of root biomass and water uptake capacity. | wheat,heat,water
+ * Plant immune responses also illustrate this dilemma: pathogen recognition receptors such as Xa21 in rice confer blast resistance but can reduce grain size under pathogen-free conditions, and | pathway,plant,rice
+ * Although conventional breeding and transgenic strategies can partially mitigate linkage drag, gene pleiotropy-driven trade-offs remain a fundamental obstacle to crop improvement. | crop,Ka,BRE
+ * Accordingly, identifying genetic loci that break the trade-offs between yield, stress resistance, and nutritional quality is of vital importance for addressing food security. | yield,nutrition,quality
+ * INTRO paragraph 5272 Thiamine (vitamin B1) plays a pivotal role in central energy metabolism in both animals and plants. | pH,thiamine,plant
+ * In humans, its deficiency is associated with severe neurological and cardiovascular disorders. | deficiency,La,TH
+ * In plants, thiamine sustains the continuous supply of ATP and acetyl-CoA essential for almost all life activities by maintaining the activity of several core enzymes in the pentose phosphate | pH,thiamine,TPP
+ * In addition to its metabolic functions, vitamin B1 also acts as a priming agent for defence responses, inducing systemic acquired resistance (SAR) and pathogenesis-related (PR) gene expressi | pathway,Arabidopsis,rice
+ * Furthermore, vitamin B1 contributes to photosynthetic efficiency, chloroplast homeostasis, and mitigation of abiotic stress by reducing reactive oxygen species accumulation. | pH,stress,homeostasis
+ * Vitamin B1 biosynthesis in plants is regulated via TPP riboswitches, conserved structured RNA elements located in the 3’-UTR of THIC that sense cellular TPP levels to feedback-inhibit biosyn | riboswitch,riboswitches,TPP
+===== PMC12857270 52407 bytes
+ * BioC-API 20261201 collection.key PMC12857270 CC BY 10.1016/j.jbc.2025.111119 S0021-9258(25)02971-0 PMC12857270 41478572 111119 5′ untranslated regions ATP-binding cassette β-galactosidase DN | stress,heat,translation
+ * surname:Pacheo;given-names:Gabriel surname:Passalacqua;given-names:Luiz F.M. | La,AS,NAM
+ * surname:Abdelsayed;given-names:Michael M. | NAM
+ * surname:Heganovic;given-names:Lana surname:Fleary;given-names:Kiana surname:Shaffer;given-names:Samantha N. | La,TH,NAM
+ * surname:Ferré-D’Amaré;given-names:Adrian R. | NAM
+ * Reviewed by members of the JBC Editorial Board. | TH,EV
+ * Edited by Craig Cameron TITLE 5′-UTR ABC bgaB gyrA M.U. | UTR,TI,RA
+ * opp ROSE SB SD TMD Keywords Abbreviations front 302 2025 0 The RNA thermometer motif ROSE-G regulates ABC transporter gene expression in bacteria ABSTRACT abstract 87 RNA thermometers are te | Tm,BRE,ARE
+ * We previously reported that a well-characterized RNA thermometer, the ROSE-like element (repression of heat shock gene expression), is broadly distributed upstream of ATP-binding cassette (A | heat,MEN,TH
+ * ABC transporters are a superfamily of transmembrane proteins that harness ATP hydrolysis to facilitate the export and import of substrates across cellular membranes. | Rfam,ARE,La
+ * Through structure-guided bioinformatics, we have now discovered a novel RNA motif, ROSE-G, that is closely related to the canonical ROSE-like motif. | bioinformatics,La,TI
+ * The newly identified ROSE-G motif is also widespread upstream of ABC transporter genes across diverse bacterial species. | TI,TH,RA
+ * Structure probing, biochemistry, and cellular assays collectively indicate that this newly identified motif functions as an RNA thermometer. | structure probing,La,TI
+ * This study expands the known classes of RNA thermometers and further underscores the importance of RNA thermometers in the post-transcriptional regulation of ABC transporters in bacteria. | transcription,transcriptional,La
+ * INTRO paragraph 1184 ABC transporters are a superfamily of transmembrane proteins that harness ATP hydrolysis to facilitate the export and import of an extensive array of substrates, such as | metal ion,pH,amino acid
+ * In bacteria, most of these transmembrane transporters share a characteristic structural arrangement consisting of at least four domains: two transmembrane domains (TMDs) and two ATP-binding  | Tm,ARE,TI
+ * The ABC domains of these transporters exhibit a high degree of sequence conservation. | TI,TH,TIO
+ * In contrast, the TMDs exhibit substantial variability and are specialized for recognizing specific substrates, resulting in a diverse array of transporters represented by distinct operons an | Tm,anti,ARE
+ * In prokaryotes, some ABC transporters have an additional fifth domain that contains a high-affinity binding protein for the substrate being transported. | Ka,TI,TH
+ * INTRO paragraph 2129 ABC transporters are ubiquitous across all domains of life and play essential roles in cellular processes such as nutrient acquisition, toxin efflux, and membrane homeos | pH,nutrient,homeostasis
+ * These crucial functions contribute to important biological outcomes, including virulence, pathogenesis, and multidrug resistance. | TI,TH,TIO
+ * In bacteria, ABC transporters are instrumental in responding to environmental conditions such as osmotic and oxidative stress, contributing to the survival of bacteria inside and outside the | stress,osmotic,ARE
+ * Several studies suggest that RNA thermometers mediate heat stress–triggered translational upregulation of ABC transporter genes, indicative of a post-transcriptional mechanism that links tem | stress,heat,transcription
+ * gr1.jpg fig1 FIG fig_caption 2872 Widespread occurrence of ROSE-like RNA thermometers upstream of ABC transporter genes in bacteria.A, secondary structure representation of the RNA thermomet | secondary structure,secondary structure,cap
+ * “N” represents any nucleotide, and these regions can vary in length. | TI,TH
+ * Red sequences are conserved and represent the sequence base-paired across from the SD sequence. | SD sequence,ARE,TH
+ * Boxed nucleotides in blue, variable SD region. | TI
+ * B, sunburst species distribution of ROSE-G RNA thermometer upstream of ABC transporter genes in bacteria. | TI,TH,TIO
+ * Inside tier of sunburst shows class distribution within the Pseudomonadota phylum. | pH,La,TI
+ * INTRO paragraph 3474 RNA thermometers are RNA elements found in the 5′ untranslated regions (5′-UTRs) of genes, where they regulate gene expression in response to changes in temperature. | pH,untranslated region,UTR
+ * To date, two conserved classes of RNA thermometers have been described. | La,TH,AS
+ * These regulate translation through a weak hydrogen-bonding network that drives temperature-dependent structural changes, which in turn confer access of ribosomes to the Shine-Dalgarno (SD) e | translation,ribosome,Shine-Dalgarno
+ * RNA thermometers in the 'fourU' class feature a terminal hairpin with at least four consecutive uracils base paired to the SD sequence, while those in the 'ROSE-like' (repression of heat sho | heat,SD sequence,La
+ * Increased temperature promotes destabilization of these motifs, followed by exposure of the SD for ribosomal binding, thereby driving increased gene expression. | TI,TH,TIO
+ * Noncanonical G•U wobble base pairs or incomplete base-pairing resulting in bulged nucleotides in these motifs appear to contribute to their temperature responsiveness. | wobble,noncanonical,TI
+ * Several candidate RNA thermometers lack these specific motifs, suggesting that RNA thermometers may encompass a diverse array of structural motifs. | La,TI,TH
+ * It remains uncertain whether these RNA thermometers represent isolated examples or belong to broader, yet unidentified classes. | La,TI,TH
+ * INTRO paragraph 4840 We recently discovered that ROSE-like RNA thermometers are widespread upstream of ABC transporter genes across diverse bacterial species. | pH,ARE,TH
+===== PMC13670657 94804 bytes
+ * surname:Peternell;given-names:Christina surname:Noll;given-names:Philipp surname:Henkel;given-names:Marius TITLE Keywords front 25 2026 0 RNA thermometers as temperature-dependent tools for  | pH,TI,MEN
+ * However, process efficiency is often limited by the coupling of biomass formation and recombinant protein synthesis, leading to substantial carbon losses into non-recyclable biomass. | syn,anti,La
+ * Particularly for cost-sensitive bulk products such as food proteins, economically viable production requires highly efficient and dynamically controllable bioprocesses. | La,TI,TIO
+ * RNA thermometers (RNATs) offer a promising inducer-free strategy for temperature-dependent control of recombinant protein production and dynamic bioprocess regulation, with the potential to  | yield,La,TI
+ * ABSTRACT abstract_title_1 871 Results ABSTRACT abstract 879 In this study, a fluorescent reporter protein (EmGFP) under the control of a fourU (4U) RNA thermometer was evaluated in E. | reporter,GFP,TI
+ * coli BL21 across a temperature range of 25–40 °C. | RA,PE,TEM
+ * Temperature-dependent regulation enabled maximal recombinant protein production at 35 °C, resulting in a 2.6-fold higher specific productivity compared to the derepressed control. | ARE,La,TI
+ * The strongest RNAT-mediated regulatory effect was observed at 35.5 °C, highlighting the relevance of precise temperature control for recombinant protein production. | La,TI,TH
+ * Evaluation of altered carbon partitioning revealed a substantially increased carbon allocation toward product formation, while carbon partitioning into biomass and CO2 remained largely uncha | anti,La,TI
+ * Furthermore, the product-per-acetate yield increased more than threefold at induction temperature, indicating controllable carbon partitioning and reveals potential for decoupling approaches | yield,La,TI
+ * ABSTRACT abstract_title_1 1851 Conclusion ABSTRACT abstract 1862 This study demonstrates the successful implementation of an RNAT-controlled recombinant expression system enabling temperatur | La,TI,MEN
+ * Quantitative analysis revealed controllable carbon partitioning toward recombinant protein synthesis and defined target temperatures for future process induction and switching. | syn,anti,La
+ * In contrast to conventional inducer-based systems, RNAT-mediated regulation enables dynamic control without chemical additives, supporting more resource-efficient bioprocess operation. | La,TI,TH
+ * However, fully exploiting RNAT-based process control will require advanced model-based strategies integrating temperature and feeding regimes, particularly for cost-sensitive precision ferme | La,TI,MEN
+ * Overall, RNATs represent promising molecular control elements for future high-efficiency precision fermentation processes. | La,TI,MEN
+ * ABSTRACT abstract_title_1 2770 Supplementary Information ABSTRACT abstract 2796 The online version contains supplementary material available at https://doi.org/10.1186/s12934-026-03143-2. | La,TI,MEN
+ * INTRO title_1 2904 Background INTRO paragraph 2915 The increasing demand for alternative protein sources has intensified interest in microbial production systems. | pH,eRNA,TI
+ * In particular, the economically viable production of bulk food proteins and functional protein additives requires highly efficient bioprocesses to compete with conventional protein sources s | La,TI,TH
+ * Precision fermentation reframes established recombinant protein production technologies toward the sustainable manufacturing of food proteins and other specific target proteins for industria | TI,MEN,TH
+ * As a platform technology, it has the potential to increase the independence, robustness, and flexibility of future food supply systems while reducing land requirements compared to traditiona | agriculture,TF,ARE
+ * A recent literature review states that titers &gt; 50 g/L of recombinant protein must be achieved to ensure economically viable production of alternative proteins. | eRNA,TI,TH
+ * To meet these technically challenging titers, production hosts and bioprocesses need to be highly efficient and controllable. | La,TI,TH
+ * Strain development, metabolic engineering, process optimization, and scale-up are mentioned as crucial prerequisites for the success of recombinant alternative proteins from PF. | metabolic,ARE,eRNA
+ * Additionally, these tools support a safe and sustainable future food supply. | TI,TH,TIO
+ * INTRO paragraph 4208 A neglected starting point for increasing the efficiency of bioprocesses is the gradual decoupling of biomass and product formation. | pH,TI,TH
+ * In most cases, biomass is a by-product that is difficult to recycle efficiently, and consequently, substrate carbon gets lost. | TH,RA,AS
+ * Furthermore, considerable amounts of carbon are potentially redirected into by-products. | ARE,TI,TH
+ * For instance, in Escherichia coli, acetate accumulation above 1–2 g/L is frequently reported as inhibitory to cell growth and heterologous protein production. | growth,La,TI
+ * This phenomenon is described as overflow metabolism in prokaryotes or Crabtree effect in yeasts, and has been intensively reviewed. | pH,metabolism,Ka
+ * Bioprocess control so far is mostly limited to the addition of fresh media in fed-batch processes. | ATc,aTc,TI
+ * As an alternative to induction of recombinant processes with (non-food safe) chemical inducers like isopropyl β-D-1-thiogalactopyranoside (IPTG), constitutive promoter systems are applied. | promoter,ARE,La
+ * Nevertheless, these systems do not allow separated cultivation phases of biomass and product formation. | pH,TI,TH
+ * INTRO paragraph 5243 One way to introduce an additional layer of bioprocess control is to use molecular control elements for gene expression, like quorum sensing or auxotrophic mutations, as | pH,La,TI
+ * A simple one-step mechanism without the need for additional signal molecules is to use regulatory RNAs, such as RNA thermometers (RNAT). | Y RNA,La,TI
+ * RNATs were initially discovered in 1989, controlling the bacteriophage lambda cIII gene expression. | pH,La,TI
+ * RNATs are temperature-responsive secondary RNA structures (mostly) located in the 5’-untranslated region (5’-UTR). | untranslated region,UTR,RNA structure
+ * Hoe and Goguen described the expression of virulence factor gene lcrF in Yersinia pestis and experimentally tested it in E. | LCR,TI,MEN
+ * coli already in the early 1990ies comparing expressions at 26 °C and 37 °C. | TH,MPA,ING
+===== PMC12632268 72461 bytes
+ * BioC-API 20261201 collection.key PMC12632268 CC BY 10.1128/jb.00308-25 PMC12632268 41065437 jb00308-25 jb.00308-25 e00308-25 11 riboswitches ESKAPE pathogens thiamine This is an open-access  | riboswitch,riboswitches,thiamine
+ * surname:Hübenthal;given-names:Anna surname:Panchal;given-names:Vipul surname:Brenk;given-names:Ruth surname:Mack;given-names:Matthias surname:Federle;given-names:Michael J. | BRE,TH,AS
+ * surname:Hübenthal;given-names:Anna TITLE KEYWORDS front 207 2025 0 Functional analysis of thiamine pyrophosphate-responsive riboswitches in human bacterial pathogens of the ESKAPE group usin | riboswitch,riboswitches,pH
+ * Following uptake, cytoplasmic thiamine is converted to TPP, which serves as a cofactor for enzymes of central metabolic pathways such as glycolysis, the tricarboxylic acid cycle, and the pen | riboswitch,riboswitches,pH
+ * TPP riboswitches are the most widespread riboswitches in bacteria. | riboswitch,riboswitches,TPP
+ * Their key roles in metabolism combined with their absence in humans make them potential targets for antibiotics, whereby the focus of the present study was pathogenic bacteria of the ESKAPE  | pH,metabolism,anti
+ * As a first step toward the development of novel TPP riboswitch-targeting antimicrobials to treat infections caused by ESKAPE organisms, we characterized various TPP riboswitches present in t | riboswitch,riboswitches,TPP
+ * We developed a dual-luciferase reporter gene assay to monitor riboswitch activity and found that most of the predicted TPP riboswitches indeed were functional regulators and responded to TPP | riboswitch,riboswitches,TPP
+ * In contrast to the Escherichia coli thiC TPP riboswitch, TPP riboswitches from ESKAPE bacteria were found not to respond to the synthetic thiamine analog pyrithiamine. | riboswitch,riboswitches,thiamine
+ * pneumoniae was examined in detail with regard to the effect of pyrithiamine. | thiamine,TH,AS
+ * Site-directed mutagenesis experiments identified specific nucleotides responsible for the non-response to pyrithiamine, and this should be useful in developing novel TPP riboswitch-targeting | riboswitch,thiamine,TPP
+ * ABSTRACT abstract_title_1 1958 IMPORTANCE ABSTRACT abstract 1969 Riboswitches are RNA molecules that control important processes in bacteria. | riboswitch,riboswitches,ARE
+ * Infections with pathogens of the ESKAPE group are common, and we are trying to find new ways to fight these bacteria. | Ka,ARE,TI
+ * Small molecules can be designed to bind to riboswitches and optimally block their activity. | riboswitch,riboswitches,TI
+ * In the present work, we have analyzed the thiamine pyrophosphate (TPP) riboswitches of ESKAPE pathogens with respect to small molecule binding. | riboswitch,riboswitches,pH
+ * For this purpose, we developed a dual-luciferase reporter gene assay. | reporter,luciferase,TH
+ * Most of the predicted TPP riboswitches were indeed functional regulators and are thus targets for new anti-infectives. | riboswitch,riboswitches,TPP
+ * The small molecule pyrithiamine does not block all TPP riboswitches tested, and we found a structural basis for this behavior. | riboswitch,riboswitches,thiamine
+ * INTRO title_1 2716 INTRODUCTION INTRO paragraph 2729 Metabolite-sensing bacterial riboswitches are RNAs typically located in the 5′-untranslated parts of mRNAs and control the synthesis of m | riboswitch,riboswitches,pH
+ * Riboswitches consist of an aptamer domain and a downstream expression platform. | riboswitch,riboswitches,aptamer
+ * While the aptamer is responsible for binding a specific small molecule ligand, the expression platform translates the ligand-induced conformational change into a response of the transcriptio | aptamer,ligand,expression platform
+ * Various types of expression platforms are exploited by riboswitches, but the two most common mechanisms involve regulation of premature transcription termination (“transcription control”) an | riboswitch,riboswitches,expression platform
+ * To date, 55 different classes of riboswitches have been discovered that selectively sense small molecules or elementary ions, and it is believed that there are many more. | riboswitch,riboswitches,ARE
+ * Across these known 55 classes and based on the type of ligand, riboswitches can be divided into several groups, the biggest of which comprises riboswitches that bind and respond to the enzym | riboswitch,riboswitches,ligand
+ * TPP riboswitches appear to be the most widespread riboswitches and control the expression of genes involved in thiamine biosynthesis and uptake. | riboswitch,riboswitches,thiamine
+ * Once present in the cytoplasm, thiamine is enzymatically converted to TPP, which serves as an enzyme cofactor (Fig. | thiamine,TPP,La
+ * The TPP riboswitches controlling the expression of Escherichia coli thiC (encoding phosphomethylpyrimidine synthase, EC 4.1.99.17) and thiM (encoding hydroxyethylthiazole kinase, EC 2.7.1.50 | riboswitch,riboswitches,pH
+ * They have been subjected to in-depth studies, including structural analysis and examination of ligand recognition, and thus appeared to represent ideal models for our present study. | ligand,ARE,TI
+ * The thiBPQ genes encode ABC transporters for thiamine and TPP in Enterobacteriaceae, and their expression is also controlled by riboswitches. | riboswitch,riboswitches,thiamine
+ * The structures of known TPP riboswitch aptamers are highly conserved, with the RNA forming two binding pockets. | riboswitch,aptamer,aptamers
+ * One binding pocket formed by the P2 and P3 stem of the riboswitch RNA encloses the pyrimidine moiety of TPP, while the negatively charged pyrophosphate group of TPP is coordinated by two Mg2 | riboswitch,binding pocket,Mg2+
+ * It appears that the central thiazole ring of TPP plays a minor role in ligand recognition, as its replacement by other positively charged heterocyclic rings did not have a significant effect | ligand,TPP,NOR
+ * This is in line with the observation that the synthetic TPP analog pyrithiamine pyrophosphate (PTPP) (Fig. | pH,thiamine,TPP
+ * 1), in which a pyrimidine ring replaces the central thiazole ring of thiamine, binds to specific aptamer portions of the TPP riboswitch controlling Bacillus subtilis tenA (encoding thiaminas | riboswitch,aptamer,thiamine
+ * Due to their wide distribution in the genomes of pathogens, their high sequence conservation, and their importance for the regulation of important metabolic pathways, the TPP riboswitches we | riboswitch,riboswitches,TPP
+ * This inspired us to further investigate these genetic elements. | TI,NET,MEN
+ * The focus of the present study was pathogenic bacteria of the ESKAPE group: Enterococcus faecium, Staphylococcus aureus, Klebsiella pneumoniae, Acinetobacter baumannii, Pseudomonas aeruginos | pH,Ka,La
+ * We employed a dual-luciferase reporter gene assay to experimentally validate and characterize putative TPP riboswitches from ESKAPE pathogens as potential drug targets. | riboswitch,riboswitches,TPP
+===== PMC12452182 152846 bytes
+ * BioC-API 20261201 collection.key PMC12452182 CC BY 10.1099/mgen.0.001496 PMC12452182 40961346 001496 001496 9 Cluster of Orthologous Group (COG) contiguous riboswitches phylogenetic group re | riboswitch,riboswitches,pH
+ * This article was made open access via a Publish and Read agreement between the Microbiology Society and the corresponding author’s institution. | TI,MEN,TH
+ * surname:Morales;given-names:Nataly surname:Merino;given-names:Enrique surname:Merino;given-names:Enrique surname:Merino;given-names:Enrique TITLE front 11 2025 0 Variation in phylogenetic te | riboswitch,riboswitches,pH
+ * Over a decade ago, it was discovered that certain genes are regulated either by multiple tandemly arranged riboswitches or by riboswitches with tandem sensor domains. | riboswitch,riboswitches,ARE
+ * ABSTRACT abstract 332 Riboswitches consist of a sensor domain, also known as an aptamer, and an expression platform, primarily regulating gene expression through transcription or translation | riboswitch,riboswitches,aptamer
+ * In tandemly arranged riboswitches, the first riboswitch is often positioned far from the ribosome binding site of the target gene, making transcriptional regulation a likely primary mechanis | riboswitch,riboswitches,transcription
+ * In contrast, riboswitches with adjacent aptamers have a single expression platform, which may be located at varying distances from the regulated gene. | riboswitch,riboswitches,aptamer
+ * Consequently, no inherent bias towards either transcriptional or translational regulation is expected in this case. | transcription,transcriptional,translational
+ * ABSTRACT abstract 1064 Considering the reported enrichment of transcriptional riboswitches in certain phylogenetic clades, the present study analyses the distribution of tandemly arranged ri | riboswitch,riboswitches,aptamer
+ * Our results indicate that Bacillota is the phylum with the most notable families of tandemly arranged riboswitches. | riboswitch,riboswitches,pH
+ * In contrast, regulation of gene expression via tandem sensor domains was predominantly associated with the Pseudomonadota phylum. | pH,La,TI
+ * On the other hand, our statistical analysis identified the T-box and cyclic dimeric guanosine monophosphate as the most prominent members of tandemly arranged riboswitches, while the glycine | riboswitch,riboswitches,aptamer
+ * ABSTRACT abstract 1933 In addition, this article presents a comprehensive analysis of all relevant orthologous gene groups regulated by contiguous riboswitches, highlighting trends in cases  | riboswitch,riboswitches,pathway
+ * Finally, we provide an in-depth discussion of the observed regulatory tendencies. | La,TH,PTH
+ * CONCL title_1 2264 Data Summary CONCL paragraph 2277 Genomes are accessible in Kyoto Encyclopedia of Genes and Genomes, KEGG database 2022 (https://www.genome.jp/kegg/genome/), and covarianc | riboswitch,riboswitches,pH
+ * We used the motif search algorithm of the Infernal (Inference of RNA alignments) package, the Cmsearch program. | algorithm,Ka,eRNA
+ * CONCL title_2 2636 Impact Statement CONCL paragraph 2653 Here, through in silico identification and comprehensive statistical analysis of all known riboswitch families across complete, non-r | riboswitch,riboswitches,pH
+ * Additionally, we found that tandemly arranged riboswitches, which utilize Rho-independent transcriptional terminators as expression platforms for the first riboswitch, are more prevalent in  | riboswitch,riboswitches,expression platform
+ * In contrast, tandem sensor domains without intervening regulatory platforms between aptamer domains exhibit a notable enrichment in Pseudomonadota. | aptamer,aptamer domain,TF
+ * INTRO title_1 3251 Introduction INTRO paragraph 3264 Riboswitches are RNA regulators located within intergenic regions in certain messenger RNA molecules of bacteria, archaebacteria and some | riboswitch,riboswitches,pH
+ * They possess the ability to switch between turning on and turning off genetic expression without the need for any protein participation. | TI,NET,TH
+ * Commonly, riboswitches consist of two structural domains: an aptamer, or sensor domain that adopts a tridimensional structure involved in recognizing a specific target molecule with high aff | riboswitch,riboswitches,aptamer
+ * These structures are determined by allosteric changes induced in the sensor after the union of its corresponding ligand. | ligand,allosteric,ARE
+ * In addition, some riboswitches might act in trans, like small RNAs. | riboswitch,riboswitches,TI
+ * Riboswitches regulate a variety of genes codifying proteins related to biosynthesis and transport of metabolites, such as carbohydrates (glucosamine-6-phosphate), coenzymes (flavin mononucle | riboswitch,riboswitches,magnesium
+ * INTRO paragraph 4703 The conservation of sequence and structure of riboswitches is a characteristic present in riboswitches that results from the high selectivity of the aptamer for its corr | riboswitch,riboswitches,aptamer
+ * Exploiting this conservation, computational analyses based on covariance models have been carried out. | computational,TI,ovarian
+ * The main database containing covariance models describing riboswitches is Rfam. | riboswitch,riboswitches,database
+ * In our study, we used Rfam version 14.0, which includes 50 models describing riboswitches. | riboswitch,riboswitches,Rfam
+ * Thorough analyses of these regulatory elements across the genomes of representative organisms have revealed that certain classes of riboswitches are broadly distributed [flavin mononucleotid | riboswitch,riboswitches,pH
+ * INTRO paragraph 5589 Commonly, only one copy of a riboswitch is present in the 5′ upstream region of the regulated gene. | riboswitch,pH,La
+ * However, in certain instances, multiple tandemly arranged riboswitches or riboswitches with adjacent aptamers have been documented. | riboswitch,riboswitches,aptamer
+ * The term ‘tandem riboswitches’ has been used to define these kinds of riboswitches. | riboswitch,riboswitches,TH
+ * Currently, only contiguous riboswitches of classes Gly, TPP, SAM, c-di-GMP, cobalamin, purine and guanidine have been experimentally characterized. | riboswitch,riboswitches,TPP
+ * In addition, T-boxes and other tandemly arranged riboswitches were identified by computational analyses. | riboswitch,riboswitches,computational
+ * Moreover, the regulatory outcomes of tandem riboswitches might be complex and depend on their different architectures, and their regulatory behaviours have recently been described as logic g | riboswitch,riboswitches,aptamer
+ * INTRO paragraph 6793 The working hypothesis of our study considers that, in tandemly arranged riboswitches, the first riboswitch predominantly regulates transcription, while the second ribos | riboswitch,riboswitches,pH
+ * This is because the first riboswitch is typically positioned far from the ribosome-binding site, preventing interaction, whereas the second riboswitch has no such positional restriction. | riboswitch,ribosome,PIC
+===== PMC13594968 82896 bytes
+ * BioC-API 20261201 collection.key unknown CC BY-NC 10.1093/nar/gkag905 13594968 13594968 PMC13594968 PMC13594968.1 42770326 gkag905 gkag905 18 This is an Open Access article distributed under | Ka,TI,TH
+ * For commercial re-use, please contact reprints@oup.com for reprints and translation rights for reprints. | HTS,translation,La
+ * The Escherichia coli alx riboswitch distinctively couples Mn2+ sensing to cytoplasmic alkalinity, but the mechanism is unknown. | riboswitch,Ka,La
+ * We show that pH tunes the alx aptamer’s conformational sampling to modulate Mn2+ sensitivity. | aptamer,pH,La
+ * Single-molecule FRET reveals that Mn2+ stabilizes a docked three-way-junction conformation, and alkaline pH shifts this equilibrium to sensitize metal-dependent folding. | folding,equilibrium,single-molecule
+ * Molecular dynamics simulations identify a loop whose low-pH-induced base pairing perturbs the adjacent helix, predicted to allosterically disrupt the Mn2+-binding state. | allosteric,dynamics,pH
+ * In vivo reporters indicate that both this loop and the Mn2+-binding core are required for optimal pH-dependent translational activation: replacing the core with the non-pH-responsive mntP se | pH,reporter,translational
+ * These results define how RNA allosterically integrates orthogonal metal and proton cues to enable combinatorial environmental sensing during alkaline stress. | allosteric,alkaline,stress
+ * ABSTRACT abstract_title_1 1215 Graphical Abstract INTRO title_1 1234 Introduction INTRO paragraph 1247 Bacteria inhabit diverse, fluctuating environments and have evolved rapid responses to  | pH,alkaline,stress
+ * Transition metals are essential cofactors for nearly half of all cellular enzymes, but an excess of these metal ions can compromise cell survival. | metal ion,excess,ARE
+ * Riboswitches are one gene regulatory mechanism by which bacteria achieve metal ion homeostasis. | riboswitch,riboswitches,metal ion
+ * These structured non-coding RNA elements are embedded within the 5′ untranslated regions of messenger RNAs (mRNAs). | untranslated region,mRNA,messenger RNA
+ * Upon binding their cognate ligands with exquisite selectivity, riboswitches undergo conformational changes that promote or inhibit expression of a downstream gene, thereby acting as alloster | riboswitch,riboswitches,ligand
+ * Each riboswitch comprises a ligand-binding aptamer domain and an expression platform that either controls transcription termination or affects translation initiation by dictating mRNA riboso | riboswitch,aptamer,ligand
+ * Metal ion-binding riboswitches typically modulate the transcription or translation of genes encoding metal ion transport proteins. | riboswitch,riboswitches,metal ion
+ * A variety of metal ions serve as ligands, including magnesium (Mg), manganese (Mn), cobalt (Co), nickel (Ni), lithium (Li), and sodium (Na). | ligand,magnesium,metal ion
+ * Among these, Mn2+-sensing motifs constitute the largest class of metal-ion sensing riboswitches and belong to the yybP-ykoY family that is broadly distributed among bacteria. | riboswitch,riboswitches,La
+ * INTRO paragraph 2707 One unique member of the yybP-ykoY family found in Escherichia coli (E. | pH,TH,RA
+ * coli), alx, was originally identified as a “pH-responsive element” that activated translation of the downstream gene at alkaline pH. | pH,alkaline,translation
+ * Later, alx was shown to be a Mn2+-sensing riboswitch, and the protein product of the downstream gene was recently characterized as a Mn2+ exporter. | riboswitch,La,TH
+ * In vivo gene reporters showed that, while Mn2+ supplementation alone boosts alx translation ∼20-fold, translation increases ∼70-fold when E. | reporter,translation,La
+ * coli are cultured at alkaline pH, demonstrating the remarkable ability of the alx riboswitch to incorporate two distinct inputs (metal ion and proton concentration) into a single gene expres | riboswitch,metal ion,pH
+ * In contrast, a second member of the yybP-ykoY family also found in E. | TH,RA,AS
+ * coli (mntP) likewise upregulates translation of a Mn2+ exporter as a function of Mn2+ concentration, but shows no translational response to alkaline pH. | pH,alkaline,translational
+ * INTRO paragraph 3635 The structures of several representative yybP-ykoY aptamers have been characterized, with riboswitches from Lactococcus lactis, Xanthomonas oryzae, and E. | riboswitch,riboswitches,aptamer
+ * coli (mntP) assuming a four-way junction (4WJ) architecture. | four-way junction,TI,TIO
+ * The 4WJ is comprised of four helices (P1–P4), which organize into two helical legs that dock to stabilize the Mn2+-binding site. | TH,ING,Omp
+ * In contrast, the alx aptamer assumes a three-way junction (3WJ) architecture with a “capping loop,” L2, replacing the 4WJ P2 helix (Fig. | aptamer,three-way junction,cap
+ * Despite this difference, both the 3WJ and 4WJ aptamers share a structurally conserved metal-ion binding core. | aptamer,aptamers,ARE
+ * This core is composed of a conserved loop L1 in the “right leg” of the aptamer and a variable loop L3 in the “left leg” that juxtapose to coordinate two metal ions (Fig. | aptamer,metal ion,loop
+ * One metal-ion binding site is occupied by a Mg2+ ion (designated in structures as MA)—the dominant, millimolar cellular divalent metal ion—whereas the other has micromolar affinity for Mn2+  | Mg2+,metal ion,La
+ * gkag905fig1.webp.jpg F1 FIG fig_caption 4757 alx aptamer architecture and dynamics captured by smFRET at neutral and alkaline pH. | aptamer,dynamics,smFRET
+ * (A) alx aptamer crystal structure with a zoomed-in panel for the Mn2+ binding site, and Mg2+ (MA) and Mn2+ (MB) labeled (PDB: 9JGM, Chain B). | aptamer,crystal structure,Mg2+
+ * (B) Experimental setup for smFRET experiments. | smFRET,FRET,MEN
+ * Histograms and representative traces showing the fraction of low and high FRET molecules at pH 7.2 (C) and pH 8.5 (D). | FRET,pH,TI
+ * INTRO paragraph 5190 Previous single-molecule Förster Resonance Energy Transfer (smFRET) studies of 4WJ yybP-ykoY aptamers from X. | aptamer,aptamers,single-molecule
+ * lactis demonstrated that, at physiological Mg2+ concentration, the RNA transiently samples the docked state but becomes stably docked (SD) only in the presence of Mn2+. | Mg2+,pH,La
+ * Consistent with this behavior, molecular dynamics (MD) simulations indicated that Mn2+ binding is required to stabilize base stacking in the L3 loop. | dynamics,molecular dynamics,La
+===== PMC13367181 62658 bytes
+ * BioC-API 20261201 collection.key PMC13367181 CC BY-NC 10.1093/nar/gkag702 PMC13367181 gkag702 gkag702 13 This is an Open Access article distributed under the terms of the Creative Commons At | Ka,TI,TH
+ * All other permissions can be obtained through our RightsLink service via the Permissions link on the article page on our site—for further information please contact journals.permissions@oup. | HTS,TI,TH
+ * surname:Hedwig;given-names:Vera surname:Müller;given-names:Elisabeth surname:Ketterer;given-names:Stephanie surname:Lang;given-names:Isabel surname:Klugmann;given-names:Matthias surname:Hart | riboswitch,riboswitches,aptamer
+ * Various synthetic riboswitches have been engineered using in vitro-generated tetracycline and theophylline aptamers. | riboswitch,riboswitches,aptamer
+ * However, many of these constructs exhibit suboptimal switching efficiency and background expression. | suboptimal,TI,TH
+ * Moreover, efforts to enhance their performance often involve time-consuming and costly screening processes. | screen,screening,TI
+ * Here we report that artificial riboswitches can be efficiently optimized by engineering fusion aptamers that contain two binding pockets (apdimers). | riboswitch,riboswitches,aptamer
+ * Following this rational approach, we generated cooperativity between both binding pockets, resulting in the improved performance of splicing-based and ribozyme-based synthetic riboswitches. | riboswitch,riboswitches,binding pocket
+ * We finally combined optimized tetracycline switches, yielding dynamic ranges exceeding 1000-fold with minimal background expression in the OFF state. | tetracycline,TetR,yield
+ * In addition, we show that the optimized tetracycline riboswitches can be used to efficiently induce AAV-mediated transgene expression in mice. | riboswitch,riboswitches,tetracycline
+ * The presented strategy offers a straightforward and effective approach for the optimization of existing synthetic riboswitches and the design of novel riboswitches. | riboswitch,riboswitches,synthetic riboswitch
+ * ABSTRACT abstract_title_1 1380 Graphical Abstract INTRO title_1 1399 Introduction INTRO paragraph 1412 Gene expression regulation tools play an important role in the development and applicat | pH,La,TI
+ * Artificial riboswitches are modular RNA-based regulators that function by binding specific ligands via an aptamer, which triggers a conformational change to control gene expression. | riboswitch,riboswitches,aptamer
+ * Since riboswitches can be inserted into a shuttle vector with minimal coding space requirements and do not rely on the expression of potentially immunogenic proteins, they are considered par | riboswitch,riboswitches,ARE
+ * Several synthetic riboswitches have been developed, based on different expression platforms that can be linked via communication modules to aptamers binding a desired ligand. | riboswitch,riboswitches,aptamer
+ * To advance riboswitches into clinical applications, especially for therapeutic purposes, highly efficient variants that respond to clinically relevant drugs like tetracycline with excellent  | riboswitch,riboswitches,tetracycline
+ * INTRO paragraph 2347 Aptamers that bind to specific ligands can be produced in vitro via the systematic evolution of ligands by exponential enrichment (SELEX). | aptamer,aptamers,ligand
+ * The first engineered riboswitches designed for use in human cells included the theophylline-binding aptamer, developed by Jenison et al. | riboswitch,riboswitches,aptamer
+ * in 1994, which has demonstrated functionality across various applications. | TI,TIO,RA
+ * Another very widely used in vitro-generated aptamer is the tetracycline aptamer developed by Berens et al.. | aptamer,tetracycline,tetracycline aptamer
+ * Tetracycline aptamers have been extensively studied and used to create several synthetic riboswitches. | riboswitch,riboswitches,aptamer
+ * In 2015, the Suess group published a tetracycline-inducible aptazyme design based on a type III Hammerhead ribozyme (HHR). | tetracycline,TetR,aptazyme
+ * This construct was demonstrated to function in eukaryotic cells and organisms and was used for adeno-associated virus (AAV)-mediated transgene expression in mice. | Ka,TI,TH
+ * The Farzan group developed an OFF switch by attaching the tetracycline aptamer to a type I HHR and also used these constructs to control the expression of AAV-vectored transgenes in mice. | aptamer,tetracycline,tetracycline aptamer
+ * Both findings allowed for the application of tetracycline switches to regulate potential therapeutic genes, including VEGF-B for cardiovascular disease and prostaglandin F2α biosynthesis for | Tm,tetracycline,TetR
+ * Tetracycline riboswitches that control the accessibility of splice sites were shown to efficiently regulate reporter gene expression in mammalian cells and C. | riboswitch,riboswitches,tetracycline
+ * elegans with the advantage of a comparably low background expression. | TH,RA,MPA
+ * These constructs regulate exon skipping by ligand-dependent aptamer folding, causing splice-site masking of an alternative exon with a premature stop codon. | aptamer,ligand,folding
+ * Switches based on alternative splicing were further used to study the function of CD20, a target for the treatment of B-cell-associated diseases. | Tm,splicing,splicing
+ * INTRO paragraph 4130 The variety of approaches taken by researchers to design synthetic tetracycline-responsive switches has resulted in the development of a wide range of expression platfor | expression platform,pH,tetracycline
+ * However, most of these platforms are not optimized to induce maximum fold-change and display significant background levels of gene expression in the OFF state, which discourages the use of s | TF,ARE,La
+ * However, in principle tetracycline aptamer-based RNA switches can be further optimized, as exemplified by an advanced design in a recently published pA regulator system. | aptamer,tetracycline,tetracycline aptamer
+ * were able to design an exceptionally efficient switch by placing a polyA signal in a scaffold between three aptamers that additionally control a G-quadruplex-assisted splice site. | aptamer,aptamers,La
+ * INTRO paragraph 5069 More general approaches to improve riboswitch performances often involve enhancing the interaction between the aptamer and the expression platform. | riboswitch,aptamer,expression platform
+ * This can be achieved through various approaches, including rational design and NGS-based screening approaches. | screen,screening,TI
+ * Additionally, in some cases reducing background expression can be accomplished by arranging small constructs, such as aptazymes, in tandem or by combining different regulatory mechanisms wit | aptazyme,La,TI
+ * However, most of these attempts have not led to substantial improvements that would be desirable for the application of tetracycline riboswitches in therapeutic contexts. | riboswitch,riboswitches,tetracycline
+ * Furthermore, screening approaches can be labor-intensive and often require individual repetition for each riboswitch design. | riboswitch,screen,screening
+===== PMC13254537 83342 bytes
+ * BioC-API 20261201 collection.key PMC13254537 CC BY-NC 10.1093/nar/gkag584 PMC13254537 42273912 gkag584 gkag584 11 This is an Open Access article distributed under the terms of the Creative C | Ka,TI,TH
+ * These systems make use of RNA’s modularity and structural diversity to build programmable tools for sensing, regulation, and cellular computation. | programmable,La,TI
+ * To drive these systems, RNA aptamers usually need to undergo a conformational change upon ligand binding. | aptamer,aptamers,ligand
+ * However, the limited availability of such aptamers has restricted the development and application of RNA devices, particularly in mammalian systems. | aptamer,aptamers,La
+ * Traditional selection methods often prioritize high-affinity binding, resulting in a scarcity of conformation-switching aptamers. | aptamer,aptamers,ON-switch
+ * Here, we addressed this limitation by selecting a caffeine-binding aptamer with RNA Capture-SELEX and in vivo screenings. | aptamer,caffeine,screen
+ * This aptamer functioned as a modular regulator of riboswitches and ribozymes in Saccharomyces cerevisiae and mammalian cells. | riboswitch,riboswitches,aptamer
+ * Through new optofluidic screenings, we overcame throughput and sequence-function challenges inherent in ribozyme screening for mammalia. | ribozyme,screen,screening
+ * Additionally, a straightforward grafting method transformed the aptamer into a fluorogenic iSpinach aptasensor. | aptamer,TF,NAC
+ * This work demonstrates the successful selection of a modular and communicating aptamer for a challenging target like caffeine and establishes robust strategies for their modular integration  | aptamer,caffeine,selection
+ * These strategies pave the way for broadening the repertoire of aptamers and expanding the potential of RNA-based synthetic biology. | aptamer,aptamers,syn
+ * ABSTRACT abstract_title_1 1623 Graphical Abstract INTRO title_1 1642 Introduction INTRO paragraph 1655 Synthetic RNA devices have established themselves as versatile tools that go beyond RNA | pH,syn,TI
+ * Over the past two decades, many studies explored the structural and functional diversity of RNA to engineer sequences capable of sensing a variety of molecules, regulating cellular functions | cap,APA,La
+ * These programmable and structure-based systems are powerful tools for applications ranging from diagnostics and therapeutics to metabolic engineering, and synthetic cellular computation. | metabolic,syn,programmable
+ * Often these tools rely on the modular nature of RNA and the diverse structures it can form. | La,TH,CT
+ * INTRO paragraph 2325 Fundamental building blocks of many RNA devices are aptamers, which are synthetic, structured oligoribonucleotides that form specific and high-affinity interactions with | aptamer,aptamers,pH
+ * While aptamers have evolved naturally, they can also be developed through in vitro selection strategies, most of which are based on the well-established Systematic Evolution of Ligands by EX | aptamer,aptamers,ligand
+ * INTRO paragraph 2745 Aptamers that undergo inherent conformational changes through ligand binding are crucial for the engineering of synthetic RNA devices. | aptamer,aptamers,ligand
+ * Previous studies made use of a handful of well-characterized aptamers—such as the tetracycline, theophylline, and guanine-binding aptamers—that exhibited such conformational changes to drive | riboswitch,riboswitches,aptamer
+ * But the limited number of appropriate aptamers constrains RNA device engineering to a few select ligands. | aptamer,aptamers,ligand
+ * Since traditional selection strategies focus on high binding affinities, they often yield aptamers with pre-formed structures that bind ligands without an entropic penalty associated with st | aptamer,aptamers,ligand
+ * Expectedly, while these protocols can lead to highly affine aptamer-ligand pairs, they have limited success in enriching conformation-switching aptamers. | aptamer,aptamers,ligand
+ * RNA Capture-SELEX followed by in vivo screening has proven to be an effective protocol for the identification of conformation-switching aptamers. | aptamer,aptamers,ON-switch
+ * This pipeline selects for RNA aptamers that undergo structural change and subsequent release from a capture oligonucleotide. | aptamer,aptamers,cap
+ * INTRO paragraph 3878 The majority of conformation-switching aptamers that have been selected in vitro recognize antibiotics, such as tetracycline, neomycin, paromomycin, tobramycin, and cipr | aptamer,aptamers,pH
+ * Antibiotics possess favorable attributes for aptamer selection, including multiple hydrogen bonding sites and positive charges that facilitate interactions with negatively charged RNA and su | aptamer,selection,anti
+ * Antibiotics—like aminoglycosides—have been amongst the first targets for aptamer selections in the 1990s and early 2000s, establishing a foundation for subsequent riboswitch development. | riboswitch,aptamer,aminoglycoside
+ * Later, the tetracycline aptamer has proven itself as a highly capable platform for RNA device development. | aptamer,tetracycline,tetracycline aptamer
+ * However, the use of antibiotic-binding aptamers hinders the spectrum of biological applications due to their antimicrobial activity on bacteria and side effects in eukaryotic cells and organ | aptamer,aptamers,anti
+ * In contrast, aptamer domains that were discovered in naturally evolved riboswitches usually have the innate ability to switch their conformation but have evolved to sense metabolites that ar | riboswitch,riboswitches,aptamer
+ * In this context, the popularity of the theophylline-binding aptamer in synthetic RNA engineering can be explained through its capacity to regulate and the fact that it is neither part of a c | aptamer,pH,theophylline
+ * INTRO paragraph 5328 Caffeine, like theophylline, is a water-soluble xanthine derivative with limited capacity to form polar interactions, though it allows hydrophobic interactions, includin | pH,theophylline,caffeine
+ * There has been a recent interest in caffeine as a selection target due to its drug-like properties, relevance in medicine, and use as an indicator in wastewater monitoring. | caffeine,selection,water
+ * A grafting approach based on the guanine riboswitch sequence allowed the development of a caffeine-responsive riboswitch for Bacillus subtilis. | riboswitch,caffeine,TI
+ * Furthermore, through a randomization approach, another study succeeded in repurposing the theophylline riboswitch to also accept caffeine as its ligand alongside the original affinity to the | riboswitch,ligand,pH
+ * INTRO paragraph 6047 While these caffeine-responsive RNA devices have shown promise in prokaryotic systems, translating similar selection and engineering approaches to mammalian cells presen | pH,caffeine,selection
+ * Compared to the engineering advances of RNA devices in bacteria, development of new devices in mammalian cells has proven labor-intensive and limited in throughput, since the sequence-functi | ARE,La,TI
+ * Established medium-throughput methods like randomized fluorescence-activated cell sorting screenings and next-generation sequencing (NGS) approaches fall short in their capacity to distingui | fluorescence,screen,sorting
