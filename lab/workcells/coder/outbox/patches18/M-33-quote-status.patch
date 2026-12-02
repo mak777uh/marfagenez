@@ -1,0 +1,203 @@
+diff --git a/checks/ingest_integrity.py b/checks/ingest_integrity.py
+index ddb3d03b..71ef1f52 100644
+--- a/checks/ingest_integrity.py
++++ b/checks/ingest_integrity.py
+@@ -855,11 +855,36 @@ def test_questions_are_copied_and_archived() -> None:
+         require(not source.exists(), 'questions остались в outbox после архива')
+ 
+ 
++def test_fragment_quote_is_not_verified_by_doi() -> None:
++    with Fixture() as fx:
++        incoming = fx.root / 'fragment-quote.atoms.jsonl'
++        edges = fx.root / 'fragment-quote.edges.jsonl'
++        # fake-curl разрешает любой DOI, но отдаёт ПУСТУЮ аннотацию: цитата заведомо
++        # не подтверждается. DOI-резолюция не должна делать её verified.
++        atom = win_atom('WIN-FRAGMENT', confidence='high', works=[{
++            'doi': '10.0000/fixture-win',
++            'locator': 'Section 4',
++            'quote': 'ЭТОЙ ЦИТАТЫ В СТАТЬЕ НЕТ',
++            'access': 'fragment',
++        }])
++        write_jsonl(incoming, [atom])
++        write_jsonl(edges, [win_edge('WIN-FRAGMENT')])
++        proc = fx.run('tools/map_ingest.py', incoming, '--edges', edges)
++        require_rc(proc)
++        row = next(r for r in read_jsonl(fx.atoms) if r['atom'] == 'WIN-FRAGMENT')
++        require(row['locator_status'] == 'verified', 'DOI не разрешился: тест не про то')
++        require(row['works'][0].get('quote_status') == 'unverified', row['works'][0])
++        require(row.get('quote_status') == 'unverified', row)
++        require(row.get('citation_status') != 'verified', row)
++        require(row.get('confidence') == 'low', f"fragment-цитата без текста осталась {row.get('confidence')}")
++
++
+ def main() -> int:
+     tests = [
+         ('orphan failure сохраняет байты таблиц', test_orphan_failure_preserves_bytes),
+         ('dry-run ничего не пишет', test_dry_run_writes_nothing),
+         ('claim принимается', test_claim_is_accepted),
++        ('fragment-цитата не становится verified от DOI', test_fragment_quote_is_not_verified_by_doi),
+         ('JSON-массив/не-object дают контролируемый отказ', test_non_object_json_is_controlled),
+         ('--report/--edges без значений дают контролируемый отказ', test_missing_flag_values_are_controlled),
+         ('CLI принимает естественный порядок и повторяемый --edges', test_map_cli_natural_order_and_repeated_edges),
+diff --git a/checks/lit_status_audit.py b/checks/lit_status_audit.py
+new file mode 100644
+index 00000000..b87723aa
+--- /dev/null
++++ b/checks/lit_status_audit.py
+@@ -0,0 +1,79 @@
++"""Долг доказательности: цитаты fragment/full, которые никто не проверял.
++
++Читает ТОЛЬКО литературную карту и ничего не пишет. По docs/LIT-CANON.md §4
++locator_status=verified значит «DOI разрешился», а не «цитата подтверждена».
++Для fragment/full полного текста нет, поэтому такие цитаты не могут считаться
++проверенными автоматически.
++
++Печатает числа «до»: сколько ячеек с цитатой fragment/full, сколько из них
++помечены locator_status=verified и сколько имеют confidence=high без
++quote_verified. Это исторический долг, а не регресс: --strict даёт код 1
++для будущего гейта, по умолчанию код 0 (информационно, как mapedges).
++
++Usage:
++    python3 checks/lit_status_audit.py
++    python3 checks/lit_status_audit.py --strict
++"""
++
++from __future__ import annotations
++
++import json
++import pathlib
++import sys
++
++ROOT = pathlib.Path(__file__).resolve().parents[1]
++ATOMS = ROOT / "literature" / "map" / "atoms.jsonl"
++
++
++def load(path: pathlib.Path) -> list[dict]:
++    if not path.exists():
++        return []
++    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
++
++
++def audit(atoms: list[dict]) -> dict:
++    frag = [
++        atom for atom in atoms
++        if any(
++            isinstance(work, dict)
++            and work.get("access") in ("fragment", "full")
++            and work.get("quote")
++            for work in (atom.get("works") or [])
++        )
++    ]
++    verified = [atom for atom in frag if atom.get("locator_status") == "verified"]
++    high = [atom for atom in verified if atom.get("confidence") == "high"]
++    quote_ok = [
++        atom for atom in frag
++        if any(
++            isinstance(work, dict) and work.get("quote_status") == "verified"
++            for work in (atom.get("works") or [])
++        )
++    ]
++    return {
++        "atoms": len(atoms),
++        "fragment_full_quotes": len(frag),
++        "locator_verified": len(verified),
++        "high_without_quote_verified": len(high),
++        "quote_verified": len(quote_ok),
++        "high_ids": [atom.get("atom") for atom in high],
++    }
++
++
++def main(argv: list[str]) -> int:
++    result = audit(load(ATOMS))
++    print(
++        "lit_status: atoms={atoms} fragment_full_quotes={fragment_full_quotes} "
++        "locator_verified={locator_verified} high_without_quote_verified={high_without_quote_verified} "
++        "quote_verified={quote_verified}".format(**result)
++    )
++    if result["high_without_quote_verified"]:
++        print("ИНФОРМАЦИОННО: это исторический долг, не регресс; map_ingest больше не ставит high без quote_verified.")
++        print("  примеры: " + ", ".join(str(x) for x in result["high_ids"][:10]))
++    if "--strict" in argv and result["high_without_quote_verified"]:
++        return 1
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main(sys.argv[1:]))
+diff --git a/tools/map_ingest.py b/tools/map_ingest.py
+index 2720a224..4878539f 100644
+--- a/tools/map_ingest.py
++++ b/tools/map_ingest.py
+@@ -829,31 +829,59 @@ def main(argv: list[str]) -> int:
+                 continue
+ 
+             verified = True
+-            quote_broken = False
+             for work in atom.get("works") or []:
+                 doi = (work.get("doi") or "").lower()
+-                if not doi:
+-                    verified = False
+-                    continue
+-                meta = resolved.get(doi)
++                meta = resolved.get(doi) if doi else None
+                 if meta:
+                     work["resolved_title"] = meta["title"]
+                     work["resolved_year"] = meta["year"]
+                     work.setdefault("locator", "doi:" + doi)
+-                    if work.get("access") == "abstract":
+-                        found = quote_found(work.get("quote"), meta.get("abstract"))
+-                        work["quote_found"] = found
+-                        if found is False:
+-                            quote_broken = True
+                 else:
+                     verified = False
++                quote = work.get("quote")
++                if not quote:
++                    work["quote_status"] = "absent"
++                    continue
++                if not meta:
++                    work["quote_status"] = "unverified"
++                    continue
++                if work.get("access") == "abstract":
++                    found = quote_found(quote, meta.get("abstract"))
++                    work["quote_found"] = found
++                    work["quote_status"] = (
++                        "verified" if found is True
++                        else "broken" if found is False
++                        else "unverified"
++                    )
++                else:
++                    # fragment/full: текста нет, автоматически подтвердить цитату нечем.
++                    # DOI-резолюция НЕ делает цитату проверенной (docs/LIT-CANON.md §4).
++                    work["quote_found"] = None
++                    work["quote_status"] = "unverified"
+             atom["locator_status"] = "verified" if verified else "unverified"
+-            if quote_broken:
+-                atom["confidence"] = "low"
+-                atom["notes"] = str(atom.get("notes") or "") + " [цитата не найдена в аннотации: проверить текст]"
++            statuses = [w.get("quote_status") for w in atom.get("works") or []]
++            if "broken" in statuses:
++                atom["quote_status"] = "broken"
++            elif "unverified" in statuses:
++                atom["quote_status"] = "unverified"
++            elif "verified" in statuses:
++                atom["quote_status"] = "verified"
++            else:
++                atom["quote_status"] = "absent"
++            atom["citation_status"] = (
++                "verified" if atom["locator_status"] == "verified" and atom["quote_status"] == "verified"
++                else "unverified"
++            )
+             if atom.get("confidence") == "high" and not atom.get("formula") and not any(
+                     w.get("quote") for w in atom.get("works") or []):
+                 atom["confidence"] = "medium"
++            if atom["quote_status"] == "broken":
++                atom["confidence"] = "low"
++                atom["notes"] = str(atom.get("notes") or "") + " [цитата не найдена в аннотации: проверить текст]"
++            elif atom["quote_status"] != "verified" and atom.get("confidence") == "high":
++                # canon §4: high требует quote_verified; fragment/full без текста — low
++                atom["confidence"] = "low"
++                atom["notes"] = str(atom.get("notes") or "") + " [цитата не проверена: нет подтверждённого текста]"
+             existing.append(atom)
+             known.add(atom_id)
+             incoming_seen.add(atom_id)

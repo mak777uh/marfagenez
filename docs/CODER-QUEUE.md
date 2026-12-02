@@ -405,3 +405,39 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 202
+
+**проблема:** `docs/LIT-CANON.md` §4 прямо признаёт дыру: `tools/map_ingest.py` проверяет цитату только при `access=abstract`; для `fragment`/`full` цитата не проверяется нигде, но DOI-резолюция ставит `locator_status: verified`, и ячейка может остаться `confidence: high`. Гейт `checks/dip_reports.py` D3 смотрит на `locator_status`, а не на цитату, поэтому пропускает такие ячейки — это ложный зелёный. На master: 2312 ячеек, 403 цитаты `fragment`/`full`, 399 из них с `locator_status: verified`, **247** с `confidence: high` и **0** с подтверждённой цитатой.
+
+**измерение:**
+
+```bash
+$ python3 checks/lit_status_audit.py
+lit_status: atoms=2312 fragment_full_quotes=403 locator_verified=399 high_without_quote_verified=247 quote_verified=0
+$ python3 checks/lit_status_audit.py --strict; echo rc=$?   # rc=1
+# adversarial fixture (fake-curl разрешает DOI, аннотация пустая):
+#   ДО:  access=fragment + цитата «ЭТОЙ ЦИТАТЫ В СТАТЬЕ НЕТ» → locator_status=verified, confidence=high, quote_status отсутствует
+#   ПОСЛЕ: quote_status=unverified, citation_status=unverified, confidence=low
+$ python3 checks/ingest_integrity.py   # 30/30, rc=0
+```
+
+**влияние:** закрывает дыру, которую канон сам назвал: `locator_status` остаётся «DOI разрешился», а цитата получает отдельный `quote_status`; `citation_status` объединяет оба и не может стать `verified` от одного DOI. Новая ячейка с `fragment`/`full` без текста больше не получает `high` — по канону §4 понижается до `low`. Аудит печатает исторический долг (247) и даёт `--strict` для будущего гейта, не крася текущий гейт задним числом (та же политика, что у `mapedges`).
+
+**предложение:** патч `M-33-quote-status.patch`: `tools/map_ingest.py` — per-work `quote_status` (`verified`/`broken`/`unverified`/`absent`), атомные `quote_status` и `citation_status`, понижение `high → low` при `quote_status != verified`; `checks/ingest_integrity.py` — adversarial-тест «фальшивая fragment-цитата с разрешившимся DOI»; новый `checks/lit_status_audit.py` — read-only отчёт долга, `--strict` возвращает 1.
+
+**риск:** поля аддитивные, существующие 2312 ячеек не меняются (миграция — отдельное действие `lit`, аудит даёт числа). `--strict` по умолчанию выключен, чтобы 247 исторических ячеек не красили гейт (как `mapedges`). Полный текст не скачивается: `fragment`/`full` остаётся `unverified`, пока нет артефакта — это честное состояние, а не заявка на проверку. Один тест `lab/tests` падает из-за отсутствия `lab/state/control.db` в свежем worktree и воспроизводится БЕЗ патча.
+
+**проверка:**
+
+```bash
+$ git apply --check M-33-quote-status.patch   # apply-ok
+$ python3 checks/ingest_integrity.py          # 30/30, rc=0
+$ python3 checks/dip_reports.py --selftest    # 2/2
+$ python3 checks/map_contract.py --selftest   # 14/14
+$ python3 checks/lit_status_audit.py --strict # rc=1 (долг 247), по умолчанию rc=0 информационно
+$ python3 -m unittest discover -s lab/tests -t .  # 194/195; ошибка environmental (нет lab/state/control.db), без патча та же
+```
