@@ -1,0 +1,29 @@
+diff --git a/laws/Medium/Learning2.lean b/laws/Medium/Learning2.lean
+index 15c59c61..ec221a49 100644
+--- a/laws/Medium/Learning2.lean
++++ b/laws/Medium/Learning2.lean
+@@ -41,4 +41,24 @@ theorem clamped_at_ceiling
+   unfold inheritClamped
+   rw [ite_eq_left h]
+ 
++
++/-- **The clamped rate never exceeds the parent plus mutation.** -/
++theorem inheritClamped_le_parent_mutation (parent mutation ceiling : Nat) :
++    inheritClamped parent mutation ceiling <= parent + mutation := by
++  unfold inheritClamped
++  split <;> omega
++
++/-- **Without clamping the inherited rate is parent plus mutation.** -/
++theorem inheritClamped_of_room (parent mutation ceiling : Nat)
++    (h : ¬ ceiling < parent + mutation) :
++    inheritClamped parent mutation ceiling = parent + mutation := by
++  unfold inheritClamped
++  rw [ite_eq_right h]
++
++/-- **Clamping is monotone in the mutation.** -/
++theorem inheritClamped_mono_mutation (parent m1 m2 ceiling : Nat) (h : m1 <= m2) :
++    inheritClamped parent m1 ceiling <= inheritClamped parent m2 ceiling := by
++  unfold inheritClamped
++  split <;> split <;> omega
++
+ end Medium

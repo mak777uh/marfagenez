@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 105
+
+**проблема:** `laws/Medium/Learning2.lean` (clamped наследование `if ceiling < parent+mutation then ceiling else parent+mutation`) содержит 3 теоремы и не покрывает верхнюю границу, случай без клэмпа и монотонность. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Learning2.lean
+3
+$ lake env lean /tmp/ln/Learning2.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон обучения (ч.2) не имеет граничных теорем; 3 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-48-learning2-bounds.patch` — +3 теоремы: inheritClamped_le_parent_mutation, inheritClamped_of_room, inheritClamped_mono_mutation. Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-48-learning2-bounds.patch   # apply-ok
+$ lake env lean laws/Medium/Learning2.lean
+# rc=0, 3 -> 6 теорем, 0 sorry
+```
