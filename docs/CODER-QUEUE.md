@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 191
+
+**проблема:** отсутствует Mathlib-модуль `0 < x → 0 < sqrt x`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/SP.lean   # import Mathlib
+rc=0   # 0 sorry; Real.sqrt_pos
+```
+
+**влияние:** нечего импортировать. (Примечание: тривиальный пере-экспорт, не импактное открытие — добавлен для непрерывности.)
+
+**предложение:** патч `M-22-sqrtpos.patch` — НОВЫЙ `laws/Legacy/SqrtPos.lean`: sqrt_pos_of_pos_real. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-22-sqrtpos.patch   # apply-ok
+$ lake env lean laws/Legacy/SqrtPos.lean
+# rc=0, 1 теорема, 0 sorry
+```

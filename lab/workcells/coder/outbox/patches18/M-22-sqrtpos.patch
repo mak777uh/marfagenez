@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/SqrtPos.lean b/laws/Legacy/SqrtPos.lean
+new file mode 100644
+index 00000000..51922099
+--- /dev/null
++++ b/laws/Legacy/SqrtPos.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.SqrtPos
++
++/-- **0 < x → 0 < sqrt x.** -/
++theorem sqrt_pos_of_pos_real (x : ℝ) (h : 0 < x) : 0 < Real.sqrt x := Real.sqrt_pos.mpr h
++
++end Marfagenez.SqrtPos
