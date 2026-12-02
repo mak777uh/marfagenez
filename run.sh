@@ -1125,6 +1125,43 @@ do_findingartifacts() {
   [ "$rc" -eq 0 ]
 }
 
+do_taskschema() {
+  section "Схема task/v1 против документов ролей (task_schema_contract)"
+  # A5/П4 (аудит EXPERIMENTER-AUDIT §3, П4): схема task/v1 требовала 4 поля spec,
+  # а lab/workcells/experiments/DESIGNER.md и lab/MAIN.md объявляли обязательными
+  # ещё sham, analysis_plan, discriminating_prediction, decision_delta — и НИЧТО
+  # эти два утверждения не сверяло. analysis_plan поставлен в required (все
+  # опубликованные mode=experiment версии его уже несли — 0 поломок); sham,
+  # discriminating_prediction, decision_delta и formula_context остаются долгом
+  # P-036 с числом и владельцем, потому что task_version неизменяема (append-only)
+  # и required сломал бы их навсегда. Отсюда режим warn: ровно DEBT_LIMIT —
+  # зелено, больше — RED (новый дефект, а не унаследованный), меньше — WARN и
+  # напоминание опустить границу, --strict — RED на любой. В preflight секция
+  # переходит, когда долг закрыт (как findingartifacts, P-034).
+  if [ ! -f checks/task_schema_contract.py ]; then
+    # FAIL-CLOSED: отсутствие чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/task_schema_contract.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 checks/task_schema_contract.py >"$out" 2>&1; then
+    rc=0
+  else
+    rc=$?
+  fi
+  grep -E "расхождений|дефектов контракта|строк task_versions|невалидных версий|БИТЫЙ|РАСХОЖДЕНИЕ|замер пуст|БД нет|ИТОГ" "$out" | sed "s/^/    /"
+  if grep -q "TASK_SCHEMA_RED" "$out"; then
+    echo "    FAIL: красный — схема разошлась с документами ролей или вырос долг (P-036)"
+    grep -E "РАСХОЖДЕНИЕ|БИТЫЙ" "$out" | sed -n "1,6p" | sed "s/^/      /"
+  elif [ "$rc" -ne 0 ]; then
+    echo "    FAIL: чекер упал сам (rc=$rc) — это поломка, а не долг"
+    sed -n "1,10p" "$out" | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  [ "$rc" -eq 0 ]
+}
+
 do_inbox() {
   section "Почта main (inbox_gate)"
   # 01.12: у main висело 19 непрочитанных, среди них ROOT CAUSE бут-лупа WSL и
@@ -1923,6 +1960,7 @@ case "$WHAT" in
   mapdrift) do_mapdrift; keep $? mapdrift ;;
   findinglint) do_findinglint; keep $? findinglint ;;
   findingartifacts) do_findingartifacts; keep $? findingartifacts ;;
+  taskschema) do_taskschema; keep $? taskschema ;;
   inbox) do_inbox; keep $? inbox ;;
   sorrycode) do_sorrycode; keep $? sorrycode ;;
   leanfull) do_leanfull; keep $? leanfull ;;

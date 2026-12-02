@@ -1,0 +1,141 @@
+{
+  "schema": "role-required/v1",
+  "title": "Что документы ролей требуют от подтверждающего дизайна experiments и чем это исполняется",
+  "purpose": "A5/П4. Документы ролей (lab/workcells/experiments/DESIGNER.md, lab/MAIN.md) объявляют обязательными поля, которых в required схемы task/v1 нет. Этот файл — единственное место, где сказано, ЧЕМ каждое такое требование исполняется, чтобы «обязательно» в прозе не расходилось со схемой молча. Его читает checks/task_schema_contract.py и сверяет в пять сторон: с документами (якоря ниже), с required схемы task/v1, с required схемы experiment-spec/v2, с формой $defs, и с фактическими task_version в lab/state/control.db. Числа здесь НЕ вписаны: их считает чекер и печатает живыми.",
+  "enforcement_meaning": {
+    "schema": "стоит в required схемы lab/schemas/v1/task.schema.json — публикация без поля отвергается сервисом (lab/service/control.py)",
+    "v2": "стоит в required схемы lab/schemas/v2/experiment-spec.schema.json — обязательно для НОВЫХ дизайнов; в task/v1 не требуется",
+    "debt": "машины нет: поле не в required task/v1, а часть опубликованных версий его не несёт. Записано долгом docs/PROBLEMS.md P-036 с владельцем",
+    "v2+debt": "машина есть для новых дизайнов (required в v2), для уже опубликованных task_version — долг P-036"
+  },
+  "vocabulary": {
+    "hypothesis": "hypothesis",
+    "falsification": "falsification",
+    "controls": null,
+    "fires": "controls.fires",
+    "silent": "controls.silent",
+    "specific": "controls.specific",
+    "sham": "controls.sham",
+    "expected_effect": "expected_effect",
+    "analysis_plan": "analysis_plan",
+    "axes": "axes",
+    "parameters": "parameters",
+    "seeds": "seeds",
+    "limitations": "limitations",
+    "formula_context": "formula_context",
+    "discriminating_prediction": "discriminating_prediction",
+    "decision_delta": "decision_delta",
+    "separation": null,
+    "threshold": null,
+    "passed": null,
+    "failed": null,
+    "inconclusive": null,
+    "void": null,
+    "controls.fires": "controls.fires",
+    "controls.silent": "controls.silent",
+    "controls.specific": "controls.specific",
+    "controls.sham": "controls.sham"
+  },
+  "declared_in": [
+    {
+      "path": "lab/workcells/experiments/DESIGNER.md",
+      "kind": "table",
+      "anchor": "| поле | что это | почему обязательно |",
+      "note": "таблица «поле | что это | почему обязательно»: 11 строк требований"
+    },
+    {
+      "path": "lab/workcells/experiments/DESIGNER.md",
+      "kind": "paragraph",
+      "anchor": "**Два поля, которые с 02.12 есть в `experiment-spec/v2` и проверяются машиной:**",
+      "note": "два поля, которые дизайнер обязан заполнить отдельно"
+    },
+    {
+      "path": "lab/MAIN.md",
+      "kind": "paragraph",
+      "anchor": "Обязательно на выходе:",
+      "note": "§23.1: список обязательного на выходе режима designer"
+    },
+    {
+      "path": "lab/MAIN.md",
+      "kind": "row",
+      "anchor": "| **experiment designer** |",
+      "note": "§23: строка таблицы режимов — что ставит дизайнер"
+    }
+  ],
+  "fields": {
+    "hypothesis": {
+      "enforcement": "schema",
+      "why": "без него нечего опровергать; в required схемы с первой версии"
+    },
+    "falsification": {
+      "enforcement": "schema",
+      "why": "какое конкретное наблюдение опровергнет гипотезу; в required схемы, minLength 15"
+    },
+    "controls.fires": {
+      "enforcement": "schema",
+      "why": "контроль срабатывания; в required объекта controls"
+    },
+    "controls.silent": {
+      "enforcement": "schema",
+      "why": "контроль молчания; в required объекта controls"
+    },
+    "controls.specific": {
+      "enforcement": "schema",
+      "why": "контроль специфичности; в required объекта controls"
+    },
+    "controls.sham": {
+      "enforcement": "v2+debt",
+      "why": "процедурный контроль. В required task/v1 не поставлен: task_version неизменяема (append-only), а часть уже опубликованных его не несёт — required сломал бы их навсегда и не чинился бы новой правкой. В v2 (design.controls) он в required, то есть для новых дизайнов машина есть"
+    },
+    "analysis_plan": {
+      "enforcement": "schema",
+      "why": "какая primary-ячейка и какая коррекция. Поставлен в required этим изменением: все опубликованные mode=experiment версии уже несут его непустым, поэтому обязательность стоила 0 поломок (живой замер печатает чекер)"
+    },
+    "expected_effect": {
+      "enforcement": "v2",
+      "why": "знак и масштаб для каждой руки: в v2 required на уровне design.arms[].expected_effect, в task/v1 остаётся опциональным"
+    },
+    "axes": {
+      "enforcement": "v2",
+      "why": "сетка: required в design схемы v2"
+    },
+    "parameters": {
+      "enforcement": "v2",
+      "why": "параметры: required в design схемы v2"
+    },
+    "seeds": {
+      "enforcement": "v2",
+      "why": "seed-сетка: required в design схемы v2; в task/v1 поле опционально и часть версий пишет его прозой"
+    },
+    "limitations": {
+      "enforcement": "v2",
+      "why": "что результат НЕ докажет: required в корне схемы v2"
+    },
+    "formula_context": {
+      "enforcement": "v2+debt",
+      "why": "привязка к формулам (§14). В v2 required (context.formula_context). В task/v1 поле объявлено опциональным «для совместимости с legacy», а документы ролей требуют его всегда — расхождение записано долгом P-036, а не спрятано"
+    },
+    "discriminating_prediction": {
+      "enforcement": "v2+debt",
+      "why": "чем наше предсказание численно отличается от ближайшей конкурирующей. В v2 required и проверяется машинно (lab/validators/experiment_spec_check.py). В required task/v1 поставить нельзя: опубликованных значений нет вообще, а версия неизменяема — это сломало бы все опубликованные experiment-версии без возможности починки"
+    },
+    "decision_delta": {
+      "enforcement": "v2+debt",
+      "why": "какое решение лаборатории изменится при passed/failed/inconclusive/void. Та же причина, что у discriminating_prediction"
+    }
+  },
+  "shape_parity": {
+    "analysis_plan": {
+      "v1": "oneOf/1",
+      "v2": ""
+    },
+    "discriminating_prediction": {
+      "v1": "",
+      "v2": ""
+    },
+    "decision_delta": {
+      "v1": "",
+      "v2": ""
+    }
+  }
+}

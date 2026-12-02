@@ -226,13 +226,146 @@
     }
   },
   "$defs": {
+    "analysis_plan": {
+      "description": "A5/П4. План анализа подтверждающего дизайна. Две формы: строка (так его пишут опубликованные mode=experiment версии) и объект experiment-spec/v2 (для новых дизайнов). Объектная форма обязана совпадать с properties.analysis_plan в lab/schemas/v2/experiment-spec.schema.json: расхождение ловит checks/task_schema_contract.py.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": [
+            "primary_cell",
+            "secondary",
+            "exclusion_rules",
+            "bootstrap",
+            "multiple_comparison",
+            "equivalence_rule"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "primary_cell": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secondary": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "exclusion_rules": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "bootstrap": {
+              "type": "object",
+              "required": [
+                "resamples",
+                "seed"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "resamples": {
+                  "type": "integer",
+                  "minimum": 100
+                },
+                "seed": {
+                  "type": "integer"
+                }
+              }
+            },
+            "multiple_comparison": {
+              "type": "string",
+              "minLength": 1
+            },
+            "equivalence_rule": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        }
+      ]
+    },
+    "discriminating_prediction": {
+      "description": "A5/П4. Форма 1:1 с properties.discriminating_prediction в lab/schemas/v2/experiment-spec.schema.json (расхождение ловит checks/task_schema_contract.py).",
+      "type": "object",
+      "required": [
+        "metric",
+        "our_value",
+        "competitor_value",
+        "unit",
+        "separation",
+        "threshold"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "our_value": {
+          "type": "number"
+        },
+        "competitor_value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "separation": {
+          "type": "number",
+          "minimum": 0
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "decision_delta": {
+      "description": "A5/П4. Форма 1:1 с properties.decision_delta в lab/schemas/v2/experiment-spec.schema.json (расхождение ловит checks/task_schema_contract.py).",
+      "type": "object",
+      "required": [
+        "passed",
+        "failed",
+        "inconclusive",
+        "void"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "type": "string",
+          "minLength": 20
+        },
+        "failed": {
+          "type": "string",
+          "minLength": 20
+        },
+        "inconclusive": {
+          "type": "string",
+          "minLength": 20
+        },
+        "void": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    },
     "spec_experiments": {
       "type": "object",
       "required": [
         "mode",
         "hypothesis",
         "controls",
-        "falsification"
+        "falsification",
+        "analysis_plan"
       ],
       "additionalProperties": true,
       "properties": {
@@ -283,6 +416,11 @@
             "specific": {
               "type": "string",
               "minLength": 1
+            },
+            "sham": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A5/П4: процедурный контроль (та же цена и время без механизма). DESIGNER.md и MAIN.md объявляют его обязательным, в required его нет: опубликованные версии неизменяемы (append-only), а часть уже опубликованных его не несёт — required нельзя починить правкой, только новой версией. Чем меряется и что записано долгом: checks/task_schema_contract.py, docs/PROBLEMS.md P-036."
             }
           }
         },
@@ -332,6 +470,18 @@
             }
           },
           "description": "Immutable formula-context/v1 snapshot; optional for legacy task/v1 compatibility."
+        },
+        "analysis_plan": {
+          "$ref": "#/$defs/analysis_plan",
+          "description": "A5/П4: какие статистики, какая primary-ячейка, что secondary, какая коррекция. Обязательно с A5 (DESIGNER.md, MAIN.md): все опубликованные mode=experiment версии уже несут его непустым — датированный замер в checks/task_schema_contract.py, поэтому required стоил 0 поломок."
+        },
+        "discriminating_prediction": {
+          "$ref": "#/$defs/discriminating_prediction",
+          "description": "A5/П4: чем предсказание нашей гипотезы численно отличается от ближайшей конкурирующей. В required не стоит: ни одна опубликованная mode=experiment версия его не несёт, а версия неизменяема — required сломал бы все и не подлежал бы починке. Машина для новых дизайнов: lab/schemas/v2/experiment-spec.schema.json (там он в required); здесь — форма, тип и долг docs/PROBLEMS.md P-036."
+        },
+        "decision_delta": {
+          "$ref": "#/$defs/decision_delta",
+          "description": "A5/П4: какое решение лаборатории изменится при passed/failed/inconclusive/void. В required не стоит по той же причине, что discriminating_prediction: опубликованных значений нет, версия неизменяема. Машина: experiment-spec/v2; здесь — форма, тип и долг docs/PROBLEMS.md P-036."
         },
         "falsification": {
           "type": "string",
