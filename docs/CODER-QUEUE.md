@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 169
+
+**проблема:** отсутствует базовый Std-only модуль mem cons.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListMemCons.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `B-112-listmemcons.patch` — НОВЫЙ `laws/Legacy/ListMemCons.lean`: mem_cons_self. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-112-listmemcons.patch   # apply-ok
+$ lake env lean laws/Legacy/ListMemCons.lean
+# rc=0, 1 теорема, 0 sorry
+```

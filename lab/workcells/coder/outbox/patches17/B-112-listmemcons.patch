@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/ListMemCons.lean b/laws/Legacy/ListMemCons.lean
+new file mode 100644
+index 00000000..c080f3a9
+--- /dev/null
++++ b/laws/Legacy/ListMemCons.lean
+@@ -0,0 +1,9 @@
++import Std
++
++namespace Marfagenez.ListMemCons
++
++/-- An element is a member of its own cons. -/
++theorem mem_cons_self {α : Type} (a : α) (l : List α) : a ∈ a :: l := by
++  exact List.mem_cons_self
++
++end Marfagenez.ListMemCons
