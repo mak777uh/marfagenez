@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 120
+
+**проблема:** `laws/Legacy/Saturation.lean` не покрывает липшицевость разброса.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sat8.lean   # + spread_add_le_one
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** не хватает граничной теоремы.
+
+**предложение:** патч `B-63-spread-add-le-one.patch` — +1 теорема `spread_add_le_one` (`spread (f+1) w ≤ spread f w + 1`, `omega`). Только `import Std`.
+
+**риск:** минимальный; Std-only.
+
+**проверка:**
+
+```bash
+$ git apply --check B-63-spread-add-le-one.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, +1 теорема, 0 sorry
+```
