@@ -5109,3 +5109,43 @@
 {"from": "GAP16-108-0008", "to": "GAP16-107-0007", "type": "supports", "note": "conserved viral cis-element logic parallels host-enzyme targeting"}
 {"from": "GAP16-108-0008", "to": "GAP16-45-0001", "type": "supports", "note": "cross-species conservation parallels pan-viral countermeasure design"}
 {"from": "GAP16-108-0008", "to": "GAP16-108-0004", "type": "supports", "note": "same enzyme different substrate class (protein vs RNA)"}
+{"from": "GAP16-109-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "flap-geometry gating = information-processing bottleneck of PE"}
+{"from": "GAP16-109-0001", "to": "GAP16-109-0004", "type": "supports", "note": "auxiliary-nick and auxiliary-factor layers are parallel optimization axes"}
+{"from": "GAP16-109-0001", "to": "GAP16-107-0002", "type": "supports", "note": "nick geometry parallels StopGo catalytic-center logic"}
+{"from": "GAP16-109-0001", "to": "GAP16-109-0003", "type": "supports", "note": "nick-based editing extends to large-fragment insertion"}
+{"from": "GAP16-109-0001", "to": "GAP16-90-0004", "type": "supports", "note": "5-prime-flap processing parallels mRNA decay machinery logic"}
+{"from": "GAP16-109-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "repeat-deletion without DSB = surgical information rewrite"}
+{"from": "GAP16-109-0002", "to": "GAP16-109-0003", "type": "supports", "note": "twinPE is one of the platforms enabling large insertion"}
+{"from": "GAP16-109-0002", "to": "GAP16-109-0001", "type": "supports", "note": "twinPE uses the same nick/flap chemistry as sdPE"}
+{"from": "GAP16-109-0002", "to": "GAP16-105-0002", "type": "supports", "note": "patient-iPSC editing parallels spatial/transcriptomic patient models"}
+{"from": "GAP16-109-0002", "to": "GAP16-66-0007", "type": "supports", "note": "VLP delivery parallels biomaterial delivery strategies"}
+{"from": "GAP16-109-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "DSB-free insertion removes oncogenic selection pressure"}
+{"from": "GAP16-109-0003", "to": "GAP16-109-0002", "type": "supports", "note": "twinPE attB landing is the two-step recombinase logic"}
+{"from": "GAP16-109-0003", "to": "GAP16-109-0004", "type": "supports", "note": "PE7 auxiliary recruitment complements platform engineering"}
+{"from": "GAP16-109-0003", "to": "GAP16-45-0001", "type": "supports", "note": "p53-selection avoidance parallels clonal-selection constraints"}
+{"from": "GAP16-109-0003", "to": "GAP16-100-0004", "type": "supports", "note": "site-specific recombination parallels riboswitch conditional logic"}
+{"from": "GAP16-109-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "auxiliary-factor recruitment = modular PE optimization"}
+{"from": "GAP16-109-0004", "to": "GAP16-109-0001", "type": "supports", "note": "MLH1dn/La recruitment parallels sdPE auxiliary-nick logic"}
+{"from": "GAP16-109-0004", "to": "GAP16-109-0005", "type": "supports", "note": "efficiency engineering parallels base-editor optimization"}
+{"from": "GAP16-109-0004", "to": "GAP16-97-0003", "type": "supports", "note": "RNA-protein recruitment parallels RNP processing factors"}
+{"from": "GAP16-109-0004", "to": "GAP16-100-0002", "type": "supports", "note": "SunTag scaffold parallels riboswitch aptamer recruitment logic"}
+{"from": "GAP16-109-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Cas12b swap expands programmable-editing target space"}
+{"from": "GAP16-109-0005", "to": "GAP16-109-0006", "type": "supports", "note": "Cas12b ABE complements Cas9 CBE platform"}
+{"from": "GAP16-109-0005", "to": "GAP16-109-0004", "type": "supports", "note": "window tuning parallels PE efficiency engineering"}
+{"from": "GAP16-109-0005", "to": "GAP16-94-0002", "type": "supports", "note": "deaminase chemistry parallels tRNA modification chemistry"}
+{"from": "GAP16-109-0005", "to": "GAP16-89-0006", "type": "supports", "note": "single-base precision parallels RNA-editing site specificity"}
+{"from": "GAP16-109-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "OT-suppressed base editor = safe programmable rewrite"}
+{"from": "GAP16-109-0006", "to": "GAP16-109-0005", "type": "supports", "note": "etBE and TadA8e-dBhCas12b are parallel BE platforms"}
+{"from": "GAP16-109-0006", "to": "GAP16-109-0007", "type": "supports", "note": "in-vivo AAV delivery parallels epigenome-editing delivery challenge"}
+{"from": "GAP16-109-0006", "to": "GAP16-83-0006", "type": "supports", "note": "PCSK9 targeting parallels E3-ligase therapeutic class"}
+{"from": "GAP16-109-0006", "to": "GAP16-45-0001", "type": "supports", "note": "PCSK9/LDL outcome parallels clonal-selection fitness logic"}
+{"from": "GAP16-109-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "reversible chromatin-state editing = non-destructive information control"}
+{"from": "GAP16-109-0007", "to": "GAP16-109-0008", "type": "supports", "note": "epigenome marks and 3D architecture are coupled edit layers"}
+{"from": "GAP16-109-0007", "to": "GAP16-108-0006", "type": "supports", "note": "epigenetic therapy parallels ac4C axis druggability"}
+{"from": "GAP16-109-0007", "to": "GAP16-66-0007", "type": "supports", "note": "delivery bottleneck parallels condensate/material delivery"}
+{"from": "GAP16-109-0007", "to": "GAP16-90-0002", "type": "supports", "note": "transient vs permanent edit parallels mRNA surveillance reversibility"}
+{"from": "GAP16-109-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "programmable genome topology = spatial information editing"}
+{"from": "GAP16-109-0008", "to": "GAP16-109-0007", "type": "supports", "note": "3D architecture effects extend epigenome-editing scope"}
+{"from": "GAP16-109-0008", "to": "GAP16-105-0001", "type": "supports", "note": "spatial genome organization parallels spatial transcriptomics axis"}
+{"from": "GAP16-109-0008", "to": "GAP16-88-0003", "type": "supports", "note": "chromatin-state control parallels DNA-methylation epigenetic axis"}
+{"from": "GAP16-109-0008", "to": "GAP16-66-0007", "type": "supports", "note": "loop-extrusion mechanics parallels condensate spatial logic"}
