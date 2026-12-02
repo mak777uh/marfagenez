@@ -553,11 +553,11 @@ marfagenez/
 | Модули Lean `Medium` | <!-- live:medium_files -->96<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->598<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->633<!-- /live --> |
-| Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->132<!-- /live --> |
+| Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `c69ea811`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `b7b41029`._
 
 ### Дерево в цифрах
 

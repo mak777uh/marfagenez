@@ -1745,6 +1745,25 @@ do_proposals() {
   return $rc
 }
 
+do_litstatus() {
+  section "Статусы доказательности карты (lit_status_audit)"
+  # coder proposal 202, Э1 аудита lit. map_ingest больше НЕ ставит high без
+  # quote_verified, но 247 ИСТОРИЧЕСКИХ атомов уже получили high по разрешённому
+  # DOI. Ни один атом не проверен по полному тексту (quote_verified=0).
+  # Печатаем ИНФОРМАЦИОННО: это долг, а не регресс. Красить будем, когда
+  # high_without_quote_verified начнёт РАСТИ.
+  if [ ! -f checks/lit_status_audit.py ]; then
+    echo "    пропуск: checks/lit_status_audit.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/lit_status_audit.py >"$out" 2>&1 || rc=$?
+  grep -E "^lit_status:" "$out" | sed "s/^/    /"
+  rm -f "$out"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1781,6 +1800,7 @@ case "$WHAT" in
   mapevidence) do_mapevidence; keep $? mapevidence ;;
   leangraph) do_leangraph; keep $? leangraph ;;
   proposals) do_proposals; keep $? proposals ;;
+  litstatus) do_litstatus; keep $? litstatus ;;
   priority) do_priority; keep $? priority ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;
