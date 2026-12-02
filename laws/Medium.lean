@@ -23,6 +23,7 @@ import Medium.CostSplit
 import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
+import Medium.DensityAlgebra
 import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
@@ -89,6 +90,7 @@ import Medium.Viability
 import Medium.ViabilityGraph
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 

@@ -313,7 +313,7 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
-| `Medium` | 91 | 549 | модель клетки, организма, среды |
+| `Medium` | 92 | 557 | модель клетки, организма, среды |
 | `Legacy` | 7 | 27 | стена, гонка, наклон, насыщение |
 
 Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
@@ -550,21 +550,21 @@ marfagenez/
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->91<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->549<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->576<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->92<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->557<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->584<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `dd644c14`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `e2b6d504`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **99** `.lean` |
-| Теоремы и леммы | **576** |
+| Модули Lean `Medium` + `Legacy` | **100** `.lean` |
+| Теоремы и леммы | **584** |
 | Связи теорема ↔ формула | **124** |
 | Формул со связями | **28** |
 
