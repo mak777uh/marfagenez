@@ -1,0 +1,19 @@
+diff --git a/laws/Medium/Selection2.lean b/laws/Medium/Selection2.lean
+index 8459968d..55201411 100644
+--- a/laws/Medium/Selection2.lean
++++ b/laws/Medium/Selection2.lean
+@@ -50,4 +50,14 @@ theorem nonempty_mean (sum : Nat) (count : Nat) (h : count ≠ 0) :
+   unfold meanScaled
+   rw [ite_eq_right h]
+ 
++
++/-- **The scaled mean never exceeds the trait sum.** -/
++theorem meanScaled_le_sum (sum count : Nat) : meanScaled sum count <= sum := by
++  unfold meanScaled
++  split <;> omega
++
++/-- **A zero trait sum has a zero mean.** -/
++theorem meanScaled_zero_sum (count : Nat) : meanScaled 0 count = 0 := by
++  simp [meanScaled]
++
+ end Medium

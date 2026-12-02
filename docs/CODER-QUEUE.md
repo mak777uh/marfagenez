@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 104
+
+**проблема:** `laws/Medium/Selection2.lean` (среднее признака `if count=0 then 0 else sum`) содержит 3 теоремы и не покрывает верхнюю границу и нулевую сумму. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Selection2.lean
+3
+$ lake env lean /tmp/sel/Selection2.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон отбора (ч.2) не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-47-selection-bounds.patch` — +2 теоремы: meanScaled_le_sum, meanScaled_zero_sum. Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-47-selection-bounds.patch   # apply-ok
+$ lake env lean laws/Medium/Selection2.lean
+# rc=0, 3 -> 5 теорем, 0 sorry
+```
