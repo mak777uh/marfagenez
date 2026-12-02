@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 148
+
+**проблема:** отсутствует базовый Std-only модуль отображения Option.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/OptMap.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Option.map.
+
+**предложение:** патч `B-91-optmap.patch` — НОВЫЙ `laws/Legacy/OptMap.lean`: map_map, map_id. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-91-optmap.patch   # apply-ok
+$ lake env lean laws/Legacy/OptMap.lean
+# rc=0, 2 теоремы, 0 sorry
+```

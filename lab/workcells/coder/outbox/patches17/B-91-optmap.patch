@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/OptMap.lean b/laws/Legacy/OptMap.lean
+new file mode 100644
+index 00000000..17fec22c
+--- /dev/null
++++ b/laws/Legacy/OptMap.lean
+@@ -0,0 +1,14 @@
++import Std
++
++namespace Marfagenez.OptMap
++
++/-- Mapping twice composes. -/
++theorem map_map {α β γ : Type} (f : α → β) (g : β → γ) (o : Option α) :
++    (o.map f).map g = o.map (g ∘ f) := by
++  simp
++
++/-- Mapping the identity is identity. -/
++theorem map_id {α : Type} (o : Option α) : o.map id = o := by
++  simp
++
++end Marfagenez.OptMap
