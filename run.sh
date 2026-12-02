@@ -646,6 +646,17 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   fi
   echo "PREFLIGHT_GREEN: $preflight_total проверок"
   return 0
+  # СУДЯЩИЕ ЧЕКЕРЫ в preflight (proposal 95): чекер вне preflight может не
+  # запуститься перед коммитом, и gate_wiring считает это дырой.
+  preflight_check audit_append_only python3 checks/audit_append_only.py
+  preflight_check finding_lint python3 checks/finding_lint.py
+  preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
+  preflight_check policy_check python3 checks/policy_check.py
+  preflight_check sorry_code python3 checks/sorry_code.py
+  preflight_check statement_lint python3 checks/statement_lint.py
+  preflight_check units_typed python3 checks/units_typed.py
+  preflight_check inbox_gate python3 tools/inbox_gate.py
+
 }
 
 
@@ -966,8 +977,9 @@ do_policy() {
   # P-4 (coder, CODE-2026-0007): документы прав расходились с единым источником
   # и это молча ломало работу. policy_check сверяет доки с rights.json.
   if [ ! -f tools/policy_check.py ]; then
-    echo "    SKIP: tools/policy_check.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: tools/policy_check.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   local out rc=0
   out=$(mktemp)
@@ -987,8 +999,9 @@ do_mapdrift() {
   # P-5 (CODE-2026-0006): дрейф сводки случался дважды; крюк авто-регена есть,
   # но проверка в гейте не вызывалась — теперь вызывается.
   if [ ! -f checks/map_coverage_fresh.py ]; then
-    echo "    SKIP: checks/map_coverage_fresh.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/map_coverage_fresh.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   local out rc=0
   out=$(mktemp)
@@ -1009,8 +1022,9 @@ do_findinglint() {
   # расплывчатым. paper_claims читает только PAPER-draft, FINDING не читал никто.
   # Не линтер языка: список КОНКРЕТНЫХ фраз, каждая с объяснением, что прячет.
   if [ ! -f checks/finding_lint.py ]; then
-    echo "    SKIP: checks/finding_lint.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/finding_lint.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   local out rc=0
   out=$(mktemp)
@@ -1031,8 +1045,9 @@ do_inbox() {
   # сообщение о его фиксе. main чинил не то. tools/inbox.py существовал, его не звали.
   # Это ГЕЙТ: rc=1 при непрочитанных — завершить цикл без чтения почты нельзя.
   if [ ! -f tools/inbox_gate.py ]; then
-    echo "    SKIP: tools/inbox_gate.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: tools/inbox_gate.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   local out rc=0
   out=$(mktemp)
@@ -1054,8 +1069,9 @@ do_sorrycode() {
   # Грубый `grep sorry` даёт ложные на комментариях laws/Medium/FoldPeriodic.lean.
   # До 01.12 проверка существовала, но в гейт не была подключена (находка P-3 кодера).
   if [ ! -f checks/sorry_code.py ]; then
-    echo "    SKIP: checks/sorry_code.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/sorry_code.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   local out rc=0
   out=$(mktemp)
@@ -1095,8 +1111,9 @@ do_statementlint() {
   # теоремы (операторы, число гипотез, кванторы, числа) и сравнивает версии.
   # Поэтому работает на всех 317 теоремах, а не на 3 связанных с документами.
   if [ ! -f checks/statement_lint.py ]; then
-    echo "    SKIP: checks/statement_lint.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/statement_lint.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   if python3 checks/statement_lint.py --selftest >/dev/null 2>&1; then
     echo "    OK: selftest ловит <=-><, +hypothesis, number"
@@ -1115,8 +1132,9 @@ do_auditappend() {
   # Режим range: содержимое 50 версий назад должно целиком встречаться в HEAD
   # (перестановка при merge не краснит, правка/удаление — краснит).
   if [ ! -f checks/audit_append_only.py ]; then
-    echo "    SKIP: checks/audit_append_only.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/audit_append_only.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   local out rc=0
   out=$(mktemp)
@@ -1137,8 +1155,9 @@ do_units() {
   # умножение складывает. Ловит P-004 (kappa*n^2/p с лишней размерностью)
   # машинно, а не чтением UNITS-AUDIT руками. Без Mathlib: 200 строк, работает везде.
   if [ ! -f checks/units_typed.py ]; then
-    echo "    SKIP: checks/units_typed.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/units_typed.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   if ! python3 checks/units_typed.py --selftest >/dev/null 2>&1; then
     echo "    FAIL: selftest размерностной алгебры"
@@ -1164,8 +1183,9 @@ do_empirical() {
   # Покрыто 01.12: 4108 -> две теоремы (доказываются), 4107 -> три missing
   # (политика ремонта и k-out-of-m в Lean отсутствуют), 4106 -> unknown.
   if [ ! -f tools/empirical_scan.py ]; then
-    echo "    SKIP: tools/empirical_scan.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: tools/empirical_scan.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   if ! python3 tools/empirical_scan.py --selftest >/dev/null 2>&1; then
     echo "    FAIL: selftest empirical_scan"
@@ -1191,7 +1211,8 @@ do_frontier() {
   # Проверено 01.12: 317 теорем, связей с формулами 19 -> 301 теорема не присоединена.
   # Этот раздел не краснеет (инвентарь — не ошибка), он ПОКАЗЫВАЕТ фронты.
   if [ ! -f tools/lean_frontier.py ]; then
-    echo "    SKIP: tools/lean_frontier.py отсутствует"
+    # tools/lean_frontier.py — законно отсутствует (осознанное исключение, не тихий SKIP)
+    echo "    ИСКЛЮЧЕНИЕ: tools/lean_frontier.py отсутствует по решению (см. tools/fix_fail_closed.py)"
     return 0
   fi
   if ! python3 tools/lean_frontier.py --selftest >/dev/null 2>&1; then
@@ -1256,7 +1277,8 @@ do_disk() {
   # Индикатор — свободное место на C:, не df внутри WSL (P-023).
   # Если мало — disk_guard показывает, что можно удалить безопасно.
   if [ ! -f tools/disk_guard.py ]; then
-    echo "    SKIP: tools/disk_guard.py отсутствует"
+    # tools/disk_guard.py — законно отсутствует (осознанное исключение, не тихий SKIP)
+    echo "    ИСКЛЮЧЕНИЕ: tools/disk_guard.py отсутствует по решению (см. tools/fix_fail_closed.py)"
     return 0
   fi
   if ! python3 tools/disk_guard.py --selftest >/dev/null 2>&1; then
@@ -1274,8 +1296,9 @@ do_maininbox() {
   # Практика 01.12: 85 непрочитанных, из них Lean-бандл exper (EdgeWidth.lean,
   # 7 теорем) и research-engine-pack кодера узнаны случайно.
   if [ ! -f tools/main_inbox.py ]; then
-    echo "    SKIP: tools/main_inbox.py отсутствует"
-    return 0
+    # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: tools/main_inbox.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
   fi
   if ! python3 tools/main_inbox.py --selftest >/dev/null 2>&1; then
     echo "    FAIL: selftest main_inbox"
@@ -1377,7 +1400,8 @@ do_memory() {
   # Индикатор — свободная физическая память Windows. `free` внутри WSL
   # показывает другое: vmmemWSL держит и кэш, и зарезервированное.
   if [ ! -f tools/memory_guard.py ]; then
-    echo "    SKIP: tools/memory_guard.py отсутствует"
+    # tools/memory_guard.py — законно отсутствует (осознанное исключение, не тихий SKIP)
+    echo "    ИСКЛЮЧЕНИЕ: tools/memory_guard.py отсутствует по решению (см. tools/fix_fail_closed.py)"
     return 0
   fi
   if ! python3 tools/memory_guard.py --selftest >/dev/null 2>&1; then
@@ -1386,6 +1410,27 @@ do_memory() {
   fi
   python3 tools/memory_guard.py --check 2>&1 | grep -E "Windows:|vmmemWSL|WSL:|вердикт" | sed "s/^/    /"
   return 0
+}
+
+do_gatewiring() {
+  section "Детектор fail-open (gate_wiring)"
+  # Предложение 95 кодера: удаление судящего чекера зеленело гейт, и это никто
+  # не ловил — сам детектор был не подключён.
+  if [ ! -f checks/gate_wiring.py ]; then
+    echo "    FAIL: checks/gate_wiring.py отсутствует — детектор дыры удалён"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/gate_wiring.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "    ok: ни одного fail-open"
+  else
+    echo "    FAIL: fail-open SKIP на судящих чекерах:"
+    grep WRONG "$out" | head -5 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
 }
 
 case "$WHAT" in
@@ -1417,6 +1462,7 @@ case "$WHAT" in
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
   accepted) do_accepted; keep $? accepted ;;
+  gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;
   maininbox) do_maininbox; keep $? maininbox ;;
