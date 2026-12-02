@@ -5,6 +5,24 @@
 # counts. What is still wrong after them (outcome wording, ambiguous Lean
 # file counts, claim-bound numbers) is fail-closed and stops the commit:
 # a hook must not talk the gate down.
+
+# ── ЧУЖАЯ ТЕРРИТОРИЯ (02.12, два инцидента) ──────────────────────────
+# lit ведёт literature/map/ и kg/. Если main делает `git add -A` в общем
+# чекауте, незакоммиченная работа lit уезжает в коммит main с чужим
+# сообщением. Инциденты lit-267 и lit-275.
+# Обход: MAIN_TOUCH_LIT=1 git commit ... — когда main осознанно берёт файлы.
+if [ "${MAIN_TOUCH_LIT:-0}" != "1" ]; then
+  STAGED=$(git diff --cached --name-only 2>/dev/null || true)
+  LIT_FILES=$(printf '%s\n' "$STAGED" | grep -E '^(literature/map/|kg/)' || true)
+  if [ -n "$LIT_FILES" ]; then
+    echo "ОТКАЗ: в индексе файлы территории lit (literature/map/ или kg/):"
+    printf '%s\n' "$LIT_FILES" | head -5 | sed 's/^/  /'
+    echo "lit ведёт эти области; широкий git add уносит его работу."
+    echo "Если это осознанно: MAIN_TOUCH_LIT=1 git commit ..."
+    exit 1
+  fi
+fi
+
 set -u
 root="$(git rev-parse --show-toplevel)" || exit 1
 cd "$root" || exit 1

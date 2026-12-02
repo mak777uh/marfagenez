@@ -169,7 +169,13 @@ def count_theorems(directory: Path) -> tuple[int, int]:
     """
     with_theorems = 0
     total = 0
-    for f in sorted(directory.glob("*.lean")):
+    # rglob, а не glob: laws/PortProbe лежит в ПОДКАТАЛОГАХ
+    # (PortProbe/Stability/Lyapunov.lean и т.д.). С glob порт давал (0,0),
+    # и разница с doc_numbers (595 vs 499) объяснялась ошибкой прибора,
+    # а не определением (proposal 92 кодера).
+    for f in sorted(directory.rglob("*.lean")):
+        if ".lake" in f.parts:
+            continue
         n = 0
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.startswith("theorem ") or line.startswith("lemma "):
@@ -654,6 +660,16 @@ def main() -> int:
     print(f"Medium: {med_thm} теорем в {med_files} файлах")
     print(f"Legacy: {leg_thm} теорем в {leg_files} файлах")
     print(f"Всего:  {total_thm} теорем в {total_files} файлах")
+
+    # ОПРЕДЕЛЕНИЕ (proposal 92 кодера): считать можно по-разному.
+    # log_check отвечает на «сколько НАШИХ теорем» — Medium+Legacy.
+    # doc_numbers считает ВСЁ дерево, включая PortProbe (порт mcdoll/DynamicalSystems).
+    # Без явной метки разница читается как ошибка.
+    port = ROOT / "laws" / "PortProbe"
+    if port.exists():
+        _pf, _pt = count_theorems(port)
+        if _pt:
+            print(f"  (внешние (PortProbe), не наши: {_pt} теорем — doc_numbers их считает, log_check нет)")
     if how == "skipped":
         print("Rust тестов: не проверялись (--no-test-count)")
     elif how == "failed-to-run":

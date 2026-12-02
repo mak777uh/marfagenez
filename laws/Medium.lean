@@ -22,6 +22,7 @@ import Medium.DeathLaw
 import Medium.Density
 import Medium.DepNoSelfLoop
 import Medium.Dimension
+import Medium.Dissolution
 import Medium.DriftRace
 import Medium.EdgeWidth
 import Medium.Effort
@@ -31,8 +32,11 @@ import Medium.Feedback
 import Medium.Field
 import Medium.Filling
 import Medium.FoldPeriodic
+import Medium.Gompertz
+import Medium.GrainBetHedging
 import Medium.Growing
 import Medium.Growth
+import Medium.ITIDecomp
 import Medium.InfoBoundary
 import Medium.Insurance
 import Medium.KappaRule
@@ -77,6 +81,10 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
+
+
+
 
 
 

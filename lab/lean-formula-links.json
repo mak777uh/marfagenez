@@ -886,6 +886,256 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Точная ошибка положительна: нулевая точность копирования не требуется, граница не ноль."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.gompertz_ratio",
+      "relation": "formalizes",
+      "assumptions": [
+        "R ≠ 0, e^{αx} > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "μ_G(x+t)/μ_G(x) = e^(αt): масштаб R сокращается. Он задаёт УРОВЕНЬ смертности, но не СКОРОСТЬ роста."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.doubling_time",
+      "relation": "formalizes",
+      "assumptions": [
+        "α ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "t_d = ln 2/α даёт РОВНО удвоение опасности: μ_G(x + ln2/α) = 2·μ_G(x)."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.doubling_time_independent_of_R",
+      "relation": "formalizes",
+      "assumptions": [
+        "α ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Время удвоения НЕ зависит от масштаба R: для любых двух R оно одно. Это время удвоения ОПАСНОСТИ, не средней жизни и не популяции."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.alpha_for_eight_years",
+      "relation": "formalizes",
+      "assumptions": [
+        "t_d = 8"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "«Удвоение каждые 8 лет» означает α = ln2/8 ≈ 0.0866 1/год — не свободный параметр, а следствие t_d = ln2/α."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.makeham_minus_gompertz",
+      "relation": "formalizes",
+      "assumptions": [
+        "общие R и α"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "μ_M − μ_G = μ₀: постоянная разность. Константа НЕ возрастная — сдвигает кривую вверх, не меняя наклона."
+    },
+    {
+      "formula_id": "F-020",
+      "declaration": "Medium.makeham_doubling_slower",
+      "relation": "formalizes",
+      "assumptions": [
+        "μ₀ > 0, R > 0, e^{αt} > 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "У Макегама относительный рост опасности МЕДЛЕННЕЕ: постоянная компонента размывает удвоение. Содержательное различие двух моделей."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.holds_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Граница держится ⟺ цена ≤ доход. Именно это отделяет третий тип порога от первых двух: сравнивается НЕ накопленное с порогом, а цена с доходом."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.dissolution_when_cost_rises",
+      "relation": "formalizes",
+      "assumptions": [
+        "доход < цена"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если цена выше дохода — растворяется при ЛЮБОМ накопленном повреждении."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.dissolution_independent_of_damage",
+      "relation": "formalizes",
+      "assumptions": [
+        "доход < цена"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Растворение не зависит от повреждения: два разных уровня дают одно состояние. Отличие от порога по накопленному."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.threshold_shifts_with_cost",
+      "relation": "formalizes",
+      "assumptions": [
+        "cost1 ≤ cost2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Чем дороже удержание, тем меньше запас до растворения (income − cost падает с ростом цены). Предсказание 2 документа, проверяемое на мембране."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.recovery_needs_more",
+      "relation": "formalizes",
+      "assumptions": [
+        "overhead > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Восстановление дороже удержания: cost < cost + overhead. Асимметрия (предсказание 3): иначе растворение было бы обратимым мгновенно."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.asymmetry_is_irreversible",
+      "relation": "formalizes",
+      "assumptions": [
+        "доход < цена, overhead > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "После растворения одной уплаты цены НЕ хватает: income < cost + overhead. Свободный обмен не вернуть по прежней цене."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.decomposition_is_tautology",
+      "relation": "formalizes",
+      "assumptions": [
+        "любые числа"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "I = Ienv + Iind + Icol выполняется для ЛЮБЫХ I, Ienv, Iind, если Icol — остаток. Значит схема ничего не утверждает о мире, пока не задано правило вычисления Icol. Это вывод документа: «схема — ОПРЕДЕЛЕНИЕ разбиения»."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.nonneg_parts_incompatible",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 ≤ I, I < сумма частей"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если части неотрицательны и в сумме больше целого — разбиения нет. В документе при flip=1: I=0, сумма 1."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.gap_positive_at_flip_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "I = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Разность суммы и целого при flip=1 равна 1 > 0. Максимальное рассогласование для бинарной системы."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.iind_may_exceed_full",
+      "relation": "formalizes",
+      "assumptions": [
+        "существование"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Условная информация может быть БОЛЬШЕ безусловной: full=0, iind=1 (случай документа). Это свойство условной информации, не ошибка модели."
+    },
+    {
+      "formula_id": "F-025",
+      "declaration": "Medium.iind_dominates_when_conditional_deterministic",
+      "relation": "formalizes",
+      "assumptions": [
+        "H = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При любом E следующее состояние — ФУНКЦИЯ от X_t (X или 1−X), значит условная информация максимальна: I_ind = H(X_t) = 1 при равномерном X_t. Объясняет, почему I_ind=1 при I=0 — не противоречие."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logGrowth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение из документа: E[log W] = -sigma^2/2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Логарифм приспособленности при крупном зерне: E[log W] = -sigma^2/2."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.arithMean",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение: E[W] = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Среднее приспособленности при мелком зерне: E[W] = 1 для любого sigma."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.logGrowth_negative",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При ненулевой дисперсии логарифм роста отрицателен: дисперсия наказывается."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.geom_mean_decreases",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 <= sigma1, sigma1 < sigma2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Крупное зерно монотонно наказывает дисперсию: -sigma^2/2 СТРОГО убывает. sigma=0 первый, дальше монотонно хуже."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.arithmetic_mean_flat",
+      "relation": "formalizes",
+      "assumptions": [
+        "любые sigma1, sigma2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Мелкое зерно по среднему НЕ различает стратегии вовсе: E[W]=1 при любом sigma."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.grain_difference_structural",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: порядок предпочтений РАЗНЫЙ. По крупному sigma=0 строго лучше любого sigma>0; по мелкому все равны. Смена зерна меняет не величину выигрыша, а ПОРЯДОК — структурное различие, не количественное."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.loss_at_sigma_two",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma = 2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Проигрыш ровно -2 нат за поколение (e^2 ~ 7.4 раза по численности). Документ: «проигрыш составляет 2 ната»."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.loss_is_e_squared",
+      "relation": "formalizes",
+      "assumptions": [
+        "sigma = 2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "exp(logGrowth 2) = exp(-2): численность падает в e^2 раз относительно консервативной стратегии."
     }
   ],
   "verdicts": {
