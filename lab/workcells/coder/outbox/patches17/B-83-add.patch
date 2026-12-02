@@ -1,0 +1,23 @@
+diff --git a/laws/Legacy/Add.lean b/laws/Legacy/Add.lean
+new file mode 100644
+index 00000000..b67963d1
+--- /dev/null
++++ b/laws/Legacy/Add.lean
+@@ -0,0 +1,17 @@
++import Std
++
++namespace Marfagenez.Add
++
++/-- Addition is commutative. -/
++theorem add_comm (a b : Nat) : a + b = b + a := by
++  exact Nat.add_comm a b
++
++/-- Addition is associative. -/
++theorem add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
++  exact Nat.add_assoc a b c
++
++/-- Right zero identity. -/
++theorem add_zero (a : Nat) : a + 0 = a := by
++  exact Nat.add_zero a
++
++end Marfagenez.Add

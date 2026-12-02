@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 140
+
+**проблема:** отсутствует базовый Std-only модуль сложения.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Add.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.add.
+
+**предложение:** патч `B-83-add.patch` — НОВЫЙ `laws/Legacy/Add.lean`: add_comm, add_assoc, add_zero. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-83-add.patch   # apply-ok
+$ lake env lean laws/Legacy/Add.lean
+# rc=0, 3 теоремы, 0 sorry
+```
