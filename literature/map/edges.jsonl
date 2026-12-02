@@ -4709,3 +4709,43 @@
 {"from": "GAP16-98-0008", "to": "GAP16-87-0001", "type": "supports", "note": "piRNA/siRNA division of labor parallels PIWI axis"}
 {"from": "GAP16-98-0008", "to": "GAP16-80-0001", "type": "supports", "note": "TE-rich genome parallels mitochondrial/TE information asymmetry"}
 {"from": "GAP16-98-0008", "to": "GAP16-60-0004", "type": "supports", "note": "no-compensation result parallels state-transition robustness logic"}
+{"from": "GAP16-99-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "repeated triage engagement is information-routing design"}
+{"from": "GAP16-99-0001", "to": "GAP16-99-0004", "type": "supports", "note": "repeated SRP contacts are what the GTPase handover clock schedules"}
+{"from": "GAP16-99-0001", "to": "GAP16-95-0001", "type": "supports", "note": "nascent-chain features parallel mRNA-localization determinants"}
+{"from": "GAP16-99-0001", "to": "GAP16-66-0005", "type": "supports", "note": "predictive substrate algorithm parallels machine-logic design"}
+{"from": "GAP16-99-0001", "to": "GAP16-80-0001", "type": "supports", "note": "ribosome-membrane dynamics parallels organelle information asymmetry"}
+{"from": "GAP16-99-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "kinetic-window gating is temporal information control"}
+{"from": "GAP16-99-0002", "to": "GAP16-99-0006", "type": "supports", "note": "NAC amplification is the same sorting-checkpoint axis"}
+{"from": "GAP16-99-0002", "to": "GAP16-69-0003", "type": "supports", "note": "kinetic privilege parallels licensing-window logic"}
+{"from": "GAP16-99-0002", "to": "GAP16-99-0008", "type": "supports", "note": "SRP dysfunction diseases are the same axis clinically"}
+{"from": "GAP16-99-0002", "to": "GAP16-56-0003", "type": "supports", "note": "elongation timer parallels checkpoint timing logic"}
+{"from": "GAP16-99-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated release factor is handoff-information design"}
+{"from": "GAP16-99-0003", "to": "GAP16-99-0004", "type": "supports", "note": "TMEM208 release is what the GTPase clock enables"}
+{"from": "GAP16-99-0003", "to": "GAP16-97-0003", "type": "supports", "note": "cargo release parallels enzyme-complex assembly logic"}
+{"from": "GAP16-99-0003", "to": "GAP16-66-0005", "type": "supports", "note": "EMC/MPT co-clustering parallels machine-module logic"}
+{"from": "GAP16-99-0003", "to": "GAP16-95-0003", "type": "supports", "note": "insertion-competence decay parallels localization-timing logic"}
+{"from": "GAP16-99-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "GTPase-timed handover is clocked information transfer"}
+{"from": "GAP16-99-0004", "to": "GAP16-99-0003", "type": "supports", "note": "prehandover conformation sets up TMEM208 release"}
+{"from": "GAP16-99-0004", "to": "GAP16-83-0002", "type": "supports", "note": "GTPase cycle parallels signaling-switch chemistry"}
+{"from": "GAP16-99-0004", "to": "GAP16-69-0004", "type": "supports", "note": "prehandover state parallels licensed intermediate states"}
+{"from": "GAP16-99-0004", "to": "GAP16-56-0003", "type": "supports", "note": "delayed hydrolysis parallels checkpoint delay logic"}
+{"from": "GAP16-99-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "parallel mRNA route is redundant information-channel design"}
+{"from": "GAP16-99-0005", "to": "GAP16-99-0001", "type": "supports", "note": "mRNA zip codes parallel nascent-chain feature codes"}
+{"from": "GAP16-99-0005", "to": "GAP16-95-0001", "type": "supports", "note": "mRNA membrane localization is the same localization axis"}
+{"from": "GAP16-99-0005", "to": "GAP16-80-0002", "type": "supports", "note": "bacterial membrane economy parallels minimal-genome logic"}
+{"from": "GAP16-99-0005", "to": "GAP16-97-0008", "type": "supports", "note": "YidC/SecYEG parallels boundary-processing enzyme economy"}
+{"from": "GAP16-99-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "sorting checkpoint gating factor access is routing information design"}
+{"from": "GAP16-99-0006", "to": "GAP16-99-0002", "type": "supports", "note": "NAC amplification is the same temporal-exclusion axis"}
+{"from": "GAP16-99-0006", "to": "GAP16-80-0001", "type": "supports", "note": "MTS-vs-signal discrimination parallels organelle information asymmetry"}
+{"from": "GAP16-99-0006", "to": "GAP16-45-0005", "type": "supports", "note": "ER stress from mistargeting parallels proteostasis immune logic"}
+{"from": "GAP16-99-0006", "to": "GAP16-56-0003", "type": "supports", "note": "NAC switch parallels checkpoint-state switching"}
+{"from": "GAP16-99-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "alarmone-gated trafficking is metabolite-level information control"}
+{"from": "GAP16-99-0007", "to": "GAP16-99-0004", "type": "supports", "note": "(p)ppGpp blocks the same NG-domain GTPase handover"}
+{"from": "GAP16-99-0007", "to": "GAP16-38-0003", "type": "supports", "note": "stringent response parallels nutrient-sensing axes"}
+{"from": "GAP16-99-0007", "to": "GAP16-80-0001", "type": "supports", "note": "endosymbiotic SRP reduction parallels organelle streamlining"}
+{"from": "GAP16-99-0007", "to": "GAP16-84-0006", "type": "supports", "note": "alarmone regulation parallels ncRNA-silencing crosstalk"}
+{"from": "GAP16-99-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "disease-variant structural mapping is genotype-phenotype information design"}
+{"from": "GAP16-99-0008", "to": "GAP16-99-0002", "type": "supports", "note": "SRP dysfunction diseases are the same targeting axis"}
+{"from": "GAP16-99-0008", "to": "GAP16-45-0005", "type": "supports", "note": "neutropenia/immunity parallels immune-cell information failure"}
+{"from": "GAP16-99-0008", "to": "GAP16-60-0004", "type": "supports", "note": "leukemia risk parallels cancer-state transitions"}
+{"from": "GAP16-99-0008", "to": "GAP16-97-0003", "type": "supports", "note": "archaeal model for human disease parallels convergent-enzyme logic"}
