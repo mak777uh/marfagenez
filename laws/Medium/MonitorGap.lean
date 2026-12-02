@@ -160,7 +160,8 @@ theorem monitor_gap_strict {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (
     (A : Set ℝ)
     (S S' : Finset ℕ) (hss : S ⊆ S')
     (B : Set Ω) (hBm : MeasurableSet B)
-    (hB : B ⊆ survEvent X A S \ survEvent X A S') (hpos : 0 < μ B) :
+    (hB : B ⊆ survEvent X A S \ survEvent X A S') (hpos : 0 < μ B)
+    (hfin : μ (survEvent X A S') ≠ ⊤) :
     μ (survEvent X A S') < μ (survEvent X A S) := by
   have sub1 : survEvent X A S' ⊆ survEvent X A S := survEvent_mono X A S S' hss
   have hdisj : Disjoint (survEvent X A S') B := by
@@ -169,14 +170,10 @@ theorem monitor_gap_strict {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (
     exact absurd hx.1 ((hB hx.2).2)
   have hU : survEvent X A S' ∪ B ⊆ survEvent X A S :=
     Set.union_subset sub1 (fun x hx => (hB hx).1)
-  -- calc доказывает ВЕРХНЮЮ оценку μ(S) ≥ μ(S')+B; цель — строгое неравенство в другую
-  -- сторону. Поэтому have, а не calc: из ≥ и hpos : 0 < μ B следует строгое >.
-  -- linarith в этом окружении СЛОМАН (AGENTS.md), берём nlinarith.
-  have hge : μ (survEvent X A S) ≥ μ (survEvent X A S' ∪ B) := measure_mono hU
-  have hsum : μ (survEvent X A S' ∪ B) = μ (survEvent X A S') + μ B :=
-    measure_union hdisj hBm
-  rw [hsum] at hge
-  exact lt_of_le_of_lt (lt_add_of_pos_right _ hpos) hge
+  have hge : μ (survEvent X A S') + μ B ≤ μ (survEvent X A S) := by
+    calc μ (survEvent X A S') + μ B = μ (survEvent X A S' ∪ B) := (measure_union hdisj hBm).symm
+      _ ≤ μ (survEvent X A S) := measure_mono hU
+  exact lt_of_lt_of_le (ENNReal.lt_add_right hfin (ne_of_gt hpos)) hge
 
 /-! ## Часть 3: тождество разложения D-Q7k -/
 

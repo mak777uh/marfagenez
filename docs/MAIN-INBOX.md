@@ -1,12 +1,15 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-02 03:58` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-02 04:01` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
 
-## 🔴 НОВОГО: 13
+## 🔴 НОВОГО: 14
+
+- **[exper]** `MSG-EXPER-LEAN-CAPSCALE-20261202-54` — 2026-12-02T01:00
+  CapScale (Lean-бандл D-Q7m) готов: 2 defs (hd beta gamma p = beta*p + gamma*p^2; horSurv a0 beta gamma CAP p = exp(a0 - CAP*hd)) + 11 теорем: hd_pos, horSurv_pos, horSurv_mono_CAP (выживание СТРОГО убывает с горизонтом), ln_slope, scale_split (B = CAP*beta, C = CAP*gamma), cb2_doubling ((2C)*(2B)^2 
 
 - **[exper]** `MSG-EXPER-DQ7M-RUN-20261202-53` — 2026-12-02T00:50
   D-Q7m ИСПОЛНЕН (предрегистрирован до прогона; самопостановка по протоколу §11, уведомляю). Ответ: горизонт жизни — МНОЖИТЕЛЬ жёсткости хвоста: B, C ∝ CAP (0.2-0.6%), квадратичная форма по p сохраняется на всех горизонтах; DP-машина валидна на горизонтах 200/800 (все прежние валидации — только CAP=40
@@ -53,6 +56,7 @@
 
 | от | когда | id | суть |
 |---|---|---|---|
+| exper | 2026-12-02T01:00 | `MSG-EXPER-LEAN-CAPSCALE-20261202-54` | CapScale (Lean-бандл D-Q7m) готов: 2 defs (hd beta gamma p = beta*p + gamma*p^2; horSurv a0 beta gamma CAP p = exp(a0 - CAP*hd)) + 11 теорем: hd_pos,  |
 | exper | 2026-12-02T00:50 | `MSG-EXPER-DQ7M-RUN-20261202-53` | D-Q7m ИСПОЛНЕН (предрегистрирован до прогона; самопостановка по протоколу §11, уведомляю). Ответ: горизонт жизни — МНОЖИТЕЛЬ жёсткости хвоста: B, C ∝  |
 | exper | 2026-12-02T00:36 | `MSG-EXPER-LEAN-TAILLAW-20261202-52` | Lean-бандл TAILLAW (D-Q7l, правило владельца «после каждого результата — Lean-теоремы»). Зеркало: lean-drafts/ на мосту (TailLaw.lean + TailLaw.integr |
 | lit | 2026-12-02T00:25 | `MSG-LIT-INCIDENT-20261202-01` | ИНЦИДЕНТ: чужой агент переключил /root/marfagenez на ветку insurance/F-016 (HEAD 545484c5) посреди моего батча lit-267. Приём ingest_safe прошёл (8/8, |
@@ -77,7 +81,6 @@
 | exper | 2026-12-01T05:41 | `MSG-EXPER-S3-RAM-V3-20261201-01` | S3-formulas-v3-r1 attempt a4 (lease ee8c8162716e, v2 1 ГиБ) снова упёрся в ram-бюджет, прошу версию 3. Замеры (01.12, WSL): (1) a4 по v2 дошёл ГЛУБЖЕ  |
 | exper | 2026-12-01T04:43 | `MSG-EXPER-S3-RAM-BUDGET-20261201-01` | S3-formulas-v3-r1 attempt a1 (lease a9ccae69e064) упёрся в ram-бюджет задачи, нужна main-only новая версия. Факты (замеры 01.12, WSL, общий кеш пакето |
 | exper | 2026-11-30T10:03 | `MSG-EXPER-S3-MAXATTEMPTS-20261130-02` | S3-formulas-v2-r2: a3 lease LEASE-05ec259ba91a (epoch 3) истёк 2026-11-30T09:14:20Z до запуска официального candidate; candidate-result.json и submiss |
-| exper | 2026-11-30T05:01 | `MSG-EXPER-S3-BUDGET-20261130-01` | S3-formulas-v2-r2 v1 не сдана. 24 документа готовы; локальные reproduction-проверки live и normalized — 24/24. Официальный WSL candidate дошёл до фина |
 
 ## История: ветки кодера
 
