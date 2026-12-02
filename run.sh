@@ -1433,6 +1433,23 @@ do_gatewiring() {
   return $rc
 }
 
+do_leancontext() {
+  section "Контекст доказанного перед дизайном (lean_context)"
+  # Правило владельца (02.12): лаба читает ВСЕ теоремы перед каждым дизайном.
+  # Причина: exper ставит задачи сам и может проектировать то, что УЖЕ доказано
+  # в Lean — тратя прогоны на проверку теоремы.
+  if [ ! -f tools/lean_context.py ]; then
+    echo "    FAIL: tools/lean_context.py отсутствует — контекст не читается"
+    return 1
+  fi
+  if ! python3 tools/lean_context.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest lean_context"
+    return 1
+  fi
+  python3 tools/lean_context.py --ready 2>&1 | head -3 | sed "s/^/    /"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1462,6 +1479,7 @@ case "$WHAT" in
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
   accepted) do_accepted; keep $? accepted ;;
+  leancontext) do_leancontext; keep $? leancontext ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;
