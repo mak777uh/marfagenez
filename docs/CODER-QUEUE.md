@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 134
+
+**проблема:** отсутствует базовый Std-only модуль степеней.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Pow.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.pow.
+
+**предложение:** патч `B-77-pow.patch` — НОВЫЙ `laws/Legacy/Pow.lean`: pow_add_exp (`Nat.pow_add`), one_pow (`Nat.one_pow`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-77-pow.patch   # apply-ok
+$ lake env lean laws/Legacy/Pow.lean
+# rc=0, 2 теоремы, 0 sorry
+```
