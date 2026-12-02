@@ -405,3 +405,81 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+## ПРЕДЛОЖЕНИЕ 206
+
+**проблема:** секция `dispatcher` в `run.sh` (`do_dispatcher`, строки 567–589) красная на `02ec410f` по четырём независимым причинам, и это не «долг данных», а сломанный судящий слой:
+
+1. `checks/dispatcher.py::unstubbed()` (строка 135) требует заглушку для **каждой** `do_*` в `run.sh`, включая 30 ручных on-demand секций, которые `all` никогда не запускает (`policy`, `proposals`, `experiments`, `mapdrift`, ...). Проверка падает до первого теста.
+2. `MARKER = "\nRC=0\ncase \"$WHAT\" in"` (строка 40) устарел: `RC=0` теперь на строке 985, а `case "$WHAT" in` — на 1802. `build()` не находит маркер и делает `SystemExit`. Тот же `build()` импортирует `checks/runtime_integrity.py`, поэтому там падают ещё 3 теста: проверка диспетчера уносит с собой integrity.
+3. `checks/ingest_integrity.py::COPY_FILES` (строка 29) не копирует `checks/map_evidence.py`, хотя `tools/map_ingest.py:53` импортирует его через `sys.path`. В фикстуре импорт падает `ModuleNotFoundError`, и 15 из 29 тестов красные.
+4. После починки импорта остаются 3 теста `contract failure ...`, которые ждут, что `confidence='medium'` нарушит M4 в `map_contract` (`checks/map_contract.py:90`). Но `map_evidence.cap_confidence()` уже урезает medium до low без подтверждённого статуса, контракт проходит, отката нет. Тесты стали ложными: проверяют не откат, а устаревшее поведение.
+
+`dispatcher` входит в `gate_start` (`run.sh:1864`) и в `bash run.sh all` (`.github/workflows/gate.yml:97`), а `bash run.sh dispatcher` — публичная цель. На чистом master она красная; после preflight-долга (204) это следующая остановка `all`.
+
+**измерение:**
+
+```bash
+# 02ec410f, чистый worktree, без правок
+$ python3 checks/dispatcher.py
+    FAIL: без заглушки остались do_*: accepted, auditappend, designqueue, disk,
+    empirical, experiments, findinglint, fnv, frontier, gatewiring, inbox,
+    leancontext, leanfull, leangraph, litstatus, maininbox, mapdrift, mapedges,
+    mapevidence, memory, migrations, oracles, policy, priority, proposals,
+    readme, sorrycode, statementlint, units, verify          # rc=1, 0.1 с
+
+$ python3 checks/ingest_integrity.py
+...
+ModuleNotFoundError: No module named 'map_evidence'
+ingest_integrity: 14/29                                      # rc=1, 15 FAIL, 19.65 с
+
+$ python3 checks/runtime_integrity.py
+SystemExit: нет маркера «
+RC=0
+case "$WHAT" in» в run.sh -- проверка устарела
+Ran 19 tests ... FAILED (errors=3)                            # rc=1, 7.86 с
+
+$ bash run.sh dispatcher
+>>> РАЗДЕЛ ПРОВАЛЕН: dispatcher (код 1)
+ЕСТЬ ПРОВАЛЫ (код 1): провалились разделы: dispatcher        # rc=1, 41.04 с
+>>> первый провалившийся шаг: + python3 checks/dispatcher.py
+```
+
+После патча:
+
+```bash
+$ python3 checks/dispatcher.py
+    диспетчер сохраняет провал: 9/9                           # rc=0
+$ python3 checks/ingest_integrity.py
+ingest_integrity: 29/29                                       # rc=0, 32.71 с
+$ python3 checks/runtime_integrity.py
+Ran 19 tests in 8.552s
+OK                                                            # rc=0
+$ python3 checks/ci_workflow.py                               # rc=0, без изменений
+$ bash run.sh dispatcher
+ВСЁ ЗЕЛЁНОЕ                                                   # rc=0, 59.69 с
+$ # регрессия: добавить newsec в gate_start и do_newsec в run.sh ->
+$ # unstubbed() ловит newsec: True; на чистом дереве missing: []
+```
+
+**влияние:** секция `dispatcher` перестаёт быть красной сама по себе: 30 ложных требований снимаются, 3 упавших `runtime_integrity` и 15 `ingest_integrity` восстанавливаются. `checks/dispatcher.py` снова проверяет поведение диспетчера (9/9), а не список забытых заглушек; при этом новая секция, добавленная в `gate_start` без заглушки, по-прежнему ловится регрессией. `bash run.sh dispatcher` даёт `ВСЁ ЗЕЛЁНОЕ`, значит после preflight (204) `all` не упадёт на этом шаге. Секция становится на ~18 с дольше (41.0 → 59.7 с), потому что тесты теперь реально выполняются, а не обрываются на импорте; это цена настоящего гейта, не регрессия. Preflight на 02ec410f остаётся красным по `log_check` (13) и `doc_numbers` (2) — патч их не трогает, поэтому `bash run.sh all` всё ещё останавливается до секций.
+
+**предложение:** патч `M-37-dispatcher-red.patch` (2 файла, +53/−14):
+- `checks/dispatcher.py` — `MARKER` указывает на `case "$WHAT" in` (после всех `do_*`, как требует docstring); новый `dispatched_sections()` берёт аргументы `gate_start` плюс цели `CASES`; `unstubbed()` пересекает определённые `do_*` с этим множеством, поэтому on-demand секции больше не требуют заглушек; в `main()` добавлена регрессия: `newsec` в `gate_start` + `do_newsec()` без заглушки обязан попасть в `unstubbed`.
+- `checks/ingest_integrity.py` — `COPY_FILES += 'checks/map_evidence.py'` с комментарием про `sys.path`; три теста отката (`test_safe_contract_failure_rolls_back`, `test_safe_report_rolls_back_with_pair`, `test_safe_restore_failure_preserves_backup`) ломают контракт дубликатом `base_atom()` (M2), а не `medium`/M4; `before = map_bytes(fx)` берётся после засева, все прежние проверки отката, отчёта и backup сохранены.
+
+Списки `gate_start`/`gate_wait_all`/`gate_report` не трогаются: выпадение `proposals`/`experiments` из `all` — отдельный дефект, не этот патч.
+
+**риск:** `dispatched_sections()` разбирает `run.sh` текстуально; вызов `gate_start` через переменную или многострочный список может скрыть секцию, и тогда заглушка не потребуется. Регрессия покрывает только литеральную форму (`gate_start test lean ...`). `MARKER` стал короче, поэтому `build()` полагается на единственность `case "$WHAT" in`; сейчас в `run.sh` одно вхождение, а `build()` проверяет, что заглушки перекрывают `do_exp/do_agents/do_claims/do_kg`. В трёх тестах M2 заменяет M4; само M4 остаётся покрытым selftest `map_contract` («medium без условий» → M4). Ручные секции по-прежнему можно запускать (`bash run.sh policy`, `proposals`, ...) — они просто не входят в `all` и не должны требовать заглушек.
+
+**проверка:**
+
+```bash
+$ git apply --check M-37-dispatcher-red.patch       # apply-ok на 02ec410f
+$ python3 checks/dispatcher.py                      # rc=0, 9/9
+$ python3 checks/ingest_integrity.py                # rc=0, 29/29
+$ python3 checks/runtime_integrity.py               # rc=0, 19 tests OK
+$ python3 checks/ci_workflow.py                     # rc=0
+$ bash run.sh dispatcher                            # rc=0, 59.69 с, ВСЁ ЗЕЛЁНОЕ
+$ # негативная регрессия: newsec в gate_start + do_newsec -> newsec caught: True
+```

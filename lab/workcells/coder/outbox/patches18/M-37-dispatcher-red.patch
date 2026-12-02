@@ -1,0 +1,129 @@
+diff --git a/checks/dispatcher.py b/checks/dispatcher.py
+index 64946be7..091530f8 100644
+--- a/checks/dispatcher.py
++++ b/checks/dispatcher.py
+@@ -37,7 +37,7 @@ RUN = ROOT / "run.sh"
+ #: перекрыта ею -- и проверка станет тавтологией. Раньше здесь стоял
+ #: комментарий над `keep` (то есть выше функций), и инъекция старого
+ #: `|| RC=$?` в `case` проходила незамеченной: 6/6 при любом поведении.
+-MARKER = "\nRC=0\ncase \"$WHAT\" in"
++MARKER = '\ncase "$WHAT" in'
+ 
+ STUBS = """do_test(){{ :; }}; do_lean(){{ :; }}; do_reach(){{ :; }}
+ do_dispatcher(){{ :; }}; do_verus(){{ :; }}; do_build(){{ :; }}
+@@ -132,17 +132,34 @@ CASES = [
+ ]
+ 
+ 
+-def unstubbed() -> list[str]:
+-    """`do_*` из run.sh, для которых нет заглушки.
++def dispatched_sections(text: str) -> set[str]:
++    """Секции, которые all реально запускает.
+ 
+-    Заглушка обязана покрывать КАЖДУЮ функцию: незаглушённая `do_*`
+-    выполняется по-настоящему и упирается в таймаут. Проверка ловит это
+-    сразу и по имени -- таймаут о причине молчит.
++    Это аргументы gate_start плюс цели CASES. Ручные секции (run.sh policy,
++    run.sh proposals, ...) в all не попадают, поэтому заглушки им не нужны:
++    требовать их -- значит красить этот тест за каждую новую on-demand секцию.
+     """
+-    text = RUN.read_text(encoding="utf-8")
++    out: set[str] = set()
++    for line in text.splitlines():
++        stripped = line.strip()
++        if stripped.startswith("gate_start "):
++            out |= set(stripped.split()[1:])
++    out.discard('"$@"')
++    out |= {c[5] for c in CASES}
++    return out
++
++
++def unstubbed(text: str | None = None) -> list[str]:
++    """do_*, которые all запускает, но для которых нет заглушки.
++
++    Незаглушённая секция выполняется по-настоящему и упирается в таймаут.
++    Проверка ловит это сразу и по имени -- таймаут о причине молчит.
++    Ручные on-demand секции сюда не входят: all их не запускает.
++    """
++    text = RUN.read_text(encoding="utf-8") if text is None else text
+     defined = set(re.findall(r"^do_([a-z0-9_]+)\(\)", text, re.MULTILINE))
+     stubbed = set(re.findall(r"do_([a-z0-9_]+)\(\)\{\{", STUBS))
+-    return sorted(defined - stubbed)
++    return sorted((defined & dispatched_sections(text)) - stubbed)
+ 
+ 
+ def main() -> int:
+@@ -156,6 +173,19 @@ def main() -> int:
+         print("       незаглушённая функция выполняется по-настоящему")
+         return 1
+ 
++    # Регрессия: новая секция, добавленная в gate_start без заглушки, обязана
++    # ловиться. Иначе сужение до dispatched_sections станет слепым.
++    original = RUN.read_text(encoding="utf-8")
++    sample = original.replace(
++        "gate_start test lean", "gate_start test newsec lean", 1)
++    if sample == original:
++        print("    FAIL: не найден якорь gate_start test lean для регрессии")
++        return 1
++    sample += "\ndo_newsec() { :; }\n"
++    if "newsec" not in unstubbed(sample):
++        print("    FAIL: unstubbed не видит newsec, добавленную в gate_start")
++        return 1
++
+     failures = 0
+     with tempfile.TemporaryDirectory() as tmp:
+         built: dict[tuple[int, int, int, int], Path] = {}
+diff --git a/checks/ingest_integrity.py b/checks/ingest_integrity.py
+index ddb3d03b..369ff603 100644
+--- a/checks/ingest_integrity.py
++++ b/checks/ingest_integrity.py
+@@ -31,6 +31,8 @@ COPY_FILES = (
+     'checks/map_contract.py',
+     'checks/access_levels.py',
+     'checks/stitch_coverage_floor.py',
++    # tools/map_ingest.py imports it through sys.path; without the copy the fixture dies on import.
++    'checks/map_evidence.py',
+ )
+ ACK_KEYS = {'file', 'status', 'accepted', 'rejected', 'reasons', 'ingest'}
+ 
+@@ -406,11 +408,14 @@ def test_report_backup_survives_pending_transaction() -> None:
+ 
+ def test_safe_contract_failure_rolls_back() -> None:
+     with Fixture() as fx:
++        # map_evidence урезает medium до low без подтверждённого статуса, поэтому
++        # M4 больше не срабатывает. Дубликат id переживает нормализацию и даёт
++        # контракту M2 -- тот же откат, но по нарушению, которое видно.
++        write_jsonl(fx.atoms, [base_atom(), base_atom()])
+         before = map_bytes(fx)
+-        incoming = fx.root / 'medium.atoms.jsonl'
+-        edges = fx.root / 'medium.edges.jsonl'
+-        # map_ingest принимает medium, но map_contract требует conditions и должен вызвать откат ingest_safe.
+-        write_jsonl(incoming, [win_atom('WIN-MEDIUM', confidence='medium')])
++        incoming = fx.root / 'dup.atoms.jsonl'
++        edges = fx.root / 'dup.edges.jsonl'
++        write_jsonl(incoming, [win_atom('WIN-MEDIUM')])
+         write_jsonl(edges, [win_edge('WIN-MEDIUM')])
+         proc = fx.run('tools/ingest_safe.py', incoming, '--edges', edges, '--agent', 'main')
+         require_rc(proc, 1)
+@@ -479,7 +484,9 @@ def test_safe_report_rolls_back_with_pair() -> None:
+         edges = fx.map / 'inbox/fast-report-rollback-edges.jsonl'
+         report = fx.root / 'docs/DIP-fast-report-rollback.md'
+         report.write_bytes(b'report sentinel\n')
+-        write_jsonl(incoming, [win_atom('WIN-REPORT-ROLLBACK', confidence='medium')])
++        # medium урезается до low, поэтому контракт ломаем дубликатом id.
++        write_jsonl(fx.atoms, [base_atom(), base_atom()])
++        write_jsonl(incoming, [win_atom('WIN-REPORT-ROLLBACK')])
+         write_jsonl(edges, [win_edge('WIN-REPORT-ROLLBACK')])
+         before = map_bytes(fx)
+         proc = fx.run('tools/ingest_safe.py', incoming, '--edges', edges, '--agent', 'fast', '--report', report)
+@@ -497,7 +504,9 @@ def test_safe_restore_failure_preserves_backup() -> None:
+         edges = fx.map / 'inbox/fast-restore-failure-edges.jsonl'
+         report = fx.root / 'docs/DIP-fast-restore-failure.md'
+         report.write_bytes(b'report backup sentinel\n')
+-        write_jsonl(incoming, [win_atom('WIN-RESTORE-FAILURE', confidence='medium')])
++        # medium урезается до low, поэтому контракт ломаем дубликатом id.
++        write_jsonl(fx.atoms, [base_atom(), base_atom()])
++        write_jsonl(incoming, [win_atom('WIN-RESTORE-FAILURE')])
+         write_jsonl(edges, [win_edge('WIN-RESTORE-FAILURE')])
+         before = map_bytes(fx)
+         spec = importlib.util.spec_from_file_location('fixture_ingest_safe_restore', fx.root / 'tools/ingest_safe.py')
