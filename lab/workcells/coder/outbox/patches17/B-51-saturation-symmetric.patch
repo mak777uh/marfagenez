@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/Saturation.lean b/laws/Legacy/Saturation.lean
+index 0198395a..5c91f4ce 100644
+--- a/laws/Legacy/Saturation.lean
++++ b/laws/Legacy/Saturation.lean
+@@ -131,4 +131,15 @@ def monotoneProbe (limit : Nat) : Bool :=
+ #eval spread 9 16
+ #eval spread 9 4
+ 
++
++/-- **Spread is symmetric.** -/
++theorem spread_comm (a b : Nat) : spread a b = spread b a := by
++  unfold spread
++  exact Nat.min_comm a b
++
++/-- **A zero free walk gives zero spread.** -/
++theorem spread_zero_freeWalk (w : Nat) : spread 0 w = 0 := by
++  unfold spread
++  exact Nat.zero_min w
++
+ end Marfagenez.Saturation

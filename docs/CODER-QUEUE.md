@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 108
+
+**проблема:** `laws/Legacy/Saturation.lean` (разброс `min freeWalk wallLaw`) содержит 6 теорем и не покрывает симметрию и нулевой свободный ход. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Legacy/Saturation.lean
+6
+$ lake env lean /tmp/sat/Saturation.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон насыщения не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-51-saturation-symmetric.patch` — +2 теоремы: spread_comm (`Nat.min_comm`), spread_zero_freeWalk (`Nat.zero_min`). Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-51-saturation-symmetric.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, 6 -> 8 теорем, 0 sorry
+```
