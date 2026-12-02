@@ -566,6 +566,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "ИТОГ ФОРМУЛЫ: условие степеней необходимо, но НЕ достаточно. Локальная проверка не гарантирует глобальной замкнутости — система может распасться на независимые подсистемы."
+    },
+    {
+      "formula_id": "F-005",
+      "declaration": "Medium.kappa_split_complete",
+      "relation": "formalizes",
+      "assumptions": [
+        "любая доля k"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Разделение полное: k*E + (1-k)*E = E. Правило ничего не теряет и не создаёт."
+    },
+    {
+      "formula_id": "F-005",
+      "declaration": "Medium.kappa_at_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "PAL = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Лежачий режим: вся энергия на поддержание, доля РОВНО 1."
+    },
+    {
+      "formula_id": "F-005",
+      "declaration": "Medium.remainder_at_one_is_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "PAL = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Остаток на рост РОВНО нуль. Документ называет это единственной проверкой, где запись ведёт себя правильно без оговорок."
+    },
+    {
+      "formula_id": "F-005",
+      "declaration": "Medium.kappa_between_zero_and_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "PAL > 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При активности доля строго между 0 и 1: есть и поддержание, и остаток. Ограничение применимости."
+    },
+    {
+      "formula_id": "F-005",
+      "declaration": "Medium.remainder_positive_of_active",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "PAL > 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При активности остаток положителен — есть на что расти. В лежачем режиме это нарушается."
+    },
+    {
+      "formula_id": "F-005",
+      "declaration": "Medium.kappa_strictAntiOn",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 < PAL1 < PAL2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Чем активнее организм, тем меньшую долю тратит на поддержание. Согласуется с таблицей: лыжницы PAL 3.4 -> 0.294, средний PAL 1.7 -> 0.588."
     }
   ]
 }

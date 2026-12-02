@@ -32,6 +32,7 @@ import Medium.FoldPeriodic
 import Medium.Growing
 import Medium.Growth
 import Medium.Insurance
+import Medium.KappaRule
 import Medium.Learning
 import Medium.Learning2
 import Medium.Matched
@@ -71,6 +72,7 @@ import Medium.TwoD
 import Medium.TwoDeaths
 import Medium.Viability
 import Medium.Walls
+
 
 
 
