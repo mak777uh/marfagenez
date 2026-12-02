@@ -648,6 +648,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   return 0
   # СУДЯЩИЕ ЧЕКЕРЫ в preflight (proposal 95): чекер вне preflight может не
   # запуститься перед коммитом, и gate_wiring считает это дырой.
+  # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
+  # и у ВСЕХ агентов preflight стал красным. Чекер ловит и «нет на диске»,
+  # и «есть на диске, но untracked» — второе опаснее: после checkout исчезнет.
+  preflight_check gate_files_exist python3 checks/gate_files_exist.py
   preflight_check audit_append_only python3 checks/audit_append_only.py
   preflight_check finding_lint python3 checks/finding_lint.py
   preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
@@ -976,14 +980,14 @@ do_policy() {
   section "Политика ролей (lab/policy/rights.json)"
   # P-4 (coder, CODE-2026-0007): документы прав расходились с единым источником
   # и это молча ломало работу. policy_check сверяет доки с rights.json.
-  if [ ! -f tools/policy_check.py ]; then
+  if [ ! -f checks/policy_check.py ]; then
     # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
-    echo "    FAIL: tools/policy_check.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    echo "    FAIL: checks/policy_check.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
     return 1
   fi
   local out rc=0
   out=$(mktemp)
-  if python3 tools/policy_check.py >"$out" 2>&1; then
+  if python3 checks/policy_check.py >"$out" 2>&1; then
     echo "    OK: документы согласованы с rights.json"
   else
     rc=1
@@ -1433,6 +1437,54 @@ do_gatewiring() {
   return $rc
 }
 
+do_leancontext() {
+  section "Контекст доказанного перед дизайном (lean_context)"
+  # Правило владельца (02.12): лаба читает ВСЕ теоремы перед каждым дизайном.
+  # Причина: exper ставит задачи сам и может проектировать то, что УЖЕ доказано
+  # в Lean — тратя прогоны на проверку теоремы.
+  if [ ! -f tools/lean_context.py ]; then
+    echo "    FAIL: tools/lean_context.py отсутствует — контекст не читается"
+    return 1
+  fi
+  if ! python3 tools/lean_context.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest lean_context"
+    return 1
+  fi
+  python3 tools/lean_context.py --ready 2>&1 | head -3 | sed "s/^/    /"
+  return 0
+}
+
+do_readme() {
+  section "README: авто-блок свежий (readme_regen)"
+  # README — лицо репозитория. Блок между <!-- README:auto:start/end -->
+  # генерируется tools/readme_regen.py раз в сутки (watcher). Здесь проверяем,
+  # что он не устарел, и что в доках нет маркеров merge-конфликта.
+  if [ ! -f tools/readme_regen.py ]; then
+    echo "    FAIL: tools/readme_regen.py отсутствует"
+    return 1
+  fi
+  if ! python3 tools/readme_regen.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest readme_regen"
+    return 1
+  fi
+  local rc=0
+  if python3 tools/readme_regen.py --check >/dev/null 2>&1; then
+    echo "    ok: авто-блок свежий"
+  else
+    echo "    FAIL: авто-блок README устарел — python3 tools/readme_regen.py --write"
+    rc=1
+  fi
+  if [ -f checks/no_conflict_markers.py ]; then
+    if python3 checks/no_conflict_markers.py >/dev/null 2>&1; then
+      echo "    ok: маркеров merge-конфликта нет"
+    else
+      echo "    FAIL: в доках остались маркеры <<<<<<< / >>>>>>>"
+      rc=1
+    fi
+  fi
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1462,6 +1514,8 @@ case "$WHAT" in
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
   accepted) do_accepted; keep $? accepted ;;
+  leancontext) do_leancontext; keep $? leancontext ;;
+  readme) do_readme; keep $? readme ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;

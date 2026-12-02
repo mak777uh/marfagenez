@@ -170,6 +170,29 @@ def selftest() -> int:
     return 0 if bad == 0 else 1
 
 
+def print_lean_context() -> None:
+    """Правило владельца: перед дизайном прочитать ВСЕ теоремы.
+
+    Печатает полный контекст доказанного, чтобы автор предрегистрации не
+    проектировал эксперимент, который уже решён в Lean.
+    """
+    import subprocess
+    try:
+        r = subprocess.run(
+            ["python3", "tools/lean_context.py", "--ready"],
+            cwd=str(pathlib.Path(__file__).resolve().parent.parent),
+            capture_output=True, text=True, timeout=120)
+        print("=== КОНТЕКСТ ДОКАЗАННОГО (правило владельца: читать перед дизайном) ===")
+        print(r.stdout.strip() or r.stderr.strip())
+        print()
+        print("Полный список с сигнатурами: python3 tools/lean_context.py --context <ID>")
+        print("Проверить, не дублирует ли дизайн теорему: "
+              "python3 tools/lean_context.py --check-design <файл>")
+        print()
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"контекст не прочитан: {e}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--id")
@@ -177,8 +200,11 @@ def main() -> int:
     ap.add_argument("--question")
     ap.add_argument("--theorem", action="append", default=[])
     ap.add_argument("--check")
-    ap.add_argument("--selftest")
+    ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    print_lean_context()
 
     if a.selftest is not None:
         return selftest()
