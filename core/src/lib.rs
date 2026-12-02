@@ -825,4 +825,5 @@ pub mod shape_world;
 pub mod skin;
 pub mod organ;
 pub mod compartment;
+pub mod closure;
 pub mod trace;

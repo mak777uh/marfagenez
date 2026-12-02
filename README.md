@@ -553,9 +553,9 @@ marfagenez/
 
 | Показатель | Значение |
 |---|---:|
-| Rust `#[test]`-атрибуты | <!-- live:tests -->488<!-- /live --> |
-| Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
-| Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
+| Rust `#[test]`-атрибуты | <!-- live:tests -->496<!-- /live --> |
+| Файлы Rust-тестов | <!-- live:test_files -->45<!-- /live --> |
+| Файлы ядра `core/src/*.rs` | <!-- live:src_files -->20<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->19<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->115<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->726<!-- /live --> |
@@ -564,14 +564,14 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `ee91d484`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-03, коммит `90b79c65`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **117** `.lean` |
-| Теоремы и леммы | **718** |
+| Модули Lean `Medium` + `Legacy` | **125** `.lean` |
+| Теоремы и леммы | **761** |
 | Связи теорема ↔ формула | **99** |
 | Формул со связями | **21** |
 
@@ -642,7 +642,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/family_verdicts.py` | Разбор семейств с расходящимися вердиктами: что это на самом деле. |
 | `tools/fit_check.py` | Можно ли различить форму члена скорости на имеющихся данных? |
 | `tools/fit_wozny.py` | Сравнение форм зависимости выживаемости от мощности дозы. |
-| `tools/fix_prose_numbers.py` | Обновить прозаические числа Lean в документах после роста дерева. |
+| `tools/fix_prose_numbers.py` | tools/fix_prose_numbers.py — прозаические числа Lean: проверка (по умолчанию) и привод к дереву. |
 | `tools/fold_delay.py` | `F-029` (нормальные формы): показатель размытия перехода `ε^(2/3)`. |
 | `tools/fold_width.py` | `F-029`: операционально определить «ширину размытия» перехода и измерить её показатель по `ε`. |
 | `tools/formula_audit.py` | Аудит наших собственных формул: размерность, пределы, что различает варианты. |
@@ -681,6 +681,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/lean_impact.py` | tools/lean_impact.py - dependency-aware incremental scope for laws/. |
 | `tools/lean_kg_bridge.py` | tools/lean_kg_bridge.py - build a KG-ready proposal from the pinned Lean index. |
 | `tools/lean_lab_handoff.py` | tools/lean_lab_handoff.py - turn accepted Lean links into testable lab candidates. |
+| `tools/lean_module_graph.py` | tools/lean_module_graph.py — сколько в laws/ рёбер и одиночек (Medium+Legacy). |
 | `tools/lean_research_queue.py` | tools/lean_research_queue.py - derive Lean task candidates from KG gaps. |
 | `tools/link_scan.py` | Поиск связей, которые «рядом»: пары ячеек, похожих по величинам, тегам и области, но без ребра. |
 | `tools/lit_coverage.py` | Coverage of the literature registry: what each record can actually support. |
@@ -721,6 +722,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/questions_count.py` | tools/questions_count.py — счёт открытых вопросов из данных (X-07). |
 | `tools/rd_model_check.py` | Проверка конкурирующей модели RD (атом FAST-P3-01) на данных RIF: даёт ли она 5-кратное замедление? |
 | `tools/readme_regen.py` | tools/readme_regen.py — автоматический рерайт тех частей README, что стареют. |
+| `tools/reg_artifact_audit.py` | tools/reg_artifact_audit.py — чем перепроверить каждую строку REGISTRY.md. |
 | `tools/repo_map.py` | tools/repo_map.py — карта репозитория, генерируемая из реальности. |
 | `tools/research_priority.py` | Расхождение конфига или входа. Ловится в main -> exit 2. |
 | `tools/reznik_dataset.py` | Reznik 2013, Dataset S1 (XLSX): извлечь таблицы и проверить ранее неверифицированные числа. |
@@ -933,6 +935,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/field_travelling.py` | Search for a structure that MOVES: the one thing the field has not produced. |
 | `checks/field_with_buffer.py` | The structure gets a reservoir, which is the one thing it lacked. |
 | `checks/field_with_price.py` | Price as a trial: the structure from FINDING-180, now that existing costs. |
+| `checks/finding_artifacts.py` | checks/finding_artifacts.py — FINDING без артефакта не существует (T11, P2). |
 | `checks/finding_elephant_line.py` | Does every new finding say what it gives the elephant? |
 | `checks/finding_lint.py` | checks/finding_lint.py — формулировки FINDING, которые однажды сказали больше, чем измерено. |
 | `checks/fnv_parity.py` | checks/fnv_parity.py — чекер паритета FNV-1a между Rust и независимым Python. |
@@ -954,8 +957,10 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/kg_edges.py` | Fail when newly introduced established KG nodes have no graph edges. |
 | `checks/kg_transaction_integrity.py` | Изолированные регрессии commit/recovery/receipt для tools/kg_inbox.py. |
 | `checks/lean_axioms.py` | Audit of axioms: what our theorems actually rest on. |
+| `checks/lean_copies_match.py` | checks/lean_copies_match.py — интеграционная копия не имеет права разойтись с модулем. |
 | `checks/lean_ffi_feature.py` | Compile/list Rust tests in both Lean FFI feature modes. |
 | `checks/lean_graph.py` | checks/lean_graph.py - semantic validator for the formula <-> Lean registry. |
+| `checks/lean_lab_contract.py` | checks/lean_lab_contract.py — A4: связь принимается только с `lab_implication`. |
 | `checks/lean_quote.py` | Мост claims -> паспорта и laws: model_id и lean_quote проверяемы машиной (B2). |
 | `checks/lean_refs.py` | Мост laws/ <-> реестры: ссылки в заголовках .lean существуют. |
 | `checks/lean_tautology.py` | Reject narrow, syntactic Lean identity proofs; not a general theorem prover. |
@@ -999,6 +1004,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/result.py` | Единый формат результатов эксперимента. |
 | `checks/result_commit_test.py` | Focused regression tests for result model_commit pinning. |
 | `checks/results_allowlist.py` | `results/` holds run records of the model — and nothing else. |
+| `checks/review_integrity.py` | checks/review_integrity.py — ревью, которого нет, и ревью, которое ссылается не туда. |
 | `checks/rho_surplus.py` | rho_surplus.py -- is the "window" defined against income or against the surplus? |
 | `checks/rng_seed_noise.py` | Item B4 of the plan: is the first noise draw correlated with the initial state? |
 | `checks/room_model.py` | Reproduce the room-law table in laws/Medium/Child.lean. |
@@ -1014,8 +1020,11 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/support_sources.py` | Опора записи — это сумма четырёх источников, а не один. |
 | `checks/synthesis_visibility.py` | The synthesis, computed before it is run: how much of the medium can a window see? |
 | `checks/system_state_fresh.py` | checks/system_state_fresh.py — снимок состояниясистемы свежий и полный. |
+| `checks/task_schema_contract.py` | checks/task_schema_contract.py — схема task/v1 против требований документов ролей (A5/П4). |
 | `checks/test_result_design.py` | Regression tests for result role/phase metadata. |
+| `checks/theorem_count.py` | Одно определение счётчика теорем — и только оно. |
 | `checks/tilt.py` | Равновесный разброс при постоянном толчке: формула `alpha = 2*mu/sigma^2`. |
+| `checks/tool_artifacts.py` | checks/tool_artifacts.py — инструмент без артефакта не существует (аудит A2). |
 | `checks/transition.py` | Проверка: описывает ли `min(σ√t, B/√3)` переходный процесс? |
 | `checks/transition2.py` | Правильная формула перехода: учёт начального разброса. |
 | `checks/transition3.py` | Формула перехода с учётом и начального разброса, и стены. |
