@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 122
+
+**проблема:** `laws/Legacy/Saturation.lean` не покрывает липшицевость по стене.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sat10.lean   # + spread_wall_le
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** не хватает граничной теоремы.
+
+**предложение:** патч `B-65-spread-wall-le.patch` — +1 теорема `spread_wall_le` (`spread f (w+k) ≤ spread f w + k`, `omega`). Только `import Std`.
+
+**риск:** минимальный; Std-only.
+
+**проверка:**
+
+```bash
+$ git apply --check B-65-spread-wall-le.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, +1 теорема, 0 sorry
+```
