@@ -405,3 +405,61 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+## ПРЕДЛОЖЕНИЕ 205
+
+**проблема:** `tools/lab_metrics.py::collect()` открывает `lab/state/control.db` без проверки существования (строка 434). В чистом checkout / CI базы нет, поэтому операционный слой падает `sqlite3.OperationalError` вместо того, чтобы напечатать «НЕ ПОСЧИТАНО». Тест `test_metrics_render_never_hides_error` — тот самый, который обязан это гарантировать, — не доживает до `render()`. `do_lab` запускает весь `lab/tests` и входит в `run.sh all` (`gate.yml:97` → `bash run.sh all`), поэтому `bash run.sh lab` красный везде, где нет живой `/root/marfagenez/lab/state/control.db`; `lab_metrics.py --check` тоже падает трейсбеком. Гейт зелёный только на живом дереве main — класс «works on my machine».
+
+**измерение:**
+
+```bash
+# чистый worktree 02ec410f, control.db отсутствует
+$ ls lab/state/control.db
+ls: cannot access ...: No such file or directory
+$ python3 -m unittest discover -s lab/tests -t .
+Ran 195 tests in 44.692s
+FAILED (errors=1, skipped=1)
+ERROR: test_metrics_render_never_hides_error
+  File "tools/lab_metrics.py", line 434, in collect
+    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+sqlite3.OperationalError: unable to open database file
+$ bash run.sh lab
+... FAIL: lab/tests rc=1; полный лог: ...        # rc=1, 38 с
+$ python3 tools/lab_metrics.py --check
+sqlite3.OperationalError ...                     # traceback, rc=1
+```
+
+После патча:
+
+```bash
+$ python3 -m unittest discover -s lab/tests -t .
+Ran 196 tests in 50.722s
+OK (skipped=1)                                   # rc=0, +1 регрессионный тест
+$ bash run.sh lab
+... OK                                           # rc=0
+$ python3 tools/lab_metrics.py --check
+METRICS: НЕ ПОСЧИТАНО — control.db недоступна: OperationalError: ...   # rc=1, без traceback
+$ python3 tools/lab_metrics.py --write           # rc=1; docs/agent/METRICS.md не изменён (sha256 тот же)
+```
+
+**влияние:** CI перестаёт быть красным на секции `lab` из-за отсутствия БД; любой coder-worktree может прогнать `run.sh lab`; тест начинает проверять то, что заявлено в имени. `--check`/`--write` больше не падают трейсбеком: `--write` fail-closed и не может перезаписать `docs/agent/METRICS.md` «нулями» из пустого окружения. На 02ec410f preflight уже красный по `log_check` (13) и `doc_numbers` (2) — это отдельный долг, патч его не трогает; `run.sh lab` красный независимо от preflight.
+
+**предложение:** патч `M-36-metrics-missing-db.patch` (2 файла, +83/−12):
+- `tools/lab_metrics.py` — `collect()` проверяет `DB.exists()` и ловит `sqlite3.Error` на connect; ошибка возвращается данными (`db_error`), а не исключением. `_collect_base()` отделяет поля, не зависящие от БД (`head`, `generated`, `agent_state_lines`, `strict_front`). `render()` при `db_error` печатает секцию `## Операционный слой` с «НЕ ПОСЧИТАНО» и всё равно рендерит strict_front/science. `main()` при `db_error` возвращает 1 до `--check/--write`.
+- `lab/tests/test_strict_front.py` — регрессия `test_metrics_missing_db_is_reported_not_raised`: подменяет `lm.DB` на несуществующий путь, требует `db_error` и «НЕ ПОСЧИТАНО» в render.
+
+База и `docs/agent/METRICS.md` не трогаются.
+
+**риск:** ловится только отсутствующая/нечитаемая БД; существующая, но битая база по-прежнему даст исключение на запросе — намеренно узко, чтобы не превратить реальную поломку схемы в «нет данных». `--check` при отсутствии БД возвращает rc=1 с текстом «НЕ ПОСЧИТАНО», а не «устарел» — код тот же, причина честнее. Деградированный render не содержит операционных таблиц; в файл он не попадёт, потому что `--write` отказывается работать при `db_error`.
+
+**проверка:**
+
+```bash
+$ git apply --check M-36-metrics-missing-db.patch   # apply-ok на 02ec410f
+$ python3 -m unittest lab.tests.test_strict_front -v   # 8 tests OK
+$ python3 -m unittest discover -s lab/tests -t .       # Ran 196 tests ... OK (skipped=1)
+$ bash run.sh lab                                      # rc=0
+$ python3 tools/lab_metrics.py --check                 # rc=1, «НЕ ПОСЧИТАНО», без traceback
+$ # синтетическая БД (tasks/validations/agents/...): collect() без db_error, board {'ready': 1}, render 158 строк
+```

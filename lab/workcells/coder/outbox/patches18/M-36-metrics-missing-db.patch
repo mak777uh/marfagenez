@@ -1,0 +1,146 @@
+diff --git a/lab/tests/test_strict_front.py b/lab/tests/test_strict_front.py
+index 18309f2f..320de959 100644
+--- a/lab/tests/test_strict_front.py
++++ b/lab/tests/test_strict_front.py
+@@ -176,6 +176,20 @@ class StrictFrontTest(unittest.TestCase):
+         self.assertIn("НЕ ПОСЧИТАНО", text)
+         self.assertIn("## Строгая опора на активном фронте", text)
+ 
++    def test_metrics_missing_db_is_reported_not_raised(self):
++        """METRICS без control.db: collect() отдаёт ошибку, render печатает НЕ ПОСЧИТАНО."""
++        lm = _load("lab_metrics")
++        saved = lm.DB
++        try:
++            lm.DB = lm.REPO / "lab" / "state" / "__no_such_control.db"
++            m = lm.collect()
++            self.assertIn("db_error", m)
++            m["science"] = lm.science()
++            text = lm.render(m)
++            self.assertIn("НЕ ПОСЧИТАНО", text)
++        finally:
++            lm.DB = saved
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tools/lab_metrics.py b/tools/lab_metrics.py
+index f28a7e93..8d9cfc30 100644
+--- a/tools/lab_metrics.py
++++ b/tools/lab_metrics.py
+@@ -430,8 +430,52 @@ def science() -> dict:
+ # ─────────────────────────────────────────────────────────────────────────────
+ 
+ 
++def _collect_base() -> dict:
++    """Поля, не зависящие от control.db: отчёт собирается и без базы."""
++    agent_state_lines = 0
++    ags = REPO / "docs/agent/AGENT_STATE.md"
++    if ags.exists():
++        agent_state_lines = len(ags.read_text(encoding="utf-8", errors="replace").splitlines())
++    return {
++        "head": _head(),
++        "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
++        "agent_state_lines": agent_state_lines,
++        "strict_front": _strict_front(),
++    }
++
++
++def _collect_db_error(exc: Exception) -> dict:
++    """control.db недоступна: операционный слой НЕ ПОСЧИТАН, но отчёт собирается.
++
++    Раньше collect() падал трейсбеком, и тест «render не прячет ошибку» не мог
++    дойти до render(). Теперь ошибка — данные: render печатает НЕ ПОСЧИТАНО.
++    """
++    out = _collect_base()
++    out.update({
++        "db_error": f"{type(exc).__name__}: {exc}",
++        "user_version": "?",
++        "board": {},
++        "by_dept": [],
++        "oldest_ready_age_min": None,
++        "integrated_24h": None,
++        "trust_level": {},
++        "agents": [],
++        "active_leases": None,
++        "unacked_required": None,
++        "audit_chain_ok": None,
++        "n_tasks": None,
++        "n_validations": None,
++    })
++    return out
++
++
+ def collect() -> dict:
+-    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
++    if not DB.exists():
++        return _collect_db_error(sqlite3.OperationalError("control.db не найден: " + str(DB)))
++    try:
++        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
++    except sqlite3.Error as exc:
++        return _collect_db_error(exc)
+     q = lambda sql, *a: c.execute(sql, a).fetchall()
+     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
+ 
+@@ -472,14 +516,8 @@ def collect() -> dict:
+         except ValueError:
+             pass
+ 
+-    agent_state_lines = 0
+-    ags = REPO / "docs/agent/AGENT_STATE.md"
+-    if ags.exists():
+-        agent_state_lines = len(ags.read_text(encoding="utf-8", errors="replace").splitlines())
+-
+-    return {
+-        "head": _head(),
+-        "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
++    out = _collect_base()
++    out.update({
+         "user_version": user_version,
+         "board": board,
+         "by_dept": by_dept,
+@@ -492,9 +530,8 @@ def collect() -> dict:
+         "audit_chain_ok": chain_ok,
+         "n_tasks": n_tasks,
+         "n_validations": n_validations,
+-        "agent_state_lines": agent_state_lines,
+-        "strict_front": _strict_front(),
+-    }
++    })
++    return out
+ 
+ 
+ def _strict_front() -> dict:
+@@ -685,6 +722,22 @@ def render(m: dict) -> str:
+     L.append("> Т-П0-6: числа считаются из базы, а не руками.")
+     L.append("> Т-П2-5: научный слой (разделы 1–5) считается из документов репозитория.")
+     L.append("")
++    if m.get("db_error"):
++        L.append("## Операционный слой")
++        L.append("")
++        L.append("- **НЕ ПОСЧИТАНО**: control.db недоступна: " + str(m["db_error"]))
++        L.append("")
++        sf = m.get("strict_front") or {}
++        if "error" in sf:
++            L.append("## Строгая опора на активном фронте (T-P1-4, M-03)")
++            L.append("")
++            L.append("- **НЕ ПОСЧИТАНО**: " + str(sf["error"]))
++        elif sf:
++            L.extend(strict_front.render_front(m))
++            L.extend(front_quota.render_quota(front_quota.ready_quota(REPO)))
++        L.append("")
++        L.extend(_render_science(m.get("science") or science()))
++        return "\n".join(L)
+     L.append("## Доска")
+     L.append("")
+     L.append("| статус | задач |")
+@@ -766,6 +819,10 @@ def main() -> int:
+ 
+     m = collect()
+     m["science"] = science()
++    if m.get("db_error"):
++        # fail-closed: не перезаписываем METRICS.md «нулями» из пустого окружения.
++        print(f"METRICS: НЕ ПОСЧИТАНО — control.db недоступна: {m['db_error']}")
++        return 1
+     text = render(m)
+ 
+     if a.check:
