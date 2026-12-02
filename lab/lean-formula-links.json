@@ -1306,6 +1306,726 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Числа примера L-086 совпадают с источником дословно."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ноль едоков — ёмкость не изменилась. Граничный случай рекуррентности ёмкости."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_eq_zero_of_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ > 0, c ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если ёмкость не выше порога t₀, после поеданий она ровно нуль: расход покрывает приход полностью. Частный случай «расход ≥ приход»."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_of_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Тот же режим в общей форме: при c ≤ порога ёмкость остаётся в нуле."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.eater_dies_of_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "taken ≤ maint"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Едок гибнет, когда взятое не превышает его поддержание: приход < расход. Прямая форма неравенства F-004 на уровне организма."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.eater_survives_of_lt",
+      "relation": "formalizes",
+      "assumptions": [
+        "maint < taken"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Едок выживает, когда поддержание ниже взятого: приход > расход. Обратная форма, вместе с eater_dies_of_le — критерий F-004."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.all_k_survive",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 < income, maint < income"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Все k едоков выживают, если поддержание ниже дохода. Это и есть «приход покрывает расход» для k особей."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.last_eater_decides",
+      "relation": "formalizes",
+      "assumptions": [
+        "t₀ > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Последний едок решает: судьба клетки зависит от того, хватает ли ёмкости последнему. Количественная форма «приход ≥ расход»."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.settle_r080_k4",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0.8, k = 4"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Численный пример: при r=0.8 и k=4 условие выполняется. Опорная точка формулы, согласованная с расчётом."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.settle_r020_k1",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0.2, k = 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Численный пример: при r=0.2 и k=1 условие НЕ выполняется. Вторая опорная точка — граница проходит между ними."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.settle_r060_k3",
+      "relation": "formalizes",
+      "assumptions": [
+        "r = 0.6, k = 3"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Численный пример: при r=0.6 и k=3 условие на границе. Третья опорная точка — уточняет положение границы."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.isoProductLine",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Граница выживания на плоскости (m, g_b) — изолиния p = m·g_b. Это ФОРМА ядра: множество точек на границе края выживания."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.isoProduct_unique_gb",
+      "relation": "formalizes",
+      "assumptions": [
+        "m ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Изолиния p = m·g_b однозначно задаёт g_b при данном m: у каждой точки края ровно одно значение g_b. Свойство границы ядра."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.isoProduct_param",
+      "relation": "formalizes",
+      "assumptions": [
+        "m ≠ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Параметризация изолинией: m·(p/m) = p. Точки края достижимы, граница не имеет «дыр» в этом смысле."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.edgeWidth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ШИРИНА КРАЯ: d25 − d75. Количественная мера ядра: насколько широк переход от выживания к гибели."
+    },
+    {
+      "formula_id": "F-024",
+      "declaration": "Medium.edgeWidth_nonneg",
+      "relation": "formalizes",
+      "assumptions": [
+        "d75 ≤ d25"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ширина неотрицательна — граница не «перевёрнута»."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.powerWidth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Степенная модель ширины w = c·p^e. D-Q7h: степенная ПОБЕДИЛА, аффинный пол опровергнут. Форма реализует сверяемую модель."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.powerWidth_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "e > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При p = 0 ширины нет (w = 0): у края в нуле нет толщины. Граничный случай степенной модели."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affineWidth",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинная модель ширины w = a + b·p. D-Q7h: ОПРОВЕРГНУТА (z = 4.56/9.02). Форма нужна как отвергнутая альтернатива — без неё сравнение не имеет смысла."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affineWidth_floor",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинная модель при p = 0 даёт ПОЛ a ≠ 0: у края постоянная толщина. Именно это опровергнуто измерением."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affineWidth_strictMono",
+      "relation": "formalizes",
+      "assumptions": [
+        "b > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинная модель строго растёт по p — проверяемое свойство отвергнутой модели."
+    },
+    {
+      "formula_id": "F-026",
+      "declaration": "Medium.affine_floor_minus_power_zero",
+      "relation": "formalizes",
+      "assumptions": [
+        "e > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Аффинный пол минус степенная ширина при p = 0 равен a: две модели РАСХОДЯТСЯ ровно на величину пола. Это и есть измеряемое различие D-Q7h."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.equilibrium_nonneg_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `equilibrium_nonneg_iff`: equilibrium nonneg iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_equals_give_back",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `feed_share_equals_give_back`: feed share equals give back. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `feed_share_iff`: feed share iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_mono_M",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `feed_share_mono_M`: feed share mono M. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_mono_r",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `feed_share_mono_r`: feed share mono r. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_anti_income",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `feed_share_anti_income`: feed share anti income. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.feed_share_infinite_at_full_regrowth",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `feed_share_infinite_at_full_regrowth`: feed share infinite at full regrowth. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.no_second_place",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `no_second_place`: no second place. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_nonneg",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `afterTakes_nonneg`: afterTakes nonneg. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.afterTakes_le",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `afterTakes_le`: afterTakes le. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.first_fed_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `first_fed_iff`: first fed iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.two_takes",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `two_takes`: two takes. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.three_takes",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `three_takes`: three takes. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kFeedCount_le_feed_share",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kFeedCount_le_feed_share`: kFeedCount le feed share. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kFeedCount_tight",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kFeedCount_tight`: kFeedCount tight. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kFeedCount_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kFeedCount_iff`: kFeedCount iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.count_jumps_at_threshold",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `count_jumps_at_threshold`: count jumps at threshold. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_eq",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `cStar_eq`: cStar eq. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `cStar_one`: cStar one. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_anti_k",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `cStar_anti_k`: cStar anti k. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_draw_le_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `cStar_draw_le_iff`: cStar draw le iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kth_take_eq",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kth_take_eq`: kth take eq. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kth_take_full_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kth_take_full_iff`: kth take full iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kMaxCount_eq_kFeedCount",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kMaxCount_eq_kFeedCount`: kMaxCount eq kFeedCount. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kMaxCount_tight",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kMaxCount_tight`: kMaxCount tight. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.measured_levels",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `measured_levels`: measured levels. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.rationed_second_lives",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `rationed_second_lives`: rationed second lives. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.rationed_take_above_maintenance",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `rationed_take_above_maintenance`: rationed take above maintenance. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cellLevel_eq_cStar",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `cellLevel_eq_cStar`: cellLevel eq cStar. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.saturated_level",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `saturated_level`: saturated level. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.branches_meet",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `branches_meet`: branches meet. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.unsaturated_count",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `unsaturated_count`: unsaturated count. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.saturated_last_take",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `saturated_last_take`: saturated last take. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.saturated_count_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `saturated_count_iff`: saturated count iff. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.capacity_law",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `capacity_law`: capacity law. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.capacity_law_strict",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `capacity_law_strict`: capacity law strict. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.starved_level_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `starved_level_measured`: starved level measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.cStar_below_Mr_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `cStar_below_Mr_measured`: cStar below Mr measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.nobody_fed_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `nobody_fed_measured`: nobody fed measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.fed_level_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `fed_level_measured`: fed level measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.fed_level_is_cStar_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `fed_level_is_cStar_measured`: fed level is cStar measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.starved_branch",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `starved_branch`: starved branch. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kSatCount_feeds_last",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kSatCount_feeds_last`: kSatCount feeds last. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.kSatCount_tight",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `kSatCount_tight`: kSatCount tight. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.two_live_at_t_09",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `two_live_at_t_09`: two live at t 09. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.two_live_at_t_08",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `two_live_at_t_08`: two live at t 08. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.one_lives_at_t_12",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `one_lives_at_t_12`: one lives at t 12. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.transitionTake_eq_need",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `transitionTake_eq_need`: transitionTake eq need. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.poor_edge_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `poor_edge_measured`: poor edge measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.rich_edge_measured",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `rich_edge_measured`: rich edge measured. Требует подтверждения человеком."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.starved_cell_feeds_nobody",
+      "relation": "formalizes",
+      "assumptions": [
+        "см. сигнатуру в laws/Medium/Capacity.lean"
+      ],
+      "review_status": "auto_linked",
+      "review_note": "Автоматическая связь по имени `starved_cell_feeds_nobody`: starved cell feeds nobody. Требует подтверждения человеком."
     }
   ],
   "verdicts": {
