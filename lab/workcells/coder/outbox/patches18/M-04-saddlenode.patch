@@ -1,0 +1,24 @@
+diff --git a/laws/Legacy/SaddleNode.lean b/laws/Legacy/SaddleNode.lean
+new file mode 100644
+index 00000000..f909901c
+--- /dev/null
++++ b/laws/Legacy/SaddleNode.lean
+@@ -0,0 +1,18 @@
++import Mathlib
++
++namespace Marfagenez.SaddleNode
++
++/-! F-029 saddle-node normal form ẋ = r + x². -/
++
++/-- **Saddle-node at r=0:** the only root is x=0. -/
++theorem saddle_node_at_zero (x : ℝ) : (0:ℝ) + x ^ 2 = 0 ↔ x = 0 := by simp [sq_eq_zero_iff]
++
++/-- **No real root for r>0.** -/
++theorem no_root_pos (r x : ℝ) (hr : 0 < r) : r + x ^ 2 ≠ 0 := by nlinarith [sq_nonneg x]
++
++/-- **Two roots for r<0:** ±√(-r). -/
++theorem two_roots_neg (r : ℝ) (hr : r < 0) : r + (Real.sqrt (-r))^2 = 0 ∧ r + (-Real.sqrt (-r))^2 = 0 := by
++  have h : (Real.sqrt (-r))^2 = -r := Real.sq_sqrt (by linarith)
++  constructor <;> nlinarith [h]
++
++end Marfagenez.SaddleNode

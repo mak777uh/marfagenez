@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 173
+
+**проблема:** GAP-02 + F-029: нормальная форма saddle-node `ẋ = r + x²` не формализована; не доказан переход (нет корней r>0 / двойной r=0 / два r<0) и связь с нашим порогом h=1 ↔ Πλ.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/SaddleNode.lean   # import Mathlib
+rc=0   # 0 sorry; sq_eq_zero_iff + sq_nonneg + Real.sq_sqrt + nlinarith
+```
+
+**влияние:** импактный разрыв KG GAP-02 (saddle-node) закрывается частично; нормальная форма + классификация корней; базис для перевода h ↔ a ↔ Πλ (F-006/F-019).
+
+**предложение:** патч `M-04-saddlenode.patch` — НОВЫЙ `laws/Legacy/SaddleNode.lean`: saddle_node_at_zero, no_root_pos, two_roots_neg. `import Mathlib`.
+
+**риск:** минимальный; новый файл; полный перевод h ↔ Πλ (GAP-02 required_test) не входит.
+
+**проверка:**
+
+```bash
+$ git apply --check M-04-saddlenode.patch   # apply-ok
+$ lake env lean laws/Legacy/SaddleNode.lean
+# rc=0, 3 теоремы, 0 sorry
+```
