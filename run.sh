@@ -32,6 +32,10 @@ cd "$ROOT" || { echo "нет каталога скрипта: $ROOT"; exit 1; }
 # даже если другой агент успеет продвинуть branch ref во время preflight.
 GATE_HEAD=$(git rev-parse HEAD 2>/dev/null || true)
 
+# M0: леджер длительностей (lab/perf-ledger.jsonl) пишет короткий commit. Один
+# `rev-parse` на прогон, а не по вызову git на каждую из ~50 проверок секции exp.
+export MARFA_PERF_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+
 WHAT="${1:-all}"
 if [ "$WHAT" = all ]; then
   echo "all: 13 разделов — test, lean, reach, dispatcher, verus, build, exp, kg, claims, audit, export, agents, lab"
@@ -141,8 +145,23 @@ do_reach() {
   python3 checks/reach.py --strict
 }
 
+# Запись длительности в lab/perf-ledger.jsonl (M0; отчёт — docs/performance/BASELINE.md).
+# Правило: запись НИКОГДА не меняет rc проверки. Неписаемый путь, полный диск или
+# битый JSONL — предупреждение в stderr, а код возврата остаётся кодом проверки:
+# иначе сломанная запись выглядела бы как провал науки, а провал науки — как
+# сломанная запись.
+perf_ledger_add() {
+  local section="$1" label="$2" seconds="$3" rc="$4"
+  python3 "$ROOT/tools/perf_ledger.py" --add --section "$section" --label "$label" \
+      --seconds "$seconds" --rc "$rc" >/dev/null 2>&1 && return 0
+  echo "    PERF_LEDGER_WARN: длительность $section/$label ($secondsс, rc=$rc) не записана; rc проверки не менялся" >&2
+  return 0
+}
+
 # Таймер отдельной проверки внутри exp-lane. Длительность секции измеряется
 # диспетчером отдельно; этот таймер показывает фактическую цену каждого чека.
+# Длительность уходит и в леджер. Вывод строки `[label: Nс, rc=N]` не меняется:
+# на успешной записи perf_ledger_add молчит.
 run_timed() {
   local label="$1"; shift
   local started ended rc
@@ -151,6 +170,7 @@ run_timed() {
   rc=$?
   ended=$(date +%s)
   echo "    [$label: $((ended-started))с, rc=$rc]"
+  perf_ledger_add "${MARFA_PERF_SECTION:-exp}" "$label" "$((ended-started))" "$rc"
   return "$rc"
 }
 
@@ -296,15 +316,31 @@ do_models() {
   section "Модели из laws/Medium (Budget, Corrected, Child)"
   # Таблицы в Budget.lean и Corrected.lean были помечены [UNVERIFIED]: числа не
   # воспроизводились ни одним скриптом. Здесь они воспроизводятся.
-  local rc=0
+  #
+  # M0: каждая проверка размечена таймером и пишет длительность в леджер
+  # (lab/perf-ledger.jsonl). Конвейер `python3 ... | tail -8 || rc=$?` оставлен
+  # как был: rc и вывод проверок не меняются, добавлена только запись.
+  local rc=0 t0
   echo "--- budget_model.py ---"
+  t0=$(date +%s)
   python3 checks/budget_model.py 2>&1 | tail -8 || rc=$?
+  perf_ledger_add models budget_model.py "$(( $(date +%s) - t0 ))" "$rc"
   echo
   echo "--- corrected_model.py ---"
+  t0=$(date +%s)
   python3 checks/corrected_model.py 2>&1 | tail -8 || rc=$?
+  perf_ledger_add models corrected_model.py "$(( $(date +%s) - t0 ))" "$rc"
   echo
   echo "--- room_model.py ---"
+  t0=$(date +%s)
   python3 checks/room_model.py 2>&1 | tail -8 || rc=$?
+  perf_ledger_add models room_model.py "$(( $(date +%s) - t0 ))" "$rc"
+  echo
+  echo "--- perf_ledger_tests.py ---"
+  python3 checks/perf_ledger_tests.py || { echo "MODELS_FAIL perf_ledger_tests.py"; rc=1; }
+  echo
+  echo "--- perf_baseline.py --selftest ---"
+  python3 tools/perf_baseline.py --selftest || { echo "MODELS_FAIL perf_baseline.py --selftest"; rc=1; }
   return $rc
 }
 

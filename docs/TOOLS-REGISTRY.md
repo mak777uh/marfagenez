@@ -29,6 +29,9 @@
 | инструмент | что проверяет | секция гейта | откуда |
 |---|---|---|---|
 | `checks/sorry_code.py` | `sorry`/`admit` **только в коде** Lean (не в комментариях) | `sorrycode` | кодер CODE-2026-0002 |
+| `checks/perf_ledger_tests.py` | M0: запись длительности в леджер не меняет rc проверки; битая строка названа; пустой леджер печатает «НЕ ПОСЧИТАНО», а не ноль | `models` | insurance/F-016, M0 |
+| `tools/perf_ledger.py` | M0: JSONL-леджер длительностей `lab/perf-ledger.jsonl` (`--add`, `--top`, `--last`, `--selftest`); агрегация и пустой леджер названы словами | вызывается из `perf_ledger_add` в `run.sh` | insurance/F-016, M0 |
+| `tools/perf_baseline.py` | M0: генерирует `docs/performance/BASELINE.md` из леджера (`--write`, `--check`, `--selftest`); `--check` краснеет, когда отчёт отстал от леджера | `models` (`--selftest`) | insurance/F-016, M0 |
 | `checks/finding_lint.py` | запрещённые формулировки FINDING (класс A6 «подмена контраста») | `findinglint` | main, T-P1-1 |
 | `checks/statement_lint.py` | подпись теоремы: `≤`→`<`, число гипотез, кванторы. **Не требует реестра связей** | `statementlint` | кодер CODE-2026-0010 |
 | `checks/audit_append_only.py` | `AGENT_LOG.md` нельзя переписать задним числом (range/per-commit) | `auditappend` | кодер impl-pack, P-12 |
