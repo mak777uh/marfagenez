@@ -1,0 +1,40 @@
+diff --git a/laws/Medium/Matter.lean b/laws/Medium/Matter.lean
+index 9dc3589d..4f0a22cf 100644
+--- a/laws/Medium/Matter.lean
++++ b/laws/Medium/Matter.lean
+@@ -50,4 +50,35 @@ theorem break_even (M cost : Nat) :
+   rw [ite_eq_right h]
+   exact Nat.add_sub_cancel M cost
+ 
++
++/-- **The update equals truncated subtraction**, since the clamp at zero
++    matches Nat.sub. -/
++theorem update_eq_sub (M cost earn : Nat) : update M cost earn = M + earn - cost := by
++  unfold update
++  by_cases h : M + earn < cost
++  · rw [ite_eq_left h, Nat.sub_eq_zero_of_le (Nat.le_of_lt h)]
++  · rw [ite_eq_right h]
++
++/-- **A zero cost leaves the matter plus the income.** -/
++theorem update_zero_cost (M earn : Nat) : update M 0 earn = M + earn := by
++  simp [update]
++
++/-- **The update never exceeds the matter plus the income.** -/
++theorem update_le_M_plus_earn (M cost earn : Nat) :
++    update M cost earn <= M + earn := by
++  rw [update_eq_sub]
++  exact Nat.sub_le (M + earn) cost
++
++/-- **The update is monotone in the income.** -/
++theorem update_mono_earn (M cost e1 e2 : Nat) (h : e1 <= e2) :
++    update M cost e1 <= update M cost e2 := by
++  rw [update_eq_sub, update_eq_sub]
++  exact Nat.sub_le_sub_right (by omega) cost
++
++/-- **The update is monotone in the matter.** -/
++theorem update_mono_M (M1 M2 cost earn : Nat) (h : M1 <= M2) :
++    update M1 cost earn <= update M2 cost earn := by
++  rw [update_eq_sub, update_eq_sub]
++  exact Nat.sub_le_sub_right (by omega) cost
++
+ end Medium

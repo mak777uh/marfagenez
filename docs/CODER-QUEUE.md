@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 102
+
+**проблема:** `laws/Medium/Matter.lean` (повышение/удержание материи с clamp в 0) содержит 4 теоремы и не покрывает: сведение к усечённому вычитанию, нулевую цену, верхнюю границу, монотонность по доходу и по материи. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Matter.lean
+4
+$ lake env lean /tmp/mt/Matter.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон материи не имеет граничных теорем; 5 очевидных следствий отсутствуют; ключевой факт update = M+earn-cost не зафиксирован.
+
+**предложение:** патч `B-45-matter-mono.patch` — +5 теорем: update_eq_sub (update M cost earn = M+earn-cost через Nat-trunkacja), update_zero_cost, update_le_M_plus_earn, update_mono_earn, update_mono_M. Доказательства через `ite_eq_left`/`ite_eq_right`/`Nat.sub_eq_zero_of_le`/`Nat.sub_le`/`Nat.sub_le_sub_right`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-45-matter-mono.patch   # apply-ok
+$ lake env lean laws/Medium/Matter.lean
+# rc=0, 4 -> 9 теорем, 0 sorry
+```
