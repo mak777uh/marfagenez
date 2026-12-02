@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListFilterMem.lean b/laws/Legacy/ListFilterMem.lean
+new file mode 100644
+index 00000000..20c2e486
+--- /dev/null
++++ b/laws/Legacy/ListFilterMem.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListFilterMem
++
++/-- Membership in a filtered list. -/
++theorem mem_filter {α : Type} (p : α → Bool) (a : α) (l : List α) :
++    a ∈ l.filter p ↔ a ∈ l ∧ p a = true := by
++  simp
++
++end Marfagenez.ListFilterMem
