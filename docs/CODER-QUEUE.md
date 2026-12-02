@@ -405,3 +405,61 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 203
+
+**проблема:** проверка неизменяемости журнала `checks/audit_append_only.py` (P-12) не работает как гейт сразу по трём причинам. (1) В `run.sh` её вызов стоит **после `return 0`** в `run_preflight` (строка 656 при `return 0` на 648), поэтому preflight её не запускает; `run.sh all` стартует секции `test lean dispatcher verus claims audit kg export agents lab build`, и `auditappend` среди них нет — чекер запускается только вручную. (2) Даже если бы запускался, CI делает `actions/checkout@v4` без `fetch-depth`, то есть shallow-клон с одним коммитом: база совпадает с HEAD, и проверка всегда печатает `APPEND_ONLY_GREEN`. (3) На полной истории master `bb2a7da9` чекер краснеет на двух строках, которые не являются записями журнала, — это маркеры конфликта `=======` и `>>>>>>> parent of 9e480de`, удалённые при уборке merge. Итог: «журнал неизменяем» не проверяется ни локально, ни в CI, а если включить — покраснеет на уборке конфликта.
+
+**измерение:**
+
+```bash
+# master bb2a7da9; CI-клон (actions/checkout default fetch-depth=1):
+$ git clone --depth 1 ... && git fetch --depth 1 origin bb2a7da9
+$ python3 checks/audit_append_only.py
+audit_append_only[range]: docs/agent/AGENT_LOG.md: проверено 1
+APPEND_ONLY_GREEN            # rc=0  <- ложный зелёный
+
+# тот же коммит, полная история:
+$ python3 checks/audit_append_only.py
+audit_append_only[range]: docs/agent/AGENT_LOG.md: проверено 50
+  FAIL потеряна строка (x1): '======='
+  FAIL потеряна строка (x1): '>>>>>>> parent of 9e480de (Revert "merge: two forms in one world")'
+APPEND_ONLY_RED              # rc=1  <- ложный красный на уборке маркеров
+
+# preflight не запускает чекер:
+$ grep -n "preflight_check audit_append_only" run.sh
+656:  preflight_check audit_append_only python3 checks/audit_append_only.py
+$ grep -n "return 0" run.sh | head -4   # 648: return 0 стоит ВЫШЕ строки 656
+$ bash run.sh preflight | grep -cE "\[preflight .*rc="   # 24 проверки, audit_append_only нет
+# run.sh all: gate_start test lean dispatcher verus claims audit kg export agents lab build
+# (audit — это do_audit, другой чекер; auditappend в списке отсутствует)
+```
+
+После патча:
+
+```bash
+$ bash run.sh preflight | grep -E "audit_append_only|PREFLIGHT_(RED|GREEN)"
+    [preflight audit_append_only: 0с, rc=0]     # 25-я проверка, реально запущена
+$ # depth-1 клон: APPEND_ONLY_RED: история усечена ... rc=1 (fail closed)
+$ # синтетика с удалением настоящей строки: APPEND_ONLY_RED rc=1 (ловушка не сломана)
+```
+
+**влияние:** чекер, который main считал частью preflight (комментарий «СУДЯЩИЕ ЧЕКЕРЫ в preflight»), начинает действительно запускаться — в preflight и, через `run.sh all`, в CI. CI перестаёт врать: либо история полная и проверка реально идёт, либо гейт красный с объяснением «нужен `fetch-depth: 0`». Ложное срабатывание на master снято: две «потерянные» строки — маркеры конфликта, а не записи; реальные удаления по-прежнему ловятся. Вместе это закрывает класс «silent rc=0»: сейчас перезапись журнала не видна ни в одном прогоне.
+
+**предложение:** патч `M-34-ci-history.patch` (4 файла, +72/−6): `.github/workflows/gate.yml` — `fetch-depth: 0`; `run.sh` — `preflight_check audit_append_only` перенесён в живую часть `run_preflight` (из мёртвого блока после `return 0`); `checks/audit_append_only.py` — `is_shallow`/`guard_history` (shallow = rc=1 fail closed), `_lines` не считает маркерами записями `<<<<<<<`/`=======`/`>>>>>>>`, selftest на shallow и на уборку маркеров; `checks/ci_workflow.py` — утверждение, что checkout тянет полную историю. Остальные 9 строк мёртвого блока не включаю: измерены красными/требующими аргументов на master (`fnv_parity` rc=1 без Rust-бинарника, `policy_check` rc=1, `inbox_gate` rc=2 без `--agent`) — это отдельные решения.
+
+**риск:** `fetch-depth: 0` тянет всю историю (`.git` 353 МБ, 1226 коммитов касаются журнала) — дороже depth-1, но в том же job уже идут Lean/Rust-сборки при timeout 90 мин. Shallow-клон теперь красный намеренно: обход — `git fetch --unshallow`. Маркеры конфликта исключены из сравнения: удаление настоящей строки ровно `=======` не заметится, но такие строки не являются записями журнала. Preflight остаётся красным на историческом долге `log_check` (22 расхождения) и `doc_numbers` (7) — измерено без патча, патч их не трогает и не маскирует.
+
+**проверка:**
+
+```bash
+$ git apply --check M-34-ci-history.patch      # apply-ok
+$ python3 checks/audit_append_only.py --selftest   # rc=0: shallow краснеет, маркеры не считаются
+$ python3 checks/ci_workflow.py                    # rc=0
+$ bash run.sh preflight | grep audit_append_only   # [preflight audit_append_only: 0с, rc=0]
+$ python3 checks/audit_append_only.py              # на bb2a7da9 полная история: GREEN rc=0
+$ # depth-1 клон: rc=1; синтетическое удаление строки: rc=1
+```
