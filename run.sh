@@ -1601,6 +1601,37 @@ do_oracles() {
   return $rc
 }
 
+do_mapedges() {
+  section "Семантика рёбер карты (map_edge_semantics)"
+  # Аудит lit (02.12): map_contract проверяет ЦЕЛОСТНОСТЬ, но не СЕМАНТИКУ.
+  # Найдено на HEAD: самосвязь W3-0041->W3-0041 принималась; GAP-LIT-0001 имел
+  # 848 ВХОДЯЩИХ рёбер (660 supports + 188 refines) и 0 исходящих — узел-сток,
+  # искусственный центр: к одному пробелу присоединено всё.
+  # Этот чекер ловит самосвязи, неизвестные типы и «подтверждение пробела».
+  if [ ! -f checks/map_edge_semantics.py ]; then
+    echo "    FAIL: checks/map_edge_semantics.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/map_edge_semantics.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest map_edge_semantics"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/map_edge_semantics.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    echo "    ok: рёбра без семантических нарушений"
+  else
+    echo "    ИНФОРМАЦИОННО: нарушения есть (карантин сохранён, не удалены):"
+    grep -E "^нарушений|УЗЕЛ-СТОК" "$out" | head -4 | sed "s/^/      /"
+    # НЕ красим гейт: 1016 исторических рёбер — это долг, а не регресс.
+    # Красить будем, когда карантин станет пустым (см. docs/LIT-CANON.md §5).
+    rc=0
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1633,6 +1664,7 @@ case "$WHAT" in
   leancontext) do_leancontext; keep $? leancontext ;;
   readme) do_readme; keep $? readme ;;
   designqueue) do_designqueue; keep $? designqueue ;;
+  mapedges) do_mapedges; keep $? mapedges ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;
   oracles) do_oracles; keep $? oracles ;;

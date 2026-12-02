@@ -309,11 +309,11 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **617 теорем (516 + 27), 0 живых `sorry`**:
+`laws/` — две библиотеки, **633 теорем (516 + 27), 0 живых `sorry`**:
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
-| `Medium` | 94 | 582 | модель клетки, организма, среды |
+| `Medium` | 96 | 598 | модель клетки, организма, среды |
 | `Legacy` | 10 | 35 | стена, гонка, наклон, насыщение |
 
 Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
@@ -557,14 +557,14 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `b084eb25`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `cfe44600`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **104** `.lean` |
-| Теоремы и леммы | **617** |
+| Модули Lean `Medium` + `Legacy` | **106** `.lean` |
+| Теоремы и леммы | **633** |
 | Связи теорема ↔ формула | **83** |
 | Формул со связями | **19** |
 
@@ -659,9 +659,15 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/kg_mining.py` | T-P2-4: майнинг накопленного KG вместо расширения — пять направлений. |
 | `tools/kg_reach.py` | Trace conclusion -> measurement -> data file -> code locator paths in the KG. |
 | `tools/lab_metrics.py` | tools/lab_metrics.py — метрики лабы из control.db + документов -> docs/agent/METRICS.md. |
+| `tools/lean_baseline.py` | tools/lean_baseline.py - reproduce the Lean baseline and reconcile the link registry. |
 | `tools/lean_batch.py` | tools/lean_batch.py — много Lean-модулей в ОДНОМ процессе. |
 | `tools/lean_context.py` | tools/lean_context.py — ВСЕ теоремы Lean перед дизайном эксперимента. |
+| `tools/lean_contract.py` | tools/lean_contract.py - validate lean-task/v2 and lean-result/v2 documents. |
 | `tools/lean_frontier.py` | tools/lean_frontier.py — где Lean может дать НОВОЕ (граница знания). |
+| `tools/lean_impact.py` | tools/lean_impact.py - dependency-aware incremental scope for laws/. |
+| `tools/lean_kg_bridge.py` | tools/lean_kg_bridge.py - build a KG-ready proposal from the pinned Lean index. |
+| `tools/lean_lab_handoff.py` | tools/lean_lab_handoff.py - turn accepted Lean links into testable lab candidates. |
+| `tools/lean_research_queue.py` | tools/lean_research_queue.py - derive Lean task candidates from KG gaps. |
 | `tools/link_scan.py` | Поиск связей, которые «рядом»: пары ячеек, похожих по величинам, тегам и области, но без ребра. |
 | `tools/lit_coverage.py` | Coverage of the literature registry: what each record can actually support. |
 | `tools/lit_ingest.py` | Literature candidates live in a quarantine, not in the graph. |
@@ -933,6 +939,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/kg_transaction_integrity.py` | Изолированные регрессии commit/recovery/receipt для tools/kg_inbox.py. |
 | `checks/lean_axioms.py` | Audit of axioms: what our theorems actually rest on. |
 | `checks/lean_ffi_feature.py` | Compile/list Rust tests in both Lean FFI feature modes. |
+| `checks/lean_graph.py` | checks/lean_graph.py - semantic validator for the formula <-> Lean registry. |
 | `checks/lean_quote.py` | Мост claims -> паспорта и laws: model_id и lean_quote проверяемы машиной (B2). |
 | `checks/lean_refs.py` | Мост laws/ <-> реестры: ссылки в заголовках .lean существуют. |
 | `checks/lean_tautology.py` | Reject narrow, syntactic Lean identity proofs; not a general theorem prover. |
@@ -944,6 +951,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/make_figures.py` | Draws the three held-out tests as one figure, from the numbers the gate verifies. |
 | `checks/map_contract.py` | Контракт карты: ячейка без доказательства — не ячейка. |
 | `checks/map_coverage_fresh.py` | checks/map_coverage_fresh.py - CODE-2026-0006. literature/map/coverage.json fresh? |
+| `checks/map_edge_semantics.py` | checks/map_edge_semantics.py — семантический контракт рёбер литературной карты. |
 | `checks/mde.py` | Минимально детектируемый эффект (MDE): сколько плеч нужно, чтобы увидеть Δ. |
 | `checks/measure_rotation.py` | Measure the rotation period T_rot directly. |
 | `checks/no_conflict_markers.py` | checks/no_conflict_markers.py — в документах не должно быть маркеров merge. |
