@@ -1,6 +1,6 @@
 # laws/ — законы среды, доказанные в Lean 4
 
-**Теоремы лежат в 65 файлах `Medium` и 8 файлах `Legacy` (70 файлов с теоремами; в дереве 73 `.lean`). После удаления restatement-деклараций и добавления дискретного контракта: 315 теорем `Medium` и 342 вместе с `Legacy`; сборка обязательна перед merge.**
+**Теоремы лежат в 65 файлах `Medium` и 8 файлах `Legacy` (74 файлов с теоремами; в дереве 77 `.lean`). После удаления restatement-деклараций и добавления дискретного контракта: 315 теорем `Medium` и 342 вместе с `Legacy`; сборка обязательна перед merge.**
 
 > **Исторический срез.** Актуальный статус проекта — `docs/STATUS.md` (генерируется, пиннится к SHA); паспорта моделей — `docs/models/`.
 
@@ -207,9 +207,9 @@ Medium/
 
 | Показатель | Значение |
 |---|---:|
-| Модули `Medium` | <!-- live:medium_files -->65<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->315<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->342<!-- /live --> |
+| Модули `Medium` | <!-- live:medium_files -->69<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->395<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->422<!-- /live --> |
 
 Обновить из дерева: `python3 tools/live_numbers.py --write`.
 Проверить: `python3 tools/live_numbers.py --check`.

@@ -1,4 +1,4 @@
-import Medium
+import Mathlib
 
 /-!
 # DriftRace — диффузионная гонка дрейфа (D-Q7i)
@@ -206,32 +206,32 @@ theorem widthRegime_extinction (p : ℝ) (h : 0.08 < p) :
 /-! ## Феноменологические законы (совместимы на [0.0025, 0.08], PiQ3/PiQ4) -/
 
 /-- C1: степенной закон w = a·p^α (фит dq7i: a = 0.04651, α = 0.8378). -/
-noncomputable def powerWidth (a α p : ℝ) : ℝ := a * p ^ (α : ℝ)
+noncomputable def driftPowerWidth (a α p : ℝ) : ℝ := a * p ^ (α : ℝ)
 
 theorem powerWidth_propto (a α p₁ p₂ : ℝ) (h1 : 0 < p₁) (h2 : 0 < p₂) :
-    powerWidth a α p₂ = (p₂ / p₁) ^ (α : ℝ) * powerWidth a α p₁ := by
+    driftPowerWidth a α p₂ = (p₂ / p₁) ^ (α : ℝ) * driftPowerWidth a α p₁ := by
   have hsplit : ((p₂ / p₁) * p₁) ^ (α : ℝ) = (p₂ / p₁) ^ (α : ℝ) * p₁ ^ (α : ℝ) :=
     Real.mul_rpow (le_of_lt (div_pos h2 h1)) h1.le
   have hsplit2 : (p₂:ℝ) = (p₂ / p₁) * p₁ := by field_simp [h1.ne']
   have key : (p₂:ℝ) ^ (α:ℝ) = ((p₂ / p₁) * p₁) ^ (α:ℝ) := by
     conv_lhs => rw [hsplit2]
-  rw [powerWidth, powerWidth, key, hsplit]
+  rw [driftPowerWidth, driftPowerWidth, key, hsplit]
   ring
 
 /-- Сублинейность: при α < 1 и p > 1 удельная ширина w/p убывает с ростом p. -/
 theorem powerWidth_slope_declines (a α p : ℝ)
     (ha : 0 < a) (hα : α < 1) (hp : 1 < p) :
-    powerWidth a α p / p < powerWidth a α 1 := by
+    driftPowerWidth a α p / p < driftPowerWidth a α 1 := by
   have hexp : p ^ ((α:ℝ) - 1) < p ^ (0:ℝ) :=
     Real.rpow_lt_rpow_of_exponent_lt hp (by linarith)
   rw [Real.rpow_zero] at hexp
   have hkey : p ^ ((α:ℝ) - 1) = p ^ (α:ℝ) * p⁻¹ := by
     have hstep : p ^ ((α:ℝ) - 1) = p ^ ((α:ℝ) + (-(1:ℝ))) := by congr 1
     rw [hstep, Real.rpow_add (by linarith), Real.rpow_neg (by linarith) 1, Real.rpow_one]
-  have hw1 : powerWidth a α 1 = a := by
-    simp [powerWidth, Real.one_rpow]
-  have hdiv : powerWidth a α p / p = a * p ^ ((α:ℝ) - 1) := by
-    rw [hkey, powerWidth, div_eq_mul_inv]
+  have hw1 : driftPowerWidth a α 1 = a := by
+    simp [driftPowerWidth, Real.one_rpow]
+  have hdiv : driftPowerWidth a α p / p = a * p ^ ((α:ℝ) - 1) := by
+    rw [hkey, driftPowerWidth, div_eq_mul_inv]
     ring
   rw [hdiv, hw1]
   have hstep : a * p ^ ((α:ℝ) - 1) < a * 1 := mul_lt_mul_of_pos_left hexp ha

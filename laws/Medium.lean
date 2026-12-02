@@ -19,6 +19,8 @@ import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
 import Medium.Dimension
+import Medium.DriftRace
+import Medium.EdgeWidth
 import Medium.Effort
 import Medium.Feed
 import Medium.Feedback
@@ -50,9 +52,11 @@ import Medium.SecondQuantity
 import Medium.Selection2
 import Medium.Settled
 import Medium.Shape
+import Medium.ShockShape
 import Medium.Stationary
 import Medium.Structure
 import Medium.Support
+import Medium.SurvivalKernel
 import Medium.Symmetry
 import Medium.Teaching
 import Medium.Threshold
@@ -61,7 +65,13 @@ import Medium.Timescale
 import Medium.TwoAxes
 import Medium.TwoD
 import Medium.TwoDeaths
+import Medium.Viability
 import Medium.Walls
+
+
+
+
+
 
 /-
   Medium — the complete library.

@@ -1,4 +1,4 @@
-import Medium
+import Mathlib
 
 /-!
 # ShockShape — форма закона удара в режиме вымирания (D-Q7j)

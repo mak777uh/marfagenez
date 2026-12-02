@@ -1,0 +1,40 @@
+{"from": "GAP16-92-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "uORF as editable cis-layer is information design at the translational gate"}
+{"from": "GAP16-92-0001", "to": "GAP16-92-0008", "type": "supports", "note": "signal-responsive uORFs parallel the buffering function of translated uORFs"}
+{"from": "GAP16-92-0001", "to": "GAP16-60-0008", "type": "supports", "note": "graded trait tuning parallels cancer isoform precision layer"}
+{"from": "GAP16-92-0001", "to": "GAP16-86-0006", "type": "supports", "note": "context-dependent uORF effects parallel pervasive splicing noise"}
+{"from": "GAP16-92-0001", "to": "GAP16-38-0003", "type": "supports", "note": "metabolite/stress-responsive uORFs parallel SnRK1-TOR nutrient sensing"}
+{"from": "GAP16-92-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "conserved stoichiometry modules are an information strategy shared by host and virus"}
+{"from": "GAP16-92-0002", "to": "GAP16-58-0004", "type": "supports", "note": "ATF4/GCN4 stress uORFs are downstream of GCN2 ISR sensing"}
+{"from": "GAP16-92-0002", "to": "GAP16-91-0007", "type": "supports", "note": "viral uORF immune modulation parallels circRNA host-virus interface"}
+{"from": "GAP16-92-0002", "to": "GAP16-60-0008", "type": "supports", "note": "uORF-encoded peptides parallel non-canonical isoform coding expansion"}
+{"from": "GAP16-92-0002", "to": "GAP16-92-0007", "type": "supports", "note": "non-canonical uORF start codons connect to the non-AUG initiation channel"}
+{"from": "GAP16-92-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "uORF-as-repressor is a dedicated information gate on a disease gene"}
+{"from": "GAP16-92-0003", "to": "GAP16-92-0001", "type": "supports", "note": "KCNQ2 uORF repression is the disease instance of uORF regulatory logic"}
+{"from": "GAP16-92-0003", "to": "GAP16-92-0008", "type": "supports", "note": "sequestering 43S PICs is the mechanistic basis of uORF buffering"}
+{"from": "GAP16-92-0003", "to": "GAP16-60-0008", "type": "supports", "note": "haploinsufficiency de-repression parallels cancer isoform dosage control"}
+{"from": "GAP16-92-0003", "to": "GAP16-86-0005", "type": "supports", "note": "nonproductive start-site redirection parallels isoform-resolution NMD filtering"}
+{"from": "GAP16-92-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "stop-codon context as control point extends initiation-boundary information design"}
+{"from": "GAP16-92-0004", "to": "GAP16-92-0003", "type": "supports", "note": "termination pausing complements uORF gating at the opposite transcript boundary"}
+{"from": "GAP16-92-0004", "to": "GAP16-58-0007", "type": "supports", "note": "post-termination ribosome fate parallels recycling homeostasis"}
+{"from": "GAP16-92-0004", "to": "GAP16-44-0005", "type": "supports", "note": "stop-codon readthrough parallels NMD surveillance of premature stops"}
+{"from": "GAP16-92-0004", "to": "GAP16-92-0007", "type": "supports", "note": "context-dependent decoding parallels non-AUG fidelity channel"}
+{"from": "GAP16-92-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "parasite-specific initiation geometry is host-parasite information divergence"}
+{"from": "GAP16-92-0005", "to": "GAP16-92-0002", "type": "supports", "note": "P. falciparum uORF program is the extreme case of conserved uORF stoichiometry logic"}
+{"from": "GAP16-92-0005", "to": "GAP16-58-0004", "type": "supports", "note": "initiation-factor targeting parallels GCN2 ISR druggability"}
+{"from": "GAP16-92-0005", "to": "GAP16-60-0008", "type": "supports", "note": "extended 5 UTRs and uORF TE gain parallel cancer translational rewiring"}
+{"from": "GAP16-92-0005", "to": "GAP16-92-0001", "type": "supports", "note": "i14G1-12 leaky-scanning shift parallels uORF editing strategy"}
+{"from": "GAP16-92-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "uORF birth-death turnover is evolving information-layer turnover"}
+{"from": "GAP16-92-0006", "to": "GAP16-92-0008", "type": "supports", "note": "selection on uORFs parallels buffering selection for expression stability"}
+{"from": "GAP16-92-0006", "to": "GAP16-60-0008", "type": "supports", "note": "population-specific uORF selection parallels cancer isoform selection pressures"}
+{"from": "GAP16-92-0006", "to": "GAP16-86-0006", "type": "supports", "note": "uORF gain/loss noise parallels pervasive splicing noise"}
+{"from": "GAP16-92-0006", "to": "GAP16-92-0002", "type": "supports", "note": "turnover dynamics explain the conserved-but-divergent uORF landscape"}
+{"from": "GAP16-92-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "fidelity-gated alternative start channel is layered information design"}
+{"from": "GAP16-92-0007", "to": "GAP16-92-0002", "type": "supports", "note": "non-AUG uORF initiation extends the non-canonical start-codon spectrum"}
+{"from": "GAP16-92-0007", "to": "GAP16-60-0008", "type": "supports", "note": "c-Myc CUG/AUG balance parallels cancer isoform switching"}
+{"from": "GAP16-92-0007", "to": "GAP16-44-0003", "type": "supports", "note": "NAT1 motif regulation parallels RNA-modification regulatory layers"}
+{"from": "GAP16-92-0007", "to": "GAP16-92-0006", "type": "supports", "note": "purifying selection on non-AUG sites parallels uORF turnover selection"}
+{"from": "GAP16-92-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "uORFs as noise buffers is robustness engineering of the translation layer"}
+{"from": "GAP16-92-0008", "to": "GAP16-92-0003", "type": "supports", "note": "buffering capacity derives from the same 43S sequestering mechanism"}
+{"from": "GAP16-92-0008", "to": "GAP16-58-0002", "type": "supports", "note": "40S/80S collision modeling parallels stalling positional information"}
+{"from": "GAP16-92-0008", "to": "GAP16-37-0004", "type": "supports", "note": "translational buffering parallels stress-granule buffering of mRNA fate"}
+{"from": "GAP16-92-0008", "to": "GAP16-92-0006", "type": "supports", "note": "bicoid uORF deletion phenotype is the functional readout of uORF turnover"}
