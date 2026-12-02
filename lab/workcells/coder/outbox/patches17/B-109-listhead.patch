@@ -1,0 +1,17 @@
+diff --git a/laws/Legacy/ListHead.lean b/laws/Legacy/ListHead.lean
+new file mode 100644
+index 00000000..89b2534e
+--- /dev/null
++++ b/laws/Legacy/ListHead.lean
+@@ -0,0 +1,11 @@
++import Std
++
++namespace Marfagenez.ListHead
++
++/-- head of nil. -/
++theorem head?_nil {α : Type} : ([] : List α).head? = none := rfl
++
++/-- head of cons. -/
++theorem head?_cons {α : Type} (a : α) (l : List α) : (a :: l).head? = some a := rfl
++
++end Marfagenez.ListHead

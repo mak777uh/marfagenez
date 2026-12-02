@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 166
+
+**проблема:** отсутствует базовый Std-only модуль head?.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListHead.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `B-109-listhead.patch` — НОВЫЙ `laws/Legacy/ListHead.lean`: head?_nil, head?_cons. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-109-listhead.patch   # apply-ok
+$ lake env lean laws/Legacy/ListHead.lean
+# rc=0, 2 теоремы, 0 sorry
+```
