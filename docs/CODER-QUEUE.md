@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 154
+
+**проблема:** отсутствует базовый Std-only модуль foldl.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListFoldl.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.foldl.
+
+**предложение:** патч `B-97-listfoldl.patch` — НОВЫЙ `laws/Legacy/ListFoldl.lean`: foldl_cons (`(a::l).foldl f init = l.foldl f (f init a)`, `rfl`). Только `import Std`.
+
+**риск:** минимальный; новый файл. (foldl_append в Std-форме не вывелось за секунду — отложено.)
+
+**проверка:**
+
+```bash
+$ git apply --check B-97-listfoldl.patch   # apply-ok
+$ lake env lean laws/Legacy/ListFoldl.lean
+# rc=0, 1 теорема, 0 sorry
+```

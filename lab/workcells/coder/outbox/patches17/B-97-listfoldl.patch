@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/ListFoldl.lean b/laws/Legacy/ListFoldl.lean
+new file mode 100644
+index 00000000..48ca0727
+--- /dev/null
++++ b/laws/Legacy/ListFoldl.lean
+@@ -0,0 +1,9 @@
++import Std
++
++namespace Marfagenez.ListFoldl
++
++/-- foldl on a cons. -/
++theorem foldl_cons {α β : Type} (f : β → α → β) (init : β) (a : α) (l : List α) :
++    (a :: l).foldl f init = l.foldl f (f init a) := rfl
++
++end Marfagenez.ListFoldl
