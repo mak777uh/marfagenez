@@ -274,6 +274,155 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Если K уже инвариантно, итерация шага его не меняет."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_dist_sums_to_one",
+      "relation": "formalizes",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Нормировка стационарного распределения F-013: Σ' (1−ρ)ρⁿ = 1. Доказывает, что функция n ↦ (1−ρ)ρⁿ есть распределение вероятностей. Это НЕ доказывает стационарность цепи (нет определения цепи и матрицы переходов) — только необходимое условие."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_dist_nonneg",
+      "relation": "formalizes",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Неотрицательность π(n) = (1−ρ)ρⁿ — вторая половина требования «это распределение вероятностей» для F-013."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_partial_sum",
+      "relation": "formalizes",
+      "assumptions": [
+        "ρ : ℝ",
+        "ρ ≠ 1",
+        "k : ℕ"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Тождество частичной суммы Σ_{n<k}(1−ρ)ρⁿ = 1 − ρᵏ, то есть F(m) = 1 − ρ^(m+1) из §2.2 документа F-013. Из него получаются все медианные условия."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_median_threshold",
+      "relation": "formalizes",
+      "assumptions": [
+        "ρ : ℝ",
+        "ρ ≠ 1",
+        "m : ℕ"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Эквивалентность CDF-условия медианы (P(X<m) ≤ 1/2 и P(X≤m) ≥ 1/2) и степенного условия ρ^(m+1) ≤ 1/2 ≤ ρ^m. Направление проверено: P(X≤m) — сумма до индекса m+1, а не m; путаница индексов сдвинула бы медиану на единицу."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_median_rho",
+      "relation": "formalizes",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1",
+        "m : ℕ"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Разрешение условия медианы по ρ: ρ^(m+1) = 1/2 равносильно ρ = (1/2)^(1/(m+1)), доказано в обе стороны. Это запись ρ = 2^(−1/(m+1)) из F-013 §2.2. Десятичные значения (0.87055...) НЕ формализованы: это округления, в ℝ равенства с ними ложны."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_median_width_le_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1",
+        "условия медианы для m",
+        "условия медианы для n"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Любые два медианных индекса отличаются не более чем на единицу (m ≤ n+1). ЭТО ИСПРАВЛЕНИЕ ОШИБКИ: первая редакция утверждала единственность медианы (m = n), и это ЛОЖНО — при ρ = 1/2 условия выполняются и для m=0, и для m=1 (проверено перебором). Единственность доказана только в строгом варианте, см. geom_median_unique_of_strict."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_median_unique_of_strict",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1",
+        "ρ^(m+1) ≤ 1/2",
+        "1/2 < ρ^m",
+        "ρ^(n+1) ≤ 1/2",
+        "1/2 < ρ^n"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Единственность медианного индекса при СТРОГОМ условии 1/2 < ρ^m. Строгость существенна: при ρ = 1/2 равенства 1/2 = ρ^m = ρ^(m+1) дают два индекса (m=0,1), поэтому нестрогая версия ложна. Единственность — содержательная часть записи «m = min{n : F(n) ≥ 1/2}»."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_median_from_rho_boundary",
+      "relation": "formalizes",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1",
+        "ρ^(m+1) = 1/2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Сборка: из граничного условия ρ^(m+1) = 1/2 (то есть ρ = 2^(−1/(m+1))) следует, что m есть CDF-медиана. Связывает формулу узла F-013 с определением медианы."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.geom_median_rho_boundary",
+      "relation": "formalizes",
+      "assumptions": [
+        "m : ℕ"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Граничное значение ρ* = (1/2)^(1/(m+1)) действительно является корнем условия медианы: (ρ*)^(m+1) = 1/2. Обратная сторона geom_median_rho — гарантия, что формула не пустая."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.p_star_from_rho",
+      "relation": "formalizes",
+      "assumptions": [
+        "q ≠ 0",
+        "q = 1 − p",
+        "ρ = p / q"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "p* = ρ/(1+ρ) из F-013 §2.2: из q = 1−p и ρ = p/q следует p = ρ/(1+ρ). Не тавтология: заключение получается умножением ρ = p/(1−p) на (1−p); pStar раскрывается только для переписывания цели."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.p_star_mono",
+      "relation": "derived_from_formula",
+      "assumptions": [
+        "0 ≤ ρ₁",
+        "ρ₁ < ρ₂"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Монотонность p*(ρ). Оправдывает чтение таблицы F-013 (0.4654 / 0.4843 / 0.4898 растут с m): без монотонности сравнение этих чисел было бы перестановкой, а не следствием. Большему m соответствует большее ρ = 2^(−1/(m+1)), а значит и большее p*."
+    },
+    {
+      "formula_id": "F-013",
+      "declaration": "Medium.p_star_lt_half",
+      "relation": "derived_from_formula",
+      "assumptions": [
+        "ρ : ℝ",
+        "0 < ρ",
+        "ρ < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При 0 < ρ < 1 всегда p* < 1/2. Согласуется с записанными 0.4654/0.4843/0.4898 и даёт общий факт: стационарная цепь F-013 имеет вероятность роста меньше половины."
     }
   ]
 }

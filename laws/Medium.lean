@@ -6,6 +6,7 @@
   compiled at all. This file fixes that.
 -/
 
+import Medium.BirthDeath
 import Medium.BodySize
 import Medium.Field
 import Medium.FoldPeriodic
