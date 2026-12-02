@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/Saturation.lean b/laws/Legacy/Saturation.lean
+index 0198395a..f171d9c3 100644
+--- a/laws/Legacy/Saturation.lean
++++ b/laws/Legacy/Saturation.lean
+@@ -131,4 +131,10 @@ def monotoneProbe (limit : Nat) : Bool :=
+ #eval spread 9 16
+ #eval spread 9 4
+ 
++
++/-- **Spread of a value with itself is the value.** -/
++theorem spread_self (f : Nat) : spread f f = f := by
++  unfold spread
++  exact Nat.min_self f
++
+ end Marfagenez.Saturation
