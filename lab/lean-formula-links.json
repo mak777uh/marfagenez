@@ -13,7 +13,26 @@
         "(a+b)*x8 = 8*ε"
       ],
       "review_status": "main_accepted",
-      "review_note": "Опровергает закон count 1/(m+1): два линейных канала дают показатель 1, а не 1/2. Источник связи — заголовок laws/Medium/ChannelExponents.lean ('formula node F-018'). F-018 в docs/FORMULA-RECORDS-AUDIT.md помечена checked.kind=none — эта запись фиксирует, что проверка в Lean существует. [аудит 02.12: СОВПАДАЕТ]"
+      "review_note": "Опровергает закон count 1/(m+1): два линейных канала дают показатель 1, а не 1/2. Источник связи — заголовок laws/Medium/ChannelExponents.lean ('formula node F-018'). F-018 в docs/FORMULA-RECORDS-AUDIT.md помечена checked.kind=none — эта запись фиксирует, что проверка в Lean существует. [аудит 02.12: СОВПАДАЕТ]",
+      "lab_implication": {
+        "prediction": "With two linear removal channels the threshold response at stretch 8 is exactly 8 times the response at stretch 1 (exponent 1), not 8^(1/3) = 2 as the channel-count law 1/(m+1) at m = 2 demands.",
+        "observable": "response ratio x(8*eps)/x(eps) at fixed positive stretch, measured on the threshold-response curve",
+        "falsifier": "measured ratio is 2.0 (cube equal to the stretch 8) instead of 8, i.e. the count law survives",
+        "conditions": [
+          "two linear channels with coefficients a, b and a+b > 0",
+          "eps > 0",
+          "arm: two-linear-channel vs single-channel baseline at the same eps"
+        ],
+        "units": {
+          "x": "dimensionless (model over R)",
+          "eps": "dimensionless (model over R)",
+          "ratio": "dimensionless"
+        },
+        "range": "stretch 8, eps in (0, 1]",
+        "discriminating_against": [
+          "C-007 channel-count law 1/(m+1) at m = 2"
+        ]
+      }
     },
     {
       "formula_id": "F-018",
@@ -25,7 +44,27 @@
         "0 < c + d"
       ],
       "review_status": "main_accepted",
-      "review_note": "Второй случай опровержения: два квадратичных канала дают показатель 1/2, а не 1/3 — показатель следует за ПОРЯДКОМ ведущего члена, не за числом каналов. [аудит 02.12: СОВПАДАЕТ]"
+      "review_note": "Второй случай опровержения: два квадратичных канала дают показатель 1/2, а не 1/3 — показатель следует за ПОРЯДКОМ ведущего члена, не за числом каналов. [аудит 02.12: СОВПАДАЕТ]",
+      "lab_implication": {
+        "prediction": "With two quadratic removal channels the response at stretch 64 is exactly 8 times the response at stretch 1 (exponent 1/2), not 64^(1/3) = 4 as the channel-count law at m = 2 demands.",
+        "observable": "response ratio x(64*eps)/x(eps) on the quadratic threshold-response curve",
+        "falsifier": "measured ratio is 4.0 (cube equal to the stretch 64) instead of 8",
+        "conditions": [
+          "two quadratic channels with c, d and c+d > 0",
+          "eps > 0",
+          "x, x64 >= 0",
+          "arm: two-quadratic-channel vs single-quadratic baseline"
+        ],
+        "units": {
+          "x": "dimensionless (model over R)",
+          "eps": "dimensionless (model over R)",
+          "ratio": "dimensionless"
+        },
+        "range": "stretch 64, eps in (0, 1]",
+        "discriminating_against": [
+          "C-007 channel-count law 1/(m+1) at m = 2"
+        ]
+      }
     },
     {
       "formula_id": "F-032",
@@ -35,7 +74,28 @@
         "decay qmin repairScale C : ℝ"
       ],
       "review_status": "main_accepted",
-      "review_note": "F-032 спрашивает 'при каком подавлении ремонтная способность падает ниже пола'; теорема доказывает эквивалентность падения ниже пола и соотношения параметров. Связь указана самим документом: 'записаны в laws/Medium/RepairCapacity.lean'. [аудит 02.12: СОВПАДАЕТ]"
+      "review_note": "F-032 спрашивает 'при каком подавлении ремонтная способность падает ниже пола'; теорема доказывает эквивалентность падения ниже пола и соотношения параметров. Связь указана самим документом: 'записаны в laws/Medium/RepairCapacity.lean'. [аудит 02.12: СОВПАДАЕТ]",
+      "lab_implication": {
+        "prediction": "Boundary integrity at the floor qmin is preserved exactly when the repair capacity C is at least the derived floor decay*qmin/repairScale; the two conditions are equivalent, not merely one-directional.",
+        "observable": "minimal repair capacity C at which integrity at qmin stops crossing downward, in a C sweep",
+        "falsifier": "integrity keeps falling at C above the derived floor, or is preserved at C below it",
+        "conditions": [
+          "repairScale > 0",
+          "decay > 0, qmin > 0",
+          "arm: C sweep bracketing the floor by -20% and +20%"
+        ],
+        "units": {
+          "decay": "1/step",
+          "qmin": "dimensionless",
+          "repairScale": "dimensionless",
+          "C": "1/step",
+          "repairCapacityFloor": "1/step"
+        },
+        "range": "C in [0.8, 1.2] * repairCapacityFloor",
+        "discriminating_against": [
+          "a repair law that only bounds C from one side"
+        ]
+      }
     },
     {
       "formula_id": "F-032",
@@ -43,7 +103,31 @@
       "relation": "formalizes",
       "assumptions": [],
       "review_status": "main_accepted",
-      "review_note": "Стационарная способность достигает пола — вторая половина вопроса F-032. [аудит 02.12: СОВПАДАЕТ]"
+      "review_note": "Стационарная способность достигает пола — вторая половина вопроса F-032. [аудит 02.12: СОВПАДАЕТ]",
+      "lab_implication": {
+        "prediction": "The stationary capacity is at least the floor exactly up to the suppression threshold gamma* = (C0 - floor)/(tau*load*floor), with equality at gamma = gamma*.",
+        "observable": "stationary capacity as a function of suppression gamma, compared with the floor",
+        "falsifier": "floor is met above gamma* or missed below gamma*, or equality fails at gamma*",
+        "conditions": [
+          "tau > 0",
+          "gamma >= 0",
+          "load > 0",
+          "floor > 0",
+          "arm: gamma sweep bracketing gamma*"
+        ],
+        "units": {
+          "C0": "1/step",
+          "floor": "1/step",
+          "tau": "step",
+          "gamma": "dimensionless",
+          "load": "1/step",
+          "capacity": "1/step"
+        },
+        "range": "gamma in [0.5, 1.5] * gamma*",
+        "discriminating_against": [
+          "a capacity law with a strict (non-closed) threshold"
+        ]
+      }
     },
     {
       "formula_id": "F-024",
@@ -1019,7 +1103,28 @@
         "income maintenance damageRate repairCost : ℝ"
       ],
       "review_status": "main_accepted",
-      "review_note": "[аудит 02.12: ДРУГАЯ_МОДЕЛЬ — НЕ формализует эту формулу] netPerStep = income − maintenance − damageRate·repairCost описывает ОРГАНИЗМ (core/src/organism.rs:302-346), а F-004 — доход/расход ФОРМЫ (c_y·σ·p·f̄ против f₀+μn+κn²/p); величины 'носят те же имена', но разные системы"
+      "review_note": "[аудит 02.12: ДРУГАЯ_МОДЕЛЬ — НЕ формализует эту формулу] netPerStep = income − maintenance − damageRate·repairCost описывает ОРГАНИЗМ (core/src/organism.rs:302-346), а F-004 — доход/расход ФОРМЫ (c_y·σ·p·f̄ против f₀+μn+κn²/p); величины 'носят те же имена', но разные системы",
+      "lab_implication": {
+        "prediction": "In the organism model the net energy per step is exactly zero at maintenance = income - damageRate*repairCost, and nowhere else.",
+        "observable": "sign of netPerStep across a maintenance sweep at fixed income, damageRate and repairCost",
+        "falsifier": "net is nonzero at that maintenance, or zero at a different maintenance",
+        "conditions": [
+          "organism model core/src/organism.rs, NOT the F-004 form inequality",
+          "income, damageRate, repairCost fixed",
+          "arm: maintenance sweep bracketing the threshold"
+        ],
+        "units": {
+          "income": "1/step",
+          "maintenance": "1/step",
+          "damageRate": "1/step",
+          "repairCost": "dimensionless",
+          "netPerStep": "1/step"
+        },
+        "range": "maintenance in [0.5, 1.5] * deathThreshold",
+        "discriminating_against": [
+          "F-004 form threshold p* (different model, same symbol names)"
+        ]
+      }
     },
     {
       "formula_id": "F-004",
@@ -1030,7 +1135,28 @@
         "maintenance < deathThreshold income damageRate repairCost"
       ],
       "review_status": "main_accepted",
-      "review_note": "[аудит 02.12: ДРУГАЯ_МОДЕЛЬ — НЕ формализует эту формулу] То же: знак организменного баланса, не порог доли p* у формы"
+      "review_note": "[аудит 02.12: ДРУГАЯ_МОДЕЛЬ — НЕ формализует эту формулу] То же: знак организменного баланса, не порог доли p* у формы",
+      "lab_implication": {
+        "prediction": "Below the maintenance threshold the organism net per step is strictly positive, so it gains energy each step until the cap.",
+        "observable": "netPerStep sign and the energy trajectory below threshold",
+        "falsifier": "net is zero or negative below the threshold",
+        "conditions": [
+          "organism model core/src/organism.rs, NOT the F-004 form inequality",
+          "maintenance < deathThreshold",
+          "arm: below-threshold vs at-threshold"
+        ],
+        "units": {
+          "income": "1/step",
+          "maintenance": "1/step",
+          "damageRate": "1/step",
+          "repairCost": "dimensionless",
+          "netPerStep": "1/step"
+        },
+        "range": "maintenance in [0, 1) * deathThreshold",
+        "discriminating_against": [
+          "F-004 form threshold p* (different model)"
+        ]
+      }
     },
     {
       "formula_id": "F-004",
@@ -1041,7 +1167,28 @@
         "deathThreshold income damageRate repairCost < maintenance"
       ],
       "review_status": "main_accepted",
-      "review_note": "[аудит 02.12: ДРУГАЯ_МОДЕЛЬ — НЕ формализует эту формулу] То же: организменный баланс, не каноническое неравенство формы"
+      "review_note": "[аудит 02.12: ДРУГАЯ_МОДЕЛЬ — НЕ формализует эту формулу] То же: организменный баланс, не каноническое неравенство формы",
+      "lab_implication": {
+        "prediction": "Above the maintenance threshold the organism net per step is strictly negative, so energy falls every step and death is certain.",
+        "observable": "netPerStep sign and the energy trajectory above threshold",
+        "falsifier": "net is zero or positive above the threshold",
+        "conditions": [
+          "organism model core/src/organism.rs, NOT the F-004 form inequality",
+          "deathThreshold < maintenance",
+          "arm: above-threshold vs at-threshold"
+        ],
+        "units": {
+          "income": "1/step",
+          "maintenance": "1/step",
+          "damageRate": "1/step",
+          "repairCost": "dimensionless",
+          "netPerStep": "1/step"
+        },
+        "range": "maintenance in (1, 2] * deathThreshold",
+        "discriminating_against": [
+          "F-004 form threshold p* (different model)"
+        ]
+      }
     },
     {
       "formula_id": "F-021",
@@ -3025,7 +3172,30 @@
         "C0 tau gamma load C : ℝ"
       ],
       "review_status": "main_accepted",
-      "review_note": "[аудит 02.12: СЛАБЕЕ — доказывает частный случай, не общее утверждение формулы] Это лишь тождество ошибки дискретного шага (C−C*)·фактор, а не порог ёмкости; relation=implements честно, но как связь FAIL по существу"
+      "review_note": "[аудит 02.12: СЛАБЕЕ — доказывает частный случай, не общее утверждение формулы] Это лишь тождество ошибки дискретного шага (C−C*)·фактор, а не порог ёмкости; relation=implements честно, но как связь FAIL по существу",
+      "lab_implication": {
+        "prediction": "One explicit-Euler capacity step lands at C* + (C - C*)*(1 - 1/tau - gamma*load) exactly, so the error multiplier is the discrete factor, not the continuous ODE rate.",
+        "observable": "capacity error after one step relative to the stationary capacity C*, for several starting C",
+        "falsifier": "the identity fails for any admissible C, tau != 0 and 1 + tau*gamma*load != 0",
+        "conditions": [
+          "explicit-Euler raw update, no zero clamp",
+          "tau != 0",
+          "1 + tau*gamma*load != 0",
+          "arm: single step from C0 offset by -50% and +50% of C*"
+        ],
+        "units": {
+          "C": "1/step",
+          "C*": "1/step",
+          "tau": "step",
+          "gamma": "dimensionless",
+          "load": "1/step",
+          "factor": "dimensionless"
+        },
+        "range": "C in [0.5, 1.5] * C*",
+        "discriminating_against": [
+          "the continuous relaxation rate 1/tau as the per-step factor"
+        ]
+      }
     },
     {
       "formula_id": "F-012",
