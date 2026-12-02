@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/Saturation.lean b/laws/Legacy/Saturation.lean
+index 0198395a..4c318514 100644
+--- a/laws/Legacy/Saturation.lean
++++ b/laws/Legacy/Saturation.lean
+@@ -131,4 +131,10 @@ def monotoneProbe (limit : Nat) : Bool :=
+ #eval spread 9 16
+ #eval spread 9 4
+ 
++
++/-- **Spread is monotone in the free walk.** -/
++theorem spread_mono_freeWalk (f w k : Nat) : spread f w <= spread (f + k) w := by
++  unfold spread
++  omega
++
+ end Marfagenez.Saturation

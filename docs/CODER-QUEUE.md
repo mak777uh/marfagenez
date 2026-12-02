@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 113
+
+**проблема:** `laws/Legacy/Saturation.lean` (разброс `min freeWalk wallLaw`) не покрывает монотонность по свободному ходу.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Saturation.lean   # + spread_mono_freeWalk
+rc=0   # 0 sorry, 0 admit; #eval -> true,true,9,4
+```
+
+**влияние:** не хватает граничной теоремы; следствие отсутствует.
+
+**предложение:** патч `B-56-spread-mono-freewalk.patch` — +1 теорема `spread_mono_freeWalk` (`spread f w ≤ spread (f+k) w`, `omega`). Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды.
+
+**проверка:**
+
+```bash
+$ git apply --check B-56-spread-mono-freewalk.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, +1 теорема, 0 sorry
+```
