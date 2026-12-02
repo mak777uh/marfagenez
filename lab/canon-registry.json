@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "schema": "marfagenez.canon-registry.v1",
+  "generated": "2026-12-02",
+  "repo": "/root/marfagenez",
+  "note": "Для каждого механизма: канонический источник истины, независимый оракул (если есть), замороженные свидетельства, чем проверяется, вердикт. Независимость 'real' означает: оракул не вызывает канон, не импортирует его, не читает его выводы и не копирует его константы. Проверено чтением файлов 2026-12-02. Документ: docs/CANON-REGISTRY.md.",
+  "legend": {
+    "real": "oracle does not call, import, read or copy the canonical implementation",
+    "partial": "part of the oracle is independent, part is a wrapper or a copy",
+    "no": "oracle is derived from the canonical implementation",
+    "unknown": "no oracle exists, or independence has not been examined"
+  },
+  "summary": {
+    "mechanisms": 18,
+    "independence_real": 7,
+    "independence_partial": 2,
+    "independence_false": 5,
+    "independence_unknown": 4,
+    "live_canon_wrapper_checks": 12,
+    "checks_invoking_cargo_or_binary": 125,
+    "checks_frozen_in_legacy": 113,
+    "arrangements": 180
+  },
+  "mechanisms": [
+    {
+      "name": "organism step (income, maintenance, damage, repair, cap, death)",
+      "canonical": { "path": "core/src/organism.rs", "line": 677, "lang": "rust", "symbol": "Organism::step / Organism::step_with" },
+      "independent": null,
+      "frozen": ["core/tests/long_life.rs", "core/tests/damage_recovery.rs", "core/tests/sustainability.rs"],
+      "independent_real": "unknown",
+      "checked_by": "core/tests/* (tests of the canon itself; no second implementation)",
+      "verdict": "писать оракул: точная рациональная модель шага по docs/CORE-MODEL.md, сверить с одним зафиксированным прогоном",
+      "note": "Все живые 'проверки' динамики запускают этот же код через cargo; ни одна не пересчитывает шаг вторым вычислителем."
+    },
+    {
+      "name": "repair policy (AllOrNothing / Proportional / None)",
+      "canonical": { "path": "core/src/organism.rs", "line": 695, "lang": "rust", "symbol": "Organism::step_with + RepairPolicy" },
+      "independent": { "path": "checks/exp_repair_policy.py", "lang": "python", "real": false, "reason": "runs `cargo run --release --bin trace` and reads its output" },
+      "frozen": ["checks/exp_repair_band.py", "checks/exp_repair_edge.py"],
+      "independent_real": "no",
+      "checked_by": "checks/exp_repair_*.py — Launch the Rust binary; they are measurements, not oracles",
+      "verdict": "устранить дубль понятия: переклассифицировать в 'измерение' либо написать независимую модель починки",
+      "note": "exp_repair_band.py и exp_repair_edge.py заморожены в checks/LEGACY.txt; exp_repair_policy.py жив, но тоже зовёт бинарник."
+    },
+    {
+      "name": "field: regeneration and cell level",
+      "canonical": { "path": "core/src/field.rs", "line": 286, "lang": "rust", "symbol": "Field::regrow_all" },
+      "independent": null,
+      "frozen": [],
+      "independent_real": "unknown",
+      "checked_by": "core/tests/world_validation.rs; checks/exp86_the_field_cannot_go_below_zero.py (через бинарник, в LEGACY)",
+      "verdict": "писать оракул",
+      "note": "Закон regrow: c <- c + (top - c) * r, применяется после каждого организма (см. шапку checks/exp60_read_budget.py)."
+    },
+    {
+      "name": "step order and share protocol (sequential / proportional)",
+      "canonical": { "path": "core/src/life.rs", "lang": "rust", "symbol": "Life::step; ShareProtocol" },
+      "independent": { "path": "checks/exp99_protocol_capacity.py", "lang": "python", "real": null, "partial": true, "reason": "integer law k_max = max(ks, kp) + 3 is derived in Python; the hash gate calls Trace::hash_with_protocol" },
+      "frozen": [],
+      "independent_real": "partial",
+      "checked_by": "checks/exp99_protocol_capacity.py (шапка: 'the law is arithmetic, the hash is the gate')",
+      "verdict": "держать"
+    },
+    {
+      "name": "RNG / seed (lcg64-v1, xoshiro256++ v1)",
+      "canonical": { "path": "core/src/lib.rs", "line": 405, "lang": "rust", "symbol": "RNG_VERSION, RngVersion, Rng, Rng2" },
+      "independent": { "path": "checks/rng_seed_noise.py", "lang": "python", "real": false, "reason": "hard-codes A=6364136223846793005, C=1442695040888963407 and reproduces the recurrence 'exactly' (docstring); tools/rng_battery.py does the same" },
+      "frozen": ["checks/consistency.py", "checks/contradiction.py"],
+      "independent_real": "no",
+      "checked_by": "checks/rng_seed_noise.py (B4: correlation of the first draw with the seed), tools/rng_battery.py, docs/FINDING-RNG-INSTRUMENT.md",
+      "verdict": "проверить независимость: заменить копию констант на сравнение с сохранённой фикстурой выходов канона; учти RngVersion (зеркало жёстко зашивает LcgV1)",
+      "note": "Ни один чек не читает константы Rust, поэтому смена генератора в каноне не покраснит зеркало."
+    },
+    {
+      "name": "f64 raw-bit packing into a hash",
+      "canonical": { "path": "core/src/trace.rs", "lang": "rust", "symbol": "to_bits()" },
+      "independent": { "path": "pipelines/4107/b_analyze.py", "line": 184, "lang": "python", "real": true, "reason": "struct.pack('<d') + struct.unpack('<Q') is IEEE-754, not project code" },
+      "frozen": [],
+      "independent_real": "real",
+      "checked_by": "наблюдение: struct-биты совпадают с to_bits (замер 2026-12-02); pipelines/4106/we_analyze.py:341 делает то же",
+      "verdict": "держать",
+      "note": "Это не код проекта, а свойство IEEE-754; паритет подтверждён на 6 значениях, включая -0.0 и 1e-300."
+    },
+    {
+      "name": "FNV-1a dynamics hash of a trace (Trace::compute_hash)",
+      "canonical": { "path": "core/src/trace.rs", "line": 186, "lang": "rust", "symbol": "Trace::compute_hash / hash_with_world / hash_with_births / hash_with_rng_version", "mode": "word-mode: h ^= u64 then h *= prime" },
+      "independent": null,
+      "frozen": ["core/tests/hash_golden.rs (GOLDEN_HASH = 0xdd4794034c2148e2)", "docs/hash-unversioned.txt"],
+      "independent_real": "unknown",
+      "checked_by": "core/tests/hash_golden.rs (пин одной сцены внутри Rust); checks/hash_version.py (только версия, и ту читает из Rust)",
+      "verdict": "писать оракул + проP3 в CANON-REGISTRY.md: кросс-языкового FNV-паритета трассового хэша нет, хотя docs/PLAN-LANGUAGES.md:132 его обещает",
+      "note": "HASH_VERSION = '3-move-bounds'. Хэш зависит от export_every (задокументировано)."
+    },
+    {
+      "name": "FNV-1a byte-mode hash of the EXP-B driver (state_hash / trajectory_hash)",
+      "canonical": { "path": "core/src/bin/exp_b_unit.rs", "line": 117, "lang": "rust", "symbol": "hash_u64 / hash_f64", "mode": "byte-mode: for byte in u64.to_le_bytes() { h ^= byte; h *= prime }" },
+      "independent": { "path": "pipelines/4107/b_analyze.py", "line": 172, "lang": "python", "real": true, "reason": "recomputes both hashes from raw little-endian bits of the CSV fields; does not read the hash column" },
+      "frozen": [],
+      "independent_real": "real",
+      "checked_by": "pipelines/4107/b_analyze.py: driver_state_hash / trajectory_hash recomputation; verified manually 2026-12-02 (field order matches exp_b_unit.rs:334-339 and :382-388)",
+      "verdict": "держать",
+      "note": "ВАЖНО: word-mode (Trace) и byte-mode (exp_b_unit) несовместимы. На числах 0.1,1.0,0.5,-0.25,2.4,1.6: word 3d51db20ec36e0ca, byte 041f68a7a7823685."
+    },
+    {
+      "name": "growth norm / room law B/sqrt(3)",
+      "canonical": { "path": "laws/Medium/Child.lean", "lang": "lean", "symbol": "room law table" },
+      "independent": { "path": "checks/room_model.py", "lang": "python", "real": true, "reason": "numpy reflection simulation; does not call Rust or Lean" },
+      "frozen": ["laws/Medium/Corrected.lean", "laws/Medium/Budget.lean"],
+      "independent_real": "real",
+      "checked_by": "run.sh do_models (budget_model.py, corrected_model.py, room_model.py) — но do_models НЕ входит в `all` (run.sh:291)",
+      "verdict": "держать; добавить лёгкую версию в `all`, иначе расхождение таблиц Lean с симуляцией гейт не заметит"
+    },
+    {
+      "name": "fold / reflect point into the room",
+      "canonical": { "path": "laws/Legacy/FFI.lean", "line": 42, "lang": "lean", "symbol": "foldShifted (export marfa_fold_shifted)" },
+      "independent": { "path": "core/src/bridge.rs", "line": 226, "lang": "rust", "real": false, "reason": "rust_fold_shifted is a verbatim copy of the same formula; the integer oracle checks/bridge.py is frozen in LEGACY.txt" },
+      "frozen": ["checks/bridge.py"],
+      "independent_real": "partial",
+      "checked_by": "core/src/bridge.rs FFI compare under feature lean-ffi; checks/lean_ffi_feature.py (target selection only, not execution); checks/bridge.py (frozen, not run)",
+      "verdict": "проверить независимость: разморозить bridge.py в `all` или написать новый оракул",
+      "note": "Rust fold of the dynamics lives in core/src/lib.rs Reflect::apply; сравнение Lean↔Rust идёт через дословную копию."
+    },
+    {
+      "name": "result contract (schema v3, verdicts, controls)",
+      "canonical": { "path": "checks/result.py", "lang": "python", "symbol": "SCHEMA, HASH_VERSION_PY, new_result/set_verdict" },
+      "independent": null,
+      "frozen": ["results/_archive/"],
+      "independent_real": "no",
+      "checked_by": "checks/contract.py; checks/test_result_design.py",
+      "verdict": "держать как канон; HASH_VERSION_PY читает core/src/trace.rs, то есть не поднимается сам по себе",
+      "note": "checks/hash_version.py импортирует result.py — это не независимая сторона, а зеркало одной регулярки."
+    },
+    {
+      "name": "trace JSON export",
+      "canonical": { "path": "core/src/trace.rs", "line": 360, "lang": "rust", "symbol": "Trace::to_json" },
+      "independent": { "path": "checks/export.py", "lang": "python", "real": false, "reason": "reads the hash out of the JSON the canon wrote and prints it" },
+      "frozen": [],
+      "independent_real": "no",
+      "checked_by": "—",
+      "verdict": "держать как экспорт; оракула нет"
+    },
+    {
+      "name": "KG corpus (knowledge graph)",
+      "canonical": { "path": "kg/migrate.py", "lang": "python", "symbol": "migrate -> kg/nodes.jsonl, kg/meta.json, kg/graph.json" },
+      "independent": { "path": "kg/kg.py", "lang": "python", "real": true, "reason": "check validates invariants, not recomputation of the corpus" },
+      "frozen": ["kg/claims.jsonl (вход)"],
+      "independent_real": "real",
+      "checked_by": "kg/kg.py check; checks/gate_kg_fail_closed.py; checks/planted_defects.py; run.sh do_kg",
+      "verdict": "держать"
+    },
+    {
+      "name": "Lean corpus invariants (axioms, sorry, tautologies, refs)",
+      "canonical": { "path": "laws/Medium/", "lang": "lean", "symbol": "584 теоремы (516 Medium + 27 Legacy по README)" },
+      "independent": { "path": "checks/lean_axioms.py", "lang": "python", "real": true, "reason": "regex over the source text; does not invoke Lean" },
+      "frozen": ["checks/lean_axioms_baseline.json"],
+      "independent_real": "real",
+      "checked_by": "checks/lean_axioms.py, checks/sorry_code.py, checks/lean_tautology.py, checks/lean_refs.py (run.sh section lean)",
+      "verdict": "держать"
+    },
+    {
+      "name": "Verus ↔ Rust shared integer functions",
+      "canonical": { "path": "verus/integer_laws.rs", "lang": "verus", "symbol": "rust_saturation, rust_fold_shifted, rust_fill_time" },
+      "independent": { "path": "checks/verus_copies_match.py", "lang": "python", "real": false, "reason": "normalises whitespace and compares the two copies' text; it is a copy-parity check, not an oracle" },
+      "frozen": [],
+      "independent_real": "no",
+      "checked_by": "checks/verus_copies_match.py (COMPARABLE = rust_saturation, rust_fold_shifted; rust_fill_time reported un-compared)",
+      "verdict": "держать как 'копии совпадают'; не считать проверкой верности формулы"
+    },
+    {
+      "name": "numerical claims behind the Lean theorems",
+      "canonical": { "path": "laws/Medium/", "lang": "lean", "symbol": "tables in the .lean files" },
+      "independent": { "path": "checks/verify_all.js", "lang": "javascript", "real": true, "reason": "own mulberry32 PRNG; does not call Rust" },
+      "frozen": ["checks/audit.js"],
+      "independent_real": "real",
+      "checked_by": "run.sh section verify (verify_all.js) and section audit (audit.js)",
+      "verdict": "держать; дубль: verify_all.js и audit.js проверяют одни и те же утверждения с двумя разными mulberry32"
+    },
+    {
+      "name": "KG mining",
+      "canonical": { "path": "tools/kg_mining.py", "lang": "python", "symbol": "T-P2-4 miner" },
+      "independent": null,
+      "frozen": ["docs/KG-MINING-CANDIDATES.json"],
+      "independent_real": "unknown",
+      "checked_by": "tools/kg_mining.py --selftest; lab/tests/test_kg_mining.py",
+      "verdict": "держать; дискриминирующее предсказание кандидата — не проверка"
+    },
+    {
+      "name": "formula dimensionality",
+      "canonical": { "path": "docs/UNITS-SYMBOLS-BASELINE.json", "lang": "json", "symbol": "units baseline" },
+      "independent": { "path": "checks/units_typed.py", "lang": "python", "real": true, "reason": "exponent algebra (M·L·T·N) modelled after Physlib; independent of the tables" },
+      "frozen": ["docs/UNITS-AUDIT.md"],
+      "independent_real": "real",
+      "checked_by": "run.sh section units",
+      "verdict": "держать"
+    }
+  ],
+  "parity_checks": [
+    {
+      "name": "FNV-1a constants across languages",
+      "result": "match",
+      "evidence": "trace.rs: 0xcbf29ce484222325 / 0x100000001b3; exp_b_unit.rs: same; b_analyze.py: 0xCBF29CE484222325 / 0x100000001B3; we_analyze.py: 14695981039346656037 / 1099511628211; dq6_analyze.py: same. 14695981039346656037 == 0xCBF29CE484222325, 1099511628211 == 0x100000001b3.",
+      "verdict": "OK"
+    },
+    {
+      "name": "FNV-1a word-mode vs byte-mode inside Rust",
+      "result": "MISMATCH BY DESIGN, UNSTATED",
+      "evidence": "core/src/trace.rs:186 mixes whole u64 (h ^= to_bits(); h *= p). core/src/bin/exp_b_unit.rs:117 mixes 8 little-endian bytes per u64. Measured: word 3d51db20ec36e0ca vs byte 041f68a7a7823685 on 0.1,1.0,0.5,-0.25,2.4,1.6.",
+      "verdict": "IMPORTANT: two incompatible FNV-1a in one crate; docs present both as 'FNV-1a over bit patterns' without distinguishing them"
+    },
+    {
+      "name": "Python oracle pipelines/4107 vs Rust driver",
+      "result": "match",
+      "evidence": "fnv1a64 over 2000 random payloads matches the 4106 loop exactly (0 mismatches); driver_state_hash field order matches exp_b_unit.rs:382-388; trajectory_hash field order matches :334-339.",
+      "verdict": "OK — real independence"
+    },
+    {
+      "name": "Python trace-hash oracle for Trace::compute_hash",
+      "result": "ABSENT",
+      "evidence": "no Python/JS file implements compute_hash; grep for 'compute_hash' in *.py/*.js returns only docstrings. core/tests/hash_golden.rs pins one scene inside Rust only.",
+      "verdict": "IMPORTANT: docs/PLAN-LANGUAGES.md:132 promises a cross-language FNV-1a parity check that does not exist"
+    },
+    {
+      "name": "hash version propagation",
+      "result": "Rust-and-Python read the same file",
+      "evidence": "core/src/trace.rs:168 HASH_VERSION = '3-move-bounds'; checks/result.py:155-180 reads it with a regex; checks/hash_version.py compares the two readings. If the function changes without a version bump, both sides agree on a wrong number.",
+      "verdict": "RISK: cannot detect 'same version, different function'"
+    },
+    {
+      "name": "EXP-B / DQ6 hash versioning",
+      "result": "ABSENT",
+      "evidence": "state_hash / trajectory_hash (exp_b_unit.rs) and schedule_hash_a/b (exp_b_unit.rs:180, dq6_analyze.py:57) carry no version field.",
+      "verdict": "IMPORTANT: add HASH_VERSION_B / HASH_VERSION_DQ6"
+    },
+    {
+      "name": "RNG constants in the Python mirror",
+      "result": "match today, unguarded",
+      "evidence": "checks/rng_seed_noise.py:17-18 and tools/rng_battery.py:36-37 hard-code A, C; no check reads the Rust constants; the mirror always builds LcgV1 even though core/src/lib.rs:443 already carries Rng2.",
+      "verdict": "IMPORTANT: swap to a stored fixture of canonical outputs; carry RngVersion"
+    },
+    {
+      "name": "results corpus version distribution",
+      "result": "consistent with the frozen list",
+      "evidence": "407 run-*.json: 3 '3-move-bounds', 18 '2-prev-cell', 386 absent == 386 lines in docs/hash-unversioned.txt.",
+      "verdict": "OK"
+    }
+  ],
+  "problems": [
+    { "id": "P1", "severity": "critical", "summary": "engineering dynamics (Organism::step_with, Field::regrow_all, Life::step) has no independent oracle; live checks are inspectors of the same binary" },
+    { "id": "P2", "severity": "high", "summary": "12 live checks (not in LEGACY.txt) invoke cargo or the core binary and are documented as checks" },
+    { "id": "P3", "severity": "high", "summary": "two incompatible FNV-1a in core/src (word-mode in trace.rs, byte-mode in exp_b_unit.rs), not distinguished anywhere" },
+    { "id": "P4", "severity": "high", "summary": "EXP-B and DQ6 64-bit hashes carry no version field" },
+    { "id": "P5", "severity": "high", "summary": "checks/rng_seed_noise.py and tools/rng_battery.py mirror the Rust constants instead of checking captured outputs" },
+    { "id": "P6", "severity": "medium", "summary": "the Python LCG mirror hard-codes LcgV1 while the Rust Rng is a versioned facade" },
+    { "id": "P7", "severity": "medium", "summary": "docs/PLAN-LANGUAGES.md:132 promises a cross-language FNV parity check that does not exist" },
+    { "id": "P8", "severity": "medium", "summary": "checks/bridge.py, the only integer oracle for the fold, is frozen in LEGACY.txt; Lean is compared to a verbatim Rust copy" },
+    { "id": "P9", "severity": "medium", "summary": "run.sh do_models (budget/corrected/room) is the only real oracle for the Lean tables and is not part of `all`" },
+    { "id": "P10", "severity": "low", "summary": "verify_all.js and audit.js duplicate the same claims with two different mulberry32 implementations" },
+    { "id": "P11", "severity": "low", "summary": "pipelines/4106/tests/test_analyzer.py checks FNV against its own manual vector, not against Rust" }
+  ],
+  "frozen": [
+    { "path": "docs/hash-unversioned.txt", "why": "386 records written before hash_version existed; the list may only shrink" },
+    { "path": "results/EXP-*/run-*.json", "why": "18 records at hash_version '2-prev-cell'; legal history, never compared with '3-move-bounds'" },
+    { "path": "results/standing-is-a-uniform-third/", "why": "hash 40bd71fa379e135a predates prev_cell; HEAD gives f94d3b830971a9e8" },
+    { "path": "checks/LEGACY.txt", "why": "180 frozen probes; their verdicts live in docs/FINDING-*.md but are not re-run by the gate" },
+    { "path": "core/tests/hash_golden.rs", "why": "GOLDEN_HASH pins one scene; re-pin only together with a HASH_VERSION bump" }
+  ]
+}
