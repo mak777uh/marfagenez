@@ -1,0 +1,41 @@
+diff --git a/laws/Medium/Structure.lean b/laws/Medium/Structure.lean
+index 300b3690..fcb16132 100644
+--- a/laws/Medium/Structure.lean
++++ b/laws/Medium/Structure.lean
+@@ -53,4 +53,36 @@ theorem zero_area_no_bodies (bodies : Nat) :
+   unfold density
+   rfl
+ 
++
++/-- **Zero bodies give zero density.** -/
++theorem density_zero_bodies (area : Nat) : density 0 area = 0 := by
++  simp [density]
++
++/-- **Density is at most 1000 when bodies do not exceed area.** -/
++theorem density_le_1000 (bodies area : Nat) (h : bodies <= area) :
++    density bodies area <= 1000 := by
++  unfold density
++  split
++  · exact Nat.zero_le _
++  · apply Nat.div_le_of_le_mul
++    omega
++
++/-- **Density is monotone in the number of bodies.** -/
++theorem density_mono_bodies (b1 b2 area : Nat) (h : b1 <= b2) :
++    density b1 area <= density b2 area := by
++  unfold density
++  split
++  · exact Nat.zero_le _
++  · apply Nat.div_le_div_right
++    omega
++
++/-- **A body count at least the area gives positive density.** -/
++theorem density_pos_of_bodies_ge_area (bodies area : Nat) (hA : 0 < area) (h : area <= bodies) :
++    0 < density bodies area := by
++  unfold density
++  rw [ite_eq_right (Nat.ne_of_gt hA)]
++  apply Nat.div_pos
++  · omega
++  · exact hA
++
+ end Medium

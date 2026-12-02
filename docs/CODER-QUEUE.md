@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 100
+
+**проблема:** `laws/Medium/Structure.lean` (плотность `bodies·1000/area`) содержит 3 теоремы и не покрывает нулевые тела, верхнюю границу 1000, монотонность по телам и положительность. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Structure.lean
+3
+$ lake env lean /tmp/st/Structure.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон структуры не имеет граничных теорем плотности; 4 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-43-structure-density.patch` — +4 теоремы: density_zero_bodies, density_le_1000, density_mono_bodies, density_pos_of_bodies_ge_area. Только `import Std`; доказательства через `simp`/`Nat.div_le_of_le_mul`/`Nat.div_le_div_right`/`Nat.div_pos`/`omega`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-43-structure-density.patch   # apply-ok
+$ lake env lean laws/Medium/Structure.lean
+# rc=0, 3 -> 7 теорем, 0 sorry
+```
