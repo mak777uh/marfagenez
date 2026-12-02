@@ -1,0 +1,21 @@
+diff --git a/laws/Legacy/DcriticalDouble.lean b/laws/Legacy/DcriticalDouble.lean
+new file mode 100644
+index 00000000..05bd467b
+--- /dev/null
++++ b/laws/Legacy/DcriticalDouble.lean
+@@ -0,0 +1,15 @@
++import Mathlib
++
++namespace Marfagenez.Dcritical
++
++/-- `D_crit`. -/
++def Dcrit (C0 P0 Dcap : ℝ) : ℝ := Dcap * Real.log (C0 / P0)
++
++/-- **Doubling C0 adds ln2·D_cap** (FORMULA-AUDIT). -/
++theorem d_crit_double (C0 P0 Dcap : ℝ) (hC : 0 < C0) (hP : 0 < P0) : Dcrit (2 * C0) P0 Dcap = Dcrit C0 P0 Dcap + Dcap * Real.log 2 := by
++  unfold Dcrit
++  have h2 : (2 * C0) / P0 = 2 * (C0 / P0) := by ring
++  rw [h2, Real.log_mul (by norm_num) (by apply ne_of_gt; exact div_pos hC hP)]
++  ring
++
++end Marfagenez.Dcritical

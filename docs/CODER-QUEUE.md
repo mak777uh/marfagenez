@@ -405,3 +405,31 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 197
+
+**проблема:** FORMULA-AUDIT «удвоение C0/P0 добавляет ln2·D_cap» численно, не формализовано.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Dd.lean   # import Mathlib
+rc=0   # 0 sorry; ring + Real.log_mul + div_pos + norm_num
+```
+
+**влияние:** `D_crit` масштабность; дополняет 193/194/195/196.
+
+**предложение:** патч `M-28-dcrit-double.patch` — `d_crit_double`. `import Mathlib`.
+
+**риск:** минимальный; самодостаточный.
+
+**проверка:**
+
+```bash
+$ git apply --check M-28-dcrit-double.patch   # apply-ok
+$ lake env lean laws/Legacy/DcriticalDouble.lean
+# rc=0, 0 sorry
+```
