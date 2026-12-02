@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 172
+
+**проблема:** отсутствует Mathlib-модуль с неравенством треугольника для |·|.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Tri.lean   # import Mathlib
+rc=0   # 0 sorry; uses abs_add
+```
+
+**влияние:** нечего импортировать; сводит к одной лемме. (hourly: проверено; mathlib собран; память почищена, ~/.cache/mathlib удалён.)
+
+**предложение:** патч `M-03-absadd.patch` — НОВЫЙ `laws/Legacy/AbsAdd.lean`: abs_add_le. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-03-absadd.patch   # apply-ok
+$ lake env lean laws/Legacy/AbsAdd.lean
+# rc=0, 1 теорема, 0 sorry
+```

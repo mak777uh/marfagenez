@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/AbsAdd.lean b/laws/Legacy/AbsAdd.lean
+new file mode 100644
+index 00000000..17cd0c16
+--- /dev/null
++++ b/laws/Legacy/AbsAdd.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.AbsAdd
++
++/-- **Triangle inequality for absolute value.** -/
++theorem abs_add_le (a b : ℝ) : |a + b| ≤ |a| + |b| := abs_add a b
++
++end Marfagenez.AbsAdd
