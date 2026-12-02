@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 135
+
+**проблема:** отсутствует базовый Std-only модуль деления.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Div.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.div.
+
+**предложение:** патч `B-78-div.patch` — НОВЫЙ `laws/Legacy/Div.lean`: div_mul_le (`Nat.div_mul_le_self`), le_div_iff_mul_le (`Nat.le_div_iff_mul_le`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-78-div.patch   # apply-ok
+$ lake env lean laws/Legacy/Div.lean
+# rc=0, 2 теоремы, 0 sorry
+```

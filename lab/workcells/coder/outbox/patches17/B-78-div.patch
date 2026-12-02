@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/Div.lean b/laws/Legacy/Div.lean
+new file mode 100644
+index 00000000..72d7a714
+--- /dev/null
++++ b/laws/Legacy/Div.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.Div
++
++/-- Floor division times divisor does not exceed. -/
++theorem div_mul_le (a b : Nat) : a / b * b <= a := by
++  exact Nat.div_mul_le_self a b
++
++/-- Ceiling correction. -/
++theorem le_div_iff_mul_le (a b c : Nat) (h : 0 < c) : a <= b / c ↔ a * c <= b := by
++  exact Nat.le_div_iff_mul_le h
++
++end Marfagenez.Div
