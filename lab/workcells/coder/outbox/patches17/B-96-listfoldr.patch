@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListFoldr.lean b/laws/Legacy/ListFoldr.lean
+new file mode 100644
+index 00000000..3e0d17e8
+--- /dev/null
++++ b/laws/Legacy/ListFoldr.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListFoldr
++
++/-- foldr over append. -/
++theorem foldr_append {α β : Type} (f : α → β → β) (init : β) (l1 l2 : List α) :
++    (l1 ++ l2).foldr f init = l1.foldr f (l2.foldr f init) := by
++  simp
++
++end Marfagenez.ListFoldr
