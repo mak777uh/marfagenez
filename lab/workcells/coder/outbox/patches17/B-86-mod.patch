@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/Mod.lean b/laws/Legacy/Mod.lean
+new file mode 100644
+index 00000000..13e6c44b
+--- /dev/null
++++ b/laws/Legacy/Mod.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.Mod
++
++/-- Remainder plus quotient reconstructs. -/
++theorem mod_add_div (a b : Nat) : a % b + b * (a / b) = a := by
++  exact Nat.mod_add_div a b
++
++/-- Remainder is less than a positive divisor. -/
++theorem mod_lt (a b : Nat) (h : 0 < b) : a % b < b := by
++  exact Nat.mod_lt a h
++
++end Marfagenez.Mod
