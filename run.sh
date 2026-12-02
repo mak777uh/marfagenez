@@ -1450,6 +1450,37 @@ do_leancontext() {
   return 0
 }
 
+do_readme() {
+  section "README: авто-блок свежий (readme_regen)"
+  # README — лицо репозитория. Блок между <!-- README:auto:start/end -->
+  # генерируется tools/readme_regen.py раз в сутки (watcher). Здесь проверяем,
+  # что он не устарел, и что в доках нет маркеров merge-конфликта.
+  if [ ! -f tools/readme_regen.py ]; then
+    echo "    FAIL: tools/readme_regen.py отсутствует"
+    return 1
+  fi
+  if ! python3 tools/readme_regen.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest readme_regen"
+    return 1
+  fi
+  local rc=0
+  if python3 tools/readme_regen.py --check >/dev/null 2>&1; then
+    echo "    ok: авто-блок свежий"
+  else
+    echo "    FAIL: авто-блок README устарел — python3 tools/readme_regen.py --write"
+    rc=1
+  fi
+  if [ -f checks/no_conflict_markers.py ]; then
+    if python3 checks/no_conflict_markers.py >/dev/null 2>&1; then
+      echo "    ok: маркеров merge-конфликта нет"
+    else
+      echo "    FAIL: в доках остались маркеры <<<<<<< / >>>>>>>"
+      rc=1
+    fi
+  fi
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1480,6 +1511,7 @@ case "$WHAT" in
   verify) do_verify; keep $? verify ;;
   accepted) do_accepted; keep $? accepted ;;
   leancontext) do_leancontext; keep $? leancontext ;;
+  readme) do_readme; keep $? readme ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;

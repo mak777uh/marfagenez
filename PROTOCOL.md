@@ -209,11 +209,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | судящая проверка | что решает |
 |---|---|
 | `cargo test --release` | 488 тестов Rust |
-<<<<<<< HEAD
 | `lake build` | 543 теоремы в 92 файлов с теоремами (73 `.lean` всего) |
-=======
-| `lake build` | 543 теоремы в 92 файлов с теоремами (74 `.lean` всего) |
->>>>>>> master
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
@@ -266,6 +262,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
 | `checks/accepted_tools_wired.py` | каждый принятый инструмент из `tools/` назван в `run.sh`: инструмент без вызова равен отсутствию (P-009). Добавлен после случая 02.12, когда 13 принятых инструментов лежали мёртвыми (proposal 89 кодера) |
 | `checks/gate_wiring.py` | детектор fail-open: каждая проверка `run.sh`, чьё отсутствие даёт rc=0, обязана быть либо fail-closed, либо в явных исключениях. Без него удаление неудобного чекера зеленело гейт (proposal 95 кодера) |
+| `checks/no_conflict_markers.py` | в документах нет маркеров merge-конфликта (`<<<<<<<`, `=======`, `>>>>>>>`): они ломают doc_numbers и log_check, а в README видны каждому |
 |  `checks/policy_check.py` | права ролей из `lab/policy/rights.json`: действие вне разрешённого набора — провал |
 | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
 | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |
