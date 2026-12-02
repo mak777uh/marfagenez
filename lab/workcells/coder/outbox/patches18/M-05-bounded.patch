@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/Bounded.lean b/laws/Legacy/Bounded.lean
+new file mode 100644
+index 00000000..b3fa4026
+--- /dev/null
++++ b/laws/Legacy/Bounded.lean
+@@ -0,0 +1,10 @@
++import Mathlib
++
++namespace Marfagenez.Bounded
++
++/-- **1/(1+x²) is bounded by 1.** -/
++theorem inv_one_add_sq_le (x : ℝ) : 1 / (1 + x ^ 2) ≤ 1 := by
++  rw [div_le_one (by nlinarith [sq_nonneg x])]
++  nlinarith [sq_nonneg x]
++
++end Marfagenez.Bounded

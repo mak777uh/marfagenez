@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 174
+
+**проблема:** отсутствует Mathlib-модуль с оценкой `1/(1+x²) ≤ 1`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/I.lean   # import Mathlib
+rc=0   # 0 sorry; div_le_one + nlinarith + sq_nonneg
+```
+
+**влияние:** нечего импортировать; равномерная оценка.
+
+**предложение:** патч `M-05-bounded.patch` — НОВЫЙ `laws/Legacy/Bounded.lean`: inv_one_add_sq_le. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-05-bounded.patch   # apply-ok
+$ lake env lean laws/Legacy/Bounded.lean
+# rc=0, 1 теорема, 0 sorry
+```
