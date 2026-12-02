@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 162
+
+**проблема:** отсутствует базовый Std-only модуль Nodup.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListNodup.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.Nodup.
+
+**предложение:** патч `B-105-listnodup.patch` — НОВЫЙ `laws/Legacy/ListNodup.lean`: nodup_nil, nodup_singleton. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-105-listnodup.patch   # apply-ok
+$ lake env lean laws/Legacy/ListNodup.lean
+# rc=0, 2 теоремы, 0 sorry
+```

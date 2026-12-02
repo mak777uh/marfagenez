@@ -1,0 +1,17 @@
+diff --git a/laws/Legacy/ListNodup.lean b/laws/Legacy/ListNodup.lean
+new file mode 100644
+index 00000000..41f52ff7
+--- /dev/null
++++ b/laws/Legacy/ListNodup.lean
+@@ -0,0 +1,11 @@
++import Std
++
++namespace Marfagenez.ListNodup
++
++/-- No duplicates in nil. -/
++theorem nodup_nil {α : Type} : ([] : List α).Nodup := List.nodup_nil
++
++/-- No duplicates in a singleton. -/
++theorem nodup_singleton {α : Type} (a : α) : [a].Nodup := by simp
++
++end Marfagenez.ListNodup
