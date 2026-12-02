@@ -20,6 +20,7 @@ import Medium.Corrected
 import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
+import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.DriftRace
 import Medium.EdgeWidth
@@ -74,6 +75,7 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 

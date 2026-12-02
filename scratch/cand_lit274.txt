@@ -1,0 +1,468 @@
+===== PMC13272954 123288 bytes
+ * BioC-API 20261201 collection.key PMC13272954 CC BY 10.1038/s41467-026-74404-2 PMC13272954 42303621 74404 5316 Ribosome Membrane proteins Endoplasmic reticulum Protein translocation Open Acce | translocation,ER,endoplasmic reticulum
+ * The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. | ER
+ * If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain per | ER,Tat,TAT
+ * surname:Kotan;given-names:Ilgın Eser surname:Sartori;given-names:Sabrina surname:Bose;given-names:Rudra surname:Bukau;given-names:Bernd surname:Kramer;given-names:Günter surname:Kramer;given | signal recognition particle,SRP,SR
+ * However, its range of substrates, point of engagement during targeting, and hence full biological impact remain unclear. | ER
+ * Here, we examined SRP interactions with the nascent proteome of S. | SRP,SR,ER
+ * cerevisiae during translation and membrane targeting. | translation,ER
+ * SRP binds effectively to transmembrane domains (TMDs) as they emerge from the ribosomal tunnel, but only to a minority of cleavable signal peptides. | SRP,SR,signal peptide
+ * We identify nascent chain features that promote SRP binding, allowing to develop a predictive algorithm. | SRP,SR,nascent chain
+ * We show SRP performs a role in triaging nascent ER proteins into distinct targeting routes and downstream maturation processes. | SRP,SR,ER
+ * Furthermore, ribosomes frequently dissociate from the membrane before completing translocation, allowing the chaperone Ssb to assist folding of emerging cytosolic domains. | C domain,translocation,ER
+ * Ribosomes translating multipass membrane proteins are retargeted to the translocon through repeated SRP interactions with internal TMDs, emphasizing collaboration between SRP and chaperones  | SRP,SR,translocon
+ * ABSTRACT abstract 1226 Proteins reach the endoplasmic reticulum (ER) via multiple pathways, often aided by the Signal Recognition Particle (SRP). | signal recognition particle,SRP,SR
+ * Here, authors show that SRP acts repeatedly during cotranslational targeting and they map diverse ER targeting routes proteome-wide. | SRP,SR,translation
+ * INTRO title_1 1482 Introduction INTRO paragraph 1495 Around 30% of proteins synthesized in the cytosol of eukaryotic cells must be targeted to the endoplasmic reticulum (ER) to enter the sec | secretory,ER,endoplasmic reticulum
+ * Major hydrophobic targeting signals include N-terminal cleavable signal peptides (SPs) for proteins fully translocated into the ER lumen and transmembrane domains (TMDs) for membrane protein | signal peptide,ER,transmembrane
+ * The Signal Recognition Particle (SRP) is central to this process, recruited to both the targeting signal in the nascent chain and to the ribosome, causing translation to stall. | signal recognition particle,SRP,SR
+ * SRP binds to the SRP receptor on the ER membrane, promoting docking of the ribosome-nascent chain complex (RNC) to the Sec61 translocon, the protein conducting channel of the ER membrane. | SRP,SRP receptor,SR
+ * SRP thereby dissociates and translation resumes, enabling cotranslational transport of ER luminal protein segments through the translocation pore, while TMDs and SPs enter the membrane bilay | SRP,SR,translocon
+ * Although this classical model is well established, key aspects remain incompletely understood or controversial. | ER
+ * INTRO paragraph 2549 First, while SPs were the first type of ER-targeting signal identified to recruit SRP, recent studies suggest that many SP-containing proteins, both in bacteria and yeas | SRP,SR,ER
+ * Surprisingly, the yeast SRP was suggested to indiscriminately bind the seemingly SRP-independent SPs. | SRP,SR,yeast
+ * Furthermore, the Saccharomyces cerevisiae SRP can be genetically deleted, raising questions about redundancy in ER targeting pathways. | SRP,SR,ER
+ * INTRO paragraph 3066 Second, while SRP was initially thought to bind RNCs shortly after the full emergence of a targeting signal at the tunnel exit, alternative models suggest SRP binds ribo | SRP,SR,RNC
+ * Accordingly, SRP binding is either induced by signal´s presence inside the ribosomal tunnel, or even occurs before the synthesis of a targeting signal, mediated by the 3′ UTR of the mRNA. | SRP,SR,ER
+ * The latter model suggests SRP binding to the ribosome neither stalls translation nor causes immediate docking to the translocon. | SRP,SR,translocon
+ * INTRO paragraph 3606 Third, the role of SRP in ER targeting of multipass membrane proteins is unclear. | SRP,SR,ER
+ * Translating ribosomes are generally thought to remain docked to the translocon until completion of translation or even longer. | translocon,translation,ER
+ * However, recent findings indicate that translocation of short nascent chain segments into the ER can be mediated by Oxa1 family members instead of the Sec61 translocon, and proteins containi | translocon,Sec61,Oxa1
+ * This suggests that ribosome interactions with membrane components require a degree of flexibility that is not accommodated by simpler models and prompts the question whether SRP’s role is co | SRP,SR,RNC
+ * INTRO paragraph 4360 In this work, we performed a proteome-wide profiling analysis of SRP engagement with nascent secretory proteins in S. | SRP,SR,secretory
+ * This study provides detailed insights on (i) the identity and length of the nascent chains engaged by SRP, (ii) the timing of targeting of RNCs to the membrane, (iii) potential SRP-mediated  | SRP,SR,nascent chain
+ * We furthermore combined compartment-specific ribosome selection with limited proteolysis and ribosome profiling, demonstrating that ribosomes often dissociate prematurely from the translocon | SRP,SR,translocon
+ * This mechanism allows proper insertion of emerging TMDs into the membrane before completion of nascent chain synthesis and enables cytosolic chaperones to assist in cotranslational folding. | nascent chain,translation,insertion
+ * Together, our results expand our understanding of the mechanism and scope of SRP-mediated ER targeting, revealing a multifaceted role for SRP in the biogenesis of secretory and membrane prot | SRP,SR,secretory
+ * RESULTS title_1 5556 Results RESULTS title_2 5564 Ribosome exposure of targeting signals is critical for SRP binding 41467_2026_74404_Fig1_HTML.jpg Fig1 FIG fig_title_caption 5631 Translatom | SRP,SR,translation
+ * 41467_2026_74404_Fig1_HTML.jpg Fig1 FIG fig_caption 5717 a SeRP and b Soluble-RP workflows. | ER
+ * c SRP enrichment (from SRP-SeRP) and targeting (from soluble-RP) profiles of TMD-containing Rtn1 and SP-containing Dse4. | SRP,SR,ER
+===== PMC12716357 79315 bytes
+ * BioC-API 20261201 collection.key PMC12716357 CC BY-NC-ND 10.1016/j.jmb.2025.169482 NIHMS2116968 PMC12716357 41075971 169482 24 protein targeting ribosome signal recognition particle signal s | signal recognition particle,signal sequence,protein targeting
+ * surname:Chandrasekar;given-names:Sowmya surname:Shan;given-names:Shu-ou TITLE front 437 2025 0 Temporal Regulation of Signal Recognition Particle During Translation ABSTRACT abstract 70 Sign | signal recognition particle,SRP,SR
+ * SRP recognizes signal sequences on nascent ER proteins as they emerge from the ribosome and, in response, activates interaction with the SRP receptor (SR) at the ER membrane. | SRP,SRP receptor,SR
+ * Early work suggested that SRP loses targeting competence as the nascent chain elongates; however, the underlying molecular mechanism remains unclear. | SRP,SR,nascent chain
+ * Here we address this question using a combination of steady-state and single-molecule fluorescence spectroscopy measurements. | ER,Tat,TAT
+ * A Förster resonance energy transfer (FRET) assay revealed increased dynamic excursions of the signal sequence from SRP on ribosomes bearing longer nascent chains, leading to a suboptimal con | SRP,SR,signal sequence
+ * In addition, the nascent polypeptide associated complex (NAC) amplifies the effects of longer nascent chains to further exclude SRP from ER targeting. | SRP,SR,nascent chain
+ * Our findings reveal the profound effects of an elongating nascent polypeptide on the conformation and activity of SRP and a key role of NAC in the temporal regulation of SRP, which together  | SRP,SR,nascent polypeptide
+ * INTRO title_1 1370 Introduction INTRO paragraph 1383 Protein biogenesis is a prerequisite for the proper functioning of all cells and requires the correct folding, localization, modification | ER,quality control,proteome
+ * Many protein biogenesis pathways initiate during translation, mediated by a collection of molecular chaperones, protein targeting and translocation machineries, and modification enzymes that | translation,translocation,protein targeting
+ * A constantly evolving nascent polypeptide during translation elongation presents a unique challenge to these ribosome-associated protein biogenesis factors (RPBs), which must recognize molec | nascent chain,nascent polypeptide,elongation
+ * These molecular constraints might impose a limited window of action for each RPB during translation elongation. | elongation,translation
+ * How the activity of the individual RPBs is regulated by elongation of the nascent protein is not well understood. | elongation,ER
+ * INTRO paragraph 2358 Protein targeting to the endoplasmic reticulum (ER), mediated by signal recognition particle (SRP), provides a paradigm for the coupling between protein synthesis and lo | signal recognition particle,SRP,SR
+ * Membrane and secretory proteins account for over 30% of the newly synthesized proteome in eukaryotic cells and are initially delivered to the endoplasmic reticulum (ER) for residency in the  | secretory,ER,endoplasmic reticulum
+ * Cotranslational targeting by SRP provides a mechanism to minimize the misfolding and aggregation of these proteins in the cytosol. | SRP,SR,translation
+ * Loss of SRP leads to mislocalization of ER proteins to mitochondria and proteostatic stress in both the cytosol and ER, highlighting its essential role in organelle biogenesis and protein ho | SRP,SR,ER
+ * Multiple severe diseases related to SRP dysfunction have been reported, including neutropenia and growth retardation. | SRP,SR,ER
+ * INTRO paragraph 3250 Eukaryotic SRP is a ribonucleoprotein complex comprising the 7SL SRP RNA tightly bound to six protein subunits (SRP9, SRP14, SRP19, SRP54, SRP68, and SRP72). | SRP,SRP54,SRP19
+ * The methionine-rich M-domain of SRP54 is positioned at the polypeptide exit tunnel of the ribosome and recognizes ER targeting signals, in the form of either a transmembrane domain (TMD) or  | SRP,SRP54,SR
+ * In addition, interactions of SRP68/72 and SRP9/14 with the ribosome further stabilize the binding of SRP with the Ribosome-Nascent chain Complex (RNC), achieving a dissociation constant (Kd) | SRP,SRP9,SR
+ * Eukaryotic SRP receptor (SR) is a heterodimer of SRα and SRβ subunits, anchored at the ER membrane via the N-terminal TMD of SRβ. | SRP,SRP receptor,SR
+ * Both SRP54 and SRα contain a specialized GTPase domain, termed NG, whose GTP-dependent dimerization mediates the delivery of SRP-bound ribosomes to the ER membrane. | SRP,SRP54,SR
+ * A series of conformational rearrangements in SRP and SR ensues, leading to the handover of RNC from SRP to the Sec61p translocon or other protein insertion machineries, via which the nascent | SRP,SR,translocon
+ * Finally, activated GTP hydrolysis in the SRP-SR complex drives their dissociation from one another, allowing the recycling of SRP and SR. | SRP,SR,GTP
+ * INTRO paragraph 4615 SRP enjoys kinetic privilege among the protein biogenesis factors that act cotranslationally. | SRP,SR,translation
+ * Ribosome profiling experiments in bacteria showed that, on average, SRP binds RNCs when the nascent chains are ~50 amino acids (aa) long, when the N-terminal signal sequence or TMD have comp | SRP,SR,signal sequence
+ * While the short duration of SRP-RNC interaction during translation could be attributed to the rapid transfer of RNC from SRP to translocation machineries, there was also evidence that SRP lo | SRP,SR,nascent chain
+ * However, the molecular basis of the length-dependent targeting defects is unclear. | ER
+ * Early studies in translation-competent lysate suggested that this defect results from weakened SRP-RNC binding, as the defect could be overcome by increasing SRP concentration. | SRP,SR,RNC
+ * In support of this notion, a single-molecule study suggested that the bacterial SRP displays slower association and faster dissociation rates with RNCs bearing long nascent chains, which res | SRP,SR,nascent chain
+ * However, the Kd values were still as low as 5 nM even at the longest nascent chain length examined. | nascent chain,ER,Kd
+ * Given the in vivo concentrations of SRP (400–500 nM) and RNC (2–5 µM), the reduced binding affinity is insufficient to account for the loss of SRP targeting competence. | SRP,SR,RNC
+ * showed that mammalian SRP binds tightly to RNCs, with Kd values in the sub-nanomolar range, at nascent chain lengths ranging from 86 to 220 aa. | SRP,SR,nascent chain
+ * These observations suggest that weakened RNC binding by SRP is insufficient to account for the inhibition of SRP-dependent translocation at long nascent chain lengths. | SRP,SR,nascent chain
+ * INTRO paragraph 6494 On the other hand, recent studies uncovered extensive allosteric regulations of mammalian SRP by the ribosome, signal sequence, and additional RPBs. | SRP,SR,signal sequence
+ * Ribosome displaying a signal sequence induces SRP into a Proximal conformation, in which the SRP54 NG-domain docks at uL23 near the exit site in vicinity of the M-domain that engages the sig | SRP,SRP54,SR
+ * In this conformation, a Molecular Recognition Feature (MoRF) in the SR linker connecting its NG- and membrane proximal-domains contacts both the M- and NG-domains of SRP54, providing a trans | SRP,SRP54,SR
+===== PMC7617331 45821 bytes
+ * BioC-API 20261201 collection.key PMC7617331 CC BY 10.1126/science.adp0787 EMS202361 PMC7617331 39607913 996 6725 This work is licensed under a BY 4.0 International license. | ER
+ * TITLE front 386 2025 0 Identification of a factor that accelerates substrate release from SRP ABSTRACT abstract 71 The eukaryotic signal recognition particle (SRP) co-translationally recogni | signal recognition particle,SRP,SR
+ * How substrates are released from SRP at the ER to subsequently access translocation factors is not well understood. | SRP,SR,translocation
+ * Here, we found that TMEM208 can engage the substrate binding domain of SRP to accelerate release of its bound cargo. | SRP,SR,ER
+ * Without TMEM208, slow cargo release resulted in excessive synthesis of downstream polypeptide before engaging translocation factors. | translocation
+ * Delayed access to translocation machinery caused progressive loss of insertion competence, particularly for multipass membrane proteins, resulting in their impaired biogenesis. | insertion,translocation,ER
+ * Thus, TMEM208 facilitates prompt cargo handover from the targeting to translocation machinery to minimize biogenesis errors and maintain protein homeostasis. | translocation,ER,Tat
+ * INTRO paragraph 991 Secretory and membrane protein biogenesis is divided into two stages: targeting and translocation. | translocation,secretory
+ * In eukaryotes, nearly all of these proteins are targeted co-translationally to the endoplasmic reticulum (ER). | translation,co-translational,ER
+ * Targeting begins when a transmembrane domain (TMD) or cleavable signal peptide emerges from the ribosome and is recognized by the signal recognition particle (SRP). | signal recognition particle,SRP,SR
+ * Successful recognition culminates in the slotting of a hydrophobic TMD or SP into a deep, lid-covered hydrophobic groove in the M domain of SRP54, a subunit of SRP. | SRP,SRP54,M domain
+ * The SRP-ribosome complex is then delivered to the SRP receptor (SR) at the ER membrane via an interaction between the GTPase domains of SRP54 and the alpha subunit of SR. | SRP,SRP54,SRP receptor
+ * The SRP-SR GTPase complex re-locates away from its initial position near the ribosome exit tunnel, freeing most of this area for eventual handover to translocation factors. | SRP,SR,GTPase
+ * INTRO paragraph 1875 The steps downstream of this ‘pre-handover’ state are not understood, but are critical for the nascent chain to initiate translocation across or into the lipid bilayer. | nascent chain,translocation,ER
+ * To minimise futile cycles of targeting, substrates must release from SRP54 and engage translocation factors before GTP hydrolysis by the SRP-SR complex triggers its disassembly. | SRP,SRP54,SR
+ * Furthermore, prompt handover is crucial for translocation because many proteins progressively lose translocation competence as increasing amounts downstream polypeptide emerge from the ribos | translocation,ER
+ * Whereas this mode of association helps minimize premature dissociation during membrane targeting, it poses a challenge to the handover step. | ER
+ * How the nascent chain is unloaded from SRP54’s M domain specifically and quickly at the ER membrane is not known. | SRP,SRP54,M domain
+ * INTRO paragraph 2776 It has long been thought that cargo unloading is stimulated by an ER membrane factor because SR alone cannot trigger efficient substrate release from SRP. | SRP,SR,ER
+ * Although correlative data initially implicated the Sec61 translocation channel, SRP substrates can be unloaded and inserted into Sec61-depleted membranes and translocation of most substrates | SRP,SR,Sec61
+ * Thus, the ER seems to contains some factor(s) involved in cargo unloading from SRP, but its identity is unknown. | SRP,SR,ER
+ * By studying membrane protein biogenesis, we now show that TMEM208 is a previously unknown factor in the SRP pathway that accelerates substrate dissociation from SRP at the ER. | SRP,SR,ER
+ * INTRO title_1 3450 TMEM208 facilitates biogenesis of multipass membrane proteins INTRO paragraph 3512 Exploiting the recent discovery of several protein complexes involved in multipass membr | ER,Tat,TAT
+ * TMEM208, a four-TMD ER membrane protein, uniquely and tightly clustered with multiple subunits of the ER membrane protein complex (EMC) and the multipass translocon (MPT) (fig. | translocon,ER,ER membrane
+ * TMEM208’s ER-localization, wide conservation, role in TRPC6 channel biogenesis, and links to protein targeting in yeast (via its homolog SND2) and in mammalian cells led us to investigate it | protein targeting,ER,yeast
+ * INTRO paragraph 4183 Consistent with the co-essentiality data, analysis of 17 fluorescent-protein-tagged reporters of multipass membrane proteins revealed a biogenesis defect for more than h | ER,knockout,KO
+ * This included TRPC6 as seen before, several GPCRs, an acyl transferase (SOAT1), TRAM2, and to a lesser extent, a solute carrier (SLC12A4). | ER
+ * Although single-pass and secretory proteins were mostly unaffected in ΔTMEM208 cells, small effects were nonetheless detectable for CYP4V2, ASGR1, prion protein (PrP) and prolactin (PRL). | secretory,ER
+ * Two post-translationally inserted tail anchored (TA) membrane proteins [VAMP2 and SQS, whose insertion relies on the GET insertase and EMC, respectively ] were not affected. | translation,insertion,post-translational
+ * Cells with the lowest expression levels of reporter showed the same effects as cells with the highest expression levels (fig. | SAM,ER
+ * INTRO paragraph 5061 The levels of the major translocation factors, particularly EMC and MPT components with which TMEM208 co-clusters genetically (fig. | translocation,ER
+ * S1), were unaffected in ΔTMEM208 cells (fig. | ER
+ * This is consistent with earlier proteomics analyses, and argues against an indirect effect on protein biogenesis. | ER,proteomics
+ * The ΔTMEM208 phenotype for the TRPC6 reporter could be rescued by exogenous TMEM208 expression (Fig. | ER,rescue,phenotype
+ * ΔTMEM208 cells showed a clear growth defect [as seen in most cancer cell lines ] (fig. | ER,growth,cancer
+ * S4B), consistent with a broad but partial and substrate-specific impairment of protein biogenesis in the secretory pathway. | secretory
+ * INTRO title_1 5687 TMEM208 impacts an early step of co-translational translocation INTRO paragraph 5751 To understand the molecular function of TMEM208, we turned to in vitro studies. | translation,co-translational,co-translational translocation
+ * We found that the substrate-specific biogenesis defects for several strongly impacted proteins from the cell-based assays (e.g., TRAM2, Rhodopsin, and TRPC6) could be recapitulated using in  | translocation,ER,in vitro
+===== PMC13588191 84132 bytes
+ * BioC-API 20261201 collection.key unknown CC BY-NC Regulated ribosome handover at the ER 10.1126/sciadv.aeh8258 13588191 13588191 PMC13588191 PMC13588191.1 aeh8258 eaeh8258 38 This is an open | ER
+ * surname:Chung;given-names:SangYoon surname:Lee;given-names:Jae Ho surname:Chandrasekar;given-names:Sowmya surname:Wang;given-names:Max Feng-Yu surname:Weiss;given-names:Shimon surname:Shan;g | signal recognition particle,SRP,SRP receptor
+ * Here, we address this question using pre–steady-state and single-molecule fluorescence measurements. | ER,Tat,TAT
+ * SR induces release of the signal sequence from SRP and detachment of the SRP guanosine triphosphatase (GTPase) domain from the ribosome. | SRP,SR,signal sequence
+ * Despite the dissolution of these contacts, SR acts as a tether to stabilize SRP association with the ribosome. | SRP,SR,ER
+ * Guanosine 5′-triphosphate (GTP) hydrolysis in the SRP-SR complex abolishes this stabilizing effect to facilitate ribosome-nascent chain complex (RNC) release from SRP. | SRP,SR,nascent chain
+ * The ER membrane selectively promotes a prehandover conformation of the RNC-SRP-SR complex, in which delayed GTP hydrolysis optimizes the transition from targeting to translocation. | SRP,SR,RNC
+ * Our findings provide a high-resolution model for key steps during cargo handover at the ER and highlight the critical role of fine-tuned GTPase activity in the SRP pathway. | SRP,SR,GTPase
+ * INTRO title_1 1323 INTRODUCTION INTRO paragraph 1336 Membrane and secretory proteins destined to the endomembrane system comprise over 30% of the newly synthesized proteome in eukaryotic cel | secretory,ER,endoplasmic reticulum
+ * To minimize misfolding and aggregation in the cytosol, their ER targeting is mediated cotranslationally by signal recognition particle (SRP), which delivers translating ribosomes to the ER v | signal recognition particle,SRP,SRP receptor
+ * At the ER membrane, SRP hands over translating ribosomes to protein translocation machineries, including the Sec61p complex and ER membrane complex (EMC), via which nascent proteins are inse | SRP,SR,Sec61
+ * Disruption of SRP function leads to mislocalization of proteins, mitochondrial stress, and disruption of proteostasis. | SRP,SR,mitochondria
+ * Mutations in SRP are linked to devastating diseases including severe congenital neutropenia and Shwachman-Diamond–like syndromes, manifesting in reduced granulocyte maturation, bone marrow f | SRP,SR,ER
+ * INTRO paragraph 2357 Eukaryotic SRP is a ribonucleoprotein complex composed of the 7SL RNA tightly bound to six protein subunits (SRP9, SRP14, SRP19, SRP54, SRP68, and SRP72). | SRP,SRP54,SRP19
+ * The methionine-rich M-domain of SRP54 is positioned at the ribosomal exit tunnel, where it recognizes ER-targeting signals on the nascent protein, typically a transmembrane domain (TMD) or a | SRP,SRP54,SR
+ * Signal sequence recognition drives SRP into a “proximal” conformation, in which a special guanosine triphosphatase (GTPase), NG-domain in SRP54 interacts with ribosomal proteins uL23 and uL2 | SRP,SRP54,SR
+ * Additional ribosome contacts are made by SRP68/72 at the distal site of SRP and by SRP9/14 at the 40S to 60S interface. | SRP,SRP9,SR
+ * The multidentate interactions result in high-affinity recognition of the ribosome-nascent chain complex (RNC), with equilibrium dissociation constants (Kd) in the subnanomolar range. | nascent chain,ribosome-nascent chain,RNC
+ * INTRO paragraph 3307 Recognition of ribosomes bearing an ER-targeting signal activates SRP for efficient binding with SR, a heterodimer of SRα and SRβ subunits in eukaryotic cells. | SRP,SR,ER
+ * SRβ anchors SR to the ER membrane via its TMD, while its cytosolic domain mediates stable dimerization with the N-terminal X-domain in SRα. | C domain,SR,ER
+ * A 170–amino acid–long linker connects the membrane proximal X-domain of SRα to its C-terminal NG-domain, which is highly homologous to the NG-domain in SRP54. | SRP,SRP54,SR
+ * SRP-SR association initiates with the guanosine 5′-triphosphate (GTP)–dependent dimerization of their NG-domains and is followed by sequential conformational rearrangements, in which the NG- | SRP,SR,GTP
+ * This generates a “prehandover” conformation of the targeting complex in which the RNC is brought closer to the ER membrane, and the uL23/29 site on the ribosome is vacated for subsequent doc | Sec61,RNC,translocation
+ * Mutations that disrupt the formation of the prehandover conformation impaired targeting efficiency, supporting the importance of this conformation. | SR,ER,Tat
+ * Last, reciprocal GTPase activation occurs in the SRP-SR NG-dimer, and GTP hydrolysis drives the dissociation of SRP from SR. | SRP,SR,GTPase
+ * sciadv.aeh8258-f1.webp.jpg F1 FIG fig_title_caption 4599 SR induces signal sequence release from the SRP54 M-domain. | SRP,SRP54,SR
+ * sciadv.aeh8258-f1.webp.jpg F1 FIG fig_caption 4659 (A) Structure of the prehandover RNC-SRP-SR complex [PDB: 6FRK ]. | SRP,SR,RNC
+ * SRP54 (cyan), SRα (light green), SRβ (dark green), SRP68 (teal), and the rest of SRP (tan) are shown in surface representation. | SRP,SRP54,SR
+ * (B) Fluorescence emission spectra for the indicated samples. | SAM
+ * Where indicated, 2 nM SRP*, 200 nM SR, 100 μM GMPPNP, and 10 nM RNC* or unlabeled RNC were used. | SRP,SR,RNC
+ * To compete off the FRET signal, 100 nM unlabeled RNC (10×) was added to a preformed SRP*-RNC* complex (green). | SRP,SR,RNC
+ * (C) Scheme of the smTIRFM assay to monitor the distance between signal sequence and SRP54 M-domain. | SRP,SRP54,SR
+ * Green and red stars depict the donor and acceptor dyes on SRPM-Cy3B and RNCATTO647N, respectively, which gains high FRET when the signal sequence docks at the SRP54 M-domain. | SRP,SRP54,SR
+ * SR-induced conformational rearrangements of SRP are shown, with the right panel depicting the prehandover conformation. | SRP,SR,ER
+ * (D) smFRET histograms of SRP bound to RNCs at different nascent chain lengths (L), with (purple bars) and without (black line) SRαβΔTM present. | SRP,SR,nascent chain
+ * N is the number of frames used to construct each histogram. | ER
+ * The data in the presence of SR were fit to the sum (solid outline) of three Gaussian distributions with low, medium, and high mean FRET efficiencies (dashed lines), with the vertical lines i | SR,ER,Tat
+ * The data without SR are from and shown for comparison. | SR
+===== PMC10066597 125557 bytes
+ * BioC-API 20261201 collection.key 10066597 CC BY 10.1016/j.celrep.2023.112140 S2211-1247(23)00151-1 10066597 36842086 112140 112140 3 signal recognition particle FtsY mRNA targeting SecYEG tr | signal recognition particle,translocon,SecYEG
+ * However, targeting signals are not exclusively contained within proteins but can also be present within mRNAs. | ER
+ * By in vivo and in vitro assays, we show that mRNA targeting is controlled by the nucleotide content and by secondary structures within mRNAs. | in vitro,structure
+ * mRNA binding to bacterial membranes occurs independently of soluble targeting factors but is dependent on the SecYEG translocon and YidC. | translocon,SecYEG,YidC
+ * Importantly, membrane insertion of proteins translated from membrane-bound mRNAs occurs independently of the SRP pathway, while the latter is strictly required for proteins translated from c | SRP,SR,insertion
+ * In summary, our data indicate that mRNA targeting acts in parallel to the canonical SRP-dependent protein targeting and serves as an alternative strategy for safeguarding membrane protein in | SRP,SR,insertion
+ * ABSTRACT abstract_title_1 1193 Graphical abstract ABSTRACT abstract_title_1 1212 Highlights ABSTRACT abstract 1223 Nucleotide composition and secondary structures determine mRNA targeting AB | SRP,SR,translocon
+ * now show that mRNA targeting contributes to membrane protein insertion in bacteria and that it provides an alternative strategy when the canonical signal recognition particle-dependent prote | signal recognition particle,insertion,ER
+ * INTRO title_1 1813 Introduction INTRO paragraph 1826 Protein transport across membranes is an essential process and depends on largely conserved mechanisms that include dedicated protein tra | protein targeting,protein transport,ER
+ * The Sec translocon is the best characterized protein translocase and is largely conserved between pro- and eukaryotes. | translocon,ER,eukaryote
+ * A high conservation is also seen in the Oxa1 superfamily of protein insertases, which insert membrane proteins into the bacterial cytoplasmic membrane and into organellar membranes in eukary | Oxa1,ER,cytoplasm
+ * INTRO paragraph 2350 In bacteria, most membrane proteins are targeted co-translationally by the conserved signal recognition particle (SRP) and its receptor FtsY to either the Sec translocon | signal recognition particle,SRP,SR
+ * SRP binds to the exit of the ribosomal peptide tunnel and scans the tunnel for membrane protein substrates. | SRP,SR
+ * Once bound to the emerging signal anchor sequence of the nascent membrane protein, SRP targets the ribosome-associated nascent chain (RNC) to FtsY, which is bound to the cytoplasmic loops of | SRP,SR,YidC
+ * Upon SRP-FtsY interaction, the RNC docks onto SecY or YidC, and ongoing translation, together with the thermodynamically favored lipid partitioning of transmembrane domains, facilitates memb | SRP,SR,YidC
+ * INTRO paragraph 3082 While signal sequence-based protein targeting is well established, the contribution of mRNA targeting to protein transport is largely unknown. | signal sequence,protein targeting,protein transport
+ * Imaging techniques have revealed distinct mRNA localization patterns and the membrane enrichment of mRNAs encoding for membrane proteins in bacteria, such as Escherichia coli or Lactococcus  | ER,Escherichia,bacteria
+ * However, whether mRNA targeting depends exclusively on sequence and structural information within the mRNA or relies also on information within the encoded protein is unclear. | ER
+ * Translation-independent membrane targeting of mRNA requires an RNA zip code that determines its cellular localization. | translation,ER
+ * The uracil content within the mRNA potentially provides such a zip code because bioinformatics revealed a uracil bias in transcripts encoding for membrane proteins. | bioinformatics
+ * This is supported by data showing that increasing the uracil content in a cytosolic transcript enhanced membrane localization, but the corresponding mRNA receptors are still unknown. | cytosol
+ * Cold-shock proteins have been suggested to be involved in mRNA targeting, and a possible role of FtsY was also proposed, but in general, the roles of SRP and FtsY in handling membrane protei | SRP,SR,FtsY
+ * INTRO paragraph 4318 In the current study, we combined in vivo imaging with biochemical assays for further exploring the contribution of mRNA targeting to membrane protein insertion in bacte | insertion,ER,bacteria
+ * Our data indicate that translation-independent mRNA targeting provides an SRP-independent mechanism for membrane protein insertion in bacteria. | SRP,SR,translation
+ * RESULTS title_1 4637 Results RESULTS title_2 4645 Determinants of mRNA membrane localization RESULTS paragraph 4688 In most in vivo studies, mRNA localization is visualized by using the MS2  | ER
+ * gr1.jpg fig1 FIG fig_caption 4933 Translation-independent membrane enrichment of mRNAs encoding for membrane proteins gr1.jpg fig1 FIG fig_caption 5017 (A) E. | translation
+ * coli cells expressing just pBad24-MS2-Venus or together with a plasmid encoding yohP, secY, or bglB, each with a deleted ribosome binding site and a hexa-repeat MS2 stem loop sequence at the | ER,SecY,binding
+ * Imaging was performed with the Delta Vision Ultra microscope, and 3 μm Z-scans were recorded with an interval of 1 μm. | ER
+ * gr1.jpg fig1 FIG fig_caption 5383 (B) Jensen-Shannon divergence (JSD) plot for quantifying the correlation between Nile red distribution and mVenus distribution. | ER
+ * Statistical analyses were performed with the Satterthwaite-corrected unpaired two-sided Student’s t test using cells expressing just MS2-Venus but with no mRNA as reference. | ER,Tat,TAT
+ * A set of 19 oligonucleotides against the yohP sequence were linked to the fluorescent probe TAMRA. | TAM,ER
+ * gr1.jpg fig1 FIG fig_caption 6023 Imaging was performed as in (A) with 0.1 s exposure time and 100% laser intensity. | ER,TIM
+ * RESULTS paragraph 6163 In the current study, the MS2 reporter system was employed to analyze the localization of mRNAs encoding for the single-spanning membrane protein YohP or the multi-spa | ER,SecY
+ * For determining mRNA localization independently of translation, the Shine-Dalgarno sequence of the analyzed mRNAs was removed. | translation,ER
+ * In the absence of any mRNA, MS2-Venus preferentially localized to the bacterial cytoplasm and showed some clustering, which likely reflects the formation of aggregates or inclusion bodies (F | ER,cytoplasm,bacteria
+ * Inclusion bodies contain a significant amount of lipids, which probably explains why these clusters were also visualized by the membrane-specific dye Nile red. | ER
+ * The secY mRNA, which encodes for the 48 kDa SecY subunit of the SecYEG translocon, also showed membrane enrichment, indicating that membrane localization is not a particular feature of small | translocon,SecYEG,SecY
+ * In contrast, the mRNA of the cytosolic protein BglB primarily localized to the cytoplasm (Figure 1A). | cytosol,cytoplasm
+===== PMC13186951 94630 bytes
+ * BioC-API 20261201 collection.key PMC13186951 CC BY-NC-ND 10.1038/s41467-026-71061-3 PMC13186951 41896572 71061 4495 Cryoelectron microscopy Single-molecule biophysics Ribosome Open Access Th | ER
+ * You do not have permission under this licence to share adapted material derived from this article or parts of it. | ER
+ * surname:Maldosevic;given-names:Emir surname:Gora;given-names:Radoslaw Jakub surname:Lin;given-names:Liangguang Leo surname:Zhou;given-names:Linyao Elina surname:Li;given-names:Zexin Jason su | signal recognition particle,SRP,SR
+ * However, the mechanism by which NAC prevents the mistargeting of nascent mitochondrial proteins remains unclear. | ER,mitochondria,mitochondrial
+ * Here, we identify a molecular switch in NAC that allows its central barrel domain to adopt a stabilized conformation on ribosomes exposing a mitochondrial targeting sequence (MTS). | ER,mitochondria,mitochondrial
+ * Mutations of the MTS on the nascent chain or in the NAC switch region increase NAC barrel dynamics and reduce its binding to the ribosome. | nascent chain,Tat,TAT
+ * This impairs the ability of NAC to prevent mistargeting by SRP and causes ER stress in human cells. | SRP,SR,ER
+ * Our work reveals how NAC detects nascent mitochondrial proteins early in translation and prevents their promiscuous access to SRP, elucidating the structural basis that underlies this role a | SRP,SR,translation
+ * ABSTRACT abstract 1160 How ribosome-bound NAC distinguishes mitochondrial precursors from ER clients has remained unclear. | ER,mitochondria,mitochondrial
+ * Here, authors reveal a molecular switch in NAC that limits SRP access to nascent mitochondrial precursors and prevents their mistargeting to the ER. | SRP,SR,ER
+ * INTRO title_1 1409 Introduction INTRO paragraph 1422 During protein synthesis, nascent polypeptides are co-translationally sorted to distinct cellular destinations, a process critical for ma | nascent polypeptide,translation,co-translational
+ * This process begins on the ribosome, where the nascent polypeptide-associated complex (NAC) binds and screens all emerging nascent chains to regulate their localization and processing. | nascent chain,nascent polypeptide,ER
+ * The majority of mitochondrial proteins are nuclear-encoded and synthesized in the cytosol where they must be properly screened by NAC to ensure accurate targeting. | ER,cytosol,mitochondria
+ * As part of this screening, nascent chain access to targeting factors, such as signal recognition particle (SRP) that delivers translating ribosomes to the endoplasmic reticulum (ER), must be | signal recognition particle,SRP,SR
+ * Despite its critical role in nascent chain sorting, whether and how NAC detects nascent mitochondrial precursor proteins and distinguishes them from ER-targeted proteins remains unclear. | nascent chain,ER,mitochondria
+ * INTRO paragraph 2398 NAC is an essential and conserved ribosome-associated complex in eukaryotes that is expressed at equimolar levels to ribosomes. | ER,NAC,NAC
+ * It is composed of the NACα and NACβ subunits, which dimerize to form a central β-barrel domain. | ER,NAC,NAC
+ * NACβ anchors the complex to the ribosome with nanomolar affinity using a basic N-terminal tail that interacts with both ribosomal proteins and ribosomal RNA (rRNA). | ER,NAC,NAC
+ * Previously, AlphaFold models fitted into lower resolution cryo-EM densities (~6–8 Å) suggested that two amphipathic helices (βh2 and αh1) in the NAC barrel domain lock together to form a cla | ER,NAC,NAC
+ * This positions the barrel domain to potentially interact with nascent chains emerging from the exit tunnel and to coordinate their co-translational processing or targeting. | nascent chain,translation,co-translational
+ * INTRO paragraph 3299 One of the best-established functions of NAC is to prevent the mistargeting of nascent proteins to the ER by regulating the interaction, conformation, and activity of SR | SRP,SR,ER
+ * SRP contains an M-domain, which recognizes an N-terminal hydrophobic ER targeting signal on nascent proteins emerging from the ribosome, and a GTPase NG-domain that dimerizes with the SRP re | SRP,SRP receptor,SR
+ * Engagement of the M-domain with the signal sequence activates SRP for rapid assembly with SR to turn on ER targeting and prevents ER proteins from being mistargeted to mitochondria. | SRP,SR,signal sequence
+ * However, the specificity of ribosome binding and activation of SRP and SR is limited. | SRP,SR,ER
+ * NAC uses dual mechanisms to regulate ER targeting. | ER,NAC,NAC
+ * A flexibly tethered C-terminal UBA domain in NACα recruits SRP to translating ribosomes, whereas the NAC barrel domain prevents the promiscuous activation of SRP by blocking the access of th | SRP,SR,ER
+ * When an ER signal sequence emerges from the ribosome, the NAC barrel becomes destabilized, allowing SRP to displace it from the ribosome tunnel exit so that the nascent chain can be accurate | SRP,SR,signal sequence
+ * Unlike ER proteins, mitochondrial proteins do not destabilize NAC binding to the ribosome. | ER,mitochondria,mitochondrial
+ * Thus, the specificity of nascent chain sorting by NAC is crucial to prevent mitochondrial protein mistargeting to the ER. | nascent chain,ER,mitochondria
+ * INTRO paragraph 4676 A significant subset of mitochondrial proteins contains an N-terminal mitochondrial targeting sequence (MTS) that allows for their proper subcellular localization. | ER,mitochondria,mitochondrial
+ * An MTS is a bipartite sequence motif characterized by clusters of positively charged residues on the polar face of a short amphipathic helix followed by a disordered sequence of 20-90 amino  | positively charged,ER,motif
+ * The MTS, in particular the N-terminal basic amphiphilic helix, is recognized by receptors and the translocase at the outer mitochondrial membrane (TOM) and is often necessary and sufficient  | ER,mitochondria,mitochondrial
+ * However, whether NAC directly senses the MTS during translation prior to targeting and how NAC prevents promiscuous interactions of the MTS with SRP on the ribosome remains poorly understood | SRP,SR,translation
+ * INTRO paragraph 5486 Here, we determine the cryo-EM structure of human NAC bound to ribosomes translating a mitochondrial nascent chain with an N-terminal MTS. | nascent chain,ER,mitochondria
+ * The structure reveals that the NAC barrel domain shifts to adopt a stabilized conformation docked at rRNA helix 59 (H59-docked state) near the polypeptide exit tunnel, mediated by a set of r | signal sequence,ER,Tat
+ * We identify a molecular switch in NACβ that allows NAC to alternate between different conformations. | ER,NAC,NAC
+ * Single-molecule studies and biochemical assays indicate that mutations of the MTS disrupt the anchoring of the NAC barrel domain at the ribosome exit site, leading to the promiscuous activat | SRP,SR,Tat
+ * Finally, we show that mutations in the NAC switch region fail to rescue ER stress phenotypes that are associated with protein mistargeting in human cells. | ER,Tat,TAT
+===== PMC12104861 63655 bytes
+ * BioC-API 20261201 collection.key PMC12104861 CC BY Regulation of the chloroplast SRP by (p)ppGpp V. | SRP,SR,chloroplast SRP
+ * 10.1002/1873-3468.70008 FEBSL-24-1117.R1 PMC12104861 39935135 FEB270008 Edited by Peter Brzezinski This is an Editor's Choice from the 26 May 2025 issue 1373 10 (p)ppGpp alarmones chloroplas | signal recognition particle,ER,plant
+ * 1385 surname:Zegarra;given-names:Victor surname:Weiland;given-names:Paul surname:Plitzko;given-names:Pauline Anka surname:Thiery;given-names:Julia surname:Czech;given-names:Laura surname:Wil | signal recognition particle,ER,KO
+ * However, the underlying molecular mechanisms are still poorly understood. | ER
+ * Here, we show that (p)ppGpp binds to the GTPase‐containing NG domains of the chloroplast signal recognition particle (SRP) and its receptor, preventing their GTP‐dependent association throug | signal recognition particle,SRP,SR
+ * The structure of (cp)FtsY bound to ppGpp reveals that the alarmone employs the same binding mode as its GDP counterpart and hinders chloroplast SRP:FtsY complex formation via its pyrophospha | SRP,SR,chloroplast SRP
+ * Consequently, (p)ppGpp also inhibits the mutual stimulation of the two GTPases present in the (cp)SRP54:FtsY complex. | SRP,SRP54,SR
+ * Taken together, our findings provide the first description of how the alarmones (p)ppGpp may regulate the SRP‐dependent protein trafficking pathway in plants. | SRP,SR,ER
+ * ABSTRACT abstract 1126 LHCPs are transported to the thylakoid membrane via the (cp)SRP pathway. | SRP,SR,thylakoid
+ * This process involves a transit complex of (cp)SRP43, (cp)SRP54 and LHCP, which interacts with (cp)FtsY and Alb3 at the membrane. | SRP,SRP54,SR
+ * GTP hydrolysis by (cp)SRP54 and (cp)FtsY triggers complex dissociation. | SRP,SRP54,SR
+ * This study shows that the alarmones (p)ppGpp regulate this pathway by binding to (cp)SRP54 and (cp)FtsY, inhibiting their interaction and GTPase activity. | SRP,SRP54,SR
+ * ABBR title_1 1557 Abbreviations ABBR paragraph 1571 cp, chloroplast ABBR paragraph 1588 SRP, signal recognition particle ABBR paragraph 1622 (cp)SRP, chloroplast signal recognition particle  | signal recognition particle,SRP,SR
+ * The core components of the cytosolic SRP, namely the SRP‐RNA and SRP54 (also named Ffh in bacteria), coordinate the recognition of signal sequences emerging from translating ribosomes and th | SRP,SRP54,SRP receptor
+ * This process also occurs post‐translationally, whereby the SRP recognizes signal sequences once translation has been completed. | SRP,SR,signal sequence
+ * ABBR paragraph 2423 The chloroplast (cp) functions as the hub of photosynthesis in plant cells, relying on highly regulated mechanisms to ensure precise localization of membrane proteins and | thylakoid,ER,KO
+ * Among these mechanisms, the chloroplast (cp)SRP of higher plants exhibits unique structural and functional characteristics in comparison with its well‐studied cytosolic counterpart, notably  | SRP,SRP receptor,SR
+ * The key components of the (cp)SRP include (cp)SRP54 and (cp)SRP43, which form a high‐affinity complex. | SRP,SRP54,SR
+ * The (cp)SRP54:SRP43 complex interacts with conserved motifs of proteins, which were post‐translationally imported from the plant cytoplasm into the chloroplast, and delivers them to the thyl | SRP,SRP54,SR
+ * Additionally, (cp)SRP43 acts as a chaperone for light‐harvesting complex proteins (LHCPs). | SRP,SR,ER
+ * The chloroplast SRP receptor (cp)FtsY interacts with (cp)SRP54 to facilitate the transfer of protein cargo to the Alb3 insertase in a GTP‐dependent manner. | SRP,SRP54,SRP receptor
+ * Kinetic data showed that (cp)SRP54 and (cp)FtsY can interact efficiently with each other, thereby obviating the need for an SRP‐RNA. | SRP,SRP54,SR
+ * ABBR paragraph 3651 The bacterial stringent response is a stress‐induced signalling mechanism accompanied by the accumulation of the alarmones ppGpp and pppGpp, which are derivatives of GDP  | GTP,GDP,ER
+ * These alarmones (collectively also referred to as (p)ppGpp) drive a global reprogramming of metabolism and gene expression to adapt to the stress condition (reviewed in:). | ER,review
+ * The synthesis of (p)ppGpp is catalysed by RelA/SpoT homologue (RSH) proteins and regulates various target proteins, including RNA polymerase and translational GTPases. | translation,GTPase,GTP
+ * This process is tightly controlled, with (p)ppGpp synthesis and hydrolysis being modulated in response to environmental conditions. | ROC
+ * ABBR paragraph 4392 Although the stringent response has been extensively studied in bacteria, several studies have shown that the (p)ppGpp‐mediated regulation of cellular processes is also c | ER,bacteria,plant
+ * Plants possess nuclear‐encoded RSH proteins localized in chloroplasts, and ppGpp has been detected within these organelles. | plant,chloroplast
+ * Increased levels of ppGpp were observed during night periods and under transient dark treatments, reaching a concentration of approximately 3 μm. | ER
+ * Beyond its role in diurnal rhythms, ppGpp also plays a key role in chloroplast adaptation to nitrogen deprivation by adjusting the photosynthetic electron transport chain to supress photosyn | Tat,TAT,chloroplast
+ * Additionally, increased levels of ppGpp seem to influence plant growth and development. | growth,plant
+ * Emerging evidence also highlights its role in plant immunity, where an overaccumulation of the alarmone has been associated with reduced expression of defence‐related genes and greater susce | ER,plant
+ * To date, only the plastidial RNA polymerase from Spinacia oleracea, the adenylosuccinate synthetases from Oryza sativa and the guanylate kinase from Oryza sativa, Pisum sativum and Arabidops | ER,NAC,NAC
+ * However, the precise mechanism of action of (p)ppGpp in chloroplasts remains elusive. | ER,chloroplast
+ * ABBR paragraph 5867 In bacteria, (p)ppGpp binds to the proteins Ffh and FtsY, interfering with their GTP‐dependent interaction. | GTP,Ffh,FtsY
+ * This disruption hinders the SRP‐dependent targeting of membrane proteins. | SRP,SR,ER
+ * Given that chloroplasts harbour homologues of several components of the bacterial SRP system, we hypothesized that (p)ppGpp might similarly regulate the (cp)SRP system. | SRP,SR,ER
+ * In the present work, we present biochemical and structural data confirming the binding of (p)ppGpp to (cp)SRP54 and the NG domain of (cp)FtsY (referred to as (cp)FtsY‐NG henceforth). | SRP,SRP54,SR
+===== PMC13689292 59066 bytes
+ * BioC-API 20261201 collection.key unknown CC BY-NC-ND 10.1021/acsomega.6c06315 13689292 13689292 PMC13689292 PMC13689292.1 42923585 63170 41 This article is licensed under CC-BY-NC-ND 4.0 631 | ER
+ * TITLE front 11 2026 0 Structure and Function of Archaeal SRP54 Protein Mutants Associated with Human Severe Congenital Neutropenia ABSTRACT abstract 109 SRP54, a key component of the signal  | signal recognition particle,SRP,SRP54
+ * The protein plays a vital role in cellular protein translocation by interacting with the translating ribosome and a membrane receptor, thereby aiding protein folding and trafficking. | translocation,ER
+ * Recent studies have shown that mutations in the SRP54 gene cause severe neutropenia and are associated with an increased risk of pediatric leukemias. | SRP,SRP54,SR
+ * Here, we present high-resolution structures of clinically relevant SRP54 mutant proteins from the archaea Pyrococcus furiosus. | SRP,SRP54,SR
+ * This work complements existing structural and functional data on SRP54 and offers a high-resolution structural basis for clinically relevant congenital mutations. | SRP,SRP54,SR
+ * The structures of three mutants are presented along with the model wild type. | structure,mutant
+ * Overall, the results provide a detailed understanding of how mutations affect SRP54 structure. | SRP,SRP54,SR
+ * Additionally, comparing our findings with available structures from higher eukaryotes offers new insights into the mechanisms of dysfunction. | ER,structure,eukaryote
+ * INTRO title_1 1171 Introduction INTRO paragraph 1184 Severe congenital neutropenia (SCN) is a genetic bone marrow failure syndrome characterized by low neutrophil counts. | ER,congenital,syndrome
+ * Patients with SCN experience elevated vulnerability to infections, organ dysfunctions, and increased risk of leukemia. | ER,MIA
+ * − A variety of genes are involved in the disorder, including neutrophil elastase (ELANE) and the granulocyte colony-stimulating factor (G-CSF) receptor (CSF3R). | ER,TIM
+ * In 2017 and 2018, it was reported that mutations in the SRP54 gene lead to SCN. | SRP,SRP54,SR
+ * SRP54 is a GTPase component of the signal recognition particle (SRP), and mutations lead to SCN by inducing endoplasmic reticulum stress and triggering autophagy in early myeloid cells, ther | signal recognition particle,SRP,SRP54
+ * INTRO paragraph 1994 SRP is a ribonucleoprotein complex central to the co-translational/translocation of proteins in higher eukaryotes (Figure A,B). | SRP,SR,translation
+ * − The complex interacts with the ribosome and is responsible for recognition of the nascent polypeptides containing a signal sequence, elongation arrest of the signaling sequence-bearing rib | signal sequence,nascent polypeptide,elongation
+ * SRP54, together with SRP RNA, constitutes a minimal core structure of the SRP. | SRP,SRP54,SRP RNA
+ * Overall, SRP54 plays a key role in co-translational protein targeting by linking the production of new polypeptides with the SRP system, which directs the complex for proper cellular transpo | SRP,SRP54,SR
+ * ao6c06315_0001.webp.jpg fig1 FIG fig_caption 2684 Congenital mutations in the SRP54 gene and the signal recognition particle. | signal recognition particle,SRP,SRP54
+ * (A) Overview of co-translational trafficking directed by the SRP riboprotein complex. | SRP,SR,translation
+ * A minimal SRP cartoon is illustrated (boxed), focused on the M (blue) and NG (red/yellow) domains of SRP54. | SRP,SRP54,SR
+ * (B) Structure of SRP54 in the context of the ribosomal/SRP co-translational targeting complex. | SRP,SRP54,SR
+ * The SRα subunit of the targeting complex is shown in purple. | SR,complex
+ * (C) Clinically relevant mutants (human numbering) in the SRP54 protein mapped onto the human SRP54/SRα heterodimer (PDB code 6Y32). | SRP,SRP54,SR
+ * INTRO paragraph 3298 SRP54 comprises three domains: N (N-terminal), G (GTPase), and M (methionine-rich). | SRP,SRP54,SR
+ * The N and G domains form a highly conserved structural unit responsible for receptor binding and GTPase activity. | GTPase,GTP,ER
+ * The M domain is located on the C-terminus and is responsible for the recognition of the signal peptide and interaction with the SRP RNA. | SRP,M domain,SRP RNA
+ * The M domain is less conserved in sequence and structure and is ordered only within the SRP complex. | SRP,M domain,SR
+ * INTRO paragraph 3734 A significant wealth of structural information is available for SRP54. | SRP,SRP54,SR
+ * Proteins have been examined across phyla by X-ray crystallography, NMR spectroscopy, and electron microscopy. | NMR
+ * These include structures of the NG domain alone, − SRP54 M-NG domains, the heterodimeric targeting complex (SRP54 NG domain/SRP receptor, SRα), SRP54 in the SRP riboprotein complex − and in  | SRP,SRP54,SRP receptor
+ * − Overall, structural and biochemical analyses have provided detailed information on the function of SRP54 as the central player in the co-translation/translocation of proteins. | SRP,SRP54,SR
+ * SRP54 and SRα both contain conserved N and G domains and form a heterodimeric structure in the context of the targeting complex and GTPase chemistry in both proteins is activated by dimeriza | SRP,SRP54,SR
+ * INTRO paragraph 4548 The N domain of SRP54 is composed of a 4-helix bundle that plays a non-catalytic role, contributes to interactions with SRα, and helps orient the GTPase core during the  | SRP,SRP54,SR
+ * The G domain GTPase motif is a member of the SIMIBI class of phosphate-binding P-loop nucleotide hydrolyases. | GTPase,GTP,ER
+ * Canonical GTPase motifs include: the G1 loop responsible for binding phosphate groups of GTP, G2 (switch I) and G3 (switch II) regions with GTP/GDP-dependent conformational changes that help | SRP,SRP receptor,SR
+ * An additional structure motif specific to the SRP GTPase is the i-box, an α–β–α insertion that also contributes to SRP receptor formation. | SRP,SRP receptor,SR
+ * INTRO paragraph 5470 Congenital mutations in the human SRP54 gene that correlate to SCN are located in the NG domain (Figure C). | SRP,SRP54,SR
+===== PMC8790069 55489 bytes
+ * BioC-API 20261201 collection.key PMC8790069 CC BY 10.3389/fphys.2021.802057 PMC8790069 802057 chloroplast protein import cpSRP pathway cpGet pathway spontaneous pathway cotranslational prote | SRP,SR,cpSRP
+ * The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal  | ER
+ * No use, distribution or reproduction is permitted which does not comply with these terms. | ER
+ * surname:Zhu;given-names:Dan surname:Xiong;given-names:Haibo surname:Wu;given-names:Jianghao surname:Zheng;given-names:Canhui surname:Lu;given-names:Dandan surname:Zhang;given-names:Lixin sur | thylakoid,protein targeting,ER
+ * As part of these sub-organellar compartments, the sheet-like thylakoid membranes contain abundant light-absorbing chlorophylls bound to the light-harvesting proteins and to some of the react | thylakoid,ER,KO
+ * About half of the thylakoid membrane proteins are encoded by nuclear genes and synthesized in the cytosol as precursors before being imported into the chloroplast. | thylakoid,cytosol,KO
+ * After translocation across the chloroplast envelope by the Toc/Tic system, these proteins are subsequently inserted into or translocated across the thylakoid membranes through distinct pathw | thylakoid,translocation,ER
+ * The other half of thylakoid proteins are encoded by the chloroplast genome, synthesized in the stroma and integrated into the thylakoid through a cotranslational process. | thylakoid,translation,ER
+ * Much progress has been made in identification and functional characterization of new factors involved in protein targeting into the thylakoids, and new insights into this process have been g | thylakoid,protein targeting,ER
+ * In this review, we introduce the distinct transport systems mediating the translocation of substrate proteins from chloroplast stroma to the thylakoid membrane, and present the recent advanc | thylakoid,translocation,KO
+ * Finally, we raise some unanswered questions involved in the targeting of chloroplast proteins into the thylakoid membrane, along with perspectives for future research. | thylakoid,ER,KO
+ * INTRO title_1 1539 Introduction INTRO paragraph 1552 Chloroplasts of higher plants, the semi-autonomous organelles with internal sheet-like membrane-bound structure, are not only the sites f | TAM,ER,structure
+ * Chloroplasts are believed to have evolved from an ancient cyanobacteria-like endosymbiont. | ER,bacteria,chloroplast
+ * Following this endosymbiosis most of the endosymbiont genes were transferred to the host nuclear genome. | ER,endosymbiosis
+ * As a result, ∼3,000 chloroplast proteins are encoded by nuclear genes, while only ∼100 proteins are encoded by the chloroplast genome and synthesized in the stroma. | chloroplast
+ * Chloroplasts contain three distinct membranes: outer envelope, inner envelope, and thylakoid membranes, which separate the chloroplast into three compartments: the intermembrane space, chlor | thylakoid,ER,lumen
+ * The thylakoid contains several photosynthetic complexes including photosystem I (PSI), photosystem II (PSII), the cytochrome b6f complex (Cyt b6f), and ATP synthase (ATPase), which are respo | thylakoid,ER,complex
+ * About half of the subunits of these complexes are encoded by the nuclear genome, synthesized in the cytosol, imported into chloroplasts and transported to the thylakoids. | thylakoid,cytosol,complex
+ * However, the complex structure of chloroplasts makes translocation of these proteins across the membrane system for correct targeting to their specific sub-compartment highly challenging. | translocation,ER,complex
+ * INTRO paragraph 3040 The nuclear-encoded thylakoid proteins with an N-terminal transit peptide (TP) are first imported into the stroma by the Toc/Tic (translocon at the outer/inner envelope  | translocon,thylakoid,ER
+ * To date, several independent pathways have been reported, of which the chloroplast signal recognition particle (cpSRP) pathway, the spontaneous insertion pathway and the recently discovered  | signal recognition particle,SRP,SR
+ * In contrast, proteins encoded by the chloroplast genome are cotranslationally transported from the stroma to thylakoids (Figure 1). | thylakoid,translation,KO
+ * Although several translocation events can be distinguished through their components and energy requirements, how the imported chloroplast proteins are recognized and sorted exactly to their  | translocation,ER,chloroplast
+ * In this review, we describe the distinct transport mechanisms for targeting nuclear- and chloroplast-encoded proteins from the stroma to the thylakoid membrane. | thylakoid,KO,chloroplast
+ * Moreover, we review recent advances and the discovery of novel components of these transport systems. | ER,review
+ * Finally, we discuss current challenges and present new perspectives in this promising field. | ER,perspective
+ * fphys-12-802057-g001.jpg F1 FIG fig_caption 4635 Proteins targeting into thylakoid membranes through distinct pathways. | thylakoid,KO,thylakoid
+ * The nuclear-encoded preprotein with an N-terminal transit peptide (TP) is translocated into the chloroplast stroma through the Toc/Tic system, and then the TP is cleaved by stromal processin | ER,chloroplast,ROC
+ * The thylakoid membrane proteins are further targeted mainly through the cpSRP pathway, cpGET pathway and the spontaneous pathway. | SRP,SR,cpSRP
+ * In the cpSRP-dependent pathway, LHCP is transferred from the Toc/Tic system to the SRP43/SRP54 complex with the help of LTD., cpSRP43 interacts with the L18 region between the second and thi | SRP,SRP54,SR
+ * Then the cpSRP/LHCP complex interacts with cpFtsY and finally LHCP is insert into the thylakoid membrane by the integrase Alb3. | SRP,SR,Alb3
+ * In the cpGET pathway, imported TA proteins are transferred to the targeting factor Get3b, followed by transferr to the unknown integrases. | Get3,GET3,ER
+ * Some proteins are translocated into thylakoid membranes spontaneously. | thylakoid,KO,thylakoid
+ * On the other hand, the chloroplast-encoded proteins are synthesized in the stroma, and cotranslationally integrated into the thylakoid membrane with the requirement of cpSec and cpSRP compon | SRP,SR,cpSRP
+ * OE, outer chloroplast envelope; IE, inner chloroplast envelope. | ER,chloroplast
+ * INTRO title_1 5891 Pathways for Inserting the Nuclear-Encoded Proteins Into the Thylakoid Membrane INTRO paragraph 5971 The thylakoid membrane harbors the photosynthetic apparatus composed o | thylakoid,ER,KO
+ * Besides, several proteins involved in thylakoid biogenesis and homeostasis are also anchored in the thylakoid membrane. | thylakoid,ER,KO
+ * These proteins are encoded by both the nuclear and chloroplast genomes, of which the nuclear-encoded proteins are translocated into thylakoid membranes through the cpSRP pathway, the spontan | SRP,SR,cpSRP
+===== PMC9099147 124864 bytes
+ * BioC-API 20261201 collection.key PMC9099147 CC BY Mercier et al. | ER
+ * Cotranslational Biogenesis of Membrane Proteins 10.3389/fmolb.2022.871121 PMC9099147 871121 871121 N-terminal processing membrane targeting membrane insertion membrane protein topology trans | translocon,YidC,translation
+ * surname:Mercier;given-names:Evan surname:Wang;given-names:Xiaolin surname:Bögeholz;given-names:Lena A. | ER
+ * surname:Wintermeyer;given-names:Wolfgang surname:Rodnina;given-names:Marina V. | ER
+ * TITLE front 9 2022 0 Cotranslational Biogenesis of Membrane Proteins in Bacteria ABSTRACT abstract 60 Nascent polypeptides emerging from the ribosome during translation are rapidly scanned a | nascent polypeptide,translation,ER
+ * RPBs cleave the N-terminal formyl and methionine groups, assist cotranslational protein folding, and sort the proteins according to their cellular destination. | translation,ER
+ * Ribosomes translating inner-membrane proteins are recognized and targeted to the translocon with the help of the signal recognition particle, SRP, and SRP receptor, FtsY. | signal recognition particle,SRP,SRP receptor
+ * The growing nascent peptide is then inserted into the phospholipid bilayer at the translocon, an inner-membrane protein complex consisting of SecY, SecE, and SecG. | translocon,ER,SecY
+ * Folding of membrane proteins requires that transmembrane helices (TMs) attain their correct topology, the soluble domains are inserted at the correct (cytoplasmic or periplasmic) side of the | ER,transmembrane,topology
+ * This review describes the recent progress in understanding how growing nascent peptides are processed and how inner-membrane proteins are targeted to the translocon and find their correct or | translocon,ER,Tat
+ * We describe how spontaneous fluctuations of the translocon allow diffusion of TMs into the phospholipid bilayer and argue that the ribosome orchestrates cotranslational targeting not only by | translocon,nascent chain,translation
+ * Finally, we present the auxiliary role of YidC as a chaperone for inner-membrane proteins. | YidC,YidC,ER
+ * We show how biophysical approaches provide new insights into the dynamics of membrane protein biogenesis and raise new questions as to how translation modulates protein folding. | translation
+ * INTRO title_1 1941 Introduction INTRO paragraph 1954 Membrane proteins comprise 20–30% of the cellular proteome and are critical for allowing cells to communicate with the extracellular envi | proteome
+ * The common feature of inner-membrane proteins is the presence of transmembrane helices (TMs) which contain large patches of hydrophobic residues that are likely to misfold if not inserted in | ER,transmembrane
+ * Efficient biogenesis of properly folded membrane proteins relies on multiple processes including N-terminal processing, membrane targeting, membrane insertion and folding, which are all coor | insertion,membrane insertion,ER
+ * In bacteria like Escherichia coli, this coordination has to keep up with the rapid synthesis of new proteins by the ribosome, which churns out polypeptide chains at 10–20 amino acids per sec | ER,Escherichia,bacteria
+ * The rate of translation defines the time window in which a membrane protein emerging from the ribosome exit tunnel has to be recognized, processed, and targeted to the membrane to prevent mi | translation,ER,TIM
+ * In this review, we summarize the main findings and current models of how bacteria have overcome this challenge by ensuring that all steps of membrane protein biogenesis are efficient and rap | ER,bacteria,review
+ * INTRO paragraph 3250 Recent insights into cotranslational protein biogenesis have revealed that protein folding starts early, when most of the nascent protein chain is still inside the ribos | translation,review
+ * Compaction of several nascent proteins has been observed inside the ribosome and, in some cases, the extent of folding can be quite substantial, with secondary structure elements such as α-h | ER,structure,domain
+ * Larger structural elements can fold upon arrival at the vestibule region of the ribosome exit tunnel or outside the ribosome. | ER
+ * On the other hand, protein structures remain dynamic as long as the nascent protein is bound to the ribosome. | ER,structure
+ * Together, these findings indicate not only a clear trend for nascent-protein folding inside the ribosome, but also a profound ability of the ribosome to alter the folding landscape of nascen | ER
+ * How well the cotranslational folding trends elucidated for cytosolic proteins extend to membrane proteins is still unclear, but recent advances in biophysical techniques provide new insights | translation,ER,cytosol
+ * INTRO paragraph 4698 The influence of the ribosome on cotranslational protein biogenesis does not end when the nascent protein emerges from the ribosome. | translation,ER
+ * Proteins called ribosome-associated protein biogenesis factors (RPBs) that facilitate nascent chain maturation and targeting bind at the tunnel exit and interact with the emerging nascent pr | nascent chain,ER,Tat
+ * RPBs comprise peptide deformylase (PDF) and methionine aminopeptidase (MAP), which are responsible for N-terminal processing; the chaperone trigger factor (TF); and the signal recognition pa | signal recognition particle,SRP,SRP receptor
+ * All RPBs scan ribosome-nascent-chain complexes (RNCs) for suitable nascent chain substrates by binding to the ribosome close to the tunnel exit where the new protein emerges. | nascent chain,RNC,ER
+ * The area near the tunnel exit, therefore, provides a platform capable of coordinating the timing and action of different RPBs. | ER,TIM
+ * The region is also responsible for binding the SecYEG translocon, which helps nascent membrane proteins to insert into the phospholipid bilayer. | translocon,SecYEG,ER
+ * The TMs of a membrane protein reach the phospholipid bilayer during ongoing translation and must attain the correct topology with respect to the membrane, and fold appropriately. | translation,ER,topology
+ * We focus this review on the role of the ribosome in coordinating these different events to ensure that all processes occur in a timely manner. | ER,TIM,review
+ * fmolb-09-871121-g001.jpg F1 FIG fig_caption 6134 Scanning and targeting of nascent polypeptides. | nascent polypeptide,F1
+ * RBPs rapidly bind to the ribosome during ongoing translation to scan emerging nascent polypeptide chains (NC). | nascent polypeptide,translation,ER
+ * Most of the proteins are first deformylated by PDF and then processed by MAP, which cleaves the N-terminal methionine. | ER,ROC
+ * TF is a chaperone with preference for cytosolic or outer membrane proteins. | ER,ER membrane,cytosol
+ * TF and SRP compete for binding to ribosomes with short nascent chains. | SRP,SR,nascent chain
+===== PMC3610429 83927 bytes
+ * BioC-API 20261201 collection.key PMC3610429 CC BY 10.1186/1471-2164-14-189 PMC3610429 23506162 1471-2164-14-189 189 Translocation machineries Orthologue search Plants Chloroplast Mitochondri | translocation,ER,mitochondria
+ * 189 surname:Paul;given-names:Puneet surname:Simm;given-names:Stefan surname:Blaumeiser;given-names:Andreas surname:Scharf;given-names:Klaus-Dieter surname:Fragkostefanakis;given-names:Sotiri | translocation,ER,KO
+ * In the past decades the molecular composition of the translocation systems in the membranes of the endoplasmic reticulum, peroxisomes, mitochondria and chloroplasts have been established bas | translocation,ER,endoplasmic reticulum
+ * Today, these results have to be transferred to other plant species. | ER,plant
+ * We bioinformatically determined the inventory of putative translocation factors in tomato (Solanum lycopersicum) by orthologue search and domain architecture analyses. | translocation,ER,Tat
+ * In addition, we investigated the diversity of such systems by comparing our findings to the model organisms Saccharomyces cerevisiae, Arabidopsis thaliana and 12 other plant species. | ER,model organism,Saccharomyces
+ * ABSTRACT abstract_title_1 848 Results ABSTRACT abstract 856 The literature search end up in a total of 130 translocation components in yeast and A. | translocation,ER,yeast
+ * thaliana, which are either experimentally confirmed or homologous to experimentally confirmed factors. | ER,homolog
+ * From our bioinformatic analysis (PGAP and OrthoMCL), we identified (co-)orthologues in plants, which in combination yielded 148 and 143 orthologues in A. | plant,ortholog
+ * Interestingly, we traced 82% overlap in findings from both approaches though we did not find any orthologues for 27% of the factors by either procedure. | ER,ROC,ortholog
+ * In turn, 29% of the factors displayed the presence of more than one (co-)orthologue in tomato. | TOM,ortholog
+ * Moreover, our analysis revealed that the genomic composition of the translocation machineries in the bryophyte Physcomitrella patens resemble more to higher plants than to single celled gree | translocation,ER,plant
+ * sativa) follow more or less a similar conservation pattern for encoding the translocon components. | translocon,ER,conservation
+ * In contrast, a diverse pattern was observed in different eudicots. | ER
+ * ABSTRACT abstract_title_1 1887 Conclusions ABSTRACT abstract 1899 The orthologue search shows in most cases a clear conservation of components of the translocation pathways/machineries. | translocation,ER,conservation
+ * Further, the complexity of the translocation pathway in terms of existing orthologues seems to vary among plant species. | translocation,ER,complex
+ * This might be the consequence of palaeoploidisation during evolution in plants; lineage specific whole genome duplications in Arabidopsis thaliana and triplications in Solanum lycopersicum. | ER,plant,Arabidopsis
+ * INTRO title_1 2413 Background INTRO paragraph 2424 In eukaryotic cells most of the proteins are cytosolically translated and many have to be translocated across at least one membrane to reac | cytosol,eukaryotic
+ * Albeit the mode of translocation differs between different translocation systems, they all have in common that they are composed of multiple subunits. | translocation,ER
+ * Translocation across the membrane of the endoplasmic reticulum (ER) marks a central event as majority of the proteins delivered to other compartments of the cell have their entry point at th | translocation,ER,endoplasmic reticulum
+ * Translocation of proteins in or across the ER membrane takes place either co- or post-translationally, and an ER-associated degradation machinery (ERAD) controls the quality state of the imp | translation,post-translational,translocation
+ * Remarkably, the translocon at the peroxisomal membranes are in parts similar to the ERAD system . | translocon,ER
+ * INTRO paragraph 3379 Mitochondria possess at least five distinct pathways for the transport of cytosolically synthesized proteins, namely (i) the “presequence pathway”, (ii) the “carrier pat | SAM,insertion,ER
+ * All with the exception of pathway (v) unify at the translocase of the outer membrane of mitochondria (TOM complex). | ER,ER membrane,mitochondria
+ * INTRO paragraph 3933 Similar to mitochondria, chloroplasts import several hundreds of nucleus-encoded proteins . | ER,mitochondria,chloroplast
+ * The preproteins are recognized by the TOC complex, delivered into the intermembrane space (IMS) and further transported by the TIC complex . | ER,complex
+ * Recently, a Sec system was identified in the inner chloroplast envelope . | ER,chloroplast
+ * Within chloroplasts, proteins are further targeted to the thylakoid membranes or lumen. | thylakoid,ER,lumen
+ * INTRO paragraph 4328 Thus, protein translocation into or across membranes requires the action of many different proteins. | translocation,ER
+ * At stage, a general inventory of these proteins in plants has not been established; only few cases have been presented mostly for the model plant A. | ER,plant
+ * Thus, we aimed at analyzing the complexity and conservation of protein translocation systems in different plant species that have not yet been biochemically approached. | translocation,ER,complex
+ * For this purpose we performed a bioinformatic BLAST-dependent orthologue search for putatively involved candidates in 13 other plant species on base of the model systems A. | ER,Tat,TAT
+ * We obtained an inventory of orthologues and (co-)orthologue. | ortholog
+ * The findings were validated by analyzing the domain architecture, the subsistence of shared synteny and expression in different tissues of Arabidopsis and tomato, which facilitates the corre | ER,Tat,TAT
+ * In this study, we concentrated on the relationship of genes due to lineage-specific duplication(s) and skipped the time-point of the duplication in relation to speciation, which is necessary | TIM,paralog,lineage-specific
+ * So, we concentrate only at the genomic level and thereby used the terms orthologues and (co-)orthologues in our analyses. | ER,ortholog
+ * INTRO paragraph 5605 The results are exemplified in more detail for tomato, an economically important crop and the model plant for studying fleshy fruit development and ripening as well as w | TOM,plant
+ * We give an overview concerning conservation and diversification in translocation machineries of different cellular compartments in a cell during genome evolution of Viridiplantae. | translocation,ER,plant
+===== PMC13537251 69477 bytes
+ * BioC-API 20261201 collection.key unknown CC BY 10.1126/sciadv.aej0987 13537251 13537251 PMC13537251 PMC13537251.1 42685219 aej0987 eaej0987 36 This is an open-access article distributed unde | ER
+ * surname:Meier;given-names:Markus surname:Scholz;given-names:Scott A. | ER
+ * surname:Jung;given-names:Anna Lena surname:Landfester;given-names:Katharina surname:Driessen;given-names:Arnold J. | ER
+ * surname:Si;given-names:Shutian surname:Lieberwirth;given-names:Ingo TITLE front 12 2026 0 Functional mapping and engineering of the Sec translocon unlocked by a cell-free system ABSTRACT abs | translocon,ER,engineering
+ * Despite its central role, experimental access to Sec function has remained limited. | ER
+ * Here, we present ProSecCO (Protein Secretion in Cell-free via synthetic Operons), which is a cell-free protein synthesis platform that inserts SecYEG into synthetic vesicles, enabling direct | SecYEG,protein secretion,ER
+ * Screening 300 Sec variants in a single experiment, we consolidate three decades of Sec research, while vastly expanding mutant diversity for structure-function insights. | ER,structure,mutant
+ * Mapping over 30 functionally critical regions that modulate Sec activity across three orders of magnitude, we uncover dozens of super-active translocation variants and one variant of improve | insertion,translocation,ER
+ * We further leverage ProSecCO to increase membrane protein quality and nanobody export, highlighting the potential of our system for advancing applications in synthetic biology and biotechnol | ER,synthetic
+ * INTRO title_1 1159 INTRODUCTION INTRO paragraph 1172 Membrane proteins functionalize the phospholipid bilayer of cells and serve in various essential biological processes, including energy c | ER,essential,ROC
+ * Intrinsically, membrane proteins are largely hydrophobic and tend to aggregate in the cytoplasm. | cytoplasm
+ * Therefore, cells have evolved molecular machineries to facilitate their insertion into and translocation across the bilayer. | insertion,translocation,ER
+ * The prime example is the Sec translocon (SecYEG in bacteria, SecYEβ in archaea, Sec61 in eukaryotes). | translocon,Sec61,SecYEG
+ * This heterotrimeric membrane complex consists of one of each subunit SecY, SecE and SecG and is essential to life. | ER,SecY,SecE
+ * Homologs of the central pore protein SecY are found across all domains of life, and SecY can be even traced back to the last universal common ancestor of all cells. | ER,SecY,homolog
+ * INTRO paragraph 1998 SecYEG inserts transmembrane proteins into the bilayer in a co-translational fashion. | SecYEG,translation,co-translational
+ * The translating ribosome is directed to the translocon, which integrates the growing nascent chain into the membrane. | translocon,nascent chain
+ * Beyond insertion, SecYEG also serves as primary protein export system. | SecYEG,insertion,ER
+ * In bacteria, protein export takes place post-translationally and is powered by the cytoplasmic ATPase SecA. | translation,post-translational,ER
+ * Hydrophobic alpha-helices in the form of transmembrane domains or N-terminal signal peptides act as recognition signals for SecYEG. | SecYEG,signal peptide,ER
+ * INTRO paragraph 2513 Despite decades of research, both, our understanding of SecYEG and attempts to engineer the pore for improved function – whether for biotechnology (e.g., enhanced protei | SecYEG,protein secretion,ER
+ * This difficulty stems from the essential nature of SecYEG and its tendency for toxic ion-leaking mutants, which hampers both in vivo manipulation of the pore, as well as heterologous express | SecYEG,ER,SecY
+ * Moreover, in vitro assays on SecYEG still required complicated workflows that restrict both high-throughput and quantitative analysis. | SecYEG,ER,SecY
+ * INTRO paragraph 3133 In vitro cell-free protein synthesis (CFPS) offers a solution to above limitations by removing viability constraints, which has been successfully exploited to study nume | ER,Tat,TAT
+ * Critically, CFPS can directly insert membrane proteins into phospholipid bilayers, which has been leveraged to demonstrate insertion of functional SecYEG into empty membranes. | SecYEG,insertion,ER
+ * However, characterization of SecYEG translocation activity still remained semi-quantitative, relying on labor- and time-intensive methods based on protein substrate protection from proteolyt | SecYEG,translocation,ER
+ * INTRO paragraph 3763 To overcome these experimental limitations in studying and engineering the Sec pore, we developed ProSecCO (Protein Secretion in Cell-free via synthetic Operons) - a CFP | SecYEG,protein secretion,ER
+ * Our platform enables evaluation of translocation and insertion activities of several reporters via quantitative high-throughput and real-time kinetic readouts, revealing insights about Sec a | insertion,translocation,ER
+ * By directing protein substrates to the membrane, our system reduces aggregation during CFPS, increases translocation and promotes correct insertion orientation, which opens new avenues for s | insertion,translocation,ER
+ * RESULTS title_1 4621 RESULTS AND DISCUSSION RESULTS title_2 4644 ProSecCO for the in vitro production and characterization of SecYEG translocons RESULTS paragraph 4724 To produce the SecYEG  | translocon,SecYEG,translocation
+ * First, SecYEG is produced in vitro from a plasmid (pSecYEG; fig. | SecYEG,SecY,in vitro
+ * S2A) and (self-)inserts into the blank membrane of vesicles with an encapsulated catalytically inactive nanoluciferase fragment (11S). | ER,NAC,NAC
+ * Then, translocation activity of SecYEG is probed by production of a plasmid-encoded translocation reporter protein that carries a C-terminal tag for nanoluciferase complementation. | SecYEG,translocation,ER
+ * Upon successful translocation of the reporter protein across the vesicle membrane, the C-terminal tag complements the 11S, which results in a real-time luminescence signal from conversion of | translocation,ER,TIM
+ * An 11S inhibitor, SUMO-dark, is provided in the outer solution to prevent any background luminescence from broken vesicles (fig. | ER
+ * sciadv.aej0987-f1.webp.jpg F1 FIG fig_title_caption 5667 ProSecCO enables the production and characterization of functional SecYEG translocons on blank-membrane vesicles. | translocon,SecYEG,ER
+ * sciadv.aej0987-f1.webp.jpg F1 FIG fig_caption 5781 (A) In ProSecCO, E. | F1
+ * coli secYEG is expressed from a plasmid (pSecYEG) with cell-free protein synthesis (CFPS) leading to spontaneous assembly of functional SecYEG translocons into the blank membrane of reporter | translocon,SecYEG,ER

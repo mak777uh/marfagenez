@@ -726,6 +726,56 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Точка 0 живёт: оба перехода 0 → 0 и 0 → 1 внутри K."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.selfloop_passes_weak",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф всех вершин с самопетлями"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Слабое условие F-022 (у каждой есть входящая и исходящая связь) выполнено: связь — она сама."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.selfloop_fails_strong",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф всех вершин с самопетлями"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Но сильное условие F-009 (∃j≠i, ∃k≠i) НЕ выполнено: связь только с собой. Именно это добавка j≠i и устраняет."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.selfloop_passes_weak_but_not_strong",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф всех вершин с самопетлями"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: добавление j≠i действительно усиливает требование. Граф самопетель проходит слабое и не проходит сильное."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.strong_implies_weak",
+      "relation": "formalizes",
+      "assumptions": [
+        "любой граф"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-009 строго сильнее F-022: если связи есть и они не петли, то связи есть."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.two_loops_no_selfloops",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф 0⇄1, 2⇄3"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "В контрпримере F-022 все связи — не петли, поэтому условие F-009 выполнено ПОЛНОСТЬЮ. Добавление j≠i этот контрпример НЕ устраняет — вывод F-009 подтверждается: условие необходимо, но недостаточно."
     }
   ]
 }

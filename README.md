@@ -314,9 +314,9 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
 <<<<<<< HEAD
-| `Medium` | 76 | 452 | модель клетки, организма, среды |
+| `Medium` | 77 | 457 | модель клетки, организма, среды |
 =======
-| `Medium` | 76 | 452 | модель клетки, организма, среды |
+| `Medium` | 77 | 457 | модель клетки, организма, среды |
 >>>>>>> master
 | `Legacy` | 7 | 27 | стена, гонка, наклон, насыщение |
 
@@ -555,13 +555,13 @@ marfagenez/
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->14<!-- /live --> |
 <<<<<<< HEAD
-| Модули Lean `Medium` | <!-- live:medium_files -->76<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->452<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->479<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->77<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->457<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->484<!-- /live --> |
 =======
-| Модули Lean `Medium` | <!-- live:medium_files -->76<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->452<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->479<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->77<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->457<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->484<!-- /live --> |
 >>>>>>> master
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
