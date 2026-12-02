@@ -1764,6 +1764,41 @@ do_litstatus() {
   return 0
 }
 
+do_experiments() {
+  section "Контур экспериментов (schemas v2, prerun, passport, metrics)"
+  # Аудит experimenter 02.12: контур был переустроен аддитивно — 3 схемы,
+  # 6 инструментов, 16 правил R001..R016. Ничего не запускается само, ни один
+  # существующий гейт не снят. Правило «кампания выдаётся ОДИН раз, приказ на
+  # каждый прогон не требуется» уже в lab/policy/rights.json (exper.self_service
+  # = run_fully = true) и в docs/DECISION-exper-experiment-autonomy.md.
+  local bad=0 f
+  for f in \
+    lab/validators/experiment_spec_check.py \
+    tools/experiment_prerun.py \
+    tools/experiment_passport.py \
+    tools/evidence_integrate.py \
+    tools/experiment_opportunity.py \
+    tools/experiment_metrics.py
+  do
+    if [ ! -f "$f" ]; then
+      echo "    FAIL: $f отсутствует"
+      bad=$((bad + 1))
+      continue
+    fi
+    if python3 "$f" --selftest >/dev/null 2>&1; then
+      printf "    ok   %s\n" "$(basename "$f")"
+    else
+      echo "    FAIL: selftest $(basename "$f")"
+      bad=$((bad + 1))
+    fi
+  done
+  # метрики научной полноты — информационно, это состояние, а не регресс
+  if [ -f tools/experiment_metrics.py ]; then
+    python3 tools/experiment_metrics.py 2>/dev/null | grep -E '"bundles"|"bundles_complete"|"with_prereg"' | head -3 | sed "s/^/    /"
+  fi
+  return $bad
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1801,6 +1836,7 @@ case "$WHAT" in
   leangraph) do_leangraph; keep $? leangraph ;;
   proposals) do_proposals; keep $? proposals ;;
   litstatus) do_litstatus; keep $? litstatus ;;
+  experiments) do_experiments; keep $? experiments ;;
   priority) do_priority; keep $? priority ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;

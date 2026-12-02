@@ -13173,3 +13173,38 @@ identifier (то есть low), не больше.
   правка (тест `test_fragment_quote_is_not_verified_by_doi`) зависит от
   `quote_status`, которого в моей версии `map_ingest` нет. Тот же эффект даёт мой
   `map_evidence_tests.py` A7/A8.
+
+- **main-2026-12-02-experimenter-audit:** ПРИНЯТ АУДИТ КОНТУРА ЭКСПЕРИМЕНТОВ.
+  Владелец указал, что пришёл аудит с ГОТОВЫМИ БЛОКАМИ ВНЕДРЕНИЯ — проверил, все
+  10 файлов на месте, 6/6 selftest OK, и подключил к гейту секцией `experiments`.
+  ЧТО ДОБАВЛЕНО (аддитивно, ничего не запускается, ни один гейт не снят):
+    lab/schemas/v2/experiment-{spec,passport,campaigns}.schema.json
+    lab/policy/experiment-campaigns.example.json
+    lab/validators/experiment_spec_check.py  JSON-Schema + 16 правил R001..R016,
+                        selftest ловит 13 мутаций
+    tools/experiment_prerun.py               Pre-run Gate G001..G010, fail-closed
+    tools/experiment_passport.py             паспорт, уровень доверия ВЫЧИСЛЯЕТСЯ
+                        ИЗ ХЭШЕЙ: self_reported -> mechanically_checked ->
+                        independently_reproduced -> trusted_reproduced; без
+                        trusted runner потолок mechanically_checked, и это записано
+    tools/evidence_integrate.py              пишет ТОЛЬКО предложение в
+                        lab/state/evidence-inbox/, ОТКАЗЫВАЕТСЯ писать в kg/,
+                        laws/, checks/ — то есть не может подделать канон
+    tools/experiment_opportunity.py          прозрачный scoring, исключает отвеченное
+    tools/experiment_metrics.py              метрики научной полноты
+  ИЗМЕРЕНО НА ЖИВОМ ДЕРЕВЕ: bundles 9, bundles_complete 0, with_prereg 9,
+  with_finding 9, with_deviations 9. То есть 9 бандлов DQ7I..DQ7Q: у всех есть
+  prereg и FINDING, но НИ ОДИН не полный по критериям v2.
+  ВАЖНОЕ РАСХОЖДЕНИЕ С АУДИТОМ: он писал «P0 автономия: MAIN.md:346-347 «только
+  по явному приказу» vs 335-336 «приказ не требуется»». ПРОВЕРЕНО: строки
+  «только по явному приказу» в lab/MAIN.md СЕЙЧАС НЕТ, `docs/DECISION-exper-
+  experiment-autonomy.md` СУЩЕСТВУЕТ (ссылка не битая), а в
+  `lab/policy/rights.json` блок `exper.roles.experiments` содержит
+  self_service=true, run_fully=true, validation_required=false с authority на
+  тот самый DECISION. То есть P0 автономия уже решена ДО этого аудита — он
+  смотрел более старый срез. Тем не менее инструменты полезны и приняты: они
+  превращают «кампания один раз» из правила в проверяемый Pre-run Gate.
+  ПРАВИЛО ДОВЕРИЯ принято целиком: без trusted runner уровень
+  trusted_reproduced НЕДОСТИЖИМ, и это записано в инструменте, а не только в
+  документации. Это честнее, чем объявлять независимую воспроизводимость там,
+  где её нет.

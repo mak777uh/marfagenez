@@ -1,0 +1,507 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lab/schemas/v2/experiment-passport.schema.json",
+  "title": "Experiment Passport v1",
+  "description": "Machine-built provenance record linking task version, commit, driver, environment, parameters, seeds, raw data, analysis, controls, deviations, independent reproduction, review and scientific verdict. The passport never upgrades trust beyond evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "experiment_id",
+    "created_at",
+    "author_id",
+    "base_commit",
+    "bundle_path",
+    "task",
+    "model",
+    "environment",
+    "parameters",
+    "seeds",
+    "artifacts",
+    "controls",
+    "reproduction",
+    "review",
+    "trust_level",
+    "scientific_outcome",
+    "limitations",
+    "integration",
+    "provenance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "experiment-passport/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^PASS-[A-Z0-9._-]{3,127}$"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "author_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bundle_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "task_version",
+        "task_version_sha256"
+      ],
+      "properties": {
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "task_version_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "driver_path",
+        "driver_sha256",
+        "binary_path",
+        "binary_sha256",
+        "model_version"
+      ],
+      "properties": {
+        "driver_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "driver_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "binary_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "binary_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolchain",
+        "sandbox_image_digest",
+        "network_profile",
+        "host"
+      ],
+      "properties": {
+        "toolchain": {
+          "type": "object"
+        },
+        "sandbox_image_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network_profile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "seeds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prereg",
+        "finding",
+        "deviations",
+        "raw",
+        "analysis"
+      ],
+      "properties": {
+        "prereg": {
+          "$ref": "#/$defs/artifact"
+        },
+        "finding": {
+          "$ref": "#/$defs/artifact"
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "raw": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "analysis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fires",
+        "silent",
+        "specific",
+        "sham"
+      ],
+      "properties": {
+        "fires": {
+          "$ref": "#/$defs/control_result"
+        },
+        "silent": {
+          "$ref": "#/$defs/control_result"
+        },
+        "specific": {
+          "$ref": "#/$defs/control_result"
+        },
+        "sham": {
+          "$ref": "#/$defs/control_result"
+        }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deterministic_replay",
+        "independent_build",
+        "reproduced_by",
+        "reproduced_at",
+        "hashes_match",
+        "trusted_runner"
+      ],
+      "properties": {
+        "deterministic_replay": {
+          "type": "boolean"
+        },
+        "independent_build": {
+          "type": "boolean"
+        },
+        "reproduced_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reproduced_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hashes_match": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "trusted_runner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attested",
+            "runner_id",
+            "gate_script_sha256",
+            "sandbox_image_digest"
+          ],
+          "properties": {
+            "attested": {
+              "type": "boolean"
+            },
+            "runner_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gate_script_sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sandbox_image_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_id",
+        "reviewer_role",
+        "author_id",
+        "independent",
+        "reviewed_object_sha",
+        "verdict"
+      ],
+      "properties": {
+        "reviewer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewer_role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "author_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "independent": {
+          "type": "boolean"
+        },
+        "reviewed_object_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "trust_level": {
+      "enum": [
+        "self_reported",
+        "mechanically_checked",
+        "independently_reproduced",
+        "trusted_reproduced"
+      ]
+    },
+    "scientific_outcome": {
+      "enum": [
+        "passed",
+        "failed",
+        "void",
+        "not_applicable",
+        "insensitive_by_construction",
+        "unknown"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kg_nodes",
+        "formula_updates",
+        "lean_candidates",
+        "next_experiments"
+      ],
+      "properties": {
+        "kg_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "formula_updates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lean_candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "next_experiments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generated_by",
+        "generated_at",
+        "source_hashes",
+        "notes"
+      ],
+      "properties": {
+        "generated_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generated_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "source_hashes": {
+          "type": "object"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "exists",
+            "bytes"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "exists": {
+              "type": "boolean"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "control_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_run",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
