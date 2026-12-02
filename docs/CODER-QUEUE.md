@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 175
+
+**проблема:** отсутствует Mathlib-модуль `0 ≤ x² + y²`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/S.lean   # import Mathlib
+rc=0   # 0 sorry; add_nonneg + sq_nonneg
+```
+
+**влияние:** нечего импортировать; норма/расстояние.
+
+**предложение:** патч `M-06-sumsq.patch` — НОВЫЙ `laws/Legacy/SumSq.lean`: sum_sq_nonneg. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-06-sumsq.patch   # apply-ok
+$ lake env lean laws/Legacy/SumSq.lean
+# rc=0, 1 теорема, 0 sorry
+```

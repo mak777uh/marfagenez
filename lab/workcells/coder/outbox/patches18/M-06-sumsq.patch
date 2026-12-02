@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/SumSq.lean b/laws/Legacy/SumSq.lean
+new file mode 100644
+index 00000000..1dede6ee
+--- /dev/null
++++ b/laws/Legacy/SumSq.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.SumSq
++
++/-- **Sum of squares is non-negative.** -/
++theorem sum_sq_nonneg (x y : ℝ) : 0 ≤ x ^ 2 + y ^ 2 := add_nonneg (sq_nonneg x) (sq_nonneg y)
++
++end Marfagenez.SumSq
