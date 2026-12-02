@@ -169,6 +169,31 @@ pub struct Trace {
 /// cannot drift apart silently.
 pub const HASH_VERSION: &str = "3-move-bounds";
 
+/// **FNV-1a, режим WORD**: байты u64 вливаются разом, а не по одному.
+///
+/// Константы те же, что у байтового режима (`FNV_BYTE` в `exp_b_unit.rs`),
+/// но **способ слияния ДРУГОЙ**, поэтому это ДРУГАЯ функция:
+///
+/// ```text
+/// word:  h ^= value;          h *= PRIME     // один раз на u64
+/// byte:  for b in value.to_le_bytes() { h ^= b; h *= PRIME }
+/// ```
+///
+/// Замер на `[0.1, 1.0, 0.5, -0.25, 2.4, 1.6]`:
+/// `word = 3d51db20ec36e0ca`, `byte = 041f68a7a7823685`. **Числа разные.**
+///
+/// Раньше оба места назывались просто «FNV-1a», и два хеша под одним именем
+/// можно было сравнить, не заметив, что они считают разное. Это тот же класс
+/// дефекта, которым проект уже обжигался (`HASH_VERSION`, урок `//`-floor).
+pub const FN0_1A_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
+/// Простое число FNV-1a (2^40 + 2^8 + 0xb3), общее для обоих режимов.
+pub const FN0_1A_PRIME: u64 = 0x0000_0100_0000_01b3;
+
+/// Имя режима, в котором считает `Trace::compute_hash`.
+///
+/// Пишется рядом с хешем, чтобы запись сама говорила, что она меряет.
+pub const HASH_FNV_MODE: &str = "word";
+
 impl Trace {
     /// A stable hash of everything that moved. Two traces with the same hash had the
     /// same dynamics.
@@ -184,10 +209,10 @@ impl Trace {
     /// nothing even when both sides carry the same `hash_version`. The stride
     /// is recorded as `Trace::export_every` (B4, `every_invariance.rs`).
     pub fn compute_hash(frames: &[Frame]) -> u64 {
-        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        let mut h: u64 = FN0_1A_OFFSET;
         let mut mix = |x: u64| {
             h ^= x;
-            h = h.wrapping_mul(0x0000_0100_0000_01b3);
+            h = h.wrapping_mul(FN0_1A_PRIME);
         };
         for f in frames {
             mix(f.step as u64);

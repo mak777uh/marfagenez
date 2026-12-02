@@ -549,7 +549,7 @@ marfagenez/
 | Rust `#[test]`-атрибуты | <!-- live:tests -->488<!-- /live --> |
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
-| Бинарники `core/src/bin` | <!-- live:bin_files -->15<!-- /live --> |
+| Бинарники `core/src/bin` | <!-- live:bin_files -->16<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->92<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->557<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->584<!-- /live --> |
@@ -557,7 +557,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `89d0d6a1`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `776b8817`._
 
 ### Дерево в цифрах
 
@@ -913,6 +913,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/field_with_price.py` | Price as a trial: the structure from FINDING-180, now that existing costs. |
 | `checks/finding_elephant_line.py` | Does every new finding say what it gives the elephant? |
 | `checks/finding_lint.py` | checks/finding_lint.py — формулировки FINDING, которые однажды сказали больше, чем измерено. |
+| `checks/fnv_parity.py` | checks/fnv_parity.py — чекер паритета FNV-1a между Rust и независимым Python. |
 | `checks/formula_units_ceiling.py` | Порог исторического долга: число формул без единиц не должно расти. |
 | `checks/front_gradient.py` | Does the front go faster toward food? The question that twice could not be asked. |
 | `checks/front_with_price.py` | Price on a MOVING front, and the pre-run check I failed twice. |

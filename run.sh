@@ -651,6 +651,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
   # и у ВСЕХ агентов preflight стал красным. Чекер ловит и «нет на диске»,
   # и «есть на диске, но untracked» — второе опаснее: после checkout исчезнет.
+  preflight_check fnv_parity python3 checks/fnv_parity.py
   preflight_check gate_files_exist python3 checks/gate_files_exist.py
   preflight_check audit_append_only python3 checks/audit_append_only.py
   preflight_check finding_lint python3 checks/finding_lint.py
@@ -1534,6 +1535,35 @@ do_migrations() {
   return $rc
 }
 
+do_fnv() {
+  section "Паритет FNV-1a (fnv_parity)"
+  # P0-1: в crate было ДВА хеша под именем «FNV-1a» с одинаковыми константами
+  # и РАЗНЫМ режимом слияния (word в trace.rs, byte в exp_b_unit.rs):
+  # word=3d51db20ec36e0ca, byte=041f68a7a7823685. Режимы названы, и этот чекер
+  # ДОКАЗЫВАЕТ, что каждый совпадает с независимой Python-реализацией по
+  # спецификации FNV-1a. Если кто-то поменяет константу, порядок байтов или
+  # режим — чекер краснеет.
+  if [ ! -f checks/fnv_parity.py ]; then
+    echo "    FAIL: checks/fnv_parity.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/fnv_parity.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest fnv_parity"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/fnv_parity.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    grep -E "^  (word|byte)" "$out" | sed "s/^/    /"
+  else
+    echo "    FAIL: паритет FNV-1a нарушен"
+    head -4 "$out" | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1567,6 +1597,7 @@ case "$WHAT" in
   readme) do_readme; keep $? readme ;;
   designqueue) do_designqueue; keep $? designqueue ;;
   migrations) do_migrations; keep $? migrations ;;
+  fnv) do_fnv; keep $? fnv ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;

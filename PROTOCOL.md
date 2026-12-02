@@ -264,6 +264,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/gate_wiring.py` | детектор fail-open: каждая проверка `run.sh`, чьё отсутствие даёт rc=0, обязана быть либо fail-closed, либо в явных исключениях. Без него удаление неудобного чекера зеленело гейт (proposal 95 кодера) |
 | `checks/no_conflict_markers.py` | в документах нет маркеров merge-конфликта (`<<<<<<<`, `=======`, `>>>>>>>`): они ломают doc_numbers и log_check, а в README видны каждому |
 | `checks/gate_files_exist.py` | каждый файл, на который ссылается `run.sh`, есть на диске И в git. Перенос `policy_check.py` из `tools/` не попал в коммит — файл был на диске, но untracked, и после checkout у другого агента гейт падал |
+| `checks/fnv_parity.py` | оба режима FNV-1a (word в `trace.rs`, byte в `exp_b_unit.rs`) названы и совпадают с независимой Python-реализацией по спецификации: `word=3d51db20ec36e0ca`, `byte=041f68a7a7823685` — различаются, так и должно быть |
 |  `checks/policy_check.py` | права ролей из `lab/policy/rights.json`: действие вне разрешённого набора — провал |
 | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
 | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |

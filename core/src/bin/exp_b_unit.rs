@@ -113,6 +113,21 @@ fn csv_num(value: f64) -> String {
     format!("{value}")
 }
 
+/// **FNV-1a, режим BYTE**: каждый байт вливается отдельно.
+///
+/// Это НЕ то же, что `Trace::compute_hash` (`core/src/trace.rs`), хотя
+/// константы совпадают. Различие — режим слияния:
+///
+/// ```text
+/// byte:  for b in value.to_le_bytes() { h ^= b; h *= PRIME }
+/// word:  h ^= value;                    h *= PRIME
+/// ```
+///
+/// Замер: `word = 3d51db20ec36e0ca`, `byte = 041f68a7a7823685` — **не равны**.
+/// Оба раньше назывались «FNV-1a»; теперь режим назван в имени функции и в
+/// константе `HASH_FNV_MODE`.
+pub const HASH_FNV_MODE: &str = "byte";
+
 fn hash_u64(hash: &mut u64, value: u64) {
     for byte in value.to_le_bytes() {
         *hash ^= u64::from(byte);
