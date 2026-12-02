@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/Race.lean b/laws/Legacy/Race.lean
+index f7ff745a..a64f2499 100644
+--- a/laws/Legacy/Race.lean
++++ b/laws/Legacy/Race.lean
+@@ -99,4 +99,15 @@ def raceProbe (limit : Nat) : Bool :=
+ #eval fillTime 20 1
+ #eval fillTime 3 1
+ 
++
++/-- **Unit noise makes fill time the square of the width.** -/
++theorem fillTime_one (b : Nat) : fillTime b 1 = b * b := by
++  unfold fillTime
++  simp [Nat.div_one]
++
++/-- **A zero-noise room fills instantly.** -/
++theorem fillTime_zero_sigma (b : Nat) : fillTime b 0 = 0 := by
++  unfold fillTime
++  simp [Nat.div_zero]
++
+ end Marfagenez.Race

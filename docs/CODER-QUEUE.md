@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 111
+
+**проблема:** `laws/Legacy/Race.lean` (время заполнения `(b/σ)²`) содержит 4 теоремы и не покрывает единичный шум и нулевой шум. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Legacy/Race.lean
+4
+$ lake env lean /tmp/race/Race.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон гонки не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-54-race-bounds.patch` — +2 теоремы: fillTime_one (`Nat.div_one`), fillTime_zero_sigma. Только `import Std`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-54-race-bounds.patch   # apply-ok
+$ lake env lean laws/Legacy/Race.lean
+# rc=0, 4 -> 6 теорем, 0 sorry
+```
