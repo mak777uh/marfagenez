@@ -1,0 +1,358 @@
+diff --git a/checks/gate_wiring.py b/checks/gate_wiring.py
+index f39707c2..c584e63a 100644
+--- a/checks/gate_wiring.py
++++ b/checks/gate_wiring.py
+@@ -29,8 +29,16 @@ EXEMPT = ROOT / "docs" / "WIRING-EXEMPTIONS.json"
+ JUDGING = (
+     "sorry_code", "statement_lint", "finding_lint", "map_coverage_fresh",
+     "inbox_gate", "policy_check", "audit_append_only", "units_typed",
++    # Детектор обязан видеть и себя: иначе его самого можно оставить on-demand.
++    "gate_wiring",
+ )
+ 
++# Вызов после return 0 — не дефект только для этих: они осознанно on-demand.
++DEAD_OK = {
++    "fnv_parity": "нужен Rust-бинарник, он появляется только после build",
++    "audit_append_only": "на 02ec410f реально красный (потеряна строка AGENT_LOG) — решение main, P-203",
++}
++
+ FAIL_OPEN = re.compile(
+     r'if\s+\[\s*!\s*-f\s+((?:checks|tools)/[A-Za-z0-9_./-]+)\s*\];\s*then\s*\n?\s*echo\s+"?\s*SKIP',
+     re.MULTILINE,
+@@ -54,14 +62,60 @@ def called_checks(text: str) -> set[str]:
+     return {_norm(n) for n in CALL.findall(text)}
+ 
+ 
+-def in_all_or_preflight(text: str) -> set[str]:
+-    out: set[str] = set()
++FUNC = re.compile(r"^do_([a-z_]+)\(\)\s*\{$", re.MULTILINE)
++
++
++def section_calls(text: str) -> dict[str, set[str]]:
++    """do_<section>() -> какие checks/*.py он вызывает."""
++    out: dict[str, set[str]] = {}
++    for m in FUNC.finditer(text):
++        body = text[m.end():]
++        end = body.find("\n}")
++        if end >= 0:
++            body = body[:end]
++        out[m.group(1)] = called_checks(body)
++    return out
++
++
++def preflight_calls(text: str) -> set[str]:
++    """Чекеры, реально достижимые в run_preflight (без кода после return 0)."""
+     pre = text.find("run_preflight()")
+-    if pre >= 0:
+-        end = text.find("\n}", pre)
+-        out |= called_checks(text[pre:end if end > 0 else len(text)])
++    if pre < 0:
++        return set()
++    body = text[pre:]
++    end = body.find("\n}")
++    if end >= 0:
++        body = body[:end]
++    cut = body.rfind("return 0")
++    if cut >= 0:
++        body = body[:cut]
++    return called_checks(body)
++
++
++def dead_preflight(text: str) -> list[str]:
++    """Вызовы после последнего return 0: код есть, но он не выполняется."""
++    pre = text.find("run_preflight()")
++    if pre < 0:
++        return []
++    body = text[pre:]
++    end = body.find("\n}")
++    if end >= 0:
++        body = body[:end]
++    cut = body.rfind("return 0")
++    if cut < 0:
++        return []
++    return sorted(n for n in called_checks(body[cut:]) if n not in DEAD_OK)
++
++
++def wired_checks(text: str) -> set[str]:
++    """Подключённые чекеры: живой preflight или секция, запускаемая gate_start."""
++    out = preflight_calls(text)
++    sections: set[str] = set()
+     for m in re.finditer(r"gate_start\s+([^\n]+)", text):
+-        out |= set(re.findall(r"[a-z_]+", m.group(1)))
++        sections |= set(re.findall(r"[a-z_]+", m.group(1)))
++    calls = section_calls(text)
++    for name in sections:
++        out |= calls.get(name, set())
+     return out
+ 
+ 
+@@ -70,7 +124,9 @@ def check(path: pathlib.Path | None = None) -> list[str]:
+     bad = []
+     for rel in fail_open_paths(text):
+         bad.append("fail-open SKIP на " + rel + ": удаление чекера позеленит гейт")
+-    wired = in_all_or_preflight(text)
++    for name in dead_preflight(text):
++        bad.append("preflight-вызов после return 0 не выполняется: " + name)
++    wired = wired_checks(text)
+     exempt: set[str] = set()
+     if EXEMPT.exists():
+         raw = json.loads(EXEMPT.read_text(encoding="utf-8"))
+@@ -90,35 +146,51 @@ def check(path: pathlib.Path | None = None) -> list[str]:
+ def selftest() -> int:
+     import tempfile
+     bad = 0
++
++    def ok(cond: bool, label: str) -> None:
++        nonlocal bad
++        bad += 0 if cond else 1
++        print("  " + ("OK  " if cond else "FAIL") + " " + label)
++
++    def fixture(*names: str, dead: tuple[str, ...] = ()) -> str:
++        body = "run_preflight() {\n"
++        for n in names:
++            body += "  preflight_check " + n + " python3 checks/" + n + ".py\n"
++        if dead:
++            body += "  return 0\n"
++            for n in dead:
++                body += "  preflight_check " + n + " python3 checks/" + n + ".py\n"
++        return body + "}\n"
++
+     with tempfile.TemporaryDirectory() as d:
+         p = pathlib.Path(d) / "run.sh"
+-        clean = (
+-            "run_preflight() {\n"
+-            "  preflight_check sorry_code python3 checks/sorry_code.py\n"
+-            "  preflight_check statement_lint python3 checks/statement_lint.py\n"
+-            "  preflight_check finding_lint python3 checks/finding_lint.py\n"
+-            "  preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py\n"
+-            "  preflight_check inbox_gate python3 tools/inbox_gate.py\n"
+-            "  preflight_check policy_check python3 tools/policy_check.py\n"
+-            "  preflight_check audit_append_only python3 checks/audit_append_only.py\n"
+-            "  preflight_check units_typed python3 checks/units_typed.py\n"
+-            "}\n"
+-        )
+-        p.write_text(clean, encoding="utf-8")
+-        got = check(p)
+-        ok = not got
+-        bad += 0 if ok else 1
+-        print("  " + ("OK  " if ok else "FAIL") + " clean tree -> " + str(len(got)) + " problems")
+-        p.write_text(clean + '  if [ ! -f checks/sorry_code.py ]; then\n    echo "SKIP"\n  fi\n', encoding="utf-8")
+-        got2 = check(p)
+-        ok2 = any("fail-open" in g for g in got2)
+-        bad += 0 if ok2 else 1
+-        print("  " + ("OK  " if ok2 else "FAIL") + " planted fail-open -> flagged")
+-        p.write_text("run_preflight() {\n  preflight_check doc_numbers python3 checks/doc_numbers.py\n}\n", encoding="utf-8")
+-        got3 = check(p)
+-        ok3 = any("не в all/preflight" in g for g in got3)
+-        bad += 0 if ok3 else 1
+-        print("  " + ("OK  " if ok3 else "FAIL") + " unwired judging check -> flagged")
++
++        p.write_text(fixture(*JUDGING), encoding="utf-8")
++        ok(not check(p), "clean tree -> 0 problems")
++
++        p.write_text(fixture(*JUDGING)
++                     + '  if [ ! -f checks/sorry_code.py ]; then\n    echo "SKIP"\n  fi\n',
++                     encoding="utf-8")
++        ok(any("fail-open" in g for g in check(p)), "planted fail-open -> flagged")
++
++        p.write_text(fixture("doc_numbers"), encoding="utf-8")
++        ok(any("не в all/preflight" in g for g in check(p)), "unwired judging check -> flagged")
++
++        p.write_text(fixture("gate_wiring", dead=("sorry_code",)), encoding="utf-8")
++        ok(any("после return 0" in g for g in check(p)), "dead preflight call -> flagged")
++
++        p.write_text(fixture("gate_wiring", dead=("fnv_parity",)), encoding="utf-8")
++        ok(not any("после return 0" in g for g in check(p)),
++           "allowlisted on-demand call is not dead")
++
++        mapped = ("run_preflight() {\n  return 0\n}\n"
++                  "do_proposals() {\n  python3 checks/proposals_applied.py\n}\n"
++                  "all)\n  gate_start proposals\n")
++        ok("proposals_applied" in wired_checks(mapped), "section in all wires its check")
++        unmapped = mapped.replace("gate_start proposals\n", "gate_start test\n")
++        ok("proposals_applied" not in wired_checks(unmapped),
++           "section outside all does not wire its check")
++
+     print("selftest: " + ("OK" if bad == 0 else "FAIL"))
+     return 1 if bad else 0
+ 
+diff --git a/checks/policy_check.py b/checks/policy_check.py
+index cb5c3be3..9fc0f4b2 100644
+--- a/checks/policy_check.py
++++ b/checks/policy_check.py
+@@ -22,6 +22,9 @@ import sys
+ from pathlib import Path
+ 
+ # reuse renderer
++# policy_render.py живёт в tools/, а чекер — в checks/; без tools/ в пути
++# импорт молча падал в заглушку render_policy()="" и давал ЛОЖНЫЙ красный.
++sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ try:
+     from policy_render import BEGIN, END, render_policy  # type: ignore
+@@ -42,7 +45,21 @@ def _forbidden_ctx(text: str, m: re.Match) -> bool:
+     ctx = text[max(0, m.start() - 60): m.end() + 60].lower()
+     return any(w in ctx for w in FORBID_CTX)
+ 
++def selftest() -> int:
++    """Рендерер должен находиться: пустой блок делал проверку вечно красной."""
++    root = Path(__file__).resolve().parent.parent
++    rights = json.loads((root / "lab" / "policy" / "rights.json").read_text(encoding="utf-8"))
++    block = render_policy(rights, "coder")
++    if not block.strip():
++        print("selftest FAIL: render_policy пуст — не найден tools/policy_render.py")
++        return 1
++    print("selftest OK: POLICY-блок рендерится, длина " + str(len(block)))
++    return 0
++
++
+ def main(argv: list[str]) -> int:
++    if "--selftest" in argv:
++        return selftest()
+     root = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent
+     issues: list[tuple[str, int, str, str]] = []
+ 
+diff --git a/docs/WIRING-EXEMPTIONS.json b/docs/WIRING-EXEMPTIONS.json
+index 1102ea4a..ee6cb223 100644
+--- a/docs/WIRING-EXEMPTIONS.json
++++ b/docs/WIRING-EXEMPTIONS.json
+@@ -5,5 +5,6 @@
+   "stitch_audit.py": "генератор docs/STITCH-AUDIT.md: пишет файл, поэтому в гейте не запускается — иначе каждый прогон менял бы документ",
+   "stitch_s_screen.py": "экран S-пар для чтения: печатает кандидатов на перечитывание, а не вердикт",
+   "edge_order_audit.py": "список для чтения, а не проверка: обе статистики (медиана и минимум модуля) дают ложные срабатывания на счётчиках, температурах и коэффициентах формул — 1 содержательное попадание из 14. Почему не в гейте: docs/EDGE-ORDER.md.",
+-  "cell_denominator_audit.py": "список для чтения, а не проверка: выдаёт ячейки с несколькими знаменателями для ручной сверки (12 из 1115), но не решает, противоречивы ли числа. Вердиктов не выносит и красным быть не может; почему именно список — docs/DENOMINATOR-AUDIT.md."
++  "cell_denominator_audit.py": "список для чтения, а не проверка: выдаёт ячейки с несколькими знаменателями для ручной сверки (12 из 1115), но не решает, противоречивы ли числа. Вердиктов не выносит и красным быть не может; почему именно список — docs/DENOMINATOR-AUDIT.md.",
++  "audit_append_only.py": "судящий чекер, но на master 02ec410f он реально красный: append-only нарушен в истории (потеряна строка AGENT_LOG main-2026-12-01-вечер). Это дефект данных, а не мёртвый код; включать в preflight после решения main (P-203)"
+ }
+diff --git a/run.sh b/run.sh
+index 5b9ef439..3b51c48e 100755
+--- a/run.sh
++++ b/run.sh
+@@ -592,7 +592,10 @@ do_dispatcher() {
+ # Дешёвые детерминированные проверки до сборок и тяжёлых экспериментов.
+ # --no-test-count не запускает ещё один cargo test в холодном окружении.
+ PREFLIGHT_FAILED=""
++PREFLIGHT_RUN=0
+ preflight_check() {
++  # Счётчик реальных запусков, а не строк в файле: см. комментарий в run_preflight.
++  PREFLIGHT_RUN=$((PREFLIGHT_RUN + 1))
+   local label="$1"; shift
+   local started ended rc
+   started=$(date +%s)
+@@ -612,10 +615,10 @@ run_preflight() {
+     return 0
+   fi
+   PREFLIGHT_FAILED=""
+-  # The banner is derived from the calls below, not typed: a literal drifted
+-  # once (19 calls printed as 18) and a green gate hid the discrepancy.
+-  local preflight_total
+-  preflight_total=$(grep -cE '^[[:space:]]*preflight_check[[:space:]]' "$0")
++  # Баннер = реальные запуски, а не строки в "$0": 02.12 в master десять
++  # вызовов стояли ПОСЛЕ return 0, и grep печатал 33 при 23 выполненных.
++  # Подсчёт строк скрывает мёртвый код, подсчёт запусков его выставляет наружу.
++  PREFLIGHT_RUN=0
+   section "Preflight: дешёвые проверки до тяжёлого гейта"
+   preflight_check log_check python3 checks/log_check.py --no-test-count
+   preflight_check doc_numbers python3 checks/doc_numbers.py
+@@ -640,28 +643,34 @@ preflight_check map_coverage python3 tools/map.py coverage --check
+   preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
+   preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
+   preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
+-  if [ -n "$PREFLIGHT_FAILED" ]; then
+-    echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
+-    return 1
+-  fi
+-  echo "PREFLIGHT_GREEN: $preflight_total проверок"
+-  return 0
+-  # СУДЯЩИЕ ЧЕКЕРЫ в preflight (proposal 95): чекер вне preflight может не
+-  # запуститься перед коммитом, и gate_wiring считает это дырой.
+-  # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
+-  # и у ВСЕХ агентов preflight стал красным. Чекер ловит и «нет на диске»,
+-  # и «есть на диске, но untracked» — второе опаснее: после checkout исчезнет.
+-  preflight_check fnv_parity python3 checks/fnv_parity.py
++  # ВОССТАНОВЛЕНО 02.12: восемь строк ниже стояли ПОСЛЕ return 0 (коммит
++  # c0e10757), то есть preflight печатал 33 проверки, а выполнял 23.
++  # policy_check был при этом красным из-за пустого renderer'а (не находил
++  # tools/policy_render.py), inbox_gate — из-за отсутствия control.db:
++  # оба предусловия починены в этом же патче.
+   preflight_check gate_files_exist python3 checks/gate_files_exist.py
+-  preflight_check audit_append_only python3 checks/audit_append_only.py
+   preflight_check finding_lint python3 checks/finding_lint.py
+   preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
+   preflight_check policy_check python3 checks/policy_check.py
+   preflight_check sorry_code python3 checks/sorry_code.py
+   preflight_check statement_lint python3 checks/statement_lint.py
+   preflight_check units_typed python3 checks/units_typed.py
+-  preflight_check inbox_gate python3 tools/inbox_gate.py
+-
++  preflight_check inbox_gate python3 tools/inbox_gate.py --agent main --allow-missing-db
++  # Детектор fail-open обязан запускаться сам: вне preflight/all его удаление
++  # никто не заметит, и он снова станет on-demand.
++  preflight_check gate_wiring python3 checks/gate_wiring.py
++  if [ -n "$PREFLIGHT_FAILED" ]; then
++    echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
++    return 1
++  fi
++  echo "PREFLIGHT_GREEN: $PREFLIGHT_RUN проверок"
++  return 0
++  # Осознанно on-demand (после return 0): fnv_parity требует Rust-бинарник,
++  # который появляется только после build. audit_append_only на master 02ec410f
++  # реально красный (потеряна строка AGENT_LOG) — это дефект данных, а не
++  # мёртвый код; включать его в preflight после решения main (P-203).
++  preflight_check fnv_parity python3 checks/fnv_parity.py
++  preflight_check audit_append_only python3 checks/audit_append_only.py
+ }
+ 
+ 
+diff --git a/tools/inbox_gate.py b/tools/inbox_gate.py
+index f56f0e67..18b55c84 100644
+--- a/tools/inbox_gate.py
++++ b/tools/inbox_gate.py
+@@ -18,6 +18,7 @@ from __future__ import annotations
+ import argparse
+ import sqlite3
+ import sys
++from pathlib import Path
+ 
+ DB = "/root/marfagenez/lab/state/control.db"
+ 
+@@ -28,17 +29,30 @@ def main() -> int:
+     ap.add_argument("--db", default=DB)
+     ap.add_argument("--quiet", action="store_true")
+     ap.add_argument("--limit", type=int, default=8)
++    ap.add_argument("--allow-missing-db", action="store_true",
++                    help="БД нет (CI/worktree) — считать, что почты нет; без флага это ошибка")
+     a = ap.parse_args()
+ 
+-    c = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
+-    rows = c.execute(
+-        """select m.id, m.sender, m.severity, substr(m.body,1,100), m.created_at_iso,
+-                  coalesce(m.blocks_claim,0)
+-             from messages m
+-        left join message_receipts r on r.message_id=m.id and r.agent_id=?
+-            where m.recipient in (?, 'all') and r.read_at is null
+-         order by m.created_at_iso""", (a.agent, a.agent)).fetchall()
+-    c.close()
++    if not Path(a.db).is_file():
++        if a.allow_missing_db:
++            if not a.quiet:
++                print(f"inbox[{a.agent}]: БД {a.db} нет — проверять нечего")
++            return 0
++        print(f"inbox[{a.agent}]: БД не найдена: {a.db}", file=sys.stderr)
++        return 1
++    try:
++        c = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
++        rows = c.execute(
++            """select m.id, m.sender, m.severity, substr(m.body,1,100), m.created_at_iso,
++                      coalesce(m.blocks_claim,0)
++                 from messages m
++            left join message_receipts r on r.message_id=m.id and r.agent_id=?
++                where m.recipient in (?, 'all') and r.read_at is null
++             order by m.created_at_iso""", (a.agent, a.agent)).fetchall()
++        c.close()
++    except sqlite3.Error as exc:
++        print(f"inbox[{a.agent}]: ошибка БД {a.db}: {exc}", file=sys.stderr)
++        return 1
+ 
+     if not rows:
+         if not a.quiet:

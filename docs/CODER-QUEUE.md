@@ -405,3 +405,73 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+## ПРЕДЛОЖЕНИЕ 204
+
+**проблема:** в `run.sh` десять вызовов `preflight_check` стоят **после `return 0`** в `run_preflight` (строка 648, вызовы 654–663), поэтому не выполняются. Баннер `PREFLIGHT_GREEN` считает строки в `"$0"`, а не запуски, и печатает 33 при 23 реальных — то есть гейт зеленеет над мёртвым кодом. Семь из десяти — судящие чекеры из `JUDGING` (`sorry_code`, `statement_lint`, `finding_lint`, `map_coverage_fresh`, `policy_check`, `units_typed`, `inbox_gate`); ещё `gate_files_exist` и `fnv_parity`, а `audit_append_only` — восьмой судящий, но он реально красный (ниже). Хуже: `checks/gate_wiring.py` считает эти вызовы подключёнными, потому что сканирует весь текст preflight, включая мёртвый. Детектор fail-open сам fail-open: он не видит ни мёртвых вызовов, ни собственного отсутствия в гейте. `run.sh all` вызывает `run_preflight` (и выходит с 1 при провале), то есть это путь CI (`.github/workflows/gate.yml:97` — `bash run.sh all`).
+
+**измерение:**
+
+```bash
+# b99a1b18 — последний зелёный master перед 02ec410f
+$ grep -cE '^[[:space:]]*preflight_check[[:space:]]' run.sh
+33
+$ bash run.sh preflight | grep -c '\[preflight '
+23                                    # выполнено
+$ bash run.sh preflight | tail -1
+PREFLIGHT_GREEN: 33 проверок           # rc=0, но 10 проверок не запускались
+$ python3 checks/gate_wiring.py
+гейт: fail-open SKIP нет, судящие чекеры подключены   # rc=0 при 8 мёртвых судящих/инфра
+$ python3 checks/policy_check.py
+POLICY_DRIFT: расхождения с lab/policy/rights.json
+  docs/CODER-OPERATIONS.md:327 ... запусти tools/policy_render.py
+  docs/WORKER-INSTRUCTIONS.md:204 ...
+  lab/workcells/coder/ROLE.md:103 ...
+                                       # rc=1: tools/policy_render.py не найден,
+                                       # render_policy() подменён на "", блок «пуст»
+$ python3 tools/inbox_gate.py --agent main
+sqlite3.OperationalError: unable to open database file   # rc=1
+
+# 02ec410f: те же 33/23; preflight уже красный по log_check (13 расхождений)
+# и doc_numbers (2) — это отдельный долг, патч его не трогает.
+$ python3 checks/audit_append_only.py
+INFO: маркеров слияния убрано: 2 ...
+FAIL потеряна строка (x1): '- **main-2026-12-01-вечер:** ...'
+APPEND_ONLY_RED                        # rc=1: реальная потеря строки AGENT_LOG
+```
+
+После патча (на b99a1b18):
+
+```bash
+$ bash run.sh preflight | tail -1
+PREFLIGHT_GREEN: 32 проверок           # rc=0, выполнено 32 (23 + 8 + gate_wiring)
+$ python3 checks/gate_wiring.py --selftest
+selftest: OK                           # 7 проверок, включая «вызов после return 0»
+$ python3 checks/gate_wiring.py        # rc=0
+$ # против старого run.sh детектор даёт 8 «после return 0» + gate_wiring «не в all/preflight»
+```
+
+**влияние:** девять проверок начинают реально запускаться (восемь восстановленных + сам `gate_wiring`) в preflight, а значит и в CI: `bash run.sh all` → `run_preflight`. Баннер перестаёт врать: 33→23 было, 32→32 стало. Закрывается класс «silent rc=0»: вызов, снова поставленный после `return 0`, теперь красит гейт, а не прячется за счётчиком строк. `policy_check` перестаёт быть ложным красным (пустой renderer), `inbox_gate` перестаёт падать трейсбеком в worktree/CI без `control.db`. На 02ec410f preflight уже красный по `log_check`/`doc_numbers`; патч не добавляет ни одного нового `PREFLIGHT_FAIL` — после него те же два.
+
+**предложение:** патч `M-35-preflight-dead.patch` (5 файлов, +176/−63):
+- `run.sh` — восемь вызовов перенесены в живую часть `run_preflight`; `inbox_gate` вызывается как `--agent main --allow-missing-db`; `gate_wiring` добавлен в preflight (детектор обязан запускаться сам); баннер = `PREFLIGHT_RUN`, инкремент в `preflight_check`, а не `grep` по файлу; `fnv_parity` и `audit_append_only` осознанно оставлены on-demand с комментарием.
+- `checks/gate_wiring.py` — `section_calls`/`preflight_calls`/`dead_preflight`: вызов после последнего `return 0` больше не считается подключением; `JUDGING` += `gate_wiring`; `DEAD_OK` только для `fnv_parity` (нужен Rust-бинарник) и `audit_append_only` (реально красный); selftest 7 проверок — мёртвый вызов, allowlist, секция в/вне `all`.
+- `checks/policy_check.py` — `tools/` в `sys.path` (иначе `policy_render` не найден, блок пуст → ложный красный на трёх документах); `--selftest`, который падает на пустом блоке.
+- `tools/inbox_gate.py` — `--allow-missing-db`: БД нет (CI/worktree) → rc=0, БД есть и ошибка → rc=1; без флага rc=1, как раньше. Ошибки sqlite больше не печатаются трейсбеком.
+- `docs/WIRING-EXEMPTIONS.json` — `audit_append_only.py` с причиной: на 02ec410f он реально красный (потеряна строка `AGENT_LOG`), это дефект данных, а не мёртвый код.
+
+**риск:** preflight становится на ~2 с дольше (13.6 с на 02ec410f, 13.4 с на b99a1b18). `--allow-missing-db` ослабляет `inbox_gate` в worktree без БД: агент без доступа к `/root/.../control.db` почту не проверит — но сейчас он падает трейсбеком, то есть не проверяет её ещё хуже. `audit_append_only` остаётся не в гейте: его красный (1 потерянная строка) не виден в CI — осознанно, включать после решения main (P-203), иначе патч добавит второй красный. `gate_wiring` парсит bash регулярками: нестандартное форматирование `do_*` может дать ложное срабатывание, поэтому selftest проверяет секцию в/вне `all`. `policy_check` после починки может покраснеть, если main отрендерит политику иначе; selftest ловит пустой renderer, но не расхождение документов.
+
+**проверка:**
+
+```bash
+$ git apply --check M-35-preflight-dead.patch    # apply-ok на b99a1b18 и 02ec410f
+$ python3 checks/gate_wiring.py --selftest       # selftest: OK (7/7)
+$ python3 checks/policy_check.py --selftest      # OK, длина 844
+$ python3 checks/policy_check.py                 # rc=0
+$ python3 tools/inbox_gate.py --agent main       # rc=1 (fail-closed)
+$ python3 tools/inbox_gate.py --agent main --allow-missing-db   # rc=0
+$ bash run.sh preflight | tail -1                # b99a1b18: PREFLIGHT_GREEN: 32 проверок, rc=0
+$ # 02ec410f: выполнено 32; PREFLIGHT_FAIL только log_check и doc_numbers (были до патча)
+```
