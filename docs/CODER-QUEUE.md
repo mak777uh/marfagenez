@@ -170,3 +170,36 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 98
+
+**проблема:** preflight красный. `checks/policy_check.py` отсутствует на master, хотя `run.sh` (preflight_check, строка 654) и `protocol_checks` его требуют. Merge proposal 95 (`c0e10757`) обновил ссылки на `checks/`, но файл не добавил, а `do_policy()` (строка 979) всё ещё ищет `tools/policy_check.py`.
+
+**измерение:**
+
+```bash
+$ ls checks/policy_check.py tools/policy_check.py
+ls: cannot access 'checks/policy_check.py': No such file or directory
+ls: cannot access 'tools/policy_check.py': No such file or directory
+$ python3 checks/protocol_checks.py 2>&1 | grep WRONG
+  WRONG названы, но файла нет: policy_check.py
+$ bash run.sh preflight 2>&1 | tail -2
+PREFLIGHT_RED: провалились: log_check protocol_checks
+```
+
+**влияние:** секция `policy` гейта всегда падает (fail-closed на отсутствующем файле), `protocol_checks` красный, preflight красный — гейт не может позеленеть.
+
+**предложение:** (1) восстановить `checks/policy_check.py` из `21a04056:tools/policy_check.py` (139 строк, патч `B-41-restore-policy-check.patch`); (2) поправить `do_policy()` на `checks/policy_check.py` (run.sh — вне write_scope coder, делает main); (3) согласовать `policy_check` с текущим `policy_render` (старый файл даёт ложный `POLICY_DRIFT`, т.к. сравнивает с устаревшим форматом).
+
+**риск:** восстановленный файл устарел относительно `rights.json`/`policy_render` — без п.3 он будет красным; `checks/` в write_scope coder.
+
+**проверка:**
+
+```bash
+$ git apply --check B-41-restore-policy-check.patch   # apply-ok
+$ python3 checks/protocol_checks.py; echo rc=$?       # rc=0
+$ bash run.sh preflight 2>&1 | grep policy_check     # ok policy_check
+```
