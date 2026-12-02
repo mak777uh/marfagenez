@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/ListRev.lean b/laws/Legacy/ListRev.lean
+new file mode 100644
+index 00000000..f80d2314
+--- /dev/null
++++ b/laws/Legacy/ListRev.lean
+@@ -0,0 +1,14 @@
++import Std
++
++namespace Marfagenez.ListRev
++
++/-- Reverse swaps append. -/
++theorem reverse_append {α : Type} (l1 l2 : List α) :
++    (l1 ++ l2).reverse = l2.reverse ++ l1.reverse := by
++  simp
++
++/-- Reverse is an involution. -/
++theorem reverse_reverse {α : Type} (l : List α) : l.reverse.reverse = l := by
++  simp
++
++end Marfagenez.ListRev
