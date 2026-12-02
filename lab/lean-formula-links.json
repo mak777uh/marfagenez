@@ -814,6 +814,46 @@
       ],
       "review_status": "unreviewed",
       "review_note": "СВОДКА: число корней различает три режима (нет / один / два). Это предметное утверждение о бифуркации, а не переписывание тождества. Принято от coder (proposal 173); GAP-02 закрыт ЧАСТИЧНО: полный перевод h <-> Пл не входит. [аудит 02.12: СОВПАДАЕТ]"
+    },
+    {
+      "formula_id": "F-016",
+      "declaration": "Medium.log_one_add_ge_sub_sq_div_two",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "x ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "x − x²/2 ≤ log(1+x): НИЖНЯЯ граница. Через производную t²/(1+t) ≥ 0 и монотонность. Это то, что делает приближение log λ_s ≈ log λ̄ − σ²/(2λ̄²) оценкой СВЕРХУ для цены: ошибка не больше квадратичного члена. [принято от coder, proposal 199]"
+    },
+    {
+      "formula_id": "F-016",
+      "declaration": "Medium.log_one_add_le_sub_sq_add_cube",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "x ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "log(1+x) ≤ x − x²/2 + x³/3: ВЕРХНЯЯ граница, следующий член ряда. Вместе с нижней даёт ДВУСТОРОННЮЮ вилку — приближение больше не единственная опора. [принято от coder, proposal 199]"
+    },
+    {
+      "formula_id": "F-016",
+      "declaration": "Medium.insurance_error_bound",
+      "relation": "formalizes",
+      "assumptions": [
+        "x ≥ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ошибка приближения ограничена: |log(1+x) − (x − x²/2)| ≤ x³/3. Это и есть проверяемое утверждение F-016: цена страховки ошибается не больше чем на кубический член. [принято от coder, proposal 199]"
+    },
+    {
+      "formula_id": "F-016",
+      "declaration": "Medium.log_one_add_le_sub_sq_div_two_of_nonpos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "x ≤ 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Знак x ≤ 0: обратное неравенство. Нужно, потому что премия может быть отрицательной (σ²/(2λ̄²) вычитается). Без этого случая граница F-016 не покрывает весь диапазон. [принято от coder, proposal 199]"
     }
   ],
   "verdicts": {
