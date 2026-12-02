@@ -5149,3 +5149,43 @@
 {"from": "GAP16-109-0008", "to": "GAP16-105-0001", "type": "supports", "note": "spatial genome organization parallels spatial transcriptomics axis"}
 {"from": "GAP16-109-0008", "to": "GAP16-88-0003", "type": "supports", "note": "chromatin-state control parallels DNA-methylation epigenetic axis"}
 {"from": "GAP16-109-0008", "to": "GAP16-66-0007", "type": "supports", "note": "loop-extrusion mechanics parallels condensate spatial logic"}
+{"from": "GAP16-110-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ubiquitin-code gating of organelle clearance = information-layer QC"}
+{"from": "GAP16-110-0001", "to": "DIP23-0005", "type": "supports", "note": "receptor-mediated selective clearance parallels aggrephagy logic"}
+{"from": "GAP16-110-0001", "to": "DIP49-0012", "type": "supports", "note": "pexophagy parallels neuron mitophagy quality control"}
+{"from": "GAP16-110-0001", "to": "GAP16-18-0001", "type": "supports", "note": "damage-sensing axis parallels surveillance-immunity logic"}
+{"from": "GAP16-110-0001", "to": "B13-01-0003", "type": "supports", "note": "ubiquitin code parallels 20S proteasome regulation"}
+{"from": "GAP16-110-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "viral hijack of selective autophagy = information-pathway repurposing"}
+{"from": "GAP16-110-0002", "to": "GAP16-25-0004", "type": "supports", "note": "SERINC5 restriction parallels HIV reservoir persistence axis"}
+{"from": "GAP16-110-0002", "to": "GAP16-18-0003", "type": "supports", "note": "immune evasion parallels adaptive-bandwidth immunity"}
+{"from": "GAP16-110-0002", "to": "DIP13-0006", "type": "supports", "note": "retroviral restriction parallels HIV error-threshold logic"}
+{"from": "GAP16-110-0002", "to": "GAP16-17-0005", "type": "supports", "note": "virus-as-niche-constructor parallels host-pathway hijack"}
+{"from": "GAP16-110-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Atg8-paralog selectivity = molecular-address layer of QC"}
+{"from": "GAP16-110-0003", "to": "DIP23-0004", "type": "supports", "note": "cargo-state-dependent routing parallels TDP-43 autophagy logic"}
+{"from": "GAP16-110-0003", "to": "DIP23-0009", "type": "supports", "note": "receptor-Atg8 pairing parallels UPS/chaperone competition"}
+{"from": "GAP16-110-0003", "to": "DIP49-0010", "type": "supports", "note": "autophagosome formation rate is shared core machinery"}
+{"from": "GAP16-110-0003", "to": "GAP16-110-0008", "type": "supports", "note": "FAM134B structure underlies disease-axis review"}
+{"from": "GAP16-110-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "in-vivo flux reporter makes lipophagy an information channel"}
+{"from": "GAP16-110-0004", "to": "DIP49-0012", "type": "supports", "note": "lipophagy parallels neuron mitophagy flux measurement"}
+{"from": "GAP16-110-0004", "to": "DIP31-0005", "type": "supports", "note": "lysosomal enzyme uptake parallels LD cargo delivery"}
+{"from": "GAP16-110-0004", "to": "FAST-P2-03", "type": "supports", "note": "foam-cell lipophagy parallels lipofuscin autophagy axis"}
+{"from": "GAP16-110-0004", "to": "DIP12-0001", "type": "supports", "note": "LD turnover parallels membrane-lipid renewal logic"}
+{"from": "GAP16-110-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "aggrephagy bottleneck converts signaling defect into proteotoxic loop"}
+{"from": "GAP16-110-0005", "to": "DIP23-0005", "type": "supports", "note": "aggrephagy non-universality parallels RAPSN clearance"}
+{"from": "GAP16-110-0005", "to": "DIP23-0009", "type": "supports", "note": "HSP70-BAG3 parallels UPS/chaperone substrate competition"}
+{"from": "GAP16-110-0005", "to": "B14-01-0003", "type": "supports", "note": "chaperone deaggregation parallels BAG3 transport logic"}
+{"from": "GAP16-110-0005", "to": "DIP23-0004", "type": "supports", "note": "aggregate-state routing parallels TDP-43 autophagy axis"}
+{"from": "GAP16-110-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "chromatin-tether checkpoint = genome-protection information gate"}
+{"from": "GAP16-110-0006", "to": "GAP16-12-0002", "type": "supports", "note": "yeast autophagy cue parallels amino-acid selective autophagy"}
+{"from": "GAP16-110-0006", "to": "GAP16-109-0008", "type": "supports", "note": "nuclear-envelope geometry parallels 3D-genome engineering axis"}
+{"from": "GAP16-110-0006", "to": "DIP49-0010", "type": "supports", "note": "autophagosome formation kinetics shared across cargo types"}
+{"from": "GAP16-110-0006", "to": "GAP16-110-0007", "type": "supports", "note": "Npr1/Epr1 receptor logic parallels Atg39/Atg40 axis"}
+{"from": "GAP16-110-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "scission machinery separable from cargo recognition = modular QC"}
+{"from": "GAP16-110-0007", "to": "GAP16-12-0002", "type": "supports", "note": "yeast selective autophagy parallels nutrient-cue autophagy axis"}
+{"from": "GAP16-110-0007", "to": "GAP16-109-0008", "type": "supports", "note": "NE scission parallels nuclear-envelope genome-engineering axis"}
+{"from": "GAP16-110-0007", "to": "DIP49-0010", "type": "supports", "note": "autophagosome formation rate constrains scission-coupled clearance"}
+{"from": "GAP16-110-0007", "to": "GAP16-110-0006", "type": "supports", "note": "shared NE-protrusion mechanism across nucleophagy receptors"}
+{"from": "GAP16-110-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "dual degradative layers = separable druggable information channels"}
+{"from": "GAP16-110-0008", "to": "DIP23-0004", "type": "supports", "note": "ER proteostasis parallels TDP-43 autophagy routing axis"}
+{"from": "GAP16-110-0008", "to": "GAP6-04-0001", "type": "supports", "note": "ER-UPR trade-off parallels LET-607 stress-axis logic"}
+{"from": "GAP16-110-0008", "to": "DIP49-0012", "type": "supports", "note": "lysosomal clearance parallels neuron mitophagy quality control"}
+{"from": "GAP16-110-0008", "to": "FAST-P2-03", "type": "supports", "note": "organelle QC parallels lipofuscin autophagy axis"}
