@@ -191,7 +191,7 @@ $ python3 checks/doc_numbers.py   # всего теорем
 
 **влияние:** закон границы не образует порядковой структуры — нельзя цепочкой вывести сравнение при разных средах и разных темпах; 19 формул (F-001/F-002/F-003/F-005/F-006/F-012/F-014/F-015/F-016/F-019/F-021/F-026/F-027/F-028/F-029/F-030/F-031) не имеют ни одной проверяемой части.
 
-**предложение:** патч `B-37-boundary-order-structure.patch` — +10 теорем к `Boundary.lean`: zero_rate_no_boundary, growth_zero, boundary_trans, strict_boundary_trans, strict_boundary_trans', growth_add_env, growth_add_rate, growth_mono_rate, richer_and_faster. Все над `Nat`, только `import Std`, без Mathlib. Плюс worklist `LEAN-GAPS-2026-12-02.md` для следующих прогонов.
+**предложение:** патч `B-37-boundary-order-structure.patch` — +9 теорем к `Boundary.lean`: zero_rate_no_boundary, growth_zero, boundary_trans, strict_boundary_trans, strict_boundary_trans', growth_add_env, growth_add_rate, growth_mono_rate, richer_and_faster. Все над `Nat`, только `import Std`, без Mathlib. Плюс worklist `LEAN-GAPS-2026-12-02.md` для следующих прогонов.
 
 **риск:** минимальный; новые теоремы — следствия уже проверенных (richer_holds_more, strictly_richer_holds_more) и стандартных лемм ядра (Nat.add_mul, Nat.mul_add, Nat.mul_le_mul_left). При конфликте имён `git apply` отклонит патч; на свежем master проверено apply-ok.
 
@@ -201,5 +201,5 @@ $ python3 checks/doc_numbers.py   # всего теорем
 $ git apply --check B-37-boundary-order-structure.patch
 # apply-ok
 $ lake build
-# 613 -> 623 теоремы, 0 sorry, 0 new axioms
+# 613 -> 622 теоремы, 0 sorry, 0 new axioms
 ```
