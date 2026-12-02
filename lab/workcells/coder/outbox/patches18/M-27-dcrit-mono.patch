@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/DcriticalMono.lean b/laws/Legacy/DcriticalMono.lean
+new file mode 100644
+index 00000000..85a8b059
+--- /dev/null
++++ b/laws/Legacy/DcriticalMono.lean
+@@ -0,0 +1,14 @@
++import Mathlib
++
++namespace Marfagenez.Dcritical
++
++/-- `D_crit`. -/
++def Dcrit (C0 P0 Dcap : ℝ) : ℝ := Dcap * Real.log (C0 / P0)
++
++/-- **D_crit is strictly increasing in C0** (more repair capacity ⇒ larger reversible threshold). -/
++theorem d_crit_mono_C0 (Ca Cb P0 Dcap : ℝ) (hCa : 0 < Ca) (hCb : 0 < Cb) (h : Ca < Cb) (hP : 0 < P0) (hD : 0 < Dcap) : Dcrit Ca P0 Dcap < Dcrit Cb P0 Dcap := by
++  unfold Dcrit; apply mul_lt_mul_of_pos_left _ hD; apply Real.log_lt_log
++  · exact div_pos hCa hP
++  · exact div_lt_div_right h hP
++
++end Marfagenez.Dcritical

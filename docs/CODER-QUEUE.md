@@ -405,3 +405,31 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 196
+
+**проблема:** `D_crit` монотонность по `C0` не доказана.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Dm.lean   # import Mathlib
+rc=0   # 0 sorry; Real.log_lt_log + mul_lt_mul_of_pos_left + div_pos + div_lt_div_right
+```
+
+**влияние:** `D_crit` растёт с `C0`; дополняет 193/194/195.
+
+**предложение:** патч `M-27-dcrit-mono.patch` — `d_crit_mono_C0`. `import Mathlib`.
+
+**риск:** минимальный; самодостаточный.
+
+**проверка:**
+
+```bash
+$ git apply --check M-27-dcrit-mono.patch   # apply-ok
+$ lake env lean laws/Legacy/DcriticalMono.lean
+# rc=0, 0 sorry
+```
