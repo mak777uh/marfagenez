@@ -5389,3 +5389,43 @@
 {"from": "GAP16-115-0008", "to": "GAP16-115-0004", "type": "supports", "note": "negative-control robustness parallels Storm noise modeling"}
 {"from": "GAP16-115-0008", "to": "GAP16-115-0003", "type": "supports", "note": "temporal-modeling groups parallel mechanistic-rate axis"}
 {"from": "GAP16-115-0008", "to": "GAP16-52-0005", "type": "supports", "note": "trade-off frontier parallels cargo-specific transport selectivity"}
+{"from": "GAP16-116-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ensemble inference = inverse problem over probing channel"}
+{"from": "GAP16-116-0001", "to": "GAP16-116-0002", "type": "supports", "note": "reactivity dynamics constrain ensemble reconstruction"}
+{"from": "GAP16-116-0001", "to": "GAP16-116-0008", "type": "supports", "note": "deconvolution reveals hTR conformer partitioning"}
+{"from": "GAP16-116-0001", "to": "GAP16-115-0001", "type": "supports", "note": "single-molecule signals parallel embedding-faithfulness validation"}
+{"from": "GAP16-116-0001", "to": "GAP16-89-0001", "type": "supports", "note": "mutation-based readout parallels ADAR editing axis"}
+{"from": "GAP16-116-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "probe perturbation = invasive information channel"}
+{"from": "GAP16-116-0002", "to": "GAP16-116-0001", "type": "supports", "note": "exchange dynamics set ensemble priors"}
+{"from": "GAP16-116-0002", "to": "GAP16-116-0003", "type": "supports", "note": "co-transcriptional probing inherits perturbation caveat"}
+{"from": "GAP16-116-0002", "to": "GAP16-49-0001", "type": "supports", "note": "quality-control parallels UPR sensor-relay logic"}
+{"from": "GAP16-116-0002", "to": "GAP16-22-0002", "type": "supports", "note": "exchange kinetics parallel p53 oscillation dynamics"}
+{"from": "GAP16-116-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "sequential probing = temporal information channel"}
+{"from": "GAP16-116-0003", "to": "GAP16-116-0005", "type": "supports", "note": "cotranscriptional asymmetry parallels pseudoknot section ordering"}
+{"from": "GAP16-116-0003", "to": "GAP16-116-0002", "type": "supports", "note": "nascent probing inherits perturbation caveat"}
+{"from": "GAP16-116-0003", "to": "GAP16-60-0002", "type": "supports", "note": "elongation-coupled folding parallels splicing-competition axis"}
+{"from": "GAP16-116-0003", "to": "GAP16-113-0001", "type": "supports", "note": "RNAP-coupled structure parallels tmRNA rescue geometry"}
+{"from": "GAP16-116-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "generative design = inverse structure→sequence channel"}
+{"from": "GAP16-116-0004", "to": "GAP16-116-0006", "type": "supports", "note": "diffusion design complements grammar-based motif prediction"}
+{"from": "GAP16-116-0004", "to": "GAP16-116-0007", "type": "supports", "note": "design validation uses NN-parameterized energies"}
+{"from": "GAP16-116-0004", "to": "GAP16-115-0002", "type": "supports", "note": "graph-ML design parallels GraphVelo tangent-space ML"}
+{"from": "GAP16-116-0004", "to": "GAP16-18-0007", "type": "supports", "note": "de novo folds parallel trained-immunity repertoire generation"}
+{"from": "GAP16-116-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "local-section grammar = divide-and-conquer information strategy"}
+{"from": "GAP16-116-0005", "to": "GAP16-116-0003", "type": "supports", "note": "asymmetry reveals cotranscriptional ordering"}
+{"from": "GAP16-116-0005", "to": "GAP16-116-0007", "type": "supports", "note": "MFE gain uses nearest-neighbor energies"}
+{"from": "GAP16-116-0005", "to": "GAP16-113-0001", "type": "supports", "note": "tmRNA pseudoknot parallels trans-translation structure"}
+{"from": "GAP16-116-0005", "to": "GAP16-112-0001", "type": "supports", "note": "splicing-derived RNAs share folding constraints"}
+{"from": "GAP16-116-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "joint grammar = unified covariation channel"}
+{"from": "GAP16-116-0006", "to": "GAP16-116-0005", "type": "supports", "note": "motif grammar subsumes pseudoknot section logic"}
+{"from": "GAP16-116-0006", "to": "GAP16-116-0004", "type": "supports", "note": "grammar prediction feeds de novo design"}
+{"from": "GAP16-116-0006", "to": "GAP16-60-0001", "type": "supports", "note": "covariation parallels SF3B conformational hub logic"}
+{"from": "GAP16-116-0006", "to": "GAP16-68-0002", "type": "supports", "note": "alignment-driven inference parallels genome-architecture decoding"}
+{"from": "GAP16-116-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "parameter calibration = context-encoded energy prior"}
+{"from": "GAP16-116-0007", "to": "GAP16-116-0005", "type": "supports", "note": "NN parameters underpin pseudoknot MFE scoring"}
+{"from": "GAP16-116-0007", "to": "GAP16-116-0004", "type": "supports", "note": "in-vivo parameters ground de novo design energies"}
+{"from": "GAP16-116-0007", "to": "GAP16-38-0005", "type": "supports", "note": "physiological reference parallels sirtuin NAD+ context sensing"}
+{"from": "GAP16-116-0007", "to": "GAP16-22-0001", "type": "supports", "note": "context-dependent parameters parallel DSB-response layering"}
+{"from": "GAP16-116-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "in-vivo ensemble = direct cellular readout channel"}
+{"from": "GAP16-116-0008", "to": "GAP16-116-0001", "type": "supports", "note": "deconvolution reveals hTR conformer partitioning"}
+{"from": "GAP16-116-0008", "to": "GAP16-116-0003", "type": "supports", "note": "folding traps parallel cotranscriptional intermediates"}
+{"from": "GAP16-116-0008", "to": "GAP16-69-0005", "type": "supports", "note": "threshold-gated assembly parallels origin-firing logic"}
+{"from": "GAP16-116-0008", "to": "GAP16-85-0003", "type": "supports", "note": "RNP assembly parallels centromere transcription axis"}
