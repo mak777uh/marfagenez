@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListTakeDrop.lean b/laws/Legacy/ListTakeDrop.lean
+new file mode 100644
+index 00000000..1176a7a2
+--- /dev/null
++++ b/laws/Legacy/ListTakeDrop.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListTakeDrop
++
++/-- take then drop reconstructs. -/
++theorem take_append_drop {α : Type} (n : Nat) (l : List α) :
++    l.take n ++ l.drop n = l := by
++  exact List.take_append_drop n l
++
++end Marfagenez.ListTakeDrop

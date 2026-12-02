@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 152
+
+**проблема:** отсутствует базовый Std-only модуль take/drop.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListTakeDrop.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.take/drop.
+
+**предложение:** патч `B-95-listtakedrop.patch` — НОВЫЙ `laws/Legacy/ListTakeDrop.lean`: take_append_drop (`l.take n ++ l.drop n = l`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-95-listtakedrop.patch   # apply-ok
+$ lake env lean laws/Legacy/ListTakeDrop.lean
+# rc=0, 1 теорема, 0 sorry
+```
