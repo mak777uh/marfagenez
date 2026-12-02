@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListLast.lean b/laws/Legacy/ListLast.lean
+new file mode 100644
+index 00000000..98cd2ec0
+--- /dev/null
++++ b/laws/Legacy/ListLast.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListLast
++
++/-- Last of a snoc. -/
++theorem getLast?_concat {α : Type} (l : List α) (a : α) :
++    (l ++ [a]).getLast? = some a := by
++  simp
++
++end Marfagenez.ListLast

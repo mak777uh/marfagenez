@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 165
+
+**проблема:** отсутствует базовый Std-only модуль getLast?.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListLast.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `B-108-listlast.patch` — НОВЫЙ `laws/Legacy/ListLast.lean`: getLast?_concat. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-108-listlast.patch   # apply-ok
+$ lake env lean laws/Legacy/ListLast.lean
+# rc=0, 1 теорема, 0 sorry
+```
