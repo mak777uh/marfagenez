@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 158
+
+**проблема:** отсутствует базовый Std-only модуль List.any.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListAny.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.any.
+
+**предложение:** патч `B-101-listany.patch` — НОВЫЙ `laws/Legacy/ListAny.lean`: any_eq_true. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-101-listany.patch   # apply-ok
+$ lake env lean laws/Legacy/ListAny.lean
+# rc=0, 1 теорема, 0 sorry
+```

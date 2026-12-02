@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListAny.lean b/laws/Legacy/ListAny.lean
+new file mode 100644
+index 00000000..5714d015
+--- /dev/null
++++ b/laws/Legacy/ListAny.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListAny
++
++/-- any is true iff some element satisfies. -/
++theorem any_eq_true {α : Type} (p : α → Bool) (l : List α) :
++    l.any p = true ↔ ∃ a, a ∈ l ∧ p a = true := by
++  simp
++
++end Marfagenez.ListAny
