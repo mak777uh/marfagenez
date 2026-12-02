@@ -209,7 +209,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | судящая проверка | что решает |
 |---|---|
 | `cargo test --release` | 488 тестов Rust |
-| `lake build` | 617 теорем в 101 файлов с теоремами (102 `.lean` всего) |
+| `lake build` | 633 теорем в 103 файлов с теоремами (102 `.lean` всего) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
@@ -264,6 +264,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/gate_wiring.py` | детектор fail-open: каждая проверка `run.sh`, чьё отсутствие даёт rc=0, обязана быть либо fail-closed, либо в явных исключениях. Без него удаление неудобного чекера зеленело гейт (proposal 95 кодера) |
 | `checks/no_conflict_markers.py` | в документах нет маркеров merge-конфликта (`<<<<<<<`, `=======`, `>>>>>>>`): они ломают doc_numbers и log_check, а в README видны каждому |
 | `checks/gate_files_exist.py` | каждый файл, на который ссылается `run.sh`, есть на диске И в git. Перенос `policy_check.py` из `tools/` не попал в коммит — файл был на диске, но untracked, и после checkout у другого агента гейт падал |
+| `checks/map_edge_semantics.py` | семантика рёбер литературной карты: самосвязи, тип не из закрытого списка, `supports`/`refines` к `gap` (пробел нельзя подтверждать — работа его ЗАПОЛНЯЕТ, тип `fills`). Целостность проверяет `map_contract`, семантику — этот |
 | `checks/fnv_parity.py` | оба режима FNV-1a (word в `trace.rs`, byte в `exp_b_unit.rs`) названы и совпадают с независимой Python-реализацией по спецификации: `word=3d51db20ec36e0ca`, `byte=041f68a7a7823685` — различаются, так и должно быть |
 |  `checks/policy_check.py` | права ролей из `lab/policy/rights.json`: действие вне разрешённого набора — провал |
 | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
