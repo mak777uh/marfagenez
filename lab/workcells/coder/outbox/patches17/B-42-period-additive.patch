@@ -1,0 +1,35 @@
+diff --git a/laws/Medium/Period.lean b/laws/Medium/Period.lean
+index 86263c6c..50e7e94b 100644
+--- a/laws/Medium/Period.lean
++++ b/laws/Medium/Period.lean
+@@ -53,4 +53,30 @@ theorem zero_lag_zero_period (k : Nat) :
+ theorem period_ratio (k tau : Nat) :
+     periodOf k tau = k * tau := rfl
+ 
++
++/-- **The period is additive in the lag.**
++    Two lags in series give a period equal to the sum of the two periods. -/
++theorem period_add_lag (k t1 t2 : Nat) :
++    periodOf k (t1 + t2) = periodOf k t1 + periodOf k t2 := by
++  unfold periodOf
++  exact Nat.mul_add k t1 t2
++
++/-- **The period is monotone in the constant.**
++    A larger constant gives a period at least as long. -/
++theorem period_mono_k (k1 k2 tau : Nat) (h : k1 <= k2) :
++    periodOf k1 tau <= periodOf k2 tau := by
++  unfold periodOf
++  exact Nat.mul_le_mul_right tau h
++
++/-- **A positive constant and lag give a positive period.** -/
++theorem period_pos_of_lag_pos (k tau : Nat) (hk : 0 < k) (ht : 0 < tau) :
++    0 < periodOf k tau := by
++  unfold periodOf
++  exact Nat.mul_pos hk ht
++
++/-- **A zero constant gives a zero period.** -/
++theorem period_zero_k (tau : Nat) : periodOf 0 tau = 0 := by
++  unfold periodOf
++  exact Nat.zero_mul tau
++
+ end Medium

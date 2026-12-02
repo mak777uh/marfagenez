@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 99
+
+**проблема:** `laws/Medium/Period.lean` (период `k·tau`) содержит 4 теоремы и не покрывает аддитивность по лагу, монотонность по константе, положительность и нулевую константу. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Period.lean
+4
+$ lake env lean /tmp/pd/Period.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон периода не имеет аддитивных/монотонных граничных теорем; 4 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-42-period-additive.patch` — +4 теоремы: period_add_lag, period_mono_k, period_pos_of_lag_pos, period_zero_k. Только `import Std`; доказательства через `Nat.mul_add`/`Nat.mul_le_mul_right`/`Nat.mul_pos`/`Nat.zero_mul`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-42-period-additive.patch   # apply-ok
+$ lake env lean laws/Medium/Period.lean
+# rc=0, 4 -> 8 теорем, 0 sorry
+```
