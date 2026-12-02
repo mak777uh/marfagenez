@@ -309,11 +309,11 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **646 теорем (516 + 27), 0 живых `sorry`**:
+`laws/` — две библиотеки, **718 теорем (683 + 35), 0 живых `sorry`**:
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
-| `Medium` | 97 | 611 | модель клетки, организма, среды |
+| `Medium` | 107 | 683 | модель клетки, организма, среды |
 | `Legacy` | 10 | 35 | стена, гонка, наклон, насыщение |
 
 Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
@@ -550,21 +550,21 @@ marfagenez/
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->19<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->97<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->611<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->646<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->107<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->683<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->718<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `323f98a3`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `02ec410f`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **107** `.lean` |
-| Теоремы и леммы | **646** |
+| Модули Lean `Medium` + `Legacy` | **116** `.lean` |
+| Теоремы и леммы | **713** |
 | Связи теорема ↔ формула | **99** |
 | Формул со связями | **21** |
 
@@ -652,6 +652,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/inbox_sync.py` | tools/inbox_sync.py — автодоставка почты ВСЕХ агентов в файлы. |
 | `tools/ingest_safe.py` | Безопасный приём партии в литературную карту: flock, резервная копия, проверка, откат. |
 | `tools/insights.py` | Инсайты: то, что карта уже позволяет утверждать, и как это проверить. |
+| `tools/instruction_lint.py` | instruction_lint.py -- the instruction core is read by agents; count it, then dedupe it. |
 | `tools/insurance_limit.py` | F-016 «цена страховки»: где работает приближение `log λ_s ≈ log λ̄ − σ²/(2λ̄²)`. |
 | `tools/iti_decomposition.py` | `F-025`: ITI — разложение временной информации. Аддитивность не выполняется сама собой. |
 | `tools/kappa_compare.py` | Анализ 1.3: различает ли κ-схема и абсолютную поддержку постановка на бумаге? |
@@ -942,6 +943,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/hash_version.py` | Is a recorded hash comparable to a freshly computed one? |
 | `checks/ingest_integrity.py` | Самодостаточные проверки транзакционного приёма карты и Windows-моста. |
 | `checks/insights_contract.py` | Контракт инсайтов: инсайт без опровержения и без опыта — не инсайт. |
+| `checks/instruction_consistency.py` | checks/instruction_consistency.py — согласованность инструкций и политики. |
 | `checks/kg_edges.py` | Fail when newly introduced established KG nodes have no graph edges. |
 | `checks/kg_transaction_integrity.py` | Изолированные регрессии commit/recovery/receipt для tools/kg_inbox.py. |
 | `checks/lean_axioms.py` | Audit of axioms: what our theorems actually rest on. |

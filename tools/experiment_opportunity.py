@@ -80,11 +80,128 @@ def load_jsonl(path: pathlib.Path) -> list[dict]:
     return out
 
 
-def goal_proximity(text: str) -> float:
-    """How many of the three goal pillars a sentence touches, normalised to 0..1."""
+GOAL_POLICY = REPO / "lab" / "policy" / "goal-keywords.json"
+
+
+def _goal_policy() -> dict:
+    """Опоры цели из ЕДИНОГО источника. Нет файла -> пусто (и goal=None)."""
+    if not GOAL_POLICY.exists():
+        return {}
+    try:
+        return json.loads(GOAL_POLICY.read_text(encoding="utf-8")).get("goal") or {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def goal_proximity(text: str) -> float | None:
+    """Доля сработавших ОПОР ЦЕЛИ с учётом весов; ЗАПРЕЩЁННЫЕ слова не дают ничего.
+
+    Было: три зашитых столпа (development/adaptation/mortality), причём
+    `development` содержал «развит», «усложн», «complexif» — а GOAL.md §2
+    прямо запрещает считать рост сложности критерием. Движок награждал
+    запрещённое. Теперь источник — lab/policy/goal-keywords.json.
+    Нет файла -> None (множитель выпадает), а НЕ 0.5.
+    """
+    policy = _goal_policy()
+    if not policy:
+        return None
     body = norm(text)
-    hit = sum(1 for words in GOAL_KEYWORDS.values() if any(w in body for w in words))
-    return hit / len(GOAL_KEYWORDS)
+    total_w = sum(float((v or {}).get("weight") or 0.0) for v in policy.values())
+    if total_w <= 0:
+        return None
+    got = 0.0
+    for v in policy.values():
+        words = (v or {}).get("words") or []
+        if any(norm(w) in body for w in words):
+            got += float((v or {}).get("weight") or 0.0)
+    return got / total_w
+
+
+def _kg_checked(repo: pathlib.Path) -> dict[str, str]:
+    """{formula_id: math.checked.kind} из kg/nodes.jsonl."""
+    out: dict[str, str] = {}
+    nodes = repo / "kg" / "nodes.jsonl"
+    if not nodes.exists():
+        return out
+    for line in nodes.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        fid = d.get("id")
+        kind = ((d.get("math") or {}).get("checked") or {}).get("kind")
+        if fid and kind:
+            out[str(fid)] = str(kind)
+    return out
+
+
+_KG_CACHE: dict[str, str] | None = None
+
+
+def _novelty_from_kg(cand: dict, repo: pathlib.Path) -> float | None:
+    """Насколько формула ещё НЕ изучена: run=0, doc/literature=0.4, none=1.0.
+
+    Было `0 if answered else 1` — одна по��строковая проверка `F-00x` в тексте,
+    из-за которой 0 из 32 формул считались проверенными, хотя у 4 стоит
+    `math.checked.kind="run"` и у 8 — непустое.
+    """
+    global _KG_CACHE
+    if _KG_CACHE is None:
+        _KG_CACHE = _kg_checked(repo)
+    fid = cand.get("formula_id") or cand.get("id")
+    if not fid:
+        return None
+    kind = _KG_CACHE.get(str(fid))
+    if kind is None:
+        return 1.0            # формулы нет в KG -> не изучена
+    if kind == "run":
+        return 0.0
+    if kind in ("doc", "literature"):
+        return 0.4
+    return 1.0
+
+
+def _design_specs(repo: pathlib.Path) -> list[dict]:
+    out: list[dict] = []
+    d = repo / "docs" / "designs"
+    if not d.exists():
+        return out
+    for f in sorted(d.glob("EXP-*.json")):
+        try:
+            out.append(json.loads(f.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return out
+
+
+def _discriminating(cand: dict, repo: pathlib.Path) -> float | None:
+    """Сколько гипотез РАЗЛИЧАЮТ -- не сколько их вообще.
+
+    Было: `(hypotheses - 1)/3` при ЗАШИТОМ hypotheses=2 -> константа 0.333 у всех.
+    Теперь: число гипотез с РАЗНЫМИ предсказаниями из спеки, нормализованное.
+    Нет данных -> None (выпадает), а не константа.
+    """
+    n = cand.get("hypotheses")
+    if isinstance(n, int) and n > 0:
+        return min(1.0, max(0.0, (n - 1) / 3.0))
+    refs = set(cand.get("question_refs") or []) | set(cand.get("prior_results") or [])
+    best: float | None = None
+    for spec in _design_specs(repo):
+        if refs and not (refs & set(spec.get("question_refs") or [])):
+            continue
+        hyps = (spec.get("research") or {}).get("competing_hypotheses") or []
+        if not hyps:
+            continue
+        vals = set()
+        for h in hyps:
+            for pr in (h.get("predictions") or []):
+                vals.add((str(pr.get("metric")), str(pr.get("value"))))
+        distinct = len({v[1] for v in vals if v[0]}) or len(vals)
+        if distinct > 1:
+            best = max(best or 0.0, min(1.0, (distinct - 1) / 3.0))
+    return best
 
 
 def answered_index(repo: pathlib.Path) -> dict:
@@ -95,6 +212,80 @@ def answered_index(repo: pathlib.Path) -> dict:
     kg = load_jsonl(repo / "kg/nodes.jsonl")
     evidence_text = " ".join(norm(n.get("text", "")) for n in kg if n.get("kind") == "evidence")
     return {"ids": ids, "registry_text": norm(text), "evidence_text": evidence_text, "kg": kg}
+
+
+def _cost_from_spec(cand: dict, repo: pathlib.Path) -> float | None:
+    """Цена из СМЕТЫ предрегистрации, а не по типу источника.
+
+    Было `cost = 6` для gap, `8` для formula, `10` для design_queue — то есть
+    порядок кандидата определялся ЕГО КАТЕГОРИЕЙ, а не реальной стоимостью.
+    Это делало сравнение между категориями невозможным.
+    Нет сметы -> None (кандидат не ранжируется), а не штраф константой.
+    """
+    refs = {str(r) for r in (cand.get("question_refs") or []) if r}
+    ref = str(cand.get("ref") or "")
+    if ref:
+        refs.add(ref)
+    if not refs:
+        return None
+
+    def _spec_refs(spec: dict) -> set[str]:
+        """Явные ссылки спеки на вопросы: research.question_refs и прочие списки."""
+        out: set[str] = set()
+        research = spec.get("research") or {}
+        for key in ("question_refs", "questions", "gap_refs", "formula_refs"):
+            for r in (research.get(key) or []):
+                out.add(str(r))
+        top = spec.get("question_refs")
+        if isinstance(top, list):
+            for r in top:
+                out.add(str(r))
+        return out
+
+    best: float | None = None
+    for spec in _design_specs(repo):
+        sid = str(spec.get("id") or "")
+        srefs = _spec_refs(spec)
+        # 1) точное совпадение по объявленным ссылкам — основной путь
+        hit = bool(refs & srefs)
+        # 2) запасной путь: ref входит в id (напр. спек называется D-Q8-N1)
+        if not hit and not srefs:
+            hit = any(r and r in sid for r in refs)
+        if not hit:
+            continue
+        cost = (spec.get("cost") or {}).get("execution")
+        if not isinstance(cost, (int, float)) or cost <= 0:
+            cost = (spec.get("cost") or {}).get("total")
+        if isinstance(cost, (int, float)) and cost > 0:
+            c = float(cost)
+            best = c if best is None else min(best, c)
+    return best
+
+
+def _score(cand: dict) -> float | None:
+    """score = prod(v_i ** w_i) / cost. НЕИЗВЕСТНОЕ выпадает (w=0), НЕ 0.5.
+
+    Почему произведение, а не взвешенная сумма: при сумме неизвестный член
+    заменяется нулём и ТЯНЕТ кандидата вниз одинаково у всех, создавая ничьи.
+    При степени с w=0 множитель равен 1 и просто не участвует, а различия
+    по остальным членам сохраняются.
+    """
+    cost = cand.get("cost")
+    if not isinstance(cost, (int, float)) or cost <= 0:
+        return None            # без цены сравнивать нельзя
+    prod = 1.0
+    used = 0
+    for key in ("novelty", "goal", "discriminating", "gap"):
+        v = cand.get(key)
+        w = float(WEIGHTS.get(key, 0.0))
+        if v is None:
+            continue           # выпадает
+        v = min(1.0, max(0.0, float(v)))
+        prod *= (v ** w) if v > 0 else 0.0
+        used += 1
+    if used == 0:
+        return None
+    return round(prod / float(cost), 6)
 
 
 def discover(repo: pathlib.Path = REPO) -> list[dict]:
@@ -122,9 +313,7 @@ def discover(repo: pathlib.Path = REPO) -> list[dict]:
             "ref": node.get("id"),
             "question": text[:400] or ("close gap " + str(node.get("id"))),
             "goal": goal_proximity(text),
-            "hypotheses": 2,
             "answered": False,
-            "cost": 6,
             "blocked_by": data.get("blocked_by", []),
         })
 
@@ -152,9 +341,7 @@ def discover(repo: pathlib.Path = REPO) -> list[dict]:
             "ref": fid,
             "question": "is " + fid + " empirically true in the target system: " + text[:200],
             "goal": goal_proximity(text),
-            "hypotheses": 2,
             "answered": tested,
-            "cost": 8,
             "formalized": fid in linked,
         })
 
@@ -170,23 +357,18 @@ def discover(repo: pathlib.Path = REPO) -> list[dict]:
                 "ref": did,
                 "question": desc[:400],
                 "goal": goal_proximity(desc),
-                "hypotheses": 2,
-                "answered": did in idx["ids"],
-                "cost": 10,
+                    "answered": did in idx["ids"],
             })
 
     for cand in candidates:
-        cand["novelty"] = 0.0 if cand["answered"] else 1.0
+        cand["novelty"] = _novelty_from_kg(cand, repo)
         cand["gap_pressure"] = 1.0 if cand["source"] == "kg_gap" else 0.0
-        cand["discriminating"] = min(1.0, max(0.0, (int(cand.get("hypotheses", 1)) - 1) / 3.0))
-        cost = max(1.0, float(cand.get("cost", 10)))
-        numerator = (WEIGHTS["novelty"] * cand["novelty"]
-                     + WEIGHTS["goal"] * cand["goal"]
-                     + WEIGHTS["discriminating"] * cand["discriminating"]
-                     + WEIGHTS["gap"] * cand["gap_pressure"])
-        cand["priority"] = round(numerator / cost, 4)
+        cand["discriminating"] = _discriminating(cand, repo)
+        # Цена ТОЛЬКО из сметы. Нет сметы — кандидат не ранжируется.
+        cand["cost"] = _cost_from_spec(cand, repo)
+        cand["priority"] = _score(cand)
         cand["already_answered"] = bool(cand["answered"])
-    return sorted(candidates, key=lambda c: (-c["priority"], c["id"]))
+    return sorted(candidates, key=lambda c: (c["priority"] is None, -(c["priority"] or 0.0), c["id"]))
 
 
 def merge_curated(candidates: list[dict], curated: list[dict], repo: pathlib.Path | None = None) -> list[dict]:
@@ -203,24 +385,20 @@ def merge_curated(candidates: list[dict], curated: list[dict], repo: pathlib.Pat
         if not cid:
             continue
         base = by_id.get(cid, {"id": cid, "source": "curated", "ref": entry.get("ref", cid),
-                               "answered": False, "novelty": 1.0, "gap_pressure": 0.0})
+                               "answered": False, "novelty": None, "gap_pressure": 0.0})
         base.update({k: v for k, v in entry.items() if k in ("question", "cost", "hypotheses", "goal", "blocked_by")})
         if "goal" not in entry:
             base["goal"] = goal_proximity(base.get("question", ""))
-        base["discriminating"] = min(1.0, max(0.0, (int(base.get("hypotheses", 1)) - 1) / 3.0))
+        base["discriminating"] = _discriminating(base, repo) if repo is not None else None
         if repo is not None:
             ref = str(base.get("ref") or base["id"].replace("OPP-", "")).upper()
             is_answered = bool(base.get("answered")) or ref in answered_ids or norm(ref) in registry_text
             base["answered"] = is_answered
-        base["novelty"] = 0.0 if base.get("answered") else 1.0
-        cost = max(1.0, float(base.get("cost", 10)))
-        numerator = (WEIGHTS["novelty"] * base["novelty"] + WEIGHTS["goal"] * base["goal"]
-                     + WEIGHTS["discriminating"] * base["discriminating"]
-                     + WEIGHTS["gap"] * float(base.get("gap_pressure", 0.0)))
-        base["priority"] = round(numerator / cost, 4)
+        base["novelty"] = _novelty_from_kg(base, repo)
+        base["priority"] = _score(base)
         base["already_answered"] = bool(base.get("answered"))
         by_id[cid] = base
-    return sorted(by_id.values(), key=lambda c: (-c["priority"], c["id"]))
+    return sorted(by_id.values(), key=lambda c: (c["priority"] is None, -(c["priority"] or 0.0), c["id"]))
 
 
 def head_commit(repo: pathlib.Path) -> str | None:
@@ -318,8 +496,13 @@ def selftest() -> int:
         merged = merge_curated(found, curated, root)
         dq7 = [c for c in merged if c["id"] == "OPP-DQ7"][0]
         assert dq7["already_answered"] is True, dq7
-        assert all(c["priority"] > 0 for c in merged if not c["already_answered"]), merged
-        assert merged == sorted(merged, key=lambda c: (-c["priority"], c["id"]))
+        # None — законное значение: нет цены/данных, сравнивать нельзя.
+        # Прежнее утверждение `> 0 для всех` было верно ТОЛЬКО пока стоимость
+        # была зашита (6/8/10), то есть тест закреплял дефект, который я чиню.
+        assert all((c["priority"] is None) or (c["priority"] >= 0)
+                   for c in merged if not c["already_answered"]), merged
+        assert any(c["priority"] is None for c in merged), "выпадающие множители не проверены"
+        assert merged == sorted(merged, key=lambda c: (c["priority"] is None, -(c["priority"] or 0.0), c["id"]))
         doc = report(merged, root)
         assert doc["counts"]["open"] >= 1
         md = render_md(doc)
