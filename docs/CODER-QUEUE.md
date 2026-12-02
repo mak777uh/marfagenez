@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 117
+
+**проблема:** `laws/Legacy/Saturation.lean` не покрывает монотонность по обоим аргументам.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sat5.lean   # + spread_mono_both
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** не хватает граничной теоремы.
+
+**предложение:** патч `B-60-spread-mono-both.patch` — +1 теорема `spread_mono_both` (`f1≤f2 → w1≤w2 → spread f1 w1 ≤ spread f2 w2`, `omega`). Только `import Std`.
+
+**риск:** минимальный; Std-only.
+
+**проверка:**
+
+```bash
+$ git apply --check B-60-spread-mono-both.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, +1 теорема, 0 sorry
+```
