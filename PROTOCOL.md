@@ -209,7 +209,11 @@ wsl -e bash /root/marfagenez/run.sh all
 | судящая проверка | что решает |
 |---|---|
 | `cargo test --release` | 488 тестов Rust |
-| `lake build` | 361 теорема в 71 файлах с теоремами (74 `.lean` всего) |
+<<<<<<< HEAD
+| `lake build` | 342 теорема в 78 файлов с теоремами (73 `.lean` всего) |
+=======
+| `lake build` | 361 теорема в 78 файлов с теоремами (74 `.lean` всего) |
+>>>>>>> master
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
@@ -260,6 +264,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/audit_append_only.py` | журнал и датированные записи не переписаны: правка закрытого события — FAIL |
 | `checks/units_typed.py` | размерностная алгебра формул: `selftest` и сверка размерностей |
 | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
+| `checks/accepted_tools_wired.py` | каждый принятый инструмент из `tools/` назван в `run.sh`: инструмент без вызова равен отсутствию (P-009). Добавлен после случая 02.12, когда 13 принятых инструментов лежали мёртвыми (proposal 89 кодера) |
 | `checks/support_sources.py` | у `claim`/`formula` в статусе `established` есть хотя бы один источник опоры: `evidence`, `math.checked`, `lit_ref` или пара сшивки |
 | `checks/formula_units_ceiling.py` | число формул без `math.units` не растёт выше порога (`docs/FORMULA-UNITS-BASELINE.json`) |
 | `kg/node-refs.json` | связи «выведено из» между узлами графа (`derived_from`): формулы, чьё «Откуда» указывает на литературные сводки `L-*`, а не на ячейки карты |

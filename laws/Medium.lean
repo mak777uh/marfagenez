@@ -5,12 +5,14 @@ import Medium.Bounded
 import Medium.Bridge
 import Medium.Bridge2
 import Medium.Budget
+import Medium.CapScale
 import Medium.Capacity
 import Medium.CapacityLaw
 import Medium.ChannelExponents
 import Medium.Child
 import Medium.Choice
 import Medium.Circle
+import Medium.ClosureGraph
 import Medium.CompartmentDiscrete
 import Medium.Compression
 import Medium.Convergence
@@ -19,6 +21,8 @@ import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
 import Medium.Dimension
+import Medium.DriftRace
+import Medium.EdgeWidth
 import Medium.Effort
 import Medium.Feed
 import Medium.Feedback
@@ -33,6 +37,7 @@ import Medium.Learning2
 import Medium.Matched
 import Medium.Matter
 import Medium.MomentsLaw
+import Medium.MonitorGap
 import Medium.Noise
 import Medium.Novelty
 import Medium.Others
@@ -50,10 +55,13 @@ import Medium.SecondQuantity
 import Medium.Selection2
 import Medium.Settled
 import Medium.Shape
+import Medium.ShockShape
 import Medium.Stationary
 import Medium.Structure
 import Medium.Support
+import Medium.SurvivalKernel
 import Medium.Symmetry
+import Medium.TailLaw
 import Medium.Teaching
 import Medium.Threshold
 import Medium.Threshold3
@@ -61,7 +69,16 @@ import Medium.Timescale
 import Medium.TwoAxes
 import Medium.TwoD
 import Medium.TwoDeaths
+import Medium.Viability
 import Medium.Walls
+
+
+
+
+
+
+
+
 
 /-
   Medium — the complete library.

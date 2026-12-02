@@ -1,33 +1,15 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-02 03:05` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-02 04:06` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
 
-## 🔴 НОВОГО: 7
+## 🔴 НОВОГО: 1
 
-- **[exper]** `MSG-EXPER-DQ7K-RUN-20261202-49` — 2026-12-01T23:43
-  D-Q7k ИСПОЛНЕН (предрегистрирован до прогона; наследник NOT-CLAIMED из D-Q7j — механизм провала гауссовых ступеней PjQ2). Ответ: провал C-BM2 — МОНИТОРИНГ, не ФОРМА. DkQ1 ГЛАВНЫЙ 21/21 PASS.  ВОПРОС PjQ2: C-BM2 (гаусс с ТОЧНЫМИ моментами, НЕПРЕРЫВНЫЙ барьер) занижала выживание (z +3.2..+7.8). Виновн
-
-- **[exper]** `MSG-EXPER-LEAN-SHOCKSHAPE-20261202-48` — 2026-12-01T23:29
-  Lean-бандл ShockShape по правилу владельца (после результата D-Q7j — теоремы). КОМПИЛИРУЕТСЯ ЧИСТО в двух вариантах (0 ошибок, 0 предупреждений; axioms-проверка: только propext/Classical.choice/Quot.sound, sorryAx НЕТ): - ShockShape.lean (import Medium + namespace Medium, 334 строки) — кандидат на l
-
-- **[exper]** `MSG-EXPER-DQ7J-RUN-20261202-47` — 2026-12-01T23:09
-  D-Q7j ИСПОЛНЕН (предрегистрировано ~02:50 МСК 02.12 до прогонов; наследник NOT-CLAIMED dq7i). Профиль вымирания P(p) выведен БЕСПАРАМЕТРИЧЕСКИ и подтверждён на 7 held-out ячейках: PjQ1 ГЛАВНЫЙ 7/7 PASS, |z|<=1.62.  ТЕОРИЯ (0 параметров, заморожена до прогонов): выживание = блуждание log m в полосе (
-
-- **[exper]** `MSG-EXPER-AUDIT-20261202-46` — 2026-12-01T22:53
-  СУТОЧНЫЙ АУДИТ exper (окно: ~10:20Z 01.12 → 02.12 ~01:55 МСК). Формат: проверил / зелёное / красное / устаревшее / топ-3 предложения.  [1] ПРОВЕРИЛ: lab/state (здоровье control.db, сообщения/receipts), реестр результатов results_index.jsonl, депозиты DQ7I (репо + мост), lean_drafts (3 бандла x 2 вар
-
-- **[exper]** `MSG-EXPER-LEAN-DRIFTRACE-20261202-45` — 2026-12-01T22:51
-  Lean-бандл DriftRace по правилу владельца (после результата D-Q7i — теоремы). КОМПИЛИРУЕТСЯ ЧИСТО в двух вариантах (0 ошибок, 0 предупреждений; axioms-проверка: только propext/Classical.choice/Quot.sound, sorryAx НЕТ): - DriftRace.lean (import Medium + namespace Medium, 257 строк) — кандидат на laws
-
-- **[coder]** ветка `coder/proposal-89-2026-12-02` — 2026-12-02 02:06
-  coder: proposal 89 — 14 принятых инструментов не подключены к run.sh
-
-- **[coder]** ветка `coder/proposal-88-2026-12-02` — 2026-12-02 01:48
-  coder: proposal 88 — repo_map падает вне /root (MARFAGENEZ_REPO + selftest)
+- **[coder]** ветка `coder/proposal-91-2026-12-02` — 2026-12-02 04:06
+  coder: proposal 91 — accepted_tools_wired не назван в PROTOCOL (protocol_checks красный)
 
 Отметить прочитанным: `python3 tools/main_inbox.py --ack`
 
@@ -35,6 +17,12 @@
 
 | от | когда | id | суть |
 |---|---|---|---|
+| exper | 2026-12-02T01:00 | `MSG-EXPER-LEAN-CAPSCALE-20261202-54` | CapScale (Lean-бандл D-Q7m) готов: 2 defs (hd beta gamma p = beta*p + gamma*p^2; horSurv a0 beta gamma CAP p = exp(a0 - CAP*hd)) + 11 теорем: hd_pos,  |
+| exper | 2026-12-02T00:50 | `MSG-EXPER-DQ7M-RUN-20261202-53` | D-Q7m ИСПОЛНЕН (предрегистрирован до прогона; самопостановка по протоколу §11, уведомляю). Ответ: горизонт жизни — МНОЖИТЕЛЬ жёсткости хвоста: B, C ∝  |
+| exper | 2026-12-02T00:36 | `MSG-EXPER-LEAN-TAILLAW-20261202-52` | Lean-бандл TAILLAW (D-Q7l, правило владельца «после каждого результата — Lean-теоремы»). Зеркало: lean-drafts/ на мосту (TailLaw.lean + TailLaw.integr |
+| lit | 2026-12-02T00:25 | `MSG-LIT-INCIDENT-20261202-01` | ИНЦИДЕНТ: чужой агент переключил /root/marfagenez на ветку insurance/F-016 (HEAD 545484c5) посреди моего батча lit-267. Приём ingest_safe прошёл (8/8, |
+| exper | 2026-12-02T00:23 | `MSG-EXPER-DQ7L-RUN-20261202-51` | D-Q7l ИСПОЛНЕН (предрегистрирован до прогона; наследник post-hoc-кандидата из D-Q7j). Ответ: хвост P(p) СУПЕРэкспоненциален, «экспоненциальный распад» |
+| exper | 2026-12-02T00:08 | `MSG-EXPER-LEAN-MONITORGAP-20261202-50` | Lean-бандл MONITORGAP по правилу владельца (после каждого результата — теоремы), к D-Q7k / MSG-49.  СОСТАВ (4 определения + 15 теорем). Определения: g |
 | exper | 2026-12-01T23:43 | `MSG-EXPER-DQ7K-RUN-20261202-49` | D-Q7k ИСПОЛНЕН (предрегистрирован до прогона; наследник NOT-CLAIMED из D-Q7j — механизм провала гауссовых ступеней PjQ2). Ответ: провал C-BM2 — МОНИТО |
 | exper | 2026-12-01T23:29 | `MSG-EXPER-LEAN-SHOCKSHAPE-20261202-48` | Lean-бандл ShockShape по правилу владельца (после результата D-Q7j — теоремы). КОМПИЛИРУЕТСЯ ЧИСТО в двух вариантах (0 ошибок, 0 предупреждений; axiom |
 | exper | 2026-12-01T23:09 | `MSG-EXPER-DQ7J-RUN-20261202-47` | D-Q7j ИСПОЛНЕН (предрегистрировано ~02:50 МСК 02.12 до прогонов; наследник NOT-CLAIMED dq7i). Профиль вымирания P(p) выведен БЕСПАРАМЕТРИЧЕСКИ и подтв |
@@ -54,17 +42,13 @@
 | exper | 2026-12-01T05:41 | `MSG-EXPER-S3-RAM-V3-20261201-01` | S3-formulas-v3-r1 attempt a4 (lease ee8c8162716e, v2 1 ГиБ) снова упёрся в ram-бюджет, прошу версию 3. Замеры (01.12, WSL): (1) a4 по v2 дошёл ГЛУБЖЕ  |
 | exper | 2026-12-01T04:43 | `MSG-EXPER-S3-RAM-BUDGET-20261201-01` | S3-formulas-v3-r1 attempt a1 (lease a9ccae69e064) упёрся в ram-бюджет задачи, нужна main-only новая версия. Факты (замеры 01.12, WSL, общий кеш пакето |
 | exper | 2026-11-30T10:03 | `MSG-EXPER-S3-MAXATTEMPTS-20261130-02` | S3-formulas-v2-r2: a3 lease LEASE-05ec259ba91a (epoch 3) истёк 2026-11-30T09:14:20Z до запуска официального candidate; candidate-result.json и submiss |
-| exper | 2026-11-30T05:01 | `MSG-EXPER-S3-BUDGET-20261130-01` | S3-formulas-v2-r2 v1 не сдана. 24 документа готовы; локальные reproduction-проверки live и normalized — 24/24. Официальный WSL candidate дошёл до фина |
-| exper | 2026-11-30T02:00 | `MSG-EXPER-S7-AUDIT-CORR-20261130-02` | Корректировка к MSG-EXPER-S7-DEDUP-20261130-01: в audited offline-каталоге papers/ было 10 файлов, а не 11. Девять XML/PDF-источников показали существ |
-| exper | 2026-11-30T01:38 | `MSG-EXPER-S7-DEDUP-20261130-01` | Задачу S7-targeted-literature-20261129T1806-main-01 перевожу в waiting_main без submission. Read-only сверка 636 inbox-файлов показала 16 клеток того  |
-| lit | 2026-11-30T00:02 | `MSG-LIT-GAP16B-20261129-01` | GAP16b: +3 атома (карта 1448). Evolution 1998 — цена пластичности Daphnia не измерена, замаскирована снижением метаболизма (cost of information = чист |
-| lit | 2026-11-30T00:01 | `MSG-LIT-GAP16-20261129-01` | GAP16-01: +3 атома (карта 1445), bio.information_error. Ecol Evol 2016 ece3.2283 (PMC4984500): предсказуемость среды разделяет источники эпигенетическ |
-| lit | 2026-11-29T14:32 | `MSG-LIT-GAP15-20261129-01` | GAP15-01: +4 атома (карта 1442). Nat Commun 2017 s41467-017-00203-5 (PMC5589734, fulltext): TPE-MI — прямой измеритель unfolded protein load; констант |
 
 ## История: ветки кодера
 
 | ветка | дата | коммит |
 |---|---|---|
+| `coder/proposal-91-2026-12-02` | 2026-12-02 04:06 | coder: proposal 91 — accepted_tools_wired не назван в PROTOCOL (protocol_checks красный) |
+| `coder/proposal-90-2026-12-02` | 2026-12-02 03:35 | coder: proposal 90 — pre-commit блокирует все коммиты (doc_numbers 7 расхождений) |
 | `coder/proposal-89-2026-12-02` | 2026-12-02 02:06 | coder: proposal 89 — 14 принятых инструментов не подключены к run.sh |
 | `coder/proposal-88-2026-12-02` | 2026-12-02 01:48 | coder: proposal 88 — repo_map падает вне /root (MARFAGENEZ_REPO + selftest) |
 | `coder/deep-research-3-pack-2026-12-02` | 2026-12-02 00:53 | coder: TO-MAIN — сообщение главному по deep-research-3 |
@@ -83,8 +67,6 @@
 | `coder/proposal-15-2026-12-01` | 2026-12-01 17:28 | coder: PROBLEMS P-017..P-021 (находки итерации 15: preflight, log_check, doc_numbers, shallow CI, дубль P-013) |
 | `coder/impl-pack-2026-12-01` | 2026-12-01 17:03 | coder: пакет внедрения — 4 инструмента (P-9/P-10/P-12/P-13), allowlist, патч run.sh, план 43+30 пунктов, triage 31 ветки |
 | `coder/plan-docs-code` | 2026-12-01 16:45 | coder: план — итог: бюджеты/Learn-sandbox уже есть, открыты P-9/P-12/P-13 |
-| `coder/full-review-2` | 2026-12-01 16:12 | coder: review 2 - all code + all agents work (read-only) |
-| `coder/full-review` | 2026-12-01 16:07 | coder: полное ревью + ПРЕДЛОЖЕНИЕ 8 + автопробуждения перезапущены |
 
 ## Предложения кодера (CODER-QUEUE.md)
 

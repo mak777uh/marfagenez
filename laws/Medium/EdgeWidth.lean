@@ -1,4 +1,4 @@
-import Medium
+import Mathlib
 
 /-!
 # Ширина края выживания: координаты и модели измерений D-Q7f/g/h

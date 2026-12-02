@@ -1,0 +1,157 @@
+One RNA-binding protein, many decisions: integrating the transcript life cycle into neuronal regulation
+Introduction
+The traditional view that RNA-binding proteins (RBPs) function at single, discrete checkpoints (e.g., splicing, translation) inadequately captures their regulatory complexity, particularly in neurons. A given RBP can act sequentially across the entire transcript life cycle, from transcription and splicing through export, localization, translation, and decay, on long, isoform-diverse transcripts deployed across distinct neuronal compartments. Neuronal phenotypes frequently emerge from coupled regulatory steps rather than isolated checkpoints. A life cycle framework clarifies where an RBP acts on specific neuronal transcripts and how these actions propagate across subsequent regulatory steps.
+Synaptic mRNAs carry characteristically long 3′ untranslated regions (3′UTRs) with roughly twice as many predicted miRNA sites per kilobase, expanding the regulatory surface for RBPs and miRNAs. During neuronal differentiation, many genes actively lengthen both poly(A) tails and 3′UTRs, highlighting that 3′UTR extension is not a static feature but a regulated neuronal program. This increased regulatory complexity necessitates systematic approaches that track RBP actions across checkpoints rather than attributing effects to single regulatory steps. Adopting a life cycle perspective prevents misattribution by identifying where along the regulatory pathway an RBP influences specific neuronal transcripts.
+Scope and use of non-neuronal data
+Although most foundational studies of RBP mechanisms have been conducted in non-neuronal systems, the core regulatory principles are largely conserved across cell types. Where neuronal-specific data exist, these are prioritized; non-neuronal findings are included when they illuminate fundamental mechanisms likely operative in neurons.
+Mechanistic checkpoints across the transcript life cycle
+Regulatory commitment begins in the nucleus
+Several RBPs function at transcriptional checkpoints before any post-transcriptional decisions occur. For instance, heterogeneous nuclear ribonucleoprotein A1 (hnRNPA1) binds single-stranded DNA and G-quadruplex-forming promoter regions and engages the 7SK-HEXIM-P-TEFb axis to influence RNA polymerase II (RNAPII) pause-release and elongation. RNAPII elongation rate directly influences exon choice and 3′-end selection. Reduced elongation shifts poly(A) site usage toward proximal sites, whereas accelerated elongation favors distal sites in vivo. In parallel, U1 small nuclear ribonucleoprotein (U1 snRNP)-mediated “telescripting” suppresses premature cleavage and polyadenylation across nascent RNAs, including long introns, thereby preserving full-length pre-mRNA and shaping alternative polyadenylation (APA) outcomes.
+Nuclear factors subsequently bias 3′-end choice in neurons. Cleavage factor Im complex 25 kDa subunit (CFIm25, NUDT21) promotes distal polyadenylation; reduced CFIm25 levels shift usage toward proximal sites, shorten 3′UTRs in the mouse hippocampus, and produce learning deficits alongside cortical hyperexcitability in vivo. In Drosophila, embryonic lethal abnormal visual-like (ELAV/Hu) paralogs drive global neuronal 3′UTR extension. In mammals, neuronal ELAVLs (ELAV2-4, HuB/C/D) regulate alternative polyadenylation at defined loci such as ELAVL1 (HuR), where distal site usage during differentiation produces long 3′UTR isoforms with reduced translation and stability. Recent work identifies PQBP1 as a regulator of APA in neural progenitor cells. PQBP1 interacts with UGUA motifs and can impede recruitment of the CFIm complex, maintaining cell-specific poly(A) site profiles and balancing progenitor proliferation and differentiation.
+These 3′UTR decisions have direct functional consequences. At the brain-derived neurotrophic factor (Bdnf) locus, short- and long-3′UTR isoforms follow different routes: the short isoform remains in the soma, whereas the long isoform localizes to dendrites and supports local functions in hippocampal neurons. The long 3′UTR imposes translational restraint at baseline but permits rapid activity-dependent translation, in contrast to the constitutively active short 3′UTR. Neurotrophins and distinct RBP assemblies further modulate dendritic targeting of these Bdnf isoforms.
+Export is not a neutral handoff: nuclear assembly decisions carry through to shape cytoplasmic fate
+The transcription and export (TREX) complex assembles during splicing and 3′-end processing, licensing nuclear RNA export factor 1 (NXF1/TAP) to bind mature messenger ribonucleoproteins (mRNPs) and thereby coupling nuclear processing to export competence and downstream cytoplasmic availability. Co-transcriptional deposition of the exon junction complex at exon-exon junctions provides a platform that interfaces with NXF1 loading, linking splicing to export and downstream surveillance mechanisms such as nonsense-mediated decay and translation enhancement.
+Export routes can switch under defined cellular stresses. During heat shock, HuR -mediated RNA export shifts to a chromosome region maintenance 1/exportin 1 (CRM1/XPO1)-dependent route via its shuttling ligands pp32/ANP32A and APRIL/ANP32B; under these conditions export becomes leptomycin B-sensitive, and CRM1 co-immunoprecipitates with HuR only following heat shock. In addition, after nuclear export, 3′UTRs can undergo remodeling through endonucleolytic cleavage. For instance, cytoplasmic cleavage of the inositol monophosphatase 1 (IMPA1) 3′UTR generates a more translatable isoform, which is required for maintaining axon integrity.
+Localization and translation are often co-regulated in neurons
+Many neurite-bound transcripts carry RNA G-quadruplex motifs that recruit fragile X mental retardation protein (FMRP). FMRP promotes projection-side localization while stalling elongation, coupling transport to translational restraint with stimulus-triggered release. Among cytoskeletal transcripts subject to FMRP-linked ribosome stalling in neurons is MAP1B. Further, local translation and mitochondrial tethering of Pink1 mRNA by synaptojanin 2 binding protein (SYNJ2BP) and synaptojanin 2 (SYNJ2A) are required for activation of the PINK1/Parkin pathway in axons.
+Localization codes operate within neuronal transcripts. The β-actin zipcode bound by zipcode-binding protein 1 (ZBP1/IGF2BP1) mediates dendritic transport and local translation, and the A2 response element recognized by hnRNPA2/B1 supports activity-regulated dendritic delivery. Coding regions can also direct targeting. In motor neuron axons, Cox7c mRNA co-transports with mitochondria through a mechanism that depends on the coding region, not the 3′UTR. Mechanistically, RBPs couple cargo to motors via adaptors such as adenomatous polyposis coli (APC), which links select mRNAs to kinesin complexes for bidirectional transport in neurons.
+This cross-regulatory coordination appears in neuron-focused crosslinking and immunoprecipitation (CLIP) datasets, which show RBP occupancy spanning splicing enhancers and 3′UTRs, indicating interactions across multiple regulatory steps. In the brain, the RBP neuro-oncological ventral antigen (NOVA) binds splice-regulatory elements and 3′UTRs, primarily regulating neuronal splicing programs while also affecting alternative polyadenylation at select loci. RNA-binding FOX protein (RBFOX) family binding maps define intronic sites that predict neuronal splicing programs; additionally, cytoplasmic RBFOX1 binds 3′UTRs in neurons and increases target mRNA stability.
+Noncoding RNAs add regulatory complexity. Long non-coding RNA (lncRNA)-mRNA base pairing through inverted Alu elements can create Staufen-binding sites in trans, triggering Staufen-mediated decay (SMD). Moreover, circular RNAs (circRNAs) can escort RBPs to their targets, as demonstrated by circNSUN2 forming a ternary complex with IGF2BP2 and HMGA2 mRNA that stabilizes the message.
+RNA modifications further modulate these relationships
+In the hippocampus, m6A reader YTH N6-methyladenosine RBP F1 (YTHDF1) enhances translation of synaptic transcripts in an activity-dependent manner and is required for learning and long-term potentiation. In the nucleus, the m6A modification increases HNRNPC access by locally relaxing RNA structure, which alters splicing and RNA abundance, linking epitranscriptomic marks to RBP occupancy and downstream processing. Additional modifications provide export- and binding-sensitive regulatory levers. m5C deposition by NOP2/Sun RNA methyltransferase (NSUN2) and recognition by Aly/REF export factor (ALYREF) promote mRNA export. mRNA pseudouridylation represents another widespread modification that increases under serum starvation; TruB pseudouridine synthase family member 1 (TRUB1) serves as a major contributor to mRNA pseudouridine in mammalian cells. When pseudouridine occurs at stop codons, it can reduce termination efficiency. These examples illustrate how chemical modifications and cellular conditions can reroute the same transcript through different regulatory outcomes. The modifications create context-dependent switches that alter RBP binding patterns and downstream transcript processing, demonstrating another layer of life cycle regulation beyond protein-RNA interactions alone.
+A single-gene paradigm illustrates how regulatory steps combine
+AU-rich element RNA binding protein 1 (AUF1/HNRNPD) binds proximal and distal elements in the SNCA 3′UTR and coordinates multiple regulatory steps in cellular systems: it influences pre-mRNA maturation, is necessary for efficient nuclear export, promotes deadenylation-linked decay of isoforms with shorter 3′UTRs, and reduces ribosome engagement, together lowering α-synuclein output. Within this same transcript, Pumilio RNA-binding protein (PUM1) binds two conserved sites in the SNCA 3′UTR and preferentially suppresses the long 3′UTR isoform. PUM1 redistributes SNCA between soma and axons, normalizes α-synuclein levels in patient-derived neurons with SNCA locus triplication, and modulates microRNA responsiveness, indicating coordinated control across isoform choice, subcellular routing, and post-transcriptional sensitivity. This single-locus analysis demonstrates how multiple RBPs can coordinate transcript processing, export, stability, localization, and translation to control protein output through interconnected rather than independent mechanisms.
+Stress conditions rewire RBP-mRNA partnerships and translation
+The RBPs T-cell intracellular antigen 1 (TIA1) and TIA1-related protein TIAR (TIAL1) accumulate in the cytoplasm during mild heat shock and nucleate stress granules (SGs) when eukaryotic initiation factor 2 alpha (eIF2α) becomes phosphorylated. Additionally, TIA1 oxidation decreases SG assembly and increases sensitivity to apoptosis. The TIA1 proximity interactome reveals that TIA1 partners shift between basal conditions and sodium-arsenite stress, indicating that the protein machinery associated with specific RNAs adapts to cellular conditions. During osmotic shock, hnRNPA1 becomes hyperphosphorylated and accumulates in the cytoplasm. Under sodium arsenite, heat shock, or hyperosmotic stress, hnRNPA1 also relocates to SGs. Depletion of nuclear hnRNPA1 alters alternative splicing, linking stress-driven relocalization of splicing regulators to splicing control. Phase-separated condensates formed by RBPs represent distinct regulatory compartments that reorganize under stress.
+At the level of output, translation during stress becomes selectively altered for defined transcript subsets. When eIF2α is phosphorylated, mRNAs with upstream open reading frames (uORFs) in their 5′ leaders, such as activating transcription factor 4 (ATF4), undergo preferential translation via delayed reinitiation. When cap-dependent initiation becomes attenuated, cap-independent translation via internal ribosome entry site (IRES)-like elements can sustain protein output; the SNCA 5′UTR supports such activity. Through a distinct pathway, mechanistic target of rapamycin complex 1 (mTORC1) inhibition triggers La-related protein 1 (LARP1)-dependent repression of 5′-terminal oligopyrimidine (5′-TOP) mRNAs.
+These stress-responsive mechanisms illustrate how cellular conditions can rapidly reconfigure RBP-transcript relationships and redirect the same transcripts through alternative regulatory pathways, thereby introducing temporal dynamics to the life cycle framework.
+An experimental design that captures cross-regulatory coordination
+A practical framework that tracks mRNA transcripts across regulatory steps (transcription, processing, export, localization, translation, decay) captures complex regulation more accurately than relying on single assays (Figure 1). Integrating information from different experimental approaches is essential to understanding the broader regulatory scheme controlled by RBPs in neurons. The experimental design outlined below can be repeated under defined stress conditions when appropriate, to separate primary from secondary effects and assign mechanisms to the correct regulatory step of the transcript life cycle (Figure 1).
+Four-phase, isoform-aware workflow for mapping RBP control across the transcript life cycle in neurons.
+Begin with RNA-centric candidate discovery for a defined target transcript. Perform biochemical pulldown of a 3′UTR segment or exon, followed by mass spectrometry. Prioritize candidates using CLIP-class binding evidence where available, and confirm direct binding on endogenous RNA by RNA immunoprecipitation (RNA-IP) or CLIP-qPCR. Proceed to an isoform-aware experimental panel using two neuronal contexts that differ in baseline RBP expression or RNA metabolism. Following relevant RBP perturbation, quantify pre-mRNA (transcriptional input), mature isoforms (splicing and alternative polyadenylation outcomes), and nuclear-cytoplasmic distribution with fraction-purity controls (e.g., MALAT1 and/or RNU6 for nuclear; GAPDH mRNA for cytoplasm), using conventional fractionation with isoform-specific RT-qPCR or RNA-seq, and assess subcellular localization using single-molecule FISH (smFISH), axon-soma microfluidics, or synapse-targeted micro-local perfusion (microLP). When smFISH or microfluidics are unavailable, synaptoneurosome preparations provide synapse-enriched RNA for biochemical assays. RNAscope and hybridization chain reaction (HCR) FISH are additional in situ options.
+Profile ribosome engagement using FLAG-RPL22 IP, translating ribosome affinity purification (TRAP) (EGFP-L10a), or ribosomal tagging (RiboTag) (HA-RPL22) in Cre-defined neurons, followed by quantification of isoforms using distal 3′UTR primers. Classical sucrose-gradient polysome profiling with isoform-specific qPCR is an effective substitute, and SUnSET provides a complementary non-genetic readout of protein synthesis.
+To integrate transcript stability with translation effects, measure poly(A) tail lengths using the extended poly(A) test (ePAT), and analyze isoform-specific tail-length shifts alongside ribosome engagement, half-life, and protein output. Test miRNA sensitivity, since 3′UTR switching can expose or occlude binding sites, and RBPs can remodel Ago proteins access through competition or structural changes.
+For decay measurements, avoid treatments that disrupt endogenous recognition and execution steps. In mammalian cells, PAN2-PAN3 initiates poly(A) shortening while CCR4-NOT cooperates with poly(A)-binding protein to complete deadenylation. Shortened tails permit decapping by DCP2 assembled on the EDC4 scaffold with DCP1, and decapped RNA undergoes 5′ to 3′ degradation by 5′-3′ exoribonuclease 1 (XRN1). Estimate isoform-specific half-lives using 4sU pulse-chase coupled to thiol(SH)-linked alkylation for the metabolic sequencing of RNA (SLAM-seq) or SLAM-qPCR, which preserves translation during measurement. Alternative approaches include bromouridine immunoprecipitation chase sequencing (BRIC-seq) or BRIC-qPCR with 5-bromouridine labeling and TimeLapse-seq for chemical recoding of 4sU. Where chemistry or platforms are constrained, conventional actinomycin D chase with qPCR provides decay estimates, but interpretation requires toxicity controls such rRNA processing markers and p53-responsive transcripts. Avoid global translation inhibitors (e.g., cycloheximide) when assaying translation-dependent decay, since they suppress SMD and nonsense-mediated decay (NMD); instead, infer decay from labeling methods or brief, toxicity-controlled transcriptional blocks.
+When stress-dependence appears likely, repeat the isoform-aware panel under defined, mechanism-matched perturbations: heat shock to probe CRM1-dependent nuclear export switches; sodium arsenite for eIF2α phosphorylation and stress-granule formation; mTORC1 inhibition to test 5′-TOP control via LARP1; cap-dependent attenuation to assay IRES-mediated translation, such as the SNCA 5′UTR; or ER stress (e.g., thapsigargin) to test uORF-dependent translation (ATF4).
+Two extensions add mechanistic weight once single-factor effects are mapped. First, test in vivo by altering RBP levels with conditional genetics, focal adenoviral-associated viruses (AAV) delivery, or intracerebroventricular antisense oligonucleotides, and measure the same pre-mRNA, isoform, localization, ribosome engagement, and protein endpoints in targeted brain regions or cell types. Second, when two RBPs independently regulate the same target, consider pairwise perturbations guided by co-occupancy evidence and mechanistic precedent, as shown for neuronal ELAVLs and AUF1 on APP.
+Future technological integration
+Single-nucleus RNA-seq and spatial transcriptomics add cell-type and spatial context to the isoform-aware panel, enabling tissue-level maps of neuronal programs and RNA localization, and placing RBP effects in their native cellular niches. Patient-derived iPSC neurons with mutant transactive response DNA binding protein 43 kDa (TDP-43) or fused in sarcoma (FUS) show disease-relevant phenotypes. In these human neurons, genome-scale CRISPRi screens can identify modifier genes and compensatory pathways. Long-read/native RNA sequencing resolves full-length isoforms on single molecules and can report RNA modifications, exposing RBP-sensitive isoform choices and marks that alter RBP binding.
+Concluding remarks
+Neuronal RNA regulation operates through coupled, sequential steps where early processing choices constrain later outcomes and where effects at one checkpoint propagate through subsequent stages.
+Early decisions made in the nucleus set the stage for what follows. U1-guided protection and 3′-end choice shape isoforms; TREX and the exon junction complex link splicing and 3′-end formation to export competence; export routes can switch during stress; and post-export remodeling, including 3′UTR cleavage, can change local availability. Together, these events carry forward to influence cytoplasmic fate.
+In the cytoplasm, localization and translation are often coupled. Transport factors can hold ribosomes in check during transit and release them with activity. Decay frequently depends on translation status. The SNCA example shows how more than one RBP can coordinate processing, export, stability, localization, ribosome engagement, and protein output at a single locus. Chemical modifications and noncoding RNAs add context-dependent layers that tune these relationships.
+Two considerations are central. CLIP occupancy alone does not prove function, and effects are commonly isoform-specific and cell-type-specific. The practical answer is to pair defined perturbations with isoform-aware, subcellularly resolved, ribosome-informed readouts in at least two neuronal backgrounds, and to repeat the panel under relevant stress conditions. This approach moves work from isolated events to integrated lifecycle control, encouraging experiments that follow the same RNA across regulatory stages within defined cellular contexts.
+Edited by: Andrei Surguchov, University of Kansas Medical Center, United States
+Reviewed by: Mengting Niu, University of Electronic Science and Technology of China, China
+Author contributions
+ED: Conceptualization, Writing – original draft, Writing – review &amp; editing, Visualization. YX: Writing – review &amp; editing. AFS: Writing – review &amp; editing, Visualization.
+Conflict of interest
+The authors declare that the research was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.
+The author(s) declared that they were an editorial board member of Frontiers, at the time of submission. This had no impact on the peer review process and the final decision.
+Generative AI statement
+The author(s) declare that no Gen AI was used in the creation of this manuscript.
+Any alternative text (alt text) provided alongside figures in this article has been generated by Frontiers with the support of artificial intelligence and reasonable efforts have been made to ensure accuracy, including review by the authors wherever possible. If you identify any issues, please contact us.
+Publisher's note
+All claims expressed in this article are solely those of the authors and do not necessarily represent those of their affiliated organizations, or those of the publisher, the editors and the reviewers. Any product that may be evaluated in this article, or claim that may be made by its manufacturer, is not guaranteed or endorsed by the publisher.
+References
+Partial loss of CFIm25 causes learning deficits and aberrant neuronal alternative polyadenylation
+Regulation of heterogenous nuclear ribonucleoprotein A1 transport by phosphorylation in cells stressed by osmotic shock
+Distinct role of long 3' UTR BDNF mRNA in spine morphology and synaptic plasticity in hippocampal neurons
+Cytoplasmic cleavage of IMPA1 3' UTR is necessary for maintaining axon integrity
+TIA1 oxidation inhibits stress granule assembly and sensitizes cells to stress-induced apoptosis
+The transcription-dependent dissociation of P-TEFb-HEXIM1-7SK RNA relies upon formation of hnRNP-7SK RNA complexes
+APC couples neuronal mRNAs to multiple kinesins, EB1, and shrinking microtubule ends for bidirectional mRNA motility
+Quantitative profiling of pseudouridylation dynamics in native RNAs with nanopore sequencing
+Inhibiting eukaryotic transcription: which compound to choose? How to evaluate its activity?
+U1 snRNP determines mRNA length and regulates isoform expression
+Relief of microRNA-mediated translational repression in human cells subjected to stress
+Mutant induced pluripotent stem cell lines recapitulate aspects of TDP-43 proteinopathies and reveal cell-specific vulnerability
+Isoform cell-type specificity in the mouse primary motor cortex
+Germline P granules are liquid droplets that localize by controlled dissolution/condensation
+The EDC4-XRN1 interaction controls P-body dynamics to link mRNA decapping with decay
+Alpha-synuclein abundance and localization are regulated by the RNA-binding protein PUMILIO1
+The local transcriptome in the synaptic neuropil revealed by deep sequencing and high-resolution imaging
+Pseudouridine profiling reveals regulated mRNA pseudouridylation in yeast and human cells
+The activation of the decapping enzyme DCP2 by DCP1 occurs on the EDC4 scaffold and involves a conserved loop in DCP1
+Analysis of translation using polysome profiling
+RNA imaging: spatially resolved, highly multiplexed RNA profiling in single cells
+N(6)-methyladenosine modification of circNSUN2 facilitates cytoplasmic export and stabilizes HMGA2 to promote colorectal liver metastasis
+Next-generation in situ hybridization chain reaction: higher gain, lower cost, greater durability
+Co-transport of the nuclear-encoded Cox7c mRNA with mitochondria along axons occurs through a coding-region-dependent mechanism
+How RNA-binding proteins interact with RNA: molecules and mechanisms
+RNA-binding protein HuR autoregulates its expression by promoting alternative polyadenylation site usage
+FMRP stalls ribosomal translocation on mRNAs linked to synaptic function and autism
+Human iPSC-derived motoneurons harbouring TARDBP or C9ORF72 ALS mutations are dysfunctional despite maintaining viability
+Mechanisms and consequences of subcellular RNA localization across diverse cell types
+Localization of a beta-actin messenger ribonucleoprotein complex with zipcode-binding protein modulates the density of dendritic filopodia and filopodial synapses
+La-related Protein 1 (LARP1) represses terminal oligopyrimidine (TOP) mRNA translation downstream of mTOR complex 1 (mTORC1)
+Neuronal ELAVL proteins utilize AUF-1 as a co-partner to induce neuron-specific alternative splicing of APP
+Protein ligands mediate the CRM1-dependent export of HuR in response to heat shock
+Highly parallel direct RNA sequencing on an array of nanopores
+The transcriptional elongation rate regulates alternative polyadenylation in yeast
+FMRP promotes RNA localization to neuronal projections through interactions between its RGG domain and G-quadruplex RNA sequences
+lncRNAs transactivate STAU1-mediated mRNA decay by duplexing with 3' UTRs via Alu elements
+In situ peroxidase labeling followed by mass-spectrometry reveals TIA1 interactome
+hnRNP A1 relocalization to the stress granules reflects a role in the stress response
+Neuronal mitochondria transport Pink1 mRNA via synaptojanin 2 to support local mitophagy
+Regulated translation initiation controls stress-induced gene expression in mammalian cells
+Cell type-specific mRNA purification by translating ribosome affinity purification (TRAP)
+Thiol-linked alkylation of RNA to assess expression dynamics
+FUS mislocalization and vulnerability to DNA damage in ALS patients derived hiPSCs and aging motoneurons
+ELAV mediates 3' UTR extension in the Drosophila nervous system
+Dissecting cell-type composition and activity-dependent transcriptional state in mammalian brains by massively parallel single-nucleus RNA-Seq
+ePAT: a simple method to tag adenylated RNA to measure poly(A)-tail length and other 3' RACE applications
+U1 snRNP protects pre-mRNAs from premature cleavage and polyadenylation
+Converting nonsense codons into sense codons by targeted pseudouridylation
+RNA binding protein AUF1/HNRNPD regulates nuclear export, stability and translation of SNCA transcripts
+RNA-binding proteins TIA-1 and TIAR link the phosphorylation of eIF-2 alpha to the assembly of mammalian stress granules
+Extension of mRNA poly(A) tails and 3'UTRs during neuronal differentiation exhibits variable association with post-transcriptional dynamics
+The regulatory impact of RNA-binding proteins on microRNA targeting
+Constitutive translation of human alpha-synuclein is mediated by the 5'-untranslated region
+Distinct 3'UTRs differentially regulate activity-dependent translation of brain-derived neurotrophic factor (BDNF)
+The spliceosome deposits multiple proteins 20-24 nucleotides upstream of mRNA exon-exon junctions
+Neuronal activity induces synaptic delivery of hnRNP A2/B1 by a BDNF-dependent mechanism in cultured hippocampal neurons
+Cytoplasmic Rbfox1 regulates the expression of synaptic and autism-related genes
+HITS-CLIP yields genome-wide insights into brain alternative RNA processing
+Short poly(A) tails are a conserved feature of highly expressed genes
+Unveiling the veil of RNA binding protein phase separation in cancer biology and therapy
+N(6)-methyladenosine-dependent RNA structural switches regulate RNA-protein interactions
+Dynamic regulation of alternative polyadenylation by PQBP1 during neurogenesis
+Neuron-specific ELAV/Hu proteins suppress HuR mRNA during neuronal differentiation by alternative polyadenylation
+Widespread and extensive lengthening of 3' UTRs in the mammalian brain
+HnRNPA1 interacts with G-quadruplex in the TRA2B promoter and stimulates its transcription in human colon cancer cells
+ELAV links paused Pol II to alternative polyadenylation in the Drosophila nervous system
+miRNA regulons associated with synaptic function
+Spatial arrangement of an RNA zipcode identifies mRNAs under post-transcriptional control
+Global analysis of LARP1 translation targets reveals tunable and dynamic features of 5' TOP motifs. Proc. Natl. Acad. Sci. U. S
+Structure of the human core transcription-export complex reveals a hub for multivalent interactions
+Imaging individual mRNA molecules using multiple singly labeled probes
+Slide-seq: a scalable technology for measuring genome-wide expression at high spatial resolution
+TRUB1 is the predominant pseudouridine synthase acting on mammalian mRNA via a predictable and conserved code
+Cell-type-specific isolation of ribosome-associated mRNA from complex tissues
+SUnSET, a nonradioactive method to monitor protein synthesis
+TimeLapse-seq: adding a temporal dimension to RNA sequencing through nucleoside recoding
+A molecular mechanism for mRNA trafficking in neuronal dendrites
+m(6)A facilitates hippocampus-dependent learning and memory through YTHDF1
+A complex of U1 snRNP with cleavage and polyadenylation factors controls telescripting, regulating mRNA transcription in human cells
+Poly(A)-tail profiling reveals an embryonic switch in translational control
+Cell-specific post-transcriptional regulation of gamma-synuclein gene by micro-RNAs
+Genome-wide determination of RNA stability reveals hundreds of short-lived noncoding transcripts in mammals
+A microfluidic culture platform for CNS axonal injury, regeneration and transport
+Microfluidic local perfusion chambers for the visualization and manipulation of synapses
+CRISPR interference-based platform for multimodal genetic screens in human iPSC-derived neurons
+Alternative 3' UTRs Modify the Localization, Regulatory Potential, Stability, and Plasticity of mRNAs in Neuronal Compartments
+Identification of a human cytoplasmic poly(A) nuclease complex stimulated by poly(A)-binding protein
+Reinitiation involving upstream ORFs regulates ATF4 mRNA translation in mammalian cells
+Dendritic targeting of short and long 3' UTR BDNF mRNA is regulated by BDNF or NT-3 and distinct sets of RNA-binding proteins
+TREX exposes the RNA-binding domain of Nxf1 to enable mRNA export
+Co-transcriptional loading of RNA export factors shapes the human transcriptome
+RNAscope: a novel in situ RNA analysis platform for formalin-fixed, paraffin-embedded tissues
+Preparation of synaptoneurosomes from mouse cortex using a discontinuous percoll-sucrose density gradient
+HITS-CLIP and integrative modeling define the Rbfox splicing-regulatory network linked to brain development and autism
+Nanopore native RNA sequencing of a human poly(A) transcriptome
+Nutrient-dependent control of RNA polymerase II elongation rate regulates specific gene expression programs by alternative polyadenylation
+5-methylcytosine promotes mRNA export - NSUN2 as the methyltransferase and ALYREF as an m(5)C reader
+PABP cooperates with the CCR4-NOT complex to promote mRNA deadenylation and block precocious decay
+“Cross-linking immunoprecipitation and qPCR (CLIP-qPCR) analysis to map interactions between long noncoding RNAs and RNA-binding proteins,”
+hnRNP A1 associates with telomere ends and stimulates telomerase activity
