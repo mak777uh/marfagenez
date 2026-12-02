@@ -5829,3 +5829,43 @@
 {"from": "GAP16-126-0008", "to": "GAP16-120-0006", "type": "supports", "note": "DIS3 commitment parallels RQC cis-inhibition routing defective mRNA to destruction"}
 {"from": "GAP16-126-0008", "to": "GAP16-37-0006", "type": "supports", "note": "MTR4 helicase surveillance parallels ZNF598 collision-sensing node"}
 {"from": "GAP16-126-0008", "to": "GAP16-116-0001", "type": "supports", "note": "RNA threading through channel parallels single-molecule RNA structural heterogeneity probing"}
+{"from": "GAP16-127-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Extra base-pairing = second input layer writing modification-address information into C/D snoRNPs"}
+{"from": "GAP16-127-0001", "to": "GAP16-118-0001", "type": "supports", "note": "snoRNA-directed modification parallels tRNA thiolation as site-specific epitranscriptomic writing"}
+{"from": "GAP16-127-0001", "to": "GAP16-125-0002", "type": "supports", "note": "Guide-RNA address selection parallels m6A writer-site recognition logic"}
+{"from": "GAP16-127-0001", "to": "GAP16-116-0005", "type": "supports", "note": "k-turn/guide RNA structural recognition parallels pseudoknot prediction constraints"}
+{"from": "GAP16-127-0001", "to": "GAP16-113-0006", "type": "supports", "note": "snoRNP positioning of modification parallels ribosome factor-network substrate channeling"}
+{"from": "GAP16-127-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "PAR-CLIP exposes hidden snoRNA gene repertoire = information-catalog expansion"}
+{"from": "GAP16-127-0002", "to": "GAP16-112-0001", "type": "supports", "note": "snoRNA-derived sdRNAs excluded from Ago2 parallels mirtron non-canonical small-RNA routing"}
+{"from": "GAP16-127-0002", "to": "GAP16-112-0006", "type": "supports", "note": "C/D-derived small RNAs bypassing miRNA machinery parallels non-canonical small-RNA fragments"}
+{"from": "GAP16-127-0002", "to": "GAP16-117-0008", "type": "supports", "note": "TE/snoRNA-like genomic reservoirs parallel TE-dominated eRNA landscape"}
+{"from": "GAP16-127-0002", "to": "GAP16-122-0002", "type": "supports", "note": "scaRNA Cajal-body localization parallels NEAT1 paraspeckle architectural RNA"}
+{"from": "GAP16-127-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Guide activity gated by accessibility = context-dependent information decoding"}
+{"from": "GAP16-127-0003", "to": "GAP16-125-0005", "type": "supports", "note": "Conditional mRNA modification parallels m6A switch regulating RNA-protein interactions"}
+{"from": "GAP16-127-0003", "to": "GAP16-122-0002", "type": "supports", "note": "scaRNA-vs-snoRNA activity gate parallels NEAT1 isoform-resolved function"}
+{"from": "GAP16-127-0003", "to": "GAP16-116-0003", "type": "supports", "note": "Substrate accessibility gating parallels cotranscriptional folding accessibility"}
+{"from": "GAP16-127-0003", "to": "GAP16-107-0008", "type": "supports", "note": "m1Ψ recoding parallels Ψ chemistry altering decoding information"}
+{"from": "GAP16-127-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "CLIP chimera mining = direct readout of guide–target information pairing"}
+{"from": "GAP16-127-0004", "to": "GAP16-112-0001", "type": "supports", "note": "snoRNA–target chimera detection parallels miRNA–target chimera logic in Argonaute CLIP"}
+{"from": "GAP16-127-0004", "to": "GAP16-125-0002", "type": "supports", "note": "RiboMeth-seq output mapping parallels m6A-seq modification-landscape profiling"}
+{"from": "GAP16-127-0004", "to": "GAP16-116-0001", "type": "supports", "note": "PLEXY/CONTRAfold accessibility features parallel single-molecule structural probing"}
+{"from": "GAP16-127-0004", "to": "GAP16-121-0008", "type": "supports", "note": "Physical engagement without catalytic output parallels exosome surveillance commitment decisions"}
+{"from": "GAP16-127-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Ψ-seq = transcriptome-wide decoder of pseudouridylation information"}
+{"from": "GAP16-127-0005", "to": "GAP16-125-0002", "type": "supports", "note": "Modification mapping by chemical adduct parallels m6A-seq/miCLIP detection strategies"}
+{"from": "GAP16-127-0005", "to": "GAP16-118-0008", "type": "supports", "note": "Heat-shock-induced modification program parallels thermoregulated rRNA modification landscape"}
+{"from": "GAP16-127-0005", "to": "GAP16-108-0002", "type": "supports", "note": "Site-specific modification decoding fidelity parallels ac4C12 decoding-fidelity mark"}
+{"from": "GAP16-127-0005", "to": "GAP16-122-0005", "type": "supports", "note": "Stress-responsive RNA modification parallels NEAT1 viral reprogramming of retained RNA"}
+{"from": "GAP16-127-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "snoRNA-guided mRNA Nm = epitranscriptomic mark writing gene-expression information"}
+{"from": "GAP16-127-0006", "to": "GAP16-125-0003", "type": "supports", "note": "mRNA modification regulating expression parallels m6A-dependent mRNA stability control"}
+{"from": "GAP16-127-0006", "to": "GAP16-120-0006", "type": "supports", "note": "Nm inhibiting translation parallels RQC cis-inhibition of defective-message translation"}
+{"from": "GAP16-127-0006", "to": "GAP16-102-0004", "type": "supports", "note": "Modification-dependent translation tuning parallels mitochondrial translation–insertion coupling"}
+{"from": "GAP16-127-0006", "to": "GAP16-118-0006", "type": "supports", "note": "snoRNA locus regulating ROS parallels tRNA thiolation uORF translational control"}
+{"from": "GAP16-127-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "NPM1 snoRNP loading = assembly-factor information routing to modification machinery"}
+{"from": "GAP16-127-0007", "to": "GAP16-125-0007", "type": "supports", "note": "rRNA modification licensing IRES translation parallels m6Am cap mark controlling mRNA stability"}
+{"from": "GAP16-127-0007", "to": "GAP16-107-0002", "type": "supports", "note": "IRES cap-independent initiation parallels StopGo/2A recoding translational decisions"}
+{"from": "GAP16-127-0007", "to": "GAP16-118-0004", "type": "supports", "note": "Modification loss causing disease parallels oxidative erasure of tRNA thiolation layer"}
+{"from": "GAP16-127-0007", "to": "GAP16-111-0005", "type": "supports", "note": "HSC maintenance via modification parallels lysosomal dysfunction transcriptional programs"}
+{"from": "GAP16-127-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "RAS-regulated snoRNA = oncogenic-signal decoder writing rRNA modification information"}
+{"from": "GAP16-127-0008", "to": "GAP16-125-0008", "type": "supports", "note": "Oncogene-responsive modification parallels m6A axis in cancer progression"}
+{"from": "GAP16-127-0008", "to": "GAP16-116-0008", "type": "supports", "note": "SNORA24-modified ribosome ensemble parallels hTR structural ensemble probing"}
+{"from": "GAP16-127-0008", "to": "GAP16-113-0006", "type": "supports", "note": "Ribosome aa-tRNA selection fidelity parallels anti-stall factor network substrate discrimination"}
+{"from": "GAP16-127-0008", "to": "GAP16-37-0006", "type": "supports", "note": "Senescence bypass via modification loss parallels collision-sensor proteostasis surveillance"}
