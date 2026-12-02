@@ -930,6 +930,7 @@ preflight), вторая — только в on-demand секции `accepted`. 
 | `checks/units_typed.py` | размерность формулы по экспонентам M-L-T-N (не ручной аудит) | units |
 | `checks/map_coverage_fresh.py` | coverage.json не отстал от atoms.jsonl | mapdrift |
 | `checks/tool_artifacts.py` | инструмент с `--write` обязан оставить закоммиченный артефакт, не старше своего кода (A2) |
+| `checks/review_integrity.py` | `reviewed_object_sha` обязан совпадать с бандлом submission, на который ссылается ревью; ссылка на несуществующий submission, `reviewer_id == author_id` и неизвестный verdict — жёстко красное. Долг «accepted без ревью» печатается числом и растёт в RED сверх `DEBT_LIMIT` (П5, A6) | preflight |
 | `checks/finding_artifacts.py` | FINDING без машинного артефакта: ссылка на живой `results/<id>/` или `artifact: none` с причиной (T11, A2) | findingartifacts (warn) |
 | `checks/lean_lab_contract.py` | связь `main_accepted` обязана иметь полный `lab_implication` либо назвать причину (A4) |
 | `checks/instruction_consistency.py` |

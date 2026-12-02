@@ -64,7 +64,7 @@ COORD_PATH = re.compile(r"""["']\.coord["']\s*/""")
 WRITE_CALL = re.compile(r"write_text\(|open\([^)]*['\"]w|\.write\(")
 
 ORDER_PHRASE = re.compile(
-    r"(только\s+по\s+(?:явному\s+)?приказу|по\s+приказу\s+владельца\s+«гоняй)",
+    r"(только\s+(?:по|после)\s+(?:[а-яё]+\s+)?приказ\w*|по\s+приказу\s+владельца\s+«гоняй)",
     re.IGNORECASE)
 ADD_ALL = re.compile(r"git\s+add\s+-A\b")
 
@@ -175,6 +175,14 @@ def selftest() -> int:
          bool(ORDER_PHRASE.search("Прогон только по явному приказу владельца")))
     case("обычный текст не ловится",
          not ORDER_PHRASE.search("Прогон разрешён внутри кампании"))
+    case(
+        "«только после явного приказа владельца» ловится — форма, которую регулярка раньше пропускала",
+        bool(ORDER_PHRASE.search("прогоны — только после явного приказа владельца (гоняй)")),
+    )
+    case(
+        "«приказ на каждый прогон не требуется» не ловится",
+        not ORDER_PHRASE.search("приказ на каждый прогон не требуется: прогон идёт внутри активной кампании"),
+    )
     case("git add -A ловится", bool(ADD_ALL.search("можно git add -A и пуш")))
     case("git add file не ловится", not ADD_ALL.search("git add docs/x.md"))
     # Правильная проверка C-I1 в ДВУХ строках: путь И запись в одном файле.

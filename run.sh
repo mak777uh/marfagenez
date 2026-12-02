@@ -686,6 +686,8 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check prose_numbers python3 tools/fix_prose_numbers.py --check
   preflight_check units_typed python3 checks/units_typed.py
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
+  preflight_check review_integrity python3 checks/review_integrity.py
+  preflight_check review_integrity_selftest python3 checks/review_integrity.py --selftest
   # inbox_gate живёт в секции do_inbox (run.sh inbox), а не в preflight: он
   # требует --agent, и дубль здесь падал с rc=2 «required: --agent».
   if [ -n "$PREFLIGHT_FAILED" ]; then

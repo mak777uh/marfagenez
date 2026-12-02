@@ -282,7 +282,7 @@
           "required": true,
           "cadence": "раз в сутки",
           "first_run": "сразу при получении этой инструкции (не ждать следующего дня)",
-          "scope": "своя работа + весь репозиторий со своего ракурса",
+          "scope": "своя работа и свой контур (experiments: бандлы, prereg, контроли, доверие, интеграция); полный аудит всего репозитория не дублировать — находки вне контура сообщать main сразу",
           "deliver_to": "main",
           "format": [
             "что проверил (список)",
@@ -310,8 +310,8 @@
         "set_up_tasks": true,
         "run_fully": true,
         "validation_required": false,
-        "authority": "owner-order-2026-12-01; docs/DECISION-exper-experiment-autonomy.md",
-        "scope": "department=experiments: дизайн, драйвер, сетка, контроли, прогон, фиксация результата",
+        "authority": "owner-campaign-2026-12-01; docs/DECISION-exper-experiment-autonomy.md; lab/policy/experiment-campaigns.json",
+        "scope": "department=experiments: дизайн, драйвер, сетка, контроли, прогон, фиксация результата; прогон только внутри активной owner-campaign после Pre-run Gate",
         "excludes": "сдачи, меняющие канон/мастер (формулы в мастер, integrations, protected-зоны): валидация и Decision main сохраняются",
         "report": "журнал прогона + краткий отчёт main по факту (информирование, не запрос разрешения)"
       },

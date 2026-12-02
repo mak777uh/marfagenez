@@ -345,6 +345,42 @@
   нет), `checks/lean_lab_contract.py`, `checks/lean_axioms.py`.
 - **Открыл:** main, 02.12 (T3 плана; два исполнителя падали, делал сам).
 
+### P-036. CHARTER отстал от решения владельца: публикацию задач ведёт и exper
+
+- **Решение владельца (02.12.2026):** `exper` публикует задачи сам — в
+  `lab/policy/rights.json` у роли `exper` теперь `publish_tasks=true`,
+  `publish_by=exper`, `publish_scope="только свой департамент: experiments"`.
+  Это снимает П2 аудита: `rights.json` и `lab/MAIN.md:87` («Exper сам пишет
+  дизайн эксперимента и публикует его») больше не противоречат друг другу.
+- **Что осталось:** таблица ролей в `lab/CHARTER.md` по-прежнему говорит
+  «Главный агент (main) … публикует task version». Устав неизменяем для агентов,
+  поэтому правку вносит только владелец. До правки источник прав — `rights.json`
+  (`lab/policy/` сам объявлен единым источником), а не таблица устава.
+- **Чем перепроверить:** `python3 checks/policy_check.py` (rc=0),
+  `python3 -c "import json;print(json.load(open('lab/policy/rights.json'))['roles']['exper']['publish_tasks'])"`
+  → `True`, `grep -n "публикует task version" lab/CHARTER.md` → строка есть.
+- **Открыл:** main, 02.12, по решению владельца.
+
+### P-037. Ревью не записано ни для одного принятого решения
+
+- **Измерено 02.12.2026:** `review_artifacts` = 0, принятых решений = 8, то есть
+  **8 из 8** приняты без записанного ревью. `validations` = 13, все
+  `trust_level=manual`; `local_build` и `two_independent_builds` = 0.
+- **Почему это дефект, а не «формальность»:** DESIGNER:15-16 и MAIN:361
+  утверждают, что независимость «видна в файле… `review.json` с
+  `reviewer_id != author_id`», а `v2_ops.py:1197` пишет `reviewed_object_sha` без
+  сверки. Заявление о независимости сейчас не проверяется ничем.
+- **Что сделано:** `checks/review_integrity.py` (selftest 7 кейсов) в preflight:
+  жёстко красное — `reviewed_object_sha` не тот объект, ссылка на несуществующий
+  submission, `reviewer_id == author_id`, неизвестный verdict. Долг
+  «accepted без ревью» — числом, `DEBT_LIMIT = 8`, рост сверх — RED.
+- **Критерий закрытия:** по каждому принятому решению есть `review_artifact` со
+  сверенным `reviewed_object_sha` и `reviewer_id != author_id`; после этого
+  `DEBT_LIMIT` опускается до 0 и включается `--strict`.
+- **Владелец:** main (приёмка) + exper (подача на ревью).
+- **Чем перепроверить:** `python3 checks/review_integrity.py` печатает оба числа;
+  `--strict` краснеет ровно до тех пор, пока долг не 0.
+
 ## Как добавить проблему
 
 ```bash
