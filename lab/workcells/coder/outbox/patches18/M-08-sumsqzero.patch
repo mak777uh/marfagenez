@@ -1,0 +1,17 @@
+diff --git a/laws/Legacy/SumSqZero.lean b/laws/Legacy/SumSqZero.lean
+new file mode 100644
+index 00000000..ec6a82db
+--- /dev/null
++++ b/laws/Legacy/SumSqZero.lean
+@@ -0,0 +1,11 @@
++import Mathlib
++
++namespace Marfagenez.SumSqZero
++
++/-- **Sum of squares is zero iff both are zero.** -/
++theorem sq_add_sq_eq_zero (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 := by
++  constructor
++  · intro h; exact ⟨by nlinarith [sq_nonneg x, sq_nonneg y], by nlinarith [sq_nonneg x, sq_nonneg y]⟩
++  · rintro ⟨rfl, rfl⟩; norm_num
++
++end Marfagenez.SumSqZero

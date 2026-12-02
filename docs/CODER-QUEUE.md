@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 177
+
+**проблема:** отсутствует Mathlib-модуль `x² + y² = 0 ↔ x=0 ∧ y=0`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Z.lean   # import Mathlib
+rc=0   # 0 sorry; nlinarith + sq_nonneg + norm_num
+```
+
+**влияние:** нечего импортировать; инжективность.
+
+**предложение:** патч `M-08-sumsqzero.patch` — НОВЫЙ `laws/Legacy/SumSqZero.lean`: sq_add_sq_eq_zero. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-08-sumsqzero.patch   # apply-ok
+$ lake env lean laws/Legacy/SumSqZero.lean
+# rc=0, 1 теорема, 0 sorry
+```
