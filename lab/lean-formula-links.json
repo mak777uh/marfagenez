@@ -626,6 +626,226 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Чем активнее организм, тем меньшую долю тратит на поддержание. Согласуется с таблицей: лыжницы PAL 3.4 -> 0.294, средний PAL 1.7 -> 0.588."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.info_boundary_log",
+      "relation": "formalizes",
+      "assumptions": [
+        "ln q != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точное решение границы В ПОКАЗАТЕЛЕ: ln sigma + nu*ln q = 0 <-> nu = ln sigma/(-ln q). Это sigma*q^nu = 1, переписанное логарифмом."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.info_boundary_positive_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 < sigma, 0 < q < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "В области копирования точная длина положительна ТОГДА И ТОЛЬКО ТОГДА, когда sigma > 1. При sigma <= 1 удержание информации невозможно."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.log_gt_sub_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < q < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "-ln q > 1-q: знаменатель точного решения БОЛЬШЕ классического."
+    },
+    {
+      "formula_id": "F-007",
+      "declaration": "Medium.exact_boundary_less_than_classic",
+      "relation": "formalizes",
+      "assumptions": [
+        "1 < sigma, 0 < q < 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Классическая оценка L_max ~ ln sigma/(1-q) ПЕРЕОЦЕНИВАЕТ удержание: точная длина строго меньше. Формула — верхняя граница, а не сама длина."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.viab_subset_K",
+      "relation": "formalizes",
+      "assumptions": [
+        "V произвольно"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ядро ВСЕГДА подмножество K: oneStep V ⊆ V по построению. Прямое включение из шага 2 документа."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.viab_subset_K_iter",
+      "relation": "formalizes",
+      "assumptions": [
+        "любое число шагов"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "То же для любого числа итераций: ядро не растёт."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.three_not_in_oneStep",
+      "relation": "formalizes",
+      "assumptions": [
+        "пример K={0,1,2,3}, succ(3)={3,4}, 4∉K"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точка 3 выпадает после ПЕРВОГО шага: её переход ведёт в 4 вне K. Допустима сейчас, но не жизнеспособна навсегда."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.K_not_subset_viab",
+      "relation": "formalizes",
+      "assumptions": [
+        "тот же пример"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "K ⊄ Viab(K): обратное включение НЕ выполняется. Шаг 5 документа: из x0 ∈ K не следует существование бесконечной траектории внутри K."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.two_stays",
+      "relation": "formalizes",
+      "assumptions": [
+        "тот же пример"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точка 2 живёт: переход 2 → 2 ведёт внутрь K. Пример жизнеспособной точки."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.zero_stays",
+      "relation": "formalizes",
+      "assumptions": [
+        "тот же пример"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точка 0 живёт: оба перехода 0 → 0 и 0 → 1 внутри K."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.selfloop_passes_weak",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф всех вершин с самопетлями"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Слабое условие F-022 (у каждой есть входящая и исходящая связь) выполнено: связь — она сама."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.selfloop_fails_strong",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф всех вершин с самопетлями"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Но сильное условие F-009 (∃j≠i, ∃k≠i) НЕ выполнено: связь только с собой. Именно это добавка j≠i и устраняет."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.selfloop_passes_weak_but_not_strong",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф всех вершин с самопетлями"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: добавление j≠i действительно усиливает требование. Граф самопетель проходит слабое и не проходит сильное."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.strong_implies_weak",
+      "relation": "formalizes",
+      "assumptions": [
+        "любой граф"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-009 строго сильнее F-022: если связи есть и они не петли, то связи есть."
+    },
+    {
+      "formula_id": "F-009",
+      "declaration": "Medium.two_loops_no_selfloops",
+      "relation": "formalizes",
+      "assumptions": [
+        "граф 0⇄1, 2⇄3"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "В контрпримере F-022 все связи — не петли, поэтому условие F-009 выполнено ПОЛНОСТЬЮ. Добавление j≠i этот контрпример НЕ устраняет — вывод F-009 подтверждается: условие необходимо, но недостаточно."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_includes_food",
+      "relation": "formalizes",
+      "assumptions": [
+        "пища F считается доступной"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F ⊆ closure F R 0 — соглашение FORMULA-RAF.md: замыкание начинается с пищи."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_step_mono",
+      "relation": "formalizes",
+      "assumptions": [
+        "S ⊆ T, R1 ⊆ R2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Шаг замыкания монотонен и по доступному множеству, и по набору реакций."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_mono",
+      "relation": "formalizes",
+      "assumptions": [
+        "R1 ⊆ R2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Большая сеть порождает не меньше: замыкание подмножества реакций вложено в замыкание целого на любом числе шагов. База поиска максимального RAF."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_le_succ",
+      "relation": "formalizes",
+      "assumptions": [
+        "любая сеть"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Замыкание не сужается с итерациями: шаг только добавляет продукты."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.IsRAF",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение Hordijk-Steel"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "RAF-подмножество: катализатор каждой реакции доступен в замыкании этого подмножества. Ровно определение L-027."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.raf_condition_persists",
+      "relation": "formalizes",
+      "assumptions": [
+        "RAF выполнен на шаге n"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "RAF-условие устойчиво: если выполнено на шаге n, выполнено и на n+1. Значит определение не зависит от выбора шага — достаточно существования одного."
     }
-  ]
+  ],
+  "verdicts": {
+    "F-011": {
+      "verdict": "not_formalizable",
+      "reason": "R не определена: документ FORMULA-NICHE.md говорит «чтобы посчитать ΔR, нужно знать, как считать R. Этого нет». «Эко-подпись» — метафора, не определение.",
+      "evidence": "поиск по карте: 0 ячеек по «ниша/niche/эко-подпись»",
+      "unblock": "определить R операционально (что измеряется и в каких единицах) и наполнить карту хотя бы одной ячейкой",
+      "decided_by": "main",
+      "decided_at": "2026-12-02"
+    }
+  }
 }

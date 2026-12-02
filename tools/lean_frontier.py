@@ -146,6 +146,31 @@ def unused_hypotheses(d: dict[str, dict]) -> list[dict]:
     return out
 
 
+def not_formalizable() -> dict[str, str]:
+    """Формулы с вердиктом «не формализуемо» и причиной.
+
+    Вердикт без причины не принимается: отговорка не отличалась бы от
+    честного «нет определения величины».
+    """
+    if not LINKS.exists():
+        return {}
+    try:
+        doc = json.loads(LINKS.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out: dict[str, str] = {}
+    for fid, v in (doc.get("verdicts") or {}).items():
+        if not isinstance(v, dict):
+            continue
+        if v.get("verdict") != "not_formalizable":
+            continue
+        reason = (v.get("reason") or "").strip()
+        if not reason:
+            continue          # без причины не считается
+        out[fid] = reason
+    return out
+
+
 def linked_formulas() -> set[str]:
     if not LINKS.exists():
         return set()
@@ -225,8 +250,14 @@ def main() -> int:
     # 4. Формулы без теоремы — самый прямой фронт
     have = all_formula_ids()
     linked = linked_formulas()
-    unlinked = sorted(have - linked)
+    nf = not_formalizable()
+    # не формализуемые — НЕ долг, но показываем с причиной
+    unlinked = sorted(have - linked - set(nf))
     print(f"\n  1. ФОРМУЛЫ БЕЗ ТЕОРЕМЫ: {len(unlinked)} из {len(have)}")
+    if nf:
+        print(f"     (ещё {len(nf)} не формализуемы — не долг, причина в реестре)")
+        for fid, reason in sorted(nf.items()):
+            print(f"       {fid}: {reason[:88]}")
     print("     самый прямой фронт: доказать, что формула следует из чего-то")
     for f in unlinked[:a.top]:
         print(f"       {f}")

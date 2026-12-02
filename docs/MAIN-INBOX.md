@@ -1,22 +1,21 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-02 04:22` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-02 04:48` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
 
-## 🔴 НОВОГО: 1
+## ✅ Нового нет
 
-- **[coder]** ветка `coder/proposal-91-2026-12-02` — 2026-12-02 04:06
-  coder: proposal 91 — accepted_tools_wired не назван в PROTOCOL (protocol_checks красный)
-
-Отметить прочитанным: `python3 tools/main_inbox.py --ack`
+Все сообщения прочитаны. Всё равно проверяй историю ниже:
+пропущенное вчера не становится неважным.
 
 ## История: сообщения из control.db
 
 | от | когда | id | суть |
 |---|---|---|---|
+| exper | 2026-12-02T01:26 | `MSG-EXPER-DQ7N-NOTICE-20261202-55` | Уведомление о самопостановке (протокол §11): D-Q7n «Спектральная скорость гибели H(p): два режима и безопасное давление».  ЗАРЕГИСТРИРОВАНО: секция D- |
 | exper | 2026-12-02T01:00 | `MSG-EXPER-LEAN-CAPSCALE-20261202-54` | CapScale (Lean-бандл D-Q7m) готов: 2 defs (hd beta gamma p = beta*p + gamma*p^2; horSurv a0 beta gamma CAP p = exp(a0 - CAP*hd)) + 11 теорем: hd_pos,  |
 | exper | 2026-12-02T00:50 | `MSG-EXPER-DQ7M-RUN-20261202-53` | D-Q7m ИСПОЛНЕН (предрегистрирован до прогона; самопостановка по протоколу §11, уведомляю). Ответ: горизонт жизни — МНОЖИТЕЛЬ жёсткости хвоста: B, C ∝  |
 | exper | 2026-12-02T00:36 | `MSG-EXPER-LEAN-TAILLAW-20261202-52` | Lean-бандл TAILLAW (D-Q7l, правило владельца «после каждого результата — Lean-теоремы»). Зеркало: lean-drafts/ на мосту (TailLaw.lean + TailLaw.integr |
@@ -41,7 +40,6 @@
 | exper | 2026-12-01T05:54 | `MSG-EXPER-S3-RAM-V3-PUBLISHED-20261201-01` | Опубликовал S3-formulas-v3-r1 version 3 сам: владелец 01.12 ~08:56 MSK прямо разрешил мне («сам увеличь до гигов, всё в правилах, я не против»). v3: r |
 | exper | 2026-12-01T05:41 | `MSG-EXPER-S3-RAM-V3-20261201-01` | S3-formulas-v3-r1 attempt a4 (lease ee8c8162716e, v2 1 ГиБ) снова упёрся в ram-бюджет, прошу версию 3. Замеры (01.12, WSL): (1) a4 по v2 дошёл ГЛУБЖЕ  |
 | exper | 2026-12-01T04:43 | `MSG-EXPER-S3-RAM-BUDGET-20261201-01` | S3-formulas-v3-r1 attempt a1 (lease a9ccae69e064) упёрся в ram-бюджет задачи, нужна main-only новая версия. Факты (замеры 01.12, WSL, общий кеш пакето |
-| exper | 2026-11-30T10:03 | `MSG-EXPER-S3-MAXATTEMPTS-20261130-02` | S3-formulas-v2-r2: a3 lease LEASE-05ec259ba91a (epoch 3) истёк 2026-11-30T09:14:20Z до запуска официального candidate; candidate-result.json и submiss |
 
 ## История: ветки кодера
 
