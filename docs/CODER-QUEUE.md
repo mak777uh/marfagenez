@@ -170,3 +170,26 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 91
+
+**проблема:** `checks/accepted_tools_wired.py` принят и добавлен в `run.sh`, но не назван в `PROTOCOL.md`: `protocol_checks` красный (1 проблема). Гейт не может быть зелёным.
+
+**измерение:**
+
+```bash
+$ python3 checks/protocol_checks.py
+  WRONG запускаются, но не названы в PROTOCOL.md: accepted_tools_wired.py
+PROTOCOL и гейт разошлись: 1 проблем
+```
+
+**влияние:** preflight красный, коммиты блокируются
+
+**предложение:** патч `B-35-protocol-accepted-tools.patch`: строка в таблице PROTOCOL.
+
+**риск:** минимальный; одна строка, гейт становится зелёным.
+
+**проверка:** preflight красный, коммиты блокируются

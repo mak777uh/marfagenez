@@ -1,0 +1,12 @@
+diff --git a/PROTOCOL.md b/PROTOCOL.md
+index bbaf3ea5..af135580 100644
+--- a/PROTOCOL.md
++++ b/PROTOCOL.md
+@@ -257,6 +257,7 @@ wsl -e bash /root/marfagenez/run.sh all
+ | `checks/doc_links.py` | относительные ссылки в документации разрешаются (известные мёртвые — в allowlist) |
+ | `checks/bridge_price_derivative.py` | цена = производная функции значения: конечная разность против двойственной переменной |
+ | `checks/result.py` | повторный прогон не создаёт новый файл: он дописывает коммит в `reproduced_at` (не больше 20 последних) |
++| `checks/accepted_tools_wired.py` | принятый инструмент подключён: `tools/*.py` из последних коммитов либо в `run.sh`, либо в `docs/WIRING-EXEMPTIONS.json` |
+ | `checks/map_coverage_fresh.py` | сводка `literature/map/coverage.json` пересчитана из `atoms.jsonl` и совпадает с закоммиченной |
+ | `checks/finding_lint.py` | формулировки FINDING не заявляют больше измеренного (класс A6 «подмена контраста») |
+ | `checks/sorry_code.py` | `sorry`/`admit` только в коде Lean: комментарии и строки вырезаны |
