@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 136
+
+**проблема:** отсутствует базовый Std-only модуль gcd.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Gcd.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.gcd.
+
+**предложение:** патч `B-79-gcd.patch` — НОВЫЙ `laws/Legacy/Gcd.lean`: gcd_dvd_left, gcd_dvd_right, dvd_gcd. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-79-gcd.patch   # apply-ok
+$ lake env lean laws/Legacy/Gcd.lean
+# rc=0, 3 теоремы, 0 sorry
+```

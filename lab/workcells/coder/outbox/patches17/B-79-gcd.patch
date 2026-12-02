@@ -1,0 +1,23 @@
+diff --git a/laws/Legacy/Gcd.lean b/laws/Legacy/Gcd.lean
+new file mode 100644
+index 00000000..e586b7df
+--- /dev/null
++++ b/laws/Legacy/Gcd.lean
+@@ -0,0 +1,17 @@
++import Std
++
++namespace Marfagenez.Gcd
++
++/-- gcd divides the left. -/
++theorem gcd_dvd_left (a b : Nat) : Nat.gcd a b ∣ a := by
++  exact Nat.gcd_dvd_left a b
++
++/-- gcd divides the right. -/
++theorem gcd_dvd_right (a b : Nat) : Nat.gcd a b ∣ b := by
++  exact Nat.gcd_dvd_right a b
++
++/-- A common divisor divides gcd. -/
++theorem dvd_gcd (a b c : Nat) (h1 : c ∣ a) (h2 : c ∣ b) : c ∣ Nat.gcd a b := by
++  exact Nat.dvd_gcd h1 h2
++
++end Marfagenez.Gcd
