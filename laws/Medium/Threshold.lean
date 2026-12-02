@@ -51,39 +51,4 @@ theorem threshold_pos
   · omega
   · exact hC
 
-
-/-- **Zero cost needs no income.**
-    A cell with nothing to pay survives at any map, including the zero map. -/
-theorem threshold_zero_cost (C : Nat) : threshold 0 C = 0 := by
-  unfold threshold
-  by_cases hC : C = 0
-  · simp [hC]
-  · rw [ite_eq_right hC, Nat.zero_add]
-    exact Nat.div_eq_of_lt (by omega : C - 1 < C)
-
-/-- **A unit map makes the threshold equal the cost.**
-    With one unit of map per cell, the threshold is the cost itself. -/
-theorem threshold_one (cost : Nat) : threshold cost 1 = cost := by
-  simp [threshold]
-
-/-- **The threshold is monotone in the cost.**
-    A costlier cell needs at least as much income. -/
-theorem threshold_mono_cost (cost1 cost2 C : Nat) (h : cost1 <= cost2) :
-    threshold cost1 C <= threshold cost2 C := by
-  unfold threshold
-  by_cases hC : C = 0
-  · simp [hC]
-  · simp only [ite_eq_right hC]
-    apply Nat.div_le_div_right
-    omega
-
-/-- **The threshold never exceeds the cost plus the map.**
-    A coarse bound that needs no division reasoning. -/
-theorem threshold_le_add (cost C : Nat) (hC : 0 < C) :
-    threshold cost C <= cost + C := by
-  unfold threshold
-  rw [ite_eq_right (Nat.ne_of_gt hC)]
-  have hdiv := Nat.div_le_self (cost + C - 1) C
-  omega
-
 end Medium
