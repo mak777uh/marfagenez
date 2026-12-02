@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 155
+
+**проблема:** отсутствует базовый Std-only модуль zip.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListZip.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.zip.
+
+**предложение:** патч `B-98-listzip.patch` — НОВЫЙ `laws/Legacy/ListZip.lean`: length_zip. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-98-listzip.patch   # apply-ok
+$ lake env lean laws/Legacy/ListZip.lean
+# rc=0, 1 теорема, 0 sorry
+```

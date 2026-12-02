@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListZip.lean b/laws/Legacy/ListZip.lean
+new file mode 100644
+index 00000000..074ed411
+--- /dev/null
++++ b/laws/Legacy/ListZip.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListZip
++
++/-- Zip length is the shorter length. -/
++theorem length_zip {α β : Type} (l1 : List α) (l2 : List β) :
++    (l1.zip l2).length = min l1.length l2.length := by
++  simp
++
++end Marfagenez.ListZip
