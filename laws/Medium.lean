@@ -1,6 +1,7 @@
 import Medium.BirthDeath
 import Medium.BodySize
 import Medium.Boundary
+import Medium.BoundaryAlgebra
 import Medium.Bounded
 import Medium.Bridge
 import Medium.Bridge2
@@ -17,6 +18,7 @@ import Medium.CompartmentDiscrete
 import Medium.Compression
 import Medium.Convergence
 import Medium.Corrected
+import Medium.CostSplit
 import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
@@ -24,6 +26,7 @@ import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
 import Medium.DriftRace
+import Medium.Duality
 import Medium.EdgeWidth
 import Medium.Effort
 import Medium.EigenThreshold
@@ -81,6 +84,9 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
+
+
 
 
 

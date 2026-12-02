@@ -1136,6 +1136,116 @@
       ],
       "review_status": "unreviewed",
       "review_note": "exp(logGrowth 2) = exp(-2): численность падает в e^2 раз относительно консервативной стратегии."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.mul_eq_mul_right",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "c != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "a*c = b*c при c != 0 даёт a = b. База для всех размерностных теорем: смена единицы времени — умножение на масштаб."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.rate_scales_with_time",
+      "relation": "formalizes",
+      "assumptions": [
+        "lam != 1, v != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Скорость (м²/с) умножается на lam при смене единицы времени 1 с -> 1/lam с."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.area_unchanged",
+      "relation": "formalizes",
+      "assumptions": [
+        "любая площадь"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Площадь (м²) при смене единицы времени НЕ меняется. Вот различие размерностей."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.dimensions_differ",
+      "relation": "formalizes",
+      "assumptions": [
+        "v != 0, v = S, lam != 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "«Скорость = площадь» не может быть физическим равенством: при пересчёте времени скорость меняется, площадь нет — lam*v = S при lam != 1 невозможно."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.cannot_add_sum_varies",
+      "relation": "formalizes",
+      "assumptions": [
+        "v != 0, lam1 != lam2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Скорость и площадь нельзя складывать: сумма зависит от единицы времени, значит не является физической величиной."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.cost_split_differs",
+      "relation": "formalizes",
+      "assumptions": [
+        "rate != 0, lam != 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: нельзя одновременно rate = area и lam*rate = area. Удержание не пересчитывается при смене времени, рост пересчитывается — одно число не может быть обоими. Это и есть «разные бюджеты, нельзя путать», доказанное РАЗМЕРНО, а не в тексте."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.dot3_mul3",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "ассоциативность произведения"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "wᵀ(Sv) = (wᵀS)v — база всего остального."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.leftKernel_annihilates",
+      "relation": "formalizes",
+      "assumptions": [
+        "w в левом ядре S"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если wᵀS = 0, то wᵀ(Sv) = 0 для ЛЮБОГО v. Это ТОЖДЕСТВО — оно не ограничивает v. Именно поэтому запись «wᵀv постоянно» неверна: тождество не даёт ограничения на wᵀv."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.moiety_conservation",
+      "relation": "formalizes",
+      "assumptions": [
+        "w в левом ядре S"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "СОХРАНЕНИЕ: d(wᵀx)/dt = wᵀ(Sv) = 0. Инвариант относится к СОСТОЯНИЮ x, не к потокам v. Это стандартное сохранение фрагментов (moiety conservation), документ подтверждает числами: wᵀx = 1.154700538 на t = 0…5."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.wv_not_conserved",
+      "relation": "formalizes",
+      "assumptions": [
+        "любые w, v1, v2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ОПРОВЕРЖЕНИЕ записи L-064: существуют w в левом ядре и два потока с разными wᵀv. В документе: w=(1,1,1), v=t·(1,1,1) при t=0.5/1.7/4.2 даёт 0.866/2.944/7.275 — разброс в 8.4 раза, все допустимы при Sv=0."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.shadow_prices_shift_by_w",
+      "relation": "formalizes",
+      "assumptions": [
+        "Sᵀw = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Теневые цены определены с точностью до сдвига вдоль w: Sᵀ(y + α·w) = Sᵀy. Отсюда неоднозначность «физического смысла химических потенциалов»."
     }
   ],
   "verdicts": {
