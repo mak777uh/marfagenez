@@ -405,3 +405,31 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 194
+
+**проблема:** FORMULA-AUDIT: `D_crit` при `P0>C0` отрицателен, но «не защищён»; нет проверенной леммы знака.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Dn.lean   # import Mathlib
+rc=0   # 0 sorry; Real.log_neg + div_pos + Real.div_lt_one + mul_neg_of_pos_of_neg
+```
+
+**влияние:** закрывается задокументированная дыра знака (дополняет `d_crit_pos`, proposal 193).
+
+**предложение:** патч `M-25-dcrit-neg.patch` — `d_crit_neg` (`0<C0 → 0<P0 → C0<P0 → 0<Dcap → Dcrit C0 P0 Dcap < 0`). `import Mathlib`.
+
+**риск:** минимальный; самодостаточный; при влитом proposal 193 `Dcrit` уже есть.
+
+**проверка:**
+
+```bash
+$ git apply --check M-25-dcrit-neg.patch   # apply-ok
+$ lake env lean laws/Legacy/DcriticalNeg.lean
+# rc=0, 0 sorry
+```

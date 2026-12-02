@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/DcriticalNeg.lean b/laws/Legacy/DcriticalNeg.lean
+new file mode 100644
+index 00000000..46766dd4
+--- /dev/null
++++ b/laws/Legacy/DcriticalNeg.lean
+@@ -0,0 +1,14 @@
++import Mathlib
++
++namespace Marfagenez.Dcritical
++
++/-- `D_crit`. -/
++def Dcrit (C0 P0 Dcap : ℝ) : ℝ := Dcap * Real.log (C0 / P0)
++
++/-- **P0>C0 → D_crit<0.** Closes the FORMULA-AUDIT sign gap. -/
++theorem d_crit_neg (C0 P0 Dcap : ℝ) (hC : 0 < C0) (hP : 0 < P0) (hCp : C0 < P0) (hD : 0 < Dcap) : Dcrit C0 P0 Dcap < 0 := by
++  unfold Dcrit; apply mul_neg_of_pos_of_neg hD; apply Real.log_neg
++  · exact div_pos hC hP
++  · rw [Real.div_lt_one hP]; exact hCp
++
++end Marfagenez.Dcritical
