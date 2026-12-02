@@ -209,7 +209,11 @@ wsl -e bash /root/marfagenez/run.sh all
 | судящая проверка | что решает |
 |---|---|
 | `cargo test --release` | 488 тестов Rust |
+<<<<<<< HEAD
 | `lake build` | 342 теорема в 74 файлах с теоремами (73 `.lean` всего) |
+=======
+| `lake build` | 361 теорема в 71 файлах с теоремами (74 `.lean` всего) |
+>>>>>>> master
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
