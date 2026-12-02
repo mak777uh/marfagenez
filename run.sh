@@ -728,6 +728,11 @@ make_pin() {
   mkdir -p "$ROOT/core/target" || {
     GATE_PIN=""; echo "PIN_FAIL: не подготовить core/target"; return 1;
   }
+  # МЕТКА ЖИВОСТИ: disk_guard сносит /var/tmp/marfagenez-gatepin-*
+  # через shutil.rmtree, и watcher запускает --clean каждые 5 минут.
+  # Без метки прогон all может потерять пин посреди работы, и падение
+  # будет выглядеть как провал кода (инцидент gate-prof).
+  echo "$$ $GATE_PIN" > /var/tmp/marfagenez-gatepin-LIVE 2>/dev/null || true
   if ! git worktree add --detach "$GATE_PIN" "$GATE_HEAD" >/dev/null 2>&1; then
     rm -rf "$GATE_PIN"; GATE_PIN=""
     echo "PIN_FAIL: git worktree add недоступен -- гейт без пина не существует"
@@ -804,6 +809,7 @@ drop_pin() {
       fi
     done
   fi
+  rm -f /var/tmp/marfagenez-gatepin-LIVE 2>/dev/null || true
   git worktree remove --force "$GATE_PIN" 2>/dev/null
   GATE_PIN=""
 }

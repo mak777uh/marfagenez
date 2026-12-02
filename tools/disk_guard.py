@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import shutil
+import time
 import subprocess
 import sys
 
@@ -97,6 +98,48 @@ def candidates() -> list[tuple[pathlib.Path, float]]:
     return sorted(out, key=lambda x: -x[1])
 
 
+#: Метка живости, которую ставит `run.sh` при создании пина.
+PIN_LIVE_MARKER = pathlib.Path("/var/tmp/marfagenez-gatepin-LIVE")
+
+#: Минимальный возраст изменения пина (с). Даже без метки: пин, который
+#: менялся только что, почти наверняка ЖИВОЙ. Метка может остаться от упавшего
+#: прогона, mtime не врёт.
+PIN_MIN_AGE_S = 600
+
+#: Префикс пина: только эти каталоги защищены, остальное чистится как раньше.
+PIN_PREFIX = "marfagenez-gatepin-"
+
+
+def pin_is_live(path: str) -> tuple[bool, str]:
+    """Живой ли пин. -> (жив, причина).
+
+    ПРИЧИНА (P0-3): `watcher.sh` каждые 5 минут запускает `--clean`, если мало
+    места на C:. Он сносил `/var/tmp/marfagenez-gatepin-*` через rmtree, и если
+    прогон `run.sh all` шёл в этот момент, пин исчезал посреди работы —
+    `test`/`build`/`reach` падали на отсутствующих файлах и это выглядело как
+    провал КОДА (инцидент gate-prof).
+    """
+    name = pathlib.Path(path).name
+    if not name.startswith(PIN_PREFIX):
+        return False, ""
+    # 1. Явная метка живости
+    try:
+        if PIN_LIVE_MARKER.exists():
+            content = PIN_LIVE_MARKER.read_text(encoding="utf-8").strip()
+            if path in content:
+                return True, f"метка живости {PIN_LIVE_MARKER} указывает на этот пин"
+    except OSError:
+        pass
+    # 2. Возраст изменения
+    try:
+        age = time.time() - pathlib.Path(path).stat().st_mtime
+        if age < PIN_MIN_AGE_S:
+            return True, f"пин менялся {int(age)} с назад (< {PIN_MIN_AGE_S} с)"
+    except OSError:
+        pass
+    return False, ""
+
+
 def selftest() -> int:
     ok = bad = 0
 
@@ -111,6 +154,10 @@ def selftest() -> int:
     case("lit260 в KEEP", "lit260" in KEEP_LAKE_IN)
     case("marfagenez в KEEP", "marfagenez" in KEEP_LAKE_IN)
     case("gatepin в шаблонах", any("gatepin" in p for p in SAFE_PATTERNS))
+    # P0-3: живой пин не трогаем
+    case("чужой каталог не пин", pin_is_live("/var/tmp/other-123") == (False, ""))
+    case("старый пин без метки не защищён",
+         pin_is_live("/var/tmp/marfagenez-gatepin-OLD999")[0] is False)
 
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
@@ -121,7 +168,11 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--clean", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--force-pins", action="store_true",
+                    help="сносить даже ЖИВОЙ пин (осознанно; по умолчанию защищён)")
     a = ap.parse_args()
+
+    force_pins = a.force_pins
 
     if a.selftest:
         return selftest()
@@ -148,6 +199,10 @@ def main() -> int:
     if a.clean:
         removed = 0.0
         for p, sz in cands:
+            live, why = pin_is_live(p)
+            if live and not force_pins:
+                print(f"    ПРОПУЩЕН {p}: {why} — идёт прогон; --force-pins чтобы снести")
+                continue
             try:
                 shutil.rmtree(p)
                 removed += sz
