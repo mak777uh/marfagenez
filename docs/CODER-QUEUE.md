@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 188
+
+**проблема:** отсутствует Mathlib-модуль `x ≤ y → -y ≤ -x`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/N.lean   # import Mathlib
+rc=0   # 0 sorry; neg_le_neg
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `M-19-negle.patch` — НОВЫЙ `laws/Legacy/NegLe.lean`: neg_le_neg_real. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-19-negle.patch   # apply-ok
+$ lake env lean laws/Legacy/NegLe.lean
+# rc=0, 1 теорема, 0 sorry
+```

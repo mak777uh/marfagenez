@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/NegLe.lean b/laws/Legacy/NegLe.lean
+new file mode 100644
+index 00000000..1a17ffae
+--- /dev/null
++++ b/laws/Legacy/NegLe.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.NegLe
++
++/-- **x ≤ y → -y ≤ -x.** -/
++theorem neg_le_neg_real (x y : ℝ) (h : x ≤ y) : -y ≤ -x := neg_le_neg h
++
++end Marfagenez.NegLe
