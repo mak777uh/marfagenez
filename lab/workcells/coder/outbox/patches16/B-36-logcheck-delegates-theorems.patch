@@ -1,0 +1,40 @@
+diff --git a/checks/log_check.py b/checks/log_check.py
+index f9916db7..7a69ab32 100644
+--- a/checks/log_check.py
++++ b/checks/log_check.py
+@@ -161,6 +161,23 @@ TEST_UNIT_RE = re.compile(r"(?:тест\w*|test\w*)", re.IGNORECASE)
+ TEST_CACHE = ROOT / "core" / "target" / "log_check-test-count.json"
+ 
+ 
++def _doc_numbers_theorems():
++    """`doc_numbers.count_theorems` — единственный источник истины по числу теорем.
++
++    `log_check` считал только `Medium`+`Legacy` и терял `PortProbe` и бандлы:
++    493 против 613. Делегируем счёт, чтобы два прибора не расходились.
++    """
++    try:
++        import importlib.util
++        spec = importlib.util.spec_from_file_location(
++            "doc_numbers", ROOT / "checks" / "doc_numbers.py")
++        mod = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(mod)
++        return mod.count_theorems(ROOT)
++    except Exception:
++        return None
++
++
+ def count_theorems(directory: Path) -> tuple[int, int]:
+     """(files that contain a theorem, theorems) for one library directory.
+ 
+@@ -637,9 +654,10 @@ def main() -> int:
+     run_tests = "--no-test-count" not in sys.argv
+     tests_passed, tests_failed, how = count_tests(ROOT / "core", allow_run=run_tests)
+ 
++    delegated = _doc_numbers_theorems()
+     med_files, med_thm = count_theorems(ROOT / "laws" / "Medium")
+     leg_files, leg_thm = count_theorems(ROOT / "laws" / "Legacy")
+-    total_thm = med_thm + leg_thm
++    total_thm = delegated if delegated is not None else (med_thm + leg_thm)
+     total_files = med_files + leg_files
+     sorries = live_sorry(ROOT / "laws")
+ 
