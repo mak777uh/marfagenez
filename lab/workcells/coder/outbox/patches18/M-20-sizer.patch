@@ -1,0 +1,29 @@
+diff --git a/laws/Legacy/SizerAdderTimer.lean b/laws/Legacy/SizerAdderTimer.lean
+new file mode 100644
+index 00000000..8d645989
+--- /dev/null
++++ b/laws/Legacy/SizerAdderTimer.lean
+@@ -0,0 +1,23 @@
++import Mathlib
++
++namespace Marfagenez.SizerAdderTimer
++
++/-! F-015/F-028 sizer/adder/timer: s_d = a·s_b + b; linear map s ↦ (a/2)s + b/2; stability ⟺ |a|<2. -/
++
++/-- **Stability:** |a|<2 ⇒ |a/2|<1 (contraction). -/
++theorem sizer_contraction (a : ℝ) (h : |a| < 2) : |a / 2| < 1 := by
++  rw [abs_div, abs_of_pos (by norm_num : (0:ℝ) < 2)]; linarith
++
++/-- **Stationary-variance denominator:** |a|<2 ⇒ 1-(a/2)²>0. -/
++theorem stat_var_denom_pos (a : ℝ) (h : |a| < 2) : 0 < 1 - (a / 2) ^ 2 := by
++  nlinarith [abs_lt.mp h]
++
++/-- **Fixed point:** s* = b/(2-a). -/
++theorem sizer_fixed_point (a b : ℝ) (ha : a ≠ 2) : (a / 2) * (b / (2 - a)) + b / 2 = b / (2 - a) := by
++  field_simp; ring
++
++/-- **Stationary variance** σ²/(1-(a/2)²): solves V = (a/2)²V + σ². -/
++theorem stat_var_solve (V σ a : ℝ) (h : V = (a / 2) ^ 2 * V + σ ^ 2) (hd : 1 - (a / 2) ^ 2 ≠ 0) : V = σ ^ 2 / (1 - (a / 2) ^ 2) := by
++  field_simp; linear_combination h
++
++end Marfagenez.SizerAdderTimer

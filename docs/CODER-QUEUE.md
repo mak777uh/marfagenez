@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 189
+
+**проблема:** F-015/F-028 (sizer/adder/timer `s_d=a·s_b+b`) не формализованы; устойчивость `|a|<2`, неподвижная точка `s*=b/(2-a)`, стационарная дисперсия `σ²/(1-(a/2)²)` не доказаны.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sizer.lean   # import Mathlib
+rc=0   # 0 sorry; abs_div+norm_num+nlinarith+field_simp+ring+linear_combination
+```
+
+**влияние:** импактный неформализованный узел F-015/F-028 закрывается; устойчивость + дисперсия, не пере-экспорт.
+
+**предложение:** патч `M-20-sizer.patch` — НОВЫЙ `laws/Legacy/SizerAdderTimer.lean`: sizer_contraction, stat_var_denom_pos, sizer_fixed_point, stat_var_solve. `import Mathlib`.
+
+**риск:** минимальный; новый файл; алгебраическая часть; вывод дисперсии из `V=(a/2)²V+σ²` без вероятностной модели.
+
+**проверка:**
+
+```bash
+$ git apply --check M-20-sizer.patch   # apply-ok
+$ lake env lean laws/Legacy/SizerAdderTimer.lean
+# rc=0, 4 теоремы, 0 sorry
+```
