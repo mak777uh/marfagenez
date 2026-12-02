@@ -1,0 +1,3222 @@
+{
+ "schema": "lean-link-audit/v1",
+ "audited": 308,
+ "source_links": "lab/lean-formula-links.json",
+ "by_verdict": {
+  "СОВПАДАЕТ": 79,
+  "ДРУГАЯ_МОДЕЛЬ": 187,
+  "СЛАБЕЕ": 41,
+  "СИЛЬНЕЕ": 1,
+  "НЕ_ПРОВЕРЕНО": 0
+ },
+ "by_source": {
+  "human": {
+   "СОВПАДАЕТ": 79,
+   "ДРУГАЯ_МОДЕЛЬ": 28,
+   "СЛАБЕЕ": 41,
+   "СИЛЬНЕЕ": 1,
+   "НЕ_ПРОВЕРЕНО": 0
+  },
+  "auto": {
+   "СОВПАДАЕТ": 0,
+   "ДРУГАЯ_МОДЕЛЬ": 159,
+   "СЛАБЕЕ": 0,
+   "СИЛЬНЕЕ": 0,
+   "НЕ_ПРОВЕРЕНО": 0
+  }
+ },
+ "by_review_status": {
+  "main_accepted": {
+   "СОВПАДАЕТ": 4,
+   "ДРУГАЯ_МОДЕЛЬ": 3,
+   "СЛАБЕЕ": 1,
+   "СИЛЬНЕЕ": 0,
+   "НЕ_ПРОВЕРЕНО": 0
+  },
+  "unreviewed": {
+   "СОВПАДАЕТ": 75,
+   "ДРУГАЯ_МОДЕЛЬ": 184,
+   "СЛАБЕЕ": 40,
+   "СИЛЬНЕЕ": 1,
+   "НЕ_ПРОВЕРЕНО": 0
+  }
+ },
+ "main_accepted_total": 8,
+ "main_accepted_wrong": 3,
+ "critical": [
+  {
+   "formula": "F-004",
+   "decl": "Medium.net_zero_iff_maintenance_eq_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "severity": "CRITICAL",
+   "why": "netPerStep = income − maintenance − damageRate·repairCost описывает ОРГАНИЗМ (core/src/organism.rs:302-346), а F-004 — доход/расход ФОРМЫ (c_y·σ·p·f̄ против f₀+μn+κn²/p); величины 'носят те же имена', но разные системы",
+   "why_accepted_is_wrong": "Принятая человеком связь утверждает формализацию F-004, но теорема описывает другую модель (организм/клетка), а не цену поддержания формы."
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.net_pos_of_maintenance_lt_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "severity": "CRITICAL",
+   "why": "То же: знак организменного баланса, не порог доли p* у формы",
+   "why_accepted_is_wrong": "Принятая человеком связь утверждает формализацию F-004, но теорема описывает другую модель (организм/клетка), а не цену поддержания формы."
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.net_neg_of_threshold_lt_maintenance",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "severity": "CRITICAL",
+   "why": "То же: организменный баланс, не каноническое неравенство формы",
+   "why_accepted_is_wrong": "Принятая человеком связь утверждает формализацию F-004, но теорема описывает другую модель (организм/клетка), а не цену поддержания формы."
+  }
+ ],
+ "removal": {
+  "count": 191,
+  "formulas": {
+   "F-001": 1,
+   "F-002": 1,
+   "F-004": 62,
+   "F-005": 1,
+   "F-021": 1,
+   "F-024": 75,
+   "F-025": 1,
+   "F-026": 45,
+   "F-028": 2,
+   "F-031": 2
+  },
+  "formula_ids": [
+   "F-001",
+   "F-002",
+   "F-004",
+   "F-005",
+   "F-021",
+   "F-024",
+   "F-025",
+   "F-026",
+   "F-028",
+   "F-031"
+  ]
+ },
+ "kept": {
+  "count": 117,
+  "formulas": {
+   "F-004": 2,
+   "F-005": 5,
+   "F-006": 1,
+   "F-007": 4,
+   "F-008": 6,
+   "F-009": 5,
+   "F-010": 6,
+   "F-012": 2,
+   "F-013": 12,
+   "F-014": 1,
+   "F-016": 10,
+   "F-017": 5,
+   "F-018": 2,
+   "F-019": 1,
+   "F-020": 6,
+   "F-022": 3,
+   "F-023": 6,
+   "F-024": 6,
+   "F-025": 4,
+   "F-026": 8,
+   "F-027": 6,
+   "F-029": 9,
+   "F-031": 4,
+   "F-032": 3
+  }
+ },
+ "formulas_left_unlinked": [
+  "F-001",
+  "F-002",
+  "F-021",
+  "F-028"
+ ],
+ "formulas_kg_no_lean_link": [
+  "F-003",
+  "F-011",
+  "F-015",
+  "F-030"
+ ],
+ "links": [
+  {
+   "formula": "F-018",
+   "decl": "Medium.twoLinearChannels_refute_count_law",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Теорема даёт False при законе count 1/(m+1) для двух линейных каналов; заголовок файла прямо называет formula node F-018",
+   "action": "оставить как есть; это опровержение, а не формализация — relation=proves_under_assumptions корректен",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-018",
+   "decl": "Medium.twoQuadraticChannels_refute_count_law",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Тот же приём для двух квадратичных каналов (показатель 1/2); оба случая F-018 охвачены",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.net_zero_iff_maintenance_eq_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "netPerStep = income − maintenance − damageRate·repairCost описывает ОРГАНИЗМ (core/src/organism.rs:302-346), а F-004 — доход/расход ФОРМЫ (c_y·σ·p·f̄ против f₀+μn+κn²/p); величины 'носят те же имена', но разные системы",
+   "action": "снять с F-004; при желании перевесить на F-024/организменную линию",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.net_pos_of_maintenance_lt_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "То же: знак организменного баланса, не порог доли p* у формы",
+   "action": "снять с F-004",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.net_neg_of_threshold_lt_maintenance",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "То же: организменный баланс, не каноническое неравенство формы",
+   "action": "снять с F-004",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-032",
+   "decl": "Medium.CompartmentDiscrete.repair_capacity_floor_iff",
+   "verdict": "СОВПАДАЕТ",
+   "why": "decay·qmin ≤ repairScale·C ⟺ repairCapacityFloor ≤ C — в точности порог подавления из F-032",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-032",
+   "decl": "Medium.CompartmentDiscrete.stationary_capacity_meets_floor_iff",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Стационарная ёмкость выше пола ⟺ gamma ≤ (C0−floor)/(tau·load·floor) — граница из continuous-модели F-032",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-032",
+   "decl": "Medium.CompartmentDiscrete.capacity_step_error",
+   "verdict": "СЛАБЕЕ",
+   "why": "Это лишь тождество ошибки дискретного шага (C−C*)·фактор, а не порог ёмкости; relation=implements честно, но как связь FAIL по существу",
+   "action": "оставить как implements-справку (не повод снимать), но не считать доказательством F-032",
+   "source": "human",
+   "review_status": "main_accepted",
+   "relation": "implements"
+  },
+  {
+   "formula": "F-021",
+   "decl": "Medium.feed_share",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "feed_share = M·r/t₀ — доля возврата клетки на едока; к κ·J_A из F-021 отношения не имеет (совпадение слов 'доля')",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "implements"
+  },
+  {
+   "formula": "F-012",
+   "decl": "Medium.selection_raises_mean",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-012 — тождество Прайса (Cov + E[wΔz]); теорема лишь ∫pop ≤ ∫surv при pop ≤ surv, ни Cov, ни w",
+   "action": "оставить как частичный результат, но не как формализацию Прайса",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-012",
+   "decl": "Medium.finite_population_selection",
+   "verdict": "СЛАБЕЕ",
+   "why": "Та же монотонность среднего через мост конечная популяция = мера; разложения Прайса нет",
+   "action": "оставить как частичный результат",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-006",
+   "decl": "Medium.le_equilibrium_iff",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-006 — складка Chao и Πλ-критерий; теорема — тривиальная алгебра c* = M+x−x/r",
+   "action": "оставить; порог 1/6 в Lean не записан",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-019",
+   "decl": "Medium.full_regime_iff",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-019 — критерий Chao Πλ ≤ 1/6; теорема — условие полного режима k·t₀ ≤ M·r, другой критерий",
+   "action": "оставить; видимо это единственная записанная часть",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-014",
+   "decl": "Medium.twoAxes_rate_budget",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-014 — порог δ_c ≈ σ_g√(2 ln N), N и σ_g в теореме отсутствуют; доказан только закон полосы",
+   "action": "оставить как частичный результат",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-001",
+   "decl": "Medium.net_pos_of_maintenance_lt_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "F-001 — кумулятивная опасность H(T)=∫μ и первый проход H=1; теорема не содержит H, T и μ(t), только знак шагового баланса организма",
+   "action": "снять с F-001; записать H/T в Lean отдельно",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.net_zero_iff_maintenance_eq_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "netPerStep = income − maintenance − damageRate·repairCost описывает ОРГАНИЗМ (core/src/organism.rs:302-346), а F-004 — доход/расход ФОРМЫ (c_y·σ·p·f̄ против f₀+μn+κn²/p); величины 'носят те же имена', но разные системы",
+   "action": "снять с F-004; при желании перевесить на F-024/организменную линию",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-028",
+   "decl": "Medium.feed_fixed_point",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "F-028 — adder/sizer/линии родства и CV²_s = ln4−1; теорема — неподвижная точка feed-карты клетки",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-028",
+   "decl": "Medium.feed_fixed_point_unique",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "То же: единственность неподвижной точки feed-карты, к правилу деления отношения не имеет",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-002",
+   "decl": "Medium.cellLevel_fixed_unsaturated",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "F-002 — рекуррентность Dₙ₊₁ = h·Dₙ + δT с плато D* = δT/(1−h); теорема — неподвижная точка уровня клетки в модели едоков",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kernel_step_subset",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Kstep F K ⊆ K — ровно K_{i+1} = K_i ∩ F⁻¹(K_i) ⊆ K_i из F-024",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kernel_antitone",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Iter(n+1) ⊆ Iter(n) — убывание последовательности ядра",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kernel_fixed_is_invariant",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Неподвижность шага ⟹ MapsTo F K K, то есть инвариантность V(K)",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kernel_fixed_is_invariant_iff",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Эквивалентность — критерий остановки итерации",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kernel_sInf_invariant",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Пересечение инвариантных множеств инвариантно — V(K) как наибольшее инвариантное определено корректно",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kernel_iter_fixed_point",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Инвариантное K неподвижно под итерацией",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_dist_sums_to_one",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-013 — стационарное распределение цени рождения–смерти; теорема лишь нормировка (1−ρ)ρⁿ, стационарности нет",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_dist_nonneg",
+   "verdict": "СЛАБЕЕ",
+   "why": "Неотрицательность π(n) — необходимое, не стационарность",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_partial_sum",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Σ_{n<k}(1−ρ)ρⁿ = 1−ρᵏ — тождество, на котором строятся медианные условия F-013",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_median_threshold",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Эквивалентность CDF-условия медианы и ρ^(m+1) ≤ 1/2 ≤ ρ^m",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_median_rho",
+   "verdict": "СОВПАДАЕТ",
+   "why": "ρ^(m+1)=1/2 ⟺ ρ = 2^(−1/(m+1)) — ровно F-013",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_median_width_le_one",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Два медианных индекса отличаются не более чем на 1 — корректная (исправленная) версия",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_median_unique_of_strict",
+   "verdict": "СИЛЬНЕЕ",
+   "why": "Единственность медианы при СТРОГОМ условии 1/2 < ρ^m — F-013 этого не требует (нестрогая медиана не единственна)",
+   "action": "оставить как уточнение, формула должна сослаться на строгую версию",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_median_from_rho_boundary",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Из ρ^(m+1)=1/2 следует, что m — медиана",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.geom_median_rho_boundary",
+   "verdict": "СОВПАДАЕТ",
+   "why": "(1/2)^(1/(m+1))^(m+1) = 1/2 — формула медианного ρ не пуста",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.p_star_from_rho",
+   "verdict": "СОВПАДАЕТ",
+   "why": "p = ρ/(1+ρ) из ρ = p/q, q = 1−p — запись p* из F-013",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.p_star_mono",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Монотонность p*(ρ) — оправдывает таблицу 0.4654/0.4843/0.4898",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-013",
+   "decl": "Medium.p_star_lt_half",
+   "verdict": "СОВПАДАЕТ",
+   "why": "p* < 1/2 согласуется с таблицей F-013",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.log_concave_insurance",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-016 — log λ_s ≈ log λ̄ − σ²/(2λ̄²); теорема — неравенство log x ≤ x−1, до формулы цены нужен второй порядок и усреднение",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.log_eq_sub_one_iff",
+   "verdict": "СЛАБЕЕ",
+   "why": "Единственность точки равенства — вспомогательный факт",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.insurance_price_nonneg",
+   "verdict": "СЛАБЕЕ",
+   "why": "log(λ̄(1+ε)) ≤ log λ̄ + ε — ПОТОЧЕЧНО, без усреднения по распределению ε, которого требует F-016",
+   "action": "оставить; явно помечать отсутствие усреднения",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.insurance_price_eq_zero_iff",
+   "verdict": "СЛАБЕЕ",
+   "why": "Премия ноль только при ε=0; усреднения нет",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.insurance_linear_bound",
+   "verdict": "СЛАБЕЕ",
+   "why": "log(1+ε) ≤ ε — первый порядок",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.insurance_third_order_bound",
+   "verdict": "СЛАБЕЕ",
+   "why": "Граница третьего порядка — ближе, но всё ещё поточечная оценка",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.insurance_second_order_fails",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Опровержение нижней оценки log(1+ε) ≥ ε−ε²/2 — прямое ограничение притязаний F-016",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.Fcube_hasDerivAt",
+   "verdict": "СЛАБЕЕ",
+   "why": "Вспомогательная производная остатка",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.Fcube_nonneg_of_nonneg",
+   "verdict": "СЛАБЕЕ",
+   "why": "Лемма о знаке остатка",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-016",
+   "decl": "Medium.Fcube_nonneg_of_nonpos",
+   "verdict": "СЛАБЕЕ",
+   "why": "Лемма о знаке остатка слева",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-022",
+   "decl": "Medium.two_loops_has_inout",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Условие степеней выполнено на контрпримере — именно это и утверждает F-022",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-022",
+   "decl": "Medium.two_loops_not_reachable",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Граф не сильно связен — F-022 (усиление) ложно на примере",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-022",
+   "decl": "Medium.closure_condition_not_sufficient",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Итог F-022: условие необходимо, но не достаточно",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-005",
+   "decl": "Medium.kappa_split_complete",
+   "verdict": "СОВПАДАЕТ",
+   "why": "κE + (1−κ)E = E — разбиение энергии из F-005",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-005",
+   "decl": "Medium.kappa_at_one",
+   "verdict": "СОВПАДАЕТ",
+   "why": "PAL=1 ⟹ доля = 1",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-005",
+   "decl": "Medium.remainder_at_one_is_zero",
+   "verdict": "СОВПАДАЕТ",
+   "why": "PAL=1 ⟹ остаток 0",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-005",
+   "decl": "Medium.kappa_between_zero_and_one",
+   "verdict": "СОВПАДАЕТ",
+   "why": "PAL>1 ⟹ 0 < κ < 1",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-005",
+   "decl": "Medium.remainder_positive_of_active",
+   "verdict": "СОВПАДАЕТ",
+   "why": "PAL>1 ⟹ остаток > 0",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-005",
+   "decl": "Medium.kappa_strictAntiOn",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "F-005 задаёт простое разбиение κE/(1−κ)E; теорема доказывает PAL-зависимость energyShare — выведенная модель, которой в F-005 нет",
+   "action": "перевесить или пометить как расширение",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-007",
+   "decl": "Medium.info_boundary_log",
+   "verdict": "СОВПАДАЕТ",
+   "why": "ln σ + ν ln q = 0 ⟺ ν = ln σ/(−ln q) — F-007 σ·q^ν=1 логарифмом",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-007",
+   "decl": "Medium.info_boundary_positive_iff",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Точная длина положительна ⟺ σ > 1",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-007",
+   "decl": "Medium.log_gt_sub_one",
+   "verdict": "СЛАБЕЕ",
+   "why": "Неравенство для знаменателя — лемма",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-007",
+   "decl": "Medium.exact_boundary_less_than_classic",
+   "verdict": "СОВПАДАЕТ",
+   "why": "F-007: L_max классическая ПЕРЕОЦЕНИВАЕТ — точная строго меньше",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-008",
+   "decl": "Medium.viab_subset_K",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-008 определяет Viab(K) через СУЩЕСТВОВАНИЕ бесконечной траектории; теорема даёт лишь oneStep V ⊆ V (по построению)",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-008",
+   "decl": "Medium.viab_subset_K_iter",
+   "verdict": "СЛАБЕЕ",
+   "why": "То же для n шагов — по-прежнему не существование траектории",
+   "action": "оставить частично",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-008",
+   "decl": "Medium.three_not_in_oneStep",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Конкретная точка выпадает после первого шага — иллюстрация F-008",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-008",
+   "decl": "Medium.K_not_subset_viab",
+   "verdict": "СОВПАДАЕТ",
+   "why": "K ⊄ Viab(K): из x₀∈K не следует бесконечная траектория",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-008",
+   "decl": "Medium.two_stays",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Пример выживающей точки",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-008",
+   "decl": "Medium.zero_stays",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Пример выживающей точки",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-009",
+   "decl": "Medium.selfloop_passes_weak",
+   "verdict": "СЛАБЕЕ",
+   "why": "F-009 требует ∃j≠i и ∃k≠i; теорема проверяет только слабое (без j≠i)",
+   "action": "оставить как лемму-сравнение",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-009",
+   "decl": "Medium.selfloop_fails_strong",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Сильное условие F-009 ложно в графе самопетель — подтверждает добавку j≠i",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-009",
+   "decl": "Medium.selfloop_passes_weak_but_not_strong",
+   "verdict": "СОВПАДАЕТ",
+   "why": "j≠i действительно усиливает требование",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-009",
+   "decl": "Medium.strong_implies_weak",
+   "verdict": "СОВПАДАЕТ",
+   "why": "StrongInOut ⟹ WeakInOut — F-009 сильнее F-022",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-009",
+   "decl": "Medium.two_loops_no_selfloops",
+   "verdict": "СОВПАДАЕТ",
+   "why": "В контрпримере связи не петли — условие F-009 выполнено, вывод «недостаточно» держится",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-010",
+   "decl": "Medium.closure_includes_food",
+   "verdict": "СОВПАДАЕТ",
+   "why": "F ⊆ closure F R 0 — соглашение RAF F-010",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-010",
+   "decl": "Medium.closure_step_mono",
+   "verdict": "СЛАБЕЕ",
+   "why": "Монотонность шага замыкания — лемма, не определение RAF",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-010",
+   "decl": "Medium.closure_mono",
+   "verdict": "СЛАБЕЕ",
+   "why": "Монотонность по R — лемма",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-010",
+   "decl": "Medium.closure_le_succ",
+   "verdict": "СЛАБЕЕ",
+   "why": "Растущее замыкание — лемма",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-010",
+   "decl": "Medium.IsRAF",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Определение RAF-подмножества с катализаторами — ровно F-010",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-010",
+   "decl": "Medium.raf_condition_persists",
+   "verdict": "СЛАБЕЕ",
+   "why": "Устойчивость условия по шагам — следствие, не само определение",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-017",
+   "decl": "Medium.eigen_boundary_q",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Критическая q = exp(−ln σ/ν) — граница F-017",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-017",
+   "decl": "Medium.muCritical",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Определение μ_c = 1 − exp(−ln σ/ν)",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-017",
+   "decl": "Medium.one_sub_exp_neg_lt",
+   "verdict": "СЛАБЕЕ",
+   "why": "1 − e^{−a} < a — техническая лемма",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-017",
+   "decl": "Medium.mu_exact_less_than_approx",
+   "verdict": "СОВПАДАЕТ",
+   "why": "μ_c строго меньше ln σ/ν — F-017 предупреждает об этом",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-017",
+   "decl": "Medium.mu_exact_positive",
+   "verdict": "СЛАБЕЕ",
+   "why": "Положительность μ_c — следствие, не граница",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-020",
+   "decl": "Medium.gompertz_ratio",
+   "verdict": "СОВПАДАЕТ",
+   "why": "μ(x+t)/μ(x) = e^{αt} при Гомпертце — свойство формы F-020",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-020",
+   "decl": "Medium.doubling_time",
+   "verdict": "СОВПАДАЕТ",
+   "why": "μ(x + ln2/α) = 2μ(x)",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-020",
+   "decl": "Medium.doubling_time_independent_of_R",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Время удвоения не зависит от R",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-020",
+   "decl": "Medium.alpha_for_eight_years",
+   "verdict": "СОВПАДАЕТ",
+   "why": "«Удвоение раз в 8 лет» ⟹ α = ln2/8",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-020",
+   "decl": "Medium.makeham_minus_gompertz",
+   "verdict": "СОВПАДАЕТ",
+   "why": "μ_M − μ_G = μ₀",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-020",
+   "decl": "Medium.makeham_doubling_slower",
+   "verdict": "СОВПАДАЕТ",
+   "why": "У Макегама относительный рост медленнее",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-023",
+   "decl": "Medium.holds_iff",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Holds ⟺ cost ≤ income",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-023",
+   "decl": "Medium.dissolution_when_cost_rises",
+   "verdict": "СОВПАДАЕТ",
+   "why": "income < cost ⟹ растворение при любом повреждении",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-023",
+   "decl": "Medium.dissolution_independent_of_damage",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Растворение не зависит от повреждения",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-023",
+   "decl": "Medium.threshold_shifts_with_cost",
+   "verdict": "СЛАБЕЕ",
+   "why": "income−cost₂ ≤ income−cost₁ при cost₁≤cost₂ — арифметика зазора, не порог",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-023",
+   "decl": "Medium.recovery_needs_more",
+   "verdict": "СЛАБЕЕ",
+   "why": "cost < cost+overhead — тривиальное следствие overhead>0",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-023",
+   "decl": "Medium.asymmetry_is_irreversible",
+   "verdict": "СОВПАДАЕТ",
+   "why": "income < cost+overhead — необратимость из F-023",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-025",
+   "decl": "Medium.decomposition_is_tautology",
+   "verdict": "СОВПАДАЕТ",
+   "why": "I = Ienv+Iind+(I−Ienv−Iind) — именно вывод F-025 о тавтологичности схемы",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-025",
+   "decl": "Medium.nonneg_parts_incompatible",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Сумма неотрицательных частей больше целого ⟹ разбиения нет",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-025",
+   "decl": "Medium.gap_positive_at_flip_one",
+   "verdict": "СОВПАДАЕТ",
+   "why": "При flip=1 разность положительна",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-025",
+   "decl": "Medium.iind_may_exceed_full",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Условная информация может превышать безусловную",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-025",
+   "decl": "Medium.iind_dominates_when_conditional_deterministic",
+   "verdict": "СЛАБЕЕ",
+   "why": "h − 0 = 1 при h=1 — числовое переписывание, не теорема о информации",
+   "action": "снять или переписать",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.logGrowth",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Определение E[log W] = −σ²/2 — крупное зерно",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.arithMean",
+   "verdict": "СОВПАДАЕТ",
+   "why": "E[W] = 1 — мелкое зерно",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.logGrowth_negative",
+   "verdict": "СОВПАДАЕТ",
+   "why": "σ≠0 ⟹ logGrowth < 0",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.geom_mean_decreases",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Крупное зерно монотонно наказывает дисперсию",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.arithmetic_mean_flat",
+   "verdict": "СОВПАДАЕТ",
+   "why": "E[W] не зависит от σ",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.grain_difference_structural",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Порядок предпочтений разный — ядро F-026",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.loss_at_sigma_two",
+   "verdict": "СОВПАДАЕТ",
+   "why": "logGrowth 2 = −2",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.loss_is_e_squared",
+   "verdict": "СОВПАДАЕТ",
+   "why": "exp(logGrowth 2) = e⁻²",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-027",
+   "decl": "Medium.mul_eq_mul_right",
+   "verdict": "СЛАБЕЕ",
+   "why": "a·c=b·c, c≠0 ⟹ a=b — общая алгебра, не различие бюджетов",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-027",
+   "decl": "Medium.rate_scales_with_time",
+   "verdict": "СЛАБЕЕ",
+   "why": "lam·v ≠ v при lam≠1 — база размерностного аргумента",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-027",
+   "decl": "Medium.area_unchanged",
+   "verdict": "СЛАБЕЕ",
+   "why": "1·S = S — переписывание",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-027",
+   "decl": "Medium.dimensions_differ",
+   "verdict": "СОВПАДАЕТ",
+   "why": "«Скорость = площадь» невозможно при смене единицы времени",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-027",
+   "decl": "Medium.cannot_add_sum_varies",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Сумма скорость+площадь зависит от единицы времени",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-027",
+   "decl": "Medium.cost_split_differs",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Нельзя одновременно rate=area и lam·rate=area — вывод F-027",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.dot3_mul3",
+   "verdict": "СЛАБЕЕ",
+   "why": "Ассоциативность wᵀ(Sv) — техническая база",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.leftKernel_annihilates",
+   "verdict": "СЛАБЕЕ",
+   "why": "wᵀS=0 ⟹ wᵀSv=0 — тождество",
+   "action": "оставить как лемму",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.moiety_conservation",
+   "verdict": "СОВПАДАЕТ",
+   "why": "d(wᵀx)/dt = 0 — сохранение фрагментов из F-029",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.wv_not_conserved",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Опровергает «wᵀv постоянно» — это прямо записано в F-029",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.shadow_prices_shift_by_w",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Sᵀ(y+αw)=Sᵀy — неоднозначность теневых цен из F-029",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-031",
+   "decl": "Medium.outDegIn",
+   "verdict": "СЛАБЕЕ",
+   "why": "Определение степени — база, не утверждение F-031",
+   "action": "оставить как определение",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-031",
+   "decl": "Medium.SelfSupporting",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Определение самоподдерживающегося множества — F-031",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-031",
+   "decl": "Medium.waste_not_in_closure",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Вершина без исходящих не в самоподдерживающемся S",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-031",
+   "decl": "Medium.closure_excludes_sinks",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Замыкание не содержит стоков — смысл «32 из 352 waste» в F-031",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-031",
+   "decl": "Medium.waste_count_bound",
+   "verdict": "СЛАБЕЕ",
+   "why": "352−32=320 — norm_num, арифметика, не свойство графа",
+   "action": "снять или переписать как утверждение о графе",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-031",
+   "decl": "Medium.example_numbers",
+   "verdict": "СЛАБЕЕ",
+   "why": "352+5912=6264 — norm_num, иллюстрация чисел примера",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.afterTakes_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "afterTakes — рекуррентность ёмкости клетки; в F-004 модели клетки нет",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.afterTakes_eq_zero_of_le",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Ёмкость клетки вычерпана k едоками; не порог доли p* формы",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.afterTakes_of_le",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "То же: ёмкость клетки",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.eater_dies_of_le",
+   "verdict": "СЛАБЕЕ",
+   "why": "taken ≤ maint ⟹ taken−maint ≤ 0: это личный баланс ОРГАНИЗМА, а не каноническое неравенство формы",
+   "action": "перевесить на организменную линию",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.eater_survives_of_lt",
+   "verdict": "СЛАБЕЕ",
+   "why": "maint < taken ⟹ 0 < taken−maint: то же организменное",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.all_k_survive",
+   "verdict": "СЛАБЕЕ",
+   "why": "Заключение ∀ i<k, maint < income повторяет гипотезу hm и не зависит от i, k, c — доказательство `exact hm`: теорема ПУСТА, «выживание k едоков» не доказано; ложное доверие",
+   "action": "снять: вакуозная теорема, а не слабая форма F-004",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.last_eater_decides",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Судьба клетки по числу едоков — модель клетки, не F-004",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.settle_r080_k4",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "cellStep при r=0.8, k=4 — численный пример модели клетки",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.settle_r020_k1",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "cellStep при r=0.2, k=1 — модель клетки",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.settle_r060_k3",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "cellStep при r=0.6, k=3 — модель клетки",
+   "action": "снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.isoProductLine",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Изолиния p = m·g_b в 2D-аппроксимации динамики, не оператор ядра F-024",
+   "action": "оставить в линии, но снять пометку F-024 или перевесить на D-Q7-линию",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.isoProduct_unique_gb",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Единственность g_b на изолинии — про аппроксимацию края, не про V(K)",
+   "action": "перевесить/снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.isoProduct_param",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Параметризация изолинии, к определению V(K) не относится",
+   "action": "перевесить/снять",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.edgeWidth",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Ширина края d25−d75 как КОЛИЧЕСТВЕННАЯ мера ширины полосы, а не «расстояние между границами ∂V по оси α» из F-024",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.edgeWidth_nonneg",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Неотрицательность d25−d75 — свойство меры ширины, не ядра",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.powerWidth",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Степенная модель ширины w = c·p^e — модель данных края, не охватывающее ядро",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.powerWidth_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "w(0)=0 в степенной модели — факт про модель, не про ядро",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.affineWidth",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Аффинная модель ширины — отвергнутая альтернатива",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.affineWidth_floor",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Пол a = w(0) аффинной модели",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.affineWidth_strictMono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Строгая монотонность аффинной модели",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.affine_floor_minus_power_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Расхождение моделей в нуле — про две модели ширины",
+   "action": "перевесить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.equilibrium_nonneg_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.feed_share_equals_give_back",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.feed_share_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.feed_share_mono_M",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.feed_share_mono_r",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.feed_share_anti_income",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.feed_share_infinite_at_full_regrowth",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.no_second_place",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.afterTakes_nonneg",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.afterTakes_le",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.first_fed_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.two_takes",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.three_takes",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kFeedCount_le_feed_share",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kFeedCount_tight",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kFeedCount_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.count_jumps_at_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.cStar_eq",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.cStar_one",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.cStar_anti_k",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.cStar_draw_le_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kth_take_eq",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kth_take_full_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kMaxCount_eq_kFeedCount",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kMaxCount_tight",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.measured_levels",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.rationed_second_lives",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.rationed_take_above_maintenance",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.cellLevel_eq_cStar",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.saturated_level",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.branches_meet",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.unsaturated_count",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.saturated_last_take",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.saturated_count_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.capacity_law",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.capacity_law_strict",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.starved_level_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.cStar_below_Mr_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.nobody_fed_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.fed_level_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.fed_level_is_cStar_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.starved_branch",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kSatCount_feeds_last",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.kSatCount_tight",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.two_live_at_t_09",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.two_live_at_t_08",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.one_lives_at_t_12",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.transitionTake_eq_need",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.poor_edge_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.rich_edge_measured",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-004",
+   "decl": "Medium.starved_cell_feeds_nobody",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандл Capacity/Regimes: ёмкость клетки и доля возврата M·r/t₀, а F-004 — цена поддержания формы (f₀+μn+κn²/p против c_y·σ·p·f̄); слово 'доля' совпало, модель другая",
+   "action": "снять все 51; F-004 оставить без Lean-связи до записи p* = (B+√(B²+4I₀C))/(2I₀)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.pos_ne_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.logShock_upper",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.logShock_upper_strict",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.log_ge_one_sub_inv",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.logShock_lower",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.log_add_one_bounds",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.exactNoise_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.exactNoise_pair",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.exactNoise_pair_strict",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.exactNoise_upper",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.driftCompressed",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.driftCompressed_num",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.incLaw_zero_noise",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.naiveStep_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.naive_overestimates_drift",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.baseB_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.baseB_strictMono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.sigmaStep_anti_base",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.sigmaStep_anti_gb",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.sigmaStep_linear_p",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.stripLo_lt_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.stripHi_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.strip_start_inside",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.strip_width",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidth_zero",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidth_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidth_linear",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidth_prod_invariant",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidth_coef_bounds",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceEdge_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceEdge_mono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceEdge_strictMono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceEdge_p_indep",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceEdgeCap_anti_cap",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceEdge_eq_cap400",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidthCap_eq",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidthCap_anti",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.driftRaceWidthCap_linear",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.widthRegime_race",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.widthRegime_transition",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.widthRegime_extinction",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.powerWidth_propto",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.powerWidth_slope_declines",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kinkWidth_low",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kinkWidth_high",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.windowWidth_nonneg",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.survivalWindow_nonempty",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.chiStar_balance",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.horizonViable_of_le",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.noiseAccum_sq",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.fullReturn_nonpositive_netRate",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.depletionTime_monotone_in_return",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.repairEff_threshold",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.repairEff_strictAnti",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.repairThreshold_anti",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.activation_iff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.amortization_product",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.amortization_doubles",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.markNext_grows",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.markNext_shrinks",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.markNext_permanent",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.gaussBin_nonneg",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.telescope_range",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.gaussBin_sum",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.kept_bound",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.mem_survEvent",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.survEvent_mono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.measurableSet_survEvent",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.surv_mono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.perstep_kills_more",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.survEvent_update_unchecked",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.monitor_gap_strict",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.decomp_identity",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.monitoring_dominates",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.anchor_mon_share",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-026",
+   "decl": "Medium.shape_share_21cells",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы ShockShape/MonitorGap: форма закона удара log(B+δ+p·n) и гэп мониторинга D-Q7k; F-026 — ЗЕРНО среды и тип bet-hedging (мультипликативное vs аддитивное накопление). Пересечений нет; настоящая линия — GrainBetHedging.lean (8 связей, СОВПАДАЕТ)",
+   "action": "снять 39; оставить 14 человеческих связей GrainBetHedging",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kappa_diff",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kappa_lt",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kappa_strictMono",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.quadSurv_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.quad_log_slope",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.superexp_bound",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.superexp_strict",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.cb2_gb02",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.cb2_gb04",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.cb2_gb08",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kappa_frozen_lo",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.kappa_frozen_hi",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.hd_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.horSurv_pos",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.horSurv_mono_CAP",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.scale_split",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.ln_slope",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.cb2_doubling",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.b_half",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.c_half",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.gb2_cap400",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.gb2_cap800",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.gb2_cap200_trans",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.atlas_converged_04",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.atlas_converged_08",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.atlas_border_02",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.atlas_spread",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.invariant_tol_02",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.invariant_tol_04",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.invariant_tol_08",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.anchor_border_within_15_02",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-024",
+   "decl": "Medium.abs_sub_le_add",
+   "verdict": "ДРУГАЯ_МОДЕЛЬ",
+   "why": "Бандлы DriftRace/Viability/TailLaw/CapScale/DriftAtlas (и EdgeWidth): диффузионная ширина края, хвост P(p), CAP-скейлинг — это 2D-аппроксимации и эмпирические законы, а не оператор V(K) = {x₀ : ∃ траектория в K вечно} и не K_{i+1}=K_i∩F⁻¹(K_i)",
+   "action": "снять 69; настоящая Lean-линия F-024 — SurvivalKernel.lean (6 связей, СОВПАДАЕТ)",
+   "source": "auto",
+   "review_status": "unreviewed",
+   "relation": "proves_under_assumptions"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.saddleNode_zero",
+   "verdict": "СОВПАДАЕТ",
+   "why": "r=0 ⟹ единственный корень x=0 — нормальная форма F-029",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.saddleNode_no_root_pos",
+   "verdict": "СОВПАДАЕТ",
+   "why": "r>0 ⟹ корней нет",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.saddleNode_two_roots_neg",
+   "verdict": "СОВПАДАЕТ",
+   "why": "r<0 ⟹ два корня ±√(−r)",
+   "action": "оставить",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  },
+  {
+   "formula": "F-029",
+   "decl": "Medium.saddleNode_root_regimes",
+   "verdict": "СОВПАДАЕТ",
+   "why": "Число корней различает три режима — F-029 (частично: transcritical/pitchfork и ε^{2/3} не покрыты)",
+   "action": "оставить, отметить частичность",
+   "source": "human",
+   "review_status": "unreviewed",
+   "relation": "formalizes"
+  }
+ ]
+}
