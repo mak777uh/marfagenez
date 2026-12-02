@@ -666,6 +666,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Классическая оценка L_max ~ ln sigma/(1-q) ПЕРЕОЦЕНИВАЕТ удержание: точная длина строго меньше. Формула — верхняя граница, а не сама длина."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.viab_subset_K",
+      "relation": "formalizes",
+      "assumptions": [
+        "V произвольно"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ядро ВСЕГДА подмножество K: oneStep V ⊆ V по построению. Прямое включение из шага 2 документа."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.viab_subset_K_iter",
+      "relation": "formalizes",
+      "assumptions": [
+        "любое число шагов"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "То же для любого числа итераций: ядро не растёт."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.three_not_in_oneStep",
+      "relation": "formalizes",
+      "assumptions": [
+        "пример K={0,1,2,3}, succ(3)={3,4}, 4∉K"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точка 3 выпадает после ПЕРВОГО шага: её переход ведёт в 4 вне K. Допустима сейчас, но не жизнеспособна навсегда."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.K_not_subset_viab",
+      "relation": "formalizes",
+      "assumptions": [
+        "тот же пример"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "K ⊄ Viab(K): обратное включение НЕ выполняется. Шаг 5 документа: из x0 ∈ K не следует существование бесконечной траектории внутри K."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.two_stays",
+      "relation": "formalizes",
+      "assumptions": [
+        "тот же пример"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точка 2 живёт: переход 2 → 2 ведёт внутрь K. Пример жизнеспособной точки."
+    },
+    {
+      "formula_id": "F-008",
+      "declaration": "Medium.zero_stays",
+      "relation": "formalizes",
+      "assumptions": [
+        "тот же пример"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Точка 0 живёт: оба перехода 0 → 0 и 0 → 1 внутри K."
     }
   ]
 }

@@ -72,7 +72,9 @@ import Medium.TwoAxes
 import Medium.TwoD
 import Medium.TwoDeaths
 import Medium.Viability
+import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 
