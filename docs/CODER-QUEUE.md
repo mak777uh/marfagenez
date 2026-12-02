@@ -170,3 +170,34 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 150
+
+**проблема:** отсутствует базовый Std-only модуль принадлежности списков.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListMem.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List mem.
+
+**предложение:** патч `B-93-listmem.patch` — НОВЫЙ `laws/Legacy/ListMem.lean`: mem_append, mem_map_iff. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-93-listmem.patch   # apply-ok
+$ lake env lean laws/Legacy/ListMem.lean
+# rc=0, 2 теоремы, 0 sorry
+```
+
+
+**Опровергнутый кандидат (контрпример):** гипотеза `f a ∈ l.map f ↔ a ∈ l` ЛОЖНА. Контрпример: `f = fun _ => 0`, `l = [1]`, `a = 2`: `f a = 0 ∈ l.map f = [0]`, но `a = 2 ∉ l`. Верно `b ∈ l.map f ↔ ∃ a, a ∈ l ∧ f a = b` (`mem_map_iff`). Требуется инъективность `f` для `f a ∈ l.map f → a ∈ l`.

@@ -1,0 +1,21 @@
+diff --git a/laws/Legacy/ListMem.lean b/laws/Legacy/ListMem.lean
+new file mode 100644
+index 00000000..1689c90d
+--- /dev/null
++++ b/laws/Legacy/ListMem.lean
+@@ -0,0 +1,15 @@
++import Std
++
++namespace Marfagenez.ListMem
++
++/-- Membership in append. -/
++theorem mem_append {α : Type} (a : α) (l1 l2 : List α) :
++    a ∈ l1 ++ l2 ↔ a ∈ l1 ∨ a ∈ l2 := by
++  simp
++
++/-- Membership after map (correct form). -/
++theorem mem_map_iff {α β : Type} (f : α → β) (b : β) (l : List α) :
++    b ∈ l.map f ↔ ∃ a, a ∈ l ∧ f a = b := by
++  simp
++
++end Marfagenez.ListMem
