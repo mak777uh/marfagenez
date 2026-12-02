@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 132
+
+**проблема:** отсутствует базовый Std-only модуль отмены умножения.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Mul.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для отмены умножения.
+
+**предложение:** патч `B-75-mul.patch` — НОВЫЙ `laws/Legacy/Mul.lean`: mul_left_cancel_iff (`Nat.mul_left_cancel`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-75-mul.patch   # apply-ok
+$ lake env lean laws/Legacy/Mul.lean
+# rc=0, 1 теорема, 0 sorry
+```
