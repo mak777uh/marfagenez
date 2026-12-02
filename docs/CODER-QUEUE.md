@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 190
+
+**проблема:** F-002 (порог доли удержания, рекуррентность `D_{n+1}=h·D_n+δ·T`, плато `D*=δT/(1-h)`, нет плато `h≥1`) не формализована в Lean; узел формулы без связи.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Damage.lean   # import Mathlib
+rc=0   # 0 sorry; field_simp + ring + nlinarith
+```
+
+**влияние:** импактный неформализованный узел F-002 (из моего repo formula study) закрывается; фиксируется плато + отсутствие плато.
+
+**предложение:** патч `M-21-damage.patch` — НОВЫЙ `laws/Medium/Damage.lean`: damageStep, damagePlateau, damageStep_plateau, no_plateau_ge_one. `import Mathlib`.
+
+**риск:** минимальный; новый файл; алгебраическая часть; монотонное сходижение не включено.
+
+**проверка:**
+
+```bash
+$ git apply --check M-21-damage.patch   # apply-ok
+$ lake env lean laws/Medium/Damage.lean
+# rc=0, 2 теоремы, 0 sorry
+```

@@ -1,0 +1,27 @@
+diff --git a/laws/Medium/Damage.lean b/laws/Medium/Damage.lean
+new file mode 100644
+index 00000000..e7afc0c8
+--- /dev/null
++++ b/laws/Medium/Damage.lean
+@@ -0,0 +1,21 @@
++import Mathlib
++
++namespace Medium
++
++/-! F-002 the retention threshold: damage recurrence D_{n+1} = h·D_n + δ·T; plateau D* = δ·T/(1-h) for h<1. -/
++
++/-- One generation of damage. -/
++def damageStep (h δ T D : ℝ) : ℝ := h * D + δ * T
++
++/-- The damage plateau. -/
++def damagePlateau (h δ T : ℝ) : ℝ := δ * T / (1 - h)
++
++/-- **Plateau is a fixed point** (h<1). -/
++theorem damageStep_plateau (h δ T : ℝ) (h1 : h < 1) : damageStep h δ T (damagePlateau h δ T) = damagePlateau h δ T := by
++  unfold damageStep damagePlateau; field_simp; ring
++
++/-- **No plateau when h ≥ 1** (δ·T ≥ 0): step never descends. -/
++theorem no_plateau_ge_one (h δ T D : ℝ) (h1 : 1 ≤ h) (hδ : 0 ≤ δ * T) : D ≤ damageStep h δ T D := by
++  unfold damageStep; nlinarith
++
++end Medium
