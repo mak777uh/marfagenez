@@ -5189,3 +5189,43 @@
 {"from": "GAP16-110-0008", "to": "GAP6-04-0001", "type": "supports", "note": "ER-UPR trade-off parallels LET-607 stress-axis logic"}
 {"from": "GAP16-110-0008", "to": "DIP49-0012", "type": "supports", "note": "lysosomal clearance parallels neuron mitophagy quality control"}
 {"from": "GAP16-110-0008", "to": "FAST-P2-03", "type": "supports", "note": "organelle QC parallels lipofuscin autophagy axis"}
+{"from": "GAP16-111-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "bidirectional TFEB normalization = homeostatic information control"}
+{"from": "GAP16-111-0001", "to": "GAP16-111-0006", "type": "supports", "note": "drug effect acts on the shuttling kinetics measured"}
+{"from": "GAP16-111-0001", "to": "GAP16-111-0003", "type": "supports", "note": "NPC1 TFEB overactivation parallels cancer TFEB activation"}
+{"from": "GAP16-111-0001", "to": "GAP16-110-0004", "type": "supports", "note": "lysosomal capacity parallels lipophagy flux axis"}
+{"from": "GAP16-111-0001", "to": "GAP16-66-0007", "type": "supports", "note": "BBB-penetrant drug delivery parallels delivery strategies"}
+{"from": "GAP16-111-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "organelle-contact protein → TFEB = upstream information wiring"}
+{"from": "GAP16-111-0002", "to": "GAP16-111-0001", "type": "supports", "note": "VPS13B-TFEB axis is druggable via TFEB modulators"}
+{"from": "GAP16-111-0002", "to": "GAP16-111-0006", "type": "supports", "note": "TFEB N/C ratio parallels shuttling kinetics"}
+{"from": "GAP16-111-0002", "to": "GAP16-110-0006", "type": "supports", "note": "patient-iPSC neuron model parallels nucleophagy disease axis"}
+{"from": "GAP16-111-0002", "to": "GAP16-109-0007", "type": "supports", "note": "lysosomal QC parallels epigenome-editing reversibility logic"}
+{"from": "GAP16-111-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "noncanonical TFEB output = decoupled information channel"}
+{"from": "GAP16-111-0003", "to": "GAP16-111-0008", "type": "supports", "note": "substrate-selective mTORC1 parallels BHD RagC/D logic"}
+{"from": "GAP16-111-0003", "to": "GAP16-111-0007", "type": "supports", "note": "oncogenic TFEB parallels pulmonary MiT/TFE duality"}
+{"from": "GAP16-111-0003", "to": "GAP16-45-0001", "type": "supports", "note": "cell-fate switch parallels clonal-selection fitness"}
+{"from": "GAP16-111-0003", "to": "GAP16-110-0005", "type": "supports", "note": "proteostasis-fate coupling parallels aggrephagy disease axis"}
+{"from": "GAP16-111-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "physiological TFEB stimulus = inducible degradative capacity"}
+{"from": "GAP16-111-0004", "to": "GAP16-110-0004", "type": "supports", "note": "muscle lysosomal remodeling parallels lipophagy flux"}
+{"from": "GAP16-111-0004", "to": "GAP16-111-0006", "type": "supports", "note": "exercise-driven translocation parallels shuttling kinetics"}
+{"from": "GAP16-111-0004", "to": "DIP27-0004", "type": "supports", "note": "exercise adaptation parallels Hsp70 hormesis axis"}
+{"from": "GAP16-111-0004", "to": "GAP16-111-0007", "type": "supports", "note": "protective lysosomal output parallels pulmonary duality"}
+{"from": "GAP16-111-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "cell-type-specific TFEB output = contextual information decoding"}
+{"from": "GAP16-111-0005", "to": "GAP16-111-0007", "type": "supports", "note": "microglia MITF/TFE parallels pulmonary MiT/TFE review"}
+{"from": "GAP16-111-0005", "to": "GAP16-110-0005", "type": "supports", "note": "lysosomal-stress transcription parallels aggrephagy disease axis"}
+{"from": "GAP16-111-0005", "to": "GAP16-19-0002", "type": "supports", "note": "innate immune memory parallels trained-immunity logic"}
+{"from": "GAP16-111-0005", "to": "GAP16-105-0002", "type": "supports", "note": "single-cell resolution parallels spatial transcriptomics axis"}
+{"from": "GAP16-111-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "kinetic decomposition = mechanistic information decomposition"}
+{"from": "GAP16-111-0006", "to": "GAP16-111-0001", "type": "supports", "note": "shuttling arms are drug-targetable kinetics"}
+{"from": "GAP16-111-0006", "to": "GAP16-105-0001", "type": "supports", "note": "live-cell quantitative imaging parallels spatial methods axis"}
+{"from": "GAP16-111-0006", "to": "GAP16-109-0008", "type": "supports", "note": "XPO1 export parallels nuclear-transport genome engineering"}
+{"from": "GAP16-111-0006", "to": "GAP16-90-0002", "type": "supports", "note": "two-phase kinetics parallels decay-machinery logic"}
+{"from": "GAP16-111-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "context-dependent TFEB output = conditional information strategy"}
+{"from": "GAP16-111-0007", "to": "GAP16-111-0003", "type": "supports", "note": "pulmonary duality parallels HCC oncogenic TFEB"}
+{"from": "GAP16-111-0007", "to": "GAP16-111-0008", "type": "supports", "note": "BHD pulmonary manifestation parallels substrate-selective axis"}
+{"from": "GAP16-111-0007", "to": "GAP16-13-0001", "type": "supports", "note": "environmental-selection duality parallels bet-hedging axis"}
+{"from": "GAP16-111-0007", "to": "GAP16-18-0007", "type": "supports", "note": "trained-immunity parallels context-dependent immune output"}
+{"from": "GAP16-111-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "substrate-selective mTORC1 = decoupled signaling channel"}
+{"from": "GAP16-111-0008", "to": "GAP16-111-0003", "type": "supports", "note": "noncanonical TFEB parallels Tsc1-KO paradoxical activation"}
+{"from": "GAP16-111-0008", "to": "GAP16-22-0006", "type": "supports", "note": "scaffolded signaling parallels PCNA mutasome logic"}
+{"from": "GAP16-111-0008", "to": "GAP16-45-0001", "type": "supports", "note": "gene-dosage divergence parallels clonal-selection axis"}
+{"from": "GAP16-111-0008", "to": "GAP16-110-0007", "type": "supports", "note": "lysosomal-surface complex parallels organelle-machinery axis"}
