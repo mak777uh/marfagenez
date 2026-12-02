@@ -1,0 +1,26 @@
+diff --git a/checks/log_check.py b/checks/log_check.py
+index d30db887..76116d1c 100644
+--- a/checks/log_check.py
++++ b/checks/log_check.py
+@@ -641,8 +641,11 @@ def main() -> int:
+ 
+     med_files, med_thm = count_theorems(ROOT / "laws" / "Medium")
+     leg_files, leg_thm = count_theorems(ROOT / "laws" / "Legacy")
+-    total_thm = med_thm + leg_thm
+-    total_files = med_files + leg_files
++    # `laws/PortProbe/**` — отдельная библиотека (96 теорем). Без неё `total`
++    # расходился с `doc_numbers` на 96: два прибора мерили одно и то же.
++    pp_files, pp_thm = count_theorems(ROOT / "laws" / "PortProbe")
++    total_thm = med_thm + leg_thm + pp_thm
++    total_files = med_files + leg_files + pp_files
+     sorries = live_sorry(ROOT / "laws")
+ 
+     known_thm = {med_thm, leg_thm, total_thm}
+@@ -655,6 +658,7 @@ def main() -> int:
+ 
+     print(f"Medium: {med_thm} теорем в {med_files} файлах")
+     print(f"Legacy: {leg_thm} теорем в {leg_files} файлах")
++    print(f"PortProbe: {pp_thm} теорем в {pp_files} файлах")
+     print(f"Всего:  {total_thm} теорем в {total_files} файлах")
+     if how == "skipped":
+         print("Rust тестов: не проверялись (--no-test-count)")

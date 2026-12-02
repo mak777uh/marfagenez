@@ -170,3 +170,28 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 90
+
+**проблема:** два гейтовых счётчика теорем расходятся на 96: `log_check` считает 332, `doc_numbers` — 428. Причина: `log_check` обходит только `laws/Medium` и `laws/Legacy`, а `laws/PortProbe/**` (96 теорем в 8 файлах) не попадает в `total`.
+
+**измерение:**
+
+```bash
+$ python3 checks/log_check.py --no-test-count | grep Всего:
+Всего:  332 теорем в 69 файлах
+$ python3 -c "import sys;sys.path.insert(0,'.');import checks.doc_numbers as d,pathlib;print(d.count_theorems(pathlib.Path('.')))"
+428
+```
+
+**влияние:** гейт красный по `log_check` (25 расхождений), прибор лжёт на 96 теорем.
+
+**предложение:** патч `B-04x`: `log_check` добавляет подсчёт `laws/PortProbe` в `total` (Medium + Legacy + PortProbe).
+
+**риск:** документы всё ещё говорят 317/331 — их обновляет main; прибор станет прав.
+
+**проверка:** `log_check` → `Всего: 428 теорем в 77 файлах`, совпадает с `doc_numbers`.
+
