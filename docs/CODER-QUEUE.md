@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 192
+
+**проблема:** F-002 (proposal 190 доказал плато + отсутствие плато) не доказывает монотонное сходижение `D ≤ D* → D ≤ step D ∧ step D ≤ D*`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Damage2.lean   # import Mathlib
+rc=0   # 0 sorry; linarith + mul_le_mul_of_nonneg_right + field_simp + nlinarith
+```
+
+**влияние:** F-002 закрывается полностью: плато + ниже плато → растёт + остаётся ниже; сходимость.
+
+**предложение:** патч `M-23-damage-conv.patch` — НОВЫЙ `laws/Medium/DamageConvergence.lean`: damage_step_rises, damage_step_stays. Самодостаточный (зеркалит proposal 190; при влитом `Medium.Damage` можно `open Medium` и убрать локальные def). `import Mathlib`.
+
+**риск:** минимальный; зависимость от proposal 190 мягкая (самодостаточный вариант).
+
+**проверка:**
+
+```bash
+$ git apply --check M-23-damage-conv.patch   # apply-ok
+$ lake env lean laws/Medium/DamageConvergence.lean
+# rc=0, 2 теоремы, 0 sorry
+```

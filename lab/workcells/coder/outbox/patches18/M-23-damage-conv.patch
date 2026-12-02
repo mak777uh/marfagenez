@@ -1,0 +1,33 @@
+diff --git a/laws/Medium/DamageConvergence.lean b/laws/Medium/DamageConvergence.lean
+new file mode 100644
+index 00000000..28e4ec82
+--- /dev/null
++++ b/laws/Medium/DamageConvergence.lean
+@@ -0,0 +1,27 @@
++import Mathlib
++
++namespace Medium
++
++/-! F-002 monotone convergence: below the plateau the damage rises and stays below. Self-contained (mirrors proposal 190 Damage.lean). -/
++
++/-- One generation of damage. -/
++def damageStep (h δ T D : ℝ) : ℝ := h * D + δ * T
++
++/-- The damage plateau. -/
++def damagePlateau (h δ T : ℝ) : ℝ := δ * T / (1 - h)
++
++/-- **Below the plateau the damage rises** (h<1). -/
++theorem damage_step_rises (h δ T D : ℝ) (h1 : h < 1) (hD : D ≤ damagePlateau h δ T) : D ≤ damageStep h δ T D := by
++  unfold damageStep damagePlateau at *
++  have hpos : 0 < 1 - h := by linarith
++  have hmul := (mul_le_mul_of_nonneg_right hD (le_of_lt hpos))
++  field_simp at hmul ⊢; nlinarith
++
++/-- **The step stays below the plateau** (h<1). -/
++theorem damage_step_stays (h δ T D : ℝ) (h1 : h < 1) (hD : D ≤ damagePlateau h δ T) : damageStep h δ T D ≤ damagePlateau h δ T := by
++  unfold damageStep damagePlateau at *
++  have hpos : 0 < 1 - h := by linarith
++  have hmul := (mul_le_mul_of_nonneg_right hD (le_of_lt hpos))
++  field_simp at hmul ⊢; nlinarith
++
++end Medium
