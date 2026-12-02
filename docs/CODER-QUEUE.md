@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 156
+
+**проблема:** отсутствует базовый Std-only модуль replicate.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListReplicate.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.replicate.
+
+**предложение:** патч `B-99-listreplicate.patch` — НОВЫЙ `laws/Legacy/ListReplicate.lean`: length_replicate, mem_replicate. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-99-listreplicate.patch   # apply-ok
+$ lake env lean laws/Legacy/ListReplicate.lean
+# rc=0, 2 теоремы, 0 sorry
+```

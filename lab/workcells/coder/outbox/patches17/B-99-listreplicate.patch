@@ -1,0 +1,21 @@
+diff --git a/laws/Legacy/ListReplicate.lean b/laws/Legacy/ListReplicate.lean
+new file mode 100644
+index 00000000..5c8e7dba
+--- /dev/null
++++ b/laws/Legacy/ListReplicate.lean
+@@ -0,0 +1,15 @@
++import Std
++
++namespace Marfagenez.ListReplicate
++
++/-- Replicate has the given length. -/
++theorem length_replicate {α : Type} (n : Nat) (a : α) :
++    (List.replicate n a).length = n := by
++  simp
++
++/-- Every element of replicate is the element. -/
++theorem mem_replicate {α : Type} (n : Nat) (a b : α) :
++    b ∈ List.replicate n a ↔ n ≠ 0 ∧ b = a := by
++  exact List.mem_replicate
++
++end Marfagenez.ListReplicate
