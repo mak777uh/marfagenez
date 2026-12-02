@@ -1,0 +1,40 @@
+{"from": "GAP16-97-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "polycistronic excision machinery is boundary-information design"}
+{"from": "GAP16-97-0001", "to": "GAP16-97-0002", "type": "supports", "note": "mt-tRNA platform is the same ELAC2-TRMT10C axis"}
+{"from": "GAP16-97-0001", "to": "GAP16-94-0008", "type": "supports", "note": "mt-tRNA maturation parallels tRNA regulome stress network"}
+{"from": "GAP16-97-0001", "to": "GAP16-80-0001", "type": "supports", "note": "polycistronic transcript processing parallels mtDNA information asymmetry"}
+{"from": "GAP16-97-0001", "to": "GAP16-37-0001", "type": "supports", "note": "mitochondrial translation dependency parallels organelle QC"}
+{"from": "GAP16-97-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "protein platform compensating substrate erosion is adaptive information design"}
+{"from": "GAP16-97-0002", "to": "GAP16-97-0001", "type": "supports", "note": "ELAC2 platform is the 3' arm of mt maturation"}
+{"from": "GAP16-97-0002", "to": "GAP16-94-0003", "type": "supports", "note": "substrate-recognition adaptation parallels Elp3 tunnel specificity"}
+{"from": "GAP16-97-0002", "to": "GAP16-58-0005", "type": "supports", "note": "organelle-specific factor requirement parallels compartment logic"}
+{"from": "GAP16-97-0002", "to": "GAP16-37-0001", "type": "supports", "note": "mt-tRNA disease links parallel mitochondrial QC defects"}
+{"from": "GAP16-97-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "twice-evolved protein replacement is convergent information design"}
+{"from": "GAP16-97-0003", "to": "GAP16-97-0008", "type": "supports", "note": "HARP is the bacterial arm of protein-only RNase P"}
+{"from": "GAP16-97-0003", "to": "GAP16-66-0005", "type": "supports", "note": "protein replacing ribozyme parallels molecular machine evolutionary logic"}
+{"from": "GAP16-97-0003", "to": "GAP16-64-0008", "type": "supports", "note": "convergent enzyme architectures parallel telomere machinery diversity"}
+{"from": "GAP16-97-0003", "to": "GAP16-60-0004", "type": "supports", "note": "disease-linked mitochondrial RNase P parallels cancer state transitions"}
+{"from": "GAP16-97-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "processing enzyme as genome-stability factor is functional repurposing"}
+{"from": "GAP16-97-0004", "to": "GAP16-97-0005", "type": "supports", "note": "shared P/MRP subunits are the same RNP family"}
+{"from": "GAP16-97-0004", "to": "GAP16-56-0003", "type": "supports", "note": "DSB recruitment parallels checkpoint factor deployment"}
+{"from": "GAP16-97-0004", "to": "GAP16-71-0006", "type": "supports", "note": "HR promotion parallels repair pathway choice logic"}
+{"from": "GAP16-97-0004", "to": "GAP16-78-0003", "type": "supports", "note": "H3.3 chromatin binding parallels histone-information crosstalk"}
+{"from": "GAP16-97-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "MRP-specific subunits completing the map is assembly-line information design"}
+{"from": "GAP16-97-0005", "to": "GAP16-97-0006", "type": "supports", "note": "40S-biogenesis role is what depletion arrests"}
+{"from": "GAP16-97-0005", "to": "GAP16-69-0004", "type": "supports", "note": "ribosome biogenesis parallels translation-machinery licensing"}
+{"from": "GAP16-97-0005", "to": "GAP16-60-0007", "type": "supports", "note": "disease-linked RMP64 parallels developmental disorder transitions"}
+{"from": "GAP16-97-0005", "to": "GAP16-84-0006", "type": "supports", "note": "rRNA processing parallels ncRNA-replication silencing crosstalk"}
+{"from": "GAP16-97-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "quiescence gated by RNA enzyme is state-switch information design"}
+{"from": "GAP16-97-0006", "to": "GAP16-97-0005", "type": "supports", "note": "arrest mechanism is the MRP-40S dependency"}
+{"from": "GAP16-97-0006", "to": "GAP16-58-0004", "type": "supports", "note": "reversible arrest parallels stress-sensing checkpoint logic"}
+{"from": "GAP16-97-0006", "to": "GAP16-69-0003", "type": "supports", "note": "proliferation arrest parallels licensing control"}
+{"from": "GAP16-97-0006", "to": "GAP16-38-0007", "type": "supports", "note": "quiescence parallels nutrient-growth temporal control"}
+{"from": "GAP16-97-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "nuclease moonlighting into PTM is functional-layer repurposing"}
+{"from": "GAP16-97-0007", "to": "GAP16-83-0002", "type": "supports", "note": "AMPylation parallels ubiquitin/SUMO signaling chemistry"}
+{"from": "GAP16-97-0007", "to": "GAP16-45-0005", "type": "supports", "note": "Legionella Rab1 timing parallels immune-evasion strategies"}
+{"from": "GAP16-97-0007", "to": "GAP16-38-0003", "type": "supports", "note": "SelO metabolism-redox parallels nutrient-sensing axes"}
+{"from": "GAP16-97-0007", "to": "GAP16-97-0002", "type": "supports", "note": "same RNase Z enzyme family as ELAC2 substrate platform"}
+{"from": "GAP16-97-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "dodecamer doing both cuts is machine-level boundary design"}
+{"from": "GAP16-97-0008", "to": "GAP16-97-0003", "type": "supports", "note": "HARP completes the protein-only RNase P picture"}
+{"from": "GAP16-97-0008", "to": "GAP16-94-0003", "type": "supports", "note": "elbow-region recognition parallels wobble-code specificity"}
+{"from": "GAP16-97-0008", "to": "GAP16-80-0002", "type": "supports", "note": "minimal bacterial enzyme parallels minimal genome economy"}
+{"from": "GAP16-97-0008", "to": "GAP16-66-0005", "type": "supports", "note": "oligomeric active-site allocation parallels molecular machine logic"}
