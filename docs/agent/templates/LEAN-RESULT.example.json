@@ -1,0 +1,46 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-004-threshold",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.form_alive_iff",
+    "Medium.form_threshold_iff"
+  ],
+  "source_formula_ids": [
+    "F-004"
+  ],
+  "relation_types": [
+    "formalizes"
+  ],
+  "assumptions_used": [
+    "I0 > 0",
+    "B >= 0",
+    "C > 0",
+    "p > 0"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "commit_sha": "0000000000000000000000000000000000000000",
+  "semantic_audit_status": "passed",
+  "semantic_audit_reason": "symbols, units and quantifiers of Medium.form_alive_iff match docs/FORMULA-ROUND2-F-004.md; the three withdrawn links were netPerStep of the organism and are not used",
+  "new_consequences": [
+    "the alive set is an interval [p*, infinity)",
+    "p* decreases as I0 grows"
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "p is treated as a real, not an integer count"
+  ],
+  "next_step": "audit the two declarations independently and file them as links"
+}

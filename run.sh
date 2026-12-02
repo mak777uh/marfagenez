@@ -1692,6 +1692,31 @@ do_mapevidence() {
   return $rc
 }
 
+do_leangraph() {
+  section "Граф реестра Lean (lean_graph) — семантический валидатор"
+  # Формализатор 02.12: валидатор реестра `lab/lean-formula-links.json` с 13
+  # кодами ошибок. Дополняет `lean_refs` (тот проверяет существование
+  # деклараций), а этот — СЕМАНТИКУ связей и формата.
+  if [ ! -f checks/lean_graph.py ]; then
+    echo "    FAIL: checks/lean_graph.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/lean_graph.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest lean_graph"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/lean_graph.py >"$out" 2>&1 || rc=$?
+  grep -E "^  (ok|errors|warns):" "$out" | sed "s/^/    /"
+  if [ "$rc" -ne 0 ]; then
+    echo "    FAIL: реестр невалиден"
+    grep -E "ERROR" "$out" | head -3 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1726,6 +1751,7 @@ case "$WHAT" in
   designqueue) do_designqueue; keep $? designqueue ;;
   mapedges) do_mapedges; keep $? mapedges ;;
   mapevidence) do_mapevidence; keep $? mapevidence ;;
+  leangraph) do_leangraph; keep $? leangraph ;;
   priority) do_priority; keep $? priority ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;

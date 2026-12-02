@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://marfagenez.local/schemas/lean-task-v2.schema.json",
+  "title": "Lean research task v2",
+  "description": "A precise mathematical question derived from a KG node. A task without a target_statement is not ready for proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "created_at",
+    "status",
+    "priority",
+    "axis",
+    "research_question",
+    "mathematical_object",
+    "domain",
+    "variables",
+    "units",
+    "definitions",
+    "assumptions",
+    "premises",
+    "target_statement",
+    "why_it_matters",
+    "expected_consequences",
+    "possible_counterexamples",
+    "related_lean_declarations",
+    "success_criteria",
+    "blocked_conditions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "lean-task/v2"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^LEAN-[A-Za-z0-9._:-]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "status": {
+      "enum": [
+        "scouting_required",
+        "ready",
+        "claimed",
+        "in_progress",
+        "done",
+        "blocked",
+        "refuted"
+      ]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "axis": {
+      "enum": [
+        "self_maintenance",
+        "boundary_exchange",
+        "participation",
+        "organization",
+        "inheritance",
+        "thresholds",
+        "allocation",
+        "identity",
+        "agency",
+        "unmapped"
+      ]
+    },
+    "source_formula_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^F-[0-9]{3}$"
+      },
+      "uniqueItems": true
+    },
+    "source_question_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "research_question": {
+      "type": "string",
+      "minLength": 15
+    },
+    "mathematical_object": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "domain": {
+      "type": "string"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "meaning",
+          "unit"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "premises": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "target_statement": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "why_it_matters": {
+      "type": "string",
+      "minLength": 10
+    },
+    "expected_consequences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "possible_counterexamples": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "related_lean_declarations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blocked_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ready",
+              "claimed",
+              "in_progress",
+              "done"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target_statement": {
+            "type": "string",
+            "minLength": 10
+          },
+          "mathematical_object": {
+            "type": "string",
+            "minLength": 1
+          },
+          "units": {
+            "minProperties": 1
+          },
+          "success_criteria": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "blocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocked_conditions": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
