@@ -209,6 +209,33 @@ def result(code, status, detail, evidence=""):
 
 
 # ---------------------------------------------------------------- semantic rules
+
+
+def _dicts(value: object) -> list:
+    """Оставить из списка только элементы-dict, НЕ падая на строках.
+
+    Применять ТОЛЬКО к спискам, где схема требует ОБЪЕКТЫ (theorem_refs).
+    НЕ применять к спискам строк (kg_refs): там строка — законный элемент,
+    и фильтр сделал бы проверку пустой (R009 перестал бы ловить F-999).
+    """
+    if not isinstance(value, list):
+        return []
+    return [x for x in value if isinstance(x, dict)]
+
+
+def _obj(parent: object, key: str) -> dict:
+    """Достать вложенный объект, НЕ падая на неверном типе.
+
+    Валидатор обязан ОТВЕЧАТЬ «поле не того типа», а не падать traceback:
+    агент, увидевший стектрейс, не знает, что править. Возвращает {} для
+    любого не-dict — дальше сработают свои проверки обязательных полей.
+    """
+    if not isinstance(parent, dict):
+        return {}
+    v = parent.get(key)
+    return v if isinstance(v, dict) else {}
+
+
 def semantic_check(doc: dict, root: pathlib.Path = REPO) -> list[dict]:
     out: list[dict] = []
     research = doc.get("research", {})
@@ -250,7 +277,7 @@ def semantic_check(doc: dict, root: pathlib.Path = REPO) -> list[dict]:
                       f"quantitative={quantitative}, unknown arms={sorted(set(missing_arms))}, distinct={distinct}"))
 
     # R003 primary endpoint is actually predicted
-    primary = research.get("primary_endpoint", {}).get("metric")
+    primary = _obj(research, "primary_endpoint").get("metric")
     metrics = {p.get("metric") for h in hypotheses for p in h.get("predictions", [])}
     out.append(result("R003", PASS if primary in metrics else FAIL,
                       f"primary endpoint {primary!r} appears in predictions={primary in metrics}"))
@@ -305,9 +332,9 @@ def semantic_check(doc: dict, root: pathlib.Path = REPO) -> list[dict]:
         out.append(result("R007", NA, "exploratory design does not require a frozen prereg"))
 
     # R008 Lean theorems exist and carry assumptions
-    refs = doc.get("lean_context", {}).get("theorem_refs", [])
+    refs = _dicts(_obj(doc, "lean_context").get("theorem_refs", []))
     if not refs:
-        gaps = doc.get("lean_context", {}).get("unformalized_gaps", [])
+        gaps = _obj(doc, "lean_context").get("unformalized_gaps", [])
         out.append(result("R008", PASS if gaps else BLOCKED,
                           f"no theorem refs; unformalized gaps recorded={len(gaps)}"))
     else:
@@ -318,14 +345,15 @@ def semantic_check(doc: dict, root: pathlib.Path = REPO) -> list[dict]:
                           f"missing declarations={missing}, refs without assumptions={no_assumptions}"))
 
     # R009 every KG ref resolves
-    refs = doc.get("context", {}).get("kg_refs", [])
+    refs = _obj(doc, "context").get("kg_refs", [])
     known = kg_ids(root)
     missing = [r for r in refs if r not in known]
     out.append(result("R009", PASS if not missing else BLOCKED,
                       f"{len(refs)} KG refs, missing={missing}"))
 
     # R010 formula context is real and hashed
-    fc = doc.get("context", {}).get("formula_context")
+    fc = _obj(doc, "context").get("formula_context")
+    fc = fc if isinstance(fc, dict) else {}
     if fc is None:
         out.append(result("R010", FAIL, "formula_context is null; selection and reason are mandatory"))
     else:
