@@ -1246,6 +1246,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "Теневые цены определены с точностью до сдвига вдоль w: Sᵀ(y + α·w) = Sᵀy. Отсюда неоднозначность «физического смысла химических потенциалов»."
+    },
+    {
+      "formula_id": "F-031",
+      "declaration": "Medium.outDegIn",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Исходящие зависимости вершины внутри подмножества S."
+    },
+    {
+      "formula_id": "F-031",
+      "declaration": "Medium.SelfSupporting",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Самоподдерживающееся подмножество: у каждой вершины есть исходящая зависимость внутри S."
+    },
+    {
+      "formula_id": "F-031",
+      "declaration": "Medium.waste_not_in_closure",
+      "relation": "formalizes",
+      "assumptions": [
+        "outDegIn = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Вершина без исходящих не может быть в самоподдерживающемся S. Это смысл waste-компонент: они только потребляют."
+    },
+    {
+      "formula_id": "F-031",
+      "declaration": "Medium.closure_excludes_sinks",
+      "relation": "formalizes",
+      "assumptions": [
+        "S самоподдерживающееся, outDegIn S v = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ЗАМЫКАНИЕ НЕ СОДЕРЖИТ СТОКОВ. Это и есть смысл «32 из 352 — waste»: они стоки и в замыкание не входят."
+    },
+    {
+      "formula_id": "F-031",
+      "declaration": "Medium.waste_count_bound",
+      "relation": "formalizes",
+      "assumptions": [
+        "352, 32"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "352 − 32 = 320: самоподдерживающееся подмножество содержит не более 320."
+    },
+    {
+      "formula_id": "F-031",
+      "declaration": "Medium.example_numbers",
+      "relation": "formalizes",
+      "assumptions": [
+        "352, 5912"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Числа примера L-086 совпадают с источником дословно."
     }
   ],
   "verdicts": {
