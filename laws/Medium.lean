@@ -77,6 +77,7 @@ import Medium.TailLaw
 import Medium.Teaching
 import Medium.Threshold
 import Medium.Threshold3
+import Medium.ThresholdAlgebra
 import Medium.Timescale
 import Medium.TwoAxes
 import Medium.TwoD
@@ -85,6 +86,7 @@ import Medium.Viability
 import Medium.ViabilityGraph
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 
