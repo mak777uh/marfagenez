@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/CauchySchwarz.lean b/laws/Legacy/CauchySchwarz.lean
+new file mode 100644
+index 00000000..e6f2117d
+--- /dev/null
++++ b/laws/Legacy/CauchySchwarz.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.CauchySchwarz
++
++/-- **(x+y)² ≤ 2(x²+y²).** -/
++theorem add_sq_le_two_sum_sq (x y : ℝ) : (x + y) ^ 2 ≤ 2 * (x ^ 2 + y ^ 2) := by nlinarith [sq_nonneg (x - y)]
++
++end Marfagenez.CauchySchwarz

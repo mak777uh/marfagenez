@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 183
+
+**проблема:** отсутствует Mathlib-модуль `(x+y)² ≤ 2(x²+y²)`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/C.lean   # import Mathlib
+rc=0   # 0 sorry; nlinarith + sq_nonneg
+```
+
+**влияние:** нечего импортировать; предельный случай Cauchy-Schwarz.
+
+**предложение:** патч `M-14-cs.patch` — НОВЫЙ `laws/Legacy/CauchySchwarz.lean`: add_sq_le_two_sum_sq. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-14-cs.patch   # apply-ok
+$ lake env lean laws/Legacy/CauchySchwarz.lean
+# rc=0, 1 теорема, 0 sorry
+```
