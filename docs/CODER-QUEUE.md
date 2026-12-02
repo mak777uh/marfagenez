@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 170
+
+**проблема:** отсутствует Mathlib-модуль, связывающий `|x|` и `Real.sqrt (x^2)`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/RealAbs.lean   # import Mathlib, in main repo laws
+rc=0   # 0 sorry, 0 admit; uses Real.sqrt_sq_eq_abs
+```
+
+**влияние:** нечего импортировать для abs↔sqrt; сводит две записи к одной лемме mathlib.
+
+**предложение:** патч `M-01-realabs.patch` — НОВЫЙ `laws/Legacy/RealAbs.lean`: abs_eq_sqrt_sq, sqrt_sq_eq_abs. `import Mathlib`; mathlib доступен в главном репо (LEAN_PATH mathlib/.lake/build, rc=0); без качания и без дубликата .lake.
+
+**риск:** минимальный; новый файл; требует собранный mathlib (есть).
+
+**проверка:**
+
+```bash
+$ git apply --check M-01-realabs.patch   # apply-ok
+$ lake env lean laws/Legacy/RealAbs.lean   # rc=0
+# 2 теоремы, 0 sorry
+```

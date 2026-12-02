@@ -1,0 +1,17 @@
+diff --git a/laws/Legacy/RealAbs.lean b/laws/Legacy/RealAbs.lean
+new file mode 100644
+index 00000000..9afae91e
+--- /dev/null
++++ b/laws/Legacy/RealAbs.lean
+@@ -0,0 +1,11 @@
++import Mathlib
++
++namespace Marfagenez.RealAbs
++
++/-- **Absolute value is the square root of the square.** -/
++theorem abs_eq_sqrt_sq (x : ℝ) : |x| = Real.sqrt (x ^ 2) := (Real.sqrt_sq_eq_abs x).symm
++
++/-- **Square root of the square is absolute value.** -/
++theorem sqrt_sq_eq_abs (x : ℝ) : Real.sqrt (x ^ 2) = |x| := Real.sqrt_sq_eq_abs x
++
++end Marfagenez.RealAbs
