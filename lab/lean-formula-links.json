@@ -776,6 +776,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "В контрпримере F-022 все связи — не петли, поэтому условие F-009 выполнено ПОЛНОСТЬЮ. Добавление j≠i этот контрпример НЕ устраняет — вывод F-009 подтверждается: условие необходимо, но недостаточно."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_includes_food",
+      "relation": "formalizes",
+      "assumptions": [
+        "пища F считается доступной"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F ⊆ closure F R 0 — соглашение FORMULA-RAF.md: замыкание начинается с пищи."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_step_mono",
+      "relation": "formalizes",
+      "assumptions": [
+        "S ⊆ T, R1 ⊆ R2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Шаг замыкания монотонен и по доступному множеству, и по набору реакций."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_mono",
+      "relation": "formalizes",
+      "assumptions": [
+        "R1 ⊆ R2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Большая сеть порождает не меньше: замыкание подмножества реакций вложено в замыкание целого на любом числе шагов. База поиска максимального RAF."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.closure_le_succ",
+      "relation": "formalizes",
+      "assumptions": [
+        "любая сеть"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Замыкание не сужается с итерациями: шаг только добавляет продукты."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.IsRAF",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение Hordijk-Steel"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "RAF-подмножество: катализатор каждой реакции доступен в замыкании этого подмножества. Ровно определение L-027."
+    },
+    {
+      "formula_id": "F-010",
+      "declaration": "Medium.raf_condition_persists",
+      "relation": "formalizes",
+      "assumptions": [
+        "RAF выполнен на шаге n"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "RAF-условие устойчиво: если выполнено на шаге n, выполнено и на n+1. Значит определение не зависит от выбора шага — достаточно существования одного."
     }
   ]
 }
