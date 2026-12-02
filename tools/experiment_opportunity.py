@@ -48,11 +48,9 @@ OUT_MD = REPO / "docs/agent/experiment-opportunities.md"
 # Weights are fixed and published so a ranking can be argued with, not guessed at.
 WEIGHTS = {"novelty": 3.0, "goal": 2.0, "discriminating": 2.5, "gap": 1.5}
 
-GOAL_KEYWORDS = {
-    "development": ["развит", "development", "усложн", "complexif", "наслед", "inherit", "геном", "genome"],
-    "adaptation": ["адапт", "adapt", "приспособ", "fitness", "отбор", "selection", "сред"],
-    "mortality": ["смерт", "mortal", "конечн", "finite", "lifespan", "жизн", "распад", "dissolution"],
-}
+# GOAL_KEYWORDS удалён 02.12 (аудит X-5): три зашитых столпа с «развит»,
+# «усложн», «complexif» награждали то, что GOAL.md §2 объявляет НЕ критерием.
+# Единственный источник опор цели — lab/policy/goal-keywords.json (см. _goal_policy).
 
 
 def now_iso() -> str:
@@ -114,7 +112,29 @@ def goal_proximity(text: str) -> float | None:
         words = (v or {}).get("words") or []
         if any(norm(w) in body for w in words):
             got += float((v or {}).get("weight") or 0.0)
-    return got / total_w
+    score = got / total_w
+    # GOAL.md §2: рост сложности — НЕ критерий успеха. Текст, который опирается
+    # на запрещённое слово, не должен получать близость к цели по остальным
+    # словам: иначе «усложн» в одном месте и «границ» в другом дают 0.25,
+    # хотя первое прямо запрещено. Запрет перекрывает, а не штрафует —
+    # это цитата правила, а не новая настройка.
+    if _goal_forbidden_hit(body):
+        return 0.0
+    return score
+
+
+def _goal_forbidden_hit(body: str) -> str | None:
+    """Сработавшее ЗАПРЕЩЁННОЕ слово или None. Источник — тот же файл политики."""
+    if not GOAL_POLICY.exists():
+        return None
+    try:
+        doc = json.loads(GOAL_POLICY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    for w in ((doc.get("forbidden_as_criterion") or {}).get("words") or []):
+        if norm(w) and norm(w) in body:
+            return w
+    return None
 
 
 def _kg_checked(repo: pathlib.Path) -> dict[str, str]:

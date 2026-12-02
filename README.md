@@ -309,11 +309,11 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **721 теорем (686 + 35), 0 живых `sorry`**:
+`laws/` — две библиотеки, **<!-- live:lean_theorems -->731<!-- /live --> теорем (696 + 35), 0 живых `sorry`**:
 
 | библиотека | файлов | теорем | о чём |
 |---|---|---|---|
-| `Medium` | 107 | 686 | модель клетки, организма, среды |
+| `Medium` | 109 | 696 | модель клетки, организма, среды |
 | `Legacy` | 10 | 35 | стена, гонка, наклон, насыщение |
 
 Файлов `Legacy` на диске 8, но `FFI.lean` — мост через C FFI, теорем в нём нет;
@@ -550,9 +550,9 @@ marfagenez/
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->19<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->107<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->686<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->721<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->109<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->696<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->731<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
 
 <!-- README:auto:start -->

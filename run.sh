@@ -51,6 +51,8 @@ section() {
 
 # ---------------------------------------------------------------------------
 
+
+
 do_test() {
   section "Rust: тесты"
   # Default features do not enable lean-ffi; tests that touch the Lean runtime
@@ -619,6 +621,7 @@ run_preflight() {
   section "Preflight: дешёвые проверки до тяжёлого гейта"
   preflight_check log_check python3 checks/log_check.py --no-test-count
   preflight_check doc_numbers python3 checks/doc_numbers.py
+  preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check protocol_checks python3 checks/protocol_checks.py
   preflight_check doc_links python3 checks/doc_links.py
   preflight_check map_contract_selftest python3 checks/map_contract.py --selftest

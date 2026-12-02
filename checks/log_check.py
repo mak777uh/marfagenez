@@ -727,6 +727,14 @@ def main() -> int:
                 continue
             if DERIVED_RE.search(line):
                 continue
+            # Живые числа идут из `tools/live_numbers.py`, а не из этой проверки.
+            # Два гейта, оба проверяющие «N теорем», — это два конфликтующих
+            # владельца одного числа: пока формализатор растит `laws/`, эта
+            # проверка и `doc_numbers` расходятся на одну единицу и красят
+            # друг друга. Владелец живого числа — `doc_numbers` (он и
+            # пересчитывает маркеры); здесь такие строки пропускаются.
+            if "<!-- live:" in line or "<!-- /live -->" in line:
+                continue
             for m in THEOREM_RE.finditer(line):
                 if int(m.group(1)) not in known_thm:
                     drift.append((rel, n, "теорем", int(m.group(1)), line.strip()))

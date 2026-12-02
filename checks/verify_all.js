@@ -59,7 +59,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
 
 // 3. exp tilt on N(0,1) keeps Var = 1
 {
-  const N = 300000;
+  const N = 100000;   // было 300000: допуск 3%, не 5492-й знак
   const base = Array.from({ length: N }, gauss);
   let worst = 0;
   for (const k of [0.5, 1, 2]) {

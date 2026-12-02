@@ -1,0 +1,13 @@
+{
+  "nodes": 1218,
+  "edges": [],
+  "by_kind": {
+    "contradicts": 0,
+    "incompatible_under": 0,
+    "same_prediction_under": 0,
+    "distinguishable_by": 0,
+    "special_case_of": 0,
+    "requires_assumption": 0,
+    "counterexample_to": 0
+  }
+}

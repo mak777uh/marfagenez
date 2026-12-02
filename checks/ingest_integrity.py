@@ -1,7 +1,9 @@
 """Самодостаточные проверки транзакционного приёма карты и Windows-моста.
 
 Все данные создаются во временном fixture-repo; боевые literature/, docs/, kg/ и C:\\111\\graph-bridge
-не читаются и не изменяются. Запуск: python3 checks/ingest_integrity.py
+не читаются и не изменяются. Скопирован и checks/map_evidence.py: без него
+ingest не импортируется, и весь fixture обязан краснеть честно, а не молча.
+Запуск: python3 checks/ingest_integrity.py
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ COPY_FILES = (
     'tools/map_duplicates.py',
     'checks/map_contract.py',
     'checks/access_levels.py',
+    'checks/map_evidence.py',
     'checks/stitch_coverage_floor.py',
 )
 ACK_KEYS = {'file', 'status', 'accepted', 'rejected', 'reasons', 'ingest'}
