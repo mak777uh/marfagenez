@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 137
+
+**проблема:** отсутствует базовый Std-only модуль lcm.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Lcm.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.lcm.
+
+**предложение:** патч `B-80-lcm.patch` — НОВЫЙ `laws/Legacy/Lcm.lean`: dvd_lcm_left, dvd_lcm_right, lcm_dvd. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-80-lcm.patch   # apply-ok
+$ lake env lean laws/Legacy/Lcm.lean
+# rc=0, 3 теоремы, 0 sorry
+```

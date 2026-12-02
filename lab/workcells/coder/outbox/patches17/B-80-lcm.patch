@@ -1,0 +1,23 @@
+diff --git a/laws/Legacy/Lcm.lean b/laws/Legacy/Lcm.lean
+new file mode 100644
+index 00000000..1dc78686
+--- /dev/null
++++ b/laws/Legacy/Lcm.lean
+@@ -0,0 +1,17 @@
++import Std
++
++namespace Marfagenez.Lcm
++
++/-- lcm is a multiple of the left. -/
++theorem dvd_lcm_left (a b : Nat) : a ∣ Nat.lcm a b := by
++  exact Nat.dvd_lcm_left a b
++
++/-- lcm is a multiple of the right. -/
++theorem dvd_lcm_right (a b : Nat) : b ∣ Nat.lcm a b := by
++  exact Nat.dvd_lcm_right a b
++
++/-- lcm divides any common multiple. -/
++theorem lcm_dvd (a b m : Nat) (h1 : a ∣ m) (h2 : b ∣ m) : Nat.lcm a b ∣ m := by
++  exact Nat.lcm_dvd h1 h2
++
++end Marfagenez.Lcm
