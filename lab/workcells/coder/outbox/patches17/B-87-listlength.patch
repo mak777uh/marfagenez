@@ -1,0 +1,21 @@
+diff --git a/laws/Legacy/ListLength.lean b/laws/Legacy/ListLength.lean
+new file mode 100644
+index 00000000..13d216e5
+--- /dev/null
++++ b/laws/Legacy/ListLength.lean
+@@ -0,0 +1,15 @@
++import Std
++
++namespace Marfagenez.ListLength
++
++/-- Appending adds lengths. -/
++theorem length_append {α : Type} (l1 l2 : List α) :
++    (l1 ++ l2).length = l1.length + l2.length := by
++  simp
++
++/-- Mapping preserves length. -/
++theorem length_map {α β : Type} (f : α → β) (l : List α) :
++    (l.map f).length = l.length := by
++  simp
++
++end Marfagenez.ListLength
