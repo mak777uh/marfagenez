@@ -5,6 +5,7 @@ import Medium.Bounded
 import Medium.Bridge
 import Medium.Bridge2
 import Medium.Budget
+import Medium.CapScale
 import Medium.Capacity
 import Medium.CapacityLaw
 import Medium.ChannelExponents
@@ -58,6 +59,7 @@ import Medium.Structure
 import Medium.Support
 import Medium.SurvivalKernel
 import Medium.Symmetry
+import Medium.TailLaw
 import Medium.Teaching
 import Medium.Threshold
 import Medium.Threshold3
@@ -67,6 +69,7 @@ import Medium.TwoD
 import Medium.TwoDeaths
 import Medium.Viability
 import Medium.Walls
+
 
 
 
