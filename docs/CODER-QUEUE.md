@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 186
+
+**проблема:** отсутствует Mathlib-модуль `||x|-|y|| ≤ |x-y|`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/T.lean   # import Mathlib
+rc=0   # 0 sorry; abs_abs_sub_abs_le_abs_sub
+```
+
+**влияние:** нечего импортировать; обратное неравенство треугольника.
+
+**предложение:** патч `M-17-revtri.patch` — НОВЫЙ `laws/Legacy/ReverseTriangle.lean`: abs_abs_sub_abs_le_abs_sub. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-17-revtri.patch   # apply-ok
+$ lake env lean laws/Legacy/ReverseTriangle.lean
+# rc=0, 1 теорема, 0 sorry
+```

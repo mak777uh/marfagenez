@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/ReverseTriangle.lean b/laws/Legacy/ReverseTriangle.lean
+new file mode 100644
+index 00000000..6041af6b
+--- /dev/null
++++ b/laws/Legacy/ReverseTriangle.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.ReverseTriangle
++
++/-- **||x|-|y|| ≤ |x-y|.** -/
++theorem abs_abs_sub_abs_le_abs_sub (x y : ℝ) : | |x| - |y| | ≤ |x - y| := abs_abs_sub_abs_le_abs_sub x y
++
++end Marfagenez.ReverseTriangle
