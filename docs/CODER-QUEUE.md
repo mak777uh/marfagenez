@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 133
+
+**проблема:** отсутствует базовый Std-only модуль усечённого вычитания.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sub.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для Nat.sub.
+
+**предложение:** патч `B-76-sub.patch` — НОВЫЙ `laws/Legacy/Sub.lean`: sub_eq_zero_iff_le, sub_add_cancel_iff (`omega`). Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-76-sub.patch   # apply-ok
+$ lake env lean laws/Legacy/Sub.lean
+# rc=0, 2 теоремы, 0 sorry
+```

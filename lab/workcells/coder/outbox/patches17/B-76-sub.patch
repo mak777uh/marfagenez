@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/Sub.lean b/laws/Legacy/Sub.lean
+new file mode 100644
+index 00000000..fd314b10
+--- /dev/null
++++ b/laws/Legacy/Sub.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.Sub
++
++/-- Truncated subtraction is zero iff order holds. -/
++theorem sub_eq_zero_iff_le (a b : Nat) : a - b = 0 ↔ a <= b := by
++  omega
++
++/-- Restoring a removed amount restores the original iff order holds. -/
++theorem sub_add_cancel_iff (a b : Nat) : a - b + b = a ↔ b <= a := by
++  omega
++
++end Marfagenez.Sub
