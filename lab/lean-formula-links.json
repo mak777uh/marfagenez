@@ -1136,6 +1136,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "exp(logGrowth 2) = exp(-2): численность падает в e^2 раз относительно консервативной стратегии."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.mul_eq_mul_right",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "c != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "a*c = b*c при c != 0 даёт a = b. База для всех размерностных теорем: смена единицы времени — умножение на масштаб."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.rate_scales_with_time",
+      "relation": "formalizes",
+      "assumptions": [
+        "lam != 1, v != 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Скорость (м²/с) умножается на lam при смене единицы времени 1 с -> 1/lam с."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.area_unchanged",
+      "relation": "formalizes",
+      "assumptions": [
+        "любая площадь"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Площадь (м²) при смене единицы времени НЕ меняется. Вот различие размерностей."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.dimensions_differ",
+      "relation": "formalizes",
+      "assumptions": [
+        "v != 0, v = S, lam != 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "«Скорость = площадь» не может быть физическим равенством: при пересчёте времени скорость меняется, площадь нет — lam*v = S при lam != 1 невозможно."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.cannot_add_sum_varies",
+      "relation": "formalizes",
+      "assumptions": [
+        "v != 0, lam1 != lam2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Скорость и площадь нельзя складывать: сумма зависит от единицы времени, значит не является физической величиной."
+    },
+    {
+      "formula_id": "F-027",
+      "declaration": "Medium.cost_split_differs",
+      "relation": "formalizes",
+      "assumptions": [
+        "rate != 0, lam != 1"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ГЛАВНОЕ: нельзя одновременно rate = area и lam*rate = area. Удержание не пересчитывается при смене времени, рост пересчитывается — одно число не может быть обоими. Это и есть «разные бюджеты, нельзя путать», доказанное РАЗМЕРНО, а не в тексте."
     }
   ],
   "verdicts": {

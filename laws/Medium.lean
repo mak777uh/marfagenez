@@ -17,6 +17,7 @@ import Medium.CompartmentDiscrete
 import Medium.Compression
 import Medium.Convergence
 import Medium.Corrected
+import Medium.CostSplit
 import Medium.Crowding
 import Medium.DeathLaw
 import Medium.Density
@@ -81,6 +82,7 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 
