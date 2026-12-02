@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListFilter.lean b/laws/Legacy/ListFilter.lean
+new file mode 100644
+index 00000000..af1eb4f7
+--- /dev/null
++++ b/laws/Legacy/ListFilter.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListFilter
++
++/-- Filtering respects append. -/
++theorem filter_append {α : Type} (p : α → Bool) (l1 l2 : List α) :
++    (l1 ++ l2).filter p = l1.filter p ++ l2.filter p := by
++  simp
++
++end Marfagenez.ListFilter

@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 147
+
+**проблема:** отсутствует базовый Std-only модуль фильтрации списков.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListFilter.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.filter.
+
+**предложение:** патч `B-90-listfilter.patch` — НОВЫЙ `laws/Legacy/ListFilter.lean`: filter_append. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-90-listfilter.patch   # apply-ok
+$ lake env lean laws/Legacy/ListFilter.lean
+# rc=0, 1 теорема, 0 sorry
+```
