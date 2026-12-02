@@ -1,0 +1,40 @@
+{"from": "GAP16-94-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "virus rewriting wobble-code to match codon demand is information-layer hijack"}
+{"from": "GAP16-94-0001", "to": "GAP16-91-0007", "type": "supports", "note": "coronavirus tRNA reprogramming parallels circRNA host-virus interface"}
+{"from": "GAP16-94-0001", "to": "GAP16-94-0005", "type": "supports", "note": "stress-induced modification shifts parallel m6A-decay coupling logic"}
+{"from": "GAP16-94-0001", "to": "GAP16-38-0003", "type": "supports", "note": "stress-response protein favoring parallels SnRK1-TOR nutrient sensing"}
+{"from": "GAP16-94-0001", "to": "GAP16-93-0007", "type": "supports", "note": "viral disruption of host modification machinery parallels HBV-PTEN m5C attack"}
+{"from": "GAP16-94-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "tRNA-modification enzyme as immune dependency is translational-layer immunity"}
+{"from": "GAP16-94-0002", "to": "GAP16-94-0003", "type": "supports", "note": "ELP3 tRNA-modification role is the same Elongator writing wobble marks"}
+{"from": "GAP16-94-0002", "to": "GAP16-45-0001", "type": "supports", "note": "PRR-IRF-IFN axis parallels innate immune information strategy"}
+{"from": "GAP16-94-0002", "to": "GAP16-58-0004", "type": "supports", "note": "translational control of IFN response parallels ISR sensor logic"}
+{"from": "GAP16-94-0002", "to": "GAP16-60-0008", "type": "supports", "note": "proteome remodeling parallels cancer isoform state transitions"}
+{"from": "GAP16-94-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "molecular tunnel writing wobble code is enzyme-level information design"}
+{"from": "GAP16-94-0003", "to": "GAP16-94-0004", "type": "supports", "note": "Elp3 cm5U is the substrate ALKBH8 extends to mcm5U"}
+{"from": "GAP16-94-0003", "to": "GAP16-92-0006", "type": "supports", "note": "wobble-code fidelity parallels non-AUG initiation fidelity channel"}
+{"from": "GAP16-94-0003", "to": "GAP16-58-0005", "type": "supports", "note": "DNA-damage-protein translation requirement parallels elongation stress sensing"}
+{"from": "GAP16-94-0003", "to": "GAP16-37-0001", "type": "supports", "note": "repair-protein translation parallels mitochondrial QC surveillance"}
+{"from": "GAP16-94-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Wnt→tRNA writer→KRAS codon switch is developmental-to-oncogenic information flow"}
+{"from": "GAP16-94-0004", "to": "GAP16-94-0003", "type": "supports", "note": "ALKBH8 extends the Elp3-built U34 cascade"}
+{"from": "GAP16-94-0004", "to": "GAP16-60-0008", "type": "supports", "note": "codon-dependent KRAS parallels cancer isoform metabolic layer"}
+{"from": "GAP16-94-0004", "to": "GAP16-93-0005", "type": "supports", "note": "Wnt-driven writer parallels stiffness-driven NSUN2 in HCC"}
+{"from": "GAP16-94-0004", "to": "GAP16-60-0007", "type": "supports", "note": "developmental signaling input parallels acidosis splicing signal"}
+{"from": "GAP16-94-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "tRNA state tuning mRNA regulon decay is cross-epitranscriptome coupling"}
+{"from": "GAP16-94-0005", "to": "GAP16-93-0003", "type": "supports", "note": "mcm5s2U shift parallels m5C cancer state-transition layer"}
+{"from": "GAP16-94-0005", "to": "GAP16-44-0003", "type": "supports", "note": "m6A-tRNA crosstalk parallels RNA-modification integration networks"}
+{"from": "GAP16-94-0005", "to": "GAP16-58-0002", "type": "supports", "note": "ribosome collision positional information parallels stalling codes"}
+{"from": "GAP16-94-0005", "to": "GAP16-86-0005", "type": "supports", "note": "regulon-coordinated decay parallels isoform-resolution NMD filtering"}
+{"from": "GAP16-94-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "post-transcriptional economics of tRNA code in parasite is resource-constrained design"}
+{"from": "GAP16-94-0006", "to": "GAP16-94-0007", "type": "supports", "note": "P. falciparum landscape parallels Leishmania queuosine virulence switch"}
+{"from": "GAP16-94-0006", "to": "GAP16-92-0004", "type": "supports", "note": "parasite-specific translational program parallels P. falciparum uORF divergence"}
+{"from": "GAP16-94-0006", "to": "GAP16-91-0002", "type": "supports", "note": "host-parasite translational divergence parallels HTLV-1 circRNA reprogramming"}
+{"from": "GAP16-94-0006", "to": "GAP16-38-0004", "type": "supports", "note": "limited-transcription reliance parallels bacterial two-component nutrient sensing"}
+{"from": "GAP16-94-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "queuosine as virulence switch is single-mark host-adaptation design"}
+{"from": "GAP16-94-0007", "to": "GAP16-94-0001", "type": "supports", "note": "Q-tRNA stage-specific rise parallels coronavirus Q reprogramming"}
+{"from": "GAP16-94-0007", "to": "GAP16-45-0005", "type": "supports", "note": "macrophage survival requirement parallels immune-evasion strategies"}
+{"from": "GAP16-94-0007", "to": "GAP16-92-0002", "type": "supports", "note": "codon-biased translation parallels uORF stoichiometry tuning"}
+{"from": "GAP16-94-0007", "to": "GAP16-38-0002", "type": "supports", "note": "environment-switch adaptation parallels TOR nutrient-growth hub"}
+{"from": "GAP16-94-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "tRNA regulome as compartment-spanning stress network is whole-system information design"}
+{"from": "GAP16-94-0008", "to": "GAP16-94-0002", "type": "supports", "note": "stress remodeling of tRNA parallels Elongator-dependent immune proteome"}
+{"from": "GAP16-94-0008", "to": "GAP16-58-0004", "type": "supports", "note": "ISR intersection parallels GCN2 amino-acid stress sensing"}
+{"from": "GAP16-94-0008", "to": "GAP16-37-0001", "type": "supports", "note": "mitochondrial tRNA defects parallel mitochondrial QC surveillance"}
+{"from": "GAP16-94-0008", "to": "GAP16-38-0007", "type": "supports", "note": "mTOR intersection parallels AMPK-mTORC1 temporal control"}
