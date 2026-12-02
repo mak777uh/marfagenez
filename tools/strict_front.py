@@ -70,6 +70,27 @@ def strict_verdicts(repo: pathlib.Path) -> tuple[dict, dict]:
     return best, {k: list(v) for k, v in by_node.items()}
 
 
+#: Кэш скомпилированных паттернов границы слова: `nid` -> compiled regex.
+#: ПОЧЕМУ кэш, а не повторный `re.search(f"(?<!...)" + ...)`: старая версия
+#: компилировала регулярку НА КАЖДУЮ пару (узел × секция) — 1212 узлов × 12
+#: живых D-Q = 14 544 компиляции, 15.0 с из 18.6 с под cProfile. Паттерн зависит
+#: только от `nid` и не меняется ни внутри секции, ни между секциями.
+_BOUNDARY_CACHE: dict[str, re.Pattern] = {}
+
+
+def _boundary_hit(nid: str, blob: str) -> bool:
+    """Встречается ли `nid` в `blob` как отдельный токен.
+
+    Границы слова обязательны: без них `C-005` ловится внутри `C-0055`.
+    Паттерн кешируется по `nid` — компиляции O(узлы), а не O(узлы × секции).
+    """
+    pat = _BOUNDARY_CACHE.get(nid)
+    if pat is None:
+        pat = re.compile(r"(?<![\w-])" + re.escape(nid) + r"(?![\w-])")
+        _BOUNDARY_CACHE[nid] = pat
+    return pat.search(blob) is not None
+
+
 def design_bindings(repo: pathlib.Path) -> tuple[list[str], dict]:
     """-> (живые D-Qn, {node_id: [D-Qn]}).
 
@@ -103,7 +124,12 @@ def design_bindings(repo: pathlib.Path) -> tuple[list[str], dict]:
             live.append(dqn)
         blob = "\n".join([head, *body])
         for nid in node_ids:
-            if re.search(r"(?<![\w-])" + re.escape(nid) + r"(?![\w-])", blob) and dqn not in by_node[nid]:
+            # ВАЖНО: by_node — defaultdict, и `by_node[nid]` СОЗДАЁТ пустой
+            # ключ. Проверяем через .get(), иначе у каждого узла в каждой секции
+            # появится пустая привязка, и `set(by_design)` в active_front
+            # посчитает узел фронтовым без единого дизайна (это ловил
+            # test_live_design_activates_node_and_closed_design_does_not).
+            if dqn not in by_node.get(nid, ()) and _boundary_hit(nid, blob):
                 by_node[nid].append(dqn)
     return live, dict(by_node)
 
