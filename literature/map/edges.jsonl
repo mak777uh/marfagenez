@@ -5509,3 +5509,43 @@
 {"from": "GAP16-118-0008", "to": "GAP16-44-0003", "type": "supports", "note": "modification-integrated regulation parallels epitranscriptome stress coupling"}
 {"from": "GAP16-118-0008", "to": "GAP16-105-0002", "type": "supports", "note": "multi-sample modification atlas parallels spatial regulatory mapping"}
 {"from": "GAP16-118-0008", "to": "GAP16-93-0008", "type": "supports", "note": "m5C modification axis parallels NSUN stem-cell regulatory layer"}
+{"from": "GAP16-119-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "viral Zα domain = modular sensor with separable binding/conversion/condensation channels"}
+{"from": "GAP16-119-0001", "to": "GAP16-119-0002", "type": "supports", "note": "Zα domain functional diversity underlies ADAR1-p150 immune-suppression role"}
+{"from": "GAP16-119-0001", "to": "GAP16-117-0001", "type": "supports", "note": "LLPS-inducing Zα parallels eRNA condensate information class"}
+{"from": "GAP16-119-0001", "to": "GAP16-118-0005", "type": "supports", "note": "stress-granule interference parallels SG-sequestered thiolation factor logic"}
+{"from": "GAP16-119-0001", "to": "GAP16-116-0001", "type": "supports", "note": "B-to-Z conversion is a structural heterogeneity readout at single-molecule level"}
+{"from": "GAP16-119-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Zα domain is the selective druggable interface for immune-evasion control"}
+{"from": "GAP16-119-0002", "to": "GAP16-119-0003", "type": "supports", "note": "p150 Zα suppression of MDA5/PKR is the same axis resolved in vivo"}
+{"from": "GAP16-119-0002", "to": "GAP16-119-0004", "type": "supports", "note": "Zα disruption in tumors recapitulates editing-loss immune activation"}
+{"from": "GAP16-119-0002", "to": "GAP16-107-0008", "type": "supports", "note": "modification state (A-to-I vs m1Ψ) both act as immune-signaling information"}
+{"from": "GAP16-119-0002", "to": "GAP16-104-0005", "type": "supports", "note": "Zα-mediated death-pathway control parallels vault vtRNA apoptosis rheostat"}
+{"from": "GAP16-119-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "editing marks self dsRNA; p150 binding suppresses PKR = two-channel tolerance"}
+{"from": "GAP16-119-0003", "to": "GAP16-119-0002", "type": "supports", "note": "in vivo MDA5+PKR double rescue validates the Zα-p150 suppression model"}
+{"from": "GAP16-119-0003", "to": "GAP16-119-0005", "type": "supports", "note": "HSV-1 PKR suppression is the viral-infection instance of the same p150 function"}
+{"from": "GAP16-119-0003", "to": "GAP16-98-0006", "type": "supports", "note": "antiviral dsRNA sensing parallels two-tiered Drosophila siRNA immunity"}
+{"from": "GAP16-119-0003", "to": "GAP16-114-0007", "type": "supports", "note": "A-to-I editing as self-marking parallels lncRNA roX1 editing nonadaptation"}
+{"from": "GAP16-119-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Zα-domain targeting converts immune-cold tumors without p110 toxicity"}
+{"from": "GAP16-119-0004", "to": "GAP16-119-0003", "type": "supports", "note": "tumor p150 depletion phenocopies the MDA5/PKR autoinflammation axis"}
+{"from": "GAP16-119-0004", "to": "GAP16-112-0002", "type": "supports", "note": "immunogenic dsRNA accumulation parallels mirtron oncogenic regulatory layer"}
+{"from": "GAP16-119-0004", "to": "GAP16-96-0005", "type": "supports", "note": "exRNA obscuring parallels hyperedited dsRNA masking from sensors"}
+{"from": "GAP16-119-0004", "to": "GAP16-105-0007", "type": "supports", "note": "program-level immune reprogramming parallels spatial functional-program analysis"}
+{"from": "GAP16-119-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "ADAR1-PKR association is an editing-independent proviral information brake"}
+{"from": "GAP16-119-0005", "to": "GAP16-119-0003", "type": "supports", "note": "HSV-1 PKR hyperactivation mirrors the PKR channel of ADAR1p150 loss"}
+{"from": "GAP16-119-0005", "to": "GAP16-107-0001", "type": "supports", "note": "viral recoding elements and ADAR1 editing both reprogram host information flow"}
+{"from": "GAP16-119-0005", "to": "GAP16-107-0007", "type": "supports", "note": "stop-codon readthrough and PKR arrest are alternative translational control strategies"}
+{"from": "GAP16-119-0005", "to": "GAP16-103-0007", "type": "supports", "note": "host RNA modification controlling viral infection parallels m1A antiviral role"}
+{"from": "GAP16-119-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "ZBD flexibility + stable CDD = conformational-selection architecture for drug design"}
+{"from": "GAP16-119-0006", "to": "GAP16-119-0002", "type": "supports", "note": "dynamic Zα domain rationalizes isoform-selective therapeutic targeting"}
+{"from": "GAP16-119-0006", "to": "GAP16-116-0006", "type": "supports", "note": "de novo structure prediction parallels CaCoFold all-at-once RNA folding"}
+{"from": "GAP16-119-0006", "to": "GAP16-116-0007", "type": "supports", "note": "MD ensemble dynamics parallels in-vivo-calibrated thermodynamic parameters"}
+{"from": "GAP16-119-0006", "to": "GAP16-116-0008", "type": "supports", "note": "unresolved full-length structure parallels hTR ensemble readout problem"}
+{"from": "GAP16-119-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "self-tolerance is engineered suppression of abundant endogenous dsRNA"}
+{"from": "GAP16-119-0007", "to": "GAP16-119-0003", "type": "supports", "note": "A-to-I editing is one layer of the multi-strategy self-marking system"}
+{"from": "GAP16-119-0007", "to": "GAP16-119-0008", "type": "supports", "note": "sensor redundancy and host-RNA activation extend the same sensing paradigm"}
+{"from": "GAP16-119-0007", "to": "GAP16-112-0006", "type": "supports", "note": "fragment-based small RNA bypass parallels noncanonical dsRNA source diversity"}
+{"from": "GAP16-119-0007", "to": "GAP16-117-0007", "type": "supports", "note": "REDDIT ribozyme editing parallels A-to-I editing as information-recoding layer"}
+{"from": "GAP16-119-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "ZBP1 senses host RNA remodelled by infection = contextual self/non-self"}
+{"from": "GAP16-119-0008", "to": "GAP16-119-0007", "type": "supports", "note": "endogenous dsRNA regulation underlies the host-RNA activation paradigm"}
+{"from": "GAP16-119-0008", "to": "GAP16-119-0005", "type": "supports", "note": "HSV-1 ADAR1-PKR axis is the brake on the same viral sensing output"}
+{"from": "GAP16-119-0008", "to": "GAP16-117-0001", "type": "supports", "note": "phase-separation sensor regulation parallels eRNA condensate logic"}
+{"from": "GAP16-119-0008", "to": "GAP16-110-0002", "type": "supports", "note": "context-dependent cell death parallels ER-phagy immune-evasion strategy"}
