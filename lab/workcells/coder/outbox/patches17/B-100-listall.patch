@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListAll.lean b/laws/Legacy/ListAll.lean
+new file mode 100644
+index 00000000..cbd0a656
+--- /dev/null
++++ b/laws/Legacy/ListAll.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListAll
++
++/-- all is true iff every element satisfies. -/
++theorem all_eq_true {α : Type} (p : α → Bool) (l : List α) :
++    l.all p = true ↔ ∀ a, a ∈ l → p a = true := by
++  simp
++
++end Marfagenez.ListAll
