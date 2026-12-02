@@ -1,0 +1,40 @@
+{"from": "GAP16-118-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Fe-S sulfurtransferase = dedicated sulfur-information writer for wobble tRNA"}
+{"from": "GAP16-118-0001", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA modification enzymes parallel TRMT6/61A m1A writer logic"}
+{"from": "GAP16-118-0001", "to": "GAP16-108-0006", "type": "supports", "note": "NAT10/ac4C parallels Fe-S-dependent modification chemistry"}
+{"from": "GAP16-118-0001", "to": "GAP16-116-0005", "type": "supports", "note": "s2T structure-function parallels pseudoknot thermodynamic constraints"}
+{"from": "GAP16-118-0001", "to": "GAP16-44-0001", "type": "supports", "note": "modification sensing parallels epitranscriptomic environmental sensing"}
+{"from": "GAP16-118-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "redundant UBL sulfur carriers = robust sulfur economy layer"}
+{"from": "GAP16-118-0002", "to": "GAP16-118-0001", "type": "supports", "note": "TtuB UBL parallels archaeal UblA/UblB sulfur donors"}
+{"from": "GAP16-118-0002", "to": "GAP16-118-0003", "type": "supports", "note": "prokaryotic SCP redundancy parallels eukaryotic Urm1 dual function"}
+{"from": "GAP16-118-0002", "to": "GAP16-104-0008", "type": "supports", "note": "vault multi-paralog machine parallels Ubl redundancy architecture"}
+{"from": "GAP16-118-0002", "to": "GAP16-85-0007", "type": "supports", "note": "cell-cycle/environment-gated copying parallels S0 bypass logic"}
+{"from": "GAP16-118-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Urm1 = bifunctional sulfur carrier linking RNA mod to redox PTM"}
+{"from": "GAP16-118-0003", "to": "GAP16-118-0001", "type": "supports", "note": "Ncs2/Ncs6 thiotransferase parallels TtuA sulfurtransferase chemistry"}
+{"from": "GAP16-118-0003", "to": "GAP16-118-0002", "type": "supports", "note": "Urm1 is the eukaryotic descendant of archaeal Ubl sulfur carriers"}
+{"from": "GAP16-118-0003", "to": "GAP16-44-0003", "type": "supports", "note": "persulfidation parallels modification-integrated stress regulation"}
+{"from": "GAP16-118-0003", "to": "GAP16-37-0004", "type": "supports", "note": "Urm1 condensate localization parallels stress-granule phase separation"}
+{"from": "GAP16-118-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "oxidative desulfuration = reversible erasure of wobble information"}
+{"from": "GAP16-118-0004", "to": "GAP16-118-0003", "type": "supports", "note": "mcm5s2U is the eukaryotic product of the Urm1 thiolation cascade"}
+{"from": "GAP16-118-0004", "to": "GAP16-116-0008", "type": "supports", "note": "cryo-EM A-site decoding parallels hTR structural ensemble readout"}
+{"from": "GAP16-118-0004", "to": "GAP16-90-0005", "type": "supports", "note": "codon-recognition impairment parallels translation surveillance channels"}
+{"from": "GAP16-118-0004", "to": "GAP16-59-0005", "type": "supports", "note": "oxidative sensitivity parallels hypoxia condensate stress layering"}
+{"from": "GAP16-118-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "ZmCTU2 = stress-granule-sequestered thiolation factor coupling translation+redox"}
+{"from": "GAP16-118-0005", "to": "GAP16-118-0006", "type": "supports", "note": "ZmCTU2/CTU2 orthologs share thiolation thermotolerance logic"}
+{"from": "GAP16-118-0005", "to": "GAP16-37-0004", "type": "supports", "note": "stress-granule recruitment parallels SG condensate stress logic"}
+{"from": "GAP16-118-0005", "to": "GAP16-111-0004", "type": "supports", "note": "exercise-induced biogenesis parallels stress-induced protective program"}
+{"from": "GAP16-118-0005", "to": "GAP16-90-0006", "type": "supports", "note": "SUMOylation stress switch parallels SG-sequestered enzyme protection"}
+{"from": "GAP16-118-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "thiolation gates uORF-mediated translational control of development"}
+{"from": "GAP16-118-0006", "to": "GAP16-118-0003", "type": "supports", "note": "CTU2 executes the terminal step of the Urm1 thiolation cascade"}
+{"from": "GAP16-118-0006", "to": "GAP16-101-0002", "type": "supports", "note": "uORF translational control parallels 3-prime-end APA information strategies"}
+{"from": "GAP16-118-0006", "to": "GAP16-44-0001", "type": "supports", "note": "thermospermine cue sensing parallels epitranscriptomic environmental sensing"}
+{"from": "GAP16-118-0006", "to": "GAP16-46-0003", "type": "supports", "note": "developmental timing parallels ncRNA oscillatory control nodes"}
+{"from": "GAP16-118-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "ppGpp directly inhibits MnmE = alarmone-written modification state"}
+{"from": "GAP16-118-0007", "to": "GAP16-118-0004", "type": "supports", "note": "mnm modification feeds the same wobble-U34 information layer"}
+{"from": "GAP16-118-0007", "to": "GAP16-115-0003", "type": "supports", "note": "codon-specific pausing parallels velocity per-gene parameterization"}
+{"from": "GAP16-118-0007", "to": "GAP16-22-0001", "type": "supports", "note": "stress-signaling temporal layering parallels DSB-response time organization"}
+{"from": "GAP16-118-0007", "to": "GAP16-66-0002", "type": "supports", "note": "relA/biofilm relay parallels multiprotein signaling information hubs"}
+{"from": "GAP16-118-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "dynamic rRNA modifications scale with environmental extremity"}
+{"from": "GAP16-118-0008", "to": "GAP16-118-0004", "type": "supports", "note": "tRNA thiolation thermal adaptation parallels rRNA modification thermoregulation"}
+{"from": "GAP16-118-0008", "to": "GAP16-44-0003", "type": "supports", "note": "modification-integrated regulation parallels epitranscriptome stress coupling"}
+{"from": "GAP16-118-0008", "to": "GAP16-105-0002", "type": "supports", "note": "multi-sample modification atlas parallels spatial regulatory mapping"}
+{"from": "GAP16-118-0008", "to": "GAP16-93-0008", "type": "supports", "note": "m5C modification axis parallels NSUN stem-cell regulatory layer"}
