@@ -405,3 +405,32 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 200
+
+**проблема:** `F-027` (кожа, `q_n = q0·(1−d)^n`, `n* = ln(q_min/q0)/ln(1−d)`) описана в `docs/FORMULA-SKIN.md`, но в `laws/` нет Lean-файла; в `lab/lean-formula-links.json` связи нет. Формула проверена только численно/в Rust.
+
+**измерение:**
+
+```bash
+$ lean /tmp/skin.lean   # import Mathlib (prebuilt /root/lean/medium, read-only)
+rc=0   # 7 теорем, 0 sorry/admit; axioms = propext, Classical.choice, Quot.sound
+# python3: q0=1, qmin=0.2, d=0.05 → n*=31.377160; q_31=0.20390683 > 0.2; q_32=0.19371148 ≤ 0.2
+```
+
+**влияние:** формализует замкнутую форму распада, строгую антитонность, `q_n→0` и точную эквивалентность «порог достигнут ⇔ n ≥ n*»; закрывает разрыв Lean↔F-027 и даёт проверяемую базу для `bare_lifetime` из `core/src/skin.rs`.
+
+**предложение:** патч `M-31-skin.patch` — `laws/Legacy/Skin.lean`, namespace `Marfagenez.Skin`: `integrity`, `integrity_zero`, `integrity_succ`, `integrity_pos`, `integrity_strictAnti`, `integrity_tendsto_zero`, `crossingTime`, `integrity_le_iff_crossingTime_le`, `crossingTime_pos`. `import Mathlib`.
+
+**риск:** минимальный; самодостаточный. Теорема о пороге — для вещественного `n*` и `n : ℕ`; она не утверждает поведение Rust-счётчика `steps` (смерть внутри шага) — это отдельный дискретный контракт.
+
+**проверка:**
+
+```bash
+$ git apply --check M-31-skin.patch   # apply-ok
+$ lean laws/Legacy/Skin.lean
+# rc=0, 0 sorry, axioms: propext, Classical.choice, Quot.sound
+```

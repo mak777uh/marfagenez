@@ -1,0 +1,80 @@
+diff --git a/laws/Legacy/Skin.lean b/laws/Legacy/Skin.lean
+new file mode 100644
+index 00000000..37711f1e
+--- /dev/null
++++ b/laws/Legacy/Skin.lean
+@@ -0,0 +1,74 @@
++import Mathlib
++
++open Filter
++
++namespace Marfagenez.Skin
++
++/-- Integrity after n bare steps (no repair): q_n = q0 * (1 - d)^n. -/
++noncomputable def integrity (q0 d : ℝ) (n : ℕ) : ℝ := q0 * (1 - d) ^ n
++
++theorem integrity_zero (q0 d : ℝ) : integrity q0 d 0 = q0 := by
++  simp [integrity]
++
++theorem integrity_succ (q0 d : ℝ) (n : ℕ) :
++    integrity q0 d (n + 1) = integrity q0 d n * (1 - d) := by
++  simp [integrity, pow_succ, mul_assoc]
++
++theorem integrity_pos (q0 d : ℝ) (hq0 : 0 < q0) (hd : d < 1) (n : ℕ) :
++    0 < integrity q0 d n := by
++  have h1d : 0 < 1 - d := by linarith
++  exact mul_pos hq0 (pow_pos h1d n)
++
++theorem integrity_strictAnti (q0 d : ℝ) (hq0 : 0 < q0) (hd0 : 0 < d) (hd1 : d < 1) :
++    StrictAnti (integrity q0 d) := by
++  apply strictAnti_nat_of_succ_lt
++  intro n
++  have h1d : 0 < 1 - d := by linarith
++  have hlt : 1 - d < 1 := by linarith
++  have hpos : 0 < integrity q0 d n := integrity_pos q0 d hq0 hd1 n
++  rw [integrity_succ]
++  have : integrity q0 d n * (1 - d) < integrity q0 d n * 1 :=
++    mul_lt_mul_of_pos_left hlt hpos
++  simpa using this
++
++theorem integrity_tendsto_zero (q0 d : ℝ) (hd0 : 0 < d) (hd1 : d < 1) :
++    Tendsto (integrity q0 d) atTop (nhds 0) := by
++  change Tendsto (fun n : ℕ => q0 * (1 - d) ^ n) atTop (nhds 0)
++  have h1d0 : 0 ≤ 1 - d := by linarith
++  have h1d1 : 1 - d < 1 := by linarith
++  have hpow : Tendsto (fun n : ℕ => (1 - d) ^ n) atTop (nhds 0) :=
++    tendsto_pow_atTop_nhds_zero_of_lt_one h1d0 h1d1
++  have := hpow.const_mul q0
++  simpa using this
++
++/-- Real crossing time n* = log(qmin/q0) / log(1-d). -/
++noncomputable def crossingTime (q0 qmin d : ℝ) : ℝ :=
++  Real.log (qmin / q0) / Real.log (1 - d)
++
++/-- The bare integrity drops to the floor exactly after the crossing time. -/
++theorem integrity_le_iff_crossingTime_le (q0 qmin d : ℝ) (n : ℕ)
++    (hq0 : 0 < q0) (hqmin : 0 < qmin) (hd0 : 0 < d) (hd1 : d < 1) :
++    integrity q0 d n ≤ qmin ↔ crossingTime q0 qmin d ≤ (n : ℝ) := by
++  have h1d : 0 < 1 - d := by linarith
++  have hlog_neg : Real.log (1 - d) < 0 := Real.log_neg h1d (by linarith)
++  have hqpos : 0 < q0 * (1 - d) ^ n := mul_pos hq0 (pow_pos h1d n)
++  rw [integrity, ← Real.log_le_log_iff hqpos hqmin]
++  rw [Real.log_mul (ne_of_gt hq0) (ne_of_gt (pow_pos h1d n)), Real.log_pow]
++  rw [crossingTime, Real.log_div (ne_of_gt hqmin) (ne_of_gt hq0)]
++  rw [div_le_iff_of_neg hlog_neg]
++  constructor <;> intro h <;> linarith
++
++theorem crossingTime_pos (q0 qmin d : ℝ) (hq0 : 0 < q0) (hqmin : 0 < qmin)
++    (hlt : qmin < q0) (hd0 : 0 < d) (hd1 : d < 1) :
++    0 < crossingTime q0 qmin d := by
++  have h1d : 0 < 1 - d := by linarith
++  have hlog_neg : Real.log (1 - d) < 0 := Real.log_neg h1d (by linarith)
++  have hratio_pos : 0 < qmin / q0 := div_pos hqmin hq0
++  have hratio_lt : qmin / q0 < 1 := by
++    rw [div_lt_one hq0]
++    exact hlt
++  have hlog : Real.log (qmin / q0) < 0 := Real.log_neg hratio_pos hratio_lt
++  rw [crossingTime]
++  exact div_pos_of_neg_of_neg hlog hlog_neg
++
++end Marfagenez.Skin
