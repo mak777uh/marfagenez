@@ -564,7 +564,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-03, коммит `b2fd5a15`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-03, коммит `6884df48`._
 
 ### Дерево в цифрах
 
@@ -709,6 +709,8 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/novelty_check.py` | tools/novelty_check.py — нова ли теорема для целевой библиотеки. |
 | `tools/openness_metrics.py` | `F-030`: метрики открытости — можно ли их считать на наших же данных. |
 | `tools/orphan_reach.py` | Насколько оставшийся долг сирот вообще связуем — и сколько из него требует аналогий. |
+| `tools/perf_baseline.py` | tools/perf_baseline.py — генерирует docs/performance/BASELINE.md из леджера. |
+| `tools/perf_ledger.py` | tools/perf_ledger.py — измеряемый леджер длительностей гейта (JSONL). |
 | `tools/phase2_locators.py` | B5 phase 2: targeted locator fixes for records whose DOI points at a different |
 | `tools/policy_closure.py` | tools/policy_closure.py - P-13: Capability Monotonicity для ролей. |
 | `tools/policy_render.py` | tools/policy_render.py - CODE-2026-0007 (optional). Write POLICY block from lab/policy/rights.json. |
@@ -993,6 +995,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/paper_prose.py` | Mechanical prose checks on the paper: doubled words and mixed spelling. |
 | `checks/paper_unqualified_numbers.py` | List sentences that state a number without saying how sure the number is. |
 | `checks/perception_signal.py` | A calculation before any code: what signal does a sensory rule actually have? |
+| `checks/perf_ledger_tests.py` | checks/perf_ledger_tests.py — контракт леджера M0, проверенный запуском. |
 | `checks/planted_defects.py` | Planted defects: the checks must fail when they should. |
 | `checks/policy_check.py` | tools/policy_check.py - CODE-2026-0007. lab/policy/rights.json is single source of role rights. |
 | `checks/probe_alternating.py` | Why does nothing move on an alternating field? |

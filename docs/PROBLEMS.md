@@ -715,6 +715,47 @@
   Код и числа при этом не меняются — меняется обещание.
 - **Проверка:** `docs/audit/2026-12-03-LEAN-BRIDGE-AUDIT.md` §3 и §8; `bash run.sh lean`.
 
+### P-051. «Зелёный preflight» не воспроизводится из коммита: нужен собранный бинарник и `lab/control.db`
+
+- **Где:** `run.sh` (`run_preflight`), проверки `fnv_parity`, `reg_artifact_audit`,
+  `review_integrity`, `instruction_consistency`.
+- **Что:** `git worktree add /root/wt/pf-clean HEAD && (cd /root/wt/pf-clean && bash run.sh preflight)`
+  на HEAD даёт `PREFLIGHT_RED: провалились: instruction_consistency fnv_parity
+  reg_artifact_audit review_integrity`, rc=1 — тогда как в рабочем дереве main те же
+  проверки зелёные. Причины по одной:
+  - `fnv_parity`: «Rust-сторона не проверена: нет бинарника core/target/release/fnv_modes» —
+    `core/target/` не в git, значит в любом свежем клоне проверка красная **по построению**;
+  - `review_integrity`: `REVIEW_INTEGRITY_BROKEN: база недоступна: unable to open database file`,
+    rc=2 — `lab/control.db` не в git (и правильно, что не в git);
+  - `reg_artifact_audit`: 12 расхождений — строки реестра ссылаются на артефакты прогонов,
+    которых в коммите нет;
+  - `instruction_consistency`: `C-I4 tools/lean_solo_peak.py: в реестре, но файла нет`.
+- **Цена:** главная проверка проекта говорит «зелёно» о состоянии, которого нет в репозитории.
+  Аудит по одному коммиту (`A0`), проверка на чужой машине и CI дают другой ответ, чем рабочее
+  дерево автора, и различить «код сломан» и «состояния нет» нельзя.
+- **Статус:** open, требует решения владельца (это не локальная правка). Варианты названы честно:
+  (а) явный шаг `run.sh bootstrap` (собрать бинарники, создать `lab/control.db`, догрузить
+  артефакты) и `SKIP с причиной` вместо `FAIL` для проверок, которым он не сделан;
+  (б) включить нужные артефакты в git (дорого: двоичные результаты);
+  (в) разделить preflight на «проверки кода» (зелёные на коммите) и «проверки состояния»
+  (требуют bootstrap), с двумя разными баннерами.
+- **Проверка:** команда выше; для сравнения — `bash run.sh preflight` в рабочем дереве,
+  где те же четыре проверки зелёные.
+
+### P-052. `run.sh exp`: `research_failures` не объявлена в первой лане — `set -u` роняет лану
+
+- **Где:** `run.sh:185–191` (использование) против `run.sh:196` (объявление только в лане 2).
+- **Что:** в `exp_lane1` строка `research_failures="$research_failures …"` расширяет
+  необъявленную переменную, а скрипт запущен с `set -uo pipefail`. На первом же
+  информационном провале (`LANE1_INFO`) лана падает с `research_failures: unbound variable`
+  вместо того, чтобы собрать список исследовательских провалов и продолжить.
+- **Цена:** `bash run.sh exp` не доходит до конца, если хоть одно исследование не прошло;
+  информационные провалы (они по определению не инвариант) выглядят как поломка инструмента.
+- **Статус:** fixed. `local bad=0 research_failures=""` объявлена в начале `exp_lane1`.
+- **Проверка в обе стороны:** `bash -uc 'f(){ research_failures="$research_failures y"; }; f'` →
+  `unbound variable`; та же функция с `local … research_failures=""` → работает.
+  `bash -n run.sh` — синтаксис ok.
+
 ## Как добавить проблему
 
 ```bash

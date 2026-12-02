@@ -924,6 +924,7 @@ preflight), вторая — только в on-demand секции `accepted`. 
 | проверка | что ловит | секция run.sh |
 |---|---|---|
 | `checks/sorry_code.py` | sorry/admit только в КОДЕ Lean, не в комментариях | sorrycode |
+| `checks/perf_ledger_tests.py` | M0: длительность каждой проверки пишется в `lab/perf-ledger.jsonl`, и запись не меняет rc проверки (`run_timed` и `perf_ledger_add` берутся тестом из самого `run.sh`); битая строка леджера названа номером, а не проглочена; пустой леджер печатает «НЕ ПОСЧИТАНО», а не ноль | models |
 | `checks/finding_lint.py` | запрещённые формулировки FINDING (подмена контраста) | findinglint |
 | `checks/statement_lint.py` | подпись теоремы: <= вместо <, число гипотез, кванторы | statementlint |
 | `checks/audit_append_only.py` | AGENT_LOG.md нельзя переписать задним числом | auditappend |
