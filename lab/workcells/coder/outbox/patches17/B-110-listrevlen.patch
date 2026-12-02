@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/ListRevLen.lean b/laws/Legacy/ListRevLen.lean
+new file mode 100644
+index 00000000..937c980d
+--- /dev/null
++++ b/laws/Legacy/ListRevLen.lean
+@@ -0,0 +1,9 @@
++import Std
++
++namespace Marfagenez.ListRevLen
++
++/-- Reverse preserves length. -/
++theorem length_reverse {α : Type} (l : List α) : l.reverse.length = l.length := by
++  simp
++
++end Marfagenez.ListRevLen

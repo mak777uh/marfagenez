@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 167
+
+**проблема:** отсутствует базовый Std-only модуль reverse length.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListRevLen.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать.
+
+**предложение:** патч `B-110-listrevlen.patch` — НОВЫЙ `laws/Legacy/ListRevLen.lean`: length_reverse. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-110-listrevlen.patch   # apply-ok
+$ lake env lean laws/Legacy/ListRevLen.lean
+# rc=0, 1 теорема, 0 sorry
+```
