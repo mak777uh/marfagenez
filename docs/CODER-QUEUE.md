@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 112
+
+**проблема:** `laws/Legacy/Equiv.lean` доказывает эквивалентность `FFI.saturation = spread.toUInt64`, но не выводит следствие на `Nat`. Свойства `spread` (Saturation.lean) не связаны с `(saturation a b).toNat`.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Legacy/Equiv.lean
+2
+$ lake env lean laws/Legacy/Equiv.lean   # после патча, Legacy собран
+# rc=0, 0 sorry, 0 admit; #eval -> true,9,9,4,4
+```
+
+**влияние:** доказанные свойства `spread` не переносятся автоматически на исполняемую `saturation`.
+
+**предложение:** патч `B-55-equiv-nat.patch` — +1 теорема `saturation_eq_spread_nat`: `(FFI.saturation a b).toNat = Saturation.spread a.toNat b.toNat` (через `saturation_eq_spread` + `toUInt64_toNat` + `bounded_by_wall` + `UInt64.toNat_lt`). Только `import Std` (+ Legacy.Saturation/FFI).
+
+**риск:** минимальный; требует собранный `Legacy` (`lake build Legacy`); `git apply` отклонит при конфликте.
+
+**проверка:**
+
+```bash
+$ lake build Legacy && git apply --check B-55-equiv-nat.patch   # apply-ok
+$ lake env lean laws/Legacy/Equiv.lean
+# rc=0, 2 -> 3 теоремы, 0 sorry
+```

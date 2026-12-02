@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/Equiv.lean b/laws/Legacy/Equiv.lean
+index 35e54962..c5e8b0ad 100644
+--- a/laws/Legacy/Equiv.lean
++++ b/laws/Legacy/Equiv.lean
+@@ -97,4 +97,15 @@ def equivProbe (limit : Nat) : Bool :=
+ #eval FFI.saturation 9 4
+ #eval (Saturation.spread 9 4).toUInt64
+ 
++
++/-- **Equivalence on Nat.**
++
++    (FFI.saturation a b).toNat = Saturation.spread a.toNat b.toNat --
++    proved spread properties transfer to saturation. -/
++theorem saturation_eq_spread_nat (a b : UInt64) :
++    (FFI.saturation a b).toNat = Saturation.spread a.toNat b.toNat := by
++  rw [saturation_eq_spread]
++  apply toUInt64_toNat
++  exact Nat.lt_of_le_of_lt (bounded_by_wall a.toNat b.toNat) (UInt64.toNat_lt b)
++
+ end Marfagenez.Equiv
