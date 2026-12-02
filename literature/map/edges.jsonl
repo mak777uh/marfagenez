@@ -4789,3 +4789,43 @@
 {"from": "GAP16-100-0008", "to": "GAP16-86-0005", "type": "supports", "note": "splice-site switches parallel alternative-splicing information control"}
 {"from": "GAP16-100-0008", "to": "GAP16-91-0001", "type": "supports", "note": "engineered RNA regulators parallel circRNA functional platforms"}
 {"from": "GAP16-100-0008", "to": "GAP16-100-0001", "type": "supports", "note": "two-pocket fusion parallels tandem-aptamer AND logic"}
+{"from": "GAP16-101-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "PAS choice as genome-scale cis-regulatory layer is information-density design"}
+{"from": "GAP16-101-0001", "to": "GAP16-101-0002", "type": "supports", "note": "review frames the U1-telescripting mechanism"}
+{"from": "GAP16-101-0001", "to": "GAP16-101-0004", "type": "supports", "note": "physiological APA dynamics instantiate the layer in brain"}
+{"from": "GAP16-101-0001", "to": "GAP16-90-0001", "type": "supports", "note": "UTR-length control parallels mRNA-surveillance decay logic"}
+{"from": "GAP16-101-0001", "to": "GAP16-92-0001", "type": "supports", "note": "5'-UTR uORF and 3'-UTR APA bracket translational control"}
+{"from": "GAP16-101-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "spliceosome factor doubling as PAS gatekeeper is multifunctional information design"}
+{"from": "GAP16-101-0002", "to": "GAP16-101-0003", "type": "supports", "note": "U1–CPAFs recruitment explains CFIm-driven PAS selection"}
+{"from": "GAP16-101-0002", "to": "GAP16-86-0005", "type": "supports", "note": "splicing-APA crosstalk is the same processing-coordination axis"}
+{"from": "GAP16-101-0002", "to": "GAP16-97-0003", "type": "supports", "note": "boundary-processing complex parallels RNase P boundary logic"}
+{"from": "GAP16-101-0002", "to": "GAP16-90-0001", "type": "supports", "note": "PCPA suppression parallels premature-decay surveillance"}
+{"from": "GAP16-101-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "RNA looping as molecular ruler for site selection is structure-encoded information"}
+{"from": "GAP16-101-0003", "to": "GAP16-101-0002", "type": "supports", "note": "CFIm structure explains the CPAF module U1 suppresses"}
+{"from": "GAP16-101-0003", "to": "GAP16-100-0005", "type": "supports", "note": "UGUA motif recognition parallels aptamer-ligand specificity"}
+{"from": "GAP16-101-0003", "to": "GAP16-83-0002", "type": "supports", "note": "crystal-structure mechanism parallels signaling-switch chemistry"}
+{"from": "GAP16-101-0003", "to": "GAP16-66-0005", "type": "supports", "note": "looping-based selection parallels engineered machine logic"}
+{"from": "GAP16-101-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "activity-dependent 3'-end rewiring is experience-encoded information"}
+{"from": "GAP16-101-0004", "to": "GAP16-101-0006", "type": "supports", "note": "proximal PAS logic parallels AKT2 site selection"}
+{"from": "GAP16-101-0004", "to": "GAP16-95-0001", "type": "supports", "note": "local translation parallels mRNA-localization information axes"}
+{"from": "GAP16-101-0004", "to": "GAP16-90-0001", "type": "supports", "note": "deadenylation/decay coupling parallels surveillance decay"}
+{"from": "GAP16-101-0004", "to": "GAP16-92-0001", "type": "supports", "note": "neuronal translational control parallels uORF translational gating"}
+{"from": "GAP16-101-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "pathogen-driven PAS reprogramming is hostile information-channel hijack"}
+{"from": "GAP16-101-0005", "to": "GAP16-101-0006", "type": "supports", "note": "TAB2/TBL1XR1 UTR control parallels AKT2 proximal-PAS axis"}
+{"from": "GAP16-101-0005", "to": "GAP16-101-0008", "type": "supports", "note": "both pathogens exploit APA to disarm immune brakes"}
+{"from": "GAP16-101-0005", "to": "GAP16-45-0005", "type": "supports", "note": "M2 polarization escape parallels immune-evasion logic"}
+{"from": "GAP16-101-0005", "to": "GAP16-56-0003", "type": "supports", "note": "polarization state switching parallels checkpoint-state logic"}
+{"from": "GAP16-101-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "proximal-PAS-to-protein-output chain is causal information flow"}
+{"from": "GAP16-101-0006", "to": "GAP16-101-0005", "type": "supports", "note": "AKT2 axis is the mechanistic core of CFIm25 immune control"}
+{"from": "GAP16-101-0006", "to": "GAP16-101-0008", "type": "supports", "note": "ASO-blockable proximal site parallels miRNA-site excision"}
+{"from": "GAP16-101-0006", "to": "GAP16-38-0003", "type": "supports", "note": "signaling-axis control parallels nutrient/growth regulation"}
+{"from": "GAP16-101-0006", "to": "GAP16-45-0005", "type": "supports", "note": "macrophage fate programming parallels immune-cell information control"}
+{"from": "GAP16-101-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "spatial protein depletion as APA regulator is compartmentalized information control"}
+{"from": "GAP16-101-0007", "to": "GAP16-101-0003", "type": "supports", "note": "CFIm stoichiometry is what the bottleneck depletes"}
+{"from": "GAP16-101-0007", "to": "GAP16-83-0002", "type": "supports", "note": "osmotic-stress redistribution parallels signaling relocalization"}
+{"from": "GAP16-101-0007", "to": "GAP16-45-0005", "type": "supports", "note": "stress-adaptive UTR shortening parallels immune-stress logic"}
+{"from": "GAP16-101-0007", "to": "GAP16-90-0003", "type": "supports", "note": "proximal-PAS evasion of decay parallels surveillance escape"}
+{"from": "GAP16-101-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "miRNA-site excision via PAS choice is brake-removal information design"}
+{"from": "GAP16-101-0008", "to": "GAP16-101-0005", "type": "supports", "note": "P. gingivalis APA mirrors Salmonella CFIm25 axis"}
+{"from": "GAP16-101-0008", "to": "GAP16-101-0006", "type": "supports", "note": "proximal PAS shortening parallels AKT2 mechanism"}
+{"from": "GAP16-101-0008", "to": "GAP16-45-0005", "type": "supports", "note": "runaway inflammation parallels immune-dysregulation axes"}
+{"from": "GAP16-101-0008", "to": "GAP16-90-0001", "type": "supports", "note": "miRNA-brake loss parallels decay-surveillance failure"}
