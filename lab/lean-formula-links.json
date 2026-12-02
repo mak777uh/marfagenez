@@ -404,7 +404,7 @@
     {
       "formula_id": "F-013",
       "declaration": "Medium.p_star_mono",
-      "relation": "derived_from_formula",
+      "relation": "formalizes",
       "assumptions": [
         "0 ≤ ρ₁",
         "ρ₁ < ρ₂"
@@ -415,7 +415,7 @@
     {
       "formula_id": "F-013",
       "declaration": "Medium.p_star_lt_half",
-      "relation": "derived_from_formula",
+      "relation": "formalizes",
       "assumptions": [
         "ρ : ℝ",
         "0 < ρ",
@@ -495,7 +495,7 @@
     {
       "formula_id": "F-016",
       "declaration": "Medium.insurance_second_order_fails",
-      "relation": "bounds_applicability",
+      "relation": "proves_under_assumptions",
       "assumptions": [
         "eps : ℝ",
         "eps = -1/2"
@@ -506,7 +506,7 @@
     {
       "formula_id": "F-016",
       "declaration": "Medium.Fcube_hasDerivAt",
-      "relation": "supports",
+      "relation": "proves_under_assumptions",
       "assumptions": [
         "t : ℝ",
         "-1 < t"
@@ -517,7 +517,7 @@
     {
       "formula_id": "F-016",
       "declaration": "Medium.Fcube_nonneg_of_nonneg",
-      "relation": "supports",
+      "relation": "proves_under_assumptions",
       "assumptions": [
         "s : ℝ",
         "0 ≤ s"
@@ -528,7 +528,7 @@
     {
       "formula_id": "F-016",
       "declaration": "Medium.Fcube_nonneg_of_nonpos",
-      "relation": "supports",
+      "relation": "proves_under_assumptions",
       "assumptions": [
         "s : ℝ",
         "-1 < s",

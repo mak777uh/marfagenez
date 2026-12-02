@@ -1372,6 +1372,22 @@ do_accepted() {
   return $rc
 }
 
+do_memory() {
+  section "Память ноутбука (memory_guard)"
+  # Индикатор — свободная физическая память Windows. `free` внутри WSL
+  # показывает другое: vmmemWSL держит и кэш, и зарезервированное.
+  if [ ! -f tools/memory_guard.py ]; then
+    echo "    SKIP: tools/memory_guard.py отсутствует"
+    return 0
+  fi
+  if ! python3 tools/memory_guard.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest memory_guard"
+    return 1
+  fi
+  python3 tools/memory_guard.py --check 2>&1 | grep -E "Windows:|vmmemWSL|WSL:|вердикт" | sed "s/^/    /"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1402,6 +1418,7 @@ case "$WHAT" in
   verify) do_verify; keep $? verify ;;
   accepted) do_accepted; keep $? accepted ;;
   disk) do_disk; keep $? disk ;;
+  memory) do_memory; keep $? memory ;;
   maininbox) do_maininbox; keep $? maininbox ;;
   recall)  do_recall;  keep $? recall ;;
   all)
