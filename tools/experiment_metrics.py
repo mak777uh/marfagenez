@@ -162,7 +162,38 @@ def prereg_stats(repo: pathlib.Path) -> dict:
             "ids": [p.stem for p in jsons]}
 
 
-def series_stats(bundles: list[dict]) -> list[dict]:
+#: Файл записи об остановке серии. Живёт ВНУТРИ пакета серии, потому что
+#: остановка относится к серии, а не к репозиторию: у каждой серии своя.
+STOP_RECORD_NAMES = ("STOP-RECORD.md", "SERIES-STOP.md", "STOP.md")
+
+
+def _has_stop_record(repo: pathlib.Path, members: list[str]) -> bool:
+    """Есть ли запись об остановке серии — по файлу, а не по константе.
+
+    БЫЛО: `"has_stop_record": False` — Literal. Правило M6 существовало в
+    отчёте, но не могло сработать ни в одном направлении: запись об остановке
+    не сделала бы его зелёным, а её отсутствие ничего не значило бы, кроме
+    «мы всегда пишем False». Это тот же класс, что «правило без механизма»,
+    который аудит назвал главным источником бесполезной работы.
+
+    Ищем в каждом пакете серии файл из STOP_RECORD_NAMES. Содержимое не
+    разбираем: сама запись — решение владельца, а за него структура отвечает.
+    """
+    root = repo / "lab/workcells/experiments/results"
+    for mid in members:
+        d = root / mid
+        if not d.is_dir():
+            continue
+        for name in STOP_RECORD_NAMES:
+            if (d / name).exists():
+                return True
+        for f in d.glob("*.md"):
+            if "STOP" in f.name.upper():
+                return True
+    return False
+
+
+def series_stats(bundles: list[dict], repo: pathlib.Path | None = None) -> list[dict]:
     """Group DQ7I..DQ7Q style bundles into families and check for a stop record."""
     families: dict[str, list[str]] = {}
     for b in bundles:
@@ -173,7 +204,7 @@ def series_stats(bundles: list[dict]) -> list[dict]:
     for fam, members in sorted(families.items()):
         out.append({"family": fam, "runs": len(members), "members": members,
                     "exceeds_stop_limit": len(members) > SERIES_STOP_LIMIT,
-                    "has_stop_record": False})
+                    "has_stop_record": _has_stop_record(repo, members) if repo is not None else False})
     return out
 
 
@@ -193,7 +224,7 @@ def measure(repo: pathlib.Path = REPO) -> dict:
     db = db_stats(repo)
     prereg = prereg_stats(repo)
     kg = kg_coverage(repo, bundles)
-    series = series_stats(bundles)
+    series = series_stats(bundles, repo)
     n = len(bundles)
     cover = lambda key: sum(1 for b in bundles if b["present"][key])
     metrics = {
@@ -334,9 +365,23 @@ def selftest() -> int:
         assert m["review_coverage"] == 0.25
         assert m["unreviewed_series"] and m["unreviewed_series"][0]["family"] == "DQ1"
         assert any(g["code"] == "M6_series_stop" and g["status"] == "FAIL" for g in m["gates"])
+
+        # ОБРАТНАЯ СТОРОНА: запись об остановке обязана делать гейт ЗЕЛЁНЫМ.
+        # Первая версия писала "has_stop_record": False литералом, и этот
+        # selftest был зелёным всегда — он проверял только «красное есть»,
+        # то есть состояние, которое не зависело ни от чего. Правило, которое
+        # не может позеленеть, — не правило.
+        (results / "DQ1A" / "STOP-RECORD.md").write_text(
+            "Серия DQ1 остановлена после 4 прогонов: решение владельца, результат не изменился.",
+            encoding="utf-8")
+        m2 = measure(root)
+        assert not m2["unreviewed_series"], m2["unreviewed_series"]
+        assert any(g["code"] == "M6_series_stop" and g["status"] == "PASS" for g in m2["gates"]), \
+            [g for g in m2["gates"] if g["code"] == "M6_series_stop"]
+
         md = render_md(m, "abc123")
         assert "Experimenter metrics" in md
-    print("selftest: OK (bundle coverage, series stop, KG coverage, gates)")
+    print("selftest: OK (bundle coverage, series stop both ways, KG coverage, gates)")
     return 0
 
 

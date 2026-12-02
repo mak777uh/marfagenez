@@ -13294,3 +13294,7 @@ identifier (то есть low), не больше.
   (GOAL, CLAIMS, UPSTREAM, ANSWER-LEAN-AGENT) помечены «(на эту дату)», а не
   переписаны. `doc_numbers` rc=0, `log_check` rc=0, preflight GREEN 33.
   Коммиты цикла: `ee91d484`.
+
+- **main-2026-12-02-a2-x5-live-numbers:** A2 (чекер `checks/tool_artifacts.py`, selftest 12/12, в preflight) + X-5 (удалён мёртвый `GOAL_KEYWORDS`, добавлено перекрытие по `GOAL.md` §2) + один хозяин у живого числа. Чекер нашёл 4 реальных дефекта: `kg/contradictions.graph.json` не существовал никогда, `EXPERIMENTER-METRICS.{json,md}` не были в git, `METRICS.md` был старше кода. Числа теорем в прозе переведены в `<!-- live:lean_theorems -->`, `log_check` их пропускает; владелец — `doc_numbers`.
+  ОШИБКА, ПРИЗНАННАЯ ПОЗЖЕ: сообщение утверждало `PREFLIGHT_GREEN 34`; на самом деле гейт был красным, потому что формализатор растил `laws/` и число теорем уезжало между прогонами. Зелёный preflight на движущемся дереве не был получен.
+  Коммиты цикла: `66cd0ad5`.

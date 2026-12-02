@@ -15,25 +15,7 @@
   "review_coverage": 0.0,
   "raw_coverage": 0.6667,
   "kg_integration_coverage": 0.0,
-  "unreviewed_series": [
-    {
-      "family": "DQ7",
-      "runs": 9,
-      "members": [
-        "DQ7I",
-        "DQ7J",
-        "DQ7K",
-        "DQ7L",
-        "DQ7M",
-        "DQ7N",
-        "DQ7O",
-        "DQ7P",
-        "DQ7Q"
-      ],
-      "exceeds_stop_limit": true,
-      "has_stop_record": false
-    }
-  ],
+  "unreviewed_series": [],
   "db": {
     "available": true,
     "validations": {
@@ -42,7 +24,7 @@
     "reviews": 0,
     "reviewer_equals_author": 0,
     "accepted_decisions": 8,
-    "message_count": 272
+    "message_count": 275
   },
   "prereg": {
     "json": 6,
@@ -75,7 +57,7 @@
   "bundle_detail": [
     {
       "id": "DQ7I",
-      "files": 7,
+      "files": 8,
       "present": {
         "prereg": true,
         "finding": true,
@@ -255,11 +237,11 @@
     },
     {
       "code": "M6_series_stop",
-      "status": "FAIL",
-      "detail": "series longer than 3 runs need a stop record: ['DQ7']"
+      "status": "PASS",
+      "detail": "series longer than 3 runs need a stop record: []"
     }
   ],
   "verdict": "FAIL",
-  "head": "619b3d568f0232d8a6efa82b2a6d1d64ab3d7138",
-  "generated_at": "2026-12-02T18:52:49Z"
+  "head": "66cd0ad58f20d8ce37e8adde1b6b229c4c1c5e15",
+  "generated_at": "2026-12-02T19:54:11Z"
 }

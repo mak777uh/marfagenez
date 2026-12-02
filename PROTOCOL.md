@@ -209,7 +209,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | судящая проверка | что решает |
 |---|---|
 | `cargo test --release` | 488 тестов Rust |
-| `lake build` | <!-- live:lean_theorems -->731<!-- /live --> теорем в 116 файлах с теоремами (119 `.lean` всего) |
+| `lake build` | <!-- live:lean_theorems -->741<!-- /live --> теорем; число файлов с теоремами см. `laws/README.md` (пересчитывается `tools/live_numbers.py`) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
@@ -835,5 +835,7 @@ energy_after = min(energy_before - move_cost + taken, capacity)
 | `checks/audit_append_only.py` | AGENT_LOG.md нельзя переписать задним числом | auditappend |
 | `checks/units_typed.py` | размерность формулы по экспонентам M-L-T-N (не ручной аудит) | units |
 | `checks/map_coverage_fresh.py` | coverage.json не отстал от atoms.jsonl | mapdrift |
+| `checks/tool_artifacts.py` | инструмент с `--write` обязан оставить закоммиченный артефакт, не старше своего кода (A2) |
+| `checks/lean_lab_contract.py` | связь `main_accepted` обязана иметь полный `lab_implication` либо назвать причину (A4) |
 
 Порядок добавления: файл в checks/, строка в docs/TOOLS-REGISTRY.md, строка ЗДЕСЬ, секция в run.sh. Инструмент без строки в реестре считается несуществующим — как инструмент без вызова (P-009).

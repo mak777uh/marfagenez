@@ -1,6 +1,6 @@
 # Experimenter metrics
 
-Generated: 2026-12-02T18:52:49Z at `619b3d568f0232d8a6efa82b2a6d1d64ab3d7138` by `tools/experiment_metrics.py`.
+Generated: 2026-12-02T19:54:11Z at `66cd0ad58f20d8ce37e8adde1b6b229c4c1c5e15` by `tools/experiment_metrics.py`.
 This file is generated; do not hand-edit numbers. A dash means not measured, never zero.
 
 ## Coverage
@@ -32,11 +32,11 @@ This file is generated; do not hand-edit numbers. A dash means not measured, nev
 - validations by trust level: {"manual": 13}
 - review artifacts: 0 (reviewer == author: 0)
 - accepted decisions: 8
-- messages: 272
+- messages: 275
 
 ## Unreviewed series
 
-- `DQ7`: 9 runs, no stop record
+- none
 
 ## Gates
 
@@ -45,6 +45,6 @@ This file is generated; do not hand-edit numbers. A dash means not measured, nev
 - FAIL `M3_raw`: 6/9 bundles have raw data
 - FAIL `M4_controls`: 0/9 bundles have a controls file
 - PASS `M5_no_self_review`: 0 review artifacts where reviewer == author
-- FAIL `M6_series_stop`: series longer than 3 runs need a stop record: ['DQ7']
+- PASS `M6_series_stop`: series longer than 3 runs need a stop record: []
 
 Overall: FAIL
