@@ -549,7 +549,7 @@ marfagenez/
 | Rust `#[test]`-атрибуты | <!-- live:tests -->488<!-- /live --> |
 | Файлы Rust-тестов | <!-- live:test_files -->44<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->19<!-- /live --> |
-| Бинарники `core/src/bin` | <!-- live:bin_files -->18<!-- /live --> |
+| Бинарники `core/src/bin` | <!-- live:bin_files -->19<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->92<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->557<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->584<!-- /live --> |
@@ -557,7 +557,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `c0fa7477`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `58eaf7a6`._
 
 ### Дерево в цифрах
 
@@ -952,6 +952,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/oracle_energy_step.py` | checks/oracle_energy_step.py — независимый оракул шага организма, сцена 1. |
 | `checks/oracle_field_regrow.py` | checks/oracle_field_regrow.py — независимый оракул поля, сцена 2. |
 | `checks/oracle_field_step.py` | checks/oracle_field_step.py — независимый оракул СОВМЕСТНОГО шага, сцена 3. |
+| `checks/oracle_rng.py` | checks/oracle_rng.py — независимый оракул генератора, сцена 4. |
 | `checks/paper_claims.py` | A small reader for the paper draft: does the text claim more than the numbers? |
 | `checks/paper_format.py` | Format checks for the paper draft: the invariants that can be enforced by machine. |
 | `checks/paper_long_sentences.py` | Lists the longest sentences in the paper, so they can be read one at a time. |
