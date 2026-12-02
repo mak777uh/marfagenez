@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 163
+
+**проблема:** отсутствует базовый Std-only модуль суммы списка.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListSum.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.sum.
+
+**предложение:** патч `B-106-listsum.patch` — НОВЫЙ `laws/Legacy/ListSum.lean`: sum_append, sum_nil. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-106-listsum.patch   # apply-ok
+$ lake env lean laws/Legacy/ListSum.lean
+# rc=0, 2 теоремы, 0 sorry
+```
