@@ -1,0 +1,163 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T00:00:00Z",
+  "status": "applied",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree of a commit, not the working tree. Until laws/Medium/CumulativeHazard.lean and laws/Medium/FormEconomy.lean are committed, these declarations are absent from lean-formula-index/v1 and checks/lean_graph.py would raise E003 (link -> missing declaration).",
+  "apply_after_commit": [
+    "git add laws/Medium/CumulativeHazard.lean laws/Medium/FormEconomy.lean laws/Medium.lean",
+    "git commit -m 'lean: F-001 cumulative hazard and F-004 form threshold'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py   # must stay at 0 errors",
+    "merge the records below into lab/lean-formula-links.json under 'links'",
+    "python3 checks/lean_graph.py   # expected: 0 errors, 73 warnings (72 + 1 new formalizes)"
+  ],
+  "expected_after_apply": {
+    "links_before": 83,
+    "links_after": 95,
+    "strict_errors_before": 71,
+    "strict_errors_after": 72
+  },
+  "records": [
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.survival_at_hazard_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < mu0",
+        "constant hazard: lam = 0, delta = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "H(T)=1 при постоянном риске даёт S=exp(-1)=0.3679, то есть 63.2-й процентиль. Это НЕ среднее. Единицы: mu0 — 1/время."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.cumHazard_mono",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 ≤ mu0",
+        "0 ≤ lam*delta"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "H не убывает при неотрицательном риске; MonotoneOn на [0,∞)."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.survival_antitone",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 ≤ mu0",
+        "0 ≤ lam*delta"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "S(t)=exp(-H(t)) не возрастает: смерть необратима в модели."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.median_time",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < mu0",
+        "constant hazard"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Медиана = ln2/mu0, S = 1/2."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.median_lt_hazard_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < mu0",
+        "constant hazard"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ln2/mu0 < 1/mu0: медиана строго меньше момента H=1."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.mean_lifetime",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < mu0",
+        "constant hazard"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "E[T]=∫0^∞ S(t)dt = 1/mu0."
+    },
+    {
+      "formula_id": "F-001",
+      "declaration": "Medium.hazard_one_time_eq_mean",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < mu0",
+        "constant hazard"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "При постоянном риске момент H=1 совпадает со средним (оба 1/mu0) — совпадение, а не общий факт; при lam>0 расходится."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formAlive_iff_threshold",
+      "relation": "formalizes",
+      "assumptions": [
+        "0 < I0",
+        "0 ≤ C",
+        "0 < p",
+        "I0 = c_y*sigma*fbar (composite parameter)",
+        "p is a real scale, not an integer count"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Ядро F-004: B+C/p ≤ I0*p ↔ p* ≤ p. c_y, sigma, fbar не моделируются по отдельности, I0 — их произведение. Организм (netPerStep) — другая модель, не смешивать."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formThreshold_root",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < I0",
+        "0 ≤ C"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "p* — корень I0*p^2 - B*p - C = 0."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formThreshold_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < I0",
+        "0 ≤ B",
+        "0 < C"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "p* > 0 при положительной damage-составляющей."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.formAlive_of_threshold_le",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < I0",
+        "0 ≤ C",
+        "0 < p"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Прямое направление: p ≥ p* влечёт выживание."
+    },
+    {
+      "formula_id": "F-004",
+      "declaration": "Medium.not_formAlive_of_lt_threshold",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "0 < I0",
+        "0 ≤ C",
+        "0 < p"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Обратное: p < p* влечёт гибель. Вместе с предыдущей — множество живых есть [p*, ∞)."
+    }
+  ],
+  "applied_at": "2026-12-02T16:20:00Z",
+  "applied_by": "main",
+  "applied_note": "Применено 02.12: все 12 записей внесены в lab/lean-formula-links.json, плюс 4 добавленных main (survival_pos, survival_le_one, hazard_one_time, form_quadratic_factor). Итого 16 связей F-001/F-004; 99 формализующих всего. lean_graph: 0 ошибок."
+}

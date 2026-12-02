@@ -1,0 +1,252 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://marfagenez.local/schemas/lean-result-v2.schema.json",
+  "title": "Lean research result v2",
+  "description": "Outcome of one task. A proved result needs a kernel-checked build; a formalizes claim additionally needs an independent semantic audit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "result",
+    "m_class",
+    "lean_declarations",
+    "source_formula_ids",
+    "relation_types",
+    "assumptions_used",
+    "axioms_used",
+    "dependencies",
+    "proof_build_status",
+    "toolchain",
+    "commit_sha",
+    "semantic_audit_status",
+    "semantic_audit_reason",
+    "new_consequences",
+    "limitations",
+    "next_step"
+  ],
+  "properties": {
+    "schema": {
+      "const": "lean-result/v2"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^LEAN-[A-Za-z0-9._:-]+$"
+    },
+    "result": {
+      "enum": [
+        "proved",
+        "refuted",
+        "blocked",
+        "partial",
+        "duplicate",
+        "not_formalizable"
+      ]
+    },
+    "m_class": {
+      "enum": [
+        "M1",
+        "M2",
+        "M3",
+        "none"
+      ]
+    },
+    "lean_declarations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "source_formula_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^F-[0-9]{3}$"
+      },
+      "uniqueItems": true
+    },
+    "relation_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "formalizes",
+          "proves_under_assumptions",
+          "implements",
+          "adjacent_model",
+          "weaker_case",
+          "stronger_than",
+          "refutes",
+          "depends_on"
+        ]
+      }
+    },
+    "assumptions_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "axioms_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proof_build_status": {
+      "enum": [
+        "ok",
+        "failed",
+        "not_run"
+      ]
+    },
+    "toolchain": {
+      "type": "string"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "semantic_audit_status": {
+      "enum": [
+        "passed",
+        "failed",
+        "pending"
+      ]
+    },
+    "semantic_audit_reason": {
+      "type": "string"
+    },
+    "new_consequences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counterexamples": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lab_implications": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "kg_changes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_step": {
+      "type": "string",
+      "minLength": 3
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "proved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "proof_build_status": {
+            "const": "ok"
+          },
+          "lean_declarations": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "relation_types": {
+            "contains": {
+              "const": "formalizes"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "semantic_audit_status": {
+            "const": "passed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "refuted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "counterexamples": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "m_class": {
+            "const": "M3"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "new_consequences": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "m_class": {
+            "const": "none"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "enum": [
+              "blocked",
+              "duplicate",
+              "not_formalizable"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

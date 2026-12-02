@@ -1632,6 +1632,138 @@ do_mapedges() {
   return $rc
 }
 
+do_priority() {
+  section "Приоритизация научных вопросов lit (research_priority)"
+  # Аудит lit P1: роль спрашивала «какие публикации ещё добавить», а должна
+  # спрашивать «какое неизвестное сильнее всего ограничивает понимание выживания».
+  # Инструмент считает V = I·U·R·P/C по ФАКТАМ дерева с указанием атома каждого
+  # числа; веса — только в lab/research-priority.json (fail-closed без файла).
+  if [ ! -f tools/research_priority.py ]; then
+    echo "    FAIL: tools/research_priority.py отсутствует"
+    return 1
+  fi
+  if [ ! -f lab/research-priority.json ]; then
+    echo "    FAIL: lab/research-priority.json отсутствует — ранжирование без весов запрещено"
+    return 1
+  fi
+  if ! python3 tools/research_priority.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest research_priority"
+    python3 tools/research_priority.py --selftest 2>&1 | grep FAIL | head -5 | sed "s/^/      /"
+    return 1
+  fi
+  echo "    ok: selftest research_priority"
+  if [ -f literature/priority/questions.json ]; then
+    python3 tools/research_priority.py --questions literature/priority/questions.json --top 3 2>&1 \
+      | sed -n "1,8p" | sed "s/^/    /"
+  fi
+  return 0
+}
+
+do_mapevidence() {
+  section "Доказательность карты (map_evidence) — ШЕСТЬ независимых статусов"
+  # Э1 аудита lit (P0): locator_status=verified означал только «DOI разрешился»,
+  # но НЕ «цитата подтверждена». Для access=fragment/full проверки по тексту
+  # не было вовсе, и confidence=high ставился по разрешённому DOI — это ложь.
+  # Теперь шесть статусов: identifier_resolved, bibliography_matched,
+  # source_access_verified, quote_verified, locator_verified,
+  # interpretation_reviewed. Потолок: high только при первых трёх + цитате.
+  if [ ! -f checks/map_evidence.py ]; then
+    echo "    FAIL: checks/map_evidence.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/map_evidence.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest map_evidence"
+    return 1
+  fi
+  if [ ! -f checks/map_evidence_tests.py ]; then
+    echo "    FAIL: checks/map_evidence_tests.py отсутствует (adversarial не проверен)"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/map_evidence_tests.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    grep -E "ADVERSARIAL" "$out" | sed "s/^/    /"
+  else
+    echo "    FAIL: adversarial-тесты доказательности"
+    grep "FAIL" "$out" | head -4 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
+do_leangraph() {
+  section "Граф реестра Lean (lean_graph) — семантический валидатор"
+  # Формализатор 02.12: валидатор реестра `lab/lean-formula-links.json` с 13
+  # кодами ошибок. Дополняет `lean_refs` (тот проверяет существование
+  # деклараций), а этот — СЕМАНТИКУ связей и формата.
+  if [ ! -f checks/lean_graph.py ]; then
+    echo "    FAIL: checks/lean_graph.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/lean_graph.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest lean_graph"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/lean_graph.py >"$out" 2>&1 || rc=$?
+  grep -E "^  (ok|errors|warns):" "$out" | sed "s/^/    /"
+  if [ "$rc" -ne 0 ]; then
+    echo "    FAIL: реестр невалиден"
+    grep -E "ERROR" "$out" | head -3 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
+do_proposals() {
+  section "Предложения применены (proposals_applied)"
+  # Инцидент 02.12, ДВАЖДЫ за заход: владелец спросил «всё доделал?» — и оба раза
+  # находилось одно: PROPOSED-LINKS имел status=pending_commit, хотя все 12 связей
+  # уже были внесены (файл вводил в заблуждение), а F-019 не был помечен импортом.
+  # Оба — ОДИН класс: предложение сделано, статус не обновлён. Глазами ищется
+  # долго, машиной — за секунду.
+  if [ ! -f checks/proposals_applied.py ]; then
+    echo "    FAIL: checks/proposals_applied.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/proposals_applied.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest proposals_applied"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/proposals_applied.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    sed "s/^/    /" "$out" | head -2
+  else
+    echo "    FAIL: статусы предложений расходятся с реестром"
+    grep -E "^  M-PA" "$out" | head -4 | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
+do_litstatus() {
+  section "Статусы доказательности карты (lit_status_audit)"
+  # coder proposal 202, Э1 аудита lit. map_ingest больше НЕ ставит high без
+  # quote_verified, но 247 ИСТОРИЧЕСКИХ атомов уже получили high по разрешённому
+  # DOI. Ни один атом не проверен по полному тексту (quote_verified=0).
+  # Печатаем ИНФОРМАЦИОННО: это долг, а не регресс. Красить будем, когда
+  # high_without_quote_verified начнёт РАСТИ.
+  if [ ! -f checks/lit_status_audit.py ]; then
+    echo "    пропуск: checks/lit_status_audit.py отсутствует"
+    return 0
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/lit_status_audit.py >"$out" 2>&1 || rc=$?
+  grep -E "^lit_status:" "$out" | sed "s/^/    /"
+  rm -f "$out"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1665,6 +1797,11 @@ case "$WHAT" in
   readme) do_readme; keep $? readme ;;
   designqueue) do_designqueue; keep $? designqueue ;;
   mapedges) do_mapedges; keep $? mapedges ;;
+  mapevidence) do_mapevidence; keep $? mapevidence ;;
+  leangraph) do_leangraph; keep $? leangraph ;;
+  proposals) do_proposals; keep $? proposals ;;
+  litstatus) do_litstatus; keep $? litstatus ;;
+  priority) do_priority; keep $? priority ;;
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;
   oracles) do_oracles; keep $? oracles ;;
@@ -1703,7 +1840,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall]"
+    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority]"
     exit 2
     ;;
 esac

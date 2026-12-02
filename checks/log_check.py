@@ -104,6 +104,8 @@ FROZEN_PREFIX = (
     # Снимки измерения на дату (карта Python, профиль гейта, блокеры):
     # их числа описывают состояние НА МОМЕНТ замера, а не текущее дерево.
     # Переписывать их значило бы подделать измерение.
+    # Отчёты формализатора — датированные снимки на 02.12.
+    "docs/agent/LEAN-MODULES.md", "docs/agent/REPORT-LEAN-INTEGRATION.md", "docs/agent/LEAN-RESEARCH-WORKFLOW.md",
     "docs/PYTHON-MAP.md", "docs/GATE-PROFILE.md", "docs/PLAN-LANGUAGES.md",
     "docs/P0-BLOCKERS.md", "docs/CANON-REGISTRY.md", "docs/LINT-AS-DATA.md",
     # Реестр инструментов описывает ВНЕШНИЕ библиотеки (Physlib: 1621 файл, 488

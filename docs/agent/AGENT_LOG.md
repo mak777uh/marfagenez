@@ -13058,3 +13058,150 @@ missing.
   закрыл — это отдельная работа с adversarial-тестами. Коммиты цикла: `cfe44600`.
 - **lit-292:** GAP16-117 batch — 8 атомов, карта 2440 -> 2448 ячеек на момент нашего приёма, +40 рёбер. Тема: enhancer RNA / eRNA information strategies — eRNA_enhancer=3 упоминания в карте; pool NCBI PMC ~4.4k. Восемь атомов: (1) Briefings Bioinf 2026 eRNA review — eRNAs = bidirectional Pol II transcripts from active enhancers: unspliced, no poly(A), 5'-cap, ~200nt-2kb, nuclear-retained, exosome-degraded; NOT byproducts — mark enhancer activity, nucleate E-P looping, recruit co-activators, tune Pol II pause release, induce R-loops; m6A-eRNAs recruit YTHDC1 -> droplet condensates -> BRD4 phase separation -> gene activation; (2) NAR 2026 intragenic eRNA temporal dynamics — Lin28a locus in mESCs: multiple intragenic enhancers generate distinct eRNAs with temporally ordered stimulus-specific patterns; antisense eRNAs regulate Lin28a + pluripotency; environmental inputs reconfigure temporal eRNA order with chromatin/TF occupancy; intragenic enhancers overlap pre-mRNA = quantification challenge; (3) Nat Commun 2025 SNAI1e/SCREEM2 — cis eRNA binds+strengthens BRD4 at own enhancer; TGF-beta/SMAD4 induces early sustained SNAI1e (72h); depletion impairs EMT/migration/extravasation/stemness/chemo-resistance; SNAI1 anchors SMAD7 in nucleus protecting TbetaRI; (4) Cell Death Dis 2025 MYC eRNA-YEATS2 — MYC eRNA binds YEATS2 histone reader of ATAC-HAT, augments ATAC recruitment to MYC promoter/enhancer; TNF-alpha-induced Tyr dephosphorylation of YEATS domain increases eRNA binding; elevated in chronic pancreatitis/PDAC; eRNAs 5'-capped unspliced -> exosome-vulnerable; (5) Genes 2025 CpoxeRNA — erythroid-specific trans-acting eRNA from super-enhancer upstream of Cpox; shRNA KD impairs proliferation+enucleation; architectural role in chromatin looping to TAD boundaries; interacts CTCF/cohesin, migrates to distant loci; RNA depletion reduces cohesin/CTCF looping; (6) Sci Adv 2026 MYC-bound eRNAs — multiomics: MYC broadly binds eRNAs (411 across 7 lines), cancer/tissue-specific; pipeline predicts cis-targets supported by Pol II chromatin interactions; MERG1 oncogenic eRNA recruits MYC to GREB1 promoter -> chromatin remodeling; nanoparticle ASO vs MERG1 suppresses breast cancer growth; (7) Nat Commun 2026 REDDIT — ribozyme-processed ADAR-engaging RNA-directed editing: twister-ribozyme-flanked ART RNA (TRIGGER, 281nt) inserted into enhancer loci converts transcription into A-to-I editing -> GFP; detects low-abundance short-lived eRNAs where Watson-Crick sensors fail; HTS uncovered signaling pathways governing lncRNA/eRNA biogenesis; OCT4 enhancer TSSs differ by CAGE/ATAC/ChIP/GRO-seq; (8) Cell Rep Plants 2026 cereal eRNAs — CB RNA-seq 7 cereal species: 45,952 RETs incl 32,867 distal eRNAs; 56% lineage-specific eRNAs from TE expansions (42-68% Triticeae vs 19% maize/rice); TE-derived root-specific defense eRNAs recurrently co-opted across Triticeae polyploidy; Cereal-eRNAdb 69,426 eRNAs/296 samples. Коммиты после прошлой записи: `a0cd953b` (coverage.json lit-292); чужой `8929fb90` (внедрение аудита lit-агента — влит merge 6af202d5, AGENT_LOG conflict resolved keep-both). Проверки: map_contract 2448 ячеек/5471 рёбер; kg_edges ok (1218 узлов, 927 рёбер, 114 isolated legacy 511); gate_kg_fail_closed 9/9; embeddings_fresh ok (384 dim, 1218 узлов); literature_contract 112/112; map_coverage_fresh ok (2448 atoms, 1865 works); log_check rc=0 — 3 doc-number drifts (REPO-MAP/D-Q8, чужие). ingest_integrity 26/29 — 3 FAIL в fixture-тестах rollback'а contract-failure: причина — НЕЗАКОММИЧЕННЫЙ чужой WIP tools/map_ingest.py (рефактор шести статусов доказательности из аудита), не наш приём; боевой прогон ingest_safe прошёл 8/8 + контракт зелёный. Приём: `ingest_safe --agent lit --report literature/map/ingest-lit292.md` принял 8/8 атомов и +40 рёбер, DOI проверено 8 из 8. Источники: `PMC12881689` doi 10.1093/bib/bbaf700 (eRNA review Briefings Bioinf), `PMC13519115` doi 10.1093/nar/gkag837 (intragenic eRNA Lin28a NAR), `PMC11937597` doi 10.1038/s41467-025-58032-w (SNAI1e Nat Commun), `PMC12117045` doi 10.1038/s44319-025-00446-0 (MYC eRNA-YEATS2 Cell Death Dis), `PMC12026470` doi 10.3390/genes16040389 (CpoxeRNA CTCF/cohesin Genes), `PMC13108557` doi 10.1126/sciadv.aeb5147 (MYC-bound eRNAs MERG1 Sci Adv), `PMC13272673` doi 10.1038/s41467-026-72033-3 (REDDIT Nat Commun), `PMC13589558` doi 10.1016/j.xplc.2026.101887 (cereal TE-eRNAs Cell Rep Plants). Запасные: `PMC13439931` doi 10.1093/g3journal/jkag159 (eRNA FISH in situ), `PMC12231571` doi 10.1093/gigascience/giaf071 (eNRSA nascent transcriptome), `PMC12667400` doi 10.1101/gad.352944.125 (eRNAs long ORFs), `PMC12852191` doi 10.1038/s41392-025-02436-z (eRNA landscape review). DOI все 12 проверены idconv — коллизий нет. Fetch-урок: 7 BioC good + 2 stubs(6140B) + 4x429 -> efetch JATS recovery -> 12 usable (6 JATS->txt). Проверки цитат: `verify_lit292.py`: atoms 8, edges 40, quotes 64, missing 0, dup 0, bad_edge_refs 0 (после патчей: 1 label-glued miss — JATS '<' tag-strip съел '<2 kb' span; 3 intra-atom dups от общих предложений; dedup-патч сначала взял header-junk (email/license/date) -> заменено на топические предложения; урок: dedup-замены проверять глазами, не только верификатором). Предыдущий коммит ветки: `3633d635`.
 - **lit-293:** GAP16-118 batch — 8 атомов, карта 2448 -> 2456 ячеек на момент нашего приёма, +40 рёбер. Тема: tRNA thiolation / sulfur-trafficking information strategies — thiolation=1 упоминание в карте; pool NCBI PMC ~7.6k. Восемь атомов: (1) Commun Biol 2020 TtuA [4Fe-4S] — sulfurtransferase TtuA + UBL donor TtuB make s2T at tRNA position 54 in Thermus thermophilus; Fe-S cluster receives sulfur from TtuB only after substrate tRNA adenylation triggers release from TtuB thiocarboxylate; unique Fe site of [4Fe-4S] captures sulfide via [4Fe-5S] intermediate; ThiI makes s4U at position 8 = UV sensor; ATP-consuming sulfur relay UBL->Fe-S->tRNA; (2) mBio 2024 archaeal Ubl redundancy — Thermococcus kodakarensis TK1065/TK1093/TK2118 Ubls conjugated to specific targets redundantly supply sulfur for Wco + tRNA thiouridines; UblA key for efficient thiolation; elemental S0 bypasses Ubl requirement; functional redundancy buffers low-sulfur environments; sulfur relay Cys->CD persulfide->carrier persulfide/thiocarboxylate->sulfurtransferase; (3) Essays Biochem 2025 Urm1-Uba4 — Urm1 dual function: sulfur carrier for U34 thiolation via Ncs2/Ncs6 (CTU1/CTU2) AND noncanonical E2/E3-independent conjugation persulfidating Cys targets; Uba4 RHD domain thiocarboxylates Urm1 C-term after adenylation+thioester; sulfur relay Nfs1->Tum1->Uba4->Urm1->Ncs2/6 to tRNALys/Glu/Gln (+Arg vertebrates); Urm1 in condensates, upregulated by heat shock -> phase separation; link between prokaryotic SCPs and eukaryotic UBLs; (4) Nat Commun 2026 oxidative desulfuration — xm5s2U wobble modifications chemically susceptible to oxidation -> xm5h2U 4-pyrimidinone derivatives found in human cells+mouse tissues; desulfurized mcm5h2U tRNAs show impaired codon recognition, reduced aminoacylation for Lys/Glu/Gln not Arg; cryo-EM shows altered AAA/AAG decoding at ribosomal A-site; mcm5s2U/tm5s2U conserved at anticodon position 34 all domains; (5) Plant Biotechnol J 2026 ZmCTU2 maize — cytoplasmic thiolation factor central heat-tolerance regulator; translocates to stress granules under thermal stress recruiting ZmCTU1 + ROS-scavenging peroxidases shielding from degradation; dual protection: tRNA thiolation fidelity + antioxidant stability; OE confers thermotolerance seedling+adult, KO/partner mutants lethal seed defects; expression correlates with kernel-setting; (6) Plant Cell Physiol 2026 CTU2-uORF — Arabidopsis acl5 thermospermine-deficient dwarf suppressed by sac502 CTU2 LOF allele; ROL5/TRM9 mutations also suppress; ctu2 reduces polysome association of SACL3/LHW mRNAs -> reduced LHW activity -> suppressed xylem; ctu2 hypersensitive to thermospermine like lhw; thiolation = regulatory layer in uORF translational control of vascular development; NFS1/URM11/URM12/CNX5/ROL5/CTU2 pathway; (7) Sci Adv 2026 ppGpp-MnmE — alarmone ppGpp directly inhibits MnmE (TrmE) GTPase required for mnm wobble-U modification; B. subtilis ribosome profiling: MnmE loss -> selective AAG-codon pausing, reprograms stress/adaptation genes incl unannotated sORFs; mnmE mutants constitutive ECM + bypass relA biofilm defect; ppGpp Kd ~9uM > pppGpp; MnmEG makes (cm)nm5(s2)U34; stress signal written into modification state; (8) Cell 2025 Pan-Mod-seq — 16 rRNA modifications profiled across 80 samples/12 extremophile species: dynamic mods rare in mesophiles but ~50% in hyperthermophiles; tandem m5C-ac4C module co-induced at high temp via intrinsically temperature-regulated enzymes; cryo-EM WT vs deficient archaeal ribosomes + biophysics -> recurrent interactions confer thermostability; modification dynamics scale with environmental extremity. Коммиты после прошлой записи: `e5a5ed7e` (coverage.json lit-293); чужих коммитов на master нет (kernel WIP: tools/map_ingest.py six-status refactor — источник 3 FAIL в ingest_integrity fixture-тестах, НЕ наш приём; kg/nodes.jsonl foreign experiment nodes не синкались). Проверки: map_contract 2456 ячеек/5511 рёбер; kg_edges ok (1218 узлов, 927 рёбер); gate_kg_fail_closed 9/9; embeddings_fresh ok; literature_contract 112/112; map_coverage_fresh ok (2456 atoms, 1873 works); log_check rc=0 — 3 doc-number drifts (REPO-MAP/D-Q8, чужие). ingest_integrity 26/29 — те же 3 foreign FAIL (map_ingest WIP). Приём: `ingest_safe --agent lit --report literature/map/ingest-lit293.md` принял 8/8 атомов и +40 рёбер, DOI проверено 7 из 8 (EBC20253041 не резолвнулся вторым прогоном — помечен unverified). Источники: `PMC7138817` doi 10.1038/s42003-020-0895-3 (TtuA Fe-S Commun Biol), `PMC11323500` doi 10.1128/mbio.00534-24 (archaeal Ubl mBio), `PMC12954526` doi 10.1042/EBC20253041 (Urm1-Uba4 Essays Biochem), `PMC12976133` doi 10.1038/s41467-026-70126-7 (desulfuration Nat Commun), `PMC13110188` doi 10.1111/pbi.70568 (ZmCTU2 Plant Biotechnol J), `PMC13545651` doi 10.1093/pcp/pcag055 (CTU2-uORF Plant Cell Physiol), `PMC13733827` doi 10.1126/sciadv.aek6976 (ppGpp-MnmE Sci Adv), `PMC12698195` doi 10.1016/j.cell.2025.09.014 (Pan-Mod-seq Cell). Запасные: `PMC13605019` doi 10.3390/cimb48090869 (URMylation cancer review), `PMC13772195` doi 10.1002/anie.2523475 (IscS persulfide uL16 thioamidation), `PMC13772207` doi 10.1002/anie.9140489 (geranyl-2-thiouridine RNA-lipid), `PMC13492128` doi 10.1128/jb.00285-26 (RimN SCFA acid resistance), `PMC5514717` doi 10.1073/pnas.1700902114 (nonredox thiolation 4Fe4S PNAS — abstract-only JATS, dropped from primaries). DOI все 14 проверены idconv — 1 коллизия (PMC12255531 tRNA-m6A decay, исключён). Fetch-урок: 6 BioC good + 1x429 + 6 stubs -> efetch JATS recovery -> 13 usable (PMC5514717 abstract-only). Проверки цитат: `verify_lit293.py`: atoms 8, edges 40, quotes 64, missing 0, dup 0, bad_edge_refs 0 (после патчей: 8 NO_PMC из-за регистра DOI EBC->ebc; 1 label-glued 'INTRO paragraph 4906' miss; 4 intra-atom dups; dedup-патч снова взял header-junk -> заменено топическими предложениями; урок 2-й раз — фильтр dedup-кандидатов должен исключать BioC-API header/author-list строки). Предыдущий коммит ветки: `17356345`.
+
+- **main-2026-12-02-lit-audit-stages:** АУДИТ lit ВНЕДРЁН ПО ЭТАПАМ, честный счёт
+  3 из 7 -> 5 из 7. Владелец спросил «всё доделал?» — проверил и нашёл, что
+  я выдал документ за внедрение: канон `LIT-CANON.md` описывал шесть статусов
+  доказательности, но в КОДЕ их не было.
+  Э0 BASELINE (СДЕЛАНО): `docs/LIT-AUDIT-BASELINE.md` — HEAD 8929fb90, карта
+  2432 атома / 5391 рёбер, `GAP-LIT-0001` держит 848 входящих при 0 исходящих,
+  1016 рёбер в карантине (19%), `lit`-задач в `control.db` НОЛЬ (работает по
+  S7-standing), `coord.py` мутации отключены (`LEGACY_COORD_READ_ONLY`).
+  Честно отмечено непроверенное: изменения после 28.11.
+  Э2 КАРАНТИН (СДЕЛАНО): 1016 рёбер в `edges-quarantine.jsonl`, не удалены.
+  Э3 КАНОН (СДЕЛАНО): `docs/LIT-CANON.md` + пометки на трёх устаревших файлах.
+  Э4 ПРОЦЕДУРА (СДЕЛАНО): `docs/SEARCH-METHOD.md` §6-§9 — режимы
+  EXPLORATION/TARGETED с карточкой соответствия (8 полей), правило «`analogous`
+  НИКОГДА не повышает статус», эвристика V(q) с весами в файле а не в коде,
+  обязательный вопрос «что теперь знаем и какое действие это меняет»,
+  критерий результата партии (не атомы, а разобранные вопросы и изменённое
+  следующее действие). Связь с аудитом KG: 159 из 159 авто-связей были к другой
+  модели, 3 из 8 принятых неверны — тот же риск у литературы.
+  Э6 ГЕЙТ (СДЕЛАНО): секция `mapedges` + чекер в PROTOCOL.
+  В РАБОТЕ (субагенты): Э1 шесть статусов в `map_ingest.py` с adversarial-тестами
+  (неверная цитата при верном DOI, цитата из другой статьи, удалённое отрицание,
+  потерянная оговорка, неверный локатор, обзор вместо первоисточника,
+  fragment без полного текста) и Э5 `tools/research_priority.py` с весами в
+  `lab/research-priority.json` и режимом `--explain`. Коммиты цикла: `8929fb90`.
+Э1 ЗАКРЫТ — ВСЕ 7 ЭТАПОВ АУДИТА lit ВНЕДРЕНЫ.
+
+Субагент `six-statuses` упал, но успел сделать модуль: `checks/map_evidence.py`
+(41 КБ, selftest 34/34) и правку `tools/map_ingest.py` (+82/−27). Не успел
+adversarial-тесты — их написал я: `checks/map_evidence_tests.py`, 15/15.
+
+ШЕСТЬ НЕЗАВИСИМЫХ СТАТУСОВ (было одно смешанное `locator_status`):
+  identifier_resolved       DOI существует (OpenAlex ответил)
+  bibliography_matched      DOI = заявленная публикация (название, год)
+  source_access_verified    источник открыт, sha256 сохранён
+  quote_verified            цитата найдена В ПОЛНОМ ТЕКСТЕ
+  locator_verified          цитата именно в указанном месте
+  interpretation_reviewed   утверждение следует из контекста
+
+ПОТОЛОК УВЕРЕННОСТИ: high ТОЛЬКО при identifier+bibliography+quote.
+Заявленную уверенность можно ТОЛЬКО понижать (`cap_confidence`).
+Для access=fragment/full без цитаты confidence НЕ ВЫШЕ medium — раньше
+ставился high по разрешённому DOI, и это была ложь.
+
+ADVERSARIAL-ТЕСТЫ (15/15), каждый создаёт атом, который ВЫГЛЯДИТ доказанным:
+  A1 неверная цитата при ПРАВИЛЬНОМ DOI       -> quote_verified ложно
+  A2 цитата из ДРУГОЙ статьи                  -> не подтверждается
+  A3 удалённое отрицание («не увеличивает» ->
+     «увеличивает»)                           -> ЛОВИТСЯ
+  A4 потерянная оговорка («in mice only»)     -> ЛОВИТСЯ
+  A5 верная цитата + неверный локатор         -> потолок medium
+  A6 обзор вместо первоисточника              -> не high
+  A7 fragment без полного текста              -> не high
+  A8 только DOI, цитату не проверяли          -> low
+Плюс: пустой статус -> low; легаси `locator_status=verified` поднимает ТОЛЬКО
+identifier (то есть low), не больше.
+
+СЕКЦИЯ ГЕЙТА `mapevidence` проверяет и selftest модуля, и adversarial.
+Оба чекера внесены в PROTOCOL.
+
+ИТОГ ПО ЭТАПАМ: Э0 baseline, Э1 статусы, Э2 карантин, Э3 канон,
+Э4 процедура, Э5 приоритизация, Э6 гейт — ВСЕ СЕМЬ СДЕЛАНЫ.
+
+ЧЕСТНО ОСТАЁТСЯ (не этап аудита, а работа):
+  · 1016 рёбер в карантине ждут переклассификации (это `lit`)
+  · GAP-LIT-0001 держит 848 рёбер, решение куда разнести — за владельцем
+  · изменения после 28.11 в lit не проверены
+  · `interpretation_reviewed` ставится только вручную независимым агентом —
+    автоматики нет и не должно быть
+
+- **main-2026-12-02-formalizer-f001-f004:** ПРИНЯТА РАБОТА ФОРМАЛИЗАТОРА: F-001 и
+  F-004, то есть ДВЕ ИЗ ДЕВЯТИ формул, которые аудит KG оставил без теоремы после
+  чистки связей. Проверено по факту, не на слово:
+  `laws/Medium/CumulativeHazard.lean` (10 теорем) и `laws/Medium/FormEconomy.lean`
+  (6 теорем), сборка 18410 jobs, аксиомы чисты, `lean_tautology`: no unreviewed
+  restatements. Фронт формул без теоремы 9 -> 8.
+  СОДЕРЖАНИЕ НАСТОЯЩЕЕ, не тождества:
+  F-001 — survival_pos/le_one, cumHazard_mono (H не убывает), survival_antitone
+  (S убывает там где H растёт), median_time = ln2/mu0, mean_lifetime = 1/mu0,
+  survival_at_hazard_one = exp(-1) = 0.3679 (63.2-й ПРОЦЕНТИЛЬ, а НЕ среднее),
+  и отдельная теорема hazard_one_time_eq_mean: СОВПАДЕНИЕ H=1 со средним есть
+  свойство ПОСТОЯННОГО риска, а не общий факт. Последнее — именно то различение,
+  которого не было: в записях эти три величины путались.
+  F-004 — formThreshold_pos/root (p* как корень I0*p^2 - B*p - C = 0),
+  formAlive_iff_threshold (ЖИВОЙ <=> p* <= p, ЭКВИВАЛЕНТНОСТЬ), плюс
+  достаточность и необходимость отдельно. ЭТО ОСОБЕННО ВАЖНО: до формализатора
+  у F-004 было 62 связи, и ВСЕ оказались adjacent — другими моделями (теорема про
+  ОРГАНИЗМ вместо ФОРМЫ). Теперь есть 6 связей, которые формализуют САМУ форму.
+  НАЙДЕН И ИСПРАВЛЕН МОЙ ДЕФЕКТ: `lean_tautology` покраснел на
+  `Medium/Dissolution.lean:recovery_cost_positive` — МОЕЙ теореме из F-023:
+  заключение `0 < cost + overhead` РАВНЯЛОСЬ гипотезе `h`, доказательство `= h`.
+  Вакуозна. Заменена на содержательную (сумма двух положительных положительна,
+  из `hc : 0 < cost` и `ho : 0 < overhead`). Это ТРЕТИЙ вакуозный случай за
+  сессию после all_k_survive и F-004-связей — все три нашёл не я, а аудит/чекер.
+  Связей: 83 -> 99 формализующих.
+  Также прочитан D-Q7q от exper: различающий тест eps_res — O2 PASS 2/2
+  (-0.7652% / +0.4296% при пороге 1.5%), гипотеза A (артефакт недосходимости)
+  подтверждена, гипотеза B (BM-двухчлен неполон) отвергнута; eps_res — второй
+  порядок, знакопеременный. Это продолжение D-Q7p, не новый закон.
+  Коммиты цикла: `bb2a7da9`, `bf7a67f0`.
+
+- **main-2026-12-02-proposals-checker:** ПОСТРОЕН ЧЕКЕР ПРОТИВ КЛАССА ДЕФЕКТА,
+  КОТОРЫЙ ЛОВИЛСЯ ТРИЖДЫ. Владелец спрашивал «всё доделал?» три раза, и каждый
+  раз проверка находила пропуск: (1) `F-019` не помечен импортом, (2)
+  `all_k_survive` вакуозна, (3) `PROPOSED-LINKS` имел `status=pending_commit`,
+  хотя все 12 связей уже были внесены. Первый и третий — ОДИН класс:
+  **предложение сделано, статус не обновлён**. Файл вводит читающего в
+  заблуждение: он думает «работа не сделана», а она сделана.
+  СДЕЛАНО `checks/proposals_applied.py` (selftest 5/5), три правила:
+    M-PA1  `status` не финальный (`applied`/`rejected`/`withdrawn`/`accepted`/
+           `done`), но ВСЕ записи уже в реестре -> статус устарел, ДЕФЕКТ
+    M-PA2  `status: applied`, но записи НЕ в реестре -> ЛОЖНЫЙ статус, хуже
+    M-PA3  план `apply_after_commit` требует `git add` файла, которого нет в git
+  Различает важное: `pending` + НЕ применено — это ЧИСТО, работа ещё идёт.
+  Красится только рассогласование.
+  Секция гейта `proposals`. На живом дереве: 1 предложение, статусы согласованы.
+  Проверено также, что шаблон `*PROPOSED*` не задевает `MAP-DUPLICATES.json`
+  (там вообще нет `status`), `docs/designs/*` (`draft` — законный статус) и
+  `docs/prereg/*` (`pending` до прогона — законный).
+  Почему чекер, а не разовое усилие: формализатор оставил план, следующий агент
+  оставит свой. Класс повторится, поэтому проверка стоит в гейте.
+  Коммиты цикла: `651246ef`, `c69ea811`.
+
+- **main-2026-12-02-lit-status-audit:** ПРИНЯТ coder proposal 202 — метрика дыры,
+  которую `docs/LIT-CANON.md` §4 ПРИЗНАВАЛ, но не измерял. `checks/lit_status_audit.py`
+  (79 строк, извлечён из патча `M-33-quote-status.patch`, ибо `git apply` целиком
+  конфликтует с моим `tools/map_ingest.py` от Э1).
+  ИЗМЕРЕНО НА ЖИВЫХ ДАННЫХ:
+    atoms=2456  fragment_full_quotes=403  locator_verified=399
+    **high_without_quote_verified=247**   **quote_verified=0**
+  То есть 247 атомов несут `confidence=high`, полученный по РАЗРЕШЁННОМУ DOI, при
+  том что НИ ОДИН атом не проверен по полному тексту. Ровно та дыра: «DOI
+  разрешился != цитата подтверждена». `map_ingest` больше не ставит `high` без
+  `quote_verified`, но история осталась.
+  Секция гейта `litstatus` печатает ИНФОРМАЦИОННО и не красит: 247 — исторический
+  долг, не регресс. Красить будем, когда показатель начнёт РАСТИ.
+  КОНФЛИКТ РАЗРЕШЁН ОСОЗНАННО: патч правил `tools/map_ingest.py` (82 удаления) —
+  это был ОТКАТ моей работы Э1 (`map_evidence`, шесть статусов). Ветка `coder`
+  базирована на `8929fb90` (до моего внедрения). Взял из него ТОЛЬКО новый файл
+  `checks/lit_status_audit.py`, `map_ingest` оставил свою версию: моя строже
+  (шесть статусов + потолок уверенности + 15 adversarial-тестов), его — одна
+  `quote_status`. Чекер `proposals_applied` этого класса не ловит, поэтому
+  записано здесь явно.
+  НЕ ВЗЯТО: `checks/ingest_integrity.py` из патча — файл уже существует, а его
+  правка (тест `test_fragment_quote_is_not_verified_by_doi`) зависит от
+  `quote_status`, которого в моей версии `map_ingest` нет. Тот же эффект даёт мой
+  `map_evidence_tests.py` A7/A8.

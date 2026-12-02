@@ -1,0 +1,75 @@
+{
+  "schema": "lean-task/v2",
+  "task_id": "LEAN-F-004-threshold",
+  "created_at": "2026-12-02T00:00:00Z",
+  "status": "ready",
+  "priority": 9,
+  "axis": "thresholds",
+  "source_formula_ids": [
+    "F-004"
+  ],
+  "source_question_ids": [],
+  "research_question": "At which parameters does the form-of-life inequality income >= cost admit a positive p, and is p* the exact boundary?",
+  "mathematical_object": "break-even scale p* of a form with income c_y*sigma*p*fbar and cost f0 + mu*n + kappa*n^2/p",
+  "domain": "p > 0, positive constants, n fixed",
+  "variables": [
+    {
+      "symbol": "p",
+      "meaning": "number of forms in the group",
+      "unit": "1"
+    },
+    {
+      "symbol": "I0",
+      "meaning": "c_y*sigma*fbar, income per form",
+      "unit": "1/s"
+    },
+    {
+      "symbol": "B",
+      "meaning": "f0 + mu*n, fixed cost part",
+      "unit": "1/s"
+    },
+    {
+      "symbol": "C",
+      "meaning": "kappa*n^2, damage coefficient",
+      "unit": "1/s"
+    }
+  ],
+  "units": {
+    "I0": "1/s",
+    "B": "1/s",
+    "C": "1/s",
+    "p": "1"
+  },
+  "definitions": [
+    "income(p) = I0*p",
+    "cost(p) = B + C/p",
+    "alive(p) : income(p) >= cost(p)"
+  ],
+  "assumptions": [
+    "I0 > 0",
+    "B >= 0",
+    "C > 0",
+    "p > 0"
+  ],
+  "premises": [],
+  "target_statement": "For p > 0, alive(p) iff (B + C/p <= I0*p); and p* = (B + sqrt(B^2 + 4*I0*C)) / (2*I0) satisfies p* <= p iff B + C/p <= I0*p.",
+  "why_it_matters": "The threshold separates profitable from unprofitable group sizes and is the only quantitative prediction of F-004.",
+  "expected_consequences": [
+    "monotone recovery of the threshold",
+    "p* is unique and positive",
+    "link to F-021 via reserve"
+  ],
+  "possible_counterexamples": [
+    "B = 0 gives p* = sqrt(C/I0), check limit behaviour"
+  ],
+  "related_lean_declarations": [],
+  "success_criteria": [
+    "theorem in laws/Medium/FormEconomy.lean",
+    "no sorry",
+    "checks/lean_tautology.py clean"
+  ],
+  "blocked_conditions": [
+    "kappa or f0 not defined in the model",
+    "p allowed to be zero"
+  ]
+}

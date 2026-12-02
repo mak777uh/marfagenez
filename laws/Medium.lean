@@ -21,6 +21,7 @@ import Medium.Convergence
 import Medium.Corrected
 import Medium.CostSplit
 import Medium.Crowding
+import Medium.CumulativeHazard
 import Medium.DeathLaw
 import Medium.Density
 import Medium.DensityAlgebra
@@ -40,6 +41,7 @@ import Medium.Feedback
 import Medium.Field
 import Medium.Filling
 import Medium.FoldPeriodic
+import Medium.FormEconomy
 import Medium.Gompertz
 import Medium.GrainBetHedging
 import Medium.Growing
