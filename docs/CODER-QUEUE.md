@@ -405,3 +405,66 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+## ПРЕДЛОЖЕНИЕ 207
+
+**проблема:** две судящие секции `proposals` и `experiments` объявлены в коммитах как «секция гейта» (`b7b41029` — «Секция гейта `proposals`»; `1865697d` — «подключил к гейту секцией `experiments`»), но на `02ec410f` их нет ни в `gate_start` (`run.sh:1864`), ни в `gate_wait_all` (`run.sh:877`), ни в `gate_report` (`run.sh:895`). Они доступны только вручную (`bash run.sh proposals` / `experiments`), а `bash run.sh all` и hosted gate (`.github/workflows/gate.yml:97`) запускают ровно эти три списка. Это класс «молчаливый rc=0»: секция с ненулевым кодом не стартует, и `all` всё равно печатает «ВСЁ ЗЕЛЁНОЕ».
+
+**измерение:**
+
+```bash
+# 1. Заявка в коммитах против фактических списков на 02ec410f
+$ git show -s --format=%B b7b41029 | grep -n 'Секция гейта'
+  Секция гейта `proposals`.
+$ git show -s --format=%B 1865697d | grep -n 'подключил'
+  ... подключил к гейту секцией `experiments`.
+$ grep -n 'gate_start test lean' run.sh
+1864:    gate_start test lean dispatcher verus claims audit kg export agents lab build
+$ grep -n 'for n in test lean reach' run.sh
+877:  for n in test lean reach ... lab; do          # gate_wait_all
+895:  for n in test lean reach ... lab; do          # gate_report
+# proposals/experiments отсутствуют во всех трёх.
+
+# 2. Поведение: копия run.sh, все do_* заглушены,
+#    do_proposals() { return 7; }; do_experiments() { return 7; }
+$ bash run-fixture-master.sh all
+ВСЁ ЗЕЛЁНОЕ                                        # rc=0 (!!)
+$ bash run-fixture-patched.sh all
+ЕСТЬ ПРОВАЛЫ (код 7): провалились разделы: proposals experiments   # rc=1
+
+# 3. Защита на тексте master (патченный ci_workflow.py)
+$ python3 -c 'import ci_workflow as c; print(c.gate_list_problems(master_text))'
+['секции объявлены в гейте, но не стартуют: experiments, proposals']
+
+# 4. Цена подключения (на патченном дереве)
+$ /usr/bin/time -f '%e s' bash run.sh proposals
+ВСЁ ЗЕЛЁНОЕ                                        # rc=0, 0.21 с
+$ /usr/bin/time -f '%e s' bash run.sh experiments
+ВСЁ ЗЕЛЁНОЕ                                        # rc=0, 0.84 с
+```
+
+**влияние:** два судящих чекера не выполняются ни в CI, ни в локальном `all`: `checks/proposals_applied.py` (selftest 5/5, ловит класс «предложение сделано — статус не обновлён») и контур экспериментов (6 инструментов, 6/6 selftest: `experiment_spec_check`, `prerun`, `passport`, `evidence_integrate`, `opportunity`, `metrics`). Заявление коммитов «подключено к гейту» ложно ровно в том смысле, который уже дважды ломал лабу: провал не виден, потому что секция не запускается. Стоимость честного подключения — 1.05 с на прогон (0.21 + 0.84), то есть доли процента `all`; секции только читают и уже стоят в `PINNED_SECTIONS`-совместимом режиме.
+
+**предложение:** патч `M-38-gate-proposals.patch` (3 файла, +92/−8):
+
+1. `run.sh` — добавить `proposals experiments` в `PINNED_SECTIONS` (строка 688), в список `gate_start` (1864) и в оба цикла `gate_wait_all` / `gate_report` (877/895); шапка `all` 13 → 15 разделов и баннер `echo`, чтобы документация не расходилась с кодом.
+2. `checks/ci_workflow.py` — guard `gate_list_problems()`: три списка (start/wait/report) обязаны совпадать, `REQUIRED_GATE = {proposals, experiments}` обязан стартовать, каждая стартующая секция обязана иметь `do_*`. Плюс `--selftest`: 5 мутаций (живой `run.sh` — чисто; убрать из `gate_start`; убрать из `gate_wait_all`; убрать из `gate_report`; удалить `do_experiments`) — все обязаны краснеть. Без selftest guard был бы снимком одной реализации.
+3. `checks/dispatcher.py` — в `STUBS` добавлены `do_proposals`/`do_experiments`: после 206 фикстура `all` иначе не заглушает новые секции. Патчи 206 и 207 совместимы в обоих порядках: `git apply --check` проходит 207→206 и 206→207; combined `dispatcher` — 9/9.
+
+Списки не дублируются в новом месте: единственный источник — `run.sh`, guard читает его как данные.
+
+**риск:** guard разбирает `run.sh` текстуально и понимает только литеральные списки; вызов `gate_start "$@"` внутри `gate_group` отфильтрован по regex, поэтому переименование секции потребует обновить `REQUIRED_GATE` — тогда guard покраснеет (fail-closed), это желаемое поведение. `proposals` и `experiments` добавляются в `PINNED_SECTIONS`: обе только читают (`proposals_applied` — docs/реестр, `experiments` — `lab/schemas` и selftest), записи в pinned tree нет; если `make_pin` недоступен, секции не стартуют и это видно как красное, а не как зелёное. Патч не чинит preflight master (`log_check` 13, `doc_numbers` 2), поэтому `bash run.sh all` до секций не дойдёт, пока не применён 204; проверка секций сделана fixture и прямыми запусками. Пересечение с 206 в `checks/dispatcher.py::STUBS` — единственное; оба порядка apply-ok, но main должен применить 206 раньше 207 (или прогнать combined, как ниже).
+
+**проверка:**
+
+```bash
+$ git apply --check M-38-gate-proposals.patch        # apply-ok на 02ec410f
+$ python3 checks/ci_workflow.py                      # rc=0, "gate lists agree..."
+$ python3 checks/ci_workflow.py --selftest           # selftest: OK (5/5)
+$ bash run.sh proposals                              # rc=0, 0.21 с, ВСЁ ЗЕЛЁНОЕ
+$ bash run.sh experiments                            # rc=0, 0.84 с, ВСЁ ЗЕЛЁНОЕ
+$ # 206 + 207 на одном дереве:
+$ python3 checks/dispatcher.py                       # rc=0, 9/9
+$ # негативный контроль: master-fixture rc=0 «ВСЁ ЗЕЛЁНОЕ»;
+$ # patched-fixture rc=1 «провалились разделы: proposals experiments»
+```

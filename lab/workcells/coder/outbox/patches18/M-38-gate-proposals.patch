@@ -1,0 +1,190 @@
+diff --git a/checks/ci_workflow.py b/checks/ci_workflow.py
+index 92ecf667..296f8842 100644
+--- a/checks/ci_workflow.py
++++ b/checks/ci_workflow.py
+@@ -11,15 +11,89 @@ for the hosted job's actual conclusion.
+ from __future__ import annotations
+ 
+ import pathlib
++import re
+ import sys
+ 
++ROOT = pathlib.Path(__file__).resolve().parent.parent
++
+ try:
+     import yaml
+ except Exception:  # pragma: no cover
+     yaml = None
+ 
+ 
++REQUIRED_GATE = {"proposals", "experiments"}
++
++
++def _function_loop(text: str, name: str) -> set[str]:
++    m = re.search(rf"^{name}\(\) \{{", text, re.MULTILINE)
++    if not m:
++        return set()
++    body = text[m.end():]
++    end = body.find("\n}")
++    if end >= 0:
++        body = body[:end]
++    loop = re.search(r"for n in ([^;]+); do", body)
++    return set(loop.group(1).split()) if loop else set()
++
++
++def _gate_sets(text: str) -> tuple[set[str], set[str], set[str]]:
++    started: set[str] = set()
++    for m in re.finditer(r"^[ \t]*gate_start[ \t]+([^\n]+)$", text, re.MULTILINE):
++        started |= {t for t in m.group(1).split()
++                    if re.fullmatch(r"[a-z][a-z0-9_]*", t)}
++    return started, _function_loop(text, "gate_wait_all"), _function_loop(text, "gate_report")
++
++
++def gate_list_problems(text: str) -> list[str]:
++    """Списки all обязаны совпадать, а объявленные секции — стартовать."""
++    started, waited, reported = _gate_sets(text)
++    bad: list[str] = []
++    if started != waited:
++        bad.append("gate_start и gate_wait_all расходятся: "
++                   + ", ".join(sorted(started ^ waited)))
++    if started != reported:
++        bad.append("gate_start и gate_report расходятся: "
++                   + ", ".join(sorted(started ^ reported)))
++    missing = sorted(REQUIRED_GATE - started)
++    if missing:
++        bad.append("секции объявлены в гейте, но не стартуют: " + ", ".join(missing))
++    for n in sorted(started):
++        if not re.search(rf"^do_{re.escape(n)}\(\)", text, re.MULTILINE):
++            bad.append(f"секция {n} стартует, но do_{n} не определена")
++    return bad
++
++
++def selftest() -> int:
++    """Мутации списков обязаны быть видны: иначе guard — снимок, не проверка."""
++    live = (ROOT / "run.sh").read_text(encoding="utf-8")
++    cases = [
++        ("живой run.sh", live, 0),
++        ("proposals/experiments не стартуют",
++         live.replace("build proposals experiments\n", "build\n", 1), 1),
++        ("proposals не дожидается",
++         live.replace("lab proposals experiments; do", "lab experiments; do", 1), 1),
++        ("experiments не попадает в отчёт",
++         live.replace("lab proposals experiments; do", "lab proposals; do", 1), 1),
++        ("do_experiments удалена",
++         live.replace("\ndo_experiments() {", "\n# do_experiments() {", 1), 1),
++    ]
++    bad = 0
++    for label, text, expect in cases:
++        got = gate_list_problems(text)
++        ok = (not got) if expect == 0 else bool(got)
++        if not ok:
++            bad += 1
++            print(f"  WRONG selftest: {label} -> {got}")
++        else:
++            print(f"  ok    selftest: {label}")
++    print("selftest: " + ("OK" if bad == 0 else "FAIL"))
++    return 0 if bad == 0 else 1
++
++
+ def main(argv: list[str]) -> int:
++    if "--selftest" in argv:
++        return selftest()
+     root = pathlib.Path(__file__).resolve().parent.parent
+     path = root / ".github" / "workflows" / "gate.yml"
+     if not path.exists():
+@@ -53,6 +127,13 @@ def main(argv: list[str]) -> int:
+     rust_test_steps = [s for s in steps if "cargo test" in (s.get("run") or "")]
+     lean_build_steps = [s for s in steps if "lake build" in (s.get("run") or "")]
+     gate = (root / "run.sh").read_text(encoding="utf-8")
++    gate_problems = gate_list_problems(gate)
++    if gate_problems:
++        for problem in gate_problems:
++            print("  WRONG " + problem)
++        bad += len(gate_problems)
++    else:
++        print("  ok    gate lists agree and include proposals/experiments")
+     checks = [
+         ("the workflow is valid YAML with at least one job", bool(jobs)),
+         ("the only direct Rust test step is the serialized lean-ffi suite",
+diff --git a/checks/dispatcher.py b/checks/dispatcher.py
+index 64946be7..03a58a87 100644
+--- a/checks/dispatcher.py
++++ b/checks/dispatcher.py
+@@ -47,6 +47,7 @@ do_claims(){{ return {claims_rc}; }}; do_export(){{ :; }}; do_models(){{ :; }}
+ do_kg(){{ return {kg_rc}; }}
+ do_lab(){{ :; }}; do_recall(){{ :; }}
+ do_agents(){{ return {agents_rc}; }}
++do_proposals(){{ :; }}; do_experiments(){{ :; }}
+ """
+ 
+ 
+diff --git a/run.sh b/run.sh
+index 5b9ef439..88407899 100755
+--- a/run.sh
++++ b/run.sh
+@@ -8,9 +8,10 @@
+ #   wsl -e bash /root/marfagenez/run.sh lean     # только Lean
+ #   wsl -e bash /root/marfagenez/run.sh reach    # только достижимость файлов
+ #
+-# `all` — ровно 13 разделов, в этом порядке:
++# `all` — ровно 15 разделов, в этом порядке:
+ #   1 test, 2 lean, 3 reach, 4 dispatcher, 5 verus, 6 build, 7 exp,
+-#   8 kg, 9 claims, 10 audit, 11 export, 12 agents, 13 lab.
++#   8 kg, 9 claims, 10 audit, 11 export, 12 agents, 13 lab,
++#   14 proposals, 15 experiments.
+ #
+ # Почему только WSL: Windows-линковка Rust сломана
+ # (`undefined reference to GetHostNameW`), поэтому `cargo build` на Windows
+@@ -34,7 +35,7 @@ GATE_HEAD=$(git rev-parse HEAD 2>/dev/null || true)
+ 
+ WHAT="${1:-all}"
+ if [ "$WHAT" = all ]; then
+-  echo "all: 13 разделов — test, lean, reach, dispatcher, verus, build, exp, kg, claims, audit, export, agents, lab"
++  echo "all: 15 разделов — test, lean, reach, dispatcher, verus, build, exp, kg, claims, audit, export, agents, lab, proposals, experiments"
+ fi
+ 
+ # `FAILED` и функция `run()` удалены: `FAILED=1` присваивался, но нигде не
+@@ -685,7 +686,7 @@ gate_logs() {
+ # worktree-пин HEAD замораживает историю и файлы; mid-gate коммиты
+ # проверяет следующий гейт. Симлинки core/target и laws/.lake повторно используют
+ # release-артефакты и Mathlib cache, но все исходники читаются из pinned HEAD.
+-PINNED_SECTIONS="test lean reach dispatcher verus build exp kg claims audit export agents lab"
++PINNED_SECTIONS="test lean reach dispatcher verus build exp kg claims audit export agents lab proposals experiments"
+ GATE_PIN=""
+ 
+ pin_cd() {
+@@ -874,7 +875,7 @@ gate_wait() {
+ 
+ gate_wait_all() {
+   local n
+-  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab; do
++  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab proposals experiments; do
+     [ -n "${GATE_PID[$n]:-}" ] && gate_wait "$n"
+   done
+ }
+@@ -886,13 +887,13 @@ gate_group() {
+ }
+ 
+ gate_report() {
+-  # Отчёт — строго в каноническом порядке `all` (шапка: 13 разделов), не по
++  # Отчёт — строго в каноническом порядке `all` (шапка: 15 разделов), не по
+   # времени завершения и не по группам запуска: RC и «первый провалившийся
+   # шаг» даёт первый провал по порядку, как в последовательном диспетчере;
+   # поздний код его не затирает.
+   gate_logs
+   local n lane_fail
+-  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab; do
++  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab proposals experiments; do
+     [ -n "${GATE_RC[$n]:-}" ] || continue
+     keep "${GATE_RC[$n]}" "$n"
+     echo "    [секция $n: ${GATE_T[$n]}с]"
+@@ -1861,7 +1862,8 @@ case "$WHAT" in
+ 
+     # DAG: reach начинается сразу после lean, exp после build.
+     # Другие независимые секции не ждут завершения этих зависимостей.
+-    gate_start test lean dispatcher verus claims audit kg export agents lab build
++    # proposals/experiments — судящие секции (0.2с/0.8с), а не ручной режим.
++    gate_start test lean dispatcher verus claims audit kg export agents lab build proposals experiments
+     gate_wait lean
+     gate_start reach
+     gate_wait build
