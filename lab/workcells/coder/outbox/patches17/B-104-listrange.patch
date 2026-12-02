@@ -1,0 +1,19 @@
+diff --git a/laws/Legacy/ListRange.lean b/laws/Legacy/ListRange.lean
+new file mode 100644
+index 00000000..1c9f44ec
+--- /dev/null
++++ b/laws/Legacy/ListRange.lean
+@@ -0,0 +1,13 @@
++import Std
++
++namespace Marfagenez.ListRange
++
++/-- range has the given length. -/
++theorem length_range (n : Nat) : (List.range n).length = n := by
++  simp
++
++/-- range members are bounded. -/
++theorem mem_range (n a : Nat) : a ∈ List.range n ↔ a < n := by
++  simp
++
++end Marfagenez.ListRange
