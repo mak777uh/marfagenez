@@ -1,0 +1,16 @@
+diff --git a/laws/Legacy/ListRevMap.lean b/laws/Legacy/ListRevMap.lean
+new file mode 100644
+index 00000000..6fedb856
+--- /dev/null
++++ b/laws/Legacy/ListRevMap.lean
+@@ -0,0 +1,10 @@
++import Std
++
++namespace Marfagenez.ListRevMap
++
++/-- Reverse and map commute. -/
++theorem reverse_map {α β : Type} (f : α → β) (l : List α) :
++    (l.map f).reverse = (l.reverse).map f := by
++  simp
++
++end Marfagenez.ListRevMap
