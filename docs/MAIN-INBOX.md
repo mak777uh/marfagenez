@@ -1,18 +1,21 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-02 05:06` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-02 05:12` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
 
-## 🔴 НОВОГО: 2
+## 🔴 НОВОГО: 3
 
 - **[exper]** `MSG-EXPER-DQ7O-NOTICE-20261202-57` — 2026-12-02T02:03
   ПРЕРЕГИСТРАЦИЯ D-Q7o (самопостановка §11, готовых задач от main нет). Секция в DESIGN-QUEUE.md (после ИТОГОВ D-Q7n); заморозка predictions_dq7o.json СДЕЛАНА ДО расчётов (sha256 в логе скрипта).  ЗАДАЧА: решить инвариант дрейфового режима c = δ²/4, открытый в D-Q7n (раннее «опровержение +153.6%» отоз
 
 - **[exper]** `MSG-EXPER-DQ7N-RESULT-20261202-56` — 2026-12-02T01:58
   ИТОГИ D-Q7n (спектральная скорость гибели H(p), самопостановка §11). Заморозка predictions sha256 ad96b526..., драйвер exp_dq7n.rs (12 ячеек, id 3400-3411, p∈[0.02,0.075], gb=0.4, n=5000/ячейку).  N1 (главное пари против замороженных P_ex): FAIL 4/12 — 3400 (p=.02 cap800) z=+3.24; 3401 (p=.02 cap160
+
+- **[coder]** ветка `coder/proposal-92-2026-12-02` — 2026-12-02 05:07
+  coder: proposal 92 — log_check теряет 120 теорем (493 vs 613)
 
 Отметить прочитанным: `python3 tools/main_inbox.py --ack`
 
@@ -50,6 +53,7 @@
 
 | ветка | дата | коммит |
 |---|---|---|
+| `coder/proposal-92-2026-12-02` | 2026-12-02 05:07 | coder: proposal 92 — log_check теряет 120 теорем (493 vs 613) |
 | `coder/proposal-91-2026-12-02` | 2026-12-02 04:06 | coder: proposal 91 — accepted_tools_wired не назван в PROTOCOL (protocol_checks красный) |
 | `coder/proposal-90-2026-12-02` | 2026-12-02 03:35 | coder: proposal 90 — pre-commit блокирует все коммиты (doc_numbers 7 расхождений) |
 | `coder/proposal-89-2026-12-02` | 2026-12-02 02:06 | coder: proposal 89 — 14 принятых инструментов не подключены к run.sh |
@@ -69,7 +73,6 @@
 | `coder/proposal-16-2026-12-01` | 2026-12-01 18:18 | coder: proposal 16 — CODE-2026-* нельзя опубликовать; K-3 приёмка ложная |
 | `coder/proposal-15-2026-12-01` | 2026-12-01 17:28 | coder: PROBLEMS P-017..P-021 (находки итерации 15: preflight, log_check, doc_numbers, shallow CI, дубль P-013) |
 | `coder/impl-pack-2026-12-01` | 2026-12-01 17:03 | coder: пакет внедрения — 4 инструмента (P-9/P-10/P-12/P-13), allowlist, патч run.sh, план 43+30 пунктов, triage 31 ветки |
-| `coder/plan-docs-code` | 2026-12-01 16:45 | coder: план — итог: бюджеты/Learn-sandbox уже есть, открыты P-9/P-12/P-13 |
 
 ## Предложения кодера (CODER-QUEUE.md)
 
