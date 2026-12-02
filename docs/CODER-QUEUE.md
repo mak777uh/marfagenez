@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 110
+
+**проблема:** `laws/Legacy/Reaction.lean` (шаг с реакцией `drift + gain·reaction + noise`) содержит 5 теорем и не покрывает нулевую реакцию и разложение. Std-only, без Mathlib.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Legacy/Reaction.lean
+5
+$ lake env lean /tmp/rxn/Reaction.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон реакции не имеет граничных теорем; 2 очевидных следствия отсутствуют.
+
+**предложение:** патч `B-53-reaction-zero.patch` — +2 теоремы: zero_reaction_changes_nothing, stepWithReaction_eq_step_add. Только `import Std`, арифметика `Int` + `omega`.
+
+**риск:** минимальный; Std-only, компилируется за секунды; `git apply` отклонит при конфликте имён.
+
+**проверка:**
+
+```bash
+$ git apply --check B-53-reaction-zero.patch   # apply-ok
+$ lake env lean laws/Legacy/Reaction.lean
+# rc=0, 5 -> 7 теорем, 0 sorry
+```

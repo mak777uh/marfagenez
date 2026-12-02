@@ -1,0 +1,22 @@
+diff --git a/laws/Legacy/Reaction.lean b/laws/Legacy/Reaction.lean
+index e147789c..2e6303a3 100644
+--- a/laws/Legacy/Reaction.lean
++++ b/laws/Legacy/Reaction.lean
+@@ -113,4 +113,17 @@ def nonzeroGainProbe (limit : Int) : Bool :=
+ #eval stepWithReaction 5 3 1 (-8)
+ #eval step 5 3
+ 
++
++/-- **A zero reaction changes nothing.** -/
++theorem zero_reaction_changes_nothing (drift noise gain : Int) :
++    stepWithReaction drift noise gain 0 = step drift noise := by
++  unfold stepWithReaction step
++  omega
++
++/-- **A reactive step is a plain step plus the weighted reaction.** -/
++theorem stepWithReaction_eq_step_add (drift noise gain reaction : Int) :
++    stepWithReaction drift noise gain reaction = step drift noise + gain * reaction := by
++  unfold stepWithReaction step
++  omega
++
+ end Marfagenez.Reaction
