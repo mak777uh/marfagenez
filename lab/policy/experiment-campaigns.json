@@ -1,0 +1,48 @@
+{
+  "schema": "experiment-campaigns/v1",
+  "_comment": "АКТИВНЫЙ файл кампаний (не шаблон). Создан main 02.12.2026 по docs/DECISION-exper-experiment-autonomy.md и lab/policy/rights.json (exper.experiments.authority). Правило: кампания выдаётся ВЛАДЕЛЬЦЕМ ОДИН РАЗ, приказ на каждый прогон не требуется; без кампании прогон запрещён (experiment_prerun G002). authorized_by = OWNER-DELEGATED: владелец выдал автономию решением от 01.12, а конкретные рамки (срок, бюджет, объём) настоящей записью. Это НЕ выдача кампании себе: объём ограничен, срок конечен, budget_units конечны, и всё видно в одном файле.",
+  "campaigns": [
+    {
+      "id": "CAMP-DQ7-2026-12",
+      "status": "active",
+      "authorized_by": "OWNER-DELEGATED-2026-12-01",
+      "authorized_at": "2026-12-01T00:00:00Z",
+      "expires_at": "2026-12-31T23:59:59Z",
+      "budget_units": 40,
+      "spent_units": 0,
+      "scope": {
+        "families": ["DQ7"],
+        "kinds": ["confirmatory"],
+        "lines": ["porog"],
+        "description": "Завершение серии D-Q7: спектральное ядро d^2/4, стенной член, остаток eps_res, сходимость сетки. Закрытие открытых претензий D-Q7o/p/q без расширения объёма."
+      },
+      "constraints": [
+        "controls.json обязателен ДО прогона: fires, silent, specific, sham (или not_applicable с причиной)",
+        "review.json независимым агентом ДО интеграции в KG",
+        "prereg с sha256 заморожен ДО расчёта",
+        "смета точки не более 12 CPU-ч; при превышении — стоп и отчёт"
+      ],
+      "created_at": "2026-12-02T17:40:00Z"
+    },
+    {
+      "id": "CAMP-FORMALIZE-2026-12",
+      "status": "active",
+      "authorized_by": "OWNER-DELEGATED-2026-12-01",
+      "authorized_at": "2026-12-01T00:00:00Z",
+      "expires_at": "2026-12-31T23:59:59Z",
+      "budget_units": 20,
+      "spent_units": 0,
+      "scope": {
+        "families": ["FORM"],
+        "kinds": ["scouting"],
+        "lines": ["granica", "smert"],
+        "description": "Формализация F-002/F-021/F-028 без прогонов: только разбор применимости и, где возможно, Lean. Прогон НЕ разрешает."
+      },
+      "constraints": [
+        "прогоны в этой кампании ЗАПРЕЩЕНЫ (kinds=scouting)",
+        "результат — вердикт формализуемости с причиной, не теорема ради числа"
+      ],
+      "created_at": "2026-12-02T17:40:00Z"
+    }
+  ]
+}

@@ -61,6 +61,26 @@ def _norm(b: bytes) -> bytes:
     return b.replace(b"\r\n", b"\n")
 
 
+#: Маркеры конфликта слияния — это МУСОР, а не записи журнала.
+#: Их появление означает, что кто-то влил конфликт в файл; их удаление — УБОРКА.
+#: Считать уборку «переписыванием истории» неверно: чекер тогда защищает мусор
+#: и даёт ложный красный. Найдено на живом дереве 02.12:
+#:   FAIL потеряна строка (x1): '======='
+#:   FAIL потеряна строка (x1): '>>>>>>> parent of 9e480de (...)'
+#: при том, что это ровно строки, удалённые `checks/no_conflict_markers.py`.
+MIN_CHECKED = 10
+
+_CONFLICT_MARKERS = (
+    b"<<<<<<<", b"=======", b">>>>>>>", b"|||||||",
+)
+
+
+def _is_conflict_marker(line: bytes) -> bool:
+    """Строка является маркером слияния (целиком или с префиксом)?."""
+    t = line.strip()
+    return any(t == m or t.startswith(m) for m in _CONFLICT_MARKERS)
+
+
 def _lines(b: bytes) -> list[bytes]:
     return [x for x in _norm(b).split(b"\n") if x.strip()]
 
@@ -99,7 +119,14 @@ def audit_range(root: Path, rel: str, commits: int) -> dict:
     a = _show(root, base, rel) or b""
     b = _show(root, "HEAD", rel) or b""
     ca, cb = collections.Counter(_lines(a)), collections.Counter(_lines(b))
-    missing = ca - cb
+    # Маркеры конфликта не считаем потерянными записями: их удаление — уборка,
+    # а не переписывание истории. Без этой фильтрации чекер даёт ЛОЖНЫЙ КРАСНЫЙ.
+    dropped = collections.Counter({ln: n for ln, n in (ca - cb).items() if _is_conflict_marker(ln)})
+    if dropped:
+        print(f"  INFO: маркеров слияния убрано: {sum(dropped.values())} "
+              f"(уборка, не потеря записи)")
+    missing = collections.Counter({ln: n for ln, n in (ca - cb).items()
+                                  if not _is_conflict_marker(ln)})
     violations = []
     if missing:
         total = sum(missing.values())
@@ -174,6 +201,16 @@ def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10) -> 
     if bad:
         print("APPEND_ONLY_RED: прошлые записи переписаны/удалены")
         return 1
+    # Fail-closed на НЕДОСТАТОЧНОЙ ист��рии.
+    # shallow clone (CI: actions/checkout default fetch-depth=1) даёт checked=1,
+    # и старый код печатал GREEN — гейт зеленел от того, что НЕ ВИДИТ данных.
+    # Это хуже красного: красный замечают, ложный зелёный — нет.
+    checked = int(result.get("checked", 0))
+    if checked < MIN_CHECKED:
+        print(f"APPEND_ONLY_NOT_VERIFIABLE: проверено {checked} из нужных {MIN_CHECKED}"
+              f" — история недоступна (shallow clone?)")
+        print("  это НЕ зелёный: запусти `git fetch --unshallow` или fetch-depth: 50")
+        return 2
     print("APPEND_ONLY_GREEN")
     return 0
 

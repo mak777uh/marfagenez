@@ -1,0 +1,118 @@
+{
+  "schema": "experiment-spec/v2",
+  "id": "EXP-SPEC-EXAMPLE-DQ7R",
+  "version": 1,
+  "created_at": "2026-12-02T17:50:00Z",
+  "author_id": "main",
+  "base_commit": "1d0819f0",
+  "status": "example",
+  "mode": "confirmatory",
+  "_comment": "ОБРАЗЕЦ, не прогон. Построен строго по lab/schemas/v2/experiment-spec.schema.json на реальном вопросе D-Q7r, чтобы показать формат, проходящий experiment_spec_check. Главное отличие от бандлов DQ7I..DQ7Q: здесь ДО прогона есть campaign, prereg, controls с 4 плечами, analysis_plan с порогами, discriminating_prediction и decision_delta для ВСЕХ четырёх исходов.",
+
+  "research": {
+    "question": "Сходится ли c*(h) при h -> 0 к спектральному предсказанию для gb=0.2, или eps_res остаётся систематическим остатком?",
+    "goal_link": "GOAL §1a: соотношения скоростей как объяснение существования; eps_res — граница применимости BM-разложения",
+    "question_refs": ["Q-024", "D-Q7r"],
+    "competing_hypotheses": [
+      {"id": "H1", "text": "eps_res стремится к нулю при h -> 0: это артефакт недосходимости сетки"},
+      {"id": "H2", "text": "eps_res стремится к ненулевому пределу: это реальный второй порядок BM-разложения"},
+      {"id": "H3", "text": "eps_res осциллирует с сеткой без предела: нужна не экстраполяция, а Ричардсон"}
+    ],
+    "primary_endpoint": "|c(h_new) - c_eig| / c_eig"
+  },
+
+  "context": {
+    "kg_refs": ["F-029"],
+    "formula_context": "F-029 saddle-node: нормальные формы переходов, ряды D-Q7 строятся вокруг beta-eta",
+    "literature_refs": ["L-051"],
+    "prior_results": ["DQ7O", "DQ7P", "DQ7Q"],
+    "contradictions": [],
+    "gaps": ["Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"]
+  },
+
+  "lean_context": {
+    "theorem_refs": ["Medium.saddleNode_zero", "Medium.saddleNode_no_root_pos", "Medium.saddleNode_two_roots_neg"],
+    "counterexamples": [],
+    "units_and_domain": "c безразмерно; h и p безразмерны; стены [log 0.4, log 6]",
+    "unformalized_gaps": ["спектральная теорема Sturm-Liouville lambda_1 = mu^2/(4D) + D*pi^2/L^2 в Lean НЕ формализована"]
+  },
+
+  "design": {
+    "target_setup": "FFT-движок диффузии на стенах [log 0.4, log 6], p=0.01, delta=0.001, L=log 15",
+    "arms": [
+      {"id": "anchor_625", "h": 6.25e-05, "role": "anchor"},
+      {"id": "anchor_3125", "h": 3.125e-05, "role": "anchor"},
+      {"id": "new_15625", "h": 1.5625e-05, "role": "confirmatory_point"}
+    ],
+    "controls": {
+      "fires": "при p=0 дрейфовый член исчезает, c -> 0",
+      "silent": "при удвоении L результат не меняется в пределах 1e-6",
+      "specific": "при снятии стенного члена (L -> inf) c сдвигается на измеренный eps_wall",
+      "sham": "not_applicable: ложная манипуляция в SDE-постановке не определена"
+    },
+    "variables": [
+      {"name": "c", "unit": "безразмерно", "role": "primary"}
+    ],
+    "parameters": {"p": 0.01, "delta": 0.001, "gb": [0.4, 0.8], "L": "log 15"},
+    "axes": ["h", "gb"],
+    "seeds": "детерминированный движок, seed не нужен",
+    "sample_size": "3 значения h x 2 значения gb = 6 точек",
+    "numerical_validation": "|H1-H2|/H < 1e-6 на каждой точке; при недостижении точка отбрасывается"
+  },
+
+  "analysis_plan": {
+    "primary_cell": {"metric": "c*(h)", "aggregation": "значение на стационарном профиле"},
+    "secondary": ["тренд eps_res по h", "сравнение gb"],
+    "exclusion_rules": ["точка исключается, если |H1-H2|/H > 1e-6"],
+    "bootstrap": "не применим: движок детерминирован, стохастики в измерении нет",
+    "multiple_comparison": "два значения gb анализируются раздельно, поправка не требуется",
+    "equivalence_rule": "|c - c_eig|/c_eig <= 0.015 считается СОВПАДЕНИЕМ, а не отличием от нуля"
+  },
+
+  "falsification": {
+    "what_would_refute": "если |eps_res| РАСТЁТ при уменьшении h, гипотеза H1 ложна",
+    "assumption_that_if_false_breaks_it": "спектральное предсказание c_eig верно как ведущий член"
+  },
+
+  "discriminating_prediction": {
+    "metric": "eps_res(h) = (c(h) - c_eig)/c_eig",
+    "our_value": "|eps_res(h/2)| <= |eps_res(h)|",
+    "competitor_value": "eps_res(h/2) -> const != 0",
+    "unit": "относительная доля",
+    "separation": "различаются при C3 (h=1.5625e-5)",
+    "threshold": 0.015
+  },
+
+  "decision_delta": {
+    "passed": "D-Q7 закрывается: eps_res — артефакт сетки, последний пункт снимается из NOVELTY",
+    "failed": "открывается новый вопрос о механизме eps_res; граница BM-разложения",
+    "inconclusive": "движок не сошёлся ни на одной новой точке: контингенция (б), перезапуск",
+    "void": "ошибка в постановке (неверный порядок, неверные стены): трасса сохраняется, серия не продолжается"
+  },
+
+  "cost": {
+    "design": 1.0,
+    "execution": 6.0,
+    "analysis": 1.0,
+    "review": 1.5,
+    "reproduction": 1.5,
+    "total": 11.0,
+    "unit": "cpu_hours",
+    "budget_ref": "CAMP-DQ7-2026-12"
+  },
+
+  "reproducibility": {
+    "driver": "lab/workcells/experiments/results/DQ7R/exp_dq7r.rs",
+    "driver_sha256": "PENDING: считается перед прогоном",
+    "toolchain": "rustc release; python3 3.14 для анализа",
+    "environment": "WSL2 Ubuntu, Linux x86_64",
+    "raw_hash_policy": "raw/*.jsonl + sha256 в raw-manifest.json",
+    "independent_reproduction_plan": "второй прогон тем же драйвером на другом коммите-соседе; при отсутствии второго runner потолок доверия mechanically_checked"
+  },
+
+  "limitations": [
+    "спектральная теорема Sturm-Liouville в Lean НЕ формализована: c_eig принят как основа, не доказан",
+    "только два значения gb: монотонность eps_res по gb опирается на D-Q7q",
+    "движок без trusted runner: потолок доверия mechanically_checked, trusted_reproduced недостижим"
+  ]
+}
