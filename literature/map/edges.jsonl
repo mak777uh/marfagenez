@@ -4469,3 +4469,43 @@
 {"from": "GAP16-92-0008", "to": "GAP16-58-0002", "type": "supports", "note": "40S/80S collision modeling parallels stalling positional information"}
 {"from": "GAP16-92-0008", "to": "GAP16-37-0004", "type": "supports", "note": "translational buffering parallels stress-granule buffering of mRNA fate"}
 {"from": "GAP16-92-0008", "to": "GAP16-92-0006", "type": "supports", "note": "bicoid uORF deletion phenotype is the functional readout of uORF turnover"}
+{"from": "GAP16-93-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "sparse-writer pleiotropy is a cautionary information-layer design"}
+{"from": "GAP16-93-0001", "to": "GAP16-44-0003", "type": "supports", "note": "m5C joins the RNA-modification regulatory network alongside m6A"}
+{"from": "GAP16-93-0001", "to": "GAP16-92-0001", "type": "supports", "note": "context-dependent translational effects parallel uORF regulatory complexity"}
+{"from": "GAP16-93-0001", "to": "GAP16-86-0006", "type": "supports", "note": "methodological inconsistency parallels pervasive splicing noise caveats"}
+{"from": "GAP16-93-0001", "to": "GAP16-93-0004", "type": "supports", "note": "open questions frame the writer-eraser-reader system reviewed in cancer"}
+{"from": "GAP16-93-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "single-transcript writer-reader chain is minimal causal information design"}
+{"from": "GAP16-93-0002", "to": "GAP16-93-0006", "type": "supports", "note": "IL1B and TGFB1 are parallel YBX1-read m5C stability axes"}
+{"from": "GAP16-93-0002", "to": "GAP16-93-0007", "type": "supports", "note": "YBX1 reader logic is shared between inflammation and PTEN stabilization"}
+{"from": "GAP16-93-0002", "to": "GAP16-45-0001", "type": "supports", "note": "LPS-driven cytokine amplification parallels innate immune information strategy"}
+{"from": "GAP16-93-0002", "to": "GAP16-60-0008", "type": "supports", "note": "cytokine storm output parallels cancer inflammatory isoform programs"}
+{"from": "GAP16-93-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "nutrient-metabolite feedback on writers is closed-loop information design"}
+{"from": "GAP16-93-0003", "to": "GAP16-93-0004", "type": "supports", "note": "cancer state transitions instantiate the coding/noncoding m5C system"}
+{"from": "GAP16-93-0003", "to": "GAP16-38-0001", "type": "supports", "note": "metabolite regulation of writers parallels distributed nutrient sensing"}
+{"from": "GAP16-93-0003", "to": "GAP16-60-0008", "type": "supports", "note": "growth-protein sustainment parallels cancer isoform metabolic layer"}
+{"from": "GAP16-93-0003", "to": "GAP16-58-0004", "type": "supports", "note": "stress-linked RNA fate parallels ISR translational control"}
+{"from": "GAP16-93-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "writer-eraser-reader triad on RNA mirrors DNA methylation logic"}
+{"from": "GAP16-93-0004", "to": "GAP16-44-0003", "type": "supports", "note": "dynamic enzyme classes parallel m6A writer-eraser-reader architecture"}
+{"from": "GAP16-93-0004", "to": "GAP16-93-0003", "type": "supports", "note": "aberrant m5C cancer phenotypes are the disease readout of the system"}
+{"from": "GAP16-93-0004", "to": "GAP16-86-0005", "type": "supports", "note": "RNA-fate regulation parallels isoform-resolution decay filtering"}
+{"from": "GAP16-93-0004", "to": "GAP16-60-0008", "type": "supports", "note": "drug resistance via RNA modification parallels cancer isoform therapy evasion"}
+{"from": "GAP16-93-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "mechanical signal routed through RNA modification is cross-layer information design"}
+{"from": "GAP16-93-0005", "to": "GAP16-93-0007", "type": "supports", "note": "NSUN2-YBX1-mRNA stability axis parallels HBV-PTEN disruption"}
+{"from": "GAP16-93-0005", "to": "GAP16-60-0007", "type": "supports", "note": "matrix stiffness input parallels acidosis splicing-input signal"}
+{"from": "GAP16-93-0005", "to": "GAP16-37-0008", "type": "supports", "note": "ER stress output parallels plant LCC proteostasis framework"}
+{"from": "GAP16-93-0005", "to": "GAP16-38-0008", "type": "supports", "note": "HIF-integrated stress parallels mechanotransduction stress integration"}
+{"from": "GAP16-93-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "cytokine-transcript stabilization as tolerance gate is immune information design"}
+{"from": "GAP16-93-0006", "to": "GAP16-93-0002", "type": "supports", "note": "TGFB1-YBX1 parallels IL1B-YBX1 reader-stability mechanism"}
+{"from": "GAP16-93-0006", "to": "GAP16-45-0005", "type": "supports", "note": "M2 macrophage polarization parallels immune-evasion selection strategies"}
+{"from": "GAP16-93-0006", "to": "GAP16-60-0008", "type": "supports", "note": "tissue-specific m5C output parallels context-dependent isoform layers"}
+{"from": "GAP16-93-0006", "to": "GAP16-92-0003", "type": "supports", "note": "haploinsufficiency-style rescue parallels uORF therapeutic de-repression"}
+{"from": "GAP16-93-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "single-site mark erasure as oncogenic strategy is minimal information attack"}
+{"from": "GAP16-93-0007", "to": "GAP16-93-0005", "type": "supports", "note": "NSUN2 suppression by HBV parallels stiffness-driven NSUN2 upregulation"}
+{"from": "GAP16-93-0007", "to": "GAP16-91-0007", "type": "supports", "note": "viral dismantling of host epitranscriptome parallels host-virus interface logic"}
+{"from": "GAP16-93-0007", "to": "GAP16-60-0008", "type": "supports", "note": "PTEN destabilization parallels tumor-suppressor isoform loss"}
+{"from": "GAP16-93-0007", "to": "GAP16-45-0003", "type": "supports", "note": "HBV oncogenesis via post-transcriptional reprogramming parallels selection-loop immunity"}
+{"from": "GAP16-93-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "one mark across the whole RNA repertoire is maximal substrate reuse"}
+{"from": "GAP16-93-0008", "to": "GAP16-93-0004", "type": "supports", "note": "stem-cell NSUN-m5C instantiates the writer-eraser-reader system"}
+{"from": "GAP16-93-0008", "to": "GAP16-44-0002", "type": "supports", "note": "m5C-m6A interplay parallels plant stress-adaptation modification networks"}
+{"from": "GAP16-93-0008", "to": "GAP16-60-0008", "type": "supports", "note": "cell-state-specific RNA axis parallels cancer isoform state transitions"}
+{"from": "GAP16-93-0008", "to": "GAP16-91-0006", "type": "supports", "note": "eRNA/mtRNA substrates parallel non-canonical circRNA coding expansion"}
