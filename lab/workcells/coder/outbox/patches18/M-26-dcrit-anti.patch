@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/DcriticalAnti.lean b/laws/Legacy/DcriticalAnti.lean
+new file mode 100644
+index 00000000..194bc433
+--- /dev/null
++++ b/laws/Legacy/DcriticalAnti.lean
+@@ -0,0 +1,14 @@
++import Mathlib
++
++namespace Marfagenez.Dcritical
++
++/-- `D_crit`. -/
++def Dcrit (C0 P0 Dcap : ℝ) : ℝ := Dcap * Real.log (C0 / P0)
++
++/-- **D_crit is strictly decreasing in P0** (more damage flow ⇒ smaller reversible threshold). -/
++theorem d_crit_anti_P0 (C0 Pa Pb Dcap : ℝ) (hC : 0 < C0) (hPa : 0 < Pa) (hPb : 0 < Pb) (h : Pa < Pb) (hD : 0 < Dcap) : Dcrit C0 Pb Dcap < Dcrit C0 Pa Dcap := by
++  unfold Dcrit; apply mul_lt_mul_of_pos_left _ hD; apply Real.log_lt_log
++  · exact div_pos hC hPb
++  · rw [div_lt_div_iff₀ hPb hPa]; nlinarith
++
++end Marfagenez.Dcritical

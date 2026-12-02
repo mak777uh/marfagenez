@@ -405,3 +405,31 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 195
+
+**проблема:** `D_crit` монотонность по `P0` не доказана; FORMULA-AUDIT численно показывает зависимость, но не фиксирует знак.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Da.lean   # import Mathlib
+rc=0   # 0 sorry; Real.log_lt_log + mul_lt_mul_of_pos_left + div_pos + div_lt_div_iff₀ + nlinarith
+```
+
+**влияние:** `D_crit` монотонность; дополняет 193 (`d_crit_pos`) и 194 (`d_crit_neg`).
+
+**предложение:** патч `M-26-dcrit-anti.patch` — `d_crit_anti_P0` (`0<C0 → 0<Pa<Pb → 0<Dcap → Dcrit C0 Pb Dcap < Dcrit C0 Pa Dcap`). `import Mathlib`.
+
+**риск:** минимальный; самодостаточный.
+
+**проверка:**
+
+```bash
+$ git apply --check M-26-dcrit-anti.patch   # apply-ok
+$ lake env lean laws/Legacy/DcriticalAnti.lean
+# rc=0, 0 sorry
+```
