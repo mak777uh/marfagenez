@@ -681,6 +681,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check statement_lint python3 checks/statement_lint.py
   preflight_check lean_copies_match python3 checks/lean_copies_match.py
   preflight_check lean_copies_match_selftest python3 checks/lean_copies_match.py --selftest
+  preflight_check lean_module_graph_selftest python3 tools/lean_module_graph.py --selftest
   preflight_check theorem_count_selftest python3 checks/theorem_count.py --selftest
   preflight_check live_numbers python3 tools/live_numbers.py --check
   preflight_check prose_numbers python3 tools/fix_prose_numbers.py --check

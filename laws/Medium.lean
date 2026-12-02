@@ -92,6 +92,7 @@ import Medium.Shape
 import Medium.SizerAdder
 import Medium.ShockShape
 import Medium.Stationary
+import Medium.TailCapComposition
 import Medium.StrengthenedIdentities
 import Medium.Structure
 import Medium.Support

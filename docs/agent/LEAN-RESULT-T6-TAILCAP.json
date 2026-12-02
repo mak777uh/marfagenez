@@ -1,0 +1,63 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-T6-CAPSCALE-TAIL",
+  "result": "not_formalizable",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.horSurv_eq_quadSurv",
+    "Medium.kappa_cap_scale",
+    "Medium.cb2_cap_cube",
+    "Medium.cap_split_free",
+    "Medium.cap_split_free_fun",
+    "Medium.CapLinear",
+    "Medium.capLinear_iff_cross",
+    "Medium.driftBase_ne_capB",
+    "Medium.cb2_tailbase_breaks",
+    "Medium.horizon_sum_scales"
+  ],
+  "source_formula_ids": [],
+  "relation_types": [],
+  "assumptions_used": [
+    "CAP ne 0 where a slope C/CAP is formed (cap_split_free, capLinear_iff_cross)",
+    "baseB gb = 0.98 + gb (ShockShape) is the drift base, not the tail coefficient",
+    "frozen fit constants are taken as given numbers from D-Q7m: beta = 0.015302155, B = 6.120862, C = 225.925592 at CAP = 400, gb = 0.4",
+    "the CAP-form of the tail law (horSurv) is an ansatz of CapScale, not a consequence of a step model"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib",
+    "Medium.TailLaw",
+    "Medium.CapScale",
+    "Medium.ShockShape"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "6f4bf54f",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "The negative verdict itself is the result; an independent Auditor must still confirm that no definition in laws/ ties C to CAP (grep + reading, not the author's word).",
+  "new_consequences": [
+    "horSurv_eq_quadSurv: the CAP-structured survival law IS the quadratic tail law with B = CAP*beta and C = CAP*gamma, so the composition of the two modules is a rewriting of definitions, not a derivation of linearity.",
+    "cap_split_free: for ANY (B, C) and any CAP != 0 there are beta = B/CAP and gamma = C/CAP. Linearity in CAP therefore holds identically: it cannot be refuted by a measurement at one horizon, so it defines beta and gamma instead of constraining the data.",
+    "capLinear_iff_cross: the falsifiable form of the claim is constancy of the slope C/CAP across horizons (cross ratio C(CAP1)*CAP2 = C(CAP2)*CAP1 for C(0) = 0). That is what D-Q7m measured (C800/2 vs C400, -0.18%), and no definition asserts it.",
+    "kappa_cap_scale: the observed local exponent scales with the horizon, kappa(CAP*beta, CAP*gamma, p) = CAP * kappa(beta, gamma, p); the shape in p is horizon-independent.",
+    "cb2_cap_cube: under the CAP-form the D-Q7l invariant is C*B^2 = CAP^3 * gamma*beta^2, so 'C*B^2 ~ 430' is a property of the single horizon CAP = 400.",
+    "driftBase_ne_capB and cb2_tailbase_breaks: the drift base 0.98 + gb = 1.38 and the tail coefficient CAP*beta = 6.120862 are different quantities, and with the CAP-consistent base the D-Q7l invariant breaks (8464 instead of 430). 'C ~ 1/B^2' (D-Q7l) and 'C ~ CAP' (D-Q7m) are statements about different B.",
+    "horizon_sum_scales: the arithmetic core of what would make the claim a theorem - a sum of CAP identical per-step log-decrements is CAP times one step - isolates the missing ingredient as step homogeneity, not algebra."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "No formula node exists for the CAP-scaling law (kg/nodes.jsonl has no formula node matching the tail law or its CAP scaling), so no link record could be honest; nothing was added to lab/lean-formula-links.json.",
+    "The missing definition is a horizon-as-step-count: ln P(p, CAP) = a0 - sum_{i=1..CAP} g(p) with a horizon-homogeneous per-step law g(p) = beta*p + gamma*p^2. With it C = CAP*gamma follows; without it the claim is a reparametrisation.",
+    "Neither B nor C of the tail law is derived from the DP machine (TailLaw states this itself: 'from first principles not derived'), so C(CAP) cannot be composed from mechanics either.",
+    "Numeric bridges use frozen fitted constants of D-Q7m; they are checks of arithmetic consistency with the record, not new measurements.",
+    "Work is in worktree main/t6-tailcap with no commit; commit_sha names the base commit 6f4bf54f and must be updated on acceptance.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Integrator/main: keep the verdict not_formalizable and P-036 open. The claim becomes a theorem only after a formula states the horizon as a step count with a homogeneous per-step law; until then no link is recorded, and the measurable content is the cross-ratio criterion capLinear_iff_cross, which D-Q7m can test at further horizons."
+}
