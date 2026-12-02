@@ -1,0 +1,20 @@
+diff --git a/laws/Legacy/ListMap.lean b/laws/Legacy/ListMap.lean
+new file mode 100644
+index 00000000..d590999f
+--- /dev/null
++++ b/laws/Legacy/ListMap.lean
+@@ -0,0 +1,14 @@
++import Std
++
++namespace Marfagenez.ListMap
++
++/-- Mapping twice composes. -/
++theorem map_map {α β γ : Type} (f : α → β) (g : β → γ) (l : List α) :
++    (l.map f).map g = l.map (g ∘ f) := by
++  simp
++
++/-- Mapping the identity is identity. -/
++theorem map_id {α : Type} (l : List α) : l.map id = l := by
++  simp
++
++end Marfagenez.ListMap

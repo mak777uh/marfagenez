@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 146
+
+**проблема:** отсутствует базовый Std-only модуль отображения списков.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/ListMap.lean
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** нечего импортировать для List.map.
+
+**предложение:** патч `B-89-listmap.patch` — НОВЫЙ `laws/Legacy/ListMap.lean`: map_map, map_id. Только `import Std`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check B-89-listmap.patch   # apply-ok
+$ lake env lean laws/Legacy/ListMap.lean
+# rc=0, 2 теоремы, 0 sorry
+```
