@@ -180,11 +180,24 @@ def ct(rel: str) -> int | None:
         return None
 
 
+def wired_from(text: str) -> set[str]:
+    """Подключённые инструменты = упомянутые в КОДЕ `run.sh`, не в комментариях.
+
+    Комментарий — не вызов. Разница не косметическая: упоминание в комментарии
+    делало инструмент «подключённым» и требовало от него закоммиченного
+    артефакта, то есть красное доставалось за текст, а не за работу (T5:
+    controls_extract, который не подключён осознанно и назван в
+    docs/WIRING-EXEMPTIONS.json).
+    """
+    code = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
+    return set(re.findall(r"tools/([a-z0-9_]+\.py)", code))
+
+
 def wired() -> set[str]:
     p = ROOT / "run.sh"
     if not p.exists():
         return set()
-    return set(re.findall(r"tools/([a-z0-9_]+\.py)", p.read_text(encoding="utf-8", errors="replace")))
+    return wired_from(p.read_text(encoding="utf-8", errors="replace"))
 
 
 def survey() -> list[dict]:
@@ -307,6 +320,9 @@ OUT.write_text("x")
 '''
     rp = resolve_paths(chain_src)
     check(rp.get("OUT") == "docs/MAIN-INBOX.md", "цепочка DOCS -> OUT собирается")
+
+    check(wired_from("python3 tools/a.py\n# tools/b.py — комментарий, не вызов\n") == {"a.py"},
+          "комментарий в run.sh не считается подключением")
 
     print(f"SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1

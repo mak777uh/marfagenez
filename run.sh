@@ -651,6 +651,21 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
   preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
   preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
+  # T5 (план 2026-12-02): reach и accepted_tools_wired были красными и при этом
+  # невидимыми — первая жила в секции `reach`, вторая только в on-demand
+  # `accepted`. Место проверки — там, где она исполняется всегда. Рядом с
+  # каждой стоит её selftest: проверка, которая не умеет краснеть, в гейте не
+  # нужна, и это надо доказывать на каждом прогоне, а не один раз в отчёте.
+  preflight_check reach_scope python3 checks/reach.py --strict
+  preflight_check reach_selftest python3 checks/reach.py --selftest
+  preflight_check accepted_tools_wired python3 checks/accepted_tools_wired.py
+  preflight_check accepted_tools_wired_selftest python3 checks/accepted_tools_wired.py --selftest
+  # Принятые инструменты пайплайна Lean Research Integration. У lean_contract и
+  # lean_impact вердикт настоящий (документы-примеры и граф импортов laws/); у
+  # остальных в дереве нет входа — lab/state/lean-index не коммитится, — поэтому
+  # здесь проверяется только то, что инструмент не сломан. Долг назван: P-031.
+  preflight_check lean_contract python3 tools/lean_contract.py --task docs/agent/templates/LEAN-TASK.example.json --result docs/agent/templates/LEAN-RESULT.example.json
+  preflight_check lean_impact python3 tools/lean_impact.py --run none
   # СУДЯЩИЕ ЧЕКЕРЫ в preflight (proposal 95): чекер вне preflight может не
   # запуститься перед коммитом, и gate_wiring считает это дырой.
   # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
@@ -667,6 +682,8 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check lean_copies_match python3 checks/lean_copies_match.py
   preflight_check lean_copies_match_selftest python3 checks/lean_copies_match.py --selftest
   preflight_check theorem_count_selftest python3 checks/theorem_count.py --selftest
+  preflight_check live_numbers python3 tools/live_numbers.py --check
+  preflight_check prose_numbers python3 tools/fix_prose_numbers.py --check
   preflight_check units_typed python3 checks/units_typed.py
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
   # inbox_gate живёт в секции do_inbox (run.sh inbox), а не в preflight: он
@@ -1380,6 +1397,20 @@ do_accepted() {
     fi
   done
 
+  # Пайплайн Lean Research Integration и извлечение контролей: настоящий
+  # вердикт требует артефакта, которого в дереве нет (lab/state/lean-index)
+  # либо записи в бандлы. Подключены selftest'ом — это «не сломан», а не
+  # «дерево проверено»; разница названа в docs/PROBLEMS.md (P-031).
+  # Явные пути, а не цикл: checks/accepted_tools_wired.py ищет буквальный tools/x.py.
+  python3 tools/lean_baseline.py --selftest >/dev/null 2>&1 && echo "    ok lean_baseline (selftest)" || { echo "    FAIL lean_baseline selftest"; rc=1; }
+  python3 tools/lean_kg_bridge.py --selftest >/dev/null 2>&1 && echo "    ok lean_kg_bridge (selftest)" || { echo "    FAIL lean_kg_bridge selftest"; rc=1; }
+  python3 tools/lean_lab_handoff.py --selftest >/dev/null 2>&1 && echo "    ok lean_lab_handoff (selftest)" || { echo "    FAIL lean_lab_handoff selftest"; rc=1; }
+  python3 tools/lean_research_queue.py --selftest >/dev/null 2>&1 && echo "    ok lean_research_queue (selftest)" || { echo "    FAIL lean_research_queue selftest"; rc=1; }
+  # tools/controls_extract.py сюда НЕ подключён намеренно: у него есть --write,
+  # а артефакта нет ни в одном бандле — подключение делало бы красным
+  # checks/tool_artifacts.py (правило A2). Причина и владелец — в
+  # docs/WIRING-EXEMPTIONS.json, долг — docs/PROBLEMS.md P-031.
+
   # upstream: новизна и кандидаты — должны запускаться, а не падать
   if [ -f tools/upstream_candidates.py ]; then
     python3 tools/upstream_candidates.py >/dev/null 2>&1 && echo "    ok upstream_candidates" || { echo "    FAIL upstream_candidates"; rc=1; }
@@ -1442,6 +1473,21 @@ do_memory() {
   fi
   python3 tools/memory_guard.py --check 2>&1 | grep -E "Windows:|vmmemWSL|WSL:|вердикт" | sed "s/^/    /"
   return 0
+}
+
+do_instructionlint() {
+  section "Инструкции: замер ядра (instruction_lint)"
+  # Инструмент меряет обучающую цепочку: объём, дубли, правила, адресованные не
+  # тому, кто читает. В preflight он НЕ стоит осознанно: сегодня он красный не
+  # из-за регресса, а из-за предсуществующего долга — в четырёх карточках
+  # рабочих есть правила для main. Долг записан в docs/PROBLEMS.md (P-032,
+  # владелец main), а правило живёт отдельной секцией: `run.sh instructionlint`
+  # краснеет по требованию, а не молчит (PROTOCOL §12).
+  if [ ! -f tools/instruction_lint.py ]; then
+    echo "    FAIL: tools/instruction_lint.py отсутствует"
+    return 1
+  fi
+  python3 tools/instruction_lint.py
 }
 
 do_gatewiring() {
@@ -1849,6 +1895,7 @@ case "$WHAT" in
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
   accepted) do_accepted; keep $? accepted ;;
+  instructionlint) do_instructionlint; keep $? instructionlint ;;
   leancontext) do_leancontext; keep $? leancontext ;;
   readme) do_readme; keep $? readme ;;
   designqueue) do_designqueue; keep $? designqueue ;;
@@ -1897,7 +1944,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority]"
+    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint]"
     exit 2
     ;;
 esac

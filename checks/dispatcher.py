@@ -39,7 +39,7 @@ RUN = ROOT / "run.sh"
 #: `|| RC=$?` в `case` проходила незамеченной: 6/6 при любом поведении.
 MARKER = "\nRC=0\ncase \"$WHAT\" in"
 
-STUBS = """do_test(){{ :; }}; do_lean(){{ :; }}; do_reach(){{ :; }}
+STUBS = """do_test(){{ :; }}; do_lean(){{ :; }}; do_reach(){{ :; }}; do_instructionlint(){{ :; }}
 do_dispatcher(){{ :; }}; do_verus(){{ :; }}; do_build(){{ :; }}
 do_audit(){{ :; }}
 do_exp(){{ return {exp_rc}; }}
