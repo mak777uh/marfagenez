@@ -648,6 +648,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   return 0
   # СУДЯЩИЕ ЧЕКЕРЫ в preflight (proposal 95): чекер вне preflight может не
   # запуститься перед коммитом, и gate_wiring считает это дырой.
+  # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
+  # и у ВСЕХ агентов preflight стал красным. Чекер ловит и «нет на диске»,
+  # и «есть на диске, но untracked» — второе опаснее: после checkout исчезнет.
+  preflight_check gate_files_exist python3 checks/gate_files_exist.py
   preflight_check audit_append_only python3 checks/audit_append_only.py
   preflight_check finding_lint python3 checks/finding_lint.py
   preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
@@ -976,14 +980,14 @@ do_policy() {
   section "Политика ролей (lab/policy/rights.json)"
   # P-4 (coder, CODE-2026-0007): документы прав расходились с единым источником
   # и это молча ломало работу. policy_check сверяет доки с rights.json.
-  if [ ! -f tools/policy_check.py ]; then
+  if [ ! -f checks/policy_check.py ]; then
     # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
-    echo "    FAIL: tools/policy_check.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    echo "    FAIL: checks/policy_check.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
     return 1
   fi
   local out rc=0
   out=$(mktemp)
-  if python3 tools/policy_check.py >"$out" 2>&1; then
+  if python3 checks/policy_check.py >"$out" 2>&1; then
     echo "    OK: документы согласованы с rights.json"
   else
     rc=1

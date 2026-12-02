@@ -557,7 +557,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `0117efdf`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-02, коммит `85645e2e`._
 
 ### Дерево в цифрах
 
@@ -914,6 +914,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/formula_units_ceiling.py` | Порог исторического долга: число формул без единиц не должно расти. |
 | `checks/front_gradient.py` | Does the front go faster toward food? The question that twice could not be asked. |
 | `checks/front_with_price.py` | Price on a MOVING front, and the pre-run check I failed twice. |
+| `checks/gate_files_exist.py` | checks/gate_files_exist.py — каждый файл, на который ссылается run.sh, существует. |
 | `checks/gate_kg_fail_closed.py` | Fail-closed regression test for run.sh's do_kg section. |
 | `checks/gate_pin_clean.py` | Regression test: preparing a gate pin must not dirty tracked Lean sources. |
 | `checks/gate_recall_exam.py` | GATE RECALL EXAM (B9): does the gate still catch the defects it was paid for? |
