@@ -1,10 +1,10 @@
 # REPO-MAP — карта репозитория
 
-Обновлено `2026-12-02 01:41` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
+Обновлено `2026-12-02 03:03` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
 
 > Генерируется из файлов и базы. Руками не править — правьте `TOP_PURPOSE` в скрипте.
 
-`HEAD` `8547ede2` · ahead `1` · Lean **83** · checks **263** · tools **152** · тестов **13** · FINDING **372** · FORMULA **57** · проблем **24**
+`HEAD` `13924652` · ahead `3` · Lean **89** · checks **265** · tools **154** · тестов **13** · FINDING **372** · FORMULA **57** · проблем **24**
 
 ## Где что лежит
 
@@ -12,24 +12,24 @@
 |---|---|---|
 | `.coord/` | 2401 | координация — КАНОН |
 | `.github/` | 2 | CI |
-| `checks/` | 275 | проверки гейта + эксперименты |
+| `checks/` | 277 | проверки гейта + эксперименты |
 | `core/` | 198 | Rust-движок: организмы, компоненты, мир (cargo) |
 | `docs/` | 786 | документы: формулы, FINDING, аудиты, онбординг |
 | `exports/` | 1 | экспорты для внешних читателей |
 | `kg/` | 37 | граф знаний (NDJSON) — КАНОН |
-| `lab/` | 125 | control plane: сервис, CLI, схемы, политика, тесты |
+| `lab/` | 145 | control plane: сервис, CLI, схемы, политика, тесты |
 | `lab-drafts/` | 1 | черновики задач и сообщений |
-| `laws/` | 100 | Lean: законы и теоремы (72 модуля, Mathlib) |
-| `literature/` | 1246 | литературная карта — КАНОН |
+| `laws/` | 106 | Lean: законы и теоремы (72 модуля, Mathlib) |
+| `literature/` | 1255 | литературная карта — КАНОН |
 | `papers/` | 85 | исходники статей |
 | `pipelines/` | 20 | конвейеры обработки |
 | `probes/` | 11 | зонды |
 | `research/` | 3 | исследовательские заметки |
 | `results/` | 883 | результаты прогонов экспериментов |
-| `scratch/` | 339 | черновики |
+| `scratch/` | 385 | черновики |
 | `skills/` | 4 | навыки агентов |
 | `task-drafts/` | 3 | черновики постановок |
-| `tools/` | 186 | утилиты лабы (метрики, мост, синки) |
+| `tools/` | 188 | утилиты лабы (метрики, мост, синки) |
 | `verus/` | 1 | Verus (верификация Rust) |
 | `viz/` | 10 | визуализация |
 
@@ -68,6 +68,8 @@
 | `verify` | 0 |
 | `disk` | 1 |
 | `maininbox` | 1 |
+| `accepted` | 4 |
+| `memory` | 1 |
 
 ## Что работает само (watcher, без вызова)
 
@@ -78,11 +80,12 @@
 | `tools/main_inbox.py` | 60 с | `/var/log/main-inbox.log` |
 | `tools/repo_map.py` | 60 с | `/var/log/repo-map.log` |
 | `tools/disk_guard.py` | 60 с | `/var/log/disk-guard.log` |
+| `tools/memory_guard.py` | 60 с | `/var/log/memory-guard.log` |
 
 Почты и ветки: `docs/agent/MAIL-INBOX.md`, `docs/CODER-INBOX.md`.
 Мост: `/mnt/c/111/wsl-bridge/watcher.sh` исполняет `cmd/*.sh` → `out/*.out`.
 
-## Не подключено (306) — кандидаты в P-009
+## Не подключено (293) — кандидаты в P-009
 
 Файлы есть, но `run.sh` и watcher их не зовут. Это может быть эксперимент,
 а может быть забытая защита. Проверять по одному.
@@ -96,14 +99,12 @@
 - `tools/change_eval.py`
 - `tools/chao_threshold.py`
 - `tools/check_c6.py`
-- `tools/check_derived.py`
 - `tools/check_osmotic.py`
 - `tools/checks_coverage.py`
 - `tools/claim_inventory.py`
 - `tools/closure_condition.py`
 - `tools/collapse.py`
 - `tools/contour_time.py`
-- `tools/contradiction_graph.py`
 - `tools/core_budget.py`
 - `tools/core_lineage.py`
 - `tools/core_model.py`
@@ -112,7 +113,9 @@
 - `tools/core_variable.py`
 - `tools/cost_table.py`
 - `tools/cuticle_cost.py`
-- … и ещё 281
+- `tools/dcap_bounds.py`
+- `tools/dcritical.py`
+- … и ещё 268
 
 ## Ключевые файлы
 

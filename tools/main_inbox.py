@@ -249,8 +249,25 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--new", action="store_true")
     ap.add_argument("--ack", action="store_true")
+    ap.add_argument("--check-fresh", action="store_true",
+                    help="rc=1 если MAIN-INBOX.md старше 5 минут")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+
+    if a.check_fresh:
+        # Файл старше 5 минут = доставка не работает. Так я узнаю о поломке
+        # watcher даже если сам watcher мёртв (02.12: он крутил старый код 78 минут).
+        import time as _t
+        if not OUT.exists():
+            print("MAIN-INBOX.md НЕТ — доставка не работает")
+            return 1
+        age = (_t.time() - OUT.stat().st_mtime) / 60
+        if age > 5:
+            print(f"MAIN-INBOX.md устарел на {age:.0f} мин — доставка не работает")
+            print("  причина чаще всего: watcher крутит СТАРЫЙ код (перезапусти)")
+            return 1
+        print(f"MAIN-INBOX.md свежий ({age:.1f} мин)")
+        return 0
 
     if a.selftest:
         return selftest()

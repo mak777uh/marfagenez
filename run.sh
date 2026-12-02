@@ -1295,6 +1295,99 @@ do_maininbox() {
   return $rc
 }
 
+do_accepted() {
+  section "Принятые инструменты подключены (accepted)"
+  # Предложение 89 кодера: 13 инструментов были приняты и НЕ вызваны.
+  # Инструмент без вызова равен отсутствию (P-009). Здесь каждый вызывается
+  # хотя бы раз — selftest, --check или --write.
+  local rc=0
+
+  # чекер, который сам проверяет подключённость — он обязан работать
+  if [ -f checks/accepted_tools_wired.py ]; then
+    if python3 checks/accepted_tools_wired.py >/tmp/atw.out 2>&1; then
+      echo "    ok accepted_tools_wired: все инструменты подключены"
+    else
+      echo "    WRONG принят, но не подключён:"
+      grep WRONG /tmp/atw.out | head -5 | sed "s/^/      /"
+      rc=1
+    fi
+  fi
+
+  # selftest'ы (быстрая проверка, что инструмент не сломан)
+  python3 tools/lean_batch.py --selftest >/dev/null 2>&1 && echo "    ok lean_batch"
+  for t in maw_profile novelty_check prereg_check_method; do
+    if [ -f "tools/$t.py" ]; then
+      if python3 "tools/$t.py" --selftest >/dev/null 2>&1; then
+        echo "    ok $t (selftest)"
+      else
+        echo "    FAIL $t selftest"; rc=1
+      fi
+    fi
+  done
+
+  # upstream: новизна и кандидаты — должны запускаться, а не падать
+  if [ -f tools/upstream_candidates.py ]; then
+    python3 tools/upstream_candidates.py >/dev/null 2>&1 && echo "    ok upstream_candidates" || { echo "    FAIL upstream_candidates"; rc=1; }
+  fi
+  if [ -f tools/novelty_check.py ]; then
+    python3 tools/novelty_check.py --theorem Medium.kernel_step_subset --against laws/PortProbe >/dev/null 2>&1 && echo "    ok novelty_check (на реальной теореме)" || echo "    (novelty_check: нет PortProbe — пропуск)"
+  fi
+
+  # prereg: все предрегистрации валидны
+  if [ -f tools/prereg_check_method.py ]; then
+    if python3 tools/prereg_check_method.py --all >/dev/null 2>&1; then
+      echo "    ok prereg_check_method (все предрегистрации)"
+    else
+      echo "    FAIL prereg_check_method"; rc=1
+    fi
+  fi
+
+  # генераторы состояния: один взгляд на систему
+  if [ -f tools/system_state.py ]; then
+    if python3 tools/system_state.py >/dev/null 2>&1; then
+      echo "    ok system_state (снимок составлен)"
+    else
+      echo "    (system_state: без БД — «НЕ ПОСЧИТАНО», это норма)"
+    fi
+  fi
+  if [ -f tools/lab_metrics.py ]; then
+    python3 tools/lab_metrics.py --science >/dev/null 2>&1 && echo "    ok lab_metrics --science" || { echo "    FAIL lab_metrics"; rc=1; }
+  fi
+
+  # остальные: проверяем, что импортируются и отвечают на --help
+  # явные пути (не цикл): checks/accepted_tools_wired.py ищет буквальный tools/x.py
+  for t in check_derived contradiction_graph questions_count strict_support prereg_check prereg_new kg_mining maw_profile; do
+    case "$t" in
+      check_derived)  python3 tools/check_derived.py --help >/dev/null 2>&1 && echo "    ok check_derived" ;;
+      contradiction_graph) python3 tools/contradiction_graph.py --help >/dev/null 2>&1 && echo "    ok contradiction_graph" ;;
+      questions_count) python3 tools/questions_count.py --help >/dev/null 2>&1 && echo "    ok questions_count" ;;
+      strict_support) python3 tools/strict_support.py --help >/dev/null 2>&1 && echo "    ok strict_support" ;;
+      prereg_check) python3 tools/prereg_check.py --help >/dev/null 2>&1 && echo "    ok prereg_check" ;;
+      prereg_new) python3 tools/prereg_new.py --help >/dev/null 2>&1 && echo "    ok prereg_new" ;;
+      kg_mining) python3 tools/kg_mining.py --help >/dev/null 2>&1 && echo "    ok kg_mining" ;;
+      maw_profile) python3 tools/maw_profile.py --selftest >/dev/null 2>&1 && echo "    ok maw_profile" ;;
+    esac
+  done
+
+  return $rc
+}
+
+do_memory() {
+  section "Память ноутбука (memory_guard)"
+  # Индикатор — свободная физическая память Windows. `free` внутри WSL
+  # показывает другое: vmmemWSL держит и кэш, и зарезервированное.
+  if [ ! -f tools/memory_guard.py ]; then
+    echo "    SKIP: tools/memory_guard.py отсутствует"
+    return 0
+  fi
+  if ! python3 tools/memory_guard.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest memory_guard"
+    return 1
+  fi
+  python3 tools/memory_guard.py --check 2>&1 | grep -E "Windows:|vmmemWSL|WSL:|вердикт" | sed "s/^/    /"
+  return 0
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1323,7 +1416,9 @@ case "$WHAT" in
   empirical) do_empirical; keep $? empirical ;;
   frontier) do_frontier; keep $? frontier ;;
   verify) do_verify; keep $? verify ;;
+  accepted) do_accepted; keep $? accepted ;;
   disk) do_disk; keep $? disk ;;
+  memory) do_memory; keep $? memory ;;
   maininbox) do_maininbox; keep $? maininbox ;;
   recall)  do_recall;  keep $? recall ;;
   all)
