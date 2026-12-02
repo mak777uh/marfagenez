@@ -405,3 +405,31 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 193
+
+**проблема:** `D_crit` (FORMULA-DCRITICAL; FORMULA-AUDIT: P0=C0→0, P0>C0→отрицательный, P0→0→∞, doubling C0/P0 adds ln2·D_cap) не формализован; FORMULA-AUDIT отмечает дыру «P0>C0 не защищён».
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Dcrit.lean   # import Mathlib
+rc=0   # 0 sorry; Real.log_one + Real.log_pos + Real.one_lt_div + mul_pos
+```
+
+**влияние:** `D_crit` получает проверяемую запись; закрывается задокументированная дыра знака.
+
+**предложение:** патч `M-24-dcrit.patch` — НОВЫЙ `laws/Legacy/Dcritical.lean`: Dcrit, d_crit_zero_at_eq, d_crit_pos. `import Mathlib`.
+
+**риск:** частичная формализация `D_crit`; полная v2 (`dD/dt=P0−R(D)`) отдельно; `P0<C0` нужно для положительности (задокументированная дыра).
+
+**проверка:**
+
+```bash
+$ git apply --check M-24-dcrit.patch   # apply-ok
+$ lake env lean laws/Legacy/Dcritical.lean
+# rc=0, 2 теоремы, 0 sorry
+```

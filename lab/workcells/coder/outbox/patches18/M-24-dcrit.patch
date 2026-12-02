@@ -1,0 +1,24 @@
+diff --git a/laws/Legacy/Dcritical.lean b/laws/Legacy/Dcritical.lean
+new file mode 100644
+index 00000000..1c3e13a0
+--- /dev/null
++++ b/laws/Legacy/Dcritical.lean
+@@ -0,0 +1,18 @@
++import Mathlib
++
++namespace Marfagenez.Dcritical
++
++/-! `D_crit = D_cap·ln(C0/P0)`; FORMULA-AUDIT: P0=C0→0, P0>C0→negative, P0→0→∞. -/
++
++/-- `D_crit`. -/
++def Dcrit (C0 P0 Dcap : ℝ) : ℝ := Dcap * Real.log (C0 / P0)
++
++/-- **P0=C0 → D_crit=0.** -/
++theorem d_crit_zero_at_eq (C0 P0 Dcap : ℝ) (hC : C0 ≠ 0) (hP : P0 ≠ 0) (h : C0 = P0) : Dcrit C0 P0 Dcap = 0 := by
++  unfold Dcrit; rw [h, div_self hP, Real.log_one, mul_zero]
++
++/-- **P0<C0 → 0<D_crit.** -/
++theorem d_crit_pos (C0 P0 Dcap : ℝ) (hP : 0 < P0) (hPc : P0 < C0) (hD : 0 < Dcap) : 0 < Dcrit C0 P0 Dcap := by
++  unfold Dcrit; apply mul_pos hD; apply Real.log_pos; rw [Real.one_lt_div hP]; exact hPc
++
++end Marfagenez.Dcritical
