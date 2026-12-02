@@ -170,3 +170,36 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 94
+
+**проблема:** `tools/lab_metrics.py` падает `sqlite3.OperationalError: unable to open database file` в `collect()`, если `lab/state/control.db` недоступна. Из-за этого `python3 -m unittest discover -s lab/tests -t .` красный (errors=1), а METRICS нельзя ни собрать, ни проверить `--check`.
+
+**измерение:**
+
+```bash
+$ python3 -m unittest discover -s lab/tests -t . 2>&1 | grep -E "^(Ran|OK|FAILED)"
+Ran 195 tests in 28.163s
+FAILED (errors=1, skipped=1)
+$ python3 -m unittest lab.tests.test_strict_front.StrictFrontTest.test_metrics_render_never_hides_error 2>&1 | tail -3
+sqlite3.OperationalError: unable to open database file
+FAILED (errors=1)
+```
+
+**влияние:** красный гейт и невозможность генерации METRICS без БД; `--check` не может опереться на `collect()`. Класс «молчаливого/шумного отказа» — приоритет аудита.
+
+**предложение:** патч `B-38-labmetrics-missing-db.patch`: `collect()` оборачивает доступ к БД в `try/except sqlite3.Error`, при отсутствии БД возвращает корректный словарь с нулями и `strict_front = {"error": "control.db недоступна: …"}` — render печатает «НЕ ПОСЧИТАНО», а не падает. Поведение при живой БД не меняется.
+
+**риск:** минимальный; затронут только путь отсутствующей/битой БД; `tools/` в write_scope coder; воспроизводящий тест уже существует (`test_metrics_render_never_hides_error`).
+
+**проверка:**
+
+```bash
+$ git apply --check B-38-labmetrics-missing-db.patch   # apply-ok
+$ python3 -m unittest discover -s lab/tests -t .
+Ran 195 tests in 22.883s
+OK (skipped=1)
+```

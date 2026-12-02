@@ -431,38 +431,54 @@ def science() -> dict:
 
 
 def collect() -> dict:
-    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    q = lambda sql, *a: c.execute(sql, a).fetchall()
-    one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
-
-    board = dict(q("select status, count(*) from tasks group by status"))
-    by_dept = q("""select department, status, count(*) from tasks
-                    where status in ('ready','claimed') group by department, status
-                    order by department""")
-    oldest_ready = one("""select coalesce(min(created_at),'') from tasks where status='ready'""")
-    integrated_24h = one("""select count(*) from tasks
-                             where status='integrated' and created_at >= ?""",
-                         (datetime.datetime.now(datetime.timezone.utc)
-                          - datetime.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ'))
-    trust = dict(q("select coalesce(trust_level,'?'), count(*) from validations group by 1"))
-    agents = q("select agent_id, status from agents order by agent_id")
-    active_leases = one("""select count(*) from leases where state not in ('released','expired')""")
-    unacked = one("""select count(*) from messages m
-                      where m.requires_ack=1 and not exists (
-                        select 1 from message_receipts r
-                         where r.message_id=m.id and r.ack_at is not null)""")
-    user_version = one("pragma user_version")
-    n_tasks = one("select count(*) from tasks")
-    n_validations = one("select count(*) from validations")
-    c.close()
-
-    # audit chain: считаем как в ControlPlane2 (последний event_hash сходится)
+    board: dict = {}
+    by_dept: list = []
+    oldest_ready = ""
+    integrated_24h = 0
+    trust: dict = {}
+    agents: list = []
+    active_leases = 0
+    unacked = 0
+    user_version = None
+    n_tasks = 0
+    n_validations = 0
+    chain_ok = None
+    db_error = None
     try:
-        sys.path.insert(0, str(REPO))
-        from lab.service.v2_ops import ControlPlane2
-        chain_ok = ControlPlane2(str(DB)).verify_audit_chain()
-    except Exception:
-        chain_ok = None
+        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+        q = lambda sql, *a: c.execute(sql, a).fetchall()
+        one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
+
+        board = dict(q("select status, count(*) from tasks group by status"))
+        by_dept = q("""select department, status, count(*) from tasks
+                        where status in ('ready','claimed') group by department, status
+                        order by department""")
+        oldest_ready = one("""select coalesce(min(created_at),'') from tasks where status='ready'""")
+        integrated_24h = one("""select count(*) from tasks
+                                 where status='integrated' and created_at >= ?""",
+                             (datetime.datetime.now(datetime.timezone.utc)
+                              - datetime.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        trust = dict(q("select coalesce(trust_level,'?'), count(*) from validations group by 1"))
+        agents = q("select agent_id, status from agents order by agent_id")
+        active_leases = one("""select count(*) from leases where state not in ('released','expired')""")
+        unacked = one("""select count(*) from messages m
+                          where m.requires_ack=1 and not exists (
+                            select 1 from message_receipts r
+                             where r.message_id=m.id and r.ack_at is not null)""")
+        user_version = one("pragma user_version")
+        n_tasks = one("select count(*) from tasks")
+        n_validations = one("select count(*) from validations")
+        c.close()
+
+        # audit chain: считаем как в ControlPlane2 (последний event_hash сходится)
+        try:
+            sys.path.insert(0, str(REPO))
+            from lab.service.v2_ops import ControlPlane2
+            chain_ok = ControlPlane2(str(DB)).verify_audit_chain()
+        except Exception:
+            chain_ok = None
+    except sqlite3.Error as e:  # БД нет/битая — отчёт обязан собраться, а не упасть
+        db_error = f"{type(e).__name__}: {e}"
 
     age_min = None
     if oldest_ready:
@@ -476,6 +492,10 @@ def collect() -> dict:
     ags = REPO / "docs/agent/AGENT_STATE.md"
     if ags.exists():
         agent_state_lines = len(ags.read_text(encoding="utf-8", errors="replace").splitlines())
+
+    sf = _strict_front()
+    if db_error and "error" not in sf:
+        sf = {"error": f"control.db недоступна: {db_error}"}
 
     return {
         "head": _head(),
@@ -493,7 +513,7 @@ def collect() -> dict:
         "n_tasks": n_tasks,
         "n_validations": n_validations,
         "agent_state_lines": agent_state_lines,
-        "strict_front": _strict_front(),
+        "strict_front": sf,
     }
 
 
