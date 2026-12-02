@@ -200,6 +200,7 @@ $ python3 checks/doc_numbers.py   # всего теорем
 ```bash
 $ git apply --check B-37-boundary-order-structure.patch
 # apply-ok
-$ lake build
-# 613 -> 622 теоремы, 0 sorry, 0 new axioms
+$ lake env lean Medium/Boundary.lean
+# rc=0, 0 sorry, 0 admit
+# 3 -> 12 теорем в файле; 613 -> 622 всего
 ```

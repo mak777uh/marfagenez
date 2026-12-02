@@ -1,5 +1,5 @@
 diff --git a/laws/Medium/Boundary.lean b/laws/Medium/Boundary.lean
-index e111cee7..17a91f56 100644
+index e111cee7..6b552c5f 100644
 --- a/laws/Medium/Boundary.lean
 +++ b/laws/Medium/Boundary.lean
 @@ -52,4 +52,69 @@ theorem equal_env_no_boundary
@@ -22,7 +22,7 @@ index e111cee7..17a91f56 100644
 +    (inside middle outside rate : Nat)
 +    (h1 : outside <= middle) (h2 : middle <= inside) :
 +    growth outside rate <= growth inside rate := by
-+  exact le_trans (richer_holds_more middle outside rate h1)
++  exact Nat.le_trans (richer_holds_more middle outside rate h1)
 +    (richer_holds_more inside middle rate h2)
 +
 +/-- **A strict step inside a weak chain is strict overall.** -/
@@ -30,7 +30,7 @@ index e111cee7..17a91f56 100644
 +    (inside middle outside rate : Nat)
 +    (h1 : outside < middle) (h2 : middle <= inside) (hrate : 0 < rate) :
 +    growth outside rate < growth inside rate := by
-+  exact lt_of_lt_of_le (strictly_richer_holds_more middle outside rate h1 hrate)
++  exact Nat.lt_of_lt_of_le (strictly_richer_holds_more middle outside rate h1 hrate)
 +    (richer_holds_more inside middle rate h2)
 +
 +/-- **A weak step into a strict rise is strict overall.** -/
@@ -38,7 +38,7 @@ index e111cee7..17a91f56 100644
 +    (inside middle outside rate : Nat)
 +    (h1 : outside <= middle) (h2 : middle < inside) (hrate : 0 < rate) :
 +    growth outside rate < growth inside rate := by
-+  exact lt_of_le_of_lt (richer_holds_more middle outside rate h1)
++  exact Nat.lt_of_le_of_lt (richer_holds_more middle outside rate h1)
 +    (strictly_richer_holds_more inside middle rate h2 hrate)
 +
 +/-- **Growth is additive in the environment.**
@@ -68,7 +68,7 @@ index e111cee7..17a91f56 100644
 +    (inside outside rate1 rate2 : Nat)
 +    (h : outside <= inside) (hr : rate1 <= rate2) :
 +    growth outside rate1 <= growth inside rate2 := by
-+  exact le_trans (growth_mono_rate outside rate1 rate2 hr)
++  exact Nat.le_trans (growth_mono_rate outside rate1 rate2 hr)
 +    (richer_holds_more inside outside rate2 h)
 +
  end Medium
