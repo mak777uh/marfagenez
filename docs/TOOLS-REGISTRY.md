@@ -33,6 +33,7 @@
 | `checks/statement_lint.py` | подпись теоремы: `≤`→`<`, число гипотез, кванторы. **Не требует реестра связей** | `statementlint` | кодер CODE-2026-0010 |
 | `checks/audit_append_only.py` | `AGENT_LOG.md` нельзя переписать задним числом (range/per-commit) | `auditappend` | кодер impl-pack, P-12 |
 | `checks/units_typed.py` | размерность формулы по экспонентам (M·L·T·N) | `units` | **по образцу `Physlib`** |
+| `checks/instruction_consistency.py` | инструкции не противоречат политике: `.coord/` не пишется, «только по приказу» не при `self_service`, `git add -A` не разрешён при запрете в `rights.json` (X-1..X-4, A1) | `preflight` | main, A1 |
 | `checks/lean_refs.py` | ссылки `I-NNN`/`C-NNN` в законах существуют | `lean` | было |
 | `checks/lean_tautology.py` | нет теорем-тавтологий (`(h:p):p`) | `lean` | было |
 | `checks/lean_axioms.py` | аксиомы только `propext`, `Classical.choice`, `Quot.sound` | `lean` | было |

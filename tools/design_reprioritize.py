@@ -30,6 +30,11 @@
 4. дописывает блок отчёта между маркерами `REPRIORITIZE:auto` (без маркеров —
    создаёт их).
 
+Блок отчёта несёт машинную базовую линию (`REPRIORITIZE:baseline`): порядок,
+который был в файле ДО первой перестановки. Позиции «было» берутся из неё, а не
+из текущего расположения секций — иначе второй `--apply` объявлял бы новое
+«было» и переписывал блок на каждом запуске.
+
 Повторный `--apply` на уже переписанном файле ничего не меняет.
 
 ## Три сигнала (по ним меняется очередь)
@@ -119,6 +124,9 @@ HEADER_LINES = 12
 
 MARKER_START = "<!-- REPRIORITIZE:auto:start -->"
 MARKER_END = "<!-- REPRIORITIZE:auto:end -->"
+# Базовая линия: порядок дизайнов ДО первой перестановки. Живёт внутри блока
+# отчёта, поэтому strip_marker_block() её не оставляет в теле очереди.
+BASELINE_RE = re.compile(r"<!--\s*REPRIORITIZE:baseline:\s*([^>]*?)\s*-->")
 
 REWIND = 10_000   # закрытый дизайн — в самый хвост
 DEMOTE = -1_000   # дубль — снимается
@@ -355,11 +363,20 @@ def kg_checked(path: pathlib.Path | None = None) -> dict[str, str]:
     return out
 
 
-def coverage() -> dict[str, dict]:
-    """formula -> {covered, by:[P1..P3], mention_only:[files]}."""
-    ls, mentions, kgs = link_state(), finding_mentions(), kg_checked()
+def coverage(ls=None, mentions=None, kgs=None, ids=None) -> dict[str, dict]:
+    """formula -> {covered, by:[P1..P3], mention_only:[files]}.
+
+    Все четыре источника можно подставить (None — живые данные репозитория).
+    Без этого самопроверка проверяла бы не формулу, а то, что сегодня лежит в
+    `lab/lean-formula-links.json` и `docs/`: статус формулы в репозитории
+    меняется, кейс — нет.
+    """
+    ls = link_state() if ls is None else ls
+    mentions = finding_mentions() if mentions is None else mentions
+    kgs = kg_checked() if kgs is None else kgs
+    ids = formula_ids() if ids is None else ids
     out: dict[str, dict] = {}
-    for fid in sorted(formula_ids() | set(ls) | set(mentions) | set(kgs)):
+    for fid in sorted(set(ids) | set(ls) | set(mentions) | set(kgs)):
         by: list[str] = []
         if ls.get(fid, {}).get("accepted"):
             by.append("P1 lean-accepted")
@@ -418,16 +435,45 @@ def strip_marker_block(text: str) -> str:
     return text
 
 
-def plan(text: str) -> dict:
+def baseline_ids(text: str) -> list[str] | None:
+    """Порядок дизайнов, записанный прошлым `--apply`. None — записи нет."""
+    m = BASELINE_RE.search(text)
+    if not m:
+        return None
+    raw = m.group(1).strip()
+    if not raw or raw == "-":
+        return []
+    return [x for x in re.split(r"[,\s]+", raw) if x]
+
+
+def plan(text: str, *, th=None, ls=None, cov=None, verd=None, fids=None) -> dict:
     """Единственный источник истины для --report, --propose и --apply.
 
     Считается от текста БЕЗ блока отчёта: иначе порядок зависит от того, что
     записал прошлый `--apply`, и повторный прогон даёт другой результат.
+
+    Позиции «было» берутся из БАЗОВОЙ ЛИНИИ, записанной прошлым `--apply`
+    (маркер `REPRIORITIZE:baseline` в блоке отчёта), а не из текущего
+    расположения секций: после первой перестановки файл уже переставлен, и без
+    базовой линии второй прогон объявлял бы «было» заново — блок отчёта
+    переписывался бы на каждом запуске. Нет базовой линии — позиции текущие.
+
+    Состояние ПОДСТАВЛЯЕМО: th (теоремы), ls (связи), cov (покрытие), verd
+    (вердикты), fids (вселенная формул). None — живые данные репозитория.
+    Самопроверка обязана гонять кейсы на подставленном состоянии: иначе она
+    проверяет не формулу, а то, что сегодня лежит в lab/lean-formula-links.json
+    (F-011 там с 02.12 заморожен вердиктом «не формализуемо», и «пробела
+    F-011» в живом репо просто нет — порядок переставал меняться).
     """
+    baseline = baseline_ids(text)
     text = strip_marker_block(text)
-    th, ls, cov, verd = theorems(), link_state(), coverage(), verdicts()
+    th = theorems() if th is None else th
+    ls = link_state() if ls is None else ls
+    verd = verdicts() if verd is None else verd
+    cov = coverage(ls=ls) if cov is None else cov
+    universe = formula_ids() if fids is None else set(fids)
     ds = designs(text)
-    fids = formula_ids() | {f"F-{m.group(1)}" for m in FID.finditer(text)}
+    fids = set(universe) | {f"F-{m.group(1)}" for m in FID.finditer(text)}
 
     consequence = {f for f in fids
                    if ls.get(f, {}).get("accepted") and not cov.get(f, {}).get("covered")}
@@ -439,10 +485,16 @@ def plan(text: str) -> dict:
     consequences = sorted(consequence)
     frozen = sorted(nf & fids)
 
+    base_pool: dict[str, list[int]] = {}
+    for i, did in enumerate(baseline or []):
+        base_pool.setdefault(did, []).append(i)
+
     rows = []
     for pos, d in enumerate(ds):
         body_f = {f"F-{m.group(1)}" for m in FID.finditer(d["body"])}
-        dup = [] if d["closed"] else duplicate_hits(d["title"], th)
+        slots = base_pool.get(d["id"])
+        base = pos if baseline is None else (slots.pop(0) if slots else None)
+        dup = duplicate_hits(d["title"], th)
         c_hit = sorted(body_f & consequence)
         g_hit = sorted(body_f & set(gaps))
         if d["closed"]:
@@ -452,6 +504,14 @@ def plan(text: str) -> dict:
             kind, score = "duplicate", DEMOTE + pos
             reason = "; ".join(f"дубль теоремы `{n}` (общие слова: {', '.join(sorted(c))})"
                                for n, c in dup[:2])
+        elif d["removed"]:
+            # Уже снят прошлым прогоном. Без этой ветви секция «## Снято …»
+            # переставала считаться снятой (слова «закрыт» в заголовке нет, а
+            # дубля может не быть) и возвращалась в живую очередь — ровно то,
+            # что `--apply` только что отменил. Из-за этого второй прогон и
+            # давал другой файл.
+            kind, score = "closed", REWIND + pos
+            reason = "снят прошлым прогоном (vLean), Lean-сигналов против снятия нет"
         elif g_hit:
             kind, score = "gap", GAP + pos
             reason = f"пробел: {', '.join(g_hit)} — нет Lean и нет проверки"
@@ -463,10 +523,11 @@ def plan(text: str) -> dict:
             kind, score = "keep", pos
             reason = "Lean-сигналов нет — держит исходное место"
         rows.append({
-            "id": d["id"], "title": d["title"], "pos": pos, "kind": kind, "score": score,
+            "id": d["id"], "title": d["title"], "pos": pos, "base": base,
+            "kind": kind, "score": score,
             "reason": reason, "formulas": sorted(body_f), "dup": dup,
             "consequence": c_hit, "gap": g_hit, "closed": d["closed"],
-            "heading_line": d["heading_line"],
+            "removed": d["removed"], "heading_line": d["heading_line"],
         })
 
     # Снятые (дубль / закрыт) идут В ХВОСТ, а не по своему score: снятие —
@@ -485,19 +546,20 @@ def plan(text: str) -> dict:
     order_ids = [r["id"] for r in order]
     removed = [r["id"] for r in dead]
     actions = []
-    seen: dict[str, int] = {}
     for new_pos, r in enumerate(order):
-        n = seen.get(r["id"], 0)
-        seen[r["id"]] = n + 1
-        if new_pos != r["pos"]:
-            actions.append({"id": r["id"], "kind": r["kind"], "was": r["pos"] + 1,
+        # «было» — позиция в БАЗОВОЙ линии, не в текущем файле: иначе повторный
+        # прогон объявляет другие «было» и файл меняется на каждом запуске.
+        if r["base"] != new_pos:
+            actions.append({"id": r["id"], "kind": r["kind"],
+                            "was": None if r["base"] is None else r["base"] + 1,
                             "now": new_pos + 1, "reason": r["reason"]})
     absent = [c for c in consequences
               if not any(c in r["formulas"] for r in rows)]
 
     p = {"rows": rows, "order": order_ids, "removed": removed, "actions": actions,
          "gaps": gaps, "consequences": consequences, "frozen": frozen,
-         "absent": absent, "covered": cov, "ls": ls, "th": th, "designs": ds}
+         "absent": absent, "covered": cov, "ls": ls, "th": th, "designs": ds,
+         "baseline": baseline if baseline is not None else [d["id"] for d in ds]}
     p["text"] = build_text(p)
     return p
 
@@ -506,9 +568,25 @@ def _md(s: str) -> str:
     return s.replace("|", "\\|").replace("\n", " ")
 
 
+def _by_base(rows: list[dict]) -> list[dict]:
+    """Порядок строк отчёта — по базовой линии, а не по текущему файлу.
+
+    Иначе таблица «было → стало» переставляется вместе с очередью, и второй
+    `--apply` пишет другой отчёт на том же знании: запись не идемпотентна.
+    """
+    return sorted(rows, key=lambda r: (r["base"] is None,
+                                       r["base"] if r["base"] is not None else 0,
+                                       r["pos"]))
+
+
+def _was(base: int | None) -> str:
+    """Позиция «было» для отчёта: — если дизайна не было в базовой линии."""
+    return "—" if base is None else str(base + 1)
+
+
 def build_text(p: dict) -> str:
     th, ls, cov = p["th"], p["ls"], p["covered"]
-    rows, order_ids = p["rows"], p["order"]
+    rows, order_ids = _by_base(p["rows"]), p["order"]
     L = ["# Очередь дизайнов: что изменилось после чтения Lean", ""]
     L.append(f"Теорем: **{len(th)}**. Связей с формулами: **{len(ls)}** "
              f"(формул с принятой связью: **{sum(1 for v in ls.values() if v['accepted'])}**). "
@@ -593,7 +671,7 @@ def build_text(p: dict) -> str:
     for i, did in enumerate(order_ids, 1):
         pos_of.setdefault(did, i)
     for r in rows:
-        L.append(f"| {r['pos'] + 1} | {pos_of.get(r['id'], '—')} | **{r['id']}** — "
+        L.append(f"| {_was(r['base'])} | {pos_of.get(r['id'], '—')} | **{r['id']}** — "
                  f"{_md(r['title'][:60])} | {r['kind']} | {_md(r['reason'])} |")
     L.append("")
 
@@ -603,7 +681,8 @@ def build_text(p: dict) -> str:
         L.append("| дизайн | было | стало | тип | причина |")
         L.append("|---|---|---|---|---|")
         for a in p["actions"]:
-            L.append(f"| **{a['id']}** | {a['was']} | {a['now']} | {a['kind']} | {_md(a['reason'])} |")
+            L.append(f"| **{a['id']}** | {a['was'] if a['was'] is not None else '—'} | "
+                     f"{a['now']} | {a['kind']} | {_md(a['reason'])} |")
         L.append("")
     if p["removed"]:
         L.append(f"## 8. СНЯТЫ (хвост очереди, статус кандидата снят): {', '.join(p['removed'])}")
@@ -631,10 +710,10 @@ def propose_text(p: dict) -> str:
     pos_of: dict[str, int] = {}
     for i, did in enumerate(p["order"], 1):
         pos_of.setdefault(did, i)
-    for r in p["rows"]:
+    for r in _by_base(p["rows"]):
         now = pos_of.get(r["id"])
-        mark = "" if now == r["pos"] + 1 else " ⟵"
-        L.append(f"| {r['pos'] + 1}{mark} | {now if now is not None else '—'} | **{r['id']}** — "
+        mark = "" if (now is not None and r["base"] is not None and now == r["base"] + 1) else " ⟵"
+        L.append(f"| {_was(r['base'])}{mark} | {now if now is not None else '—'} | **{r['id']}** — "
                  f"{_md(r['title'][:55])} | {r['kind']} | {_md(r['reason'])} |")
     L.append("")
     if p["actions"]:
@@ -742,9 +821,16 @@ def rewrite(text: str, p: dict) -> str:
         mid = re.match(r"(?:Кандидат в майнинге|Кандидат|Черновик)\s+(D-Q\d+[a-z]?)", head)
         did = mid.group(1) if mid else r["id"]
         head = re.sub(r"^(?:Кандидат в майнинге|Кандидат|Черновик)\s+", "", head)
-        m = re.match(r"D-Q\d+[a-z]?\s*(?:\(.*?\)\s*)?[—–-]\s*(.*)$", head)
-        tail = m.group(1) if m else head
-        new = f"## Снято {did} — {tail.rstrip()} (vLean; статус кандидата снят)"
+        m = re.match(r"D-Q\d+[a-z]?\s*(\([^)]*\))?\s*[—–-]\s*(.*)$", head)
+        # Скобка после id («(ЗАКРЫТ 26.11, дубликат)», «(v2, уточнён…)») — часть
+        # заголовка и часто ПРИЧИНА снятия. Терять её нельзя: без слова
+        # «ЗАКРЫТ» следующий plan() переставал видеть, что секция закрыта,
+        # дизайн возвращался в живую очередь, и запись переставала быть
+        # идемпотентной.
+        paren = (m.group(1) or "") if m else ""
+        tail = m.group(2) if m else head
+        new = (f"## Снято {did}{(' ' + paren) if paren else ''} — "
+               f"{tail.rstrip()} (vLean; статус кандидата снят)")
         if old != new:
             idx = text.find(old)
             if idx >= 0:
@@ -757,28 +843,58 @@ def rewrite(text: str, p: dict) -> str:
         ds_secs = [s for s in secs if s["id"]]
         other_secs = [s for s in secs if not s["id"]]
         first_design_start = ds_secs[0]["start"] if ds_secs else len(text)
+        # Секции ПЕРЕД первым дизайном («## ПЕРЕСБОРКА …», «## СТАТУС …») — это
+        # шапка файла: они остаются в голове. Прочие не-дизайновые секции
+        # («## Предложение агента …») держатся при том дизайне, перед которым
+        # стояли; те, что после всех дизайнов, — в хвосте. Прежняя версия
+        # сгребала их ВСЕ в конец: перестановка очереди молча переписывала
+        # структуру файла.
         lead = [s for s in other_secs if s["start"] < first_design_start]
-        tail = [s for s in other_secs if s["start"] > first_design_start]
+        anchored = [s for s in other_secs if s["start"] > first_design_start]
+        anchor_of: dict[int, str | None] = {}
+        nxt: str | None = None
+        for s in reversed(secs):
+            if s["id"] is not None:
+                nxt = s["id"]
+            elif s["start"] > first_design_start:
+                anchor_of[s["start"]] = nxt
+        head_of: dict[str, list[str]] = {}
+        for s in anchored:
+            a = anchor_of.get(s["start"])
+            if a is not None:
+                head_of.setdefault(a, []).append(s["body"])
+        tail_text = "".join(s["body"] for s in anchored if anchor_of.get(s["start"]) is None)
         by_id: dict[str, list[dict]] = {}
         for s in ds_secs:
             by_id.setdefault(s["id"], []).append(s)
-        ordered: list[dict] = []
+        chunks: list[str] = []
+        taken: list[dict] = []
+        emitted: set[str] = set()
         for did in p["order"]:
-            if by_id.get(did):
-                ordered.append(by_id[did].pop(0))
-        for s in ds_secs:          # дубликаты секций с тем же id — в конец как есть
-            if not any(s is o for o in ordered):
-                ordered.append(s)
+            pool = by_id.get(did) or []
+            if not pool:
+                continue
+            s = pool.pop(0)
+            taken.append(s)
+            if did not in emitted:
+                chunks.extend(head_of.get(did, []))
+                emitted.add(did)
+            chunks.append(s["body"])
+        for s in ds_secs:          # дубликаты секций с тем же id — как есть, в конец
+            if not any(s is t for t in taken):
+                chunks.append(s["body"])
         lead_text = "".join(s["body"] for s in lead)
-        tail_text = "".join(s["body"] for s in tail)
-        body = "".join(s["body"] for s in ordered)
-        text = prefix + lead_text + body + tail_text
+        text = prefix + lead_text + "".join(chunks) + tail_text
 
     # 3. ручной список
     text, _ = reorder_priority_block(text, p["order"])
 
-    # 4. блок отчёта
-    block = MARKER_START + "\n\n" + p["text"] + "\n\n" + MARKER_END
+    # 4. блок отчёта (+ базовая линия, чтобы повторный прогон считал «было»
+    #    от исходного порядка, а не от уже переставленного файла)
+    base = ",".join(p.get("baseline") or []) or "-"
+    block = (MARKER_START + "\n\n"
+             + f"<!-- REPRIORITIZE:baseline: {base} -->" + "\n\n"
+             + p["text"] + "\n\n" + MARKER_END)
     return text.rstrip() + "\n\n" + block + "\n"
 
 
@@ -802,9 +918,32 @@ SAMPLE_QUEUE = """# DESIGN-QUEUE
 ## Кандидат D-Q9 — Замыкание через формулы
 Тело: упоминает `F-011`.
 
+## Правила пересборки
+НЕ-ДИЗАЙН-МАРКЕР: держится при дизайне, перед которым стояла.
+
 ## Кандидат в майнинге D-Q11 — medium.division.of.form and repair.memory sweep
 Тело: `D-Q11` теория.
 """
+
+# Синтетическое состояние для сампл-кейсов. Нужно потому, что «пробел F-011» —
+# это свойство ПОДСТАВЛЕННОГО состояния, а не репозитория: с 02.12 у F-011 в
+# lab/lean-formula-links.json стоит вердикт «не формализуемо», в живом репо
+# пробела нет, порядок не меняется — и кейс молча проверял «всё как было».
+SYN_FIDS = frozenset({"F-011", "F-032"})
+SYN_TH = {                                   # таблица теорем для сигнала «дубль»
+    "Medium.division_of_form_memory_sweep": "laws/Medium/Division.lean",
+    "Medium.other_thing": "laws/Medium/Other.lean",
+}
+SYN_LS = {                                   # F-032 принята, F-011 без принятой связи
+    "F-032": {"accepted": ["Medium.CompartmentDiscrete.repair_capacity_floor_iff"],
+              "pending": ["Medium.SelfSupporting"]},
+}
+SYN_COV = {                                  # F-032 покрыта, F-011 — нет
+    "F-011": {"covered": False, "by": [], "mention_only": []},
+    "F-032": {"covered": True, "by": ["P1 lean-accepted"], "mention_only": []},
+}
+SYN_VERD: dict[str, dict] = {}               # вердиктов нет: F-011 не заморожен
+SYN = dict(th=SYN_TH, ls=SYN_LS, cov=SYN_COV, verd=SYN_VERD, fids=SYN_FIDS)
 
 
 def selftest() -> int:
@@ -834,6 +973,12 @@ def selftest() -> int:
          all(a.get("reason") for a in live["actions"]))
     case("живая очередь: rewrite идемпотентен",
          rewrite(live_text, live) == rewrite(rewrite(live_text, live), plan(rewrite(live_text, live))))
+    live_once = rewrite(live_text, live)
+    case("живая очередь: снятый дизайн не возвращается в живую очередь",
+         plan(live_once)["removed"] == live["removed"])
+    case("живая очередь: базовая линия записана один раз",
+         live_once.count("REPRIORITIZE:baseline") == 1
+         and baseline_ids(live_once) == [s["id"] for s in split_sections(live_text) if s["id"]])
     case("живая очередь: --apply не теряет ни одного дизайна",
          sorted(plan(rewrite(live_text, live))["order"]) == sorted(live["order"]))
     case("покрытие: F-032 покрыта (P1 или P2)",
@@ -901,27 +1046,49 @@ def selftest() -> int:
         broken.unlink(missing_ok=True)
 
     # ---- синтетическая очередь: порядок ДЕЙСТВИТЕЛЬНО меняется -------------
-    sp = plan(SAMPLE_QUEUE)
+    # Всё состояние подставлено (SYN_*): кейс не зависит от того, что сейчас
+    # лежит в lab/lean-formula-links.json и docs/.
+    sp = plan(SAMPLE_QUEUE, **SYN)
     case("сампл: 4 дизайна", len(sp["order"]) == 4)
     case("сампл: дубль D-Q11 снят и стоит последним", sp["order"][-1] == "D-Q11")
     case("сампл: снят ровно дубль", sp["removed"] == ["D-Q11"])
+    case("сампл: D-Q9 классифицирован как пробел (F-011)",
+         [r["kind"] for r in sp["rows"] if r["id"] == "D-Q9"] == ["gap"])
+    case("сампл: D-Q2 классифицирован как keep (F-032 принята и покрыта)",
+         [r["kind"] for r in sp["rows"] if r["id"] == "D-Q2"] == ["keep"])
     case("сампл: D-Q2 без Lean-сигналов не поднимается выше D-Q9 (пробел F-011)",
          sp["order"].index("D-Q9") < sp["order"].index("D-Q2"))
     case("сампл: есть сдвиги с причинами", bool(sp["actions"]) and all(a["reason"] for a in sp["actions"]))
+    # Контроль: механизм обязан и краснеть. Если F-011 покрыта, пробела нет и
+    # сдвига нет — тот же кейс перестаёт выполняться, значит он не тавтология.
+    covered011 = {**SYN_COV, "F-011": {"covered": True, "by": ["P1 lean-accepted"],
+                                       "mention_only": []}}
+    sp_no = plan(SAMPLE_QUEUE, th=SYN_TH, ls=SYN_LS, cov=covered011,
+                 verd=SYN_VERD, fids=SYN_FIDS)
+    case("контроль: при покрытой F-011 пробел исчезает и D-Q9 НЕ поднимается",
+         sp_no["order"] == ["D-Q2", "D-Q4", "D-Q9", "D-Q11"] and not sp_no["actions"])
     rw2 = rewrite(SAMPLE_QUEUE, sp)
     i2, i9, i11 = rw2.find("D-Q2 —"), rw2.find("D-Q9 —"), rw2.find("D-Q11 —")
     case("сампл: в файле D-Q9 раньше D-Q2", -1 < i9 < i2)
     case("сампл: снятый D-Q11 последний", -1 < i2 < i11)
     case("сампл: статус кандидата у дубля снят", "## Снято " in rw2 and "(vLean" in rw2)
     case("сампл: тела секций сохранены", "`D-Q11` теория." in rw2 and "ссылка на `F-032`" in rw2)
-    case("сампл: повторный план по результату = тот же порядок", plan(rw2)["order"] == sp["order"])
-    case("сампл: запись идемпотентна", rewrite(rw2, plan(rw2)) == rw2)
+    case("сампл: повторный план по результату = тот же порядок", plan(rw2, **SYN)["order"] == sp["order"])
+    case("сампл: запись идемпотентна", rewrite(rw2, plan(rw2, **SYN)) == rw2)
     case("сампл: список «Импактный порядок» перенумерован",
          bool(re.search(r"\n1\. .*\n2\. .*\n3\. .*\n4\. ", rw2)))
     case("сампл: заголовок снятого не оставляет «Кандидат в майнинге D-Q11»",
          "## Кандидат в майнинге D-Q11" not in rw2)
+    # «Секции не потерялись» — про секции ОЧЕРЕДИ, а не про строки отчёта:
+    # прежняя проверка считала `^## .*D-Q\d+` по всему файлу и ловила заголовок
+    # отчёта «## 8. СНЯТЫ …: D-Q11» как пятую «секцию».
     case("сампл: секции не потерялись (4 секции ## D-Q)",
-         len(re.findall(r"^## .*D-Q\d+", rw2, re.M)) == 4)
+         [s["id"] for s in designs(strip_marker_block(rw2))]
+         == ["D-Q9", "D-Q2", "D-Q4", "D-Q11"])
+    q_part = strip_marker_block(rw2)
+    dmark, q11 = q_part.find("НЕ-ДИЗАЙН-МАРКЕР"), q_part.find("## Снято D-Q11")
+    case("сампл: не-дизайновая секция осталась при своём дизайне, а не в хвосте",
+         -1 < dmark < q11 and "\n## " not in q_part[dmark:q11])
 
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
@@ -980,6 +1147,14 @@ def main() -> int:
         return 0
 
     if a.propose:
+        # Позиции «было» считаются от базовой линии: на уже переписанном файле
+        # это история последнего `--apply`, а не работа, которую ещё нужно
+        # сделать. Сказать об этом прямо — иначе «меняется мест: 4» на готовом
+        # файле читается как «ничего не записано».
+        if rewrite(text, p) == text:
+            print("# Файл уже в предложенном порядке. Таблица ниже — история "
+                  "относительно базовой линии.")
+            print()
         print(propose_text(p))
         return 0
 

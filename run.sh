@@ -622,6 +622,8 @@ run_preflight() {
   preflight_check log_check python3 checks/log_check.py --no-test-count
   preflight_check doc_numbers python3 checks/doc_numbers.py
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
+  preflight_check instruction_consistency python3 checks/instruction_consistency.py
+  preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest
   preflight_check lean_lab_contract python3 checks/lean_lab_contract.py
   preflight_check protocol_checks python3 checks/protocol_checks.py
   preflight_check doc_links python3 checks/doc_links.py
