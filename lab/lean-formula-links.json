@@ -946,6 +946,66 @@
       ],
       "review_status": "unreviewed",
       "review_note": "У Макегама относительный рост опасности МЕДЛЕННЕЕ: постоянная компонента размывает удвоение. Содержательное различие двух моделей."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.holds_iff",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Граница держится ⟺ цена ≤ доход. Именно это отделяет третий тип порога от первых двух: сравнивается НЕ накопленное с порогом, а цена с доходом."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.dissolution_when_cost_rises",
+      "relation": "formalizes",
+      "assumptions": [
+        "доход < цена"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если цена выше дохода — растворяется при ЛЮБОМ накопленном повреждении."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.dissolution_independent_of_damage",
+      "relation": "formalizes",
+      "assumptions": [
+        "доход < цена"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Растворение не зависит от повреждения: два разных уровня дают одно состояние. Отличие от порога по накопленному."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.threshold_shifts_with_cost",
+      "relation": "formalizes",
+      "assumptions": [
+        "cost1 ≤ cost2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Чем дороже удержание, тем меньше запас до растворения (income − cost падает с ростом цены). Предсказание 2 документа, проверяемое на мембране."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.recovery_needs_more",
+      "relation": "formalizes",
+      "assumptions": [
+        "overhead > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Восстановление дороже удержания: cost < cost + overhead. Асимметрия (предсказание 3): иначе растворение было бы обратимым мгновенно."
+    },
+    {
+      "formula_id": "F-023",
+      "declaration": "Medium.asymmetry_is_irreversible",
+      "relation": "formalizes",
+      "assumptions": [
+        "доход < цена, overhead > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "После растворения одной уплаты цены НЕ хватает: income < cost + overhead. Свободный обмен не вернуть по прежней цене."
     }
   ],
   "verdicts": {
