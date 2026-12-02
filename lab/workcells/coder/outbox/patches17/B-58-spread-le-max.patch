@@ -1,0 +1,15 @@
+diff --git a/laws/Legacy/Saturation.lean b/laws/Legacy/Saturation.lean
+index 0198395a..558bac5e 100644
+--- a/laws/Legacy/Saturation.lean
++++ b/laws/Legacy/Saturation.lean
+@@ -131,4 +131,10 @@ def monotoneProbe (limit : Nat) : Bool :=
+ #eval spread 9 16
+ #eval spread 9 4
+ 
++
++/-- **Spread never exceeds the maximum.** -/
++theorem spread_le_max (f w : Nat) : spread f w <= max f w := by
++  unfold spread
++  exact Nat.le_trans (Nat.min_le_left f w) (Nat.le_max_left f w)
++
+ end Marfagenez.Saturation

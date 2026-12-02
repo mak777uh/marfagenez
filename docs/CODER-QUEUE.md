@@ -170,3 +170,31 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 115
+
+**проблема:** `laws/Legacy/Saturation.lean` не покрывает `spread ≤ max`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/Sat3.lean   # + spread_le_max
+rc=0   # 0 sorry, 0 admit
+```
+
+**влияние:** не хватает граничной теоремы.
+
+**предложение:** патч `B-58-spread-le-max.patch` — +1 теорема `spread_le_max` (`spread f w ≤ max f w`, `Nat.le_trans Nat.min_le_left Nat.le_max_left`). Только `import Std`.
+
+**риск:** минимальный; Std-only.
+
+**проверка:**
+
+```bash
+$ git apply --check B-58-spread-le-max.patch   # apply-ok
+$ lake env lean laws/Legacy/Saturation.lean
+# rc=0, +1 теорема, 0 sorry
+```
