@@ -1,0 +1,441 @@
+{
+  "schema": "experiment-spec/v2",
+  "id": "EXP-DQ12-F1",
+  "version": 1,
+  "created_at": "2026-12-02T00:00:00Z",
+  "author_id": "exper",
+  "base_commit": "c69ea81143ad20c45af661a38bbd5cfbd4c378cf",
+  "status": "draft",
+  "mode": "confirmatory",
+  "research": {
+    "question": "Does the optimal proofreading budget p* move after an environment shift, and does tracking it shorten individual lifespan?",
+    "goal_link": "If p* tracks the environment at a lifespan cost, the information axis supplies development, adaptation and finite lifespan together; if it is fixed, fidelity is a mechanism constant and cannot drive the goal.",
+    "question_refs": [
+      "Q-021",
+      "D-Q12"
+    ],
+    "competing_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "The fidelity optimum is environment-dependent and tracking it costs lifespan.",
+        "predictions": [
+          {
+            "metric": "delta_p_star_income",
+            "value": -0.1,
+            "unit": "fraction",
+            "arm_id": "income-drop",
+            "uncertainty": 0.03,
+            "falsifier": "delta_p_star_income >= -0.02"
+          },
+          {
+            "metric": "delta_p_star_sigma",
+            "value": 0.1,
+            "unit": "fraction",
+            "arm_id": "sigma-increase",
+            "uncertainty": 0.03,
+            "falsifier": "delta_p_star_sigma <= 0.02"
+          },
+          {
+            "metric": "lifespan_ratio",
+            "value": 0.72,
+            "unit": "ratio",
+            "arm_id": "income-drop",
+            "uncertainty": 0.08,
+            "falsifier": "lifespan_ratio > 0.90"
+          }
+        ]
+      },
+      {
+        "id": "H2",
+        "statement": "The optimum is fixed; fidelity is a mechanism constant, not an adaptation.",
+        "predictions": [
+          {
+            "metric": "delta_p_star_income",
+            "value": 0,
+            "unit": "fraction",
+            "arm_id": "income-drop",
+            "uncertainty": 0.02,
+            "falsifier": "delta_p_star_income <= -0.10"
+          },
+          {
+            "metric": "delta_p_star_sigma",
+            "value": 0,
+            "unit": "fraction",
+            "arm_id": "sigma-increase",
+            "uncertainty": 0.02,
+            "falsifier": "delta_p_star_sigma >= 0.10"
+          },
+          {
+            "metric": "lifespan_ratio",
+            "value": 1,
+            "unit": "ratio",
+            "arm_id": "income-drop",
+            "uncertainty": 0.03,
+            "falsifier": "lifespan_ratio < 0.85"
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "statement": "The optimum moves and persistence improves, but adaptation is decoupled from mortality.",
+        "predictions": [
+          {
+            "metric": "delta_p_star_income",
+            "value": -0.12,
+            "unit": "fraction",
+            "arm_id": "income-drop",
+            "uncertainty": 0.03,
+            "falsifier": "delta_p_star_income >= -0.02"
+          },
+          {
+            "metric": "lifespan_ratio",
+            "value": 0.98,
+            "unit": "ratio",
+            "arm_id": "income-drop",
+            "uncertainty": 0.03,
+            "falsifier": "lifespan_ratio < 0.90"
+          }
+        ]
+      }
+    ],
+    "primary_endpoint": {
+      "metric": "delta_p_star_income",
+      "unit": "fraction",
+      "direction": "two-sided",
+      "equivalence_margin": 0.05,
+      "alpha": 0.05,
+      "correction": "Holm over two shifts"
+    }
+  },
+  "context": {
+    "kg_refs": [
+      "F-007",
+      "F-017",
+      "F-013",
+      "F-020",
+      "F-032",
+      "F-023"
+    ],
+    "formula_context": {
+      "selection": "used",
+      "snapshot_sha256": "16919310b576ac3c791660148e82b1d20ac12d5c17dc6d3ba2d55cfd5ad1a612",
+      "artifact_path": "docs/designs/EXP-DQ12-F1-formula-context.json",
+      "reason": "The design tests whether the proofreading optimum moves with the environment; four formulas constrain the predicted sign and the energy cost."
+    },
+    "literature_refs": [
+      "W3-0006",
+      "W3-0009",
+      "DIP13-0010"
+    ],
+    "prior_results": [
+      "DQ12",
+      "D-Q10",
+      "DQ13"
+    ],
+    "contradictions": [
+      "C-005",
+      "C-007"
+    ],
+    "gaps": [
+      "no model ties proofreading cost, inherited defect and error threshold in one organism"
+    ]
+  },
+  "lean_context": {
+    "theorem_refs": [
+      {
+        "declaration": "Medium.activation_iff",
+        "file": "laws/Medium/InfoBoundary.lean",
+        "assumptions": [
+          "delta and I are the declared inherited-defect and information quantities"
+        ],
+        "derived_predictions": [
+          "the inherited-defect channel is fatal only above the stated threshold"
+        ],
+        "empirical_status": "unchecked"
+      },
+      {
+        "declaration": "Medium.info_boundary_positive_iff",
+        "file": "laws/Medium/InfoBoundary.lean",
+        "assumptions": [
+          "sigma > 1 for positive retention"
+        ],
+        "derived_predictions": [
+          "retention is impossible at or below the boundary"
+        ],
+        "empirical_status": "unchecked"
+      },
+      {
+        "declaration": "Medium.eigen_boundary_q",
+        "file": "laws/Medium/EigenThreshold.lean",
+        "assumptions": [
+          "the quasispecies boundary applies to the copy-fidelity channel"
+        ],
+        "derived_predictions": [
+          "error catastrophe occurs near mu*L = ln sigma"
+        ],
+        "empirical_status": "unchecked"
+      },
+      {
+        "declaration": "Medium.repairEff_threshold",
+        "file": "laws/Medium/RepairCapacity.lean",
+        "assumptions": [
+          "energy and repair share one budget"
+        ],
+        "derived_predictions": [
+          "higher fidelity competes with repair for energy"
+        ],
+        "empirical_status": "unchecked"
+      }
+    ],
+    "counterexamples": [
+      "p* may sit on the p=0.9 boundary, where D-Q12 saw 100/100 deaths from energy, not fidelity"
+    ],
+    "units_and_domain": [
+      "p is a fraction of the copy budget",
+      "lifespan in generations"
+    ],
+    "unformalized_gaps": [
+      "p* itself and the environment dependence are not formalized",
+      "the cost of tracking p* is not a theorem"
+    ]
+  },
+  "design": {
+    "target_setup": "One organism class with a proofreading budget p, an inherited-defect state I and a shared energy budget; arms differ only in the environment shift and the controls.",
+    "arms": [
+      {
+        "id": "income-drop",
+        "condition": "p swept over {0.60,0.75,0.80,0.85}; income drops 20% at generation 100",
+        "role": "test",
+        "expected_effect": {
+          "metric": "delta_p_star_income",
+          "value": -0.1,
+          "unit": "fraction",
+          "uncertainty": 0.03
+        }
+      },
+      {
+        "id": "sigma-increase",
+        "condition": "same p sweep; sigma rises at generation 100",
+        "role": "test",
+        "expected_effect": {
+          "metric": "delta_p_star_sigma",
+          "value": 0.1,
+          "unit": "fraction",
+          "uncertainty": 0.03
+        }
+      },
+      {
+        "id": "no-shift",
+        "condition": "same p sweep, no environment shift",
+        "role": "control",
+        "expected_effect": {
+          "metric": "delta_p_star_income",
+          "value": 0,
+          "unit": "fraction",
+          "uncertainty": 0.02
+        }
+      },
+      {
+        "id": "delta-zero",
+        "condition": "delta=0 removes the inherited-defect channel; shift applied",
+        "role": "control",
+        "expected_effect": {
+          "metric": "delta_p_star_income",
+          "value": 0,
+          "unit": "fraction",
+          "uncertainty": 0.02
+        }
+      },
+      {
+        "id": "sham-cost",
+        "condition": "proofreading cost is paid but mu(p) is unchanged",
+        "role": "control",
+        "expected_effect": {
+          "metric": "delta_p_star_income",
+          "value": 0,
+          "unit": "fraction",
+          "uncertainty": 0.02
+        }
+      },
+      {
+        "id": "fires-calibration",
+        "condition": "synthetic known mu(p), p* recovery check",
+        "role": "baseline",
+        "expected_effect": {
+          "metric": "delta_p_star_income",
+          "value": -0.1,
+          "unit": "fraction",
+          "uncertainty": 0.01
+        }
+      }
+    ],
+    "controls": {
+      "fires": {
+        "description": "synthetic mu(p) with a known optimum must recover p* within 0.05",
+        "expected_outcome": "recovered p* within 0.05 of the planted value"
+      },
+      "silent": {
+        "description": "no-shift arm with shuffled seed labels",
+        "expected_outcome": "no stable p* shift"
+      },
+      "specific": {
+        "description": "delta=0 removes the inheritance channel; the p* shift must disappear",
+        "expected_outcome": "delta_p_star within the equivalence band"
+      },
+      "sham": {
+        "description": "same proofreading cost, mu(p) unchanged",
+        "expected_outcome": "no p* shift and no lifespan change"
+      }
+    },
+    "variables": {
+      "manipulated": [
+        "p",
+        "income",
+        "sigma",
+        "delta"
+      ],
+      "measured": [
+        "p*",
+        "lineage persistence",
+        "median lifespan"
+      ],
+      "fixed": [
+        "policy",
+        "initial population",
+        "seed set"
+      ]
+    },
+    "parameters": {
+      "p_grid": [
+        0.6,
+        0.75,
+        0.8,
+        0.85
+      ],
+      "delta": 0.25,
+      "income_drop": 0.2,
+      "sigma_multiplier": 1.5
+    },
+    "axes": [
+      {
+        "name": "p",
+        "values": [
+          0.6,
+          0.75,
+          0.8,
+          0.85
+        ],
+        "unit": "fraction"
+      },
+      {
+        "name": "shift",
+        "values": [
+          "none",
+          "income-drop",
+          "sigma-increase"
+        ]
+      }
+    ],
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124
+    ],
+    "sample_size": {
+      "unit": "seed-world per p value",
+      "n": 24,
+      "power_rationale": "24 seeds detect a 0.10 shift in p* with bootstrap CI excluding zero at the observed D-Q12 variance"
+    },
+    "numerical_validation": {
+      "convergence_plan": "run the p grid at two step sizes and require the argmax to stay within one grid cell",
+      "resolutions": [
+        0.002,
+        0.001
+      ],
+      "tolerance": 0.01,
+      "known_issue": "p* sits near the p=0.9 energy wall; report the argmax with a bootstrap CI"
+    }
+  },
+  "analysis_plan": {
+    "primary_cell": "income-drop shift, delta_p_star at generation 100 versus generation 0",
+    "secondary": [
+      "sigma-increase shift",
+      "lineage persistence gain",
+      "lifespan ratio"
+    ],
+    "exclusion_rules": [
+      "only predeclared seeds",
+      "a seed that fails the fires calibration is excluded from all arms, not from one"
+    ],
+    "bootstrap": {
+      "resamples": 2000,
+      "seed": 7
+    },
+    "multiple_comparison": "Holm across the two shift types",
+    "equivalence_rule": "a shift below 0.05 in absolute value is equivalence, not absence of evidence; 0.05 to 0.10 is inconclusive"
+  },
+  "falsification": "H1 is refuted if the p* shift stays inside the 0.05 equivalence band under both shift types, or if the two shift types do not move p* in opposite directions.",
+  "discriminating_prediction": {
+    "metric": "delta_p_star_income",
+    "our_value": -0.1,
+    "competitor_value": 0,
+    "unit": "fraction",
+    "separation": 0.1,
+    "threshold": 0.05
+  },
+  "decision_delta": {
+    "passed": "Promote fidelity from a fixed constant to an environment-tracking trait and queue a fidelity-by-genome factorial.",
+    "failed": "Close D-Q12 as a fixed-optimum mechanism; adaptation must come from structure or niche, not information.",
+    "inconclusive": "Keep the question open and raise the p-grid density near the energy wall before any rerun.",
+    "void": "Fix the driver or the control gate and rerun only after the pre-run gate is green."
+  },
+  "cost": {
+    "design": 2,
+    "execution": 10,
+    "analysis": 2,
+    "review": 1,
+    "reproduction": 2,
+    "total": 17,
+    "unit": "relative",
+    "budget_ref": "CAMP-UNSET-2026-12"
+  },
+  "reproducibility": {
+    "driver": "lab/workcells/experiments/drivers/exp_dq12_f1.rs",
+    "driver_sha256": null,
+    "toolchain": {
+      "rust": "pinned by rust-toolchain",
+      "python": "3.11"
+    },
+    "environment": "wsl2, no network, fixed seed set",
+    "raw_hash_policy": "sha256 of every raw CSV and of the summary manifest",
+    "independent_reproduction_plan": "a second agent rebuilds from the driver hash and compares every raw hash before any number is cited"
+  },
+  "limitations": [
+    "model-only result; does not transfer to biochemical polymerases",
+    "p* is estimated on a grid, so its exact value is grid-dependent",
+    "the delta channel may dominate the energy channel at high damage"
+  ],
+  "exploratory_justification": null,
+  "prereg": null
+}

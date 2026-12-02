@@ -1,0 +1,18 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T17:23:38Z",
+  "status": "pending_commit",
+  "why_pending": "The new module must be committed before lab/lean_formula_index.py can see its declarations.",
+  "apply_after_commit": [
+    "git add laws/Medium/WideFormsTwo.lean laws/Medium.lean",
+    "git commit -m 'lean: wide forms batch two'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/WideFormsTwo.lean",
+  "signature_hash": "e0dd182bea4a264cee025b731af7c987c2de0c399fa03266e6fb71f62837e92a",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [],
+  "note": "No formula link proposed: widenings of existing theorems, not formalizations of a formula node."
+}

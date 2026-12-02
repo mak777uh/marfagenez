@@ -1,0 +1,18 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T20:41:30Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/ChaoBranch.lean and the laws/Medium.lean import are committed, these declarations are absent.",
+  "apply_after_commit": [
+    "git add laws/Medium/ChaoBranch.lean laws/Medium.lean",
+    "git commit -m 'lean: F-006 Chao square-root branch (partial)'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/ChaoBranch.lean",
+  "signature_hash": "fbf8dcb7f36e19b871bc24c13dd9b73629506abb53e8a5c4cd467cfb69a58d78",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [],
+  "note": "No formalizes link proposed: the file is partial, so it is reported as partial, not as a formalization of F-006."
+}

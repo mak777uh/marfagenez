@@ -1,0 +1,54 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-019-CHAO-LINE",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.chaoCriticalRate",
+    "Medium.critical_rate",
+    "Medium.critical_rate_antitone",
+    "Medium.le_criterion_iff",
+    "Medium.critical_rate_mul",
+    "Medium.critical_rate_examples"
+  ],
+  "source_formula_ids": [
+    "F-019",
+    "F-006"
+  ],
+  "relation_types": [
+    "proves_under_assumptions"
+  ],
+  "assumptions_used": [
+    "Pi > 0",
+    "the constant 1/6 is taken as a hypothesis from the canonical record, not derived"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "ee91d484ab360a9f6e9df1fb5f8b72e383b14731",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required before any formalizes claim.",
+  "new_consequences": [
+    "critical_rate: Pi*lambda = 1/6 with Pi > 0 forces lambda = 1/(6*Pi).",
+    "critical_rate_antitone: a larger Pi forces a strictly smaller critical rate, so 1/6 is a line, not a universal rate.",
+    "le_criterion_iff: the classification Pi*lambda <= 1/6 is equivalent to lambda <= 1/(6*Pi).",
+    "critical_rate_examples: Pi = 0.6 s gives 1/3.6 /s and Pi = 6 s gives 1/36 /s."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "The constant 1/6 is a hypothesis, not derived: the record itself says the equilibrium equation and discriminant are absent.",
+    "The exponent -1/2 claims of F-006 (D* and T_senescence) are NOT formalized: they need a branch equation the record does not give.",
+    "N(eps)*sqrt(eps) -> 1.706 is NOT formalized: N is undefined in the record.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to compare against docs/FORMULA-ROUND2-F-019.md and F-006.md; Integrator to import after commit and index rebuild."
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T18:09:14Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/PriceIdentity.lean and the laws/Medium.lean import are committed, these declarations are absent and checks/lean_graph.py would raise E003.",
+  "apply_after_commit": [
+    "git add laws/Medium/PriceIdentity.lean laws/Medium.lean",
+    "git commit -m 'lean: F-012 Price identity (un-normalised)'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py   # must stay 0 errors",
+    "merge the records below into lab/lean-formula-links.json under 'links'",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/PriceIdentity.lean",
+  "signature_hash": "899bdc4c34b835eb05c95701610e83a69fc970407af0d9e6124cb57e459b5888",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [
+    {
+      "formula_id": "F-012",
+      "declaration": "Medium.price_identity_unnormalised",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "N > 0",
+        "un-normalised form = canonical record multiplied by N"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Price identity: Delta z_bar = Cov/w_bar + E[w dz]/w_bar, stated multiplied through by N."
+    },
+    {
+      "formula_id": "F-012",
+      "declaration": "Medium.centred_sum",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "N > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Algebraic heart: centred covariance sum = uncentred sum - z_bar * w_sum."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 101,
+    "strict_errors_before": 95,
+    "strict_errors_after": 97
+  }
+}

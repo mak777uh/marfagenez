@@ -930,8 +930,10 @@ preflight), вторая — только в on-demand секции `accepted`. 
 | `checks/units_typed.py` | размерность формулы по экспонентам M-L-T-N (не ручной аудит) | units |
 | `checks/map_coverage_fresh.py` | coverage.json не отстал от atoms.jsonl | mapdrift |
 | `checks/tool_artifacts.py` | инструмент с `--write` обязан оставить закоммиченный артефакт, не старше своего кода (A2) |
+| `checks/finding_artifacts.py` | FINDING без машинного артефакта: ссылка на живой `results/<id>/` или `artifact: none` с причиной (T11, A2) | findingartifacts (warn) |
 | `checks/lean_lab_contract.py` | связь `main_accepted` обязана иметь полный `lab_implication` либо назвать причину (A4) |
 | `checks/instruction_consistency.py` |
+| `checks/finding_artifacts.py` | FINDING, заявляющий прогон, ссылается на живой `results/<id>/` с машинной записью либо объявляет `artifact: none — причина` (T11, аналог A2). Режим warn: долг 22 из 106 заявляющих, `--strict` краснеет |
 | `checks/lean_copies_match.py` | интеграционная копия (`laws/**/X.integration.lean`) обязана совпадать с модулем `laws/Medium/X.lean` по именам теорем (включая порядок) и по телу доказательств; строки `#print` не в счёт. Probe-исключение из счёта теорем — только явным списком с причиной (T4) | preflight | инструкции не противоречат политике: ни один `tools/*.py`/`checks/*.py` не пишет в `.coord/`, нет «только по явному приказу» при `self_service/run_fully`, `AUTONOMY.md` не разрешает `git add -A` при запрете в `rights.json` (X-1..X-4, A1) | preflight |
 
 **Счётчик preflight — про исполненное, а не про написанное.** `preflight_check`

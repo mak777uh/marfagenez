@@ -1,0 +1,56 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-015-SIZER-ADDER",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.divisionSize",
+    "Medium.offspringSize",
+    "Medium.sizer_is_a_zero",
+    "Medium.adder_is_a_one",
+    "Medium.timer_is_a_two",
+    "Medium.offspring_fixed",
+    "Medium.offspring_error",
+    "Medium.offspring_contraction",
+    "Medium.stationary_variance"
+  ],
+  "source_formula_ids": [
+    "F-015"
+  ],
+  "relation_types": [
+    "proves_under_assumptions"
+  ],
+  "assumptions_used": [
+    "a != 2 for the fixed point and the error identity",
+    "|a| < 2 for contraction and the variance"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "66cd0ad58f20d8ce37e8adde1b6b229c4c1c5e15",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required before any formalizes claim.",
+  "new_consequences": [
+    "sizer_is_a_zero / adder_is_a_one / timer_is_a_two: the three named regimes are a = 0, 1, 2.",
+    "offspring_fixed: the offspring map has fixed point b/(2-a) for a != 2.",
+    "offspring_error: one step multiplies the error by a/2.",
+    "offspring_contraction: the map is a strict contraction when |a| < 2.",
+    "stationary_variance: sigma^2 = (1-(a/2)^2) * (sigma^2/(1-(a/2)^2)), the variance fixed point."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "Formalizes the affine rule and its regimes; does not claim marfagenez implements sizer/adder/timer.",
+    "Does not measure a biological size distribution.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to compare against docs/FORMULA-ADDER.md; Integrator to import after commit and index rebuild."
+}

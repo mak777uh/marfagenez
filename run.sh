@@ -1088,6 +1088,40 @@ do_findinglint() {
   return $rc
 }
 
+do_findingartifacts() {
+  section "FINDING без артефакта (finding_artifacts)"
+  # T11 (P2, план 02.12): EXP-2026-4106 имеет машинный след
+  # (results/experiments/EXP-2026-4106/analysis/summary.json), а FINDING-457 —
+  # нет: числа −43.9167 [−61.8333, −26.75] живут только в тексте. Правило:
+  # FINDING, заявляющий прогон, обязан ссылаться на живой results/<id>/ с
+  # машинной записью либо объявлять "artifact: none — причина" (аналог A2).
+  # Долг измерен: 22 из 106 заявляющих (docs/PROBLEMS.md P-034). Поэтому две
+  # границы: ровно DEBT_LIMIT — WARN (гейт зелёный), больше — RED (новый
+  # дефект), --strict — RED на любой. Молчаливый return 0 отвергнут: это
+  # болезнь T1 (проверка есть, покраснеть не может).
+  if [ ! -f checks/finding_artifacts.py ]; then
+    # FAIL-CLOSED: отсутствие чекера = провал гейта (proposal 95 кодера)
+    echo "    FAIL: checks/finding_artifacts.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  if python3 checks/finding_artifacts.py >"$out" 2>&1; then
+    rc=0
+  else
+    rc=$?
+  fi
+  grep -E "заявляют прогон|не заявляют|след есть|declared|ДЕФЕКТ|каталога results|записи нет|разрешается|FINDING_ARTIFACTS" "$out" | sed "s/^/    /"
+  if grep -q "FINDING_ARTIFACTS_RED" "$out"; then
+    echo "    FAIL: новый дефект — рост долга сверх записанного (P-034)"
+  elif [ "$rc" -ne 0 ]; then
+    echo "    FAIL: чекер упал сам (rc=$rc) — это поломка, а не долг"
+    sed -n "1,10p" "$out" | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  [ "$rc" -eq 0 ]
+}
+
 do_inbox() {
   section "Почта main (inbox_gate)"
   # 01.12: у main висело 19 непрочитанных, среди них ROOT CAUSE бут-лупа WSL и
@@ -1885,6 +1919,7 @@ case "$WHAT" in
   policy) do_policy; keep $? policy ;;
   mapdrift) do_mapdrift; keep $? mapdrift ;;
   findinglint) do_findinglint; keep $? findinglint ;;
+  findingartifacts) do_findingartifacts; keep $? findingartifacts ;;
   inbox) do_inbox; keep $? inbox ;;
   sorrycode) do_sorrycode; keep $? sorrycode ;;
   leanfull) do_leanfull; keep $? leanfull ;;

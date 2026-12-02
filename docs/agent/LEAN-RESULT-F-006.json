@@ -1,0 +1,47 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-006-CHAO-BRANCH",
+  "result": "partial",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.chaoBranch",
+    "Medium.chaoBranch_diff"
+  ],
+  "source_formula_ids": [
+    "F-006"
+  ],
+  "relation_types": [
+    "proves_under_assumptions"
+  ],
+  "assumptions_used": [
+    "h < h_c",
+    "h2 < h_c"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "13fbf65951906d5f0c1fb4a8610cf081a89d770d",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required.",
+  "new_consequences": [
+    "chaoBranch: the branch D_c + C*sqrt(h_c - h).",
+    "chaoBranch_diff: (D*(h2)-D*(h))*(sqrt(h_c-h2)+sqrt(h_c-h)) = -C*(h2-h), the cleared difference quotient behind the -1/2 exponent."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "PARTIAL: only the square-root branch and its cleared difference quotient are formalized.",
+    "Does NOT prove that Chao has this branch; the record itself says the branch equation is absent.",
+    "The constants 1/6 and 1.706 are not derived; N(eps)*sqrt(eps) -> 1.706 is not formalized (N is undefined in the record).",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to confirm the partial scope; Integrator to record as partial, not formalizes."
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-021-KAPPA-THRESHOLD",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.kappaStar",
+    "Medium.kappaGrowth",
+    "Medium.kappaDeficit",
+    "Medium.kappaReserveTime",
+    "Medium.kappaStar_mul",
+    "Medium.no_deficit_iff",
+    "Medium.growth_of_no_deficit",
+    "Medium.growth_zero_of_deficit",
+    "Medium.deficit_positive",
+    "Medium.reserveTime_eq",
+    "Medium.reserveTime_pos",
+    "Medium.growth_at_kappaStar",
+    "Medium.growth_below_kappaStar"
+  ],
+  "source_formula_ids": [
+    "F-021"
+  ],
+  "relation_types": [
+    "proves_under_assumptions"
+  ],
+  "assumptions_used": [
+    "J_A > 0",
+    "J_M > 0",
+    "constant J_A, J_M, kappa on the exhaustion interval"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "619b3d568f0232d8a6efa82b2a6d1d64ab3d7138",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required before any formalizes claim.",
+  "new_consequences": [
+    "kappaStar_mul: the switching threshold is exactly J_M/J_A.",
+    "no_deficit_iff: no deficit is the same as kappa >= kappa*.",
+    "growth_of_no_deficit / growth_zero_of_deficit: the two branches of the growth share.",
+    "deficit_positive: below the threshold the reserve pays a strictly positive deficit.",
+    "reserveTime_eq / reserveTime_pos: exhaustion time R_0/(J_M - kappa*J_A) and its sign.",
+    "growth_at_kappaStar / growth_below_kappaStar: the jump of G at kappa* is from 0 up to J_A - J_M."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "Formalizes the CORRECTED algebra of the record (the document was fixed after an audit).",
+    "The document step-2 balance line is still arithmetically wrong and is NOT formalized: it writes kappa*J_A + (1-kappa)*J_A + Delta = J_A + Delta = J_M, but J_A + Delta = J_M + (1-kappa)*J_A, equal to J_M only at kappa = 1.",
+    "Does not claim marfagenez implements the rule; empirical applicability is unchecked.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to compare against the corrected docs/FORMULA-ROUND2-F-021.md; Integrator to import after commit and index rebuild."
+}

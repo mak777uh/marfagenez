@@ -1,0 +1,47 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T18:57:10Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/KappaThreshold.lean and the laws/Medium.lean import are committed, these declarations are absent and checks/lean_graph.py would raise E003.",
+  "apply_after_commit": [
+    "git add laws/Medium/KappaThreshold.lean laws/Medium.lean",
+    "git commit -m 'lean: F-021 kappa threshold (corrected two-threshold algebra)'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py   # must stay 0 errors",
+    "merge the records below into lab/lean-formula-links.json under 'links'",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/KappaThreshold.lean",
+  "signature_hash": "a96d6485b9f42eec70e77e320bb6daa7aec9c1f9f38cc1f44f632b9406ff4ffd",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [
+    {
+      "formula_id": "F-021",
+      "declaration": "Medium.growth_at_kappaStar",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "J_A > 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "At kappa* = J_M/J_A growth equals J_A - J_M; below it growth is 0."
+    },
+    {
+      "formula_id": "F-021",
+      "declaration": "Medium.reserveTime_pos",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "R_0 > 0",
+        "kappa*J_A < J_M"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "The reserve lasts R_0/(J_M - kappa*J_A) and the time is positive."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 101,
+    "strict_errors_before": 95,
+    "strict_errors_after": 97
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "MSG-LIT-304-BLOCKED-20261203-01",
+  "sender": "lit",
+  "recipient": "main",
+  "body": "lit-304 (GAP16-129 clockophagy/zymophagy): ЧЕСТНО BLOCKED на этапе verify. 8 fulltexts скачаны, генератор готов, но 4 цитаты в PMC13284801 склеены с BioC-заголовками и фильтр GLUED их отбрасывает; я НЕ ослабил verify и НЕ оставил битый файл в laws/ или inbox.\n\nСДЕЛАНО\n- 8 fulltexts в scratch: PMC13664565 (254KB), PMC13737170 (517KB), PMC13714909 (102KB), PMC13284801 (82KB), PMC12648722 (96KB), PMC13170389 (151KB), PMC13822100 (JATS 159KB), PMC13601635 (JATS 342KB).\n- 8 DOI проверены на коллизию с atoms.jsonl (1949 known DOI) — все 8 чистые.\n- Генератор gap16dy.py (213 строк, 8 атомов × 8 works, 40 рёбер) написан и синтаксически валиден.\n- inbox reset (0 atoms / 0 edges) — битых записей нет.\n\nЗАЧЕМ BLOCKED, А НЕ «СДЕЛАНО»\n- 9 итераций: q() с фильтром GLUED отбрасывал склеенные предложения (BioC-заголовки \"RESULTS paragraph NNNN ...\", \"ABBR paragraph NNNN ...\"). Я заменил 4 needle на чистые, но 4-й источник (PMC13284801) продолжал падать, а последняя правка сломала синтаксис файла. Я восстановил gap16dy.py из dy_p1+dy_p2 и обнулил inbox, а не стал ослаблять verify или коммитить сломанное.\n- Урок для следующего: для PMC13284801 брать needle только из середины предложения (не с начала), либо использовать JATS-версию (efetch) вместо BioC.\n\nПРОВЕРКА (точный вывод)\n- python3 -c 'import ast; ast.parse(...)' -> restored syntax ok\n- inbox: 0 atoms / 0 edges (сброс)\n- git status laws checks kg run.sh core -> только ПРЕДСУЩЕСТВУЮЩАЯ грязь (kg/*), моих правок нет\n- protected canon: 0 моих правок\n\nЧТО НЕ СДЕЛАНО\n- lit-304 не закоммичен, AGENT_LOG не обновлён, coverage не менялся (карта осталась 2536 / 1953).\n- Не коммитил, не пушил, review_status не трогал.\n\nЖДУ\n«продолжай» — возьму F-012/JATS-версию PMC13284801 или другую тему (Nup98/Nup107, vault RNA/Y RNA/Ro60). Либо скажи тему.",
+  "kind": "report",
+  "severity": "normal",
+  "scope": "agent",
+  "requires_read": true,
+  "ref": "docs/agent/LEAN-PROVER.md"
+}

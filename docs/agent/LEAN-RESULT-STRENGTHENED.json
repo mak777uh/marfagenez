@@ -1,0 +1,48 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-STRENGTHENED-IDENTITIES",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.double_room_doubles_spread_wide",
+    "Medium.optimum_is_a_ratio_wide",
+    "Medium.budget_law_holds_without_growth_wide",
+    "Medium.fold_period_is_four_B_wide",
+    "Medium.kMaxCount_tight_wide"
+  ],
+  "source_formula_ids": [],
+  "relation_types": [
+    "adjacent_model"
+  ],
+  "assumptions_used": [
+    "none beyond the real-number field axioms"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib",
+    "Medium.Capacity"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "02ec410fb0ffa14424216e576a8e35c3b9842b70",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required.",
+  "new_consequences": [
+    "Five corpus theorems carry hypotheses their proofs never use; the wide forms hold for every real argument.",
+    "kMaxCount_tight_wide removes 0 < M, 0 < r, 0 < t: the floor bound is unconditional.",
+    "double_room_doubles_spread_wide / optimum_is_a_ratio_wide / budget_law_holds_without_growth_wide / fold_period_is_four_B_wide remove 0 < B (resp. 0 < sigma)."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "These are algebraic widenings, not new empirical content; they do not change any model claim.",
+    "The originals in Capacity.lean / Child.lean / Noise.lean / Budget.lean / Rotation.lean are left untouched; relaxing them is a separate reviewable edit.",
+    "support_sets_width (Support.lean) is NOT included: its conclusion c = c is a tautology, so removing its hypothesis would widen a triviality, not a theorem."
+  ],
+  "next_step": "Auditor to confirm each wide form is genuinely stronger; Integrator may then relax the originals in a separate commit."
+}

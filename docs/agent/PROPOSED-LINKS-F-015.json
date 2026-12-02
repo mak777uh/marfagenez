@@ -1,0 +1,44 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T19:39:12Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/SizerAdder.lean and the laws/Medium.lean import are committed, these declarations are absent.",
+  "apply_after_commit": [
+    "git add laws/Medium/SizerAdder.lean laws/Medium.lean",
+    "git commit -m 'lean: F-015 sizer/adder/timer regimes'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/SizerAdder.lean",
+  "signature_hash": "6e34dca57c81c09301fa730f1b6e5923cde9522a0ea49354ef5b121990b7b5ce",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [
+    {
+      "formula_id": "F-015",
+      "declaration": "Medium.offspring_contraction",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "|a| < 2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Stability of the size distribution is exactly |a| < 2."
+    },
+    {
+      "formula_id": "F-015",
+      "declaration": "Medium.stationary_variance",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "|a| < 2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "The stationary variance fixed point sigma^2/(1-(a/2)^2)."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 101,
+    "strict_errors_before": 95,
+    "strict_errors_after": 97
+  }
+}

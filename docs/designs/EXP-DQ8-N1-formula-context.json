@@ -1,0 +1,39 @@
+{
+  "schema": "formula-context/v1",
+  "design_id": "EXP-DQ8-N1",
+  "created_at": "2026-12-02T00:00:00Z",
+  "base_commit": "c69ea81143ad20c45af661a38bbd5cfbd4c378cf",
+  "selection": "used",
+  "reason": "The design asks whether the niche is vertically inherited; F-011 defines the niche, F-023 prices it and F-024 bounds the window it must preserve.",
+  "formulas": [
+    {
+      "id": "F-011",
+      "role": "defines the niche and its change",
+      "prediction": "a built niche changes the future environment"
+    },
+    {
+      "id": "F-023",
+      "role": "dual price of the built niche",
+      "prediction": "the builder pays C and the niche has a minimum build rate"
+    },
+    {
+      "id": "F-024",
+      "role": "viability kernel",
+      "prediction": "the inherited niche must keep offspring inside the kernel"
+    },
+    {
+      "id": "F-032",
+      "role": "repair capacity",
+      "prediction": "shelter trades against repair under the same stress"
+    },
+    {
+      "id": "F-013",
+      "role": "birth-death chain",
+      "prediction": "lineage fitness is measurable from births and deaths"
+    }
+  ],
+  "prior_experiments": [],
+  "contradictions": [],
+  "gaps": [],
+  "note": "Snapshot for the design draft. Formula text lives in docs/FORMULA-*.md and kg/nodes.jsonl."
+}

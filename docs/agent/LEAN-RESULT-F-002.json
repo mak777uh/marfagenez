@@ -1,0 +1,68 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-002-damage-plateau",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.damageStep",
+    "Medium.damagePlateau",
+    "Medium.damageLoad",
+    "Medium.damageStep_sub_plateau",
+    "Medium.damageStep_fixed_iff",
+    "Medium.damageLoad_closed_form",
+    "Medium.damage_gap",
+    "Medium.damageLoad_le_plateau",
+    "Medium.damageLoad_mono",
+    "Medium.damageLoad_lt_plateau",
+    "Medium.damageLoad_not_plateau",
+    "Medium.damageLoad_zero_increment",
+    "Medium.damageLoad_one",
+    "Medium.damageStep_gt_of_gt_one",
+    "Medium.damagePlateau_ge",
+    "Medium.damagePlateau_unbounded"
+  ],
+  "source_formula_ids": [
+    "F-002"
+  ],
+  "relation_types": [
+    "proves_under_assumptions"
+  ],
+  "assumptions_used": [
+    "h <> 1 for the closed form and the plateau",
+    "0 <= h for monotonicity and the upper bound",
+    "h < 1 for boundedness and the strict gap",
+    "0 < h for the strict inequality at finite n",
+    "D <= D* (resp. D < D*) relative to the plateau",
+    "b > 0 for the unboundedness witness and for growth above one",
+    "constant h and constant b = delta*T across generations"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "02ec410fb0ffa14424216e576a8e35c3b9842b70",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required before any formalizes claim.",
+  "new_consequences": [
+    "A finite generation load is strictly below the plateau with gap exactly (D*-D_0)*h^n > 0, so a finite horizon is never a plateau (F-002 section 6).",
+    "The plateau is the unique fixed point for h <> 1, so the recurrence has no other equilibrium.",
+    "At h = 1 the load is D_0 + n*b, so 'no plateau for h >= 1' needs b > 0 (F-002 section 5).",
+    "The plateau is unbounded as h -> 1 from below, with explicit witness h = M/(b+M) giving plateau b+M."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "Formalizes the algebra inside the constant-T premise only. F-002 itself records that the project mechanism has T = 1/mu(D), so the closed form does not transfer to marfagenez.",
+    "No analytic limit theorem is proved: convergence is expressed as the exact finite-n gap, not as a tendsto statement.",
+    "Over the reals; no bridge to Rust f64 arithmetic.",
+    "Does not formalize the numeric illustration D_57 = 8.72... at b=0.2, h=0.99; that is an arithmetic instance, not a theorem."
+  ],
+  "next_step": "Independent Auditor to compare each declaration against docs/FORMULA-ROUND2-F-002.md; Integrator to import after commit and index rebuild."
+}

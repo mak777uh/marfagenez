@@ -1,0 +1,34 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T19:13:44Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/AdderNoise.lean and the laws/Medium.lean import are committed, these declarations are absent.",
+  "apply_after_commit": [
+    "git add laws/Medium/AdderNoise.lean laws/Medium.lean",
+    "git commit -m 'lean: F-028 refutation at zero noise'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/AdderNoise.lean",
+  "signature_hash": "4e7f6c05c37110ac91f4c52df42d447021575482fff91424645c932ed48cf8f0",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [
+    {
+      "formula_id": "F-028",
+      "declaration": "Medium.ln4_minus_one_neq_zero",
+      "relation": "refutes",
+      "assumptions": [
+        "sigma = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "At zero noise CV^2 = 0, so the universal claim CV^2 = ln 4 - 1 is refuted."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 100,
+    "strict_errors_before": 95,
+    "strict_errors_after": 95
+  }
+}

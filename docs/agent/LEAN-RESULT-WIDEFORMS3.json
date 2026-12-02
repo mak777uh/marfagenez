@@ -1,0 +1,51 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-WIDE-FORMS-THREE",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.growth_density_is_exponential_wide",
+    "Medium.no_drift_is_uniform_wide",
+    "Medium.exp_integral_wide",
+    "Medium.room_sets_scale_wide",
+    "Medium.reflection_preserves_distance_wide",
+    "Medium.ring_area_law_wide",
+    "Medium.bounded_interval_has_upper_endpoint_wide"
+  ],
+  "source_formula_ids": [],
+  "relation_types": [
+    "adjacent_model"
+  ],
+  "assumptions_used": [
+    "none beyond the real-number field axioms"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "02ec410fb0ffa14424216e576a8e35c3b9842b70",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required.",
+  "new_consequences": [
+    "Seven more corpus theorems hold with strictly weaker hypotheses than stated.",
+    "exp_integral_wide removes 0 < B: the antiderivative identity is unconditional.",
+    "reflection_preserves_distance_wide removes B < x; ring_area_law_wide removes a <= b.",
+    "bounded_interval_has_upper_endpoint_wide removes 0 < Bmin, keeping only Bmin <= Bmax."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "Algebraic widenings, not new empirical content; no model claim changes.",
+    "Originals in Growth.lean / Corrected.lean / Radial.lean / Bounded.lean are untouched.",
+    "wall_caps_diversity is NOT widened: its unused hB is consumed by the measure-theoretic statement in a way the syntactic scan cannot see.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to confirm each wide form is genuinely stronger; Integrator may relax the originals in a separate commit."
+}

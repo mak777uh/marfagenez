@@ -1,0 +1,419 @@
+{
+  "schema": "experiment-spec/v2",
+  "id": "EXP-DQ13-G1",
+  "version": 1,
+  "created_at": "2026-12-02T00:00:00Z",
+  "author_id": "exper",
+  "base_commit": "c69ea81143ad20c45af661a38bbd5cfbd4c378cf",
+  "status": "draft",
+  "mode": "confirmatory",
+  "research": {
+    "question": "When the organisation is inherited with independent mutation and reproduction is on, does a population improve fitness after an environment shift, and does the adapted line live shorter?",
+    "goal_link": "core/src/life.rs states that the organisation is not inherited; without a heritable unit, developing and becoming better adapted is impossible by construction. A positive result is the first candidate with all three goal properties.",
+    "question_refs": [
+      "Q-019",
+      "D-Q13"
+    ],
+    "competing_hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Structure is selectable and adaptation carries a lifespan cost.",
+        "predictions": [
+          {
+            "metric": "response_R",
+            "value": 0.1,
+            "unit": "relative fitness",
+            "arm_id": "genome-mutation",
+            "uncertainty": 0.03,
+            "falsifier": "response_R < 0.04"
+          },
+          {
+            "metric": "lifespan_ratio",
+            "value": 0.75,
+            "unit": "ratio",
+            "arm_id": "genome-mutation",
+            "uncertainty": 0.08,
+            "falsifier": "lifespan_ratio > 0.90"
+          }
+        ]
+      },
+      {
+        "id": "H2",
+        "statement": "The genome is neutral in this class: no response beyond drift.",
+        "predictions": [
+          {
+            "metric": "response_R",
+            "value": 0,
+            "unit": "relative fitness",
+            "arm_id": "genome-mutation",
+            "uncertainty": 0.03,
+            "falsifier": "response_R >= 0.10"
+          },
+          {
+            "metric": "lifespan_ratio",
+            "value": 1,
+            "unit": "ratio",
+            "arm_id": "genome-mutation",
+            "uncertainty": 0.03,
+            "falsifier": "lifespan_ratio < 0.85"
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "statement": "Adaptation is real but decoupled from mortality.",
+        "predictions": [
+          {
+            "metric": "response_R",
+            "value": 0.12,
+            "unit": "relative fitness",
+            "arm_id": "genome-mutation",
+            "uncertainty": 0.03,
+            "falsifier": "response_R < 0.10"
+          },
+          {
+            "metric": "lifespan_ratio",
+            "value": 0.98,
+            "unit": "ratio",
+            "arm_id": "genome-mutation",
+            "uncertainty": 0.03,
+            "falsifier": "lifespan_ratio < 0.90"
+          }
+        ]
+      }
+    ],
+    "primary_endpoint": {
+      "metric": "response_R",
+      "unit": "relative fitness",
+      "direction": "increase",
+      "equivalence_margin": 0.1,
+      "alpha": 0.05,
+      "correction": "Holm over response and lifespan"
+    }
+  },
+  "context": {
+    "kg_refs": [
+      "F-023",
+      "F-031",
+      "F-032",
+      "F-024",
+      "F-013",
+      "F-020",
+      "C-009"
+    ],
+    "formula_context": {
+      "selection": "used",
+      "snapshot_sha256": "54f8036bd366b93f8abea362766d31379cf5ad306ceffda8c41af11e6c010716",
+      "artifact_path": "docs/designs/EXP-DQ13-G1-formula-context.json",
+      "reason": "The design asks whether structure is a selectable unit; F-031 and F-024 bound what selection can do, F-023/F-032 price it and F-013 defines lifespan."
+    },
+    "literature_refs": [
+      "DIP13-0010"
+    ],
+    "prior_results": [
+      "DQ13",
+      "DQ10",
+      "DQ12"
+    ],
+    "contradictions": [
+      "C-009"
+    ],
+    "gaps": [
+      "no KG node for genome or inheritance",
+      "no heritable unit of selection in core/src/life.rs"
+    ]
+  },
+  "lean_context": {
+    "theorem_refs": [
+      {
+        "declaration": "Medium.deterministic_mutation_no_diversity",
+        "file": "laws/Medium/Novelty.lean",
+        "assumptions": [
+          "the mutation map is deterministic and applied identically"
+        ],
+        "derived_predictions": [
+          "the existing inheritClamped cannot create heritable variation"
+        ],
+        "empirical_status": "unchecked"
+      },
+      {
+        "declaration": "Medium.independent_mutation_adds_diversity",
+        "file": "laws/Medium/Novelty.lean",
+        "assumptions": [
+          "mutation is independent per offspring"
+        ],
+        "derived_predictions": [
+          "only per-offspring mutation can move the genome distribution"
+        ],
+        "empirical_status": "unchecked"
+      },
+      {
+        "declaration": "Medium.finite_population_selection",
+        "file": "laws/Medium/Selection2.lean",
+        "assumptions": [
+          "selection acts on a finite population with bounded traits"
+        ],
+        "derived_predictions": [
+          "selection can reweight but not invent a trait"
+        ],
+        "empirical_status": "unchecked"
+      },
+      {
+        "declaration": "Medium.kernel_step_subset",
+        "file": "laws/Medium/Viability.lean",
+        "assumptions": [
+          "the viability kernel is closed under the step"
+        ],
+        "derived_predictions": [
+          "an adapted line must stay inside the kernel, so fitness cannot grow without bound"
+        ],
+        "empirical_status": "unchecked"
+      }
+    ],
+    "counterexamples": [
+      "a genome-to-fitness map chosen after seeing the result would manufacture a response"
+    ],
+    "units_and_domain": [
+      "fitness is relative to the ancestor generation",
+      "lifespan in generations"
+    ],
+    "unformalized_gaps": [
+      "Genome and the genome-to-phenotype map are not formalized",
+      "no theorem links structural adaptation to lifespan"
+    ]
+  },
+  "design": {
+    "target_setup": "A Genome {n_compartments, membrane_share, division_rule, repair_priority, memory_depth} inherited with independent per-offspring mutation; arms differ only in mutation, shift and the sham map.",
+    "arms": [
+      {
+        "id": "genome-mutation",
+        "condition": "mutation on, reproduction on, environment shift at generation 100",
+        "role": "test",
+        "expected_effect": {
+          "metric": "response_R",
+          "value": 0.1,
+          "unit": "relative fitness",
+          "uncertainty": 0.03
+        }
+      },
+      {
+        "id": "no-shift",
+        "condition": "mutation on, no shift (base D-Q13 P3 arm)",
+        "role": "control",
+        "expected_effect": {
+          "metric": "response_R",
+          "value": 0,
+          "unit": "relative fitness",
+          "uncertainty": 0.03
+        }
+      },
+      {
+        "id": "mutation-zero",
+        "condition": "genome_mutation=0 with the shift: no heritable variation",
+        "role": "control",
+        "expected_effect": {
+          "metric": "response_R",
+          "value": 0,
+          "unit": "relative fitness",
+          "uncertainty": 0.02
+        }
+      },
+      {
+        "id": "shuffled-map",
+        "condition": "mutation on, shift, genome-to-fitness map shuffled",
+        "role": "control",
+        "expected_effect": {
+          "metric": "response_R",
+          "value": 0,
+          "unit": "relative fitness",
+          "uncertainty": 0.03
+        }
+      },
+      {
+        "id": "fires-landscape",
+        "condition": "synthetic landscape with a known optimum",
+        "role": "baseline",
+        "expected_effect": {
+          "metric": "response_R",
+          "value": 0.1,
+          "unit": "relative fitness",
+          "uncertainty": 0.01
+        }
+      },
+      {
+        "id": "reproduction-off",
+        "condition": "mutation applied to a non-inherited trait, shift",
+        "role": "control",
+        "expected_effect": {
+          "metric": "response_R",
+          "value": 0,
+          "unit": "relative fitness",
+          "uncertainty": 0.02
+        }
+      }
+    ],
+    "controls": {
+      "fires": {
+        "description": "synthetic landscape with a known optimum must be recovered within 0.05",
+        "expected_outcome": "the population reaches the planted optimum"
+      },
+      "silent": {
+        "description": "reproduction off: no heritable variation",
+        "expected_outcome": "no response beyond drift"
+      },
+      "specific": {
+        "description": "genome_mutation=0 removes the proposed cause",
+        "expected_outcome": "response_R falls inside the equivalence band"
+      },
+      "sham": {
+        "description": "variation present but the genome-to-fitness map is shuffled",
+        "expected_outcome": "no directional response"
+      }
+    },
+    "variables": {
+      "manipulated": [
+        "genome_mutation",
+        "environment shift",
+        "map"
+      ],
+      "measured": [
+        "response_R",
+        "median lifespan",
+        "genome variance"
+      ],
+      "fixed": [
+        "policy Memory",
+        "policy_mutation 0.27",
+        "population ceiling 400"
+      ]
+    },
+    "parameters": {
+      "genome_mutation": 0.02,
+      "policy_mutation": 0.27,
+      "population_ceiling": 400,
+      "birth_threshold_factor": 0.5,
+      "shift_generation": 100
+    },
+    "axes": [
+      {
+        "name": "arm",
+        "values": [
+          "genome-mutation",
+          "no-shift",
+          "mutation-zero",
+          "shuffled-map",
+          "fires-landscape",
+          "reproduction-off"
+        ]
+      },
+      {
+        "name": "generation",
+        "values": [
+          100,
+          200
+        ]
+      }
+    ],
+    "seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224
+    ],
+    "sample_size": {
+      "unit": "seed-world per arm",
+      "n": 24,
+      "power_rationale": "24 seeds give 80 percent power for a 0.10 response at the observed D-Q13 variance"
+    },
+    "numerical_validation": {
+      "convergence_plan": "run 100 and 200 generations at two mutation step sizes and require the response sign to be stable",
+      "resolutions": [
+        0.002,
+        0.001
+      ],
+      "tolerance": 0.01,
+      "known_issue": "the genome-to-fitness map is chosen by the designer, so a positive result is only as good as the map"
+    }
+  },
+  "analysis_plan": {
+    "primary_cell": "response_R between generation 100 and 200 in the shifted genome-mutation arm",
+    "secondary": [
+      "lifespan ratio",
+      "genome variance",
+      "response in the no-shift arm"
+    ],
+    "exclusion_rules": [
+      "predeclared seeds only",
+      "a seed failing the fires calibration is excluded from every arm"
+    ],
+    "bootstrap": {
+      "resamples": 2000,
+      "seed": 11
+    },
+    "multiple_comparison": "Holm across response and lifespan",
+    "equivalence_rule": "response inside +/-0.10 is neutrality, not evidence of adaptation; 0.10 to 0.15 is inconclusive"
+  },
+  "falsification": "H1 is refuted if the response stays inside the +/-0.10 equivalence band in the shifted arm, or if lifespan does not fall below 0.90 of the ancestor.",
+  "discriminating_prediction": {
+    "metric": "response_R",
+    "our_value": 0.1,
+    "competitor_value": 0,
+    "unit": "relative fitness",
+    "separation": 0.1,
+    "threshold": 0.05
+  },
+  "decision_delta": {
+    "passed": "Promote Genome to core, open the evolution line and queue genome-by-niche and genome-by-fidelity designs.",
+    "failed": "Close D-Q13: the genome is neutral in this class, so adaptation must come from policy or niche and the budget moves.",
+    "inconclusive": "Separate the adaptation and mortality claims and raise generations or seeds; do not rerun until positive.",
+    "void": "Fix reproduction or the driver and rerun only after the pre-run gate is green."
+  },
+  "cost": {
+    "design": 3,
+    "execution": 16,
+    "analysis": 3,
+    "review": 1,
+    "reproduction": 3,
+    "total": 26,
+    "unit": "relative",
+    "budget_ref": "CAMP-UNSET-2026-12"
+  },
+  "reproducibility": {
+    "driver": "lab/workcells/experiments/drivers/exp_dq13_g1.rs",
+    "driver_sha256": null,
+    "toolchain": {
+      "rust": "pinned by rust-toolchain",
+      "python": "3.11"
+    },
+    "environment": "wsl2, no network, fixed seed set, 200 generations",
+    "raw_hash_policy": "sha256 of every per-generation CSV and of the genome trace",
+    "independent_reproduction_plan": "a second agent rebuilds and replays the same seeds, comparing the genome trace hashes"
+  },
+  "limitations": [
+    "model-only result about the marfagenez class, not biology",
+    "a positive result depends on the chosen genome-to-fitness map",
+    "200 generations may censor long-lived lines"
+  ],
+  "exploratory_justification": null,
+  "prereg": null
+}

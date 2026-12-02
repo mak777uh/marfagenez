@@ -1,0 +1,18 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T20:15:50Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/ExtremeScale.lean and the laws/Medium.lean import are committed, these declarations are absent.",
+  "apply_after_commit": [
+    "git add laws/Medium/ExtremeScale.lean laws/Medium.lean",
+    "git commit -m 'lean: F-014 extreme scale (partial)'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/ExtremeScale.lean",
+  "signature_hash": "ac580e7536d625c238d21febb845a8c94115cdc4ace66b3ac9f018af586dec2b",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [],
+  "note": "No formalizes link proposed: the file is partial (positivity and scaling only), so it is reported as partial, not as a formalization of F-014."
+}

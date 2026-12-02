@@ -1,0 +1,70 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T16:32:18Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree, not the working tree. Until laws/Medium/DamagePlateau.lean and the laws/Medium.lean import are committed, these declarations are absent from the index and checks/lean_graph.py would raise E003.",
+  "apply_after_commit": [
+    "git add laws/Medium/DamagePlateau.lean laws/Medium.lean",
+    "git commit -m 'lean: F-002 damage plateau and finite-horizon gap'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py   # must stay 0 errors",
+    "merge the records below into lab/lean-formula-links.json under 'links'",
+    "python3 checks/lean_graph.py   # expect 0 errors, warnings +1"
+  ],
+  "records": [
+    {
+      "formula_id": "F-002",
+      "declaration": "Medium.damageLoad_closed_form",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "h <> 1",
+        "constant h and b = delta*T"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-002 closed form / plateau algebra. D_n = D* + (D_0-D*)*h^n; exact finite-n form, no limit theorem."
+    },
+    {
+      "formula_id": "F-002",
+      "declaration": "Medium.damageLoad_not_plateau",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "h <> 1",
+        "constant h and b = delta*T"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-002 closed form / plateau algebra. Finite n is strictly below D* with gap (D*-D_0)*h^n > 0; formal content of 'finite horizon is not a plateau'."
+    },
+    {
+      "formula_id": "F-002",
+      "declaration": "Medium.damageLoad_one",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "h <> 1",
+        "constant h and b = delta*T"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-002 closed form / plateau algebra. h = 1 gives D_0 + n*b, no plateau; 'growth for h>=1' needs b>0."
+    },
+    {
+      "formula_id": "F-002",
+      "declaration": "Medium.damagePlateau_unbounded",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "h <> 1",
+        "constant h and b = delta*T"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-002 closed form / plateau algebra. Plateau unbounded as h -> 1 from below, witness h = M/(b+M)."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 103,
+    "strict_errors_before": 95,
+    "strict_errors_after": 99
+  },
+  "source_file": "laws/Medium/DamagePlateau.lean",
+  "signature_hash": "a032f185e48f0659b489728d8bde36285975907b9ec49df5f886d126c2b4ff09",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified"
+}

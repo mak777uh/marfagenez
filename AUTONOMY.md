@@ -168,7 +168,10 @@ wsl -e bash /root/marfagenez/run.sh exp
 
 ```bash
 cd marfagenez
-git add -A
+# НЕ `git add -A`: права (lab/policy/rights.json, may_add_all=false) и
+# pre-commit hook это запрещают — `-A` уносит работу других агентов
+# (литература, KG). Перечисляй файлы явно.
+git add <свои файлы>
 git add -f .dsh-switchman/*.md      # каталог в .gitignore — без -f не попадёт
 git commit -m "<тема>: <что изменилось>"
 git push

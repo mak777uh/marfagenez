@@ -1,0 +1,48 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T18:24:32Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree; until laws/Medium/ChaoLine.lean and the laws/Medium.lean import are committed, these declarations are absent and checks/lean_graph.py would raise E003.",
+  "apply_after_commit": [
+    "git add laws/Medium/ChaoLine.lean laws/Medium.lean",
+    "git commit -m 'lean: F-019/F-006 Chao critical line (constant 1/6 as hypothesis)'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py   # must stay 0 errors",
+    "merge the records below into lab/lean-formula-links.json under 'links'",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/ChaoLine.lean",
+  "signature_hash": "632ee86dc235d0ac81826050abe7cd0177dab93cfa1e841be886332d923b6552",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [
+    {
+      "formula_id": "F-019",
+      "declaration": "Medium.critical_rate_antitone",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "Pi > 0",
+        "constant 1/6 as hypothesis"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "The critical line lambda = 1/(6*Pi) is antitone in Pi: 1/6 is not a universal rate threshold."
+    },
+    {
+      "formula_id": "F-006",
+      "declaration": "Medium.le_criterion_iff",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "Pi > 0",
+        "constant 1/6 as hypothesis"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Classification of points: Pi*lambda <= 1/6 iff lambda <= 1/(6*Pi)."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 101,
+    "strict_errors_before": 95,
+    "strict_errors_after": 97
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T16:57:35Z",
+  "status": "pending_commit",
+  "why_pending": "lab/lean_formula_index.py indexes the git tree, not the working tree. Until laws/Medium/NoveltyEntropy.lean and the laws/Medium.lean import are committed, these declarations are absent from the index and checks/lean_graph.py would raise E003.",
+  "apply_after_commit": [
+    "git add laws/Medium/NoveltyEntropy.lean laws/Medium.lean",
+    "git commit -m 'lean: F-030 novelty and entropy separation'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py   # must stay 0 errors",
+    "merge the records below into lab/lean-formula-links.json under 'links'",
+    "python3 checks/lean_graph.py   # expect 0 errors, warnings +1"
+  ],
+  "source_file": "laws/Medium/NoveltyEntropy.lean",
+  "signature_hash": "70f768bb907625a77f7ab22eabebedd103ea55c6ed5f660e455a8abed813f07f",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [
+    {
+      "formula_id": "F-030",
+      "declaration": "Medium.equal_total_different_entropy",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "type counts are non-negative integers"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Equal cell total, different Shannon entropy: [50,50] gives ln 2, [25,25,25,25] gives 2*ln 2 nats."
+    },
+    {
+      "formula_id": "F-030",
+      "declaration": "Medium.novelty_does_not_determine_entropy",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "two explicitly chosen snapshots"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "F-030 falsifier: equal novelty does not determine entropy."
+    }
+  ],
+  "expected_after_apply": {
+    "links_before": 99,
+    "links_after": 101,
+    "strict_errors_before": 95,
+    "strict_errors_after": 97
+  }
+}

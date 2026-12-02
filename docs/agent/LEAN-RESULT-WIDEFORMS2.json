@@ -1,0 +1,50 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-WIDE-FORMS-TWO",
+  "result": "proved",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.haar_spread_wide",
+    "Medium.spread_independent_of_count_wide",
+    "Medium.count_sets_density_not_shape_wide",
+    "Medium.interval_is_circle_wide",
+    "Medium.uniform_is_haar_wide",
+    "Medium.reflection_preserves_length_wide",
+    "Medium.twoLinearChannels_ratio_wide"
+  ],
+  "source_formula_ids": [],
+  "relation_types": [
+    "adjacent_model"
+  ],
+  "assumptions_used": [
+    "none beyond the real-number field axioms"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib",
+    "Medium.Capacity"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "02ec410fb0ffa14424216e576a8e35c3b9842b70",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required.",
+  "new_consequences": [
+    "Seven more corpus theorems hold with strictly weaker hypotheses than stated.",
+    "twoLinearChannels_ratio_wide drops 0 < eps: the ratio-8 conclusion needs only a+b > 0 and the two linear equations.",
+    "reflection_preserves_length_wide drops x1 <= x2: the reflected gap identity is unconditional."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "Algebraic widenings, not new empirical content; no model claim changes.",
+    "Originals in Rotation.lean / Filling.lean / Circle.lean / Stationary.lean / ChannelExponents.lean are untouched.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to confirm each wide form is genuinely stronger; Integrator may relax the originals in a separate commit."
+}

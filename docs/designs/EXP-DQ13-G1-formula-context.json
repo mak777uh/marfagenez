@@ -1,0 +1,39 @@
+{
+  "schema": "formula-context/v1",
+  "design_id": "EXP-DQ13-G1",
+  "created_at": "2026-12-02T00:00:00Z",
+  "base_commit": "c69ea81143ad20c45af661a38bbd5cfbd4c378cf",
+  "selection": "used",
+  "reason": "The design asks whether structure is a selectable unit; F-031 and F-024 bound what selection can do, F-023/F-032 price it and F-013 defines lifespan.",
+  "formulas": [
+    {
+      "id": "F-031",
+      "role": "internal constraint from the process graph",
+      "prediction": "structure cannot exceed the graph constraint"
+    },
+    {
+      "id": "F-024",
+      "role": "viability kernel bounds adaptation",
+      "prediction": "adapted lines stay inside the kernel"
+    },
+    {
+      "id": "F-023",
+      "role": "budget dual price",
+      "prediction": "a larger structure costs growth"
+    },
+    {
+      "id": "F-032",
+      "role": "repair capacity competes with structure",
+      "prediction": "repair_priority trades against membrane_share"
+    },
+    {
+      "id": "F-013",
+      "role": "birth-death chain sets median lifespan",
+      "prediction": "the lifespan ratio is measurable from the chain"
+    }
+  ],
+  "prior_experiments": [],
+  "contradictions": [],
+  "gaps": [],
+  "note": "Snapshot for the design draft. Formula text lives in docs/FORMULA-*.md and kg/nodes.jsonl."
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-028-ADDER-NOISE",
+  "result": "refuted",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.adderSize",
+    "Medium.cv_sq_zero_of_sigma_zero",
+    "Medium.cv_sq_leq_zero_of_sigma_zero",
+    "Medium.ln4_minus_one_is_positive",
+    "Medium.ln4_minus_one_neq_zero"
+  ],
+  "source_formula_ids": [
+    "F-028"
+  ],
+  "relation_types": [
+    "refutes"
+  ],
+  "assumptions_used": [
+    "the size rule is affine: s_d = a*s_b + b",
+    "sigma = 0 means no noise"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "66cd0ad58f20d8ce37e8adde1b6b229c4c1c5e15",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required.",
+  "new_consequences": [
+    "cv_sq_zero_of_sigma_zero: at zero noise the affine rule gives a deterministic size, so CV^2 = 0.",
+    "ln4_minus_one_is_positive: the record constant ln 4 - 1 is strictly positive.",
+    "ln4_minus_one_neq_zero: the two values differ, so CV^2 = ln 4 - 1 is refuted as a universal claim."
+  ],
+  "counterexamples": [
+    "sigma = 0: the rule s_d = a*s_b + b gives a degenerate size with CV = 0, while the record claims CV^2 = ln 4 - 1 = 0.3863."
+  ],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "Refutes only the universal claim; it does not compute the true CV for sigma > 0.",
+    "The AR(1) moment computation that would give the real CV needs the noise model the record does not supply.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to confirm the counterexample; Integrator to record the not_formalizable verdict for the universal claim and keep this refutation."
+}

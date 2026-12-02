@@ -1,0 +1,18 @@
+{
+  "schema": "lean-link-proposal/v1",
+  "generated_at": "2026-12-02T17:03:10Z",
+  "status": "pending_commit",
+  "why_pending": "The new module must be committed before lab/lean_formula_index.py can see its declarations.",
+  "apply_after_commit": [
+    "git add laws/Medium/StrengthenedIdentities.lean laws/Medium.lean",
+    "git commit -m 'lean: wide forms of five hypothesis-redundant theorems'",
+    "python3 lab/lean_formula_index.py --commit \"$(git rev-parse HEAD)\"",
+    "python3 checks/lean_graph.py"
+  ],
+  "source_file": "laws/Medium/StrengthenedIdentities.lean",
+  "signature_hash": "4beecc4bc9646a5da08b341aeff2bfac89f664c2a4a4dca2abe04582223b02fb",
+  "kernel_statement_hash": null,
+  "trust_status": "static_inventory_unverified",
+  "records": [],
+  "note": "No formula link is proposed: these are widenings of existing theorems, not formalizations of a formula node. They are reported so the corpus can be relaxed in a separate reviewable edit."
+}

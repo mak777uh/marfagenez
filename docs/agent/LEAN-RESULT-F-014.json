@@ -1,0 +1,49 @@
+{
+  "schema": "lean-result/v2",
+  "task_id": "LEAN-F-014-EXTREME-SCALE",
+  "result": "partial",
+  "m_class": "M2",
+  "lean_declarations": [
+    "Medium.extremeScale",
+    "Medium.extremeScale_pos",
+    "Medium.extremeScale_div"
+  ],
+  "source_formula_ids": [
+    "F-014"
+  ],
+  "relation_types": [
+    "proves_under_assumptions"
+  ],
+  "assumptions_used": [
+    "sigma_g > 0",
+    "N > 1",
+    "sigma_g != 0 for the division"
+  ],
+  "axioms_used": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "dependencies": [
+    "Mathlib"
+  ],
+  "proof_build_status": "ok",
+  "toolchain": "lean 4.36.0-rc2; lake 5.0.0-src+b35cb10; mathlib 2ddf59c8f14245864e6c0ed227a2dab76b9efea2",
+  "commit_sha": "ac95517f7956e9e89ab87353b6a36457ea29619f",
+  "semantic_audit_status": "pending",
+  "semantic_audit_reason": "Prover does not audit its own link; independent Auditor required.",
+  "new_consequences": [
+    "extremeScale_pos: the scale sigma_g*sqrt(2*ln N) is strictly positive.",
+    "extremeScale_div: dividing by sigma_g leaves sqrt(2*ln N), so the scale is a multiple of the noise scale, not a probability."
+  ],
+  "counterexamples": [],
+  "lab_implications": [],
+  "kg_changes": [],
+  "limitations": [
+    "PARTIAL: only positivity and scaling are formalized; monotonicity and unboundedness of the scale are not.",
+    "The normal-tail probability P(M_N > delta) = 1 - Phi(delta/sigma_g)^N is NOT formalized; it needs the normal CDF.",
+    "Does not claim the record value 0.37 is a band threshold; the record itself says it is a scale.",
+    "Over the reals; no bridge to Rust f64 arithmetic."
+  ],
+  "next_step": "Auditor to confirm the partial scope; Integrator to record as partial, not formalizes."
+}
