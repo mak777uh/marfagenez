@@ -1,0 +1,14 @@
+diff --git a/laws/Legacy/AMGM.lean b/laws/Legacy/AMGM.lean
+new file mode 100644
+index 00000000..2b1a667d
+--- /dev/null
++++ b/laws/Legacy/AMGM.lean
+@@ -0,0 +1,8 @@
++import Mathlib
++
++namespace Marfagenez.AMGM
++
++/-- **(x²+y²)/2 ≥ xy.** -/
++theorem sq_add_sq_div_two_ge_mul (x y : ℝ) : (x ^ 2 + y ^ 2) / 2 ≥ x * y := by nlinarith [sq_nonneg (x - y)]
++
++end Marfagenez.AMGM

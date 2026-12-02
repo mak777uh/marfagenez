@@ -360,3 +360,31 @@ grep -rhoE "^(theorem|lemma|def|structure) [A-Za-z_]+" laws/Medium/*.lean \
 пересчитывается Y раз».
 
 **Если 810 с — честная работа, так и напиши.** Это тоже результат.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 182
+
+**проблема:** отсутствует Mathlib-модуль `(x²+y²)/2 ≥ xy`.
+
+**измерение:**
+
+```bash
+$ lake env lean /tmp/M.lean   # import Mathlib
+rc=0   # 0 sorry; nlinarith + sq_nonneg
+```
+
+**влияние:** нечего импортировать; АМ-ГМ предельное.
+
+**предложение:** патч `M-13-amgm.patch` — НОВЫЙ `laws/Legacy/AMGM.lean`: sq_add_sq_div_two_ge_mul. `import Mathlib`.
+
+**риск:** минимальный; новый файл.
+
+**проверка:**
+
+```bash
+$ git apply --check M-13-amgm.patch   # apply-ok
+$ lake env lean laws/Legacy/AMGM.lean
+# rc=0, 1 теорема, 0 sorry
+```
