@@ -1,0 +1,25 @@
+{
+  "name": "no_conflict_markers",
+  "description": "в документах и коде нет маркеров merge-конфликта (<<<<<<< / ======= / >>>>>>>)",
+  "scope": {
+    "root": ".",
+    "files": ["**/*.md", "**/*.lean", "**/*.rs", "**/*.py", "**/*.json", "**/*.toml", "**/*.sh"],
+    "skip_dirs": [".lake", "target", "node_modules", ".git", ".cache", "build"],
+    "source": "walk"
+  },
+  "rules": [
+    {
+      "kind": "regex_line_start",
+      "id": "marker",
+      "pattern": "^(?:<<<<<<< |=======$|>>>>>>> )",
+      "match": "text",
+      "per_file": "{rel}: маркеров {n}",
+      "message": "маркер merge-конфликта"
+    }
+  ],
+  "summary": {
+    "ok": "маркеров merge-конфликта нет",
+    "fail": "МАРКЕРЫ MERGE в {n} файлах:"
+  },
+  "select": {"rule": "marker", "where": "file", "limit": 15}
+}

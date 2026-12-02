@@ -1,0 +1,438 @@
+файл	роль	вызывает	churn	строк	байт	решение
+checks/alpha_fit.py	ОРАКУЛ	никто	1	101	3629	остаётся Python
+checks/alpha_limit.py	ОРАКУЛ	никто	1	108	3937	остаётся Python
+checks/ball_measure.py	ОРАКУЛ	никто	1	106	4065	остаётся Python
+checks/ball_measure2.py	ОРАКУЛ	никто	1	80	2829	остаётся Python
+checks/box_measure.py	ОРАКУЛ	никто	1	70	2373	остаётся Python
+checks/budget_model.py	ОРАКУЛ	run.sh	1	138	4524	остаётся Python
+checks/capacity_check.py	ОРАКУЛ	никто	1	100	3585	остаётся Python
+checks/consistency.py	ОРАКУЛ	никто	1	193	7160	остаётся Python
+checks/contradiction.py	ОРАКУЛ	никто	1	103	4117	остаётся Python
+checks/corrected_model.py	ОРАКУЛ	run.sh	1	121	4292	остаётся Python
+checks/counts.py	ОРАКУЛ	никто	1	52	1922	остаётся Python
+checks/energy_range.py	ОРАКУЛ	никто	2	77	2503	остаётся Python
+checks/exp_env_map.py	ОРАКУЛ	никто	1	354	14614	остаётся Python
+checks/growing.py	ОРАКУЛ	никто	1	95	3492	остаётся Python
+checks/observe_vs_act.py	ОРАКУЛ	никто	2	139	4430	остаётся Python
+checks/one_vs_population.py	ОРАКУЛ	никто	1	130	4641	остаётся Python
+checks/room_model.py	ОРАКУЛ	run.sh	1	73	2533	остаётся Python
+checks/sample_bias.py	ОРАКУЛ	никто	1	86	2971	остаётся Python
+checks/tilt.py	ОРАКУЛ	никто	1	116	4140	остаётся Python
+checks/transition.py	ОРАКУЛ	никто	1	96	3179	остаётся Python
+checks/transition2.py	ОРАКУЛ	никто	1	97	3053	остаётся Python
+checks/transition3.py	ОРАКУЛ	никто	1	111	3992	остаётся Python
+checks/viability.py	ОРАКУЛ	никто	1	95	3539	остаётся Python
+checks/width.py	ОРАКУЛ	никто	1	76	2465	остаётся Python
+checks/barkley_eps2.py	СВИДЕТЕЛЬСТВО	никто	1	176	5809	заморозить, read-only
+checks/barkley_fixed_points.py	СВИДЕТЕЛЬСТВО	никто	1	160	5601	заморозить, read-only
+checks/barkley_pulse_width.py	СВИДЕТЕЛЬСТВО	никто	1	126	4468	заморозить, read-only
+checks/barkley_region.py	СВИДЕТЕЛЬСТВО	никто	1	170	5971	заморозить, read-only
+checks/barkley_travel.py	СВИДЕТЕЛЬСТВО	никто	1	143	4916	заморозить, read-only
+checks/cap_dbg.py	СВИДЕТЕЛЬСТВО	никто	2	42	1423	заморозить, read-only
+checks/cap_probe.py	СВИДЕТЕЛЬСТВО	никто	3	29	1366	заморозить, read-only
+checks/capacity_law.py	СВИДЕТЕЛЬСТВО	никто	2	41	1329	заморозить, read-only
+checks/capacity_two_answers.py	СВИДЕТЕЛЬСТВО	run.sh	3	225	8686	заморозить, read-only
+checks/damage_clock.py	СВИДЕТЕЛЬСТВО	run.sh	1	287	9827	заморозить, read-only
+checks/env_prior_tails.py	СВИДЕТЕЛЬСТВО	run.sh	1	113	4234	заморозить, read-only
+checks/exp02_action.py	СВИДЕТЕЛЬСТВО	никто	2	188	6205	заморозить, read-only
+checks/exp03_memory.py	СВИДЕТЕЛЬСТВО	никто	2	221	7610	заморозить, read-only
+checks/exp04_repair.py	СВИДЕТЕЛЬСТВО	никто	3	132	4628	заморозить, read-only
+checks/exp05_frozen.py	СВИДЕТЕЛЬСТВО	run.sh	7	408	16151	заморозить, read-only
+checks/exp06_random_plateau.py	СВИДЕТЕЛЬСТВО	никто	3	320	11555	заморозить, read-only
+checks/exp07_remember_choice.py	СВИДЕТЕЛЬСТВО	никто	3	314	11327	заморозить, read-only
+checks/exp08_memory_vs_remember.py	СВИДЕТЕЛЬСТВО	никто	2	286	10664	заморозить, read-only
+checks/exp09_sighted_depletes.py	СВИДЕТЕЛЬСТВО	никто	2	362	13316	заморозить, read-only
+checks/exp10_capacity.py	СВИДЕТЕЛЬСТВО	никто	2	318	10942	заморозить, read-only
+checks/exp11_gradient_capacity.py	СВИДЕТЕЛЬСТВО	никто	1	311	11006	заморозить, read-only
+checks/exp12_capacity_curve.py	СВИДЕТЕЛЬСТВО	никто	2	324	10706	заморозить, read-only
+checks/exp14_capacity_refined.py	СВИДЕТЕЛЬСТВО	никто	2	355	12446	заморозить, read-only
+checks/exp15_oscillation.py	СВИДЕТЕЛЬСТВО	никто	1	354	11518	заморозить, read-only
+checks/exp16_field_stable.py	СВИДЕТЕЛЬСТВО	никто	1	355	12139	заморозить, read-only
+checks/exp17_overcrowding.py	СВИДЕТЕЛЬСТВО	никто	1	300	9424	заморозить, read-only
+checks/exp18_gradient_loss.py	СВИДЕТЕЛЬСТВО	никто	1	311	10250	заморозить, read-only
+checks/exp19_poor_cells.py	СВИДЕТЕЛЬСТВО	никто	1	333	11508	заморозить, read-only
+checks/exp20_capacity_step.py	СВИДЕТЕЛЬСТВО	никто	2	98	4059	заморозить, read-only
+checks/exp20_transient.py	СВИДЕТЕЛЬСТВО	никто	2	55	2055	заморозить, read-only
+checks/exp21_crowding_law.py	СВИДЕТЕЛЬСТВО	никто	3	154	6114	заморозить, read-only
+checks/exp21_feed_collapse.py	СВИДЕТЕЛЬСТВО	никто	2	199	8285	заморозить, read-only
+checks/exp22_k_max.py	СВИДЕТЕЛЬСТВО	никто	2	225	8240	заморозить, read-only
+checks/exp23_seating.py	СВИДЕТЕЛЬСТВО	никто	1	247	8975	заморозить, read-only
+checks/exp24_kmax_floor.py	СВИДЕТЕЛЬСТВО	никто	1	216	8078	заморозить, read-only
+checks/exp25_crowding_law.py	СВИДЕТЕЛЬСТВО	никто	2	275	12973	заморозить, read-only
+checks/exp26_shortfall.py	СВИДЕТЕЛЬСТВО	никто	4	196	8329	заморозить, read-only
+checks/exp27_empty_cell.py	СВИДЕТЕЛЬСТВО	никто	1	229	8356	заморозить, read-only
+checks/exp30_read_budget.py	СВИДЕТЕЛЬСТВО	никто	2	228	9570	заморозить, read-only
+checks/exp31_capacity_was_forty.py	СВИДЕТЕЛЬСТВО	никто	3	298	13356	заморозить, read-only
+checks/exp31_moving_in_uniform.py	СВИДЕТЕЛЬСТВО	никто	2	195	9288	заморозить, read-only
+checks/exp32_kmax_law.py	СВИДЕТЕЛЬСТВО	никто	3	298	11447	заморозить, read-only
+checks/exp32_pair_or_queue.py	СВИДЕТЕЛЬСТВО	никто	2	122	5300	заморозить, read-only
+checks/exp33_unevenness_or_regrowth.py	СВИДЕТЕЛЬСТВО	никто	2	117	4991	заморозить, read-only
+checks/exp34_unevenness_or_move_cost.py	СВИДЕТЕЛЬСТВО	никто	2	125	5692	заморозить, read-only
+checks/exp35_indifference_point.py	СВИДЕТЕЛЬСТВО	никто	2	116	4959	заморозить, read-only
+checks/exp36_crossing_shape.py	СВИДЕТЕЛЬСТВО	никто	2	137	5967	заморозить, read-only
+checks/exp37_crossing_is_death.py	СВИДЕТЕЛЬСТВО	никто	2	139	6579	заморозить, read-only
+checks/exp38_death_budget_exact.py	СВИДЕТЕЛЬСТВО	никто	2	128	5658	заморозить, read-only
+checks/exp39_damage_never_accumulates.py	СВИДЕТЕЛЬСТВО	никто	2	130	5721	заморозить, read-only
+checks/exp40_death_budget_closed.py	СВИДЕТЕЛЬСТВО	никто	2	131	5927	заморозить, read-only
+checks/exp41_nomad_two_thirds.py	СВИДЕТЕЛЬСТВО	никто	2	118	5160	заморозить, read-only
+checks/exp42_refused_move_is_paid.py	СВИДЕТЕЛЬСТВО	никто	2	133	5576	заморозить, read-only
+checks/exp43_where_the_extra_cost_comes_from.py	СВИДЕТЕЛЬСТВО	никто	3	130	5528	заморозить, read-only
+checks/exp44_readout_is_off_by_one_step.py	СВИДЕТЕЛЬСТВО	никто	2	140	6134	заморозить, read-only
+checks/exp45_off_by_one_does_not_touch_counts.py	СВИДЕТЕЛЬСТВО	никто	2	113	4829	заморозить, read-only
+checks/exp46_standing_is_the_policys_own_branch.py	СВИДЕТЕЛЬСТВО	никто	2	112	4796	заморозить, read-only
+checks/exp47_standing_is_a_uniform_third.py	СВИДЕТЕЛЬСТВО	никто	2	163	7337	заморозить, read-only
+checks/exp48_where_the_sevenfold_gap_goes.py	СВИДЕТЕЛЬСТВО	никто	2	171	8086	заморозить, read-only
+checks/exp49_income_tracks_stock.py	СВИДЕТЕЛЬСТВО	никто	2	167	7619	заморозить, read-only
+checks/exp50_regrowth_sets_the_income.py	СВИДЕТЕЛЬСТВО	никто	2	194	8099	заморозить, read-only
+checks/exp52_capacity_vs_income.py	СВИДЕТЕЛЬСТВО	никто	2	359	15054	заморозить, read-only
+checks/exp53_rotation_needs_movement.py	СВИДЕТЕЛЬСТВО	никто	1	263	10377	заморозить, read-only
+checks/exp54_surplus_price.py	СВИДЕТЕЛЬСТВО	никто	1	352	14046	заморозить, read-only
+checks/exp55_surplus_vs_cells.py	СВИДЕТЕЛЬСТВО	никто	2	301	10925	заморозить, read-only
+checks/exp56_late_deaths.py	СВИДЕТЕЛЬСТВО	никто	2	277	11390	заморозить, read-only
+checks/exp57_every.py	СВИДЕТЕЛЬСТВО	никто	1	163	6040	заморозить, read-only
+checks/exp57_movers_take_their_fill.py	СВИДЕТЕЛЬСТВО	никто	2	277	11196	заморозить, read-only
+checks/exp58_above_the_ceiling.py	СВИДЕТЕЛЬСТВО	никто	2	302	12138	заморозить, read-only
+checks/exp58_second_share.py	СВИДЕТЕЛЬСТВО	никто	1	236	9269	заморозить, read-only
+checks/exp59_capacity_sweep.py	СВИДЕТЕЛЬСТВО	никто	2	205	7717	заморозить, read-only
+checks/exp59_why_008.py	СВИДЕТЕЛЬСТВО	никто	1	144	5219	заморозить, read-only
+checks/exp60_read_budget.py	СВИДЕТЕЛЬСТВО	никто	1	194	7181	заморозить, read-only
+checks/exp60_second_share_is_the_leftover.py	СВИДЕТЕЛЬСТВО	никто	1	222	7986	заморозить, read-only
+checks/exp61_occupancy_runs.py	СВИДЕТЕЛЬСТВО	никто	1	240	9019	заморозить, read-only
+checks/exp61_two_equilibria.py	СВИДЕТЕЛЬСТВО	никто	1	241	9928	заморозить, read-only
+checks/exp62_death_scene.py	СВИДЕТЕЛЬСТВО	никто	1	128	4606	заморозить, read-only
+checks/exp62_sighted_ties.py	СВИДЕТЕЛЬСТВО	никто	1	216	8504	заморозить, read-only
+checks/exp63_convergence.py	СВИДЕТЕЛЬСТВО	никто	1	179	6730	заморозить, read-only
+checks/exp63_latecomer_path.py	СВИДЕТЕЛЬСТВО	никто	1	152	5418	заморозить, read-only
+checks/exp64_gradient_cost.py	СВИДЕТЕЛЬСТВО	никто	1	220	8939	заморозить, read-only
+checks/exp64_why_it_moves.py	СВИДЕТЕЛЬСТВО	никто	1	161	5971	заморозить, read-only
+checks/exp65_checkerboard_stability.py	СВИДЕТЕЛЬСТВО	никто	1	204	8072	заморозить, read-only
+checks/exp66_checkerboard_ring.py	СВИДЕТЕЛЬСТВО	никто	1	233	9340	заморозить, read-only
+checks/exp66_second_occupant.py	СВИДЕТЕЛЬСТВО	никто	1	271	12012	заморозить, read-only
+checks/exp67_where_does_anything_die.py	СВИДЕТЕЛЬСТВО	никто	1	250	10030	заморозить, read-only
+checks/exp68_bisect_the_death_threshold.py	СВИДЕТЕЛЬСТВО	никто	1	228	8816	заморозить, read-only
+checks/exp69_a_sitter_dies_at_the_same_maintenance.py	СВИДЕТЕЛЬСТВО	никто	1	286	11861	заморозить, read-only
+checks/exp70_the_threshold_offset_is_the_window.py	СВИДЕТЕЛЬСТВО	никто	1	302	12354	заморозить, read-only
+checks/exp71_does_hunger_feed_back_into_moving.py	СВИДЕТЕЛЬСТВО	никто	1	328	12786	заморозить, read-only
+checks/exp72_is_the_move_cost_charged.py	СВИДЕТЕЛЬСТВО	никто	1	216	8560	заморозить, read-only
+checks/exp73_is_the_cap_the_whole_explanation.py	СВИДЕТЕЛЬСТВО	никто	1	269	10718	заморозить, read-only
+checks/exp74_capacity_with_the_clamp_at_the_end.py	СВИДЕТЕЛЬСТВО	никто	1	252	10176	заморозить, read-only
+checks/exp75_the_capacity_is_how_many_cells_can_feed.py	СВИДЕТЕЛЬСТВО	никто	1	211	9127	заморозить, read-only
+checks/exp76_can_one_cell_hold_two.py	СВИДЕТЕЛЬСТВО	никто	1	300	12959	заморозить, read-only
+checks/exp77_how_much_slack_does_the_checkerboard_have.py	СВИДЕТЕЛЬСТВО	никто	1	364	14413	заморозить, read-only
+checks/exp77_why_a_poor_cell_feeds_nobody.py	СВИДЕТЕЛЬСТВО	никто	4	321	15032	заморозить, read-only
+checks/exp78_what_decides_the_checkerboard.py	СВИДЕТЕЛЬСТВО	никто	1	378	15784	заморозить, read-only
+checks/exp80_where_can_the_move_cost_be_seen.py	СВИДЕТЕЛЬСТВО	никто	1	307	12365	заморозить, read-only
+checks/exp81_why_the_sighted_organism_stands_still.py	СВИДЕТЕЛЬСТВО	никто	1	310	11933	заморозить, read-only
+checks/exp82_the_field_is_not_the_field.py	СВИДЕТЕЛЬСТВО	никто	1	278	10775	заморозить, read-only
+checks/exp83_the_frame_is_taken_after_the_regrowth.py	СВИДЕТЕЛЬСТВО	никто	1	270	11332	заморозить, read-only
+checks/exp84_the_trace_cannot_place_an_organism.py	СВИДЕТЕЛЬСТВО	никто	1	248	9936	заморозить, read-only
+checks/exp85_where_a_fed_on_cell_settles.py	СВИДЕТЕЛЬСТВО	никто	1	265	10042	заморозить, read-only
+checks/exp86_the_field_cannot_go_below_zero.py	СВИДЕТЕЛЬСТВО	никто	1	255	10054	заморозить, read-only
+checks/exp87_which_count_does_the_field_realise.py	СВИДЕТЕЛЬСТВО	никто	2	157	6642	заморозить, read-only
+checks/exp88_exp_tilt_noise.py	СВИДЕТЕЛЬСТВО	никто	1	111	3889	заморозить, read-only
+checks/exp88_is_the_surplus_a_rotation.py	СВИДЕТЕЛЬСТВО	никто	2	218	9528	заморозить, read-only
+checks/exp89_regrow_vs_ceiling.py	СВИДЕТЕЛЬСТВО	никто	1	137	4600	заморозить, read-only
+checks/exp90_ksat_with_rationed_take.py	СВИДЕТЕЛЬСТВО	никто	1	182	5993	заморозить, read-only
+checks/exp91_settled_level_not_count.py	СВИДЕТЕЛЬСТВО	никто	1	133	4573	заморозить, read-only
+checks/exp92_settled_level_sweep.py	СВИДЕТЕЛЬСТВО	никто	1	138	4456	заморозить, read-only
+checks/exp93_which_order_does_the_readout_show.py	СВИДЕТЕЛЬСТВО	никто	1	124	3981	заморозить, read-only
+checks/exp94_settled_law.py	СВИДЕТЕЛЬСТВО	никто	1	100	3148	заморозить, read-only
+checks/exp95_capacity_law.py	СВИДЕТЕЛЬСТВО	никто	2	120	3603	заморозить, read-only
+checks/exp96_why_overcrowding_does_not_kill.py	СВИДЕТЕЛЬСТВО	никто	2	128	4363	заморозить, read-only
+checks/exp97_capacity_per_cell.py	СВИДЕТЕЛЬСТВО	никто	3	150	5184	заморозить, read-only
+checks/exp98_crowding_law.py	СВИДЕТЕЛЬСТВО	никто	2	176	7126	заморозить, read-only
+checks/exp99_protocol_capacity.py	СВИДЕТЕЛЬСТВО	run.sh	5	855	38404	заморозить, read-only
+checks/exp_b3_tiebreak.py	СВИДЕТЕЛЬСТВО	никто	2	286	11456	заморозить, read-only
+checks/exp_capacity_edge.py	СВИДЕТЕЛЬСТВО	никто	1	777	35099	заморозить, read-only
+checks/exp_closure.py	СВИДЕТЕЛЬСТВО	никто	2	125	5071	заморозить, read-only
+checks/exp_competition_edge.py	СВИДЕТЕЛЬСТВО	никто	1	989	46710	заморозить, read-only
+checks/exp_division_threshold.py	СВИДЕТЕЛЬСТВО	run.sh	1	154	6344	заморозить, read-only
+checks/exp_env_prior.py	СВИДЕТЕЛЬСТВО	никто	2	386	15149	заморозить, read-only
+checks/exp_exit_rule.py	СВИДЕТЕЛЬСТВО	никто	1	432	18209	заморозить, read-only
+checks/exp_look_order.py	СВИДЕТЕЛЬСТВО	run.sh	1	237	9032	заморозить, read-only
+checks/exp_map_sensitivity.py	СВИДЕТЕЛЬСТВО	никто	1	347	13724	заморозить, read-only
+checks/exp_memory_cost.py	СВИДЕТЕЛЬСТВО	run.sh	1	450	19534	заморозить, read-only
+checks/exp_memory_question.py	СВИДЕТЕЛЬСТВО	run.sh	1	297	11966	заморозить, read-only
+checks/exp_memory_sampling.py	СВИДЕТЕЛЬСТВО	run.sh	1	670	29363	заморозить, read-only
+checks/exp_price_kinks.py	СВИДЕТЕЛЬСТВО	никто	2	86	4342	заморозить, read-only
+checks/exp_repair_band.py	СВИДЕТЕЛЬСТВО	никто	1	1078	47655	заморозить, read-only
+checks/exp_repair_edge.py	СВИДЕТЕЛЬСТВО	никто	1	960	45396	заморозить, read-only
+checks/exp_repair_policy.py	СВИДЕТЕЛЬСТВО	никто	1	767	32853	заморозить, read-only
+checks/exp_rescue.py	СВИДЕТЕЛЬСТВО	никто	1	1079	54291	заморозить, read-only
+checks/exp_rho_window.py	СВИДЕТЕЛЬСТВО	никто	3	717	31470	заморозить, read-only
+checks/exp_shadow_price.py	СВИДЕТЕЛЬСТВО	никто	1	85	4745	заморозить, read-only
+checks/exp_shape_regulator.py	СВИДЕТЕЛЬСТВО	run.sh	1	190	7907	заморозить, read-only
+checks/feed_limit.py	СВИДЕТЕЛЬСТВО	никто	1	36	1566	заморозить, read-only
+checks/feed_probe.py	СВИДЕТЕЛЬСТВО	никто	1	37	1847	заморозить, read-only
+checks/fhn_front.py	СВИДЕТЕЛЬСТВО	никто	1	130	4364	заморозить, read-only
+checks/fhn_refine.py	СВИДЕТЕЛЬСТВО	никто	1	151	5151	заморозить, read-only
+checks/field_line_travel.py	СВИДЕТЕЛЬСТВО	никто	1	202	6955	заморозить, read-only
+checks/field_no_player.py	СВИДЕТЕЛЬСТВО	никто	1	220	7618	заморозить, read-only
+checks/field_probe.py	СВИДЕТЕЛЬСТВО	никто	2	33	1446	заморозить, read-only
+checks/field_travelling.py	СВИДЕТЕЛЬСТВО	никто	1	245	8022	заморозить, read-only
+checks/field_with_buffer.py	СВИДЕТЕЛЬСТВО	никто	1	165	6114	заморозить, read-only
+checks/field_with_price.py	СВИДЕТЕЛЬСТВО	никто	1	165	6568	заморозить, read-only
+checks/front_gradient.py	СВИДЕТЕЛЬСТВО	никто	1	165	6020	заморозить, read-only
+checks/front_with_price.py	СВИДЕТЕЛЬСТВО	никто	1	146	5429	заморозить, read-only
+checks/life_calibration.py	СВИДЕТЕЛЬСТВО	run.sh	1	190	6625	заморозить, read-only
+checks/m_probe.py	СВИДЕТЕЛЬСТВО	никто	1	45	1974	заморозить, read-only
+checks/measure_rotation.py	СВИДЕТЕЛЬСТВО	никто	1	148	4911	заморозить, read-only
+checks/peek.py	СВИДЕТЕЛЬСТВО	никто	1	12	430	заморозить, read-only
+checks/perception_signal.py	СВИДЕТЕЛЬСТВО	никто	1	146	5315	заморозить, read-only
+checks/probe_alternating.py	СВИДЕТЕЛЬСТВО	никто	1	77	3142	заморозить, read-only
+checks/probe_boundary.py	СВИДЕТЕЛЬСТВО	никто	1	68	2558	заморозить, read-only
+checks/probe_budget_exp10.py	СВИДЕТЕЛЬСТВО	никто	1	30	1299	заморозить, read-only
+checks/probe_budget_exp11_12.py	СВИДЕТЕЛЬСТВО	никто	1	50	1821	заморозить, read-only
+checks/rho_surplus.py	СВИДЕТЕЛЬСТВО	никто	1	87	4148	заморозить, read-only
+checks/rng_seed_noise.py	СВИДЕТЕЛЬСТВО	run.sh	1	89	2873	заморозить, read-only
+checks/shape_fill.py	СВИДЕТЕЛЬСТВО	никто	1	109	3702	заморозить, read-only
+checks/shape_interval.py	СВИДЕТЕЛЬСТВО	никто	1	119	4038	заморозить, read-only
+checks/structure_arithmetic.py	СВИДЕТЕЛЬСТВО	никто	2	123	4399	заморозить, read-only
+checks/synthesis_visibility.py	СВИДЕТЕЛЬСТВО	никто	1	94	3220	заморозить, read-only
+tools/adder_noise.py	СВИДЕТЕЛЬСТВО	никто	1	78	3855	заморозить, read-only
+tools/adjudication_bench.py	СВИДЕТЕЛЬСТВО	никто	1	136	5031	заморозить, read-only
+tools/birth_death_median.py	СВИДЕТЕЛЬСТВО	никто	1	87	4167	заморозить, read-only
+tools/cell_denominator_audit.py	СВИДЕТЕЛЬСТВО	никто	1	109	4653	заморозить, read-only
+tools/chao_threshold.py	СВИДЕТЕЛЬСТВО	никто	1	45	2514	заморозить, read-only
+tools/check_c6.py	СВИДЕТЕЛЬСТВО	никто	1	74	3859	заморозить, read-only
+tools/check_osmotic.py	СВИДЕТЕЛЬСТВО	никто	2	107	5793	заморозить, read-only
+tools/claim_inventory.py	СВИДЕТЕЛЬСТВО	никто	1	117	5897	заморозить, read-only
+tools/closure_condition.py	СВИДЕТЕЛЬСТВО	никто	1	116	5777	заморозить, read-only
+tools/collapse.py	СВИДЕТЕЛЬСТВО	никто	1	108	7357	заморозить, read-only
+tools/contour_time.py	СВИДЕТЕЛЬСТВО	никто	1	136	5234	заморозить, read-only
+tools/contradiction_graph.py	СВИДЕТЕЛЬСТВО	run.sh	1	61	2260	заморозить, read-only
+tools/core_budget.py	СВИДЕТЕЛЬСТВО	никто	1	139	7940	заморозить, read-only
+tools/core_lineage.py	СВИДЕТЕЛЬСТВО	никто	1	109	5666	заморозить, read-only
+tools/core_model.py	СВИДЕТЕЛЬСТВО	никто	1	146	8272	заморозить, read-only
+tools/core_population.py	СВИДЕТЕЛЬСТВО	никто	1	142	7704	заморозить, read-only
+tools/core_tradeoff.py	СВИДЕТЕЛЬСТВО	никто	2	148	8269	заморозить, read-only
+tools/core_variable.py	СВИДЕТЕЛЬСТВО	никто	1	144	8045	заморозить, read-only
+tools/cost_table.py	СВИДЕТЕЛЬСТВО	никто	1	90	4334	заморозить, read-only
+tools/cuticle_cost.py	СВИДЕТЕЛЬСТВО	никто	2	75	4325	заморозить, read-only
+tools/dcap_bounds.py	СВИДЕТЕЛЬСТВО	никто	1	57	3254	заморозить, read-only
+tools/dcritical.py	СВИДЕТЕЛЬСТВО	никто	2	156	11067	заморозить, read-only
+tools/dcritical2.py	СВИДЕТЕЛЬСТВО	никто	6	254	17795	заморозить, read-only
+tools/decision_digest.py	СВИДЕТЕЛЬСТВО	никто	1	94	4402	заморозить, read-only
+tools/deepen_boundary.py	СВИДЕТЕЛЬСТВО	никто	1	151	9063	заморозить, read-only
+tools/dimensionless.py	СВИДЕТЕЛЬСТВО	никто	1	75	5326	заморозить, read-only
+tools/dimensionless_regimes.py	СВИДЕТЕЛЬСТВО	никто	2	88	7156	заморозить, read-only
+tools/dissolution.py	СВИДЕТЕЛЬСТВО	никто	1	107	7057	заморозить, read-only
+tools/dq5/dq5_analyze.py	СВИДЕТЕЛЬСТВО	dq5_run.sh	1	501	23192	заморозить, read-only
+tools/dq5/dq5_record_hardware.py	СВИДЕТЕЛЬСТВО	никто	1	49	1736	заморозить, read-only
+tools/dq5/dq5_run_leased.py	СВИДЕТЕЛЬСТВО	никто	1	184	6818	заморозить, read-only
+tools/dq6/dq6_analyze.py	СВИДЕТЕЛЬСТВО	dq6_run.sh	3	1715	82637	заморозить, read-only
+tools/dq6/dq6_make_finding.py	СВИДЕТЕЛЬСТВО	никто	4	366	21529	заморозить, read-only
+tools/dq6/dq6_make_plan.py	СВИДЕТЕЛЬСТВО	никто	1	204	11438	заморозить, read-only
+tools/dq6/dq6_record_environment.py	СВИДЕТЕЛЬСТВО	никто	1	131	5425	заморозить, read-only
+tools/dq6/dq6_run_leased.py	СВИДЕТЕЛЬСТВО	никто	1	273	11115	заморозить, read-only
+tools/dq6/dq6_submit.py	СВИДЕТЕЛЬСТВО	никто	2	224	9191	заморозить, read-only
+tools/duality_invariants.py	СВИДЕТЕЛЬСТВО	никто	1	107	5487	заморозить, read-only
+tools/eigen_threshold.py	СВИДЕТЕЛЬСТВО	никто	2	70	4040	заморозить, read-only
+tools/exponent_order.py	СВИДЕТЕЛЬСТВО	никто	1	106	5523	заморозить, read-only
+tools/fit_check.py	СВИДЕТЕЛЬСТВО	никто	1	106	4671	заморозить, read-only
+tools/fit_wozny.py	СВИДЕТЕЛЬСТВО	никто	1	87	3979	заморозить, read-only
+tools/fold_delay.py	СВИДЕТЕЛЬСТВО	никто	1	94	3844	заморозить, read-only
+tools/fold_width.py	СВИДЕТЕЛЬСТВО	никто	1	111	4325	заморозить, read-only
+tools/formula_audit.py	СВИДЕТЕЛЬСТВО	никто	1	167	10095	заморозить, read-only
+tools/formula_records.py	СВИДЕТЕЛЬСТВО	никто	2	118	5883	заморозить, read-only
+tools/gompertz_check.py	СВИДЕТЕЛЬСТВО	никто	2	83	4916	заморозить, read-only
+tools/grain_bet_hedging.py	СВИДЕТЕЛЬСТВО	никто	1	57	3795	заморозить, read-only
+tools/hazard_life.py	СВИДЕТЕЛЬСТВО	никто	1	94	4657	заморозить, read-only
+tools/identifiability.py	СВИДЕТЕЛЬСТВО	никто	2	144	9581	заморозить, read-only
+tools/insights.py	СВИДЕТЕЛЬСТВО	никто	1	93	4207	заморозить, read-only
+tools/insurance_limit.py	СВИДЕТЕЛЬСТВО	никто	1	68	3153	заморозить, read-only
+tools/iti_decomposition.py	СВИДЕТЕЛЬСТВО	никто	1	127	7171	заморозить, read-only
+tools/kappa_compare.py	СВИДЕТЕЛЬСТВО	никто	1	62	2370	заморозить, read-only
+tools/kappa_limit.py	СВИДЕТЕЛЬСТВО	никто	1	54	3541	заморозить, read-only
+tools/kappa_pal.py	СВИДЕТЕЛЬСТВО	никто	1	65	3165	заморозить, read-only
+tools/kappa_switch.py	СВИДЕТЕЛЬСТВО	никто	1	78	5029	заморозить, read-only
+tools/kernel_viab.py	СВИДЕТЕЛЬСТВО	никто	2	237	13995	заморозить, read-only
+tools/link_scan.py	СВИДЕТЕЛЬСТВО	никто	1	73	3494	заморозить, read-only
+tools/maintenance_cost.py	СВИДЕТЕЛЬСТВО	никто	2	155	7597	заморозить, read-only
+tools/math_core.py	СВИДЕТЕЛЬСТВО	никто	1	84	4075	заморозить, read-only
+tools/noise_threshold.py	СВИДЕТЕЛЬСТВО	никто	1	67	3248	заморозить, read-only
+tools/openness_metrics.py	СВИДЕТЕЛЬСТВО	никто	1	107	5013	заморозить, read-only
+tools/orphan_reach.py	СВИДЕТЕЛЬСТВО	никто	1	73	3609	заморозить, read-only
+tools/predict_two_axes.py	СВИДЕТЕЛЬСТВО	никто	1	94	5118	заморозить, read-only
+tools/price_check.py	СВИДЕТЕЛЬСТВО	никто	1	79	4297	заморозить, read-only
+tools/price_table.py	СВИДЕТЕЛЬСТВО	никто	2	86	4993	заморозить, read-only
+tools/rd_model_check.py	СВИДЕТЕЛЬСТВО	никто	1	83	4224	заморозить, read-only
+tools/reznik_dataset.py	СВИДЕТЕЛЬСТВО	никто	1	132	4887	заморозить, read-only
+tools/rng_battery.py	СВИДЕТЕЛЬСТВО	никто	1	307	10991	заморозить, read-only
+tools/shapes.py	СВИДЕТЕЛЬСТВО	никто	1	114	6608	заморозить, read-only
+tools/stitch_audit.py	СВИДЕТЕЛЬСТВО	никто	7	208	11485	заморозить, read-only
+tools/stitch_coverage.py	СВИДЕТЕЛЬСТВО	никто	1	90	4820	заморозить, read-only
+tools/stitch_identity.py	СВИДЕТЕЛЬСТВО	никто	1	73	2925	заморозить, read-only
+tools/stitch_maps.py	СВИДЕТЕЛЬСТВО	никто	9	358	29045	заморозить, read-only
+tools/stitch_s_screen.py	СВИДЕТЕЛЬСТВО	никто	2	77	3931	заморозить, read-only
+tools/stitch_table.py	СВИДЕТЕЛЬСТВО	никто	3	133	10148	заморозить, read-only
+tools/support_worklist.py	СВИДЕТЕЛЬСТВО	никто	1	78	3855	заморозить, read-only
+tools/survival_kernel.py	СВИДЕТЕЛЬСТВО	никто	1	103	4538	заморозить, read-only
+tools/threshold_table.py	СВИДЕТЕЛЬСТВО	никто	1	126	9154	заморозить, read-only
+tools/units_check.py	СВИДЕТЕЛЬСТВО	никто	1	45	2531	заморозить, read-only
+tools/units_rate.py	СВИДЕТЕЛЬСТВО	никто	1	113	6333	заморозить, read-only
+tools/v3_motivation_check.py	СВИДЕТЕЛЬСТВО	никто	1	58	3363	заморозить, read-only
+tools/v3_two_datasets.py	СВИДЕТЕЛЬСТВО	никто	1	70	3354	заморозить, read-only
+tools/verify_rd_numbers.py	СВИДЕТЕЛЬСТВО	никто	1	67	2707	заморозить, read-only
+checks/ci_workflow.py	ЛИНТ/ГЕНЕРАТОР	run.sh	4	92	3918	код -> данные
+checks/doc_absences.py	ЛИНТ/ГЕНЕРАТОР	никто	2	114	5129	код -> данные
+checks/doc_links.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	68	2414	код -> данные
+checks/doc_numbers.py	ЛИНТ/ГЕНЕРАТОР	run.sh	8	470	19194	код -> данные
+checks/export.py	ЛИНТ/ГЕНЕРАТОР	run.sh	3	116	4484	код -> данные
+checks/finding_elephant_line.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	61	1907	код -> данные
+checks/finding_lint.py	ЛИНТ/ГЕНЕРАТОР	run.sh+test_statement_finding_lint.sh	1	104	5042	код -> данные
+checks/formula_units_ceiling.py	ЛИНТ/ГЕНЕРАТОР	run.sh	3	95	5666	код -> данные
+checks/goal_features.py	ЛИНТ/ГЕНЕРАТОР	run.sh	4	92	3763	код -> данные
+checks/log_check.py	ЛИНТ/ГЕНЕРАТОР	run.sh	15	765	37813	код -> данные
+checks/make_figures.py	ЛИНТ/ГЕНЕРАТОР	никто	4	408	18570	код -> данные
+checks/no_conflict_markers.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	98	3281	код -> данные
+checks/no_unseeded_random.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	42	1396	код -> данные
+checks/paper_claims.py	ЛИНТ/ГЕНЕРАТОР	run.sh	3	77	2902	код -> данные
+checks/paper_format.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	101	4100	код -> данные
+checks/paper_long_sentences.py	ЛИНТ/ГЕНЕРАТОР	никто	1	44	1317	код -> данные
+checks/paper_numbers.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	158	4649	код -> данные
+checks/paper_prose.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	88	2729	код -> данные
+checks/paper_unqualified_numbers.py	ЛИНТ/ГЕНЕРАТОР	никто	1	84	3362	код -> данные
+checks/protocol_checks.py	ЛИНТ/ГЕНЕРАТОР	run.sh	4	200	7548	код -> данные
+checks/readme_features.py	ЛИНТ/ГЕНЕРАТОР	run.sh	2	77	2539	код -> данные
+checks/statement_lint.py	ЛИНТ/ГЕНЕРАТОР	run.sh+test_statement_finding_lint.sh	1	132	5078	код -> данные
+checks/stitch_coverage_floor.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	77	3658	код -> данные
+checks/units_typed.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	188	6467	код -> данные
+tools/checks_coverage.py	ЛИНТ/ГЕНЕРАТОР	никто	1	88	2897	код -> данные
+tools/edge_order_audit.py	ЛИНТ/ГЕНЕРАТОР	никто	1	129	6223	код -> данные
+tools/exp_families.py	ЛИНТ/ГЕНЕРАТОР	никто	2	169	7819	код -> данные
+tools/family_verdicts.py	ЛИНТ/ГЕНЕРАТОР	никто	1	197	8678	код -> данные
+tools/fix_prose_numbers.py	ЛИНТ/ГЕНЕРАТОР	никто	1	68	2851	код -> данные
+tools/kg_lines_apply.py	ЛИНТ/ГЕНЕРАТОР	никто	1	85	2714	код -> данные
+tools/live_numbers.py	ЛИНТ/ГЕНЕРАТОР	никто	2	187	7429	код -> данные
+tools/locator_audit.py	ЛИНТ/ГЕНЕРАТОР	никто	1	86	4296	код -> данные
+tools/map_duplicates.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	91	4649	код -> данные
+tools/map_orphans.py	ЛИНТ/ГЕНЕРАТОР	run.sh	2	89	3716	код -> данные
+tools/markup_legacy.py	ЛИНТ/ГЕНЕРАТОР	никто	4	91	3534	код -> данные
+tools/migration_prereg.py	ЛИНТ/ГЕНЕРАТОР	никто	0	182	8523	код -> данные
+tools/phase2_locators.py	ЛИНТ/ГЕНЕРАТОР	никто	1	110	4007	код -> данные
+tools/questions_count.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	58	2180	код -> данные
+tools/readme_regen.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	239	9039	код -> данные
+tools/translation_notes_lint.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	247	10954	код -> данные
+tools/unanchored_nodes.py	ЛИНТ/ГЕНЕРАТОР	run.sh	3	106	5094	код -> данные
+tools/units_symbol_audit.py	ЛИНТ/ГЕНЕРАТОР	run.sh	5	131	8153	код -> данные
+tools/wiring_audit.py	ЛИНТ/ГЕНЕРАТОР	run.sh	1	64	2942	код -> данные
+checks/accepted_tools_wired.py	ИНФРАСТРУКТУРА	run.sh	1	80	2742	кандидат на Rust
+checks/access_levels.py	ИНФРАСТРУКТУРА	run.sh	1	94	3163	кандидат на Rust
+checks/audit_append_only.py	ИНФРАСТРУКТУРА	run.sh	1	249	11587	кандидат на Rust
+checks/bridge.py	ИНФРАСТРУКТУРА	никто	1	156	5449	кандидат на Rust
+checks/bridge_integrity.py	ИНФРАСТРУКТУРА	run.sh	1	353	17528	кандидат на Rust
+checks/bridge_price_derivative.py	ИНФРАСТРУКТУРА	run.sh	2	81	3546	кандидат на Rust
+checks/budget_ledger.py	ИНФРАСТРУКТУРА	run.sh	1	114	4783	кандидат на Rust
+checks/bypass_flags.py	ИНФРАСТРУКТУРА	никто	1	71	2735	кандидат на Rust
+checks/candidates_quarantine.py	ИНФРАСТРУКТУРА	run.sh	1	160	6972	кандидат на Rust
+checks/cli_refuses.py	ИНФРАСТРУКТУРА	run.sh	1	53	1979	кандидат на Rust
+checks/contract.py	ИНФРАСТРУКТУРА	run.sh	14	499	21576	кандидат на Rust
+checks/coord_cutover.py	ИНФРАСТРУКТУРА	run.sh	1	111	4340	кандидат на Rust
+checks/dip_reports.py	ИНФРАСТРУКТУРА	run.sh	2	134	6096	кандидат на Rust
+checks/dispatcher.py	ИНФРАСТРУКТУРА	run.sh	9	239	13506	кандидат на Rust
+checks/embeddings_fresh.py	ИНФРАСТРУКТУРА	run.sh	3	139	5762	кандидат на Rust
+checks/eval_verdict.py	ИНФРАСТРУКТУРА	никто	1	58	2187	кандидат на Rust
+checks/experiment.py	ИНФРАСТРУКТУРА	никто	6	206	8095	кандидат на Rust
+checks/gate_files_exist.py	ИНФРАСТРУКТУРА	run.sh	1	119	4145	кандидат на Rust
+checks/gate_kg_fail_closed.py	ИНФРАСТРУКТУРА	run.sh	3	98	3513	кандидат на Rust
+checks/gate_pin_clean.py	ИНФРАСТРУКТУРА	run.sh	2	94	3447	кандидат на Rust
+checks/gate_recall_exam.py	ИНФРАСТРУКТУРА	run.sh+recall_exam_sandboxed.sh	3	386	19601	кандидат на Rust
+checks/gate_wiring.py	ИНФРАСТРУКТУРА	run.sh	1	135	5482	кандидат на Rust
+checks/guard_self_test.py	ИНФРАСТРУКТУРА	run.sh	2	138	4468	кандидат на Rust
+checks/hash_version.py	ИНФРАСТРУКТУРА	run.sh	3	299	11204	кандидат на Rust
+checks/ingest_integrity.py	ИНФРАСТРУКТУРА	run.sh	2	906	49955	кандидат на Rust
+checks/insights_contract.py	ИНФРАСТРУКТУРА	run.sh	1	109	4822	кандидат на Rust
+checks/kg_edges.py	ИНФРАСТРУКТУРА	run.sh	2	82	2757	кандидат на Rust
+checks/kg_transaction_integrity.py	ИНФРАСТРУКТУРА	run.sh	1	313	16258	кандидат на Rust
+checks/lean_axioms.py	ИНФРАСТРУКТУРА	run.sh	4	382	14800	кандидат на Rust
+checks/lean_ffi_feature.py	ИНФРАСТРУКТУРА	run.sh	3	85	2889	кандидат на Rust
+checks/lean_quote.py	ИНФРАСТРУКТУРА	run.sh	1	143	6408	кандидат на Rust
+checks/lean_refs.py	ИНФРАСТРУКТУРА	run.sh	1	125	5389	кандидат на Rust
+checks/lean_tautology.py	ИНФРАСТРУКТУРА	run.sh	2	194	7160	кандидат на Rust
+checks/literature_contract.py	ИНФРАСТРУКТУРА	run.sh	5	477	24334	кандидат на Rust
+checks/litsearch_contract.py	ИНФРАСТРУКТУРА	run.sh	2	256	10599	кандидат на Rust
+checks/map_contract.py	ИНФРАСТРУКТУРА	run.sh	6	199	10997	кандидат на Rust
+checks/map_coverage_fresh.py	ИНФРАСТРУКТУРА	run.sh	1	90	3359	кандидат на Rust
+checks/mde.py	ИНФРАСТРУКТУРА	run.sh	1	127	4680	кандидат на Rust
+checks/planted_defects.py	ИНФРАСТРУКТУРА	никто	3	268	13309	кандидат на Rust
+checks/policy_check.py	ИНФРАСТРУКТУРА	run.sh	1	139	7118	кандидат на Rust
+checks/reach.py	ИНФРАСТРУКТУРА	run.sh	1	114	3727	кандидат на Rust
+checks/result.py	ИНФРАСТРУКТУРА	никто	17	869	34431	кандидат на Rust
+checks/result_commit_test.py	ИНФРАСТРУКТУРА	никто	1	62	2699	кандидат на Rust
+checks/results_allowlist.py	ИНФРАСТРУКТУРА	run.sh	5	189	8325	кандидат на Rust
+checks/runtime_integrity.py	ИНФРАСТРУКТУРА	run.sh	4	580	30075	кандидат на Rust
+checks/sorry_code.py	ИНФРАСТРУКТУРА	run.sh+test_sorry_code.sh	1	116	3568	кандидат на Rust
+checks/stub_covers_bridge.py	ИНФРАСТРУКТУРА	run.sh+stub_links.sh	1	67	2403	кандидат на Rust
+checks/support_sources.py	ИНФРАСТРУКТУРА	run.sh	2	126	5907	кандидат на Rust
+checks/system_state_fresh.py	ИНФРАСТРУКТУРА	никто	1	63	2334	кандидат на Rust
+checks/test_kg_edges.py	ИНФРАСТРУКТУРА	run.sh	1	53	1853	кандидат на Rust
+checks/test_kg_reach.py	ИНФРАСТРУКТУРА	run.sh	5	93	4036	кандидат на Rust
+checks/test_result_design.py	ИНФРАСТРУКТУРА	run.sh	4	353	16137	кандидат на Rust
+checks/tree_contract.py	ИНФРАСТРУКТУРА	run.sh	2	209	9542	кандидат на Rust
+checks/verus_copies_match.py	ИНФРАСТРУКТУРА	run.sh	1	99	3650	кандидат на Rust
+tools/change_eval.py	ИНФРАСТРУКТУРА	никто	1	201	8593	кандидат на Rust
+tools/check_derived.py	ИНФРАСТРУКТУРА	run.sh	1	103	4126	кандидат на Rust
+tools/coder_sync.py	ИНФРАСТРУКТУРА	никто	1	184	7576	кандидат на Rust
+tools/design_reprioritize.py	ИНФРАСТРУКТУРА	run.sh	2	263	11344	кандидат на Rust
+tools/disk_guard.py	ИНФРАСТРУКТУРА	run.sh	1	170	6171	кандидат на Rust
+tools/doi_cache_update.py	ИНФРАСТРУКТУРА	никто	1	234	10384	кандидат на Rust
+tools/easter_egg.py	ИНФРАСТРУКТУРА	никто	1	181	8055	кандидат на Rust
+tools/empirical_scan.py	ИНФРАСТРУКТУРА	run.sh	1	197	8016	кандидат на Rust
+tools/epmc.py	ИНФРАСТРУКТУРА	никто	1	103	3601	кандидат на Rust
+tools/executor_idle.py	ИНФРАСТРУКТУРА	никто	1	148	6183	кандидат на Rust
+tools/executor_ready.py	ИНФРАСТРУКТУРА	никто	1	97	4397	кандидат на Rust
+tools/front_quota.py	ИНФРАСТРУКТУРА	run.sh	1	93	6567	кандидат на Rust
+tools/gen_status.py	ИНФРАСТРУКТУРА	никто	1	69	3590	кандидат на Rust
+tools/guard_lit.py	ИНФРАСТРУКТУРА	никто	1	72	3822	кандидат на Rust
+tools/inbox.py	ИНФРАСТРУКТУРА	никто	1	83	3308	кандидат на Rust
+tools/inbox_gate.py	ИНФРАСТРУКТУРА	run.sh	1	64	2664	кандидат на Rust
+tools/inbox_sync.py	ИНФРАСТРУКТУРА	никто	1	164	7183	кандидат на Rust
+tools/ingest_safe.py	ИНФРАСТРУКТУРА	никто	5	439	19914	кандидат на Rust
+tools/kg_check_verify.py	ИНФРАСТРУКТУРА	никто	1	137	5234	кандидат на Rust
+tools/kg_inbox.py	ИНФРАСТРУКТУРА	никто	2	1115	52389	кандидат на Rust
+tools/kg_mining.py	ИНФРАСТРУКТУРА	run.sh	1	1220	84451	кандидат на Rust
+tools/kg_reach.py	ИНФРАСТРУКТУРА	никто	6	183	7632	кандидат на Rust
+tools/lab_metrics.py	ИНФРАСТРУКТУРА	run.sh	5	795	44965	кандидат на Rust
+tools/lean_batch.py	ИНФРАСТРУКТУРА	run.sh	1	166	7354	кандидат на Rust
+tools/lean_context.py	ИНФРАСТРУКТУРА	run.sh	1	288	12456	кандидат на Rust
+tools/lean_frontier.py	ИНФРАСТРУКТУРА	run.sh	3	287	12746	кандидат на Rust
+tools/lit_coverage.py	ИНФРАСТРУКТУРА	run.sh	2	114	4454	кандидат на Rust
+tools/lit_ingest.py	ИНФРАСТРУКТУРА	никто	1	267	10260	кандидат на Rust
+tools/lit_migrate.py	ИНФРАСТРУКТУРА	никто	1	238	8847	кандидат на Rust
+tools/lit_new.py	ИНФРАСТРУКТУРА	никто	1	156	5974	кандидат на Rust
+tools/litsearch.py	ИНФРАСТРУКТУРА	никто	4	382	17147	кандидат на Rust
+tools/main_inbox.py	ИНФРАСТРУКТУРА	run.sh	3	314	13100	кандидат на Rust
+tools/map.py	ИНФРАСТРУКТУРА	run.sh	2	265	11918	кандидат на Rust
+tools/map_correct.py	ИНФРАСТРУКТУРА	никто	2	106	4704	кандидат на Rust
+tools/map_ingest.py	ИНФРАСТРУКТУРА	никто	10	963	44110	кандидат на Rust
+tools/maw_profile.py	ИНФРАСТРУКТУРА	run.sh	1	162	6986	кандидат на Rust
+tools/mde_power.py	ИНФРАСТРУКТУРА	никто	4	333	14885	кандидат на Rust
+tools/memory_guard.py	ИНФРАСТРУКТУРА	run.sh	1	205	7558	кандидат на Rust
+tools/new_finding.py	ИНФРАСТРУКТУРА	никто	2	81	3817	кандидат на Rust
+tools/novelty_check.py	ИНФРАСТРУКТУРА	run.sh	1	276	11525	кандидат на Rust
+tools/policy_closure.py	ИНФРАСТРУКТУРА	никто	1	198	9114	кандидат на Rust
+tools/policy_render.py	ИНФРАСТРУКТУРА	никто	1	70	3147	кандидат на Rust
+tools/prereg_check.py	ИНФРАСТРУКТУРА	run.sh	1	472	25203	кандидат на Rust
+tools/prereg_check_method.py	ИНФРАСТРУКТУРА	run.sh	1	244	10017	кандидат на Rust
+tools/prereg_new.py	ИНФРАСТРУКТУРА	run.sh	2	268	11385	кандидат на Rust
+tools/repo_map.py	ИНФРАСТРУКТУРА	никто	1	255	11932	кандидат на Rust
+tools/rng_result_audit.py	ИНФРАСТРУКТУРА	run.sh	1	74	2849	кандидат на Rust
+tools/stale_leases.py	ИНФРАСТРУКТУРА	никто	1	88	3647	кандидат на Rust
+tools/strict_front.py	ИНФРАСТРУКТУРА	run.sh	1	231	14959	кандидат на Rust
+tools/strict_support.py	ИНФРАСТРУКТУРА	run.sh	1	94	3510	кандидат на Rust
+tools/submission_drift.py	ИНФРАСТРУКТУРА	никто	1	128	5185	кандидат на Rust
+tools/system_state.py	ИНФРАСТРУКТУРА	run.sh	1	80	2880	кандидат на Rust
+tools/test_mde_power.py	ИНФРАСТРУКТУРА	никто	1	44	1541	кандидат на Rust
+tools/trust_check.py	ИНФРАСТРУКТУРА	никто	1	121	4916	кандидат на Rust
+tools/trusted_reproducibility.py	ИНФРАСТРУКТУРА	run.sh	1	169	7330	кандидат на Rust
+tools/upstream_candidates.py	ИНФРАСТРУКТУРА	run.sh	2	276	12251	кандидат на Rust
+tools/coord.py	КЛЕЙ/ОРКЕСТРАЦИЯ	никто	11	1210	52717	кандидат на Rust
+tools/probe_bridge.py	КЛЕЙ/ОРКЕСТРАЦИЯ	никто	9	718	33432	кандидат на Rust
+tools/win_bridge.py	КЛЕЙ/ОРКЕСТРАЦИЯ	никто	6	1581	78513	кандидат на Rust
+tools/ask_owner.py	ГОРЯЧЕЕ ВЫЧИСЛЕНИЕ	никто	1	226	11720	Rust только по профилю
+tools/budget.py	ГОРЯЧЕЕ ВЫЧИСЛЕНИЕ	никто	1	120	4830	Rust только по профилю
+tools/build_embeddings.py	ГОРЯЧЕЕ ВЫЧИСЛЕНИЕ	никто	3	96	4128	Rust только по профилю
+tools/dip.py	ГОРЯЧЕЕ ВЫЧИСЛЕНИЕ	никто	1	145	5446	Rust только по профилю
+tools/doctor.py	ГОРЯЧЕЕ ВЫЧИСЛЕНИЕ	никто	1	155	6088	Rust только по профилю
+tools/semantic_search.py	ГОРЯЧЕЕ ВЫЧИСЛЕНИЕ	никто	2	161	6269	Rust только по профилю

@@ -1502,6 +1502,38 @@ do_designqueue() {
   return 0
 }
 
+do_migrations() {
+  section "Предрегистрации миграций (migration_prereg)"
+  # Правило из kg_mining: кандидат без ДИСКРИМИНИРУЮЩЕГО предсказания есть
+  # инвентарь, не задача. "Станет лучше" не принимается, "40с -> 8с" принимается.
+  # Миграция Python<->Rust - тот же случай: без предрегистрации любая переписка
+  # объясняется задним числом.
+  if [ ! -f tools/migration_prereg.py ]; then
+    echo "    FAIL: tools/migration_prereg.py отсутствует"
+    return 1
+  fi
+  if ! python3 tools/migration_prereg.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest migration_prereg"
+    return 1
+  fi
+  local rc=0 n=0 bad=0
+  for f in docs/migrations/*.md; do
+    [ -e "$f" ] || continue
+    n=$((n + 1))
+    if ! python3 tools/migration_prereg.py --check "$f" >/dev/null 2>&1; then
+      echo "    FAIL: $f - предсказание не дискриминирующее или поля не хватает"
+      bad=$((bad + 1))
+      rc=1
+    fi
+  done
+  if [ "$n" -eq 0 ]; then
+    echo "    ok: предрегистраций нет (миграции не начаты)"
+  elif [ "$bad" -eq 0 ]; then
+    echo "    ok: $n предрегистраций, все с числами до/после"
+  fi
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1534,6 +1566,7 @@ case "$WHAT" in
   leancontext) do_leancontext; keep $? leancontext ;;
   readme) do_readme; keep $? readme ;;
   designqueue) do_designqueue; keep $? designqueue ;;
+  migrations) do_migrations; keep $? migrations ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;

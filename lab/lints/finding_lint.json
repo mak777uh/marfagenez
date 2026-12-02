@@ -1,0 +1,48 @@
+{
+  "name": "finding_lint",
+  "description": "формулировки FINDING, которые однажды сказали больше, чем измерено (список BANNED из checks/finding_lint.py)",
+  "scope": {
+    "root": ".",
+    "files": ["docs/FINDING-*.md"],
+    "source": "walk"
+  },
+  "rules": [
+    {
+      "id": "a6-life",
+      "kind": "substring",
+      "pattern": "продлевает жизнь; позднее — нет",
+      "fold": true,
+      "message": "расплывчатый контраст вместо чисел прогона (класс A6, аудит 01.12) -> привести конкретные значения: сколько организмов при каком параметре",
+      "per_hit": "{rel}:{line}"
+    },
+    {
+      "id": "a6-life-dash",
+      "kind": "substring",
+      "pattern": "продлевает жизнь; позднее - нет",
+      "fold": true,
+      "message": "то же, с дефисом -> привести конкретные значения прогона",
+      "per_hit": "{rel}:{line}"
+    },
+    {
+      "id": "s7y-overall",
+      "kind": "substring",
+      "pattern": "в целом поддержка гипотезы есть",
+      "fold": true,
+      "message": "«в целом» скрывает, где поддержка есть, а где нет (S7Y, Hilde et al.) -> указать долю популяций/исследований с поддержкой и с опровержением",
+      "per_hit": "{rel}:{line}"
+    },
+    {
+      "id": "anglicism-support",
+      "kind": "substring",
+      "pattern": "имеет overall support",
+      "fold": true,
+      "message": "англицизм поверх неизмеренного «в целом» -> назвать измеренную долю и источник",
+      "per_hit": "{rel}:{line}"
+    }
+  ],
+  "header": "=== finding_lint: {files} FINDING, {rules} запрещённых фраз ===",
+  "summary": {
+    "ok": "OK: ни одна из известных подмен не вернулась",
+    "fail": "ВСЕГО: {n} совпадений"
+  }
+}
