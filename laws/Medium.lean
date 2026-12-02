@@ -26,6 +26,7 @@ import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
 import Medium.DriftRace
+import Medium.Duality
 import Medium.EdgeWidth
 import Medium.Effort
 import Medium.EigenThreshold
@@ -83,6 +84,7 @@ import Medium.TwoDeaths
 import Medium.Viability
 import Medium.ViabilityKernel
 import Medium.Walls
+
 
 
 

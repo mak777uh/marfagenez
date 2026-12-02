@@ -1196,6 +1196,56 @@
       ],
       "review_status": "unreviewed",
       "review_note": "ГЛАВНОЕ: нельзя одновременно rate = area и lam*rate = area. Удержание не пересчитывается при смене времени, рост пересчитывается — одно число не может быть обоими. Это и есть «разные бюджеты, нельзя путать», доказанное РАЗМЕРНО, а не в тексте."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.dot3_mul3",
+      "relation": "proves_under_assumptions",
+      "assumptions": [
+        "ассоциативность произведения"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "wᵀ(Sv) = (wᵀS)v — база всего остального."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.leftKernel_annihilates",
+      "relation": "formalizes",
+      "assumptions": [
+        "w в левом ядре S"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Если wᵀS = 0, то wᵀ(Sv) = 0 для ЛЮБОГО v. Это ТОЖДЕСТВО — оно не ограничивает v. Именно поэтому запись «wᵀv постоянно» неверна: тождество не даёт ограничения на wᵀv."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.moiety_conservation",
+      "relation": "formalizes",
+      "assumptions": [
+        "w в левом ядре S"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "СОХРАНЕНИЕ: d(wᵀx)/dt = wᵀ(Sv) = 0. Инвариант относится к СОСТОЯНИЮ x, не к потокам v. Это стандартное сохранение фрагментов (moiety conservation), документ подтверждает числами: wᵀx = 1.154700538 на t = 0…5."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.wv_not_conserved",
+      "relation": "formalizes",
+      "assumptions": [
+        "любые w, v1, v2"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "ОПРОВЕРЖЕНИЕ записи L-064: существуют w в левом ядре и два потока с разными wᵀv. В документе: w=(1,1,1), v=t·(1,1,1) при t=0.5/1.7/4.2 даёт 0.866/2.944/7.275 — разброс в 8.4 раза, все допустимы при Sv=0."
+    },
+    {
+      "formula_id": "F-029",
+      "declaration": "Medium.shadow_prices_shift_by_w",
+      "relation": "formalizes",
+      "assumptions": [
+        "Sᵀw = 0"
+      ],
+      "review_status": "unreviewed",
+      "review_note": "Теневые цены определены с точностью до сдвига вдоль w: Sᵀ(y + α·w) = Sᵀy. Отсюда неоднозначность «физического смысла химических потенциалов»."
     }
   ],
   "verdicts": {
