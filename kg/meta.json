@@ -1,7 +1,7 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-02T18:11:58+00:00",
+  "built_at": "2026-12-02T19:03:34+00:00",
   "counts": {
     "total": 1218,
     "by_kind": {
@@ -26,8 +26,8 @@
     "edges": 927,
     "edges_by_type": {
       "qualifies": 3,
-      "tested_in": 28,
       "stated_in": 35,
+      "tested_in": 28,
       "extends": 2,
       "analogous_to": 3,
       "normalizes_to": 1,

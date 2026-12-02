@@ -5749,3 +5749,43 @@
 {"from": "GAP16-124-0008", "to": "GAP16-124-0001", "type": "supports", "note": "UBXD1-p97 complex parallels FBXO3-TAX1BP1 axis in damage response"}
 {"from": "GAP16-124-0008", "to": "GAP16-124-0007", "type": "supports", "note": "motor-neuron lysophagy failure parallels αSyn-escape lysophagy failure in PD"}
 {"from": "GAP16-124-0008", "to": "GAP16-103-0003", "type": "supports", "note": "ALS genotype-phenotype link ties lysosomal damage sensing to disease axis"}
+{"from": "GAP16-125-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "METTL3/14 heterodimer = writer complex depositing sequence-addressed marks = information write layer"}
+{"from": "GAP16-125-0001", "to": "GAP16-103-0001", "type": "supports", "note": "METTL3/14 parallels TRMT6/61A — methyltransferase complexes as oncogenic information layers"}
+{"from": "GAP16-125-0001", "to": "GAP16-118-0001", "type": "supports", "note": "writer-enzyme specificity parallels Fe-S sulfurtransferase substrate gating in tRNA thiolation"}
+{"from": "GAP16-125-0001", "to": "GAP16-108-0001", "type": "supports", "note": "modular methyltransferase machine parallels NAT10 acetyltransferase architecture"}
+{"from": "GAP16-125-0001", "to": "GAP16-103-0003", "type": "supports", "note": "GGACU sequence specificity parallels m1A translation-rheostat codon logic"}
+{"from": "GAP16-125-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "FTO Fe(II)/aKG oxidation = enzymatic erase channel balancing the write"}
+{"from": "GAP16-125-0002", "to": "GAP16-118-0004", "type": "supports", "note": "oxidative eraser parallels oxidative desulfuration removing wobble-thiolation marks"}
+{"from": "GAP16-125-0002", "to": "GAP16-103-0007", "type": "supports", "note": "FTO erasure parallels m1A demodification controlling viral infection"}
+{"from": "GAP16-125-0002", "to": "GAP16-108-0004", "type": "supports", "note": "eraser sensitivity parallels fragile ac4C mark requiring Watson-Crick geometry"}
+{"from": "GAP16-125-0002", "to": "GAP16-119-0003", "type": "supports", "note": "ADAR1 editing parallels FTO oxidation as mark-removal information channel"}
+{"from": "GAP16-125-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "YTHDF2 C-bind/N-route split = mark-to-fate handoff in post-transcriptional code"}
+{"from": "GAP16-125-0003", "to": "GAP16-101-0001", "type": "supports", "note": "decay routing parallels APA/3UTR cis-regulatory layer shaping mRNA fate"}
+{"from": "GAP16-125-0003", "to": "GAP16-120-0006", "type": "supports", "note": "m6A decay parallels RQC cis-inhibition of translation on defective messages"}
+{"from": "GAP16-125-0003", "to": "GAP16-122-0005", "type": "supports", "note": "P-body routing parallels NEAT1 stress-induced decay reprogramming"}
+{"from": "GAP16-125-0003", "to": "GAP16-121-0008", "type": "supports", "note": "YTHDF2 decay parallels exosome co-translational surveillance of RAN products"}
+{"from": "GAP16-125-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "m6A melts stems to expose RBMs = modification-coded structural accessibility layer"}
+{"from": "GAP16-125-0004", "to": "GAP16-116-0008", "type": "supports", "note": "structure-gated protein access parallels hTR conformer-selection ensemble logic"}
+{"from": "GAP16-125-0004", "to": "GAP16-122-0002", "type": "supports", "note": "RNA structure as information layer parallels NEAT1 architectural structure"}
+{"from": "GAP16-125-0004", "to": "GAP16-101-0003", "type": "supports", "note": "GRACH-U-tract coupling parallels CFIm sequence-specific PAS selection"}
+{"from": "GAP16-125-0004", "to": "GAP16-114-0007", "type": "supports", "note": "editing/structure crosstalk parallels roX1 nonadaptive A-to-I editing question"}
+{"from": "GAP16-125-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "m6A gates pri-miRNA processing = mark writes biogenesis timing information"}
+{"from": "GAP16-125-0005", "to": "GAP16-112-0002", "type": "supports", "note": "METTL3-marked pri-miRNAs parallels mirtron oncogenic regulatory layer in miRNA biogenesis"}
+{"from": "GAP16-125-0005", "to": "GAP16-112-0006", "type": "supports", "note": "Microprocessor recruitment parallels non-canonical small-RNA biogenesis bypassing DROSHA/DGCR8"}
+{"from": "GAP16-125-0005", "to": "GAP16-117-0007", "type": "supports", "note": "mark-dependent processing parallels REDDIT ribozyme-editing signal conversion"}
+{"from": "GAP16-125-0005", "to": "GAP16-121-0005", "type": "supports", "note": "initiation-mode diversity parallels sense/antisense C9orf72 translation modes"}
+{"from": "GAP16-125-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "YTHDF1 recruits marked mRNA to ribosomes = reader-side gain arm of the code"}
+{"from": "GAP16-125-0006", "to": "GAP16-107-0005", "type": "supports", "note": "sequence-encoded translation control parallels readthrough feature predictability"}
+{"from": "GAP16-125-0006", "to": "GAP16-108-0005", "type": "supports", "note": "circRNA translation parallels NAT10/ac4C-licensed circRNA protein production"}
+{"from": "GAP16-125-0006", "to": "GAP16-113-0004", "type": "supports", "note": "reader-directed initiation parallels trans-translation as separately druggable pathway"}
+{"from": "GAP16-125-0006", "to": "GAP16-101-0006", "type": "supports", "note": "CFIm25-AKT2 translation switch parallels reader-controlled translation gain"}
+{"from": "GAP16-125-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "m6Am cap mark = second reversible layer resolving FTO substrate identity"}
+{"from": "GAP16-125-0007", "to": "GAP16-108-0004", "type": "supports", "note": "cap-proximal mark parallels ac4C Watson-Crick-geometry stabilization"}
+{"from": "GAP16-125-0007", "to": "GAP16-102-0008", "type": "supports", "note": "cap/ncRNA modification parallels TRMT11-TRMT112 rRNA m2G10 machine"}
+{"from": "GAP16-125-0007", "to": "GAP16-118-0008", "type": "supports", "note": "m6Am stability parallels thermoregulated rRNA modification landscapes"}
+{"from": "GAP16-125-0007", "to": "GAP16-25-0003", "type": "supports", "note": "cap-discrimination of host vs viral mRNA parallels HIV-1 diversity control"}
+{"from": "GAP16-125-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "single m6A site nucleates cap-independent initiation = mark as portable start signal"}
+{"from": "GAP16-125-0008", "to": "GAP16-108-0005", "type": "supports", "note": "m6A-driven circRNA translation directly parallels ac4C-licensed circRNA translation"}
+{"from": "GAP16-125-0008", "to": "GAP16-117-0001", "type": "supports", "note": "circRNA coding expands noncanonical-RNA information class alongside eRNA"}
+{"from": "GAP16-125-0008", "to": "GAP16-112-0005", "type": "supports", "note": "RRACH-enriched hairpins parallel ssdRNA Red-Queen-tail defense logic"}
+{"from": "GAP16-125-0008", "to": "GAP16-107-0008", "type": "supports", "note": "m6A stress-responsive translation parallels m1Psi recoding signal in vaccine design"}
