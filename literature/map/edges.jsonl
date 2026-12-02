@@ -4909,3 +4909,43 @@
 {"from": "GAP16-103-0008", "to": "GAP16-94-0004", "type": "supports", "note": "ALKBH8 U34 parallels AlkB-family m1A repair chemistry"}
 {"from": "GAP16-103-0008", "to": "GAP16-93-0004", "type": "supports", "note": "modification breadth across RNA classes parallels m5C distribution"}
 {"from": "GAP16-103-0008", "to": "GAP16-99-0005", "type": "supports", "note": "cross-domain translation strategies parallel bacterial mRNA targeting"}
+{"from": "GAP16-104-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "symmetry mismatch as encoded gate — structural information design"}
+{"from": "GAP16-104-0001", "to": "GAP16-104-0002", "type": "supports", "note": "cap geometry complements shell flexibility axis"}
+{"from": "GAP16-104-0001", "to": "GAP16-56-0003", "type": "supports", "note": "gated cargo exchange parallels surveillance checkpoint logic"}
+{"from": "GAP16-104-0001", "to": "GAP16-45-0005", "type": "supports", "note": "innate/adaptive immunity contribution parallels immune information strategies"}
+{"from": "GAP16-104-0001", "to": "GAP16-80-0006", "type": "supports", "note": "stoichiometry-sensitive particle parallels TFAM gatekeeper logic"}
+{"from": "GAP16-104-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "flexibility determinants as encoded conformational states"}
+{"from": "GAP16-104-0002", "to": "GAP16-104-0001", "type": "supports", "note": "shell plasticity pairs with cap symmetry architecture"}
+{"from": "GAP16-104-0002", "to": "GAP16-66-0007", "type": "supports", "note": "conformational condensate logic parallels GRB2 hub"}
+{"from": "GAP16-104-0002", "to": "GAP16-99-0001", "type": "supports", "note": "repeated conformational triage parallels SRP targeting iterations"}
+{"from": "GAP16-104-0002", "to": "GAP16-104-0003", "type": "supports", "note": "flexible cage hosts enzymatic cargo-selection module"}
+{"from": "GAP16-104-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "enzymatic MVC as cargo-selection write module"}
+{"from": "GAP16-104-0003", "to": "GAP16-83-0006", "type": "supports", "note": "PARP-family enzymatic activity parallels HECT E3 ligase DDR class"}
+{"from": "GAP16-104-0003", "to": "GAP16-76-0007", "type": "supports", "note": "NAD+-dependent chemistry parallels AP-site lesion reading"}
+{"from": "GAP16-104-0003", "to": "GAP16-104-0008", "type": "supports", "note": "PARP4 cargo selection underlies MDR drug-delivery axis"}
+{"from": "GAP16-104-0003", "to": "GAP16-104-0002", "type": "supports", "note": "interactome remodeling parallels conformational-state control"}
+{"from": "GAP16-104-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "paralog diversification as lineage information encoding"}
+{"from": "GAP16-104-0004", "to": "GAP16-104-0007", "type": "supports", "note": "trypanosome vtRNA parallels intestinal free-RNA economy"}
+{"from": "GAP16-104-0004", "to": "GAP16-60-0004", "type": "supports", "note": "splicing-factor interactors parallel developmental splicing gates"}
+{"from": "GAP16-104-0004", "to": "GAP16-97-0003", "type": "supports", "note": "protein-only RNP parallels convergent enzyme replacement logic"}
+{"from": "GAP16-104-0004", "to": "GAP16-45-0001", "type": "supports", "note": "LECA-ancient immune-linked particle parallels clonal-selection substrate"}
+{"from": "GAP16-104-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "vault-independent RNA rheostat — decoupled information channel"}
+{"from": "GAP16-104-0005", "to": "GAP16-104-0007", "type": "supports", "note": "free vtRNA functions parallel intestinal free-RNA axis"}
+{"from": "GAP16-104-0005", "to": "GAP16-90-0005", "type": "supports", "note": "signaling misregulation parallels translation-coupled surveillance"}
+{"from": "GAP16-104-0005", "to": "GAP16-93-0002", "type": "supports", "note": "NSun2 C69 methylation parallels m5C modification axis"}
+{"from": "GAP16-104-0005", "to": "GAP16-95-0003", "type": "supports", "note": "p62 autophagy receptor binding parallels endosomal mRNA attachment"}
+{"from": "GAP16-104-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "damage-responsive fragment packaging is context-encoded information"}
+{"from": "GAP16-104-0006", "to": "GAP16-91-0005", "type": "supports", "note": "exosomal Y-fragment parallels circRNA miRNA-sponge viral strategy"}
+{"from": "GAP16-104-0006", "to": "GAP16-56-0001", "type": "supports", "note": "IR-induced damage response parallels radiation information conversion"}
+{"from": "GAP16-104-0006", "to": "GAP16-89-0006", "type": "supports", "note": "YBX1-packaged fragments parallel editing-index measurement logic"}
+{"from": "GAP16-104-0006", "to": "GAP16-104-0005", "type": "supports", "note": "fragment processing parallels vtRNA1-1 methylation-controlled processing"}
+{"from": "GAP16-104-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "95%-free RNA economy is distributed information architecture"}
+{"from": "GAP16-104-0007", "to": "GAP16-104-0005", "type": "supports", "note": "gut vtRNA parallels cancer-cell vtRNA1-1 rheostat"}
+{"from": "GAP16-104-0007", "to": "GAP16-90-0001", "type": "supports", "note": "mRNA stability modulation parallels decay-machinery axis"}
+{"from": "GAP16-104-0007", "to": "GAP16-101-0001", "type": "supports", "note": "post-transcriptional 3-end control parallels APA regulatory layer"}
+{"from": "GAP16-104-0007", "to": "GAP16-60-0008", "type": "supports", "note": "RBP-mRNA networks parallel alternative-splicing metabolic layer"}
+{"from": "GAP16-104-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "particle as integrated carrier-enzyme-RNA information system"}
+{"from": "GAP16-104-0008", "to": "GAP16-104-0003", "type": "supports", "note": "MDR implicates PARP4 cargo-selection axis"}
+{"from": "GAP16-104-0008", "to": "GAP16-91-0008", "type": "supports", "note": "svtRNA silencing parallels circRNA vaccine/platform strategies"}
+{"from": "GAP16-104-0008", "to": "GAP16-45-0001", "type": "supports", "note": "immune response contribution parallels clonal-selection information"}
+{"from": "GAP16-104-0008", "to": "GAP16-83-0001", "type": "supports", "note": "signaling modulation parallels ubiquitin-write epigenetic axis"}
