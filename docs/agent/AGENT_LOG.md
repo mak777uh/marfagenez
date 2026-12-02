@@ -12839,3 +12839,71 @@ missing.
   Коммиты цикла: `2a3b40a9`, `3d55e5d3`, `e7a1eaa9`, `89d0d6a1`.
 
 - **lit-284:** GAP16-109 batch — 8 атомов, карта 2376 -> 2384 ячеек на момент нашего приёма, +40 рёбер. Тема: programmable CRISPR editing information strategies — самый пустой остаток (prime_edit 1, base_edit 5, epigenome_edit 1 упоминаний). Восемь атомов: (1) sdPE iScience — single-strand dual-nick prime editing: PE3/PE5 nick opposite strands → occasional DSBs; auxiliary nick on edited strand facilitates 5'-flap processing → sdPE2/3/4max/5max outperform parents, comparable indels; compatible enhancement layer for existing PE; (2) TwinPE Cell Insight — paired pegRNAs with 38-bp attB RTT → precise 1.2-kb deletion in HEK293T; synthetic pegRNAs+PE6 mRNA into FRDA fibroblasts/iPSCs (12.3-40.6%), direct VLP delivery to iPSC motor neurons 12.3%; FXN mRNA ~2x restored — DSB-free therapeutic for Friedreich ataxia GAA expansion; (3) DSB-free large insertion Biodes Res — QuadPE/Prime Assembly/PRIME-In platforms: multi-kb programmable insertion without DSBs or recombinases; DSBs trigger p53 damage response → cell-cycle arrest + p53-inactivating mutation selection = oncogenic liability; PASSIGE two-step attB landing expands capacity; (4) PE7-scFv-MLH1dn Synth Biol — auxiliary-factor recruitment layer: PE7 = La-RT + MLH1dn; SunTag recruitment screening → 2xGCN4-anchored scFv-MLH1dn + La co-recruitment beats PE7 across loci; recruitment geometry as independent PE optimization axis; (5) TadA8e-dBhCas12b Mol Ther Nucleic Acids — Cas12b ABE: inactive dBhCas12b + TadA8e → A-to-G 3.96-25.78% in HEK293FT; editing window ~pos 5-10 tunable via RuvC/DNA-binding mutations; thymine-rich PAMs expand target space beyond Cas9 BEs; (6) etBE Adv Sci — transformer base editor: cleavable dCDI suppresses OT; rational deaminase eng + UGI fusion → 35.11x efficiency, high fidelity; dual AAV etBE→PCSK9 in humanized mice: 35.13% liver editing, -24% plasma PCSK9, LDL reduction; (7) clinical translation epigenome editing Curr Opin Biomed Eng — first wave of dCas-based epi-editors in trials: compact Cas chassis, reduced effector sizes, targeting discrimination, multiplexing; reversible chromatin-state control vs permanent sequence change; hit-and-run LNP delivery; challenges: delivery efficiency, in-vivo efficacy; (8) 3D genome engineering IJMS — dCas architectural effectors program chromatin loops/loop extrusion/subnuclear positioning/compaction; SA principle ported ZFP→TALE→dCas; descriptive 3D genomics → programmable genome engineering. Коммиты после прошлой записи: `6b29be9e` (merge origin/master + coverage.json lit-284); чужие коммиты: `776b8817` (log_check FROZEN snapshots PYTHON-MAP/GATE-PROFILE/PLAN-LANGUAGES/P0-BLOCKERS/CANON-REGISTRY), `89d0d6a1` (P0-2 независимый оракул динамики oracle_energy_step.py + exp_oracle_scene1.rs побитово), `a4543898` (P0-1 два FNV-1a названы, word vs byte mode, паритет доказан — на ветке insurance/F-016). Проверки: gate_kg_fail_closed 9/9 ok; kg_edges ok (1212 узлов, 921 ребро); map_contract 2384 ячеек/5151 ребро; literature_contract 112/112; embeddings_fresh ok (384 dim); map_coverage_fresh ok (2384 atoms, 1801 works); ingest_integrity 29/29; log_check rc=0 (1 unnamed foreign commit a4543898 + doc-number foreign drift — названы/не моя зона). Приём: `ingest_safe --agent lit --report literature/map/ingest-lit284.md` принял 8/8 атомов и +40 рёбер, `DOI проверено 8 из 8`. Источники: `PMC13814553` doi 10.1016/j.isci.2026.118278 (sdPE iScience), `PMC13742096` doi 10.1016/j.cellin.2026.100368 (TwinPE FRDA Cell Insight), `PMC13718414` doi 10.1016/j.bidere.2026.100126 (DSB-free insertion Biodes Res), `PMC13226125` doi 10.1016/j.synbio.2026.04.035 (PE7-scFv-MLH1dn Synth Biol), `PMC13691310` doi 10.1016/j.omtn.2026.103121 (Cas12b ABE Mol Ther Nucleic Acids), `PMC13562778` doi 10.1002/advs.77657 (etBE Adv Sci), `PMC13459084` doi 10.1016/j.cobme.2026.100666 (epigenome editing clinical Curr Opin Biomed Eng), `PMC13606891` doi 10.3390/ijms27188104 (3D genome dCas IJMS). Запасные: `PMC13519620` (epigenetic marks→editing OMTA), `PMC12981727` (rewriting the epigenome Curr Opin Biomed Eng), `PMC13369037` (split prime editors E. coli), `PMC13704335` (Cas12m dual base editor VLP), `PMC13785487`, `PMC13383619`, `PMC13689562`, `PMC13109818`, `PMC13731281`. Проверки цитат: `verify_lit284.py`: atoms 8, edges 40, quotes 64, missing 0, dup 0, bad_edge_refs 0 (после замен 7 misses + 7 intra-atom dedup; JATS 'INTRO paragraph NNNN' prefix-урок lit-283 снова сработал). Инцидент-класс: generator double-run appended 16 atoms — удалены inbox jsonl и перегенерировано (rm перед прогоном). Предыдущий коммит ветки: `9234f35d`.
+
+- **main-2026-12-02-oracle-scene2:** P0-2 РАСШИРЕН: под оракулом два механизма из
+  трёх (энергия, поле). СЦЕНА 2 «поле» — `checks/oracle_field_regrow.py` +
+  `core/src/bin/exp_oracle_field.rs`. ПРЕДРЕГИСТРАЦИЯ
+  `docs/migrations/oracle-field-regrow.md`: «12 шагов → 0 расхождений».
+  РЕЗУЛЬТАТ: **совпало с Rust ПО БИТАМ** на 12 шагах, 6 клеток.
+  НАХОДКА ПО ПУТИ, которую стоит помнить: **аналитика НЕ эталон битов.**
+  `c+(top−c)·r` и `top+(c−top)·(1−r)` равны математически, но не в float:
+  итерация даёт `2.4` (0x...3333), аналитика `2.4000000000000004` (0x...3334).
+  Поэтому в selftest аналитика используется как проверка ПРИБЛИЖЕНИЯ (допуск
+  1e-12), а эталоном битов служит только вторая реализация того же порядка
+  операций. Если бы я принял аналитику за эталон, оракул «падал» бы на верном
+  коде. ВТОРАЯ НАХОДКА: первая попытка сцены была ВЫРОЖДЕНА — `Field::peaks`
+  стартует клетки уже на потолках, и `regrow_all` стоит на месте (все шаги
+  одинаковые). Исправлено через `Field::take`: клетки опущены до 2.0 при
+  потолке 5.0, регенерация видна (2.0 → 2.9 → 3.47…). Предрегистрация сцены 3
+  (`oracle-field-step.md`, поле+организм вместе) готова, предсказание
+  «180 проверок → 0 расхождений». Предрегистрация сцены 2 не прошла валидацию
+  с первого раза («4 клетки × 15 шагов × 3 величины → 0» не распознано как
+  числа до/после) — переформулировано. Секция гейта `oracles` проверяет оба.
+  Коммиты цикла: `a4543898`.
+
+- **main-2026-12-02-oracle-scene3:** P0-2 ЗАКРЫТ ДЛЯ ТРЁХ МЕХАНИЗМОВ: энергия,
+  поле, СОВМЕСТНЫЙ ШАГ. `checks/oracle_field_step.py` + `exp_oracle_field_step.rs`:
+  90 проверок (4 клетки + энергия + повреждение) × 15 шагов → 0 расхождений по
+  битам. ГЛАВНАЯ НАХОДКА, ради которой сцена и делалась: **порядок переплетения
+  в Rust обратный моему**. `core/src/life.rs:168,238` — `feed = false` ПО
+  УМОЛЧАНИЮ означает «сначала take, потом regrow», а `feed = true` — наоборот.
+  Я строил сцену как «сначала поле» и получил 1.4 против Rust 1.85. Порядок не
+  виден ни из энергии, ни из поля по отдельности — ровно то, что предсказывала
+  предрегистрация. Вторая находка: `Life` не отдаёт организмы наружу (`organisms`
+  приватное), поэтому бинарник идёт через официальный канал `trace::record`, а
+  не через поля — иначе пришлось бы менять API ради теста. Третья: `take` сам
+  делает `min(в_клетке, income)` и возвращает снятое, поэтому ограничение живёт
+  ВНУТРИ `take`, а не в вызывающем коде. Все три закрыты, сцена зелёная.
+  Коммиты цикла: `c0fa7477`.
+
+- **main-2026-12-02-oracle-scene4:** P0-2 ЗАКРЫТ ПОЛНОСТЬЮ — четыре механизма под
+  независимым оракулом: энергия, поле, совместный шаг, RNG. Сцена 4
+  (`checks/oracle_rng.py` + `exp_oracle_rng.rs`): 64 значения `next_u64` и 64
+  `uniform` → 0 расхождений, uniform по битам f64. Предрегистрация
+  `docs/migrations/oracle-rng.md` выполнена. ПОЧЕМУ RNG ОТДЕЛЬНОЙ СЦЕНОЙ: его
+  ломают не логика, а константы (a, c, сдвиг) и порядок вызовов, и расхождение
+  видно только в статистике — то есть поздно. `canon-reg` отметил, что
+  `rng_seed_noise.py` и `rng_battery.py` КОПИРУЮТ константы LCG; копия не оракул,
+  она согласится с любой ошибкой, которую повторит. Здесь оракул написан по
+  ОПИСАНИЮ генератора, независимо. ДВЕ ОШИБКИ В МОЕЙ РАБОТЕ, пойманы по ходу:
+  (1) первый бинарник печатал две колонки, а `uniform` внутри сам вызывает
+  `next_u64` — последовательности перемешались бы; исправлено на ДВА генератора
+  с одним seed; (2) парсер ждал две колонки вместо трёх. ГРАНИЦА СЦЕНЫ:
+  `normal()` ИСКЛЮЧЁН намеренно — он идёт через `ln`/`cos` из libm, их последний
+  ulp зависит от платформы, и побитная сверка там была бы ложной (расхождение
+  означало бы «другая libm», а не «другая модель»). Секция гейта `oracles`
+  проверяет все четыре. Коммиты цикла: `58eaf7a6`.
+
+- **main-2026-12-02-p04:** P0-4 ЗАКРЫТ — гейт перестал СУДИТЬ археологию. Было:
+  восемь разовых исследований `exp*` в Lane1/Lane2 стояли как судящие и при
+  провале ставили `bad=1`, то есть свидетельство, которое судит, — не
+  свидетельство: провал мог означать и «модель сломалась», и «исследование
+  устарело», и различить было нельзя. Стало: `LANE1_FAIL`/`LANE2_FAIL` для
+  `exp*` заменены на `LANE1_INFO`/`LANE2_INFO` — результат печатается, гейт
+  остаётся зелёным, провал ВИДЕН. Переведено: `exp05_frozen` (вопрос от 11.11,
+  7 правок за 3 месяца), `exp99_protocol_capacity` (5 правок), `exp_look_order`,
+  `exp_memory_question`. Проверено: `bash run.sh exp` печатает INFO вместо FAIL,
+  preflight зелёный. НЕ УДАЛЕНЫ: они всё ещё воспроизводят историю, их надо
+  видеть, но нельзя приравнивать к инвариантам. НЕ ОСТАВЛЕНЫ как было: красный
+  гейт из-за устаревшего вопроса означает, что настоящий провал инварианта никто
+  не заметит в шуме. Коммиты цикла: `75287cfa`.

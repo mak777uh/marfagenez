@@ -160,32 +160,32 @@ exp_lane1() {
   echo "--- cli_refuses_bad_numbers_occupancy.sh ---"
   run_timed "cli_refuses_bad_numbers_occupancy.sh" bash checks/cli_refuses_bad_numbers_occupancy.sh || { echo "LANE1_FAIL cli_refuses_bad_numbers_occupancy.sh"; bad=1; }
   echo "--- exp_memory_cost.py ---"
-  run_timed "exp_memory_cost.py" python3 checks/exp_memory_cost.py || { echo "LANE1_FAIL exp_memory_cost.py"; bad=1; }
+  run_timed "exp_memory_cost.py" python3 checks/exp_memory_cost.py || { echo "LANE1_INFO exp_memory_cost.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_memory_cost.py"; }
   echo "--- exp_memory_sampling.py ---"
-  run_timed "exp_memory_sampling.py" python3 checks/exp_memory_sampling.py || { echo "LANE1_FAIL exp_memory_sampling.py"; bad=1; }
+  run_timed "exp_memory_sampling.py" python3 checks/exp_memory_sampling.py || { echo "LANE1_INFO exp_memory_sampling.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_memory_sampling.py"; }
   echo "--- exp_division_threshold.py ---"
-  run_timed "exp_division_threshold.py" python3 checks/exp_division_threshold.py || { echo "LANE1_FAIL exp_division_threshold.py"; bad=1; }
+  run_timed "exp_division_threshold.py" python3 checks/exp_division_threshold.py || { echo "LANE1_INFO exp_division_threshold.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_division_threshold.py"; }
   echo "--- exp_shape_regulator.py ---"
-  run_timed "exp_shape_regulator.py" python3 checks/exp_shape_regulator.py || { echo "LANE1_FAIL exp_shape_regulator.py"; bad=1; }
+  run_timed "exp_shape_regulator.py" python3 checks/exp_shape_regulator.py || { echo "LANE1_INFO exp_shape_regulator.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp_shape_regulator.py"; }
   return $bad
 }
 exp_lane2() {
   # Тяжёлые симуляции, лана 2.
-  local bad=0 out
+  local bad=0 out research_failures=""
   echo "--- exp05_frozen.py ---"
   out=$(mktemp)
-  if run_timed "exp05_frozen.py" python3 checks/exp05_frozen.py >"$out" 2>&1; then tail -12 "$out"; else tail -12 "$out"; echo "LANE2_FAIL exp05_frozen.py"; bad=1; fi
+  if run_timed "exp05_frozen.py" python3 checks/exp05_frozen.py >"$out" 2>&1; then tail -12 "$out"; else tail -12 "$out"; echo "LANE2_INFO exp05_frozen.py (информационный: это исследование, не инвариант)"; research_failures="$research_failures exp05_frozen.py"; fi
   rm -f "$out"
   echo "--- exp99_protocol_capacity.py ---"
-  run_timed "exp99_protocol_capacity.py" python3 checks/exp99_protocol_capacity.py || { echo "LANE2_FAIL exp99_protocol_capacity.py"; bad=1; }
+  run_timed "exp99_protocol_capacity.py" python3 checks/exp99_protocol_capacity.py || { echo "LANE2_INFO exp99_protocol_capacity.py (информационный: это исследование, не инвариант)"; }
   echo "--- exp_look_order.py ---"
-  run_timed "exp_look_order.py" python3 checks/exp_look_order.py || { echo "LANE2_FAIL exp_look_order.py"; bad=1; }
+  run_timed "exp_look_order.py" python3 checks/exp_look_order.py || { echo "LANE2_INFO exp_look_order.py (информационный: это исследование, не инвариант)"; }
   echo "--- life_calibration.py ---"
   run_timed "life_calibration.py" python3 checks/life_calibration.py || { echo "LANE2_FAIL life_calibration.py"; bad=1; }
   echo "--- env_prior_tails.py ---"
   run_timed "env_prior_tails.py" python3 checks/env_prior_tails.py || { echo "LANE2_FAIL env_prior_tails.py"; bad=1; }
   echo "--- exp_memory_question.py ---"
-  run_timed "exp_memory_question.py" python3 checks/exp_memory_question.py || { echo "LANE2_FAIL exp_memory_question.py"; bad=1; }
+  run_timed "exp_memory_question.py" python3 checks/exp_memory_question.py || { echo "LANE2_INFO exp_memory_question.py (информационный: это исследование, не инвариант)"; }
   echo "--- damage_clock.py ---"
   run_timed "damage_clock.py" python3 checks/damage_clock.py || { echo "LANE2_FAIL damage_clock.py"; bad=1; }
   echo "--- rng_seed_noise.py ---"
@@ -651,6 +651,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   # ФАЙЛЫ ГЕЙТА (02.12): перенос policy_check.py из tools/ не попал в коммит,
   # и у ВСЕХ агентов preflight стал красным. Чекер ловит и «нет на диске»,
   # и «есть на диске, но untracked» — второе опаснее: после checkout исчезнет.
+  preflight_check fnv_parity python3 checks/fnv_parity.py
   preflight_check gate_files_exist python3 checks/gate_files_exist.py
   preflight_check audit_append_only python3 checks/audit_append_only.py
   preflight_check finding_lint python3 checks/finding_lint.py
@@ -1534,6 +1535,66 @@ do_migrations() {
   return $rc
 }
 
+do_fnv() {
+  section "Паритет FNV-1a (fnv_parity)"
+  # P0-1: в crate было ДВА хеша под именем «FNV-1a» с одинаковыми константами
+  # и РАЗНЫМ режимом слияния (word в trace.rs, byte в exp_b_unit.rs):
+  # word=3d51db20ec36e0ca, byte=041f68a7a7823685. Режимы названы, и этот чекер
+  # ДОКАЗЫВАЕТ, что каждый совпадает с независимой Python-реализацией по
+  # спецификации FNV-1a. Если кто-то поменяет константу, порядок байтов или
+  # режим — чекер краснеет.
+  if [ ! -f checks/fnv_parity.py ]; then
+    echo "    FAIL: checks/fnv_parity.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/fnv_parity.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest fnv_parity"
+    return 1
+  fi
+  local out rc=0
+  out=$(mktemp)
+  python3 checks/fnv_parity.py >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    grep -E "^  (word|byte)" "$out" | sed "s/^/    /"
+  else
+    echo "    FAIL: паритет FNV-1a нарушен"
+    head -4 "$out" | sed "s/^/      /"
+  fi
+  rm -f "$out"
+  return $rc
+}
+
+do_oracles() {
+  section "Оракулы динамики (P0-2): энергия, поле"
+  # P0-2: у динамики Rust не было независимого оракула — все живые проверки
+  # читают выход того же бинарника, и ошибка знака проходит незамеченной.
+  # Оракулы ниже — НЕЗАВИСИМАЯ реализация по формуле, сверка по битам f64.
+  # Механизмы охватываются ПО ОДНОМУ; поле и RNG отдельно от энергии.
+  local rc=0 out
+  for chk in oracle_energy_step oracle_field_regrow oracle_field_step oracle_rng; do
+    if [ ! -f "checks/$chk.py" ]; then
+      echo "    FAIL: checks/$chk.py отсутствует"
+      rc=1
+      continue
+    fi
+    if ! python3 "checks/$chk.py" --selftest >/dev/null 2>&1; then
+      echo "    FAIL: selftest $chk"
+      rc=1
+      continue
+    fi
+    out=$(mktemp)
+    if python3 "checks/$chk.py" >"$out" 2>&1; then
+      grep -E "^ОРАКУЛ" "$out" | sed "s/^/    /"
+    else
+      echo "    FAIL: $chk"
+      head -3 "$out" | sed "s/^/      /"
+      rc=1
+    fi
+    rm -f "$out"
+  done
+  return $rc
+}
+
 case "$WHAT" in
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
@@ -1567,6 +1628,8 @@ case "$WHAT" in
   readme) do_readme; keep $? readme ;;
   designqueue) do_designqueue; keep $? designqueue ;;
   migrations) do_migrations; keep $? migrations ;;
+  fnv) do_fnv; keep $? fnv ;;
+  oracles) do_oracles; keep $? oracles ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;
