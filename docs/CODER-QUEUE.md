@@ -170,3 +170,33 @@
 5. Департамент `code` действует (миграция v8).
 6. **Гейт теперь знает про твои инструменты:** `tools/gate_fast.sh`, `tools/checks_coverage.py`,
    `checks/map_coverage_fresh.py` — влиты в master.
+
+
+---
+
+## ПРЕДЛОЖЕНИЕ 96
+
+**проблема:** `laws/Medium/Threshold.lean` (закон порога: выживание при `cost ≤ income·C`) содержит только 4 теоремы и не покрывает граничные случаи: нулевая цена, единичная карта, монотонность по цене, грубая верхняя оценка. Это Std-only файл (без Mathlib), поэтому проверяется без тяжёлых зависимостей.
+
+**измерение:**
+
+```bash
+$ grep -cE "^(theorem|lemma) " laws/Medium/Threshold.lean
+4
+$ lake env lean /tmp/th/Threshold.lean   # после патча
+# rc=0, 0 sorry, 0 admit
+```
+
+**влияние:** закон порога не имеет ни одной граничной теоремы; 4 очевидных следствия (нулевая цена, единичная карта, монотонность, оценка) отсутствуют — «слон» неполон в этой части.
+
+**предложение:** патч `B-39-threshold-corners.patch` — +4 теоремы: threshold_zero_cost, threshold_one, threshold_mono_cost, threshold_le_add. Только `import Std`, без Mathlib; доказательства через `by_cases`/`omega`/`Nat.div_le_div_right`/`Nat.div_le_self`.
+
+**риск:** минимальный; файл Std-only, компилируется за секунды; при конфликте имён `git apply` отклонит патч.
+
+**проверка:**
+
+```bash
+$ git apply --check B-39-threshold-corners.patch   # apply-ok
+$ lake env lean laws/Medium/Threshold.lean
+# rc=0, 4 -> 8 теорем, 0 sorry
+```
