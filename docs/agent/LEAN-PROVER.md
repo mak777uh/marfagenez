@@ -10,7 +10,8 @@
 
 - один `lean-task/v2` в статусе `ready`;
 - `docs/FORMULA-*.md` и `docs/agent/TERMS.md`;
-- существующие `laws/Medium/*.lean` (не дублировать имена);
+- существующие `laws/Medium/*.lean` и `laws/Legacy/*.lean` — имена объявлений
+  в обоих каталогах заняты (см. шаг 1);
 - `docs/LEAN-RESEARCH.md` — соглашения проекта.
 
 ## Выход
@@ -20,24 +21,81 @@
 - запись в `lab/lean-formula-links.json` — **только** как
   `review_status: "unreviewed"`.
 
+Связь, придуманная «по теме», хуже отсутствующей: аудит 02.12 измерил, что
+все автоматические связи оказались неверны, потому что совпало имя, а не
+модель (docs/PROBLEMS.md, P-035). Если формулы, которую теорема формализует,
+в дереве нет — связи нет.
+
 ---
 
 ## Обязательный порядок
 
-1. **Проверить дубликат.** `grep -rn "theorem <name>" laws/` и
-   `python3 tools/lean_research_queue.py`. Уже доказанное — `duplicate`.
-2. **Проверить имена.** Запрещённые к переиспользованию:
-   `distanceToWall, fillTime, monotoneProbe, reactionTime, saturation,
-   timeToNarrow`.
-3. **Написать утверждение до доказательства.** `statement_source`
-   фиксируется в задаче; менять его после подгонки доказательства нельзя.
+1. **Проверить дубликат.** Имя объявления обязано быть уникальным во всём
+   `laws/Medium` + `laws/Legacy`, а не только внутри своего файла. Единица
+   счёта одна — `checks/theorem_count.py` (PROTOCOL §12): объявление
+   `theorem`/`lemma`/`def` в ПЕРВОМ столбце; лемма с отступом (`have`,
+   `lemma` внутри `where`) именем модуля не является и дубликатом не считается.
+
+       grep -rnE "^(theorem|lemma|def) <name>\b" laws/Medium laws/Legacy
+       python3 lab/lean_formula_index.py --commit "$(git rev-parse HEAD)" --dry-run
+
+   Второй печатает `duplicate source declaration names` и отказывается
+   собирать индекс. Индекс сейчас красный на предсуществующих двойниках
+   (`BmSimplicity`, `BmSpectrum` и `BmSpectral` повторяют имена
+   `GammaAnchor`) — это долг дерева, а не твоя правка: не «зелени» его
+   переименованием чужих теорем, а назови столкновение main в `lean-result`.
+   Уже доказанное по той же модели — `duplicate` (это значение есть в
+   схеме `lean-result/v2`, наравне с `proved`, `refuted`, `blocked`).
+
+2. **Проверить имена.** Отдельного списка «запрещённых» имён нет; правило
+   одно — см. шаг 1. Имена вроде `distanceToWall`, `fillTime`, `saturation`,
+   `reactionTime` уже заняты в `laws/Legacy` — проверяются той же командой.
+
+3. **Написать утверждение до доказательства.** Утверждение живёт в задаче:
+   `target_statement`, `definitions`, `assumptions`, `units`. Менять его после
+   подгонки доказательства нельзя. `statement_source` — **не поле задачи**:
+   его извлекает `lab/lean_formula_index.py` из заголовка объявления, и
+   `statement_source_sha256` — хэш текста заголовка после свёртки пробелов,
+   а не нормализованного выражения Lean (см. `docs/agent/LEAN-INTEGRATOR.md`).
+
 4. **Доказать.** `namespace Medium`, `import Mathlib`, docstring с
    моделью и единицами.
-5. **Собрать только затронутое:**
-   `python3 tools/lean_impact.py --changed laws/Medium/X.lean --run fast`
-6. **Прогнать гейты:**
-   `python3 checks/lean_axioms.py`, `python3 checks/sorry_code.py`,
-   `python3 checks/lean_tautology.py`.
+
+5. **Собрать только затронутое.** Из корня дерева:
+
+       bash tools/lean_changed.sh --base HEAD
+       bash run.sh lean
+
+   `bash run.sh lean` — лана гейта: тот же `lean_changed.sh` (по умолчанию
+   от `origin/master`, поэтому во время работы нужен `--base HEAD`), счётчик
+   `sorry` по коду, `lean_tautology`, `lean_axioms`.
+   `tools/lean_changed.sh` проверяет изменённые модули по одному через
+   `lake build` из `laws/` — именно `build`, а не `lake env lean`, иначе не
+   остаётся `.olean` и агрегатор `Medium.lean` падает. Две ловушки, обе
+   проверены командой:
+
+   - путь к репозиторию в скрипте зашит (`REPO=/root/marfagenez`), поэтому из
+     своего worktree он проверяет **не твоё** дерево. Свой модуль собирай сам:
+     `cd laws && lake build Medium.<Модуль>`;
+   - в свежем worktree `lake` сначала материализует Mathlib; после этого
+     `python3 checks/sorry_code.py laws` и `checks/log_check.py` видят чужие
+     `sorry` из исходников Mathlib. Свои модули проверяются явными путями
+     (шаг 6).
+
+6. **Прогнать гейты.**
+
+       python3 checks/lean_axioms.py       # grep-слой + #print axioms по каждой
+       python3 checks/lean_tautology.py
+       python3 checks/sorry_code.py laws/Medium laws/Legacy
+       python3 checks/reach.py             # новый модуль виден из laws/Medium.lean?
+       python3 checks/lean_copies_match.py # если делал .integration-копию
+
+   `#print axioms` — обязательный шаг, а не украшение результата: разрешены
+   только `propext`, `Classical.choice`, `Quot.sound`, всё остальное
+   (включая `sorryAx`) — красное. Недостижимый модуль — не мелочь: из
+   `laws/Medium.lean` однажды бесследно сняли импорты `Bm*`, теоремы стали
+   недостижимы, а сборка осталась зелёной (docs/PROBLEMS.md, P-040).
+
 7. **Заполнить result.** Указать `axioms_used`, `dependencies`,
    `assumptions_used`, `limitations`.
 
@@ -72,14 +130,43 @@
 
 ---
 
+## Теорема о приближении — не утверждение о мире
+
+`proved` — вердикт о доказательстве, а не о мире. Аудит моста Lean
+(docs/audit/2026-12-03-LEAN-BRIDGE-AUDIT.md, раздел «Классификация»)
+различает пять классов:
+
+| класс | что в нём | чего в нём нет |
+|---|---|---|
+| определение | вводит функцию | утверждать и проверять нечего |
+| **о приближении** | следствие анзаца: `exp(A − Bp − Cp²)`, монотонность формы | измеренной величины |
+| о языке | что можно и что нельзя сформулировать | содержания о данных |
+| о записи чисел | истинное неравенство о замороженных константах | анзаца и измерения |
+| о мире | участвует измеренная величина с ошибкой | — |
+
+«Теорема о приближении не есть утверждение о мире» — рабочий критерий, а не
+философия: если в утверждении нет измеряемой величины, оно верно при любых
+данных и потому ничего о них не говорит. В `limitations` назови класс сам:
+надпись в файле, которая обещает больше доказанного, — дефект файла
+(docs/PROBLEMS.md, P-050), а не признак, что доказательство сильнее.
+
+---
+
 ## Результат `proved` — минимум
 
 - файл собирается с `0 errors`;
-- `#print axioms` не содержит `sorryAx`;
+- `#print axioms` не содержит `sorryAx` (проверено `checks/lean_axioms.py`,
+  а не пересказано);
 - `lean_tautology` не находит совпадения заключения с гипотезой;
 - `signature_hash` записан;
 - `relation_types` содержит `formalizes` только если теорема
   утверждает именно формулу, а не её частный случай.
+
+Если формула не формализуема (объект не определён — например `R` в F-011),
+результат — `not_formalizable`. Он записывается в `verdicts` файла
+`lab/lean-formula-links.json` решением main, с причиной, свидетельством и
+условием разблокировки. Это принятый результат, а не долг Prover'а, и
+возвращаться к нему без нового определения объекта не нужно.
 
 ---
 
@@ -89,4 +176,8 @@
 - не правит `docs/FORMULA-*.md` под доказательство;
 - не меняет `kg/`;
 - не удаляет неудачные попытки из истории — они идут в `limitations` или
-  `refuted`.
+  `refuted`;
+- не заполняет `lab/lean-formula-links.json` связью, которой не нашёл в
+  дереве формулы;
+- не трогает `laws/Medium.lean` (агрегатор) и чужие модули, чтобы позеленить
+  свои проверки: расхождение называется в результате.
