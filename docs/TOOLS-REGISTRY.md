@@ -53,11 +53,15 @@
 | `checks/recall_exam_sandboxed.sh` | экзамен в песочнице | — | кодер impl-pack, P-10 |
 | `checks/change_eval.py` → `tools/change_eval.py` | оценка изменения | — | кодер impl-pack, P-9 |
 
+| `checks/reach.py` | каждый `.lean` достижим из точки входа либо назван в `OUT_OF_SCOPE` с причиной; `--strict` | `run.sh reach` |
+| `checks/accepted_tools_wired.py` | «принятый инструмент либо подключён, либо исключён с причиной и владельцем» | `run.sh preflight` |
+| `checks/task_schema_contract.py` | схема `task/v1` против документов ролей и публикуемых задач (сверка в шесть сторон) | `run.sh taskschema` |
+
 ## 3. Политика и доки
 
 | инструмент | что делает | секция | откуда |
 |---|---|---|---|
-| `tools/policy_check.py` | сверяет доки с `lab/policy/rights.json` | `policy` | кодер CODE-2026-0007 |
+| `checks/policy_check.py` | сверяет доки с `lab/policy/rights.json` (`tools/` в `sys.path`, иначе ImportError молча давал «невозможно позеленеть», P-025) | `policy` | кодер CODE-2026-0007 |
 | `tools/policy_render.py` | генерирует секции доков из `rights.json` | — | кодер |
 | `tools/policy_closure.py` | замыкание прав (P-13) | — | кодер impl-pack |
 | `lab/policy/rights.json` | **единый источник** прав 4 ролей + обязанности | — | кодер |
@@ -82,12 +86,17 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 | `lab/toolchain.py` | находит `lake`/`lean` **без PATH** | всегда, если код зовёт Lean |
 | `tools/lean_changed.sh` | проверяет **только изменённые** модули (обычно 0–3) | **дневная работа** |
 | `tools/lean_stepwise.sh` | все 72 модуля **по 6**, с чекпойнтом | `run.sh leanfull`, разово |
-| `tools/lean_solo_peak.py` | замер пика памяти одного модуля | диагностика OOM |
 
 **Цифры (01.12):** один модуль = **6,6 ГиБ RSS** = Mathlib. 72 в одном процессе = OOM.
 `run.sh lean` = 0 ГиБ (модули не менялись), `run.sh leanfull` = по одному.
 
+| `tools/lean_module_graph.py` | узлы/рёбра/одиночки графа импортов `laws/` (считает прибор, не рука) | приёмка «сшито ли»: T6/T7 плана 02.12 |
+
 **⚠️ НЕ запускать `lake build` целиком в задаче.** Это 72 × 6,6 ГиБ.
+
+**Замер пика памяти одного модуля (`lean_solo_peak.py`) НЕ реализован.** Строка о нём
+стояла здесь без файла; `checks/instruction_consistency.py` (C-I4) ловил это как
+«в реестре, но файла нет». Запись снята, долг назван здесь, а не выдан за инструмент.
 
 ## 6. Данные и метрики
 

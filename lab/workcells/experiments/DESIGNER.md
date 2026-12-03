@@ -5,7 +5,7 @@
 запрещает плодить постоянных агентов). Второй режим того же агента — `ANALYST.md`.
 
 **Зачем разделение.** До 01.12 дизайн и анализ делал один агент в одном контексте.
-Аудит (T-P1-5) называет это узким местом: 14 задач experiments, прогоны по 2–3 часа,
+Аудит (T-P1-5) называет это узким местом: серия задач experiments, длинные прогоны,
 и автор дизайна сам же решал, что показали числа. Нарушено INV-15 — проверяющий не
 должен быть автором проверяемого. Разделение даёт три эффекта:
 1. **Объект фиксируется до данных.** Дизайн уходит в прогон как `task_version` с хэшем;
@@ -35,9 +35,15 @@
 
 ## Что дизайнер обязан выдать
 
-Legacy `spec_experiments` (`lab/schemas/v1/task.schema.json`) требует ровно четыре поля:
-`mode`, `hypothesis`, `controls`, `falsification`; `controls` требует
-`fires` / `silent` / `specific`. Этого недостаточно. Confirmatory-дизайн с 02.12
+Legacy `spec_experiments` (`lab/schemas/v1/task.schema.json`) требует пять полей:
+`mode`, `hypothesis`, `controls`, `falsification`, `analysis_plan`; `controls` требует
+`fires` / `silent` / `specific`. Конверт задачи закрыт: `additionalProperties: false`
+и фиксированный `required`, поэтому поле вне схемы — отказ валидации, а не замечание.
+Список обязательных полей берётся из схемы, а не из памяти:
+
+    python3 -c 'import json; s=json.load(open("lab/schemas/v1/task.schema.json")); print(s["required"], s["additionalProperties"])'
+
+Этого недостаточно. Confirmatory-дизайн с 02.12
 описывается контрактом **`experiment-spec/v2`**
 (`lab/schemas/v2/experiment-spec.schema.json`), где обязательны `analysis_plan`, `axes`,
 `parameters`, `expected_effect`, `limitations`, `kg_refs`, `sham`,
@@ -73,7 +79,8 @@ Legacy `spec_experiments` (`lab/schemas/v1/task.schema.json`) требует р�
    молчаливая правка запрещена. Прецедент 4101: v1→v4 с явным `change_reason` —
    так можно, подмена в исходящей версии — нет.
 2. **Писать вердикт, FINDING или научный вывод.** Вердикт (`passed` / `failed` / `void` /
-   `not_applicable` / `insensitive_by_construction`) — зона аналитика; FINDING — аналитика.
+   `insensitive by construction` / `not applicable` — ровно пять, список ведёт
+   `checks/result.py:VERDICTS`) — зона аналитика; FINDING — аналитика.
    Дизайнер может положить в задачу **ожидание**, но не вывод.
 3. **Публиковать в обход правила.** Публикует main; либо exper через self_service
    (`roles.exper.experiments.self_service=true`) **только для `department=experiments`**
@@ -83,7 +90,10 @@ Legacy `spec_experiments` (`lab/schemas/v1/task.schema.json`) требует р�
    **кампании**, выданной владельцем один раз
    (`docs/DECISION-exper-experiment-autonomy.md`,
    `lab/policy/experiment-campaigns.json`). Без активной кампании, без пройденного
-   Pre-run Gate и без независимого ревью дизайна прогон запрещён. Дизайнер кончается на
+   Pre-run Gate и без независимого ревью дизайна прогон запрещён. G002 сверяет
+   `cost.budget_ref` с `id` кампании, `id` дизайна — с её `design_ids`, срок
+   `expires_at` и остаток `budget_units`; кампания с `kinds: [scouting]` прогонов не
+   разрешает. Дизайнер кончается на
    публикации задачи; прогон делает исполнитель, отчёт main — сразу после.
 5. **Ставить дизайн без prior-work поиска** (§15) — такой дизайн не проходит
    Pre-run Gate: `R009` требует существующие KG-ссылки, `G005` — отсутствие дубликата
@@ -93,6 +103,43 @@ Legacy `spec_experiments` (`lab/schemas/v1/task.schema.json`) требует р�
 7. **Трогать канон** (`literature/map/`, `kg/`, `laws/`, `docs/FORMULA-*`,
    `lab/CHARTER.md`, `lab/state/control.db`). `.coord/` — legacy, не канон
    (`docs/agent/COORD-LEGACY.md`).
+
+## Команды до прогона
+
+Схема и семантика spec:
+
+    python3 lab/validators/experiment_spec_check.py design.json
+
+Печатает `schema: N errors` и правила R001–R016 с вердиктом; ненулевой код
+возврата означает, что дизайн ещё не spec. Дальше — гейт
+`python3 tools/experiment_prerun.py design.json --review review.json` (G001–G010;
+что именно он спрашивает — в таблице проверок ниже).
+
+**MDE-отсечение.** Арифметика обязана стоять до прогона: контракт
+`checks/experiment.py` не даёт записать вердикт раньше неё. Сколько плеч нужно,
+чтобы увидеть эффект, считает `checks/mde.py` (σ — разброс между сидами, Δ —
+эффект в тех же единицах):
+
+    python3 checks/mde.py --sigma 0.2 --effect 0.05
+
+Если планируемый эффект ниже MDE при доступном числе плеч, дизайн нечувствителен
+по построению — вердикт `insensitive by construction`, а не `failed`, и прогон не
+начинается. Гейт MDE не пересчитывает: это обязанность дизайнера, а не G001–G010.
+
+## Цена прогона — из леджера, а не из комментария
+
+`cost.*` не декоративен: G002 сравнивает `cost.total` с остатком бюджета
+кампании, поэтому цена — измеренная величина. Источник один — леджер
+`lab/perf-ledger.jsonl`, куда `run.sh` пишет каждую проверку через
+`perf_ledger_add` (секунды, коммит, раздел, метка, rc):
+
+    python3 tools/perf_ledger.py --last 5      # последние записи
+    python3 tools/perf_ledger.py --top 10      # что дороже всего
+    python3 tools/perf_baseline.py --check     # отчёт отстал от леджера
+
+Сводка — `docs/performance/BASELINE.md` (генерируется, руками не править).
+Фраза «прогон идёт N часов» без записи в леджере ценой не считается: это
+комментарий, а не измерение.
 
 ## Чем проверяется работа дизайнера
 
@@ -125,7 +172,7 @@ Legacy `spec_experiments` (`lab/schemas/v1/task.schema.json`) требует р�
 ```
 DISIGNER: карточка дизайна + spec + formula_context
         -> main публикует (или exper self-service) -> task_version (хэш заморожен)
-        -> исполнитель прогоняет 2–3 часа -> сырые данные (raw + manifest + SHA)
+        -> исполнитель прогоняет (длительность — из леджера) -> сырые данные (raw + manifest + SHA)
         -> ANALYST: читает СЫРЫЕ данные + ИСХОДНУЮ гипотезу из task_version
         -> FINDING-EXP-<id>.md + review.json (reviewer_id != author_id)
 ```
@@ -146,7 +193,7 @@ DISIGNER: карточка дизайна + spec + formula_context
 ## Для слона
 
 Дизайнер — это режим, в котором лаба задаёт вопрос «что именно мы узнаем и чем это
-будет опровергнуто» **до** того, как сожжёт 2–3 часа прогона. Без него результат
+будет опровергнуто» **до** того, как сожжёт бюджет прогона. Без него результат
 всегда можно объяснить задним числом; с ним каждый прогон либо сдвигает модель
 марфагенеза, либо явно записан как пустой.
 

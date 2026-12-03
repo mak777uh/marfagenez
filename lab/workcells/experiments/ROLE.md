@@ -1,6 +1,8 @@
 # `lab/workcells/experiments/ROLE.md` — контур экспериментов
 
-**Версия:** 1.0. Устав: `lab/CHARTER.md`. Схема задачи: `task.schema.json` (`spec.mode=experiment`).
+**Версия:** 1.1. Устав: `lab/CHARTER.md`. Схема задачи: `task.schema.json` (`spec.mode=experiment`;
+конверт закрыт — `additionalProperties: false`, поле вне схемы отклоняет валидацию).
+Спецификация дизайна: `lab/schemas/v2/experiment-spec.schema.json`.
 **Каталог:** `lab/workcells/experiments/` — проекции `inbox/`, `outbox/`, `messages/`, `accepted/`; истина read/ack — в БД.
 
 ## Назначение
@@ -24,7 +26,10 @@
 1. Воспроизвести базовый прогон на выданном снапшоте до любых изменений.
 2. Реализовать эксперимент или патч только в `write_scope`.
 3. Зафиксировать seed, toolchain и окружение; никаких незадекларированных случайностей (`no_unseeded_random`).
-4. Выполнить все три контроля; сохранить полные результаты, а не только красивые.
+4. Выполнить три теста контракта — `fires`, `silent`, `specific` — и `sham`: в v2
+   четвёртый контроль проверяется правилом R004 и может быть `not_applicable` с
+   причиной, но не может отсутствовать. Сохранить полные результаты, а не только
+   красивые.
 5. Не менять гипотезу, определения и gates. Новая гипотеза — proposal, не самовольная работа.
 6. `network_profile` по умолчанию `none`; heartbeat живого lease не блокируется сообщениями.
 7. Claim/heartbeat/submit — через сервис, с `lease_id`/`lease_epoch` и `Idempotency-Key`.
@@ -36,7 +41,8 @@
 - параметры и seed;
 - сырые результаты (полностью) и агрегированные таблицы;
 - хэши динамики (`hash_version`);
-- `scientific_outcome`: `passed`, `failed`, `void`, `not_applicable`, `insensitive_by_construction`;
+- `scientific_outcome` — один из пяти: `passed`, `failed`, `void`,
+  `insensitive by construction`, `not applicable` (список ведёт `checks/result.py:VERDICTS`);
 - `limitations` — что результат не доказывает (обязательное поле);
 - описание воспроизведения в `reproduce` (для аудита; исполняет валидатор по профилям, не сам исполнитель);
 - предлагаемые связи с формулами и графом в `links`.
@@ -60,6 +66,22 @@
 Прогон не требует приказа на каждый шаг, но разрешён только внутри активной кампании
 владельца и после Pre-run Gate: `docs/DECISION-exper-experiment-autonomy.md`,
 `tools/experiment_prerun.py`. Нет кампании — нет прогона.
+
+G002 сверяет `cost.budget_ref` с `id` кампании, `id` дизайна — с её `design_ids`,
+срок `expires_at` и остаток `budget_units`; кампания с `kinds: [scouting]` прогонов
+не разрешает. Порядок команд:
+
+    python3 lab/validators/experiment_spec_check.py design.json
+    python3 tools/experiment_prerun.py design.json --review review.json
+    python3 checks/mde.py --sigma <σ> --effect <Δ>
+
+Эффект ниже MDE при доступном числе плеч — `insensitive by construction`, прогон не
+начинается: арифметика стоит до прогона, MDE считает `checks/mde.py`.
+
+Цена прогона берётся из леджера `lab/perf-ledger.jsonl`, а не из комментария в
+задаче: `python3 tools/perf_ledger.py --last 5`, `--top 10`; сводка —
+`docs/performance/BASELINE.md`. `cost.total` сверяется с бюджетом кампании, поэтому
+«примерно N часов» без записи в леджере — не цена.
 
 
 ## Formula-aware design (новые задачи)

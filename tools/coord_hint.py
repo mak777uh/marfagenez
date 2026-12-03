@@ -48,7 +48,10 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 #: Файл подсказок и комментариев: ОДИН JSON, чтобы комментарий агента был виден
 #: и main, и другим агентам. Каталоги `.coord/` — общие по определению.
-STORE = REPO / ".coord" / "hints.json"
+#: ЖИВОЙ control plane. `.coord/` — ARCHIVED / READ ONLY (его README), писать
+#: туда нельзя: этот инструмент сам цитировал тот контракт и сам его нарушал.
+#: Найдено аудитом 02.12 (X-4), исправлено.
+STORE = REPO / "lab" / "state" / "coord-hints.json"
 
 #: Шаблон подсказки. Каждая — гипотеза, которую можно ПОДТВЕРДИТЬ или ОПРОВЕРГНУТЬ.
 HINTS: dict[str, dict] = {
