@@ -203,13 +203,48 @@ def finding_for(root: pathlib.Path, bid: str) -> pathlib.Path | None:
 # --------------------------------------------------------------------------- #
 # измерения
 # --------------------------------------------------------------------------- #
+def _tracked_bundles(root: pathlib.Path, exps: pathlib.Path) -> set[str] | None:
+    """Имена каталогов-бандлов, в которых есть хотя бы один файл в индексе git.
+
+    Знаменатель легенды («контролей нет 0/M») обязан быть свойством КОММИТА, а не
+    диска: 03.12 в `results/` появился каталог `DQ7S/` от другого агента, и число
+    бандлов в чекауте (10) разошлось с числом из чистого worktree (6). Легенда,
+    которая верна только в одном дереве, не воспроизводится — это класс P-051/P-065.
+    None означает «git недоступен»: тогда считаем по диску, как раньше.
+    """
+    try:
+        rel = exps.relative_to(root).as_posix().rstrip("/") + "/"
+    except ValueError:
+        return None
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "--", rel],
+                           capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode != 0:
+        return None
+    out: set[str] = set()
+    for line in r.stdout.splitlines():
+        if line.startswith(rel):
+            rest = line[len(rel):]
+            if "/" in rest:
+                out.add(rest.split("/", 1)[0])
+    return out
+
+
 def measure(root: pathlib.Path, db: pathlib.Path | None = None) -> dict:
     """Всё, что дерево знает о долге реестра. Один источник чисел."""
     exps = root / "lab" / "workcells" / "experiments" / "results"
     db = db if db is not None else root / "lab" / "state" / "control.db"
     runs = root / "results" / "experiments"
 
-    bundles = sorted(p.name for p in exps.iterdir() if p.is_dir()) if exps.is_dir() else []
+    on_disk = sorted(p.name for p in exps.iterdir() if p.is_dir()) if exps.is_dir() else []
+    tracked = _tracked_bundles(root, exps)
+    if tracked is None:
+        bundles, untracked_bundles = on_disk, []
+    else:
+        bundles = [b for b in on_disk if b in tracked]
+        untracked_bundles = [b for b in on_disk if b not in tracked]
     with_controls = []
     with_gate4 = []
     for name in bundles:
@@ -245,6 +280,7 @@ def measure(root: pathlib.Path, db: pathlib.Path | None = None) -> dict:
     return {
         "rows": [rid for rid, _ in rows],
         "bundles": bundles,
+        "untracked_bundles": untracked_bundles,
         "with_controls": with_controls,
         "with_gate4": with_gate4,
         "msg": msg_facts,

@@ -1,0 +1,87 @@
+{
+ "task": "D-Q7o",
+ "atlas": {
+  "0.2": {
+   "0.001": 3.249904076208888e-07,
+   "0.0005": 1.9052078891650303e-07,
+   "0.00025": 2.7344198760663367e-07,
+   "0.000125": 2.6859608913974144e-07,
+   "6.25e-05": 2.534922940311424e-07
+  },
+  "0.4": {
+   "0.001": 2.7673939330814465e-07,
+   "0.0005": 2.3656153312012767e-07,
+   "0.00025": 2.738156586654641e-07,
+   "0.000125": 2.557261598067617e-07,
+   "6.25e-05": 2.551031081629165e-07
+  },
+  "0.8": {
+   "0.001": 7.010776728629246e-07,
+   "0.0005": 2.45619582879032e-07,
+   "0.00025": 2.6376022594478674e-07,
+   "0.000125": 2.550734729584411e-07,
+   "6.25e-05": 2.546259354463941e-07
+  }
+ },
+ "O1": {
+  "per_gb": {
+   "0.2": 0.056232371651327454,
+   "0.4": 0.002436401674024952,
+   "0.8": 0.0017545435315411686
+  },
+  "per_gb_pass": {
+   "0.2": false,
+   "0.4": true,
+   "0.8": true
+  },
+  "verdict": "FAIL",
+  "note": "PASS iff all three gb; frozen threshold 5% on two finest available grids (h=0.000125, h=0.0000625)"
+ },
+ "O2a": {
+  "ratio": 1.0063544895434817,
+  "verdict_if_O1": "PASS",
+  "formal": "NOT-CLAIMED (requires O1 PASS)"
+ },
+ "O2b": {
+  "dev": {
+   "0.2": 0.014682873637864802,
+   "0.4": 0.02104473448483088,
+   "0.8": 0.01901166727887479
+  },
+  "pass_each": {
+   "0.2": true,
+   "0.4": true,
+   "0.8": true
+  },
+  "formal": "NOT-CLAIMED (requires O1 PASS)",
+  "note": "computational indication: all dev 1.4-2.2% << 15% threshold"
+ },
+ "delta2_over_4_frozen": {
+  "0.2": 2.498241574949579e-07,
+  "0.4": 2.498451826321097e-07,
+  "0.8": 2.498753877139958e-07
+ },
+ "reproducibility": {
+  "h0.001_vs_dq7n": {
+   "0.2": [
+    3.249904e-07,
+    3.2499e-07
+   ],
+   "0.4": [
+    2.767394e-07,
+    2.7674e-07
+   ],
+   "0.8": [
+    7.010777e-07,
+    7.01825e-07
+   ]
+  },
+  "note_gb08_h001": "0.11% vs dq7n refine (different convergence criterion: cps-slope windows vs direct); does not affect conclusions (h=0.001 is the oscillating tail of the series)"
+ },
+ "engine_summary_bug": "atlas_summary.json (engine) sorted grid keys LEXICOGRAPHICALLY ('6.25e-05' last-wrong); verdicts here computed with canonical numeric order; engine data rows are correct",
+ "deltas_last_step": {
+  "0.2": 0.056232371651327454,
+  "0.4": 0.002436401674024952,
+  "0.8": 0.0017545435315411686
+ }
+}

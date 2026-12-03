@@ -191,3 +191,5 @@ cargo run --release --bin trace -- --policy sighted --steps 3000 \
 27. `docs/FINDING-deaths-not-on-poor.md`
 28. `docs/FINDING-two-death-mechanisms.md`
 29. `docs/FINDING-excess-dies-fast.md` — эта заметка
+
+artifact: none — файлы `results/sighted/*` не коммитятся по `.gitignore:19` (сырые трассы 66-177 МБ, GH001: один файл превысил лимит 100 МБ и сломал push 13.11), а цитируемые файлы на диске отсутствуют; прогон воспроизводится командой из текста.

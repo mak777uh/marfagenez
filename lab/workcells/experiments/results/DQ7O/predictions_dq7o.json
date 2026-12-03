@@ -1,0 +1,65 @@
+{
+ "task": "D-Q7o",
+ "title": "grid-convergent atlas of drift anchors c(gb): resolve delta^2/4 invariant",
+ "frozen_before_atlas_computed": true,
+ "method": {
+  "p": 0.01,
+  "delta": 0.001,
+  "umax": 1.5,
+  "grid_h": [
+   0.001,
+   0.0005,
+   0.00025,
+   0.000125,
+   6.25e-05
+  ],
+  "gb": [
+   0.2,
+   0.4,
+   0.8
+  ],
+  "kernel": "pmf2 * pmf1[::-1] on step grid (GH-320, theory_dq7j.py), FFT conv, mask walls A_W=log(0.4)<center<B_W=log(6), start X0=0 exact cell center",
+  "rate_iteration": "power iteration, renorm every 2000 iters, cps=ln renorm factors; H = -slope(last 25% cps); H2 = -slope(prev 25%); converged when |H-H2|/H < 1e-6; maxiter 600000; H_slope analog of 2062",
+  "anchor": "c(gb,h) = H(gb,p=0.01,h) * 1e-4"
+ },
+ "delta2_over_4": {
+  "0.2": 2.498241574949579e-07,
+  "0.4": 2.498451826321097e-07,
+  "0.8": 2.498753877139958e-07
+ },
+ "O1": {
+  "name": "grid convergence (MAIN bet)",
+  "rule": "for each gb: |c(gb,h_last)-c(gb,h_prev)|/|c(gb,h_prev)| <= 0.05 on the two finest AVAILABLE grids",
+  "verdict": "PASS iff all three gb converge"
+ },
+ "O2a": {
+  "name": "gb-invariance",
+  "rule": "with c*(gb):=c(gb,h_last): max(c*)/min(c*) <= 1.5 across gb (spread <= 50%)",
+  "requires": "O1 PASS"
+ },
+ "O2b": {
+  "name": "BM-invariant delta^2/4",
+  "rule": "|c*(gb) - delta2_over_4(gb)| / delta2_over_4(gb) <= 0.15 for each gb",
+  "requires": "O1 PASS"
+ },
+ "scout_known_honest": {
+  "h0.001": {
+   "0.2": 3.249904e-07,
+   "0.4": 2.767394e-07,
+   "0.8": 7.01825e-07
+  },
+  "h0.0005": {
+   "0.2": 1.9052e-07,
+   "0.4": 2.3656e-07,
+   "0.8": 2.4562e-07
+  },
+  "note": "read BEFORE freeze (dq7n 2062/2075/2076); bets are on CONVERGENCE and INVARIANCE, not on values"
+ },
+ "contingencies": {
+  "a": "O1 FAIL at any gb: invariant NOT resolvable by rate iteration in this discipline - result about method boundary; successor: Lean analytic kernel expansion",
+  "b": "O1 PASS + O2b FAIL consistently (c* > delta2/4+15% at all gb): invariant REFUTED with grid discipline - form correction of drift regime is the finding",
+  "c": "O1 PASS + O2a FAIL: c depends on gb; atlas stands as result",
+  "d": "computational failure at h=0.0000625: last grid reduced, honest in FINDING",
+  "e": "rate-iteration non-convergence at some (gb,h): point NOT-MEASURED, criteria on the rest (precedent D-Q7n (e))"
+ }
+}

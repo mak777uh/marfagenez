@@ -1,0 +1,55 @@
+{
+ "id": "DQ7P",
+ "title": "Analytic kernel of delta^2/4 invariant: drift term + wall pi^2 term decomposition of drift anchors",
+ "date_frozen": "2026-12-02",
+ "self_assignment": "exper per sect.11, inbox checked clean in 2167",
+ "prereg_source": "/mnt/c/111/wsl-bridge/DESIGN-QUEUE.md section D-Q7p",
+ "recon_before_freeze": "script 2166, recon_2166.json: c_bm/c_eig/anchors known BEFORE freeze; bets are on the FORMULA (threshold 1.0%) vs anchors",
+ "model": {
+  "p": 0.01,
+  "delta": 0.001,
+  "A_W": "log(0.4)",
+  "B_W": "log(6.0)",
+  "L": "log(15)"
+ },
+ "delta2_4_leading": 2.5e-07,
+ "delta2_4_exact": {
+  "0.2": 2.498241574949579e-07,
+  "0.4": 2.498451826321097e-07,
+  "0.8": 2.498753877139958e-07
+ },
+ "anchors_ref": {
+  "0.2": {
+   "c": 2.591377070170662e-07,
+   "h": 3.125e-05,
+   "provenance": "D-Q7o follow-up h03125, 70000 iters, kept=1.0, predictions sha 55678fe8"
+  },
+  "0.4": {
+   "c": 2.55103e-07,
+   "h": 6.25e-05,
+   "provenance": "D-Q7o atlas h_last, O1 diff 0.24%"
+  },
+  "0.8": {
+   "c": 2.54626e-07,
+   "h": 6.25e-05,
+   "provenance": "D-Q7o atlas h_last, O1 diff 0.18%"
+  }
+ },
+ "O1": {
+  "name": "wall-formula excess match (MAIN bet, confirmatory)",
+  "rule": "for each gb in {0.2,0.4,0.8}: |excess_star(gb) - excess_eig(gb)| <= 0.010 where excess_star = c*_ref(gb)/2.5e-7 - 1, excess_eig = c_eig(gb)/2.5e-7 - 1, c_eig = p^2*mu_eff^2/(2*var_eff) + p^2*var_eff*pi^2/(2*L^2), mu_eff/var_eff = exact GH-320 moments",
+  "verdict": "PASS iff all three gb satisfy; strictly <=, no borderline"
+ },
+ "O2": {
+  "exploratory": true,
+  "items": [
+   "eps_mom = c_bm/(delta^2/4)-1",
+   "eps_wall = eig2/(delta^2/4)",
+   "eps_res = c*_ref/c_eig - 1",
+   "disc_log_correction = (lambda1^2/2)/lambda1 relative",
+   "edgeworth k3/k4 estimates"
+  ]
+ },
+ "recon_frozen": "see recon_2166.json (sha256 recorded below)",
+ "contingencies": "as preregistered in PREREG-DQ7p.md: (a) O1 FAIL -> BM boundary report; (b) gb=0.2 anchor doubt -> NOT-CLAIMED for gb=0.2, criteria on other two; (c) numeric failures -> NOT-MEASURED; (d) O1 PASS all -> invariant DERIVED as drift term + wall correction"
+}

@@ -1,0 +1,36 @@
+{
+ "id": "DQ7Q-O3",
+ "exploratory": true,
+ "grid_amplitude_table": {
+  "0.2": {
+   "c_3125": 2.591377070170662e-07,
+   "c_625": 2.53492e-07,
+   "shift_pct": 2.227173645348265,
+   "note": "from frozen recon_2166 (D-Q7o followup), not recomputed in this run"
+  },
+  "0.4": {
+   "c_3125": 2.550891353418601e-07,
+   "c_625": 2.55103e-07,
+   "shift_pct": -0.005434925555515767,
+   "note": "this run"
+  },
+  "0.8": {
+   "c_3125": 2.553339034043009e-07,
+   "c_625": 2.54626e-07,
+   "shift_pct": 0.2780169363305096,
+   "note": "this run"
+  }
+ },
+ "richardson": "NOT-CLAIMED: only two grids per gb (6.25e-5 frozen, 3.125e-5 measured); no third grid, no extrapolation claimed",
+ "anchors_updated": {
+  "0.2": 2.591377070170662e-07,
+  "0.4": 2.550891353418601e-07,
+  "0.8": 2.553339034043009e-07
+ },
+ "eps_res_recompute": {
+  "0.2": -0.19727443585781934,
+  "0.4": -0.7651738335719044,
+  "0.8": 0.42963703136724873
+ },
+ "eps_res_sign_pattern": "sign-alternating across gb (-0.20/-0.77/+0.43 %), magnitudes all < 0.8%"
+}

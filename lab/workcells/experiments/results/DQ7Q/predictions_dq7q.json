@@ -1,0 +1,39 @@
+{
+ "id": "DQ7Q",
+ "title": "Discriminating test: is eps_res a real killed-walk property or anchor non-convergence (h=3.125e-5 at gb=0.4, 0.8)",
+ "date_frozen": "2026-12-02",
+ "self_assignment": "exper per sect.11, inbox checked clean in 2175",
+ "prereg_source": "/mnt/c/111/wsl-bridge/DESIGN-QUEUE.md section D-Q7q",
+ "method": "rate_H(p=0.01, gb, delta=0.001, h=3.125e-5), conv |H1-H2|/H < 1e-6, maxiter 600000, engine = D-Q7o follow-up h03125; per-point jsonl checkpoint",
+ "frozen_refs": {
+  "c_star_prev": {
+   "0.4": 2.55103e-07,
+   "0.8": 2.54626e-07
+  },
+  "c_eig_frozen": {
+   "0.4": 2.570560610586918e-07,
+   "0.8": 2.54241587395713e-07
+  },
+  "c_eig_source": "D-Q7p recon_2166.json (frozen), predictions_dq7p.json sha fbecca03..."
+ },
+ "O1": {
+  "name": "grid-oscillation continuation",
+  "rule": "for gb in {0.4, 0.8}: |c(gb,3.125e-5) - c*(gb,6.25e-5)|/c*(gb,6.25e-5) <= 0.025",
+  "verdict": "PASS iff both gb"
+ },
+ "O2": {
+  "name": "MAIN discriminating bet: BM two-term validity within 1.5%",
+  "rule": "for gb in {0.4, 0.8}: |c(gb,3.125e-5) - c_eig(gb)|/c_eig(gb) <= 0.015",
+  "verdict": "PASS iff both gb; FAIL on any -> hypothesis B on that gb (eps_res real), BM two-term incomplete at ~0.5-1% level"
+ },
+ "O3": {
+  "exploratory": true,
+  "items": [
+   "oscillation amplitude table |dc| across grid pairs for all gb",
+   "Richardson on last three grids where sign stable",
+   "updated anchors c**(gb) = finest available",
+   "eps_res recompute vs c_eig (exploratory)"
+  ]
+ },
+ "contingencies": "as preregistered: (a) interruption -> NOT-MEASURED + restart lost point only; (b) non-convergence -> NOT-MEASURED; (c) O1 PASS + O2 FAIL on one gb -> discriminating result reported; (d) both PASS -> eps_res second order <= 1.5%"
+}

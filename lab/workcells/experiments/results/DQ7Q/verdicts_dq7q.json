@@ -1,0 +1,39 @@
+{
+ "id": "DQ7Q",
+ "date": "2026-12-02",
+ "frozen": "predictions_dq7q.json sha256 792830bb32fefd8218bb5749ea9613a730fa979a7fd51b5efd605b686f5042ed",
+ "O1": {
+  "name": "grid-oscillation continuation",
+  "rule": "|c(gb,3.125e-5) - c*(gb,6.25e-5)|/c* <= 0.025 for both gb",
+  "threshold": 0.025,
+  "rows": {
+   "0.4": {
+    "dev": -5.4349255555157674e-05,
+    "verdict": true
+   },
+   "0.8": {
+    "dev": 0.002780169363305096,
+    "verdict": true
+   }
+  },
+  "verdict": "PASS"
+ },
+ "O2": {
+  "name": "MAIN discriminating bet: BM two-term validity within 1.5%",
+  "rule": "|c(gb,3.125e-5) - c_eig(gb)|/c_eig <= 0.015 for both gb",
+  "threshold": 0.015,
+  "rows": {
+   "0.4": {
+    "dev": -0.007651738335719044,
+    "verdict": true
+   },
+   "0.8": {
+    "dev": 0.004296370313672487,
+    "verdict": true
+   }
+  },
+  "verdict": "PASS",
+  "meaning": "eps_res is second order <= 1.5% (hypothesis A: residual = grid oscillation + boundary layer; BM two-term + wall term VALID at this level; hypothesis B rejected at 1.5%)"
+ },
+ "conclusion": "O1 PASS + O2 PASS: eps_res second order, |eps_res| <= 0.77% observed (sign-alternating), BM two-term + wall closed form valid within frozen 1.5% margin"
+}

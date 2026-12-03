@@ -1,0 +1,58 @@
+{
+  "purpose": "O3 computation per PREREG-DQ7o (v2: fixed pairing bug of the first draft — grid list is sorted ASCENDING, list ends are the COARSEST grids; v1 k/c_inf used the coarsest pair and was wrong. v2 uses explicit keys for the three finest grids). Out-of-sample forecast for the follow-up point h=0.00003125 gb=0.2 was computed with explicit keys in v1 and is UNCHANGED; it was frozen BEFORE the background point finished.",
+  "delta2_4_1e7": {
+    "0.2": 2.498242,
+    "0.4": 2.498452,
+    "0.8": 2.498754
+  },
+  "richardson_per_gb": {
+    "0.2": {
+      "c25_1e7": 2.7344198760663367,
+      "c125_1e7": 2.6859608913974142,
+      "c0625_1e7": 2.534922940311424,
+      "d_125_vs_25": 0.04845898466892251,
+      "d_0625_vs_125": 0.15103795108599005,
+      "k_richardson": -1.64,
+      "c_inf_1e7": 2.78264,
+      "dev_from_delta2_4_pct": 11.38,
+      "stable": false,
+      "note": "Richardson UNSTABLE: oscillation amplitude still GROWING at gb=0.2 (k<0) — c_inf not meaningful, honest verdict is \"no extrapolation\""
+    },
+    "0.4": {
+      "c25_1e7": 2.738156586654641,
+      "c125_1e7": 2.5572615980676168,
+      "c0625_1e7": 2.5510310816291653,
+      "d_125_vs_25": 0.18089498858702413,
+      "d_0625_vs_125": 0.006230516438451517,
+      "k_richardson": 4.86,
+      "c_inf_1e7": 2.52075,
+      "dev_from_delta2_4_pct": 0.89,
+      "stable": true,
+      "note": "error decays fast (k>4); c_inf tightens agreement with delta^2/4"
+    },
+    "0.8": {
+      "c25_1e7": 2.6376022594478674,
+      "c125_1e7": 2.550734729584411,
+      "c0625_1e7": 2.5462593544639414,
+      "d_125_vs_25": 0.08686752986345647,
+      "d_0625_vs_125": 0.004475375120469582,
+      "k_richardson": 4.279,
+      "c_inf_1e7": 2.52711,
+      "dev_from_delta2_4_pct": 1.13,
+      "stable": true,
+      "note": "error decays fast (k>4); c_inf tightens agreement with delta^2/4"
+    }
+  },
+  "forecast_h03125_gb02": {
+    "gb": 0.2,
+    "h": 3.125e-05,
+    "c_fine_1e7": 2.534922940311424,
+    "interval_1e7": [
+      2.384,
+      2.61
+    ],
+    "point_1e7": 2.459,
+    "O1_ext_criterion": "|c(0.2, 0.00003125) - c(0.2, 0.0000625)| / c(0.2, 0.0000625) <= 0.05",
+    "frozen_at": "before h03125 background point finished"
+  }
+}

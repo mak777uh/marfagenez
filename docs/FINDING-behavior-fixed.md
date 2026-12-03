@@ -167,3 +167,5 @@ cargo run --release --bin trace -- --policy sighted --steps 2000 \
 22. `docs/FINDING-trace-inconsistent.md`
 23. `docs/FIX-direction-consistent.md`
 24. `docs/FINDING-behavior-fixed.md` — эта заметка
+
+artifact: none — файлы `results/sighted/*` не коммитятся по `.gitignore:19` (сырые трассы 66-177 МБ, GH001: один файл превысил лимит 100 МБ и сломал push 13.11), а цитируемые файлы на диске отсутствуют; прогон воспроизводится командой из текста.

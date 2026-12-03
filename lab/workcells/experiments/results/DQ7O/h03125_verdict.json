@@ -1,0 +1,18 @@
+{
+  "c_new_1e7": 2.591377070170662,
+  "converged_engine": true,
+  "iters": 70000,
+  "elapsed_s": 2915.8,
+  "O1_ext_rel_pct": 2.23,
+  "O1_ext_PASS": true,
+  "dev_from_delta2_4_pct": 3.73,
+  "forecast_point_1e7": 2.459,
+  "forecast_interval_1e7": [
+    2.384,
+    2.61
+  ],
+  "forecast_hit": true,
+  "H": 0.002591377070170662,
+  "H_check": 0.0025913745164060703,
+  "kept": 0.9999999999999998
+}

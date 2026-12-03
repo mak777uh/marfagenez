@@ -156,3 +156,5 @@ cargo run --release --bin trace -- --policy sighted --steps 3000 \
 10. `docs/FINDING-motion-doubles.md` — движение удваивает
 11. `docs/FINDING-capacity-formula.md` — формула
 12. `docs/FINDING-formula-confirmed.md` — эта заметка
+
+artifact: none — файлы `results/sighted/*` не коммитятся по `.gitignore:19` (сырые трассы 66-177 МБ, GH001: один файл превысил лимит 100 МБ и сломал push 13.11), а цитируемые файлы на диске отсутствуют; прогон воспроизводится командой из текста.

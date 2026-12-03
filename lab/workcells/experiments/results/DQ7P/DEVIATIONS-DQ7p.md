@@ -1,0 +1,7 @@
+# DEVIATIONS-DQ7p
+
+- 2169 (Lean v1): FAIL — python .replace('R','ℝ') заменил ВСЕ буквы R, включая внутри идентификаторов: Real.log → «ℝeal.log» (unknownIdentifier); rw-паттерн (1 + 1/1180) не найден в цели (запись 1181/1180 не равна синтаксически). Урок: никогда не делать глобальный replace по одиночной букве; писать ℓ-литералы напрямую.
+- 2170 (Lean v2): FAIL — Real.log_le_sub_one отсутствует в Mathlib 4.36 (unknown constant).
+- 2171 (Lean v3): FAIL — авто-поиск имени леммы грепом 'theorem Real.<имя>' слишком строг: внутри namespace Real леммы записаны БЕЗ префикса. Широкий grep по 'theorem log_le' нашёл: Real.log_le_sub_one_of_pos (Mathlib/Analysis/SpecialFunctions/Log/Basic.lean:307), Real.add_one_le_exp (Complex/Exponential.lean:629), log_le_iff_le_exp. Урок: греп источника Mathlib по 'theorem <short-name>' без namespace-префикса, выводить полные имена через файл:строку.
+- 2172 (Lean v4): PASS — доказательство log(1+x) ≤ x через Real.log_le_sub_one_of_pos + явный ring-перепись (1+x)−1 = x (без полагания на нормализацию nlinarith). Целочисленные мосты через decide — самый надёжный путь (D-Q7o-урок про norm_num и нецелые десятичные обходит полностью: мостов с ℝ-литералами в бандле нет, кроме аналитических лемм).
+- Жизненный цикл: notice (MSG-61 план) объединён с result в одно сообщение MSG-61 — вычисления лёгкие (минуты), заморозка верифицируема sha predictions ДО вердиктов (fbecca03 зафиксирован в 2167, вердикты в 2168). Отмечено как осознанное отклонение от шаблона D-Q7o (там расчёт шёл ~2ч и notice был содержателен).
