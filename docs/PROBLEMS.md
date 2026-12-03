@@ -832,10 +832,23 @@
   этого — P-054.
 - **Цена:** политика эксперимента проверяется только в момент попытки прогона, а не на
   коммите; ошибка в политике выглядит как ошибка роли.
-- **Статус:** open. Владелец — main (новый чекер в `checks/` + секция гейта). Дешёвая
-  реализация: `checks/campaign_schema.py` со `--selftest` и подложенной кампанией без
-  `design_ids`; подключение в preflight (правило P-009: инструмент без вызова не существует).
-- **Проверка:** `python3 -c` по кампаниям; отсутствие `campaign_schema` в `run.sh`.
+- **Статус:** fixed 04.12. `checks/campaign_schema.py` сверяет файл кампаний со схемой
+  `lab/schemas/v2/experiment-campaigns.schema.json` тем же валидатором подмножества JSON Schema,
+  что и `task/v1` (`lab/service/control.py:_validate_schema_subset`), плюс правило «`design_ids`
+  называет существующую спеку `docs/designs/<id>.json`». Подключён в preflight двумя вызовами
+  (проверка и её `--selftest`) и назван в `PROTOCOL.md`, поэтому `protocol_checks` не даёт ему
+  остаться неподключённым.
+  **Поправка к прежней формулировке:** «11 расхождений» были не в данных, а в схеме. Схема
+  описывала `scope` как массив строк, чего не было ни у одной кампании, а живой код
+  `tools/experiment_prerun.py` читает `scope.families` и `scope.kinds` — файл и код были
+  согласованы между собой, а схема с ними нет. Поэтому исправлена схема (`scope` — объект,
+  `design_ids` — необязательное поле, `notes`/`constraints`/`created_at` — законные поля
+  записи), а из данных добавлено только `notes` у обеих кампаний: схема требует объяснить объём.
+- **Проверка:** `python3 checks/campaign_schema.py` → `CAMPAIGN_SCHEMA_GREEN`, rc=0; подложенный
+  дефект (снят `notes` у первой кампании) → `РАСХОЖДЕНИЕ: $.campaigns[0]: missing required field
+  notes`, `CAMPAIGN_SCHEMA_RED`, rc=1, после восстановления снова GREEN. `--selftest` →
+  `6 ok, 0 bad`; `bash run.sh preflight` → `PREFLIGHT_GREEN: 56 проверок` (было 54: добавились
+  проверка и её selftest).
 
 ### P-057. Индекс Lean-деклараций не собирается: десять имён объявлены и в Medium/, и в Legacy/
 

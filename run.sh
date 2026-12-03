@@ -674,6 +674,8 @@ run_preflight() {
   section "Preflight: дешёвые проверки до тяжёлого гейта"
   preflight_check log_check python3 checks/log_check.py --no-test-count
   preflight_check doc_numbers python3 checks/doc_numbers.py
+  preflight_check campaign_schema python3 checks/campaign_schema.py
+  preflight_check campaign_schema_selftest python3 checks/campaign_schema.py --selftest
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check instruction_consistency python3 checks/instruction_consistency.py
   preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest

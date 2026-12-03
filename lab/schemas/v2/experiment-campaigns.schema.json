@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "lab/schemas/v2/experiment-campaigns.schema.json",
   "title": "Owner-granted experiment campaigns",
-  "description": "One place for the owner's budget authorization. A run is allowed only inside an active campaign whose budget covers the design cost. The file is created by main/owner, never by the experimenter.",
+  "description": "One place for the owner's budget authorization. A run is allowed only inside an active campaign whose budget covers the design cost. The file is created by main/owner, never by the experimenter. Scope is an OBJECT (families/kinds/lines): tools/experiment_prerun.py reads exactly those keys, and until 04.12 the schema described scope as an array of strings, which no working campaign ever had (P-055). design_ids is optional: when present it names designs explicitly and wins over scope; when absent the scope families/kinds decide (P-054 fix in experiment_prerun.py).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,6 +12,10 @@
   "properties": {
     "schema": {
       "const": "experiment-campaigns/v1"
+    },
+    "_comment": {
+      "type": "string",
+      "minLength": 1
     },
     "campaigns": {
       "type": "array",
@@ -27,7 +31,6 @@
           "budget_units",
           "spent_units",
           "scope",
-          "design_ids",
           "notes"
         ],
         "properties": {
@@ -63,11 +66,41 @@
             "minimum": 0
           },
           "scope": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "string",
-              "minLength": 1
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "families",
+              "kinds"
+            ],
+            "properties": {
+              "families": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "kinds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           },
           "design_ids": {
@@ -80,6 +113,17 @@
           "notes": {
             "type": "string",
             "minLength": 1
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
           }
         }
       }
