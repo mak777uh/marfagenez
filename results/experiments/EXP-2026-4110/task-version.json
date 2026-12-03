@@ -1,0 +1,13 @@
+{
+  "task_id": "EXP-2026-4110",
+  "version": 2,
+  "task_version_sha256": "df35f3cd8fc02a33488df70147f3c73f7191b8e216387a1fb676133f926060cf",
+  "base_commit": "83cde6249e93a48318ea04b0637348573d2f10b6",
+  "budget": {
+    "cpu_seconds": 43200,
+    "disk_bytes": 268435456,
+    "network_allowlist": [],
+    "ram_bytes": 1073741824
+  },
+  "note": "v2 resubmission after SUB-EXP-2026-4110-1 needs_work (FINDING updated post-submit); same design/run, parent_submission_id=SUB-EXP-2026-4110-1"
+}

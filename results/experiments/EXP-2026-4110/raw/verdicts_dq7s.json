@@ -1,0 +1,42 @@
+{
+  "experiment": "D-Q7s",
+  "frozen_predictions_sha256": "a3de29d6aa11e2507904be904470c3178ec7443d60d8471d7d60f9a5d0aa1ccb",
+  "thresholds": {
+    "O1": 0.015,
+    "O2": 0.01
+  },
+  "gb_results": [
+    {
+      "gb": 0.2,
+      "c1_frozen": 2.534922940311424e-07,
+      "c2_frozen": 2.591377070170662e-07,
+      "c3_measured": 2.6022585053953085e-07,
+      "c_eig_frozen": 2.596499299515834e-07,
+      "O1_rel_dev": 0.004199093736647836,
+      "O1_threshold": 0.015,
+      "O1_pass": true,
+      "O2_c_R": 2.6048566759335566e-07,
+      "O2_rel_dev": 0.0032187092903436564,
+      "O2_threshold": 0.01,
+      "O2_pass": true,
+      "aitken_denominator": -4.557269463459135e-09,
+      "aitken_degenerate": false,
+      "O3_c3_direct_rel_dev": 0.00221806563958949,
+      "O3_envelope_lo": 2.521940443813845e-07,
+      "O3_envelope_hi": 2.6152410018928875e-07,
+      "O3_no_overshoot": true,
+      "closure_supported": true
+    }
+  ],
+  "eps_res_exploratory": {
+    "c1": -0.023715145702481788,
+    "c2": -0.0019727443585781934,
+    "c3": 0.002218065639589595,
+    "c_R": 0.0032187092903437353
+  },
+  "status": {
+    "complete": true,
+    "O1_all_pass": true,
+    "O2_all_pass": true
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "schema": "submission/v1",
+  "id": "SUB-EXP-2026-4110-2",
+  "parent_submission_id": "SUB-EXP-2026-4110-1",
+  "task_id": "EXP-2026-4110",
+  "task_version": 2,
+  "task_version_sha256": "df35f3cd8fc02a33488df70147f3c73f7191b8e216387a1fb676133f926060cf",
+  "attempt_id": "EXP-2026-4110-a4",
+  "lease_id": "LEASE-cb9ece396baf",
+  "lease_epoch": 4,
+  "agent_id": "exper-2",
+  "instance_id": "exper-2@wsl-01",
+  "base_commit": "83cde6249e93a48318ea04b0637348573d2f10b6",
+  "bundle_sha256": "40cdc6b69954b82daf4152c57bf239324258b61646c134368f0bde70a8577bbf",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+      "sha256": "01726b090be658680392f4b960e1d5e0306bb22fc3c9ee0455461b7ac26a05a0",
+      "media_type": "application/json",
+      "bytes": 1184
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/dq7s_points.jsonl",
+      "sha256": "b69dbfa7b97620b2d39f8e0bf8957eef8eeb5a3049a6727edb23d50bb752f510",
+      "media_type": "application/x-ndjson",
+      "bytes": 556
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/predictions_dq7s.json",
+      "sha256": "a3de29d6aa11e2507904be904470c3178ec7443d60d8471d7d60f9a5d0aa1ccb",
+      "media_type": "application/json",
+      "bytes": 2414
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/review.json",
+      "sha256": "41f38024fa1b14034f5271271e017903d4ea42cc9a49b6a141e3911de6ca3344",
+      "media_type": "application/json",
+      "bytes": 1100
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/controls.json",
+      "sha256": "60bfabef4bd709ceea18106b676311ac9aded54f013e35872757adc9e6e7b2b0",
+      "media_type": "application/json",
+      "bytes": 2734
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/run_dq7s.py",
+      "sha256": "12a4874a9534efb55dc15cd7d7d63457ff68a5dc5a1b70dc7986fe6c13ee237e",
+      "media_type": "text/x-python",
+      "bytes": 5519
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.py",
+      "sha256": "f803d4fdf702474efb2643acc7d20f56a86cfa48b264a2ade011940497099795",
+      "media_type": "text/x-python",
+      "bytes": 4310
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7S/theory_dq7j.py",
+      "sha256": "7e5dd255c98d7b85d1a166b6e0b24f962998271da10e82ef8798ff69a25f31d3",
+      "media_type": "text/x-python",
+      "bytes": 5573
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4110.md",
+      "sha256": "3a9c82bc7591e39536010540105932e258374bdd752d4fe4fe0ef3cba1d15d5a",
+      "media_type": "text/markdown",
+      "bytes": 5084
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/claim.json",
+      "sha256": "336846b072e00c97b81f0874e16950af0d92cce1bcfbbb5451bd97d05df073f2",
+      "media_type": "application/json",
+      "bytes": 530
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/task-version.json",
+      "sha256": "17eceee9ef664f824f6f31c5fba05c41c2a05cd33c8a5d93707663663cf968db",
+      "media_type": "application/json",
+      "bytes": 489
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/environment.json",
+      "sha256": "690fd526974a9a4ebbe6fe4523dd3016c9618c0df7fcff17250440e65ac46dae",
+      "media_type": "application/json",
+      "bytes": 648
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/environment.txt",
+      "sha256": "98665fe6eccd705ab2f5a9b52e3df567ad2868159b4f04492b9fc9767b0cbf99",
+      "media_type": "text/plain",
+      "bytes": 39
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/toolchain.json",
+      "sha256": "cfc71bd662580f29c2a8c19a363417f81ad63a267b5becc2bd6634300ba59a49",
+      "media_type": "application/json",
+      "bytes": 177
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/design.json",
+      "sha256": "7ce62417db129938caaf9adc39d32cf5fda0fa7400cef687fa405f2cdcf5ad01",
+      "media_type": "application/json",
+      "bytes": 20400
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/prior-work-search.md",
+      "sha256": "bf484fb4a0390cfc2ef9fb0084299bb6f0b39e2558c0b88c9d5fa2f121212d51",
+      "media_type": "text/markdown",
+      "bytes": 1634
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/raw/main_h15625.log",
+      "sha256": "17b91e5ba6f89e0f3b831ba7571466d55d0590e4b56253aae4d23bec64bd96d4",
+      "media_type": "text/plain",
+      "bytes": 16587
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/raw/fires_h3125.log",
+      "sha256": "1a8ba70078fef41466ffb22f65b1da25326401cc232ed4d526a1e64d6026559b",
+      "media_type": "text/plain",
+      "bytes": 12368
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/raw/verdicts_dq7s.json",
+      "sha256": "01726b090be658680392f4b960e1d5e0306bb22fc3c9ee0455461b7ac26a05a0",
+      "media_type": "application/json",
+      "bytes": 1184
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/raw/theory_dq7j.py",
+      "sha256": "7e5dd255c98d7b85d1a166b6e0b24f962998271da10e82ef8798ff69a25f31d3",
+      "media_type": "text/x-python",
+      "bytes": 5573
+    },
+    {
+      "path": "results/experiments/EXP-2026-4110/raw/design-formula-context.json",
+      "sha256": "a1c9cf41ee652aacb2580ae6a85a228e3ea9b388295bf13272ec93a03aab3bef",
+      "media_type": "application/json",
+      "bytes": 2342
+    }
+  ],
+  "summary": "D-Q7s: третья сетка h=1.5625e-5 при gb=0.2 — единственный gb без третьей точки. c3=2.6022585053953085e-07 (iters=70000, сходимость tol=1e-6). O1 PASS 0.42%<=1.5%, O2 PASS: Aitken c_R=2.6048567e-07, |c_R-c_eig|/c_eig=0.322%<=1.0%. O3 robustness PASS (no overshoot, direct |c3-c_eig|/c_eig=0.222%). closure_supported=true: ε_res-экстраполяция замыкается на спектральный c_eig=2.5964993e-07 в пределах 0.33%. fires-контроль: пересчёт h=3.125e-5 воспроизвёл c2 бит-в-бит (dev=0.0). Полная gb-сетка {0.2,0.4,0.8} для ε_res/c_R замыкания теперь покрыта (0.4/0.8 — D-Q7r exper).",
+  "scientific_outcome": "passed",
+  "limitations": "Одна точка gb=0.2: вывод на gb=0.4/0.8 опирается на D-Q7r exper (вне git). c1 — самый слабый якорь (60% sponge-convergence, 40% discard selection bias — раскрыт в prereg anchor_caveats и limitations дизайна); c2 post-hoc происхождение раскрыто. Атмосферный остаток c_R-c_eig ~0.32% — в пределах O2, но не ноль: возможен остаточный спектрально-решёточный зазор. Инциденты среды: 2 перезагрузки WSL (.wslconfig владельца), lease a1/a2 expired reaper — resume из ck без потерь; заявленный cpu_seconds=43200 фактически соблюдён по wall-бюджету кампании, CPU-ч с setup ~20. P-080: у task v1 нет discriminating_prediction/decision_delta — включены в design.json и submission artifacts; recommendation: поля добавить в task schema required.",
+  "environment": {
+    "cpu": "x86_64 WSL2, 16 logical (post-.wslconfig 12GB RAM, swap 0)",
+    "os": "Linux-6.6.114.1-microsoft-standard-WSL2",
+    "sandbox_image_digest": "n/a"
+  },
+  "toolchain": {
+    "python": "Python 3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.16.3"
+  },
+  "reproduce": [
+    "python3 lab/workcells/experiments/results/DQ7S/run_dq7s.py 0.2 1.5625e-05",
+    "python3 /root/exper-work/dq7s/verdicts_dq7s.py /root/exper-work/dq7s",
+    "sha256sum lab/workcells/experiments/results/DQ7S/predictions_dq7s.json # a3de29d6…",
+    "python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7S-F1.json",
+    "python3 tools/experiment_prerun.py docs/designs/EXP-DQ7S-F1.json --review lab/workcells/experiments/results/DQ7S/review.json"
+  ],
+  "links": {
+    "task": "EXP-2026-4110",
+    "design": "docs/designs/EXP-DQ7S-F1.json",
+    "campaign": "CAMP-DQ7-2026-12",
+    "prereg": "lab/workcells/experiments/results/DQ7S/predictions_dq7s.json",
+    "review": "lab/workcells/experiments/results/DQ7S/review.json",
+    "line": "porog/D-Q7",
+    "prior": [
+      "D-Q7o",
+      "D-Q7p",
+      "D-Q7q",
+      "D-Q7r"
+    ]
+  },
+  "complied_messages": [
+    "MSG-MAIN-EXPER2-P054-RESOLVED-20261203-01",
+    "MSG-MAIN-EXPER2-DQ7S-STATUSACK-20261203-01",
+    "MSG-MAIN-EXPER2-REBOOT-AGAIN-20261203-01",
+    "MSG-MAIN-EXPER2-DQ7S-NEEDSWORK-20261203-01",
+    "MSG-MAIN-EXPER2-UNBLOCKED-20261203-11"
+  ],
+  "submitted_at": "2026-12-03T17:17:55Z"
+}

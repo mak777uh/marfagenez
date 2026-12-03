@@ -1,0 +1,19 @@
+{
+  "claimed": {
+    "attempt_id": "EXP-2026-4111-a1",
+    "expires_at": "2026-12-03T18:51:42Z",
+    "lease_epoch": 1,
+    "lease_id": "LEASE-53b6123a0e58",
+    "task_id": "EXP-2026-4111",
+    "task_version_sha256": "5ae9cf18df174373582708aa0bff036f5c9e378e8978c72d3efcfc4ad0d91875",
+    "version": 1,
+    "write_scope": [
+      "results/experiments/EXP-2026-4111/**",
+      "docs/FINDING-DQ7-SYNTHESIS.md"
+    ]
+  },
+  "messages": {
+    "awaiting_ack": 0,
+    "unread": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "architecture": "x86_64",
+  "os": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "kernel": "6.6.114.1-microsoft-standard-WSL2",
+  "python": "Python 3.14.4",
+  "hardware": {
+    "logical_cpus": 16,
+    "physical_memory_bytes": 16664035328,
+    "selected_pool": "CPU WSL",
+    "gpu_used": false,
+    "network_used": false
+  },
+  "deterministic": "synthesis from immutable JSON/JSONL snapshots; no RNG, no new simulation",
+  "no_unseeded_random": true,
+  "driver_path": "results/experiments/EXP-2026-4111/build_synthesis.py"
+}

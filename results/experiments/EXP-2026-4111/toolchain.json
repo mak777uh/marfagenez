@@ -1,0 +1,6 @@
+{
+  "python": "see environment.txt",
+  "numpy": "see environment.txt",
+  "scipy": "see environment.txt",
+  "note": "pure-python synthesis; no rust/lean toolchain involved"
+}

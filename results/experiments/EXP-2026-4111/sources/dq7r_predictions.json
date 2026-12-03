@@ -1,0 +1,18 @@
+{
+  "id": "DQ7R",
+  "date": "2026-12-02",
+  "desc": "third grid h=1.5625e-5 at gb 0.4/0.8; Aitken closure of eps_res",
+  "frozen_anchors": {
+    "0.4": {"c1_h625": 2.5510310816291653e-07, "c2_h3125": 2.550891353418601e-07, "c_eig": 2.570560610586918e-07},
+    "0.8": {"c1_h625": 2.5462593544639414e-07, "c2_h3125": 2.553339034043009e-07, "c_eig": 2.54241587395713e-07}
+  },
+  "new_grid_h": 1.5625e-05,
+  "thresholds": {"O1_grid_stability": 0.015, "O2_main_aitken_vs_ceig": 0.010},
+  "O1_rule": "|c3-c2|/c2 <= 0.015 per gb, both PASS required",
+  "O2_rule": "c_R := c3 - (c3-c2)^2/((c3-c2)-(c2-c1)); if denominator==0 then c_R:=c3; |c_R-c_eig|/c_eig <= 0.010 per gb, both PASS required",
+  "forecast_intervals_exploratory": {
+    "0.4": {"point": 2.5509e-07, "lo": 2.5432e-07, "hi": 2.5586e-07},
+    "0.8": {"point": 2.5500e-07, "lo": 2.5380e-07, "hi": 2.5620e-07}
+  },
+  "engine": "rate_H p=0.01 delta=0.001 umax=1.5 tol=1e-6 maxiter=1200000, FFT walls log0.4/log6, identical to D-Q7q"
+}

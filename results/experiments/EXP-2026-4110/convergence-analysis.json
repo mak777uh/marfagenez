@@ -1,0 +1,27 @@
+{
+ "experiment": "EXP-2026-4110/D-Q7s",
+ "type": "posthoc_convergence_analysis",
+ "generated_by": "exper-2",
+ "data": {
+  "3.125e-05": {
+   "H_final": 0.002591377070170662,
+   "n_blocks": 35,
+   "it_max": 70000,
+   "dev_lt_1e-4_at_it": 27000.0,
+   "dev_lt_1e-6_at_it": 43000.0,
+   "final_rel_dev": 2.707852465591636e-08,
+   "decay_loglog_slope_it_gt_20000": -12.19,
+   "note": "post-hoc exploratory analysis of ln_sum BLOCK series; not part of prereg"
+  },
+  "1.5625e-05": {
+   "H_final": 0.0026022585053953086,
+   "n_blocks": 35,
+   "it_max": 70000,
+   "dev_lt_1e-4_at_it": 27000.0,
+   "dev_lt_1e-6_at_it": 43000.0,
+   "final_rel_dev": 2.073315756436178e-09,
+   "decay_loglog_slope_it_gt_20000": -12.19,
+   "note": "post-hoc exploratory analysis of ln_sum BLOCK series; not part of prereg"
+  }
+ }
+}

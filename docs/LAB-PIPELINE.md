@@ -75,3 +75,13 @@
 Здесь не написано, **что** исследовать: это `docs/DESIGN-QUEUE.md`, `docs/designs/*.json` и
 кампания. Конвейер отвечает только за то, чтобы у исполнителя всегда была работа, а у работы —
 проверка, и чтобы ни то, ни другое не ждало друг друга.
+
+## Правило интеграции: `head_before` — это pinned `base_commit`, а не текущий HEAD
+
+`integration-start --head-before <sha>` требует, чтобы `<sha>` совпадал с `base_commit`
+опубликованной версии задачи (проверка `head_before.startswith(base_commit)` в
+`lab/service/v2_ops.py`). Текущий HEAD туда подавать нельзя — сервис ответит 409, и это
+правильно: интеграция доказывает, что результат получен поверх той базы, на которой задача
+стояла. Порядок: `claim` → агент работал от `base_commit` из `task-version.json` → `submit`
+→ приёмка (`review` + `decision`) → `integration-start --head-before <base_commit>` →
+`git add` артефактов сдачи → коммит → `integration-finish --head-after <новый HEAD>`.

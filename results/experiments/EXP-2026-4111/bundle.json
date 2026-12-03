@@ -1,0 +1,126 @@
+{
+  "task": "EXP-2026-4111",
+  "batch": "EXP-2026-4111",
+  "artifacts": [
+    {
+      "path": "docs/FINDING-DQ7-SYNTHESIS.md",
+      "sha256": "62e1b8301bdf94a26e00fa29971869697e3a4f0e3f9c0336fe3a34fa42d253b0",
+      "media_type": "text/markdown",
+      "bytes": 5692
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/build_synthesis.py",
+      "sha256": "3e693a96fbd6e043f7b5e026ca8b92723426e776666bfa1b0a53d917fc6ae18c",
+      "media_type": "text/x-python",
+      "bytes": 7023
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/claim.json",
+      "sha256": "f210385537d867e45ecd11637a98c3e60176869848085b0e8695fdf798027582",
+      "media_type": "application/json",
+      "bytes": 479
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/dq7_synthesis.json",
+      "sha256": "bfe72b3befb177d3d9cdf448563392d99bad43e27461e16223e4ef17b2f8ec8d",
+      "media_type": "application/json",
+      "bytes": 6298
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/environment.json",
+      "sha256": "3005755bf914cfb60ce9a8bb33038bdd028f51d06ebde5fc3f3905c4489b958d",
+      "media_type": "application/json",
+      "bytes": 548
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/environment.txt",
+      "sha256": "98665fe6eccd705ab2f5a9b52e3df567ad2868159b4f04492b9fc9767b0cbf99",
+      "media_type": "text/plain",
+      "bytes": 39
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7o_atlas_summary.json",
+      "sha256": "c637609d9e364bcaac2d6ef1a057e8059658160b703007f05c913573965fb0c4",
+      "media_type": "application/json",
+      "bytes": 1188
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7o_h03125_result.json",
+      "sha256": "3650102429c2c1b0235ee43519acf50848ff0e7072a74a61bb7ba90064b2d34a",
+      "media_type": "application/json",
+      "bytes": 688
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7p_recon_2166.json",
+      "sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+      "media_type": "application/json",
+      "bytes": 2436
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7q_points.jsonl",
+      "sha256": "5fd79fdbe97e9186685a0155db6cee48d5a7de74cc82c4cb69c6f4180acdb484",
+      "media_type": "application/x-ndjson",
+      "bytes": 587
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_points.jsonl",
+      "sha256": "46d3938ceed66a845690673ea1fbc12f74ba037b2df8009c6f293f16c488f1ab",
+      "media_type": "application/x-ndjson",
+      "bytes": 561
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_predictions.json",
+      "sha256": "c39d8f940abc465d3689ecc66c8aa4be2f52f8a165ea48689f90c1f834c2da4c",
+      "media_type": "application/json",
+      "bytes": 988
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_run_dq7r_ck.py",
+      "sha256": "95deb987515b355d5cd59fbce649f770cd80ba34d5b9109b49e34d8f8d831d40",
+      "media_type": "text/x-python",
+      "bytes": 5458
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_verdicts.json",
+      "sha256": "a794ce78816e4a20bc32113a371116dcd6291234edcd4d8ae34caa37d45fc91e",
+      "media_type": "application/json",
+      "bytes": 1371
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_points.jsonl",
+      "sha256": "b69dbfa7b97620b2d39f8e0bf8957eef8eeb5a3049a6727edb23d50bb752f510",
+      "media_type": "application/x-ndjson",
+      "bytes": 556
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_predictions.json",
+      "sha256": "a3de29d6aa11e2507904be904470c3178ec7443d60d8471d7d60f9a5d0aa1ccb",
+      "media_type": "application/json",
+      "bytes": 2414
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_run_dq7s.py",
+      "sha256": "12a4874a9534efb55dc15cd7d7d63457ff68a5dc5a1b70dc7986fe6c13ee237e",
+      "media_type": "text/x-python",
+      "bytes": 5519
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_verdicts.json",
+      "sha256": "01726b090be658680392f4b960e1d5e0306bb22fc3c9ee0455461b7ac26a05a0",
+      "media_type": "application/json",
+      "bytes": 1184
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/task-version.json",
+      "sha256": "34c35e31fba69a880f0d9e52a185ea3ba83a12092f08a7582e4bf96629e3dc04",
+      "media_type": "application/json",
+      "bytes": 410
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/toolchain.json",
+      "sha256": "2d8ffdbb13f8775040cf2b422f24dbac2209ca0f7793ed386edb96abb3418285",
+      "media_type": "application/json",
+      "bytes": 174
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+START-CK gb=0.2 h=1.5625e-05 ck=/root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SETUP DONE N=1048576 M=173315 it=0
+SAVED it=194 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=411 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=627 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=841 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=1034 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=1264 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=1495 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=1699 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=1905 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=2000 ln_sum=-0.660413
+SAVED it=2125 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=2355 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=2556 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=2781 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=3006 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=3226 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=3414 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=3637 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=3856 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=4000 ln_sum=-4.471990
+SAVED it=4081 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=4290 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=4502 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=4718 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=4942 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=5134 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=5367 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=5601 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=5827 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=6000 ln_sum=-9.248541
+SAVED it=6039 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=6285 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=6534 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=6773 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=6988 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=7245 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=7475 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=7694 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=7925 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=8000 ln_sum=-14.271389
+SAVED it=8169 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=8411 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=8628 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=8864 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=9105 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=9350 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=9568 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=9808 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=10000 ln_sum=-19.386619
+SAVED it=10053 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=10290 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=10498 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=10740 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=10981 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=11209 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=11422 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=11668 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=11913 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=12000 ln_sum=-24.544207
+SAVED it=12133 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=12362 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=12623 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=12893 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=13132 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=13396 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=13666 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=13912 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=14000 ln_sum=-29.723239
+SAVED it=14179 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=14445 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=14708 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=14948 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=15219 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=15492 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=15742 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=15992 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=16000 ln_sum=-34.913681
+SAVED it=16260 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=16531 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=16767 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=17039 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=17308 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=17558 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=17810 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=18000 ln_sum=-40.110355
+SAVED it=18117 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=18488 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=18824 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=19200 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=19578 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=19954 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=20000 ln_sum=-45.310479
+SAVED it=20292 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=20666 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=21045 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=21381 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=21756 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=22000 ln_sum=-50.512530
+SAVED it=22075 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=22404 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=22706 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=23022 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=23347 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=23641 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=23937 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=24000 ln_sum=-55.715660
+SAVED it=24247 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=24565 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=24835 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=25117 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=25456 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=25813 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=26000 ln_sum=-60.919396
+SAVED it=26160 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=26525 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=26865 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=27207 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=27561 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=27920 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=28000 ln_sum=-66.123474
+SAVED it=28240 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=28598 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=28964 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=29310 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=29684 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=30000 ln_sum=-71.327743
+SAVED it=30088 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=30440 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=30846 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=31263 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=31643 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=32000 ln_sum=-76.532121
+SAVED it=32048 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=32454 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=32864 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=33253 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=33649 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=34000 ln_sum=-81.736559
+SAVED it=34056 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=34418 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=34819 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=35224 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=35599 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=36000 ln_sum=-86.941032
+SAVED it=36005 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=36418 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=36801 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=37198 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=37610 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=38000 ln_sum=-92.145524
+SAVED it=38005 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=38428 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=38869 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=39306 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=39749 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=40000 ln_sum=-97.350027
+SAVED it=40190 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=40631 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=41102 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=41545 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+START-CK gb=0.2 h=1.5625e-05 ck=/root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+RESUME /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz: it=41545 ln_sum=-97.350027
+SETUP DONE N=1048576 M=173315 it=41545
+SAVED it=41955 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=42000 ln_sum=-102.554536
+SAVED it=42380 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=42804 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=43226 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=43623 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=43963 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=44000 ln_sum=-107.759049
+SAVED it=44341 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=44738 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=45141 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=45530 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=45930 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=46000 ln_sum=-112.963563
+SAVED it=46320 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=46734 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=47149 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=47539 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=47865 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=48000 ln_sum=-118.168079
+SAVED it=48226 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=48596 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=49014 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=49396 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=49774 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=50000 ln_sum=-123.372595
+SAVED it=50149 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=50485 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=50868 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=51187 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=51526 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=51900 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=52000 ln_sum=-128.577112
+SAVED it=52285 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=52656 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=53036 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=53434 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=53820 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=54000 ln_sum=-133.781628
+SAVED it=54195 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=54544 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=54862 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=55193 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=55502 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=55793 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=56000 ln_sum=-138.986145
+SAVED it=56068 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=56348 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=56653 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=57026 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=57370 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=57670 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=58000 ln_sum=-144.190662
+SAVED it=58007 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=58242 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=58504 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=58832 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=59157 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=59426 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=59699 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=59988 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=60000 ln_sum=-149.395179
+SAVED it=60351 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=60701 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=61023 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=61323 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=61657 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=61995 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=62000 ln_sum=-154.599696
+SAVED it=62304 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=62543 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=62742 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=62986 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=63248 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=63524 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=63805 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=64000 ln_sum=-159.804213
+SAVED it=64077 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=64338 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=64584 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=64839 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=65117 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=65379 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=65591 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=65789 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=66000 ln_sum=-165.008730
+SAVED it=66014 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=66231 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=66417 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=66635 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=66904 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=67155 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=67402 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=67657 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=67873 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=68000 ln_sum=-170.213247
+SAVED it=68139 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=68423 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=68698 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=68948 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=69325 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+START-CK gb=0.2 h=1.5625e-05 ck=/root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+RESUME /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz: it=69325 ln_sum=-170.213247
+SETUP DONE N=1048576 M=173315 it=69325
+SAVED it=69646 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+SAVED it=69910 -> /root/exper-work/dq7s/ck_gb020_h1.563e-05.npz
+BLOCK it=70000 ln_sum=-175.417764
+{"H": 0.0026022585053953086, "H_check": 0.0026022559584923163, "iters": 70000, "kept": 0.9999999999999998, "N": 1048576, "M": 173315, "elapsed": 70.7, "gb": 0.2, "h": 1.5625e-05, "p": 0.01, "resumed": true, "c": 2.6022585053953085e-07, "ts": "17:56:49", "engine": "run_dq7s_ck"}
+DQ7S POINT gb=0.2 COMPLETE

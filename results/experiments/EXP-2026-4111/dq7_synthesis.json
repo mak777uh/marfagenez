@@ -1,0 +1,233 @@
+{
+  "schema": "dq7-synthesis/v1",
+  "task_id": "EXP-2026-4111",
+  "generated_by": "results/experiments/EXP-2026-4111/build_synthesis.py",
+  "inputs": [
+    "dq7o_atlas_summary.json",
+    "dq7o_h03125_result.json",
+    "dq7p_recon_2166.json",
+    "dq7q_points.jsonl",
+    "dq7r_points.jsonl",
+    "dq7r_predictions.json",
+    "dq7r_run_dq7r_ck.py",
+    "dq7r_verdicts.json",
+    "dq7s_points.jsonl",
+    "dq7s_predictions.json",
+    "dq7s_run_dq7s.py",
+    "dq7s_verdicts.json"
+  ],
+  "checks": {
+    "anchors_match_predictions": true,
+    "verdicts_recomputed_match": true,
+    "points_unique": true
+  },
+  "summary": {
+    "all_O1_pass": true,
+    "all_O2_pass": true,
+    "max_abs_O1_pct": 0.8049663142629406,
+    "max_abs_O2_pct": 0.7597748627826223,
+    "eps_res_cR_pct": {
+      "0.2": 0.32187092903437353,
+      "0.4": -0.7597748627826251,
+      "0.8": 0.2509275870813177
+    },
+    "closure_supported": true
+  },
+  "rows": [
+    {
+      "gb": 0.2,
+      "h_grid": [
+        6.25e-05,
+        3.125e-05,
+        1.5625e-05
+      ],
+      "c1": 2.534922940311424e-07,
+      "c2": 2.591377070170662e-07,
+      "c3": 2.6022585053953085e-07,
+      "c_eig": 2.596499299515834e-07,
+      "c_R": 2.6048566759335566e-07,
+      "O1_rel_dev": 0.004199093736647836,
+      "O1_pct": 0.4199093736647836,
+      "O1_threshold": 0.015,
+      "O1_pass": true,
+      "O2_rel_dev": 0.0032187092903436564,
+      "O2_pct": 0.32187092903436565,
+      "O2_threshold": 0.01,
+      "O2_pass": true,
+      "aitken_denominator": -4.557269463459135e-09,
+      "aitken_degenerate": false,
+      "eps_res": {
+        "c1": -0.023715145702481788,
+        "c2": -0.0019727443585781934,
+        "c3": 0.002218065639589595,
+        "c_R": 0.0032187092903437353
+      },
+      "sources": {
+        "c1": {
+          "file": "sources/dq7o_atlas_summary.json",
+          "jsonpath": "per_gb.0.2.c.6.25e-05"
+        },
+        "c2": {
+          "file": "sources/dq7o_h03125_result.json",
+          "jsonpath": "c",
+          "note": "post-hoc D-Q7o O1 border refinement, gb=0.2"
+        },
+        "c3": {
+          "file": "sources/dq7s_points.jsonl",
+          "selector": {
+            "gb": 0.2,
+            "h": 1.5625e-05
+          },
+          "field": "c"
+        },
+        "c_eig": {
+          "file": "sources/dq7p_recon_2166.json",
+          "jsonpath": "0.2.c_eig"
+        },
+        "c_R_O1_O2": {
+          "file": "sources/dq7s_verdicts.json",
+          "jsonpath": "gb_results[gb=0.2]"
+        },
+        "frozen_anchors": {
+          "file": "sources/dq7s_predictions.json",
+          "jsonpath": "frozen_anchors.0.2"
+        },
+        "drivers": [
+          "sources/dq7s_run_dq7s.py"
+        ]
+      }
+    },
+    {
+      "gb": 0.4,
+      "h_grid": [
+        6.25e-05,
+        3.125e-05,
+        1.5625e-05
+      ],
+      "c1": 2.551031081629165e-07,
+      "c2": 2.550891353418601e-07,
+      "c3": 2.5714251695270667e-07,
+      "c_eig": 2.570560610586918e-07,
+      "c_R": 2.5510301372350873e-07,
+      "O1_rel_dev": 0.008049663142629407,
+      "O1_pct": 0.8049663142629406,
+      "O1_threshold": 0.015,
+      "O1_pass": true,
+      "O2_rel_dev": 0.007597748627826223,
+      "O2_pct": 0.7597748627826223,
+      "O2_threshold": 0.01,
+      "O2_pass": true,
+      "aitken_denominator": 2.0673544319030014e-09,
+      "aitken_degenerate": false,
+      "eps_res": {
+        "c1": -0.007597381239454193,
+        "c2": -0.007651738335719083,
+        "c3": 0.00033633089085238765,
+        "c_R": -0.007597748627826251
+      },
+      "sources": {
+        "c1": {
+          "file": "sources/dq7o_atlas_summary.json",
+          "jsonpath": "per_gb.0.4.c.6.25e-05"
+        },
+        "c2": {
+          "file": "sources/dq7q_points.jsonl",
+          "selector": {
+            "gb": 0.4,
+            "h": 3.125e-05
+          },
+          "note": "D-Q7q h=3.125e-5 point"
+        },
+        "c3": {
+          "file": "sources/dq7r_points.jsonl",
+          "selector": {
+            "gb": 0.4,
+            "h": 1.5625e-05
+          },
+          "field": "c"
+        },
+        "c_eig": {
+          "file": "sources/dq7p_recon_2166.json",
+          "jsonpath": "0.4.c_eig"
+        },
+        "c_R_O1_O2": {
+          "file": "sources/dq7r_verdicts.json",
+          "jsonpath": "gb_results[gb=0.4]"
+        },
+        "frozen_anchors": {
+          "file": "sources/dq7r_predictions.json",
+          "jsonpath": "frozen_anchors.0.4"
+        },
+        "drivers": [
+          "sources/dq7r_run_dq7r_ck.py"
+        ]
+      }
+    },
+    {
+      "gb": 0.8,
+      "h_grid": [
+        6.25e-05,
+        3.125e-05,
+        1.5625e-05
+      ],
+      "c1": 2.546259354463941e-07,
+      "c2": 2.553339034043009e-07,
+      "c3": 2.540655681020768e-07,
+      "c_eig": 2.54241587395713e-07,
+      "c_R": 2.548795496763223e-07,
+      "O1_rel_dev": 0.004967359544947724,
+      "O1_pct": 0.4967359544947724,
+      "O1_threshold": 0.015,
+      "O1_pass": true,
+      "O2_rel_dev": 0.00250927587081322,
+      "O2_pct": 0.250927587081322,
+      "O2_threshold": 0.01,
+      "O2_pass": true,
+      "aitken_denominator": -1.9763032601309166e-09,
+      "aitken_degenerate": false,
+      "eps_res": {
+        "c1": 0.0015117434351246128,
+        "c2": 0.004296370313672471,
+        "c3": -0.000692330847361533,
+        "c_R": 0.002509275870813177
+      },
+      "sources": {
+        "c1": {
+          "file": "sources/dq7o_atlas_summary.json",
+          "jsonpath": "per_gb.0.8.c.6.25e-05"
+        },
+        "c2": {
+          "file": "sources/dq7q_points.jsonl",
+          "selector": {
+            "gb": 0.8,
+            "h": 3.125e-05
+          },
+          "note": "D-Q7q h=3.125e-5 point"
+        },
+        "c3": {
+          "file": "sources/dq7r_points.jsonl",
+          "selector": {
+            "gb": 0.8,
+            "h": 1.5625e-05
+          },
+          "field": "c"
+        },
+        "c_eig": {
+          "file": "sources/dq7p_recon_2166.json",
+          "jsonpath": "0.8.c_eig"
+        },
+        "c_R_O1_O2": {
+          "file": "sources/dq7r_verdicts.json",
+          "jsonpath": "gb_results[gb=0.8]"
+        },
+        "frozen_anchors": {
+          "file": "sources/dq7r_predictions.json",
+          "jsonpath": "frozen_anchors.0.8"
+        },
+        "drivers": [
+          "sources/dq7r_run_dq7r_ck.py"
+        ]
+      }
+    }
+  ]
+}

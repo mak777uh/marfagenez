@@ -1,0 +1,11 @@
+{
+  "task_id": "EXP-2026-4111",
+  "version": 1,
+  "task_version_sha256": "5ae9cf18df174373582708aa0bff036f5c9e378e8978c72d3efcfc4ad0d91875",
+  "base_commit": "c738b690f35f7a0d4650d8c57b0fd64b08a59f1f",
+  "write_scope": [
+    "results/experiments/EXP-2026-4111/**",
+    "docs/FINDING-DQ7-SYNTHESIS.md"
+  ],
+  "note": "task published by main 2026-12-03T16:49:46Z; synthesis artifact for D-Q7 cross-gb closure"
+}

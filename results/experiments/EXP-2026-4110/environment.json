@@ -1,0 +1,18 @@
+{
+ "architecture": "x86_64",
+ "cpu_model": "see /proc/cpuinfo",
+ "driver_path": "/root/marfagenez/lab/workcells/experiments/results/DQ7S/run_dq7s.py",
+ "driver_sha256": "12a4874a9534efb55dc15cd7d7d63457ff68a5dc5a1b70dc7986fe6c13ee237e",
+ "gpu_used": false,
+ "hardware": {
+  "logical_cpus": 16,
+  "network_used": false,
+  "physical_memory_bytes": 16664035328,
+  "selected_pool": "CPU WSL"
+ },
+ "kernel": "6.6.114.1-microsoft-standard-WSL2",
+ "no_unseeded_random": true,
+ "os": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+ "python": "Python 3",
+ "deterministic": "FFT pseudo-spectral solver, no RNG; checkpoint/resume via npz"
+}
