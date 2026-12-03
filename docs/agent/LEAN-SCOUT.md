@@ -8,15 +8,28 @@ Scout не пишет доказательство и не принимает р
 ## Вход
 
 - `kg/nodes.jsonl`: формулы, гипотезы, questions, gaps;
-- `lab/state/lean-index/index-*.json` (P3): декларации и связи;
-- `lab/lean-formula-links.json`: `links` / `adjacent` / `weaker`;
-- `tools/lean_research_queue.py`: кандидаты;
+- артефакт индекса `lab/state/lean-index/index-*.json`: декларации и связи.
+  Он **не коммитится**, а собирается `lab/lean_formula_index.py` из
+  закреплённого коммита. Сейчас сборка красная на двойниках имён
+  (`duplicate source declaration names`), поэтому артефакта в дереве нет —
+  работать от `lab/lean-formula-links.json` и `grep` по `laws/`;
+- `lab/lean-formula-links.json`: `links` / `adjacent` / `weaker` и блок
+  `verdicts`;
+- `tools/lean_frontier.py` — работает без индекса, даёт границу: что уже
+  доказано, что нет;
 - эксперименты и FINDING, если вопрос эмпирический.
 
 ## Выход
 
 Один `lean-task/v2` (JSON) по шаблону
-`docs/agent/templates/LEAN-TASK.example.json`. Поля обязательны.
+`docs/agent/templates/LEAN-TASK.example.json`. Поля обязательны — в том
+числе потому, что их проверяет машина:
+
+    python3 tools/lean_contract.py --task <файл задачи>
+
+Схема не знает поля `statement_source`: он появится у объявления в индексе,
+а не у задачи. Утверждение живёт в `target_statement`, `definitions`,
+`assumptions`, `units`.
 
 ---
 
@@ -38,12 +51,15 @@ Scout не пишет доказательство и не принимает р
 
 До создания задачи:
 
-    python3 tools/lean_research_queue.py
+    grep -rnE "^(theorem|lemma|def) <name>\b" laws/Medium laws/Legacy
     python3 tools/lean_frontier.py
+    python3 tools/lean_research_queue.py   # требует артефакт индекса
+    python3 checks/theorem_count.py        # единица счёта: ^theorem/^lemma
 
 Если формула уже имеет `formalizes`-связь, задача должна быть не
 «доказать снова», а «усилить/ослабить/проверить границу». Это указывается в
-`why_it_matters`.
+`why_it_matters`. Дубликат имени объявления — не стиль, а красный индекс:
+имя обязано быть уникальным во всём `laws/Medium` + `laws/Legacy`.
 
 ---
 
@@ -54,8 +70,26 @@ Scout не пишет доказательство и не принимает р
   для каких объектов, с какими единицами.
 - Если объект не определён — `status: blocked` и список недостающих
   определений. Не придумывать `R`, «жизнь», «организацию».
+- Назови класс утверждения заранее: определение, следствие анзаца
+  («о приближении»), утверждение о языке, цифровой свидетель о замороженных
+  константах или утверждение **о мире** (в нём участвует измеренная
+  величина). Теорема о приближении не есть утверждение о мире
+  (docs/audit/2026-12-03-LEAN-BRIDGE-AUDIT.md; docs/PROBLEMS.md, P-050):
+  если в задаче не названа измеряемая величина, задача обещает больше, чем
+  даст доказательство.
 - Один task — одно утверждение. Серия следствий оформляется отдельными task
   или явно перечисляется в `expected_consequences`.
+
+---
+
+## `not_formalizable` — принятый результат
+
+Формула, у которой нет операционального определения объекта, закрывается
+вердиктом `not_formalizable` в блоке `verdicts` файла
+`lab/lean-formula-links.json` (`reason`, `evidence`, `unblock`, решение
+main). Это не пробел в очереди и не повод открывать ту же задачу снова:
+сначала должно появиться определение, названное в `unblock`. Проверять
+закрытые формулы — `grep -n not_formalizable lab/lean-formula-links.json`.
 
 ---
 
@@ -65,7 +99,13 @@ Scout не пишет доказательство и не принимает р
 - «Доказать устойчивость» без определения возмущения.
 - «Доказать оптимальность» без целевой функции и ограничений.
 - Взять `adjacent_model` и назвать его формализацией формулы.
-- Задача, которая уже закрыта в `lab/lean-formula-links.json`.
+- Подставить ближайший по теме `F-NNN`, потому что совпало имя: все
+  автоматические связи такого рода оказались неверны (docs/PROBLEMS.md,
+  P-035).
+- Задача, которая уже закрыта в `lab/lean-formula-links.json` — связью или
+  вердиктом `not_formalizable`.
+- Задача, чей результат некуда положить: если модуль не попадёт в сборку
+  (`checks/reach.py`), доказательство не станет частью дерева.
 
 ---
 
@@ -77,5 +117,7 @@ Scout не пишет доказательство и не принимает р
 - все символы определены или перечислены как `definitions`;
 - `units` заполнены;
 - `assumptions` и `premises` разделены;
-- `success_criteria` проверяемы;
-- `blocked_conditions` перечислены.
+- `success_criteria` проверяемы командами, а не словами
+  (`python3 checks/lean_axioms.py`, `python3 checks/lean_tautology.py`);
+- `blocked_conditions` перечислены;
+- задача проходит `tools/lean_contract.py --task`.
