@@ -564,7 +564,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-03, коммит `83cde624`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-03, коммит `c40f44e0`._
 
 ### Дерево в цифрах
 
@@ -791,6 +791,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/corrected_model.py` | Reproduce the two tables in `laws/Medium/Corrected.lean` (clamp vs reflect). |
 | `checks/counts.py` | Integer bounds that do not lose one at exact multiples. |
 | `checks/damage_clock.py` | `K`, the damage clock, against `ceil(1/dr)`. |
+| `checks/design_queue.py` | checks/design_queue.py — очередь дизайнов существует в git (T9 плана 02.12). |
 | `checks/dip_reports.py` | Отчёты дип-ресерчера: без отчёта о покрытии партия не считается работой. |
 | `checks/dispatcher.py` | Диагностика диспетчера `run.sh`: провал одной проверки не теряется. |
 | `checks/doc_absences.py` | doc_absences.py -- every doc sentence that claims something is absent. |

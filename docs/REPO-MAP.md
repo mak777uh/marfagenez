@@ -1,35 +1,35 @@
 # REPO-MAP — карта репозитория
 
-Обновлено `2026-12-02 06:53` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
+Обновлено `2026-12-03 17:10` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
 
 > Генерируется из файлов и базы. Руками не править — правьте `TOP_PURPOSE` в скрипте.
 
-`HEAD` `c0e10757` · ahead `0` · Lean **106** · checks **266** · tools **157** · тестов **13** · FINDING **372** · FORMULA **57** · проблем **24**
+`HEAD` `6ab1c222` · ahead `45` · Lean **137** · checks **290** · tools **179** · тестов **14** · FINDING **373** · FORMULA **57** · проблем **81**
 
 ## Где что лежит
 
 | каталог | файлов | что там |
 |---|---|---|
-| `.coord/` | 2400 | координация — КАНОН |
+| `.coord/` | 2403 | координация — КАНОН |
 | `.github/` | 2 | CI |
-| `checks/` | 278 | проверки гейта + эксперименты |
-| `core/` | 198 | Rust-движок: организмы, компоненты, мир (cargo) |
-| `docs/` | 786 | документы: формулы, FINDING, аудиты, онбординг |
+| `checks/` | 302 | проверки гейта + эксперименты |
+| `core/` | 205 | Rust-движок: организмы, компоненты, мир (cargo) |
+| `docs/` | 909 | документы: формулы, FINDING, аудиты, онбординг |
 | `exports/` | 1 | экспорты для внешних читателей |
-| `kg/` | 37 | граф знаний (NDJSON) — КАНОН |
-| `lab/` | 200 | control plane: сервис, CLI, схемы, политика, тесты |
+| `kg/` | 38 | граф знаний (NDJSON) — КАНОН |
+| `lab/` | 299 | control plane: сервис, CLI, схемы, политика, тесты |
 | `lab-drafts/` | 1 | черновики задач и сообщений |
-| `laws/` | 123 | Lean: законы и теоремы (72 модуля, Mathlib) |
-| `literature/` | 1290 | литературная карта — КАНОН |
+| `laws/` | 154 | Lean: законы и теоремы (72 модуля, Mathlib) |
+| `literature/` | 1544 | литературная карта — КАНОН |
 | `papers/` | 85 | исходники статей |
 | `pipelines/` | 20 | конвейеры обработки |
 | `probes/` | 11 | зонды |
-| `research/` | 3 | исследовательские заметки |
-| `results/` | 883 | результаты прогонов экспериментов |
-| `scratch/` | 545 | черновики |
+| `research/` | 4 | исследовательские заметки |
+| `results/` | 900 | результаты прогонов экспериментов |
+| `scratch/` | 1597 | черновики |
 | `skills/` | 4 | навыки агентов |
 | `task-drafts/` | 3 | черновики постановок |
-| `tools/` | 191 | утилиты лабы (метрики, мост, синки) |
+| `tools/` | 213 | утилиты лабы (метрики, мост, синки) |
 | `verus/` | 1 | Verus (верификация Rust) |
 | `viz/` | 10 | визуализация |
 
@@ -44,7 +44,7 @@
 | `lean` | 2 |
 | `reach` | 1 |
 | `exp` | 0 |
-| `models` | 3 |
+| `models` | 5 |
 | `lab` | 1 |
 | `verus` | 1 |
 | `kg` | 5 |
@@ -57,7 +57,9 @@
 | `policy` | 0 |
 | `mapdrift` | 0 |
 | `findinglint` | 0 |
-| `inbox` | 0 |
+| `findingartifacts` | 0 |
+| `taskschema` | 0 |
+| `inbox` | 2 |
 | `sorrycode` | 0 |
 | `leanfull` | 2 |
 | `statementlint` | 0 |
@@ -68,10 +70,23 @@
 | `verify` | 0 |
 | `disk` | 1 |
 | `maininbox` | 1 |
-| `accepted` | 4 |
+| `accepted` | 8 |
 | `memory` | 1 |
+| `instructionlint` | 1 |
 | `gatewiring` | 1 |
 | `leancontext` | 1 |
+| `readme` | 0 |
+| `designqueue` | 1 |
+| `migrations` | 0 |
+| `fnv` | 1 |
+| `oracles` | 0 |
+| `mapedges` | 1 |
+| `priority` | 2 |
+| `mapevidence` | 1 |
+| `leangraph` | 1 |
+| `proposals` | 1 |
+| `litstatus` | 1 |
+| `experiments` | 1 |
 
 ## Что работает само (watcher, без вызова)
 
@@ -83,11 +98,12 @@
 | `tools/repo_map.py` | 60 с | `/var/log/repo-map.log` |
 | `tools/disk_guard.py` | 60 с | `/var/log/disk-guard.log` |
 | `tools/memory_guard.py` | 60 с | `/var/log/memory-guard.log` |
+| `tools/readme_regen.py` | 60 с | `/var/log/readme-regen.log` |
 
 Почты и ветки: `docs/agent/MAIL-INBOX.md`, `docs/CODER-INBOX.md`.
 Мост: `/mnt/c/111/wsl-bridge/watcher.sh` исполняет `cmd/*.sh` → `out/*.out`.
 
-## Не подключено (295) — кандидаты в P-009
+## Не подключено (293) — кандидаты в P-009
 
 Файлы есть, но `run.sh` и watcher их не зовут. Это может быть эксперимент,
 а может быть забытая защита. Проверять по одному.
@@ -107,6 +123,7 @@
 - `tools/closure_condition.py`
 - `tools/collapse.py`
 - `tools/contour_time.py`
+- `tools/coord_hint.py`
 - `tools/core_budget.py`
 - `tools/core_lineage.py`
 - `tools/core_model.py`
@@ -116,8 +133,7 @@
 - `tools/cost_table.py`
 - `tools/cuticle_cost.py`
 - `tools/dcap_bounds.py`
-- `tools/dcritical.py`
-- … и ещё 270
+- … и ещё 268
 
 ## Ключевые файлы
 
@@ -140,38 +156,3 @@
 ## Канон — не трогать без явного решения
 
 `literature/map/`, `kg/`, `laws/`, `docs/FORMULA-*`, `lab/MAIN.md`, `lab/CHARTER.md`, `.coord/`, `lab/state/control.db`
-
-
-## README обновляется сам раз в сутки
-
-README — лицо репозитория, и его числа стареют быстро. Править их руками никто
-не будет: `tools/live_numbers.py --write` меняет только маркеры
-`<!-- live:X -->`, а прозу (числа теорем и модулей, список инструментов) — нет.
-
-**Правило:** блок между `<!-- README:auto:start -->` и `<!-- README:auto:end -->`
-генерируется. Внутри — только вычислимое из дерева:
-
-* дерево в цифрах (модули, теоремы, связи, формулы);
-* таблица инструментов `tools/*.py` и `checks/*.py` с описанием из docstring;
-* дата и коммит.
-
-**Не трогается** (содержание человека): исследовательский вопрос, «что уже
-установлено», «чего в модели нет», модель, уровни доказательности.
-
-| когда | что |
-|---|---|
-| **раз в сутки** | watcher вызывает `tools/readme_regen.py --write` (86400 с) |
-| **перед коммитом** | гейт `readme` проверяет `--check`: устарел — красный |
-| **вручную** | `python3 tools/readme_regen.py --write` |
-
-**Почему раз в сутки, а не чаще:** числа меняются на каждом коммите, но README
-читают люди, а не гейт. Чаще — шум в диффах, реже — устаревшие числа в лице
-репозитория.
-
-### Маркеры merge-конфликта запрещены
-
-02.12 в четырёх файлах остались `<<<<<<< HEAD`, `=======`, `>>>>>>> master` —
-конфликт «разрешили», оставив обе стороны. Мусор в README виден каждому, и
-маркеры ломают `doc_numbers` и `log_check` (числа появляются дважды).
-
-**Правило:** `checks/no_conflict_markers.py` в гейте. Нашёл маркер — красный.
