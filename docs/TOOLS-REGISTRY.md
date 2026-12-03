@@ -73,8 +73,10 @@
 |---|---|---|---|
 | `tools/inbox_sync.py` | непрочитанные ВСЕХ агентов → `docs/agent/MAIL-INBOX.md` | 60 с | `/var/log/inbox-sync.log` |
 | `tools/coder_sync.py` | все ветки `coder/*` + новый `docs/CODER-INBOX.md` | 60 с | `/var/log/coder-sync.log` |
-| `tools/inbox_gate.py` | **гейт**: непрочитанные = красный | секция `inbox` | — |
+| `tools/inbox_gate.py` | **гейт**: блокирующее (claim/submit/halt) = красный в `preflight`; чтение автоматом (`--drain`) в секции `inbox`; `--selftest` 11 ok | `preflight`, `inbox` | — |
 | `mtu-watchdog.sh` | MTU 1400 на всех поднятых интерфейсах | 30 с | `/var/log/mtu.log` |
+
+**Поправка 03.12 (P-060).** Ни один watcher из этой таблицы не запущен: `ps aux | grep -E "inbox_sync|coder_sync|mtu-watchdog"` пуст, `crontab -l` пуст, `systemctl list-timers --all` пуст. Значит «само» здесь не работает, и единственная реальная автоматика — гейт в `run.sh`. Строки «60 с» читать как проект, а не как факт.
 
 **Почему автоматика, а не «не забывать»:** у main было 19 непрочитанных, включая
 ROOT CAUSE бут-лупа WSL. Ручная проверка работает только когда вспомнил.

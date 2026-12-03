@@ -728,8 +728,11 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
   preflight_check review_integrity python3 checks/review_integrity.py
   preflight_check review_integrity_selftest python3 checks/review_integrity.py --selftest
-  # inbox_gate живёт в секции do_inbox (run.sh inbox), а не в preflight: он
-  # требует --agent, и дубль здесь падал с rc=2 «required: --agent».
+  # Почта: полный гейт (все непрочитанные) — в секции `inbox`, а здесь только
+  # блокирующее. Различие принципиально: «накопилось 89 писем» — повод прочитать,
+  # «висит blocks_submit» — работа физически невозможна. Раньше не проверялось ни
+  # то, ни другое: секция `inbox` не входила в `all` (P-059).
+  preflight_check inbox_blocking python3 tools/inbox_gate.py --agent main --blocking --quiet
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
@@ -1202,22 +1205,32 @@ do_taskschema() {
 }
 
 do_inbox() {
-  section "Почта main (inbox_gate)"
+  section "Почта main (inbox_gate): чтение автоматом"
   # 01.12: у main висело 19 непрочитанных, среди них ROOT CAUSE бут-лупа WSL и
   # сообщение о его фиксе. main чинил не то. tools/inbox.py существовал, его не звали.
-  # Это ГЕЙТ: rc=1 при непрочитанных — завершить цикл без чтения почты нельзя.
+  # 03.12: та же болезнь иначе — 89 непрочитанных и 4 неподтверждённых блокирующих
+  # (blocks_submit=1), а секция `inbox` не входила в `all`: почту не читал никто,
+  # очередь росла, гейт был зелёным (P-059).
+  # Теперь чтение не «когда вспомнит»: сначала постоянная запись всех источников в
+  # docs/MAIN-INBOX.md (текст не теряется), затем слив через сервис (снят флаг,
+  # текст остался), и только потом вердикт.
   if [ ! -f tools/inbox_gate.py ]; then
     # FAIL-CLOSED: отсутствие судящего чекера = провал гейта (proposal 95 кодера)
     echo "    FAIL: tools/inbox_gate.py отсутствует — удалён? fail-closed, гейт обязан его видеть"
     return 1
   fi
-  local out rc=0
+  local out rc=0 drained
   out=$(mktemp)
-  if python3 tools/inbox_gate.py --agent main >"$out" 2>&1; then
-    echo "    OK: непрочитанных нет"
+  if [ -f tools/main_inbox.py ]; then
+    python3 tools/main_inbox.py --write >/dev/null 2>&1 \
+      || echo "    WARN: main_inbox --write не отработал — постоянная запись не обновлена"
+  fi
+  python3 tools/inbox_gate.py --agent main --drain >"$out" 2>&1 || rc=$?
+  drained=$(grep -c '^  MSG-' "$out" 2>/dev/null || echo 0)
+  if [ "$rc" -eq 0 ]; then
+    echo "    OK: почта слита, блокирующих нет (снято флагов: $drained)"
   else
-    rc=1
-    echo "    FAIL: есть непрочитанные сообщения"
+    echo "    FAIL: после слива остались блокирующие сообщения"
     sed -n '1,12p' "$out" | sed 's/^/      /'
   fi
   rm -f "$out"
@@ -2044,7 +2057,7 @@ case "$WHAT" in
 
     # DAG: reach начинается сразу после lean, exp после build.
     # Другие независимые секции не ждут завершения этих зависимостей.
-    gate_start test lean dispatcher verus claims audit kg export agents lab build
+    gate_start test lean dispatcher verus claims audit kg export agents lab build inbox maininbox
     gate_wait lean
     gate_start reach
     gate_wait build
