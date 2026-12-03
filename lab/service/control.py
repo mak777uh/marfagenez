@@ -261,6 +261,23 @@ def _validate_media_type(value: Any) -> str:
     return value
 
 
+#: кто может публиковать задачи и в какие департаменты (None — любой)
+PUBLISH_RIGHTS = {
+    "main": None,          # main отвечает за канон и публикует куда угодно
+    "exper": "experiments",  # experiments.set_up_tasks=true: свои задачи из design-очереди
+}
+
+
+def _check_publish_rights(publisher: str, department: str) -> None:
+    """Права публикации: неизвестная роль не публикует, исполнитель — только свой департамент."""
+    if publisher not in PUBLISH_RIGHTS:
+        raise BadRequest(f"роль {publisher!r} не имеет права публиковать задачи")
+    allowed = PUBLISH_RIGHTS[publisher]
+    if allowed is not None and department != allowed:
+        raise BadRequest(
+            f"роль {publisher!r} публикует только в {allowed!r}, а не в {department!r}")
+
+
 def _validate_relative_path(value: Any, *, allow_glob: bool = False,
                             allow_trailing_slash: bool = False) -> str:
     """Validate a POSIX bundle path/pattern without normalising attacker input."""
@@ -730,8 +747,13 @@ class ControlPlane:
         payload["version"] = version
         payload.setdefault("created_at", _utc(self.wall()))
         payload.setdefault("published_at", payload["created_at"])
-        payload.setdefault("created_by", "main")
+        payload.setdefault("created_by", payload.get("published_by", "main"))
         payload.setdefault("published_by", "main")
+        # Права на публикацию (03.12, P-083). До этого проверки не было ВООБЩЕ:
+        # published_by принимался как есть, то есть любая роль могла опубликовать
+        # задачу в любой департамент. Конвейер требует обратного: исполнитель
+        # публикует свои задачи сам, но только в свой департамент.
+        _check_publish_rights(payload["published_by"], payload["department"])
         # The service owns version identity. A supplied/stale self-hash never
         # participates in the digest, so a zero draft placeholder is harmless
         # while a zero base_commit is never executable provenance.
@@ -761,18 +783,30 @@ class ControlPlane:
             exists = c.execute("SELECT 1 FROM tasks WHERE id=?", (tid,)).fetchone()
             if exists and payload.get("supersedes_version") is None:
                 raise Conflict(f"задача {tid} уже опубликована; укажи supersedes_version")
+            reopened = False
             if not exists:
                 c.execute(
                     "INSERT INTO tasks (id,department,status,priority,current_version,"
                     "created_at) VALUES (?,?,?,?,?,?)",
                     (tid, dept, "ready", int(payload.get("priority", 0)), version, now_iso))
             else:
-                row = c.execute("SELECT current_version,priority FROM tasks WHERE id=?",
+                row = c.execute("SELECT current_version,priority,status FROM tasks WHERE id=?",
                                 (tid,)).fetchone()
                 if version != row["current_version"] + 1:
                     raise Conflict(
                         f"ожидается версия {row['current_version'] + 1}, пришла {version}")
-                c.execute("UPDATE tasks SET current_version=? WHERE id=?", (version, tid))
+                # P-084: новая версия даёт задаче новый бюджет попыток, поэтому задача
+                # в manual_review возвращается в ready. Раньше обещание было только в
+                # тексте ошибки resolve_manual_review («публикуй новую версию и она
+                # получит ready»), а код оставлял manual_review навсегда — конвейер
+                # стоял, хотя новая версия была опубликована. Это не молчаливый flip:
+                # версию публикует роль с правом публикации, у версии есть
+                # change_reason, и событие пишется в аудит.
+                reopened = row["status"] == "manual_review"
+                c.execute(
+                    "UPDATE tasks SET current_version=?, "
+                    "status=CASE WHEN status='manual_review' THEN 'ready' ELSE status END "
+                    "WHERE id=?", (version, tid))
             c.execute(
                 "INSERT INTO task_versions (task_id,version,task_version_sha256,payload_json,"
                 "supersedes_version,change_reason,published_by,published_at,lease_json)"
@@ -788,7 +822,12 @@ class ControlPlane:
                     (tid, dep["task_id"], dep["required_task_version"],
                      dep["required_state"], dep["required_artifact_sha256"]))
             self._audit(c, payload["published_by"], "task.publish", "task", tid,
-                        {"version": version, "sha256": sha})
+                        {"version": version, "sha256": sha,
+                         "reopened_from_manual_review": reopened})
+            if reopened:
+                self._audit(c, payload["published_by"], "task.reopened_by_version",
+                            "task", tid, {"version": version,
+                                          "change_reason": payload.get("change_reason")})
             c.execute("COMMIT")
         except Exception:
             self._safe_rollback(c)

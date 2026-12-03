@@ -262,7 +262,9 @@
         "required": true,
         "fallback": "main_claims_on_behalf"
       },
-      "publish_tasks": false,
+      "publish_tasks": [
+        "experiments"
+      ],
       "lease": true,
       "obligations": {
         "report_problems": {
@@ -340,7 +342,8 @@
           ],
           "report": "указывать в отчёте, если объёмную работу делал субагент"
         }
-      }
+      },
+      "publish_tasks_note": "03.12 P-083/LAB-PIPELINE: свои задачи из docs/designs публикует сам, только department=experiments и только внутри активной кампании; исполняется в коде: control.PUBLISH_RIGHTS"
     },
     "lit": {
       "agent_id": "lit",

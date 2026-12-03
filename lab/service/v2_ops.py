@@ -880,25 +880,38 @@ class V2OpsMixin:
                     raise BadRequest(
                         f"successor_task_id {successor_task_id} не существует")
 
+            new_status = None
             if resolution == "retried":
-                # Возврат в ready возможен, если текущая версия допускает ещё
-                # попытку; иначе claim немедленно вернёт задачу в manual_review,
-                # и «резолюция» станет бессмысленным циклом. Поэтому старая
-                # попытка не стирается — она остаётся историей, а задаче нужен
-                # новый бюджет, то есть новая версия. Пусть main её опубликует.
-                raise BadRequest(
-                    "resolution=retried недоступен: spent-попытки считаются по "
-                    "task_id и прошли через все версии; публикуй новую версию "
-                    "(max_attempts) и она получит ready, либо reissued")
-            if resolution == "cancelled":
+                # P-084: бюджет попыток считается ПО ТЕКУЩЕЙ ВЕРСИИ задачи, а не по
+                # task_id через все версии. Иначе новая версия с max_attempts=3 была
+                # бы бесполезна: spent прошлых версий исчерпывал её бюджет ещё до
+                # claim, и задача навсегда оставалась в manual_review — конвейер
+                # стоял при опубликованной версии. Возврат в ready допустим, только
+                # если текущая версия действительно допускает ещё попытку, иначе
+                # claim немедленно вернул бы задачу обратно.
+                lease = json.loads(row["lease_json"] or "{}")
+                max_attempts = int(lease.get("max_attempts", 1))
+                spent_current = c.execute(
+                    "SELECT COUNT(*) FROM attempts WHERE task_id=? AND task_version=? "
+                    "AND status!='claimed'", (task_id, row["current_version"])).fetchone()[0]
+                if spent_current >= max_attempts:
+                    raise BadRequest(
+                        f"resolution=retried недоступен: у текущей версии "
+                        f"{row['current_version']} потрачено {spent_current} из "
+                        f"{max_attempts} попыток; публикуй новую версию (max_attempts) "
+                        f"или reissued")
+                c.execute("UPDATE tasks SET status='ready' WHERE id=? "
+                          "AND status='manual_review'", (task_id,))
+                new_status = "ready"
+            if resolution == "cancelled" and new_status is None:
                 c.execute("UPDATE tasks SET status='cancelled' WHERE id=? "
                           "AND status='manual_review'", (task_id,))
                 new_status = "cancelled"
-            elif resolution == "reissued":
+            elif resolution == "reissued" and new_status is None:
                 c.execute("UPDATE tasks SET status='cancelled' WHERE id=? "
                           "AND status='manual_review'", (task_id,))
                 new_status = "cancelled"
-            else:  # dismissed
+            elif new_status is None:  # dismissed
                 new_status = "manual_review"
 
             record = {"schema": "manual-review-resolution/v1", "task_id": task_id,
