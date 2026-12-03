@@ -1173,9 +1173,16 @@ class ControlPlane:
             # при max_attempts=1). Потраченные попытки -- все завершённые
             # attempts задачи; исчерпаны -- задача в manual_review, не выдаётся.
             max_attempts = int(lease_spec.get("max_attempts", 1))
+            # P-084 (корень конвейера): бюджет попыток считается ПО ТЕКУЩЕЙ ВЕРСИИ
+            # задачи. Пока считалось по task_id через все версии, новая версия с
+            # max_attempts=3 была бесполезна: попытки старых версий исчерпывали её
+            # бюджет уже на claim, задача мгновенно уходила обратно в manual_review,
+            # и опубликованное исправление не давало работать. Проверено живьём:
+            # EXP-2026-4110 v2 возвращалась в manual_review с (3/3) после первой
+            # резолюции; с этой правкой claim доступен.
             spent = c.execute(
-                "SELECT COUNT(*) FROM attempts WHERE task_id=? AND status!='claimed'",
-                (tid,)).fetchone()[0]
+                "SELECT COUNT(*) FROM attempts WHERE task_id=? AND task_version=? "
+                "AND status!='claimed'", (tid, version)).fetchone()[0]
             if spent >= max_attempts:
                 c.execute(
                     "UPDATE tasks SET status='manual_review' WHERE id=? AND status='ready'",

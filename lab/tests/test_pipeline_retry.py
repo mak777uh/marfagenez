@@ -95,6 +95,24 @@ class PipelineRetry(unittest.TestCase):
             reason="v2 опубликована, у версии 2 бюджет пуст")
         self.assertEqual(res["status"], "ready")
 
+    def test_claim_works_when_old_version_attempts_spent(self):
+        """Корень P-084: claim не должен считать попытки СТАРЫХ версий.
+
+        Пока бюджет считался по task_id через все версии, новая версия была
+        бесполезна: claim сразу возвращал «исчерпаны max_attempts» и переводил
+        задачу обратно в manual_review — конвейер стоял с опубликованным
+        исправлением.
+        """
+        self._publish(version=1, attempts=1)
+        self._spend_attempt("EXP-2026-9301", 1, 1)
+        self._publish(version=2, supersedes=1, attempts=3)
+
+        res = self.cp.claim("probe", "probe-wsl", "experiments",
+                            idem_key="p084-claim")
+        self.assertIsNotNone(res.get("claimed"), res)
+        self.assertEqual(res["claimed"]["task_id"], "EXP-2026-9301")
+        self.assertEqual(self._status("EXP-2026-9301")["status"], "claimed")
+
     def test_retried_refuses_when_current_version_exhausted(self):
         self._publish(version=1, attempts=2)
         self._spend_attempt("EXP-2026-9301", 1, 2)          # бюджет текущей версии исчерпан

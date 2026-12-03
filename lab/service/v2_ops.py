@@ -869,9 +869,18 @@ class V2OpsMixin:
                 # никто не ждёт: подменять состояние без причины нельзя.
                 raise Conflict(
                     f"задача {task_id} не в manual_review (сейчас {row['status']})")
-            if c.execute("SELECT 1 FROM manual_review_resolutions WHERE task_id=? "
-                         "AND resolution!='dismissed'", (task_id,)).fetchone():
-                raise Conflict(f"manual_review для {task_id} уже резолвлен")
+            # Запрет двойной резолюции относится к ЗАКРЫВАЮЩЕЙ записи. `dismissed` —
+            # только отметка о рассмотрении (статус не меняется), поэтому закрывающая
+            # резолюция после неё возможна по-прежнему. `retried` — «вернули в работу»:
+            # если после неё задача снова оказалась в manual_review (например, прежняя
+            # правка конвейера ещё не действовала и claim вернул её назад), это новый
+            # заход и новое решение, а не повторная запись того же.
+            last = c.execute(
+                "SELECT resolution FROM manual_review_resolutions WHERE task_id=? "
+                "ORDER BY rowid DESC LIMIT 1", (task_id,)).fetchone()
+            if last is not None and last["resolution"] not in ("dismissed", "retried"):
+                raise Conflict(
+                    f"manual_review для {task_id} уже резолвлен ({last['resolution']})")
             if successor_task_id:
                 if successor_task_id == task_id:
                     raise BadRequest("successor_task_id не может совпадать с task_id")
