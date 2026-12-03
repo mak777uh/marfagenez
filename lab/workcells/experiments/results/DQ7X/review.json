@@ -1,0 +1,19 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-DQ7X-F1",
+ "design_sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagent-b0b0bada",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Approved after four rounds. Chebyshev-Lobatto collocation of D*phi''+mu*phi'+lam*phi=0 is a genuinely independent discretization (not the FFT h-series, per task not_method). Prereg af5f2f46 + controls frozen pre-run with sha links verified; driver sha b1dd5f7f; governed run emitted exactly the 9 expected rows; all artifact sha-pins pass. Outcome=failed per FROZEN design exclusion_rules/decision_delta and task falsification clause (sham resolution-dependence -> hypothesis falsified -> weakening of D-Q7): O2 sham max rel_diff 3.44e-7 > 1e-9 (gb=0.8), O4 specific lscale=2.0 rel_dev 1.80e-3 > 1e-6. O1 primary endpoint PASS at 2.54e-9 (tolerance 0.005). Post-hoc diagnostics (non-governed, disclosed in FINDING): sham deviation is eig() conditioning noise floor (~1e-9 absolute, non-monotone in N=48..192), specific failure is genuine under-resolution at Pe~75 (complex eigenvalues appear, no convergence to N=192).",
+ "findings": [
+  "round1 CHANGES: outcome mapping, im_over_re reality gate, row isolation, sha-pinning, specific tol 1e-6, p^2 limitation — all fixed",
+  "round2 CHANGES Defect1: missing completeness gate (partial data -> false failed) — fixed: exact row-set gate, all-paths verdict write",
+  "round3 CHANGES D1: unhandled exceptions bypassed emit() — fixed (try/except -> inconclusive); D3: fires count pin — fixed (len==1, literal 9)",
+  "round3 D2 adjudicated: frozen design exclusion_rules + decision_delta + task falsification all say sham FAIL -> failed; prereg endpoints.hypothesis_falsified gloss is stale/contradictory — disclosed in FINDING and to main, not a code defect",
+  "round4 CHANGES: duplicate_rows tuple keys crashed json.dumps in emit on the corrupt-data path — fixed (str(k)); verified by negative control: injected duplicate row -> inconclusive + verdicts_dq7x.json written",
+  "post-fix re-run of verdicts_dq7x.py on governed data: output IDENTICAL to pre-patch verdict (outcome=failed)"
+ ],
+ "created_at": "2026-12-04T02:45:00Z"
+}

@@ -31,31 +31,7 @@ def emit(v):
     except Exception:
         pass
 
-def main():
-    v = {}
-    # --- artifact integrity ---
-    try:
-        design = json.load(open(DESIGN))
-        pred = json.load(open(PRED))
-        want_pred = design["prereg"]["sha256"]
-        v["sha_pred_ok"] = (sha(PRED) == want_pred)
-        v["sha_driver_ok"] = (sha(DRIVER) == design["reproducibility"]["driver_sha256"])
-        v["sha_recon_ok"] = (sha(RECON) == pred.get("recon_sha256"))
-        v["sha_engine_ok"] = (sha(DRIVER) == pred.get("engine_sha256"))
-    except Exception as e:
-        emit({"outcome": "inconclusive", "error": f"artifact load: {e}"})
-        return
-    # controls.json must point at the same frozen predictions
-    try:
-        ctrl = json.load(open(CTRL))
-        v["sha_controls_link_ok"] = (ctrl.get("frozen_predictions_sha256") == want_pred)
-    except Exception:
-        v["sha_controls_link_ok"] = False
-    v["sha_all_ok"] = all(v[k] for k in ("sha_pred_ok", "sha_driver_ok", "sha_recon_ok", "sha_engine_ok", "sha_controls_link_ok"))
-    if not v["sha_all_ok"]:
-        v["outcome"] = "inconclusive"
-        emit(v); return
-
+def body(v):
     rows = [json.loads(l) for l in open(PTS) if l.strip()]
     # engine tag check
     bad_engine = [r for r in rows if r.get("engine") != "cheb_dq7x1"]
@@ -89,7 +65,7 @@ def main():
     # duplicates -> inconclusive (ambigous governed rows)
     from collections import Counter
     keys = Counter((r.get("kind"), str(r.get("gb")), str(r.get("lscale"))) for r in rows)
-    dups = {k: c for k, c in keys.items() if c > 1}
+    dups = {str(k): c for k, c in keys.items() if c > 1}
     v["duplicate_rows"] = dups
 
     # reality check: im_over_re <= 1e-8 on every row used
@@ -98,6 +74,7 @@ def main():
     v["im_over_re_violations"] = len(im_bad)
 
     # O1 vs FROZEN analytic values
+    pred = json.load(open(PRED))
     devs = {}
     for gb in ("0.2", "0.4", "0.8"):
         if gb in pts:
@@ -128,15 +105,18 @@ def main():
     completeness = {
         "points_exact": set(pts.keys()) == exp_pts,
         "sham_exact": sorted(str(r.get("gb")) for r in shams) == sorted(exp_sham_gb) and len(shams) == 3,
-        "fires_present": len(fires) >= 1 and all(str(r.get("gb")) == "0.4" for r in fires),
+        "fires_present": len(fires) == 1 and str(fires[0].get("gb")) == "0.4",
         "spec_exact": sorted(str(r.get("lscale")) for r in specs) == sorted(exp_spec_ls) and len(specs) == 2,
-        "no_extra_rows": len(rows) == 3 + 3 + len(fires) + 2,
+        "no_extra_rows": len(rows) == 3 + 3 + 1 + 2,
     }
     v["completeness"] = completeness
     complete = all(completeness.values())
 
-    # outcome mapping: sham fail -> failed (per task spec falsification);
-    # fires/silent/specific/reality/dups/incomplete -> void/inconclusive
+    # outcome mapping per FROZEN design analysis_plan.exclusion_rules +
+    # decision_delta (docs/designs/EXP-DQ7X-F1.json) and task falsification:
+    #   sham FAIL -> failed (оценка зависит от разрешения -> гипотеза
+    #   опровергнута, ослабление D-Q7); fires/silent/specific FAIL -> void;
+    #   incomplete/dups/bad-engine/bad-N/im_over_re -> inconclusive.
     if (not complete or v["O1"] == "MISSING" or dups or v["bad_engine_rows"]
             or v.get("bad_N_points") or v.get("bad_N_sham")
             or v.get("bad_N_fires") or v.get("bad_N_specific")):
@@ -152,6 +132,36 @@ def main():
     else:
         v["outcome"] = "failed"
 
+def main():
+    v = {}
+    # --- artifact integrity ---
+    try:
+        design = json.load(open(DESIGN))
+        pred = json.load(open(PRED))
+        want_pred = design["prereg"]["sha256"]
+        v["sha_pred_ok"] = (sha(PRED) == want_pred)
+        v["sha_driver_ok"] = (sha(DRIVER) == design["reproducibility"]["driver_sha256"])
+        v["sha_recon_ok"] = (sha(RECON) == pred.get("recon_sha256"))
+        v["sha_engine_ok"] = (sha(DRIVER) == pred.get("engine_sha256"))
+    except Exception as e:
+        emit({"outcome": "inconclusive", "error": f"artifact load: {e}"})
+        return
+    # controls.json must point at the same frozen predictions
+    try:
+        ctrl = json.load(open(CTRL))
+        v["sha_controls_link_ok"] = (ctrl.get("frozen_predictions_sha256") == want_pred)
+    except Exception:
+        v["sha_controls_link_ok"] = False
+    v["sha_all_ok"] = all(v[k] for k in ("sha_pred_ok", "sha_driver_ok", "sha_recon_ok", "sha_engine_ok", "sha_controls_link_ok"))
+    if not v["sha_all_ok"]:
+        v["outcome"] = "inconclusive"
+        emit(v); return
+
+    try:
+        body(v)
+    except Exception as e:
+        v["outcome"] = "inconclusive"
+        v["error"] = f"verdict body: {e}"
     emit(v)
 
 if __name__ == "__main__":

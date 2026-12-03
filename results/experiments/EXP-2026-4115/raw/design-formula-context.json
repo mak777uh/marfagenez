@@ -1,0 +1,35 @@
+{
+ "schema": "formula-context/v1",
+ "design_id": "EXP-DQ7X-F1",
+ "created_at": "2026-12-03T22:50:00Z",
+ "base_commit": "703d6b1bb8efd49006779a7dba7d765a16354ad9",
+ "selection": "considered_but_excluded",
+ "reason": "Проверяемый объект — та же спектральная математика, что в EXP-DQ7R-F1/DQ7L-F1: lambda_1 = mu^2/(4D) + D*(pi/L)^2 для D*phi''+mu*phi'+lam*phi=0 со стенками Дирихле (D-Q7p, laws/Medium/{DriftKernel,BmSpectrum,BmSpectral}.lean). Дизайн.manipulated — метод решения собственной задачи (Чебышёв-Лобатто коллокация N=64/128 вместо аналитической формулы), а не физические параметры и не шаг сетки. F-029 (нормальные формы saddle-node/transcritical/pitchfork) рассмотрена и исключена — это задача на собственные значения с двумя стенками Дирихле, а не бифуркация равновесий.",
+ "formulas": [
+  {
+   "id": "F-029",
+   "role": "considered_but_excluded",
+   "prediction": "Нормальные формы седло-узел/транскритическая/вилоночная описывают бифуркации равновесий; к собственной задаче с двумя стенками Дирихле и к вопросу о корректности c_eig не применимы — исключена."
+  },
+  {
+   "id": "CEIG-SPECTRAL",
+   "role": "applied",
+   "prediction": "lambda_1 = mu^2/(4D) + D*(pi/L)^2; c_eig = p^2*(mu^2/(2*var_eff) + var_eff*pi^2/(2*L^2)) при D=var_eff/2, mu=mu_eff, L=log(15): gb=0.2 -> 2.596499299515834e-07, gb=0.4 -> 2.570560610586918e-07, gb=0.8 -> 2.54241587395713e-07 (recon_2166.json, GH-320)"
+  }
+ ],
+ "prior_experiments": [
+  "DQ7O",
+  "DQ7P",
+  "DQ7Q",
+  "DQ7S (SUB-EXP-2026-4110-2, accepted)",
+  "DQ7R-PIPE (SUB-EXP-2026-4112, в работе)",
+  "DQ7L-PIPE (SUB-EXP-2026-4114, в работе)",
+  "FINDING-DQ7-SYNTHESIS (SUB-EXP-2026-4111-1, accepted)"
+ ],
+ "contradictions": [],
+ "gaps": [
+  "c_eig ни разу не проверялся независимым методом — все замыкания D-Q7 измерены против аналитической формулы",
+  "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+ ],
+ "note": "Lean-основание: Medium.bm_principality (BmSpectrum.lean) — lambda_1 наименьшее собственное значение, L-явная; Medium.bm_spectrum/bm_spectrum_core (BmSpectral.lean); wall_excess_02/04/08, closed_wall_02/04/08 (DriftKernel.lean). Настоящий дизайн — численная проверка именно этих утверждений."
+}

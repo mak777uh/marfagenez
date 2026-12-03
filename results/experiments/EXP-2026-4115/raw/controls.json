@@ -1,0 +1,31 @@
+{
+ "experiment": "EXP-2026-4115 / DQ7X-PIPE",
+ "design": "docs/designs/EXP-DQ7X-F1.json",
+ "frozen_predictions_sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+ "created_at": "2026-12-03T22:47:00Z",
+ "created_by": "exper-2",
+ "controls": {
+  "fires": {
+   "description": "При mu=0 (дрейф выключен) независимый метод обязан дать ровно D*pi^2/L^2 — точка, где ответ известен заранее (по постановке задачи). Реализация: lambda1_cheb(D, mu=0.0, A_W, B_W, N=64) при gb=0.4 против аналитического D*(pi/L)^2, D=var_eff/2=5.247885232082666e-05.",
+   "expected_outcome": "|lam_cheb - D*pi^2/L^2| / (D*pi^2/L^2) <= 1e-9; если не воспроизводит — метод негоден, его числа не считаются",
+   "cost_cpu_hours_est": 0.0
+  },
+  "silent": {
+   "description": "Независимый метод на первой сетке серии (gb=0.2) обязан воспроизвести аналитику c_eig в пределах 1e-6, иначе метод проверяет не то (по постановке задачи). Реализация: точка kind=point gb=0.2, |c_indep - c_eig|/c_eig <= 1e-6.",
+   "expected_outcome": "rel_dev(0.2) <= 1e-6 (ожидание ~1e-10 — спектральная точность)",
+   "cost_cpu_hours_est": 0.0
+  },
+  "sham": {
+   "description": "Расчёт с удвоенным разрешением независимого метода (N=128 против N=64) обязан сойтись к тому же числу: |lam(128)-lam(64)|/lam(128) << допуска 0.005, порог заморожен 1e-9 (по постановке задачи).",
+   "expected_outcome": "max_gb rel_diff <= 1e-9",
+   "cost_cpu_hours_est": 0.0
+  },
+  "specific": {
+   "description": "Изменение L обязано сдвинуть c_eig пропорционально 1/L^2 в обоих методах одинаково (по постановке задачи). Реализация: lscale in {0.5, 2.0} при gb=0.4, сравнение c_indep(lscale) с c_eig(lscale); расхождение сдвигов — дефект метода, а не физики.",
+   "expected_outcome": "|c_indep(lscale) - c_eig(lscale)|/c_eig(lscale) <= 1e-6 для обоих lscale",
+   "cost_cpu_hours_est": 0.0
+  }
+ },
+ "notes": "controls.json frozen BEFORE the governed DQ7X run. All four controls are run-level instrument checks inside the same solver; no extra simulations.",
+ "amendment_v2": "frozen_predictions_sha256 updated after prereg v2 (engine reality metric); control definitions/thresholds unchanged"
+}

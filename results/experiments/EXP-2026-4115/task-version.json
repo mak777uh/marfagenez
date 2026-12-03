@@ -1,0 +1,13 @@
+{
+  "task_id": "EXP-2026-4115",
+  "version": 1,
+  "task_version_sha256": "ca7ef86b44bd7673ee998af4a7732fda1078ece971a7d82e53c27625729fa0e0",
+  "base_commit": "b6ebda51418a8ee58a8f92be4aea04740cff7e52",
+  "budget": {
+    "cpu_seconds": 3600,
+    "disk_bytes": 16777216,
+    "network_allowlist": [],
+    "ram_bytes": 2147483648
+  },
+  "note": "DQ7X independent c_eig via Chebyshev collocation; self-service pipeline task by main"
+}

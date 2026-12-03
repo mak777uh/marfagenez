@@ -1,0 +1,36 @@
+{
+ "sha_pred_ok": true,
+ "sha_driver_ok": true,
+ "sha_recon_ok": true,
+ "sha_engine_ok": true,
+ "sha_controls_link_ok": true,
+ "sha_all_ok": true,
+ "bad_engine_rows": 0,
+ "bad_N_sham": [],
+ "bad_N_fires": [],
+ "bad_N_specific": [],
+ "duplicate_rows": {},
+ "im_over_re_violations": 0,
+ "O1_rel_devs": {
+  "0.2": 1.3801559870832681e-10,
+  "0.4": 5.384249442303107e-10,
+  "0.8": 2.5401776119388457e-09
+ },
+ "O1_max_dev": 2.5401776119388457e-09,
+ "O1": "PASS",
+ "O2_sham_max": 3.43799651076447e-07,
+ "O2": "FAIL",
+ "O3_fires_max": 8.27040741245356e-14,
+ "O3": "PASS",
+ "O4_specific_max": 0.0017999013748709637,
+ "O4": "FAIL",
+ "O5": "PASS",
+ "completeness": {
+  "points_exact": true,
+  "sham_exact": true,
+  "fires_present": true,
+  "spec_exact": true,
+  "no_extra_rows": true
+ },
+ "outcome": "failed"
+}
