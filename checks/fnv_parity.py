@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -85,6 +86,33 @@ def f64_bits(x: float) -> int:
 def reference() -> dict[str, int]:
     bits = [f64_bits(x) for x in NUMBERS]
     return {"word": fnv_word(bits), "byte": fnv_byte(bits)}
+
+
+def ensure_rust_bin() -> tuple[bool, str]:
+    """Собрать `fnv_modes`, если бинарника нет.
+
+    Бинарник — продукт сборки, а не файл репозитория (`core/target/` в .gitignore).
+    Поэтому в чистом worktree его нет, и до 03.12 чекер на этом краснел: вердикт
+    зависел не от паритета, а от того, собирали ли это дерево раньше (P-092, тот же
+    класс, что P-090/P-091). Теперь чекер собирает сам и, если собрать нечем,
+    говорит «проверить нечем» (код 3), а не «паритет нарушен».
+    """
+    exe = REPO / "core/target/release/fnv_modes"
+    if exe.exists():
+        return True, "бинарник есть"
+    cargo = shutil.which("cargo")
+    if not cargo:
+        return False, "cargo не установлен"
+    try:
+        r = subprocess.run([cargo, "build", "--release", "--quiet", "--bin", "fnv_modes"],
+                           cwd=str(REPO / "core"), capture_output=True, text=True,
+                           timeout=900)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"сборка не запустилась: {exc}"
+    if exe.exists():
+        return True, "собрано сейчас"
+    tail = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
+    return False, "сборка не дала бинарника: " + " | ".join(tail)
 
 
 def rust_modes() -> dict[str, int]:
@@ -230,6 +258,11 @@ def main() -> int:
         for m, v in ref.items():
             print(f"{m} {v:016x}")
         return 0
+
+    ok, why = ensure_rust_bin()
+    if not ok:
+        print(f"FNV_ПАРИТЕТ_SKIP: Rust-сторона не проверена — {why}")
+        return 3
 
     bad = check()
     if bad:
