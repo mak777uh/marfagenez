@@ -817,6 +817,54 @@
   `design_ids`; подключение в preflight (правило P-009: инструмент без вызова не существует).
 - **Проверка:** `python3 -c` по кампаниям; отсутствие `campaign_schema` в `run.sh`.
 
+### P-057. Индекс Lean-деклараций не собирается: десять имён объявлены и в Medium/, и в Legacy/
+
+- **Где:** `lab/lean_formula_index.py`, `laws/Medium/*.lean` против `laws/Legacy/*.lean`.
+- **Что:** `python3 lab/lean_formula_index.py --dry-run` даёт rc=2 и список
+  `duplicate source declaration names: Medium.bm_g_deriv, Medium.bm_psi_deriv,
+  Medium.bm_spectrum, Medium.bm_spectrum_core, Medium.const_of_deriv_zero, Medium.hyp_zero,
+  Medium.lin_zero, Medium.master_exp_sol, Medium.osc_charac, Medium.osc_zero_of_zero_init`.
+  Инструмент fail-closed и прав: одно полное имя на две записи делает индекс неоднозначным.
+- **Цена:** всё, что читает артефакт индекса, красное или слепое: `checks/lean_graph.py`,
+  `tools/lean_kg_bridge.py --strict`, `tools/lean_research_queue.py` (rc=1, «no lean index
+  artifact»). Роль Scout обязана собирать индекс, а он не собирается.
+- **Статус:** open, владелец — formalizer (`laws/`). Варианты: переименовать `Legacy`-копии
+  либо объявить их алиасами и научить индекс это учитывать. Переименовывать `Medium` под
+  инструмент запрещено: это правка доказательств.
+- **Проверка:** `python3 lab/lean_formula_index.py --dry-run` (rc=2 и список имён).
+
+### P-056. `tools/lean_changed.sh` был привязан к `/root/marfagenez` и в чужом дереве проверял не твой код
+
+- **Где:** `tools/lean_changed.sh:19` (`REPO=/root/marfagenez`).
+- **Что:** путь к репозиторию был зашит константой. Из любого другого дерева (worktree, клон,
+  проба) скрипт собирал и проверял **основной checkout**, а не тот, в котором работает агент:
+  «изменённых модулей нет» и «все изменённые прошли» означали состояние `/root/marfagenez`.
+- **Цена:** молчаливо ложный зелёный — тот же класс, что `lake env lean` из корня (P-044),
+  только тише: отчёт «прогнал, чисто» был правдой про чужое дерево.
+- **Статус:** fixed. Путь считается от расположения скрипта: REPO берётся как
+  `$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)`.
+- **Проверка:** в worktree `/tmp/wt-probe` выражение даёт `/tmp/wt-probe`, в основном дереве
+  `/root/marfagenez`; `bash -n tools/lean_changed.sh` — синтаксис ок.
+
+### P-058. `run.sh lab` красный и в основном дереве: `test_v2_ops` дважды падает на «expected exactly one matching spec branch»
+
+- **Где:** `lab/tests/test_v2_ops.py` (класс `TestFormulaContextTaskContract`),
+  `lab/service/control.py` (валидация `spec`), `run.sh lab`.
+- **Что:** `python3 -m unittest discover -s lab/tests -t .` → rc=1; два ERROR:
+  `test_legacy_experiment_task_without_formula_context_remains_valid` и
+  `test_new_experiment_task_pins_formula_context_reference`, оба с
+  `_TaskSchemaError: $.spec: expected exactly one matching spec branch, got 0`. Схема требует,
+  чтобы `spec` подошёл ровно под одну ветку (`spec_experiments` / `spec_formulas` /
+  `spec_knowledge` / `spec_code`), а фикстуры теста не подходят ни под одну.
+- **Цена:** секция `lab` гейта красная независимо от работы исполнителей. В этом сеансе она
+  не всплывала, потому что проверялись `preflight` и целевые секции, а полный `run.sh all`
+  не гонялся — то есть дефект лежал под зелёным отчётом.
+- **Статус:** open, владелец — main (схема `spec` и фикстуры). Ослаблять `oneOf` нельзя: это
+  отключит контракт. Нужно решить, чего не хватает фикстуре — обязательного поля режима или
+  отдельной ветки `spec` для служебных задач.
+- **Проверка:** `python3 -m unittest discover -s lab/tests -t .` (те же две строки) или
+  `bash run.sh lab` → `FAIL: lab/tests rc=1`.
+
 ## Как добавить проблему
 
 ```bash

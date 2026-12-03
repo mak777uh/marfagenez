@@ -16,7 +16,11 @@
 set -uo pipefail
 
 export PATH=/root/.elan/bin:/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin
-REPO=/root/marfagenez
+# Путь берётся от расположения скрипта, а не зашит: раньше здесь стояло
+# `REPO=/root/marfagenez`, и из любого другого дерева (worktree, клон) скрипт
+# проверял ЧУЖОЙ репозиторий — «зелено» означало «зелено в основном checkout»
+# (P-056). `cd -P` — чтобы симлинк на дерево не сбил путь.
+REPO="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LAWS="$REPO/laws"
 BASE="${BASE:-origin/master}"
 
