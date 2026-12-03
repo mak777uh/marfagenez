@@ -53,6 +53,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 #: определение счёта — одно на репозиторий (`PROTOCOL.md` §12.2)
 sys.path.insert(0, str(REPO / "checks"))
 from theorem_count import count_tree  # noqa: E402
+from doc_numbers import _tree_counts  # noqa: E402
 
 #: документы, в которых живёт проза о Lean
 FILES = (
@@ -63,10 +64,14 @@ FILES = (
     "docs/LEAN-RESEARCH.md",
     "docs/UNREPRODUCIBLE.md",
     "docs/LAWS.md",
+    # 03.12 (P-067): здесь живут «N находок» — счётчик, который doc_numbers уже
+    # проверяет, но чинить было нечем.
+    "docs/BRIEF-for-models.md",
 )
 
 
-def rules(total_files: int, with_theorems: int) -> list[tuple[re.Pattern[str], int, str]]:
+def rules(total_files: int, with_theorems: int,
+          counts: dict[str, int]) -> list[tuple[re.Pattern[str], int, str]]:
     """(шаблон, число которого требует дерево, что это за число).
 
     Группа 1 — само число. Шаблоны повторяют `LEAN_FILE_PATTERNS` из
@@ -84,6 +89,21 @@ def rules(total_files: int, with_theorems: int) -> list[tuple[re.Pattern[str], i
          with_theorems, "то же в предложном падеже"),
         (re.compile(r"в дереве (\d+) `\.lean`"),
          total_files, "файлов `.lean` на диске"),
+        # P-067: doc_numbers проверяет эти счётчики (COUNT_CLAIM), а чинить их было
+        # нечем — прибор говорил «расхождение», инструмент не знал, чем заменить.
+        # Числа берутся из _tree_counts, то есть из того же определения, что у гейта.
+        (re.compile(r"\b(\d{1,4})\s+(тест\w*)"),
+         counts["tests"], "тестов в дереве"),
+        (re.compile(r"\b(\d{1,4})\s+(наход\w*)"),
+         counts["findings"], "находок в docs/"),
+        # «373 FINDING» — та же единица по-английски (NOT-CLAIMED.md так и пишет);
+        # doc_numbers ловит её через `finding`, поэтому чинить тоже надо.
+        (re.compile(r"\b(\d{1,4})\s+(FINDING\w*)"),
+         counts["findings"], "находок в docs/ (англ.)"),
+        (re.compile(r"\b(\d{1,4})\s+(провер\w*)"),
+         counts["checks"], "проверок, которые зовёт run.sh"),
+        (re.compile(r"\b(\d{1,4})\s+(фигур\w*)"),
+         counts["figures"], "фигур в docs/figures"),
     ]
 
 
@@ -107,7 +127,8 @@ def stale_spots(root: pathlib.Path,
             text = path.read_text(encoding="utf-8", newline="")
         except OSError:
             continue
-        for pattern, want, what in rules(tree.files_on_disk, tree.files_with_theorems):
+        for pattern, want, what in rules(tree.files_on_disk, tree.files_with_theorems,
+                                         _tree_counts(root)):
             for m in pattern.finditer(text):
                 if int(m.group(1)) == want:
                     continue                      # число верное — не расхождение
@@ -134,7 +155,7 @@ def coverage(root: pathlib.Path, files: tuple[str, ...] = FILES) -> tuple[int, i
     измерения (P-067). Теперь оба числа печатаются.
     """
     tree = count_tree(root)["total"]
-    rs = rules(tree.files_on_disk, tree.files_with_theorems)
+    rs = rules(tree.files_on_disk, tree.files_with_theorems, _tree_counts(root))
     total = 0
     ok = 0
     for rel in files:
@@ -156,7 +177,7 @@ def coverage(root: pathlib.Path, files: tuple[str, ...] = FILES) -> tuple[int, i
 def write(root: pathlib.Path, files: tuple[str, ...] = FILES) -> int:
     """Заменить расходящиеся числа. Возвращает число изменённых файлов."""
     tree = count_tree(root)["total"]
-    rs = rules(tree.files_on_disk, tree.files_with_theorems)
+    rs = rules(tree.files_on_disk, tree.files_with_theorems, _tree_counts(root))
     changed = 0
     for rel in files:
         path = root / rel
