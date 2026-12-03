@@ -693,6 +693,11 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check hash_version python3 checks/hash_version.py
   preflight_check lean_refs python3 checks/lean_refs.py
   preflight_check lean_quote python3 checks/lean_quote.py
+  # TCB (04.12): доверенная база доказательств — это не только аксиомы. Правило 1:
+  # native_decide в laws/**; правило 2: пины тулчейна в git и полные 40-hex ревизии.
+  # Рядом selftest: проверка, которая не умеет краснеть, в гейте не нужна.
+  preflight_check lean_tcb python3 checks/lean_tcb.py
+  preflight_check lean_tcb_selftest python3 checks/lean_tcb.py --selftest
   preflight_check candidates_quarantine python3 checks/candidates_quarantine.py
   preflight_check guard_self_test python3 checks/guard_self_test.py
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
