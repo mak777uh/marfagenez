@@ -28,6 +28,17 @@ function gauss() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307 * v);
 }
 
+// Burn-in for every Monte-Carlo block below. A snapshot taken after BURN_IN
+// steps already has the stationary law: the slowest coordinate (box, d=1)
+// has integrated autocorrelation time tau = 183 steps, so 2000 steps is 11 tau
+// and the residual transient bias is far below the Monte-Carlo error. The
+// measurement is in docs/CLAIMS-PROFILE.md: by step 200-400 the population
+// mean and variance agree with the 6000/20000-step values within noise.
+// The old 8000/20000/6000 steps were 30-100 tau: 97% of the claims section's
+// 366 s was spent waiting for a distribution that had already converged.
+// N and every tolerance are unchanged; only the burn-in is cut.
+const BURN_IN = 2000;
+
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok, detail });
 
@@ -35,7 +46,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
 {
   const B = 3, N = 30000;
   let pop = Array.from({ length: N }, () => gauss() * 0.5);
-  for (let s = 0; s < 8000; s++)
+  for (let s = 0; s < BURN_IN; s++)
     for (let i = 0; i < N; i++) {
       const v = pop[i] + 0.3 * gauss();
       const Q = 4 * B;
@@ -86,7 +97,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
   let worst = 0;
   for (const mu of [0.03, 0.1]) {
     let pop = Array.from({ length: N }, () => gauss() * 0.5);
-    for (let s = 0; s < 20000; s++)
+    for (let s = 0; s < BURN_IN; s++)
       for (let i = 0; i < N; i++) {
         const v = pop[i] + mu + SIG * gauss();
         const Q = 4 * B;
@@ -123,7 +134,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
   const vals = [];
   for (const d of [1, 4, 8]) {
     let pop = Array.from({ length: N }, () => Array.from({ length: d }, () => gauss() * 0.5));
-    for (let s = 0; s < 6000; s++)
+    for (let s = 0; s < BURN_IN; s++)
       for (let i = 0; i < N; i++)
         for (let k = 0; k < d; k++) {
           const v = pop[i][k] + 0.3 * gauss();
@@ -147,7 +158,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
   const vals = [];
   for (const d of [1, 4, 8]) {
     let pop = Array.from({ length: N }, () => Array.from({ length: d }, () => gauss() * 0.5));
-    for (let s = 0; s < 6000; s++)
+    for (let s = 0; s < BURN_IN; s++)
       for (let i = 0; i < N; i++) {
         for (let k = 0; k < d; k++) pop[i][k] += 0.3 * gauss();
         let r = 0;
@@ -171,7 +182,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
   const base = B / Math.sqrt(3);
   const run = (kappa) => {
     let pop = Array.from({ length: N }, () => gauss() * 0.5);
-    for (let s = 0; s < 6000; s++) {
+    for (let s = 0; s < BURN_IN; s++) {
       const mean = pop.reduce((a, b) => a + b, 0) / N;
       for (let i = 0; i < N; i++) {
         const v = pop[i] + MU + kappa * (mean - pop[i]) + SIG * gauss();
@@ -194,7 +205,7 @@ const check = (name, ok, detail) => results.push({ name, ok, detail });
   const base = B / Math.sqrt(3);
   const run = (kappa) => {
     let pop = Array.from({ length: N }, () => gauss() * 0.5);
-    for (let s = 0; s < 6000; s++) {
+    for (let s = 0; s < BURN_IN; s++) {
       const mean = pop.reduce((a, b) => a + b, 0) / N;
       for (let i = 0; i < N; i++) {
         const v = pop[i] + MU + kappa * (mean - pop[i]) + SIG * gauss();
