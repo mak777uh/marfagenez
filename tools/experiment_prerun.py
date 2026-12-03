@@ -95,12 +95,13 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
             expires = parse_ts(campaign.get("expires_at", ""))
             active = campaign.get("status") == "active"
             authorized = bool(campaign.get("authorized_by")) and not str(campaign.get("authorized_by", "")).startswith("UNSET")
-            in_scope = doc.get("id") in campaign.get("design_ids", [])
+            in_scope, scope_how = _in_scope(doc, campaign)
             remaining = campaign.get("budget_units", 0) - campaign.get("spent_units", 0)
             affordable = remaining >= doc.get("cost", {}).get("total", 0)
             fresh = expires is not None and expires > now_utc()
             checks.append(result("G002", PASS if (active and authorized and in_scope and affordable and fresh) else FAIL,
-                                 f"active={active}, authorized={authorized}, in_scope={in_scope}, remaining={remaining}, affordable={affordable}, fresh={fresh}",
+                                 f"active={active}, authorized={authorized}, in_scope={in_scope} [{scope_how}], "
+                                 f"remaining={remaining}, affordable={affordable}, fresh={fresh}",
                                  campaign.get("id", "")))
 
     # G003 independent design review
@@ -249,6 +250,55 @@ def selftest() -> int:
             return 1
     print("selftest: OK (3 gate cases: pass, blocked, fail)")
     return 0
+
+
+def _design_family(design_id: str) -> str:
+    """`EXP-DQ7S-F1` → `DQ7S`; `EXP-2026-4110` → ``. Семья — то, чем кампания
+    ограничивает объём (`scope.families`), и она не обязана совпадать с префиксом ID."""
+    if not design_id.upper().startswith("EXP-"):
+        return ""
+    rest = design_id[4:]
+    head = rest.split("-", 1)[0]
+    return "" if head.isdigit() else head
+
+
+def _in_scope(doc: dict, campaign: dict) -> tuple[bool, str]:
+    """Утверждение «прогон внутри кампании» — двумя способами, и оба печатаются.
+
+    До 03.12 здесь было ровно одно правило: `doc["id"] in campaign["design_ids"]`.
+    Поля `design_ids` в рабочем файле кампаний нет ни у одной записи, поэтому
+    любое измерение формально оказывалось вне области, и Pre-run Gate был
+    неудовлетворим ни при каких условиях (P-054). Обходить это руками нельзя —
+    значит правило должно читать тот объём, который владелец действительно выдал:
+    `scope.families` и `scope.kinds`.
+
+    Порядок:
+      1. `design_ids` перечислены — решает принадлежность к списку (явный способ
+         главнее и перекрывает scope: если владелец назвал дизайны поимённо,
+         «примерно та же семья» не аргумент);
+      2. иначе — семья из ID обязана попадать в `scope.families` по префиксу,
+         а `mode` дизайна — в `scope.kinds`. И `kinds: [scouting]` прогонов не
+         разрешает (это записано в роли экспериментов: кампания разбора
+         применимости не выдаёт разрешение на прогон).
+      3. ни того, ни другого — False, fail-closed.
+    """
+    ids = campaign.get("design_ids") or []
+    if ids:
+        hit = doc.get("id") in ids
+        return hit, f"design_ids={'hit' if hit else 'miss'}"
+    scope = campaign.get("scope") or {}
+    families = scope.get("families") or []
+    kinds = scope.get("kinds") or []
+    family = _design_family(str(doc.get("id", "")))
+    kind = str(doc.get("mode", ""))
+    fam_ok = bool(family) and any(family.startswith(str(f)) for f in families)
+    kind_ok = kind in kinds
+    scouting_only = kinds == ["scouting"]
+    ok = fam_ok and kind_ok and not scouting_only
+    how = (f"scope: family={family or '—'}⊂{families}={fam_ok}, kind={kind or '—'}∈{kinds}={kind_ok}"
+           + (", kinds=scouting: прогон не разрешён" if scouting_only else ""))
+    return ok, how
+
 
 
 def main() -> int:

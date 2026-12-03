@@ -1,0 +1,18 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-DQ7S-F1",
+ "design_sha256": "7ce62417db129938caaf9adc39d32cf5fda0fa7400cef687fa405f2cdcf5ad01",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagent-b1dbfd75",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Approved after three rounds. Schema-conformant experiment-spec/v2; frozen anchors verified vs source artifacts; prereg a3de29d6 with O1/O2/O3 rules; driver numerically identical to run_dq7r_ck.py; c2 post-hoc and c1 selection-bias disclosed; controls.json pins correct prereg hash; cost 16u/11CPUh within CAMP-DQ7-2026-12. Residual non-blocking: fires exercises only h=3.125e-5.",
+ "findings": [
+  "round1 BLOCKER missing artifacts - resolved by file supply to reviewer",
+  "round1 MAJOR c2 post-hoc provenance - disclosed in limitations+anchor_caveats",
+  "round1 MAJOR c1 60%-convergence selection bias - disclosed; O3_robustness added",
+  "round2 MAJOR stale prereg hash in controls.json - fixed (60bfabef)",
+  "round3: no remaining defects"
+ ],
+ "created_at": "2026-12-03T01:35:00Z"
+}

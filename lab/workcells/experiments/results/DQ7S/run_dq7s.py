@@ -108,7 +108,7 @@ def rate_H_ck(p, gb, delta, h, umax=1.5, checkpoint=2000, tol=1e-6,
 
 if __name__ == '__main__':
     gb = float(sys.argv[1]); h = float(sys.argv[2])
-    ckpath = f"{CKDIR}/ck_gb{int(round(gb*100)):03d}.npz"
+    ckpath = f"{CKDIR}/ck_gb{int(round(gb*100)):03d}_h{h:.3e}.npz"
     out_path = '/root/exper-work/dq7s/dq7s_points.jsonl'
     print(f"START-CK gb={gb} h={h} ck={ckpath}", flush=True)
     r = rate_H_ck(0.01, gb, 0.001, h, ckpath=ckpath)

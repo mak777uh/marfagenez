@@ -29,5 +29,10 @@
  "thresholds": {
   "O1_grid_stability": 0.015,
   "O2_main_aitken_vs_ceig": 0.01
+ },
+ "O3_robustness": "c_R must lie in [min(c1,c2,c3)-0.005*c_eig, max(c1,c2,c3)+0.005*c_eig] (no Aitken overshoot beyond anchor envelope); |c3-c_eig|/c_eig is reported directly and independently — closure claim holds if EITHER O2 Aitken rule OR direct |c3-c_eig|/c_eig <= 0.010",
+ "anchor_caveats": {
+  "c1_h625": "DQ7O atlas_summary.json per_gb[0.2].c is POST-FILTER: at gb=0.2,h=6.25e-5 sponge converged in only ~60% of runs, 40% discarded at |H1-H2|/H~3e-6 (selection bias documented in spec-v2-example/lab notes and FINDING-DQ7o O1 FAIL 1/3). c1 is the weakest anchor; atlas_summary_fixed.json holds corrected aggregate fields but raw c dict value used here matched recon.",
+  "c2_h3125": "POST-HOC: h03125 refinement started AFTER D-Q7o verdicts frozen (POSTHOC-FOLLOWUP-DQ7o.md); its own forecast was frozen pre-computation and DQ7P already used it as c*_ref. Used here as frozen anchor with disclosed provenance."
  }
 }

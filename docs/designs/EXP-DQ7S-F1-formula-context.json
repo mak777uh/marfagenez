@@ -1,0 +1,27 @@
+{
+ "schema": "formula-context/v1",
+ "design_id": "EXP-DQ7S-F1",
+ "created_at": "2026-12-03T01:10:00Z",
+ "base_commit": "83cde6249e93a48318ea04b0637348573d2f10b6",
+ "selection": "considered_but_excluded",
+ "reason": "Применимая математика дизайна — спектральное разложение BM-ядра убитого блуждания (lambda_1 = mu^2/(4D) + D pi^2/L^2) и его стенной член, выведенные в D-Q7p и частично формализованные в laws/Medium/{DriftKernel,BmSpectrum,BmSpectral,DriftInvariant}.lean. В kg/nodes.jsonl нет formula-узла, покрывающего эту спектральную формулу: F-029 (нормальные формы saddle-node/transcritical/pitchfork) рассмотрена и исключена — дрейфовое ядро D-Q7 является задачей на собственные значения с двумя стенками Дирихле, а не нормальной формой бифуркации; предсказания F-029 к c(h) не относятся.",
+ "formulas": [
+  {
+   "id": "F-029",
+   "role": "considered_but_excluded",
+   "prediction": "Нормальные формы седло-узел/транскритическая/вилочная описывают бифуркации равновесий; к-grid сходимость скорости вымирания c(h) и остаток eps_res не предсказываются — исключена."
+  }
+ ],
+ "prior_experiments": [
+  "DQ7O",
+  "DQ7P",
+  "DQ7Q",
+  "DQ7R(in progress, exper)"
+ ],
+ "contradictions": [],
+ "gaps": [
+  "eps_res на gb=0.2 не имеет третьей сетки: Ричардсон/Aitken-замыкание для этого gb NOT-CLAIMED (D-Q7q оставил gb=0.2 на двух сетках, D-Q7r покрывает только 0.4/0.8)",
+  "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+ ],
+ "note": "Lean-основание: Medium.bm_principality (BmSpectrum.lean) — lambda_1 наименьшее собственное значение; Medium.bm_spectrum/bm_spectrum_core (BmSpectral.lean); Medium.bm_ref_scaled/bm_ref_gb_spread/coarse_02_outside_tol (DriftInvariant.lean); wall_excess_02/04/08, closed_wall_02/04/08 (DriftKernel.lean)."
+}

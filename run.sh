@@ -725,6 +725,11 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check live_numbers python3 tools/live_numbers.py --check
   preflight_check prose_numbers python3 tools/fix_prose_numbers.py --check
   preflight_check units_typed python3 checks/units_typed.py
+  # T9 плана 02.12: очередь дизайнов обязана существовать в git, а ссылки в
+  # README/DESIGN-QUEUE — разрешаться. До 03.12 прибора не было вовсе, а приёмка
+  # опиралась на `git status --porcelain`, который отдаёт rc=0 и в грязном дереве (P-064).
+  preflight_check design_queue python3 checks/design_queue.py
+  preflight_check design_queue_selftest python3 checks/design_queue.py --selftest
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
   preflight_check review_integrity python3 checks/review_integrity.py
   preflight_check review_integrity_selftest python3 checks/review_integrity.py --selftest
