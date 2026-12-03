@@ -743,7 +743,8 @@ class V2OpsMixin:
         """Отмена: ready/manual_review -> сразу (manual_review — выход из тупика
         исчерпанных попыток, решение владельца 2026-11-30); claimed/waiting_main
         -> graceful (исполнитель подтверждает); submitted и дальше — 409
-        (решение за main-review)."""
+        (решение за main-review), кроме сдачи до контракта неизменяемых версий:
+        у неё нет другого выхода, и она закрывается здесь явно (P-096)."""
         c = self.connect()
         now_iso, _ = self._now()
         c.execute("BEGIN IMMEDIATE")
@@ -768,6 +769,38 @@ class V2OpsMixin:
                 c.execute("COMMIT")
                 return {"task_id": task_id, "status": "cancellation_requested",
                         "note": "исполнитель подтверждает через acknowledge_cancel"}
+            if st in ("submitted", "validating"):
+                subs = c.execute(
+                    "SELECT id,task_version_sha256,status FROM submissions "
+                    "WHERE task_id=?", (task_id,)).fetchall()
+                if subs and not any(r["task_version_sha256"] for r in subs):
+                    ids = [r["id"] for r in subs]
+                    for sid in ids:
+                        c.execute(
+                            "UPDATE submissions SET status='rejected', "
+                            "status_reason=? WHERE id=? AND status IN "
+                            "('received','validating')",
+                            (f"legacy-close: {reason}", sid))
+                    c.execute(
+                        "UPDATE attempts SET status='rejected', ended_at=?, "
+                        "failure_reason=? WHERE task_id=? AND status='submitted'",
+                        (now_iso, f"legacy-close: {reason}", task_id))
+                    c.execute(
+                        "UPDATE leases SET state='released', released_at=? "
+                        "WHERE task_id=? AND state='active'", (now_iso, task_id))
+                    c.execute(
+                        "UPDATE tasks SET status='cancelled', claimed_by=NULL, "
+                        "lease_expires_at_mono=NULL WHERE id=? AND status=?",
+                        (task_id, st))
+                    self._audit(c, actor, "task.cancel_legacy", "task", task_id,
+                                {"reason": reason, "submissions": ",".join(ids),
+                                 "why": "submissions predate the immutable "
+                                        "version-pin contract, so no validation "
+                                        "and no decision can ever be recorded"})
+                    c.execute("COMMIT")
+                    return {"task_id": task_id, "status": "cancelled",
+                            "legacy_submissions": ids,
+                            "note": "закрыта сдача до контракта неизменяемых версий"}
             raise Conflict(
                 f"задача {task_id} в статусе {st}: отмена на этом этапе — "
                 f"решение main-review (validating/accepted/...)")

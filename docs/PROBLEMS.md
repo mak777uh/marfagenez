@@ -1775,3 +1775,40 @@
 - **Правило:** журнал агентов не сливается мёржем. Ветка с длинной историей принимается переносом
   файлов данных плюс отдельной записью в журнал, а не merge-коммитом.
 - **Открыл:** main, 04.12.2026.
+
+### P-096. Сдача без pin'а на версию не имеет выхода: валидировать нельзя, решить нельзя, отменить нельзя
+
+- **Где:** `lab/service/v2_ops.py` — `record_validation`, `decide_submission`,
+  `cancel_task`; сдача `SUB-EXP-2026-4101-1` задачи `EXP-2026-4101` (D-Q4, скрытая память
+  ремонтного износа).
+- **Что:** задача висела в статусе `submitted` с 27.11 — неделю. Три пути закрыть её все
+  вели в отказ: `record_validation` бросал `BadRequest: submission не pin'ит SHA immutable
+  task version` (в сдаче `task_version_sha256 IS NULL`, она старше контракта неизменяемых
+  версий); `decide_submission` требует `validation_id`, которого из-за этого не будет
+  никогда; `cancel_task` на `submitted` отвечает 409 «решение за main-review». При этом
+  `validate_submission.py` исправно печатал отчёт с рекомендацией `needs_work`, то есть
+  прибор работал, а записать его вердикт было некуда. Хуже: задача попадала в
+  `docs/agent/METRICS.md` как живая сдача (`submitted: 1`) и делала вид, что конвейер
+  в работе.
+- **Цена:** неделя ложно-живой сдачи в метриках. Данных нет: все 33 артефакта сдачи
+  отсутствуют и в дереве (пути `design.md`, `raw.csv`, `FINDING-EXP-2026-4101.md` —
+  голые имена), и в хранилище блобов (`lab/state/artifacts/blobs/<sha[:2]>/<sha>` — ни
+  одного из 33 хешей; `upload_artifacts` при этом знает все 33). `raw.csv` на 4.97 МБ жил
+  в `/tmp/exper-dq4-confirmatory-*` агента и не пережил перезагрузку WSL — это та же
+  причина, по которой в проекте есть правило «данные не в `/tmp`».
+- **Статус:** fixed. В `cancel_task` добавлена ветка: если задача в `submitted`/
+  `validating` и **ни одна** её сдача не pin'ит SHA версии, отмена закрывает явно —
+  сдачи → `rejected` с `status_reason = legacy-close: ...`, попытки → `rejected`, активные
+  lease → `released`, задача → `cancelled`, в аудит пишется `task.cancel_legacy` с
+  причиной. Сдача **с** pin'ом по-прежнему закрывается только через main-review.
+- **Проверка:** новый тест `lab/tests/test_v2_ops.py::TestCancellation::
+  test_cancel_legacy_submitted_without_pin` — зелёный; обратная сторона —
+  `test_cancel_terminal_states_conflict` (сдача с pin'ом, ожидает `Conflict`) остался
+  зелёным; весь модуль `Ran 23 tests ... OK`. На живой базе:
+  `python3 -m lab.cli.main cancel --task EXP-2026-4101 --actor main --reason ...` →
+  `{"status": "cancelled", "legacy_submissions": ["SUB-EXP-2026-4101-1"]}`,
+  `status` → `cancelled: 49, submitted: 0`, `audit_chain_ok: true`.
+- **Правило:** тупик протокола чинится не ручной правкой БД, а отдельной явной веткой с
+  тестом и записью в аудит; «невалидируемо» должно быть закрываемым состоянием, а не
+  вечным.
+- **Открыл:** main, 04.12.2026.

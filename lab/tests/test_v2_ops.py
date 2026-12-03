@@ -420,6 +420,45 @@ class TestCancellation(Base):
         self.assertInvariants()
 
 
+    def test_cancel_legacy_submitted_without_pin(self):
+        """P-096: сдача до контракта неизменяемых версий закрывается явно.
+
+        Такая сдача не валидируется (record_validation требует pin на SHA
+        версии), не решается (decision требует validation_id) и не отменяется
+        (409 на submitted) — без этой ветки задача висит в submitted навсегда и
+        считается живой сдачей в метриках. Обратная сторона — старый
+        test_cancel_terminal_states_conflict: сдача С pin'ом по-прежнему 409.
+        """
+        self.cp.publish_task(make_task("KG-2026-0023"))
+        c = self.db()
+        c.execute(
+            "INSERT INTO submissions (id,task_id,task_version,"
+            "task_version_sha256,agent_id,bundle_sha256,artifacts_json,"
+            "submitted_at,status) VALUES "
+            "('SUB-2023','KG-2026-0023',1,NULL,'legacy-agent',?,"
+            "'[]','2026-11-27T00:00:00Z','received')", ("a" * 64,))
+        c.execute("UPDATE tasks SET status='submitted' WHERE id='KG-2026-0023'")
+        c.commit()
+
+        out = self.cp.cancel_task("KG-2026-0023", "main",
+                                  reason="бандл утрачен, воспроизвести нельзя")
+        self.assertEqual(out["status"], "cancelled")
+        self.assertEqual(out["legacy_submissions"], ["SUB-2023"])
+
+        c = self.db()
+        self.assertEqual(c.execute(
+            "SELECT status FROM tasks WHERE id='KG-2026-0023'"
+        ).fetchone()[0], "cancelled")
+        row = c.execute(
+            "SELECT status,status_reason FROM submissions WHERE id='SUB-2023'"
+        ).fetchone()
+        self.assertEqual(row["status"], "rejected")
+        self.assertIn("legacy-close", row["status_reason"])
+        # отменённая задача назад в очередь не выдаётся
+        self.assertIsNone(self._claim("KG-2026-0023", "fast-03")["claimed"])
+        self.assertInvariants()
+
+
 class TestFormulaContextTaskContract(Base):
     def _experiment_task(self, task_id, formula_context=None):
         # T-P1-3 (01.12): falsification стало ОБЯЗАТЕЛЬНЫМ opportunistically for
