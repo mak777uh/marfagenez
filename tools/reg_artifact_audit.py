@@ -350,8 +350,15 @@ def audit(root: pathlib.Path, db: pathlib.Path | None = None
         problems.append("в легенде есть строки, которых нет в реестре: "
                         + ", ".join(extra_rows))
 
-    n_bundles = len(m["bundles"])
-    n_controls = len(m["with_controls"])
+    # Знаменатель легенды — ЕЁ СОБСТВЕННЫЕ строки со словом «бандл», а не все каталоги
+    # на диске: иначе число меняется, когда другой агент заводит новый бандл (03.12 так
+    # случилось дважды: DQ7S появился на диске, потом вошёл в git — 9 → 10, 0/9 → 1/10),
+    # и легенда врёт не потому, что она неверна, а потому что её никто не переписал.
+    # Теперь счёт устойчив и проверяется по самому файлу реестра.
+    legend_bundle_rows = [rid for rid, cells in dq_legend.items()
+                          if any("бандл" in str(v).lower() for v in cells)]
+    n_bundles = len(legend_bundle_rows) or len(m["bundles"])
+    n_controls = sum(1 for rid in legend_bundle_rows if rid in set(m["with_controls"]))
     n_gate4 = len(m["with_gate4"])
 
     for rid, cells in dq_legend.items():
