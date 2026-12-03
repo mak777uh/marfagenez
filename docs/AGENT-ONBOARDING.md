@@ -4,9 +4,15 @@
 The old `.coord/` workflow is archived. Do not use its mutation commands.
 
 
-**Первый раз в проекте (роль experiments)?** Начни с стартового пакета
-[`docs/agent/BRIEF-EXPERIMENTER-NEW.md`](agent/BRIEF-EXPERIMENTER-NEW.md): права роли, семь файлов
-для чтения, живые выводы приборов и блокер P-054. Ниже — общая часть для всех ролей.
+**Первый раз в проекте?** Начни с одного из двух стартовых пакетов:
+
+* [`docs/agent/BRIEF-LAB-AGENT.md`](agent/BRIEF-LAB-AGENT.md) — **исполнитель лаборатории**:
+  кто в этом проекте кто, как брать задачу через control plane, что считается браком,
+  состояние очереди и чисел на дату выдачи, три класса дефектов, на которых уже ловили.
+* [`docs/agent/BRIEF-EXPERIMENTER-NEW.md`](agent/BRIEF-EXPERIMENTER-NEW.md) — **экспериментатор**:
+  права роли, семь файлов для чтения, живые выводы приборов и блокер P-054.
+
+Ниже — общая часть для всех ролей.
 
 ## First steps
 
