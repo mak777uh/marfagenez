@@ -679,6 +679,7 @@ run_preflight() {
   preflight_check orphan_submissions_selftest python3 tools/orphan_submissions.py --selftest
   preflight_check lean_leaf_goals_selftest python3 tools/lean_leaf_goals.py --selftest
   preflight_check lean_blueprint_selftest python3 tools/lean_blueprint.py --selftest
+  preflight_check lean_cleanroom_selftest python3 checks/lean_cleanroom.py --selftest
   preflight_check lean_tcb python3 checks/lean_tcb.py
   preflight_check lean_tcb_selftest python3 checks/lean_tcb.py --selftest
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
