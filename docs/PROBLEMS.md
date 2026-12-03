@@ -1161,9 +1161,14 @@
   отличала бы «работает» от «агент умер», не существует.
 - **Вероятная причина смерти:** место на хосте — `df -h /c` → 218G из 232G (94%); субагент в этом же
   цикле упал с `[Errno 28] No space left on device`. В WSL при этом 4% занятости (см. дополнение к P-045).
-- **Статус:** open, владельцы — main (механизм) и exper-2 (факт прогона). Сообщение main отправлено:
-  `MSG-MAIN-EXPER2-RUN-MISSING-20261203-01` (требование: факт, heartbeat или `release`, проверка
-  `df -h /c` перед стартом, наличие checkpoint).
+- **Статус:** механизм — fixed 03.12 (вместе с P-076): мёртвый lease теперь истекает и после
+  перезапуска WSL, поэтому «claim без работы» снимается сам и задача возвращается в `ready`.
+  Доказательство: `reap` 03.12T05:52:31Z снял этот самый lease (`{"expired": 2}` — прогон-призрак
+  и аренда `S3-formulas-v3-r1`, висевшая с 01.12), обе задачи в `ready`, попытки `expired/reaper`;
+  регресс-тест `lab/tests/test_reap_clock.py` 5 OK. Сообщения: `MSG-MAIN-EXPER2-RUN-MISSING-20261203-01`
+  (факт/heartbeat/`release`, `df -h /c`, checkpoint), `MSG-MAIN-EXPER2-REAPED-20261203-01`
+  (задача в `ready`, продолжать через claim, heartbeat ≤300 с), `MSG-MAIN-EXPER-STALE-LEASE-20261203-01`.
+  Осталось открытым по существу: факт прогона D-Q7s от exper-2 не получен — задача ждёт его claim.
 - **Проверка:** `ps aux | grep "[r]un_dq7s"`; `select status, claimed_by from tasks where id='EXP-2026-4110'`;
   `select state, expires_at from leases where lease_id='LEASE-44d8bce0e4e4'`; `ls lab/workcells/experiments/results/DQ7S/`.
 
