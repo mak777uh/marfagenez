@@ -405,3 +405,34 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 208
+
+**проблема:** Секция `lab` (единственная регрессия control plane) не проходит на чистом checkout: `test_metrics_render_never_hides_error` вызывает `lab_metrics.collect()`, который открывает `lab/state/control.db` — файла нет в git, и до секции его никто не создаёт. Тот же тест зелёный только там, где уже лежит живая мутировавшая БД.
+
+**измерение:**
+```bash
+git worktree add /tmp/pw origin/master && cd /tmp/pw
+bash run.sh lab
+# rc=1; Ran 195 tests in 117.084s; FAILED (errors=1, skipped=1)
+# sqlite3.OperationalError: unable to open database file
+
+python3 -m unittest lab.tests.test_strict_front.StrictFrontTest.test_metrics_render_never_hides_error
+# без БД:            FAILED (errors=1), та же OperationalError
+# с ControlPlane2(...).init(): OK, Ran 1 test in 0.743s
+
+git ls-tree -r --name-only origin/master -- lab/state   # пусто
+git cat-file -s origin/master:control.db                # 0  (пустой файл в корне)
+```
+
+`run.sh` создаёт только `lab/state/locks` (стр. 953). Единственные `CREATE TABLE` — в `lab/service/control.py` и `lab/service/v2_ops.py`; гейт их не вызывает. Пустой корневой `control.db` добавлен коммитом `96315603` («195 тестов OK») — след той же путаницы с относительным путём.
+
+**влияние:** На GitHub Actions (`actions/checkout` + `bash run.sh all`) секция `lab` не может стать зелёной, как только preflight перестанет падать раньше неё. А это, по комментарию в `run.sh` (стр. 311–313), единственная регрессия claim/submit/migration: **195 тестов lab** на чистом клоне фактически не проверяются, и красный `lab` будет маскировать реальные поломки control plane.
+
+**предложение:** (1) отвязать тест от живой БД: в `test_strict_front.py` подменить `lm.DB` на временную БД, инициализированную `ControlPlane2(...).init()` (так уже делает `test_main_idle_snapshot.py`), либо собирать минимальный dict для `render()` без `collect()`; (2) `git rm --cached control.db` — убрать пустой файл из корня; (3) по решению main — сделать `collect()` fail-soft, чтобы `render()` печатал «НЕ ПОСЧИТАНО» при недоступной БД.
+
+**риск:** (1) тест перестанет дёргать «настоящий» `collect()`; это приемлемо — он проверяет рендер ошибки, а не БД, и `collect()` покрыт отдельно. (2) удаление корневого файла безопасно: он 0 байт, ссылок нет (`grep -rn control.db` находит только `lab/state/...`). (3) fail-soft скроет падение БД в ops-отчёте — только если main это разрешит.
+
+**проверка:** в чистом worktree `bash run.sh lab` → `rc=0`, `Ran 195 tests ... OK (skipped=1)`; `git ls-files control.db` пусто; на живой БД вывод `tools/lab_metrics.py` не меняется.
