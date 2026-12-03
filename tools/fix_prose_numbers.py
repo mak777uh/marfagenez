@@ -125,6 +125,34 @@ def check(root: pathlib.Path, files: tuple[str, ...] = FILES) -> list[str]:
     ]
 
 
+def coverage(root: pathlib.Path, files: tuple[str, ...] = FILES) -> tuple[int, int]:
+    """(сколько мест под правила вообще нашлось, сколько из них верные).
+
+    Без этого «зелено» у прибора с нулевым покрытием неотличимо от «проверено»:
+    03.12 сумма попаданий по всем правилам и файлам была 0, а вердикт звучал как
+    «Прозаические числа Lean совпадают с деревом» — то есть обещание больше
+    измерения (P-067). Теперь оба числа печатаются.
+    """
+    tree = count_tree(root)["total"]
+    rs = rules(tree.files_on_disk, tree.files_with_theorems)
+    total = 0
+    ok = 0
+    for rel in files:
+        path = root / rel
+        if not path.exists():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", newline="")
+        except OSError:
+            continue
+        for pattern, want, _what in rs:
+            for m in pattern.finditer(text):
+                total += 1
+                if int(m.group(1)) == want:
+                    ok += 1
+    return total, ok
+
+
 def write(root: pathlib.Path, files: tuple[str, ...] = FILES) -> int:
     """Заменить расходящиеся числа. Возвращает число изменённых файлов."""
     tree = count_tree(root)["total"]
@@ -238,10 +266,17 @@ def main(argv: list[str]) -> int:
     problems = check(REPO)
     for p in problems:
         print(f"  WRONG {p}")
+    total, ok = coverage(REPO)
     print()
+    print(f"покрытие: мест под правила {total}, из них верных {ok}"
+          + ("  <-- НЕЧЕГО ПРОВЕРЯТЬ: зелёный вердикт ниже означает не «проверено», а «правил не нашлось»"
+             if total == 0 else ""))
     if problems:
         print(f"РАСХОЖДЕНИЙ: {len(problems)} — python3 tools/fix_prose_numbers.py --write")
         return 1
+    if total == 0:
+        print("Прозаические числа Lean: совпадений нет, проверять нечего (это не подтверждение).")
+        return 0
     print("Прозаические числа Lean совпадают с деревом.")
     return 0
 
