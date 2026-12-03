@@ -105,7 +105,7 @@ git log --oneline -1                            # на чём стоит дер�
 python3 lab/cli/main.py status --json        # твоя задача не в manual_review?
 python3 tools/lab_metrics.py --help 2>/dev/null | head -5
 bash run.sh preflight 2>&1 | tail -3         # гейт: PREFLIGHT_GREEN: 54 проверок
-python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -3   # 202 теста, OK
+python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -3   # OK (skipped=1), ~55 с
 ```
 
 ---
@@ -157,12 +157,12 @@ python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -3   # 202 теста
 
 | что | значение | чем |
 |---|---|---|
-| ветка / HEAD | `insurance/F-016` / `e0da8184` | `git log --oneline -1` |
+| ветка / HEAD | `insurance/F-016` / `feb145dc` | `git log --oneline -1` |
 | гейт | `PREFLIGHT_GREEN: 54 проверок` | `bash run.sh preflight` |
-| тесты лаборатории | 202, `OK (skipped=1)` | `python3 -m unittest discover -s lab/tests -t .` |
-| очередь | ready 6, submitted 2, integrated 183, cancelled 46, rejected 1 | `lab/cli/main.py status --json` |
-| активных lease | 0 | там же, `leases_active` |
-| дерево | 496 тестов, 373 находки, 4 фигуры, 777 теорем (123 файла), 101 проверка | `tools/live_numbers.py` |
+| тесты лаборатории | `OK (skipped=1)` | `python3 -m unittest discover -s lab/tests -t .` |
+| очередь | ready 8, submitted 1, integrated 185, cancelled 46, rejected 1 | `lab/cli/main.py status --json` |
+| активных lease | 1 | там же, `leases_active` |
+| дерево | 496 тестов, 374 находки, 4 фигуры, 777 теорем (123 файла), 101 проверка | `tools/live_numbers.py` |
 | память WSL | 11 ГиБ, swap 0 (после `.wslconfig`) | `free -g` |
 
 Перезагрузка WSL — штатное событие, а не авария: аренда из прошлой загрузки истекает по
@@ -174,7 +174,7 @@ python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -3   # 202 теста
 ## §7. Чем проверять себя
 
 ```
-python3 -m unittest discover -s lab/tests -t .     # 202 теста, ~30 с
+python3 -m unittest discover -s lab/tests -t .     # ~55 с, OK
 bash run.sh preflight                              # 54 проверки, ~2 мин
 bash run.sh lab                                    # секция лаборатории
 python3 checks/doc_numbers.py                      # числа в документах против дерева
