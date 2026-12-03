@@ -739,6 +739,62 @@ class V2OpsMixin:
                 "created_at": row["created_at"], "updated_at": row["updated_at"]}
 
     # ----------------------------------------------------- cancellation
+    def _close_open_submissions(self, c, task_id: str, now_iso: str,
+                                reason: str) -> list[str]:
+        """Сдачи, которые уже некому валидировать: получены, но задача отменена.
+
+        Почему `late`, а не `rejected`: научного вердикта тут нет и не будет —
+        прогон мог быть честным, отменили задачу. `late` в схеме значит именно
+        «сдача пришла в контур, где её уже не примут», и он же ставится, когда
+        сдача приходит после отмены (P-097).
+        """
+        rows = c.execute(
+            "SELECT id FROM submissions WHERE task_id=? AND status IN "
+            "('received','validating')", (task_id,)).fetchall()
+        ids = [r["id"] for r in rows]
+        for sid in ids:
+            c.execute(
+                "UPDATE submissions SET status='late', status_reason=? "
+                "WHERE id=? AND status IN ('received','validating')",
+                (f"task cancelled before validation: {reason}", sid))
+        return ids
+
+    def close_orphan_submissions(self, actor: str = "main",
+                                 reason: str = "") -> dict:
+        """Сдачи, которые уже некому валидировать: задача терминальна (P-097).
+
+        `received` и `validating` у такой задачи — не «ожидает проверки», а
+        мёртвый груз: record_validation требует `submitted/validating` у задачи,
+        decision требует `validating`. Прибор не может починить это сам, потому
+        что валидировать нечего; закрыть может только main, явно.
+        """
+        c = self.connect()
+        now_iso, _ = self._now()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            rows = c.execute(
+                "SELECT s.id AS sid, s.task_id, t.status AS tstatus "
+                "FROM submissions s JOIN tasks t ON t.id=s.task_id "
+                "WHERE s.status IN ('received','validating') AND t.status IN "
+                "('cancelled','integrated','rejected','accepted')").fetchall()
+            ids = []
+            for row in rows:
+                c.execute(
+                    "UPDATE submissions SET status='late', status_reason=? "
+                    "WHERE id=? AND status IN ('received','validating')",
+                    (f"orphan: задача {row['task_id']} в статусе "
+                     f"{row['tstatus']}, валидировать нечего", row["sid"]))
+                ids.append(row["sid"])
+            if ids:
+                self._audit(c, actor, "submission.close_orphans", "submissions",
+                            ",".join(ids)[:200],
+                            {"count": len(ids), "reason": reason})
+            c.execute("COMMIT")
+            return {"closed": ids, "count": len(ids)}
+        except Exception:
+            self._safe_rollback(c)
+            raise
+
     def cancel_task(self, task_id: str, actor: str, reason: str = "") -> dict:
         """Отмена: ready/manual_review -> сразу (manual_review — выход из тупика
         исчерпанных попыток, решение владельца 2026-11-30); claimed/waiting_main
@@ -757,10 +813,13 @@ class V2OpsMixin:
                 c.execute(
                     "UPDATE tasks SET status='cancelled' WHERE id=? AND status=?",
                     (task_id, st))
+                closed = self._close_open_submissions(c, task_id, now_iso, reason)
                 self._audit(c, actor, "task.cancel", "task", task_id,
-                            {"reason": reason, "immediate": 1})
+                            {"reason": reason, "immediate": 1,
+                             "submissions_closed": ",".join(closed)})
                 c.execute("COMMIT")
-                return {"task_id": task_id, "status": "cancelled"}
+                return {"task_id": task_id, "status": "cancelled",
+                        "submissions_closed": closed}
             if st in ("claimed", "waiting_main"):
                 c.execute("UPDATE tasks SET status='cancellation_requested' "
                           "WHERE id=? AND status=?", (task_id, st))
@@ -830,8 +889,11 @@ class V2OpsMixin:
             c.execute("UPDATE attempts SET status='void', ended_at=?, failure_reason=? "
                       "WHERE attempt_id=? AND status='claimed'",
                       (now_iso, remark or "cancelled by main", row["attempt_id"]))
+            closed = self._close_open_submissions(
+                c, row["task_id"], now_iso, remark or "cancelled by main")
             self._audit(c, agent_id, "task.cancel_ack", "lease", lease_id,
-                        {"task": row["task_id"]})
+                        {"task": row["task_id"],
+                         "submissions_closed": ",".join(closed)})
             c.execute("COMMIT")
             return {"task_id": row["task_id"], "status": "cancelled"}
         except Exception:

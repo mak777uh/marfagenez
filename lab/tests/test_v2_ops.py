@@ -459,6 +459,36 @@ class TestCancellation(Base):
         self.assertInvariants()
 
 
+    def test_cancel_closes_received_submissions(self):
+        """P-097: отмена задачи закрывает её сдачи, которые ещё не валидировали.
+
+        Дефект был не в одной записи, а в классе: статус `received` читается как
+        «ожидает валидации», но у отменённой задачи валидировать нечего —
+        record_validation требует submitted/validating, decision требует
+        validating. Такие сдачи копились молча (на 04.12 — 33 штуки).
+        """
+        self.cp.publish_task(make_task("KG-2026-0024"))
+        c = self.db()
+        c.execute(
+            "INSERT INTO submissions (id,task_id,task_version,"
+            "task_version_sha256,agent_id,bundle_sha256,artifacts_json,"
+            "submitted_at,status) VALUES "
+            "('SUB-2024','KG-2026-0024',1,?, 'agent-x',?,'[]',"
+            "'2026-11-26T06:09:23Z','received')", ("b" * 64, "c" * 64))
+        c.commit()
+
+        out = self.cp.cancel_task("KG-2026-0024", "main", reason="литература не нужна")
+        self.assertEqual(out["status"], "cancelled")
+        self.assertEqual(out["submissions_closed"], ["SUB-2024"])
+
+        row = self.db().execute(
+            "SELECT status,status_reason FROM submissions WHERE id='SUB-2024'"
+        ).fetchone()
+        self.assertEqual(row["status"], "late")
+        self.assertIn("task cancelled before validation", row["status_reason"])
+        self.assertInvariants()
+
+
 class TestFormulaContextTaskContract(Base):
     def _experiment_task(self, task_id, formula_context=None):
         # T-P1-3 (01.12): falsification стало ОБЯЗАТЕЛЬНЫМ opportunistically for
