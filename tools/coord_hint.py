@@ -47,8 +47,11 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 #: Файл подсказок и комментариев: ОДИН JSON, чтобы комментарий агента был виден
-#: и main, и другим агентам. Каталоги `.coord/` — общие по определению.
-STORE = REPO / ".coord" / "hints.json"
+#: и main, и другим агентам на этой машине.
+#: ПУТЬ ВНЕ `.coord/`: он объявлен ARCHIVED / READ ONLY (.coord/README.md), и запись
+#: туда — нарушение C-I1 (checks/instruction_consistency.py). Состояния агентов
+#: живут в `lab/state/` (в git не входит: lab/.gitignore -> state/).
+STORE = REPO / "lab" / "state" / "coord-hints.json"
 
 #: Шаблон подсказки. Каждая — гипотеза, которую можно ПОДТВЕРДИТЬ или ОПРОВЕРГНУТЬ.
 HINTS: dict[str, dict] = {
