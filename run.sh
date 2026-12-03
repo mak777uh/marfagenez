@@ -680,6 +680,11 @@ run_preflight() {
   preflight_check lean_leaf_goals_selftest python3 tools/lean_leaf_goals.py --selftest
   preflight_check lean_tcb python3 checks/lean_tcb.py
   preflight_check lean_tcb_selftest python3 checks/lean_tcb.py --selftest
+  # Полный прогон чистого прибора (checks/lean_cleanroom.py без флага) требует
+  # собранного магазина пакетов и минут сборки, поэтому в preflight стоит только
+  # --selftest: логика прибора проверяется на каждом прогоне, настоящая сборка —
+  # вручную/циклом (PROTOCOL.md §12, 2026-12-04).
+  preflight_check lean_cleanroom_selftest python3 checks/lean_cleanroom.py --selftest
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check instruction_consistency python3 checks/instruction_consistency.py
   preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest
