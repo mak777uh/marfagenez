@@ -405,3 +405,36 @@ python3 tools/coord_hint.py --comments 0011   # прочитать все
 4 теоремы, `F-029` получила связи.
 
 Очередь была голодна — теперь пополнена. Бери 0011, он prio 1.
+
+---
+
+## ПРЕДЛОЖЕНИЕ 209
+
+**проблема:** функция `run_preflight` заканчивается `return 0` (run.sh:648) до 10 судящих проверок (строки 654–663) — они мёртвый код. При этом счётчик `preflight_total` их считает: объявлено 33, запускается 23. Позеленев, preflight напечатает «33 проверок», а 10 из них не выполнялись.
+
+**измерение:**
+```bash
+grep -cE '^[[:space:]]*preflight_check[[:space:]]' run.sh   # 33
+bash run.sh preflight 2>&1 | grep -c '^    \[preflight '    # 23
+sed -n '643,663p' run.sh
+# 643  if [ -n "$PREFLIGHT_FAILED" ]; then ... return 1; fi
+# 647  echo "PREFLIGHT_GREEN: $preflight_total проверок"
+# 648  return 0
+# 654  preflight_check fnv_parity ...        <- дальше мёртвый код
+# ... 663  preflight_check inbox_gate python3 tools/inbox_gate.py
+
+python3 checks/policy_check.py;        echo $?   # 1 — 3 POLICY-блока расходятся с rights.json
+python3 checks/audit_append_only.py;   echo $?   # 1 — потеряна строка в AGENT_LOG
+python3 checks/fnv_parity.py;          echo $?   # 1 — нет core/target/release/fnv_modes
+python3 tools/inbox_gate.py;           echo $?   # 2 — --agent обязателен
+```
+
+Блок внесён коммитом `c0e10757` («8 судящих чекеров добавлены в run_preflight… PREFLIGHT_GREEN 23 -> 31»): он дописан ПОСЛЕ уже существовавшего `return 0`, поэтому ни один из новых чекеров ни разу не запускался.
+
+**влияние:** Никогда не запускаются 10 проверок: `gate_files_exist` (защита «удаление чекера не позеленит гейт»), `policy_check`, `statement_lint`, `finding_lint`, `sorry_code`, `units_typed`, `audit_append_only`, `map_coverage_fresh`, `fnv_parity`, `inbox_gate`. Три из них сейчас красные, и гейт об этом не знает. Это класс «молчаливый отказ» плюс ложное число в зелёном отчёте: `PREFLIGHT_GREEN` врёт на 10 проверок.
+
+**предложение:** (1) перенести блок 654–663 выше проверки `PREFLIGHT_FAILED`, а `return 0` — в самый конец функции; (2) `inbox_gate` вызывать как `--agent main` (так уже делает `do_inbox`) либо убрать из preflight — это per-agent проверка живой БД; (3) после включения разобрать три реальных красных: `policy_check` (переген `tools/policy_render.py`), `audit_append_only` (потерянная строка в `docs/agent/AGENT_LOG.md`), `fnv_parity` (собрать `core/target/release/fnv_modes` или честный SKIP с причиной).
+
+**риск:** после переноса preflight покраснеет на `policy_check` и `audit_append_only` — это не регрессия, а вскрытая правда. `fnv_parity` в чистом checkout красный без собранного бинарника, поэтому ему нужен шаг сборки или явный SKIP. `inbox_gate` в общем preflight заблокирует весь гейт непрочитанной почтой main — вероятно, этого не нужно.
+
+**проверка:** `bash run.sh preflight` печатает 33 строки `[preflight …]`, и число в `PREFLIGHT_GREEN` совпадает с напечатанным; после перегена `python3 checks/policy_check.py` → rc=0; если удалить чекер из индекса, `python3 checks/gate_files_exist.py` → rc≠0.
