@@ -1167,6 +1167,32 @@
 - **Проверка:** `ps aux | grep "[r]un_dq7s"`; `select status, claimed_by from tasks where id='EXP-2026-4110'`;
   `select state, expires_at from leases where lease_id='LEASE-44d8bce0e4e4'`; `ls lab/workcells/experiments/results/DQ7S/`.
 
+### P-076. Срок lease считался по монотонным часам процесса: после перезапуска WSL мёртвый lease не истекал никогда
+
+- **Где:** `lab/service/control.py` — `ControlPlane.reap()`, колонка `leases.boot_id`.
+- **Что:** `reap` истекал lease условием `expires_at_mono < now_mono`, где `expires_at_mono` записан
+  `time.monotonic()` ДРУГОГО процесса. Монотонные часы начинаются заново при каждой загрузке, поэтому
+  после перезапуска WSL сравнение ложно и мёртвый lease остаётся `active` навсегда, держа задачу в
+  `claimed`. Измерено 03.12: `LEASE-44d8bce0e4e4` был просрочен на 43 минуты по стенным часам
+  (`expires_at` 05:07:42Z, проверка в 05:50Z), а `reap` вернул `{"expired": 0}`; рядом висел
+  `LEASE-b3b186513f35` (задача `S3-formulas-v3-r1`, `exper`) с `expires_at` **01.12T11:32:52Z** — то есть
+  просроченный на двое суток. Колонка `boot_id` в схеме была заведена ровно под этот случай и **не
+  заполнялась ни разу**: 99 lease, все `NULL`.
+- **Цена:** две задачи были заняты мёртвыми арендами; `reap` при этом отвечал «всё истекло, 0», то есть
+  очередь выглядела пустой без причины. Прогон-призрак (P-075) 4 часа держал задачу, а `reap` не мог
+  его снять.
+- **Статус:** fixed 03.12. Три признака истечения: монотонный срок (та же загрузка), несовпадение
+  `boot_id` (lease из другой загрузки — его число несравнимо), и стенные часы как backstop для записей
+  с `boot_id IS NULL`. `claim` теперь записывает `boot_id` (`current_boot_id()` из
+  `/proc/sys/kernel/random/boot_id`). Регресс-тест: `lab/tests/test_reap_clock.py`, 5 тестов.
+- **Проверка:** на живом дереве `reap` → `{"expired": 2}`: `LEASE-44d8bce0e4e4` и `LEASE-b3b186513f35`
+  переведены в `expired`, задачи — в `ready`, попытки — `status=expired, failure_reason=reaper`;
+  повторный `reap` → `{"expired": 0}` (идемпотентно). На копии базы проверены четыре случая:
+  та же загрузка + срок в будущем → остаётся `active`; другая загрузка → `expired`; `boot_id NULL` +
+  стенные часы в прошлом → `expired`; `boot_id NULL` + в будущем → `active`.
+  `python3 -m unittest lab.tests.test_reap_clock` → `Ran 5 tests ... OK`.
+- **Открыл:** main, 03.12.2026.
+
 ## Как добавить проблему
 
 ```bash

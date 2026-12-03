@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import pathlib
 import sqlite3
 import stat
 import time
@@ -585,6 +586,22 @@ class ArtifactStore:
         if not isinstance(digest, str) or not _SHA256_RE.fullmatch(digest):
             raise BadRequest("artifact.sha256 должен быть 64 lowercase hex")
         return self.blobs / digest[:2] / digest
+
+
+def current_boot_id() -> str:
+    """Идентификатор текущей загрузки ядра.
+
+    Монотонные часы (`time.monotonic()`) начинаются заново при каждой загрузке,
+    поэтому `expires_at_mono`, записанный до перезагрузки, нельзя сравнивать с
+    `now_mono` после неё: 03.12 lease оказался просрочен на 43 минуты по стенным
+    часам, а `reap` вернул `expired: 0` и задача осталась занятой навсегда (P-076).
+    Колонка `boot_id` в схеме была заведена ровно для этого и не заполнялась ни
+    разу (99 lease, все NULL) — теперь заполняется.
+    """
+    try:
+        return pathlib.Path("/proc/sys/kernel/random/boot_id").read_text().strip() or "unknown"
+    except OSError:
+        return "unknown"
 
 
 class ControlPlane:
@@ -1156,6 +1173,8 @@ class ControlPlane:
                 (lease_id, tid, version, attempt_id, new_epoch, agent_id, instance_id,
                  now_iso, now_mono, now_iso, now_mono + ttl,
                  _utc(self.wall() + max_lease), now_mono + max_lease))
+            c.execute("UPDATE leases SET boot_id=? WHERE lease_id=?",
+                      (current_boot_id(), lease_id))
             c.execute(
                 "INSERT INTO attempts (attempt_id,task_id,task_version,attempt_no,lease_id,"
                 "lease_epoch,agent_id,started_at,status) VALUES (?,?,?,?,?,?,?,?, 'claimed')",
@@ -1617,16 +1636,33 @@ class ControlPlane:
         now_iso, now_mono = self._now()
         c.execute("BEGIN IMMEDIATE")
         try:
+            # Три признака истечения, потому что одного мало:
+            #   * монотонные часы — правильный в пределах одной загрузки;
+            #   * boot_id — lease выдан в другой загрузке, его монотонное число
+            #     несравнимо с текущим (после перезапуска WSL оно МЕНЬШЕ, поэтому
+            #     сравнение «mono < now_mono» ложно и lease живёт вечно);
+            #   * стенные часы — backstop для старых записей с boot_id = NULL,
+            #     которых в базе 99 из 99 (на момент 03.12).
+            boot = current_boot_id()
             expired = c.execute(
                 "UPDATE leases SET state='expired', expired_at=?, expired_at_mono=? "
-                "WHERE state='active' AND expires_at_mono<? RETURNING lease_id",
-                (now_iso, now_mono, now_mono)).fetchall()
-            c.execute("UPDATE tasks SET status='ready', claimed_by=NULL, "
-                      "lease_expires_at_mono=NULL WHERE status IN ('claimed','waiting_main') "
-                      "AND lease_expires_at_mono<?", (now_mono,))
-            c.execute("UPDATE attempts SET status='expired', ended_at=?, "
-                      "failure_reason='reaper' WHERE status='claimed' AND lease_id IN "
-                      "(SELECT lease_id FROM leases WHERE state='expired')", (now_iso,))
+                "WHERE state='active' AND (expires_at_mono<? "
+                "   OR (boot_id IS NOT NULL AND boot_id<>?) "
+                "   OR (boot_id IS NULL AND expires_at<?)) "
+                "RETURNING lease_id, task_id",
+                (now_iso, now_mono, now_mono, boot, now_iso)).fetchall()
+            expired_ids = [r[0] for r in expired]
+            task_ids = sorted({r[1] for r in expired if r[1]})
+            if task_ids:
+                marks = ",".join("?" * len(task_ids))
+                c.execute(f"UPDATE tasks SET status='ready', claimed_by=NULL, "
+                          f"lease_expires_at_mono=NULL WHERE status IN ('claimed','waiting_main') "
+                          f"AND id IN ({marks})", tuple(task_ids))
+            if expired_ids:
+                marks = ",".join("?" * len(expired_ids))
+                c.execute(f"UPDATE attempts SET status='expired', ended_at=?, "
+                          f"failure_reason='reaper' WHERE status='claimed' AND lease_id IN ({marks})",
+                          (now_iso, *expired_ids))
             self._audit(c, "reaper", "lease.reap", "queue", "all", {"count": len(expired)})
             c.execute("COMMIT")
             return {"expired": len(expired)}
