@@ -1,0 +1,40 @@
+{"from": "GAP16-108-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "sole-writer structure resolves the acetylation information node"}
+{"from": "GAP16-108-0001", "to": "GAP16-108-0002", "type": "supports", "note": "His548/Tyr549 mechanism underlies tRNA ac4C12 deposition"}
+{"from": "GAP16-108-0001", "to": "GAP16-94-0002", "type": "supports", "note": "tRNA modification chemistry parallels wobble-decoding axis"}
+{"from": "GAP16-108-0001", "to": "GAP16-108-0007", "type": "supports", "note": "opened GNAT active site explains remodelin/PROTAC druggability"}
+{"from": "GAP16-108-0001", "to": "GAP16-96-0003", "type": "supports", "note": "multidomain enzyme modularity parallels other modification writers"}
+{"from": "GAP16-108-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "modification gates decoding chemistry and conditional tRNA destruction"}
+{"from": "GAP16-108-0002", "to": "GAP16-108-0001", "type": "supports", "note": "THUMPD1 adapter geometry enables C12 acetylation"}
+{"from": "GAP16-108-0002", "to": "GAP16-90-0004", "type": "supports", "note": "mRTD decay parallels mRNA surveillance/decay axis"}
+{"from": "GAP16-108-0002", "to": "GAP16-94-0001", "type": "supports", "note": "tRNA quality-control parallels modification-dependent decoding"}
+{"from": "GAP16-108-0002", "to": "GAP16-108-0006", "type": "supports", "note": "tRNA-level effects complement mRNA-level ac4C functions"}
+{"from": "GAP16-108-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "detection chemistry bounds what modification maps can claim"}
+{"from": "GAP16-108-0003", "to": "GAP16-108-0004", "type": "supports", "note": "CDS-vs-UTR effects confirm location-specific translation logic"}
+{"from": "GAP16-108-0003", "to": "GAP16-93-0005", "type": "supports", "note": "sequencing-controversy parallels m5C detection-method debates"}
+{"from": "GAP16-108-0003", "to": "GAP16-103-0006", "type": "supports", "note": "base-resolved mapping parallels m1A detection strategies"}
+{"from": "GAP16-108-0003", "to": "GAP16-108-0005", "type": "supports", "note": "acRIP-seq substrate discovery relies on same antibody chemistry"}
+{"from": "GAP16-108-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "sole acetylation mark with geometry-driven function = minimal writer architecture"}
+{"from": "GAP16-108-0004", "to": "GAP16-108-0001", "type": "supports", "note": "adapter-dependent targeting mirrors structural domains"}
+{"from": "GAP16-108-0004", "to": "GAP16-90-0005", "type": "supports", "note": "UTR repressive structures parallel mRNA surveillance logic"}
+{"from": "GAP16-108-0004", "to": "GAP16-92-0005", "type": "supports", "note": "5-prime-UTR inhibition parallels uORF translational control"}
+{"from": "GAP16-108-0004", "to": "GAP16-108-0008", "type": "supports", "note": "same enzyme, different chemistry on protein substrate"}
+{"from": "GAP16-108-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "acetylation licenses circRNA translation = modification-gated ORF"}
+{"from": "GAP16-108-0005", "to": "GAP16-91-0002", "type": "supports", "note": "circRNA translation parallels circRNA functionalization axis"}
+{"from": "GAP16-108-0005", "to": "GAP16-108-0004", "type": "supports", "note": "circRNA substrate extends the mRNA location-specific model"}
+{"from": "GAP16-108-0005", "to": "GAP16-107-0002", "type": "supports", "note": "hidden ORF activation parallels StopGo recoding logic"}
+{"from": "GAP16-108-0005", "to": "GAP16-45-0001", "type": "supports", "note": "oncogenic feedback loop parallels clonal-selection information"}
+{"from": "GAP16-108-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "age-dependent epitranscriptome gates regenerative capacity"}
+{"from": "GAP16-108-0006", "to": "GAP16-108-0002", "type": "supports", "note": "tRNA-level ac4C effects complement mRNA stabilization layer"}
+{"from": "GAP16-108-0006", "to": "GAP16-90-0001", "type": "supports", "note": "PARP10 stability parallels mRNA decay-surveillance axis"}
+{"from": "GAP16-108-0006", "to": "GAP16-77-0002", "type": "supports", "note": "ATF3 transcriptional control parallels stress-response axes"}
+{"from": "GAP16-108-0006", "to": "GAP16-108-0007", "type": "supports", "note": "same writer axis in regeneration vs calcific disease"}
+{"from": "GAP16-108-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "epitranscriptomic mark converted to cardiac pathology driver"}
+{"from": "GAP16-108-0007", "to": "GAP16-108-0004", "type": "supports", "note": "mRNA stability mechanism matches review model"}
+{"from": "GAP16-108-0007", "to": "GAP16-108-0001", "type": "supports", "note": "GNAT active site explains inhibitor and PROTAC targeting"}
+{"from": "GAP16-108-0007", "to": "GAP16-83-0006", "type": "supports", "note": "targeted protein degradation parallels E3-ligase therapeutic class"}
+{"from": "GAP16-108-0007", "to": "GAP16-66-0007", "type": "supports", "note": "osteogenic switch parallels cell-fate information transitions"}
+{"from": "GAP16-108-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "viral exploitation of acetyltransferase = host-enzyme hijack"}
+{"from": "GAP16-108-0008", "to": "GAP16-108-0001", "type": "supports", "note": "NAT10 catalytic architecture targets viral M protein"}
+{"from": "GAP16-108-0008", "to": "GAP16-107-0007", "type": "supports", "note": "conserved viral cis-element logic parallels host-enzyme targeting"}
+{"from": "GAP16-108-0008", "to": "GAP16-45-0001", "type": "supports", "note": "cross-species conservation parallels pan-viral countermeasure design"}
+{"from": "GAP16-108-0008", "to": "GAP16-108-0004", "type": "supports", "note": "same enzyme different substrate class (protein vs RNA)"}

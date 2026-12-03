@@ -1,0 +1,40 @@
+{"from": "GAP16-126-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Exo10 ring + compartment cofactors = core information-decay machine of the map"}
+{"from": "GAP16-126-0001", "to": "GAP16-121-0008", "type": "supports", "note": "Exosome executes co-translational surveillance of RAN products — same Exo10 machine, different targeting"}
+{"from": "GAP16-126-0001", "to": "GAP16-120-0006", "type": "supports", "note": "Ski7/NSD parallels RQC cis-inhibition of translation on defective messages"}
+{"from": "GAP16-126-0001", "to": "GAP16-113-0006", "type": "supports", "note": "Ski7/Hbs1 anti-stall factors parallel ribosome anti-stall redundancy network"}
+{"from": "GAP16-126-0001", "to": "GAP16-52-0005", "type": "supports", "note": "Exosome targeting parallels NPC cargo-class-specific RNA export routing"}
+{"from": "GAP16-126-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "hSKI closed/open gate = nucleotide-gated channeling of decay information"}
+{"from": "GAP16-126-0002", "to": "GAP16-121-0008", "type": "supports", "note": "Co-translational surveillance parallels exosome surveillance of RAN translation"}
+{"from": "GAP16-126-0002", "to": "GAP16-120-0006", "type": "supports", "note": "Stalled-ribosome extraction parallels RQC translational silencing of defective mRNA"}
+{"from": "GAP16-126-0002", "to": "GAP16-37-0006", "type": "supports", "note": "ZNF598 collision sensor parallels hSKI gatekeeping as surveillance node"}
+{"from": "GAP16-126-0002", "to": "GAP16-58-0001", "type": "supports", "note": "RQC clearance code parallels SKI-mediated ribosome-bound RNA disposal"}
+{"from": "GAP16-126-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "SKIV2L telomere function = decay factor moonlighting as genome-stability regulator"}
+{"from": "GAP16-126-0003", "to": "GAP16-84-0005", "type": "supports", "note": "Telomeric R-loop regulation parallels G4 helicase unwinding of structured nucleic acids"}
+{"from": "GAP16-126-0003", "to": "GAP16-85-0008", "type": "supports", "note": "Transcriptional byproduct management parallels BRCA1 guarding centromere α-satellite"}
+{"from": "GAP16-126-0003", "to": "GAP16-121-0007", "type": "supports", "note": "Nucleocytoplasmic transport attack parallels SKIV2L nuclear telomere localization"}
+{"from": "GAP16-126-0003", "to": "GAP16-116-0008", "type": "supports", "note": "hTR structural ensemble parallels telomeric RNA structural dynamics at chromosome ends"}
+{"from": "GAP16-126-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "NEXT = metazoan nuclear-exosome targeting module writing decay information"}
+{"from": "GAP16-126-0004", "to": "GAP16-117-0001", "type": "supports", "note": "NEXT degrades eRNAs — same class of noncoding transcripts as GAP16-117"}
+{"from": "GAP16-126-0004", "to": "GAP16-112-0001", "type": "supports", "note": "RBM7-spliceosome dual interaction parallels mirtron spliceosome-excision logic"}
+{"from": "GAP16-126-0004", "to": "GAP16-86-0006", "type": "supports", "note": "NEXT targets intronic RNAs parallels noisy splicing generating cryptic exosome substrates"}
+{"from": "GAP16-126-0004", "to": "GAP16-52-0005", "type": "supports", "note": "NEXT/CBCN cap-proximal binding parallels NPC cargo-class-specific RNA export"}
+{"from": "GAP16-126-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "MK2 phosphorylation of RBM7 = post-translational gate on decay targeting"}
+{"from": "GAP16-126-0005", "to": "GAP16-122-0005", "type": "supports", "note": "Stress-induced ncRNA stabilization parallels NEAT1 viral reprogramming of nuclear retained RNA"}
+{"from": "GAP16-126-0005", "to": "GAP16-123-0004", "type": "supports", "note": "RBM7 phosphorylation parallels TRIM21-DEAD-box helicase immune-regulatory crosstalk"}
+{"from": "GAP16-126-0005", "to": "GAP16-86-0005", "type": "supports", "note": "PROMPT stabilization parallels NMD isoform-resolution kinetic filtering"}
+{"from": "GAP16-126-0005", "to": "GAP16-58-0004", "type": "supports", "note": "p38/MK2 stress axis parallels GCN2 ISR sensor linking stress to RNA fate"}
+{"from": "GAP16-126-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "MTREC = evolutionarily conserved RNA-targeting machine delivering aberrant transcripts to exosome"}
+{"from": "GAP16-126-0006", "to": "GAP16-117-0001", "type": "supports", "note": "MTREC targets CUTs/eRNAs class of pervasive ncRNAs alongside eRNA biology"}
+{"from": "GAP16-126-0006", "to": "GAP16-86-0006", "type": "supports", "note": "MTREC unspliced pre-mRNA targeting parallels noisy splicing cryptic transcript generation"}
+{"from": "GAP16-126-0006", "to": "GAP16-121-0008", "type": "supports", "note": "MTREC exosome surveillance parallels co-translational RAN surveillance by same machinery"}
+{"from": "GAP16-126-0006", "to": "GAP16-112-0005", "type": "supports", "note": "Mmi1-DSR targeting parallels splicing-derived hairpin Red Queen defense logic"}
+{"from": "GAP16-126-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "Red1/ZFC3H1 scaffold = conserved dimeric architecture of RNA-targeting complexes"}
+{"from": "GAP16-126-0007", "to": "GAP16-114-0007", "type": "supports", "note": "Mmi1-DSR hexanucleotide recognition parallels roX1 A-to-I editing information recoding"}
+{"from": "GAP16-126-0007", "to": "GAP16-125-0005", "type": "supports", "note": "Sequence-motif-directed targeting parallels METTL3 GGAC pri-miRNA marking"}
+{"from": "GAP16-126-0007", "to": "GAP16-117-0001", "type": "supports", "note": "PAXT/NEXT degradation of eRNAs parallels eRNA information-class biology"}
+{"from": "GAP16-126-0007", "to": "GAP16-86-0006", "type": "supports", "note": "Red1-Ars2 spliceosome-coupled targeting parallels noisy splicing surveillance"}
+{"from": "GAP16-126-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "MTR4-exosome cryo-EM = physical picture of helicase-fed surveillance decay"}
+{"from": "GAP16-126-0008", "to": "GAP16-121-0008", "type": "supports", "note": "MTR4-dependent decay parallels exosome co-translational RAN surveillance"}
+{"from": "GAP16-126-0008", "to": "GAP16-120-0006", "type": "supports", "note": "DIS3 commitment parallels RQC cis-inhibition routing defective mRNA to destruction"}
+{"from": "GAP16-126-0008", "to": "GAP16-37-0006", "type": "supports", "note": "MTR4 helicase surveillance parallels ZNF598 collision-sensing node"}
+{"from": "GAP16-126-0008", "to": "GAP16-116-0001", "type": "supports", "note": "RNA threading through channel parallels single-molecule RNA structural heterogeneity probing"}

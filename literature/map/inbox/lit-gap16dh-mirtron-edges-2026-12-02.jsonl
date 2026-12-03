@@ -1,0 +1,40 @@
+{"from": "GAP16-112-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated mirtron curation = information infrastructure for non-canonical channel"}
+{"from": "GAP16-112-0001", "to": "GAP16-112-0008", "type": "supports", "note": "database feeds the classifier benchmark"}
+{"from": "GAP16-112-0001", "to": "GAP16-112-0002", "type": "supports", "note": "curated catalog enables cancer association studies"}
+{"from": "GAP16-112-0001", "to": "GAP16-105-0001", "type": "supports", "note": "genomic-coordinate curation parallels spatial mapping axis"}
+{"from": "GAP16-112-0001", "to": "GAP16-90-0002", "type": "supports", "note": "standardized annotation parallels decay-machinery logic"}
+{"from": "GAP16-112-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "species-specific small-RNA channel = divergent information strategy"}
+{"from": "GAP16-112-0002", "to": "GAP16-112-0007", "type": "supports", "note": "cancer mirtrons parallel macroalgal pathway divergence"}
+{"from": "GAP16-112-0002", "to": "GAP16-45-0001", "type": "supports", "note": "oncogenic selection parallels clonal-fitness axis"}
+{"from": "GAP16-112-0002", "to": "GAP16-13-0001", "type": "supports", "note": "species-specific functions parallel environmental bet-hedging"}
+{"from": "GAP16-112-0002", "to": "GAP16-18-0007", "type": "supports", "note": "regulatory small RNAs parallel trained-immunity output"}
+{"from": "GAP16-112-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "splice-site geometry encodes arm-selective stability = cis information"}
+{"from": "GAP16-112-0003", "to": "GAP16-112-0004", "type": "supports", "note": "arm asymmetry parallels tailed-mirtron processing"}
+{"from": "GAP16-112-0003", "to": "GAP16-89-0001", "type": "supports", "note": "alternative splicing parallels RNA-editing information layer"}
+{"from": "GAP16-112-0003", "to": "GAP16-97-0001", "type": "supports", "note": "spliceosome coupling parallels RNase P/MRP boundary processing"}
+{"from": "GAP16-112-0003", "to": "GAP16-100-0001", "type": "supports", "note": "cis-regulatory geometry parallels riboswitch aptamer logic"}
+{"from": "GAP16-112-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "splice-element exaptation = evolutionary information repurposing"}
+{"from": "GAP16-112-0004", "to": "GAP16-112-0005", "type": "supports", "note": "tailed mirtron is ssdRNA-family substrate"}
+{"from": "GAP16-112-0004", "to": "GAP16-19-0002", "type": "supports", "note": "longevity regulation parallels trained-immunity memory axis"}
+{"from": "GAP16-112-0004", "to": "GAP16-111-0004", "type": "supports", "note": "neuronal miRNA parallels exercise-TFEB physiological axis"}
+{"from": "GAP16-112-0004", "to": "GAP16-45-0001", "type": "supports", "note": "host-transcript targeting parallels fitness-coupled regulation"}
+{"from": "GAP16-112-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "substrate flood vs selection = evolutionary information arms race"}
+{"from": "GAP16-112-0005", "to": "GAP16-112-0001", "type": "supports", "note": "ssdRNAs populate the same mirtronDB resource space"}
+{"from": "GAP16-112-0005", "to": "GAP16-13-0001", "type": "supports", "note": "Red Queen dynamics parallel bet-hedging axis"}
+{"from": "GAP16-112-0005", "to": "GAP16-22-0006", "type": "supports", "note": "tailing defense parallels scaffolded selectivity logic"}
+{"from": "GAP16-112-0005", "to": "GAP16-110-0004", "type": "supports", "note": "contaminant substrates parallel autophagy cargo selectivity"}
+{"from": "GAP16-112-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "parallel fragment channel = decoupled small-RNA information"}
+{"from": "GAP16-112-0006", "to": "GAP16-112-0002", "type": "supports", "note": "fragments bypass same Drosha gate as mirtrons"}
+{"from": "GAP16-112-0006", "to": "GAP16-90-0002", "type": "supports", "note": "increased expression under KO parallels decay-surveillance logic"}
+{"from": "GAP16-112-0006", "to": "GAP16-104-0001", "type": "supports", "note": "non-canonical small RNAs parallel vault/Y-RNA axis"}
+{"from": "GAP16-112-0006", "to": "GAP16-105-0002", "type": "supports", "note": "single-cell KO resolution parallels spatial methods axis"}
+{"from": "GAP16-112-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "hybrid pathway = convergent small-RNA strategy"}
+{"from": "GAP16-112-0007", "to": "GAP16-112-0002", "type": "supports", "note": "low conservation parallels species-specific mirtron functions"}
+{"from": "GAP16-112-0007", "to": "GAP16-13-0001", "type": "supports", "note": "environmental responsiveness parallels bet-hedging axis"}
+{"from": "GAP16-112-0007", "to": "GAP16-18-0007", "type": "supports", "note": "pathogen defense parallels immune small-RNA output"}
+{"from": "GAP16-112-0007", "to": "GAP16-105-0001", "type": "supports", "note": "polyphyletic comparison parallels spatial comparative methods"}
+{"from": "GAP16-112-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "generative substrate modeling = information-theoretic classification"}
+{"from": "GAP16-112-0008", "to": "GAP16-112-0001", "type": "supports", "note": "mirtronDB is the classification benchmark corpus"}
+{"from": "GAP16-112-0008", "to": "GAP16-112-0005", "type": "supports", "note": "ssdRNA diversity motivates minority-class augmentation"}
+{"from": "GAP16-112-0008", "to": "GAP16-105-0001", "type": "supports", "note": "sequence classification parallels spatial feature extraction"}
+{"from": "GAP16-112-0008", "to": "GAP16-90-0002", "type": "supports", "note": "substrate-vs-product discrimination parallels decay-machinery logic"}

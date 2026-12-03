@@ -1,0 +1,40 @@
+{"from": "GAP16-105-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "barcode complexity + UMI dedup as spatial information encoding"}
+{"from": "GAP16-105-0001", "to": "GAP16-105-0005", "type": "supports", "note": "resolution-vs-segmentation trade-off is the shared bottleneck"}
+{"from": "GAP16-105-0001", "to": "GAP16-105-0006", "type": "supports", "note": "UMI-level sensitivity feeds spot-to-cell communication inference"}
+{"from": "GAP16-105-0001", "to": "GAP16-90-0001", "type": "supports", "note": "UMI dedup parallels PCR-duplicate-aware decay surveillance logic"}
+{"from": "GAP16-105-0001", "to": "GAP16-95-0003", "type": "supports", "note": "tubule-level spatial readout parallels localized-translation mapping"}
+{"from": "GAP16-105-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "2D barcode grid = spatial address written into chromatin-readout chemistry"}
+{"from": "GAP16-105-0002", "to": "GAP16-105-0003", "type": "supports", "note": "joint architecture+accessibility extends spatial-ATAC atlas logic"}
+{"from": "GAP16-105-0002", "to": "GAP16-105-0004", "type": "supports", "note": "microfluidic barcoding parallels FFPE blotting-assisted coordinate barcoding"}
+{"from": "GAP16-105-0002", "to": "GAP16-93-0002", "type": "supports", "note": "chromatin-state readout parallels m5C epitranscriptomic state encoding"}
+{"from": "GAP16-105-0002", "to": "GAP16-66-0007", "type": "supports", "note": "spatially resolved regulatory hubs parallel condensate information compartments"}
+{"from": "GAP16-105-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "accessibility profiles as graded regulatory information on tissue map"}
+{"from": "GAP16-105-0003", "to": "GAP16-105-0002", "type": "supports", "note": "spatial ATAC-seq is the accessibility half of joint co-profiling"}
+{"from": "GAP16-105-0003", "to": "GAP16-105-0007", "type": "supports", "note": "spatial clusters anticipate program-level spatial readout of SVP"}
+{"from": "GAP16-105-0003", "to": "GAP16-45-0005", "type": "supports", "note": "tumor-stroma niche coupling parallels immune information stratification"}
+{"from": "GAP16-105-0003", "to": "GAP16-102-0003", "type": "supports", "note": "compartment-resolved regulatory states parallel mitochondrial compartment logic"}
+{"from": "GAP16-105-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "archival degradation overcome by probe-conversion information design"}
+{"from": "GAP16-105-0004", "to": "GAP16-105-0001", "type": "supports", "note": "dense deterministic barcodes complement stochastic Salus barcoding"}
+{"from": "GAP16-105-0004", "to": "GAP16-105-0005", "type": "supports", "note": "8-um spot resolution makes cell segmentation decisive"}
+{"from": "GAP16-105-0004", "to": "GAP16-104-0007", "type": "supports", "note": "lncRNA/viral-RNA coregulation parallels vault/Y-RNA small-RNA economy"}
+{"from": "GAP16-105-0004", "to": "GAP16-91-0008", "type": "supports", "note": "archival-tissue platform parallels circRNA vaccine accessibility logic"}
+{"from": "GAP16-105-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "segmentation as information bottleneck quantified by benchmark"}
+{"from": "GAP16-105-0005", "to": "GAP16-105-0001", "type": "supports", "note": "error propagation parallels UMI/sensitivity dependency chain"}
+{"from": "GAP16-105-0005", "to": "GAP16-105-0006", "type": "supports", "note": "cell-boundary errors corrupt communication-graph inference"}
+{"from": "GAP16-105-0005", "to": "GAP16-56-0003", "type": "supports", "note": "error-propagation audit parallels surveillance checkpoint design"}
+{"from": "GAP16-105-0005", "to": "GAP16-80-0006", "type": "supports", "note": "method-selection uncertainty parallels stoichiometry-sensitive gating"}
+{"from": "GAP16-105-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "heterogeneous graph fuses spatial + molecular + prior information"}
+{"from": "GAP16-105-0006", "to": "GAP16-105-0008", "type": "supports", "note": "SpaHCC and CauSTI are sibling graph-inference strategies for CCC"}
+{"from": "GAP16-105-0006", "to": "GAP16-105-0003", "type": "supports", "note": "disease-niche readout parallels PanNET spatial-cluster logic"}
+{"from": "GAP16-105-0006", "to": "GAP16-99-0001", "type": "supports", "note": "cell-spot mapping parallels SRP iterative targeting logic"}
+{"from": "GAP16-105-0006", "to": "GAP16-89-0006", "type": "supports", "note": "synaptic-remodeling modules parallel editing-index measurement logic"}
+{"from": "GAP16-105-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "program-level spatial readout replaces gene-level proxy inference"}
+{"from": "GAP16-105-0007", "to": "GAP16-105-0003", "type": "supports", "note": "functional-program detection builds on spatial-cluster accessibility profiles"}
+{"from": "GAP16-105-0007", "to": "GAP16-105-0006", "type": "supports", "note": "autocorrelation coupling parallels CCC spatial-consistency metrics"}
+{"from": "GAP16-105-0007", "to": "GAP16-95-0003", "type": "supports", "note": "localized functional states parallel local-translation compartments"}
+{"from": "GAP16-105-0007", "to": "GAP16-60-0008", "type": "supports", "note": "TF-program mapping parallels alternative-splicing regulatory layers"}
+{"from": "GAP16-105-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "directionality encoded as causal prior in graph autoencoder"}
+{"from": "GAP16-105-0008", "to": "GAP16-105-0006", "type": "supports", "note": "causal priors complement SpaHCC heterogeneous-graph states"}
+{"from": "GAP16-105-0008", "to": "GAP16-105-0007", "type": "supports", "note": "direction-specific programs parallel SVP spatial-coupling quantification"}
+{"from": "GAP16-105-0008", "to": "GAP16-101-0001", "type": "supports", "note": "LR-pair selection parallels APA isoform-choice information logic"}
+{"from": "GAP16-105-0008", "to": "GAP16-97-0003", "type": "supports", "note": "directional signaling parallels convergent processing-enzyme logic"}
