@@ -160,17 +160,25 @@ def resolve_path(root: pathlib.Path, ref: str) -> tuple[bool, str | None, bool]:
     parts = ref.split("/")
     if len(parts) < 2:
         return False, None, False
-    d = root.joinpath(*parts[:2])
-    if not d.is_dir():
-        return False, None, False
-    depth = 2
-    while depth < len(parts):
-        nxt = root.joinpath(*parts[: depth + 1])
-        if not nxt.is_dir():
-            break
-        d = nxt
-        depth += 1
-    return True, machine_record(d), root.joinpath(*parts).exists()
+    # Два пространства имён. Первое — корень репозитория (`results/experiments/<id>/`).
+    # Второе — рабочий каталог экспериментов (`lab/workcells/experiments/`): FINDING
+    # внутри бандла называет свои файлы относительно него — `results/DQ7S` в
+    # FINDING-EXP-2026-4110.md это `lab/workcells/experiments/results/DQ7S`, тот же
+    # артефакт, а не пропавший. Путь, который не разрешается НИ В ОДНОМ пространстве,
+    # остаётся дефектом (P-090).
+    for base in (root, root / "lab" / "workcells" / "experiments"):
+        d = base.joinpath(*parts[:2])
+        if not d.is_dir():
+            continue
+        depth = 2
+        while depth < len(parts):
+            nxt = base.joinpath(*parts[: depth + 1])
+            if not nxt.is_dir():
+                break
+            d = nxt
+            depth += 1
+        return True, machine_record(d), base.joinpath(*parts).exists()
+    return False, None, False
 
 
 def resolve_id(root: pathlib.Path, rid: str) -> tuple[bool, str | None]:
@@ -423,6 +431,16 @@ def selftest() -> int:
         root = pathlib.Path(d)
         (root / "docs").mkdir()
         (root / "results").mkdir()
+
+        bundle_ns = root / "lab" / "workcells" / "experiments" / "results" / "DQ77"
+        bundle_ns.mkdir(parents=True)
+        (bundle_ns / "run-dq77.json").write_text("{}", encoding="utf-8")
+        r = classify("**Run:** `results/DQ77/run-dq77.json`\nчисла 1.5\n", root, "FINDING-DQ77.md")
+        case("путь живой только в рабочем каталоге экспериментов → не дефект",
+             r["class"] != "defect", r["class"])
+        r = classify("**Run:** `results/NOPE77/run.json`\nчисла 1.5\n", root, "FINDING-NOPE77.md")
+        case("путь не разрешается ни в одном пространстве → дефект",
+             r["class"] == "defect", r["class"])
 
         r = classify("**Run:** `results/EXP-404/run-2026-11-01.json`\nчисла 1.5\n", root, "FINDING-1.md")
         case("planted: results/EXP-404 нет → дефект", r["class"] == "defect", r["class"])
