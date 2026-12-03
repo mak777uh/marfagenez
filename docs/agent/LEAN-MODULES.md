@@ -46,34 +46,41 @@
 
 ---
 
-## 3. Проверенные результаты на 02.12.2026
+## 3. Проверенные результаты на 02.12.2026 (обновлено после 7 модулей)
 
-Baseline (после добавления двух Lean-модулей F-001/F-004):
+Baseline (снимок tools/lean_baseline.py, HEAD ee91d484, ветка insurance/F-016):
 
-    commit 8929fb90 (insurance/F-016)
-    source: 109 Lean files, 836 declarations (regex), 657 theorem/lemma
+    source: 119 Lean files, 905 declarations (regex), 718 theorem/lemma
     sorry=0, admit=0
     KG: 1218 nodes
-    links: 83 links + 188 adjacent + 41 weaker = 312
-    review: 8 main_accepted, 304 unreviewed
-    reconciliation: 308 audit + 4 added = 312; missing 0, duplicates 0, mismatches 0
-    added: 4 связи F-016
+    links: 99 links + 188 adjacent + 41 weaker = 328
+    review: 8 main_accepted, 320 unreviewed
+    reconciliation: audit 308 + added 20 = registry 328; missing 0, duplicated 0,
+                    verdict/section mismatches 0
 
-P3 index (уже существовал): 104 файла, 783 декларации, 32 формулы, 83 links,
-13 формул без формализующей связи.
+Добавлено формализатором 02.12 (7 модулей, 58 деклараций, все собираются):
 
-KG bridge: 783 узла `lean:Medium...`, 312 рёбер, 0 ошибок.
-Новые модули в индекс попадут только после коммита (индекс строится по git-дереву).
+    laws/Medium/DamagePlateau.lean         F-002,  16 декл
+    laws/Medium/NoveltyEntropy.lean        F-030,   6 декл
+    laws/Medium/StrengthenedIdentities.lean          5 декл
+    laws/Medium/WideFormsTwo.lean                    7 декл
+    laws/Medium/WideFormsThree.lean                  7 декл
+    laws/Medium/PriceIdentity.lean         F-012,  11 декл
+    laws/Medium/ChaoLine.lean              F-019/F-006, 6 декл
 
-Semantic validator: 0 ошибок, 72 предупреждения; `--strict` даёт 71 ошибку —
-ровно столько `formalizes` ещё `unreviewed`. Это не регресс, а
-честная граница приёмки.
+Каждый модуль: lake build <module> rc=0; #print axioms только
+[propext, Classical.choice, Quot.sound]; sorry_code 0; lean_tautology 0;
+lean_graph 0 errors; lean_contract --result ok.
 
-Queue: 13 формул без формализации, из них 1 `blocked` (F-011: R не определена),
-79 `unreviewed` формализующих связей по 17 формулам.
+Semantic validator: 0 ошибок, 72 предупреждения; --strict даёт 95 ошибок —
+столько formalizes ещё unreviewed. Это не регресс, а честная граница
+приёмки. W003: index commit != HEAD — индекс отстал, пересборка зона Integrator.
 
-Lab handoff: 8 принятых связей, 0 готовых предсказаний — ни у одной нет
-`lab_implication`. Это контрактный пробел, а не ошибка инструмента.
+Queue: 11 формул без формализации (F-002, F-006, F-012, F-019, F-030 закрыты),
+из них 1 blocked (F-011: R не определена).
+
+Lab handoff: 8 принятых связей, 8 готовых предсказаний (все 8 получили
+lab_implication 02.12), 0 not_ready.
 
 ---
 

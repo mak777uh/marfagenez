@@ -38,6 +38,13 @@
 6. **Прогнать гейты:**
    `python3 checks/lean_axioms.py`, `python3 checks/sorry_code.py`,
    `python3 checks/lean_tautology.py`.
+
+   `checks/lean_axioms.py` (строка 230) сам вызывает `lake env lean` для `#print axioms`
+   по каждой теореме. Это **санкционированный вход** (подтверждено владельцем 02.12):
+   правило «no `lake env lean`» относится к ручным запускам, а не к вызову внутри
+   гейта. Гейт стоит в `run.sh:130`, то есть является частью обязательной проверки.
+   Ручной `lake env lean` допустим только для чтения `#print axioms` и не должен
+   изменять файлы; `lake exe cache get` и полная сборка Mathlib остаются запрещены.
 7. **Заполнить result.** Указать `axioms_used`, `dependencies`,
    `assumptions_used`, `limitations`.
 

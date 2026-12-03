@@ -178,6 +178,28 @@ M1 необходим как фундамент, но не считается н
 
 ---
 
+## 12a. Как граф, Lean и лаборатория связаны (карта для новых агентов)
+
+Цель репо (GOAL.md §1): найти систему, которая **развивается, адаптируется и живёт конечный срок** одновременно. «Слон» (GOAL §1a) — система, поддерживающая себя против распада; части: хобот, ноги, желудок, **кожа (границы как состояния — в модели НЕТ, удалена 2026-11-14)**, память, стадо.
+
+Граф `kg/nodes.jsonl` (1218 узлов / 927 рёбер): evidence 623, experiment 427, claim 121, formula 32, definition 10, gap 3, correspondence 2. Формулы несут `math.latex/units/checked`; гэпы — `left/right/missing_relation/required_test`.
+
+Вывод теорем (LEAN-RESEARCH-WORKFLOW §2): KG gap → Scout (`lean-task/v2`) → Prover (`laws/Medium`) → Auditor (`semantic_audit`) → Integrator (KG) → Lab. Инструменты: `tools/lean_research_queue.py`, `tools/lean_frontier.py`, `lab/lean_formula_index.py` (индекс по git-дереву), `lab/lean-formula-links.json` (99 links / 188 adjacent / 41 weaker).
+
+Ввод дизайна эксперимента: `lab_implication` в accepted-связи → `tools/lean_lab_handoff.py` → `experiment-spec/v2` (`lab/schemas/v2/`) → `tools/experiment_prerun.py` (G001–G010) → кампания владельца (`lab/policy/experiment-campaigns.json`) → прогон. Дизайн несёт `metric + units + falsifier + arm + decision_delta + cost + reproducibility`; формула даёт предсказание, граф — контекст (`kg_refs`, `prior_results`, `contradictions`, `gaps`), Lean — предпосылки.
+
+Что искать и добавлять (приоритет по графу):
+
+1. **8 формул без теоремы** (F-002, F-006, F-012, F-014, F-019, F-030 закрыты; F-021, F-028, F-011 заблокированы) — литература, дающая **операциональное определение** недостающих величин (R для F-011, ветвь для F-006, N для F-019), а не ещё одну теорему.
+2. **Кожа / границы как состояния** — узла в графе нет; membrane/boundary/compartment — M3-пробел.
+3. **Развитие + адаптация + смертность одновременно** — искать работы, где все три свойства в одной системе.
+4. **27 неиспользуемых гипотез** — не литература, а работа Integrator/Auditor.
+5. **literature_contract R11 (DOI hard-gate)** — каждый DOI должен резолвиться в offline doi-cache, иначе phantom-citation.
+
+Правило для lit: добавлять атомы, которые (а) закрывают gap-узел, (б) дают операциональное определение для формулы без теоремы, (в) несут `full_text_examined` с sha256. Не добавлять «ещё одну теорию» без связи к формуле/узлу.
+
+---
+
 ## 12. Что запрещено
 
 - формализовать неопределённый объект («жизнь», «эмерджентность», `R`);
