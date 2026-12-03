@@ -86,3 +86,7 @@ scratch/*.log
 
 # runtime-маркер свежести эмбеддингов (kg.py build ставит, build_embeddings снимает) — НЕ коммитить
 kg/.embeddings_dirty
+
+# Файлы-копии почты: содержимое живёт в lab/state/control.db (источник истины),
+# дайджест пишет tools/inbox_sync.py. Новые копии не коммитить (P-077).
+docs/agent/MSG-*.json

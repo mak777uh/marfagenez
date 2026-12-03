@@ -340,7 +340,11 @@ def check(root: pathlib.Path) -> list[str]:
                 continue
             if _is_historical(text, start, end):
                 continue
-            problems.append(f"{rel}: claims {shown} but the tree has {real[key]} {key}")
+            # Номер строки: без него в PROTOCOL.md на две тысячи строк искать
+            # расхождение глазами. У live-маркеров и у log_check номер есть — значит
+            # и здесь должен быть (P-069, п.4).
+            line = text.count("\n", 0, start) + 1
+            problems.append(f"{rel}:{line}: claims {shown} but the tree has {real[key]} {key}")
     medium, legacy, lean_all, lean_with = _lean_counts(root)
     print(f"      lean: {lean_all} files in Medium+Legacy ({medium}+{legacy}), "
           f"{lean_with} with theorems")
@@ -353,8 +357,9 @@ def check(root: pathlib.Path) -> list[str]:
             for m in re.finditer(pat, text):
                 num = int(m.group(1))
                 if num not in (lean_all, lean_with):
+                    line = text.count("\n", 0, m.start()) + 1
                     problems.append(
-                        f"{rel}: claims {num} Lean files but the tree has "
+                        f"{rel}:{line}: claims {num} Lean files but the tree has "
                         f"{lean_all} ({lean_with} with theorems)"
                     )
     problems += _lean_table_problems(root)
