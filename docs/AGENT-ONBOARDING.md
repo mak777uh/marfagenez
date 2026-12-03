@@ -3,6 +3,11 @@
 **Status:** active. **Source of truth:** `lab/CHARTER.md`, `lab/MAIN.md`, `lab/schemas/v1/`.
 The old `.coord/` workflow is archived. Do not use its mutation commands.
 
+
+**Первый раз в проекте (роль experiments)?** Начни с стартового пакета
+[`docs/agent/BRIEF-EXPERIMENTER-NEW.md`](agent/BRIEF-EXPERIMENTER-NEW.md): права роли, семь файлов
+для чтения, живые выводы приборов и блокер P-054. Ниже — общая часть для всех ролей.
+
 ## First steps
 
 1. Read `lab/CHARTER.md` and `lab/MAIN.md`.
