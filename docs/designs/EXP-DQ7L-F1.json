@@ -1,0 +1,467 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7L-F1",
+ "version": 1,
+ "created_at": "2026-12-03T19:40:00Z",
+ "author_id": "exper-2",
+ "base_commit": "fbf4077b23fca017a9d440346b1c6c031a59db3b",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Является ли замыкание eps_res (|c_R - c_eig|/c_eig <= 1%) свойством схемы, а не выбранного размера ящика L: при L/2 и 2L (gb=0.4, три сетки h) отношение c_R/c_eig остаётся в пределах 1%, а измеренный сдвиг c_R между размерами совпадает с предсказанным спектральным сдвигом c_eig в пределах 1%?",
+  "goal_link": "GOAL §1a: eps_res-замыкание серии D-Q7; все принятые точки посчитаны в одном ящике L=log15 — «c_R сошёлся к c_eig» неотличимо от «c_R сошёлся к значению для этого L» (main MSG-MAIN-EXPER2-ACCEPTED-20261203-13)",
+  "question_refs": [
+   "Q-024",
+   "D-Q7l-box"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H1-L-independent-closure",
+    "statement": "Замыкание eps_res — свойство схемы: eps_res(h) не зависит от L, c_R(Lx) совпадает с c_eig(Lx) в пределах 1% на обоих новых размерах, сдвиг c_R совпадает со сдвигом c_eig",
+    "predictions": [
+     {
+      "metric": "max_abs_cR_minus_ceig_over_ceig_over_Lx",
+      "value": 0.0076,
+      "unit": "relative",
+      "arm_id": "new_Lhalf_h15625",
+      "uncertainty": 0.004,
+      "falsifier": "max_Lx |c_R - c_eig|/c_eig > 0.010"
+     },
+     {
+      "metric": "abs_cR_minus_ceig_over_ceig_Lhalf",
+      "value": 0.0076,
+      "unit": "relative",
+      "arm_id": "new_Lhalf_h15625",
+      "uncertainty": 0.004,
+      "falsifier": "|c_R - c_eig|/c_eig > 0.010 при L/2"
+     },
+     {
+      "metric": "abs_cR_minus_ceig_over_ceig_2L",
+      "value": 0.0076,
+      "unit": "relative",
+      "arm_id": "new_2L_h15625",
+      "uncertainty": 0.004,
+      "falsifier": "|c_R - c_eig|/c_eig > 0.010 при 2L"
+     },
+     {
+      "metric": "abs_frac_shift_diff_Lhalf",
+      "value": 0.0,
+      "unit": "fraction",
+      "arm_id": "new_Lhalf_h15625",
+      "uncertainty": 0.01,
+      "falsifier": "|frac_shift(c_R) - frac_shift(c_eig)| > 0.01 при L/2"
+     },
+     {
+      "metric": "abs_frac_shift_diff_2L",
+      "value": 0.0,
+      "unit": "fraction",
+      "arm_id": "new_2L_h15625",
+      "uncertainty": 0.01,
+      "falsifier": "|frac_shift(c_R) - frac_shift(c_eig)| > 0.01 при 2L"
+     }
+    ]
+   },
+   {
+    "id": "H2-L-dependent-residual",
+    "statement": "eps_res зависит от L: замыкание в пределах 1% — артефакт выбранного размера ящика, при L/2 или 2L |c_R - c_eig|/c_eig > 1%",
+    "predictions": [
+     {
+      "metric": "max_abs_cR_minus_ceig_over_ceig_over_Lx",
+      "value": 0.02,
+      "unit": "relative",
+      "arm_id": "new_Lhalf_h15625",
+      "uncertainty": 0.01,
+      "falsifier": "max_Lx |c_R - c_eig|/c_eig <= 0.010"
+     }
+    ]
+   },
+   {
+    "id": "H3-eig-not-the-limit",
+    "statement": "c_eig — не предел, к которому сходится c_R: предсказанный сдвиг c_eig между размерами расходится с измеренным сдвигом c_R больше чем на 1%",
+    "predictions": [
+     {
+      "metric": "abs_frac_shift_diff_over_Lx",
+      "value": 0.02,
+      "unit": "fraction",
+      "arm_id": "new_Lhalf_h15625",
+      "uncertainty": 0.01,
+      "falsifier": "|frac_shift(c_R) - frac_shift(c_eig)| <= 0.01 на обоих Lx"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "max_abs_cR_minus_ceig_over_ceig_over_Lx",
+   "unit": "relative",
+   "direction": "decrease",
+   "equivalence_margin": 0.01,
+   "alpha": 0.05,
+   "correction": "none: две детерминированные серии Lx={L/2,2L}; вердикт применяется к каждому размеру, семейный PASS = оба PASS; статистическая поправка не применима (нет выборки)"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7L-F1-formula-context.json",
+   "reason": "Применимая математика та же, что в EXP-DQ7R-F1: спектральное разложение BM-ядра и стенной член c_eig = p^2*mu_eff^2/(2*var_eff) + p^2*var_eff*pi^2/(2*L^2) (D-Q7p, laws/Medium/*); F-029 рассмотрена и исключена. L-вариация меняет только стенной член — это и есть манипуляция."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "DQ7O",
+   "DQ7P",
+   "DQ7Q",
+   "DQ7S (SUB-EXP-2026-4110-2, accepted)",
+   "DQ7R-PIPE (SUB-EXP-2026-4112, в работе)",
+   "FINDING-DQ7-SYNTHESIS (SUB-EXP-2026-4111-1, accepted)"
+  ],
+  "contradictions": [
+   "FINDING-DQ7-SYNTHESIS: c1 — самый слабый якорь, c2 раскрыт post-hoc; замыкание доказано только выбором трёх точек одного L",
+   "DQ7Q FINDING: eps_res знакопеременный — паттерн остаточной осцилляции"
+  ],
+  "gaps": [
+   "все принятые точки D-Q7 при L=log15: L-зависимость eps_res и c_eig не проверена",
+   "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0 < D",
+     "0 < L",
+     "phi(0)=phi(L)=0",
+     "phi не тождественно ноль",
+     "D*phi'' + mu*phi' + lam*phi = 0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 — наименьшее собственное значение; c_eig = p^2*(mu^2/(2 var) + var*pi^2/(2 L^2)) является спектральным пределом c(h) при h->0"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "спектр задачи с двумя стенками Дирихле: lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_ref_gb_spread",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide), сигнатура без гипотез"
+    ],
+    "derived_predictions": [
+     "delta^2/4 BM-reference варьируется < 0.03% по gb: 249824200..249875400 (масштаб 1e9)"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.coarse_02_outside_tol",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide), сигнатура без гипотез"
+    ],
+    "derived_predictions": [
+     "грубая сетка h=0.001 при gb=0.2 (324990000) строго вне полосы +15% вокруг delta^2/4 — формализует ранний артефакт атласа D-Q7o"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum и Medium.bm_spectrum_core дублируют имена с BmSpectrum.lean (P-057) — ссылки даны по файлам, не по голым именам"
+  ],
+  "units_and_domain": [
+   "c безразмерно (c = H*p^2, p=0.01)",
+   "h — шаг сетки в координате x=log B",
+   "gb=0.4; L0=log15≈2.708; Lx in {L0/2, 2*L0}; стены масштабируются вокруг c*=(log0.4+log6)/2"
+  ],
+  "unformalized_gaps": [
+   "L-зависимость остатка eps_res не формализована и не измерена — предмет дизайна",
+   "айтен-экстраполяция и её погрешность в Lean не представлены"
+  ]
+ },
+ "design": {
+  "target_setup": "FFT-движок диффузии убитого блуждания (идентичен D-Q7q/r/s): u=log(B+δ+pN2)-log(B+pN1), p=0.01, δ=0.001, umax=1.5, tol=1e-6; gb=0.4; шесть новых точек: Lx∈{L/2,2L} × h∈{6.25e-5,3.125e-5,1.5625e-5}; стены A_W=c*-Lx/2, B_W=c*+Lx/2, c*=(log0.4+log6)/2, X0=0",
+  "arms": [
+   {
+    "id": "anchor_c1_L",
+    "condition": "c(h=6.25e-5, gb=0.4, L) заморожен из атласа D-Q7o: 2.5510310816291653e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.551031081629165e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c2_L",
+    "condition": "c(h=3.125e-5, gb=0.4, L) заморожен из D-Q7q: 2.550891353418601e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.550891353418601e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c3_L",
+    "condition": "c(h=1.5625e-5, gb=0.4, L) заморожен из D-Q7s: 2.5714251695270667e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.5714251695270667e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "new_Lhalf_h625",
+    "condition": "c(h=6.25e-5, gb=0.4, L/2), стены [c*-L0/4, c*+L0/4]; предсказание eps-transfer: 2.7613022891e-07 +-0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.7613022891e-07,
+     "unit": "1/step",
+     "uncertainty": 1.1045e-09
+    }
+   },
+   {
+    "id": "new_Lhalf_h3125",
+    "condition": "c(h=3.125e-5, gb=0.4, L/2); предсказание: 2.7611510437e-07 +-0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.7611510437e-07,
+     "unit": "1/step",
+     "uncertainty": 1.1045e-09
+    }
+   },
+   {
+    "id": "new_Lhalf_h15625",
+    "condition": "c(h=1.5625e-5, gb=0.4, L/2); предсказание: 2.7833773794e-07 +-0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.7833773794e-07,
+     "unit": "1/step",
+     "uncertainty": 1.1134e-09
+    }
+   },
+   {
+    "id": "new_2L_h625",
+    "condition": "c(h=6.25e-5, gb=0.4, 2L), стены [c*-L0, c*+L0]; предсказание: 2.4984632798e-07 +-0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.4984632798e-07,
+     "unit": "1/step",
+     "uncertainty": 9.9939e-10
+    }
+   },
+   {
+    "id": "new_2L_h3125",
+    "condition": "c(h=3.125e-5, gb=0.4, 2L); предсказание: 2.4983264309e-07 +-0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.4983264309e-07,
+     "unit": "1/step",
+     "uncertainty": 9.9933e-10
+    }
+   },
+   {
+    "id": "new_2L_h15625",
+    "condition": "c(h=1.5625e-5, gb=0.4, 2L); предсказание: 2.5184371170e-07 +-0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.518437117e-07,
+     "unit": "1/step",
+     "uncertainty": 1.0074e-09
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Design-level discrimination (по постановке задачи): c_eig(L/2) обязан отличаться от c_eig(L) больше чем на 1%, иначе смена L ничего не проверяет. Проверено аналитически ex-ante по замороженной спектральной формуле: 8.24% > 1%.",
+    "expected_outcome": "PASS by construction (8.24%); run-level fires — eps-transfer предсказания точек обязаны попасть в измеренные c в пределах +-0.4%"
+   },
+   "silent": {
+    "description": "Воспроизводимость принятого числа: c3(L,gb=0.4,h=1.5625e-5)=2.5714251695270667e-07 в пределах rel 1e-9 независимым прогоном идентичных параметров (те же стены L, та же итерационная схема). Доказательство — точка engine=run_dq7r_pipe_ck3 gb=0.4 h=1.5625e-05 из EXP-2026-4112 (run_dq7r_pipe_ck3 — тот же код итераций; DQ7L-движок отличается только параметризацией стен, при lscale=1.0 стены совпадают бит-в-бит)",
+    "expected_outcome": "|c_repro - 2.5714251695270667e-07| / 2.5714251695270667e-07 <= 1e-9"
+   },
+   "specific": {
+    "description": "Стенной член — носитель эффекта: измеренный c_R(L/2) обязан уйти от якоря без стенного члена c_bulk=p^2*mu_eff^2/(2*var_eff)=2.499933627985431e-07 больше чем на 1% (ожидание ~10.5%)",
+    "expected_outcome": "|c_R(L/2) - c_bulk| / c_bulk > 0.01"
+   },
+   "sham": {
+    "description": "Тот же тест, что specific (постановка задачи определяет sham как сравнение с выключенным стенным членом); реализовано без дополнительных прогонов через замороженный якорь c_bulk",
+    "expected_outcome": "отклонение > 1%"
+   }
+  },
+  "variables": {
+   "manipulated": [
+    "L (размер ящика): L0/2, L0, 2*L0, L0=log15",
+    "h (шаг сетки): 6.25e-5, 3.125e-5, 1.5625e-5"
+   ],
+   "measured": [
+    "c = H*p^2 — скорость вымирания на стационарном профиле",
+    "c_R — Айтен-экстраполяция по трём сеткам каждого Lx",
+    "|c_R-c_eig|/c_eig",
+    "доля стенного члена C/L^2 в c_eig"
+   ],
+   "fixed": [
+    "p=0.01",
+    "delta=0.001",
+    "gb=0.4",
+    "центр стен c*=(log0.4+log6)/2",
+    "X0=0",
+    "umax=1.5",
+    "tol=1e-6",
+    "движок идентичен серии D-Q7 (единственное отличие — параметрические стены)"
+   ]
+  },
+  "parameters": {
+   "p": 0.01,
+   "delta": 0.001,
+   "gb": 0.4,
+   "L0": "log 15",
+   "wall_center": "(log 0.4 + log 6)/2",
+   "lscale": [
+    0.5,
+    2.0
+   ],
+   "umax": 1.5,
+   "checkpoint_iters": 2000,
+   "tol": 1e-06,
+   "maxiter": 1200000,
+   "seed_policy": "движок детерминирован, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "axes": [
+   {
+    "name": "L",
+    "values": [
+     "L/2",
+     "L",
+     "2L"
+    ],
+    "unit": "log-box width; L=log15≈2.708, scale about fixed center c*"
+   },
+   {
+    "name": "h",
+    "values": [
+     6.25e-05,
+     3.125e-05,
+     1.5625e-05
+    ],
+    "unit": "grid spacing in x=log B"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid point",
+   "n": 6,
+   "power_rationale": "Детерминированные измерения шести точек (2 размера L x 3 сетки): вердикт по каждому Lx — замыкание |c_R-c_eig|/c_eig <= 1%; статистическая мощность не применима."
+  },
+  "numerical_validation": {
+   "convergence_plan": "Двухуровневая: (1) внутренний критерий |H1-H2|/H<1e-6 на блоках по 2000 итераций, иначе точка NOT-MEASURED; (2) внешняя проверка eps-transfer: измеренные c обязаны попасть в предсказания +-0.4%; (3) silent-контроль воспроизводства принятого c3(L) <=1e-9",
+   "resolutions": [
+    6.25e-05,
+    3.125e-05,
+    1.5625e-05
+   ],
+   "tolerance": 1e-06,
+   "known_issue": "2L h=1.5625e-5 — самый тяжёлый узел (N=2^20, M=346631): оценка 4-8 CPU-ч; L/2-точки быстрее (M вдвое меньше); шесть точек волнами по 2-3 параллельных процесса; при превышении сметы 12 CPU-ч/точку — стоп и отчёт"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "max_abs_cR_minus_ceig_over_ceig_over_Lx — максимум |c_R - c_eig|/c_eig по Lx∈{L/2,2L}, где c_R — Айтен по (c1,c2,c3) каждого Lx, c_eig — замороженная спектральная формула",
+  "secondary": [
+   "O2: все 6 измеренных c в пределах eps-transfer предсказаний +-0.4%",
+   "O3: |frac_shift(c_R,Lx vs L) - frac_shift(c_eig,Lx vs L)| <= 0.01 (абсолютная доля) на каждом Lx",
+   "O4 fires: |c_eig(L/2)-c_eig(L)|/c_eig(L)=8.24%>1% — манипуляция различает",
+   "O5 sham: |c_R(L/2)-c_bulk|/c_bulk > 0.01 (ожидание ~10.5%)",
+   "O6 silent: repro c3(L,gb=0.4,h=1.5625e-5) <= 1e-9"
+  ],
+  "exclusion_rules": [
+   "точка исключается (NOT-MEASURED), если внутренний критерий |H1-H2|/H<1e-6 не достигнут за maxiter=1.2M итераций",
+   "все производные недействительны, если silent-контроль не воспроизводит принятый c3(L) в пределах 1e-9"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "Два primary-ячейки (L/2, 2L): вердикт O1 применяется к каждой; семейный PASS требует обеих PASS. Статистическая поправка не применима — детерминированные измерения",
+  "equivalence_rule": "|c_R - c_eig|/c_eig <= 0.010 на КАЖДОМ Lx считается замыканием eps_res для этого размера ящика"
+ },
+ "falsification": "Если O1 FAIL хотя бы на одном Lx (|c_R-c_eig|/c_eig > 0.010) — замыкание есть свойство выбранного L, а не схемы: ε_res-замыкание серии D-Q7 ограничено L=log15. Если O3 FAIL — c_eig не является пределом, к которому сходится c_R (систематический сдвиг между размерами). Если O2 FAIL — ε_res зависит от L за пределами +-0.4% (сам по себе результат о L-зависимости сеточной ошибки). Если O5 FAIL — замыкание не связано со стенами. Все критерии заморожены в predictions_dq7L_pipe.json (sha b7338690...) до расчёта.",
+ "discriminating_prediction": {
+  "metric": "max_abs_cR_minus_ceig_over_ceig_over_Lx",
+  "our_value": 0.0076,
+  "competitor_value": 0.02,
+  "unit": "relative",
+  "separation": 0.0124,
+  "threshold": 0.01
+ },
+ "decision_delta": {
+  "passed": "замыкание eps_res подтверждено как свойство схемы на L/2 и 2L: c_R/c_eig в пределах 1%, сдвиг c_R совпадает со сдвигом c_eig; результат не артефакт выбора L=log15 — серия D-Q7 получает L-робастность",
+  "failed": "замыкание — свойство выбранного ящика: открывается задача о L-зависимости ε_res; вывод о замыкании серии D-Q7 сужается до L=log15",
+  "inconclusive": "точка не сошлась за maxiter или сбой checkpoint: NOT-MEASURED по контигенции prereg — чекпойнт-resume, не перезапуск с нуля",
+  "void": "silent-контроль не воспроизвёл принятый c3(L) в пределах 1e-9: измерение недействительно, серия не продолжается до разбора"
+ },
+ "cost": {
+  "design": 1.0,
+  "execution": 18.0,
+  "analysis": 1.0,
+  "review": 1.5,
+  "reproduction": 0.0,
+  "total": 21.5,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7L/pipe/run_dq7L_pipe_ck.py",
+  "driver_sha256": "7695e50733acd6e7805d9849446273fa43e803cd75e697832c8b46097c9f6294",
+  "toolchain": {
+   "python": "3.11",
+   "numpy": ">=1.24"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network, checkpoint/resume npz каждые 30с; параллельные процессы по 2-3, workdir /root/exper-work/dq7L-pipe",
+  "raw_hash_policy": "dq7L_pipe_points.jsonl append + sha256 всех артефактов в raw-manifest.json; checkpoint npz не является результатом, только состоянием",
+  "independent_reproduction_plan": "второй прогон тем же драйвером из чистого клона после интеграции; до trusted runner потолок доверия mechanically_checked"
+ },
+ "limitations": [
+  "При 2L стенной член — только 0.70% от c_eig: O1 там может провалиться только через eps_res>1%, не через пропуск стенового члена",
+  "eps-transfer предполагает L-независимость eps_res(h) — это и есть проверяемая гипотеза; предсказания точек НЕ являются утверждением о результате, а замороженным фильтром",
+  "Базовый ряд gb=0.4 имеет вырожденный Айтен (c1~c2, c_R dev 0.76% — наибольший в серии); per-L c_R наследует эту обусловленность",
+  "Выбор центра масштабирования стен (c*=(log0.4+log6)/2) — конвенция дизайна; c_eig от положения стен не зависит (только L), измеренное c при конечном T может иметь слабую зависимость от относительного положения X0 — это часть проверяемого эффекта, а не скрытый параметр",
+  "Один детерминированный сид; статистической выборки нет",
+  "silent-контроль использует точку EXP-2026-4112 (идентичные параметры и схема); dedicated rerun возможен, но избыточен — движок детерминирован",
+  "Смета ~21.5 CPU-ч execution; потолок 12 CPU-ч/точку соблюдается по оценкам (максимум ~8 CPU-ч на 2L h=1.5625e-5), при превышении — стоп и отчёт"
+ ],
+ "exploratory_justification": null,
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7L/pipe/predictions_dq7L_pipe.json",
+  "sha256": "b73386905226aa8819a7d6220190135b39ea67b33480c336179a597e9187cd92",
+  "frozen_at": "2026-12-03T19:32:00Z"
+ }
+}
