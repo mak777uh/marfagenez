@@ -1171,7 +1171,7 @@ class ControlPlane:
                 "max_expires_at,max_expires_at_mono,state) "
                 "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'active')",
                 (lease_id, tid, version, attempt_id, new_epoch, agent_id, instance_id,
-                 now_iso, now_mono, now_iso, now_mono + ttl,
+                 now_iso, now_mono, _utc(self.wall() + ttl), now_mono + ttl,
                  _utc(self.wall() + max_lease), now_mono + max_lease))
             c.execute("UPDATE leases SET boot_id=? WHERE lease_id=?",
                       (current_boot_id(), lease_id))
