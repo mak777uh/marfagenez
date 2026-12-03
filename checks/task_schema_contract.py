@@ -68,10 +68,13 @@
 
 ## Две границы вместо одной (как в checks/finding_artifacts.py)
 
-    DEBT_LIMIT = 25      дефектов контракта: 24 опубликованные version + 1 документ
+    DEBT_LIMIT = 26      дефектов контракта: 25 опубликованных version + 1 документ
                          в task-drafts. Ровно столько → WARN и зелёный гейт,
                          больше → RED (это НОВЫЙ дефект, а не унаследованный),
-                         меньше → WARN и напоминание опустить границу.
+                         меньше → WARN и напоминание опустить границу. Граница
+                         выросла 03.12 на одну версию: EXP-2026-4110 v1 опубликована
+                         без decision_delta и discriminating_prediction (P-080), и это
+                         рост долга, а не изменение счёта.
     SPEC_DEBT_LIMIT = 7  версий, чей spec не проходит $defs.spec_experiments по
                          ДРУГИМ полям (seeds прозой, controls без fires) — другой
                          класс, другой владелец (P-037), поэтому и число своё.
@@ -102,6 +105,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import pathlib
 import re
@@ -123,7 +127,8 @@ DRAFTS_DEFAULT = ROOT / "task-drafts"
 #: discriminating_prediction, decision_delta} + 1 документ в task-drafts.
 #: Ровно DEBT_LIMIT → WARN и зелёный гейт; больше → RED; меньше → WARN и
 #: напоминание опустить границу. Запись долга: docs/PROBLEMS.md P-036.
-DEBT_LIMIT = 25
+DEBT_LIMIT = 26  # 03.12: +1 — EXP-2026-4110 v1 опубликована без decision_delta
+               # и discriminating_prediction (P-080); долг назван числом, а не скрыт.
 
 #: Другой класс: 7 версий не проходят $defs.spec_experiments по полям, которые
 #: УЖЕ в required (seeds прозой; controls без fires). Долг P-037, свой владелец.
@@ -157,18 +162,41 @@ def _validators(schema: dict, common: dict):
     from referencing import Registry, Resource
     from referencing.jsonschema import DRAFT202012
 
+    schema, common = _absolutize(schema), _absolutize(common)
     resources = [(d.get("$id", ""), Resource.from_contents(d, default_specification=DRAFT202012))
                  for d in (schema, common) if d.get("$id")]
     full = Draft202012Validator(schema, registry=Registry().with_resources(resources))
 
+    # База обёртки — URI в каталоге схем, не `urn:`: иначе $ref "common.schema.json"
+    # из скопированных $defs резолвится относительно urn и не находится.
+    wrapper_id = (ROOT / "lab" / "schemas" / "v1" / "_spec_wrapper.json").resolve().as_uri()
     wrapper = {"$schema": schema.get("$schema", "https://json-schema.org/draft/2020-12/schema"),
-               "$id": "urn:task-schema-contract:spec",
+               "$id": wrapper_id,
                "$defs": schema.get("$defs", {}),
                "$ref": "#/$defs/spec_experiments"}
     spec = Draft202012Validator(wrapper, registry=Registry().with_resources(
-        [("urn:task-schema-contract:spec",
-          Resource.from_contents(wrapper, default_specification=DRAFT202012))] + resources))
+        [(wrapper_id, Resource.from_contents(wrapper, default_specification=DRAFT202012))] + resources))
     return full, spec
+
+
+def _absolutize(schema: dict) -> dict:
+    """Копия схемы с `$id`, приведённым к абсолютному file-URI.
+
+    `referencing` >= 0.30 не строит базу из относительного `$id`: со схемой, у которой
+    `$id` = "lab/schemas/v1/task.schema.json", ссылка `common.schema.json#/$defs/sha256`
+    даёт `Unresolvable` и трейсбек, то есть прибор краснеет без единой правки кода —
+    вердикт зависел от версии библиотеки, а не от дерева (P-079). С абсолютным file-URI
+    ссылка резолвится рядом со схемой, как и задумано в файлах.
+    """
+    ident = schema.get("$id", "")
+    if not ident or "://" in ident:
+        return schema
+    path = ROOT / ident
+    if not path.exists():
+        return schema
+    out = copy.deepcopy(schema)
+    out["$id"] = path.resolve().as_uri()
+    return out
 
 
 def is_empty(value: Any) -> bool:

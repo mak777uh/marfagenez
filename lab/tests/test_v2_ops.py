@@ -425,6 +425,9 @@ class TestFormulaContextTaskContract(Base):
         # T-P1-3 (01.12): falsification стало ОБЯЗАТЕЛЬНЫМ opportunistically for
         # experiments. Тест ниже проверяет легаси-совместимость formula_context,
         # а не отсутствие falsification, поэтому поле добавлено в фикстуру.
+        # 02.12 (волна H, П4/A5): analysis_plan стоит в required — все 24
+        # опубликованные mode=experiment версии несли его непустым, поэтому
+        # требование стоило 0 поломок; отстала только эта фикстура (P-058).
         spec = {
             "mode": "experiment",
             "hypothesis": "testable threshold relation",
@@ -434,6 +437,7 @@ class TestFormulaContextTaskContract(Base):
                 "specific": "specificity control",
             },
             "falsification": "если порог не сдвигается при удвоении нагрузки — гипотеза ложна",
+            "analysis_plan": "primary cell: threshold sweep; secondary: seed dispersion; correction: Holm",
         }
         if formula_context is not None:
             spec["formula_context"] = formula_context
