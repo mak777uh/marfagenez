@@ -1,0 +1,62 @@
+{
+ "experiment": "EXP-2026-4115 / DQ7X-PIPE",
+ "design": "docs/designs/EXP-DQ7X-F1.json",
+ "created_at": "2026-12-03T22:45:00Z",
+ "created_by": "exper-2",
+ "frozen_before_runs": true,
+ "engine": "cheb_dq7x1",
+ "engine_sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+ "recon_sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+ "method": "Chebyshev-Lobatto collocation N=64 (sham N=128) of D*phi''+mu*phi'+lam*phi=0 on [ln0.4,ln6], Dirichlet BCs; D=var_eff/2, mu=mu_eff (GH-320, D-Q7P recon_2166); c_indep = p^2*lambda_1",
+ "note": "Instrument smoke-test (points N=64) executed during solver development BEFORE this freeze; the governed run below (points+sham+fires+specific, fresh dq7x_points.jsonl) is post-freeze. Predictions are a priori: same continuum ODE as analytics => agreement to spectral truncation ~1e-10; no measured value was used to set them.",
+ "parameters": {
+  "p": 0.01,
+  "delta": 0.001,
+  "gb": [
+   0.2,
+   0.4,
+   0.8
+  ],
+  "N": 64,
+  "N_sham": 128,
+  "seeds": [
+   0
+  ],
+  "L0": "log(15)=2.70805020110221",
+  "walls": "[log0.4,log6]"
+ },
+ "c_eig_analytic": {
+  "0.2": 2.596499299515834e-07,
+  "0.4": 2.570560610586918e-07,
+  "0.8": 2.54241587395713e-07
+ },
+ "point_predictions": {
+  "0.2": {
+   "c_pred": 2.596499299515834e-07,
+   "unc_rel": 1e-08
+  },
+  "0.4": {
+   "c_pred": 2.570560610586918e-07,
+   "unc_rel": 1e-08
+  },
+  "0.8": {
+   "c_pred": 2.54241587395713e-07,
+   "unc_rel": 1e-08
+  }
+ },
+ "solver_quality_predictions": {
+  "sham_rel_diff_max": 1e-09,
+  "fires_rel_dev_max": 1e-09,
+  "specific_rel_dev_max": 1e-06
+ },
+ "endpoints": {
+  "O1_primary": "max_gb |c_indep - c_eig|/c_eig <= 0.005 -> c_eig подтверждён независимым методом; иначе гипотеза опровергнута (замыкание измерено против недостоверной цели)",
+  "O2_sham": "max_gb |lam(N)-lam(2N)|/lam(2N) <= 1e-9 — независимая оценка не зависит от своего разрешения",
+  "O3_fires": "|lam(mu=0) - D*pi^2/L^2| / (D*pi^2/L^2) <= 1e-9 при gb=0.4",
+  "O4_specific": "|c_indep(lscale) - c_eig(lscale)|/c_eig(lscale) <= 1e-6 для lscale in {0.5,2.0} — L-зависимость воспроизводится",
+  "O5_solver_sanity": "все eigenvalues реальны с Im/Re < 1e-8 (проверяется внутри lambda1_cheb)",
+  "hypothesis_supported": "O1 PASS на всех трёх gb",
+  "hypothesis_falsified": "O1 FAIL хотя бы на одном gb ИЛИ O2/O3/O4 FAIL (инструмент негоден -> void, не falsified)"
+ },
+ "amendment_v2": "post-review (round1 CHANGES-REQUESTED): driver v2 emits im_over_re per row (reality gate |Im/Re|<=1e-8); specific_rel_dev_max aligned 1e-9->1e-6 to match controls/design/verdicts; engine_sha256 updated. Points/sham/fires/specific predictions unchanged."
+}

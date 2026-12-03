@@ -1,0 +1,337 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7X-F1",
+ "version": 1,
+ "created_at": "2026-12-03T22:50:00Z",
+ "author_id": "exper-2",
+ "base_commit": "703d6b1bb8efd49006779a7dba7d765a16354ad9",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Та ли величина стоит в знаменателе утверждения о замыкании: даёт ли независимый численный метод (чебышёвская коллокация краевой задачи на собственные значения убитого BM с дрейфом и стенками Дирихле) то же c_eig = p^2*(mu^2/(2*var) + var*pi^2/(2*L^2)), что и аналитическая формула D-Q7p, в пределах 0.5% на всех трёх gb?",
+  "goal_link": "GOAL §1a / D-Q7: вся серия утверждает |c_R - c_eig|/c_eig <= 1%, но c_eig посчитан аналитически по той же теории, из которой выведена схема — часть утверждения может быть совпадением формулы с самой собой (main MSG-MAIN-EXPER-CEIG-20261203-01, urgent MSG-MAIN-EXPER-AITKEN-20261203-01)",
+  "question_refs": [
+   "Q-024",
+   "D-Q7x-ceig"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H1-ceig-valid",
+    "statement": "c_eig — корректное собственное значение: независимый метод (другая дискретизация, другой способ взятия предела) воспроизводит его в пределах 0.5% на всех gb; замыкание eps_res измерено против верной цели",
+    "predictions": [
+     {
+      "metric": "max_abs_cindep_minus_ceig_over_ceig",
+      "value": 1e-09,
+      "unit": "relative",
+      "arm_id": "pt_gb04",
+      "uncertainty": 1e-08,
+      "falsifier": "max_gb |c_indep - c_eig|/c_eig > 0.005"
+     }
+    ]
+   },
+   {
+    "id": "H2-ceig-invalid",
+    "statement": "Аналитическое c_eig содержит ошибку (неверный коэффициент, неверная идентификация D/mu, не та задача на собственные значения): независимый метод расходится больше 0.5% хотя бы на одном gb — замыкание D-Q7 измерено против недостоверной цели и вывод ослабляется",
+    "predictions": [
+     {
+      "metric": "max_abs_cindep_minus_ceig_over_ceig",
+      "value": 0.01,
+      "unit": "relative",
+      "arm_id": "pt_gb04",
+      "uncertainty": 0.005,
+      "falsifier": "max_gb |c_indep - c_eig|/c_eig <= 0.005"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "max_abs_cindep_minus_ceig_over_ceig",
+   "unit": "relative",
+   "direction": "decrease",
+   "equivalence_margin": 0.005,
+   "alpha": 0.05,
+   "correction": "none: три детерминированные точки gb; вердикт — максимум |dev| по gb; статистическая поправка не применима (нет выборки)"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7X-F1-formula-context.json",
+   "reason": "Проверяемый объект — та же спектральная математика, что в EXP-DQ7R-F1/DQ7L-F1: lambda_1 = mu^2/(4D) + D*(pi/L)^2 для D*phi''+mu*phi'+lam*phi=0 со стенками Дирихле (D-Q7p, laws/Medium/{DriftKernel,BmSpectrum,BmSpectral}.lean). Дизайн.manipulated — метод решения собственной задачи (Чебышёв-коллокация вместо аналитической формулы), а не физические параметры. F-029 рассмотрена и исключена — задача на собственные значения с двумя стенками Дирихле, не нормальная форма бифуркации."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "DQ7O",
+   "DQ7P",
+   "DQ7Q",
+   "DQ7S (SUB-EXP-2026-4110-2, accepted)",
+   "DQ7R-PIPE (SUB-EXP-2026-4112, в работе)",
+   "DQ7L-PIPE (SUB-EXP-2026-4114, в работе)",
+   "FINDING-DQ7-SYNTHESIS (SUB-EXP-2026-4111-1, accepted)"
+  ],
+  "contradictions": [
+   "MSG-MAIN-EXPER-AITKEN-20261203-01: Айтен-оценка c_R хуже сырого c3 на всех gb — '0.76%' это свойство оценки, не измерения; прямой критерий |c3-c_eig|<=1% имеет запас 3-30x",
+   "c_eig выведен из той же теории, что и схема — риск циркулярности цели (предмет этого дизайна)"
+  ],
+  "gaps": [
+   "независимой проверки c_eig не было: все замыкания D-Q7 измерены против аналитической формулы",
+   "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0 < D",
+     "0 < L",
+     "phi(0)=phi(L)=0",
+     "phi не тождественно ноль",
+     "D*phi'' + mu*phi' + lam*phi = 0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 — наименьшее собственное значение; c_eig = p^2*(mu^2/(2 var) + var*pi^2/(2 L^2)) является спектральным пределом c(h) при h->0"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "спектр задачи с двумя стенками Дирихле: lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_ref_gb_spread",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide)"
+    ],
+    "derived_predictions": [
+     "delta^2/4 BM-reference варьируется < 0.03% по gb"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum и Medium.bm_spectrum_core дублируют имена с BmSpectrum.lean (P-057) — ссылки по файлам"
+  ],
+  "units_and_domain": [
+   "c безразмерно (c = H*p^2, p=0.01); lambda_1 — скорость вымирания на шаг",
+   "mu_eff, var_eff — GH-320 точные моменты приращения (D-Q7P recon_2166.json)",
+   "L = log(15) = 2.70805020110221; стены [log 0.4, log 6]"
+  ],
+  "unformalized_gaps": [
+   "собственно численная проверка lambda_1 в Lean не представлена — предмет дизайна"
+  ]
+ },
+ "design": {
+  "target_setup": "Краевая задача на собственные значения для убитого блуждания с двумя стенками Дирихле на [log0.4, log6]: D*phi'' + mu*phi' + lam*phi = 0, phi=0 на стенах. Независимый метод — чебышёвско-лобатто коллокация (Trefethen cheb, N=64; sham N=128): глобальная спектральная дискретизация, НЕ временная итерация и НЕ h->0 экстраполяция. Параметры ODE из замороженного recon_2166.json: D=var_eff/2, mu=mu_eff для каждого gb; c_indep = p^2*lambda_1.",
+  "arms": [
+   {
+    "id": "pt_gb02",
+    "condition": "gb=0.2: c_indep vs c_eig=2.596499299515834e-07",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c_indep",
+     "value": 2.596499299515834e-07,
+     "unit": "1/step*p^2",
+     "uncertainty": 2.6e-15
+    }
+   },
+   {
+    "id": "pt_gb04",
+    "condition": "gb=0.4: c_indep vs c_eig=2.570560610586918e-07",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c_indep",
+     "value": 2.570560610586918e-07,
+     "unit": "1/step*p^2",
+     "uncertainty": 2.6e-15
+    }
+   },
+   {
+    "id": "pt_gb08",
+    "condition": "gb=0.8: c_indep vs c_eig=2.54241587395713e-07",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c_indep",
+     "value": 2.54241587395713e-07,
+     "unit": "1/step*p^2",
+     "uncertainty": 2.6e-15
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "mu=0 (дрейф выключен): оба метода обязаны дать D*pi^2/L^2 — точка с заранее известным ответом; cheb при mu=0, gb=0.4 против D*(pi/L)^2",
+    "expected_outcome": "|lam_cheb - D*pi^2/L^2|/(D*pi^2/L^2) <= 1e-9"
+   },
+   "silent": {
+    "description": "Независимый метод на первой сетке серии (gb=0.2) обязан воспроизвести аналитику в пределах 1e-6 — иначе метод проверяет не то",
+    "expected_outcome": "|c_indep(0.2) - c_eig(0.2)|/c_eig(0.2) <= 1e-6"
+   },
+   "sham": {
+    "description": "Удвоенное разрешение независимого метода (N=128 vs N=64) обязано сойтись к тому же числу — иначе 'независимая' оценка сама зависит от сетки",
+    "expected_outcome": "max_gb |lam(128)-lam(64)|/lam(128) <= 1e-9"
+   },
+   "specific": {
+    "description": "Изменение L обязано сдвинуть c_eig пропорционально 1/L^2 в обоих методах одинаково; расхождение сдвигов — дефект метода, а не физики",
+    "expected_outcome": "|c_indep(lscale)-c_eig(lscale)|/c_eig(lscale) <= 1e-6 для lscale in {0.5,2.0} при gb=0.4"
+   }
+  },
+  "variables": {
+   "manipulated": [
+    "gb (0.2/0.4/0.8) — параметры ODE",
+    "lscale (0.5/1/2) — только для specific-контроля",
+    "N (64/128) — только для sham-контроля"
+   ],
+   "measured": [
+    "lambda_1 (cheb)",
+    "c_indep = p^2*lambda_1",
+    "|c_indep - c_eig|/c_eig",
+    "rel_diff(N vs 2N)"
+   ],
+   "fixed": [
+    "p=0.01",
+    "delta=0.001",
+    "стены [log0.4,log6]",
+    "mu_eff/var_eff из recon_2166 (GH-320)",
+    "N=64 (основной)"
+   ]
+  },
+  "parameters": {
+   "p": 0.01,
+   "delta": 0.001,
+   "gb": [
+    0.2,
+    0.4,
+    0.8
+   ],
+   "N_primary": 64,
+   "N_sham": 128,
+   "lscale_specific": [
+    0.5,
+    2.0
+   ],
+   "recon": "lab/workcells/experiments/results/DQ7P/recon_2166.json",
+   "seed_policy": "детерминированный численный метод, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "axes": [
+   {
+    "name": "gb",
+    "values": [
+     0.2,
+     0.4,
+     0.8
+    ],
+    "unit": "граничный параметр дрейф-ядра"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid point",
+   "n": 3,
+   "power_rationale": "Детерминированные спектральные вычисления: 3 тестовые точки (gb) + 4 контрольных блока (fires/sham/silent/specific) внутри того же решателя; статистической мощности не требуется — сравнение с аналитикой является точным (обе стороны решают одну ОДУ)"
+  },
+  "numerical_validation": {
+   "convergence_plan": "Четырёхуровневая валидация решателя до интерпретации: (1) fires — mu=0 обязан дать ровно D*pi^2/L^2 (аналитика известна заранее); (2) sham — N=128 против N=64 обязан сойтись к тому же lambda_1; (3) silent — точка gb=0.2 обязана воспроизвести c_eig в пределах 1e-6; (4) specific — L-масштабирование 1/L^2 в обоих методах. Без зелёных контролей результат void",
+   "resolutions": [
+    64,
+    128
+   ],
+   "tolerance": 1e-09,
+   "known_issue": "чебышёвская коллокация при N>=64 даёт спектральную сходимость ~1e-12 для аналитической собственной функции; собственные значения проверяются на реальность (|Im/Re|<1e-8)"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "max_abs_cindep_minus_ceig_over_ceig — максимум |c_indep - c_eig|/c_eig по gb∈{0.2,0.4,0.8}",
+  "secondary": [
+   "O2 sham: max_gb rel_diff(N=64 vs 128) <= 1e-9",
+   "O3 fires: |lam(mu=0)-D*pi^2/L^2|/(D*pi^2/L^2) <= 1e-9 при gb=0.4",
+   "O4 specific: |c_indep-c_eig|/c_eig <= 1e-6 при lscale in {0.5,2.0}",
+   "O5 silent: rel_dev(gb=0.2) <= 1e-6",
+   "per-gb rel_dev таблица"
+  ],
+  "exclusion_rules": [
+   "sham FAIL (|lam(128)-lam(64)|/lam(128) > 1e-9 на любом gb) — гипотеза опровергнута по постановке задачи (оценка зависит от разрешения): outcome=failed",
+   "fires/silent/specific FAIL — инструмент негоден: outcome=void",
+   "|im_over_re| > 1e-8 на любой используемой строке — точка NOT-MEASURED -> inconclusive",
+   "отсутствие/дубли строк governed-прогона или sha-несовпадение артефактов -> inconclusive"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "Три primary-ячейки (gb): вердикт O1 — максимум по gb; семейный PASS требует всех трёх <=0.005. Статистическая поправка не применима",
+  "equivalence_rule": "|c_indep - c_eig|/c_eig <= 0.005 на КАЖДОМ gb считается подтверждением цели для этого gb"
+ },
+ "falsification": "Гипотеза опровергнута, если независимый метод даёт c_eig, отличающееся от аналитического больше чем на 0.5% хотя бы на одном gb, ИЛИ sham-контроль показывает, что оценка сама зависит от своего разрешения больше допуска (по постановке задачи EXP-2026-4115). Тогда замыкание eps_res измерено против недостоверной цели, и это записывается как ослабление вывода D-Q7. Провал fires/silent/specific — void, не falsified.",
+ "discriminating_prediction": {
+  "metric": "max_abs_cindep_minus_ceig_over_ceig",
+  "our_value": 1e-09,
+  "competitor_value": 0.01,
+  "unit": "relative",
+  "separation": 0.009999999,
+  "threshold": 0.005
+ },
+ "decision_delta": {
+  "passed": "c_eig подтверждён независимым методом на всех трёх gb (|dev|<=0.5%): замыкание eps_res серии D-Q7 измерено против корректной цели; вывод D-Q7 сохраняет силу (с оговоркой limitations)",
+  "failed": "независимый метод расходится >0.5% хотя бы на одном gb ИЛИ sham показывает зависимость оценки от разрешения >1e-9: c_eig недостоверен — замыкание D-Q7 измерено против неверной цели, вывод ослабляется (результат, не дефект)",
+  "inconclusive": "собственные значения не реальны/вырождены или sha-несовпадение артефактов: NOT-MEASURED",
+  "void": "fires/silent/specific провалены — инструмент негоден, измерение недействительно"
+ },
+ "cost": {
+  "design": 1.0,
+  "execution": 0.01,
+  "analysis": 1.0,
+  "review": 1.5,
+  "reproduction": 0.0,
+  "total": 3.51,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7X/cheb_dq7x.py",
+  "driver_sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+  "toolchain": {
+   "python": "3.11",
+   "numpy": ">=1.24",
+   "scipy": ">=1.11"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network; чистый численный расчёт секундного масштаба",
+  "raw_hash_policy": "dq7x_points.jsonl append + sha256 всех артефактов в raw-manifest.json",
+  "independent_reproduction_plan": "тот же cheb_dq7x.py из чистого клона после интеграции; независимость обеспечена методом (спектральная коллокация), не повтором FFT-серии"
+ },
+ "limitations": [
+  "Совпадение методов НЕ есть доказательство формулы: оба решают одну и ту же континуальную ОДУ; дизайн проверяет, что c_eig — корректное собственное значение ЭТОЙ задачи, а не что задача верно описывает дискретное ядро",
+  "mu_eff/var_eff — общие входы из recon_2166 (GH-320); дизайн не проверяет их правильность — это зона серии h->0 (c(h) vs c_eig замыкание)",
+  "Независимость метода: чебышёвская коллокация vs аналитическая формула — разные дискретизации и разные способы взятия предела; это НЕ та же схема с другим шагом (нет FFT-временной итерации, нет h->0 экстраполяции)",
+  "Численное предсказание c_indep=c_eig с unc_rel=1e-8 — априорное (спектральная точность ~1e-10); smoke-test решателя выполнен при разработке до заморозки prereg и раскрыт в predictions_dq7x.json",
+  "Конвергенция ядра к BM (не-гауссовость приращений, kap3/kap4_excess ~1e-11) не проверяется — оценена в recon как малая, но не нулевая",
+  "Один детерминированный расчёт; seeds=[0] формальны",
+  "Маппинг p^2 и идентификация (mu_eff,var_eff)->(mu,D) — общие входы обеих сторон: ошибка в них невидима для обоих методов; дизайн проверяет спектральную формулу lambda_1, а не абсолютную калибровку c",
+  "Driver v2 (sha b1dd5f7f): добавлен im_over_re на строку для гейта реальности собственных значений — изменение по итогам independent review round 1, до governed run; prereg v2 (sha af5f2f46) фиксирует только engine_sha256/specific-порог, предсказания точек не менялись"
+ ],
+ "exploratory_justification": null,
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7X/predictions_dq7x.json",
+  "sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+  "frozen_at": "2026-12-03T22:45:00Z"
+ }
+}
