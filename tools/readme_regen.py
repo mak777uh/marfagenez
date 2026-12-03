@@ -122,7 +122,10 @@ def git_head() -> str:
 def build_block() -> str:
     files, theorems = leap_counts()
     nlinks, nformulas = link_count()
-    live = run_tool(["python3", "tools/live_numbers.py", "--write"], timeout=180)
+    # Проверка не пишет. Раньше здесь стоял вызов live_numbers.py с --write, и
+    # --check сам чинил подложенный дефект live-маркера, после чего докладывал
+    # зелёное (P-066). Живые числа считает tools/live_numbers.py отдельно, этому
+    # файлу вызов не нужен: его результат нигде не использовался.
     now = datetime.datetime.now().strftime("%Y-%m-%d")
     head = git_head()
 

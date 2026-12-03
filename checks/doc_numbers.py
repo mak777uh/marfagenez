@@ -494,23 +494,37 @@ def main(argv: list[str]) -> int:
     for problem in problems:
         print(f"  WRONG {problem}")
     print()
-    if problems:
-        print(f"РАСХОЖДЕНИЙ: {len(problems)}")
+
+    # Живые маркеры проверяет tools/live_numbers.py, но вердикт печатает ЭТОТ файл.
+    # До 03.12 делегирование стояло в __main__ уже ПОСЛЕ печати, поэтому вывод
+    # «Числа в документах совпадают с деревом» сопровождал rc=1, а провал live-проверки
+    # не входил в РАСХОЖДЕНИЙ (P-069). Теперь один вердикт и один счёт.
+    live_rc, live_out = _live_numbers_check(root)
+    if live_out:
+        print(live_out.rstrip())
+    live_failed = live_rc != 0
+    if problems or live_failed:
+        total = len(problems) + (1 if live_failed else 0)
+        suffix = " (включая tools/live_numbers.py --check)" if live_failed else ""
+        print(f"РАСХОЖДЕНИЙ: {total}{suffix}")
         return 1
     print("Числа в документах совпадают с деревом.")
     return 0
 
 
+def _live_numbers_check(root: pathlib.Path) -> tuple[int, str]:
+    """Вернуть (rc, вывод) проверки живых маркеров. Отсутствие инструмента — провал."""
+    tool = root / "tools" / "live_numbers.py"
+    if not tool.exists():
+        return 1, "WRONG tools/live_numbers.py отсутствует: живые маркеры не проверены"
+    import subprocess
+    try:
+        r = subprocess.run([sys.executable, str(tool), "--check"], cwd=root,
+                           capture_output=True, text=True, check=False)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return 1, f"WRONG tools/live_numbers.py не запустился: {exc}"
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
 if __name__ == "__main__":
-    result = main(sys.argv[1:])
-    if "--write" not in sys.argv and "--selftest" not in sys.argv:
-        import subprocess
-        root = pathlib.Path(__file__).resolve().parents[1]
-        live_check = subprocess.run(
-            [sys.executable, str(root / "tools" / "live_numbers.py"), "--check"],
-            cwd=root,
-            check=False,
-        )
-        if result == 0:
-            result = live_check.returncode
-    sys.exit(result)
+    sys.exit(main(sys.argv[1:]))

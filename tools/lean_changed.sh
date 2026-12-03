@@ -81,8 +81,15 @@ for m in $MODULES; do
   if [ "$rc" -eq 0 ] && ! grep -qE '^\s*error' "$out" 2>/dev/null; then
     echo "  ✓ $m"
   else
-    echo "  ✗ $m (rc=$rc)"
-    head -3 "$out" | sed 's/^/      /'
+    # Печатать ПРИЧИНУ, а не первые три строки лога: первые строки обычной сборки —
+    # это warning/info чужих модулей, и настоящая ошибка в них не попадает (P-070).
+    errs=$(grep -cE 'error' "$out" 2>/dev/null || echo 0)
+    echo "  ✗ $m (rc=$rc, строк с error: $errs)"
+    if [ "$errs" -gt 0 ]; then
+      grep -E 'error' "$out" | head -3 | sed 's/^/      /'
+    else
+      head -3 "$out" | sed 's/^/      /'
+    fi
     FAIL=1
   fi
   rm -f "$out"
