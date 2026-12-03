@@ -244,6 +244,13 @@ def main() -> int:
         ap.error("--agent обязателен (кроме --selftest)")
 
     db = db_path(a.db)
+    if not db.is_file():
+        # Состояние лаборатории не версионируется: в чистом клоне базы нет, и это
+        # не «блокирующих писем ноль» и не «почта сломана». Отдельный код 3 —
+        # «проверять нечего»; preflight читает его как SKIP, а не как провал (P-091).
+        if not a.quiet:
+            print(f"inbox[{a.agent}]: базы нет ({db}) — проверять нечего")
+        return 3
     rows = pending(db, a.agent)
     if a.blocking:
         rows = [m for m in rows if is_blocking(m)]

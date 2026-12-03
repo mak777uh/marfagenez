@@ -44,6 +44,7 @@
 from __future__ import annotations
 
 import argparse
+import pathlib
 import sqlite3
 import sys
 
@@ -241,6 +242,14 @@ def main(argv: list[str]) -> int:
     a = ap.parse_args(argv[1:])
     if a.selftest:
         return selftest()
+    db_path = pathlib.Path(a.db)
+    if not db_path.is_file():
+        # Состояние лаборатории не в git, поэтому в чистом worktree базы нет. Это
+        # не вердикт о ревью, а отсутствие объекта проверки: код 3, который
+        # preflight читает как SKIP. Битая база (файл есть, читать нельзя) ниже
+        # остаётся RED — «нет предмета» и «предмет сломан» разные вещи (P-091).
+        print(f"REVIEW_INTEGRITY_SKIP: базы нет ({db_path}) — проверять нечего")
+        return 3
     try:
         data = audit(a.db)
     except sqlite3.Error as exc:

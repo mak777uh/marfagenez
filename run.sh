@@ -633,6 +633,7 @@ do_dispatcher() {
 # Дешёвые детерминированные проверки до сборок и тяжёлых экспериментов.
 # --no-test-count не запускает ещё один cargo test в холодном окружении.
 PREFLIGHT_FAILED=""
+PREFLIGHT_SKIPPED=""
 preflight_check() {
   local label="$1"; shift
   PREFLIGHT_RUN=$((PREFLIGHT_RUN + 1))
@@ -642,6 +643,13 @@ preflight_check() {
   rc=$?
   ended=$(date +%s)
   echo "    [preflight $label: $((ended-started))с, rc=$rc]"
+  if [ "$rc" -eq 3 ]; then
+    # «Проверять нечего» — не провал и не зелёный: состояние лаборатории
+    # (lab/state/control.db) не версионируется, в чистом клоне его нет (P-091).
+    echo "PREFLIGHT_SKIP $label (нет состояния)"
+    PREFLIGHT_SKIPPED="$PREFLIGHT_SKIPPED $label"
+    return 0
+  fi
   if [ "$rc" -ne 0 ]; then
     echo "PREFLIGHT_FAIL $label (rc=$rc)"
     PREFLIGHT_FAILED="$PREFLIGHT_FAILED $label"
@@ -654,6 +662,7 @@ run_preflight() {
     return 0
   fi
   PREFLIGHT_FAILED=""
+  PREFLIGHT_SKIPPED=""
   PREFLIGHT_RUN=0
   # The banner is derived from the calls below, not typed: a literal drifted
   # once (19 calls printed as 18) and a green gate hid the discrepancy.
