@@ -406,6 +406,25 @@ def audit(root: pathlib.Path, db: pathlib.Path | None = None
                                 + ", ".join(h.relative_to(root).as_posix() for h in hits))
             continue
 
+        # Класс, которого не было до 03.12: FINDING есть, а прогона нет. Синтез
+        # серии D-Q7 (спектральное замыкание) оформлен артефактом, хотя бандла
+        # прогона окна χ по этой строке не существует. Без этого класса легенда
+        # вынуждена врать в одну из сторон: «артефакта нет» — ложь (FINDING есть),
+        # «бандл» — ссылка на несуществующий каталог.
+        if "FINDING без бандла" in claim:
+            paths = [q for q in BACKTICK_RE.findall(claim) if q.endswith(".md")]
+            if not paths:
+                problems.append(f"{where}: «FINDING без бандла», а файл не назван")
+                continue
+            for rel in paths:
+                if not (root / rel).exists():
+                    problems.append(f"{where}: названного FINDING {rel} нет")
+            bundle = root / "lab" / "workcells" / "experiments" / "results" / rid
+            if bundle.is_dir():
+                problems.append(f"{where}: «FINDING без бандла», а каталог "
+                                f"{bundle.relative_to(root)} существует")
+            continue
+
         if "бандл" in claim.lower():
             bundle = root / "lab" / "workcells" / "experiments" / "results" / rid
             if not bundle.is_dir():
@@ -567,6 +586,25 @@ def selftest() -> int:
         case("«артефакта нет», а FINDING нашёлся — краснеет",
              any("FINDING" in p for p in got))
         (root / "docs" / "FINDING-DQ2.md").unlink()
+
+        finding_only = ("FINDING без бандла: прогона в репо нет, есть "
+                        "`docs/FINDING-DQ4.md` — синтез, не прогон")
+        reg.write_text(legend().replace(
+            "артефакта нет: прогона в репо нет, ссылки MSG-* в `control.db`: "
+            "отсутствуют 1 из 1", finding_only), encoding="utf-8")
+        got, _, _ = audit(root)
+        case("«FINDING без бандла», FINDING отсутствует — краснеет",
+             any("названного FINDING" in x for x in got))
+        (root / "docs" / "FINDING-DQ4.md").write_text("# DQ4" + chr(10), encoding="utf-8")
+        got, _, _ = audit(root)
+        case("«FINDING без бандла» с существующим FINDING — не краснеет",
+             not any("названного FINDING" in x for x in got))
+        (exps / "DQ2").mkdir()
+        got, _, _ = audit(root)
+        case("«FINDING без бандла», а каталог прогона появился — краснеет",
+             any("а каталог" in x for x in got))
+        (exps / "DQ2").rmdir()
+        (root / "docs" / "FINDING-DQ4.md").unlink()
 
         # строка реестра, для которой в легенде нет ответа
         head, tail = legend().split(LEGEND_HEAD, 1)

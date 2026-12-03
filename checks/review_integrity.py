@@ -54,7 +54,14 @@ DEFAULT_DB = "lab/state/control.db"
 #: ОПУСКАТЬ (проверка сама об этом напомнит).
 DEBT_LIMIT = 8
 
-VERDICTS = {"approve", "approved", "reject", "rejected", "request_changes", "comment", "accept"}
+#: Словарь рекомендаций ревью. Первые семь — исторические (так писали ревью
+#: руками и чужие инструменты). `accepted` / `needs_work` добавлены 03.12:
+#: это ровно enum поля `verdict`, заданный в
+#: `lab/schemas/v1/common.schema.json#/$defs/recommendation`. До правки схема
+#: и гейт требовали разного, и ревью, проходящее схему, гейт объявлял
+#: дефектом (P-088 — тот же класс, что P-086).
+VERDICTS = {"approve", "approved", "reject", "rejected", "request_changes",
+            "comment", "accept", "accepted", "needs_work"}
 
 
 def _rows(con: sqlite3.Connection, sql: str, args: tuple = ()) -> list[sqlite3.Row]:
@@ -202,6 +209,12 @@ def selftest() -> int:
         ([("S1", sha, "exper")], [("R1", "S1", sha, "exper", "exper", "approved", sha)],
          [("D1", "S1", "accepted")], [("manual",)]),
         True,
+    )
+    case(
+        "verdict из схемы (accepted) — не красное",
+        ([("S1", sha, "exper")], [("R1", "S1", sha, "main", "exper", "accepted", sha)],
+         [("D1", "S1", "accepted")], [("manual",)]),
+        False,
     )
     case(
         "неизвестный verdict — красное",
