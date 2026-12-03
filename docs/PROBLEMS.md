@@ -992,20 +992,12 @@
   (трассы `results/sighted/*` не коммитятся по `.gitignore:19`), долг в документах приведён к `18`;
   проверено в чистом worktree: `ДЕФЕКТ … 18`, `WARN`, rc=0; подложенная находка → 19, `RED`, а после
   снятия → снова 18/rc=0.
-- **Статус:** open, владелец — main. Приёмка плана T11 («без planted defect — тишина») на дереве из git
-  **не выполняется**; planted defect при этом краснеет точно (проверено: `docs/FINDING-TWIDX-PLANTED.md`
-  с `results/EXP-TWIDX-PLANTED/run.json` → дефектов 23, назван файл и путь, rc=1; при выровненной
-  границе 22 → `22 ⇒ rc=0`, `23 ⇒ rc=1`, `artifact: none — причина ⇒ 22, rc=0`).
-- **Проверка:** `git worktree add --detach /tmp/t HEAD && (cd /tmp/t && python3 checks/finding_artifacts.py; echo rc=$?)`.
-- **Открыл:** twoway-index (по заданию main), 03.12.2026.
-- **Статус 04.12 (измерение в чистом дереве из git):** приёмка T11 закрыта. Работа в `/root/wt/main-clean`
-  на коммите `927486a2` (`git worktree add --detach ... HEAD`, ничего не редактировано):
-  `python3 checks/finding_artifacts.py` → `FINDING_ARTIFACTS_WARN: 18 дефектов из 18 записанных в долге`,
-  rc=0 — «без planted defect — тишина» выполняется на дереве из git, а не только в чекауте. Обратная
-  сторона: подложен `docs/FINDING-EXP-7777-PLANTED.md`, заявляющий прогон с `id: EXP-7777` и
-  `results/experiments/EXP-7777/raw.csv`, которого нет → `FINDING_ARTIFACTS_RED: дефектов 19, а долг
-  записан как 18 (docs/PROBLEMS.md P-034) — это новый дефект, а не унаследованный`, rc=1; файл удалён —
-  снова 18/WARN/rc=0.
+- **Статус:** fixed 04.12 — приёмка T11 измерена в чистом дереве на коммите `927486a2`:
+  `bash run.sh findingartifacts` в `git worktree add --detach` даёт `FINDING_ARTIFACTS_WARN: 18 дефектов
+  из 18 записанных в долге`, rc=0 — «без planted defect — тишина» выполняется на дереве из git.
+  Обратная сторона: подложенный `docs/FINDING-EXP-7777-PLANTED.md` с `id: EXP-7777` и
+  `results/experiments/EXP-7777/raw.csv` → `FINDING_ARTIFACTS_RED: дефектов 19, а долг записан как 18`, 
+  rc=1; файл удалён — снова 18/WARN/rc=0.
 - **Урок про подложку (P-098):** первый заход провалился молча — я подложил FINDING с текстом «прогон
   EXP-PLANTED-CHECK объявлен», прибор оставил 18 и был прав, потому что маркер не узнан: распознаются
   `id: EXP-NNN` и путь `results/...`. Подложка в неузнаваемой форме проверяет не прибор, а себя.
