@@ -1,9 +1,10 @@
 # `lab/workcells/coder/ROLE.md` — контур инженерной реализации
 
-**Версия:** 1.0 (2026-12-01). Устав: `lab/CHARTER.md`. Правила main: `lab/MAIN.md`. Онбординг:
+**Версия:** 1.1 (2026-12-03). Устав: `lab/CHARTER.md`. Правила main: `lab/MAIN.md`. Онбординг:
 `docs/ONBOARDING-CODER-AGENT.md` (мастер-копия: `C:\111\wsl-bridge\AGENT-CODER-ONBOARDING.md`).
-**Каталог:** `lab/workcells/coder/` — проекции `inbox/`, `outbox/`, `messages/`, `accepted/`;
-истина read/ack — в БД.
+**Каталог:** `lab/workcells/coder/` — карточка и исходящие патчи (`outbox/patches6/`). Каталогов
+`inbox/`, `messages/`, `accepted/` на диске нет (`find lab/workcells -type d` показывает только
+`outbox/` и `experiments/results/`); состояния claim/read/ack живут в `lab/state/control.db`.
 
 ## Назначение
 
@@ -25,8 +26,9 @@ bundle, канонический коммит делает main.
 
 ## Виды задач (`spec.mode`)
 
-Новый департамент `code` требует расширения `common.schema.json` (см.
-`docs/PROPOSAL-CODER-DEPARTMENT.md`). Предлагаемые режимы:
+Департамент `code` уже зарегистрирован: `department` в `lab/schemas/v1/common.schema.json`
+содержит `code`, а `spec_code.mode` в `lab/schemas/v1/task.schema.json` — ровно перечисленные ниже
+режимы. Поле `department` не выдумывается: допустимые значения берутся из схемы. Режимы (`spec.mode`):
 
 - `new_tool` — новый инструмент в `tools/` (CLI, чистые функции, офлайн);
 - `new_check` — новая проверка в `checks/` (новый файл, без правки существующих);
@@ -36,9 +38,6 @@ bundle, канонический коммит делает main.
 - `test_coverage` — тесты на уже существующее поведение;
 - `fix` — исправление дефекта с воспроизводящим тестом (тест падает до, проходит после);
 - `migrate` — разовое исправление данных/структуры по решению main.
-
-До расширения схемы задачи публикуются в существующих департаментах с ближайшим `spec.mode`
-и инженерным содержанием в `spec.statement`; поле `department` **не** выдумывается.
 
 ## Вход
 
@@ -79,6 +78,28 @@ Trusted final gates на результирующем дереве (скрипт
 
 Validation выдаёт `recommendation`; научное и инженерное решение принимает main.
 
+### Проверка работы кодера
+
+Из корня своего worktree; ниже — секции `run.sh`, а не выдуманные скрипты. Колонка «сейчас» —
+измеренное состояние `HEAD`, чтобы красное не принимали за свою поломку.
+
+| что | команда | сейчас на `HEAD` |
+|---|---|---|
+| control plane: claim/submit/migrations | `bash run.sh lab` | **красный** в свежем worktree: `FAIL: lab/tests rc=1`, полный лог — `/tmp/marfagenez-lab-*.log` |
+| удалённый чекер не зеленеет молча | `bash run.sh gatewiring` | `ok: ни одного fail-open` |
+| принятый инструмент действительно вызван | `bash run.sh accepted` | `РАСХОЖДЕНИЙ: 0` |
+| документы прав = `lab/policy/rights.json` | `bash run.sh policy` | `OK: документы согласованы` |
+| инструкции не противоречат политике | `python3 checks/instruction_consistency.py` | rc=0 |
+| схема `task/v1` против документов ролей | `bash run.sh taskschema` | rc=0 (без `control.db` замер пуст — состояние, не дефект) |
+| пробелы/EOL | `git diff --check` | пусто |
+| долг P-032 в карточках | `bash run.sh instructionlint` | **красный**, в `all`/`preflight` не входит |
+
+Правило P-009: **инструмент без вызова равен отсутствию** (`tools/inbox.py` не вызывался — причину
+искали в коде, ответ лежал в почте). Ловят два гейта: `python3 checks/gate_wiring.py` (в `run.sh` нет
+ветки «SKIP, если файла нет») и `python3 checks/accepted_tools_wired.py` (каждый принятый инструмент
+вызван или исключён). Исключение — только запись в `docs/WIRING-EXEMPTIONS.json` с причиной и
+владельцем (`_owners`); иначе `python3 tools/wiring_audit.py --strict` красный.
+
 ## Автономность
 
 Разрешено: самостоятельный выбор реализации, структуры функций и тестов в рамках задания.
@@ -88,8 +109,10 @@ Validation выдаёт `recommendation`; научное и инженерное
 
 ## Заготовка задач (ещё не опубликованы)
 
-- `CODE-2026-0001` — `watcher.sh`: отказ при коллизии номера команды вместо молчаливого `rm -f`
-  (см. `docs/CODER-TASK-0001-watcher-collision.md`).
+- `watcher.sh`: отказ при коллизии номера команды вместо молчаливого `rm -f` —
+  `docs/CODER-TASK-0001-watcher-collision.md`. Заготовка, в lab не опубликована, номер выдаёт main.
+  Номер `CODE-2026-0001` занят другой, уже интегрированной задачей («мост», `docs/CODER-QUEUE.md`),
+  поэтому здесь не повторяется.
 
 <!-- BEGIN POLICY -->
 # Координация и права (из lab/policy/rights.json, role=coder)
