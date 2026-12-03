@@ -824,7 +824,22 @@ class ControlPlane:
             (agent_id, f"department:{department}", "all", now_mono, agent_id)).fetchone()[0]
         return {"unread": unread, "awaiting_ack": acks}
 
+    #: Схема `message/v1` описывает документ полями `from`/`to`, а таблица `messages`
+    #: хранит `sender`/`recipient`. До 03.12 сервис требовал только второе, поэтому
+    #: схема-валидное сообщение отвергалось с «message missing field: sender», а
+    #: сообщение, которое сервис принимал, схемой не проверялось вовсе (P-062).
+    #: Псевдонимы снимают расхождение, не переименовывая ни схему, ни колонки.
+    _MESSAGE_ALIASES = (("sender", "from"), ("recipient", "to"))
+
     def send_message(self, payload: dict) -> dict:
+        payload = dict(payload)
+        for canonical, alias in self._MESSAGE_ALIASES:
+            if canonical not in payload and alias in payload:
+                payload[canonical] = payload[alias]
+            elif canonical in payload and alias in payload and payload[canonical] != payload[alias]:
+                raise BadRequest(
+                    f"message: поле {alias!r} противоречит {canonical!r} "
+                    f"({payload[alias]!r} != {payload[canonical]!r})")
         for field in ("id", "sender", "recipient", "body"):
             if field not in payload:
                 raise BadRequest(f"message missing field: {field}")
