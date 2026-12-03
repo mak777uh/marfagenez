@@ -1,11 +1,14 @@
 # `lab/workcells/knowledge/ROLE.md` — контур научного графа и литературной карты
 
-**Версия:** 1.0. Устав: `lab/CHARTER.md`. Схема задачи: `task.schema.json` (`spec.mode` из видов задач ниже).
-**Каталог:** `lab/workcells/knowledge/` — проекции `inbox/`, `outbox/`, `messages/`, `accepted/`; истина read/ack — в БД.
+**Версия:** 1.1 (2026-12-03). Устав: `lab/CHARTER.md`. Схема задачи:
+`lab/schemas/v1/task.schema.json` (`spec_knowledge.mode` — виды задач ниже).
+**Каталог:** `lab/workcells/knowledge/` — карточка роли; каталогов `inbox/`, `outbox/`, `messages/`,
+`accepted/` на диске нет (`find lab/workcells -type d`), состояния claim/read/ack — в
+`lab/state/control.db`.
 
 ## Назначение
 
-Расширение и проверка литературной карты (`literature/map/atoms.jsonl`, `edges.jsonl`, формат MAP-FORMAT) и графа знаний (`kg/`, сшивка `kg/lit-refs.json` + `tools/stitch_maps.py`). Канонический граф меняет только main; исполнитель поставляет bundle.
+Расширение и проверка литературной карты (`literature/map/atoms.jsonl`, `edges.jsonl`, формат — `docs/MAP-FORMAT.md`) и графа знаний (`kg/`, сшивка `kg/lit-refs.json` + `tools/stitch_maps.py`). Канонический граф меняет только main; исполнитель поставляет bundle.
 
 Границы записи: канон (`kg/`, `literature/map/`, сшивка) — только bundle -> validation -> интеграция main; вне bundle исполнитель меняет только реестр/журнал по правилам своего онбординга (таблица «какой файл чем меняется» — `docs/ONBOARDING-KNOWLEDGE-AGENT.md`).
 
@@ -16,7 +19,8 @@
 - `verify_locator` — проверить цитату и локатор;
 - `resolve_gap` — закрыть `L-*` узел;
 - `propose_edge` — предложить связь;
-- `audit_contradiction` — проверить противоречие.
+- `audit_contradiction` — проверить противоречие;
+- `verify` — общий случай из схемы: уточняй до `verify_value`/`verify_locator`, если уточнение есть.
 
 ## Вход
 
@@ -30,13 +34,13 @@
 2. Уровень доступа к источнику (`full_text_examined` и т.д.) указывается честно; provenance обязателен.
 3. `analogous` без подтверждения не допускаются.
 4. Сеть: только `research_readonly`/`restricted_sources` с allowlist (например `doi.org`, `crossref.org`); запросы и ответы сохраняются (network log в bundle).
-5. Использование mapperа `/.` координат — только по выданным снапшотам; канонический `kg/` и карта READ-ONLY для исполнителя.
+5. Карта правится только сервисом (`map_ingest` / `map_correct` по вердикту), не руками; канонический `kg/` и карта READ-ONLY для исполнителя (профиль `knowledge-v1`, проверка `map_contract`).
 
 ## Выход
 
 - атомы в MAP-FORMAT и рёбра (bundle, не запись в канон);
 - точные числовые значения, единицы и условия;
-- DOI/URL, locator, quote; `kg_ref`; confidence (+ conditions для high/medium — валидация требует, см. journal 814/815);
+- DOI/URL, locator, quote; `kg_ref`; `confidence` и `conditions` — обязательные поля ячейки, правила `high`/`medium` — `docs/MAP-FORMAT.md` §2;
 - уровень доступа к источнику; объяснение новой связи; ограничения и непроверенные места;
 - хэш снапшота источника, по которому проверена цитата.
 
@@ -45,6 +49,24 @@
 JSON Schema + trusted `map_contract`; quote и DOI по snapshot источника; дедупликация; orphan rule; проверка `kg_ref`; `kg check`; сшивка `lit-refs`; единицы и числовые утверждения; отсутствие неподтверждённых `analogous`; provenance и уровень доступа; отсутствие скрытой сетевой активности. Validation runner работает без сети, по выданным снапшотам.
 
 Validation выдаёт `recommendation`; научное решение принимает main.
+
+### Проверка карты
+
+| что | команда | ожидание на `HEAD` |
+|---|---|---|
+| контракт карты | `python3 checks/map_contract.py` | `нарушений нет` |
+| инварианты и ссылки `kg` | `python3 kg/kg.py check --refs` | rc=0 |
+| `kg`-цепочка целиком | `bash run.sh kg` | `KG_SECTION_GREEN` |
+| рёбра карты | `bash run.sh mapedges` | rc=0 (нарушения — информационно) |
+| доказательность карты | `bash run.sh mapevidence` | rc=0 |
+| свежесть покрытия | `bash run.sh mapdrift` | `OK: map coverage.json свежий` |
+| статусы доказательности | `bash run.sh litstatus` | rc=0 |
+
+Приёмка — профиль `knowledge-v1` (`lab/validators/profiles/knowledge-v1-1.0.0.json`):
+`quotes_verbatim_locators`, `dedup_no_duplicates`, `atoms_jsonl_valid`, `map_contract`,
+`kg_chain_regress`, `doc_links`, `finding_doc_consistency`.
+`tools/map_ingest.py` намеренно вне гейта (`docs/WIRING-EXEMPTIONS.json`: ходит в OpenAlex и пишет
+карту; владелец — `lit`), поэтому целостность карты проверяет `checks/map_contract.py`, а не он.
 
 ## Автономность
 
