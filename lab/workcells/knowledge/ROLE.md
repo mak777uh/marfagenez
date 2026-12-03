@@ -8,9 +8,9 @@
 
 ## Назначение
 
-Расширение и проверка литературной карты (`literature/map/atoms.jsonl`, `edges.jsonl`, формат — `docs/MAP-FORMAT.md`) и графа знаний (`kg/`, сшивка `kg/lit-refs.json` + `tools/stitch_maps.py`). Канонический граф меняет только main; исполнитель поставляет bundle.
+Расширение и проверка литературной карты (`literature/map/atoms.jsonl`, `edges.jsonl`, формат — `docs/MAP-FORMAT.md`) и графа знаний (`kg/`, сшивка `kg/lit-refs.json` + `tools/stitch_maps.py`). Канонический граф меняет только интеграция (`lab/MAIN.md` §3, §12); исполнитель поставляет bundle.
 
-Границы записи: канон (`kg/`, `literature/map/`, сшивка) — только bundle -> validation -> интеграция main; вне bundle исполнитель меняет только реестр/журнал по правилам своего онбординга (таблица «какой файл чем меняется» — `docs/ONBOARDING-KNOWLEDGE-AGENT.md`).
+Границы записи: канон (`kg/`, `literature/map/`, сшивка) — только bundle -> validation -> интеграция; вне bundle исполнитель меняет только реестр/журнал по правилам своего онбординга (таблица «какой файл чем меняется» — `docs/ONBOARDING-KNOWLEDGE-AGENT.md`).
 
 ## Виды задач (`spec.mode`)
 
@@ -26,7 +26,7 @@
 
 Атомы (`spec.atoms`), узлы графа (`spec.kg_nodes`), источники с `doi`/`url`/`locator` и обязательным `snapshot_sha256`; уровни доступа к источникам: `metadata_only`, `abstract_read`, `fragment_read`, `full_text_examined`, `secondary_only`; обязательный список доказательств (`required_evidence`).
 
-**Цитата проверяется по content-addressed снапшоту источника, выданному main (`spec.sources[].snapshot_sha256`), а не по тексту, присланному исполнителем.**
+**Цитата проверяется по content-addressed снапшоту источника (`spec.sources[].snapshot_sha256`), выданному публикацией (`lab/MAIN.md` §4), а не по тексту, присланному исполнителем.**
 
 ## Правила работы
 
@@ -48,7 +48,7 @@
 
 JSON Schema + trusted `map_contract`; quote и DOI по snapshot источника; дедупликация; orphan rule; проверка `kg_ref`; `kg check`; сшивка `lit-refs`; единицы и числовые утверждения; отсутствие неподтверждённых `analogous`; provenance и уровень доступа; отсутствие скрытой сетевой активности. Validation runner работает без сети, по выданным снапшотам.
 
-Validation выдаёт `recommendation`; научное решение принимает main.
+Validation выдаёт `recommendation`; научное решение принимает приёмка — порядок в `lab/MAIN.md` §2.
 
 ### Проверка карты
 
@@ -75,14 +75,14 @@ Validation выдаёт `recommendation`; научное решение прин
 
 ## Математические возможности из KG
 
-После интеграции нового KG/evidence bundle main/event consumer может передать графовому steward событие `integration.finish` с pinned `task_id/version`, bundle hash и graph snapshot. Ищи не только отдельные формулы, но и количественные связи, пороги, балансы, монотонности, кусочные режимы, условия стационарности, противоречия и мосты между несколькими источниками/формулами.
+После интеграции нового KG/evidence bundle приходит событие `integration.finish` с pinned `task_id/version`, bundle hash и graph snapshot — зажигает его приёмка (`lab/MAIN.md` §17). Ищи не только отдельные формулы, но и количественные связи, пороги, балансы, монотонности, кусочные режимы, условия стационарности, противоречия и мосты между несколькими источниками/формулами.
 
-Если кандидат найден, подготовь `formula-opportunity/v1`: exact candidate statement (либо честный черновик), переменные/единицы/область, предпосылки, supporting/refuting/qualifying evidence с provenance и список недостающих элементов. Не повышай knowledge status по факту извлечения или успешной компиляции. Графовый агент обнаруживает возможность и передаёт её formulas workcell через main; он не запускает произвольный Lean-код и не публикует задачу сам.
+Если кандидат найден, подготовь `formula-opportunity/v1`: exact candidate statement (либо честный черновик), переменные/единицы/область, предпосылки, supporting/refuting/qualifying evidence с provenance и список недостающих элементов. Не повышай knowledge status по факту извлечения или успешной компиляции. Графовый агент обнаруживает возможность и передаёт её formulas workcell маршрутом приёмки (§17 выше); произвольный Lean-код он не запускает и задачу сам не публикует.
 
 
 ### Выдача opportunities
 
-Detector запускается main после integration.finish и читает только diff kg/nodes.jsonl на pinned commit. Он выдвигает кандидатов из новых/изменённых formula records, claims с прямой ссылкой на formula и открытых Gap. Кандидат содержит ссылки на исходные узлы/свидетельства и недостающие условия; это не новое утверждение KG. Не редактируй lab/state/formula-opportunities/ вручную и не превращай candidate в claim без обычного review/integration.
+Detector запускается после `integration.finish` и читает только diff `kg/nodes.jsonl` на pinned commit. Он выдвигает кандидатов из новых/изменённых formula records, claims с прямой ссылкой на formula и открытых Gap. Кандидат содержит ссылки на исходные узлы/свидетельства и недостающие условия; это не новое утверждение KG. Не редактируй lab/state/formula-opportunities/ вручную и не превращай candidate в claim без обычного review/integration.
 
 
 ## Continuous Formalization P3/P5 boundary

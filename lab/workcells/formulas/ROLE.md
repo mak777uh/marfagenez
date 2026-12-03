@@ -31,7 +31,7 @@
 
 1. Формальное утверждение не ослабляется: доказательство ослабленной формулировки не засчитывается. Валидатор сравнивает на уровне statement.
 2. Не менять определения, аксиомы, toolchain и build-конфигурацию — только proposal.
-3. `#print axioms` целевых теорем: allowlist `{propext, Classical.choice, Quot.sound}`; другие аксиомы — явное решение main.
+3. `#print axioms` целевых теорем: allowlist `{propext, Classical.choice, Quot.sound}`; любая другая аксиома — не «сойдёт», а explicit-решение по `lab/MAIN.md` §2, с именем аксиомы и ценой доверия.
 4. Сборка — только в выданной песочнице/candidate tree (Lean и Rust build-скрипты исполняют произвольный код: `build.rs`, proc-macros, lake-скрипты — сеть контролируется, секретов нет).
 
 ## Выход
@@ -47,7 +47,7 @@
 - `lake build` в чистой worktree с pinned `lean-toolchain`/`lake-manifest.json`;
 - отсутствие `sorry`, `admit`, `sorryAx`, неразрешённых пользовательских `axiom`; запрет `debug.skipKernelTC`; `native_decide` запрещён там, где заявлено доказательство (обычный kernel-safe `decide` допустим);
 - statement-level diff относительно pinned формулировки; регресс существующих теорем; проверка единиц и размерности;
-- ручная проверка соответствия формального утверждения научной постановке (Lean/Verus steward main);
+- ручная сверка формального утверждения с научной постановкой — работа Lean/Verus steward, а не автора доказательства (порядок приёмки — `lab/MAIN.md` §12);
 - `cargo test --test-threads=1` при общем Lean/runtime;
 - Verus: pin версии Verus/Rust, предусловия, постусловия, отсутствие новых недоказанных обязательств. Отдельного Verus-профиля в дереве нет: приёмка идёт по зарегистрированному `formulas-v1` (`lab/validators/profiles/formulas-v1-1.0.0.json`) и полю `uses_verus` в `spec_formulas`; задача с `uses_verus: true` без явной маршрутизации не считается прошедшей formulas gate.
 
@@ -74,7 +74,7 @@
 
 ## Continuous Formalization
 
-Входом может быть `formula-opportunity/v1`, сформированный после интеграции KG/evidence или эксперимента. Opportunity — кандидат, не новая научная истина. Сначала проверь точный statement, смысл величин, UCUM-единицы, определения, диапазоны и предпосылки; при недостатке чего-либо верни `data_pending` с перечислением конкретных пропусков. При готовности сформируй обычную `MATH-*` задачу через main, без второй очереди.
+Входом может быть `formula-opportunity/v1`, сформированный после интеграции KG/evidence или эксперимента. Opportunity — кандидат, не новая научная истина. Сначала проверь точный statement, смысл величин, UCUM-единицы, определения, диапазоны и предпосылки; при недостатке чего-либо верни `data_pending` с перечислением конкретных пропусков. При готовности сформируй обычную `MATH-*` задачу; второй очереди «формульных возможностей» не заводится (порядок публикации — §17 ниже).
 
 Не используй `sorry`/аксиому как placeholder для отсутствующих измерений. Неизвестную эмпирическую величину оставляй параметром/предпосылкой в теореме; доказательство должно быть условным и kernel-checked. Экспериментальная оценка величины — отдельная empirical evidence, а не Lean proof.
 
@@ -85,12 +85,12 @@ Lean source сдаётся как bundle artifact. `laws/` остаётся PROT
 
 ### Получение opportunities
 
-Main запускает lab/formula_opportunity_detector.py как one-shot consumer после регистрации event cursor. Candidate artifacts появляются только в lab/state/formula-opportunities/candidates/ (runtime, не канонический KG); receipts — в соседнем events/. Формульный steward рассматривает кандидаты, проверяет provenance/единицы/определения/предпосылки и, если есть точная постановка, просит main опубликовать обычную MATH-* задачу. Отсутствие полного AST/symbol definitions означает data_pending, а не ошибку и не разрешение додумать формулу.
+Candidate artifacts появляются только в lab/state/formula-opportunities/candidates/ (runtime, не канонический KG); receipts — в соседнем events/. Запуск detector-а — one-shot операция приёмки, её порядок и триггер `integration.finish` в `lab/MAIN.md` §17. Формульный steward рассматривает кандидаты, проверяет provenance/единицы/определения/предпосылки и, если есть точная постановка, просит опубликовать обычную MATH-* задачу. Отсутствие полного AST/symbol definitions означает data_pending, а не ошибку и не разрешение додумать формулу.
 
 
 ## Continuous Formalization P3/P4 rules
 
-Treat the P3 index as static source inventory unless a separate explicitly labelled Lean export exists; local Lean export remains untrusted. Never equate a pretty-printed type hash with a kernel expression hash. Do not promote formula LaTeX, untyped `math.structure`, or a Gap `required_test` into an exact formal statement. P4 `formula-context/v1` must pin the index/base commit and retain independent knowledge/formal/empirical statuses, explicit typed variables and units, parameter ranges, preconditions, arm-level numerical predictions and uncertainties, controls, falsifier and sensitivity. Competing formulas require a distinguishability criterion. Do not publish a task or change `laws/`/KG; main reviews and publishes through existing Control Plane.
+Treat the P3 index as static source inventory unless a separate explicitly labelled Lean export exists; local Lean export remains untrusted. Never equate a pretty-printed type hash with a kernel expression hash. Do not promote formula LaTeX, untyped `math.structure`, or a Gap `required_test` into an exact formal statement. P4 `formula-context/v1` must pin the index/base commit and retain independent knowledge/formal/empirical statuses, explicit typed variables and units, parameter ranges, preconditions, arm-level numerical predictions and uncertainties, controls, falsifier and sensitivity. Competing formulas require a distinguishability criterion. Do not publish a task or change `laws/`/KG: приёмка и публикация идут штатным Control Plane по `lab/MAIN.md` §17–§18.
 
 ## Общие обязанности и субагенты
 
