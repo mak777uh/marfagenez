@@ -1,0 +1,162 @@
+{
+  "task": "EXP-2026-4115",
+  "batch": "EXP-2026-4115",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+      "sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+      "media_type": "application/json",
+      "bytes": 799
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/dq7x_points.jsonl",
+      "sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "media_type": "application/x-ndjson",
+      "bytes": 2360
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/predictions_dq7x.json",
+      "sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+      "media_type": "application/json",
+      "bytes": 2909
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/controls.json",
+      "sha256": "768733cdd43c17ca2b846aef5c597db3b356f38dd22bf64b33451d92d557b5b0",
+      "media_type": "application/json",
+      "bytes": 2748
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/review.json",
+      "sha256": "37ddf918cf9b5fa49f039a717043ec52c178137a15e8b7c6fabbb267d5df8d8f",
+      "media_type": "application/json",
+      "bytes": 2300
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/cheb_dq7x.py",
+      "sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+      "media_type": "text/x-python",
+      "bytes": 5071
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.py",
+      "sha256": "5ef75c7ef7c6fb9de3875b74d8a7d45b4551766a80f0acdfec81fa38b1b0795c",
+      "media_type": "text/x-python",
+      "bytes": 7100
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/dq7x_points_smoke.jsonl",
+      "sha256": "1177a6d58da78b1463770a77acf3bcad2706250086ffea8812aeed59d327d0da",
+      "media_type": "application/x-ndjson",
+      "bytes": 1993
+    },
+    {
+      "path": "docs/designs/EXP-DQ7X-F1.json",
+      "sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+      "media_type": "application/json",
+      "bytes": 19999
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4115.md",
+      "sha256": "0ff7822531c3fc3fe770a25fdfa807e0268db46cba2db7f1d920a0c4065c9f2e",
+      "media_type": "text/markdown",
+      "bytes": 8258
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/claim.json",
+      "sha256": "09064540099cd5d38affad9c8c7e6d2a42f995cb41e9d64e854c7ad80196862c",
+      "media_type": "application/json",
+      "bytes": 569
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/task-version.json",
+      "sha256": "bbd1cb843db29b08db9569f1b92240ec93ac94aa1fdaf6347e2a2f5604a3eb68",
+      "media_type": "application/json",
+      "bytes": 430
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/environment.json",
+      "sha256": "e7d1a6717751e82908b84a79a7fc9ca3fdb68ca3627af355402052dcdbbcd83e",
+      "media_type": "application/json",
+      "bytes": 190
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/environment.txt",
+      "sha256": "ae3710e4394a80b41981cdd7b5738798eeead77bec020010573a83356e8e048e",
+      "media_type": "text/plain",
+      "bytes": 235
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/toolchain.json",
+      "sha256": "79decd125e2d55ba333f4f687f1b9c638fc3cc4c71184ab9858d16daedb1742d",
+      "media_type": "application/json",
+      "bytes": 66
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/design.json",
+      "sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+      "media_type": "application/json",
+      "bytes": 19999
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/prior-work-search.md",
+      "sha256": "c8663a20e09a1ce10943e72ea0484ddbdc21ca629f283072d1434e2fc72e2beb",
+      "media_type": "text/markdown",
+      "bytes": 1591
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/cheb_dq7x.py",
+      "sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+      "media_type": "text/x-python",
+      "bytes": 5071
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/controls.json",
+      "sha256": "768733cdd43c17ca2b846aef5c597db3b356f38dd22bf64b33451d92d557b5b0",
+      "media_type": "application/json",
+      "bytes": 2748
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/design-formula-context.json",
+      "sha256": "cf553202c601b26b3b7791b1020c5b42a4fffe6f54496c15a72c0ef006727853",
+      "media_type": "application/json",
+      "bytes": 2842
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/dq7x_points.jsonl",
+      "sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "media_type": "application/x-ndjson",
+      "bytes": 2360
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/dq7x_points_smoke.jsonl",
+      "sha256": "1177a6d58da78b1463770a77acf3bcad2706250086ffea8812aeed59d327d0da",
+      "media_type": "application/x-ndjson",
+      "bytes": 1993
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/predictions_dq7x.json",
+      "sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+      "media_type": "application/json",
+      "bytes": 2909
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/review.json",
+      "sha256": "37ddf918cf9b5fa49f039a717043ec52c178137a15e8b7c6fabbb267d5df8d8f",
+      "media_type": "application/json",
+      "bytes": 2300
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/verdicts_dq7x.json",
+      "sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+      "media_type": "application/json",
+      "bytes": 799
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/verdicts_dq7x.py",
+      "sha256": "5ef75c7ef7c6fb9de3875b74d8a7d45b4551766a80f0acdfec81fa38b1b0795c",
+      "media_type": "text/x-python",
+      "bytes": 7100
+    }
+  ]
+}

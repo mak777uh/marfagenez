@@ -1,0 +1,68 @@
+{
+ "O1_rule": "|c3-c2|/c2 <= 0.015 per gb, BOTH gb must PASS",
+ "O2_rule": "c_R := c3 - (c3-c2)^2/((c3-c2)-(c2-c1)); if denominator==0 then c_R:=c3; |c_R-c_eig|/c_eig <= 0.010 per gb, BOTH gb must PASS",
+ "O3_robustness": "c_R must lie within [min(c1,c2,c3)-0.005*c_eig, max(c1,c2,c3)+0.005*c_eig] per gb (no Aitken overshoot); |c3-c_eig|/c_eig reported directly — closure claim holds if EITHER O2 Aitken rule OR direct |c3-c_eig|/c_eig <= 0.010 on that gb",
+ "anchor_caveats": {
+  "c1_h625": "atlas c values are post-filter aggregates; gb=0.4/0.8 sponge convergence healthier than gb=0.2 (~100% kept per D-Q7o), selection bias smaller but nonzero — disclosed",
+  "exper_run": "exper D-Q7r verdicts (verdicts_dq7r.json) report O1/O2 PASS on both gb; our run is an independent reproduction, not a blind test — outcomes are near-certain, value is governed provenance + bit-level reproduction check"
+ },
+ "anchor_sources": {
+  "c1_h625": "DQ7O atlas_summary.json per_gb[gb].c[6.25e-05] (frozen, same values as exper predictions_dq7r.json sha c39d8f94)",
+  "c2_h3125": "D-Q7q recompute h=3.125e-5 per gb (frozen, same values as exper predictions_dq7r.json)",
+  "c_eig": "DQ7P recon_2166.json c_eig (exact GH-320 moments, spectral lambda_1, c=H p^2)"
+ },
+ "date": "2026-12-03",
+ "desc": "pipeline re-run of exper D-Q7r: third grid h=1.5625e-5 at gb=0.4 AND gb=0.8; Aitken eps_res closure. exper already measured both points outside the task pipeline (dq7r_points.jsonl, verdicts all PASS); this run is an independent governed reproduction: same frozen anchors, same O1/O2 thresholds, plus reproduction check vs exper c3 values",
+ "engine": "rate_H p=0.01 delta=0.001 umax=1.5 tol=1e-6 maxiter=1200000, FFT walls log0.4/log6, checkpoint/resume run_dq7r_pipe_ck3 scheme, numerically identical to D-Q7q/D-Q7r/D-Q7s",
+ "fires_anchor": {
+  "c2_expected": 2.553339034043009e-07,
+  "gb": 0.8,
+  "h": 3.125e-05,
+  "note": "recompute of frozen D-Q7q anchor at the largest-oscillation gb; engine must reproduce within 0.1% else whole result void",
+  "tolerance_rel": 0.001
+ },
+ "forecast_intervals_exploratory": {
+  "0.4": {
+   "hi": 2.5586e-07,
+   "lo": 2.5432e-07,
+   "point": 2.5509e-07
+  },
+  "0.8": {
+   "hi": 2.562e-07,
+   "lo": 2.538e-07,
+   "point": 2.55e-07
+  },
+  "note": "intervals inherited from exper D-Q7r prereg (frozen 2026-12-02, sha c39d8f94); hit/miss exploratory only"
+ },
+ "frozen_anchors": {
+  "0.4": {
+   "c1_h625": 2.551031081629165e-07,
+   "c2_h3125": 2.550891353418601e-07,
+   "c_eig": 2.570560610586918e-07
+  },
+  "0.8": {
+   "c1_h625": 2.546259354463941e-07,
+   "c2_h3125": 2.553339034043009e-07,
+   "c_eig": 2.54241587395713e-07
+  }
+ },
+ "gbs": [
+  0.4,
+  0.8
+ ],
+ "id": "DQ7R-PIPE",
+ "new_grid_h": 1.5625e-05,
+ "reproduction_reference": {
+  "exper_c3": {
+   "0.4": 2.5714251695270667e-07,
+   "0.8": 2.540655681020768e-07
+  },
+  "note": "exper D-Q7r measurements outside pipeline; our rerun is deterministic so bit-identical c expected; tolerance is a corruption detector, not a statistical band",
+  "source": "/root/exper-work/dq7r/dq7r_points.jsonl + verdicts_dq7r.json (engine run_dq7r_ck3, 2026-12-03 ~01:40 local)",
+  "tolerance_rel": 1e-09
+ },
+ "thresholds": {
+  "O1_grid_stability": 0.015,
+  "O2_main_aitken_vs_ceig": 0.01
+ }
+}

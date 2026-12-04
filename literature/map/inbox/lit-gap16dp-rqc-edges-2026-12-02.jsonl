@@ -1,0 +1,40 @@
+{"from": "GAP16-120-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Rqc2 CATylation = stalling-dependent aggregation writer, a dedicated QC output channel"}
+{"from": "GAP16-120-0001", "to": "GAP16-113-0002", "type": "supports", "note": "eukaryotic CAT tail parallels prokaryotic tmRNA tag-and-degrade rescue logic"}
+{"from": "GAP16-120-0001", "to": "GAP16-107-0003", "type": "supports", "note": "stall-inducing pseudoknot is one trigger feeding the same RQC entry"}
+{"from": "GAP16-120-0001", "to": "GAP16-120-0004", "type": "supports", "note": "CAT tail chemistry defined here becomes dual-mode degron in Nat Struct Mol Biol"}
+{"from": "GAP16-120-0001", "to": "GAP16-104-0008", "type": "supports", "note": "aggregation marking parallels vault coupling of structure+signaling information"}
+{"from": "GAP16-120-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Vms1/ANKZF1 hydrolases = dedicated eukaryotic release-factor information machines"}
+{"from": "GAP16-120-0002", "to": "GAP16-113-0002", "type": "supports", "note": "PTH release parallels tmRNA trans-translation rescue at stalled ribosomes"}
+{"from": "GAP16-120-0002", "to": "GAP16-113-0005", "type": "supports", "note": "rescue-factor genomic integration parallels tmRNA hotspot resource finding"}
+{"from": "GAP16-120-0002", "to": "GAP16-120-0001", "type": "supports", "note": "released NCs are the substrate pool for Rqc2 CATylation"}
+{"from": "GAP16-120-0002", "to": "GAP16-120-0003", "type": "supports", "note": "empty-A-site truncation stalls bypass collision sensor to direct rescue"}
+{"from": "GAP16-120-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "collision interface = the molecular feature ZNF598 reads as stall evidence"}
+{"from": "GAP16-120-0003", "to": "GAP16-120-0007", "type": "supports", "note": "EDF1/GIGYF2 is the ZNF598-independent tier upstream of this sensor"}
+{"from": "GAP16-120-0003", "to": "GAP16-120-0006", "type": "supports", "note": "ZNF598 recruits GIGYF2/4EHP to silence defective messages"}
+{"from": "GAP16-120-0003", "to": "GAP16-107-0007", "type": "supports", "note": "stop-codon readthrough and poly(A) readthrough are alternative stall generators"}
+{"from": "GAP16-120-0003", "to": "GAP16-116-0001", "type": "supports", "note": "40S-40S interface recognition parallels single-molecule structural readout"}
+{"from": "GAP16-120-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "CAT tail = template-free degron appended post-stall as backup QC layer"}
+{"from": "GAP16-120-0004", "to": "GAP16-120-0001", "type": "supports", "note": "extends the Rqc2 aggregation finding into on/off-ribosome degradation logic"}
+{"from": "GAP16-120-0004", "to": "GAP16-120-0005", "type": "supports", "note": "degron function is lost precisely when tails aggregate"}
+{"from": "GAP16-120-0004", "to": "GAP16-120-0008", "type": "supports", "note": "Ltn1 neurodegeneration link motivates the NEMF disease axis"}
+{"from": "GAP16-120-0004", "to": "GAP16-37-0004", "type": "supports", "note": "template-free tailing parallels condensate-driven information processing"}
+{"from": "GAP16-120-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "CAT-tail aggregation = RQC output failure mode inducing proteotoxic stress"}
+{"from": "GAP16-120-0005", "to": "GAP16-120-0004", "type": "supports", "note": "aggregation directly antagonizes the degron function established for CAT tails"}
+{"from": "GAP16-120-0005", "to": "GAP16-120-0008", "type": "supports", "note": "proteotoxicity of failed RQC underlies the neurodegeneration phenotype"}
+{"from": "GAP16-120-0005", "to": "GAP16-110-0005", "type": "supports", "note": "aggrephagy clearance parallels CAT-tail aggregate management"}
+{"from": "GAP16-120-0005", "to": "GAP16-104-0005", "type": "supports", "note": "sequestration vs degradation tradeoff parallels vtRNA apoptosis rheostat"}
+{"from": "GAP16-120-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "RQC silences the defective message in cis — QC extends to initiation layer"}
+{"from": "GAP16-120-0006", "to": "GAP16-120-0003", "type": "supports", "note": "ZNF598 scaffolds GIGYF2/4EHP recruitment downstream of collision sensing"}
+{"from": "GAP16-120-0006", "to": "GAP16-120-0007", "type": "supports", "note": "GIGYF2/4EHP effector axis shared with EDF1 tiered response"}
+{"from": "GAP16-120-0006", "to": "GAP16-101-0001", "type": "supports", "note": "initiation inhibition parallels APA as cis-regulatory information layer"}
+{"from": "GAP16-120-0006", "to": "GAP16-115-0001", "type": "supports", "note": "local TE reduction parallels velocity-informed rate control logic"}
+{"from": "GAP16-120-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "tiered collision response = density-sensing throttle before QC commitment"}
+{"from": "GAP16-120-0007", "to": "GAP16-120-0003", "type": "supports", "note": "persistent collisions escalate from EDF1 throttle to ZNF598 QC"}
+{"from": "GAP16-120-0007", "to": "GAP16-120-0006", "type": "supports", "note": "GIGYF2/4EHP cis inhibition is the shared effector of both tiers"}
+{"from": "GAP16-120-0007", "to": "GAP16-115-0001", "type": "supports", "note": "dynamic translation-rate tuning parallels velocity state inference"}
+{"from": "GAP16-120-0007", "to": "GAP16-116-0001", "type": "supports", "note": "collision density as measurable structural signal parallels heterogeneity readout"}
+{"from": "GAP16-120-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "NEMF variants causally link RQC failure to human neuromuscular disease"}
+{"from": "GAP16-120-0008", "to": "GAP16-120-0001", "type": "supports", "note": "NEMF=Rqc2 is the same subunit executing CATylation and Ltn1 recruitment"}
+{"from": "GAP16-120-0008", "to": "GAP16-120-0004", "type": "supports", "note": "CAT-tail synthesis defect is the mechanistic core of the disease alleles"}
+{"from": "GAP16-120-0008", "to": "GAP16-120-0005", "type": "supports", "note": "failed CAT-tail degradation connects to proteotoxic aggregation"}
+{"from": "GAP16-120-0008", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA/modification-enzyme disease axis parallels NEMF translational-QC disease axis"}

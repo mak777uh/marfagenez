@@ -1,0 +1,40 @@
+{"from": "GAP16-129-0001", "to": "GAP16-125-0001", "type": "supports", "note": "Clockophagy puts a clock protein under p62-mediated autophagic control, linking the epitranscriptome axis to circadian regulation."}
+{"from": "GAP16-129-0001", "to": "GAP16-37-0004", "type": "supports", "note": "Circadian dysfunction is a quality-control failure with tissue-specific consequences in AD."}
+{"from": "GAP16-129-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Clockophagy is the circadian entry point into the selective-autophagy information axis."}
+{"from": "GAP16-129-0001", "to": "GAP16-86-0007", "type": "supports", "note": "BMAL1 degradation links the clock to the same proteostasis machinery as the spliceosome."}
+{"from": "GAP16-129-0001", "to": "GAP16-116-0002", "type": "supports", "note": "BMAL1 is a structural node whose degradation changes the clock conformation."}
+{"from": "GAP16-129-0002", "to": "GAP16-37-0004", "type": "supports", "note": "Metabolic convergence is the shared layer under separate death programs."}
+{"from": "GAP16-129-0002", "to": "GAP16-125-0001", "type": "supports", "note": "Redox and NAD state are the metabolic inputs to the epitranscriptome."}
+{"from": "GAP16-129-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "The metabolic landscape of RCD is the reference frame for the information-processing map."}
+{"from": "GAP16-129-0002", "to": "GAP16-121-0007", "type": "supports", "note": "Energetic failure changes turnover and recycling outcomes."}
+{"from": "GAP16-129-0002", "to": "GAP16-116-0002", "type": "supports", "note": "Organelle dysfunction is a structural determinant of metabolic vulnerability."}
+{"from": "GAP16-129-0003", "to": "GAP16-37-0004", "type": "supports", "note": "Zymophagy is the pancreas-specific quality-control gate against prematurely activated trypsin."}
+{"from": "GAP16-129-0003", "to": "GAP16-125-0001", "type": "supports", "note": "p62-Keap1-NRF2 is a non-canonical epitranscriptomic feedback loop."}
+{"from": "GAP16-129-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Zymophagy is the pancreatitis entry point into the selective-autophagy axis."}
+{"from": "GAP16-129-0003", "to": "GAP16-121-0007", "type": "supports", "note": "p62-mediated engulfment is a cargo-turnover step."}
+{"from": "GAP16-129-0003", "to": "GAP16-86-0007", "type": "supports", "note": "Atg5 is shared between zymophagy and the general autophagy machinery."}
+{"from": "GAP16-129-0004", "to": "GAP16-37-0004", "type": "supports", "note": "Crinophagy is a secretory-granule quality-control route."}
+{"from": "GAP16-129-0004", "to": "GAP16-125-0001", "type": "supports", "note": "Ubiquitination is the post-translational mark that selects granules for degradation."}
+{"from": "GAP16-129-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Crinophagy is the secretory-side entry point into the selective-autophagy axis."}
+{"from": "GAP16-129-0004", "to": "GAP16-121-0007", "type": "supports", "note": "Crinophagic degradation is a turnover route for unreleased granules."}
+{"from": "GAP16-129-0004", "to": "GAP16-116-0002", "type": "supports", "note": "Granule ubiquitination is a structural signal on the granule surface."}
+{"from": "GAP16-129-0005", "to": "GAP16-37-0004", "type": "supports", "note": "Pancreas-specific autophagy failure is a developmental and quality-control defect."}
+{"from": "GAP16-129-0005", "to": "GAP16-125-0001", "type": "supports", "note": "Atg5/Atg7 are the shared core of the autophagosome machinery."}
+{"from": "GAP16-129-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "The pancreas is the reference organ for selective-autophagy specialization."}
+{"from": "GAP16-129-0005", "to": "GAP16-121-0007", "type": "supports", "note": "Autophagic flux is the turnover layer that sustains tissue maturation."}
+{"from": "GAP16-129-0005", "to": "GAP16-116-0002", "type": "supports", "note": "Beclin1-dependent nucleation is a structural step in autophagosome formation."}
+{"from": "GAP16-129-0006", "to": "GAP16-125-0001", "type": "supports", "note": "NCOA4-mediated ferritinophagy is a selective-autophagy route with an iron mark."}
+{"from": "GAP16-129-0006", "to": "GAP16-37-0004", "type": "supports", "note": "Dysregulated ferritinophagy is an iron-handling quality-control failure."}
+{"from": "GAP16-129-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "Ferritinophagy is the iron-side entry point into the selective-autophagy axis."}
+{"from": "GAP16-129-0006", "to": "GAP16-121-0007", "type": "supports", "note": "Ferritin turnover is a lysosomal degradation route."}
+{"from": "GAP16-129-0006", "to": "GAP16-116-0002", "type": "supports", "note": "The NCOA4-FTH1 interface is a structural recognition node."}
+{"from": "GAP16-129-0007", "to": "GAP16-37-0004", "type": "supports", "note": "Metal-dependent death is a redox and organelle quality-control failure."}
+{"from": "GAP16-129-0007", "to": "GAP16-125-0001", "type": "supports", "note": "Fe-S cluster biology is the shared post-translational layer."}
+{"from": "GAP16-129-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "Cuproptosis and ferroptosis are the metal-dependent reference programs."}
+{"from": "GAP16-129-0007", "to": "GAP16-121-0007", "type": "supports", "note": "Mitochondrial dysfunction is a turnover and recycling defect."}
+{"from": "GAP16-129-0007", "to": "GAP16-116-0002", "type": "supports", "note": "Lipoylated TCA-cycle proteins are structural targets of copper."}
+{"from": "GAP16-129-0008", "to": "GAP16-37-0004", "type": "supports", "note": "Autophagy-dependent death is a specialized quality-control outcome."}
+{"from": "GAP16-129-0008", "to": "GAP16-125-0001", "type": "supports", "note": "CMA, crinophagy and ferritinophagy are substrate-specific autophagic routes."}
+{"from": "GAP16-129-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "The autophagy family is the reference set of selective-degradation routes."}
+{"from": "GAP16-129-0008", "to": "GAP16-121-0007", "type": "supports", "note": "Secretory vesicle fusion with lysosomes is a turnover step."}
+{"from": "GAP16-129-0008", "to": "GAP16-116-0002", "type": "supports", "note": "KFERQ motifs and LAMP-2 are structural determinants of CMA substrates."}

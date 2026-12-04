@@ -1,0 +1,422 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7R-F1",
+ "version": 1,
+ "created_at": "2026-12-03T17:40:00Z",
+ "author_id": "exper-2",
+ "base_commit": "fbf4077b23fca017a9d440346b1c6c031a59db3b",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Подтверждается ли под управлением конвейера замыкание eps_res на gb=0.4 и gb=0.8 (третья сетка h=1.5625e-5 + Айтен-экстраполяция c_R к c_eig в пределах 1%), и воспроизводит ли pipeline-движок измерения exper D-Q7r бит-в-бит? exper уже измерил обе точки вне конвейера (prereg sha c39d8f94 заморожен до расчёта, verdicts PASS); этот дизайн — governed reproduction.",
+  "goal_link": "GOAL §1a: eps_res-замыкание серии D-Q7 на полной сетке gb={0.2,0.4,0.8}; D-Q7r exper — единственный прогон серии вне task-пайплайна, требуется governed reproduction для целостности конвейера (LAB-PIPELINE §1-2)",
+  "question_refs": [
+   "Q-024",
+   "D-Q7r"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H1-grid-oscillation",
+    "statement": "eps_res — артефакт недосходимости сетки: ряд c(h) осциллирует с затухающей амплитудой, Айтен c_R в пределах 1% от c_eig на обоих gb; pipeline-reproduction совпадает с exper-измерениями",
+    "predictions": [
+     {
+      "metric": "max_abs_cR_minus_ceig_over_ceig_over_gb",
+      "value": 0.0076,
+      "unit": "relative",
+      "arm_id": "new_h15625_gb04",
+      "uncertainty": 0.004,
+      "falsifier": "max_gb |c_R - c_eig|/c_eig > 0.010"
+     },
+     {
+      "metric": "abs_cR_minus_ceig_over_ceig_gb04",
+      "value": 0.0076,
+      "unit": "relative",
+      "arm_id": "new_h15625_gb04",
+      "uncertainty": 0.004,
+      "falsifier": "|c_R - c_eig|/c_eig > 0.010 при gb=0.4"
+     },
+     {
+      "metric": "abs_cR_minus_ceig_over_ceig_gb08",
+      "value": 0.0025,
+      "unit": "relative",
+      "arm_id": "new_h15625_gb08",
+      "uncertainty": 0.004,
+      "falsifier": "|c_R - c_eig|/c_eig > 0.010 при gb=0.8"
+     },
+     {
+      "metric": "repro_rel_dev_gb_all",
+      "value": 0.0,
+      "unit": "relative",
+      "arm_id": "new_h15625_gb04",
+      "uncertainty": 1e-09,
+      "falsifier": "|c3_ours - c3_exper|/c3_exper > 1e-9 на любом gb — расхождение детерминированного движка"
+     }
+    ]
+   },
+   {
+    "id": "H2-real-second-order",
+    "statement": "eps_res — реальная поправка второго порядка: экстраполяция уходит от c_eig систематически больше 1% хотя бы на одном gb",
+    "predictions": [
+     {
+      "metric": "max_abs_cR_minus_ceig_over_ceig_over_gb",
+      "value": 0.025,
+      "unit": "relative",
+      "arm_id": "new_h15625_gb04",
+      "uncertainty": 0.01,
+      "falsifier": "max_gb |c_R - c_eig|/c_eig <= 0.010"
+     }
+    ]
+   },
+   {
+    "id": "H3-nonconvergent-oscillation",
+    "statement": "ряд c(h) осциллирует без затухания: |c3-c2|/c2 > 0.015 хотя бы на одном gb",
+    "predictions": [
+     {
+      "metric": "abs_c3_minus_c2_over_c2_gb_all",
+      "value": 0.03,
+      "unit": "relative",
+      "arm_id": "new_h15625_gb04",
+      "uncertainty": 0.015,
+      "falsifier": "|c3 - c2|/c2 <= 0.015 на обоих gb"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "max_abs_cR_minus_ceig_over_ceig_over_gb",
+   "unit": "relative",
+   "direction": "decrease",
+   "equivalence_margin": 0.01,
+   "alpha": 0.05,
+   "correction": "none: две детерминированные точки gb={0.4,0.8}; вердикт применяется к каждой ячейке, семейный PASS = обе PASS; статистическая поправка не применима (нет выборки)"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7R-F1-formula-context.json",
+   "reason": "F-029 рассмотрена и исключена: спектральная задача на собственные значения, не нормальная форма бифуркации; применимая математика живёт в Lean-бандлах D-Q7p и референсится через lean_context."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "DQ7O",
+   "DQ7P",
+   "DQ7Q",
+   "DQ7R(exper, вне конвейера)"
+  ],
+  "contradictions": [
+   "DQ7Q FINDING: eps_res знакопеременный (-0.77%/+0.43%/-0.20% по gb) — паттерн остаточной осцилляции",
+   "exper D-Q7r (вне конвейера): O1/O2 PASS на gb=0.4/0.8 — единственный прогон серии без task/lease/prereg-gate; данный дизайн закрывает разрыв provenance"
+  ],
+  "gaps": [
+   "gb=0.4/0.8: третья сетка измерена exper вне конвейера — нет task-version, lease, pipeline-prereg и submission; governed reproduction требуется для целостности LAB-PIPELINE",
+   "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0 < D",
+     "0 < L",
+     "phi(0)=phi(L)=0",
+     "phi не тождественно ноль",
+     "D*phi'' + mu*phi' + lam*phi = 0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 — наименьшее собственное значение; c_eig = p^2*(mu^2/(2 var) + var*pi^2/(2 L^2)) является спектральным пределом c(h) при h->0"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "спектр задачи с двумя стенками Дирихле: lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_ref_gb_spread",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide), сигнатура без гипотез"
+    ],
+    "derived_predictions": [
+     "delta^2/4 BM-reference варьируется < 0.03% по gb: 249824200..249875400 (масштаб 1e9)"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.coarse_02_outside_tol",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide), сигнатура без гипотез"
+    ],
+    "derived_predictions": [
+     "грубая сетка h=0.001 при gb=0.2 (324990000) строго вне полосы +15% вокруг delta^2/4 — формализует ранний артефакт атласа D-Q7o"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum и Medium.bm_spectrum_core дублируют имена с BmSpectrum.lean (P-057) — ссылки даны по файлам, не по голым именам"
+  ],
+  "units_and_domain": [
+   "c безразмерно (c = H*p^2, p=0.01)",
+   "h — шаг сетки в координате x=log B",
+   "gb в [0.2,0.8]; стены [log 0.4, log 6], L=log 15≈2.708"
+  ],
+  "unformalized_gaps": [
+   "скорость сходимости FFT-схемы к c_eig как функция h НЕ формализована: дизайн измеряет её эмпирически",
+   "айтен-экстраполяция и её погрешность в Lean не представлены"
+  ]
+ },
+ "design": {
+  "target_setup": "FFT-движок диффузии убитого блуждания u=log(B+δ+pN2)-log(B+pN1) на стенах [log 0.4, log 6], p=0.01, δ=0.001, umax=1.5, критерий сходимости |H1-H2|/H<1e-6; две новые точки gb∈{0.4,0.8}, h=1.5625e-5 + fires-контроль h=3.125e-5 gb=0.8",
+  "arms": [
+   {
+    "id": "anchor_c1_gb04",
+    "condition": "c(h=6.25e-5, gb=0.4) заморожен из атласа D-Q7o: 2.5510310816291653e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.551031081629165e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c2_gb04",
+    "condition": "c(h=3.125e-5, gb=0.4) заморожен из D-Q7q: 2.550891353418601e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.550891353418601e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c1_gb08",
+    "condition": "c(h=6.25e-5, gb=0.8) заморожен из атласа D-Q7o: 2.5462593544639414e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.546259354463941e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c2_gb08",
+    "condition": "c(h=3.125e-5, gb=0.8) заморожен из D-Q7q: 2.553339034043009e-07",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.553339034043009e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "new_h15625_gb04",
+    "condition": "c(h=1.5625e-5, gb=0.4) — новая точка, движок run_dq7r_ck (числовая схема идентична D-Q7q/D-Q7r/D-Q7s); воспроизведение exper D-Q7r",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.5714251695270667e-07,
+     "unit": "1/step",
+     "uncertainty": 1e-16
+    }
+   },
+   {
+    "id": "new_h15625_gb08",
+    "condition": "c(h=1.5625e-5, gb=0.8) — новая точка, тот же движок; воспроизведение exper D-Q7r",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.540655681020768e-07,
+     "unit": "1/step",
+     "uncertainty": 1e-16
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Якорный контроль воспроизводимости: пересчёт замороженной точки h=3.125e-5 при gb=0.8 (наибольшая осцилляция серии) тем же движком обязан дать 2.553339034043009e-07 в пределах 0.1%; отдельный ck-файл, не основной результат; провал — void всего результата",
+    "expected_outcome": "|c_recalc - 2.553339034043009e-07| / 2.553339034043009e-07 <= 0.001"
+   },
+   "silent": {
+    "description": "Контроль детерминизма: повторный запуск/resume из checkpoint даёт H в пределах 1e-12; движок без RNG. Уровень измеряемого числа: |c3_ours - c3_exper|/c3_exper <= 1e-9 на обоих gb (детерминированное воспроизведение exper D-Q7r)",
+    "expected_outcome": "|H_resume - H_cold| / H <= 1e-12; repro_rel_dev <= 1e-9"
+   },
+   "specific": {
+    "description": "Контроль специфичности остатка: |c_R-c_eig|/c_eig обязано быть <= max(|c3-c_eig|/c_eig, 0.010) на каждом gb — экстраполяция не ухудшает остаток; систематическое смещение (неверные стены/параметры) не снимается",
+    "expected_outcome": "|c_R-c_eig| <= max(|c3-c_eig|, 0.010*c_eig) на каждом gb"
+   },
+   "sham": {
+    "not_applicable_reason": "Детерминированный FFT-движок без стохастической процедуры и без испытуемого: sham-манипуляция (та же цена/время без механизма) не определена — подделать процедуру, не меняя измеряемое поле c(h), невозможно."
+   }
+  },
+  "variables": {
+   "manipulated": [
+    "h (шаг сетки): 6.25e-5, 3.125e-5, 1.5625e-5",
+    "gb: 0.4, 0.8"
+   ],
+   "measured": [
+    "c = H*p^2 — скорость вымирания на стационарном профиле",
+    "|c3-c2|/c2",
+    "|c_R-c_eig|/c_eig",
+    "локальный порядок сходимости"
+   ],
+   "fixed": [
+    "p=0.01",
+    "delta=0.001",
+    "стены [log 0.4, log 6]",
+    "umax=1.5",
+    "tol=1e-6",
+    "движок rate_H идентичен D-Q7q/D-Q7r/D-Q7s"
+   ]
+  },
+  "parameters": {
+   "p": 0.01,
+   "delta": 0.001,
+   "gb": [
+    0.4,
+    0.8
+   ],
+   "L": "log 15",
+   "walls": [
+    "log 0.4",
+    "log 6"
+   ],
+   "umax": 1.5,
+   "checkpoint_iters": 2000,
+   "tol": 1e-06,
+   "maxiter": 1200000,
+   "seed_policy": "движок детерминирован, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "axes": [
+   {
+    "name": "h",
+    "values": [
+     6.25e-05,
+     3.125e-05,
+     1.5625e-05
+    ],
+    "unit": "grid spacing in x=log B"
+   },
+   {
+    "name": "gb",
+    "values": [
+     0.4,
+     0.8
+    ],
+    "unit": "boundary parameter B-0.98"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid point",
+   "n": 2,
+   "power_rationale": "Детерминированные измерения двух точек gb: репликация — идентичность checkpoint-resume и побитовое воспроизведение exper D-Q7r; статистическая мощность не применима."
+  },
+  "numerical_validation": {
+   "convergence_plan": "Двухуровневая: (1) внутренний критерий движка |H1-H2|/H<1e-6 на блоках по 2000 итераций, иначе точка NOT-MEASURED; (2) внешняя сеточная сходимость O1: |c3-c2|/c2 <= 0.015 на каждом gb; (3) fires-контроль якоря c2(gb=0.8,h=3.125e-5) <=0.1%",
+   "resolutions": [
+    6.25e-05,
+    3.125e-05,
+    1.5625e-05
+   ],
+   "tolerance": 1e-06,
+   "known_issue": "gb=0.8 — 150000 итераций до сходимости у exper (максимум серии); оценка 4-7 CPU-ч/точку, обе точки параллельно ~7 CPU-ч wall; fires ~1.5-2 CPU-ч; в пределах потолка 12 CPU-ч/точку"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "max_abs_cR_minus_ceig_over_ceig_over_gb — максимум |c_R - c_eig|/c_eig по gb∈{0.4,0.8}, где c_R — Айтен по (c1,c2,c3) каждого gb",
+  "secondary": [
+   "O1: |c3-c2|/c2 <= 0.015 на каждом gb",
+   "reproduction: |c3_ours - c3_exper|/c3_exper <= 1e-9 на каждом gb",
+   "O3 robustness: c_R внутри anchor-конверта ±0.5% c_eig, без overshoot",
+   "локальный порядок сходимости по трём точкам на каждом gb",
+   "обновлённые якоря c*(finest) для gb=0.4/0.8"
+  ],
+  "exclusion_rules": [
+   "точка исключается (NOT-MEASURED), если внутренний критерий |H1-H2|/H<1e-6 не достигнут за maxiter=1.2M итераций",
+   "обе точки исключаются, если контроль fires (воспроизводимость c2 gb=0.8 h=3.125e-5 в пределах 0.1%) провален — тогда все производные недействительны"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "Две primary-ячейки (gb=0.4, gb=0.8): вердикт O2 применяется к каждой; семейный PASS требует обеих PASS. Статистическая поправка не применима — детерминированные измерения, не выборочные тесты; эквивалентность по каждой ячейке отдельно",
+  "equivalence_rule": "|c_R - c_eig|/c_eig <= 0.010 на КАЖДОМ gb считается замыканием eps_res для этого gb; максимум по gb — primary-сводка"
+ },
+ "falsification": "Если O1 FAIL на любом gb (|c3-c2|/c2 > 0.015) — ряд не стабилизируется, гипотеза затухающей осцилляции отвергнута для этого gb. Если O1 PASS, но O2 FAIL (|c_R-c_eig|/c_eig > 0.010) — Айтен не сходится к спектральному пределу: eps_res — реальная поправка второго порядка (кандидат: теория эффективной ширины). Расхождение repro_rel_dev > 1e-9 между нашим и exper c3 — дефект воспроизводимости движка, результат void для соответствующей точки. Все критерии заморожены в predictions_dq7r_pipe.json до расчёта.",
+ "discriminating_prediction": {
+  "metric": "max_abs_cR_minus_ceig_over_ceig_over_gb",
+  "our_value": 0.0076,
+  "competitor_value": 0.025,
+  "unit": "relative",
+  "separation": 0.0174,
+  "threshold": 0.01
+ },
+ "decision_delta": {
+  "passed": "eps_res замкнут на gb=0.4/0.8 под управлением конвейера: pipeline-результат совпадает с exper D-Q7r (repro<=1e-9), O1/O2 PASS на обоих gb — серия D-Q7o/p/q/r/s имеет governed provenance на всей сетке gb={0.2,0.4,0.8}; эксперимент D-Q7r признаётся воспроизведённым",
+  "failed": "на одном из gb остаток второго порядка реален или ряд не стабилизируется: открывается задача теории эффективной ширины; эксперимент D-Q7r exper оспаривается (его PASS не воспроизводится)",
+  "inconclusive": "точка не сошлась за maxiter или сбой checkpoint: NOT-MEASURED по контигенции prereg — чекпойнт-resume, не перезапуск с нуля",
+  "void": "контроль fires провален (движок не воспроизводит якорь c2 gb=0.8) или repro_rel_dev > 1e-9 без объяснения: измерение недействительно, серия не продолжается до разбора"
+ },
+ "cost": {
+  "design": 1.0,
+  "execution": 13.0,
+  "analysis": 1.0,
+  "review": 1.5,
+  "reproduction": 1.5,
+  "total": 18.0,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7R/run_dq7r_ck.py",
+  "driver_sha256": "cae8369387db4d303d46ec916aaa630440554aa1a266d9314f351135ffdaaf3e",
+  "toolchain": {
+   "python": "3.11",
+   "numpy": ">=1.24"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network, checkpoint/resume npz каждые 30с; три процесса параллельно (gb=0.4, gb=0.8, fires gb=0.8 h=3.125e-5), workdir /root/exper-work/dq7r-pipe",
+  "raw_hash_policy": "dq7r_pipe_points.jsonl append + sha256 всех артефактов в raw-manifest.json; checkpoint npz не является результатом, только состоянием",
+  "independent_reproduction_plan": "второй прогон тем же драйвером из чистого клона после интеграции; до trusted runner потолок доверия mechanically_checked"
+ },
+ "limitations": [
+  "Это reproduction уже измеренного exper D-Q7r: научная новизна — governed provenance и проверка детерминизма, а не новый физический результат; априорная уверенность в PASS высока",
+  "Две точки gb=0.4/0.8: вердикт O2 требуется на каждой; gb=0.8 — самая тяжёлая точка серии (150k итераций у exper)",
+  "c_eig принят из D-Q7p recon (точные GH-320 моменты); FFT-сходимость к нему — эмпирическая",
+  "Движок детерминирован: bootstrap в analysis_plan формален, применяется только к forecast-интервалу",
+  "Якоря c1/c2 для gb=0.4/0.8 — atlas/D-Q7q замороженные значения; provenance тех якорей раскрыт в predictions.anchor_sources; selection bias atlas меньше, чем у gb=0.2, но не нулевой",
+  "Зависимость theory_dq7j.py лежит в bundle DQ7R (копия с sha256), оригинал в /root/exper-work/dq7j/ вне git",
+  "Оценка ~13 CPU-ч execution в пределах бюджета кампании; при превышении сметы точки 12 CPU-ч — стоп и отчёт"
+ ],
+ "exploratory_justification": null,
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7R/predictions_dq7r_pipe.json",
+  "sha256": "a363f0f8f66c761bfd65e6176b4da8317900f21d7c867ceebdd9d55d07062222",
+  "frozen_at": "2026-12-03T17:30:00Z"
+ }
+}

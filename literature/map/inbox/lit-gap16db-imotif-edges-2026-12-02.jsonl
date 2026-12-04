@@ -1,0 +1,40 @@
+{"from": "GAP16-106-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "structure-specific methods convert hidden fold states into measurable information"}
+{"from": "GAP16-106-0001", "to": "GAP16-106-0002", "type": "supports", "note": "cellular landscape review frames the regulatory topology atom"}
+{"from": "GAP16-106-0001", "to": "GAP16-84-0001", "type": "supports", "note": "G4/i-motif competition parallels quadruplex information axis"}
+{"from": "GAP16-106-0001", "to": "GAP16-105-0008", "type": "supports", "note": "genome-wide profiling parallels spatial multi-omic readout strategy"}
+{"from": "GAP16-106-0001", "to": "GAP16-89-0006", "type": "supports", "note": "in-cell NMR parallels editing-index measurement logic"}
+{"from": "GAP16-106-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "protonation-coupled topology encodes regulatory state"}
+{"from": "GAP16-106-0002", "to": "GAP16-106-0001", "type": "supports", "note": "review-level synthesis of landscape detection methods"}
+{"from": "GAP16-106-0002", "to": "GAP16-84-0002", "type": "supports", "note": "oncogene-promoter targeting parallels G4 drug axis"}
+{"from": "GAP16-106-0002", "to": "GAP16-88-0003", "type": "supports", "note": "epigenetic-context dependence parallels DNA-methylation state axis"}
+{"from": "GAP16-106-0002", "to": "GAP16-76-0007", "type": "supports", "note": "ligand/protein recognition parallels lesion-reading chemistry"}
+{"from": "GAP16-106-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "single-molecule current = direct fold-state readout"}
+{"from": "GAP16-106-0003", "to": "GAP16-106-0002", "type": "supports", "note": "nanopore resolves the promoter topology review describes"}
+{"from": "GAP16-106-0003", "to": "GAP16-106-0008", "type": "supports", "note": "single-molecule kinetics complement ensemble CD quantification"}
+{"from": "GAP16-106-0003", "to": "GAP16-100-0004", "type": "supports", "note": "voltage/pH gating parallels riboswitch ligand-sensing logic"}
+{"from": "GAP16-106-0003", "to": "GAP16-56-0003", "type": "supports", "note": "CTMC state modeling parallels surveillance-state transitions"}
+{"from": "GAP16-106-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "metabolite concentration as analog control over fold occupancy"}
+{"from": "GAP16-106-0004", "to": "GAP16-106-0002", "type": "supports", "note": "polyamine disruption tests the oncogene-promoter regulatory claim"}
+{"from": "GAP16-106-0004", "to": "GAP16-106-0001", "type": "supports", "note": "in cellulo antibody evidence fulfills landscape method roadmap"}
+{"from": "GAP16-106-0004", "to": "GAP16-93-0002", "type": "supports", "note": "small-molecule structure-specific targeting parallels m5C axis"}
+{"from": "GAP16-106-0004", "to": "GAP16-45-0005", "type": "supports", "note": "transcriptional reprogramming parallels immune information stratification"}
+{"from": "GAP16-106-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "fold state as gate for conditional payload release"}
+{"from": "GAP16-106-0005", "to": "GAP16-106-0003", "type": "supports", "note": "pH-gated fold parallels nanopore pH-sensing transition"}
+{"from": "GAP16-106-0005", "to": "GAP16-106-0004", "type": "supports", "note": "polyamine axis suggests endogenous counter-regulation of the gate"}
+{"from": "GAP16-106-0005", "to": "GAP16-100-0002", "type": "supports", "note": "programmable conditional activation parallels riboswitch logic"}
+{"from": "GAP16-106-0005", "to": "GAP16-101-0003", "type": "supports", "note": "nanoassembly material parallels APA-context engineering logic"}
+{"from": "GAP16-106-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "recognition conformation decoupled from stable fold — context-encoded binding"}
+{"from": "GAP16-106-0006", "to": "GAP16-106-0007", "type": "supports", "note": "SELEX selection pressures shape which fold states survive amplification"}
+{"from": "GAP16-106-0006", "to": "GAP16-106-0001", "type": "supports", "note": "aptamer folding exemplifies context-dependent i-motif dynamics"}
+{"from": "GAP16-106-0006", "to": "GAP16-99-0001", "type": "supports", "note": "target-presentation-dependent recognition parallels SRP iterative targeting"}
+{"from": "GAP16-106-0006", "to": "GAP16-90-0005", "type": "supports", "note": "neutral-pH functional state parallels translation-coupled QC context"}
+{"from": "GAP16-106-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "amplification bias as selective information channel in library evolution"}
+{"from": "GAP16-106-0007", "to": "GAP16-106-0006", "type": "supports", "note": "SD-SELEX preserves the structural diversity aptamer selection needs"}
+{"from": "GAP16-106-0007", "to": "GAP16-106-0008", "type": "supports", "note": "CD quantification can audit structural bias in selected pools"}
+{"from": "GAP16-106-0007", "to": "GAP16-84-0004", "type": "supports", "note": "G4 representation bias parallels quadruplex-axis amplification issues"}
+{"from": "GAP16-106-0007", "to": "GAP16-56-0001", "type": "supports", "note": "success-rate bottleneck parallels surveillance checkpoint constraints"}
+{"from": "GAP16-106-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "quantitative spectral deconvolution reads ensemble fold distributions"}
+{"from": "GAP16-106-0008", "to": "GAP16-106-0003", "type": "supports", "note": "ensemble CD complements single-molecule nanopore kinetics"}
+{"from": "GAP16-106-0008", "to": "GAP16-106-0007", "type": "supports", "note": "structure quantification audits SELEX library bias"}
+{"from": "GAP16-106-0008", "to": "GAP16-94-0003", "type": "supports", "note": "conformational equilibria parallel tRNA modification state encoding"}
+{"from": "GAP16-106-0008", "to": "GAP16-91-0005", "type": "supports", "note": "shape-function relationship parallels circRNA structural strategy"}

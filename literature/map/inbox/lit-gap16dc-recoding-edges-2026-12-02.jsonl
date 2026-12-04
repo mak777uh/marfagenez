@@ -1,0 +1,40 @@
+{"from": "GAP16-107-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "dwell-time-gated skipping = kinetic encoding of recoding probability"}
+{"from": "GAP16-107-0001", "to": "GAP16-107-0002", "type": "supports", "note": "2A kinetics complement StopGo structural resolution"}
+{"from": "GAP16-107-0001", "to": "GAP16-92-0003", "type": "supports", "note": "nascent-chain feedback parallels uORF translational-control logic"}
+{"from": "GAP16-107-0001", "to": "GAP16-107-0008", "type": "supports", "note": "co-translational feedback parallels m1Psi frameshift mechanism"}
+{"from": "GAP16-107-0001", "to": "GAP16-99-0001", "type": "supports", "note": "elongation-cycle gating parallels SRP iterative targeting logic"}
+{"from": "GAP16-107-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "cryo-EM-resolved recoding module = structural information encoding"}
+{"from": "GAP16-107-0002", "to": "GAP16-107-0001", "type": "supports", "note": "StopGo architecture underlies 2A skipping kinetics"}
+{"from": "GAP16-107-0002", "to": "GAP16-107-0007", "type": "supports", "note": "viral recoding elements share cis-context logic with readthrough"}
+{"from": "GAP16-107-0002", "to": "GAP16-100-0002", "type": "supports", "note": "engineered multigene expression parallels riboswitch conditional logic"}
+{"from": "GAP16-107-0002", "to": "GAP16-66-0007", "type": "supports", "note": "exit-tunnel conformational remodeling parallels condensate state logic"}
+{"from": "GAP16-107-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "pseudoknot dynamics = conserved viral information bottleneck"}
+{"from": "GAP16-107-0003", "to": "GAP16-107-0007", "type": "supports", "note": "-1 PRF and readthrough are sibling stop-site recoding strategies"}
+{"from": "GAP16-107-0003", "to": "GAP16-107-0004", "type": "supports", "note": "frameshift stimulation parallels yeast +1 stimulator logic"}
+{"from": "GAP16-107-0003", "to": "GAP16-91-0005", "type": "supports", "note": "viral RNA structural target parallels circRNA structural strategy"}
+{"from": "GAP16-107-0003", "to": "GAP16-45-0001", "type": "supports", "note": "conserved-target antiviral parallels clonal-selection information"}
+{"from": "GAP16-107-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "two mechanistic classes = distinct tRNA-repair information paths"}
+{"from": "GAP16-107-0004", "to": "GAP16-107-0003", "type": "supports", "note": "yeast +1 stimulator parallels viral pseudoknot stimulation"}
+{"from": "GAP16-107-0004", "to": "GAP16-107-0001", "type": "supports", "note": "mRNA-pulling effect parallels 2A kinetic gating"}
+{"from": "GAP16-107-0004", "to": "GAP16-94-0002", "type": "supports", "note": "tRNA repositioning parallels wobble-decoding modification axis"}
+{"from": "GAP16-107-0004", "to": "GAP16-90-0003", "type": "supports", "note": "trans-frame products parallel surveillance-coupled decoding QC"}
+{"from": "GAP16-107-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "codon-usage features as quantitative readout of termination fidelity"}
+{"from": "GAP16-107-0005", "to": "GAP16-107-0007", "type": "supports", "note": "tAI/context predictors formalize viral readthrough grammar"}
+{"from": "GAP16-107-0005", "to": "GAP16-107-0006", "type": "supports", "note": "termination-fidelity model motivates RF-degrader therapy"}
+{"from": "GAP16-107-0005", "to": "GAP16-92-0005", "type": "supports", "note": "codon-context control parallels uORF regulatory encoding"}
+{"from": "GAP16-107-0005", "to": "GAP16-89-0006", "type": "supports", "note": "sequence-feature ML parallels editing-index measurement logic"}
+{"from": "GAP16-107-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "release-factor dosage as druggable termination-fidelity node"}
+{"from": "GAP16-107-0006", "to": "GAP16-107-0005", "type": "supports", "note": "tAI model predicts which PTC contexts respond to TR induction"}
+{"from": "GAP16-107-0006", "to": "GAP16-90-0002", "type": "supports", "note": "NMD/PTC interplay parallels mRNA-surveillance axis"}
+{"from": "GAP16-107-0006", "to": "GAP16-107-0007", "type": "supports", "note": "readthrough therapy exploits same near-cognate competition as viruses"}
+{"from": "GAP16-107-0006", "to": "GAP16-83-0006", "type": "supports", "note": "targeted protein degradation parallels HECT E3 ligase DDR class"}
+{"from": "GAP16-107-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "viral cis-element grammar of stop-codon bypass"}
+{"from": "GAP16-107-0007", "to": "GAP16-107-0005", "type": "supports", "note": "context features formalize the cis-element rules"}
+{"from": "GAP16-107-0007", "to": "GAP16-107-0003", "type": "supports", "note": "downstream structures share logic with PRF pseudoknot"}
+{"from": "GAP16-107-0007", "to": "GAP16-100-0004", "type": "supports", "note": "structure-gated decoding parallels riboswitch aptamer logic"}
+{"from": "GAP16-107-0007", "to": "GAP16-90-0005", "type": "supports", "note": "readthrough vs NMD parallels surveillance decision logic"}
+{"from": "GAP16-107-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "nucleotide modification rewrites decoding fidelity = hidden recoding signal"}
+{"from": "GAP16-107-0008", "to": "GAP16-107-0004", "type": "supports", "note": "m1Psi frameshift parallels yeast +1 slippery-motif mechanism"}
+{"from": "GAP16-107-0008", "to": "GAP16-107-0005", "type": "supports", "note": "UUUC-context dependence parallels codon-usage predictors"}
+{"from": "GAP16-107-0008", "to": "GAP16-94-0001", "type": "supports", "note": "modified-nucleotide effects parallel tRNA modification axis"}
+{"from": "GAP16-107-0008", "to": "GAP16-105-0004", "type": "supports", "note": "therapeutic-mRNA safety parallels FFPE information-recovery design"}

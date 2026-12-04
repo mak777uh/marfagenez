@@ -1,0 +1,40 @@
+{"from": "GAP16-103-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "charged mark amplifies codon-biased translation — causal information flow"}
+{"from": "GAP16-103-0001", "to": "GAP16-94-0001", "type": "supports", "note": "viral tRNA epitranscriptome reprogramming parallels leukemic writer hijack"}
+{"from": "GAP16-103-0001", "to": "GAP16-94-0005", "type": "supports", "note": "tRNA modification tuning m6A decay parallels modification cross-talk"}
+{"from": "GAP16-103-0001", "to": "GAP16-93-0001", "type": "supports", "note": "m5C epitranscriptomic layer parallels m1A layer"}
+{"from": "GAP16-103-0001", "to": "GAP16-92-0001", "type": "supports", "note": "codon-dependent translation parallels uORF translational control"}
+{"from": "GAP16-103-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "single tRNA mark gates developmental fate — minimal-code information design"}
+{"from": "GAP16-103-0002", "to": "GAP16-94-0006", "type": "supports", "note": "Plasmodium tRNA-modification reliance parallels developmental tRNA info"}
+{"from": "GAP16-103-0002", "to": "GAP16-102-0008", "type": "supports", "note": "TRMT61A parallels TRMT11-TRMT112 mitochondrial tRNA modification"}
+{"from": "GAP16-103-0002", "to": "GAP16-90-0005", "type": "supports", "note": "translation-efficiency readout parallels translation-coupled surveillance"}
+{"from": "GAP16-103-0002", "to": "GAP16-92-0008", "type": "supports", "note": "codon-biased transcript selection parallels uORF buffering logic"}
+{"from": "GAP16-103-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "writer amplifies own upstream regulator — self-reinforcing information loop"}
+{"from": "GAP16-103-0003", "to": "GAP16-93-0003", "type": "supports", "note": "ATC metabolic reprogramming parallels m5C cancer state-transition"}
+{"from": "GAP16-103-0003", "to": "GAP16-90-0002", "type": "supports", "note": "IRE1alpha-XBP1s pathway parallels heterogeneous complex ensembles"}
+{"from": "GAP16-103-0003", "to": "GAP16-102-0008", "type": "supports", "note": "tRNA m1A parallels mitochondrial tRNA modification axis"}
+{"from": "GAP16-103-0003", "to": "GAP16-91-0002", "type": "supports", "note": "oncogenic pathway reprogramming parallels viral circRNA reprogramming"}
+{"from": "GAP16-103-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "protective vs oncogenic writer duality is context-encoded information"}
+{"from": "GAP16-103-0004", "to": "GAP16-102-0007", "type": "supports", "note": "ISR stress response parallels mitochondrial inhibition granules"}
+{"from": "GAP16-103-0004", "to": "GAP16-90-0006", "type": "supports", "note": "ATF3-CCL2-CCR2 axis parallels SUMOylation stress switch"}
+{"from": "GAP16-103-0004", "to": "GAP16-45-0005", "type": "supports", "note": "macrophage recruitment parallels immune-stress responses"}
+{"from": "GAP16-103-0004", "to": "GAP16-83-0002", "type": "supports", "note": "ISR-ATF3 signaling parallels signaling complex assembly"}
+{"from": "GAP16-103-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "epitranscriptomic rheostat converts cell fate — state-transition information"}
+{"from": "GAP16-103-0005", "to": "GAP16-93-0003", "type": "supports", "note": "senescence-associated state parallels m5C cancer state-transition"}
+{"from": "GAP16-103-0005", "to": "GAP16-90-0008", "type": "supports", "note": "SASP program parallels stress-granule nucleation logic"}
+{"from": "GAP16-103-0005", "to": "GAP16-90-0006", "type": "supports", "note": "NF-kappaB SASP parallels G3BP2 SUMO stress response"}
+{"from": "GAP16-103-0005", "to": "GAP16-89-0003", "type": "supports", "note": "modification-immune interface parallels inosine-MDA5 axis"}
+{"from": "GAP16-103-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "xenobiotic hijack of translation-info axis is exposure-encoded regulation"}
+{"from": "GAP16-103-0006", "to": "GAP16-93-0007", "type": "supports", "note": "viral erasure of m5C parallels cotinine-driven m1A rewiring"}
+{"from": "GAP16-103-0006", "to": "GAP16-94-0001", "type": "supports", "note": "codon-specific tRNA strategy parallels smoking-axis reprogramming"}
+{"from": "GAP16-103-0006", "to": "GAP16-90-0001", "type": "supports", "note": "TRMT6 expression control parallels mRNA surveillance decay axis"}
+{"from": "GAP16-103-0006", "to": "GAP16-60-0004", "type": "supports", "note": "environmental exposure info parallels pathogen-information strategies"}
+{"from": "GAP16-103-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "host mRNA marking as antiviral information channel"}
+{"from": "GAP16-103-0007", "to": "GAP16-89-0004", "type": "supports", "note": "m1A-seq site mapping parallels editome measurement technology"}
+{"from": "GAP16-103-0007", "to": "GAP16-93-0002", "type": "supports", "note": "mRNA modification to inflammation parallels NSUN2-IL1B axis"}
+{"from": "GAP16-103-0007", "to": "GAP16-90-0005", "type": "supports", "note": "stability-plus-translation control parallels translation-coupled surveillance"}
+{"from": "GAP16-103-0007", "to": "GAP16-91-0005", "type": "supports", "note": "host-factor hijack parallels circRNA miRNA-sponge viral strategy"}
+{"from": "GAP16-103-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "18-enzyme modification landscape is a distributed information code"}
+{"from": "GAP16-103-0008", "to": "GAP16-94-0008", "type": "supports", "note": "tRNA regulome parallels integrated compartment stress network"}
+{"from": "GAP16-103-0008", "to": "GAP16-94-0004", "type": "supports", "note": "ALKBH8 U34 parallels AlkB-family m1A repair chemistry"}
+{"from": "GAP16-103-0008", "to": "GAP16-93-0004", "type": "supports", "note": "modification breadth across RNA classes parallels m5C distribution"}
+{"from": "GAP16-103-0008", "to": "GAP16-99-0005", "type": "supports", "note": "cross-domain translation strategies parallel bacterial mRNA targeting"}

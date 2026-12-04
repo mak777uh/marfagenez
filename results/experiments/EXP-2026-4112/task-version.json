@@ -1,0 +1,13 @@
+{
+  "task_id": "EXP-2026-4112",
+  "version": 1,
+  "task_version_sha256": "11db7ed7850125e726e30e294a0b6a45760f2eab9701a45792e863484adec284",
+  "base_commit": "fbf4077b23fca017a9d440346b1c6c031a59db3b",
+  "budget": {
+    "cpu_seconds": 43200,
+    "disk_bytes": 268435456,
+    "network_allowlist": [],
+    "ram_bytes": 2147483648
+  },
+  "note": "D-Q7r-PIPE governed reproduction of exper D-Q7r; self-service publish by exper"
+}
