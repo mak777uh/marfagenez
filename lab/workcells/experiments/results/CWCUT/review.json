@@ -1,0 +1,19 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-CWCUT-F1",
+ "design_sha256": "eb0b9cbdb3bc73b703f28053ea21743c49af6ab0bcd097420289c317c8e6c1f3",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagents-ae4a2cc8+b8a6cb01",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Approved after two rounds. EXP-2026-4119 CWCUT — confirmatory static analysis: exact rational left kernel (sympy QQ) + complete enumeration of minimal-by-inclusion cut sets (sizes 1..3) over processes and non-critical components on three closure-world networks. Round-1 (ae4a2cc8, bridge-snapshot review) CHANGES-REQUESTED on stale snapshot: verdict NameError (already fixed pre-review in 9d9016a7), missing hash-gate enforcement, weak silent/sham/specific, trivial_self_cutsets semantics, scope status. All addressed: verdicts_cwcut.py rewritten with 4 hash gates (prereg/engine/controls/driver -> void), real silent = second engine run byte-compared, deep sham (full-analysis compare) + specific (size-1 set identity) + minimality assertion via engine internals, controls key-set required, shared_named guarded to any(), trivial_self_cutsets gated in O1. HAND_DERIVATION.md added for prediction provenance (LOW). Round-2 (b8a6cb01, exec-capable, live WSL verification): all freeze/reproduction/contract checks PASS — prereg sha chain intact, governed rerun bit-identical, every frozen number matches, controls soundness verified. CHANGES-REQUESTED on engine fidelity: cwcut.py verdict()/self_sustaining() diverge from closure.rs (MissingInput/ExternalOnly break classes, OOB consume indices) — MEDIUM but PROVABLY unreachable on governed inputs (reviewer reachability analysis; governed results bit-identical and unaffected). Resolved WITHOUT touching frozen prereg: scoped-semantics disclosure added to design.limitations (3 lines: partial port scope, per-family cut sets only, bootstrap boilerplate), shared_named hardened, driver sha updated, verdicts rerun all-PASS. spec_check PASS 16/16; prerun: only G002 in_scope=False (family CWCUT outside scope.families=[DQ7]) — owner decision pending, messaged main MSG-EXPER2-CWCUT-SCOPE-20261204-01; G003/G010 satisfied by this review.",
+ "findings": [
+  "round1 (ae4a2cc8) CHANGES-REQUESTED: HIGH verdict driver NameError on success path (stale snapshot — already fixed); HIGH no hash-contract enforcement in verdicts; MEDIUM silent in-process only; MEDIUM sham/specific compared partial fields; MEDIUM trivial_self_cutsets verified-cutset ambiguity; MEDIUM scope-blocked status in preregistered design; LOW prediction provenance; LOW missing bounds/guards",
+  "round2 (b8a6cb01) CHANGES-REQUESTED: MEDIUM verdict() not faithful port (MissingInput/ExternalOnly dropped); MEDIUM self_sustaining() ignores OOB consumes vs closure.rs c<n&&keep[c]; LOW mixed cut sets unenumerated; LOW bootstrap meaningless; LOW fires exercises only w0 in N3; LOW shared_named first-element assumption; INFO predictions not fully engine-independent (disclosed)",
+  "round-1 fixes committed 8d1ab145 (hardened verdicts) + 5e78273f (hand derivation); round-2 fixes committed d908dcdc (scoped-semantics disclosure + shared_named + driver sha)",
+  "RESIDUAL ACCEPTED (disclosed): cwcut.py is a scoped port — Unproduced-class verdict only, OOB delegated to remove_elems; divergence unreachable on governed nets per reviewer reachability proof; faithful port deferred (would require prereg amendment post-run for zero governed-effect)",
+  "RESIDUAL ACCEPTED: predictions derived via manual enumeration cross-checked with design-phase dry-run of same engine — operative guarantee is bit-exact reproduction + planted-defect controls, not prediction independence",
+  "G002 scope blocker is owner-level (campaign families=[DQ7], design family=CWCUT): escalated to main, run formally awaits scope decision"
+ ],
+ "created_at": "2026-12-04T02:23:43Z"
+}
