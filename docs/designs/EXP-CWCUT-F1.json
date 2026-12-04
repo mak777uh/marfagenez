@@ -1,0 +1,329 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-CWCUT-F1",
+ "version": 1,
+ "created_at": "2026-12-04T01:53:10Z",
+ "author_id": "exper-2",
+ "base_commit": "533880dda21f11f1d14fc369ebeaa322773b1dd1",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Различают ли линейные законы сохранения (левое ядро матрицы стехиометрии) и минимальные сечения отказа по компонентам и процессам три заранее заданные сети closure-world (N1_single, N2_shared_dependency, N3_independent)?",
+  "goal_link": "EXP-2026-4119: CW0-анализ PLAN-CW-v0.1 §2.2-2.3 — если сечения различают сети, они дают веса w_i для показателя организационного долга (§2.5); если нет, гипотеза долга откладывается",
+  "question_refs": [],
+  "competing_hypotheses": [
+   {
+    "id": "H_cutsets_discriminate",
+    "statement": "Минимальные сечения различают сети: у N1 (единственный производитель) есть сечения размера 1, у N3 (два независимых производителя) их нет, у N2 (общая зависимость) сечение размера 1 называет общий компонент D",
+    "predictions": [
+     {
+      "metric": "process_cutsets_size1_N3",
+      "value": 0,
+      "unit": "count",
+      "arm_id": "arm_N3_independent",
+      "falsifier": "count > 0 (критерий фальсификации)"
+     },
+     {
+      "metric": "process_cutsets_size1_N1",
+      "value": 2,
+      "unit": "count",
+      "arm_id": "arm_N1_single",
+      "falsifier": "count < 1 (критерий фальсификации)"
+     },
+     {
+      "metric": "component_cutsets_size1_N2",
+      "value": 1,
+      "unit": "count",
+      "arm_id": "arm_N2_shared",
+      "falsifier": "count < 1 или D не назван"
+     },
+     {
+      "metric": "kernel_residual_max",
+      "value": 0,
+      "unit": "exact_rational",
+      "arm_id": "arm_all",
+      "falsifier": "residual != 0"
+     }
+    ]
+   },
+   {
+    "id": "H_no_discrimination",
+    "statement": "Сечения не различают сети: в N3 остаётся скрытая общая зависимость (сечение размера 1) либо в N1 его нет — сеть описана неверно или перебор не видит отказ",
+    "predictions": [
+     {
+      "metric": "process_cutsets_size1_N3",
+      "value": 1,
+      "unit": "count",
+      "arm_id": "arm_N3_independent",
+      "falsifier": "count = 0 (критерий фальсификации)"
+     },
+     {
+      "metric": "process_cutsets_size1_N1",
+      "value": 0,
+      "unit": "count",
+      "arm_id": "arm_N1_single",
+      "falsifier": "count >= 1"
+     },
+     {
+      "metric": "kernel_residual_max",
+      "value": 0,
+      "unit": "exact_rational",
+      "arm_id": "arm_all",
+      "falsifier": "residual != 0"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "process_cutsets_size1_N3",
+   "unit": "count",
+   "direction": "decrease",
+   "equivalence_margin": 0,
+   "alpha": 0.05,
+   "correction": "none — один primary endpoint, три сети"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-003",
+   "L-105",
+   "L-112"
+  ],
+  "literature_refs": [],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7R-F1-formula-context.json",
+   "reason": "Блок formula_context взят дословно из спеки задачи EXP-2026-4119: применимая математика — спектральное разложение BM-ядра и стенной член (D-Q7p); к статическому анализу стехиометрии и сечений closure-world не применима, F-029 рассмотрена и исключена."
+  },
+  "prior_results": [
+   "research/closure-world/DESIGN.md (§5.1 структурный кандидат, §2.3 оргсеть)",
+   "research/closure-world/CW1-STRUCTURE.md",
+   "research/closure-world/PLAN-v0.1.md §2.2-2.3 (cw_conservation, cw_cuts)",
+   "core/src/closure.rs (self_sustaining fixed point — портирован в cwcut.py)",
+   "docs/audit/2026-12-02-PLAN.md (T8, CW1)"
+  ],
+  "contradictions": [],
+  "gaps": [
+   "CW2-CW5 не реализованы: динамики, потоков, энергии нет — структурное сечение не является динамической смертью"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [],
+  "unformalized_gaps": [
+   "Самоподдерживающееся множество (closure.rs) не имеет Lean-формализации; cwcut.py — порт fixed-point семантики, расхождение с Rust-оригиналом возможно и проверяется только на встроенных примерах CW1-STRUCTURE.md"
+  ],
+  "counterexamples": [
+   "Структурное сечение по closure.rs-логике может не совпадать с RAF-семантикой PLAN-v0.1 §2.1 (наибольшее vs минимальные производящие наборы) — это разные приборы, здесь только сечения"
+  ],
+  "units_and_domain": [
+   "counts — целые штуки; kernel_basis_exact — точные рациональные (строки QQ); residual — |w^T S|_max, ожидается ровно 0",
+   "компоненты/процессы — индексированные элементы типизированного графа, external_input пуст во всех governed сетях"
+  ]
+ },
+ "design": {
+  "target_setup": "Три сети в типизированном графе closure-world (components{id,critical}, processes{id,consumes,produces,external_input}): N1_single — A(crit)<->B цикл p1:B->A, p2:A->B; N2_shared_dependency — A,B критичны, D общий предшественник: pA:D->A, pB:D->B, pD:A->D; N3_independent — два независимых 2-цикла на каждую критическую компоненту (A через B1/B2, B через C1/C2). Стехиометрия S строится из тех же consumes/produces, не пишется отдельно. Движок cwcut.py: точное левое ядро над QQ (sympy) + полный перебор минимальных по включению сечений размеров 1..3.",
+  "arms": [
+   {
+    "id": "arm_N1_single",
+    "condition": "2 компонента (A crit, B), 2 процесса; единственный производитель каждого компонента",
+    "role": "test",
+    "expected_effect": {
+     "metric": "process_cutsets_size1_N1",
+     "value": 2,
+     "unit": "count",
+     "uncertainty": 0
+    }
+   },
+   {
+    "id": "arm_N2_shared",
+    "condition": "3 компонента (A,B crit, D shared), 3 процесса pA,pB,pD; оба критических имеютproducer через D",
+    "role": "test",
+    "expected_effect": {
+     "metric": "component_cutsets_size1_N2",
+     "value": 1,
+     "unit": "count",
+     "uncertainty": 0
+    }
+   },
+   {
+    "id": "arm_N3_independent",
+    "condition": "6 компонентов (A,B crit + B1,B2,C1,C2), 8 процессов — два независимых цикла на каждый критический",
+    "role": "test",
+    "expected_effect": {
+     "metric": "process_cutsets_size1_N3",
+     "value": 0,
+     "unit": "count",
+     "uncertainty": 0
+    }
+   },
+   {
+    "id": "arm_all",
+    "condition": "controls fires/sham/silent/specific на всех трёх сетях",
+    "role": "control",
+    "expected_effect": {
+     "metric": "kernel_residual_max",
+     "value": 0,
+     "unit": "exact_rational",
+     "uncertainty": 0
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Подложенный процесс pf_fires (consumes=[], produces=[первый компонент], external_input=[]) — производство из ничего; обязан нарушить >=1 старый вектор левого ядра, вектор называется",
+    "expected_outcome": "pass: violated_vectors непусто (ожидается w0 во всех сетях)"
+   },
+   "sham": {
+    "description": "Нулевой процесс ps_sham (consumes=[], produces=[], external_input=[]) — не меняет kernel_dim и counts сечений",
+    "expected_outcome": "pass: все счётчики и kernel_dim идентичны базовым"
+   },
+   "silent": {
+    "description": "Повторный analyze() на тех же входных данных",
+    "expected_outcome": "pass: JSON идентичен до сортировки ключей"
+   },
+   "specific": {
+    "description": "find_cutsets(max_cut=1) vs (max_cut=3): счётчики размера 1 обязаны совпасть — перебор по включению",
+    "expected_outcome": "pass: size-1 counts равны по обоим семействам"
+   }
+  },
+  "parameters": {
+   "max_cut": [
+    1,
+    2,
+    3
+   ],
+   "network": [
+    "N1_single",
+    "N2_shared_dependency",
+    "N3_independent"
+   ],
+   "seed": 0
+  },
+  "numerical_validation": {
+   "convergence_plan": "Не итеративно: левое ядро — точный ранг/ядро над QQ (sympy nullspace), остаток w^T S проверяется точно (ожидается 0); сечения — полное конечное перечисление всех подмножеств размеров <=3",
+   "resolutions": [
+    1,
+    2,
+    3
+   ],
+   "tolerance": 0,
+   "known_issue": "Порт fixed-point семантики closure.rs может отличаться от Rust-оригинала на краевых случаях; сети спроектированы без них, контроли fires/sham это частично покрывают"
+  },
+  "variables": {
+   "manipulated": [
+    "network: N1_single / N2_shared_dependency / N3_independent",
+    "max_cut in {1,2,3}"
+   ],
+   "measured": [
+    "kernel_dim, kernel_basis_exact, kernel_max_abs_residual",
+    "process_cutsets counts+sets",
+    "component_cutsets counts+sets",
+    "verdict, trivial_self_cutsets"
+   ],
+   "fixed": [
+    "seed=0",
+    "external_input=[] во всех процессах сетей",
+    "engine cwcut.py sha d3cf37ee",
+    "семантика removal: dangling ref => unrunnable (порт closure.rs)"
+   ]
+  },
+  "axes": [
+   {
+    "name": "network",
+    "values": [
+     "N1_single",
+     "N2_shared_dependency",
+     "N3_independent"
+    ],
+    "unit": "типизированный граф closure-world"
+   },
+   {
+    "name": "max_cut",
+    "values": [
+     1,
+     2,
+     3
+    ],
+    "unit": "максимальный размер сечения"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "network",
+   "n": 3,
+   "power_rationale": "Детерминированный полный перебор — статмощность не требуется; n=3 сети заданы задачей"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "O1: точное совпадение всех предсказанных счётчиков сечений, базисов ядра и verdict по трём сетям с prereg",
+  "secondary": [
+   "O2: kernel_max_abs_residual == 0 (точная арифметика QQ) по всем векторам",
+   "O3: controls fires/sham/silent/specific — pass на всех сетях",
+   "таблица: матрица S, базис ядра, counts по размерам 1..3 по двум семействам, тривиальные self-cutsets, имя общего компонента N2",
+   "структурное сечение НЕ объявляется динамической смертью — явная строка в FINDING"
+  ],
+  "equivalence_rule": "Результат засчитывается только если cwcut_results.json воспроизводится бит-в-бит повторным `cwcut.py run` (silent) и sha256 движка совпадает с prereg",
+  "multiple_comparison": "Один primary endpoint (process_cutsets_size1_N3); остальные метрики — secondary, без поправок; дискриминация требует одновременного выполнения всех трёх различающих предсказаний",
+  "exclusion_rules": [
+   "отсутствие cwcut_results.json или sha-несовпадение prereg/engine -> inconclusive (void)",
+   "любое несовпадение предсказанного counts/basis/verdict -> O1 FAIL -> failed",
+   "любой контроль FAIL -> failed (инструмент недействителен)",
+   "kernel residual != 0 -> O2 FAIL -> failed"
+  ],
+  "bootstrap": {
+   "resamples": 100,
+   "seed": 7
+  }
+ },
+ "falsification": "Опровергнуто, если в N3 при двух независимых производителях находится сечение размера 1 (скрытая общая зависимость — сеть описана неверно), либо если в N1 сечения размера 1 нет, либо если подложенный процесс, производящий из ничего, не нарушает ни одного вектора левого ядра (прибор не видит баланс). Оба исхода — валидный результат.",
+ "discriminating_prediction": {
+  "metric": "process_cutsets_size1_count",
+  "our_value": 0,
+  "competitor_value": 1,
+  "unit": "count",
+  "separation": 1.0,
+  "threshold": 0.5
+ },
+ "decision_delta": {
+  "passed": "Сечения различают сети -> веса w_i для организационного долга (PLAN-v0.1 §2.5) становятся обязательным полем CW-дизайнов",
+  "failed": "Сечения не различают или прибор невалиден -> гипотеза организационного долга откладывается до другого прибора; прибор требует исправления",
+  "inconclusive": "Артефакт не воспроизводится / prereg sha mismatch -> повтор governed-прогона после разбора причины",
+  "void": "Входные данные повреждены или отсутствуют -> эксперимент не состоялся, статус фиксируется"
+ },
+ "cost": {
+  "design": 0.3,
+  "execution": 0.02,
+  "analysis": 0.05,
+  "review": 0.4,
+  "reproduction": 0.03,
+  "total": 0.8,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.py",
+  "driver_sha256": "c1a32db3efb37b8cfb753dcfb379439224a74c2e8496cae8b2453d00675b3b0f",
+  "toolchain": {
+   "python": "3.11",
+   "sympy": ">=1.12"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network; статика, без численных прогонов",
+  "raw_hash_policy": "cwcut_results.json + sha256 predictions_cwcut.json/cwcut.py/verdicts_cwcut.py в verdicts_cwcut.json",
+  "independent_reproduction_plan": "тот же cwcut.py из чистого клона; детерминирован — exact QQ arithmetic и полное перечисление"
+ },
+ "limitations": [
+  "Структурное сечение НЕ означает динамической смерти: здесь нет потоков, энергии, износа (CW2+); вердикт — дескриптор по §5.1 DESIGN.md",
+  "Компонентные сечения считаются только по НЕ-критическим компонентам: удаление критического компонента — тривиальная смерть требования (self-cutset), не отказ опоры; тривиальные считаются отдельно (trivial_self_cutsets)",
+  "Предсказания получены ручным перебором при дизайне и сверены с design-phase dry-run cwcut.py; governed-пересчёт обязан воспроизвести в точности — независимость проверяется контролем silent, а не повторным дизайном",
+  "Порт fixed-point семантики closure.rs на Python может отличаться от Rust-оригинала на краевых случаях (процессы без consumes/produces); сети спроектированы без таких краев, кроме явных контролов sham/fires",
+  "Область кампании: design_id EXP-CWCUT-F1 даёт family=CWCUT, scope.families=[DQ7] не покрывает — ожидается G002 in_scope=False до решения владельца (аналог P-054); прогон до решения не выполняется"
+ ],
+ "prereg": {
+  "path": "lab/workcells/experiments/results/CWCUT/predictions_cwcut.json",
+  "sha256": "72373e28e4fdda4652c80588242d5bfa73165b4f4c6f594c22a6cb423e0f95d6",
+  "frozen_at": "2026-12-04T01:53:10Z"
+ }
+}
