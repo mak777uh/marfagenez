@@ -17,8 +17,11 @@ The rule (as written, and as implemented twice).
   R2. A reaction is one call `<receiver>.step(` where the receiver is a part
       instance of the enclosing struct.  Its stoichiometry is +1 on that part
       instance and -1 on `energy`: `Part::step` spends `cost` energy to restore
-      one unit of integrity.  Unit costs are taken, and the cost-scale control
-      re-runs with 1/2 and 3 to show the verdict does not depend on them.
+      one unit of integrity.  Unit costs are taken; the cost-scale control
+      (`cost_scale_robustness` in verdicts_cwlin.py, reported as
+      controls.cost_scale in summary.json) re-runs the network with the
+      energy coefficient multiplied by 1/2 and 3 and requires the same
+      verdict.
   R3. Ancillary, not used by the LP: the gate argument of each call names the
       parts whose integrity gates this repair.  It is recorded because a
       stoichiometric matrix cannot express a product gate, and the report has

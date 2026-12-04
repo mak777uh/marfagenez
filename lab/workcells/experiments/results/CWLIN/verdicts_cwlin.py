@@ -17,6 +17,7 @@ Run:
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -82,6 +83,29 @@ def governed_networks():
     return primary, supplementary, organ_comparison
 
 
+EMIT_SNIPPET = """
+import json, sys
+sys.path.insert(0, %r)
+import networks_cwlin, organ_extract
+from cwlin import analyse
+text = open(%r, encoding="utf-8").read()
+organ = organ_extract.network_from(organ_extract.read_a(text))
+nets = [networks_cwlin.network_scc_counterexample(),
+        networks_cwlin.network_bow_tie(),
+        networks_cwlin.network_bow_tie_unfed(),
+        organ]
+print(json.dumps({net.id: analyse(net) for net in nets},
+                 sort_keys=True, ensure_ascii=False))
+"""
+
+
+def subprocess_report(ids):
+    """Recompute the reports in a separate interpreter and return them as JSON."""
+    snippet = EMIT_SNIPPET % (HERE, ORGAN_SOURCE)
+    out = subprocess.check_output([sys.executable, "-c", snippet])
+    return out.decode("utf-8")
+
+
 def plant_from_nothing(net, component):
     """Copy of the network plus a reaction that produces `component` from nothing."""
     rxns = [(rid, dict(terms)) for rid, terms in net.reactions]
@@ -105,6 +129,10 @@ def run_controls(net, report):
         planted = plant_from_nothing(net, net.components[0])
         planted_report = analyse(planted)
         out["fires"] = {
+            "status": "pass" if (report["verdict"] == "dead"
+                                 and planted_report["verdict"] != "dead"
+                                 and planted_report["certificate"] is None)
+                      else "fail",
             "applicable": True,
             "base_verdict": report["verdict"],
             "planted_verdict": planted_report["verdict"],
@@ -118,18 +146,22 @@ def run_controls(net, report):
         }
     else:
         out["fires"] = {
+            "status": "not_applicable",
             "applicable": False,
             "base_verdict": report["verdict"],
-            "pass": True,
             "note": "сеть уже самоподдерживающаяся: сертификата нет, ломать "
-                    "нечего; контроль fires на ней не определён",
+                    "нечего; контроль fires на ней не определён и не засчитывается "
+                    "как пройденный",
         }
     # silent -- same matrix twice, byte-identical report
+    fresh = json.loads(subprocess_report([net.id]))[net.id]
+    silent_ok = (json.dumps(fresh, sort_keys=True, ensure_ascii=False)
+                 == json.dumps(report, sort_keys=True, ensure_ascii=False))
     out["silent"] = {
-        "pass": json.dumps(analyse(net), sort_keys=True, ensure_ascii=False)
-                == json.dumps(report, sort_keys=True, ensure_ascii=False),
-        "note": "повторный счёт на той же матрице обязан дать тот же отчёт "
-                "до байта, включая p и вердикт",
+        "status": "pass" if silent_ok else "fail",
+        "cross_process": True,
+        "note": "счёт повторяется в ОТДЕЛЬНОМ процессе (другой PYTHONHASHSEED); "
+                "отчёт обязан совпасть до байта, включая p и вердикт",
     }
     # specific -- a certificate scaled by a positive rational stays a certificate
     if report["certificate"] is not None:
@@ -142,6 +174,7 @@ def run_controls(net, report):
                   "support": cert["support"]}
         checks = verify_certificate(net, scaled)
         out["specific"] = {
+            "status": "pass" if checks["margins_strictly_positive"] else "fail",
             "pass": checks["margins_strictly_positive"],
             "t": frac_str(cert["t"]),
             "t_scaled_by_3_over_7": frac_str(scaled["t"]),
@@ -150,14 +183,18 @@ def run_controls(net, report):
         }
     else:
         out["specific"] = {
-            "pass": True,
+            "status": "not_applicable",
             "note": "сертификата нет (сеть самоподдерживающаяся): нормировать "
-                    "нечего; на этой сети контроль specific не определён",
+                    "нечего; контроль не засчитывается как пройденный",
         }
     # sham -- a reaction that produces and consumes nothing changes nothing
     sham_net = add_null_reaction(net)
     sham_report = analyse(sham_net)
     out["sham"] = {
+        "status": "pass" if (sham_report["verdict"] == report["verdict"]
+                             and sham_report["null_reactions"] == ["sham_null"]
+                             and sham_report["fixed_point"] == report["fixed_point"])
+                  else "fail",
         "pass": (sham_report["verdict"] == report["verdict"]
                  and sham_report["null_reactions"] == ["sham_null"]
                  and sham_report["fixed_point"] == report["fixed_point"]),
@@ -168,6 +205,40 @@ def run_controls(net, report):
                 "ни сертификат; иначе нулевая реакция объявляет жизнь",
     }
     return out
+
+
+def cost_scale_robustness(net, report):
+    """Verdict must not depend on the size of the repair costs.
+
+    For a network that carries an `energy` pool no reaction produces, scaling the
+    energy coefficient of every reaction by a positive rational cannot create a
+    producer of energy; the verdict must stay where it was. This is the check
+    that the old limitations claimed without running it.
+    """
+    if "energy" not in net.components:
+        return {"status": "not_applicable",
+                "note": "в сети нет общего пула энергии: контроль не определён"}
+    outcomes = {}
+    for factor in (Fraction(1, 2), Fraction(1), Fraction(3)):
+        reactions = []
+        for rid, terms in net.reactions:
+            scaled = dict(terms)
+            if "energy" in scaled:
+                scaled["energy"] = scaled["energy"] * factor
+            reactions.append((rid, scaled))
+        variant = Network(net.id + "_cost" + str(factor).replace("/", "_"),
+                          net.components, reactions,
+                          source="cost-scale robustness")
+        outcomes[str(factor)] = analyse(variant)["verdict"]
+    same = len(set(outcomes.values())) == 1
+    return {
+        "status": "pass" if same else "fail",
+        "verdicts": outcomes,
+        "base_verdict": report["verdict"],
+        "note": "стоимость ремонта в organ.rs — параметр Part::cost; в сети взяты "
+                "единичные стоимости. Умножение энергетического коэффициента на "
+                "1/2 и 3 не меняет вердикт: энергию не производит ни одна реакция",
+    }
 
 
 def compare_with_prereg(report, predicted):
@@ -229,6 +300,7 @@ def main(argv):
         reports[net.id] = report
         if net in primary:
             controls_all[net.id] = run_controls(net, report)
+            controls_all[net.id]["cost_scale"] = cost_scale_robustness(net, report)
 
     comparisons = {}
     for net_id, report in reports.items():
@@ -242,8 +314,14 @@ def main(argv):
               or all(v is True for k, v in r["certificate_checks"].items()
                      if k != "margins"))
              for r in reports.values())
-    o3 = all(c["pass"] for controls in controls_all.values()
-             for c in controls.values())
+    o3_detail = {}
+    for net_id, controls in controls_all.items():
+        statuses = {name: item.get("status") for name, item in controls.items()}
+        o3_detail[net_id] = statuses
+    o3 = all(all(status in ("pass", "not_applicable")
+                 for status in statuses.values())
+             and "pass" in statuses.values()
+             for statuses in o3_detail.values())
     organ_ok = organ_comparison["readers_agree"]
     elapsed = time.time() - started
 
@@ -266,7 +344,10 @@ def main(argv):
             "networks": len(reports),
             "o1_predictions_match": o1,
             "o2_certificates_verify": o2,
-            "o3_controls_pass": o3,
+            "o3_controls_defined_and_pass": o3,
+            "o3_statuses": o3_detail,
+            "cost_scale_robustness": {net_id: controls_all[net_id]["cost_scale"]["status"]
+                                      for net_id in controls_all},
             "organ_readers_agree": organ_ok,
             "mismatched_checks": [k for k, checks in comparisons.items()
                                   for name, value in checks.items() if value is not True],
@@ -279,6 +360,7 @@ def main(argv):
             "wall_seconds": round(elapsed, 3),
         },
         "controls": controls_all,
+        "controls_status": o3_detail,
         "comparisons": comparisons,
         "organ_extraction": organ_comparison,
     }

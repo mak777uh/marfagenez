@@ -4,10 +4,11 @@
  "design": "docs/designs/EXP-CWLIN-F1.json",
  "created_at": "2026-12-04T04:22:43Z",
  "created_before_run": true,
- "prereg_sha256": "0560ed992fcb40601e20256568ef1bb1fdc980d0efc3cc297703eb52302a5b27",
+ "prereg_sha256": "8615273cf109a1b2d1e3dfdf65bfb10f3bb00fd699f6185e65bcf5787f6d09c8",
  "engine_sha256": {
   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
-  "verdicts_cwlin.py": "8a20710dbe7c137330a1ccb176f890812be42eb81dc014f575e88f786ac2176c"
+  "verdicts_cwlin.py": "40fc5e17ed5d7145356d3fad544913d60992973c182b074eda00e225608923d1",
+  "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe"
  },
  "fires": {
   "what": "Подложенная реакция, производящая вещество из ничего: в копию сети добавляется реакция planted_from_nothing с чистым выходом +1 по первому компоненту и без потребления.",
@@ -38,11 +39,20 @@
  "sham": {
   "what": "Добавление реакции с нулевой колонкой: ничего не производит и не потребляет.",
   "expected": "Реакция названа в null_reactions, исключена из оператора удаления, ни вердикт, ни неподвижная точка не меняются. Нулевая колонка не имеет права объявить мёртвую сеть живой.",
-  "pass_rule": "sham_verdict == base_verdict и null_reactions == [sham_null] и fixed_point совпадает."
+  "pass_rule": "sham_verdict == base_verdict и null_reactions == [sham_null] и fixed_point совпадает.",
+  "status_rule": "pass | not_applicable: неопределённый контроль не засчитывается как пройденный"
  },
  "not_used_controls": {
   "horizon": "P-102: горизонт неприменим — в расчёте нет шагов по времени.",
   "seed": "Генератора случайных чисел в управляемом прогоне нет; seed=0 фиксируется для полноты контракта."
  },
- "revision_note": "prereg пересмотрен до второго ревью: изменился sha движка (скорость), предсказания те же"
+ "revision_note": "ревизия по ревью bc818d67: добавлен cost_scale, статусы контролей pass|not_applicable",
+ "cost_scale": {
+  "what": "энергетический коэффициент каждой реакции умножается на 1/2 и 3 (стоимость ремонта — параметр Part::cost)",
+  "expected": "вердикт не меняется: энергию не производит ни одна реакция сети",
+  "pass_rule": "все три варианта дают тот же вердикт, что базовый",
+  "applies_to": [
+   "organ_rs_extracted"
+  ]
+ }
 }
