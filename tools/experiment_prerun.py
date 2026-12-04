@@ -106,7 +106,8 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
 
     # G003 independent design review
     if review_path is None or not review_path.exists():
-        checks.append(result("G003", BLOCKED, "no independent design review artifact"))
+        checks.append(result("G003", BLOCKED,
+                             f"нет артефакта ревью: {review_path if review_path else 'путь не задан'}"))
     else:
         try:
             rev = json.loads(review_path.read_text(encoding="utf-8"))
@@ -252,6 +253,25 @@ def selftest() -> int:
     return 0
 
 
+def default_review_path(design_path: pathlib.Path) -> pathlib.Path:
+    """Канонический путь артефакта ревью для этого дизайна.
+
+    P-144: до этой функции `--review` был единственным способом передать артефакт, и
+    без флага гейт печатал `BLOCKED: no independent design review artifact` даже при
+    живом `approved` ровно на том пути, откуда его читает всё остальное. Проверка,
+    которая проходит только при дополнительном флаге, зависит от памяти человека, а не
+    от состояния дерева — то есть не является проверкой.
+
+    Путь выводится из дизайна, а не угадывается: `docs/designs/EXP-CWLIN-F1.json` →
+    `lab/workcells/experiments/results/CWLIN/review.json`, где `CWLIN` — семейство из
+    `_design_family` (часть id между `EXP-` и `-F<n>`).
+    """
+    family = _design_family(design_path.stem)
+    if not family:
+        return design_path.parent / "review.json"
+    return REPO / "lab" / "workcells" / "experiments" / "results" / family / "review.json"
+
+
 def _design_family(design_id: str) -> str:
     """`EXP-DQ7S-F1` → `DQ7S`; `EXP-2026-4110` → ``. Семья — то, чем кампания
     ограничивает объём (`scope.families`), и она не обязана совпадать с префиксом ID."""
@@ -313,7 +333,11 @@ def main() -> int:
         return selftest()
     if not args.design:
         ap.error("design is required unless --selftest")
-    report = gate(pathlib.Path(args.design), args.campaigns, args.review)
+    design_path = pathlib.Path(args.design)
+    review_path = args.review if args.review is not None else default_review_path(design_path)
+    if args.review is None and not review_path.exists():
+        print(f"  (артефакта ревью нет на каноническом пути: {review_path})", file=sys.stderr)
+    report = gate(design_path, args.campaigns, review_path)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

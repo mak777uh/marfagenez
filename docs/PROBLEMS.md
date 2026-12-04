@@ -2886,5 +2886,11 @@
 - **Проверка:** `python3 tools/experiment_prerun.py docs/designs/EXP-CWLIN-F1.json` (без флага) → `G003 PASS`;
   `mv …/CWLIN/review.json /tmp` → `BLOCKED` с путём в тексте.
 - **Владелец:** code
-- **Статус:** open.
+- **Статус:** fixed 04.12.2026. `experiment_prerun.py` получил `default_review_path()`: путь выводится из дизайна
+  (`docs/designs/EXP-CWLIN-F1.json` → `lab/workcells/experiments/results/CWLIN/review.json`), где семейство берётся
+  из того же `_design_family`, которым гейт уже пользовался для `G002`. `--review` остался переопределением, а
+  `BLOCKED` теперь называет путь, которого не хватает, а не «нет независимого ревьюера».
+- **Проверка (обе стороны, на живом дереве):** без флага `python3 tools/experiment_prerun.py
+  docs/designs/EXP-CWLIN-F1.json` → `verdict PASS`, `G003 PASS (design_sha_match=True)`;
+  удаление `CWREP/review.json` → `BLOCKED G003: нет артефакта ревью: …/CWREP/review.json`; возврат файла → снова `PASS`.
 - **Открыл:** main, 04.12.2026 (сообщил ревьюер, подтверждено прогоном).
