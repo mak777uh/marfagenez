@@ -1,42 +1,41 @@
 {
  "schema": "experiment-design-review/v1",
  "design_id": "EXP-CWLIN-F1",
- "design_sha256": "eba2151501ef164f76b93a95f7b0f2a1c6bbd0d6ecfbe04b8347998d6f33cb53",
- "prereg_sha256": "80893f86fae470c693eac10b19063917c55db09daaf90a65061f24886c9807e4",
+ "design_sha256": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
+ "prereg_sha256": "7038a1c8d866c6d1f3b33590d720d74e0f84a8d981cfe35af47a50961bcd06d0",
  "worktree": "/root/wt/experiments-worker-2",
- "head_commit": "1e82e9e534b021511721fe78c5959ccab8fe1a57",
- "snapshot_at": "2026-12-04T06:20:19Z",
- "revision_reviewed": "prereg revision block: n = 9, at 2026-12-04T06:06:21Z, predictions_changed = false. Я видел: design eba21515..., prereg 80893f86... (в вашем сообщении c69d1378 — это прежние байты), driver 9fd02768..., cwlin 5fd0ba06..., networks a3ceab9a..., organ_extract bd7d4dce..., selftest 2555fedb..., controls c7c22b80...",
+ "head_commit": "9b714b69c435747d4428af7fb3369179ec22529b",
+ "snapshot_at": "2026-12-04T06:46:42Z",
+ "revision_reviewed": "Я видел: design 463598d4..., prereg 7038a1c8..., драйвер verdicts_cwlin.py 420f07ba..., cwlin.py 5fd0ba06..., networks a3ceab9a..., organ_extract bd7d4dce..., selftest 2555fedb..., controls 44d186a1..., status analyzed, version 2. prereg.revision на этих байтах: n = 9, at 06:06:21Z",
  "author_id": "experiments-worker-2",
  "reviewer_id": "independent-review-subagent-cwlin",
  "reviewer_role": "independent",
- "verdict": "changes_requested",
- "created_at": "2026-12-04T06:24:06Z",
+ "verdict": "approved",
+ "created_at": "2026-12-04T06:51:00Z",
  "comments": [
-  "Снимок 06:20:19Z, HEAD 1e82e9e5, дерево чистое. Все sha пересчитаны мной; design.prereg.sha256 = 80893f86... совпадает с фактическим prereg, поэтому G004 PASS. Замечание к сообщению: prereg в дереве новее, чем c69d1378, из-за правки манифеста под новый драйвер.",
-  "Валидаторы и гейты: experiment_spec_check rc=0, PASS, R001-R015 PASS (R007 prereg sha_match, R013 driver sha_match, R015 status=analyzed consistent), R016 NOT_APPLICABLE. experiment_prerun: G001, G002, G004-G008 PASS, G009 NOT_APPLICABLE, G003/G010 BLOCKED только из-за того, что прежний артефакт привязан к байтам dc9937c7.",
-  "M1 закрыт и проверен в обе стороны. Один sha драйвера (9fd02768...) стоит в prereg.engine, controls.engine_sha256, design.reproducibility.driver_sha256 и в прозе variables.fixed; плюс в драйвере есть verify_manifests. Чистый прогон в песочнице /tmp/m1check: rc=0. Подмена controls.engine_sha256.verdicts_cwlin.py на нули в той же песочнице: rc=1 и сообщение 'engine manifest does not match the tree: controls.engine_sha256 {...}'. То есть проверка не декоративная: она падает и называет место.",
-  "m1: ваша правка про схему — верная, я её проверил по lab/schemas/v2/experiment-spec.schema.json: design.controls имеет additionalProperties=false и ровно required fires/silent/specific/sham. Значит положить туда cost_scale без правки схемы нельзя, и моё прошлое требование в этой части было невыполнимым — снимаю его. Сейчас cost_scale описан в design.parameters.cost_scale_control, в analysis_plan.secondary (O3 с cost_scale и O7) и в controls.json, а граница схемы записана в limitations[16]. Принимаю.",
-  "m2 закрыт: строка про порядок словаря переписана, противоречия между limitations больше нет (silent ловит межпроцессную недетерминированность, при sort_keys=True порядок ключей проявиться не мог).",
-  "m3 закрыт: selftest_cwlin.py (2555fedb) сам пишет selftest_cwlin.log и wall_seconds. Проверил в песочнице /tmp/stcheck: rc=0, 924 носителя, method_disagreement_count=0, alternative_violation_count=0, failures=0, wall_seconds 6.987; лог создан самой командой (в нём command, wall_seconds, rc, supports_checked).",
-  "m4 закрыт в главном, но реализация машинной ссылки на ревью содержит дефект — CWLIN-M1 ниже. Артефакт в дереве сейчас honest: review_design_sha256 = dc9937c7 (снимок второго круга), review_matches_current_design = false, open_findings = пять пунктов, provisional = true, review_verdict = changes_requested. design.status = analyzed, version 2.",
-  "Числа на текущих байтах я перепроверил заново: свежий расчёт движком (cwlin + networks_cwlin + organ_extract) даёт verdict_mismatch_count = 0 на всех четырёх сетях (dead 1/6 F-022 1; self_sustaining 2/5; self_sustaining 1/4 2/5; dead 1 1/10), organ-сеть у двух читателей agree=True с sha 2280187... = prereg. Артефакт прогона (results/experiments/EXP-2026-4121/summary.json, wall 9.431) по numbers даёт o1/o2/o3 = true, расхождений 0, cost_scale: organ pass, bow_tie и scc not_applicable.",
-  "Незапрошенное ужесточение про детерминизм я проверил и раньше, и сейчас: два прогона отличаются одной строкой wall_seconds, остальное побайтно. Формулировка в limitations и FINDING теперь соответствует факту."
+  "Снимок 06:46:42Z, HEAD 9b714b69, дерево чистое. Все sha пересчитаны мной и совпали с заявленными: design 463598d4, prereg 7038a1c8, driver 420f07ba, cwlin 5fd0ba06, controls 44d186a1; design.prereg.sha256 = 7038a1c8, поэтому G004 PASS.",
+  "Валидаторы: experiment_spec_check rc=0, PASS, R001-R015 PASS (R006 смета, R007 prereg sha_match, R013 driver sha_match, R015 status=analyzed consistent), R016 NOT_APPLICABLE. experiment_prerun без --review: G001/G002/G004-G008 PASS, G009 NOT_APPLICABLE, G003/G010 BLOCKED — только из-за отсутствия approved-артефакта по текущим байтам.",
+  "Утверждение 1 (P-141) проверено таблицей, а не чтением. В песочнице /tmp/p4cwlin подкладывал review.json и смотрел summary.review. Результат: approved + совпадающие байты -> provisional false, review_matches_current_design true, rc=0; approved + design_sha256 из нулей -> provisional true, matches false, rc=0; changes_requested + совпадающие байты -> provisional true, matches true, rc=0. Во всех трёх случаях в блоке присутствует provisional_rule с формулой 'provisional = not (review_verdict == approved and review_matches_current_design)'. Дефект CWLIN-M1 третьего круга закрыт.",
+  "Утверждение 2 (манифест) проверено подменой каждого из четырёх мест поимённо, в /tmp/p4cwlin: baseline rc=0; подмена prereg.engine.cwlin.py -> rc=1 ('engine manifest does not match the tree: prereg.engine {...}'); подмена controls.engine_sha256.verdicts_cwlin.py -> rc=1 с именем места; подмена design.reproducibility.driver_sha256 -> rc=1 с именем места; подмена имени драйвера в design.variables.fixed -> rc=1 ('does not name the driver 420f07ba'). Отдельно проверил, что до verify_manifests работает second layer: правка prereg.engine без перепина design.prereg.sha256 даёт rc=1 с сообщением 'prereg sha256 ... != frozen ...: refusing to run'. После восстановления rc=0.",
+  "Утверждение 3 (P-142) проверено по факту. В design.parameters.cost_scale_control теперь написано, что применимость определяется общим пулом energy, и явно сказано, что наличие сертификата признаком не является (scc_counterexample сертификат имеет, пула нет); исполняемое правило в verdicts_cwlin.py тоже про 'energy' in net.components. Артефакт подтверждает таблицу: organ_rs_extracted pass, scc_counterexample not_applicable, bow_tie not_applicable; bow_tie_unfed в controls не входит вовсе, как и написано в дизайне.",
+  "Утверждение 4 (v2-артефакты): согласен, это не дефект. В results/experiments/EXP-2026-4121/summary.json блок review сейчас honest: design_sha256_at_run = 463598d4 (текущие байты), review_design_sha256 = eba21515 (снимок третьего круга), review_matches_current_design false, open_findings [CWLIN-M1, CWLIN-m1], provisional true, provisional_rule на месте. Артефакт сам себя объявляет предварительным до вердикта по текущим байтам — именно так и должно быть. После этого approved-ревью артефакт стоит перегнать, чтобы matches стал true и open_findings опустели.",
+  "Числа и математика на новых байтах перепроверены заново: свежий расчёт движком (cwlin + networks_cwlin + organ_extract) даёт verdict_mismatch_count = 0 на всех четырёх сетях (dead 1/6 F-022 1; self_sustaining 2/5; self_sustaining 1/4 2/5; dead 1 1/10), organ-сеть у двух читателей agree=True с sha 2280187... = prereg; артефакт: o1/o2/o3 = true, расхождений 0. Детерминизм проверен двумя прогонами подряд в песочнице: summary.json отличается одной строкой wall_seconds (6.938 против 7.352), остальное побайтно.",
+  "Остались только несоответствия в тексте и истории, оба MINOR и ни одно не касается чисел, критериев, манифеста или честности артефакта — поэтому вердикт approved, а не changes_requested. Важно: любая их правка изменит design_sha256, обнулит этот approved и потребует нового круга ревью; я бы оставил байты как есть и завёл отдельную задачу на текст."
  ],
  "findings": [
   {
-   "id": "CWLIN-M1",
-   "severity": "MAJOR",
-   "area": "verdicts_cwlin.py: review_link, поле provisional",
-   "defect": "provisional считается как doc.get(verdict) != approved и не учитывает, совпадает ли ревью с текущими байтами дизайна. Из-за этого устаревшее approved-ревью даёт артефакт, который сам о себе пишет provisional: false, review_verdict: approved, open_findings: [] — при review_matches_current_design: false. Проверено в песочнице /tmp/m1check: подложил approved-ревью с design_sha256 из нулей, прогон дал review_matches_current_design=false вместе с provisional=false. Ровно то состояние, от которого защищает G003, воспроизводится внутри артефакта; сейчас в дереве дефект не виден только потому, что последнее ревью было changes_requested.",
-   "fix": "Считать provisional = not (verdict == 'approved' and review_matches_current_design), то есть при расхождении sha всегда provisional true. Тот же однострочный фикс нужен в verdicts_cwrep.py (CWLIN-CWREP-M1)."
-  },
-  {
    "id": "CWLIN-m1",
    "severity": "MINOR",
-   "area": "design.parameters.cost_scale_control.not_applicable_rule",
-   "defect": "Правило применимости cost_scale в дизайне сформулировано неверно и внутренне противоречиво: 'применим только к сети, у которой есть сертификат: у мёртвой сети пересчитывать нечего'. По факту контроль применим к сети, у которой есть пул energy (verdicts_cwlin.py проверяет 'energy' in net.components), а controls.json пишет applies_to = [organ_rs_extracted]. В артефакте scc_counterexample сертификат имеет, но cost_scale = not_applicable — то есть буквальное чтение правила дизайна расходится с прогоном.",
-   "fix": "Переписать not_applicable_rule как в controls.json и коде: контроль применим к сети с пулом энергии (сейчас это organ.rs), остальные сети помечаются not_applicable с причиной 'нет пула энергии'."
+   "area": "design.limitations[13]",
+   "defect": "Строка называет закрытым второй круг ревью (7950db22), а артефакт прогона ссылается на третий круг (review_sha256 = 4e3b74bf) и перечисляет его открытые находки. Читатель limitations и читатель summary увидят разные ревью. Проверка: python3 -c с чтением d['limitations'][13] и summary.json.review.review_sha256.",
+   "fix": "Либо убрать номер ревью из limitations и писать 'approved-ревью по текущим байтам нет', либо синхронизировать номер с артефактом. Правка изменит sha дизайна, поэтому делать её стоит только вместе со следующим осмысленным изменением байтов."
+  },
+  {
+   "id": "CWLIN-m2",
+   "severity": "MINOR",
+   "area": "prereg.revision",
+   "defect": "Байты prereg менялись после ревизии 9 (перепин манифеста под драйвер 420f07ba: файл 7038a1c8 против прежнего 80893f86), но блок revision остался n = 9 с временем 06:06:21Z и описанием второго круга. То есть замороженный файл изменился, а его собственная история этого не записала — ровно то, ради чего блок revision существует.",
+   "fix": "Добавить запись revision n = 10 с 'engine manifest re-pinned to verdicts_cwlin.py 420f07ba, predictions_changed: false' при следующей правке prereg."
   }
  ]
 }
