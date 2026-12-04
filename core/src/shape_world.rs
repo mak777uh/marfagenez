@@ -110,6 +110,19 @@ pub struct ShapeRules {
     /// среднего (`8·0.96 − 1.025 = 6.655` при `S = 100`) к худшей фазе
     /// (`8·0.84 − 1.025 = 6.335`). Это и проверяется примером `shape_buffer_lemma`.
     pub energy_cap: Option<f64>,
+    /// Доля запаса, уходящая в шаг как цена поддержания тела: `E <- E - leak*E`.
+    ///
+    /// Зачем (`Q-041`, решение владельца 04.12.2026: механизм добавлять). Без этого поля у
+    /// координаты энергии НЕТ возвращающей силы: доход не зависит от `E`, сток — константа,
+    /// поэтому баланс линеен по `E` и энергия либо упирается в потолок, либо идёт в ноль
+    /// (`M-118`, замерено: доход 1.8085 E/шаг, сток 1.0·`maintenance`, наклоны второй половины
+    /// траектории +1.8006/+1.2006/+0.6006 E/шаг). Пропорциональный сток делает баланс
+    /// `dE/dt = margin - leak*E`, у которого есть внутреннее устойчивое `E* = margin/leak`.
+    /// Это и есть диссипативная структура: сквозной поток, а не бухгалтерия.
+    ///
+    /// `0.0` по умолчанию — контракт: мир без обратной связи обязан воспроизводить прежние
+    /// числа побитово.
+    pub energy_leak: f64,
 }
 
 impl ShapeRules {
@@ -128,6 +141,16 @@ impl ShapeRules {
         }
     }
 
+    /// Цена поддержания тела, пропорциональная запасу: `Some(leak)` при конечном `leak >= 0`.
+    pub fn with_energy_leak(mut self, leak: f64) -> Option<Self> {
+        if leak.is_finite() && leak >= 0.0 {
+            self.energy_leak = leak;
+            Some(self)
+        } else {
+            None
+        }
+    }
+
     pub fn new(economy: ShapeEconomy, birth_cost: f64) -> Option<Self> {
         if !(birth_cost.is_finite() && birth_cost > 0.0) {
             return None;
@@ -143,6 +166,7 @@ impl ShapeRules {
             max_population: 32,
             pool: None,
             energy_cap: None,
+            energy_leak: 0.0,
         })
     }
 }
@@ -230,6 +254,12 @@ impl ShapeWorld {
         for (f, inc) in self.forms.iter_mut().zip(income.iter()) {
             consumed += *inc;
             f.energy += *inc - self.rules.economy.upkeep(&f.form);
+            // Пропорциональный сток — единственная обратная связь по энергии в этом мире.
+            // Считается от неотрицательной части запаса: отрицательный запас означает смерть
+            // в этом же шаге, и «рост долга» от него был бы выдумкой.
+            if self.rules.energy_leak > 0.0 {
+                f.energy -= self.rules.energy_leak * f.energy.max(0.0);
+            }
             // Потолок применяется сразу после начисления, до смерти и до рождения: иначе
             // запасы, накопленные до первого рождения, продолжали бы жить в аккумуляторе
             // и потолок не связывал бы ничего.
@@ -481,6 +511,64 @@ mod tests {
         let world = ShapeWorld::new(r, vec![Form::square(3)]);
         assert!((world.birth_price(1) - (r.birth_cost + 4.0)).abs() < 1e-12);
         assert!((world.birth_price(25) - (r.birth_cost + 100.0)).abs() < 1e-12);
+    }
+
+    /// `Q-041`: сток выключен по умолчанию и отказывается от мусора.
+    ///
+    /// Проверяется именно умолчание: если бы `energy_leak` по умолчанию был не нулём,
+    /// все прежние числа поехали бы молча — тот же класс, что `P-148`.
+    #[test]
+    fn energy_leak_is_off_by_default_and_refuses_garbage() {
+        let economy = ShapeEconomy::new(2.0, 1.0, 0.1)
+            .and_then(|e| e.with_fixed_cost(4.0))
+            .expect("economy");
+        let base = ShapeRules::new(economy, 40.0).expect("rules");
+        assert_eq!(base.energy_leak, 0.0, "по умолчанию стока быть не должно");
+        assert!(base.with_energy_leak(-0.01).is_none(), "отрицательный сток — рост из ничего");
+        assert!(base.with_energy_leak(f64::NAN).is_none());
+        assert!(base.with_energy_leak(f64::INFINITY).is_none());
+        assert_eq!(base.with_energy_leak(0.05).expect("leak").energy_leak, 0.05);
+    }
+
+    /// `Q-041`: со стоком у энергии есть внутреннее устойчивое значение `E* = margin/leak`,
+    /// и к нему сходятся с ОБЕИХ сторон. Это то, чего у мира без обратной связи не было.
+    #[test]
+    fn energy_leak_gives_an_interior_fixed_point_from_both_sides() {
+        let economy = ShapeEconomy::new(2.0, 1.0, 0.1)
+            .and_then(|e| e.with_fixed_cost(6.0))
+            .expect("economy");
+        // Цена рождения заведомо недостижима: мир из одной формы, без делений.
+        let margin: f64 = 0.975;
+        let leak: f64 = 0.05;
+        let base = ShapeRules::new(economy, 1.0e6).expect("rules");
+        let rules = base.with_energy_leak(leak).expect("leak");
+        // margin = sigma*perimeter - (f0 + mu*n + kappa*n^2/p) = 8 - (6 + 1 + 0.025) = 0.975
+        // Точная алгебра шага: `E' = (E + m)(1 - λ)`, значит `E* = m(1 - λ)/λ`.
+        // (В непрерывном пределе это `m/λ`; вычитать `λE` из уже начисленной энергии —
+        // и есть дискретный шаг, поэтому `(1 - λ)` в числителе не косметика, а проверка
+        // того, что я не подменил порядок операций — урок `M-120`.)
+        let star: f64 = margin * (1.0 - leak) / leak;
+        assert!((star - 18.525).abs() < 1e-12, "E* = m(1-λ)/λ, не подгонка");
+
+        let settle = |start: f64, steps: usize| {
+            let mut world = ShapeWorld::new(rules.clone(), vec![Form::square(1)]);
+            world.forms[0].energy = start;
+            let mut rng = Rng::new(1);
+            for _ in 0..steps {
+                world.step(&mut rng);
+            }
+            world.forms.first().map(|f| f.energy).unwrap_or(f64::NAN)
+        };
+
+        // Точно в E* — остаётся в E* (это и есть неподвижная точка, а не «примерно похоже»).
+        let held = settle(star, 1);
+        assert!((held - star).abs() < 1e-9, "из E* обязано остаться в E*: {held}");
+
+        // Снизу и сверху — сходится к E*, а не уезжает.
+        let low = settle(0.0, 400);
+        let high = settle(5.0 * star, 400);
+        assert!((low - star).abs() < 0.02 * star, "снизу пришло в {low}, ждали {star}");
+        assert!((high - star).abs() < 0.02 * star, "сверху пришло в {high}, ждали {star}");
     }
 
     #[test]
