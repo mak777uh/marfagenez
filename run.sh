@@ -703,6 +703,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check guard_self_test python3 checks/guard_self_test.py
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
   preflight_check ci_workflow python3 checks/ci_workflow.py
+  preflight_check run_cache_selftest python3 tools/run_cache.py --selftest
   preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
   preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
   preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
