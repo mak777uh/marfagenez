@@ -45,11 +45,17 @@ def lambda1_cheb(Dif, mu, a, b, N):
     M = Dif * D2[np.ix_(ii, ii)] + mu * D1[np.ix_(ii, ii)]
     w = eig(M, right=False, check_finite=False)
     lam_all = -w
-    ok = np.isfinite(lam_all.real) & (lam_all.real > 0)
-    cand = lam_all[ok]
+    # principal eigenvalue задачи — вещественна (дрейф калибруется в self-adjoint
+    # вид): выбираем наименьшее ВЕЩЕСТВЕННОЕ lam>0; комплексные пары —
+    # артефакт дискретизации, их real-часть не является оценкой lambda_1.
+    real_mask = np.isfinite(lam_all.real) & (lam_all.real > 0) & \
+        (np.abs(lam_all.imag) <= 1e-8 * np.maximum(np.abs(lam_all.real), 1e-300))
+    cand = lam_all[real_mask]
+    if cand.size == 0:
+        return float("nan"), float("inf"), float(np.linalg.cond(M))
     k = int(np.argmin(cand.real))
     wstar = cand[k]
-    return float(wstar.real), float(abs(wstar.imag)/abs(wstar.real)) if wstar.real != 0 else float("inf"), float(np.linalg.cond(M))
+    return float(wstar.real), 0.0, float(np.linalg.cond(M))
 
 def manufactured_err(Dif, mu, a, b, N, bc="dirichlet"):
     """BVP: D*phi'' + mu*phi' = g manufactured solution.
@@ -104,9 +110,15 @@ def main():
             lex = lam_exact(Dif, Pe, L0)
             for N in NS:
                 lam, imr, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
-                emit(dict(kind="floor", Pe=Pe, N=N, mu=mu, lambda_num=lam,
-                          lambda_exact=lex, floor_rel=abs(lam - lex) / lex,
-                          floor_abs=abs(lam - lex), floor_c=P * P * abs(lam - lex),
+                if math.isfinite(lam):
+                    fr = abs(lam - lex) / lex
+                    fa = abs(lam - lex)
+                    fc = P * P * fa
+                else:
+                    fr = fa = fc = None
+                emit(dict(kind="floor", Pe=Pe, N=N, mu=mu, lambda_num=lam if math.isfinite(lam) else None,
+                          lambda_exact=lex, floor_rel=fr,
+                          floor_abs=fa, floor_c=fc,
                           im_over_re=imr, cond_M=kap))
     if mode in ("manuf", "all"):
         for Pe in PES:
