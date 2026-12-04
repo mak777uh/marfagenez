@@ -103,10 +103,9 @@
 
 ## Воспроизведение
 
-Команда читает canonical узел, проверяет line threshold и отсутствие evidence, печатает размерностные пробелы и иллюстративные scaling-последствия. `D_toy = 2√ε` — выбранная демонстрация конечного `D*`; она не взята из Chao. Локально перед запуском задана `python3() { python "$@"; }` из-за Store redirector; интерпретатор — Miniconda Python 3.13.11. Команда `python3 -c` выполнена, exit code `0`.
+Команда самодостаточна и проверена запуском 04.12.2026 в WSL (Ubuntu, `python3` 3.14); шим `python3() { python "$@"; }` из Windows-сессии не нужен и удалён.
 
 ```bash
-python3() { python "$@"; }
 python3 -c 'import json, math
 from pathlib import Path
 root = Path(".")

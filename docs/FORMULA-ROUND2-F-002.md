@@ -67,10 +67,9 @@ h ≥ 1                      плато нет (рост)
 
 ## Воспроизведение
 
-Команда самодостаточна: читает canonical узел, проверяет отсутствие evidence и печатает рекуррентность при иллюстративных параметрах. В этой Windows-песочнице `python3` в PATH — Microsoft Store redirector; перед запуском той же сессии задана функция `python3() { python "$@"; }`, где `python` — Miniconda Python 3.13.11. Таким образом команда `python3 -c` ниже действительно локально выполнена, exit code `0`; никаких сетевых или bridge-вызовов нет.
+Команда самодостаточна и проверена запуском 04.12.2026 в WSL (Ubuntu, `python3` 3.14); шим `python3() { python "$@"; }` из Windows-сессии не нужен и удалён.
 
 ```bash
-python3() { python "$@"; }
 python3 -c 'import json, math
 from pathlib import Path
 root = Path(".")
