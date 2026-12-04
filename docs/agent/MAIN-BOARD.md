@@ -76,9 +76,15 @@
 | M-52 | `tools/context_budget.py`: токены файлов, которые обязан читать агент по роль-карточке; измерение, не гейт | отложено | main | `ls tools/context_budget.py` | 2026-12-04 |
 | M-53 | Раз в период: последовательность команд, встречающаяся >=3 раз в трассе цикла, превращается в `checks/` или раздел `PROTOCOL` | отложено | main | `ls docs/agent/CYCLE-PATTERNS.md` | 2026-12-04 |
 | M-54 | Спектральная граница поддержания: `CODE-2026-0014` (sha `d572e1c0`) — `checks/spectral_boundary.py` + `laws/Medium/CycleBoundary.lean`, граница `Πa = Πd`, Перрон вместо знака det | ждёт-агента | code | `python3 -m lab.cli.main status` → `ready` содержит `CODE-2026-0014` | 2026-12-04 |
+| M-58 | Волна 0: `CODE-2026-0015` (sha `3d72c5df`) — `checks/flow_mass_ledger.py` (созданное вещество `(Y·L−1)·q_a·d_a`), `checks/division_spectrum.py` (`αβq_min²`, `u_b_crit`), `docs/prereg/PREREG-flow-5-3.md` | ждёт-агента | code | `python3 -m lab.cli.main status` → `ready` содержит `CODE-2026-0015` | 2026-12-04 |
+| M-63 | `P-112`: артефакт `EXP-DIVISION-THRESHOLD` меряет порог `Flow` (цена фонтана `5/3`), а назван про деление; `division_threshold` нечувствителен к `income` и вызывается из `checks/exp_division_threshold.py` | ждёт-агента | experiments + main | `python3 -c "import json;d=json.load(open('results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json'));print(d['arithmetic']['predicted_threshold_yield'])"` | 2026-12-04 |
 | M-55 | E2: достаточно ли `q` — реконструкция ε-машины даст нижнюю границу числа скрытых переменных. Факт уже есть (`FINDING-297`: 339/258/128 при одном `q`), но для реконструкции нужен равномерный ряд, а прогон пишет 4 точки (`core/src/bin/exp_dq6.rs:329-333`) | отложено | main + experiments | `grep -c "sample_schedule" core/src/bin/exp_dq6.rs` | 2026-12-04 |
 | M-56 | E3/FDT: нужны три артефакта (равномерный ряд ~80 тыс. точек при K=10; общий шум пары или явное опирание на yoked `Sham`; `checks/fdt_test.py`) и названное плечо `sealed` (`--income 0 --regrow 0`). Кода корреляции и спектра в дереве нет ни строки | ждёт-владельца | owner + code | `grep -rc "autocorr" checks/ tools/ core/src/` | 2026-12-04 |
+| M-59 | Волна 2: `Part { q, decay, cost, r, r_decay }`, `missing = (r − q).max(0)`; default `r = 1, r_decay = 0` обязан дать побитово ту же динамику. Снимает «эталон задан извне» и делает `q ≤ r` невырожденным | ждёт-владельца | owner + code | `grep -c r_decay core/src/organ.rs` | 2026-12-04 |
+| M-60 | Волна 3: вещество из среды — `env` как поле, `shed` становится убылью, инвариант `env + stock + waste + Σq` на каждом шаге. Меняет смысл всех прошлых прогонов `Flow` | ждёт-владельца | owner + code | `grep -c "env" core/src/organ.rs` | 2026-12-04 |
+| M-61 | Волна 4: `Organism { energy, damage, alive, wear }`, `wear` необратим — переносит 339/258/128 из сэмплера в модель | ждёт-владельца | owner + code | `grep -c wear core/src/organism.rs` | 2026-12-04 |
 | M-57 | Идея `state_rank` (ранг якобиана состояния ловит «контейнер без содержания»): в дереве такого чекера нет, есть только lint-запрет `structure ≡ 1 − damage` | отложено | main | `grep -rc state_rank checks/` | 2026-12-04 |
+| M-62 | `checks/state_rank.py`: якобиан состояния — функционально зависимая переменная не добавляет размерности. Страховка от повторения `structure = 1 − damage` | отложено | main | `ls checks/state_rank.py` | 2026-12-04 |
 
 ## Аудиты → где закрыто (сверка «ничего не забыл», цикл 485)
 
@@ -104,6 +110,7 @@
 | `2026-12-04-REPLACEMENT-METRIC-REVIEW.md` | `PLAN-v0.1` §10 (`O(t)`/`T(Δ)`), строки M-44…M-47, регенерация `METRICS.md` (`--check` был красный) |
 | `2026-12-04-HARNESS-GUIDE-REVIEW.md` | карта 17 механизмов харнессов на наши эквиваленты; берём режимы (M-48), трассу (M-49), heartbeat (M-50), консолидацию (M-51), бюджет контекста (M-52), сворачивание трассы (M-53) |
 | `2026-12-04-SPECTRAL-BOUNDARY-REVIEW.md` | проверка арифметики двумя реализациями; граница `Πa = Πd` при любых `d`; знак det зависит от чётности n; `CODE-2026-0014`; FDT-плечо как решение владельца (`M-54`…`M-57`) |
+| `2026-12-04-FLOW-FOUNTAIN-REVIEW.md` | шесть находок проверены по строкам кода; арифметика `5/3`, `q_a = 0.3`, `αβq_min² = 3/50`, `u_b_crit = 1/6`; `P-112`; `CODE-2026-0015`; волны 2–4 — к владельцу (`M-58`…`M-63`) |
 
 Отдельно: `docs/agent/PROBLEMS-AUDIT-2026-12-04.md` — аудит самих записей `PROBLEMS`
 (25 записей: 4 закрыты, 21 открыта на дату).

@@ -2206,3 +2206,28 @@
 - **Проверка:** \`python3 tools/lab_metrics.py --check; echo rc=$?\` → 1 после коммита и 0 только до
   него; \`grep -n "lab_metrics" run.sh\` → только \`--science\`.
 - **Открыл:** main, 04.12.2026, при проверке состояния после коммита \`46f96f33\`.
+
+### P-112. Эксперимент \`EXP-DIVISION-THRESHOLD\` назван про деление, а меряет цену фонтана \`Flow\`
+
+- **Что измерено:** \`results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json\` — вердикт \`passed\`,
+  причина «ниже предсказанного порога 1.667 гибнут, выше живут». Блок \`arithmetic\` того же файла:
+  \`{"inflow":"yield * q_a * d_a","outflow":"1.5 * need_a + q_b * d_b","q_a_settled":0.3,
+  "q_b_settled":0.2,"d":0.05,"predicted_threshold_yield":1.6666666666666667,"horizon":200000}\`.
+  То есть прибор мерил **\`Flow\`** (порог по \`yield_rate\`), а не \`Division\` (её порог — по \`u_b\`).
+- **Почему это дефект:** 1.6667 есть \`5/3 = 1 + d_b/(α d_a)\` — точная цена фонтана
+  \`shed = Y·L·q_a·d_a\` при \`u_a = α·d_a·q_min\`. При \`d_b > 0\` неравенство \`Y_crit > 1\` выполняется
+  **всегда**, значит порог не мог не найтись: \`passed\` выдан на тождестве. Название же указывает на
+  другую модель, поэтому ссылка «порог деления подтверждён» ложна по адресу.
+- **Что ещё вскрылось:** \`division_threshold\` перебирает \`income\`, тогда как \`u_b\` фиксирован
+  (\`d.step(b.decay * q_min)\`, \`core/src/organ.rs:485\`); условие роста \`αβq_min² > 1\` от \`d_a,d_b\`
+  не зависит вовсе, при \`α=1.5, β=1, q_min=0.2\` равно \`0.06 < 1\` — \`income\` не решает ничего.
+  Это \`insensitive_by_construction\` в живом приборе (хуже мёртвого кода: он вызывается из
+  \`checks/exp_division_threshold.py\`).
+- **Статус:** open. Владелец — experiments (имя и вердикт артефакта) и main (правило «порог,
+  вытекающий из арифметики модели, не является подтверждением»). **Закрытие:** артефакт
+  переименован в \`EXP-FLOW-YIELD-THRESHOLD\` либо помечен «измеряет Flow»; вердикт сохранён исторически;
+  \`division_threshold\` получает пометку \`insensitive_by_construction\` и заменяется порогом по \`u_b\`.
+- **Проверка:** \`python3 -c "import json;d=json.load(open('results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json'));print(d['arithmetic']['predicted_threshold_yield'], d['verdict']['kind'])"\`;
+  \`grep -n "d.step(b.decay \\* q_min)" core/src/organ.rs\`.
+- **Открыл:** main, 04.12.2026, при проверке шести находок по коду
+  (\`docs/audit/2026-12-04-FLOW-FOUNTAIN-REVIEW.md\` §3).
