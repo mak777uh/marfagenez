@@ -1,0 +1,21 @@
+{
+ "claimed": {
+  "attempt_id": "EXP-2026-4122-a3",
+  "lease_epoch": 3,
+  "lease_id": "LEASE-292051574215",
+  "task_id": "EXP-2026-4122",
+  "task_version_sha256": "3af9cbc7719e0ddcf955e6ed19d9ecd5cfd8e7f6c9ee917c34ee3c6c2c9f592d",
+  "version": 1,
+  "write_scope": [
+   "results/experiments/EXP-2026-4122/**",
+   "lab/workcells/experiments/results/CWREP/**",
+   "docs/FINDING-EXP-2026-4122.md",
+   "docs/designs/EXP-CWREP-F1.json"
+  ]
+ },
+ "messages": {
+  "awaiting_ack": 0,
+  "unread": 0
+ },
+ "note": "v3 resubmission after needs_work byte-drift on SUB-EXP-2026-4122-2"
+}

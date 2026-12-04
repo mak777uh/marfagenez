@@ -1,0 +1,21 @@
+{
+ "claimed": {
+  "attempt_id": "EXP-2026-4121-a3",
+  "lease_epoch": 3,
+  "lease_id": "LEASE-320ddde448d1",
+  "task_id": "EXP-2026-4121",
+  "task_version_sha256": "3e10151357d6c4c537f7617431cfc61dba6c86e70bfc105d13da51e684568b70",
+  "version": 1,
+  "write_scope": [
+   "results/experiments/EXP-2026-4121/**",
+   "lab/workcells/experiments/results/CWLIN/**",
+   "docs/FINDING-EXP-2026-4121.md",
+   "docs/designs/EXP-CWLIN-F1.json"
+  ]
+ },
+ "messages": {
+  "awaiting_ack": 0,
+  "unread": 0
+ },
+ "note": "v3 resubmission after needs_work byte-drift on SUB-EXP-2026-4121-2; scientific artifacts unchanged since approved review 5f908463"
+}

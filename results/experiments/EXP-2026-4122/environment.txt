@@ -1,0 +1,1 @@
+Linux DESKTOP-PE9BOJ5 6.6.114.1-microsoft-standard-WSL2 x86_64; exact rational + Monte-Carlo sampler check, no network

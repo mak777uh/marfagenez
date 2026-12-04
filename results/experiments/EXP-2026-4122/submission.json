@@ -1,0 +1,156 @@
+{
+  "schema": "submission/v1",
+  "id": "SUB-EXP-2026-4122-3",
+  "parent_submission_id": "SUB-EXP-2026-4122-2",
+  "task_id": "EXP-2026-4122",
+  "task_version": 1,
+  "task_version_sha256": "3af9cbc7719e0ddcf955e6ed19d9ecd5cfd8e7f6c9ee917c34ee3c6c2c9f592d",
+  "attempt_id": "EXP-2026-4122-a3",
+  "lease_id": "LEASE-292051574215",
+  "lease_epoch": 3,
+  "agent_id": "exper-2",
+  "instance_id": "exper-2@wsl-01",
+  "base_commit": "520487bbb46f7d1f2738bd1684bedc9e8700ac50",
+  "bundle_sha256": "07db9ec8ea3c2645afbe96ec16a8cc6065ca581f10bec20425a8761d4498d78d",
+  "artifacts": [
+    {
+      "path": "docs/designs/EXP-CWREP-F1.json",
+      "sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+      "media_type": "application/json",
+      "bytes": 23019
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4122.md",
+      "sha256": "5d63525335cb58e959022be93af3c6355019acf08efccbd1fb4845b68c835461",
+      "media_type": "text/markdown",
+      "bytes": 13068
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
+      "sha256": "2f7e12e6226f5ea1e764e5048883aa0dd6cc2f8d2bc86cd0d77362397c46e80e",
+      "media_type": "application/json",
+      "bytes": 7485
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWREP/controls.json",
+      "sha256": "e89e60e33063f91302062ce80221f64b47e12c60d5bd739935498da5205f6d54",
+      "media_type": "application/json",
+      "bytes": 1789
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWREP/cwrep.py",
+      "sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
+      "media_type": "text/x-python",
+      "bytes": 8232
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
+      "sha256": "5d6d36742a203b0ac8e5ec97bd4617d1ec2bb81a0a7b4d413319c2efbff19818",
+      "media_type": "text/x-python",
+      "bytes": 20355
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWREP/review.json",
+      "sha256": "83d828339734595d2b567b461b200db26f9d21d14e5e6c19701882293829d019",
+      "media_type": "application/json",
+      "bytes": 7097
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/summary.json",
+      "sha256": "1c9dd3c17f58ece62ab90d5a56f273a9ac77e161bb2c3caead83c0831b21e2ca",
+      "media_type": "application/json",
+      "bytes": 17867
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/run-cwrep.json",
+      "sha256": "21cfcc5bd1351b246466d6dda4fc165fd3a562705858a478773988bae7c76362",
+      "media_type": "application/json",
+      "bytes": 25006
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/table.jsonl",
+      "sha256": "4fb97ce7b414e7c0f0aa3cbb9919b9c82d9591d72c3f1e233ad9636f35d6890c",
+      "media_type": "application/jsonl",
+      "bytes": 5698
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/two-thresholds.json",
+      "sha256": "0ab353e4fdb0ea5fa0383d80dbee96311baf51f07216f7afc0a2c9630c16e4bf",
+      "media_type": "application/json",
+      "bytes": 11575
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/claim.json",
+      "sha256": "f2bcdd841dae2923bc18962b1aed01f90897691fc380578fb9773a5580e3cfa7",
+      "media_type": "application/json",
+      "bytes": 571
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/task-version.json",
+      "sha256": "355c0c5fef40d7ea0e420bb50f701f9608b1fa4d17f8418166a9772e65098e8b",
+      "media_type": "application/json",
+      "bytes": 9701
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/environment.json",
+      "sha256": "1fd5d48674901eb6da6299ff34d150c5c58cae2e5b4681c42eac362522416ff8",
+      "media_type": "application/json",
+      "bytes": 150
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/environment.txt",
+      "sha256": "926ebbcd969527af685f9cd22edbbeb7d03872d60093d779084e8425867634f7",
+      "media_type": "text/plain",
+      "bytes": 119
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/toolchain.json",
+      "sha256": "c862b58767b2fd2f9f3414c57d677dff1a7e37646173d97412dbaaa3113cab18",
+      "media_type": "application/json",
+      "bytes": 23
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/design.json",
+      "sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+      "media_type": "application/json",
+      "bytes": 23019
+    },
+    {
+      "path": "results/experiments/EXP-2026-4122/prior-work-search.md",
+      "sha256": "d92f58cb10b54d35dc19cceafda84fe8b8a48f8cc1b961ff812b77b5ffb4e8cc",
+      "media_type": "text/markdown",
+      "bytes": 1400
+    }
+  ],
+  "summary": "CWREP v3 resubmission: формула ремонта E[T]*delta против r=rho/delta на цепи k-из-m (k{2,3} x m{3,4,5} x r{0,.5,1,2,5}). Точная рациональная арифметика: residual=0 на всех 30 плечах; при rho=0 воспроизведены табличные 5/6,13/12,77/60; при конкурирующем rho отклонение отрицательно и монотонно на 20/24 плечах до 55.8%. O4 честно ЧАСТИЧНО опровергнут: 4/24 плеча (k=m=3) дают ровно 0 — тождество, критерий не ослаблен задним числом (подтверждено независимым решателем ревьюера). Reason v3: needs_work SUB-...-1/-2 = byte-drift после approved-ревью; текущие байты = post-review approved state (review_matches_current_design=true, provisional=false, open_findings=[m1,m2] MINOR). Научное содержание — experiments-worker-2 (a1/a2), пере-сдача по запросу main.",
+  "scientific_outcome": "passed",
+  "limitations": "Формула верна для цепи с НЕЗАВИСИМЫМ восстановлением — это явная строка требования задачи, подтверждена residual=0 на всех плечах. O4 частично опровергнут (k=m=3 identity) — отрицательный результат зафиксирован, не сглажен. Открытые MINOR m1/m2 — документационные неточности, правятся со следующим изменением байтов (P-141).",
+  "environment": {
+    "cpu": "x86_64 WSL2, 8 logical",
+    "os": "Linux-6.6.114.1-microsoft-standard-WSL2",
+    "sandbox_image_digest": "n/a"
+  },
+  "toolchain": {
+    "python": "Python 3.14.4",
+    "note": "exact rational arithmetic + Monte-Carlo sampler check"
+  },
+  "reproduce": [
+    "cd /root/marfagenez/lab/workcells/experiments/results/CWREP",
+    "python3 cwrep.py",
+    "python3 verdicts_cwrep.py",
+    "python3 tools/experiment_prerun.py docs/designs/EXP-CWREP-F1.json --review lab/workcells/experiments/results/CWREP/review.json"
+  ],
+  "links": {
+    "task": "EXP-2026-4122",
+    "design": "docs/designs/EXP-CWREP-F1.json",
+    "campaign": "CAMP-CW-2026-12",
+    "prereg": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
+    "review": "lab/workcells/experiments/results/CWREP/review.json",
+    "line": "cwrep",
+    "prior": [
+      "docs/FINDING-EXP-2026-4122.md"
+    ]
+  },
+  "complied_messages": [],
+  "submitted_at": "2026-12-04T07:26:31Z"
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "submission/v1",
+  "id": "SUB-EXP-2026-4121-3",
+  "parent_submission_id": "SUB-EXP-2026-4121-2",
+  "task_id": "EXP-2026-4121",
+  "task_version": 1,
+  "task_version_sha256": "3e10151357d6c4c537f7617431cfc61dba6c86e70bfc105d13da51e684568b70",
+  "attempt_id": "EXP-2026-4121-a3",
+  "lease_id": "LEASE-320ddde448d1",
+  "lease_epoch": 3,
+  "agent_id": "exper-2",
+  "instance_id": "exper-2@wsl-01",
+  "base_commit": "520487bbb46f7d1f2738bd1684bedc9e8700ac50",
+  "bundle_sha256": "db7fb629ef676df83405d5afe8ef2a28c99cd5fab212050c549e1f3f503bee05",
+  "artifacts": [
+    {
+      "path": "docs/designs/EXP-CWLIN-F1.json",
+      "sha256": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
+      "media_type": "application/json",
+      "bytes": 33345
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4121.md",
+      "sha256": "11598bdd7d92637e074cc8cb3605e7bbf7229fa8606c03e5b9bbb421b1e8a3c4",
+      "media_type": "text/markdown",
+      "bytes": 13267
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/predictions_cwlin.json",
+      "sha256": "7038a1c8d866c6d1f3b33590d720d74e0f84a8d981cfe35af47a50961bcd06d0",
+      "media_type": "application/json",
+      "bytes": 12853
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/controls.json",
+      "sha256": "44d186a1ed4bf184c46e5619e701ad25525221e61b1e996c953b6cb35b7f96e6",
+      "media_type": "application/json",
+      "bytes": 5318
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/cwlin.py",
+      "sha256": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
+      "media_type": "text/x-python",
+      "bytes": 20676
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/networks_cwlin.py",
+      "sha256": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
+      "media_type": "text/x-python",
+      "bytes": 2909
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/organ_extract.py",
+      "sha256": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
+      "media_type": "text/x-python",
+      "bytes": 11056
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/verdicts_cwlin.py",
+      "sha256": "420f07ba8d694b211a1c307c68f6ec79924e3b9e9ecec0c0b12a1dacd4bb980f",
+      "media_type": "text/x-python",
+      "bytes": 25893
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/selftest_cwlin.py",
+      "sha256": "2555fedbde08e2d06180489eae4009a7c9ce40cd419a37f5550db2ba481387af",
+      "media_type": "text/x-python",
+      "bytes": 10712
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/selftest_cwlin.log",
+      "sha256": "ddd83e30036673e5d306c8b6418bc8ffac198a92d88a98ca4bed36737b2ffc53",
+      "media_type": "text/plain",
+      "bytes": 218
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/selftest_cwlin.json",
+      "sha256": "58c421b49d28716fef0b3af7db2e321ced86b3924d02a66616008c47c9df6962",
+      "media_type": "application/json",
+      "bytes": 2055
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWLIN/review.json",
+      "sha256": "5f908463abda745e488eb97085bfb746f1456f0a5c53491fb8456a87d676b35f",
+      "media_type": "application/json",
+      "bytes": 8045
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/summary.json",
+      "sha256": "c42bdbb2bfddaa2a9162203f8756e7d89a21ad353b854c0fb10d034c72f18dde",
+      "media_type": "application/json",
+      "bytes": 12255
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/run-cwlin.json",
+      "sha256": "4699152757e52fadc049e67b671ef63671845053b745bba965716201058f3208",
+      "media_type": "application/json",
+      "bytes": 26317
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/networks.json",
+      "sha256": "7b98f23f3ffd993e9360d7252ae959b49f06239a002c7c14713f74a3b2e3f1cb",
+      "media_type": "application/json",
+      "bytes": 4922
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/organ-extraction.json",
+      "sha256": "b9a29de8ef8a8e5ea72092358e213a81dd023f945df571543c88e72dadc33cb6",
+      "media_type": "application/json",
+      "bytes": 1170
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/certificates/scc_counterexample.json",
+      "sha256": "7d23fd95ba65cc24e89d6dd86366859b8cc1c793e0dde23a898d39f343fbd37d",
+      "media_type": "application/json",
+      "bytes": 692
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/certificates/bow_tie_unfed.json",
+      "sha256": "6bb5e9feba7b9e4bb87517896989243488cf3767ae9ad535bd92301b6c21a727",
+      "media_type": "application/json",
+      "bytes": 669
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/certificates/organ_rs_extracted.json",
+      "sha256": "0a35b89f6badf81a3fb252c5fdaf41e3cf19521ff1e5f5ce6f0c71f30b9691fd",
+      "media_type": "application/json",
+      "bytes": 1364
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/claim.json",
+      "sha256": "aa5600e4ba06da39c72e51e922eb1155d6b32f99c70dfbfec0295f4946c1d1a1",
+      "media_type": "application/json",
+      "bytes": 634
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/task-version.json",
+      "sha256": "81ce1737e083468017248d88a3fa40527015c9cae13f73157996161f98d4c0b5",
+      "media_type": "application/json",
+      "bytes": 9438
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/environment.json",
+      "sha256": "1fd5d48674901eb6da6299ff34d150c5c58cae2e5b4681c42eac362522416ff8",
+      "media_type": "application/json",
+      "bytes": 150
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/environment.txt",
+      "sha256": "8dd6f6ae4b940d360a9311381d5664a1ace8f318368dc20fc4dfcb56a7d5c029",
+      "media_type": "text/plain",
+      "bytes": 114
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/toolchain.json",
+      "sha256": "c862b58767b2fd2f9f3414c57d677dff1a7e37646173d97412dbaaa3113cab18",
+      "media_type": "application/json",
+      "bytes": 23
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/design.json",
+      "sha256": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
+      "media_type": "application/json",
+      "bytes": 33345
+    },
+    {
+      "path": "results/experiments/EXP-2026-4121/prior-work-search.md",
+      "sha256": "31cdf848d4acab00d26a4ffa67ba9e5fb9c7a0c8802c887862a95d221030bbf2",
+      "media_type": "text/markdown",
+      "bytes": 1679
+    }
+  ],
+  "summary": "CWLIN v3 resubmission: пара (замкнутость, самоподдержание-LP) + рациональный сертификат Фаркаша различает сети, где F-022 молчит/врёт. 4 сети: scc_counterexample DEAD (p=(1/3,1/3,1/3), t=1/6), bow_tie SELF_SUSTAINING (v=1 на 8), bow_tie_unfed SELF_SUSTAINING (сертификат на удалённых), organ_rs_extracted DEAD (p=e_energy, t=1). O1 расхождений с prereg 0, сертификаты проверены умножением с нулём допуска, контроли PASS. Reason v3: needs_work SUB-...-1/-2 был чисто byte-drift после approved-ревью (FINDING/summary/run переписаны); текущие байты = post-review approved state, review_matches_current_design=true, provisional=false, open_findings=[m1,m2] MINOR задокументированы. Научное содержание — работа experiments-worker-2 (attempts a1/a2), пере-сдача по запросу main.",
+  "scientific_outcome": "passed",
+  "limitations": "Вердикт структурный, не динамический (как требует задача). Открытые MINOR находки ревью m1/m2 — документационные неточности в limitations/prereg.revision, правятся со следующим изменением байтов (P-141: любое изменение обнуляет approved). F-022 на тех же сетях монотонной связи с вердиктом не имеет (1 у мёртвой, 2/5 у живой, 1/10 у мёртвой) — это и есть ответ на вопрос задачи.",
+  "environment": {
+    "cpu": "x86_64 WSL2, 8 logical",
+    "os": "Linux-6.6.114.1-microsoft-standard-WSL2",
+    "sandbox_image_digest": "n/a"
+  },
+  "toolchain": {
+    "python": "Python 3.14.4",
+    "note": "exact rational arithmetic (fractions.Fraction)"
+  },
+  "reproduce": [
+    "cd /root/marfagenez/lab/workcells/experiments/results/CWLIN",
+    "python3 cwlin.py",
+    "python3 verdicts_cwlin.py",
+    "python3 selftest_cwlin.py",
+    "python3 tools/experiment_prerun.py docs/designs/EXP-CWLIN-F1.json --review lab/workcells/experiments/results/CWLIN/review.json"
+  ],
+  "links": {
+    "task": "EXP-2026-4121",
+    "design": "docs/designs/EXP-CWLIN-F1.json",
+    "campaign": "CAMP-CW-2026-12",
+    "prereg": "lab/workcells/experiments/results/CWLIN/predictions_cwlin.json",
+    "review": "lab/workcells/experiments/results/CWLIN/review.json",
+    "line": "cwlin",
+    "prior": [
+      "docs/FINDING-EXP-2026-4121.md",
+      "docs/audit/2026-12-04-CLOSURE-TOPOLOGY-REVIEW.md"
+    ]
+  },
+  "complied_messages": [],
+  "submitted_at": "2026-12-04T07:23:19Z"
+}
