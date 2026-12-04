@@ -67,10 +67,9 @@
 
 ## Воспроизведение
 
-Команда читает canonical узел, проверяет структурный статус и вычисляет степени и сильно связные компоненты двух графов. Локально перед запуском задана `python3() { python "$@"; }` из-за Store redirector; интерпретатор — Miniconda Python 3.13.11. Команда `python3 -c` выполнена, exit code `0`.
+Команда самодостаточна и проверена запуском 04.12.2026 в WSL (Ubuntu, `python3` 3.14); шим `python3() { python "$@"; }` из Windows-сессии не нужен и удалён.
 
 ```bash
-python3() { python "$@"; }
 python3 -c 'import json
 from pathlib import Path
 root = Path(".")

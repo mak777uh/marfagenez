@@ -68,10 +68,9 @@ FORMULA-NICHE.md. До определения R формулу нельзя ни
 
 ## Воспроизведение
 
-Команда не вычисляет фиктивный `ΔR`: она проверяет единственность canonical записи, явную неопределённость `R`, units и отсутствие evidence. Это воспроизведение статуса наброска, а не численного эксперимента. Локально перед запуском задана `python3() { python "$@"; }` из-за Store redirector; интерпретатор — Miniconda Python 3.13.11. Команда `python3 -c` выполнена, exit code `0`.
+Команда самодостаточна и проверена запуском 04.12.2026 в WSL (Ubuntu, `python3` 3.14); шим `python3() { python "$@"; }` из Windows-сессии не нужен и удалён.
 
 ```bash
-python3() { python "$@"; }
 python3 -c 'import json
 from pathlib import Path
 root = Path(".")

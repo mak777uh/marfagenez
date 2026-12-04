@@ -69,10 +69,9 @@ L_max ≈ ln(σ) / (1 − q)        классическая оценка
 
 ## Воспроизведение
 
-Команда читает canonical узел, выводит точное решение, проверяет остаток равенства и знак произведения на целых длинах. Локально перед запуском задана `python3() { python "$@"; }` из-за Store redirector; рабочий интерпретатор — Miniconda Python 3.13.11. Команда `python3 -c` выполнена, exit code `0`.
+Команда самодостаточна и проверена запуском 04.12.2026 в WSL (Ubuntu, `python3` 3.14); шим `python3() { python "$@"; }` из Windows-сессии не нужен и удалён.
 
 ```bash
-python3() { python "$@"; }
 python3 -c 'import json, math
 from pathlib import Path
 root = Path(".")
