@@ -22,21 +22,14 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 RESULTS = os.path.join(REPO, "results", "experiments", "EXP-2026-4122")
 DESIGN = os.path.join(REPO, "docs", "designs", "EXP-CWREP-F1.json")
 PREREG = os.path.join(HERE, "predictions_cwrep.json")
+CONTROLS = os.path.join(HERE, "controls.json")
 
 K_GRID = [2, 3]
 M_GRID = [3, 4, 5]
 R_GRID = [Fraction(0), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(5)]
 
-REVIEW_STATUS = {
-    "provisional": True,
-    "reason": "дизайн EXP-CWREP-F1 не проходил независимого ревью (G003 ни разу не был PASS, "
-              "design.status = preregistered); числа детерминированы — повторный прогон даёт "
-              "побайтно тот же summary.json, кроме замера wall_seconds, поэтому governed-прогон "
-              "после approved-ревью обязан дать "
-              "те же артефакты",
-    "review_verdict": "not_reviewed",
-    "review_sha256": None,
-}
+FAMILY_FILES = ("cwrep.py", "verdicts_cwrep.py")
+REVIEW_PATH = os.path.join(HERE, "review.json")
 
 
 
@@ -59,6 +52,58 @@ def load_prereg():
         raise SystemExit("prereg sha256 %s != frozen %s: refusing to run"
                          % (actual, design["prereg"]["sha256"]))
     return design, json.loads(raw.decode("utf-8")), actual
+
+
+def verify_manifests(design, prereg):
+    """Same preflight as the CWLIN driver: one manifest, four places, no drift.
+
+    Review 04b1754b (CWLIN-CWREP-M1) found prereg.engine.verdicts_cwrep.py
+    stuck at an older sha while the tree had moved; design.design.variables.fixed
+    held a third value.  A mismatch now stops the run.
+    """
+    disk = {name: sha256_file(os.path.join(HERE, name)) for name in FAMILY_FILES}
+    with open(CONTROLS, "r", encoding="utf-8") as handle:
+        controls = json.load(handle)
+    problems = []
+    if prereg.get("engine") != disk:
+        problems.append("prereg.engine %r" % (prereg.get("engine"),))
+    if controls.get("engine_sha256") != disk:
+        problems.append("controls.engine_sha256 %r" % (controls.get("engine_sha256"),))
+    if design["reproducibility"].get("driver_sha256") != disk["verdicts_cwrep.py"]:
+        problems.append("design.reproducibility.driver_sha256 %r"
+                        % (design["reproducibility"].get("driver_sha256"),))
+    fixed = " | ".join(design["design"]["variables"].get("fixed", []))
+    if disk["verdicts_cwrep.py"][:8] not in fixed:
+        problems.append("design.design.variables.fixed does not name the driver %s"
+                        % disk["verdicts_cwrep.py"][:8])
+    if problems:
+        raise SystemExit("engine manifest does not match the tree:\n  "
+                         + "\n  ".join(problems))
+    return disk
+
+
+def review_link(design_sha):
+    """Machine link to the review artifact instead of a paraphrase of it."""
+    if not os.path.exists(REVIEW_PATH):
+        return {"provisional": True, "review_verdict": "no_artifact",
+                "review_sha256": None, "review_design_sha256": None,
+                "review_matches_current_design": False}
+    with open(REVIEW_PATH, "rb") as handle:
+        raw = handle.read()
+    doc = json.loads(raw.decode("utf-8"))
+    return {
+        "provisional": doc.get("verdict") != "approved",
+        "review_verdict": doc.get("verdict"),
+        "review_sha256": hashlib.sha256(raw).hexdigest(),
+        "reviewer_id": doc.get("reviewer_id"),
+        "review_design_sha256": doc.get("design_sha256"),
+        "design_sha256_at_run": design_sha,
+        "review_matches_current_design": doc.get("design_sha256") == design_sha,
+        "open_findings": [item.get("id") for item in doc.get("findings", [])],
+        "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, "
+                "меняют эти байты, поэтому здесь записано, какой именно снимок "
+                "дизайна видело ревью и совпадает ли он с текущим",
+    }
 
 
 def rel_deviation(measured, predicted):
@@ -164,6 +209,9 @@ def main(argv):
     dry_run = "--dry-run" in argv
     started = time.time()
     design, prereg, prereg_sha = load_prereg()
+    design_sha = sha256_file(DESIGN)
+    verify_manifests(design, prereg)
+    review = review_link(design_sha)
 
     table = arm_table()
     thresholds = two_threshold_table()
@@ -191,10 +239,24 @@ def main(argv):
             slopes["k=%d,m=%d" % (k, m)] = cwrep.frac_str(cwrep.slope_at_zero(k, m))
     o3 = slopes == prereg["expected_slopes_at_zero"]
 
-    # O4: the competing mechanism moves the answer in the predicted direction
+    # O4 exactly as frozen in prereg.expected_competing.sign: the deviation is
+    # NEGATIVE on every arm with r > 0.  The earlier driver checked <= 0, which
+    # turned a refuted criterion into a passed one (review 04b1754b, M2).  On the
+    # arms k = m = 3 the deviation is exactly 0 and it cannot be otherwise: with
+    # k = m the chain has the single state m, u(m) = 0 in both modes, so
+    # E_competing = E_formula identically.  The criterion is NOT weakened here
+    # (that would need a new pre-registration); it is evaluated as written and
+    # the outcome is recorded as partially refuted.
     competing_negative = all(
+        Fraction(row["competing_deviation"]) < 0 for row in table
+        if row["r"] != "0")
+    competing_non_strict_holds = all(
         Fraction(row["competing_deviation"]) <= 0 for row in table
         if row["r"] != "0")
+    zero_deviation_arms = ["%s,%s,%s" % (row["k"], row["m"], row["r"])
+                           for row in table
+                           if row["r"] != "0"
+                           and Fraction(row["competing_deviation"]) == 0]
     by_arm = {}
     for row in table:
         by_arm.setdefault("%s,%s" % (row["k"], row["m"]), []).append(
@@ -217,6 +279,19 @@ def main(argv):
         "%s,%s,%s" % (row["k"], row["m"], row["r"]): row["competing_deviation_float"]
         for row in table if Fraction(row["r"]) >= 2}
     o4 = competing_negative and competing_monotone and all(big_deviation.values())
+    o4_criterion = {
+        "statement": prereg["expected_competing"]["sign"],
+        "strict_negative_on_every_arm_with_r_positive": competing_negative,
+        "non_strict_holds": competing_non_strict_holds,
+        "zero_deviation_arms": zero_deviation_arms,
+        "identity": "при k = m цепь состоит из одного состояния m, u(m) = 0 в обоих "
+                    "режимах, поэтому E_competing = E_формула тождественно и строгая "
+                    "отрицательность на таких плечах невозможна",
+        "outcome": ("O4 подтверждён полностью" if o4 else
+                    "O4 частично опровергнут под замороженной формулировкой: плечи "
+                    + ", ".join(zero_deviation_arms) + " дают ровно 0"),
+        "criterion_changed_after_count": False,
+    }
 
     # O5: two thresholds -- organismic death absorbing, functional reversible
     o5 = all(row["p_return_after_organismic_failure"] == "0" and
@@ -251,12 +326,13 @@ def main(argv):
     summary = {
         "task": "EXP-2026-4122",
         "design": "docs/designs/EXP-CWREP-F1.json",
+        "design_sha256": design_sha,
         "prereg_sha256": prereg_sha,
         "engine_sha256": sha256_file(os.path.join(HERE, "cwrep.py")),
         "driver_sha256": sha256_file(os.path.join(HERE, "verdicts_cwrep.py")),
         "family_files_sha256": {name: sha256_file(os.path.join(HERE, name))
-                                for name in ("cwrep.py", "verdicts_cwrep.py")},
-        "review": REVIEW_STATUS,
+                                for name in FAMILY_FILES},
+        "review": review,
 
         "parameters": {
             "k": K_GRID,
@@ -283,6 +359,8 @@ def main(argv):
             "competing_deviation_min": min(row["competing_deviation_float"] for row in table),
             "competing_deviation_max": max(row["competing_deviation_float"] for row in table),
             "competing_negative": competing_negative,
+            "competing_non_strict_holds": competing_non_strict_holds,
+            "o4_frozen_criterion": o4_criterion,
             "competing_monotone_in_r": competing_monotone,
             "big_deviation_arms": big_deviation,
             "measured_deviation_all_arms_at_r_ge_2": measured_deviation_all_arms,
@@ -318,7 +396,15 @@ def main(argv):
                             summary["numbers"]["competing_deviation_max"]],
         "wall_seconds": summary["numbers"]["wall_seconds"],
     }, ensure_ascii=False, indent=1, sort_keys=True))
-    return 0 if all([o1, o2, o3, o4, o5, o6, o7]) else 1
+    # The exit code describes the RUN, not who won the argument:
+    #   0 -- every frozen criterion holds;
+    #   2 -- the instrument ran cleanly, but a frozen criterion is refuted (here O4,
+    #        see numbers.o4_frozen_criterion): the refutation is the result, and it
+    #        must not be hidden behind a zero code nor be mistaken for a crash;
+    #   1 -- the instrument itself failed (exception path).
+    if all([o1, o2, o3, o4, o5, o6, o7]):
+        return 0
+    return 2
 
 
 def write_json(path, payload):

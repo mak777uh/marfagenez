@@ -374,11 +374,12 @@
    }
   },
   "design": "docs/designs/EXP-CWREP-F1.json",
-  "driver_sha256": "fab4be85ec9cd1a79747c3b5f7528e7448b4c334e43befbdc9491318008514e9",
+  "design_sha256": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
+  "driver_sha256": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3",
   "engine_sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
   "family_files_sha256": {
    "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
-   "verdicts_cwrep.py": "fab4be85ec9cd1a79747c3b5f7528e7448b4c334e43befbdc9491318008514e9"
+   "verdicts_cwrep.py": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3"
   },
   "numbers": {
    "arms": 30,
@@ -389,7 +390,8 @@
    "competing_deviation_max": 0.0,
    "competing_deviation_min": -0.55836,
    "competing_monotone_in_r": true,
-   "competing_negative": true,
+   "competing_negative": false,
+   "competing_non_strict_holds": true,
    "measured_deviation_all_arms_at_r_ge_2": {
     "2,3,2": -0.190476,
     "2,3,5": -0.333333,
@@ -407,7 +409,21 @@
    "o1_independent_exact_residual_zero": true,
    "o2_r0_limits": true,
    "o3_slope_at_zero": true,
-   "o4_competing_direction_and_size": true,
+   "o4_competing_direction_and_size": false,
+   "o4_frozen_criterion": {
+    "criterion_changed_after_count": false,
+    "identity": "при k = m цепь состоит из одного состояния m, u(m) = 0 в обоих режимах, поэтому E_competing = E_формула тождественно и строгая отрицательность на таких плечах невозможна",
+    "non_strict_holds": true,
+    "outcome": "O4 частично опровергнут под замороженной формулировкой: плечи 3,3,1/2, 3,3,1, 3,3,2, 3,3,5 дают ровно 0",
+    "statement": "отклонение (E_competing - E_формула)/E_формула отрицательно на каждом плече с r > 0: меньше ремонта — цепь умирает раньше",
+    "strict_negative_on_every_arm_with_r_positive": false,
+    "zero_deviation_arms": [
+     "3,3,1/2",
+     "3,3,1",
+     "3,3,2",
+     "3,3,5"
+    ]
+   },
    "o5_two_thresholds": true,
    "o6_sampler_matches_exact": true,
    "o7_controls_pass": true,
@@ -449,7 +465,7 @@
      "seed": 20261204
     }
    },
-   "wall_seconds": 0.162
+   "wall_seconds": 0.17
   },
   "parameters": {
    "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
@@ -477,12 +493,22 @@
    ],
    "seed": 20261204
   },
-  "prereg_sha256": "8de006780bc4411aeac18aefae2f9f1d6299ea8c252f79b6c9a87c843edd9ba2",
+  "prereg_sha256": "ee8f895d3ead0d97abd253555b764ad31cd6fc3d0580678805bc814a027eb145",
   "review": {
+   "design_sha256_at_run": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
+   "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим",
+   "open_findings": [
+    "CWLIN-CWREP-M2",
+    "CWLIN-CWREP-M1",
+    "CWLIN-CWREP-m1",
+    "CWLIN-CWREP-m2"
+   ],
    "provisional": true,
-   "reason": "дизайн EXP-CWREP-F1 не проходил независимого ревью (G003 ни разу не был PASS, design.status = preregistered); числа детерминированы — повторный прогон даёт побайтно тот же summary.json, кроме замера wall_seconds, поэтому governed-прогон после approved-ревью обязан дать те же артефакты",
-   "review_sha256": null,
-   "review_verdict": "not_reviewed"
+   "review_design_sha256": "871ab038648bc8761073644a829b22fb221cacac92e3b42dd87996800cacc689",
+   "review_matches_current_design": false,
+   "review_sha256": "04b1754bf94c61d9bbc50298c473669de422f92bf095aa122bc2c3b2a38f634a",
+   "review_verdict": "changes_requested",
+   "reviewer_id": "independent-review-subagent-cwlin"
   },
   "task": "EXP-2026-4122",
   "two_thresholds": [

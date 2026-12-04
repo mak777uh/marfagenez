@@ -37,15 +37,9 @@ CONTROLS = os.path.join(HERE, "controls.json")
 ORGAN_SOURCE = os.path.join(REPO, "core", "src", "organ.rs")
 
 
-REVIEW_STATUS = {
-    "provisional": True,
-    "reason": "прогон выполнен до approved-ревью дизайна: G003 ни разу не был PASS, "
-              "design.status = preregistered; числа детерминированы — повторный прогон даёт "
-              "побайтно тот же summary.json, кроме самого замера wall_seconds, — поэтому "
-              "governed-прогон после approved-ревью обязан дать те же числа",
-    "review_verdict": "changes_requested",
-    "review_sha256": "4c4cf4c9",
-}
+FAMILY_FILES = ("cwlin.py", "networks_cwlin.py", "organ_extract.py",
+                "verdicts_cwlin.py", "selftest_cwlin.py")
+REVIEW_PATH = os.path.join(HERE, "review.json")
 
 
 def sha256_file(path):
@@ -67,6 +61,60 @@ def load_prereg():
         raise SystemExit("prereg sha256 %s != frozen %s: refusing to run"
                          % (actual, frozen))
     return design, json.loads(raw.decode("utf-8")), actual
+
+
+def verify_manifests(design, prereg):
+    """The engine manifest must match the tree in every place that names it.
+
+    Review 7950db22 (CWLIN-M1) found the driver sha living in four places with
+    three values: prereg.engine, design.reproducibility.driver_sha256,
+    design.design.variables.fixed and controls.engine_sha256.  A frozen manifest
+    that disagrees with the tree cannot be checked by a reader, so a mismatch
+    stops the run here instead of surfacing at review time.
+    """
+    disk = {name: sha256_file(os.path.join(HERE, name)) for name in FAMILY_FILES}
+    with open(CONTROLS, "r", encoding="utf-8") as handle:
+        controls = json.load(handle)
+    problems = []
+    if prereg.get("engine") != disk:
+        problems.append("prereg.engine %r" % (prereg.get("engine"),))
+    if controls.get("engine_sha256") != disk:
+        problems.append("controls.engine_sha256 %r" % (controls.get("engine_sha256"),))
+    if design["reproducibility"].get("driver_sha256") != disk["verdicts_cwlin.py"]:
+        problems.append("design.reproducibility.driver_sha256 %r"
+                        % (design["reproducibility"].get("driver_sha256"),))
+    fixed = " | ".join(design["design"]["variables"].get("fixed", []))
+    if disk["verdicts_cwlin.py"][:8] not in fixed:
+        problems.append("design.design.variables.fixed does not name the driver %s"
+                        % disk["verdicts_cwlin.py"][:8])
+    if problems:
+        raise SystemExit("engine manifest does not match the tree:\n  "
+                         + "\n  ".join(problems))
+    return disk
+
+
+def review_link(design_sha):
+    """Machine link to the review artifact instead of a paraphrase of it."""
+    if not os.path.exists(REVIEW_PATH):
+        return {"provisional": True, "review_verdict": "no_artifact",
+                "review_sha256": None, "review_design_sha256": None,
+                "review_matches_current_design": False}
+    with open(REVIEW_PATH, "rb") as handle:
+        raw = handle.read()
+    doc = json.loads(raw.decode("utf-8"))
+    return {
+        "provisional": doc.get("verdict") != "approved",
+        "review_verdict": doc.get("verdict"),
+        "review_sha256": hashlib.sha256(raw).hexdigest(),
+        "reviewer_id": doc.get("reviewer_id"),
+        "review_design_sha256": doc.get("design_sha256"),
+        "design_sha256_at_run": design_sha,
+        "review_matches_current_design": doc.get("design_sha256") == design_sha,
+        "open_findings": [item.get("id") for item in doc.get("findings", [])],
+        "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, "
+                "меняют эти байты, поэтому здесь записано, какой именно снимок "
+                "дизайна видело ревью и совпадает ли он с текущим",
+    }
 
 
 def governed_networks():
@@ -339,6 +387,9 @@ def main(argv):
     dry_run = "--dry-run" in argv
     started = time.time()
     design, prereg, prereg_sha = load_prereg()
+    design_sha = sha256_file(DESIGN)
+    verify_manifests(design, prereg)
+    review = review_link(design_sha)
     primary, supplementary, organ_comparison = governed_networks()
 
     controls_all = {}
@@ -383,14 +434,13 @@ def main(argv):
     summary = {
         "task": "EXP-2026-4121",
         "design": "docs/designs/EXP-CWLIN-F1.json",
+        "design_sha256": design_sha,
         "prereg_sha256": prereg_sha,
         "engine_sha256": sha256_file(os.path.join(HERE, "cwlin.py")),
         "driver_sha256": sha256_file(os.path.join(HERE, "verdicts_cwlin.py")),
         "family_files_sha256": {name: sha256_file(os.path.join(HERE, name))
-                                for name in ("cwlin.py", "networks_cwlin.py",
-                                             "organ_extract.py", "verdicts_cwlin.py",
-                                             "selftest_cwlin.py")},
-        "review": REVIEW_STATUS,
+                                for name in FAMILY_FILES},
+        "review": review,
         "parameters": {
             "arithmetic": "exact rational (fractions.Fraction)",
             "feasibility_oracle": "Fourier-Motzkin elimination",

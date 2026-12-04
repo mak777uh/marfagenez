@@ -221,14 +221,15 @@
   }
  },
  "design": "docs/designs/EXP-CWLIN-F1.json",
- "driver_sha256": "ecceebf8d1988da6c10f73a33eaf19dd13aeb5edef04d3ccebdfabeaeea56cf4",
+ "design_sha256": "eba2151501ef164f76b93a95f7b0f2a1c6bbd0d6ecfbe04b8347998d6f33cb53",
+ "driver_sha256": "9fd02768ce62b7526d8eacf398e8362c33380534ad0346e9b7a805198433e04e",
  "engine_sha256": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
  "family_files_sha256": {
   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
   "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
   "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
-  "selftest_cwlin.py": "b170457d1d0a36b5af0530ffab50c5b945a37e541163029a8c85d117f7ac2b9f",
-  "verdicts_cwlin.py": "ecceebf8d1988da6c10f73a33eaf19dd13aeb5edef04d3ccebdfabeaeea56cf4"
+  "selftest_cwlin.py": "2555fedbde08e2d06180489eae4009a7c9ce40cd419a37f5550db2ba481387af",
+  "verdicts_cwlin.py": "9fd02768ce62b7526d8eacf398e8362c33380534ad0346e9b7a805198433e04e"
  },
  "numbers": {
   "cost_scale_robustness": {
@@ -291,7 +292,7 @@
     "verdict": "dead"
    }
   },
-  "wall_seconds": 9.427
+  "wall_seconds": 9.431
  },
  "organ_extraction": {
   "components": 10,
@@ -358,12 +359,23 @@
   "optimiser": "exact vertex enumeration",
   "seed": 0
  },
- "prereg_sha256": "c69d137856f5a75bb20b17581d28d019679435007aeeccfeaf9069c75147a151",
+ "prereg_sha256": "80893f86fae470c693eac10b19063917c55db09daaf90a65061f24886c9807e4",
  "review": {
+  "design_sha256_at_run": "eba2151501ef164f76b93a95f7b0f2a1c6bbd0d6ecfbe04b8347998d6f33cb53",
+  "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим",
+  "open_findings": [
+   "CWLIN-M1",
+   "CWLIN-m1",
+   "CWLIN-m2",
+   "CWLIN-m3",
+   "CWLIN-m4"
+  ],
   "provisional": true,
-  "reason": "прогон выполнен до approved-ревью дизайна: G003 ни разу не был PASS, design.status = preregistered; числа детерминированы — повторный прогон даёт побайтно тот же summary.json, кроме самого замера wall_seconds, — поэтому governed-прогон после approved-ревью обязан дать те же числа",
-  "review_sha256": "4c4cf4c9",
-  "review_verdict": "changes_requested"
+  "review_design_sha256": "dc9937c75723f12b2ee0676b80aeec4ff0c0bbbd7c52967560712df5667876c3",
+  "review_matches_current_design": false,
+  "review_sha256": "7950db22a1ac0cb81835af35cca9f9d946bc2386bc4b94ed6555e486359ef958",
+  "review_verdict": "changes_requested",
+  "reviewer_id": "independent-review-subagent-cwlin"
  },
  "task": "EXP-2026-4121"
 }

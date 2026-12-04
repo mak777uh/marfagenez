@@ -21,13 +21,18 @@ Exit code 0 only when every check passes.
 """
 
 import json
+import os
 import random
 import sys
+import time
 from fractions import Fraction
 
 from cwlin import (Network, analyse, death_certificate, nonzero_flux,
                    strict_flux_feasible, verify_certificate, witness_flux,
                    frac_str, ONE)
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def net(net_id, comps, rxns):
@@ -202,10 +207,12 @@ def check_controls_shape():
 
 
 def main(argv):
+    started = time.time()
     count = int(argv[1]) if len(argv) > 1 else 120
     textbook, f1 = check_textbook()
     cross, f2 = check_cross_methods(random_networks(count))
     controls, f3 = check_controls_shape()
+    elapsed = time.time() - started
     report = {
         "textbook": textbook,
         "cross_methods": cross,
@@ -214,8 +221,24 @@ def main(argv):
         "seed": 20261204,
         "failures": f1 + f2 + f3,
         "rc": 0 if (f1 + f2 + f3) == 0 else 1,
+        "command": "python3 lab/workcells/experiments/results/CWLIN/selftest_cwlin.py %d"
+                   % count,
+        "wall_seconds": round(elapsed, 3),
     }
-    print(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True))
+    text = json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True)
+    # The log used to be a hand-written note; review 7950db22, m3.  The
+    # instrument now writes both files itself, so the cost note cites a
+    # measurement and not a memory.
+    with open(os.path.join(HERE, "selftest_cwlin.json"), "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
+    with open(os.path.join(HERE, "selftest_cwlin.log"), "w", encoding="utf-8") as handle:
+        handle.write("command: %s\n" % report["command"])
+        handle.write("wall_seconds %s\n" % report["wall_seconds"])
+        handle.write("rc %d\n" % report["rc"])
+        handle.write("failures %d\n" % report["failures"])
+        handle.write("supports_checked %s\n" % cross["supports_checked"])
+        handle.write("report selftest_cwlin.json (порождается этой же командой)\n")
+    print(text)
     return report["rc"]
 
 

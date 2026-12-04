@@ -1,13 +1,13 @@
 # `FINDING-EXP-2026-4121`: пара (замкнутость, самоподдержание) с рациональным сертификатом различает сети, а F-022 — нет
 
 **Задача:** `EXP-2026-4121` («сертификат смерти»). **Дизайн:** `docs/designs/EXP-CWLIN-F1.json`
-(`EXP-CWLIN-F1`, prereg `c69d1378…`, движок `cwlin.py` `5fd0ba06…`, драйвер `verdicts_cwlin.py`
-`ecceebf8…`). **Прогон:** 2026-12-04, точная рациональная арифметика, `wall` 9.4 с.
+(`EXP-CWLIN-F1`, prereg `80893f86…`, движок `cwlin.py` `5fd0ba06…`, драйвер `verdicts_cwlin.py`
+`9fd02768…`, дизайн `eba21515…`). **Прогон:** 2026-12-04, точная рациональная арифметика, `wall` 9.4 с.
 **Машинный след:** `results/experiments/EXP-2026-4121/{summary.json, run-cwlin.json, networks.json,
 organ-extraction.json, certificates/*.json}`.
-**Смета:** 0.01 CPU-ч при бюджете 1 CPU-ч; аренды 0: claim не взят — очередь отдаёт EXP-2026-4113 (priority 1, создана раньше, задача exper-2), поэтому 4121/4122 без чужой задачи не берутся; submission не подан; стена 9.4 с.
+**Смета:** 0.01 CPU-ч при бюджете 1 CPU-ч; аренда `LEASE-8cad0776eaab` (задача на priority 9 после подъёма main), submission подан; стена 9.4 с.
 
-**Статус:** provisional — прогон выполнен до approved-ревью дизайна (G003 ни разу не PASS, design.status = preregistered); числа детерминированы: повторный прогон даёт побайтно тот же `summary.json`, кроме самого замера `wall_seconds` (проверено: отличается ровно одна строка), поэтому governed-перепрогон после ревью обязан дать те же числа (машинно: `summary.json.review`).
+**Статус:** provisional по ревью при готовом счёте — `design.status` переведён в `analyzed`, потому что результаты существуют, а approved-ревью нет (G003 не PASS). Второй круг ревью `7950db22` вернул changes_requested, его находки закрыты в этой ревизии: один фактический sha драйвера во всех местах манифеста плюс предполётная сверка манифеста с деревом в драйвере, `cost_scale` назван в дизайне и в O7, противоречащая строка про `silent` убрана, `selftest_cwlin.log` и поле `wall_seconds` в `selftest_cwlin.json` теперь пишет сам селфтест, ссылка на ревью в артефакте — машинная (`summary.json.review.review_sha256`). Числа детерминированы: повторный прогон даёт побайтно тот же `summary.json`, кроме самого замера `wall_seconds`.
 
 ## 1. Вопрос и ответ одной строкой
 
@@ -91,7 +91,7 @@ organ-extraction.json, certificates/*.json}`.
 python3 lab/workcells/experiments/results/CWLIN/verdicts_cwlin.py          # пишет results/experiments/EXP-2026-4121/
 python3 lab/workcells/experiments/results/CWLIN/organ_extract.py core/src/organ.rs   # два читателя, sha256 сети
 python3 lab/workcells/experiments/results/CWLIN/selftest_cwlin.py 120      # прибор на игрушечных сетях
-sha256sum lab/workcells/experiments/results/CWLIN/predictions_cwlin.json   # 735f5457…
+sha256sum lab/workcells/experiments/results/CWLIN/predictions_cwlin.json   # 80893f86…
 python3 tools/experiment_prerun.py docs/designs/EXP-CWLIN-F1.json          # G001,G002,G004-G008 PASS
 ```
 

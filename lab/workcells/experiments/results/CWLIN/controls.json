@@ -4,13 +4,13 @@
  "design": "docs/designs/EXP-CWLIN-F1.json",
  "created_at": "2026-12-04T04:22:43Z",
  "created_before_run": true,
- "prereg_sha256": "c69d137856f5a75bb20b17581d28d019679435007aeeccfeaf9069c75147a151",
+ "prereg_sha256": "80893f86fae470c693eac10b19063917c55db09daaf90a65061f24886c9807e4",
  "engine_sha256": {
   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
   "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
   "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
-  "verdicts_cwlin.py": "ecceebf8d1988da6c10f73a33eaf19dd13aeb5edef04d3ccebdfabeaeea56cf4",
-  "selftest_cwlin.py": "b170457d1d0a36b5af0530ffab50c5b945a37e541163029a8c85d117f7ac2b9f"
+  "verdicts_cwlin.py": "9fd02768ce62b7526d8eacf398e8362c33380534ad0346e9b7a805198433e04e",
+  "selftest_cwlin.py": "2555fedbde08e2d06180489eae4009a7c9ce40cd419a37f5550db2ba481387af"
  },
  "fires": {
   "what": "Подложенная реакция, производящая вещество из ничего: в копию сети добавляется реакция planted_from_nothing с чистым выходом +1 по первому компоненту и без потребления.",
@@ -62,5 +62,5 @@
   "why": "свидетель нужен только управляемым плечам; поиск на 184k вершинах в контроле стоил минуты",
   "same_basis": "P3 решается тем же исключением Фурье-Моцкина, что и в analyse"
  },
- "selftest_log": "selftest_cwlin.log (команда и wall_seconds), отчёт — selftest_cwlin.json"
+ "selftest_log": "selftest_cwlin.log и selftest_cwlin.json порождаются командой python3 lab/workcells/experiments/results/CWLIN/selftest_cwlin.py 120"
 }

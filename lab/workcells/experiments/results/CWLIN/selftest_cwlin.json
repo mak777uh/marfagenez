@@ -1,4 +1,5 @@
 {
+ "command": "python3 lab/workcells/experiments/results/CWLIN/selftest_cwlin.py 120",
  "controls_shape": {
   "fires_changes_verdict": {
    "base": "dead",
@@ -95,5 +96,6 @@
    "ok": true,
    "verdict": "dead"
   }
- }
+ },
+ "wall_seconds": 8.531
 }

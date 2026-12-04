@@ -3,10 +3,10 @@
  "experiment": "EXP-2026-4122",
  "design": "docs/designs/EXP-CWREP-F1.json",
  "created_before_run": true,
- "prereg_sha256": "8de006780bc4411aeac18aefae2f9f1d6299ea8c252f79b6c9a87c843edd9ba2",
+ "prereg_sha256": "ee8f895d3ead0d97abd253555b764ad31cd6fc3d0580678805bc814a027eb145",
  "engine_sha256": {
   "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
-  "verdicts_cwrep.py": "fab4be85ec9cd1a79747c3b5f7528e7448b4c334e43befbdc9491318008514e9"
+  "verdicts_cwrep.py": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3"
  },
  "fires": {
   "what": "rho = 0 на плечах k=2, m=3,4,5",
