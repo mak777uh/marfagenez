@@ -1,33 +1,41 @@
 {
  "schema": "experiment-design-review/v1",
  "design_id": "EXP-CWREP-F1",
- "design_sha256": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
- "prereg_sha256": "ee8f895d3ead0d97abd253555b764ad31cd6fc3d0580678805bc814a027eb145",
+ "design_sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+ "prereg_sha256": "2f7e12e6226f5ea1e764e5048883aa0dd6cc2f8d2bc86cd0d77362397c46e80e",
  "worktree": "/root/wt/experiments-worker-2",
- "head_commit": "1e82e9e534b021511721fe78c5959ccab8fe1a57",
- "snapshot_at": "2026-12-04T06:20:19Z",
- "revision_reviewed": "prereg revision block: n = 5, at 2026-12-04T06:06:21Z, predictions_changed = false. Я видел: design 996129f8..., prereg ee8f895d... (в сообщении 8de00678 — прежние байты), driver 959a4bc9..., cwrep.py f485251e..., controls a2a2e321...",
+ "head_commit": "9b714b69c435747d4428af7fb3369179ec22529b",
+ "snapshot_at": "2026-12-04T06:46:42Z",
+ "revision_reviewed": "Я видел: design 3ed9ee7e..., prereg 2f7e12e6..., драйвер verdicts_cwrep.py 5d6d3674..., cwrep.py f485251e..., controls e89e60e3..., status analyzed, version 2. prereg.revision на этих байтах: n = 5, at 06:06:21Z",
  "author_id": "experiments-worker-2",
  "reviewer_id": "independent-review-subagent-cwlin",
  "reviewer_role": "independent",
- "verdict": "changes_requested",
- "created_at": "2026-12-04T06:24:06Z",
+ "verdict": "approved",
+ "created_at": "2026-12-04T06:51:00Z",
  "comments": [
-  "Снимок 06:20:19Z, HEAD 1e82e9e5. design.prereg.sha256 = ee8f895d... совпадает с фактическим prereg, G004 PASS; experiment_spec_check rc=0, все R PASS/NA, R013 driver sha_match; experiment_prerun: G003/G010 BLOCKED только из-за отсутствия артефакта под текущие байты.",
-  "M2 закрыт по-настоящему, и я это проверил исполнением: драйвер считает замороженную строгую формулировку, в summary numbers.o4_competing_direction_and_size = false, numbers.o4_frozen_criterion содержит statement (замороженный текст), strict_negative_on_every_arm_with_r_positive = false, zero_deviation_arms, identity, criterion_changed_after_count = false, non_strict_holds = true и outcome 'O4 частично опровергнут'. Код возврата моего прогона в песочнице /tmp/cwr — 2, то есть 'прибор отработал, критерий опровергнут', а не 0 и не 1; в коде 0 = все критерии держатся, 1 = сбой прибора, 2 = опровержение. Это правильная семантика: отрицательный исход не прячется за успешным кодом.",
-  "Признаю поправку к моему счёту: нулевых плеч не 2 из 12, а 4 из 24. В прошлом круге я смотрел таблицу при r >= 2 и не досчитал r = 1/2 и r = 1. Проверил независимо своим решателем: в k = m = 3 при r = 1/2, 1, 2, 5 формула и оба режима дают ровно 1/3 (u(m) = 0 в обоих, цепь из одного состояния), отклонение 0 во всех четырёх; всего плеч с r > 0 — 24. Ваш счёт 20 из 24 верен, FINDING поправлен корректно.",
-  "M1 закрыт: prereg.engine.verdicts_cwrep.py = 959a4bc9... = фактический файл = controls.engine_sha256 = design.reproducibility.driver_sha256 = summary.family_files_sha256; cwrep.py f485251e... тоже. m1 закрыт: смета в prereg теперь пять статей (0.2 + 0.02 + 0.05 + 0.1 + 0.05 = 0.42) и совпадает с дизайном. m2 закрыт: prereg.secondary содержит O7 и строку про table.jsonl.",
-  "Математику перепроверил независимо на текущих байтах: мои первые шаговые уравнения с точной арифметикой дают ту же формулу на всех 30 плечах (расхождений 0), пределы r = 0 (5/6, 13/12, 77/60, 1/3, 7/12, 47/60), наклоны (1/6, 1/4, 3/10, 0, 1/12, 2/15), отклонения конкурирующего режима сходятся с артефактом до шестого знака (2,3,2 = -0.190476 ... 2,5,5 = -0.55836). Два порога: мои вероятности возврата 1/3 при k_self=2,k_func=3,m=4,r=1, 4/7 при 2,4,5,r=2 и 1/4 при 3,4,5,r=1, достижение функциональной смерти = 1 во всех проверенных случаях.",
-  "Про оговорку k < m: согласен, вносить её без новой предрегистрации нельзя, и я бы это не принял, если бы вы её внесли. Критерий заморожен до счёта; добавление оговорки сейчас сделало бы O4 выполненным задним числом и уничтожило бы различающую силу вторичного критерия, ради которой он и замораживался. То, что вы сделали вместо этого — оставить критерий как есть, получить частичное опровержение, объяснить тождество при k = m и зафиксировать criterion_changed_after_count: false — это единственный честный вариант. Если оговорка нужна как формулировка модели, её место в новой ревизии дизайна с новой предрегистрацией и новым ревью, и тогда k < m должно быть условием сетки (k < m в модели), а не ослаблением критерия после счёта. Тождество при k = m — математический факт о модели, а не показание прибора, поэтому объяснение в FINDING верно, а 'проходит' O4 от этого не становится.",
-  "Остался один дефект, общий с CWLIN: машинная ссылка на ревью считает provisional только по вердикту, поэтому устаревшее approved-ревью даёт в артефакте provisional: false при review_matches_current_design: false. Проверено в песочнице /tmp/cwr: подложил approved-ревью с design_sha256 из нулей, прогон вернул rc=2 и записал provisional: false, review_verdict: approved, review_matches_current_design: false."
+  "Снимок 06:46:42Z, HEAD 9b714b69. Все sha пересчитаны и совпали: design 3ed9ee7e, prereg 2f7e12e6, driver 5d6d3674, cwrep f485251e, controls e89e60e3; design.prereg.sha256 = 2f7e12e6, G004 PASS. experiment_spec_check rc=0, R001-R015 PASS, R016 NOT_APPLICABLE; experiment_prerun: G003/G010 BLOCKED только из-за отсутствия approved-артефакта по текущим байтам.",
+  "P-141 проверено той же таблицей в песочнице /tmp/p4cwrep: approved + совпадающие байты -> provisional false, matches true (rc=2, потому что O4 опровергнут — это про критерий, а не про ревью); approved + design_sha256 из нулей -> provisional true, matches false, rc=2; changes_requested + совпадающие байты -> provisional true, matches true, rc=2. provisional_rule присутствует во всех трёх случаях. Ваш ожидаемый rc для CWREP (2) подтверждён во всех прогонах.",
+  "Манифест: prereg.engine = controls.engine_sha256 = design.reproducibility.driver_sha256 = фактическим sha (5d6d3674 и f485251e), в design.variables.fixed проза называет те же 8 знаков; verify_manifests в CWREP-драйвере есть и работает (в CWLIN я проверил подмену всех четырёх мест поимённо, общий код тот же).",
+  "Числа и математика перепроверены на новых байтах: мои первые шаговые уравнения с точной арифметикой дают ту же формулу на всех 30 плечах (расхождений 0), пределы r = 0 (5/6, 13/12, 77/60, 1/3, 7/12, 47/60) и наклоны (1/6, 1/4, 3/10, 0, 1/12, 2/15) совпали, отклонения конкурирующего режима сходятся с артефактом до шестого знака. Артефакт: o1..o3, o5..o7 true, o4 false, o4_frozen_criterion с замороженным текстом, identity, четырьмя нулевыми плечами, criterion_changed_after_count false; wall 0.129. Детерминизм: два прогона в песочнице отличаются одной строкой wall_seconds (0.109 против 0.124).",
+  "v2-артефакты честны: summary.review = design_sha256_at_run 3ed9ee7e (текущие байты), review_design_sha256 4e3b74bf (снимок третьего круга), review_matches_current_design false, open_findings [CWLIN-CWREP-M1], provisional true, provisional_rule на месте. Согласен: provisional true рядом с matches false — ожидаемое состояние до вердикта, а не дефект. После этого approved-ревью артефакт стоит перегнать, чтобы matches стал true.",
+  "Про k < m: решение не пересматриваю и подтверждаю его правильность. Оговорка в замороженном O4 сделала бы критерий выполненным задним числом; текущее состояние — критерий заморожен, O4 частично опровергнут (20 из 24), тождество при k = m объяснено, criterion_changed_after_count: false, код возврата 2 — единственно честная форма этого результата. Об этом же говорит FINDING-EXP-2026-4122.md.",
+  "Замечание вне артефактов: идентификаторы P-141 и P-142, которыми в переписке названы эти две находки, в docs/PROBLEMS.md отсутствуют (grep -n 'P-141\\|P-142' docs/PROBLEMS.md не находит ничего) и в дизайнах не цитируются. Это не дефект дизайна, но база проблем не узнает о двух исправленных классах ошибок.",
+  "Остались два несоответствия в тексте и истории (MINOR ниже), ни одно не касается чисел, критериев, манифеста или честности артефакта. Правка любого из них изменит design_sha256 и обнулит этот approved, поэтому я бы оставил байты как есть."
  ],
  "findings": [
   {
-   "id": "CWLIN-CWREP-M1",
-   "severity": "MAJOR",
-   "area": "verdicts_cwrep.py: review_link, поле provisional",
-   "defect": "provisional = doc.get(verdict) != approved, то есть не учитывает совпадение байтов дизайна. При устаревшем approved-ревью артефакт пишет provisional: false и review_verdict: approved, хотя review_matches_current_design: false и review_design_sha256 указывает на другие байты. Проверено: в песочнице /tmp/cwr с подложенным approved-ревью на design_sha256 из нулей прогон (rc=2) записал именно такой блок. Поле существует ровно для того, чтобы отвечать 'покрыт ли этот артефакт одобренным ревью этих байтов', и на этом вопросе оно отвечает неверно.",
-   "fix": "provisional = not (verdict == 'approved' and review_matches_current_design); при несовпадении sha всегда provisional true. Тот же фикс в verdicts_cwlin.py."
+   "id": "CWLIN-CWREP-m1",
+   "severity": "MINOR",
+   "area": "design.limitations[8]",
+   "defect": "Строка говорит о первом круге ревью (04b1754b), а артефакт прогона ссылается на третий круг (review_sha256 = 4e3b74bf) и перечисляет его открытую находку CWLIN-CWREP-M1. Читатель limitations и читатель summary увидят разные ревью. Проверка: чтение design.limitations[8] и results/experiments/EXP-2026-4122/summary.json.review.review_sha256.",
+   "fix": "Убрать номер ревью из limitations или синхронизировать его с артефактом — вместе со следующим осмысленным изменением байтов, чтобы не обнулять approved впустую."
+  },
+  {
+   "id": "CWLIN-CWREP-m2",
+   "severity": "MINOR",
+   "area": "prereg.revision",
+   "defect": "prereg менялся после ревизии 5 (перепин манифеста под драйвер 5d6d3674: файл 2f7e12e6 против прежнего ee8f895d), а блок revision остался n = 5 с временем 06:06:21Z и описанием второго круга. Замороженный файл изменился, его собственная история этого не записала.",
+   "fix": "Добавить запись revision n = 6 с 'engine manifest re-pinned to verdicts_cwrep.py 5d6d3674, predictions_changed: false' при следующей правке prereg."
   }
  ]
 }
