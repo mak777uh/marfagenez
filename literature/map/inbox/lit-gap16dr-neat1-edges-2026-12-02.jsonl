@@ -1,0 +1,40 @@
+{"from": "GAP16-122-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "isoform-resolved editing separates scaffold (NEAT1_2) from microspeckle (NEAT1_1) information channels"}
+{"from": "GAP16-122-0001", "to": "GAP16-122-0004", "type": "supports", "note": "NEAT1_2-only backbone matches arcRNA architectural role in the milieu review"}
+{"from": "GAP16-122-0001", "to": "GAP16-116-0001", "type": "supports", "note": "CRISPR-resolved isoform mapping parallels single-molecule heterogeneity readout"}
+{"from": "GAP16-122-0001", "to": "GAP16-121-0005", "type": "supports", "note": "strand/isoform-specific translation logic parallels NEAT1 isoform-specific function"}
+{"from": "GAP16-122-0001", "to": "GAP16-118-0005", "type": "supports", "note": "stress-inducible isoform parallels stress-granule thermotolerance condensate axis"}
+{"from": "GAP16-122-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "RNA fold = spatial information layer: periphery ends + core center inside the body"}
+{"from": "GAP16-122-0002", "to": "GAP16-116-0005", "type": "supports", "note": "SHAPE probing + computational structure prediction is the same information strategy"}
+{"from": "GAP16-122-0002", "to": "GAP16-122-0004", "type": "supports", "note": "ordered architecture supports arcRNA scaffold model of the review"}
+{"from": "GAP16-122-0002", "to": "GAP16-122-0006", "type": "supports", "note": "core-shell spatial program matches DBHS dimer core/shell organization"}
+{"from": "GAP16-122-0002", "to": "GAP16-115-0001", "type": "supports", "note": "structure-function inference parallels velocity state reconstruction logic"}
+{"from": "GAP16-122-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "PLD phase separation = the molecular engine converting NEAT1 into a body"}
+{"from": "GAP16-122-0003", "to": "GAP16-37-0004", "type": "supports", "note": "functional aggregation via PLDs is the same LLPS information-compartmentalization mechanism"}
+{"from": "GAP16-122-0003", "to": "GAP16-122-0006", "type": "supports", "note": "DBHS PLD requirements connect to heterodimer dynamics axis"}
+{"from": "GAP16-122-0003", "to": "GAP16-120-0005", "type": "supports", "note": "stress-responsive paraspeckle induction parallels CAT-tail aggregation stress axis"}
+{"from": "GAP16-122-0003", "to": "GAP16-120-0008", "type": "supports", "note": "ALS-linked PLD proteins parallel NEMF neurodegeneration mechanism axis"}
+{"from": "GAP16-122-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "arcRNA + IDR LLPS = two-signal recipe for regulated membraneless organelle"}
+{"from": "GAP16-122-0004", "to": "GAP16-37-0004", "type": "supports", "note": "IDR phase separation review-level confirmation of condensate information processing"}
+{"from": "GAP16-122-0004", "to": "GAP16-122-0003", "type": "supports", "note": "PLD enrichment in PSPs is the mechanistic basis of the milieu assembly"}
+{"from": "GAP16-122-0004", "to": "GAP16-122-0001", "type": "supports", "note": "molecular sponge/platform dual role maps onto NEAT1_1/NEAT1_2 functional split"}
+{"from": "GAP16-122-0004", "to": "GAP16-116-0001", "type": "supports", "note": "arcRNA concept parallels structured-RNA scaffold readout strategies"}
+{"from": "GAP16-122-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "splicing state of NEAT1_2 is a regulated output channel under viral control"}
+{"from": "GAP16-122-0005", "to": "GAP16-121-0008", "type": "supports", "note": "virus-induced transcript remodeling parallels exosome surveillance of aberrant translation"}
+{"from": "GAP16-122-0005", "to": "GAP16-122-0001", "type": "supports", "note": "NEAT1_2-specific splicing/circRNA production confirms isoform information asymmetry"}
+{"from": "GAP16-122-0005", "to": "GAP16-119-0008", "type": "supports", "note": "HSV-1/IAV infection context parallels ZBP1 host-RNA sensing axis"}
+{"from": "GAP16-122-0005", "to": "GAP16-113-0002", "type": "supports", "note": "circRNA escape from vhs parallels tmRNA template protection logic"}
+{"from": "GAP16-122-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "heterodimer partner choice = dynamic information variable in condensate composition"}
+{"from": "GAP16-122-0006", "to": "GAP16-122-0003", "type": "supports", "note": "DBHS PLD-mediated interactions are the physical basis of dimer dynamics"}
+{"from": "GAP16-122-0006", "to": "GAP16-122-0002", "type": "supports", "note": "core-shell SIM organization matches the periphery/core NEAT1 architecture"}
+{"from": "GAP16-122-0006", "to": "GAP16-116-0001", "type": "supports", "note": "3D-SIM + crystallography = structure-level information readout"}
+{"from": "GAP16-122-0006", "to": "GAP16-37-0004", "type": "supports", "note": "twisted elongated LLPS structures are live condensate dynamics"}
+{"from": "GAP16-122-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "condensate number scaled to nucleus size = physical constraint on information capacity"}
+{"from": "GAP16-122-0007", "to": "GAP16-122-0004", "type": "supports", "note": "arcRNA tethering via triple helix is the chromatin-anchoring layer of the milieu"}
+{"from": "GAP16-122-0007", "to": "GAP16-122-0008", "type": "supports", "note": "DNA intercalators presage the small-molecule modulation strategy of the toolkit"}
+{"from": "GAP16-122-0007", "to": "GAP16-116-0005", "type": "supports", "note": "hPSC differentiation atlas parallels structure-function probing approaches"}
+{"from": "GAP16-122-0007", "to": "GAP16-111-0004", "type": "supports", "note": "nuclear-size scaling parallels exercise-induced biogenesis quantitative coupling"}
+{"from": "GAP16-122-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "triple-helix target + imaging assay converts paraspeckle biology into druggable information node"}
+{"from": "GAP16-122-0008", "to": "GAP16-122-0007", "type": "supports", "note": "small-molecule disruption extends the DNA-intercalator finding into therapeutic space"}
+{"from": "GAP16-122-0008", "to": "GAP16-122-0001", "type": "supports", "note": "NEAT1_2-as-proxy operationalizes the isoform-specific scaffold finding"}
+{"from": "GAP16-122-0008", "to": "GAP16-120-0008", "type": "supports", "note": "PI3K/mTOR modulation parallels NEMF disease-mechanism therapeutic targeting"}
+{"from": "GAP16-122-0008", "to": "GAP16-121-0008", "type": "supports", "note": "RNA-targeted small molecules parallel exosome-surveillance therapeutic lever for repeat disease"}

@@ -1,0 +1,40 @@
+{"from": "GAP16-102-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "TFAM-bent promoter reading is geometry-encoded information"}
+{"from": "GAP16-102-0001", "to": "GAP16-102-0002", "type": "supports", "note": "upstream interface frames the resolved initiation bubbles"}
+{"from": "GAP16-102-0001", "to": "GAP16-80-0001", "type": "supports", "note": "mtDNA transcription initiation parallels mtDNA replication control"}
+{"from": "GAP16-102-0001", "to": "GAP16-66-0005", "type": "supports", "note": "factor-induced DNA bending as machine logic"}
+{"from": "GAP16-102-0001", "to": "GAP16-83-0002", "type": "supports", "note": "allosteric bending parallels signaling conformational switches"}
+{"from": "GAP16-102-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "dual-mode start-site selection is a two-channel information code"}
+{"from": "GAP16-102-0002", "to": "GAP16-102-0001", "type": "supports", "note": "bubbles instantiate the upstream-interface mechanism"}
+{"from": "GAP16-102-0002", "to": "GAP16-80-0002", "type": "supports", "note": "mt transcription machinery parallels mtDNA metabolism axis"}
+{"from": "GAP16-102-0002", "to": "GAP16-97-0003", "type": "supports", "note": "boundary-defined start parallels RNase P boundary logic"}
+{"from": "GAP16-102-0002", "to": "GAP16-92-0001", "type": "supports", "note": "start-site choice parallels uORF translational gating"}
+{"from": "GAP16-102-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "one factor coupling editing to ribosome assembly is layered information design"}
+{"from": "GAP16-102-0003", "to": "GAP16-102-0005", "type": "supports", "note": "assembly factors and elongation factors bracket translation control"}
+{"from": "GAP16-102-0003", "to": "GAP16-89-0001", "type": "supports", "note": "mitochondrial cis-editing parallels nuclear RNA-editing axis"}
+{"from": "GAP16-102-0003", "to": "GAP16-97-0003", "type": "supports", "note": "rRNA maturation parallels boundary-processing enzymes"}
+{"from": "GAP16-102-0003", "to": "GAP16-60-0004", "type": "supports", "note": "parasite-specific machinery parallels pathogen-information strategies"}
+{"from": "GAP16-102-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "translation paced by insertion machinery is causal information flow"}
+{"from": "GAP16-102-0004", "to": "GAP16-102-0005", "type": "supports", "note": "stalling regulation parallels TACO1 elongation control"}
+{"from": "GAP16-102-0004", "to": "GAP16-99-0001", "type": "supports", "note": "co-translational insertion parallels SRP targeting axis"}
+{"from": "GAP16-102-0004", "to": "GAP16-95-0001", "type": "supports", "note": "membrane-coupled translation parallels local-translation axis"}
+{"from": "GAP16-102-0004", "to": "GAP16-102-0008", "type": "supports", "note": "decoding speed depends on tRNA modification integrity"}
+{"from": "GAP16-102-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated elongation factor is a context-specific error-correction channel"}
+{"from": "GAP16-102-0005", "to": "GAP16-102-0004", "type": "supports", "note": "polyproline pausing is the kinetic bottleneck COX1 decoding solves"}
+{"from": "GAP16-102-0005", "to": "GAP16-92-0002", "type": "supports", "note": "codon-context gating parallels translational control axes"}
+{"from": "GAP16-102-0005", "to": "GAP16-90-0003", "type": "supports", "note": "stalling-induced QC parallels surveillance decay"}
+{"from": "GAP16-102-0005", "to": "GAP16-83-0002", "type": "supports", "note": "factor-ribosome interface parallels signaling complex assembly"}
+{"from": "GAP16-102-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "asymmetric dimer as decay motor is structural information encoding"}
+{"from": "GAP16-102-0006", "to": "GAP16-102-0007", "type": "supports", "note": "degradosome and inhibition granules are the two faces of mito-RNA management"}
+{"from": "GAP16-102-0006", "to": "GAP16-90-0001", "type": "supports", "note": "mito degradosome parallels mRNA surveillance/decay axis"}
+{"from": "GAP16-102-0006", "to": "GAP16-80-0001", "type": "supports", "note": "mtRNA decay parallels mtDNA information maintenance"}
+{"from": "GAP16-102-0006", "to": "GAP16-66-0005", "type": "supports", "note": "processive motor logic parallels engineered machine mechanisms"}
+{"from": "GAP16-102-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "stress-induced RNA reservoir is information buffering under damage"}
+{"from": "GAP16-102-0007", "to": "GAP16-102-0006", "type": "supports", "note": "granule formation complements degradosome surveillance"}
+{"from": "GAP16-102-0007", "to": "GAP16-90-0003", "type": "supports", "note": "RNA sequestration parallels stress-granule surveillance logic"}
+{"from": "GAP16-102-0007", "to": "GAP16-45-0005", "type": "supports", "note": "stress-adaptive buffering parallels immune-stress responses"}
+{"from": "GAP16-102-0007", "to": "GAP16-56-0003", "type": "supports", "note": "transcription arrest checkpoint parallels cell-cycle checkpoint logic"}
+{"from": "GAP16-102-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "single-nucleotide modification tuning degenerate tRNAs is minimal-code information design"}
+{"from": "GAP16-102-0008", "to": "GAP16-102-0004", "type": "supports", "note": "tRNA integrity underpins the decoding speeds measured in COX1 translation"}
+{"from": "GAP16-102-0008", "to": "GAP16-94-0003", "type": "supports", "note": "m2G10 parallels tRNA modification/wobble decoding axis"}
+{"from": "GAP16-102-0008", "to": "GAP16-93-0001", "type": "supports", "note": "RNA modification parallels m5C epitranscriptomic axis"}
+{"from": "GAP16-102-0008", "to": "GAP16-89-0001", "type": "supports", "note": "post-transcriptional RNA marking parallels editing axis"}

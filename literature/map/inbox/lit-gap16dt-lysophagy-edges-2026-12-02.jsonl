@@ -1,0 +1,40 @@
+{"from": "GAP16-124-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "TBK1→FBXO3→TMEM192→TAX1BP1 = damage-triggered ubiquitin routing of organelles to degradation"}
+{"from": "GAP16-124-0001", "to": "GAP16-110-0005", "type": "supports", "note": "ubiquitin-tagged organelle clearance extends selective-autophagy receptor logic"}
+{"from": "GAP16-124-0001", "to": "GAP16-123-0002", "type": "supports", "note": "TRIM-family E3 in lysophagy parallels TRIM21 precision-autophagy receptor-regulator"}
+{"from": "GAP16-124-0001", "to": "GAP16-111-0001", "type": "supports", "note": "FBXO3 axis sits upstream of TFEB lysosomal-biogenesis output"}
+{"from": "GAP16-124-0001", "to": "GAP16-120-0005", "type": "supports", "note": "damage-tagged substrate routing parallels CAT-tail quality-control logic"}
+{"from": "GAP16-124-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "E2-enzyme specificity writes the damage ubiquitin code — information content in conjugation chemistry"}
+{"from": "GAP16-124-0002", "to": "GAP16-124-0001", "type": "supports", "note": "UBE2QL1 acts upstream of FBXO3/TMEM192 ubiquitination in same pathway"}
+{"from": "GAP16-124-0002", "to": "GAP16-110-0005", "type": "supports", "note": "E2-determined chain linkage parallels aggrephagy receptor logic"}
+{"from": "GAP16-124-0002", "to": "GAP16-111-0004", "type": "supports", "note": "unchallenged-cell TFEB activation shows E2 maintains lysosomal homeostasis set-point"}
+{"from": "GAP16-124-0002", "to": "GAP16-113-0002", "type": "supports", "note": "ubc-25/SCAV-3 conservation parallels tmRNA ancient-information-channel logic"}
+{"from": "GAP16-124-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "lipid-storage sensitization of lysosomes = organelle state modulates damage-response gain"}
+{"from": "GAP16-124-0003", "to": "GAP16-124-0001", "type": "supports", "note": "Fbxo2 SCF parallels FBXO3 SCF — F-box family writes lysophagy code in tissue-specific ways"}
+{"from": "GAP16-124-0003", "to": "GAP16-124-0005", "type": "supports", "note": "NPC lysosomal damage engages same repair-vs-degradation decision tree"}
+{"from": "GAP16-124-0003", "to": "GAP16-119-0008", "type": "supports", "note": "NPC neurodegeneration links lysosomal damage sensing to innate-immune axis"}
+{"from": "GAP16-124-0003", "to": "GAP16-103-0003", "type": "supports", "note": "Fbxo2 deficiency worsening NPC phenotype = disease-severity information link"}
+{"from": "GAP16-124-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated flux reporter vs recovery proxy = measurement specificity rewrites causal factor list"}
+{"from": "GAP16-124-0004", "to": "GAP16-124-0005", "type": "supports", "note": "mKeima flux assay resolves lysophagy from CASM/repair branches"}
+{"from": "GAP16-124-0004", "to": "GAP16-111-0006", "type": "supports", "note": "TFEB-not-required-for-lysophagy refines TFEB-axis boundary"}
+{"from": "GAP16-124-0004", "to": "GAP16-110-0005", "type": "supports", "note": "UBE2/TRIM lysophagy regulators extend selective-autophagy factor map"}
+{"from": "GAP16-124-0004", "to": "GAP16-116-0001", "type": "supports", "note": "ratiometric pH probe = structure/function readout of lysosomal state"}
+{"from": "GAP16-124-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "CASM vs lysophagy = parallel single- vs double-membrane information routing of damage"}
+{"from": "GAP16-124-0005", "to": "GAP16-124-0006", "type": "supports", "note": "ATG16L1-dependent CASM vs ATG16L1-independent TECPR1 = two lipidation dialects"}
+{"from": "GAP16-124-0005", "to": "GAP16-110-0005", "type": "supports", "note": "non-canonical ATG8 conjugation extends autophagy-machinery reuse logic"}
+{"from": "GAP16-124-0005", "to": "GAP16-123-0001", "type": "supports", "note": "SopF sensitivity parallels pathogen effector subversion of host QC"}
+{"from": "GAP16-124-0005", "to": "GAP16-37-0004", "type": "supports", "note": "V-ATPase V0-V1 engagement as damage sensor parallels condensate-nucleation logic"}
+{"from": "GAP16-124-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "TECPR1 E3-like complex = alternative conjugation dialect for repair-before-degradation"}
+{"from": "GAP16-124-0006", "to": "GAP16-124-0005", "type": "supports", "note": "ATG16L1-independent lipidation parallels CASM independence from initiation complex"}
+{"from": "GAP16-124-0006", "to": "GAP16-110-0005", "type": "supports", "note": "unconventional LC3 lipidation extends selective-autophagy machinery diversity"}
+{"from": "GAP16-124-0006", "to": "GAP16-122-0003", "type": "supports", "note": "dysferlin-domain damage recruitment parallels PLD conformational gating of condensates"}
+{"from": "GAP16-124-0006", "to": "GAP16-118-0005", "type": "supports", "note": "E3-like complex repurposing parallels stress-granule condensate buffering logic"}
+{"from": "GAP16-124-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "lysophagy as physical containment of proteopathic seeds = organelle-level quarantine information"}
+{"from": "GAP16-124-0007", "to": "GAP16-124-0001", "type": "supports", "note": "ubiquitin-tagged rupture site recruits same autophagy machinery as FBXO3 axis"}
+{"from": "GAP16-124-0007", "to": "GAP16-121-0005", "type": "supports", "note": "αSyn escape-via-rupture parallels RAN/DPR context-dependent proteotoxic spread"}
+{"from": "GAP16-124-0007", "to": "GAP16-120-0005", "type": "supports", "note": "impaired lysophagy + membrane damage synergy parallels CAT-tail aggregation proteotoxicity"}
+{"from": "GAP16-124-0007", "to": "GAP16-103-0003", "type": "supports", "note": "PD propagation link ties lysosomal damage sensing to neurodegeneration axis"}
+{"from": "GAP16-124-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "p97 extraction motor for ubiquitinated lysosomal cargo = segregase-driven damage routing"}
+{"from": "GAP16-124-0008", "to": "GAP16-123-0003", "type": "supports", "note": "VCP/p97 in lysophagy parallels VCP in TRIM21 ADIN degradation"}
+{"from": "GAP16-124-0008", "to": "GAP16-124-0001", "type": "supports", "note": "UBXD1-p97 complex parallels FBXO3-TAX1BP1 axis in damage response"}
+{"from": "GAP16-124-0008", "to": "GAP16-124-0007", "type": "supports", "note": "motor-neuron lysophagy failure parallels αSyn-escape lysophagy failure in PD"}
+{"from": "GAP16-124-0008", "to": "GAP16-103-0003", "type": "supports", "note": "ALS genotype-phenotype link ties lysosomal damage sensing to disease axis"}

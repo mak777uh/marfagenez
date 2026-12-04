@@ -1,0 +1,40 @@
+{"from": "GAP16-123-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "antibody opsonin -> TRIM21 clustering -> autophagy = opsonin-receptor information conversion"}
+{"from": "GAP16-123-0001", "to": "GAP16-123-0005", "type": "supports", "note": "ADX degradation arm pairs with the K63 signaling arm of the same receptor"}
+{"from": "GAP16-123-0001", "to": "GAP16-110-0005", "type": "supports", "note": "antibody-directed xenophagy extends selective-autophagy receptor logic to pathogens"}
+{"from": "GAP16-123-0001", "to": "GAP16-120-0005", "type": "supports", "note": "Trim-Away targeted degradation parallels CAT-tail substrate-routing QC logic"}
+{"from": "GAP16-123-0001", "to": "GAP16-37-0004", "type": "supports", "note": "substrate-induced clustering activation is condensate-like higher-order assembly"}
+{"from": "GAP16-123-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "receptor+platform bridging cargo to core machinery = precision information routing"}
+{"from": "GAP16-123-0002", "to": "GAP16-110-0005", "type": "supports", "note": "TRIM21 autophagy receptor function extends the selective-autophagy axis"}
+{"from": "GAP16-123-0002", "to": "GAP16-123-0004", "type": "supports", "note": "same TRIM21 E3 also degrades DDX41 — receptor and terminator roles"}
+{"from": "GAP16-123-0002", "to": "GAP16-119-0008", "type": "supports", "note": "IRF3-dimer degradation attenuates the same innate signaling Z-RNA axis feeds"}
+{"from": "GAP16-123-0002", "to": "GAP16-103-0003", "type": "supports", "note": "IFN-γ-induced autophagy receptor parallels disease-linked immune dysregulation axis"}
+{"from": "GAP16-123-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "humoral opsonin converted to intracellular degradation+alarm = cross-compartment information transfer"}
+{"from": "GAP16-123-0003", "to": "GAP16-123-0001", "type": "supports", "note": "VCP+proteasome ADIN arm is the non-autophagic counterpart of ADX"}
+{"from": "GAP16-123-0003", "to": "GAP16-123-0005", "type": "supports", "note": "TNF-α/IL-6 output is the cytokine manifestation of K63 signaling"}
+{"from": "GAP16-123-0003", "to": "GAP16-121-0008", "type": "supports", "note": "antibody-opsonized virus interception parallels exosome surveillance of aberrant substrates"}
+{"from": "GAP16-123-0003", "to": "GAP16-119-0008", "type": "supports", "note": "innate activation upon pathogen entry parallels cytosolic nucleic-acid sensing axis"}
+{"from": "GAP16-123-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "E3-mediated degradation of a DNA sensor = signal-terminating information control"}
+{"from": "GAP16-123-0004", "to": "GAP16-123-0008", "type": "supports", "note": "DDX41 degradation vs STING stabilization — opposing STING-axis regulation by same ligase"}
+{"from": "GAP16-123-0004", "to": "GAP16-119-0008", "type": "supports", "note": "negative regulation of DNA sensing parallels ZBP1/ADAR1 immune-setpoint axis"}
+{"from": "GAP16-123-0004", "to": "GAP16-122-0008", "type": "supports", "note": "IFN-inducible E3 brake parallels NEAT1_2 stress-inducible isoform logic"}
+{"from": "GAP16-123-0004", "to": "GAP16-103-0003", "type": "supports", "note": "TRIM21 deficiency altering HSV-1 outcome ties to disease-severity axis"}
+{"from": "GAP16-123-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "antibody-as-DAMP: adaptive repertoire repurposed as innate danger signal"}
+{"from": "GAP16-123-0005", "to": "GAP16-123-0003", "type": "supports", "note": "K63 chain synthesis is the signaling half of ADIN neutralization"}
+{"from": "GAP16-123-0005", "to": "GAP16-123-0006", "type": "supports", "note": "subnanomolar Fc binding and B-box regulation are the structural basis of sensing"}
+{"from": "GAP16-123-0005", "to": "GAP16-119-0008", "type": "supports", "note": "antibody-TRIM21 DAMP sensing parallels nucleic-acid sensor danger logic"}
+{"from": "GAP16-123-0005", "to": "GAP16-113-0002", "type": "supports", "note": "unanchored K63 chains as diffusible signal parallels tmRNA tag-as-signal logic"}
+{"from": "GAP16-123-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "B-box autoinhibition + LxxIS phosphorylation = encoded activation threshold for Fc sensing"}
+{"from": "GAP16-123-0006", "to": "GAP16-123-0005", "type": "supports", "note": "PRYSPRY-Fc structure and K63 machinery are the molecular basis of signaling"}
+{"from": "GAP16-123-0006", "to": "GAP16-122-0003", "type": "supports", "note": "domain-encoded autoinhibition parallels PLD conformational gating of paraspeckle assembly"}
+{"from": "GAP16-123-0006", "to": "GAP16-116-0001", "type": "supports", "note": "crystal structure + binding kinetics = structure-level information readout"}
+{"from": "GAP16-123-0006", "to": "GAP16-103-0003", "type": "supports", "note": "autoantibody targeting of RING/B-box links sensing machinery to autoimmune disease axis"}
+{"from": "GAP16-123-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "context flips TRIM21 from vector-degrader to tau-rescuer — information value is state-dependent"}
+{"from": "GAP16-123-0007", "to": "GAP16-123-0001", "type": "supports", "note": "TRIM-Away exploits the same antibody-directed degradation as ADX"}
+{"from": "GAP16-123-0007", "to": "GAP16-123-0006", "type": "supports", "note": "antibody engineering to evade TRIM21/C1q exploits the mapped Fc-binding interface"}
+{"from": "GAP16-123-0007", "to": "GAP16-121-0005", "type": "supports", "note": "tau seeding interception parallels frameshift/RAN context-dependent translation outcomes"}
+{"from": "GAP16-123-0007", "to": "GAP16-118-0005", "type": "supports", "note": "complement-TRIM21 layered neutralization parallels stress-granule condensate buffering logic"}
+{"from": "GAP16-123-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "ubiquitinating the receptor not the core = indirect tuning of alarm amplitude"}
+{"from": "GAP16-123-0008", "to": "GAP16-123-0002", "type": "supports", "note": "p62 is the same autophagy receptor TRIM21 organizes in precision autophagy"}
+{"from": "GAP16-123-0008", "to": "GAP16-123-0004", "type": "supports", "note": "STING stabilization vs DDX41 degradation — dual STING-axis control"}
+{"from": "GAP16-123-0008", "to": "GAP16-119-0008", "type": "supports", "note": "amplified IFN-I in SLE parallels Z-RNA-driven interferonopathy axis"}
+{"from": "GAP16-123-0008", "to": "GAP16-103-0003", "type": "supports", "note": "SLE patient correlation and therapeutic target = direct disease-mechanism link"}
