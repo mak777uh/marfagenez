@@ -117,6 +117,80 @@ def check_blobs(row) -> dict:
     }
 
 
+def check_bundle_manifest(row) -> dict:
+    """Манифест бандла, а не только загруженные блобы (P-146).
+
+    До этой проверки валидатор сверял artifacts_json сдачи с деревом, но не
+    bundle.json, лежащий в дереве. P-146: сдача SUB-EXP-2026-4119-1 прошла с
+    "24/24 artifacts verified", хотя её бандл пинил review.json 3905 байт и
+    design 19134 байта — байты, которых в дереве уже нет (4152/19116), а сам
+    файл бандла не давал заявленный bundle_sha256. Манифест, разошедшийся с
+    деревом, — не формальность: он описывает, что именно исполнялось.
+
+    Три сверки: (а) файл бандла даёт submissions.bundle_sha256; (б) каждая
+    запись манифеста существует и её sha256/bytes совпадают; (в) набор путей
+    манифеста равен набору путей artifacts_json — иначе сдача и бандл
+    описывают разные наборы артефактов.
+    """
+    bundle_path = REPO / "results" / "experiments" / row["task_id"] / "bundle.json"
+    if not bundle_path.exists():
+        return {"name": "bundle_manifest", "rc": 1,
+                "evidence": f"нет файла бандла: {bundle_path.relative_to(REPO)}"}
+    declared = (row["bundle_sha256"] or "").strip()
+    got = sha256_file(bundle_path)
+    entries = []
+    try:
+        payload = json.loads(bundle_path.read_text())
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        return {"name": "bundle_manifest", "rc": 1,
+                "evidence": f"bundle.json не разбирается: {exc}"}
+    for key in ("artifacts", "files", "blobs"):
+        if isinstance(payload.get(key), list):
+            entries = payload[key]
+            break
+    problems = []
+    drift = []
+    if got != declared:
+        # Дрейф файла бандла сам по себе — не всегда дефект: после легального
+        # перепрогона артефактов бандл пересобирается, и историческая сдача
+        # продолжает хранить свой дайджест. Блокирует он только на стадии
+        # решения (сдача ещё received/validating): там дерево обязано быть
+        # ровно тем, что сдано. Для уже решённых сдач это запись, не отказ.
+        line = f"bundle sha {got[:12]} != declared {declared[:12]}"
+        if str(row["status"] or "") in ("received", "validating"):
+            problems.append(line)
+        else:
+            drift.append(line)
+    manifest_paths = set()
+    for art in entries:
+        if not isinstance(art, dict) or "path" not in art:
+            continue
+        rel = art["path"]
+        manifest_paths.add(rel)
+        path = REPO / rel
+        if not path.exists():
+            problems.append(f"нет файла: {rel}")
+            continue
+        real = sha256_file(path)
+        if art.get("sha256") and real != art["sha256"]:
+            problems.append(f"{rel} sha {real[:12]} != {str(art['sha256'])[:12]}")
+        if art.get("bytes") is not None and int(art["bytes"]) != path.stat().st_size:
+            problems.append(f"{rel} bytes {path.stat().st_size} != {art['bytes']}")
+    uploaded = {a["path"] for a in json.loads(row["artifacts_json"] or "[]") if "path" in a}
+    if entries and uploaded and manifest_paths != uploaded:
+        only_manifest = sorted(manifest_paths - uploaded)[:3]
+        only_upload = sorted(uploaded - manifest_paths)[:3]
+        problems.append(f"наборы путей разные: только в бандле {only_manifest}, только в сдаче {only_upload}")
+    if problems:
+        evidence = "; ".join(problems[:5])
+    elif drift:
+        evidence = (f"манифест сходится с деревом: {len(entries)} записей; дрейф файла бандла после решения: "
+                    + "; ".join(drift))
+    else:
+        evidence = f"манифест бандла сходится с деревом: {len(entries)} записей, sha бандла {got[:12]}"
+    return {"name": "bundle_manifest", "rc": 0 if not problems else 1, "evidence": evidence}
+
+
 def check_version(conn, row) -> dict:
     task = conn.execute("SELECT current_version FROM tasks WHERE id=?",
                         (row["task_id"],)).fetchone()
@@ -221,14 +295,15 @@ def main(argv: list[str]) -> int:
         return 2
 
     validator = pick_validator(conn, row)
-    checks = [check_blobs(row), check_version(conn, row),
+    checks = [check_blobs(row), check_bundle_manifest(row), check_version(conn, row),
               check_write_scope(conn, row), check_finding(row, task_scope(conn, row))]
     if validator is None:
         checks.append({"name": "validator_pinned", "rc": 1,
                        "evidence": ("версия задачи не объявляет ровно один validator "
                                     "profile/version — валидация не воспроизводима")})
     blocking = {c["name"] for c in checks if c["rc"] != 0}
-    hard = blocking & {"blobs_sha256", "version_pinned", "write_scope_contract"}
+    hard = blocking & {"blobs_sha256", "bundle_manifest", "version_pinned",
+                       "write_scope_contract"}
     recommendation = "needs_work" if blocking else "accepted"
 
     report = {

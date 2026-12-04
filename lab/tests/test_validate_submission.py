@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -84,6 +85,78 @@ class SchemaStrictnessTest(unittest.TestCase):
         """Добавление поля в check обязано идти через схему, а не мимо неё."""
         src = (REPO / "lab" / "service" / "v2_ops.py").read_text(encoding="utf-8")
         self.assertIn('{"name", "rc", "skipped_reason", "evidence"}', src)
+
+
+class BundleManifestTest(unittest.TestCase):
+    """P-146: сверка манифеста бандла, а не только загруженных блобов."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+        (self.root / "docs").mkdir()
+        self.artifact = self.root / "docs" / "A.json"
+        self.artifact.write_text(chr(123) + chr(125) + chr(10))
+        self.bundle = self.root / "results" / "experiments" / "EXP-1" / "bundle.json"
+        self.bundle.parent.mkdir(parents=True)
+        self.saved_repo = vs.REPO
+        vs.REPO = self.root
+
+    def tearDown(self):
+        vs.REPO = self.saved_repo
+        self.tmp.cleanup()
+
+    def _write_bundle(self, entries, extra_paths=()):
+        payload = {"artifacts": entries}
+        self.bundle.write_text(json.dumps(payload))
+        arts = [e for e in entries] + list(extra_paths)
+        row = {"task_id": "EXP-1", "bundle_sha256": hashlib.sha256(self.bundle.read_bytes()).hexdigest(),
+               "artifacts_json": json.dumps(arts), "status": "received"}
+        return row
+
+    def _entry(self):
+        return {"path": "docs/A.json", "sha256": hashlib.sha256(self.artifact.read_bytes()).hexdigest(),
+                "bytes": self.artifact.stat().st_size}
+
+    def test_clean_manifest_is_green(self):
+        res = vs.check_bundle_manifest(self._write_bundle([self._entry()]))
+        self.assertEqual(res["rc"], 0, res["evidence"])
+        self.assertEqual(res["name"], "bundle_manifest")
+
+    def test_substituted_sha_is_red(self):
+        entry = self._entry()
+        entry["sha256"] = "0" * 64
+        res = vs.check_bundle_manifest(self._write_bundle([entry]))
+        self.assertEqual(res["rc"], 1)
+        self.assertIn("docs/A.json", res["evidence"])
+
+    def test_missing_file_is_red(self):
+        entry = self._entry()
+        entry["path"] = "docs/missing.json"
+        res = vs.check_bundle_manifest(self._write_bundle([entry]))
+        self.assertEqual(res["rc"], 1)
+        self.assertIn("нет файла", res["evidence"])
+
+    def test_path_set_disagreement_is_red(self):
+        extra = {"path": "docs/B.json", "sha256": "1" * 64, "bytes": 1}
+        res = vs.check_bundle_manifest(self._write_bundle([self._entry()], extra_paths=[extra]))
+        self.assertEqual(res["rc"], 1)
+        self.assertIn("наборы путей разные", res["evidence"])
+
+    def test_digest_drift_blocks_undecided_submission(self):
+        row = self._write_bundle([self._entry()])
+        self.bundle.write_text(json.dumps({"artifacts": [self._entry()], "touched": True}))
+        res = vs.check_bundle_manifest(row)
+        self.assertEqual(res["rc"], 1)
+        self.assertIn("bundle sha", res["evidence"])
+
+    def test_digest_drift_after_decision_is_a_note_not_a_refusal(self):
+        row = self._write_bundle([self._entry()])
+        self.bundle.write_text(json.dumps({"artifacts": [self._entry()], "touched": True}))
+        row["status"] = "integrated"
+        res = vs.check_bundle_manifest(row)
+        self.assertEqual(res["rc"], 0, res["evidence"])
+        self.assertIn("дрейф", res["evidence"])
 
 
 if __name__ == "__main__":
