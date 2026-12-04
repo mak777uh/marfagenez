@@ -1,0 +1,10 @@
+{
+ "sha_pred_ok": true,
+ "sha_verdicts_ok": true,
+ "sha_controls_link_ok": true,
+ "sha_all_ok": true,
+ "cC_candidates": 0,
+ "cC_engine_ok": false,
+ "outcome": "inconclusive",
+ "note": "cC missing/duplicate/foreign-engine"
+}

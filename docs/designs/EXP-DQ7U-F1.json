@@ -1,0 +1,342 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7U-F1",
+ "version": 1,
+ "created_at": "2026-12-04T01:20:00Z",
+ "author_id": "exper-2",
+ "base_commit": "92a45b0a3e5344320fc0399f85b118cf9fa5d395",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Второй ли порядок Ричардсона у сырой оценки c_eig и совпадает ли экстраполированный предел c_eig* с оценкой на самой мелкой сетке? gb=0.4, три сетки h={3.125e-5,1.5625e-5,7.8125e-6}: если спектральное ядро d^2/4 описывает дискретизацию, ошибка обязана убывать как O(h^2) — p в [1.7,2.3] и |c_eig* - c(h_min)|/c_eig* <= 0.001. c(h=7.8125e-6) — governed-строка EXP-2026-4113; prereg заморожен ДО её появления.",
+  "goal_link": "EXP-2026-4116 task: прямое следствие P-101/P-102; falsification: «если p вне [1.7,2.3] — дискретизация не второго порядка и замыкание eps_res нельзя объяснять спектральным ядром; либо |c_eig*-c(h_min)|/c_eig* >0.001 — ряд не геометрический, и Айтен-оценки 4112/4113 лишены основания»",
+  "question_refs": [
+   "Q-024",
+   "D-Q7u-richardson-order"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H1-second-order",
+    "statement": "c(h)=c*+A h^p с p~2: все три оценки p в [1.7,2.3], предел геометрический",
+    "predictions": [
+     {
+      "metric": "p_estimators_in_band_and_limit_dev",
+      "value": 1.0,
+      "unit": "boolean",
+      "arm_id": "analysis_gb04",
+      "uncertainty": 0.0,
+      "falsifier": "любой p_i вне [1.7,2.3] (включая неопределённый p_T) ИЛИ limit_dev > 0.001"
+     }
+    ]
+   },
+   {
+    "id": "H2-not-second-order",
+    "statement": "p вне [1.7,2.3] или предел не геометрический: выводы 4112/4113 опираются на схему без второго порядка",
+    "predictions": [
+     {
+      "metric": "p_estimators_in_band_and_limit_dev",
+      "value": 0.0,
+      "unit": "boolean",
+      "arm_id": "analysis_gb04",
+      "uncertainty": 0.0,
+      "falsifier": "все p_i в [1.7,2.3] И limit_dev <= 0.001"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "p_estimators_in_band_and_limit_dev",
+   "unit": "boolean",
+   "direction": "increase",
+   "equivalence_margin": 0.3,
+   "alpha": 0.05,
+   "correction": "none: детерминированный анализ трёх замороженных точек; вердикт по замороженным порогам"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7R-F1-formula-context.json",
+   "reason": "Применимая математика та же, что в EXP-DQ7R-F1: спектральное разложение BM-ядра и стенной член (D-Q7p, laws/Medium/DriftKernel.lean и др.). F-029 рассмотрена и исключена. Блок formula_context взят дословно из спеки задачи EXP-2026-4116."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "DQ7O",
+   "DQ7P",
+   "DQ7Q",
+   "DQ7R",
+   "DQ7S (SUB-EXP-2026-4110-2, accepted)",
+   "DQ7T (EXP-2026-4113, в работе — источник c(h=7.8125e-6,gb=0.4))",
+   "DQ7X (SUB-EXP-2026-4115-1)",
+   "FINDING-DQ7-SYNTHESIS",
+   "P-101",
+   "P-102"
+  ],
+  "contradictions": [
+   "MSG-MAIN-EXPER-AITKEN-20261203-01: 0.76% «замыкание» — свойство Айтен-оценки, не измерения",
+   "c(h) при gb=0.4 немонотонна по трём известным сеткам (c(6.25e-5)=2.5510311e-7 ~ c(3.125e-5)=2.5508914e-7 < c(1.5625e-5)=2.5714252e-7) — ряд может быть негеометрическим; это и есть предмет проверки"
+  ],
+  "gaps": [
+   "порядок сходимости c(h) по Ричардсону не измерен ни на одной сетке серии",
+   "c(h=7.8125e-6,gb=0.4) на момент заморозки не существует — приходит из EXP-2026-4113"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0 < D",
+     "0 < L",
+     "phi(0)=phi(L)=0",
+     "phi не тождественно ноль",
+     "D*phi'' + mu*phi' + lam*phi = 0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 — наименьшее собственное значение; c_eig = p^2*(mu^2/(2 var) + var*pi^2/(2 L^2)) является спектральным пределом c(h) при h->0"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "спектр задачи с двумя стенками Дирихле: lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_ref_gb_spread",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide)"
+    ],
+    "derived_predictions": [
+     "delta^2/4 BM-reference варьируется < 0.03% по gb"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum и Medium.bm_spectrum_core дублируют имена с BmSpectrum.lean (P-057) — ссылки по файлам"
+  ],
+  "units_and_domain": [
+   "c безразмерно (c = H*p^2, p=0.01); lambda_1 — скорость вымирания на шаг",
+   "mu_eff, var_eff — GH-320 точные моменты приращения (D-Q7P recon_2166.json)",
+   "L = log(15) = 2.70805020110221; стены [log 0.4, log 6]"
+  ],
+  "unformalized_gaps": [
+   "порядок сходимости c(h)=c*+A h^p к спектральному пределу c_eig не формализован в Lean — предмет этого дизайна",
+   "сам c_eig как предел ряда в Lean не выведен — только спектральная формула Medium.bm_spectrum"
+  ]
+ },
+ "design": {
+  "target_setup": "Анализ уже governed точек серии D-Q7 при gb=0.4: c(h=3.125e-5)=2.550891353418601e-07 (D-Q7q, EXP-2026-4111 sources sha 5fd79fdb), c(h=1.5625e-5)=2.5714251695270667e-07 (D-Q7r, sha 46d3938c; repro EXP-2026-4112 rel 9.55e-11), c(h=7.8125e-6) — governed-строка EXP-2026-4113 engine=run_dq7T_ck1 (появляется после заморозки prereg). Новых физических прогонов нет; движок-аналитик verdicts_dq7U.py.",
+  "arms": [
+   {
+    "id": "analysis_gb04",
+    "condition": "gb=0.4, три сетки h={3.125e-5,1.5625e-5,7.8125e-6}; c4_pred=2.5765586236e-07 ± 1.187e-10 (Richardson p=2 прогноз из (cA,cB), полоса p in [1.7,2.3]); c_eig*_pred(p=2)=2.5782697749e-07, полоса [2.576657e-07, 2.580555e-07]",
+    "role": "test",
+    "expected_effect": {
+     "metric": "p_T",
+     "value": 2.0,
+     "unit": "Richardson order",
+     "uncertainty": 0.3
+    }
+   },
+   {
+    "id": "anchors_gb04",
+    "condition": "baseline: замороженные входы cA=2.550891353418601e-07 (h=3.125e-5), cB=2.5714251695270667e-07 (h=1.5625e-5) при gb=0.4 — governed-артефакты EXP-2026-4111/4112, sha-пиннуты в prereg",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "cB_minus_cA",
+     "value": 2.0533816108e-09,
+     "unit": "1/step",
+     "uncertainty": 1e-12
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Прогноз c(h_min)=cC из двух предыдущих сеток при p=2: c4_pred=2.5765586236e-07, U=1.187e-10 (полоса по p in [1.7,2.3]); измеренное cC обязано попасть в допуск — иначе контроль сработал. Дополнительно plausibility-гейт: cC вне [0.5,1.5]*cB, иначе inconclusive.",
+    "expected_outcome": "|cC_meas - c4_pred| <= c4_unc_abs"
+   },
+   "silent": {
+    "description": "Воспроизведение принятой точки h=1.5625e-5, gb=0.4: governed-строка EXP-2026-4112 engine=run_dq7r_pipe_ck3 c=2.571425169281561e-07 vs canonical cB=2.5714251695270667e-07, rel diff 9.55e-11 <= 1e-9. Движки серии численно идентичны (DQ7T driver_equivalence.json).",
+    "expected_outcome": "rel_diff <= 1e-9 по существующему governed-артефакту"
+   },
+   "sham": {
+    "description": "Стенной член c_wall=7.062698e-09 вычитается аналитически (Richardson-экстраполяция эквивариантна константному сдвигу): c*_walloff=c*_T-c_wall обязан уйти от c_eig=2.5705606106e-07 более чем на 1% — иначе порядок измеряется на величине, не связанной со стеновым механизмом. Предсказано ~2.45%.",
+    "expected_outcome": "|c*_T - c_wall - c_eig|/c_eig > 0.01"
+   },
+   "specific": {
+    "description": "При удвоении h ошибка |c-c*_T| обязана расти ~в 4 раза (2^p, p in [1.7,2.3] -> [3.25,4.92]); зафиксированное окно ratios [3.0,5.5]. Рост в 2 или в 8 раз — p~=1 или p~=3 — ловится.",
+    "expected_outcome": "обе error-ratios в [3.0,5.5]"
+   }
+  },
+  "variables": {
+   "manipulated": [
+    "h: три сетки 3.125e-5, 1.5625e-5, 7.8125e-6 (ratios ровно 2)",
+    "gb=0.4 фиксирован"
+   ],
+   "measured": [
+    "cC (h=7.8125e-6, из EXP-2026-4113)",
+    "p_T, p_a, p_b — три оценки порядка",
+    "c*_T — трёхточечный предел",
+    "limit_dev",
+    "error-ratios"
+   ],
+   "fixed": [
+    "p=0.01",
+    "delta=0.001",
+    "стены [log0.4,log6]",
+    "cA,cB,c_eig,c_wall заморожены в prereg",
+    "движок-аналитик verdicts_dq7U.py"
+   ]
+  },
+  "parameters": {
+   "p": 0.01,
+   "delta": 0.001,
+   "gb": 0.4,
+   "h": [
+    3.125e-05,
+    1.5625e-05,
+    7.8125e-06
+   ],
+   "p_band": [
+    1.7,
+    2.3
+   ],
+   "limit_tol": 0.001,
+   "horizon": {
+    "tau_formula": "tau = 8*B^2/(pi^2*sigma^2); B=1.38 (gb=0.4), sigma^2=var_eff=1.049577e-4 -> tau ~ 14702, 10*tau ~ 147020",
+    "tau_steps": 14702,
+    "ten_tau": 147020,
+    "chosen_steps": "новых итераций нет — анализ готовых governed точек",
+    "justification": "P-102: горизонт не выбирался — счёт не производится"
+   },
+   "seed_policy": "детерминированный анализ, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "axes": [
+   {
+    "name": "gb",
+    "values": [
+     0.4
+    ],
+    "unit": "граничный параметр дрейф-ядра"
+   },
+   {
+    "name": "h",
+    "values": [
+     3.125e-05,
+     1.5625e-05,
+     7.8125e-06
+    ],
+    "unit": "шаг сетки"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid point",
+   "n": 3,
+   "power_rationale": "Три сетки gb=0.4; детерминированный анализ — статмощность не требуется, сравнение точное"
+  },
+  "numerical_validation": {
+   "convergence_plan": "Новых прогонов нет; входные точки — governed-артефакты с sha-пинами; cC гейтится engine=run_dq7T_ck1 + plausibility band",
+   "resolutions": [
+    3.125e-05,
+    1.5625e-05,
+    7.8125e-06
+   ],
+   "tolerance": 0.001,
+   "known_issue": "c(h) при gb=0.4 немонотонна на известных сетках — p_T может не иметь решения; это фальсификация, не сбой. Унаследованные точки имели tol-горизонт ~94k < 10*tau~147k (P-102) — раскрыто в limitations"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "O1: p_T (3-point solve), p_a=log2|cA-c*_T|/|cB-c*_T|, p_b=log2|cB-c*_T|/|cC-c*_T| — все определены, в [1.7,2.3], и |c*_T-cC|/c*_T <= 0.001",
+  "secondary": [
+   "O2 fires: |cC - c4_pred| <= c4_unc_abs",
+   "O3 sham: |c*_T - c_wall - c_eig|/c_eig > 0.01",
+   "O4 silent: rel_diff <= 1e-9 (evidence EXP-2026-4112)",
+   "O5 specific: error-ratios в [3.0,5.5]",
+   "разброс трёх оценок p (spread) — отчитывается, не гейтится",
+   "таблица cA,cB,cC,c*_T,p_T,p_a,p_b,limit_dev,ratios"
+  ],
+  "exclusion_rules": [
+   "cC отсутствует/дублируется/engine != run_dq7T_ck1 или sha-несовпадение артефактов -> inconclusive",
+   "cC вне [0.5,1.5]*cB (plausibility) -> inconclusive",
+   "O1 FAIL (любой p_i вне [1.7,2.3] включая неопределённый p_T, ИЛИ limit_dev > 0.001) -> failed",
+   "O1 PASS но fires/sham/silent/specific FAIL -> void",
+   "все PASS -> passed"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "none: один первичный эндпоинт, детерминированные пороги",
+  "equivalence_rule": "passed требует O1 PASS И все контроли PASS; failed — O1 FAIL при полных данных"
+ },
+ "falsification": "Опровергнуто, если p вне [1.7,2.3] — тогда дискретизация не второго порядка и замыкание eps_res нельзя объяснять спектральным ядром; либо если |c_eig* - c(h_min)|/c_eig* > 0.001 — тогда ряд не геометрический, и Айтен-оценки 4112/4113 лишены основания (по постановке задачи EXP-2026-4116). Отрицательный ответ принимается как результат; провал fires/sham/silent/specific — void, не falsified.",
+ "discriminating_prediction": {
+  "metric": "p_T_richardson_order",
+  "our_value": 2.0,
+  "competitor_value": 1.0,
+  "unit": "order",
+  "separation": 1.0,
+  "threshold": 0.3
+ },
+ "decision_delta": {
+  "passed": "p~2 на всех трёх оценках и предел геометрический — выводы 4112/4113 (Айтен-замыкание) получают спектральное обоснование O(h^2)",
+  "failed": "p вне [1.7,2.3] или предел негеометрический — замыкание eps_res лишается основания; результат, не дефект",
+  "void": "контроль fires/sham/silent/specific провалён при O1 PASS — инструмент негоден, измерение недействительно",
+  "inconclusive": "NOT-MEASURED / cC отсутствует или sha mismatch / plausibility gate"
+ },
+ "cost": {
+  "design": 0.3,
+  "execution": 0.05,
+  "analysis": 0.1,
+  "review": 0.5,
+  "reproduction": 0.0,
+  "total": 0.95,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.py",
+  "driver_sha256": "76eb4ee3f83c8fdc45c46abe81575ece0ca2e743d8d340097acac7403f31d815",
+  "toolchain": {
+   "python": "3.11",
+   "numpy": ">=1.24"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network; анализ точек dq7q/dq7r/dq7T",
+  "raw_hash_policy": "verdicts_dq7U.json + sha256 всех входных jsonl в raw-manifest",
+  "independent_reproduction_plan": "тот же verdicts_dq7U.py из чистого клона; входные точки — governed-артефакты EXP-2026-4111/4112/4113"
+ },
+ "limitations": [
+  "cA,cB — унаследованные governed точки чужих экспериментов (D-Q7q/D-Q7r); их горизонт был по tol=1e-6 (~94k итераций), а не по tau~147k (10*tau) — P-102; транзиентный вклад оценивается через H_check/H согласие ~1e-6 отн.",
+  "cC появляется из EXP-2026-4113 после заморозки prereg — дизайн фиксирует источник (engine=run_dq7T_ck1, gb=0.4, h=7.8125e-6) и гейты целостности",
+  "шаги сеток h={3.125e-5,1.5625e-5,7.8125e-6} — ratios ровно 2, но c(h) может содержать члены выше h^2 (не геометрический ряд) — это и проверяется",
+  "silent/sham — evidence уровня принятого governed-артефакта (9.55e-11) и аналитической эквивариантности, без новых прогонов; cost ~0 CPU-ч",
+  "O1 FAIL имеет приоритет над контролями (failed важнее void) — замороженный порядок; при одновременном провале O1 и контроля исход failed, что раскрывается в FINDING",
+  "p_T решается биссекцией f(p)=0 на (0.05,8); отсутствие решения/неположительное ratio -> p_T undefined -> O1 FAIL (фальсификация), не inconclusive"
+ ],
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7U/predictions_dq7U.json",
+  "sha256": "7badd0338f43597330dbcd22cb92bdb70f83cd8ed75de64787083208c7bab5c5",
+  "frozen_at": "2026-12-04T01:15:00Z"
+ }
+}
