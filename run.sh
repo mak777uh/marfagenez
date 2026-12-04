@@ -620,6 +620,25 @@ do_recall() {
   python3 checks/gate_recall_exam.py --write
 }
 
+# PR-04 (M-91): неисправности КАНАЛА против секций гейта. Тяжёлая часть живёт
+# здесь, а не в preflight (GS-01/Q-035): каталог строит фикстуры из живого
+# дерева — настоящую блокировку sqlite, настоящий timeout, настоящий обрезанный
+# JSONL — и гоняет их через `keep`/`preflight_check`, извлечённые из этого же
+# файла. В preflight стоит только `--selftest`.
+do_gatefault() {
+  section "Неисправности канала против секций гейта (PR-04 / M-91)"
+  local rc=0 code
+  python3 checks/gate_fault_injection.py --matrix || rc=$?
+  # Артефакт обязан не отставать от дерева: матрица, собранная на другом run.sh,
+  # врёт про покрытие молча. Первый провал не затирается вторым.
+  python3 checks/gate_fault_injection.py --check || { code=$?; [ "$rc" -ne 0 ] || rc=$code; }
+  if [ "$rc" -ne 0 ]; then
+    echo "    FAIL: каталог неисправностей канала не держит матрицу (rc=$rc)"
+    return 1
+  fi
+  return 0
+}
+
 do_dispatcher() {
   echo "=== диспетчер и integrity: первый провал не теряется ==="
   local rc=0 code
@@ -824,6 +843,10 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check lean_impact_selftest python3 tools/lean_impact.py --selftest
   preflight_check live_numbers_selftest python3 tools/live_numbers.py --selftest
   preflight_check reg_artifact_audit_selftest python3 tools/reg_artifact_audit.py --selftest
+  # PR-04 (M-91): каталог неисправностей канала. В preflight — только
+  # `--selftest` (обе стороны и мутанты, доли секунды); сама матрица — секция
+  # `gatefault`. Гейт обязан оставаться быстрым, а прибор — уметь краснеть.
+  preflight_check gatefault_selftest python3 checks/gate_fault_injection.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
@@ -2147,6 +2170,7 @@ case "$WHAT" in
   memory) do_memory; keep $? memory ;;
   maininbox) do_maininbox; keep $? maininbox ;;
   recall)  do_recall;  keep $? recall ;;
+  gatefault) do_gatefault; keep $? gatefault ;;
   all)
     run_preflight
     preflight_rc=$?
@@ -2177,7 +2201,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint]"
+    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault]"
     exit 2
     ;;
 esac

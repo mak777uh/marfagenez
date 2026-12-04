@@ -1,0 +1,881 @@
+{
+  "blind_cells": [
+    {
+      "klass": "bad_encoding",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "bad_encoding",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "locked_db",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "false_count",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "red_text_rc0",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "nan_in_results",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "duplicate_id",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "truncated_jsonl",
+      "section": "maininbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "test",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "lean",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "reach",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "dispatcher",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "verus",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "build",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "exp",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "kg",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "claims",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "audit",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "export",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "agents",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "lab",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "preflight",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "gatefault",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "inbox",
+      "why": "слеп"
+    },
+    {
+      "klass": "empty_stdout",
+      "section": "maininbox",
+      "why": "слеп"
+    }
+  ],
+  "cells": {
+    "contract_red_with_section_name": 153,
+    "gate_alone_red": 20,
+    "gate_blind": 133,
+    "total": 153
+  },
+  "classes": [
+    {
+      "cells_gate_alone_red": 0,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [],
+      "gate_machinery": "green",
+      "judge": "red bad_encoding",
+      "judge_ok": true,
+      "klass": "bad_encoding",
+      "planted": "текст PROTOCOL.md перекодирован в cp1251: канал печатает байты, а не utf-8",
+      "title": "битая кодировка"
+    },
+    {
+      "cells_gate_alone_red": 17,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [
+        "rc=124 передаётся наружу; своего дедлайна у гейта нет — класс держится тем, кто выставил timeout"
+      ],
+      "gate_machinery": "red",
+      "judge": "red timeout",
+      "judge_ok": true,
+      "klass": "timeout",
+      "planted": "проверка убита по дедлайну 0.3с (подложен настоящий sleep 5)",
+      "title": "timeout: канал обрезан дедлайном"
+    },
+    {
+      "cells_gate_alone_red": 0,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [],
+      "gate_machinery": "green",
+      "judge": "red locked_db",
+      "judge_ok": true,
+      "klass": "locked_db",
+      "planted": "настоящая блокировка sqlite: вторая запись ждёт, её ошибка проглочена в текст при rc=0",
+      "title": "залоченная control.db"
+    },
+    {
+      "cells_gate_alone_red": 1,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [
+        "правило счёта в run_preflight"
+      ],
+      "gate_machinery": "green",
+      "judge": "red false_count",
+      "judge_ok": true,
+      "klass": "false_count",
+      "planted": "десять preflight_check за return 0: печатаются как исполненные (прецедент 02.12)",
+      "title": "return 0 перед проверками"
+    },
+    {
+      "cells_gate_alone_red": 2,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [
+        "в теле секции есть свой судья grep FAIL/RED"
+      ],
+      "gate_machinery": "green",
+      "judge": "red red_text_rc0",
+      "judge_ok": true,
+      "klass": "red_text_rc0",
+      "planted": "rc=0 и слово FAIL в тексте (та самая строка, которую do_kg ловит grep-ом)",
+      "title": "rc=0 при тексте с RED/FAIL"
+    },
+    {
+      "cells_gate_alone_red": 0,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [],
+      "gate_machinery": "green",
+      "judge": "red nan_in_results",
+      "judge_ok": true,
+      "klass": "nan_in_results",
+      "planted": "число в живом results/EXP-22/run-2026-11-12T12-46-12.json заменено на NaN (Python читает, парсер — нет)",
+      "title": "NaN/Infinity в results"
+    },
+    {
+      "cells_gate_alone_red": 0,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [],
+      "gate_machinery": "green",
+      "judge": "red duplicate_id",
+      "judge_ok": true,
+      "klass": "duplicate_id",
+      "planted": "строка узла C-001 из kg/nodes.jsonl повторена дважды",
+      "title": "дубль id"
+    },
+    {
+      "cells_gate_alone_red": 0,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [],
+      "gate_machinery": "green",
+      "judge": "red truncated_jsonl",
+      "judge_ok": true,
+      "klass": "truncated_jsonl",
+      "planted": "четыре строки kg/nodes.jsonl целиком и половина пятой",
+      "title": "обрезанный JSONL посреди строки"
+    },
+    {
+      "cells_gate_alone_red": 0,
+      "cells_red_with_section_name": 17,
+      "gate_alone_why": [],
+      "gate_machinery": "green",
+      "judge": "red empty_stdout",
+      "judge_ok": true,
+      "klass": "empty_stdout",
+      "planted": "проверка вернула 0 и не напечатала ничего",
+      "title": "rc=0 при пустом stdout"
+    }
+  ],
+  "clean": {
+    "cells": 17,
+    "green": 17
+  },
+  "generated_by": "checks/gate_fault_injection.py --matrix --write",
+  "problems": [],
+  "protocol_sha256": "f778d6405402945340f2338a98f6a711a82731e36ad043047f61a346a045d8c5",
+  "run_sh_sha256": "ebd8a2c226ec1aa75770d2e92d87448b64e5b265d01bf6905ff2415e51fce338",
+  "sections": [
+    {
+      "in_all": true,
+      "name": "test",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "lean",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "reach",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "dispatcher",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "verus",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "build",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "exp",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "kg",
+      "text_judge": true
+    },
+    {
+      "in_all": true,
+      "name": "claims",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "audit",
+      "text_judge": true
+    },
+    {
+      "in_all": true,
+      "name": "export",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "agents",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "lab",
+      "text_judge": false
+    },
+    {
+      "in_all": false,
+      "name": "preflight",
+      "text_judge": false
+    },
+    {
+      "in_all": false,
+      "name": "gatefault",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "inbox",
+      "text_judge": false
+    },
+    {
+      "in_all": true,
+      "name": "maininbox",
+      "text_judge": false
+    }
+  ],
+  "unknown_class": {
+    "cells": 34,
+    "fail_closed": 34
+  }
+}
