@@ -871,6 +871,10 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # печатает сам прибор, а не баннер гейта.
   preflight_check numeric_env_pin python3 checks/numeric_env_pin.py --check
   preflight_check numeric_env_pin_selftest python3 checks/numeric_env_pin.py --selftest
+  # REPRODUCE.md — единственный внешний вход: пин и команда гейта должны быть машиночитаемы,
+  # иначе читатель воспроизводит не то, что опубликовано (класс P-146/P-148: витрина врёт).
+  preflight_check reproduce_pin python3 checks/reproduce_pin.py
+  preflight_check reproduce_pin_selftest python3 checks/reproduce_pin.py --selftest
   # P-137: секция, которая считает rc и возвращает 0, проверкой не является.
   preflight_check gate_sec_nonflaky python3 checks/gate_sec_nonflaky.py
   preflight_check gate_sec_nonflaky_selftest python3 checks/gate_sec_nonflaky.py --selftest

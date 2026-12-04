@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "Если используете этот код или данные, ссылайтесь на версию с указанным commit."
+title: "marfagenez: движок Medium и fail-closed гейт для лаборатории ИИ-агентов"
+abstract: >-
+  Вычислительный стенд для вопроса «что делает систему живой»: клеточные законы
+  (энергия, урон, граница как состояние), круговорот вещества, ёмкость, и
+  методологический слой — пять исходов вместо двух, подложенные дефекты у каждой
+  проверки гейта, потолок доверия, выводимый из хэшей. Публикуемая ценность сейчас
+  методологическая: инфраструктура «утверждение → уровень → команда → граница
+  применимости → отзыв» с гейтом, который не может провалиться молча.
+authors:
+  - name: "marfagenez contributors"
+    alias: mak777uh
+repository-code: "https://github.com/mak777uh/marfagenez"
+license: MIT
+type: software
+version: "0.1.0"
+date-released: "2026-12-04"
+keywords:
+  - artificial life
+  - reproducibility
+  - fail-closed gate
+  - preregistration
+  - agent evaluation
+preferred-citation:
+  type: software
+  title: "marfagenez: движок Medium и fail-closed гейт для лаборатории ИИ-агентов"
+  authors:
+    - name: "marfagenez contributors"
+  version: "0.1.0"
+  date-released: "2026-12-04"
+  repository-code: "https://github.com/mak777uh/marfagenez"
+  notes: >-
+    Точка воспроизведения — REPRODUCE.md: одна команда и пин коммита. Числа в
+    документации сверяются с деревом автоматически (checks/doc_numbers.py), поэтому
+    ссылаться нужно на коммит, а не на дату.
