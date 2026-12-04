@@ -194,7 +194,7 @@
    ],
    "fixed": [
     "δ = 1 (масштаб времени), арифметика точная для цепи и формулы",
-    "движок cwrep.py sha256 в prereg, драйвер verdicts_cwrep.py sha256 в design.reproducibility",
+    "движок cwrep.py sha256 f485251e, драйвер verdicts_cwrep.py sha256 0d4c7648",
     "seed 20261204 для Монте-Карло; ГПСЧ — собственный LCG в cwrep.py, не зависит от версии Python"
    ]
   },
@@ -331,7 +331,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
-  "driver_sha256": "1748b512eb4e4241bbc6c0f7cb8f4e3ae8622002cf1e27d3d650c7e0ee32fa94",
+  "driver_sha256": "cb2c8bec55b630cd920f5fa972aa8845d0fdd7bb0ca65d055a51ecaeddaa0a12",
   "toolchain": {
    "python": "3.14.4",
    "packages": "только стандартная библиотека (fractions, math, json, hashlib)"
@@ -352,7 +352,7 @@
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
-  "sha256": "a5bc44f1a77a9f44f07b5e7c094c901ab9d419d0bd7ab4f3cab864ae5e3b8cbd",
+  "sha256": "92b2a821898f263eb81c54e65d6c4ffb1df28278f38abde5fadbeddc1f968fb5",
   "frozen_at": "2026-12-04T04:27:44Z"
  }
 }

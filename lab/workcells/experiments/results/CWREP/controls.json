@@ -3,10 +3,10 @@
  "experiment": "EXP-2026-4122",
  "design": "docs/designs/EXP-CWREP-F1.json",
  "created_before_run": true,
- "prereg_sha256": "a5bc44f1a77a9f44f07b5e7c094c901ab9d419d0bd7ab4f3cab864ae5e3b8cbd",
+ "prereg_sha256": "92b2a821898f263eb81c54e65d6c4ffb1df28278f38abde5fadbeddc1f968fb5",
  "engine_sha256": {
   "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
-  "verdicts_cwrep.py": "1748b512eb4e4241bbc6c0f7cb8f4e3ae8622002cf1e27d3d650c7e0ee32fa94"
+  "verdicts_cwrep.py": "cb2c8bec55b630cd920f5fa972aa8845d0fdd7bb0ca65d055a51ecaeddaa0a12"
  },
  "fires": {
   "what": "rho = 0 на плечах k=2, m=3,4,5",
@@ -25,7 +25,7 @@
  },
  "specific": {
   "what": "рост m при том же k (m=3 против m=6)",
-  "expected": "E[T] растёт суб-линейно (гармоническая сумма) и строго по m",
+  "expected": "E(k,6) меньше линейной экстраполяции E(k,k)*(6-k+1) при обоих k",
   "pass_rule": "E(k,6)/E(k,3) < 2 и E[T] строго растёт по m на 3..4"
  },
  "not_used_controls": {

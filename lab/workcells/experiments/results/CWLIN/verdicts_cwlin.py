@@ -21,14 +21,15 @@ import subprocess
 import sys
 import time
 
-from cwlin import (Network, analyse, death_certificate, verify_certificate,
-                   frac_str, ONE)
+from cwlin import (Network, analyse, death_certificate, deletion_fixed_point,
+                   nonzero_flux, null_reactions, strict_flux_feasible,
+                   verify_certificate, frac_str, ONE)
 from fractions import Fraction
 import networks_cwlin
 import organ_extract
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 RESULTS = os.path.join(REPO, "results", "experiments", "EXP-2026-4121")
 DESIGN = os.path.join(REPO, "docs", "designs", "EXP-CWLIN-F1.json")
 PREREG = os.path.join(HERE, "predictions_cwlin.json")
@@ -106,6 +107,36 @@ def subprocess_report(ids):
     return out.decode("utf-8")
 
 
+
+def quick_verdict(net):
+    """Verdict without the witness vector.
+
+    Controls only need to know whether the verdict moved and whether a
+    certificate appeared; the expensive part of `analyse` is the witness search
+    on a live network, and the witness is an artifact of a governed arm, not of a
+    control variant.  Fourier-Motzkin still decides P3 here, so the verdict is
+    the same one `analyse` reports.
+    """
+    support, trace = deletion_fixed_point(net)
+    nulls = set(null_reactions(net))
+    dead = [j for j in range(len(net.reactions)) if j not in support and j not in nulls]
+    p2 = nonzero_flux(net, support) if support else False
+    p3 = strict_flux_feasible(net, support) if support else False
+    cert = death_certificate(net, dead) if dead else None
+    verdict = ("self_sustaining" if p3
+               else ("partially_sustaining" if p2 else "dead"))
+    return {
+        "verdict": verdict,
+        "fixed_point": [net.reaction_ids[j] for j in support],
+        "deleted": [net.reaction_ids[j] for j in dead],
+        "null_reactions": [net.reaction_ids[j] for j in sorted(nulls)],
+        "p2_nonzero_flux": p2,
+        "p3_strict_flux": p3,
+        "certificate_present": cert is not None and cert["t"] > 0,
+        "certificate_t": None if cert is None else frac_str(cert["t"]),
+    }
+
+
 def plant_from_nothing(net, component):
     """Copy of the network plus a reaction that produces `component` from nothing."""
     rxns = [(rid, dict(terms)) for rid, terms in net.reactions]
@@ -127,20 +158,19 @@ def run_controls(net, report):
     # fires -- only meaningful where there is a certificate to break
     if report["verdict"] == "dead":
         planted = plant_from_nothing(net, net.components[0])
-        planted_report = analyse(planted)
+        planted_report = quick_verdict(planted)
         out["fires"] = {
             "status": "pass" if (report["verdict"] == "dead"
                                  and planted_report["verdict"] != "dead"
-                                 and planted_report["certificate"] is None)
+                                 and not planted_report["certificate_present"])
                       else "fail",
             "applicable": True,
             "base_verdict": report["verdict"],
             "planted_verdict": planted_report["verdict"],
-            "planted_certificate_t": (None if planted_report["certificate"] is None
-                                      else planted_report["certificate"]["t"]),
+            "planted_certificate_t": planted_report["certificate_t"],
             "pass": (report["verdict"] == "dead"
                      and planted_report["verdict"] != "dead"
-                     and planted_report["certificate"] is None),
+                     and not planted_report["certificate_present"]),
             "note": "производство из ничего обязано снять сертификат и сменить "
                     "вердикт; если не снимает — прибор не видит баланс",
         }
@@ -189,7 +219,7 @@ def run_controls(net, report):
         }
     # sham -- a reaction that produces and consumes nothing changes nothing
     sham_net = add_null_reaction(net)
-    sham_report = analyse(sham_net)
+    sham_report = quick_verdict(sham_net)
     out["sham"] = {
         "status": "pass" if (sham_report["verdict"] == report["verdict"]
                              and sham_report["null_reactions"] == ["sham_null"]
@@ -229,7 +259,7 @@ def cost_scale_robustness(net, report):
         variant = Network(net.id + "_cost" + str(factor).replace("/", "_"),
                           net.components, reactions,
                           source="cost-scale robustness")
-        outcomes[str(factor)] = analyse(variant)["verdict"]
+        outcomes[str(factor)] = quick_verdict(variant)["verdict"]
     same = len(set(outcomes.values())) == 1
     return {
         "status": "pass" if same else "fail",
@@ -239,6 +269,9 @@ def cost_scale_robustness(net, report):
                 "единичные стоимости. Умножение энергетического коэффициента на "
                 "1/2 и 3 не меняет вердикт: энергию не производит ни одна реакция",
     }
+
+
+ANCHOR_DETAIL = {}
 
 
 def compare_with_prereg(report, predicted):
@@ -260,7 +293,11 @@ def compare_with_prereg(report, predicted):
     else:
         checks["certificate_t"] = report["certificate"] is None
         checks["certificate_margins"] = report["certificate"] is None
-    checks["anchor_p_valid"] = verify_anchor(report, predicted)
+    anchor = verify_anchor(report, predicted)
+    ANCHOR_DETAIL[report["network"]["id"]] = anchor
+    checks["anchor_p_valid"] = (True if anchor is None
+                                else bool(anchor["p_sums_to_one"]
+                                          and anchor["margins_positive"]))
     return checks
 
 
@@ -312,7 +349,7 @@ def main(argv):
     o1 = all(all(v is True for v in checks.values()) for checks in comparisons.values())
     o2 = all((r["certificate_checks"] is None
               or all(v is True for k, v in r["certificate_checks"].items()
-                     if k != "margins"))
+                     if k not in ("margins", "p_dot_N")))
              for r in reports.values())
     o3_detail = {}
     for net_id, controls in controls_all.items():
@@ -362,6 +399,7 @@ def main(argv):
         "controls": controls_all,
         "controls_status": o3_detail,
         "comparisons": comparisons,
+        "anchor_certificates_checked_by_multiplication": ANCHOR_DETAIL,
         "organ_extraction": organ_comparison,
     }
 

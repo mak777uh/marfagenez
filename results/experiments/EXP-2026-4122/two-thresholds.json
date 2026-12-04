@@ -1,0 +1,214 @@
+{
+ "rows": [
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 3,
+   "k_self": 2,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 3,
+   "k_self": 2,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/3",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 3,
+   "k_self": 2,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/2",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 3,
+   "k_self": 2,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 3,
+   "k_self": 2,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/3",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 3,
+   "k_self": 2,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/2",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 4,
+   "k_self": 2,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 4,
+   "k_self": 2,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/3",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 4,
+   "k_self": 2,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "4/7",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 4,
+   "k_self": 2,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 4,
+   "k_self": 2,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/3",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 2",
+   "k_func": 4,
+   "k_self": 2,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "4/7",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 4,
+   "k_self": 3,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 4,
+   "k_self": 3,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/4",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 4,
+   "k_self": 3,
+   "m": 4,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "2/5",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 4,
+   "k_self": 3,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 4,
+   "k_self": 3,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/4",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 4,
+   "k_self": 3,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "2/5",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 5,
+   "k_self": 3,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "0",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 5,
+   "k_self": 3,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "1/4",
+   "p_return_after_organismic_failure": "0"
+  },
+  {
+   "absorbing_set": "n < 3",
+   "k_func": 5,
+   "k_self": 3,
+   "m": 5,
+   "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+   "p_reach_functional_failure": "1",
+   "p_return_after_functional_failure": "5/11",
+   "p_return_after_organismic_failure": "0"
+  }
+ ]
+}
