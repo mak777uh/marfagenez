@@ -785,8 +785,8 @@
   },
   "generated_by": "checks/gate_fault_injection.py --matrix --write",
   "problems": [],
-  "protocol_sha256": "f778d6405402945340f2338a98f6a711a82731e36ad043047f61a346a045d8c5",
-  "run_sh_sha256": "ebd8a2c226ec1aa75770d2e92d87448b64e5b265d01bf6905ff2415e51fce338",
+  "protocol_sha256": "e97bb69041172f511734931c33e09fb55dd0e283eb816ed04082e3f4c871acda",
+  "run_sh_sha256": "dbdc45a40641d528f477350f560879f77e52b9fc3b0ebcf3ea0aff11c758a01c",
   "sections": [
     {
       "in_all": true,

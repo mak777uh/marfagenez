@@ -1,0 +1,329 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-CWVIA-F1",
+ "version": 1,
+ "created_at": "2026-12-04T05:30:00Z",
+ "author_id": "exper-2",
+ "base_commit": "a6e37d4ad7688eba5459856fb2012f9f19b5d353",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Существует ли в редуцированной модели (E,q) множество состояний с положительным энергетическим балансом (доход через границу превышает поддержание), из которых нет траектории, остающейся в допустимом множестве — то есть ядро жизнеспособности НЕ сводится к энергетическому порогу.",
+  "goal_link": "EXP-2026-4120 (CWVIA): PLAN-CW-v0.1 §2.4 — viability region как первичный исход DESIGN.md §7; checks/cw_viability.py. Если ядро сводится к энергетическому порогу — второй механизм смерти (ремонт) не существует и это результат.",
+  "question_refs": [],
+  "competing_hypotheses": [
+   {
+    "id": "H_band_exists",
+    "statement": "Существует непустая полоса (E,q) с alpha*q>m, лежащая вне ядра жизнеспособности: доход покрывает поддержание, но ремонт границы не успевает (q падает до смерти).",
+    "predictions": [
+     {
+      "metric": "viable_band_area_fraction",
+      "arm_id": "arm_rho05",
+      "value": 0.16,
+      "unit": "fraction",
+      "falsifier": "band_area_fraction <= 0.01 на N=256 для данного arm"
+     },
+     {
+      "metric": "viable_band_area_fraction",
+      "arm_id": "arm_rho1",
+      "value": 0.076,
+      "unit": "fraction",
+      "falsifier": "band_area_fraction <= 0.01 на N=256 для данного arm"
+     },
+     {
+      "metric": "viable_band_area_fraction",
+      "arm_id": "arm_rho2",
+      "value": 0.037,
+      "unit": "fraction",
+      "falsifier": "band_area_fraction <= 0.01 на N=256 для данного arm"
+     }
+    ]
+   },
+   {
+    "id": "H_threshold_only",
+    "statement": "Ядро жизнеспособности совпадает с энергетическим порогом alpha*q>m: все состояния с положительным балансом жизнеспособны.",
+    "predictions": [
+     {
+      "metric": "viable_band_area_fraction",
+      "arm_id": "arm_rho05",
+      "value": 0.0,
+      "unit": "fraction",
+      "falsifier": "band_area_fraction > 0.01"
+     },
+     {
+      "metric": "viable_band_area_fraction",
+      "arm_id": "arm_rho1",
+      "value": 0.0,
+      "unit": "fraction",
+      "falsifier": "band_area_fraction > 0.01"
+     },
+     {
+      "metric": "viable_band_area_fraction",
+      "arm_id": "arm_rho2",
+      "value": 0.0,
+      "unit": "fraction",
+      "falsifier": "band_area_fraction > 0.01"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "viable_band_area_fraction",
+   "unit": "fraction_of_admissible_rectangle",
+   "direction": "increase",
+   "equivalence_margin": 0.0,
+   "alpha": 0.05,
+   "correction": "none — один primary endpoint на arm"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-003",
+   "L-105",
+   "L-112"
+  ],
+  "literature_refs": [],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7R-F1-formula-context.json",
+   "reason": "Применимая математика — редуцированная ODE-модель (E,q) из PLAN-CW-v0.1 §2.4, не спектральная D-Q7. F-029 рассмотрена и исключена (спека задачи)."
+  },
+  "prior_results": [
+   "research/closure-world/DESIGN.md (§7 viability region — первичный исход)",
+   "research/closure-world/PLAN-v0.1.md §2.4",
+   "research/closure-world/CW1-STRUCTURE.md",
+   "core/src/closure.rs",
+   "docs/audit/2026-12-02-PLAN.md (T8, CW1)"
+  ],
+  "contradictions": [],
+  "gaps": [
+   "Прибора жизнеспособности нет: viability region объявлен исходом, но не вычисляется (PLAN-v0.1 §2.4)",
+   "Модель (E,q) — редукция: остальные переменные заморожены, вывод не переносится на полную модель"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [],
+  "unformalized_gaps": [
+   "Viability kernel для ODE (E,q) не формализован; cwcut/closure.rs покрывают только структурные сечения"
+  ],
+  "counterexamples": [],
+  "units_and_domain": [
+   "E — энергия (условные единицы); q — целостность границы [0,1]; время — шаги интегрирования",
+   "K = {(E,q): E>=0, 0<=q<=1}; выход из K = нежизнеспособность"
+  ]
+ },
+ "design": {
+  "target_setup": "Редуцированная детерминированная модель (E,q). Доход через границу пропорционален целостности: I=alpha*q. Поддержание m=const. Ремонт границы: поток u=rho*E*q (пропорционален доступной энергии E и целостности q), восстанавливает q со скоростью u, стоит gamma*u энергии. Износ постоянный w=0.25. Уравнения: dE/dt=alpha*q-m-gamma*rho*E*q; dq/dt=rho*E*q-w. Граница q=1: при q>=1 производная dq/dt обрезается до <=0 (целостность не превышает 1 — стандартная viability-граница, раскрыто). E не ограничена сверху (самоограничение через стоимость ремонта gamma*rho*E*q). Численно: интегрирование всех состояний сетки одновременно (векторизация), явный Эйлер dt=0.02, горизонт T=max(2000,10*tau) временных единиц, tau=1/|lambda_min| линеаризации в окрестности внутренней неподвижной точки (аналитически выведена в prereg; для rho=0 tau не определён — горизонт фиксирован 2000).",
+  "arms": [
+   {
+    "id": "arm_rho0",
+    "condition": "repair_rate rho=0: ремонт отключён — контроль, ядро обязано быть пустым",
+    "role": "control",
+    "expected_effect": {
+     "metric": "viable_area_fraction",
+     "unit": "fraction",
+     "value": 0.0
+    }
+   },
+   {
+    "id": "arm_rho05",
+    "condition": "rho=0.5",
+    "role": "test",
+    "expected_effect": {
+     "metric": "viable_area_fraction",
+     "unit": "fraction",
+     "value": 0.449
+    }
+   },
+   {
+    "id": "arm_rho1",
+    "condition": "rho=1.0",
+    "role": "test",
+    "expected_effect": {
+     "metric": "viable_area_fraction",
+     "unit": "fraction",
+     "value": 0.61
+    }
+   },
+   {
+    "id": "arm_rho2",
+    "condition": "rho=2.0",
+    "role": "test",
+    "expected_effect": {
+     "metric": "viable_area_fraction",
+     "unit": "fraction",
+     "value": 0.732
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "rho=0 (ремонт отключён): dq/dt=-w<0 всюду -> q->0 -> доход->0 -> E->-inf. Ядро обязано быть пустым (area=0) на всех сетках.",
+    "expected_outcome": "viable_area==0 на 64/128/256; любое ненулевое значение — дефект движка, результат void"
+   },
+   "sham": {
+    "description": "Нулевая стоимость ремонта gamma=0 (отдельный контрольный прогон, не arm): ремонт бесплатен — ядро обязано совпадать с аналитической границей gamma=0 (q_E=m/alpha, E>=w/(rho q)) в пределах 2 шагов сетки.",
+    "expected_outcome": "boundary distance <= 2/N на arm_rho1_gamma0"
+   },
+   "silent": {
+    "description": "Детерминизм: повторный прогон arm_rho1 на сетке 64 даёт бит-идентичный viable_map.",
+    "expected_outcome": "sha256(viable_map) совпадает"
+   },
+   "specific": {
+    "description": "Специфичность: полоса (gross-positive outside kernel) существует только из-за члена ремонта; при w=0 (износ отключён, w=0 контроль) граница dq/dt>=0 тривиальна и полоса обязана исчезнуть.",
+    "expected_outcome": "w=0 контроль: band_area==0 (или в пределах численной точности)"
+   }
+  },
+  "parameters": {
+   "alpha": 1.0,
+   "m": 0.4,
+   "w": 0.25,
+   "gamma": 0.6,
+   "repair_rate": [
+    0.0,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "grid": [
+    64,
+    128,
+    256
+   ],
+   "E_domain": [
+    0.0,
+    2.0
+   ],
+   "q_domain": [
+    0.0,
+    1.0
+   ],
+   "dt": 0.02,
+   "horizon": "max(2000,10*tau)",
+   "seed": 0
+  },
+  "numerical_validation": {
+   "convergence_plan": "Площадь ядра и площадь полосы на сетках 64/128/256; сходимость: |A_256-A_128|/A_256 <= |A_128-A_64|/A_128 (или <=2% относительного). Граница сравнивается с аналитической в метрике Хаусдорфа, отчётно.",
+   "resolutions": [
+    64,
+    128,
+    256
+   ],
+   "tolerance": 0.02,
+   "known_issue": "Аналитическая граница — двухкривовое достаточное условие (внутренняя аппроксимация), истинное ядро может быть шире за счёт спасательных траекторий; расхождение границ отчитывается как вторичная метрика, не гейт."
+  },
+  "variables": {
+   "manipulated": [
+    "repair_rate rho in {0.0,0.5,1.0,2.0}",
+    "grid N in {64,128,256}"
+   ],
+   "measured": [
+    "viable_area_fraction per (rho,N)",
+    "viable_band_area_fraction (gross-positive outside kernel)",
+    "boundary_hausdorff_vs_analytic",
+    "kernel_map (bitmap)"
+   ],
+   "fixed": [
+    "alpha=1.0,m=0.4,w=0.25,gamma=0.6",
+    "seed=0",
+    "dt=0.02",
+    "horizon rule max(2000,10*tau)"
+   ]
+  },
+  "axes": [
+   {
+    "name": "repair_rate",
+    "values": [
+     0.0,
+     0.5,
+     1.0,
+     2.0
+    ]
+   },
+   {
+    "name": "grid",
+    "values": [
+     64,
+     128,
+     256
+    ]
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid_cell",
+   "n": 344064,
+   "power_rationale": "Детерминированное полное покрытие сетки (64^2+128^2+256^2)x4 rho = 344064 траекторий; статмощность не требуется — ноль стохастики."
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "O1: viable_band_area_fraction > 0.05 для rho in {0.5,1.0,2.0} на сетке 256 (полоса >5% допустимого прямоугольника); analytic-vs-grid boundary Hausdorff <= 2/N+margin отчитывается",
+  "secondary": [
+   "O2: сходимость площади по сеткам (см. convergence_plan)",
+   "O3: контроли fires(rho=0 пусто)/sham(gamma=0)/silent/w=0 — все pass",
+   "O4: карта ядра и площадь по трём сеткам для каждого rho"
+  ],
+  "equivalence_rule": "Результат засчитывается только если cwvia_results.json воспроизводится бит-в-бит из замороженного prereg (sha predictions_cwvia.json) и драйвера.",
+  "multiple_comparison": "Один primary endpoint (band area fraction) на arm; secondary — отчётные.",
+  "exclusion_rules": [
+   "отсутствие cwvia_results.json или sha-несовпадение prereg/engine -> inconclusive",
+   "fires-контроль rho=0 непустое ядро -> void всего эксперимента",
+   "любая невалидная ячейка сетки (NaN) -> void"
+  ],
+  "bootstrap": {
+   "resamples": 100,
+   "seed": 7
+  }
+ },
+ "falsification": "Предсказание опровергнуто, если множество состояний с положительным энергетическим балансом вне ядра пусто или меньше одного шага сетки: тогда второй механизм смерти в этой модели не существует, и гипотеза о двух порогах отклоняется.",
+ "discriminating_prediction": {
+  "metric": "viable_band_area_fraction",
+  "our_value": 0.08,
+  "competitor_value": 0.0,
+  "unit": "fraction_of_admissible_rectangle",
+  "separation": 0.08,
+  "threshold": 0.05
+ },
+ "decision_delta": {
+  "passed": "Полоса >5% существует -> в дизайнах CW обязателен расчёт ядра, в отчётах два отдельных события смерти (энергия и способность к ремонту); планируется EXP-2026-4121 (ремонт ремонта, 4 плеча).",
+  "failed": "Полосы нет -> ядро сводится к энергетическому порогу: показатель организационного долга и второй порог убираются из плана, экономится целый ярус экспериментов.",
+  "inconclusive": "Артефакт не воспроизводится / prereg sha mismatch -> повтор governed-прогона.",
+  "void": "Входные данные повреждены или fires-контроль нарушен -> эксперимент не состоялся."
+ },
+ "cost": {
+  "design": 0.3,
+  "execution": 0.05,
+  "analysis": 0.05,
+  "review": 0.3,
+  "reproduction": 0.05,
+  "total": 0.75,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-CW-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/CWVIA/cwvia.py",
+  "driver_sha256": "9347399ac9502a4f1fef1ba915a9743e040088348aa99d70fe205572fa9ae83d",
+  "toolchain": {
+   "python": "3.14",
+   "numpy": ">=2.0"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network; детерминированный векторизованный Эйлер",
+  "raw_hash_policy": "cwvia_results.json + sha256 predictions_cwvia.json/cwvia.py/verdicts_cwvia.py в verdicts_cwvia.json",
+  "independent_reproduction_plan": "тот же cwvia.py из чистого клона; детерминирован — явный Эйлер без RNG, компактизация живых ячеек"
+ },
+ "limitations": [
+  "Редукция (E,q): остальные переменные заморожены — вывод не переносится на полную модель",
+  "Аналитическая граница — достаточное условие (внутренняя аппроксимация), истинное ядро может быть шире",
+  "Интерпретация repair-proportional выбрана как u=rho*E*q; логистический вариант u=rho*E*q*(1-q) даёт седло и проверен на этапе дизайна — не выбран, чтобы не добавлять параметры",
+  "Горизонт из tau линеаризации, не из M1 tau=8B^2/(pi^2 sigma^2): в редуцированной ODE нет пространственного B и диффузии sigma; отображение задокументировано, main может потребовать пересмотра",
+  "Параметры калиброваны на этапе дизайна (до заморозки prereg): w=0.25 выбран так, чтобы полоса gross-positive-outside-kernel была разрешима над шумом сетки (при w=0.08 полоса ~1% — ниже порога различимости); калибровка раскрыта, prereg замораживается после этого выбора"
+ ],
+ "prereg": {
+  "path": "lab/workcells/experiments/results/CWVIA/predictions_cwvia.json",
+  "sha256": "d5b6220152195858d49508259d48b91fc98ed3404ad49d7feb7a43bc0a7bcb57",
+  "frozen_at": "2026-12-04T05:45:00Z"
+ }
+}

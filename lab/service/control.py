@@ -1133,10 +1133,19 @@ class ControlPlane:
                 "UPDATE leases SET state='expired', expired_at=?, expired_at_mono=? "
                 "WHERE state='active' AND expires_at_mono<?",
                 (now_iso, now_mono, now_mono))
+            # P-135: возврат в ready обязан снять claimed_by. Пока он оставался,
+            # задача выглядела занятой, но выдавалась любому: 4113/4116 (чужой
+            # опыт) стояли на голове очереди как зомби и отдавались другим агентам,
+            # а `release`/`reap` их не чинили, потому что статус уже был ready.
+            # Инвариант: claimed_by IS NOT NULL <=> status='claimed'.
             c.execute(
-                "UPDATE tasks SET status='ready' WHERE status='claimed' "
+                "UPDATE tasks SET status='ready', claimed_by=NULL "
+                "WHERE status='claimed' "
                 "AND lease_expires_at_mono IS NOT NULL AND lease_expires_at_mono<?",
                 (now_mono,))
+            c.execute(
+                "UPDATE tasks SET claimed_by=NULL, lease_expires_at_mono=NULL, "
+                "max_expires_at_mono=NULL WHERE status='ready' AND claimed_by IS NOT NULL")
             c.execute(
                 "UPDATE attempts SET status='expired', ended_at=?, failure_reason='lease expired' "
                 "WHERE status='claimed' AND lease_id IN "
@@ -1350,6 +1359,47 @@ class ControlPlane:
                     "messages": counters}
         except Exception:
             self._safe_rollback(c)
+            raise
+
+    def reprioritize(self, task_id: str, priority: int, reason: str,
+                     actor: str) -> dict:
+        """Изменить приоритет задачи — очередь принадлежит main (lab/MAIN.md §18 п.8).
+
+        ЗАЧЕМ. Правило «main может двигать любые очереди» до 04.12 не имело
+        механизма для `control.db`: единственным способом оставался прямой sqlite,
+        то есть обход «единственный писатель — сервис». Балл импакта (`T-I1`)
+        сортирует, но сортировать было нечем.
+
+        Условия: причина непустая (перемещение называется числом, а не настроением),
+        приоритет 0..100 (та же граница, что в схеме `tasks`), каждая правка
+        оставляет запись в `audit` со старым и новым значением.
+        """
+        if not isinstance(priority, int) or isinstance(priority, bool):
+            raise BadRequest("priority должен быть целым числом")
+        if not 0 <= priority <= 100:
+            raise BadRequest("priority вне 0..100")
+        if not isinstance(reason, str) or not reason.strip():
+            raise BadRequest("reprioritize требует причину: очередь двигают числом и доводом")
+        c = self.connect()
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            row = c.execute("SELECT priority, status FROM tasks WHERE id=?",
+                            (task_id,)).fetchone()
+            if row is None:
+                raise NotFound(f"нет задачи {task_id}")
+            before = int(row["priority"])
+            if before == priority:
+                c.execute("COMMIT")
+                return {"task_id": task_id, "priority": before, "changed": False}
+            c.execute("UPDATE tasks SET priority=? WHERE id=?", (priority, task_id))
+            self._audit(c, actor, "task.reprioritized", "task", task_id,
+                        {"from": before, "to": priority, "reason": reason,
+                         "status_at_change": row["status"]})
+            c.execute("COMMIT")
+            return {"task_id": task_id, "priority": priority, "from": before,
+                    "changed": True}
+        except Exception:
+            c.execute("ROLLBACK")
             raise
 
     def release(self, lease_id: str, lease_epoch: int, agent_id: str,

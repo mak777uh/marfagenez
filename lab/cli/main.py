@@ -77,6 +77,13 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("status", help="сводка очереди")
     st.add_argument("--json", action="store_true")
 
+    rp = sub.add_parser("reprioritize",
+                        help="main двигает очередь: приоритет задачи с причиной (lab/MAIN.md §18 п.8)")
+    rp.add_argument("--task", required=True)
+    rp.add_argument("--priority", type=int, required=True)
+    rp.add_argument("--reason", required=True)
+    rp.add_argument("--actor", default="main")
+
     sub.add_parser("refinement-idle", help="read-only gate for main-owned idle-time refinement")
 
     pub = sub.add_parser("publish", help="опубликовать task/v1 из JSON-файла")
@@ -217,6 +224,8 @@ def run(args, cp) -> dict:
         return {"initialized": True, "user_version": cp.user_version()}
     if cmd == "status":
         return cp.status()
+    if cmd == "reprioritize":
+        return cp.reprioritize(args.task, args.priority, args.reason, actor=args.actor)
     if cmd == "refinement-idle":
         return cp.refinement_idle_snapshot()
     if cmd == "events-register":
