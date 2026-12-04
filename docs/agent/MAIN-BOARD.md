@@ -127,6 +127,10 @@
 | M-99 | GS-01 скорость гейта (`Q-035`): профиль `preflight` по шагам, параллелизм, кэш по содержимому, тяжёлые приборы — отдельными секциями. Импакт 4, вред 1 | ждёт-агента | code | сабагент | `bash run.sh preflight` в бюджете; отчёт топ-10 по времени | 2026-12-04 |
 | M-100 | Вердикт по `EXP-2026-4112`: расхождение `repro_rel_dev` 9.3e-9 при замороженном пороге 1e-9 объяснено (resume-цепочка подхватила чужие ранние сегменты) — принять `passed` с раскрытием в limitations или `failed`. Ждёт решения main | сейчас | experiments | main | `python3 checks/exp_4121...` -> запись вердикта в БД для `SUB` от `exper-2` | 2026-12-04 |
 | M-101 | Носители результата (`P-132`): предрегистрация и контроли обязаны быть в git ДО прогона; `RUN-STARTED.json` первым коммитом; `experiment_prerun.py` требует файл предсказаний в git | ждёт-агента | experiments + code | сабагент | `git log --diff-filter=A -- lab/workcells/experiments/results/*/predictions_*.json` непуст до прогона | 2026-12-04 |
+| M-102 | T-I0 единое ядро балла: `tools/impact_score.py` + секция `classes` в `lab/research-priority.json`, `experiment_opportunity` на общее ядро. Импакт 4, вред 1 | ждёт-агента | code | сабагент | `python3 tools/impact_score.py --selftest`; lit-ранжирование не изменилось | 2026-12-04 |
+| M-103 | T-Q1 статус очереди — генерируемая проекция + `checks/queue_status_drift.py`. Импакт 4, вред 0 | ждёт-агента | code | сабагент | `python3 checks/queue_status_drift.py` rc=0; 3 мутации краснеют | 2026-12-04 |
+| M-104 | T-I1 балл дизайна при создании: обязательные декларации `goal_leg`/`competing_explanations`/`decision_delta`/сетка×сиды, очередь по `V`. Импакт 5, вред 1 | ждёт-агента | code + experiments | сабагент | `impact_scores --check` rc=0; бюджет < 5 с; G1–G3 ловятся | 2026-12-04 |
+| M-105 | T-Q6 дренаж очереди: закрывать `ready` по FIFO, каждый `passed` с Lean-следствием или `missing`. Импакт 5, вред 0 | ждёт-агента | experiments | исполнитель | `prereg_check --check` rc=0; `M-TH >= 3` за цикл | 2026-12-04 |
 
 ## Аудиты → где закрыто (сверка «ничего не забыл», цикл 485)
 
