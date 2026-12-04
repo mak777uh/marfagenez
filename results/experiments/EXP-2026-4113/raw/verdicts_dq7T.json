@@ -1,0 +1,49 @@
+{
+ "sha_pred_ok": true,
+ "sha_driver_ok": true,
+ "sha_theory_ok": true,
+ "sha_engine_ok": true,
+ "sha_controls_link_ok": true,
+ "sha_all_ok": true,
+ "governed_rows": 2,
+ "points_exact": true,
+ "bad_engine": [],
+ "detail": {
+  "0.2": {
+   "c4": 2.5931744243280314e-07,
+   "c_R123": 2.6048566759335566e-07,
+   "c_R234": 2.597307577091541e-07,
+   "O1_dev": 0.002898086068136618,
+   "fires_hit": false,
+   "c4_pred": 2.6048566759335566e-07,
+   "c4_unc": 5.477773477985286e-10
+  },
+  "0.4": {
+   "c4": 2.567302557536947e-07,
+   "c_R123": 2.5510301372350873e-07,
+   "c_R234": 2.56799186782768e-07,
+   "O1_dev": 0.006648973034468595,
+   "fires_hit": true,
+   "c4_pred": 2.5510301372350873e-07,
+   "c4_unc": 2.0827311762053885e-09
+  }
+ },
+ "O1_max_dev": 0.006648973034468595,
+ "O1": "FAIL",
+ "O2_fires": "FAIL",
+ "sham": {
+  "123": {
+   "c_R_walloff": 2.480403154633601e-07,
+   "dev_vs_ceig": 0.03507307144675024
+  },
+  "234": {
+   "c_R_walloff": 2.4973648852261936e-07,
+   "dev_vs_ceig": 0.02847461563803073
+  }
+ },
+ "O3_sham": "PASS",
+ "O4_silent_dev": 9.54745331609691e-11,
+ "O4_silent": "PASS",
+ "O5_specific": "PASS",
+ "outcome": "failed"
+}
