@@ -1,0 +1,95 @@
+{
+  "schema": "receipt/v1",
+  "generated_at": "2026-12-04T04:00:56Z",
+  "generator": {
+    "tool": "tools/receipt.py",
+    "version": "1.0.0"
+  },
+  "submission_id": "SUB-LIT-S7-03-001",
+  "task_id": "S7-targeted-literature-20261129T1806-main-03",
+  "task_version": 1,
+  "task_version_sha256": "4445deafbeb21e3b9e3b0160366d785a288c974c6ce7fbc4e27ea5a275dcf9ff",
+  "bundle_sha256": "0a0cdfa6b32c7cf9cd53178812f049316b0a6efa8e864adc09542a657ff45ba9",
+  "design_sha256": "7d165cf5d9fc3ff45932621dbca04e240af83e635d840b12349c76c7a21c047c",
+  "design": {
+    "source": "task_versions.payload_json#/spec",
+    "sha256": "7d165cf5d9fc3ff45932621dbca04e240af83e635d840b12349c76c7a21c047c",
+    "record": {
+      "task_id": "S7-targeted-literature-20261129T1806-main-03",
+      "task_version": 1,
+      "title": "литература под конкретные узлы kg/",
+      "spec": {
+        "accept": [
+          "python3 checks/map_contract.py",
+          "python3 tools/map_orphans.py --strict",
+          "python3 tools/stitch_audit.py --write"
+        ],
+        "area": [
+          "literature/map/inbox/fast-*.jsonl"
+        ],
+        "instructions": "Литературные атомы в MAP-FORMAT в literature/map/inbox/fast-<task-id>.jsonl; каждому источнику doi/url/locator + snapshot_sha256; уровень доступа честно (metadata_only..full_text_examined). Приоритет: узлы kg/ с дефицитом опоры (without_evidence, extracted_only из последнего kg build), особенно узлы за открытыми вопросами docs/QUESTIONS.md / docs/QUESTIONS-KG.md; orphan rule по tools/map_orphans.py. Сверяйся с уточнениями probe-вердиктов 29.11 в notes ячеек DIP20-0007, DIP20-0006, DIP39-0010, DIP13-0002, GAP8-01-0001.",
+        "mode": "expand_source",
+        "required_evidence": [
+          "quote",
+          "doi_or_locator",
+          "snapshot_sha256"
+        ]
+      }
+    }
+  },
+  "validator_profile": "knowledge-v1",
+  "validator_version": "1.0.0",
+  "validator_command": null,
+  "validator_command_source": "не записана валидатором и не передана: квитанция не выдумывает команду",
+  "validator_rc": 0,
+  "validator_rc_source": "validations.payload_json#/checks[].rc (все нули)",
+  "artifacts": [
+    {
+      "path": "literature/map/inbox/fast-s7-03-atoms-20261129.jsonl",
+      "sha256": "03305ffed792214968371741138280cc4714a01727093c461c32e266f09e8d6d",
+      "submitted_sha256": "03305ffed792214968371741138280cc4714a01727093c461c32e266f09e8d6d",
+      "bytes": 5929,
+      "submitted_bytes": 5929,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "literature/map/inbox/fast-s7-03-edges-20261129.jsonl",
+      "sha256": "3702095e8df635ae56c3af3ae790502468ad76c49b2a1614bdc851234c3b48e0",
+      "submitted_sha256": "3702095e8df635ae56c3af3ae790502468ad76c49b2a1614bdc851234c3b48e0",
+      "bytes": 388,
+      "submitted_bytes": 388,
+      "media_type": "application/x-ndjson"
+    }
+  ],
+  "decision_id": "DEC-5793a6ef5cf647eb",
+  "decision": "accepted",
+  "integration_id": "INT-1980d1f86e4a4e02",
+  "integration_status": "integrated",
+  "model_version": null,
+  "model_version_source": "не записана",
+  "commit": "e6aa5f52cef2b2e11c19f5e3f4b425e5e9c550b0",
+  "commit_base": "aabd3df0a84fb5315596a093ae084b53bec182c1",
+  "submission_scientific_outcome": "3 atoms + 2 edges in inbox/fast-s7-03-*.jsonl targeting extracted_only kg nodes (L-002/L-003/L-004/L-007/L-056)",
+  "provenance": {
+    "submission_id": "submissions.id",
+    "task_id": "submissions.task_id",
+    "task_version": "submissions.task_version",
+    "task_version_sha256": "task_versions.task_version_sha256",
+    "bundle_sha256": "submissions.bundle_sha256",
+    "design_sha256": "docs/designs/<task_id>.json | task_versions.payload_json#/spec",
+    "validator_profile": "validations.validator_profile",
+    "validator_version": "validations.validator_version",
+    "validator_rc": "validations.payload_json#/checks[].rc",
+    "artifacts[].sha256": "пересчитан из файла в репозитории (этот файл)",
+    "artifacts[].submitted_sha256": "submissions.artifacts_json[].sha256",
+    "decision_id": "decisions.id",
+    "decision": "decisions.decision",
+    "integration_id": "integrations.id",
+    "integration_status": "integrations.status",
+    "commit": "integrations.head_after",
+    "commit_base": "submissions.base_commit",
+    "model_version": "validations.payload_json#/model_version | submissions.toolchain_json#/model_version | task_versions.payload_json#/spec/model_version",
+    "submission_scientific_outcome": "submissions.scientific_outcome"
+  },
+  "not_source_of_truth": "Квитанция производная: источник истины — decisions и integrations (lab/state/control.db). Приёмка квитанцию не читает. Расхождение разрешается в пользу decisions; --check показывает именно это."
+}

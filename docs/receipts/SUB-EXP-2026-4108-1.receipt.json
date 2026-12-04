@@ -1,0 +1,291 @@
+{
+  "schema": "receipt/v1",
+  "generated_at": "2026-12-04T04:00:57Z",
+  "generator": {
+    "tool": "tools/receipt.py",
+    "version": "1.0.0"
+  },
+  "submission_id": "SUB-EXP-2026-4108-1",
+  "task_id": "EXP-2026-4108",
+  "task_version": 2,
+  "task_version_sha256": "477beb67240ce92acf0b376099909cc37acd770b9317380cf4c11ed239abc89f",
+  "bundle_sha256": "96dc4395237c74ac22d2d5476da6f5578aa970fb0b54778dc10bbf29e55ddc03",
+  "design_sha256": "dbfd4f65ce096bd239a213d8c5914a4dfeccc110b21b32d30196e122d0e87830",
+  "design": {
+    "source": "task_versions.payload_json#/spec",
+    "sha256": "dbfd4f65ce096bd239a213d8c5914a4dfeccc110b21b32d30196e122d0e87830",
+    "record": {
+      "task_id": "EXP-2026-4108",
+      "task_version": 2,
+      "title": "F-032: раздельный детерминированный тест коллапса ремонтной способности и её upkeep",
+      "spec": {
+        "analysis_plan": "Первичный вывод только по заранее заданным primary/isolation cells. Измеренное по trace C* сравнивается с независимым закрытым выражением; t_cross сравнивается с аналитическим. Fires/silent/specific проверяются до scientific классификации. dt convergence вторичен и не меняет gates. Все клетки и неудачные прогоны сохраняются.",
+        "axes": [
+          {
+            "diagnostic_values": [
+              0.99,
+              1.0,
+              1.01
+            ],
+            "name": "gamma",
+            "primary_values": [
+              0.5,
+              2.0
+            ],
+            "unit": "1/s"
+          },
+          {
+            "diagnostic_values": [
+              0.0,
+              1.49,
+              1.5,
+              1.51
+            ],
+            "name": "cR",
+            "primary_values": [
+              1.0,
+              2.0
+            ],
+            "unit": "energy/(s*RU)"
+          }
+        ],
+        "controls": {
+          "fires": "Collapse: d=0 in C-cheap gives C*=1 and Alive at cR=1. Starvation: cR=0 in S removes upkeep and gives Alive. Each intervention removes its named mechanism.",
+          "silent": "Collapse: gamma=0.5,cR=1 gives homeostasis. Starvation: gamma=0.5,cR=1 gives homeostasis. Neutral parameters remove both death phenotypes.",
+          "specific": "Collapse: gamma=2,cR=0 still collapses, so energy deficit is unnecessary. Starvation: gamma=0.5,cR=2,Cmin=0 still starves, so the capacity floor is unnecessary."
+        },
+        "design_path": "C:\\111\\wsl-bridge\\lab-drafts\\exper-20261129\\DESIGN-F032-COMPARTMENT-EXP-2026-4108.md",
+        "expected_effect": "Primary H=(0.5,1) остаётся Alive; S=(0.5,2) умирает Starved; C=(2,2) и C-cheap=(2,1) умирают Collapse. Измеренное по trace C* совпадает с C0/(1+tau*gamma*d) с abs error <=1e-9. При gamma=1.01 пересечение Cmin конечно и совпадает с t_cross=(1/a)*ln((C(0)-C*)/(Cmin-C*)) с допуском 0.02 s.",
+        "falsification": "Гипотеза F-032 в этой реализации опровергнута, если при исправном driver primary outcomes не совпадают, C* систематически расходится более чем на 1e-9, t_cross более чем на 0.02 s, либо fires/silent/specific воспроизводят не тот механизм. Instrument failure даёт void, а не failed; N/A не засчитывается.",
+        "hypothesis": "Если standalone реализация следует F-032, то при C0=1 RU, tau=10 s, d=0.1, Cmin=0.5 RU, E=1 energy/s клетки (gamma,cR)=(0.5,1), (0.5,2), (2,2) дают соответственно гомеостаз, голод от upkeep способности и коллапс способности; дешёвый коллапс (2,1) также коллапсирует.",
+        "kg_refs": [
+          "Q-021",
+          "F-024",
+          "I-018",
+          "I-019"
+        ],
+        "limitations": [
+          "Детерминированная проверка алгебры и численной реализации, не биологический эксперимент.",
+          "Не измеряются mu(t), наклон ln h или эмпирическая экспонента смертности.",
+          "I-018 отсутствует в kg/nodes.jsonl на базе F-032; используется docs/INSIGHTS.md.",
+          "F-032 не задаёт динамику запаса энергии; стационарная доступность не переносится автоматически на transient от C0.",
+          "Существующий Compartment сохраняет семантику оплаты boundary repair и не переопределяется."
+        ],
+        "mode": "experiment",
+        "no_unseeded_random": true,
+        "parameters": {
+          "C0": 1.0,
+          "C_initial": 1.0,
+          "Cmin": 0.5,
+          "E_energy_per_second": 1.0,
+          "boundary_diagnostics": {
+            "cR": 1.0,
+            "equality_class": "BoundaryAsymptotic",
+            "equality_gate": "C(200)-Cmin <= 1e-12; equality is not evidence of finite-time death",
+            "gamma": [
+              0.99,
+              1.0,
+              1.01
+            ]
+          },
+          "convergence_dt_seconds": [
+            0.02,
+            0.01,
+            0.005,
+            0.0025
+          ],
+          "d": 0.1,
+          "dt_seconds": 0.01,
+          "gates": {
+            "controls": "all fires/silent pairs Alive; collapse-specific remains Collapse with cR=0; starvation-specific remains Starved with Cmin=0",
+            "convergence_capacity_abs_error": 1e-07,
+            "crossing_time_abs_error_seconds": 0.02,
+            "primary_outcomes": "H=Alive, S=Starved, C=Collapse, C-cheap=Collapse",
+            "stationary_capacity_abs_error": 1e-09
+          },
+          "horizon_seconds": 200.0,
+          "isolation_cells": [
+            {
+              "cR": 1.0,
+              "expected": "Collapse",
+              "gamma": 2.0,
+              "id": "C-cheap"
+            }
+          ],
+          "primary_cells": [
+            {
+              "cR": 1.0,
+              "expected": "Alive",
+              "gamma": 0.5,
+              "id": "H"
+            },
+            {
+              "cR": 2.0,
+              "expected": "Starved",
+              "gamma": 0.5,
+              "id": "S"
+            },
+            {
+              "cR": 2.0,
+              "expected": "Collapse",
+              "gamma": 2.0,
+              "id": "C"
+            }
+          ],
+          "stationary_affordability_diagnostics": {
+            "cR": [
+              1.49,
+              1.5,
+              1.51
+            ],
+            "gamma": 0.5,
+            "scope": "stationary C*=2/3 at horizon; cR=1.5 gives zero balance and Alive, cR=1.51 gives Starved; no energy-reservoir transient is modeled"
+          },
+          "tau_seconds": 10.0
+        },
+        "prior_results": [
+          "F-032 / SUB-S3-formulas-v2-1: derived, integrated; bundle bf5e408e17829ae4b60f92be291df6b0e7d3f1d01935dfcaf43e5cc95f370a6a",
+          "core/src/compartment.rs: I-018/I-019 phase diagram, but repair_cost pays done rather than capacity upkeep",
+          "laws/Medium/RepairCapacity.lean and laws/Medium/TwoDeaths.lean"
+        ],
+        "prior_work_search": "Перед прогоном выполнить тщательный поиск по lab/MAIN.md §15: научный граф kg/nodes.jsonl (I-018/I-019/F-032), docs/INSIGHTS.md, формулу F-032 и прежние findings; EuropePMC по repair capacity upkeep/affordability и смежным механизмам. Сохранить запросы, даты, отобранные источники и явное решение репликация/изменение дизайна/новизна. Существенная находка до прогона требует correction/proposal, а не постфактумной подгонки.",
+        "publication_prerequisites": [
+          "Main-owned driver exp_f032_capacity.rs закоммичен в b52014beb9d118f452734647c817b93deccf9fac и проверен main (5/5 gates PASS); при изменении source требуется повторная проверка.",
+          "Main регистрирует или заменяет отсутствующий сейчас validator profile experiments-v1 1.0.0.",
+          "Main публикует task/v1 version 2 с base_commit, включающим готовый driver, и заполняет published_by/published_at/task_version_sha256.",
+          "Confirmatory запрещён до публикации полного task/v1 версии 2; отдельное сообщение main о готовности уже получено, но claim ждёт корректной версии постановки."
+        ],
+        "reproduce": "Сохранить task/config JSON, seed=[] и no_unseeded_random=true, точный argv, Rust toolchain/Cargo.lock hashes, полный CSV trace по каждой клетке, convergence series, controls, analysis, failure logs и prior-work search log. Запуск только после main-owned prerequisite и публикации задачи версии 2.",
+        "seeds": [],
+        "target_setup": "Main-owned core/src/bin/exp_f032_capacity.rs. Независимый RK4 для dC/dt=(C0-C)/tau-gamma*d*C; на каждом шаге upkeep=cR*C и баланс=E-cR*C. Запас энергии и его динамика не вводятся: F-032 формулирует стационарную доступность, а не резервуар. Граница q заморожена: q=1, q_decay=0, repair_scale=0, поэтому существующая оплата boundary repair done не участвует. Driver не вызывает stationary_capacity для симуляции. Collapse фиксируется при конечном пересечении Cmin; Starved — если на горизонте C сошёлся к C* выше пола, но cR*C*>E. Core не меняется исполнителем."
+      }
+    }
+  },
+  "validator_profile": "experiments-v1",
+  "validator_version": "1.0.0",
+  "validator_command": null,
+  "validator_command_source": "не записана валидатором и не передана: квитанция не выдумывает команду",
+  "validator_rc": 0,
+  "validator_rc_source": "validations.payload_json#/checks[].rc (все нули)",
+  "artifacts": [
+    {
+      "path": "results/experiments/EXP-2026-4108/task-version.json",
+      "sha256": "6998bde4067aac28b6efdb5e59b246a5bb68b7a83c0a98ed04bc5fb223cc5df3",
+      "submitted_sha256": "6998bde4067aac28b6efdb5e59b246a5bb68b7a83c0a98ed04bc5fb223cc5df3",
+      "bytes": 9795,
+      "submitted_bytes": 9795,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/design.md",
+      "sha256": "8185e4bb8037d0e9e3e65e174d5d0e3639c946d47a3849ae95c506a5413fb830",
+      "submitted_sha256": "8185e4bb8037d0e9e3e65e174d5d0e3639c946d47a3849ae95c506a5413fb830",
+      "bytes": 13008,
+      "submitted_bytes": 13008,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/prior-work-search.md",
+      "sha256": "a982d914e1d44e2f9da78ea9fdc78adfc4c938198def33942e4fd29c15a9a8e2",
+      "submitted_sha256": "a982d914e1d44e2f9da78ea9fdc78adfc4c938198def33942e4fd29c15a9a8e2",
+      "bytes": 5032,
+      "submitted_bytes": 5032,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/driver.rs",
+      "sha256": "1e1d26b9f560dc6f640639b7bfeaff1c39f22c42aca9cfedf8abf210f10b5639",
+      "submitted_sha256": "1e1d26b9f560dc6f640639b7bfeaff1c39f22c42aca9cfedf8abf210f10b5639",
+      "bytes": 13162,
+      "submitted_bytes": 13162,
+      "media_type": "text/rust"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/run.sh",
+      "sha256": "4b803264f04b1327576d04d609e90bda5fe39c6ab01563e195fe948152495983",
+      "submitted_sha256": "4b803264f04b1327576d04d609e90bda5fe39c6ab01563e195fe948152495983",
+      "bytes": 288,
+      "submitted_bytes": 288,
+      "media_type": "text/x-shellscript"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/environment.txt",
+      "sha256": "c1fd0134a58c71485bca6d931eda6bbdc1abe789d1d543554c9980254a255ab5",
+      "submitted_sha256": "c1fd0134a58c71485bca6d931eda6bbdc1abe789d1d543554c9980254a255ab5",
+      "bytes": 584,
+      "submitted_bytes": 584,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/trace.csv",
+      "sha256": "7398d5fe941d071ed662b70d6c18509751fb1b0e8e959b8939cfc7f74fd403ef",
+      "submitted_sha256": "7398d5fe941d071ed662b70d6c18509751fb1b0e8e959b8939cfc7f74fd403ef",
+      "bytes": 11407947,
+      "submitted_bytes": 11407947,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/run-summary.txt",
+      "sha256": "df723f6e13a0fc597de6f67df5cbe403ac738dbc4a75bfb756737f2b4d6b6910",
+      "submitted_sha256": "df723f6e13a0fc597de6f67df5cbe403ac738dbc4a75bfb756737f2b4d6b6910",
+      "bytes": 4401,
+      "submitted_bytes": 4401,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/analysis.py",
+      "sha256": "c1a40a71b26c2b67f2c3c9c625013ac62315154b32bde37d75d09ed5903e099a",
+      "submitted_sha256": "c1a40a71b26c2b67f2c3c9c625013ac62315154b32bde37d75d09ed5903e099a",
+      "bytes": 4083,
+      "submitted_bytes": 4083,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4108/analysis.json",
+      "sha256": "661571d28902b1e438a60436b4cd76f8e2268c875f7043c25ddce8c7055968a2",
+      "submitted_sha256": "661571d28902b1e438a60436b4cd76f8e2268c875f7043c25ddce8c7055968a2",
+      "bytes": 2421,
+      "submitted_bytes": 2421,
+      "media_type": "application/json"
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4108.md",
+      "sha256": "6b54e917edcf4566b5355f154806042db3593297cfdb34750ccff0cc77f6c626",
+      "submitted_sha256": "6b54e917edcf4566b5355f154806042db3593297cfdb34750ccff0cc77f6c626",
+      "bytes": 6868,
+      "submitted_bytes": 6868,
+      "media_type": "text/markdown"
+    }
+  ],
+  "decision_id": "DEC-f59e22a5605d4547",
+  "decision": "accepted",
+  "integration_id": "INT-179cca7538794c44",
+  "integration_status": "integrated",
+  "model_version": null,
+  "model_version_source": "не записана",
+  "commit": "8bf8211b371f635ede7aba5779631951f469ddcc",
+  "commit_base": "1d99f8b033e4fb72477375c2209115267b96f812",
+  "submission_scientific_outcome": "passed",
+  "provenance": {
+    "submission_id": "submissions.id",
+    "task_id": "submissions.task_id",
+    "task_version": "submissions.task_version",
+    "task_version_sha256": "task_versions.task_version_sha256",
+    "bundle_sha256": "submissions.bundle_sha256",
+    "design_sha256": "docs/designs/<task_id>.json | task_versions.payload_json#/spec",
+    "validator_profile": "validations.validator_profile",
+    "validator_version": "validations.validator_version",
+    "validator_rc": "validations.payload_json#/checks[].rc",
+    "artifacts[].sha256": "пересчитан из файла в репозитории (этот файл)",
+    "artifacts[].submitted_sha256": "submissions.artifacts_json[].sha256",
+    "decision_id": "decisions.id",
+    "decision": "decisions.decision",
+    "integration_id": "integrations.id",
+    "integration_status": "integrations.status",
+    "commit": "integrations.head_after",
+    "commit_base": "submissions.base_commit",
+    "model_version": "validations.payload_json#/model_version | submissions.toolchain_json#/model_version | task_versions.payload_json#/spec/model_version",
+    "submission_scientific_outcome": "submissions.scientific_outcome"
+  },
+  "not_source_of_truth": "Квитанция производная: источник истины — decisions и integrations (lab/state/control.db). Приёмка квитанцию не читает. Расхождение разрешается в пользу decisions; --check показывает именно это."
+}

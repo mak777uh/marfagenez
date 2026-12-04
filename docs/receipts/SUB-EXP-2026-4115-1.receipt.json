@@ -1,0 +1,336 @@
+{
+  "schema": "receipt/v1",
+  "generated_at": "2026-12-04T04:00:55Z",
+  "generator": {
+    "tool": "tools/receipt.py",
+    "version": "1.0.0"
+  },
+  "submission_id": "SUB-EXP-2026-4115-1",
+  "task_id": "EXP-2026-4115",
+  "task_version": 1,
+  "task_version_sha256": "ca7ef86b44bd7673ee998af4a7732fda1078ece971a7d82e53c27625729fa0e0",
+  "bundle_sha256": "f949e1989dae8320771266623f4f0a93e76851e2d7b622517c9c71efdbb4c627",
+  "design_sha256": "452feed9d42986ca07ac6e9c28af11645b2483baf5cf76cb9e7c1d2b3aa64428",
+  "design": {
+    "source": "task_versions.payload_json#/spec",
+    "sha256": "452feed9d42986ca07ac6e9c28af11645b2483baf5cf76cb9e7c1d2b3aa64428",
+    "record": {
+      "task_id": "EXP-2026-4115",
+      "task_version": 1,
+      "title": "Независимая оценка c_eig: не круговое ли замыкание eps_res",
+      "spec": {
+        "acceptance_criteria": "FINDING отвечает на один вопрос: та ли величина стоит в знаменателе утверждения о замыкании. Если независимый метод расходится с аналитикой больше допуска — это результат, и он ослабляет D-Q7; приёмка в этом случае такая же, как при совпадении.",
+        "analysis_plan": "Дизайн и prereg с числовым предсказанием; затем независимый расчёт на трёх gb; сравнение с аналитикой и с c_R; отдельным разделом — что этот результат НЕ доказывает (совпадение методов не есть доказательство формулы).",
+        "axes": [
+          {
+            "name": "gb",
+            "values": [
+              0.2,
+              0.4,
+              0.8
+            ]
+          }
+        ],
+        "controls": {
+          "fires": "при mu=0 (дрейф выключен) оба метода обязаны дать ровно D*pi^2/L^2 — точка, где ответ известен заранее; если независимый метод её не воспроизводит, он негоден и его число не считается",
+          "sham": "расчёт с удвоенным разрешением независимого метода обязан сойтись к тому же числу (разница между разрешениями << допуска) — иначе «независимая» оценка сама зависит от своей сетки",
+          "silent": "независимый метод на уже решённой задаче (первая сетка серии) обязан воспроизвести аналитику в пределах 1e-6, иначе метод проверяет не то",
+          "specific": "изменение L обязано сдвинуть c_eig пропорционально 1/L^2 в обоих методах одинаково; расхождение сдвигов — дефект метода, а не физики"
+        },
+        "expected_effect": "|c_eig^{нез} - c_eig^{анал}| / c_eig^{анал} <= 0.005 на всех трёх gb.",
+        "falsification": "Гипотеза опровергнута, если независимый метод даёт c_eig, отличающееся от аналитического больше чем на 0.5 % хотя бы на одном gb, ИЛИ sham-контроль показывает, что оценка сама зависит от своего разрешения больше допуска. Тогда замыкание eps_res измерено против недостоверной цели, и это должно быть записано как ослабление вывода D-Q7.",
+        "first_step": "Сначала авторизовать дизайн docs/designs/EXP-DQ7X-F1.json (schema experiment-spec/v2, mode confirmatory) с замороженным prereg sha256 и предсказанием для независимого метода ДО расчёта; в предсказании указать ожидаемое значение и допуск, а не только «должно совпасть».",
+        "formula_context": {
+          "artifact_path": "docs/designs/EXP-DQ7R-F1-formula-context.json",
+          "reason": "Применимая математика — спектр BM-ядра (D-Q7p, laws/Medium/{DriftKernel,BmSpectrum,BmSpectral}.lean). F-029 рассмотрена и исключена: это задача на собственные значения с двумя стенками Дирихле, а не нормальная форма бифуркации. Отдельный formula-context оформляется вместе с дизайном DQ7X при первом шаге.",
+          "schema": "formula-context/v1",
+          "selection": "considered_but_excluded",
+          "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821"
+        },
+        "hypothesis": "c_eig, к которому сходится Айтен-оценка c_R, посчитан аналитически по той же теории, из которой выведена схема. Если независимый численный метод (другая дискретизация: Чебышёв/стрельба, другой размер шага, другая формулировка краевой задачи) даёт то же c_eig в пределах 0.5 %, то замыкание eps_res — утверждение о схеме, а не о совпадении формулы с самой собой. Если расхождение больше 0.5 %, замыкание измерено против неверной цели и вывод D-Q7 ослабляется.",
+        "kg_refs": [
+          "CAMP-DQ7-2026-12"
+        ],
+        "mode": "experiment",
+        "parameters": {
+          "gb": [
+            0.2,
+            0.4,
+            0.8
+          ],
+          "method": "chebyshev_or_shooting",
+          "not_method": "finite_difference_h_series"
+        },
+        "prior_results": [
+          "D-Q7p (аналитическая формула c_eig)",
+          "D-Q7o/q/r/s",
+          "FINDING-DQ7-SYNTHESIS"
+        ],
+        "required_evidence": [
+          "docs/designs/EXP-DQ7X-F1.json с замороженным prereg sha256 и числовым предсказанием ДО расчёта",
+          "controls.json ДО прогона (fires/silent/specific/sham)",
+          "c_eig независимым методом на gb=0.2/0.4/0.8 и относительное расхождение с аналитикой",
+          "проверка сходимости самого независимого метода по его разрешению",
+          "docs/FINDING-EXP-2026-4115.md с разделом «что это не доказывает»"
+        ],
+        "scientific_rules": [
+          "предсказание замораживается ДО расчёта; менять допуск после — запрещено",
+          "независимый метод не имеет права быть той же схемой с другим шагом: это не независимость",
+          "смета точки не более 12 CPU-ч"
+        ],
+        "seeds": [
+          0
+        ],
+        "statement": "Во всей серии D-Q7 «замыканием» называется близость Айтен-оценки c_R к c_eig, при том что c_eig берётся из аналитической формулы c_eig = mu^2/(4D) + D*pi^2/L^2, выведенной в D-Q7p. Это независимая проверка цели, а не повтор измерения: нужен второй способ получить то же собственное значение.",
+        "target_setup": "Краевая задача на собственные значения для убитого блуждающего движения с двумя стенками Дирихле на отрезке длины L; параметры те же, что в серии (gb in {0.2,0.4,0.8}). Независимый метод обязан отличаться от того, что породил c(h): другая дискретизация и другой способ взятия предела."
+      }
+    }
+  },
+  "validator_profile": "experiments-v1",
+  "validator_version": "1.0.0",
+  "validator_command": null,
+  "validator_command_source": "не записана валидатором и не передана: квитанция не выдумывает команду",
+  "validator_rc": 0,
+  "validator_rc_source": "validations.payload_json#/checks[].rc (все нули)",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+      "sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+      "submitted_sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+      "bytes": 799,
+      "submitted_bytes": 799,
+      "media_type": "application/json"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/dq7x_points.jsonl",
+      "sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "submitted_sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "bytes": 2360,
+      "submitted_bytes": 2360,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/predictions_dq7x.json",
+      "sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+      "submitted_sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+      "bytes": 2909,
+      "submitted_bytes": 2909,
+      "media_type": "application/json"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/controls.json",
+      "sha256": "768733cdd43c17ca2b846aef5c597db3b356f38dd22bf64b33451d92d557b5b0",
+      "submitted_sha256": "768733cdd43c17ca2b846aef5c597db3b356f38dd22bf64b33451d92d557b5b0",
+      "bytes": 2748,
+      "submitted_bytes": 2748,
+      "media_type": "application/json"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/review.json",
+      "sha256": "37ddf918cf9b5fa49f039a717043ec52c178137a15e8b7c6fabbb267d5df8d8f",
+      "submitted_sha256": "37ddf918cf9b5fa49f039a717043ec52c178137a15e8b7c6fabbb267d5df8d8f",
+      "bytes": 2300,
+      "submitted_bytes": 2300,
+      "media_type": "application/json"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/cheb_dq7x.py",
+      "sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+      "submitted_sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+      "bytes": 5071,
+      "submitted_bytes": 5071,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.py",
+      "sha256": "5ef75c7ef7c6fb9de3875b74d8a7d45b4551766a80f0acdfec81fa38b1b0795c",
+      "submitted_sha256": "5ef75c7ef7c6fb9de3875b74d8a7d45b4551766a80f0acdfec81fa38b1b0795c",
+      "bytes": 7100,
+      "submitted_bytes": 7100,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7X/dq7x_points_smoke.jsonl",
+      "sha256": "1177a6d58da78b1463770a77acf3bcad2706250086ffea8812aeed59d327d0da",
+      "submitted_sha256": "1177a6d58da78b1463770a77acf3bcad2706250086ffea8812aeed59d327d0da",
+      "bytes": 1993,
+      "submitted_bytes": 1993,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "docs/designs/EXP-DQ7X-F1.json",
+      "sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+      "submitted_sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+      "bytes": 19999,
+      "submitted_bytes": 19999,
+      "media_type": "application/json"
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4115.md",
+      "sha256": "0ff7822531c3fc3fe770a25fdfa807e0268db46cba2db7f1d920a0c4065c9f2e",
+      "submitted_sha256": "0ff7822531c3fc3fe770a25fdfa807e0268db46cba2db7f1d920a0c4065c9f2e",
+      "bytes": 8258,
+      "submitted_bytes": 8258,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/claim.json",
+      "sha256": "09064540099cd5d38affad9c8c7e6d2a42f995cb41e9d64e854c7ad80196862c",
+      "submitted_sha256": "09064540099cd5d38affad9c8c7e6d2a42f995cb41e9d64e854c7ad80196862c",
+      "bytes": 569,
+      "submitted_bytes": 569,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/task-version.json",
+      "sha256": "bbd1cb843db29b08db9569f1b92240ec93ac94aa1fdaf6347e2a2f5604a3eb68",
+      "submitted_sha256": "bbd1cb843db29b08db9569f1b92240ec93ac94aa1fdaf6347e2a2f5604a3eb68",
+      "bytes": 430,
+      "submitted_bytes": 430,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/environment.json",
+      "sha256": "e7d1a6717751e82908b84a79a7fc9ca3fdb68ca3627af355402052dcdbbcd83e",
+      "submitted_sha256": "e7d1a6717751e82908b84a79a7fc9ca3fdb68ca3627af355402052dcdbbcd83e",
+      "bytes": 190,
+      "submitted_bytes": 190,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/environment.txt",
+      "sha256": "ae3710e4394a80b41981cdd7b5738798eeead77bec020010573a83356e8e048e",
+      "submitted_sha256": "ae3710e4394a80b41981cdd7b5738798eeead77bec020010573a83356e8e048e",
+      "bytes": 235,
+      "submitted_bytes": 235,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/toolchain.json",
+      "sha256": "79decd125e2d55ba333f4f687f1b9c638fc3cc4c71184ab9858d16daedb1742d",
+      "submitted_sha256": "79decd125e2d55ba333f4f687f1b9c638fc3cc4c71184ab9858d16daedb1742d",
+      "bytes": 66,
+      "submitted_bytes": 66,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/design.json",
+      "sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+      "submitted_sha256": "805429549f6345048d1b57085625da69ca5a2bdf7f1652624a31e4c79f76eb41",
+      "bytes": 19999,
+      "submitted_bytes": 19999,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/prior-work-search.md",
+      "sha256": "c8663a20e09a1ce10943e72ea0484ddbdc21ca629f283072d1434e2fc72e2beb",
+      "submitted_sha256": "c8663a20e09a1ce10943e72ea0484ddbdc21ca629f283072d1434e2fc72e2beb",
+      "bytes": 1591,
+      "submitted_bytes": 1591,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/cheb_dq7x.py",
+      "sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+      "submitted_sha256": "b1dd5f7f47b383faeb2a505b474df820b5f4dc23ae8f841ce618e6fe6d226bec",
+      "bytes": 5071,
+      "submitted_bytes": 5071,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/controls.json",
+      "sha256": "768733cdd43c17ca2b846aef5c597db3b356f38dd22bf64b33451d92d557b5b0",
+      "submitted_sha256": "768733cdd43c17ca2b846aef5c597db3b356f38dd22bf64b33451d92d557b5b0",
+      "bytes": 2748,
+      "submitted_bytes": 2748,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/design-formula-context.json",
+      "sha256": "cf553202c601b26b3b7791b1020c5b42a4fffe6f54496c15a72c0ef006727853",
+      "submitted_sha256": "cf553202c601b26b3b7791b1020c5b42a4fffe6f54496c15a72c0ef006727853",
+      "bytes": 2842,
+      "submitted_bytes": 2842,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/dq7x_points.jsonl",
+      "sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "submitted_sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "bytes": 2360,
+      "submitted_bytes": 2360,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/dq7x_points_smoke.jsonl",
+      "sha256": "1177a6d58da78b1463770a77acf3bcad2706250086ffea8812aeed59d327d0da",
+      "submitted_sha256": "1177a6d58da78b1463770a77acf3bcad2706250086ffea8812aeed59d327d0da",
+      "bytes": 1993,
+      "submitted_bytes": 1993,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/predictions_dq7x.json",
+      "sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+      "submitted_sha256": "af5f2f46145c06c9419c4c157abbab4de15f7d0665e3d915fc4a44fda3daaea4",
+      "bytes": 2909,
+      "submitted_bytes": 2909,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/review.json",
+      "sha256": "37ddf918cf9b5fa49f039a717043ec52c178137a15e8b7c6fabbb267d5df8d8f",
+      "submitted_sha256": "37ddf918cf9b5fa49f039a717043ec52c178137a15e8b7c6fabbb267d5df8d8f",
+      "bytes": 2300,
+      "submitted_bytes": 2300,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/verdicts_dq7x.json",
+      "sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+      "submitted_sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+      "bytes": 799,
+      "submitted_bytes": 799,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4115/raw/verdicts_dq7x.py",
+      "sha256": "5ef75c7ef7c6fb9de3875b74d8a7d45b4551766a80f0acdfec81fa38b1b0795c",
+      "submitted_sha256": "5ef75c7ef7c6fb9de3875b74d8a7d45b4551766a80f0acdfec81fa38b1b0795c",
+      "bytes": 7100,
+      "submitted_bytes": 7100,
+      "media_type": "text/x-python"
+    }
+  ],
+  "decision_id": "DEC-b20ef05aa5154f21",
+  "decision": "accepted",
+  "integration_id": "INT-c158de5caf0f4feb",
+  "integration_status": "integrated",
+  "model_version": null,
+  "model_version_source": "не записана",
+  "commit": "3e56f578",
+  "commit_base": "b6ebda51418a8ee58a8f92be4aea04740cff7e52",
+  "submission_scientific_outcome": "failed",
+  "provenance": {
+    "submission_id": "submissions.id",
+    "task_id": "submissions.task_id",
+    "task_version": "submissions.task_version",
+    "task_version_sha256": "task_versions.task_version_sha256",
+    "bundle_sha256": "submissions.bundle_sha256",
+    "design_sha256": "docs/designs/<task_id>.json | task_versions.payload_json#/spec",
+    "validator_profile": "validations.validator_profile",
+    "validator_version": "validations.validator_version",
+    "validator_rc": "validations.payload_json#/checks[].rc",
+    "artifacts[].sha256": "пересчитан из файла в репозитории (этот файл)",
+    "artifacts[].submitted_sha256": "submissions.artifacts_json[].sha256",
+    "decision_id": "decisions.id",
+    "decision": "decisions.decision",
+    "integration_id": "integrations.id",
+    "integration_status": "integrations.status",
+    "commit": "integrations.head_after",
+    "commit_base": "submissions.base_commit",
+    "model_version": "validations.payload_json#/model_version | submissions.toolchain_json#/model_version | task_versions.payload_json#/spec/model_version",
+    "submission_scientific_outcome": "submissions.scientific_outcome"
+  },
+  "not_source_of_truth": "Квитанция производная: источник истины — decisions и integrations (lab/state/control.db). Приёмка квитанцию не читает. Расхождение разрешается в пользу decisions; --check показывает именно это."
+}
