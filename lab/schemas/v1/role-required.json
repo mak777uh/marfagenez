@@ -116,12 +116,12 @@
       "why": "привязка к формулам (§14). В v2 required (context.formula_context). В task/v1 поле объявлено опциональным «для совместимости с legacy», а документы ролей требуют его всегда — расхождение записано долгом P-036, а не спрятано"
     },
     "discriminating_prediction": {
-      "enforcement": "v2+debt",
-      "why": "чем наше предсказание численно отличается от ближайшей конкурирующей. В v2 required и проверяется машинно (lab/validators/experiment_spec_check.py). В required task/v1 поставить нельзя: опубликованных значений нет вообще, а версия неизменяема — это сломало бы все опубликованные experiment-версии без возможности починки"
+      "enforcement": "schema",
+      "why": "чем наше предсказание численно отличается от ближайшей конкурирующей. С 04.12 в required схемы task/v1: публикация mode=experiment без поля отвергается сервисом (проверено CLI на копии БД, обе стороны). Две формы: объект experiment-spec/v2 (машина: lab/validators/experiment_spec_check.py требует separation >= threshold > 0) и строка от 30 символов для честного короткого ответа. уже опубликованные (до 04.12) mode=experiment версии поля не несут и неизменяемы — это измеренный исторический остаток checks/task_schema_contract.py (LATE_REQUIRED_SPEC_LIMIT), он может только падать"
     },
     "decision_delta": {
-      "enforcement": "v2+debt",
-      "why": "какое решение лаборатории изменится при passed/failed/inconclusive/void. Та же причина, что у discriminating_prediction"
+      "enforcement": "schema",
+      "why": "какое решение лаборатории изменится при passed/failed/inconclusive/void. С 04.12 в required схемы task/v1 по той же причине, что discriminating_prediction, и с тем же измеренным историческим остатком"
     }
   },
   "shape_parity": {
@@ -130,11 +130,11 @@
       "v2": ""
     },
     "discriminating_prediction": {
-      "v1": "",
+      "v1": "oneOf/1",
       "v2": ""
     },
     "decision_delta": {
-      "v1": "",
+      "v1": "oneOf/1",
       "v2": ""
     }
   }
