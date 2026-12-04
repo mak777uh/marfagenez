@@ -132,7 +132,7 @@
     "seed": 20261204
    }
   },
-  "wall_seconds": 0.129
+  "wall_seconds": 0.189
  },
  "parameters": {
   "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
@@ -165,14 +165,15 @@
   "design_sha256_at_run": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
   "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим; approved по чужим байтам provisional не снимает",
   "open_findings": [
-   "CWLIN-CWREP-M1"
+   "CWLIN-CWREP-m1",
+   "CWLIN-CWREP-m2"
   ],
-  "provisional": true,
+  "provisional": false,
   "provisional_rule": "provisional = not (review_verdict == approved and review_matches_current_design)",
-  "review_design_sha256": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
-  "review_matches_current_design": false,
-  "review_sha256": "2dc52ff56c950f11f3e75686184fe2275596285d8997bcad6cd0a59f0295c259",
-  "review_verdict": "changes_requested",
+  "review_design_sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+  "review_matches_current_design": true,
+  "review_sha256": "83d828339734595d2b567b461b200db26f9d21d14e5e6c19701882293829d019",
+  "review_verdict": "approved",
   "reviewer_id": "independent-review-subagent-cwlin"
  },
  "task": "EXP-2026-4122",

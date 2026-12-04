@@ -292,7 +292,7 @@
     "verdict": "dead"
    }
   },
-  "wall_seconds": 8.265
+  "wall_seconds": 9.142
  },
  "organ_extraction": {
   "components": 10,
@@ -364,15 +364,15 @@
   "design_sha256_at_run": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
   "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим; approved по чужим байтам provisional не снимает",
   "open_findings": [
-   "CWLIN-M1",
-   "CWLIN-m1"
+   "CWLIN-m1",
+   "CWLIN-m2"
   ],
-  "provisional": true,
+  "provisional": false,
   "provisional_rule": "provisional = not (review_verdict == approved and review_matches_current_design)",
-  "review_design_sha256": "eba2151501ef164f76b93a95f7b0f2a1c6bbd0d6ecfbe04b8347998d6f33cb53",
-  "review_matches_current_design": false,
-  "review_sha256": "4e3b74bfed208ef857c9d5350a2b318412e069c3c28db16a5bf95ba5ca08ab14",
-  "review_verdict": "changes_requested",
+  "review_design_sha256": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
+  "review_matches_current_design": true,
+  "review_sha256": "5f908463abda745e488eb97085bfb746f1456f0a5c53491fb8456a87d676b35f",
+  "review_verdict": "approved",
   "reviewer_id": "independent-review-subagent-cwlin"
  },
  "task": "EXP-2026-4121"
