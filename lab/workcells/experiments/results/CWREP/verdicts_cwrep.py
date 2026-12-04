@@ -30,8 +30,9 @@ R_GRID = [Fraction(0), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(5)]
 REVIEW_STATUS = {
     "provisional": True,
     "reason": "дизайн EXP-CWREP-F1 не проходил независимого ревью (G003 ни разу не был PASS, "
-              "design.status = preregistered); числа детерминированы и воспроизводятся до "
-              "байта, поэтому повторный governed-прогон после approved-ревью обязан дать "
+              "design.status = preregistered); числа детерминированы — повторный прогон даёт "
+              "побайтно тот же summary.json, кроме замера wall_seconds, поэтому governed-прогон "
+              "после approved-ревью обязан дать "
               "те же артефакты",
     "review_verdict": "not_reviewed",
     "review_sha256": None,

@@ -221,14 +221,14 @@
   }
  },
  "design": "docs/designs/EXP-CWLIN-F1.json",
- "driver_sha256": "7bc92f42d5e75b867ed474021e8f23c1331fb7e7f6711aefc0db149decb4c1ce",
+ "driver_sha256": "ecceebf8d1988da6c10f73a33eaf19dd13aeb5edef04d3ccebdfabeaeea56cf4",
  "engine_sha256": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
  "family_files_sha256": {
   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
   "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
   "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
   "selftest_cwlin.py": "b170457d1d0a36b5af0530ffab50c5b945a37e541163029a8c85d117f7ac2b9f",
-  "verdicts_cwlin.py": "7bc92f42d5e75b867ed474021e8f23c1331fb7e7f6711aefc0db149decb4c1ce"
+  "verdicts_cwlin.py": "ecceebf8d1988da6c10f73a33eaf19dd13aeb5edef04d3ccebdfabeaeea56cf4"
  },
  "numbers": {
   "cost_scale_robustness": {
@@ -291,7 +291,7 @@
     "verdict": "dead"
    }
   },
-  "wall_seconds": 8.534
+  "wall_seconds": 9.427
  },
  "organ_extraction": {
   "components": 10,
@@ -361,7 +361,7 @@
  "prereg_sha256": "c69d137856f5a75bb20b17581d28d019679435007aeeccfeaf9069c75147a151",
  "review": {
   "provisional": true,
-  "reason": "прогон выполнен до approved-ревью дизайна: G003 ни разу не был PASS, design.status = preregistered; числа детерминированы и воспроизводятся до байта, поэтому повторный governed-прогон после approved-ревью обязан дать те же артефакты",
+  "reason": "прогон выполнен до approved-ревью дизайна: G003 ни разу не был PASS, design.status = preregistered; числа детерминированы — повторный прогон даёт побайтно тот же summary.json, кроме самого замера wall_seconds, — поэтому governed-прогон после approved-ревью обязан дать те же числа",
   "review_sha256": "4c4cf4c9",
   "review_verdict": "changes_requested"
  },

@@ -40,9 +40,9 @@ ORGAN_SOURCE = os.path.join(REPO, "core", "src", "organ.rs")
 REVIEW_STATUS = {
     "provisional": True,
     "reason": "прогон выполнен до approved-ревью дизайна: G003 ни разу не был PASS, "
-              "design.status = preregistered; числа детерминированы и воспроизводятся "
-              "до байта, поэтому повторный governed-прогон после approved-ревью обязан "
-              "дать те же артефакты",
+              "design.status = preregistered; числа детерминированы — повторный прогон даёт "
+              "побайтно тот же summary.json, кроме самого замера wall_seconds, — поэтому "
+              "governed-прогон после approved-ревью обязан дать те же числа",
     "review_verdict": "changes_requested",
     "review_sha256": "4c4cf4c9",
 }

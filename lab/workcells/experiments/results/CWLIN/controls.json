@@ -9,7 +9,7 @@
   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
   "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
   "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
-  "verdicts_cwlin.py": "7bc92f42d5e75b867ed474021e8f23c1331fb7e7f6711aefc0db149decb4c1ce",
+  "verdicts_cwlin.py": "ecceebf8d1988da6c10f73a33eaf19dd13aeb5edef04d3ccebdfabeaeea56cf4",
   "selftest_cwlin.py": "b170457d1d0a36b5af0530ffab50c5b945a37e541163029a8c85d117f7ac2b9f"
  },
  "fires": {

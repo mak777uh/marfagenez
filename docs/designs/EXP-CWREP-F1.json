@@ -331,7 +331,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
-  "driver_sha256": "a62b76a5958d1216ca6077ef2095192134c2ccbb8ae06300a70710a1c407443b",
+  "driver_sha256": "fab4be85ec9cd1a79747c3b5f7528e7448b4c334e43befbdc9491318008514e9",
   "toolchain": {
    "python": "3.14.4",
    "packages": "только стандартная библиотека (fractions, math, json, hashlib)"
@@ -349,7 +349,7 @@
   "analysis_plan.bootstrap (resamples=100, seed=0) — схемный boilerplate: в детерминированном точном расчёте случайности нет (раскрыто, как в EXP-CWCUT-F1).",
   "number_of_arms = 30 в независимом режиме; конкурирующий режим считается на тех же 30 плечах, но его вердикт — secondary: он про механизм, а не про формулу.",
   "Контроль horizon в design.controls не заводится: схемa его не допускает, а горизонт неприменим — записано в design.parameters.horizon.",
-  "Статус результата — PROVISIONAL: ревью дизайна EXP-CWREP-F1 не выполнялось (ревьюер работал по EXP-CWLIN-F1); числа детерминированы, повторный governed-прогон после ревью обязан дать те же артефакты. summary.json.review пишет это машинно."
+  "Статус результата — PROVISIONAL: ревью дизайна EXP-CWREP-F1 не выполнялось (ревьюер работал по EXP-CWLIN-F1); числа детерминированы: повторный прогон даёт побайтно тот же summary.json, кроме самого замера wall_seconds, поэтому governed-прогон после ревью обязан дать те же числа. summary.json.review пишет это машинно."
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
