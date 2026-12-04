@@ -753,6 +753,9 @@ preflight_check map_coverage python3 tools/map.py coverage --check
 preflight_check tail_cap_validate_selftest python3 checks/tail_cap_validate.py --selftest
 # M2c run cache: a hit must be free, and any doubt must be a miss.
 preflight_check run_cache_selftest python3 tools/run_cache.py --selftest
+# Board main: a task without a check is a wish, and a stale row is a forgotten one.
+preflight_check main_board python3 checks/main_board.py
+preflight_check main_board_selftest python3 checks/main_board.py --selftest
   preflight_check lean_module_graph_selftest python3 tools/lean_module_graph.py --selftest
   preflight_check theorem_count_selftest python3 checks/theorem_count.py --selftest
   preflight_check live_numbers python3 tools/live_numbers.py --check
