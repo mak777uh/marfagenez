@@ -1,0 +1,40 @@
+{"from": "GAP16-128-0001", "to": "GAP16-86-0007", "type": "supports", "note": "Minor intron retention is the readout that distinguishes U4atac lesions from major-spliceosome function."}
+{"from": "GAP16-128-0001", "to": "GAP16-125-0001", "type": "supports", "note": "snRNA modification state is a candidate modifier of U4atac function in Roifman syndrome."}
+{"from": "GAP16-128-0001", "to": "GAP16-127-0005", "type": "supports", "note": "U4atac and U6atac are themselves snoRNP substrates, linking the minor spliceosome to the snoRNA axis."}
+{"from": "GAP16-128-0001", "to": "GAP16-37-0004", "type": "supports", "note": "Mis-splicing of minor intron genes is a quality-control failure with tissue-specific consequences."}
+{"from": "GAP16-128-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "The Roifman evidence line is the first human genetic anchor for minor spliceosome information processing."}
+{"from": "GAP16-128-0002", "to": "GAP16-86-0007", "type": "supports", "note": "The minor spliceosome is regulated in coordination with the major spliceosome, not as an independent pathway."}
+{"from": "GAP16-128-0002", "to": "GAP16-112-0003", "type": "supports", "note": "Minor intron retention and alternative splicing are transcript-level information outputs."}
+{"from": "GAP16-128-0002", "to": "GAP16-116-0002", "type": "supports", "note": "Tissue-specific MIG expression implies a structure-function map across tissues."}
+{"from": "GAP16-128-0002", "to": "GAP16-101-0007", "type": "supports", "note": "Alternative splicing across minor introns changes 3-prime end processing outcomes."}
+{"from": "GAP16-128-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "The 722/770 minor intron atlas is the reference set for the minor spliceosome information axis."}
+{"from": "GAP16-128-0003", "to": "GAP16-86-0007", "type": "supports", "note": "Exon bridging is the mechanistic link between minor and major spliceosome exon definition."}
+{"from": "GAP16-128-0003", "to": "GAP16-121-0007", "type": "supports", "note": "Aberrant MIG transcripts escape NMD and are translated, changing the quality-control outcome."}
+{"from": "GAP16-128-0003", "to": "GAP16-37-0004", "type": "supports", "note": "Disrupted exon definition is a specificity failure of the splicing quality-control gate."}
+{"from": "GAP16-128-0003", "to": "GAP16-125-0001", "type": "supports", "note": "Disease-associated mis-splicing is a candidate epitranscriptome-modulated output."}
+{"from": "GAP16-128-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "The U11-59K to U2AF bridge is the causal mechanism behind minor spliceosome disease."}
+{"from": "GAP16-128-0004", "to": "GAP16-86-0007", "type": "supports", "note": "RBM41 and U11/U12-65K split the minor spliceosome cycle into distinct stages."}
+{"from": "GAP16-128-0004", "to": "GAP16-121-0007", "type": "supports", "note": "RBM41 binds excised U12-type lariats, tying it to post-catalytic turnover."}
+{"from": "GAP16-128-0004", "to": "GAP16-125-0001", "type": "supports", "note": "Cajal body enrichment links RBM41 to snRNP recycling and modification."}
+{"from": "GAP16-128-0004", "to": "GAP16-116-0002", "type": "supports", "note": "The U12 3-prime stem-loop is a dynamic structural platform."}
+{"from": "GAP16-128-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "RBM41 is the first paralog-specific minor spliceosome information factor."}
+{"from": "GAP16-128-0005", "to": "GAP16-125-0001", "type": "supports", "note": "The box D + 5 rule is the shared modification grammar for major and minor snRNAs."}
+{"from": "GAP16-128-0005", "to": "GAP16-127-0005", "type": "supports", "note": "U4atac and U6atac are direct snoRNP substrates."}
+{"from": "GAP16-128-0005", "to": "GAP16-86-0007", "type": "supports", "note": "snRNA modification state is a candidate regulator of spliceosome assembly."}
+{"from": "GAP16-128-0005", "to": "GAP16-112-0003", "type": "supports", "note": "Modified snRNAs are the information carriers of the splicing reaction."}
+{"from": "GAP16-128-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "The epitranscriptomic grammar is the bridge between the snoRNA and minor spliceosome axes."}
+{"from": "GAP16-128-0006", "to": "GAP16-86-0007", "type": "supports", "note": "DHX15 drives spliceosome disassembly, a step shared with the minor pathway."}
+{"from": "GAP16-128-0006", "to": "GAP16-121-0007", "type": "supports", "note": "Helicase-driven recycling is a turnover step that limits reuse of the spliceosome."}
+{"from": "GAP16-128-0006", "to": "GAP16-37-0004", "type": "supports", "note": "Proofreading of splice-site selection is a quality-control function of the helicase."}
+{"from": "GAP16-128-0006", "to": "GAP16-125-0001", "type": "supports", "note": "G-patch activation is a general logic that also applies to minor spliceosome helicases."}
+{"from": "GAP16-128-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "The G-patch brace is the structural mechanism of helicase activation in the minor pathway."}
+{"from": "GAP16-128-0007", "to": "GAP16-86-0007", "type": "supports", "note": "Shared core plus unique snRNPs explains tissue-specific disease from a housekeeping machine."}
+{"from": "GAP16-128-0007", "to": "GAP16-52-0001", "type": "supports", "note": "Spliceosome components are nuclear transport and speckle-dependent information factors."}
+{"from": "GAP16-128-0007", "to": "GAP16-37-0004", "type": "supports", "note": "Mis-splicing of immune genes is a quality-control failure with immune consequences."}
+{"from": "GAP16-128-0007", "to": "GAP16-116-0002", "type": "supports", "note": "snRNP composition is a structural determinant of splice-site choice."}
+{"from": "GAP16-128-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "The U2/U12 split is the reference architecture for the information-processing map."}
+{"from": "GAP16-128-0008", "to": "GAP16-86-0007", "type": "supports", "note": "The supraspliceosome coordinates four spliceosomes, so splicing is a coordinated information process."}
+{"from": "GAP16-128-0008", "to": "GAP16-52-0001", "type": "supports", "note": "Co-transcriptional processing ties splicing to nuclear pore and speckle logistics."}
+{"from": "GAP16-128-0008", "to": "GAP16-101-0007", "type": "supports", "note": "Context-dependent splice-site choice changes polyadenylation and 3-prime end outcomes."}
+{"from": "GAP16-128-0008", "to": "GAP16-37-0004", "type": "supports", "note": "Dysregulated splice-site utilization is a disease-causing quality-control failure."}
+{"from": "GAP16-128-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "The 0.01-0.02% minor intron class is the low-frequency but high-impact information channel."}

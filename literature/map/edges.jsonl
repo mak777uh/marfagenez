@@ -4789,3 +4789,1123 @@
 {"from": "GAP16-100-0008", "to": "GAP16-86-0005", "type": "supports", "note": "splice-site switches parallel alternative-splicing information control"}
 {"from": "GAP16-100-0008", "to": "GAP16-91-0001", "type": "supports", "note": "engineered RNA regulators parallel circRNA functional platforms"}
 {"from": "GAP16-100-0008", "to": "GAP16-100-0001", "type": "supports", "note": "two-pocket fusion parallels tandem-aptamer AND logic"}
+{"from": "GAP16-101-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "PAS choice as genome-scale cis-regulatory layer is information-density design"}
+{"from": "GAP16-101-0001", "to": "GAP16-101-0002", "type": "supports", "note": "review frames the U1-telescripting mechanism"}
+{"from": "GAP16-101-0001", "to": "GAP16-101-0004", "type": "supports", "note": "physiological APA dynamics instantiate the layer in brain"}
+{"from": "GAP16-101-0001", "to": "GAP16-90-0001", "type": "supports", "note": "UTR-length control parallels mRNA-surveillance decay logic"}
+{"from": "GAP16-101-0001", "to": "GAP16-92-0001", "type": "supports", "note": "5'-UTR uORF and 3'-UTR APA bracket translational control"}
+{"from": "GAP16-101-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "spliceosome factor doubling as PAS gatekeeper is multifunctional information design"}
+{"from": "GAP16-101-0002", "to": "GAP16-101-0003", "type": "supports", "note": "U1–CPAFs recruitment explains CFIm-driven PAS selection"}
+{"from": "GAP16-101-0002", "to": "GAP16-86-0005", "type": "supports", "note": "splicing-APA crosstalk is the same processing-coordination axis"}
+{"from": "GAP16-101-0002", "to": "GAP16-97-0003", "type": "supports", "note": "boundary-processing complex parallels RNase P boundary logic"}
+{"from": "GAP16-101-0002", "to": "GAP16-90-0001", "type": "supports", "note": "PCPA suppression parallels premature-decay surveillance"}
+{"from": "GAP16-101-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "RNA looping as molecular ruler for site selection is structure-encoded information"}
+{"from": "GAP16-101-0003", "to": "GAP16-101-0002", "type": "supports", "note": "CFIm structure explains the CPAF module U1 suppresses"}
+{"from": "GAP16-101-0003", "to": "GAP16-100-0005", "type": "supports", "note": "UGUA motif recognition parallels aptamer-ligand specificity"}
+{"from": "GAP16-101-0003", "to": "GAP16-83-0002", "type": "supports", "note": "crystal-structure mechanism parallels signaling-switch chemistry"}
+{"from": "GAP16-101-0003", "to": "GAP16-66-0005", "type": "supports", "note": "looping-based selection parallels engineered machine logic"}
+{"from": "GAP16-101-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "activity-dependent 3'-end rewiring is experience-encoded information"}
+{"from": "GAP16-101-0004", "to": "GAP16-101-0006", "type": "supports", "note": "proximal PAS logic parallels AKT2 site selection"}
+{"from": "GAP16-101-0004", "to": "GAP16-95-0001", "type": "supports", "note": "local translation parallels mRNA-localization information axes"}
+{"from": "GAP16-101-0004", "to": "GAP16-90-0001", "type": "supports", "note": "deadenylation/decay coupling parallels surveillance decay"}
+{"from": "GAP16-101-0004", "to": "GAP16-92-0001", "type": "supports", "note": "neuronal translational control parallels uORF translational gating"}
+{"from": "GAP16-101-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "pathogen-driven PAS reprogramming is hostile information-channel hijack"}
+{"from": "GAP16-101-0005", "to": "GAP16-101-0006", "type": "supports", "note": "TAB2/TBL1XR1 UTR control parallels AKT2 proximal-PAS axis"}
+{"from": "GAP16-101-0005", "to": "GAP16-101-0008", "type": "supports", "note": "both pathogens exploit APA to disarm immune brakes"}
+{"from": "GAP16-101-0005", "to": "GAP16-45-0005", "type": "supports", "note": "M2 polarization escape parallels immune-evasion logic"}
+{"from": "GAP16-101-0005", "to": "GAP16-56-0003", "type": "supports", "note": "polarization state switching parallels checkpoint-state logic"}
+{"from": "GAP16-101-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "proximal-PAS-to-protein-output chain is causal information flow"}
+{"from": "GAP16-101-0006", "to": "GAP16-101-0005", "type": "supports", "note": "AKT2 axis is the mechanistic core of CFIm25 immune control"}
+{"from": "GAP16-101-0006", "to": "GAP16-101-0008", "type": "supports", "note": "ASO-blockable proximal site parallels miRNA-site excision"}
+{"from": "GAP16-101-0006", "to": "GAP16-38-0003", "type": "supports", "note": "signaling-axis control parallels nutrient/growth regulation"}
+{"from": "GAP16-101-0006", "to": "GAP16-45-0005", "type": "supports", "note": "macrophage fate programming parallels immune-cell information control"}
+{"from": "GAP16-101-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "spatial protein depletion as APA regulator is compartmentalized information control"}
+{"from": "GAP16-101-0007", "to": "GAP16-101-0003", "type": "supports", "note": "CFIm stoichiometry is what the bottleneck depletes"}
+{"from": "GAP16-101-0007", "to": "GAP16-83-0002", "type": "supports", "note": "osmotic-stress redistribution parallels signaling relocalization"}
+{"from": "GAP16-101-0007", "to": "GAP16-45-0005", "type": "supports", "note": "stress-adaptive UTR shortening parallels immune-stress logic"}
+{"from": "GAP16-101-0007", "to": "GAP16-90-0003", "type": "supports", "note": "proximal-PAS evasion of decay parallels surveillance escape"}
+{"from": "GAP16-101-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "miRNA-site excision via PAS choice is brake-removal information design"}
+{"from": "GAP16-101-0008", "to": "GAP16-101-0005", "type": "supports", "note": "P. gingivalis APA mirrors Salmonella CFIm25 axis"}
+{"from": "GAP16-101-0008", "to": "GAP16-101-0006", "type": "supports", "note": "proximal PAS shortening parallels AKT2 mechanism"}
+{"from": "GAP16-101-0008", "to": "GAP16-45-0005", "type": "supports", "note": "runaway inflammation parallels immune-dysregulation axes"}
+{"from": "GAP16-101-0008", "to": "GAP16-90-0001", "type": "supports", "note": "miRNA-brake loss parallels decay-surveillance failure"}
+{"from": "GAP16-102-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "TFAM-bent promoter reading is geometry-encoded information"}
+{"from": "GAP16-102-0001", "to": "GAP16-102-0002", "type": "supports", "note": "upstream interface frames the resolved initiation bubbles"}
+{"from": "GAP16-102-0001", "to": "GAP16-80-0001", "type": "supports", "note": "mtDNA transcription initiation parallels mtDNA replication control"}
+{"from": "GAP16-102-0001", "to": "GAP16-66-0005", "type": "supports", "note": "factor-induced DNA bending as machine logic"}
+{"from": "GAP16-102-0001", "to": "GAP16-83-0002", "type": "supports", "note": "allosteric bending parallels signaling conformational switches"}
+{"from": "GAP16-102-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "dual-mode start-site selection is a two-channel information code"}
+{"from": "GAP16-102-0002", "to": "GAP16-102-0001", "type": "supports", "note": "bubbles instantiate the upstream-interface mechanism"}
+{"from": "GAP16-102-0002", "to": "GAP16-80-0002", "type": "supports", "note": "mt transcription machinery parallels mtDNA metabolism axis"}
+{"from": "GAP16-102-0002", "to": "GAP16-97-0003", "type": "supports", "note": "boundary-defined start parallels RNase P boundary logic"}
+{"from": "GAP16-102-0002", "to": "GAP16-92-0001", "type": "supports", "note": "start-site choice parallels uORF translational gating"}
+{"from": "GAP16-102-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "one factor coupling editing to ribosome assembly is layered information design"}
+{"from": "GAP16-102-0003", "to": "GAP16-102-0005", "type": "supports", "note": "assembly factors and elongation factors bracket translation control"}
+{"from": "GAP16-102-0003", "to": "GAP16-89-0001", "type": "supports", "note": "mitochondrial cis-editing parallels nuclear RNA-editing axis"}
+{"from": "GAP16-102-0003", "to": "GAP16-97-0003", "type": "supports", "note": "rRNA maturation parallels boundary-processing enzymes"}
+{"from": "GAP16-102-0003", "to": "GAP16-60-0004", "type": "supports", "note": "parasite-specific machinery parallels pathogen-information strategies"}
+{"from": "GAP16-102-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "translation paced by insertion machinery is causal information flow"}
+{"from": "GAP16-102-0004", "to": "GAP16-102-0005", "type": "supports", "note": "stalling regulation parallels TACO1 elongation control"}
+{"from": "GAP16-102-0004", "to": "GAP16-99-0001", "type": "supports", "note": "co-translational insertion parallels SRP targeting axis"}
+{"from": "GAP16-102-0004", "to": "GAP16-95-0001", "type": "supports", "note": "membrane-coupled translation parallels local-translation axis"}
+{"from": "GAP16-102-0004", "to": "GAP16-102-0008", "type": "supports", "note": "decoding speed depends on tRNA modification integrity"}
+{"from": "GAP16-102-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated elongation factor is a context-specific error-correction channel"}
+{"from": "GAP16-102-0005", "to": "GAP16-102-0004", "type": "supports", "note": "polyproline pausing is the kinetic bottleneck COX1 decoding solves"}
+{"from": "GAP16-102-0005", "to": "GAP16-92-0002", "type": "supports", "note": "codon-context gating parallels translational control axes"}
+{"from": "GAP16-102-0005", "to": "GAP16-90-0003", "type": "supports", "note": "stalling-induced QC parallels surveillance decay"}
+{"from": "GAP16-102-0005", "to": "GAP16-83-0002", "type": "supports", "note": "factor-ribosome interface parallels signaling complex assembly"}
+{"from": "GAP16-102-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "asymmetric dimer as decay motor is structural information encoding"}
+{"from": "GAP16-102-0006", "to": "GAP16-102-0007", "type": "supports", "note": "degradosome and inhibition granules are the two faces of mito-RNA management"}
+{"from": "GAP16-102-0006", "to": "GAP16-90-0001", "type": "supports", "note": "mito degradosome parallels mRNA surveillance/decay axis"}
+{"from": "GAP16-102-0006", "to": "GAP16-80-0001", "type": "supports", "note": "mtRNA decay parallels mtDNA information maintenance"}
+{"from": "GAP16-102-0006", "to": "GAP16-66-0005", "type": "supports", "note": "processive motor logic parallels engineered machine mechanisms"}
+{"from": "GAP16-102-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "stress-induced RNA reservoir is information buffering under damage"}
+{"from": "GAP16-102-0007", "to": "GAP16-102-0006", "type": "supports", "note": "granule formation complements degradosome surveillance"}
+{"from": "GAP16-102-0007", "to": "GAP16-90-0003", "type": "supports", "note": "RNA sequestration parallels stress-granule surveillance logic"}
+{"from": "GAP16-102-0007", "to": "GAP16-45-0005", "type": "supports", "note": "stress-adaptive buffering parallels immune-stress responses"}
+{"from": "GAP16-102-0007", "to": "GAP16-56-0003", "type": "supports", "note": "transcription arrest checkpoint parallels cell-cycle checkpoint logic"}
+{"from": "GAP16-102-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "single-nucleotide modification tuning degenerate tRNAs is minimal-code information design"}
+{"from": "GAP16-102-0008", "to": "GAP16-102-0004", "type": "supports", "note": "tRNA integrity underpins the decoding speeds measured in COX1 translation"}
+{"from": "GAP16-102-0008", "to": "GAP16-94-0003", "type": "supports", "note": "m2G10 parallels tRNA modification/wobble decoding axis"}
+{"from": "GAP16-102-0008", "to": "GAP16-93-0001", "type": "supports", "note": "RNA modification parallels m5C epitranscriptomic axis"}
+{"from": "GAP16-102-0008", "to": "GAP16-89-0001", "type": "supports", "note": "post-transcriptional RNA marking parallels editing axis"}
+{"from": "GAP16-103-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "charged mark amplifies codon-biased translation — causal information flow"}
+{"from": "GAP16-103-0001", "to": "GAP16-94-0001", "type": "supports", "note": "viral tRNA epitranscriptome reprogramming parallels leukemic writer hijack"}
+{"from": "GAP16-103-0001", "to": "GAP16-94-0005", "type": "supports", "note": "tRNA modification tuning m6A decay parallels modification cross-talk"}
+{"from": "GAP16-103-0001", "to": "GAP16-93-0001", "type": "supports", "note": "m5C epitranscriptomic layer parallels m1A layer"}
+{"from": "GAP16-103-0001", "to": "GAP16-92-0001", "type": "supports", "note": "codon-dependent translation parallels uORF translational control"}
+{"from": "GAP16-103-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "single tRNA mark gates developmental fate — minimal-code information design"}
+{"from": "GAP16-103-0002", "to": "GAP16-94-0006", "type": "supports", "note": "Plasmodium tRNA-modification reliance parallels developmental tRNA info"}
+{"from": "GAP16-103-0002", "to": "GAP16-102-0008", "type": "supports", "note": "TRMT61A parallels TRMT11-TRMT112 mitochondrial tRNA modification"}
+{"from": "GAP16-103-0002", "to": "GAP16-90-0005", "type": "supports", "note": "translation-efficiency readout parallels translation-coupled surveillance"}
+{"from": "GAP16-103-0002", "to": "GAP16-92-0008", "type": "supports", "note": "codon-biased transcript selection parallels uORF buffering logic"}
+{"from": "GAP16-103-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "writer amplifies own upstream regulator — self-reinforcing information loop"}
+{"from": "GAP16-103-0003", "to": "GAP16-93-0003", "type": "supports", "note": "ATC metabolic reprogramming parallels m5C cancer state-transition"}
+{"from": "GAP16-103-0003", "to": "GAP16-90-0002", "type": "supports", "note": "IRE1alpha-XBP1s pathway parallels heterogeneous complex ensembles"}
+{"from": "GAP16-103-0003", "to": "GAP16-102-0008", "type": "supports", "note": "tRNA m1A parallels mitochondrial tRNA modification axis"}
+{"from": "GAP16-103-0003", "to": "GAP16-91-0002", "type": "supports", "note": "oncogenic pathway reprogramming parallels viral circRNA reprogramming"}
+{"from": "GAP16-103-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "protective vs oncogenic writer duality is context-encoded information"}
+{"from": "GAP16-103-0004", "to": "GAP16-102-0007", "type": "supports", "note": "ISR stress response parallels mitochondrial inhibition granules"}
+{"from": "GAP16-103-0004", "to": "GAP16-90-0006", "type": "supports", "note": "ATF3-CCL2-CCR2 axis parallels SUMOylation stress switch"}
+{"from": "GAP16-103-0004", "to": "GAP16-45-0005", "type": "supports", "note": "macrophage recruitment parallels immune-stress responses"}
+{"from": "GAP16-103-0004", "to": "GAP16-83-0002", "type": "supports", "note": "ISR-ATF3 signaling parallels signaling complex assembly"}
+{"from": "GAP16-103-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "epitranscriptomic rheostat converts cell fate — state-transition information"}
+{"from": "GAP16-103-0005", "to": "GAP16-93-0003", "type": "supports", "note": "senescence-associated state parallels m5C cancer state-transition"}
+{"from": "GAP16-103-0005", "to": "GAP16-90-0008", "type": "supports", "note": "SASP program parallels stress-granule nucleation logic"}
+{"from": "GAP16-103-0005", "to": "GAP16-90-0006", "type": "supports", "note": "NF-kappaB SASP parallels G3BP2 SUMO stress response"}
+{"from": "GAP16-103-0005", "to": "GAP16-89-0003", "type": "supports", "note": "modification-immune interface parallels inosine-MDA5 axis"}
+{"from": "GAP16-103-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "xenobiotic hijack of translation-info axis is exposure-encoded regulation"}
+{"from": "GAP16-103-0006", "to": "GAP16-93-0007", "type": "supports", "note": "viral erasure of m5C parallels cotinine-driven m1A rewiring"}
+{"from": "GAP16-103-0006", "to": "GAP16-94-0001", "type": "supports", "note": "codon-specific tRNA strategy parallels smoking-axis reprogramming"}
+{"from": "GAP16-103-0006", "to": "GAP16-90-0001", "type": "supports", "note": "TRMT6 expression control parallels mRNA surveillance decay axis"}
+{"from": "GAP16-103-0006", "to": "GAP16-60-0004", "type": "supports", "note": "environmental exposure info parallels pathogen-information strategies"}
+{"from": "GAP16-103-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "host mRNA marking as antiviral information channel"}
+{"from": "GAP16-103-0007", "to": "GAP16-89-0004", "type": "supports", "note": "m1A-seq site mapping parallels editome measurement technology"}
+{"from": "GAP16-103-0007", "to": "GAP16-93-0002", "type": "supports", "note": "mRNA modification to inflammation parallels NSUN2-IL1B axis"}
+{"from": "GAP16-103-0007", "to": "GAP16-90-0005", "type": "supports", "note": "stability-plus-translation control parallels translation-coupled surveillance"}
+{"from": "GAP16-103-0007", "to": "GAP16-91-0005", "type": "supports", "note": "host-factor hijack parallels circRNA miRNA-sponge viral strategy"}
+{"from": "GAP16-103-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "18-enzyme modification landscape is a distributed information code"}
+{"from": "GAP16-103-0008", "to": "GAP16-94-0008", "type": "supports", "note": "tRNA regulome parallels integrated compartment stress network"}
+{"from": "GAP16-103-0008", "to": "GAP16-94-0004", "type": "supports", "note": "ALKBH8 U34 parallels AlkB-family m1A repair chemistry"}
+{"from": "GAP16-103-0008", "to": "GAP16-93-0004", "type": "supports", "note": "modification breadth across RNA classes parallels m5C distribution"}
+{"from": "GAP16-103-0008", "to": "GAP16-99-0005", "type": "supports", "note": "cross-domain translation strategies parallel bacterial mRNA targeting"}
+{"from": "GAP16-104-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "symmetry mismatch as encoded gate — structural information design"}
+{"from": "GAP16-104-0001", "to": "GAP16-104-0002", "type": "supports", "note": "cap geometry complements shell flexibility axis"}
+{"from": "GAP16-104-0001", "to": "GAP16-56-0003", "type": "supports", "note": "gated cargo exchange parallels surveillance checkpoint logic"}
+{"from": "GAP16-104-0001", "to": "GAP16-45-0005", "type": "supports", "note": "innate/adaptive immunity contribution parallels immune information strategies"}
+{"from": "GAP16-104-0001", "to": "GAP16-80-0006", "type": "supports", "note": "stoichiometry-sensitive particle parallels TFAM gatekeeper logic"}
+{"from": "GAP16-104-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "flexibility determinants as encoded conformational states"}
+{"from": "GAP16-104-0002", "to": "GAP16-104-0001", "type": "supports", "note": "shell plasticity pairs with cap symmetry architecture"}
+{"from": "GAP16-104-0002", "to": "GAP16-66-0007", "type": "supports", "note": "conformational condensate logic parallels GRB2 hub"}
+{"from": "GAP16-104-0002", "to": "GAP16-99-0001", "type": "supports", "note": "repeated conformational triage parallels SRP targeting iterations"}
+{"from": "GAP16-104-0002", "to": "GAP16-104-0003", "type": "supports", "note": "flexible cage hosts enzymatic cargo-selection module"}
+{"from": "GAP16-104-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "enzymatic MVC as cargo-selection write module"}
+{"from": "GAP16-104-0003", "to": "GAP16-83-0006", "type": "supports", "note": "PARP-family enzymatic activity parallels HECT E3 ligase DDR class"}
+{"from": "GAP16-104-0003", "to": "GAP16-76-0007", "type": "supports", "note": "NAD+-dependent chemistry parallels AP-site lesion reading"}
+{"from": "GAP16-104-0003", "to": "GAP16-104-0008", "type": "supports", "note": "PARP4 cargo selection underlies MDR drug-delivery axis"}
+{"from": "GAP16-104-0003", "to": "GAP16-104-0002", "type": "supports", "note": "interactome remodeling parallels conformational-state control"}
+{"from": "GAP16-104-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "paralog diversification as lineage information encoding"}
+{"from": "GAP16-104-0004", "to": "GAP16-104-0007", "type": "supports", "note": "trypanosome vtRNA parallels intestinal free-RNA economy"}
+{"from": "GAP16-104-0004", "to": "GAP16-60-0004", "type": "supports", "note": "splicing-factor interactors parallel developmental splicing gates"}
+{"from": "GAP16-104-0004", "to": "GAP16-97-0003", "type": "supports", "note": "protein-only RNP parallels convergent enzyme replacement logic"}
+{"from": "GAP16-104-0004", "to": "GAP16-45-0001", "type": "supports", "note": "LECA-ancient immune-linked particle parallels clonal-selection substrate"}
+{"from": "GAP16-104-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "vault-independent RNA rheostat — decoupled information channel"}
+{"from": "GAP16-104-0005", "to": "GAP16-104-0007", "type": "supports", "note": "free vtRNA functions parallel intestinal free-RNA axis"}
+{"from": "GAP16-104-0005", "to": "GAP16-90-0005", "type": "supports", "note": "signaling misregulation parallels translation-coupled surveillance"}
+{"from": "GAP16-104-0005", "to": "GAP16-93-0002", "type": "supports", "note": "NSun2 C69 methylation parallels m5C modification axis"}
+{"from": "GAP16-104-0005", "to": "GAP16-95-0003", "type": "supports", "note": "p62 autophagy receptor binding parallels endosomal mRNA attachment"}
+{"from": "GAP16-104-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "damage-responsive fragment packaging is context-encoded information"}
+{"from": "GAP16-104-0006", "to": "GAP16-91-0005", "type": "supports", "note": "exosomal Y-fragment parallels circRNA miRNA-sponge viral strategy"}
+{"from": "GAP16-104-0006", "to": "GAP16-56-0001", "type": "supports", "note": "IR-induced damage response parallels radiation information conversion"}
+{"from": "GAP16-104-0006", "to": "GAP16-89-0006", "type": "supports", "note": "YBX1-packaged fragments parallel editing-index measurement logic"}
+{"from": "GAP16-104-0006", "to": "GAP16-104-0005", "type": "supports", "note": "fragment processing parallels vtRNA1-1 methylation-controlled processing"}
+{"from": "GAP16-104-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "95%-free RNA economy is distributed information architecture"}
+{"from": "GAP16-104-0007", "to": "GAP16-104-0005", "type": "supports", "note": "gut vtRNA parallels cancer-cell vtRNA1-1 rheostat"}
+{"from": "GAP16-104-0007", "to": "GAP16-90-0001", "type": "supports", "note": "mRNA stability modulation parallels decay-machinery axis"}
+{"from": "GAP16-104-0007", "to": "GAP16-101-0001", "type": "supports", "note": "post-transcriptional 3-end control parallels APA regulatory layer"}
+{"from": "GAP16-104-0007", "to": "GAP16-60-0008", "type": "supports", "note": "RBP-mRNA networks parallel alternative-splicing metabolic layer"}
+{"from": "GAP16-104-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "particle as integrated carrier-enzyme-RNA information system"}
+{"from": "GAP16-104-0008", "to": "GAP16-104-0003", "type": "supports", "note": "MDR implicates PARP4 cargo-selection axis"}
+{"from": "GAP16-104-0008", "to": "GAP16-91-0008", "type": "supports", "note": "svtRNA silencing parallels circRNA vaccine/platform strategies"}
+{"from": "GAP16-104-0008", "to": "GAP16-45-0001", "type": "supports", "note": "immune response contribution parallels clonal-selection information"}
+{"from": "GAP16-104-0008", "to": "GAP16-83-0001", "type": "supports", "note": "signaling modulation parallels ubiquitin-write epigenetic axis"}
+{"from": "GAP16-105-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "barcode complexity + UMI dedup as spatial information encoding"}
+{"from": "GAP16-105-0001", "to": "GAP16-105-0005", "type": "supports", "note": "resolution-vs-segmentation trade-off is the shared bottleneck"}
+{"from": "GAP16-105-0001", "to": "GAP16-105-0006", "type": "supports", "note": "UMI-level sensitivity feeds spot-to-cell communication inference"}
+{"from": "GAP16-105-0001", "to": "GAP16-90-0001", "type": "supports", "note": "UMI dedup parallels PCR-duplicate-aware decay surveillance logic"}
+{"from": "GAP16-105-0001", "to": "GAP16-95-0003", "type": "supports", "note": "tubule-level spatial readout parallels localized-translation mapping"}
+{"from": "GAP16-105-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "2D barcode grid = spatial address written into chromatin-readout chemistry"}
+{"from": "GAP16-105-0002", "to": "GAP16-105-0003", "type": "supports", "note": "joint architecture+accessibility extends spatial-ATAC atlas logic"}
+{"from": "GAP16-105-0002", "to": "GAP16-105-0004", "type": "supports", "note": "microfluidic barcoding parallels FFPE blotting-assisted coordinate barcoding"}
+{"from": "GAP16-105-0002", "to": "GAP16-93-0002", "type": "supports", "note": "chromatin-state readout parallels m5C epitranscriptomic state encoding"}
+{"from": "GAP16-105-0002", "to": "GAP16-66-0007", "type": "supports", "note": "spatially resolved regulatory hubs parallel condensate information compartments"}
+{"from": "GAP16-105-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "accessibility profiles as graded regulatory information on tissue map"}
+{"from": "GAP16-105-0003", "to": "GAP16-105-0002", "type": "supports", "note": "spatial ATAC-seq is the accessibility half of joint co-profiling"}
+{"from": "GAP16-105-0003", "to": "GAP16-105-0007", "type": "supports", "note": "spatial clusters anticipate program-level spatial readout of SVP"}
+{"from": "GAP16-105-0003", "to": "GAP16-45-0005", "type": "supports", "note": "tumor-stroma niche coupling parallels immune information stratification"}
+{"from": "GAP16-105-0003", "to": "GAP16-102-0003", "type": "supports", "note": "compartment-resolved regulatory states parallel mitochondrial compartment logic"}
+{"from": "GAP16-105-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "archival degradation overcome by probe-conversion information design"}
+{"from": "GAP16-105-0004", "to": "GAP16-105-0001", "type": "supports", "note": "dense deterministic barcodes complement stochastic Salus barcoding"}
+{"from": "GAP16-105-0004", "to": "GAP16-105-0005", "type": "supports", "note": "8-um spot resolution makes cell segmentation decisive"}
+{"from": "GAP16-105-0004", "to": "GAP16-104-0007", "type": "supports", "note": "lncRNA/viral-RNA coregulation parallels vault/Y-RNA small-RNA economy"}
+{"from": "GAP16-105-0004", "to": "GAP16-91-0008", "type": "supports", "note": "archival-tissue platform parallels circRNA vaccine accessibility logic"}
+{"from": "GAP16-105-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "segmentation as information bottleneck quantified by benchmark"}
+{"from": "GAP16-105-0005", "to": "GAP16-105-0001", "type": "supports", "note": "error propagation parallels UMI/sensitivity dependency chain"}
+{"from": "GAP16-105-0005", "to": "GAP16-105-0006", "type": "supports", "note": "cell-boundary errors corrupt communication-graph inference"}
+{"from": "GAP16-105-0005", "to": "GAP16-56-0003", "type": "supports", "note": "error-propagation audit parallels surveillance checkpoint design"}
+{"from": "GAP16-105-0005", "to": "GAP16-80-0006", "type": "supports", "note": "method-selection uncertainty parallels stoichiometry-sensitive gating"}
+{"from": "GAP16-105-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "heterogeneous graph fuses spatial + molecular + prior information"}
+{"from": "GAP16-105-0006", "to": "GAP16-105-0008", "type": "supports", "note": "SpaHCC and CauSTI are sibling graph-inference strategies for CCC"}
+{"from": "GAP16-105-0006", "to": "GAP16-105-0003", "type": "supports", "note": "disease-niche readout parallels PanNET spatial-cluster logic"}
+{"from": "GAP16-105-0006", "to": "GAP16-99-0001", "type": "supports", "note": "cell-spot mapping parallels SRP iterative targeting logic"}
+{"from": "GAP16-105-0006", "to": "GAP16-89-0006", "type": "supports", "note": "synaptic-remodeling modules parallel editing-index measurement logic"}
+{"from": "GAP16-105-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "program-level spatial readout replaces gene-level proxy inference"}
+{"from": "GAP16-105-0007", "to": "GAP16-105-0003", "type": "supports", "note": "functional-program detection builds on spatial-cluster accessibility profiles"}
+{"from": "GAP16-105-0007", "to": "GAP16-105-0006", "type": "supports", "note": "autocorrelation coupling parallels CCC spatial-consistency metrics"}
+{"from": "GAP16-105-0007", "to": "GAP16-95-0003", "type": "supports", "note": "localized functional states parallel local-translation compartments"}
+{"from": "GAP16-105-0007", "to": "GAP16-60-0008", "type": "supports", "note": "TF-program mapping parallels alternative-splicing regulatory layers"}
+{"from": "GAP16-105-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "directionality encoded as causal prior in graph autoencoder"}
+{"from": "GAP16-105-0008", "to": "GAP16-105-0006", "type": "supports", "note": "causal priors complement SpaHCC heterogeneous-graph states"}
+{"from": "GAP16-105-0008", "to": "GAP16-105-0007", "type": "supports", "note": "direction-specific programs parallel SVP spatial-coupling quantification"}
+{"from": "GAP16-105-0008", "to": "GAP16-101-0001", "type": "supports", "note": "LR-pair selection parallels APA isoform-choice information logic"}
+{"from": "GAP16-105-0008", "to": "GAP16-97-0003", "type": "supports", "note": "directional signaling parallels convergent processing-enzyme logic"}
+{"from": "GAP16-106-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "structure-specific methods convert hidden fold states into measurable information"}
+{"from": "GAP16-106-0001", "to": "GAP16-106-0002", "type": "supports", "note": "cellular landscape review frames the regulatory topology atom"}
+{"from": "GAP16-106-0001", "to": "GAP16-84-0001", "type": "supports", "note": "G4/i-motif competition parallels quadruplex information axis"}
+{"from": "GAP16-106-0001", "to": "GAP16-105-0008", "type": "supports", "note": "genome-wide profiling parallels spatial multi-omic readout strategy"}
+{"from": "GAP16-106-0001", "to": "GAP16-89-0006", "type": "supports", "note": "in-cell NMR parallels editing-index measurement logic"}
+{"from": "GAP16-106-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "protonation-coupled topology encodes regulatory state"}
+{"from": "GAP16-106-0002", "to": "GAP16-106-0001", "type": "supports", "note": "review-level synthesis of landscape detection methods"}
+{"from": "GAP16-106-0002", "to": "GAP16-84-0002", "type": "supports", "note": "oncogene-promoter targeting parallels G4 drug axis"}
+{"from": "GAP16-106-0002", "to": "GAP16-88-0003", "type": "supports", "note": "epigenetic-context dependence parallels DNA-methylation state axis"}
+{"from": "GAP16-106-0002", "to": "GAP16-76-0007", "type": "supports", "note": "ligand/protein recognition parallels lesion-reading chemistry"}
+{"from": "GAP16-106-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "single-molecule current = direct fold-state readout"}
+{"from": "GAP16-106-0003", "to": "GAP16-106-0002", "type": "supports", "note": "nanopore resolves the promoter topology review describes"}
+{"from": "GAP16-106-0003", "to": "GAP16-106-0008", "type": "supports", "note": "single-molecule kinetics complement ensemble CD quantification"}
+{"from": "GAP16-106-0003", "to": "GAP16-100-0004", "type": "supports", "note": "voltage/pH gating parallels riboswitch ligand-sensing logic"}
+{"from": "GAP16-106-0003", "to": "GAP16-56-0003", "type": "supports", "note": "CTMC state modeling parallels surveillance-state transitions"}
+{"from": "GAP16-106-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "metabolite concentration as analog control over fold occupancy"}
+{"from": "GAP16-106-0004", "to": "GAP16-106-0002", "type": "supports", "note": "polyamine disruption tests the oncogene-promoter regulatory claim"}
+{"from": "GAP16-106-0004", "to": "GAP16-106-0001", "type": "supports", "note": "in cellulo antibody evidence fulfills landscape method roadmap"}
+{"from": "GAP16-106-0004", "to": "GAP16-93-0002", "type": "supports", "note": "small-molecule structure-specific targeting parallels m5C axis"}
+{"from": "GAP16-106-0004", "to": "GAP16-45-0005", "type": "supports", "note": "transcriptional reprogramming parallels immune information stratification"}
+{"from": "GAP16-106-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "fold state as gate for conditional payload release"}
+{"from": "GAP16-106-0005", "to": "GAP16-106-0003", "type": "supports", "note": "pH-gated fold parallels nanopore pH-sensing transition"}
+{"from": "GAP16-106-0005", "to": "GAP16-106-0004", "type": "supports", "note": "polyamine axis suggests endogenous counter-regulation of the gate"}
+{"from": "GAP16-106-0005", "to": "GAP16-100-0002", "type": "supports", "note": "programmable conditional activation parallels riboswitch logic"}
+{"from": "GAP16-106-0005", "to": "GAP16-101-0003", "type": "supports", "note": "nanoassembly material parallels APA-context engineering logic"}
+{"from": "GAP16-106-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "recognition conformation decoupled from stable fold — context-encoded binding"}
+{"from": "GAP16-106-0006", "to": "GAP16-106-0007", "type": "supports", "note": "SELEX selection pressures shape which fold states survive amplification"}
+{"from": "GAP16-106-0006", "to": "GAP16-106-0001", "type": "supports", "note": "aptamer folding exemplifies context-dependent i-motif dynamics"}
+{"from": "GAP16-106-0006", "to": "GAP16-99-0001", "type": "supports", "note": "target-presentation-dependent recognition parallels SRP iterative targeting"}
+{"from": "GAP16-106-0006", "to": "GAP16-90-0005", "type": "supports", "note": "neutral-pH functional state parallels translation-coupled QC context"}
+{"from": "GAP16-106-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "amplification bias as selective information channel in library evolution"}
+{"from": "GAP16-106-0007", "to": "GAP16-106-0006", "type": "supports", "note": "SD-SELEX preserves the structural diversity aptamer selection needs"}
+{"from": "GAP16-106-0007", "to": "GAP16-106-0008", "type": "supports", "note": "CD quantification can audit structural bias in selected pools"}
+{"from": "GAP16-106-0007", "to": "GAP16-84-0004", "type": "supports", "note": "G4 representation bias parallels quadruplex-axis amplification issues"}
+{"from": "GAP16-106-0007", "to": "GAP16-56-0001", "type": "supports", "note": "success-rate bottleneck parallels surveillance checkpoint constraints"}
+{"from": "GAP16-106-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "quantitative spectral deconvolution reads ensemble fold distributions"}
+{"from": "GAP16-106-0008", "to": "GAP16-106-0003", "type": "supports", "note": "ensemble CD complements single-molecule nanopore kinetics"}
+{"from": "GAP16-106-0008", "to": "GAP16-106-0007", "type": "supports", "note": "structure quantification audits SELEX library bias"}
+{"from": "GAP16-106-0008", "to": "GAP16-94-0003", "type": "supports", "note": "conformational equilibria parallel tRNA modification state encoding"}
+{"from": "GAP16-106-0008", "to": "GAP16-91-0005", "type": "supports", "note": "shape-function relationship parallels circRNA structural strategy"}
+{"from": "GAP16-107-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "dwell-time-gated skipping = kinetic encoding of recoding probability"}
+{"from": "GAP16-107-0001", "to": "GAP16-107-0002", "type": "supports", "note": "2A kinetics complement StopGo structural resolution"}
+{"from": "GAP16-107-0001", "to": "GAP16-92-0003", "type": "supports", "note": "nascent-chain feedback parallels uORF translational-control logic"}
+{"from": "GAP16-107-0001", "to": "GAP16-107-0008", "type": "supports", "note": "co-translational feedback parallels m1Psi frameshift mechanism"}
+{"from": "GAP16-107-0001", "to": "GAP16-99-0001", "type": "supports", "note": "elongation-cycle gating parallels SRP iterative targeting logic"}
+{"from": "GAP16-107-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "cryo-EM-resolved recoding module = structural information encoding"}
+{"from": "GAP16-107-0002", "to": "GAP16-107-0001", "type": "supports", "note": "StopGo architecture underlies 2A skipping kinetics"}
+{"from": "GAP16-107-0002", "to": "GAP16-107-0007", "type": "supports", "note": "viral recoding elements share cis-context logic with readthrough"}
+{"from": "GAP16-107-0002", "to": "GAP16-100-0002", "type": "supports", "note": "engineered multigene expression parallels riboswitch conditional logic"}
+{"from": "GAP16-107-0002", "to": "GAP16-66-0007", "type": "supports", "note": "exit-tunnel conformational remodeling parallels condensate state logic"}
+{"from": "GAP16-107-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "pseudoknot dynamics = conserved viral information bottleneck"}
+{"from": "GAP16-107-0003", "to": "GAP16-107-0007", "type": "supports", "note": "-1 PRF and readthrough are sibling stop-site recoding strategies"}
+{"from": "GAP16-107-0003", "to": "GAP16-107-0004", "type": "supports", "note": "frameshift stimulation parallels yeast +1 stimulator logic"}
+{"from": "GAP16-107-0003", "to": "GAP16-91-0005", "type": "supports", "note": "viral RNA structural target parallels circRNA structural strategy"}
+{"from": "GAP16-107-0003", "to": "GAP16-45-0001", "type": "supports", "note": "conserved-target antiviral parallels clonal-selection information"}
+{"from": "GAP16-107-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "two mechanistic classes = distinct tRNA-repair information paths"}
+{"from": "GAP16-107-0004", "to": "GAP16-107-0003", "type": "supports", "note": "yeast +1 stimulator parallels viral pseudoknot stimulation"}
+{"from": "GAP16-107-0004", "to": "GAP16-107-0001", "type": "supports", "note": "mRNA-pulling effect parallels 2A kinetic gating"}
+{"from": "GAP16-107-0004", "to": "GAP16-94-0002", "type": "supports", "note": "tRNA repositioning parallels wobble-decoding modification axis"}
+{"from": "GAP16-107-0004", "to": "GAP16-90-0003", "type": "supports", "note": "trans-frame products parallel surveillance-coupled decoding QC"}
+{"from": "GAP16-107-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "codon-usage features as quantitative readout of termination fidelity"}
+{"from": "GAP16-107-0005", "to": "GAP16-107-0007", "type": "supports", "note": "tAI/context predictors formalize viral readthrough grammar"}
+{"from": "GAP16-107-0005", "to": "GAP16-107-0006", "type": "supports", "note": "termination-fidelity model motivates RF-degrader therapy"}
+{"from": "GAP16-107-0005", "to": "GAP16-92-0005", "type": "supports", "note": "codon-context control parallels uORF regulatory encoding"}
+{"from": "GAP16-107-0005", "to": "GAP16-89-0006", "type": "supports", "note": "sequence-feature ML parallels editing-index measurement logic"}
+{"from": "GAP16-107-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "release-factor dosage as druggable termination-fidelity node"}
+{"from": "GAP16-107-0006", "to": "GAP16-107-0005", "type": "supports", "note": "tAI model predicts which PTC contexts respond to TR induction"}
+{"from": "GAP16-107-0006", "to": "GAP16-90-0002", "type": "supports", "note": "NMD/PTC interplay parallels mRNA-surveillance axis"}
+{"from": "GAP16-107-0006", "to": "GAP16-107-0007", "type": "supports", "note": "readthrough therapy exploits same near-cognate competition as viruses"}
+{"from": "GAP16-107-0006", "to": "GAP16-83-0006", "type": "supports", "note": "targeted protein degradation parallels HECT E3 ligase DDR class"}
+{"from": "GAP16-107-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "viral cis-element grammar of stop-codon bypass"}
+{"from": "GAP16-107-0007", "to": "GAP16-107-0005", "type": "supports", "note": "context features formalize the cis-element rules"}
+{"from": "GAP16-107-0007", "to": "GAP16-107-0003", "type": "supports", "note": "downstream structures share logic with PRF pseudoknot"}
+{"from": "GAP16-107-0007", "to": "GAP16-100-0004", "type": "supports", "note": "structure-gated decoding parallels riboswitch aptamer logic"}
+{"from": "GAP16-107-0007", "to": "GAP16-90-0005", "type": "supports", "note": "readthrough vs NMD parallels surveillance decision logic"}
+{"from": "GAP16-107-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "nucleotide modification rewrites decoding fidelity = hidden recoding signal"}
+{"from": "GAP16-107-0008", "to": "GAP16-107-0004", "type": "supports", "note": "m1Psi frameshift parallels yeast +1 slippery-motif mechanism"}
+{"from": "GAP16-107-0008", "to": "GAP16-107-0005", "type": "supports", "note": "UUUC-context dependence parallels codon-usage predictors"}
+{"from": "GAP16-107-0008", "to": "GAP16-94-0001", "type": "supports", "note": "modified-nucleotide effects parallel tRNA modification axis"}
+{"from": "GAP16-107-0008", "to": "GAP16-105-0004", "type": "supports", "note": "therapeutic-mRNA safety parallels FFPE information-recovery design"}
+{"from": "GAP16-108-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "sole-writer structure resolves the acetylation information node"}
+{"from": "GAP16-108-0001", "to": "GAP16-108-0002", "type": "supports", "note": "His548/Tyr549 mechanism underlies tRNA ac4C12 deposition"}
+{"from": "GAP16-108-0001", "to": "GAP16-94-0002", "type": "supports", "note": "tRNA modification chemistry parallels wobble-decoding axis"}
+{"from": "GAP16-108-0001", "to": "GAP16-108-0007", "type": "supports", "note": "opened GNAT active site explains remodelin/PROTAC druggability"}
+{"from": "GAP16-108-0001", "to": "GAP16-96-0003", "type": "supports", "note": "multidomain enzyme modularity parallels other modification writers"}
+{"from": "GAP16-108-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "modification gates decoding chemistry and conditional tRNA destruction"}
+{"from": "GAP16-108-0002", "to": "GAP16-108-0001", "type": "supports", "note": "THUMPD1 adapter geometry enables C12 acetylation"}
+{"from": "GAP16-108-0002", "to": "GAP16-90-0004", "type": "supports", "note": "mRTD decay parallels mRNA surveillance/decay axis"}
+{"from": "GAP16-108-0002", "to": "GAP16-94-0001", "type": "supports", "note": "tRNA quality-control parallels modification-dependent decoding"}
+{"from": "GAP16-108-0002", "to": "GAP16-108-0006", "type": "supports", "note": "tRNA-level effects complement mRNA-level ac4C functions"}
+{"from": "GAP16-108-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "detection chemistry bounds what modification maps can claim"}
+{"from": "GAP16-108-0003", "to": "GAP16-108-0004", "type": "supports", "note": "CDS-vs-UTR effects confirm location-specific translation logic"}
+{"from": "GAP16-108-0003", "to": "GAP16-93-0005", "type": "supports", "note": "sequencing-controversy parallels m5C detection-method debates"}
+{"from": "GAP16-108-0003", "to": "GAP16-103-0006", "type": "supports", "note": "base-resolved mapping parallels m1A detection strategies"}
+{"from": "GAP16-108-0003", "to": "GAP16-108-0005", "type": "supports", "note": "acRIP-seq substrate discovery relies on same antibody chemistry"}
+{"from": "GAP16-108-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "sole acetylation mark with geometry-driven function = minimal writer architecture"}
+{"from": "GAP16-108-0004", "to": "GAP16-108-0001", "type": "supports", "note": "adapter-dependent targeting mirrors structural domains"}
+{"from": "GAP16-108-0004", "to": "GAP16-90-0005", "type": "supports", "note": "UTR repressive structures parallel mRNA surveillance logic"}
+{"from": "GAP16-108-0004", "to": "GAP16-92-0005", "type": "supports", "note": "5-prime-UTR inhibition parallels uORF translational control"}
+{"from": "GAP16-108-0004", "to": "GAP16-108-0008", "type": "supports", "note": "same enzyme, different chemistry on protein substrate"}
+{"from": "GAP16-108-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "acetylation licenses circRNA translation = modification-gated ORF"}
+{"from": "GAP16-108-0005", "to": "GAP16-91-0002", "type": "supports", "note": "circRNA translation parallels circRNA functionalization axis"}
+{"from": "GAP16-108-0005", "to": "GAP16-108-0004", "type": "supports", "note": "circRNA substrate extends the mRNA location-specific model"}
+{"from": "GAP16-108-0005", "to": "GAP16-107-0002", "type": "supports", "note": "hidden ORF activation parallels StopGo recoding logic"}
+{"from": "GAP16-108-0005", "to": "GAP16-45-0001", "type": "supports", "note": "oncogenic feedback loop parallels clonal-selection information"}
+{"from": "GAP16-108-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "age-dependent epitranscriptome gates regenerative capacity"}
+{"from": "GAP16-108-0006", "to": "GAP16-108-0002", "type": "supports", "note": "tRNA-level ac4C effects complement mRNA stabilization layer"}
+{"from": "GAP16-108-0006", "to": "GAP16-90-0001", "type": "supports", "note": "PARP10 stability parallels mRNA decay-surveillance axis"}
+{"from": "GAP16-108-0006", "to": "GAP16-77-0002", "type": "supports", "note": "ATF3 transcriptional control parallels stress-response axes"}
+{"from": "GAP16-108-0006", "to": "GAP16-108-0007", "type": "supports", "note": "same writer axis in regeneration vs calcific disease"}
+{"from": "GAP16-108-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "epitranscriptomic mark converted to cardiac pathology driver"}
+{"from": "GAP16-108-0007", "to": "GAP16-108-0004", "type": "supports", "note": "mRNA stability mechanism matches review model"}
+{"from": "GAP16-108-0007", "to": "GAP16-108-0001", "type": "supports", "note": "GNAT active site explains inhibitor and PROTAC targeting"}
+{"from": "GAP16-108-0007", "to": "GAP16-83-0006", "type": "supports", "note": "targeted protein degradation parallels E3-ligase therapeutic class"}
+{"from": "GAP16-108-0007", "to": "GAP16-66-0007", "type": "supports", "note": "osteogenic switch parallels cell-fate information transitions"}
+{"from": "GAP16-108-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "viral exploitation of acetyltransferase = host-enzyme hijack"}
+{"from": "GAP16-108-0008", "to": "GAP16-108-0001", "type": "supports", "note": "NAT10 catalytic architecture targets viral M protein"}
+{"from": "GAP16-108-0008", "to": "GAP16-107-0007", "type": "supports", "note": "conserved viral cis-element logic parallels host-enzyme targeting"}
+{"from": "GAP16-108-0008", "to": "GAP16-45-0001", "type": "supports", "note": "cross-species conservation parallels pan-viral countermeasure design"}
+{"from": "GAP16-108-0008", "to": "GAP16-108-0004", "type": "supports", "note": "same enzyme different substrate class (protein vs RNA)"}
+{"from": "GAP16-109-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "flap-geometry gating = information-processing bottleneck of PE"}
+{"from": "GAP16-109-0001", "to": "GAP16-109-0004", "type": "supports", "note": "auxiliary-nick and auxiliary-factor layers are parallel optimization axes"}
+{"from": "GAP16-109-0001", "to": "GAP16-107-0002", "type": "supports", "note": "nick geometry parallels StopGo catalytic-center logic"}
+{"from": "GAP16-109-0001", "to": "GAP16-109-0003", "type": "supports", "note": "nick-based editing extends to large-fragment insertion"}
+{"from": "GAP16-109-0001", "to": "GAP16-90-0004", "type": "supports", "note": "5-prime-flap processing parallels mRNA decay machinery logic"}
+{"from": "GAP16-109-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "repeat-deletion without DSB = surgical information rewrite"}
+{"from": "GAP16-109-0002", "to": "GAP16-109-0003", "type": "supports", "note": "twinPE is one of the platforms enabling large insertion"}
+{"from": "GAP16-109-0002", "to": "GAP16-109-0001", "type": "supports", "note": "twinPE uses the same nick/flap chemistry as sdPE"}
+{"from": "GAP16-109-0002", "to": "GAP16-105-0002", "type": "supports", "note": "patient-iPSC editing parallels spatial/transcriptomic patient models"}
+{"from": "GAP16-109-0002", "to": "GAP16-66-0007", "type": "supports", "note": "VLP delivery parallels biomaterial delivery strategies"}
+{"from": "GAP16-109-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "DSB-free insertion removes oncogenic selection pressure"}
+{"from": "GAP16-109-0003", "to": "GAP16-109-0002", "type": "supports", "note": "twinPE attB landing is the two-step recombinase logic"}
+{"from": "GAP16-109-0003", "to": "GAP16-109-0004", "type": "supports", "note": "PE7 auxiliary recruitment complements platform engineering"}
+{"from": "GAP16-109-0003", "to": "GAP16-45-0001", "type": "supports", "note": "p53-selection avoidance parallels clonal-selection constraints"}
+{"from": "GAP16-109-0003", "to": "GAP16-100-0004", "type": "supports", "note": "site-specific recombination parallels riboswitch conditional logic"}
+{"from": "GAP16-109-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "auxiliary-factor recruitment = modular PE optimization"}
+{"from": "GAP16-109-0004", "to": "GAP16-109-0001", "type": "supports", "note": "MLH1dn/La recruitment parallels sdPE auxiliary-nick logic"}
+{"from": "GAP16-109-0004", "to": "GAP16-109-0005", "type": "supports", "note": "efficiency engineering parallels base-editor optimization"}
+{"from": "GAP16-109-0004", "to": "GAP16-97-0003", "type": "supports", "note": "RNA-protein recruitment parallels RNP processing factors"}
+{"from": "GAP16-109-0004", "to": "GAP16-100-0002", "type": "supports", "note": "SunTag scaffold parallels riboswitch aptamer recruitment logic"}
+{"from": "GAP16-109-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Cas12b swap expands programmable-editing target space"}
+{"from": "GAP16-109-0005", "to": "GAP16-109-0006", "type": "supports", "note": "Cas12b ABE complements Cas9 CBE platform"}
+{"from": "GAP16-109-0005", "to": "GAP16-109-0004", "type": "supports", "note": "window tuning parallels PE efficiency engineering"}
+{"from": "GAP16-109-0005", "to": "GAP16-94-0002", "type": "supports", "note": "deaminase chemistry parallels tRNA modification chemistry"}
+{"from": "GAP16-109-0005", "to": "GAP16-89-0006", "type": "supports", "note": "single-base precision parallels RNA-editing site specificity"}
+{"from": "GAP16-109-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "OT-suppressed base editor = safe programmable rewrite"}
+{"from": "GAP16-109-0006", "to": "GAP16-109-0005", "type": "supports", "note": "etBE and TadA8e-dBhCas12b are parallel BE platforms"}
+{"from": "GAP16-109-0006", "to": "GAP16-109-0007", "type": "supports", "note": "in-vivo AAV delivery parallels epigenome-editing delivery challenge"}
+{"from": "GAP16-109-0006", "to": "GAP16-83-0006", "type": "supports", "note": "PCSK9 targeting parallels E3-ligase therapeutic class"}
+{"from": "GAP16-109-0006", "to": "GAP16-45-0001", "type": "supports", "note": "PCSK9/LDL outcome parallels clonal-selection fitness logic"}
+{"from": "GAP16-109-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "reversible chromatin-state editing = non-destructive information control"}
+{"from": "GAP16-109-0007", "to": "GAP16-109-0008", "type": "supports", "note": "epigenome marks and 3D architecture are coupled edit layers"}
+{"from": "GAP16-109-0007", "to": "GAP16-108-0006", "type": "supports", "note": "epigenetic therapy parallels ac4C axis druggability"}
+{"from": "GAP16-109-0007", "to": "GAP16-66-0007", "type": "supports", "note": "delivery bottleneck parallels condensate/material delivery"}
+{"from": "GAP16-109-0007", "to": "GAP16-90-0002", "type": "supports", "note": "transient vs permanent edit parallels mRNA surveillance reversibility"}
+{"from": "GAP16-109-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "programmable genome topology = spatial information editing"}
+{"from": "GAP16-109-0008", "to": "GAP16-109-0007", "type": "supports", "note": "3D architecture effects extend epigenome-editing scope"}
+{"from": "GAP16-109-0008", "to": "GAP16-105-0001", "type": "supports", "note": "spatial genome organization parallels spatial transcriptomics axis"}
+{"from": "GAP16-109-0008", "to": "GAP16-88-0003", "type": "supports", "note": "chromatin-state control parallels DNA-methylation epigenetic axis"}
+{"from": "GAP16-109-0008", "to": "GAP16-66-0007", "type": "supports", "note": "loop-extrusion mechanics parallels condensate spatial logic"}
+{"from": "GAP16-110-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ubiquitin-code gating of organelle clearance = information-layer QC"}
+{"from": "GAP16-110-0001", "to": "DIP23-0005", "type": "supports", "note": "receptor-mediated selective clearance parallels aggrephagy logic"}
+{"from": "GAP16-110-0001", "to": "DIP49-0012", "type": "supports", "note": "pexophagy parallels neuron mitophagy quality control"}
+{"from": "GAP16-110-0001", "to": "GAP16-18-0001", "type": "supports", "note": "damage-sensing axis parallels surveillance-immunity logic"}
+{"from": "GAP16-110-0001", "to": "B13-01-0003", "type": "supports", "note": "ubiquitin code parallels 20S proteasome regulation"}
+{"from": "GAP16-110-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "viral hijack of selective autophagy = information-pathway repurposing"}
+{"from": "GAP16-110-0002", "to": "GAP16-25-0004", "type": "supports", "note": "SERINC5 restriction parallels HIV reservoir persistence axis"}
+{"from": "GAP16-110-0002", "to": "GAP16-18-0003", "type": "supports", "note": "immune evasion parallels adaptive-bandwidth immunity"}
+{"from": "GAP16-110-0002", "to": "DIP13-0006", "type": "supports", "note": "retroviral restriction parallels HIV error-threshold logic"}
+{"from": "GAP16-110-0002", "to": "GAP16-17-0005", "type": "supports", "note": "virus-as-niche-constructor parallels host-pathway hijack"}
+{"from": "GAP16-110-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Atg8-paralog selectivity = molecular-address layer of QC"}
+{"from": "GAP16-110-0003", "to": "DIP23-0004", "type": "supports", "note": "cargo-state-dependent routing parallels TDP-43 autophagy logic"}
+{"from": "GAP16-110-0003", "to": "DIP23-0009", "type": "supports", "note": "receptor-Atg8 pairing parallels UPS/chaperone competition"}
+{"from": "GAP16-110-0003", "to": "DIP49-0010", "type": "supports", "note": "autophagosome formation rate is shared core machinery"}
+{"from": "GAP16-110-0003", "to": "GAP16-110-0008", "type": "supports", "note": "FAM134B structure underlies disease-axis review"}
+{"from": "GAP16-110-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "in-vivo flux reporter makes lipophagy an information channel"}
+{"from": "GAP16-110-0004", "to": "DIP49-0012", "type": "supports", "note": "lipophagy parallels neuron mitophagy flux measurement"}
+{"from": "GAP16-110-0004", "to": "DIP31-0005", "type": "supports", "note": "lysosomal enzyme uptake parallels LD cargo delivery"}
+{"from": "GAP16-110-0004", "to": "FAST-P2-03", "type": "supports", "note": "foam-cell lipophagy parallels lipofuscin autophagy axis"}
+{"from": "GAP16-110-0004", "to": "DIP12-0001", "type": "supports", "note": "LD turnover parallels membrane-lipid renewal logic"}
+{"from": "GAP16-110-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "aggrephagy bottleneck converts signaling defect into proteotoxic loop"}
+{"from": "GAP16-110-0005", "to": "DIP23-0005", "type": "supports", "note": "aggrephagy non-universality parallels RAPSN clearance"}
+{"from": "GAP16-110-0005", "to": "DIP23-0009", "type": "supports", "note": "HSP70-BAG3 parallels UPS/chaperone substrate competition"}
+{"from": "GAP16-110-0005", "to": "B14-01-0003", "type": "supports", "note": "chaperone deaggregation parallels BAG3 transport logic"}
+{"from": "GAP16-110-0005", "to": "DIP23-0004", "type": "supports", "note": "aggregate-state routing parallels TDP-43 autophagy axis"}
+{"from": "GAP16-110-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "chromatin-tether checkpoint = genome-protection information gate"}
+{"from": "GAP16-110-0006", "to": "GAP16-12-0002", "type": "supports", "note": "yeast autophagy cue parallels amino-acid selective autophagy"}
+{"from": "GAP16-110-0006", "to": "GAP16-109-0008", "type": "supports", "note": "nuclear-envelope geometry parallels 3D-genome engineering axis"}
+{"from": "GAP16-110-0006", "to": "DIP49-0010", "type": "supports", "note": "autophagosome formation kinetics shared across cargo types"}
+{"from": "GAP16-110-0006", "to": "GAP16-110-0007", "type": "supports", "note": "Npr1/Epr1 receptor logic parallels Atg39/Atg40 axis"}
+{"from": "GAP16-110-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "scission machinery separable from cargo recognition = modular QC"}
+{"from": "GAP16-110-0007", "to": "GAP16-12-0002", "type": "supports", "note": "yeast selective autophagy parallels nutrient-cue autophagy axis"}
+{"from": "GAP16-110-0007", "to": "GAP16-109-0008", "type": "supports", "note": "NE scission parallels nuclear-envelope genome-engineering axis"}
+{"from": "GAP16-110-0007", "to": "DIP49-0010", "type": "supports", "note": "autophagosome formation rate constrains scission-coupled clearance"}
+{"from": "GAP16-110-0007", "to": "GAP16-110-0006", "type": "supports", "note": "shared NE-protrusion mechanism across nucleophagy receptors"}
+{"from": "GAP16-110-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "dual degradative layers = separable druggable information channels"}
+{"from": "GAP16-110-0008", "to": "DIP23-0004", "type": "supports", "note": "ER proteostasis parallels TDP-43 autophagy routing axis"}
+{"from": "GAP16-110-0008", "to": "GAP6-04-0001", "type": "supports", "note": "ER-UPR trade-off parallels LET-607 stress-axis logic"}
+{"from": "GAP16-110-0008", "to": "DIP49-0012", "type": "supports", "note": "lysosomal clearance parallels neuron mitophagy quality control"}
+{"from": "GAP16-110-0008", "to": "FAST-P2-03", "type": "supports", "note": "organelle QC parallels lipofuscin autophagy axis"}
+{"from": "GAP16-111-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "bidirectional TFEB normalization = homeostatic information control"}
+{"from": "GAP16-111-0001", "to": "GAP16-111-0006", "type": "supports", "note": "drug effect acts on the shuttling kinetics measured"}
+{"from": "GAP16-111-0001", "to": "GAP16-111-0003", "type": "supports", "note": "NPC1 TFEB overactivation parallels cancer TFEB activation"}
+{"from": "GAP16-111-0001", "to": "GAP16-110-0004", "type": "supports", "note": "lysosomal capacity parallels lipophagy flux axis"}
+{"from": "GAP16-111-0001", "to": "GAP16-66-0007", "type": "supports", "note": "BBB-penetrant drug delivery parallels delivery strategies"}
+{"from": "GAP16-111-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "organelle-contact protein → TFEB = upstream information wiring"}
+{"from": "GAP16-111-0002", "to": "GAP16-111-0001", "type": "supports", "note": "VPS13B-TFEB axis is druggable via TFEB modulators"}
+{"from": "GAP16-111-0002", "to": "GAP16-111-0006", "type": "supports", "note": "TFEB N/C ratio parallels shuttling kinetics"}
+{"from": "GAP16-111-0002", "to": "GAP16-110-0006", "type": "supports", "note": "patient-iPSC neuron model parallels nucleophagy disease axis"}
+{"from": "GAP16-111-0002", "to": "GAP16-109-0007", "type": "supports", "note": "lysosomal QC parallels epigenome-editing reversibility logic"}
+{"from": "GAP16-111-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "noncanonical TFEB output = decoupled information channel"}
+{"from": "GAP16-111-0003", "to": "GAP16-111-0008", "type": "supports", "note": "substrate-selective mTORC1 parallels BHD RagC/D logic"}
+{"from": "GAP16-111-0003", "to": "GAP16-111-0007", "type": "supports", "note": "oncogenic TFEB parallels pulmonary MiT/TFE duality"}
+{"from": "GAP16-111-0003", "to": "GAP16-45-0001", "type": "supports", "note": "cell-fate switch parallels clonal-selection fitness"}
+{"from": "GAP16-111-0003", "to": "GAP16-110-0005", "type": "supports", "note": "proteostasis-fate coupling parallels aggrephagy disease axis"}
+{"from": "GAP16-111-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "physiological TFEB stimulus = inducible degradative capacity"}
+{"from": "GAP16-111-0004", "to": "GAP16-110-0004", "type": "supports", "note": "muscle lysosomal remodeling parallels lipophagy flux"}
+{"from": "GAP16-111-0004", "to": "GAP16-111-0006", "type": "supports", "note": "exercise-driven translocation parallels shuttling kinetics"}
+{"from": "GAP16-111-0004", "to": "DIP27-0004", "type": "supports", "note": "exercise adaptation parallels Hsp70 hormesis axis"}
+{"from": "GAP16-111-0004", "to": "GAP16-111-0007", "type": "supports", "note": "protective lysosomal output parallels pulmonary duality"}
+{"from": "GAP16-111-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "cell-type-specific TFEB output = contextual information decoding"}
+{"from": "GAP16-111-0005", "to": "GAP16-111-0007", "type": "supports", "note": "microglia MITF/TFE parallels pulmonary MiT/TFE review"}
+{"from": "GAP16-111-0005", "to": "GAP16-110-0005", "type": "supports", "note": "lysosomal-stress transcription parallels aggrephagy disease axis"}
+{"from": "GAP16-111-0005", "to": "GAP16-19-0002", "type": "supports", "note": "innate immune memory parallels trained-immunity logic"}
+{"from": "GAP16-111-0005", "to": "GAP16-105-0002", "type": "supports", "note": "single-cell resolution parallels spatial transcriptomics axis"}
+{"from": "GAP16-111-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "kinetic decomposition = mechanistic information decomposition"}
+{"from": "GAP16-111-0006", "to": "GAP16-111-0001", "type": "supports", "note": "shuttling arms are drug-targetable kinetics"}
+{"from": "GAP16-111-0006", "to": "GAP16-105-0001", "type": "supports", "note": "live-cell quantitative imaging parallels spatial methods axis"}
+{"from": "GAP16-111-0006", "to": "GAP16-109-0008", "type": "supports", "note": "XPO1 export parallels nuclear-transport genome engineering"}
+{"from": "GAP16-111-0006", "to": "GAP16-90-0002", "type": "supports", "note": "two-phase kinetics parallels decay-machinery logic"}
+{"from": "GAP16-111-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "context-dependent TFEB output = conditional information strategy"}
+{"from": "GAP16-111-0007", "to": "GAP16-111-0003", "type": "supports", "note": "pulmonary duality parallels HCC oncogenic TFEB"}
+{"from": "GAP16-111-0007", "to": "GAP16-111-0008", "type": "supports", "note": "BHD pulmonary manifestation parallels substrate-selective axis"}
+{"from": "GAP16-111-0007", "to": "GAP16-13-0001", "type": "supports", "note": "environmental-selection duality parallels bet-hedging axis"}
+{"from": "GAP16-111-0007", "to": "GAP16-18-0007", "type": "supports", "note": "trained-immunity parallels context-dependent immune output"}
+{"from": "GAP16-111-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "substrate-selective mTORC1 = decoupled signaling channel"}
+{"from": "GAP16-111-0008", "to": "GAP16-111-0003", "type": "supports", "note": "noncanonical TFEB parallels Tsc1-KO paradoxical activation"}
+{"from": "GAP16-111-0008", "to": "GAP16-22-0006", "type": "supports", "note": "scaffolded signaling parallels PCNA mutasome logic"}
+{"from": "GAP16-111-0008", "to": "GAP16-45-0001", "type": "supports", "note": "gene-dosage divergence parallels clonal-selection axis"}
+{"from": "GAP16-111-0008", "to": "GAP16-110-0007", "type": "supports", "note": "lysosomal-surface complex parallels organelle-machinery axis"}
+{"from": "GAP16-112-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated mirtron curation = information infrastructure for non-canonical channel"}
+{"from": "GAP16-112-0001", "to": "GAP16-112-0008", "type": "supports", "note": "database feeds the classifier benchmark"}
+{"from": "GAP16-112-0001", "to": "GAP16-112-0002", "type": "supports", "note": "curated catalog enables cancer association studies"}
+{"from": "GAP16-112-0001", "to": "GAP16-105-0001", "type": "supports", "note": "genomic-coordinate curation parallels spatial mapping axis"}
+{"from": "GAP16-112-0001", "to": "GAP16-90-0002", "type": "supports", "note": "standardized annotation parallels decay-machinery logic"}
+{"from": "GAP16-112-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "species-specific small-RNA channel = divergent information strategy"}
+{"from": "GAP16-112-0002", "to": "GAP16-112-0007", "type": "supports", "note": "cancer mirtrons parallel macroalgal pathway divergence"}
+{"from": "GAP16-112-0002", "to": "GAP16-45-0001", "type": "supports", "note": "oncogenic selection parallels clonal-fitness axis"}
+{"from": "GAP16-112-0002", "to": "GAP16-13-0001", "type": "supports", "note": "species-specific functions parallel environmental bet-hedging"}
+{"from": "GAP16-112-0002", "to": "GAP16-18-0007", "type": "supports", "note": "regulatory small RNAs parallel trained-immunity output"}
+{"from": "GAP16-112-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "splice-site geometry encodes arm-selective stability = cis information"}
+{"from": "GAP16-112-0003", "to": "GAP16-112-0004", "type": "supports", "note": "arm asymmetry parallels tailed-mirtron processing"}
+{"from": "GAP16-112-0003", "to": "GAP16-89-0001", "type": "supports", "note": "alternative splicing parallels RNA-editing information layer"}
+{"from": "GAP16-112-0003", "to": "GAP16-97-0001", "type": "supports", "note": "spliceosome coupling parallels RNase P/MRP boundary processing"}
+{"from": "GAP16-112-0003", "to": "GAP16-100-0001", "type": "supports", "note": "cis-regulatory geometry parallels riboswitch aptamer logic"}
+{"from": "GAP16-112-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "splice-element exaptation = evolutionary information repurposing"}
+{"from": "GAP16-112-0004", "to": "GAP16-112-0005", "type": "supports", "note": "tailed mirtron is ssdRNA-family substrate"}
+{"from": "GAP16-112-0004", "to": "GAP16-19-0002", "type": "supports", "note": "longevity regulation parallels trained-immunity memory axis"}
+{"from": "GAP16-112-0004", "to": "GAP16-111-0004", "type": "supports", "note": "neuronal miRNA parallels exercise-TFEB physiological axis"}
+{"from": "GAP16-112-0004", "to": "GAP16-45-0001", "type": "supports", "note": "host-transcript targeting parallels fitness-coupled regulation"}
+{"from": "GAP16-112-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "substrate flood vs selection = evolutionary information arms race"}
+{"from": "GAP16-112-0005", "to": "GAP16-112-0001", "type": "supports", "note": "ssdRNAs populate the same mirtronDB resource space"}
+{"from": "GAP16-112-0005", "to": "GAP16-13-0001", "type": "supports", "note": "Red Queen dynamics parallel bet-hedging axis"}
+{"from": "GAP16-112-0005", "to": "GAP16-22-0006", "type": "supports", "note": "tailing defense parallels scaffolded selectivity logic"}
+{"from": "GAP16-112-0005", "to": "GAP16-110-0004", "type": "supports", "note": "contaminant substrates parallel autophagy cargo selectivity"}
+{"from": "GAP16-112-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "parallel fragment channel = decoupled small-RNA information"}
+{"from": "GAP16-112-0006", "to": "GAP16-112-0002", "type": "supports", "note": "fragments bypass same Drosha gate as mirtrons"}
+{"from": "GAP16-112-0006", "to": "GAP16-90-0002", "type": "supports", "note": "increased expression under KO parallels decay-surveillance logic"}
+{"from": "GAP16-112-0006", "to": "GAP16-104-0001", "type": "supports", "note": "non-canonical small RNAs parallel vault/Y-RNA axis"}
+{"from": "GAP16-112-0006", "to": "GAP16-105-0002", "type": "supports", "note": "single-cell KO resolution parallels spatial methods axis"}
+{"from": "GAP16-112-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "hybrid pathway = convergent small-RNA strategy"}
+{"from": "GAP16-112-0007", "to": "GAP16-112-0002", "type": "supports", "note": "low conservation parallels species-specific mirtron functions"}
+{"from": "GAP16-112-0007", "to": "GAP16-13-0001", "type": "supports", "note": "environmental responsiveness parallels bet-hedging axis"}
+{"from": "GAP16-112-0007", "to": "GAP16-18-0007", "type": "supports", "note": "pathogen defense parallels immune small-RNA output"}
+{"from": "GAP16-112-0007", "to": "GAP16-105-0001", "type": "supports", "note": "polyphyletic comparison parallels spatial comparative methods"}
+{"from": "GAP16-112-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "generative substrate modeling = information-theoretic classification"}
+{"from": "GAP16-112-0008", "to": "GAP16-112-0001", "type": "supports", "note": "mirtronDB is the classification benchmark corpus"}
+{"from": "GAP16-112-0008", "to": "GAP16-112-0005", "type": "supports", "note": "ssdRNA diversity motivates minority-class augmentation"}
+{"from": "GAP16-112-0008", "to": "GAP16-105-0001", "type": "supports", "note": "sequence classification parallels spatial feature extraction"}
+{"from": "GAP16-112-0008", "to": "GAP16-90-0002", "type": "supports", "note": "substrate-vs-product discrimination parallels decay-machinery logic"}
+{"from": "GAP16-113-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "hybrid tRNA/mRNA molecule = chimeric information carrier"}
+{"from": "GAP16-113-0001", "to": "GAP16-113-0004", "type": "supports", "note": "mechanism details ground the druggable differences"}
+{"from": "GAP16-113-0001", "to": "GAP16-113-0003", "type": "supports", "note": "SmpB mRNA-channel occupancy parallels bL27 gatekeeping"}
+{"from": "GAP16-113-0001", "to": "GAP16-107-0001", "type": "supports", "note": "template exchange parallels translational recoding axis"}
+{"from": "GAP16-113-0001", "to": "GAP16-102-0001", "type": "supports", "note": "hybrid RNA parallels mitochondrial RNA strategies"}
+{"from": "GAP16-113-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "proto-tmRNA origin = evolutionary information strategy"}
+{"from": "GAP16-113-0002", "to": "GAP16-113-0001", "type": "supports", "note": "modern hybrid descends from proposed proto-form"}
+{"from": "GAP16-113-0002", "to": "GAP16-13-0001", "type": "supports", "note": "RNA-world transition parallels bet-hedging axis"}
+{"from": "GAP16-113-0002", "to": "GAP16-104-0001", "type": "supports", "note": "ancient RNA parallels vault/Y-RNA deep-evolution axis"}
+{"from": "GAP16-113-0002", "to": "GAP16-22-0006", "type": "supports", "note": "coevolution parallels scaffolded complexity logic"}
+{"from": "GAP16-113-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "steric gatekeeper = physical information barrier"}
+{"from": "GAP16-113-0003", "to": "GAP16-113-0004", "type": "supports", "note": "bL27 requirement grounds druggable-difference mechanism"}
+{"from": "GAP16-113-0003", "to": "GAP16-113-0007", "type": "supports", "note": "KKL-2098 binding site parallels dual-mechanism inhibitors"}
+{"from": "GAP16-113-0003", "to": "GAP16-109-0001", "type": "supports", "note": "selective inhibitor parallels programmable-editing specificity"}
+{"from": "GAP16-113-0003", "to": "GAP16-110-0004", "type": "supports", "note": "ribosome protection parallels organelle QC axis"}
+{"from": "GAP16-113-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "mechanistic divergence = separable information channels"}
+{"from": "GAP16-113-0004", "to": "GAP16-113-0007", "type": "supports", "note": "selective window parallels dual-mechanism drug design"}
+{"from": "GAP16-113-0004", "to": "GAP16-113-0008", "type": "supports", "note": "alternative rescue pathways parallel prophage switch"}
+{"from": "GAP16-113-0004", "to": "GAP16-22-0006", "type": "supports", "note": "hybrid-state mechanics parallels scaffolded catalysis"}
+{"from": "GAP16-113-0004", "to": "GAP16-18-0007", "type": "supports", "note": "bacterial defense parallels immune-targeting axis"}
+{"from": "GAP16-113-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "genomic integration hotspot = mobile information element"}
+{"from": "GAP16-113-0005", "to": "GAP16-113-0008", "type": "supports", "note": "prophage integration parallels genomic-island dynamics"}
+{"from": "GAP16-113-0005", "to": "GAP16-105-0001", "type": "supports", "note": "covariance models parallel spatial feature methods"}
+{"from": "GAP16-113-0005", "to": "GAP16-112-0001", "type": "supports", "note": "sequence database parallels mirtronDB resource axis"}
+{"from": "GAP16-113-0005", "to": "GAP16-45-0001", "type": "supports", "note": "HGT integration parallels clonal-selection dynamics"}
+{"from": "GAP16-113-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "redundant anti-stall factors = layered rescue information"}
+{"from": "GAP16-113-0006", "to": "GAP16-113-0001", "type": "supports", "note": "EF-P prevents stalls upstream of tmRNA rescue"}
+{"from": "GAP16-113-0006", "to": "GAP16-113-0004", "type": "supports", "note": "polyproline stall parallels druggable trans-translation divergence"}
+{"from": "GAP16-113-0006", "to": "GAP16-111-0004", "type": "supports", "note": "physiological anti-stall parallels exercise-TFEB axis"}
+{"from": "GAP16-113-0006", "to": "GAP16-19-0002", "type": "supports", "note": "stress-response factors parallel trained-immunity logic"}
+{"from": "GAP16-113-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "dual-mechanism drug = two-channel information disruption"}
+{"from": "GAP16-113-0007", "to": "GAP16-113-0003", "type": "supports", "note": "acylaminooxadiazole class parallels KKL-2098 site"}
+{"from": "GAP16-113-0007", "to": "GAP16-113-0004", "type": "supports", "note": "selective toxicity parallels eukaryotic cross-reactivity axis"}
+{"from": "GAP16-113-0007", "to": "GAP16-18-0007", "type": "supports", "note": "antibacterial targeting parallels immune-defense axis"}
+{"from": "GAP16-113-0007", "to": "GAP16-45-0001", "type": "supports", "note": "species-specific potency parallels clonal-selection logic"}
+{"from": "GAP16-113-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "rescue-pathway switch = regulatory information rewiring"}
+{"from": "GAP16-113-0008", "to": "GAP16-113-0004", "type": "supports", "note": "ArfA/RF2 alternative parallels mechanistic divergence"}
+{"from": "GAP16-113-0008", "to": "GAP16-113-0005", "type": "supports", "note": "prophage excision parallels genomic-island integration"}
+{"from": "GAP16-113-0008", "to": "GAP16-89-0001", "type": "supports", "note": "nonstop-ORF regulation parallels RNA-editing information layer"}
+{"from": "GAP16-113-0008", "to": "GAP16-13-0001", "type": "supports", "note": "environmental switching parallels bet-hedging axis"}
+{"from": "GAP16-114-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "initiation-level control = kinetic information strategy"}
+{"from": "GAP16-114-0001", "to": "GAP16-114-0002", "type": "supports", "note": "initiation output presumes functional MSL engagement"}
+{"from": "GAP16-114-0001", "to": "GAP16-60-0001", "type": "supports", "note": "Pol II kinetics parallels spliceosome conformational hub"}
+{"from": "GAP16-114-0001", "to": "GAP16-85-0003", "type": "supports", "note": "chromatin-templated Pol II parallels centromere transcription axis"}
+{"from": "GAP16-114-0001", "to": "GAP16-25-0005", "type": "supports", "note": "H4K16ac parallels promoter epigenetic-state logic"}
+{"from": "GAP16-114-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "karyotype recalibration = copy-number information fix"}
+{"from": "GAP16-114-0002", "to": "GAP16-114-0006", "type": "supports", "note": "roX essentiality grounds its dual MSL/PRC role"}
+{"from": "GAP16-114-0002", "to": "GAP16-69-0007", "type": "supports", "note": "stoichiometry sensing parallels origin-licensing two-step logic"}
+{"from": "GAP16-114-0002", "to": "GAP16-22-0001", "type": "supports", "note": "mis-segregation parallels DSB-response information layering"}
+{"from": "GAP16-114-0002", "to": "GAP16-45-0003", "type": "supports", "note": "selection-driven rescue parallels clonal-selection information loop"}
+{"from": "GAP16-114-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "helicase remodeling = structural information readout"}
+{"from": "GAP16-114-0003", "to": "GAP16-114-0005", "type": "supports", "note": "MLE-roX2 engagement parallels MSL1 recruitment platform"}
+{"from": "GAP16-114-0003", "to": "GAP16-114-0006", "type": "supports", "note": "roX-box exposure parallels roX dual targeting"}
+{"from": "GAP16-114-0003", "to": "GAP16-112-0001", "type": "supports", "note": "lncRNA structure probing parallels mirtron splicing-derived channel"}
+{"from": "GAP16-114-0003", "to": "GAP16-89-0001", "type": "supports", "note": "RNA-level information parallels ADAR editing axis"}
+{"from": "GAP16-114-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "disordered loop = flexible docking information element"}
+{"from": "GAP16-114-0004", "to": "GAP16-114-0005", "type": "supports", "note": "MSL3-MRG parallels MSL1 N-terminal platform"}
+{"from": "GAP16-114-0004", "to": "GAP16-114-0001", "type": "supports", "note": "recruitment defects ground initiation-driven output"}
+{"from": "GAP16-114-0004", "to": "GAP16-114-0008", "type": "supports", "note": "context-dependent MSL binding parallels female ISC roX role"}
+{"from": "GAP16-114-0004", "to": "GAP16-52-0005", "type": "supports", "note": "TF-mediated recruitment parallels cargo-specific NPC transport"}
+{"from": "GAP16-114-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "unstructured N-tail = encoded targeting information"}
+{"from": "GAP16-114-0005", "to": "GAP16-114-0004", "type": "supports", "note": "MSL1 platform parallels MSL3 disordered-loop docking"}
+{"from": "GAP16-114-0005", "to": "GAP16-114-0003", "type": "supports", "note": "zinc-finger TF interactions parallel MLE-roX2 contacts"}
+{"from": "GAP16-114-0005", "to": "GAP16-18-0007", "type": "supports", "note": "multi-TF recruitment parallels trained-immunity reprogramming logic"}
+{"from": "GAP16-114-0005", "to": "GAP16-68-0002", "type": "supports", "note": "X-specific binding parallels genome-architecture decoding"}
+{"from": "GAP16-114-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "dual MSL/PRC wiring = split information channel"}
+{"from": "GAP16-114-0006", "to": "GAP16-114-0008", "type": "supports", "note": "autosomal repression parallels female ISC heterochromatin role"}
+{"from": "GAP16-114-0006", "to": "GAP16-88-0004", "type": "supports", "note": "PRC/H3K27me3 parallels imprinting methylation-code logic"}
+{"from": "GAP16-114-0006", "to": "GAP16-113-0001", "type": "supports", "note": "single RNA dual function parallels tmRNA hybrid strategy"}
+{"from": "GAP16-114-0006", "to": "GAP16-25-0005", "type": "supports", "note": "epigenetic state control parallels HIV-latency promoter logic"}
+{"from": "GAP16-114-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "nonadaptive editing = noise bound on information layer"}
+{"from": "GAP16-114-0007", "to": "GAP16-89-0001", "type": "supports", "note": "ADAR-roX1 parallels ADAR-RNAi antagonism axis"}
+{"from": "GAP16-114-0007", "to": "GAP16-114-0001", "type": "supports", "note": "DC independence of editing grounds initiation-lever claim"}
+{"from": "GAP16-114-0007", "to": "GAP16-112-0001", "type": "supports", "note": "lncRNA modification parallels splicing-derived small-RNA axis"}
+{"from": "GAP16-114-0007", "to": "GAP16-45-0003", "type": "supports", "note": "nonadaptive signal parallels mutation-selection loop economics"}
+{"from": "GAP16-114-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "stress-induced silencing = conserved lncRNA information module"}
+{"from": "GAP16-114-0008", "to": "GAP16-114-0006", "type": "supports", "note": "PRC-linked repression parallels autosomal roX role"}
+{"from": "GAP16-114-0008", "to": "GAP16-36-0002", "type": "supports", "note": "aging/imprinting parallels early-life immune-metabolic imprinting"}
+{"from": "GAP16-114-0008", "to": "GAP16-111-0004", "type": "supports", "note": "longevity extension parallels exercise-TFEB physiological axis"}
+{"from": "GAP16-114-0008", "to": "GAP16-110-0004", "type": "supports", "note": "stem-cell state control parallels selective-autophagy QC axis"}
+{"from": "GAP16-115-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "embedding faithfulness = validation layer of velocity information channel"}
+{"from": "GAP16-115-0001", "to": "GAP16-115-0007", "type": "supports", "note": "velotest quantifies what benchmarks aggregate"}
+{"from": "GAP16-115-0001", "to": "GAP16-115-0008", "type": "supports", "note": "projection artifacts ground benchmark task design"}
+{"from": "GAP16-115-0001", "to": "GAP16-60-0005", "type": "supports", "note": "splicing-derived signal parallels RALY poly-U code axis"}
+{"from": "GAP16-115-0001", "to": "GAP16-46-0001", "type": "supports", "note": "low-dim distortion parallels circadian oscillator encoding limits"}
+{"from": "GAP16-115-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "tangent-space transport = vector-field information strategy"}
+{"from": "GAP16-115-0002", "to": "GAP16-115-0001", "type": "supports", "note": "graph representation sidesteps embedding distortion"}
+{"from": "GAP16-115-0002", "to": "GAP16-115-0003", "type": "supports", "note": "multimodal extension parallels ATAC-informed CRAK-Velo"}
+{"from": "GAP16-115-0002", "to": "GAP16-66-0007", "type": "supports", "note": "graph-structured hub parallels GRB2 condensate information hub"}
+{"from": "GAP16-115-0002", "to": "GAP16-15-0001", "type": "supports", "note": "state transitions parallel developmental switching windows"}
+{"from": "GAP16-115-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "epigenomic readout supplies missing kinetic parameter"}
+{"from": "GAP16-115-0003", "to": "GAP16-115-0002", "type": "supports", "note": "ATAC layer parallels multimodal graph transport"}
+{"from": "GAP16-115-0003", "to": "GAP16-115-0004", "type": "supports", "note": "semi-mechanistic rates parallel Storm gene-cell parameters"}
+{"from": "GAP16-115-0003", "to": "GAP16-44-0002", "type": "supports", "note": "chromatin-state input parallels m6A stress-adaptation layer"}
+{"from": "GAP16-115-0003", "to": "GAP16-38-0005", "type": "supports", "note": "metabolic-epigenomic coupling parallels sirtuin NAD+ sensing"}
+{"from": "GAP16-115-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "explicit noise model = honest stochastic encoding"}
+{"from": "GAP16-115-0004", "to": "GAP16-115-0003", "type": "supports", "note": "time-dependent rates parallel CRAK-Velo accessibility input"}
+{"from": "GAP16-115-0004", "to": "GAP16-115-0001", "type": "supports", "note": "count-level SDE parallels faithful-embedding validation"}
+{"from": "GAP16-115-0004", "to": "GAP16-49-0001", "type": "supports", "note": "UPR quality-control parallels kinetic quality-control layer"}
+{"from": "GAP16-115-0004", "to": "GAP16-22-0002", "type": "supports", "note": "stochastic dynamics parallel p53 oscillation fate coding"}
+{"from": "GAP16-115-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "cross-modal imputation = spatial information grafting"}
+{"from": "GAP16-115-0005", "to": "GAP16-115-0002", "type": "supports", "note": "spatial graphs parallel GraphVelo manifold transport"}
+{"from": "GAP16-115-0005", "to": "GAP16-115-0006", "type": "supports", "note": "protocol-aware quantification underlies spatial velocity"}
+{"from": "GAP16-115-0005", "to": "GAP16-47-0004", "type": "supports", "note": "activity-to-state coupling parallels OPC myelination axis"}
+{"from": "GAP16-115-0005", "to": "GAP16-85-0003", "type": "supports", "note": "tissue-pattern inference parallels centromere transcription axis"}
+{"from": "GAP16-115-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "protocol orientation = measurement-channel fidelity"}
+{"from": "GAP16-115-0006", "to": "GAP16-115-0001", "type": "supports", "note": "count assignment errors parallel embedding distortion"}
+{"from": "GAP16-115-0006", "to": "GAP16-115-0005", "type": "supports", "note": "5-prime protocols challenge spatial imputation"}
+{"from": "GAP16-115-0006", "to": "GAP16-60-0001", "type": "supports", "note": "splice-state counting parallels SF3B conformational hub"}
+{"from": "GAP16-115-0006", "to": "GAP16-60-0002", "type": "supports", "note": "splicing-competing processing parallels 3-prime competition axis"}
+{"from": "GAP16-115-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "method selection = meta-level information strategy"}
+{"from": "GAP16-115-0007", "to": "GAP16-115-0008", "type": "supports", "note": "17-study benchmark complements 30-method comprehensive eval"}
+{"from": "GAP16-115-0007", "to": "GAP16-115-0001", "type": "supports", "note": "accuracy/stability/usability parallel embedding-faithfulness axis"}
+{"from": "GAP16-115-0007", "to": "GAP16-18-0007", "type": "supports", "note": "scenario guidelines parallel trained-immunity reprogramming logic"}
+{"from": "GAP16-115-0007", "to": "GAP16-45-0003", "type": "supports", "note": "unexpected underperformance parallels mutation-selection economics"}
+{"from": "GAP16-115-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "non-commensurable strategies = encoding trade-off frontier"}
+{"from": "GAP16-115-0008", "to": "GAP16-115-0007", "type": "supports", "note": "eight-task design extends three-dimension benchmark"}
+{"from": "GAP16-115-0008", "to": "GAP16-115-0004", "type": "supports", "note": "negative-control robustness parallels Storm noise modeling"}
+{"from": "GAP16-115-0008", "to": "GAP16-115-0003", "type": "supports", "note": "temporal-modeling groups parallel mechanistic-rate axis"}
+{"from": "GAP16-115-0008", "to": "GAP16-52-0005", "type": "supports", "note": "trade-off frontier parallels cargo-specific transport selectivity"}
+{"from": "GAP16-116-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "ensemble inference = inverse problem over probing channel"}
+{"from": "GAP16-116-0001", "to": "GAP16-116-0002", "type": "supports", "note": "reactivity dynamics constrain ensemble reconstruction"}
+{"from": "GAP16-116-0001", "to": "GAP16-116-0008", "type": "supports", "note": "deconvolution reveals hTR conformer partitioning"}
+{"from": "GAP16-116-0001", "to": "GAP16-115-0001", "type": "supports", "note": "single-molecule signals parallel embedding-faithfulness validation"}
+{"from": "GAP16-116-0001", "to": "GAP16-89-0001", "type": "supports", "note": "mutation-based readout parallels ADAR editing axis"}
+{"from": "GAP16-116-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "probe perturbation = invasive information channel"}
+{"from": "GAP16-116-0002", "to": "GAP16-116-0001", "type": "supports", "note": "exchange dynamics set ensemble priors"}
+{"from": "GAP16-116-0002", "to": "GAP16-116-0003", "type": "supports", "note": "co-transcriptional probing inherits perturbation caveat"}
+{"from": "GAP16-116-0002", "to": "GAP16-49-0001", "type": "supports", "note": "quality-control parallels UPR sensor-relay logic"}
+{"from": "GAP16-116-0002", "to": "GAP16-22-0002", "type": "supports", "note": "exchange kinetics parallel p53 oscillation dynamics"}
+{"from": "GAP16-116-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "sequential probing = temporal information channel"}
+{"from": "GAP16-116-0003", "to": "GAP16-116-0005", "type": "supports", "note": "cotranscriptional asymmetry parallels pseudoknot section ordering"}
+{"from": "GAP16-116-0003", "to": "GAP16-116-0002", "type": "supports", "note": "nascent probing inherits perturbation caveat"}
+{"from": "GAP16-116-0003", "to": "GAP16-60-0002", "type": "supports", "note": "elongation-coupled folding parallels splicing-competition axis"}
+{"from": "GAP16-116-0003", "to": "GAP16-113-0001", "type": "supports", "note": "RNAP-coupled structure parallels tmRNA rescue geometry"}
+{"from": "GAP16-116-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "generative design = inverse structure→sequence channel"}
+{"from": "GAP16-116-0004", "to": "GAP16-116-0006", "type": "supports", "note": "diffusion design complements grammar-based motif prediction"}
+{"from": "GAP16-116-0004", "to": "GAP16-116-0007", "type": "supports", "note": "design validation uses NN-parameterized energies"}
+{"from": "GAP16-116-0004", "to": "GAP16-115-0002", "type": "supports", "note": "graph-ML design parallels GraphVelo tangent-space ML"}
+{"from": "GAP16-116-0004", "to": "GAP16-18-0007", "type": "supports", "note": "de novo folds parallel trained-immunity repertoire generation"}
+{"from": "GAP16-116-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "local-section grammar = divide-and-conquer information strategy"}
+{"from": "GAP16-116-0005", "to": "GAP16-116-0003", "type": "supports", "note": "asymmetry reveals cotranscriptional ordering"}
+{"from": "GAP16-116-0005", "to": "GAP16-116-0007", "type": "supports", "note": "MFE gain uses nearest-neighbor energies"}
+{"from": "GAP16-116-0005", "to": "GAP16-113-0001", "type": "supports", "note": "tmRNA pseudoknot parallels trans-translation structure"}
+{"from": "GAP16-116-0005", "to": "GAP16-112-0001", "type": "supports", "note": "splicing-derived RNAs share folding constraints"}
+{"from": "GAP16-116-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "joint grammar = unified covariation channel"}
+{"from": "GAP16-116-0006", "to": "GAP16-116-0005", "type": "supports", "note": "motif grammar subsumes pseudoknot section logic"}
+{"from": "GAP16-116-0006", "to": "GAP16-116-0004", "type": "supports", "note": "grammar prediction feeds de novo design"}
+{"from": "GAP16-116-0006", "to": "GAP16-60-0001", "type": "supports", "note": "covariation parallels SF3B conformational hub logic"}
+{"from": "GAP16-116-0006", "to": "GAP16-68-0002", "type": "supports", "note": "alignment-driven inference parallels genome-architecture decoding"}
+{"from": "GAP16-116-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "parameter calibration = context-encoded energy prior"}
+{"from": "GAP16-116-0007", "to": "GAP16-116-0005", "type": "supports", "note": "NN parameters underpin pseudoknot MFE scoring"}
+{"from": "GAP16-116-0007", "to": "GAP16-116-0004", "type": "supports", "note": "in-vivo parameters ground de novo design energies"}
+{"from": "GAP16-116-0007", "to": "GAP16-38-0005", "type": "supports", "note": "physiological reference parallels sirtuin NAD+ context sensing"}
+{"from": "GAP16-116-0007", "to": "GAP16-22-0001", "type": "supports", "note": "context-dependent parameters parallel DSB-response layering"}
+{"from": "GAP16-116-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "in-vivo ensemble = direct cellular readout channel"}
+{"from": "GAP16-116-0008", "to": "GAP16-116-0001", "type": "supports", "note": "deconvolution reveals hTR conformer partitioning"}
+{"from": "GAP16-116-0008", "to": "GAP16-116-0003", "type": "supports", "note": "folding traps parallel cotranscriptional intermediates"}
+{"from": "GAP16-116-0008", "to": "GAP16-69-0005", "type": "supports", "note": "threshold-gated assembly parallels origin-firing logic"}
+{"from": "GAP16-116-0008", "to": "GAP16-85-0003", "type": "supports", "note": "RNP assembly parallels centromere transcription axis"}
+{"from": "GAP16-117-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "eRNA = unstable bidirectional enhancer transcript as regulatory signal"}
+{"from": "GAP16-117-0001", "to": "GAP16-114-0002", "type": "supports", "note": "roX lncRNA parallels eRNA as chromatin-engaging regulatory RNA"}
+{"from": "GAP16-117-0001", "to": "GAP16-37-0004", "type": "supports", "note": "BRD4/YTHDC1 condensates parallel stress-granule phase separation"}
+{"from": "GAP16-117-0001", "to": "GAP16-79-0008", "type": "supports", "note": "eRNA-induced R-loops parallel cancer R-loop balance"}
+{"from": "GAP16-117-0001", "to": "GAP16-90-0002", "type": "supports", "note": "exosome degradation parallels CCR4-NOT decay machinery"}
+{"from": "GAP16-117-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "intragenic eRNAs = stimulus-decoded temporal enhancer code"}
+{"from": "GAP16-117-0002", "to": "GAP16-117-0001", "type": "supports", "note": "intragenic eRNAs are a subclass of the bidirectional eRNA class"}
+{"from": "GAP16-117-0002", "to": "GAP16-114-0006", "type": "supports", "note": "noncanonical epigenetic RNA role parallels roX moonlighting"}
+{"from": "GAP16-117-0002", "to": "GAP16-88-0007", "type": "supports", "note": "XCI wave-pinning parallels stimulus-gated enhancer spread"}
+{"from": "GAP16-117-0002", "to": "GAP16-46-0003", "type": "supports", "note": "eRNA temporal patterns parallel ncRNA oscillatory control nodes"}
+{"from": "GAP16-117-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "SNAI1e = cis eRNA scaffolding BRD4 at its own enhancer"}
+{"from": "GAP16-117-0003", "to": "GAP16-117-0001", "type": "supports", "note": "BRD4 recruitment is a core eRNA effector mechanism"}
+{"from": "GAP16-117-0003", "to": "GAP16-117-0006", "type": "supports", "note": "MYC-eRNA feedforward parallels SNAI1e positive feedback"}
+{"from": "GAP16-117-0003", "to": "GAP16-44-0001", "type": "supports", "note": "TGF-beta cue sensing parallels epitranscriptomic environmental sensing"}
+{"from": "GAP16-117-0003", "to": "GAP16-85-0003", "type": "supports", "note": "enhancer transcription parallels centromere Pol II transcription"}
+{"from": "GAP16-117-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "MYC eRNA-YEATS2 = PTM-gated epigenetic amplifier"}
+{"from": "GAP16-117-0004", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA-protein recruitment is a conserved eRNA mechanism"}
+{"from": "GAP16-117-0004", "to": "GAP16-117-0006", "type": "supports", "note": "MYC-bound eRNA layer parallels MERG1 cis-targeting"}
+{"from": "GAP16-117-0004", "to": "GAP16-44-0003", "type": "supports", "note": "PTM-gated RNA-protein interaction parallels modification-integrated regulation"}
+{"from": "GAP16-117-0004", "to": "GAP16-109-0008", "type": "supports", "note": "super-enhancer control parallels 3D-genome engineering axis"}
+{"from": "GAP16-117-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "CpoxeRNA = trans-acting eRNA riding CTCF/cohesin loops"}
+{"from": "GAP16-117-0005", "to": "GAP16-117-0001", "type": "supports", "note": "trans-acting mode extends cis eRNA paradigm"}
+{"from": "GAP16-117-0005", "to": "GAP16-74-0003", "type": "supports", "note": "loop-extrusion homology search parallels eRNA-mediated looping"}
+{"from": "GAP16-117-0005", "to": "GAP16-114-0002", "type": "supports", "note": "chromatin engagement parallels roX-MSL engagement"}
+{"from": "GAP16-117-0005", "to": "GAP16-64-0005", "type": "supports", "note": "TERRA lncRNA parallels trans-acting architectural RNA"}
+{"from": "GAP16-117-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "MYC-eRNA cis layer = oncogenic amplifier with druggable ASO handle"}
+{"from": "GAP16-117-0006", "to": "GAP16-117-0004", "type": "supports", "note": "MYC eRNA-YEATS2 parallels MERG1-MYC promoter recruitment"}
+{"from": "GAP16-117-0006", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA-RBP recruitment is the shared cis mechanism"}
+{"from": "GAP16-117-0006", "to": "GAP16-87-0006", "type": "supports", "note": "enhancer-mapped small RNAs parallel piRNA enhancer mapping"}
+{"from": "GAP16-117-0006", "to": "GAP16-109-0003", "type": "supports", "note": "ASO delivery parallels targeted-insertion therapeutic strategies"}
+{"from": "GAP16-117-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "REDDIT = editing-based sensor decoding ephemeral eRNA transcription"}
+{"from": "GAP16-117-0007", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA detection requires sensors beyond base-pairing"}
+{"from": "GAP16-117-0007", "to": "GAP16-116-0003", "type": "supports", "note": "nascent-transcript probing parallels cotranscriptional structure probing"}
+{"from": "GAP16-117-0007", "to": "GAP16-107-0001", "type": "supports", "note": "ribozyme processing parallels 2A recoding element logic"}
+{"from": "GAP16-117-0007", "to": "GAP16-115-0006", "type": "supports", "note": "spliced/unspliced quantification parallels velocity measurement constraints"}
+{"from": "GAP16-117-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "TE-derived eRNAs = evolvable regulatory substrate in cereals"}
+{"from": "GAP16-117-0008", "to": "GAP16-117-0001", "type": "supports", "note": "eRNA repertoire expansion parallels bidirectional enhancer transcription"}
+{"from": "GAP16-117-0008", "to": "GAP16-87-0006", "type": "supports", "note": "TE/snoRNA enhancer mapping parallels piRNA enhancer dosage"}
+{"from": "GAP16-117-0008", "to": "GAP16-68-0002", "type": "supports", "note": "genome-architecture decoding parallels CB-RNA-seq atlas building"}
+{"from": "GAP16-117-0008", "to": "GAP16-105-0003", "type": "supports", "note": "regulatory atlas parallels spatial ATAC-seq regulatory context"}
+{"from": "GAP16-118-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Fe-S sulfurtransferase = dedicated sulfur-information writer for wobble tRNA"}
+{"from": "GAP16-118-0001", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA modification enzymes parallel TRMT6/61A m1A writer logic"}
+{"from": "GAP16-118-0001", "to": "GAP16-108-0006", "type": "supports", "note": "NAT10/ac4C parallels Fe-S-dependent modification chemistry"}
+{"from": "GAP16-118-0001", "to": "GAP16-116-0005", "type": "supports", "note": "s2T structure-function parallels pseudoknot thermodynamic constraints"}
+{"from": "GAP16-118-0001", "to": "GAP16-44-0001", "type": "supports", "note": "modification sensing parallels epitranscriptomic environmental sensing"}
+{"from": "GAP16-118-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "redundant UBL sulfur carriers = robust sulfur economy layer"}
+{"from": "GAP16-118-0002", "to": "GAP16-118-0001", "type": "supports", "note": "TtuB UBL parallels archaeal UblA/UblB sulfur donors"}
+{"from": "GAP16-118-0002", "to": "GAP16-118-0003", "type": "supports", "note": "prokaryotic SCP redundancy parallels eukaryotic Urm1 dual function"}
+{"from": "GAP16-118-0002", "to": "GAP16-104-0008", "type": "supports", "note": "vault multi-paralog machine parallels Ubl redundancy architecture"}
+{"from": "GAP16-118-0002", "to": "GAP16-85-0007", "type": "supports", "note": "cell-cycle/environment-gated copying parallels S0 bypass logic"}
+{"from": "GAP16-118-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Urm1 = bifunctional sulfur carrier linking RNA mod to redox PTM"}
+{"from": "GAP16-118-0003", "to": "GAP16-118-0001", "type": "supports", "note": "Ncs2/Ncs6 thiotransferase parallels TtuA sulfurtransferase chemistry"}
+{"from": "GAP16-118-0003", "to": "GAP16-118-0002", "type": "supports", "note": "Urm1 is the eukaryotic descendant of archaeal Ubl sulfur carriers"}
+{"from": "GAP16-118-0003", "to": "GAP16-44-0003", "type": "supports", "note": "persulfidation parallels modification-integrated stress regulation"}
+{"from": "GAP16-118-0003", "to": "GAP16-37-0004", "type": "supports", "note": "Urm1 condensate localization parallels stress-granule phase separation"}
+{"from": "GAP16-118-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "oxidative desulfuration = reversible erasure of wobble information"}
+{"from": "GAP16-118-0004", "to": "GAP16-118-0003", "type": "supports", "note": "mcm5s2U is the eukaryotic product of the Urm1 thiolation cascade"}
+{"from": "GAP16-118-0004", "to": "GAP16-116-0008", "type": "supports", "note": "cryo-EM A-site decoding parallels hTR structural ensemble readout"}
+{"from": "GAP16-118-0004", "to": "GAP16-90-0005", "type": "supports", "note": "codon-recognition impairment parallels translation surveillance channels"}
+{"from": "GAP16-118-0004", "to": "GAP16-59-0005", "type": "supports", "note": "oxidative sensitivity parallels hypoxia condensate stress layering"}
+{"from": "GAP16-118-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "ZmCTU2 = stress-granule-sequestered thiolation factor coupling translation+redox"}
+{"from": "GAP16-118-0005", "to": "GAP16-118-0006", "type": "supports", "note": "ZmCTU2/CTU2 orthologs share thiolation thermotolerance logic"}
+{"from": "GAP16-118-0005", "to": "GAP16-37-0004", "type": "supports", "note": "stress-granule recruitment parallels SG condensate stress logic"}
+{"from": "GAP16-118-0005", "to": "GAP16-111-0004", "type": "supports", "note": "exercise-induced biogenesis parallels stress-induced protective program"}
+{"from": "GAP16-118-0005", "to": "GAP16-90-0006", "type": "supports", "note": "SUMOylation stress switch parallels SG-sequestered enzyme protection"}
+{"from": "GAP16-118-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "thiolation gates uORF-mediated translational control of development"}
+{"from": "GAP16-118-0006", "to": "GAP16-118-0003", "type": "supports", "note": "CTU2 executes the terminal step of the Urm1 thiolation cascade"}
+{"from": "GAP16-118-0006", "to": "GAP16-101-0002", "type": "supports", "note": "uORF translational control parallels 3-prime-end APA information strategies"}
+{"from": "GAP16-118-0006", "to": "GAP16-44-0001", "type": "supports", "note": "thermospermine cue sensing parallels epitranscriptomic environmental sensing"}
+{"from": "GAP16-118-0006", "to": "GAP16-46-0003", "type": "supports", "note": "developmental timing parallels ncRNA oscillatory control nodes"}
+{"from": "GAP16-118-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "ppGpp directly inhibits MnmE = alarmone-written modification state"}
+{"from": "GAP16-118-0007", "to": "GAP16-118-0004", "type": "supports", "note": "mnm modification feeds the same wobble-U34 information layer"}
+{"from": "GAP16-118-0007", "to": "GAP16-115-0003", "type": "supports", "note": "codon-specific pausing parallels velocity per-gene parameterization"}
+{"from": "GAP16-118-0007", "to": "GAP16-22-0001", "type": "supports", "note": "stress-signaling temporal layering parallels DSB-response time organization"}
+{"from": "GAP16-118-0007", "to": "GAP16-66-0002", "type": "supports", "note": "relA/biofilm relay parallels multiprotein signaling information hubs"}
+{"from": "GAP16-118-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "dynamic rRNA modifications scale with environmental extremity"}
+{"from": "GAP16-118-0008", "to": "GAP16-118-0004", "type": "supports", "note": "tRNA thiolation thermal adaptation parallels rRNA modification thermoregulation"}
+{"from": "GAP16-118-0008", "to": "GAP16-44-0003", "type": "supports", "note": "modification-integrated regulation parallels epitranscriptome stress coupling"}
+{"from": "GAP16-118-0008", "to": "GAP16-105-0002", "type": "supports", "note": "multi-sample modification atlas parallels spatial regulatory mapping"}
+{"from": "GAP16-118-0008", "to": "GAP16-93-0008", "type": "supports", "note": "m5C modification axis parallels NSUN stem-cell regulatory layer"}
+{"from": "GAP16-119-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "viral Zα domain = modular sensor with separable binding/conversion/condensation channels"}
+{"from": "GAP16-119-0001", "to": "GAP16-119-0002", "type": "supports", "note": "Zα domain functional diversity underlies ADAR1-p150 immune-suppression role"}
+{"from": "GAP16-119-0001", "to": "GAP16-117-0001", "type": "supports", "note": "LLPS-inducing Zα parallels eRNA condensate information class"}
+{"from": "GAP16-119-0001", "to": "GAP16-118-0005", "type": "supports", "note": "stress-granule interference parallels SG-sequestered thiolation factor logic"}
+{"from": "GAP16-119-0001", "to": "GAP16-116-0001", "type": "supports", "note": "B-to-Z conversion is a structural heterogeneity readout at single-molecule level"}
+{"from": "GAP16-119-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Zα domain is the selective druggable interface for immune-evasion control"}
+{"from": "GAP16-119-0002", "to": "GAP16-119-0003", "type": "supports", "note": "p150 Zα suppression of MDA5/PKR is the same axis resolved in vivo"}
+{"from": "GAP16-119-0002", "to": "GAP16-119-0004", "type": "supports", "note": "Zα disruption in tumors recapitulates editing-loss immune activation"}
+{"from": "GAP16-119-0002", "to": "GAP16-107-0008", "type": "supports", "note": "modification state (A-to-I vs m1Ψ) both act as immune-signaling information"}
+{"from": "GAP16-119-0002", "to": "GAP16-104-0005", "type": "supports", "note": "Zα-mediated death-pathway control parallels vault vtRNA apoptosis rheostat"}
+{"from": "GAP16-119-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "editing marks self dsRNA; p150 binding suppresses PKR = two-channel tolerance"}
+{"from": "GAP16-119-0003", "to": "GAP16-119-0002", "type": "supports", "note": "in vivo MDA5+PKR double rescue validates the Zα-p150 suppression model"}
+{"from": "GAP16-119-0003", "to": "GAP16-119-0005", "type": "supports", "note": "HSV-1 PKR suppression is the viral-infection instance of the same p150 function"}
+{"from": "GAP16-119-0003", "to": "GAP16-98-0006", "type": "supports", "note": "antiviral dsRNA sensing parallels two-tiered Drosophila siRNA immunity"}
+{"from": "GAP16-119-0003", "to": "GAP16-114-0007", "type": "supports", "note": "A-to-I editing as self-marking parallels lncRNA roX1 editing nonadaptation"}
+{"from": "GAP16-119-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "Zα-domain targeting converts immune-cold tumors without p110 toxicity"}
+{"from": "GAP16-119-0004", "to": "GAP16-119-0003", "type": "supports", "note": "tumor p150 depletion phenocopies the MDA5/PKR autoinflammation axis"}
+{"from": "GAP16-119-0004", "to": "GAP16-112-0002", "type": "supports", "note": "immunogenic dsRNA accumulation parallels mirtron oncogenic regulatory layer"}
+{"from": "GAP16-119-0004", "to": "GAP16-96-0005", "type": "supports", "note": "exRNA obscuring parallels hyperedited dsRNA masking from sensors"}
+{"from": "GAP16-119-0004", "to": "GAP16-105-0007", "type": "supports", "note": "program-level immune reprogramming parallels spatial functional-program analysis"}
+{"from": "GAP16-119-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "ADAR1-PKR association is an editing-independent proviral information brake"}
+{"from": "GAP16-119-0005", "to": "GAP16-119-0003", "type": "supports", "note": "HSV-1 PKR hyperactivation mirrors the PKR channel of ADAR1p150 loss"}
+{"from": "GAP16-119-0005", "to": "GAP16-107-0001", "type": "supports", "note": "viral recoding elements and ADAR1 editing both reprogram host information flow"}
+{"from": "GAP16-119-0005", "to": "GAP16-107-0007", "type": "supports", "note": "stop-codon readthrough and PKR arrest are alternative translational control strategies"}
+{"from": "GAP16-119-0005", "to": "GAP16-103-0007", "type": "supports", "note": "host RNA modification controlling viral infection parallels m1A antiviral role"}
+{"from": "GAP16-119-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "ZBD flexibility + stable CDD = conformational-selection architecture for drug design"}
+{"from": "GAP16-119-0006", "to": "GAP16-119-0002", "type": "supports", "note": "dynamic Zα domain rationalizes isoform-selective therapeutic targeting"}
+{"from": "GAP16-119-0006", "to": "GAP16-116-0006", "type": "supports", "note": "de novo structure prediction parallels CaCoFold all-at-once RNA folding"}
+{"from": "GAP16-119-0006", "to": "GAP16-116-0007", "type": "supports", "note": "MD ensemble dynamics parallels in-vivo-calibrated thermodynamic parameters"}
+{"from": "GAP16-119-0006", "to": "GAP16-116-0008", "type": "supports", "note": "unresolved full-length structure parallels hTR ensemble readout problem"}
+{"from": "GAP16-119-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "self-tolerance is engineered suppression of abundant endogenous dsRNA"}
+{"from": "GAP16-119-0007", "to": "GAP16-119-0003", "type": "supports", "note": "A-to-I editing is one layer of the multi-strategy self-marking system"}
+{"from": "GAP16-119-0007", "to": "GAP16-119-0008", "type": "supports", "note": "sensor redundancy and host-RNA activation extend the same sensing paradigm"}
+{"from": "GAP16-119-0007", "to": "GAP16-112-0006", "type": "supports", "note": "fragment-based small RNA bypass parallels noncanonical dsRNA source diversity"}
+{"from": "GAP16-119-0007", "to": "GAP16-117-0007", "type": "supports", "note": "REDDIT ribozyme editing parallels A-to-I editing as information-recoding layer"}
+{"from": "GAP16-119-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "ZBP1 senses host RNA remodelled by infection = contextual self/non-self"}
+{"from": "GAP16-119-0008", "to": "GAP16-119-0007", "type": "supports", "note": "endogenous dsRNA regulation underlies the host-RNA activation paradigm"}
+{"from": "GAP16-119-0008", "to": "GAP16-119-0005", "type": "supports", "note": "HSV-1 ADAR1-PKR axis is the brake on the same viral sensing output"}
+{"from": "GAP16-119-0008", "to": "GAP16-117-0001", "type": "supports", "note": "phase-separation sensor regulation parallels eRNA condensate logic"}
+{"from": "GAP16-119-0008", "to": "GAP16-110-0002", "type": "supports", "note": "context-dependent cell death parallels ER-phagy immune-evasion strategy"}
+{"from": "GAP16-120-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Rqc2 CATylation = stalling-dependent aggregation writer, a dedicated QC output channel"}
+{"from": "GAP16-120-0001", "to": "GAP16-113-0002", "type": "supports", "note": "eukaryotic CAT tail parallels prokaryotic tmRNA tag-and-degrade rescue logic"}
+{"from": "GAP16-120-0001", "to": "GAP16-107-0003", "type": "supports", "note": "stall-inducing pseudoknot is one trigger feeding the same RQC entry"}
+{"from": "GAP16-120-0001", "to": "GAP16-120-0004", "type": "supports", "note": "CAT tail chemistry defined here becomes dual-mode degron in Nat Struct Mol Biol"}
+{"from": "GAP16-120-0001", "to": "GAP16-104-0008", "type": "supports", "note": "aggregation marking parallels vault coupling of structure+signaling information"}
+{"from": "GAP16-120-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "Vms1/ANKZF1 hydrolases = dedicated eukaryotic release-factor information machines"}
+{"from": "GAP16-120-0002", "to": "GAP16-113-0002", "type": "supports", "note": "PTH release parallels tmRNA trans-translation rescue at stalled ribosomes"}
+{"from": "GAP16-120-0002", "to": "GAP16-113-0005", "type": "supports", "note": "rescue-factor genomic integration parallels tmRNA hotspot resource finding"}
+{"from": "GAP16-120-0002", "to": "GAP16-120-0001", "type": "supports", "note": "released NCs are the substrate pool for Rqc2 CATylation"}
+{"from": "GAP16-120-0002", "to": "GAP16-120-0003", "type": "supports", "note": "empty-A-site truncation stalls bypass collision sensor to direct rescue"}
+{"from": "GAP16-120-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "collision interface = the molecular feature ZNF598 reads as stall evidence"}
+{"from": "GAP16-120-0003", "to": "GAP16-120-0007", "type": "supports", "note": "EDF1/GIGYF2 is the ZNF598-independent tier upstream of this sensor"}
+{"from": "GAP16-120-0003", "to": "GAP16-120-0006", "type": "supports", "note": "ZNF598 recruits GIGYF2/4EHP to silence defective messages"}
+{"from": "GAP16-120-0003", "to": "GAP16-107-0007", "type": "supports", "note": "stop-codon readthrough and poly(A) readthrough are alternative stall generators"}
+{"from": "GAP16-120-0003", "to": "GAP16-116-0001", "type": "supports", "note": "40S-40S interface recognition parallels single-molecule structural readout"}
+{"from": "GAP16-120-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "CAT tail = template-free degron appended post-stall as backup QC layer"}
+{"from": "GAP16-120-0004", "to": "GAP16-120-0001", "type": "supports", "note": "extends the Rqc2 aggregation finding into on/off-ribosome degradation logic"}
+{"from": "GAP16-120-0004", "to": "GAP16-120-0005", "type": "supports", "note": "degron function is lost precisely when tails aggregate"}
+{"from": "GAP16-120-0004", "to": "GAP16-120-0008", "type": "supports", "note": "Ltn1 neurodegeneration link motivates the NEMF disease axis"}
+{"from": "GAP16-120-0004", "to": "GAP16-37-0004", "type": "supports", "note": "template-free tailing parallels condensate-driven information processing"}
+{"from": "GAP16-120-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "CAT-tail aggregation = RQC output failure mode inducing proteotoxic stress"}
+{"from": "GAP16-120-0005", "to": "GAP16-120-0004", "type": "supports", "note": "aggregation directly antagonizes the degron function established for CAT tails"}
+{"from": "GAP16-120-0005", "to": "GAP16-120-0008", "type": "supports", "note": "proteotoxicity of failed RQC underlies the neurodegeneration phenotype"}
+{"from": "GAP16-120-0005", "to": "GAP16-110-0005", "type": "supports", "note": "aggrephagy clearance parallels CAT-tail aggregate management"}
+{"from": "GAP16-120-0005", "to": "GAP16-104-0005", "type": "supports", "note": "sequestration vs degradation tradeoff parallels vtRNA apoptosis rheostat"}
+{"from": "GAP16-120-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "RQC silences the defective message in cis — QC extends to initiation layer"}
+{"from": "GAP16-120-0006", "to": "GAP16-120-0003", "type": "supports", "note": "ZNF598 scaffolds GIGYF2/4EHP recruitment downstream of collision sensing"}
+{"from": "GAP16-120-0006", "to": "GAP16-120-0007", "type": "supports", "note": "GIGYF2/4EHP effector axis shared with EDF1 tiered response"}
+{"from": "GAP16-120-0006", "to": "GAP16-101-0001", "type": "supports", "note": "initiation inhibition parallels APA as cis-regulatory information layer"}
+{"from": "GAP16-120-0006", "to": "GAP16-115-0001", "type": "supports", "note": "local TE reduction parallels velocity-informed rate control logic"}
+{"from": "GAP16-120-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "tiered collision response = density-sensing throttle before QC commitment"}
+{"from": "GAP16-120-0007", "to": "GAP16-120-0003", "type": "supports", "note": "persistent collisions escalate from EDF1 throttle to ZNF598 QC"}
+{"from": "GAP16-120-0007", "to": "GAP16-120-0006", "type": "supports", "note": "GIGYF2/4EHP cis inhibition is the shared effector of both tiers"}
+{"from": "GAP16-120-0007", "to": "GAP16-115-0001", "type": "supports", "note": "dynamic translation-rate tuning parallels velocity state inference"}
+{"from": "GAP16-120-0007", "to": "GAP16-116-0001", "type": "supports", "note": "collision density as measurable structural signal parallels heterogeneity readout"}
+{"from": "GAP16-120-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "NEMF variants causally link RQC failure to human neuromuscular disease"}
+{"from": "GAP16-120-0008", "to": "GAP16-120-0001", "type": "supports", "note": "NEMF=Rqc2 is the same subunit executing CATylation and Ltn1 recruitment"}
+{"from": "GAP16-120-0008", "to": "GAP16-120-0004", "type": "supports", "note": "CAT-tail synthesis defect is the mechanistic core of the disease alleles"}
+{"from": "GAP16-120-0008", "to": "GAP16-120-0005", "type": "supports", "note": "failed CAT-tail degradation connects to proteotoxic aggregation"}
+{"from": "GAP16-120-0008", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA/modification-enzyme disease axis parallels NEMF translational-QC disease axis"}
+{"from": "GAP16-121-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "RAN translation = initiation requirement bypassed; repeat sequence itself encodes protein output"}
+{"from": "GAP16-121-0001", "to": "GAP16-113-0002", "type": "supports", "note": "non-ATG translation parallels tmRNA template-switching as alternative output channel"}
+{"from": "GAP16-121-0001", "to": "GAP16-107-0003", "type": "supports", "note": "frameshift-prone repeat structures are upstream trigger of aberrant products"}
+{"from": "GAP16-121-0001", "to": "GAP16-121-0002", "type": "supports", "note": "foundational catalog extended by mechanistic frameshift/RAN challenge review"}
+{"from": "GAP16-121-0001", "to": "GAP16-119-0007", "type": "supports", "note": "repeat-RNA toxicity parallels Z-RNA/ZBP1 sensing of aberrant transcripts"}
+{"from": "GAP16-121-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "repeat-driven frameshifting + RAN initiation = two distinct noncanonical decoding modes"}
+{"from": "GAP16-121-0002", "to": "GAP16-107-0003", "type": "supports", "note": "frameshifting across CAG tracts is same phenomenon class as recoding axes"}
+{"from": "GAP16-121-0002", "to": "GAP16-107-0007", "type": "supports", "note": "elongation-phase slippage complements initiation-phase non-AUG start"}
+{"from": "GAP16-121-0002", "to": "GAP16-121-0003", "type": "supports", "note": "initiation machinery factor set follows from structure-dependent triggers"}
+{"from": "GAP16-121-0002", "to": "GAP16-116-0001", "type": "supports", "note": "hairpin structure dependence parallels structure-probing information strategies"}
+{"from": "GAP16-121-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "defined factor set (helicases/eIF4F/RPS25/ZNF598/eIF2D) operationalizes AUG bypass"}
+{"from": "GAP16-121-0003", "to": "GAP16-120-0003", "type": "supports", "note": "ZNF598 collision sensor directly implicated in DPR synthesis machinery"}
+{"from": "GAP16-121-0003", "to": "GAP16-121-0005", "type": "supports", "note": "factor set explains sense-vs-antisense initiation divergence"}
+{"from": "GAP16-121-0003", "to": "GAP16-113-0002", "type": "supports", "note": "eIF4A dependence parallels helicase requirement of tmRNA rescue"}
+{"from": "GAP16-121-0003", "to": "GAP16-103-0003", "type": "supports", "note": "tRNA/modification-enzyme disease axis parallels translation-factor disease axis"}
+{"from": "GAP16-121-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "per-frame cis-elements show DPR identity is encoded by flanking intron, not repeat alone"}
+{"from": "GAP16-121-0004", "to": "GAP16-121-0002", "type": "supports", "note": "GR frame rules out frameshifting-from-GA model of the challenge review"}
+{"from": "GAP16-121-0004", "to": "GAP16-121-0005", "type": "supports", "note": "intronic initiation sites set up the antisense AUG discovery"}
+{"from": "GAP16-121-0004", "to": "GAP16-110-0005", "type": "supports", "note": "SART3/splice coupling parallels selective-autophagy receptor logic of QC routing"}
+{"from": "GAP16-121-0004", "to": "GAP16-115-0001", "type": "supports", "note": "length/structure-dependent initiation parallels velocity-informed rate control"}
+{"from": "GAP16-121-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "sense vs antisense use different initiation codes — strand-specific information routing"}
+{"from": "GAP16-121-0005", "to": "GAP16-121-0003", "type": "supports", "note": "eIF2D sense-only requirement confirms factor-set divergence"}
+{"from": "GAP16-121-0005", "to": "GAP16-121-0004", "type": "supports", "note": "canonical AUG antisense contrasts intron-driven noncanonical sense logic"}
+{"from": "GAP16-121-0005", "to": "GAP16-107-0007", "type": "supports", "note": "start-codon choice redundancy parallels stop-codon readthrough plasticity"}
+{"from": "GAP16-121-0005", "to": "GAP16-120-0007", "type": "supports", "note": "failed sense-targeted trials mirror tiered-response need for alternative QC axes"}
+{"from": "GAP16-121-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "aggregate interactome reads out which cellular information systems each DPR attacks"}
+{"from": "GAP16-121-0006", "to": "GAP16-121-0007", "type": "supports", "note": "chaperone sequestration complements transport-machinery disruption as toxicity routes"}
+{"from": "GAP16-121-0006", "to": "GAP16-120-0005", "type": "supports", "note": "chaperone depletion parallels CAT-tail aggregation proteotoxicity"}
+{"from": "GAP16-121-0006", "to": "GAP16-110-0005", "type": "supports", "note": "proteasome/chaperone sequestration parallels aggrephagy substrate management"}
+{"from": "GAP16-121-0006", "to": "GAP16-37-0004", "type": "supports", "note": "dense cytoplasmic aggregates echo condensate-phase information compartmentalization"}
+{"from": "GAP16-121-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "patient-length DPRs dismantle Ran-cycle transport — direct mechanistic toxicity"}
+{"from": "GAP16-121-0007", "to": "GAP16-121-0006", "type": "supports", "note": "transport disruption and chaperone sequestration are parallel DPR damage routes"}
+{"from": "GAP16-121-0007", "to": "GAP16-121-0008", "type": "supports", "note": "DPR accumulation is what exosome surveillance acts to suppress"}
+{"from": "GAP16-121-0007", "to": "GAP16-120-0008", "type": "supports", "note": "nucleocytoplasmic transport defect parallels NEMF neurodegeneration axis"}
+{"from": "GAP16-121-0007", "to": "GAP16-104-0005", "type": "supports", "note": "membrane/nuclear-envelope damage parallels apoptosis rheostat information coupling"}
+{"from": "GAP16-121-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "exosome co-translational surveillance = dedicated QC tier for noncanonical translation"}
+{"from": "GAP16-121-0008", "to": "GAP16-121-0001", "type": "supports", "note": "RAN translation-coupled decay directly counters the multi-frame output catalog"}
+{"from": "GAP16-121-0008", "to": "GAP16-120-0007", "type": "supports", "note": "NSD/NGD surveillance parallels EDF1-tiered RQC collision response"}
+{"from": "GAP16-121-0008", "to": "GAP16-113-0002", "type": "supports", "note": "exosome clearance parallels tmRNA-mediated template destruction at stalls"}
+{"from": "GAP16-121-0008", "to": "GAP16-121-0007", "type": "supports", "note": "EXOSC3 suppression of DPR production counters transport-toxicity accumulation"}
+{"from": "GAP16-122-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "isoform-resolved editing separates scaffold (NEAT1_2) from microspeckle (NEAT1_1) information channels"}
+{"from": "GAP16-122-0001", "to": "GAP16-122-0004", "type": "supports", "note": "NEAT1_2-only backbone matches arcRNA architectural role in the milieu review"}
+{"from": "GAP16-122-0001", "to": "GAP16-116-0001", "type": "supports", "note": "CRISPR-resolved isoform mapping parallels single-molecule heterogeneity readout"}
+{"from": "GAP16-122-0001", "to": "GAP16-121-0005", "type": "supports", "note": "strand/isoform-specific translation logic parallels NEAT1 isoform-specific function"}
+{"from": "GAP16-122-0001", "to": "GAP16-118-0005", "type": "supports", "note": "stress-inducible isoform parallels stress-granule thermotolerance condensate axis"}
+{"from": "GAP16-122-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "RNA fold = spatial information layer: periphery ends + core center inside the body"}
+{"from": "GAP16-122-0002", "to": "GAP16-116-0005", "type": "supports", "note": "SHAPE probing + computational structure prediction is the same information strategy"}
+{"from": "GAP16-122-0002", "to": "GAP16-122-0004", "type": "supports", "note": "ordered architecture supports arcRNA scaffold model of the review"}
+{"from": "GAP16-122-0002", "to": "GAP16-122-0006", "type": "supports", "note": "core-shell spatial program matches DBHS dimer core/shell organization"}
+{"from": "GAP16-122-0002", "to": "GAP16-115-0001", "type": "supports", "note": "structure-function inference parallels velocity state reconstruction logic"}
+{"from": "GAP16-122-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "PLD phase separation = the molecular engine converting NEAT1 into a body"}
+{"from": "GAP16-122-0003", "to": "GAP16-37-0004", "type": "supports", "note": "functional aggregation via PLDs is the same LLPS information-compartmentalization mechanism"}
+{"from": "GAP16-122-0003", "to": "GAP16-122-0006", "type": "supports", "note": "DBHS PLD requirements connect to heterodimer dynamics axis"}
+{"from": "GAP16-122-0003", "to": "GAP16-120-0005", "type": "supports", "note": "stress-responsive paraspeckle induction parallels CAT-tail aggregation stress axis"}
+{"from": "GAP16-122-0003", "to": "GAP16-120-0008", "type": "supports", "note": "ALS-linked PLD proteins parallel NEMF neurodegeneration mechanism axis"}
+{"from": "GAP16-122-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "arcRNA + IDR LLPS = two-signal recipe for regulated membraneless organelle"}
+{"from": "GAP16-122-0004", "to": "GAP16-37-0004", "type": "supports", "note": "IDR phase separation review-level confirmation of condensate information processing"}
+{"from": "GAP16-122-0004", "to": "GAP16-122-0003", "type": "supports", "note": "PLD enrichment in PSPs is the mechanistic basis of the milieu assembly"}
+{"from": "GAP16-122-0004", "to": "GAP16-122-0001", "type": "supports", "note": "molecular sponge/platform dual role maps onto NEAT1_1/NEAT1_2 functional split"}
+{"from": "GAP16-122-0004", "to": "GAP16-116-0001", "type": "supports", "note": "arcRNA concept parallels structured-RNA scaffold readout strategies"}
+{"from": "GAP16-122-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "splicing state of NEAT1_2 is a regulated output channel under viral control"}
+{"from": "GAP16-122-0005", "to": "GAP16-121-0008", "type": "supports", "note": "virus-induced transcript remodeling parallels exosome surveillance of aberrant translation"}
+{"from": "GAP16-122-0005", "to": "GAP16-122-0001", "type": "supports", "note": "NEAT1_2-specific splicing/circRNA production confirms isoform information asymmetry"}
+{"from": "GAP16-122-0005", "to": "GAP16-119-0008", "type": "supports", "note": "HSV-1/IAV infection context parallels ZBP1 host-RNA sensing axis"}
+{"from": "GAP16-122-0005", "to": "GAP16-113-0002", "type": "supports", "note": "circRNA escape from vhs parallels tmRNA template protection logic"}
+{"from": "GAP16-122-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "heterodimer partner choice = dynamic information variable in condensate composition"}
+{"from": "GAP16-122-0006", "to": "GAP16-122-0003", "type": "supports", "note": "DBHS PLD-mediated interactions are the physical basis of dimer dynamics"}
+{"from": "GAP16-122-0006", "to": "GAP16-122-0002", "type": "supports", "note": "core-shell SIM organization matches the periphery/core NEAT1 architecture"}
+{"from": "GAP16-122-0006", "to": "GAP16-116-0001", "type": "supports", "note": "3D-SIM + crystallography = structure-level information readout"}
+{"from": "GAP16-122-0006", "to": "GAP16-37-0004", "type": "supports", "note": "twisted elongated LLPS structures are live condensate dynamics"}
+{"from": "GAP16-122-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "condensate number scaled to nucleus size = physical constraint on information capacity"}
+{"from": "GAP16-122-0007", "to": "GAP16-122-0004", "type": "supports", "note": "arcRNA tethering via triple helix is the chromatin-anchoring layer of the milieu"}
+{"from": "GAP16-122-0007", "to": "GAP16-122-0008", "type": "supports", "note": "DNA intercalators presage the small-molecule modulation strategy of the toolkit"}
+{"from": "GAP16-122-0007", "to": "GAP16-116-0005", "type": "supports", "note": "hPSC differentiation atlas parallels structure-function probing approaches"}
+{"from": "GAP16-122-0007", "to": "GAP16-111-0004", "type": "supports", "note": "nuclear-size scaling parallels exercise-induced biogenesis quantitative coupling"}
+{"from": "GAP16-122-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "triple-helix target + imaging assay converts paraspeckle biology into druggable information node"}
+{"from": "GAP16-122-0008", "to": "GAP16-122-0007", "type": "supports", "note": "small-molecule disruption extends the DNA-intercalator finding into therapeutic space"}
+{"from": "GAP16-122-0008", "to": "GAP16-122-0001", "type": "supports", "note": "NEAT1_2-as-proxy operationalizes the isoform-specific scaffold finding"}
+{"from": "GAP16-122-0008", "to": "GAP16-120-0008", "type": "supports", "note": "PI3K/mTOR modulation parallels NEMF disease-mechanism therapeutic targeting"}
+{"from": "GAP16-122-0008", "to": "GAP16-121-0008", "type": "supports", "note": "RNA-targeted small molecules parallel exosome-surveillance therapeutic lever for repeat disease"}
+{"from": "GAP16-123-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "antibody opsonin -> TRIM21 clustering -> autophagy = opsonin-receptor information conversion"}
+{"from": "GAP16-123-0001", "to": "GAP16-123-0005", "type": "supports", "note": "ADX degradation arm pairs with the K63 signaling arm of the same receptor"}
+{"from": "GAP16-123-0001", "to": "GAP16-110-0005", "type": "supports", "note": "antibody-directed xenophagy extends selective-autophagy receptor logic to pathogens"}
+{"from": "GAP16-123-0001", "to": "GAP16-120-0005", "type": "supports", "note": "Trim-Away targeted degradation parallels CAT-tail substrate-routing QC logic"}
+{"from": "GAP16-123-0001", "to": "GAP16-37-0004", "type": "supports", "note": "substrate-induced clustering activation is condensate-like higher-order assembly"}
+{"from": "GAP16-123-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "receptor+platform bridging cargo to core machinery = precision information routing"}
+{"from": "GAP16-123-0002", "to": "GAP16-110-0005", "type": "supports", "note": "TRIM21 autophagy receptor function extends the selective-autophagy axis"}
+{"from": "GAP16-123-0002", "to": "GAP16-123-0004", "type": "supports", "note": "same TRIM21 E3 also degrades DDX41 — receptor and terminator roles"}
+{"from": "GAP16-123-0002", "to": "GAP16-119-0008", "type": "supports", "note": "IRF3-dimer degradation attenuates the same innate signaling Z-RNA axis feeds"}
+{"from": "GAP16-123-0002", "to": "GAP16-103-0003", "type": "supports", "note": "IFN-γ-induced autophagy receptor parallels disease-linked immune dysregulation axis"}
+{"from": "GAP16-123-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "humoral opsonin converted to intracellular degradation+alarm = cross-compartment information transfer"}
+{"from": "GAP16-123-0003", "to": "GAP16-123-0001", "type": "supports", "note": "VCP+proteasome ADIN arm is the non-autophagic counterpart of ADX"}
+{"from": "GAP16-123-0003", "to": "GAP16-123-0005", "type": "supports", "note": "TNF-α/IL-6 output is the cytokine manifestation of K63 signaling"}
+{"from": "GAP16-123-0003", "to": "GAP16-121-0008", "type": "supports", "note": "antibody-opsonized virus interception parallels exosome surveillance of aberrant substrates"}
+{"from": "GAP16-123-0003", "to": "GAP16-119-0008", "type": "supports", "note": "innate activation upon pathogen entry parallels cytosolic nucleic-acid sensing axis"}
+{"from": "GAP16-123-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "E3-mediated degradation of a DNA sensor = signal-terminating information control"}
+{"from": "GAP16-123-0004", "to": "GAP16-123-0008", "type": "supports", "note": "DDX41 degradation vs STING stabilization — opposing STING-axis regulation by same ligase"}
+{"from": "GAP16-123-0004", "to": "GAP16-119-0008", "type": "supports", "note": "negative regulation of DNA sensing parallels ZBP1/ADAR1 immune-setpoint axis"}
+{"from": "GAP16-123-0004", "to": "GAP16-122-0008", "type": "supports", "note": "IFN-inducible E3 brake parallels NEAT1_2 stress-inducible isoform logic"}
+{"from": "GAP16-123-0004", "to": "GAP16-103-0003", "type": "supports", "note": "TRIM21 deficiency altering HSV-1 outcome ties to disease-severity axis"}
+{"from": "GAP16-123-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "antibody-as-DAMP: adaptive repertoire repurposed as innate danger signal"}
+{"from": "GAP16-123-0005", "to": "GAP16-123-0003", "type": "supports", "note": "K63 chain synthesis is the signaling half of ADIN neutralization"}
+{"from": "GAP16-123-0005", "to": "GAP16-123-0006", "type": "supports", "note": "subnanomolar Fc binding and B-box regulation are the structural basis of sensing"}
+{"from": "GAP16-123-0005", "to": "GAP16-119-0008", "type": "supports", "note": "antibody-TRIM21 DAMP sensing parallels nucleic-acid sensor danger logic"}
+{"from": "GAP16-123-0005", "to": "GAP16-113-0002", "type": "supports", "note": "unanchored K63 chains as diffusible signal parallels tmRNA tag-as-signal logic"}
+{"from": "GAP16-123-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "B-box autoinhibition + LxxIS phosphorylation = encoded activation threshold for Fc sensing"}
+{"from": "GAP16-123-0006", "to": "GAP16-123-0005", "type": "supports", "note": "PRYSPRY-Fc structure and K63 machinery are the molecular basis of signaling"}
+{"from": "GAP16-123-0006", "to": "GAP16-122-0003", "type": "supports", "note": "domain-encoded autoinhibition parallels PLD conformational gating of paraspeckle assembly"}
+{"from": "GAP16-123-0006", "to": "GAP16-116-0001", "type": "supports", "note": "crystal structure + binding kinetics = structure-level information readout"}
+{"from": "GAP16-123-0006", "to": "GAP16-103-0003", "type": "supports", "note": "autoantibody targeting of RING/B-box links sensing machinery to autoimmune disease axis"}
+{"from": "GAP16-123-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "context flips TRIM21 from vector-degrader to tau-rescuer — information value is state-dependent"}
+{"from": "GAP16-123-0007", "to": "GAP16-123-0001", "type": "supports", "note": "TRIM-Away exploits the same antibody-directed degradation as ADX"}
+{"from": "GAP16-123-0007", "to": "GAP16-123-0006", "type": "supports", "note": "antibody engineering to evade TRIM21/C1q exploits the mapped Fc-binding interface"}
+{"from": "GAP16-123-0007", "to": "GAP16-121-0005", "type": "supports", "note": "tau seeding interception parallels frameshift/RAN context-dependent translation outcomes"}
+{"from": "GAP16-123-0007", "to": "GAP16-118-0005", "type": "supports", "note": "complement-TRIM21 layered neutralization parallels stress-granule condensate buffering logic"}
+{"from": "GAP16-123-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "ubiquitinating the receptor not the core = indirect tuning of alarm amplitude"}
+{"from": "GAP16-123-0008", "to": "GAP16-123-0002", "type": "supports", "note": "p62 is the same autophagy receptor TRIM21 organizes in precision autophagy"}
+{"from": "GAP16-123-0008", "to": "GAP16-123-0004", "type": "supports", "note": "STING stabilization vs DDX41 degradation — dual STING-axis control"}
+{"from": "GAP16-123-0008", "to": "GAP16-119-0008", "type": "supports", "note": "amplified IFN-I in SLE parallels Z-RNA-driven interferonopathy axis"}
+{"from": "GAP16-123-0008", "to": "GAP16-103-0003", "type": "supports", "note": "SLE patient correlation and therapeutic target = direct disease-mechanism link"}
+{"from": "GAP16-124-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "TBK1→FBXO3→TMEM192→TAX1BP1 = damage-triggered ubiquitin routing of organelles to degradation"}
+{"from": "GAP16-124-0001", "to": "GAP16-110-0005", "type": "supports", "note": "ubiquitin-tagged organelle clearance extends selective-autophagy receptor logic"}
+{"from": "GAP16-124-0001", "to": "GAP16-123-0002", "type": "supports", "note": "TRIM-family E3 in lysophagy parallels TRIM21 precision-autophagy receptor-regulator"}
+{"from": "GAP16-124-0001", "to": "GAP16-111-0001", "type": "supports", "note": "FBXO3 axis sits upstream of TFEB lysosomal-biogenesis output"}
+{"from": "GAP16-124-0001", "to": "GAP16-120-0005", "type": "supports", "note": "damage-tagged substrate routing parallels CAT-tail quality-control logic"}
+{"from": "GAP16-124-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "E2-enzyme specificity writes the damage ubiquitin code — information content in conjugation chemistry"}
+{"from": "GAP16-124-0002", "to": "GAP16-124-0001", "type": "supports", "note": "UBE2QL1 acts upstream of FBXO3/TMEM192 ubiquitination in same pathway"}
+{"from": "GAP16-124-0002", "to": "GAP16-110-0005", "type": "supports", "note": "E2-determined chain linkage parallels aggrephagy receptor logic"}
+{"from": "GAP16-124-0002", "to": "GAP16-111-0004", "type": "supports", "note": "unchallenged-cell TFEB activation shows E2 maintains lysosomal homeostasis set-point"}
+{"from": "GAP16-124-0002", "to": "GAP16-113-0002", "type": "supports", "note": "ubc-25/SCAV-3 conservation parallels tmRNA ancient-information-channel logic"}
+{"from": "GAP16-124-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "lipid-storage sensitization of lysosomes = organelle state modulates damage-response gain"}
+{"from": "GAP16-124-0003", "to": "GAP16-124-0001", "type": "supports", "note": "Fbxo2 SCF parallels FBXO3 SCF — F-box family writes lysophagy code in tissue-specific ways"}
+{"from": "GAP16-124-0003", "to": "GAP16-124-0005", "type": "supports", "note": "NPC lysosomal damage engages same repair-vs-degradation decision tree"}
+{"from": "GAP16-124-0003", "to": "GAP16-119-0008", "type": "supports", "note": "NPC neurodegeneration links lysosomal damage sensing to innate-immune axis"}
+{"from": "GAP16-124-0003", "to": "GAP16-103-0003", "type": "supports", "note": "Fbxo2 deficiency worsening NPC phenotype = disease-severity information link"}
+{"from": "GAP16-124-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "dedicated flux reporter vs recovery proxy = measurement specificity rewrites causal factor list"}
+{"from": "GAP16-124-0004", "to": "GAP16-124-0005", "type": "supports", "note": "mKeima flux assay resolves lysophagy from CASM/repair branches"}
+{"from": "GAP16-124-0004", "to": "GAP16-111-0006", "type": "supports", "note": "TFEB-not-required-for-lysophagy refines TFEB-axis boundary"}
+{"from": "GAP16-124-0004", "to": "GAP16-110-0005", "type": "supports", "note": "UBE2/TRIM lysophagy regulators extend selective-autophagy factor map"}
+{"from": "GAP16-124-0004", "to": "GAP16-116-0001", "type": "supports", "note": "ratiometric pH probe = structure/function readout of lysosomal state"}
+{"from": "GAP16-124-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "CASM vs lysophagy = parallel single- vs double-membrane information routing of damage"}
+{"from": "GAP16-124-0005", "to": "GAP16-124-0006", "type": "supports", "note": "ATG16L1-dependent CASM vs ATG16L1-independent TECPR1 = two lipidation dialects"}
+{"from": "GAP16-124-0005", "to": "GAP16-110-0005", "type": "supports", "note": "non-canonical ATG8 conjugation extends autophagy-machinery reuse logic"}
+{"from": "GAP16-124-0005", "to": "GAP16-123-0001", "type": "supports", "note": "SopF sensitivity parallels pathogen effector subversion of host QC"}
+{"from": "GAP16-124-0005", "to": "GAP16-37-0004", "type": "supports", "note": "V-ATPase V0-V1 engagement as damage sensor parallels condensate-nucleation logic"}
+{"from": "GAP16-124-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "TECPR1 E3-like complex = alternative conjugation dialect for repair-before-degradation"}
+{"from": "GAP16-124-0006", "to": "GAP16-124-0005", "type": "supports", "note": "ATG16L1-independent lipidation parallels CASM independence from initiation complex"}
+{"from": "GAP16-124-0006", "to": "GAP16-110-0005", "type": "supports", "note": "unconventional LC3 lipidation extends selective-autophagy machinery diversity"}
+{"from": "GAP16-124-0006", "to": "GAP16-122-0003", "type": "supports", "note": "dysferlin-domain damage recruitment parallels PLD conformational gating of condensates"}
+{"from": "GAP16-124-0006", "to": "GAP16-118-0005", "type": "supports", "note": "E3-like complex repurposing parallels stress-granule condensate buffering logic"}
+{"from": "GAP16-124-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "lysophagy as physical containment of proteopathic seeds = organelle-level quarantine information"}
+{"from": "GAP16-124-0007", "to": "GAP16-124-0001", "type": "supports", "note": "ubiquitin-tagged rupture site recruits same autophagy machinery as FBXO3 axis"}
+{"from": "GAP16-124-0007", "to": "GAP16-121-0005", "type": "supports", "note": "αSyn escape-via-rupture parallels RAN/DPR context-dependent proteotoxic spread"}
+{"from": "GAP16-124-0007", "to": "GAP16-120-0005", "type": "supports", "note": "impaired lysophagy + membrane damage synergy parallels CAT-tail aggregation proteotoxicity"}
+{"from": "GAP16-124-0007", "to": "GAP16-103-0003", "type": "supports", "note": "PD propagation link ties lysosomal damage sensing to neurodegeneration axis"}
+{"from": "GAP16-124-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "p97 extraction motor for ubiquitinated lysosomal cargo = segregase-driven damage routing"}
+{"from": "GAP16-124-0008", "to": "GAP16-123-0003", "type": "supports", "note": "VCP/p97 in lysophagy parallels VCP in TRIM21 ADIN degradation"}
+{"from": "GAP16-124-0008", "to": "GAP16-124-0001", "type": "supports", "note": "UBXD1-p97 complex parallels FBXO3-TAX1BP1 axis in damage response"}
+{"from": "GAP16-124-0008", "to": "GAP16-124-0007", "type": "supports", "note": "motor-neuron lysophagy failure parallels αSyn-escape lysophagy failure in PD"}
+{"from": "GAP16-124-0008", "to": "GAP16-103-0003", "type": "supports", "note": "ALS genotype-phenotype link ties lysosomal damage sensing to disease axis"}
+{"from": "GAP16-125-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "METTL3/14 heterodimer = writer complex depositing sequence-addressed marks = information write layer"}
+{"from": "GAP16-125-0001", "to": "GAP16-103-0001", "type": "supports", "note": "METTL3/14 parallels TRMT6/61A — methyltransferase complexes as oncogenic information layers"}
+{"from": "GAP16-125-0001", "to": "GAP16-118-0001", "type": "supports", "note": "writer-enzyme specificity parallels Fe-S sulfurtransferase substrate gating in tRNA thiolation"}
+{"from": "GAP16-125-0001", "to": "GAP16-108-0001", "type": "supports", "note": "modular methyltransferase machine parallels NAT10 acetyltransferase architecture"}
+{"from": "GAP16-125-0001", "to": "GAP16-103-0003", "type": "supports", "note": "GGACU sequence specificity parallels m1A translation-rheostat codon logic"}
+{"from": "GAP16-125-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "FTO Fe(II)/aKG oxidation = enzymatic erase channel balancing the write"}
+{"from": "GAP16-125-0002", "to": "GAP16-118-0004", "type": "supports", "note": "oxidative eraser parallels oxidative desulfuration removing wobble-thiolation marks"}
+{"from": "GAP16-125-0002", "to": "GAP16-103-0007", "type": "supports", "note": "FTO erasure parallels m1A demodification controlling viral infection"}
+{"from": "GAP16-125-0002", "to": "GAP16-108-0004", "type": "supports", "note": "eraser sensitivity parallels fragile ac4C mark requiring Watson-Crick geometry"}
+{"from": "GAP16-125-0002", "to": "GAP16-119-0003", "type": "supports", "note": "ADAR1 editing parallels FTO oxidation as mark-removal information channel"}
+{"from": "GAP16-125-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "YTHDF2 C-bind/N-route split = mark-to-fate handoff in post-transcriptional code"}
+{"from": "GAP16-125-0003", "to": "GAP16-101-0001", "type": "supports", "note": "decay routing parallels APA/3UTR cis-regulatory layer shaping mRNA fate"}
+{"from": "GAP16-125-0003", "to": "GAP16-120-0006", "type": "supports", "note": "m6A decay parallels RQC cis-inhibition of translation on defective messages"}
+{"from": "GAP16-125-0003", "to": "GAP16-122-0005", "type": "supports", "note": "P-body routing parallels NEAT1 stress-induced decay reprogramming"}
+{"from": "GAP16-125-0003", "to": "GAP16-121-0008", "type": "supports", "note": "YTHDF2 decay parallels exosome co-translational surveillance of RAN products"}
+{"from": "GAP16-125-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "m6A melts stems to expose RBMs = modification-coded structural accessibility layer"}
+{"from": "GAP16-125-0004", "to": "GAP16-116-0008", "type": "supports", "note": "structure-gated protein access parallels hTR conformer-selection ensemble logic"}
+{"from": "GAP16-125-0004", "to": "GAP16-122-0002", "type": "supports", "note": "RNA structure as information layer parallels NEAT1 architectural structure"}
+{"from": "GAP16-125-0004", "to": "GAP16-101-0003", "type": "supports", "note": "GRACH-U-tract coupling parallels CFIm sequence-specific PAS selection"}
+{"from": "GAP16-125-0004", "to": "GAP16-114-0007", "type": "supports", "note": "editing/structure crosstalk parallels roX1 nonadaptive A-to-I editing question"}
+{"from": "GAP16-125-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "m6A gates pri-miRNA processing = mark writes biogenesis timing information"}
+{"from": "GAP16-125-0005", "to": "GAP16-112-0002", "type": "supports", "note": "METTL3-marked pri-miRNAs parallels mirtron oncogenic regulatory layer in miRNA biogenesis"}
+{"from": "GAP16-125-0005", "to": "GAP16-112-0006", "type": "supports", "note": "Microprocessor recruitment parallels non-canonical small-RNA biogenesis bypassing DROSHA/DGCR8"}
+{"from": "GAP16-125-0005", "to": "GAP16-117-0007", "type": "supports", "note": "mark-dependent processing parallels REDDIT ribozyme-editing signal conversion"}
+{"from": "GAP16-125-0005", "to": "GAP16-121-0005", "type": "supports", "note": "initiation-mode diversity parallels sense/antisense C9orf72 translation modes"}
+{"from": "GAP16-125-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "YTHDF1 recruits marked mRNA to ribosomes = reader-side gain arm of the code"}
+{"from": "GAP16-125-0006", "to": "GAP16-107-0005", "type": "supports", "note": "sequence-encoded translation control parallels readthrough feature predictability"}
+{"from": "GAP16-125-0006", "to": "GAP16-108-0005", "type": "supports", "note": "circRNA translation parallels NAT10/ac4C-licensed circRNA protein production"}
+{"from": "GAP16-125-0006", "to": "GAP16-113-0004", "type": "supports", "note": "reader-directed initiation parallels trans-translation as separately druggable pathway"}
+{"from": "GAP16-125-0006", "to": "GAP16-101-0006", "type": "supports", "note": "CFIm25-AKT2 translation switch parallels reader-controlled translation gain"}
+{"from": "GAP16-125-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "m6Am cap mark = second reversible layer resolving FTO substrate identity"}
+{"from": "GAP16-125-0007", "to": "GAP16-108-0004", "type": "supports", "note": "cap-proximal mark parallels ac4C Watson-Crick-geometry stabilization"}
+{"from": "GAP16-125-0007", "to": "GAP16-102-0008", "type": "supports", "note": "cap/ncRNA modification parallels TRMT11-TRMT112 rRNA m2G10 machine"}
+{"from": "GAP16-125-0007", "to": "GAP16-118-0008", "type": "supports", "note": "m6Am stability parallels thermoregulated rRNA modification landscapes"}
+{"from": "GAP16-125-0007", "to": "GAP16-25-0003", "type": "supports", "note": "cap-discrimination of host vs viral mRNA parallels HIV-1 diversity control"}
+{"from": "GAP16-125-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "single m6A site nucleates cap-independent initiation = mark as portable start signal"}
+{"from": "GAP16-125-0008", "to": "GAP16-108-0005", "type": "supports", "note": "m6A-driven circRNA translation directly parallels ac4C-licensed circRNA translation"}
+{"from": "GAP16-125-0008", "to": "GAP16-117-0001", "type": "supports", "note": "circRNA coding expands noncanonical-RNA information class alongside eRNA"}
+{"from": "GAP16-125-0008", "to": "GAP16-112-0005", "type": "supports", "note": "RRACH-enriched hairpins parallel ssdRNA Red-Queen-tail defense logic"}
+{"from": "GAP16-125-0008", "to": "GAP16-107-0008", "type": "supports", "note": "m6A stress-responsive translation parallels m1Psi recoding signal in vaccine design"}
+{"from": "GAP16-126-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Exo10 ring + compartment cofactors = core information-decay machine of the map"}
+{"from": "GAP16-126-0001", "to": "GAP16-121-0008", "type": "supports", "note": "Exosome executes co-translational surveillance of RAN products — same Exo10 machine, different targeting"}
+{"from": "GAP16-126-0001", "to": "GAP16-120-0006", "type": "supports", "note": "Ski7/NSD parallels RQC cis-inhibition of translation on defective messages"}
+{"from": "GAP16-126-0001", "to": "GAP16-113-0006", "type": "supports", "note": "Ski7/Hbs1 anti-stall factors parallel ribosome anti-stall redundancy network"}
+{"from": "GAP16-126-0001", "to": "GAP16-52-0005", "type": "supports", "note": "Exosome targeting parallels NPC cargo-class-specific RNA export routing"}
+{"from": "GAP16-126-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "hSKI closed/open gate = nucleotide-gated channeling of decay information"}
+{"from": "GAP16-126-0002", "to": "GAP16-121-0008", "type": "supports", "note": "Co-translational surveillance parallels exosome surveillance of RAN translation"}
+{"from": "GAP16-126-0002", "to": "GAP16-120-0006", "type": "supports", "note": "Stalled-ribosome extraction parallels RQC translational silencing of defective mRNA"}
+{"from": "GAP16-126-0002", "to": "GAP16-37-0006", "type": "supports", "note": "ZNF598 collision sensor parallels hSKI gatekeeping as surveillance node"}
+{"from": "GAP16-126-0002", "to": "GAP16-58-0001", "type": "supports", "note": "RQC clearance code parallels SKI-mediated ribosome-bound RNA disposal"}
+{"from": "GAP16-126-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "SKIV2L telomere function = decay factor moonlighting as genome-stability regulator"}
+{"from": "GAP16-126-0003", "to": "GAP16-84-0005", "type": "supports", "note": "Telomeric R-loop regulation parallels G4 helicase unwinding of structured nucleic acids"}
+{"from": "GAP16-126-0003", "to": "GAP16-85-0008", "type": "supports", "note": "Transcriptional byproduct management parallels BRCA1 guarding centromere α-satellite"}
+{"from": "GAP16-126-0003", "to": "GAP16-121-0007", "type": "supports", "note": "Nucleocytoplasmic transport attack parallels SKIV2L nuclear telomere localization"}
+{"from": "GAP16-126-0003", "to": "GAP16-116-0008", "type": "supports", "note": "hTR structural ensemble parallels telomeric RNA structural dynamics at chromosome ends"}
+{"from": "GAP16-126-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "NEXT = metazoan nuclear-exosome targeting module writing decay information"}
+{"from": "GAP16-126-0004", "to": "GAP16-117-0001", "type": "supports", "note": "NEXT degrades eRNAs — same class of noncoding transcripts as GAP16-117"}
+{"from": "GAP16-126-0004", "to": "GAP16-112-0001", "type": "supports", "note": "RBM7-spliceosome dual interaction parallels mirtron spliceosome-excision logic"}
+{"from": "GAP16-126-0004", "to": "GAP16-86-0006", "type": "supports", "note": "NEXT targets intronic RNAs parallels noisy splicing generating cryptic exosome substrates"}
+{"from": "GAP16-126-0004", "to": "GAP16-52-0005", "type": "supports", "note": "NEXT/CBCN cap-proximal binding parallels NPC cargo-class-specific RNA export"}
+{"from": "GAP16-126-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "MK2 phosphorylation of RBM7 = post-translational gate on decay targeting"}
+{"from": "GAP16-126-0005", "to": "GAP16-122-0005", "type": "supports", "note": "Stress-induced ncRNA stabilization parallels NEAT1 viral reprogramming of nuclear retained RNA"}
+{"from": "GAP16-126-0005", "to": "GAP16-123-0004", "type": "supports", "note": "RBM7 phosphorylation parallels TRIM21-DEAD-box helicase immune-regulatory crosstalk"}
+{"from": "GAP16-126-0005", "to": "GAP16-86-0005", "type": "supports", "note": "PROMPT stabilization parallels NMD isoform-resolution kinetic filtering"}
+{"from": "GAP16-126-0005", "to": "GAP16-58-0004", "type": "supports", "note": "p38/MK2 stress axis parallels GCN2 ISR sensor linking stress to RNA fate"}
+{"from": "GAP16-126-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "MTREC = evolutionarily conserved RNA-targeting machine delivering aberrant transcripts to exosome"}
+{"from": "GAP16-126-0006", "to": "GAP16-117-0001", "type": "supports", "note": "MTREC targets CUTs/eRNAs class of pervasive ncRNAs alongside eRNA biology"}
+{"from": "GAP16-126-0006", "to": "GAP16-86-0006", "type": "supports", "note": "MTREC unspliced pre-mRNA targeting parallels noisy splicing cryptic transcript generation"}
+{"from": "GAP16-126-0006", "to": "GAP16-121-0008", "type": "supports", "note": "MTREC exosome surveillance parallels co-translational RAN surveillance by same machinery"}
+{"from": "GAP16-126-0006", "to": "GAP16-112-0005", "type": "supports", "note": "Mmi1-DSR targeting parallels splicing-derived hairpin Red Queen defense logic"}
+{"from": "GAP16-126-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "Red1/ZFC3H1 scaffold = conserved dimeric architecture of RNA-targeting complexes"}
+{"from": "GAP16-126-0007", "to": "GAP16-114-0007", "type": "supports", "note": "Mmi1-DSR hexanucleotide recognition parallels roX1 A-to-I editing information recoding"}
+{"from": "GAP16-126-0007", "to": "GAP16-125-0005", "type": "supports", "note": "Sequence-motif-directed targeting parallels METTL3 GGAC pri-miRNA marking"}
+{"from": "GAP16-126-0007", "to": "GAP16-117-0001", "type": "supports", "note": "PAXT/NEXT degradation of eRNAs parallels eRNA information-class biology"}
+{"from": "GAP16-126-0007", "to": "GAP16-86-0006", "type": "supports", "note": "Red1-Ars2 spliceosome-coupled targeting parallels noisy splicing surveillance"}
+{"from": "GAP16-126-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "MTR4-exosome cryo-EM = physical picture of helicase-fed surveillance decay"}
+{"from": "GAP16-126-0008", "to": "GAP16-121-0008", "type": "supports", "note": "MTR4-dependent decay parallels exosome co-translational RAN surveillance"}
+{"from": "GAP16-126-0008", "to": "GAP16-120-0006", "type": "supports", "note": "DIS3 commitment parallels RQC cis-inhibition routing defective mRNA to destruction"}
+{"from": "GAP16-126-0008", "to": "GAP16-37-0006", "type": "supports", "note": "MTR4 helicase surveillance parallels ZNF598 collision-sensing node"}
+{"from": "GAP16-126-0008", "to": "GAP16-116-0001", "type": "supports", "note": "RNA threading through channel parallels single-molecule RNA structural heterogeneity probing"}
+{"from": "GAP16-127-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "Extra base-pairing = second input layer writing modification-address information into C/D snoRNPs"}
+{"from": "GAP16-127-0001", "to": "GAP16-118-0001", "type": "supports", "note": "snoRNA-directed modification parallels tRNA thiolation as site-specific epitranscriptomic writing"}
+{"from": "GAP16-127-0001", "to": "GAP16-125-0002", "type": "supports", "note": "Guide-RNA address selection parallels m6A writer-site recognition logic"}
+{"from": "GAP16-127-0001", "to": "GAP16-116-0005", "type": "supports", "note": "k-turn/guide RNA structural recognition parallels pseudoknot prediction constraints"}
+{"from": "GAP16-127-0001", "to": "GAP16-113-0006", "type": "supports", "note": "snoRNP positioning of modification parallels ribosome factor-network substrate channeling"}
+{"from": "GAP16-127-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "PAR-CLIP exposes hidden snoRNA gene repertoire = information-catalog expansion"}
+{"from": "GAP16-127-0002", "to": "GAP16-112-0001", "type": "supports", "note": "snoRNA-derived sdRNAs excluded from Ago2 parallels mirtron non-canonical small-RNA routing"}
+{"from": "GAP16-127-0002", "to": "GAP16-112-0006", "type": "supports", "note": "C/D-derived small RNAs bypassing miRNA machinery parallels non-canonical small-RNA fragments"}
+{"from": "GAP16-127-0002", "to": "GAP16-117-0008", "type": "supports", "note": "TE/snoRNA-like genomic reservoirs parallel TE-dominated eRNA landscape"}
+{"from": "GAP16-127-0002", "to": "GAP16-122-0002", "type": "supports", "note": "scaRNA Cajal-body localization parallels NEAT1 paraspeckle architectural RNA"}
+{"from": "GAP16-127-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "Guide activity gated by accessibility = context-dependent information decoding"}
+{"from": "GAP16-127-0003", "to": "GAP16-125-0005", "type": "supports", "note": "Conditional mRNA modification parallels m6A switch regulating RNA-protein interactions"}
+{"from": "GAP16-127-0003", "to": "GAP16-122-0002", "type": "supports", "note": "scaRNA-vs-snoRNA activity gate parallels NEAT1 isoform-resolved function"}
+{"from": "GAP16-127-0003", "to": "GAP16-116-0003", "type": "supports", "note": "Substrate accessibility gating parallels cotranscriptional folding accessibility"}
+{"from": "GAP16-127-0003", "to": "GAP16-107-0008", "type": "supports", "note": "m1Ψ recoding parallels Ψ chemistry altering decoding information"}
+{"from": "GAP16-127-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "CLIP chimera mining = direct readout of guide–target information pairing"}
+{"from": "GAP16-127-0004", "to": "GAP16-112-0001", "type": "supports", "note": "snoRNA–target chimera detection parallels miRNA–target chimera logic in Argonaute CLIP"}
+{"from": "GAP16-127-0004", "to": "GAP16-125-0002", "type": "supports", "note": "RiboMeth-seq output mapping parallels m6A-seq modification-landscape profiling"}
+{"from": "GAP16-127-0004", "to": "GAP16-116-0001", "type": "supports", "note": "PLEXY/CONTRAfold accessibility features parallel single-molecule structural probing"}
+{"from": "GAP16-127-0004", "to": "GAP16-121-0008", "type": "supports", "note": "Physical engagement without catalytic output parallels exosome surveillance commitment decisions"}
+{"from": "GAP16-127-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "Ψ-seq = transcriptome-wide decoder of pseudouridylation information"}
+{"from": "GAP16-127-0005", "to": "GAP16-125-0002", "type": "supports", "note": "Modification mapping by chemical adduct parallels m6A-seq/miCLIP detection strategies"}
+{"from": "GAP16-127-0005", "to": "GAP16-118-0008", "type": "supports", "note": "Heat-shock-induced modification program parallels thermoregulated rRNA modification landscape"}
+{"from": "GAP16-127-0005", "to": "GAP16-108-0002", "type": "supports", "note": "Site-specific modification decoding fidelity parallels ac4C12 decoding-fidelity mark"}
+{"from": "GAP16-127-0005", "to": "GAP16-122-0005", "type": "supports", "note": "Stress-responsive RNA modification parallels NEAT1 viral reprogramming of retained RNA"}
+{"from": "GAP16-127-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "snoRNA-guided mRNA Nm = epitranscriptomic mark writing gene-expression information"}
+{"from": "GAP16-127-0006", "to": "GAP16-125-0003", "type": "supports", "note": "mRNA modification regulating expression parallels m6A-dependent mRNA stability control"}
+{"from": "GAP16-127-0006", "to": "GAP16-120-0006", "type": "supports", "note": "Nm inhibiting translation parallels RQC cis-inhibition of defective-message translation"}
+{"from": "GAP16-127-0006", "to": "GAP16-102-0004", "type": "supports", "note": "Modification-dependent translation tuning parallels mitochondrial translation–insertion coupling"}
+{"from": "GAP16-127-0006", "to": "GAP16-118-0006", "type": "supports", "note": "snoRNA locus regulating ROS parallels tRNA thiolation uORF translational control"}
+{"from": "GAP16-127-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "NPM1 snoRNP loading = assembly-factor information routing to modification machinery"}
+{"from": "GAP16-127-0007", "to": "GAP16-125-0007", "type": "supports", "note": "rRNA modification licensing IRES translation parallels m6Am cap mark controlling mRNA stability"}
+{"from": "GAP16-127-0007", "to": "GAP16-107-0002", "type": "supports", "note": "IRES cap-independent initiation parallels StopGo/2A recoding translational decisions"}
+{"from": "GAP16-127-0007", "to": "GAP16-118-0004", "type": "supports", "note": "Modification loss causing disease parallels oxidative erasure of tRNA thiolation layer"}
+{"from": "GAP16-127-0007", "to": "GAP16-111-0005", "type": "supports", "note": "HSC maintenance via modification parallels lysosomal dysfunction transcriptional programs"}
+{"from": "GAP16-127-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "RAS-regulated snoRNA = oncogenic-signal decoder writing rRNA modification information"}
+{"from": "GAP16-127-0008", "to": "GAP16-125-0008", "type": "supports", "note": "Oncogene-responsive modification parallels m6A axis in cancer progression"}
+{"from": "GAP16-127-0008", "to": "GAP16-116-0008", "type": "supports", "note": "SNORA24-modified ribosome ensemble parallels hTR structural ensemble probing"}
+{"from": "GAP16-127-0008", "to": "GAP16-113-0006", "type": "supports", "note": "Ribosome aa-tRNA selection fidelity parallels anti-stall factor network substrate discrimination"}
+{"from": "GAP16-127-0008", "to": "GAP16-37-0006", "type": "supports", "note": "Senescence bypass via modification loss parallels collision-sensor proteostasis surveillance"}
+{"from": "GAP16-128-0001", "to": "GAP16-86-0007", "type": "supports", "note": "Minor intron retention is the readout that distinguishes U4atac lesions from major-spliceosome function."}
+{"from": "GAP16-128-0001", "to": "GAP16-125-0001", "type": "supports", "note": "snRNA modification state is a candidate modifier of U4atac function in Roifman syndrome."}
+{"from": "GAP16-128-0001", "to": "GAP16-127-0005", "type": "supports", "note": "U4atac and U6atac are themselves snoRNP substrates, linking the minor spliceosome to the snoRNA axis."}
+{"from": "GAP16-128-0001", "to": "GAP16-37-0004", "type": "supports", "note": "Mis-splicing of minor intron genes is a quality-control failure with tissue-specific consequences."}
+{"from": "GAP16-128-0001", "to": "GAP-LIT-0001", "type": "supports", "note": "The Roifman evidence line is the first human genetic anchor for minor spliceosome information processing."}
+{"from": "GAP16-128-0002", "to": "GAP16-86-0007", "type": "supports", "note": "The minor spliceosome is regulated in coordination with the major spliceosome, not as an independent pathway."}
+{"from": "GAP16-128-0002", "to": "GAP16-112-0003", "type": "supports", "note": "Minor intron retention and alternative splicing are transcript-level information outputs."}
+{"from": "GAP16-128-0002", "to": "GAP16-116-0002", "type": "supports", "note": "Tissue-specific MIG expression implies a structure-function map across tissues."}
+{"from": "GAP16-128-0002", "to": "GAP16-101-0007", "type": "supports", "note": "Alternative splicing across minor introns changes 3-prime end processing outcomes."}
+{"from": "GAP16-128-0002", "to": "GAP-LIT-0001", "type": "supports", "note": "The 722/770 minor intron atlas is the reference set for the minor spliceosome information axis."}
+{"from": "GAP16-128-0003", "to": "GAP16-86-0007", "type": "supports", "note": "Exon bridging is the mechanistic link between minor and major spliceosome exon definition."}
+{"from": "GAP16-128-0003", "to": "GAP16-121-0007", "type": "supports", "note": "Aberrant MIG transcripts escape NMD and are translated, changing the quality-control outcome."}
+{"from": "GAP16-128-0003", "to": "GAP16-37-0004", "type": "supports", "note": "Disrupted exon definition is a specificity failure of the splicing quality-control gate."}
+{"from": "GAP16-128-0003", "to": "GAP16-125-0001", "type": "supports", "note": "Disease-associated mis-splicing is a candidate epitranscriptome-modulated output."}
+{"from": "GAP16-128-0003", "to": "GAP-LIT-0001", "type": "supports", "note": "The U11-59K to U2AF bridge is the causal mechanism behind minor spliceosome disease."}
+{"from": "GAP16-128-0004", "to": "GAP16-86-0007", "type": "supports", "note": "RBM41 and U11/U12-65K split the minor spliceosome cycle into distinct stages."}
+{"from": "GAP16-128-0004", "to": "GAP16-121-0007", "type": "supports", "note": "RBM41 binds excised U12-type lariats, tying it to post-catalytic turnover."}
+{"from": "GAP16-128-0004", "to": "GAP16-125-0001", "type": "supports", "note": "Cajal body enrichment links RBM41 to snRNP recycling and modification."}
+{"from": "GAP16-128-0004", "to": "GAP16-116-0002", "type": "supports", "note": "The U12 3-prime stem-loop is a dynamic structural platform."}
+{"from": "GAP16-128-0004", "to": "GAP-LIT-0001", "type": "supports", "note": "RBM41 is the first paralog-specific minor spliceosome information factor."}
+{"from": "GAP16-128-0005", "to": "GAP16-125-0001", "type": "supports", "note": "The box D + 5 rule is the shared modification grammar for major and minor snRNAs."}
+{"from": "GAP16-128-0005", "to": "GAP16-127-0005", "type": "supports", "note": "U4atac and U6atac are direct snoRNP substrates."}
+{"from": "GAP16-128-0005", "to": "GAP16-86-0007", "type": "supports", "note": "snRNA modification state is a candidate regulator of spliceosome assembly."}
+{"from": "GAP16-128-0005", "to": "GAP16-112-0003", "type": "supports", "note": "Modified snRNAs are the information carriers of the splicing reaction."}
+{"from": "GAP16-128-0005", "to": "GAP-LIT-0001", "type": "supports", "note": "The epitranscriptomic grammar is the bridge between the snoRNA and minor spliceosome axes."}
+{"from": "GAP16-128-0006", "to": "GAP16-86-0007", "type": "supports", "note": "DHX15 drives spliceosome disassembly, a step shared with the minor pathway."}
+{"from": "GAP16-128-0006", "to": "GAP16-121-0007", "type": "supports", "note": "Helicase-driven recycling is a turnover step that limits reuse of the spliceosome."}
+{"from": "GAP16-128-0006", "to": "GAP16-37-0004", "type": "supports", "note": "Proofreading of splice-site selection is a quality-control function of the helicase."}
+{"from": "GAP16-128-0006", "to": "GAP16-125-0001", "type": "supports", "note": "G-patch activation is a general logic that also applies to minor spliceosome helicases."}
+{"from": "GAP16-128-0006", "to": "GAP-LIT-0001", "type": "supports", "note": "The G-patch brace is the structural mechanism of helicase activation in the minor pathway."}
+{"from": "GAP16-128-0007", "to": "GAP16-86-0007", "type": "supports", "note": "Shared core plus unique snRNPs explains tissue-specific disease from a housekeeping machine."}
+{"from": "GAP16-128-0007", "to": "GAP16-52-0001", "type": "supports", "note": "Spliceosome components are nuclear transport and speckle-dependent information factors."}
+{"from": "GAP16-128-0007", "to": "GAP16-37-0004", "type": "supports", "note": "Mis-splicing of immune genes is a quality-control failure with immune consequences."}
+{"from": "GAP16-128-0007", "to": "GAP16-116-0002", "type": "supports", "note": "snRNP composition is a structural determinant of splice-site choice."}
+{"from": "GAP16-128-0007", "to": "GAP-LIT-0001", "type": "supports", "note": "The U2/U12 split is the reference architecture for the information-processing map."}
+{"from": "GAP16-128-0008", "to": "GAP16-86-0007", "type": "supports", "note": "The supraspliceosome coordinates four spliceosomes, so splicing is a coordinated information process."}
+{"from": "GAP16-128-0008", "to": "GAP16-52-0001", "type": "supports", "note": "Co-transcriptional processing ties splicing to nuclear pore and speckle logistics."}
+{"from": "GAP16-128-0008", "to": "GAP16-101-0007", "type": "supports", "note": "Context-dependent splice-site choice changes polyadenylation and 3-prime end outcomes."}
+{"from": "GAP16-128-0008", "to": "GAP16-37-0004", "type": "supports", "note": "Dysregulated splice-site utilization is a disease-causing quality-control failure."}
+{"from": "GAP16-128-0008", "to": "GAP-LIT-0001", "type": "supports", "note": "The 0.01-0.02% minor intron class is the low-frequency but high-impact information channel."}
