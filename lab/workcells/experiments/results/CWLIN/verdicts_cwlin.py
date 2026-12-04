@@ -102,18 +102,28 @@ def review_link(design_sha):
     with open(REVIEW_PATH, "rb") as handle:
         raw = handle.read()
     doc = json.loads(raw.decode("utf-8"))
+    matches = doc.get("design_sha256") == design_sha
+    approved = doc.get("verdict") == "approved"
+    # Reviews 4e3b74bf / 2dc52ff5 (P-141): "approved" alone is not approval.
+    # An approved review of OTHER bytes used to come out as provisional: false
+    # right next to review_matches_current_design: false -- the very state G003
+    # guards against, reproduced inside the artifact.  Stale approval is not
+    # approval, so the two facts are conjoined here.
     return {
-        "provisional": doc.get("verdict") != "approved",
+        "provisional": not (approved and matches),
         "review_verdict": doc.get("verdict"),
+        "provisional_rule": "provisional = not (review_verdict == approved and "
+                            "review_matches_current_design)",
         "review_sha256": hashlib.sha256(raw).hexdigest(),
         "reviewer_id": doc.get("reviewer_id"),
         "review_design_sha256": doc.get("design_sha256"),
         "design_sha256_at_run": design_sha,
-        "review_matches_current_design": doc.get("design_sha256") == design_sha,
+        "review_matches_current_design": matches,
         "open_findings": [item.get("id") for item in doc.get("findings", [])],
         "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, "
                 "меняют эти байты, поэтому здесь записано, какой именно снимок "
-                "дизайна видело ревью и совпадает ли он с текущим",
+                "дизайна видело ревью и совпадает ли он с текущим; approved по "
+                "чужим байтам provisional не снимает",
     }
 
 

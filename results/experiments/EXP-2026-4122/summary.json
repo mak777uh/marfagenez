@@ -41,12 +41,12 @@
   }
  },
  "design": "docs/designs/EXP-CWREP-F1.json",
- "design_sha256": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
- "driver_sha256": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3",
+ "design_sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+ "driver_sha256": "5d6d36742a203b0ac8e5ec97bd4617d1ec2bb81a0a7b4d413319c2efbff19818",
  "engine_sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
  "family_files_sha256": {
   "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
-  "verdicts_cwrep.py": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3"
+  "verdicts_cwrep.py": "5d6d36742a203b0ac8e5ec97bd4617d1ec2bb81a0a7b4d413319c2efbff19818"
  },
  "numbers": {
   "arms": 30,
@@ -132,7 +132,7 @@
     "seed": 20261204
    }
   },
-  "wall_seconds": 0.17
+  "wall_seconds": 0.129
  },
  "parameters": {
   "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
@@ -160,20 +160,18 @@
   ],
   "seed": 20261204
  },
- "prereg_sha256": "ee8f895d3ead0d97abd253555b764ad31cd6fc3d0580678805bc814a027eb145",
+ "prereg_sha256": "2f7e12e6226f5ea1e764e5048883aa0dd6cc2f8d2bc86cd0d77362397c46e80e",
  "review": {
-  "design_sha256_at_run": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
-  "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим",
+  "design_sha256_at_run": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+  "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим; approved по чужим байтам provisional не снимает",
   "open_findings": [
-   "CWLIN-CWREP-M2",
-   "CWLIN-CWREP-M1",
-   "CWLIN-CWREP-m1",
-   "CWLIN-CWREP-m2"
+   "CWLIN-CWREP-M1"
   ],
   "provisional": true,
-  "review_design_sha256": "871ab038648bc8761073644a829b22fb221cacac92e3b42dd87996800cacc689",
+  "provisional_rule": "provisional = not (review_verdict == approved and review_matches_current_design)",
+  "review_design_sha256": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
   "review_matches_current_design": false,
-  "review_sha256": "04b1754bf94c61d9bbc50298c473669de422f92bf095aa122bc2c3b2a38f634a",
+  "review_sha256": "2dc52ff56c950f11f3e75686184fe2275596285d8997bcad6cd0a59f0295c259",
   "review_verdict": "changes_requested",
   "reviewer_id": "independent-review-subagent-cwlin"
  },
