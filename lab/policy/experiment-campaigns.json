@@ -11,9 +11,15 @@
       "budget_units": 40,
       "spent_units": 0,
       "scope": {
-        "families": ["DQ7"],
-        "kinds": ["confirmatory"],
-        "lines": ["porog"],
+        "families": [
+          "DQ7"
+        ],
+        "kinds": [
+          "confirmatory"
+        ],
+        "lines": [
+          "porog"
+        ],
         "description": "Завершение серии D-Q7: спектральное ядро d^2/4, стенной член, остаток eps_res, сходимость сетки. Закрытие открытых претензий D-Q7o/p/q без расширения объёма."
       },
       "notes": "Серия D-Q7, только confirmatory-прогоны по линии порога; линии granica/smert в эту кампанию не входят — для них нужна отдельная запись владельца.",
@@ -34,9 +40,16 @@
       "budget_units": 20,
       "spent_units": 0,
       "scope": {
-        "families": ["FORM"],
-        "kinds": ["scouting"],
-        "lines": ["granica", "smert"],
+        "families": [
+          "FORM"
+        ],
+        "kinds": [
+          "scouting"
+        ],
+        "lines": [
+          "granica",
+          "smert"
+        ],
         "description": "Формализация F-002/F-021/F-028 без прогонов: только разбор применимости и, где возможно, Lean. Прогон НЕ разрешает."
       },
       "notes": "Разбор применимости формул (scouting) по линиям granica и smert: прогонов не выдаёт, разрешает только формализацию и Lean-проверку.",
@@ -45,6 +58,30 @@
         "результат — вердикт формализуемости с причиной, не теорема ради числа"
       ],
       "created_at": "2026-12-02T17:40:00Z"
+    },
+    {
+      "id": "CAMP-CW-2026-12",
+      "status": "active",
+      "authorized_by": "OWNER-2026-12-04",
+      "authorized_at": "2026-12-04T06:00:00Z",
+      "expires_at": "2026-12-31T23:59:59Z",
+      "budget_units": 30,
+      "spent_units": 0,
+      "scope": {
+        "families": [
+          "CW",
+          "CW0"
+        ],
+        "kinds": [
+          "confirmatory"
+        ],
+        "lines": [
+          "granica",
+          "smert"
+        ],
+        "description": "Closure World v0.1: структурный кандидат, сохранение вещества и энергии, минимальные сечения, ядро жизнеспособности, два механизма смерти и ремонт ремонта."
+      },
+      "notes": "Открыта по решению владельца 04.12.2026 (вопрос 1 формы решений). Объём: 30 единиц бюджета, срок до конца декабря."
     }
   ]
 }
