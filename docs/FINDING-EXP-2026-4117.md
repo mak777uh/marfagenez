@@ -14,7 +14,7 @@
 коллокации DQ7 как функция числа Пекле Pe и числа узлов N, и растёт ли пол с Pe?
 
 **Ответ: ДА — но только в measured-области.** На evaluable N (64, 128):
-floor(75)/floor(10) = 3.3e11 / 1.2e11 ≥ 100 — дискриминирующее предсказание
+floor(75)/floor(10) = 3.28e11 / 1.25e11 ≥ 100 — дискриминирующее предсказание
 подтверждено с запасом ~9 порядков. N=32 not_evaluable (Pe75_N32 NM).
 Пол **не N-не зависим** и, что важнее, **имеет границу существования**:
 при Pe≥50 & N=32 и Pe=100 & N≤128 дискретный principal комплексен
@@ -76,8 +76,7 @@ exclusion_rules замороженного дизайна.
   NM: 0<err≤1e-12 ✓
 - **silent**: (Pe=50,N=64) воспроизведён bitwise ✓
 - **sham**: Dirichlet/Neumann manufactured err при N=64 — factor 13.7–42.7 >2 ✓
-- **specific**: N=8 при Pe=10 — NM (complex principal, im/re≈0.32, само по
-  себе находка: даже Pe=10 требует N≥16); измеримый leg err(16)/err(32)=
+- **specific**: N=8 при Pe=10 — NM (errs[8]=null в governed specific-строке; complex principal с im/re≈0.32 по prereg smoke — само по себе находка: даже Pe=10 требует N≥16); измеримый leg err(16)/err(32)=
   2.4e6 ≥4 PASS; N=8-leg репортится not_evaluable ✓
 - **governance**: cardinality/engine/sha256-manifest — PASS;
   prereg-consistency — PASS (все measured в factor-3, все NM воспроизведены)

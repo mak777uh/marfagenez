@@ -19,7 +19,7 @@
   "per_N": {
    "32": {
     "status": "not_evaluable",
-    "reason": "Pe75_N32 measured=False, Pe10_N32 measured=True"
+    "reason": "Pe75_N32 measured=False, Pe10_N32 measured=True, floor10=4.757523044163195e-14"
    },
    "64": {
     "status": "evaluable",

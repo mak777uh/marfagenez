@@ -38,9 +38,9 @@ def governance(rows, pred, ctrl):
             problems.append({"issue": "duplicate_rows", "kind": label})
         if len(set(keys)) != want:
             problems.append({"issue": "cardinality", "kind": label, "got": len(set(keys)), "want": want})
-    uniq(lambda r: (r["Pe"], r["N"]), 15, "floor")
-    uniq(lambda r: (r["Pe"], r["N"]), 15, "manuf")
-    uniq(lambda r: r["Pe"], 5, "sham")
+    uniq(lambda r: (r.get("Pe"), r.get("N")), 15, "floor")
+    uniq(lambda r: (r.get("Pe"), r.get("N")), 15, "manuf")
+    uniq(lambda r: r.get("Pe"), 5, "sham")
     uniq(lambda r: r.get("Pe"), 1, "specific")
     n_sil = sum(1 for r in rows if r.get("kind") == "silent")
     if n_sil < 1:
@@ -135,12 +135,13 @@ def main():
     o1 = {}
     for n in NS:
         m75, m10 = floor_measured(75.0, n), floor_measured(10.0, n)
-        if m75 and m10:
-            ratio = floors[(75.0, n)]["floor_rel"] / floors[(10.0, n)]["floor_rel"]
+        f10 = floors[(10.0, n)]["floor_rel"] if (10.0, n) in floors else None
+        if m75 and m10 and f10 and f10 > 0:
+            ratio = floors[(75.0, n)]["floor_rel"] / f10
             o1[n] = {"status": "evaluable", "ratio": ratio, "pass": ratio >= 100.0}
         else:
             o1[n] = {"status": "not_evaluable",
-                     "reason": f"Pe75_N{n} measured={m75}, Pe10_N{n} measured={m10}"}
+                     "reason": f"Pe75_N{n} measured={m75}, Pe10_N{n} measured={m10}, floor10={f10}"}
     ev = [x for x in o1.values() if x["status"] == "evaluable"]
     v["O1_floor_grows_Pe"] = {"per_N": o1,
         "pass": bool(ev) and all(x["pass"] for x in ev),

@@ -1,0 +1,27 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-DQ7V-F1",
+ "design_sha256": "5c5a5eda9b5c35ec903f4d01b8170e7ff712b83c7377ba3863c303024f9f2342",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagents-7dad4a55(r1)+c0906651(r2)",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Round 1 (7dad4a55, CHANGES_REQUESTED) — все находки проверены и закрыты в v3: (1) BLOCKER provenance/hash mismatch — governance() в verdicts_dq7v.py теперь проверяет sha256(dq7v.py)==pred.engine_sha256 и sha256(predictions)==ctrl.frozen_predictions_sha256 + cardinality/engine; (2) MAJOR NM-ячейки в confirmatory ratios — is_measured() gate на всех endpoints, O1/O2 per-leg evaluable/not_evaluable; (3) MAJOR нет manifest-checks — добавлены duplicate/cardinality/kind-set проверки; (4) MAJOR eigen-selection — v3: principal=min Re(lam)>0 среди ВСЕХ, complex->NOT-MEASURED (семантика exclusion_rules дизайна восстановлена); (5) MAJOR alpha/FINDING inconsistency — alpha только measured, n>=3, FINDING переписан под inconclusive/5-NM; (6) MINOR prereg freeze — amendment_v3 disclosed, frozen_before_runs, real-UTC timestamps; (7) MINOR hardcoded interpretation — генерируется из вычисленных полей; (8) MINOR fragile controls — fires bound разделён measured/NM, silent сравнивает все строки по полному набору полей, specific gated legs с not_evaluable; (9) NIT bootstrap — реализован pairs-bootstrap percentile CI (1000,seed7). Round 2 (c0906651, APPROVED): верифицированы все пункты + new-defect scan чист; оставшиеся NITs закрыты или disclosed: O1 zero-guard и unguarded keys добавлены в verdicts (rerun: status идентичен inconclusive), FINDING 1.25e11 унифицирован, specific N=8 im/re помечен как prereg-smoke value. Provenance observation: dq7v_points_v2_disclosed.jsonl несёт engine tag 'dq7v1' — v2-драйвер не менял emit-тег; файл является выводом governed v2-прогона (schema lambda_num, im_over_re=0.0), dq7v_run_v2.log присутствует в workcell и bundle raw.",
+ "findings": [
+  "r1 BLOCKER artifact-set mismatch -> governance sha-manifest + mirrors resynced с verified hashes",
+  "r1 MAJOR NM floors in O1/O2/prereg -> is_measured() gate везде, per-leg evaluable status",
+  "r1 MAJOR no cardinality/sha checks -> governance(): 15/15/5/1 cardinality, engine dq7v3, sha256 driver+predictions",
+  "r1 MAJOR eigen-selection real-filter -> v3 conservative rule, complex principal -> NOT-MEASURED",
+  "r1 MAJOR alpha inconsistency -> measured-only fit, n>=3 else not_estimable, FINDING переписан",
+  "r1 MINOR prereg freeze -> amendment_v3 disclosed pre-governed-run, real-UTC frozen_at",
+  "r1 MINOR hardcoded interpretation -> computed-fields generation",
+  "r1 MINOR fragile controls -> fires NM-bound, silent all-rows full-field compare, specific gated legs",
+  "r1 NIT bootstrap -> pairs-bootstrap CI implemented (resamples_used disclosed)",
+  "r2 NIT controls text vs code (any vs all measurable legs) -> disclosed, code stricter, outcome unaffected",
+  "r2 NIT O1 zero-division / unguarded keys -> patched, verdicts rerun identical (inconclusive)",
+  "r2 NIT FINDING ratio rounding / specific N=8 im/re provenance -> unified 1.25e11, im/re marked as prereg-smoke",
+  "r2 observation engine tag dq7v1 in v2-disclosed points -> confirmed v2-run output (stale emit tag), run_v2.log present",
+  "verified: verdicts_dq7v.json status=inconclusive controls_ok=true NM=5 prereg pass governance pass; O1 evaluable N=64/128 pass 3.28e11/1.25e11; spec_check PASS 16/16; prerun PASS except review gates (now satisfied)"
+ ],
+ "created_at": "2026-12-04T07:18:32Z"
+}
