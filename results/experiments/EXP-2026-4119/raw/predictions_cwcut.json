@@ -1,0 +1,213 @@
+{
+ "experiment": "EXP-2026-4119",
+ "design": "EXP-CWCUT-F1",
+ "family": "CWCUT",
+ "created_at": "2026-12-04T01:53:10Z",
+ "created_by": "exper-2",
+ "frozen_before_runs": true,
+ "engine": "lab/workcells/experiments/results/CWCUT/cwcut.py run <out>: exact rational left kernel (sympy QQ) + brute-force minimal cut sets by inclusion, max_cut=3, <=15 processes",
+ "engine_sha256": "d3cf37eec0ea773472d59070b0dc943d9abde84dcafe378d60890b8c2c014724",
+ "method": "Три сети N1_single/N2_shared_dependency/N3_independent в формате closure-world (components{critical}, processes{consumes,produces,external_input}); стехиометрия S строится из тех же данных; левое ядро w^T S = 0 точно над QQ; сечения — минимальные по включению подмножества процессов и НЕ-критических компонентов размеров 1..3, удаление которых переводит verdict ClosedCandidate -> NotClosed (порт fixed-point из core/src/closure.rs).",
+ "note": "Предсказания получены ручным перебором во время дизайна и сверены с design-phase dry-run cwcut.py; governed-пересчёт обязан воспроизвести в точности (контроль silent). Числа ниже — точные, не границы. Удаление критического компонента не входит в поиск компонентных сечений (тривиальная смерть требования, не отказ опоры) — зафиксировано в дизайне и limitations.",
+ "parameters": {
+  "max_cut": [
+   1,
+   2,
+   3
+  ],
+  "network": [
+   "N1_single",
+   "N2_shared_dependency",
+   "N3_independent"
+  ]
+ },
+ "networks": {
+  "N1_single": {
+   "components": [
+    "A(critical)",
+    "B"
+   ],
+   "processes": [
+    "p1: B->A",
+    "p2: A->B"
+   ],
+   "predicted": {
+    "verdict": "ClosedCandidate",
+    "kernel_dim": 1,
+    "kernel_basis_exact": [
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "process_cutset_counts": {
+     "1": 2,
+     "2": 0,
+     "3": 0
+    },
+    "process_cutsets_size1": [
+     [
+      "p1"
+     ],
+     [
+      "p2"
+     ]
+    ],
+    "component_cutset_counts": {
+     "1": 1,
+     "2": 0,
+     "3": 0
+    },
+    "component_cutsets_size1": [
+     [
+      "B"
+     ]
+    ],
+    "trivial_self_cutsets": 1
+   }
+  },
+  "N2_shared_dependency": {
+   "components": [
+    "A(critical)",
+    "B(critical)",
+    "D"
+   ],
+   "processes": [
+    "pA: D->A",
+    "pB: D->B",
+    "pD: A->D"
+   ],
+   "predicted": {
+    "verdict": "ClosedCandidate",
+    "kernel_dim": 1,
+    "kernel_basis_exact": [
+     [
+      "1",
+      "1",
+      "1"
+     ]
+    ],
+    "process_cutset_counts": {
+     "1": 3,
+     "2": 0,
+     "3": 0
+    },
+    "process_cutsets_size1": [
+     [
+      "pA"
+     ],
+     [
+      "pB"
+     ],
+     [
+      "pD"
+     ]
+    ],
+    "component_cutset_counts": {
+     "1": 1,
+     "2": 0,
+     "3": 0
+    },
+    "component_cutsets_size1": [
+     [
+      "D"
+     ]
+    ],
+    "shared_dependency_component": "D",
+    "trivial_self_cutsets": 2
+   }
+  },
+  "N3_independent": {
+   "components": [
+    "A(critical)",
+    "B(critical)",
+    "B1",
+    "B2",
+    "C1",
+    "C2"
+   ],
+   "processes": [
+    "pA1: B1->A",
+    "pA1r: A->B1",
+    "pA2: B2->A",
+    "pA2r: A->B2",
+    "pB1: C1->B",
+    "pB1r: B->C1",
+    "pB2: C2->B",
+    "pB2r: B->C2"
+   ],
+   "predicted": {
+    "verdict": "ClosedCandidate",
+    "kernel_dim": 2,
+    "kernel_basis_exact": [
+     [
+      "1",
+      "0",
+      "1",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1"
+     ]
+    ],
+    "process_cutset_counts": {
+     "1": 0,
+     "2": 8,
+     "3": 0
+    },
+    "component_cutset_counts": {
+     "1": 0,
+     "2": 2,
+     "3": 0
+    },
+    "component_cutsets_size2": [
+     [
+      "B1",
+      "B2"
+     ],
+     [
+      "C1",
+      "C2"
+     ]
+    ],
+    "trivial_self_cutsets": 2
+   }
+  }
+ },
+ "predictions": {
+  "discriminating": [
+   "N1_single: process cutsets size-1 count >= 1 (predicted exactly 2: {p1},{p2})",
+   "N3_independent: process cutsets size-1 count = 0 AND component cutsets size-1 count = 0 (non-critical search space)",
+   "N2_shared_dependency: component cutsets size-1 >= 1 and the shared dependency component D is named among size-1 component cut sets"
+  ],
+  "kernel": "kernel_max_abs_residual = 0 exactly (rationals) for every network and every basis vector; dim(N1)=1, dim(N2)=1, dim(N3)=2",
+  "controls": "fires: >=1 old kernel vector violated by planted produce-from-nothing process, named; sham: null process changes no count/kernel; silent: recount bit-identical; specific: max_cut 1->3 leaves size-1 counts unchanged"
+ },
+ "endpoints": {
+  "O1_discrimination": "PASS if all three discriminating predictions hold exactly as frozen; FAIL otherwise",
+  "O2_kernel_exactness": "PASS if all residuals are exactly 0 over QQ",
+  "O3_controls": "PASS if fires/sham/silent/specific all pass on all three networks",
+  "O4_incomplete": "inconclusive if governed run artifact missing or sha mismatch"
+ },
+ "hypothesis_supported": "minimal cut sets distinguish the three networks: N1 has size-1 process cut sets (single-producer fragility), N3 has none (independent redundancy), N2 has a size-1 component cut set naming the shared dependency D",
+ "hypothesis_falsified": "a size-1 cut set appears in N3 (hidden shared dependency / mis-described network) or disappears from N1; or the planted produce-from-nothing process violates no kernel vector (instrument blind to balance)",
+ "outcome_mapping": {
+  "O1 PASS + O2 PASS + O3 PASS": "passed",
+  "O1 FAIL": "failed",
+  "O2 FAIL or O3 FAIL": "failed (instrument invalid)",
+  "O4 / missing artifact / sha mismatch": "inconclusive -> void"
+ },
+ "decision_delta": "Если минимальные сечения различают сети, они дают веса w_i для показателя организационного долга (PLAN-v0.1 §2.5); если нет, гипотеза долга откладывается.",
+ "horizon": {
+  "field": "horizon",
+  "value": "not_applicable_finite_enumeration",
+  "justification": "P-102 горизонт maxiter выведен из tau=8B^2/(pi^2 sigma^2) для итеративных солверов; здесь солвера нет — задача конечно-точная: перебор подмножеств размеров <=3 по <=15 процессам и <=6 не-критическим компонентам, полное перечисление без итераций. Ресурсная граница задана max_cut=3 и MAX_PROC=15 в коде."
+ }
+}

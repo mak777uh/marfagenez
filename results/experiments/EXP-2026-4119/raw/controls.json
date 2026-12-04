@@ -1,0 +1,17 @@
+{
+ "experiment": "EXP-2026-4119",
+ "design": "EXP-CWCUT-F1",
+ "frozen_predictions_sha256": "72373e28e4fdda4652c80588242d5bfa73165b4f4c6f594c22a6cb423e0f95d6",
+ "frozen_at": "2026-12-04T01:53:10Z",
+ "created_by": "exper-2",
+ "controls": {
+  "fires": "подложенный процесс pf_fires (consumes=[], produces=[A], external_input=[]) добавляется к каждой сети; хотя бы один старый вектор левого ядра обязан нарушиться (w^T S_aug != 0), нарушенный вектор называется поимённо (ожидается w0 во всех трёх сетях)",
+  "sham": "процесс ps_sham (consumes=[], produces=[], external_input=[]) не меняет ни kernel_dim, ни counts сечений ни в одной сети",
+  "silent": "повторный analyze() на тех же данных даёт JSON, идентичный до сортировки ключей (bit-identity)",
+  "specific": "find_cutsets(max_cut=1) и find_cutsets(max_cut=3) обязаны дать одинаковые счётчики размера 1 по обоим семействам — перебор по включению, а не угадывание"
+ },
+ "horizon": {
+  "value": "not_applicable_finite_enumeration",
+  "note": "итеративного солвера нет; полное перечисление подмножеств <=3 из <=15 процессов / <=6 не-критических компонентов"
+ }
+}

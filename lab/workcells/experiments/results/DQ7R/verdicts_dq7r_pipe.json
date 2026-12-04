@@ -1,0 +1,57 @@
+{
+  "experiment": "D-Q7r-PIPE",
+  "frozen_predictions_sha256": "a363f0f8f66c761bfd65e6176b4da8317900f21d7c867ceebdd9d55d07062222",
+  "thresholds": {
+    "O1": 0.015,
+    "O2": 0.01
+  },
+  "gb_results": [
+    {
+      "gb": 0.4,
+      "c1_frozen": 2.551031081629165e-07,
+      "c2_frozen": 2.550891353418601e-07,
+      "c3_measured": 2.571425169281561e-07,
+      "c_eig_frozen": 2.570560610586918e-07,
+      "O1_rel_dev": 0.008049663046386336,
+      "O1_threshold": 0.015,
+      "O1_pass": true,
+      "O2_c_R": 2.5510301372350756e-07,
+      "O2_rel_dev": 0.007597748627830754,
+      "O2_threshold": 0.01,
+      "O2_pass": true,
+      "aitken_denominator": 2.0673544073524396e-09,
+      "aitken_degenerate": false,
+      "repro_rel_dev": 9.54745331609691e-11,
+      "repro_pass": true,
+      "O3_overshoot": false,
+      "direct_dev": 0.00033633079534563736
+    },
+    {
+      "gb": 0.8,
+      "c1_frozen": 2.546259354463941e-07,
+      "c2_frozen": 2.553339034043009e-07,
+      "c3_measured": 2.5406556573921397e-07,
+      "c_eig_frozen": 2.54241587395713e-07,
+      "O1_rel_dev": 0.00496736879895905,
+      "O1_threshold": 0.015,
+      "O1_pass": true,
+      "O2_c_R": 2.548795493731022e-07,
+      "O2_rel_dev": 0.0025092746781676094,
+      "O2_threshold": 0.01,
+      "O2_pass": true,
+      "aitken_denominator": -1.9763056229937504e-09,
+      "aitken_degenerate": false,
+      "repro_rel_dev": 9.30020880617749e-09,
+      "repro_pass": false,
+      "O3_overshoot": false,
+      "direct_dev": 0.0006923401411314735
+    }
+  ],
+  "status": {
+    "complete": true,
+    "missing_gb": [],
+    "not_measured_gb": [],
+    "O1_all_pass": true,
+    "O2_all_pass": true
+  }
+}

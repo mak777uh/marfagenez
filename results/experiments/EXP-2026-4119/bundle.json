@@ -1,0 +1,150 @@
+{
+  "task": "EXP-2026-4119",
+  "batch": "EXP-2026-4119",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+      "sha256": "1abdc48fb89bfa5fff9fc585dc3f1df746e15a76777c816417544f7a06a0d43e",
+      "media_type": "application/json",
+      "bytes": 1983
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/cwcut_results.json",
+      "sha256": "b47592c6afb8a5965c0615b691743bfeb260e6114bed2fde4e6e6cb2f6b81915",
+      "media_type": "application/json",
+      "bytes": 4100
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/predictions_cwcut.json",
+      "sha256": "72373e28e4fdda4652c80588242d5bfa73165b4f4c6f594c22a6cb423e0f95d6",
+      "media_type": "application/json",
+      "bytes": 6792
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/review.json",
+      "sha256": "9f7d47188e9fdfa5d38d26a2ffce1aee4e0b3e2b8f2d8c3d75a418f7bf570396",
+      "media_type": "application/json",
+      "bytes": 3905
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/controls.json",
+      "sha256": "d62415e34ca6dfa9b1768fa35beae6e1ab7ca66c62ec050c74df54c8ef28360a",
+      "media_type": "application/json",
+      "bytes": 1521
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/cwcut.py",
+      "sha256": "d3cf37eec0ea773472d59070b0dc943d9abde84dcafe378d60890b8c2c014724",
+      "media_type": "text/x-python",
+      "bytes": 10590
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.py",
+      "sha256": "412bb61bc5baa189a715ae9812b88e0a93aa02a159d5de9fa020a6032f1b27ed",
+      "media_type": "text/x-python",
+      "bytes": 8261
+    },
+    {
+      "path": "lab/workcells/experiments/results/CWCUT/HAND_DERIVATION.md",
+      "sha256": "c8b9be1362fd424e1b691711d9b4375913a40daabda159d8d47a3f16e8c8a106",
+      "media_type": "text/markdown",
+      "bytes": 4718
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4119.md",
+      "sha256": "cc0b46fa2b4a89d64a380eef28dba744a5c0bb8102b1d64f3189e40f72186e5f",
+      "media_type": "text/markdown",
+      "bytes": 8031
+    },
+    {
+      "path": "docs/designs/EXP-CWCUT-F1.json",
+      "sha256": "eb0b9cbdb3bc73b703f28053ea21743c49af6ab0bcd097420289c317c8e6c1f3",
+      "media_type": "application/json",
+      "bytes": 19134
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/claim.json",
+      "sha256": "fcded46511bf4f49e838e6c0427ed925b50751eac7c9c0fa13349da9beafc98e",
+      "media_type": "application/json",
+      "bytes": 571
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/task-version.json",
+      "sha256": "565a2e712be553bbbf33bc6840dffe10294a7182c0d50fcbc50003d3bcd4a198",
+      "media_type": "application/json",
+      "bytes": 9995
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/environment.json",
+      "sha256": "e7d1a6717751e82908b84a79a7fc9ca3fdb68ca3627af355402052dcdbbcd83e",
+      "media_type": "application/json",
+      "bytes": 190
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/environment.txt",
+      "sha256": "a43993c39bf19912086cc81b7356dbf7dfb220e8c7a2a9734db0c8f6a2317ff0",
+      "media_type": "text/plain",
+      "bytes": 187
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/toolchain.json",
+      "sha256": "79decd125e2d55ba333f4f687f1b9c638fc3cc4c71184ab9858d16daedb1742d",
+      "media_type": "application/json",
+      "bytes": 66
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/design.json",
+      "sha256": "eb0b9cbdb3bc73b703f28053ea21743c49af6ab0bcd097420289c317c8e6c1f3",
+      "media_type": "application/json",
+      "bytes": 19134
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/prior-work-search.md",
+      "sha256": "54b18ac7526a551b156fdf31b602960448d0f53eecd3d29f24c99653c1699e1f",
+      "media_type": "text/markdown",
+      "bytes": 786
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/cwcut.py",
+      "sha256": "d3cf37eec0ea773472d59070b0dc943d9abde84dcafe378d60890b8c2c014724",
+      "media_type": "text/x-python",
+      "bytes": 10590
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/cwcut_results.json",
+      "sha256": "b47592c6afb8a5965c0615b691743bfeb260e6114bed2fde4e6e6cb2f6b81915",
+      "media_type": "application/json",
+      "bytes": 4100
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/predictions_cwcut.json",
+      "sha256": "72373e28e4fdda4652c80588242d5bfa73165b4f4c6f594c22a6cb423e0f95d6",
+      "media_type": "application/json",
+      "bytes": 6792
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/verdicts_cwcut.json",
+      "sha256": "1abdc48fb89bfa5fff9fc585dc3f1df746e15a76777c816417544f7a06a0d43e",
+      "media_type": "application/json",
+      "bytes": 1983
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/verdicts_cwcut.py",
+      "sha256": "412bb61bc5baa189a715ae9812b88e0a93aa02a159d5de9fa020a6032f1b27ed",
+      "media_type": "text/x-python",
+      "bytes": 8261
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/controls.json",
+      "sha256": "d62415e34ca6dfa9b1768fa35beae6e1ab7ca66c62ec050c74df54c8ef28360a",
+      "media_type": "application/json",
+      "bytes": 1521
+    },
+    {
+      "path": "results/experiments/EXP-2026-4119/raw/HAND_DERIVATION.md",
+      "sha256": "c8b9be1362fd424e1b691711d9b4375913a40daabda159d8d47a3f16e8c8a106",
+      "media_type": "text/markdown",
+      "bytes": 4718
+    }
+  ]
+}
