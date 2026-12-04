@@ -123,6 +123,11 @@ FROZEN_PREFIX = (
     # теорем не в нашем дереве) и историю их внедрения. Числа там — про чужое.
     "docs/TOOLS-REGISTRY.md",
     "docs/agent/METRICS.md",  # генерируется tools/lab_metrics.py: числа отражают его определения, а не log_check
+    # Аудиты записей PROBLEMS: датированные снимки замера (тот же принцип, что AGENT_STATE и
+    # AUDIT-VERIFY). Числа в них — цитаты команд на дату, и переписывать их значило бы
+    # подделывать измерение. 04.12 такой отчёт уронил гейт на фразе «файлов 152» из
+    # цитаты вывода, то есть проверка читала доказательство как притязание.
+    "docs/agent/PROBLEMS-AUDIT-",
 )
 
 #: Wording that marks a mention as a record of the past, not a live claim.
