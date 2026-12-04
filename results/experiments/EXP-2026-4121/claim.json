@@ -1,11 +1,11 @@
 {
  "claimed": {
-  "attempt_id": "EXP-2026-4121-a3",
-  "lease_epoch": 3,
-  "lease_id": "LEASE-320ddde448d1",
+  "attempt_id": "EXP-2026-4121-a5",
+  "lease_epoch": 5,
+  "lease_id": "LEASE-ae63967095b4",
   "task_id": "EXP-2026-4121",
-  "task_version_sha256": "3e10151357d6c4c537f7617431cfc61dba6c86e70bfc105d13da51e684568b70",
-  "version": 1,
+  "task_version_sha256": "e17c4557259f395daa5af23cbd58db9bc353a40b3fc54c49e0dbb6a1cf747c58",
+  "version": 2,
   "write_scope": [
    "results/experiments/EXP-2026-4121/**",
    "lab/workcells/experiments/results/CWLIN/**",
@@ -17,5 +17,5 @@
   "awaiting_ack": 0,
   "unread": 0
  },
- "note": "v3 resubmission after needs_work byte-drift on SUB-EXP-2026-4121-2; scientific artifacts unchanged since approved review 5f908463"
+ "note": "v2 task after main reset attempts budget; v5 resubmission of canonical post-round-6 bytes (778f0635)"
 }

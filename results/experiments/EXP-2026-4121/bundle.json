@@ -4,25 +4,25 @@
   "artifacts": [
     {
       "path": "docs/designs/EXP-CWLIN-F1.json",
-      "sha256": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
+      "sha256": "cf65e8b7303486bb902d82d9c163c11cec53cfee61a897c47086576c58643bfc",
       "media_type": "application/json",
-      "bytes": 33345
+      "bytes": 34120
     },
     {
       "path": "docs/FINDING-EXP-2026-4121.md",
-      "sha256": "11598bdd7d92637e074cc8cb3605e7bbf7229fa8606c03e5b9bbb421b1e8a3c4",
+      "sha256": "61f7dc21d4d35c4e74bce121c20f663c9c99792841dedd9184d83761c5e7d19d",
       "media_type": "text/markdown",
-      "bytes": 13267
+      "bytes": 14947
     },
     {
       "path": "lab/workcells/experiments/results/CWLIN/predictions_cwlin.json",
-      "sha256": "7038a1c8d866c6d1f3b33590d720d74e0f84a8d981cfe35af47a50961bcd06d0",
+      "sha256": "7059fed62bc5c31f0d47698401dfa579f0011b0759f36d29f9de8cb489f93868",
       "media_type": "application/json",
-      "bytes": 12853
+      "bytes": 13168
     },
     {
       "path": "lab/workcells/experiments/results/CWLIN/controls.json",
-      "sha256": "44d186a1ed4bf184c46e5619e701ad25525221e61b1e996c953b6cb35b7f96e6",
+      "sha256": "201e32bbfe3408fa98b46c018b8983889a162f3661ecdafc83bf921721767cac",
       "media_type": "application/json",
       "bytes": 5318
     },
@@ -46,9 +46,9 @@
     },
     {
       "path": "lab/workcells/experiments/results/CWLIN/verdicts_cwlin.py",
-      "sha256": "420f07ba8d694b211a1c307c68f6ec79924e3b9e9ecec0c0b12a1dacd4bb980f",
+      "sha256": "419c88f29d530a4734b5de5b3078f25ec84fa216d78b1099fb4ba114450584b6",
       "media_type": "text/x-python",
-      "bytes": 25893
+      "bytes": 26914
     },
     {
       "path": "lab/workcells/experiments/results/CWLIN/selftest_cwlin.py",
@@ -70,21 +70,21 @@
     },
     {
       "path": "lab/workcells/experiments/results/CWLIN/review.json",
-      "sha256": "5f908463abda745e488eb97085bfb746f1456f0a5c53491fb8456a87d676b35f",
+      "sha256": "53f0e18a9a3019252a7cfb580d39c251267d281dcfa66149d96f58e5f7daccc4",
       "media_type": "application/json",
-      "bytes": 8045
+      "bytes": 2926
     },
     {
       "path": "results/experiments/EXP-2026-4121/summary.json",
-      "sha256": "c42bdbb2bfddaa2a9162203f8756e7d89a21ad353b854c0fb10d034c72f18dde",
+      "sha256": "942698ecea875085e46639afbc96beb3749ecbae51cd3b89df34d2351a6e545c",
       "media_type": "application/json",
-      "bytes": 12255
+      "bytes": 12293
     },
     {
       "path": "results/experiments/EXP-2026-4121/run-cwlin.json",
-      "sha256": "4699152757e52fadc049e67b671ef63671845053b745bba965716201058f3208",
+      "sha256": "3a745185202c4fb8096b8b8c3e42deaf082f6691c4139784efb4d0d64b766cbe",
       "media_type": "application/json",
-      "bytes": 26317
+      "bytes": 26354
     },
     {
       "path": "results/experiments/EXP-2026-4121/networks.json",
@@ -118,15 +118,15 @@
     },
     {
       "path": "results/experiments/EXP-2026-4121/claim.json",
-      "sha256": "aa5600e4ba06da39c72e51e922eb1155d6b32f99c70dfbfec0295f4946c1d1a1",
+      "sha256": "d445906e1331f279b0ad287e223890da9b8157114a09360d20bde49caf7e2363",
       "media_type": "application/json",
-      "bytes": 634
+      "bytes": 606
     },
     {
       "path": "results/experiments/EXP-2026-4121/task-version.json",
-      "sha256": "81ce1737e083468017248d88a3fa40527015c9cae13f73157996161f98d4c0b5",
+      "sha256": "eaabd3bd3cff0763bb36bcb179c52af5a75dcc51861306071bb3a6345a531918",
       "media_type": "application/json",
-      "bytes": 9438
+      "bytes": 10288
     },
     {
       "path": "results/experiments/EXP-2026-4121/environment.json",
@@ -148,9 +148,9 @@
     },
     {
       "path": "results/experiments/EXP-2026-4121/design.json",
-      "sha256": "463598d4f07edc46215c7ce4e6df4709721808a90280d69bb74dbf53cea88215",
+      "sha256": "cf65e8b7303486bb902d82d9c163c11cec53cfee61a897c47086576c58643bfc",
       "media_type": "application/json",
-      "bytes": 33345
+      "bytes": 34120
     },
     {
       "path": "results/experiments/EXP-2026-4121/prior-work-search.md",

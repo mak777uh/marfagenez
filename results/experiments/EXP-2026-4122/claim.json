@@ -1,11 +1,11 @@
 {
  "claimed": {
-  "attempt_id": "EXP-2026-4122-a3",
-  "lease_epoch": 3,
-  "lease_id": "LEASE-292051574215",
+  "attempt_id": "EXP-2026-4122-a5",
+  "lease_epoch": 5,
+  "lease_id": "LEASE-c5b84ccc4645",
   "task_id": "EXP-2026-4122",
-  "task_version_sha256": "3af9cbc7719e0ddcf955e6ed19d9ecd5cfd8e7f6c9ee917c34ee3c6c2c9f592d",
-  "version": 1,
+  "task_version_sha256": "def7930fdcfcbeda65dfa9043b05d3983e5ef420cc58f7dac6e76c60d6da27c8",
+  "version": 2,
   "write_scope": [
    "results/experiments/EXP-2026-4122/**",
    "lab/workcells/experiments/results/CWREP/**",
@@ -17,5 +17,5 @@
   "awaiting_ack": 0,
   "unread": 0
  },
- "note": "v3 resubmission after needs_work byte-drift on SUB-EXP-2026-4122-2"
+ "note": "v2 task after main reset attempts budget; v5 resubmission of canonical post-round-6 bytes (778f0635)"
 }

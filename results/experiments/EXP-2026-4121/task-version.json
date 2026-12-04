@@ -1,25 +1,26 @@
 {
- "base_commit": "520487bbb46f7d1f2738bd1684bedc9e8700ac50",
+ "base_commit": "bc6d765333f816188347cd70a82d50a9897d520e",
  "budget": {
   "cpu_seconds": 3600,
   "disk_bytes": 16777216,
   "network_allowlist": [],
   "ram_bytes": 2147483648
  },
- "created_at": "2026-12-04T01:41:22Z",
+ "change_reason": "бюджет попыток v1 (3) израсходован на перепины байтов дизайна между кругами ревью и одну чужую сдачу, а не на нарушения исполнителя: max_attempts 3->6, base_commit поднят на bc6d7653, где байты закреплены. Требования, дизайн, prereg не меняются.",
+ "created_at": "2026-12-04T08:08:34Z",
  "created_by": "main",
  "department": "experiments",
  "dependencies": [],
  "id": "EXP-2026-4121",
  "lease": {
   "heartbeat_seconds": 300,
-  "max_attempts": 3,
+  "max_attempts": 6,
   "max_lease_seconds": 14400,
-  "ttl_seconds": 7200
+  "ttl_seconds": 3600
  },
  "network_profile": "none",
  "priority": 1,
- "published_at": "2026-12-04T01:41:22Z",
+ "published_at": "2026-12-04T08:08:34Z",
  "published_by": "main",
  "schema": "task/v1",
  "spec": {
@@ -60,6 +61,7 @@
    "F-022"
   ],
   "mode": "experiment",
+  "notes_v2": "v2 не меняет требований, дизайна и байтов: три попытки v1 израсходованы на перепины байтов дизайна между кругами ревью (round-4..round-6) и одной чужой сдачей, а не на нарушения исполнителя. base_commit поднят на bc6d7653, где байты закреплены.",
   "parameters": {
    "arithmetic": [
     "rational"
@@ -105,7 +107,7 @@
   "death-certificate",
   "confirmatory"
  ],
- "task_version_sha256": "3e10151357d6c4c537f7617431cfc61dba6c86e70bfc105d13da51e684568b70",
+ "task_version_sha256": "e17c4557259f395daa5af23cbd58db9bc353a40b3fc54c49e0dbb6a1cf747c58",
  "title": "Рациональный сертификат смерти: LP самоподдержания и пара Фаркаша",
  "validators": [
   {
@@ -113,7 +115,7 @@
    "version": "1.0.0"
   }
  ],
- "version": 1,
+ "version": 2,
  "write_scope": [
   "results/experiments/EXP-2026-4121/**",
   "lab/workcells/experiments/results/CWLIN/**",
