@@ -165,7 +165,13 @@ def main():
         ctl["sham"] = {"pass": sham_dev > sham_thr, "dev": sham_dev, "thr": sham_thr}
         ns = sorted(devs)
         if len(ns) >= 2:
-            ctl["specific"] = {"pass": abs(devs[ns[-1]]) < abs(devs[ns[0]]),
+            # spec: отклонение на самом большом Pe >= 10x отклонения на самом
+            # маленьком. Pe ~ grid-Peclet ~ dx ~ 1/n: наименьший n = наибольший Pe.
+            dev_maxPe = abs(devs[ns[0]])    # n minimal -> Pe maximal
+            dev_minPe = abs(devs[ns[-1]])   # n maximal  -> Pe minimal
+            ratio = dev_maxPe / dev_minPe if dev_minPe else float("inf")
+            ctl["specific"] = {"pass": ratio >= 10.0,
+                               "ratio_maxPe_over_minPe": ratio,
                                "devs": {str(k): devs[k] for k in ns}}
         # silent: separate deterministic rerun must reproduce canonical rows
         sil, sil_ok = load_points(PTS_SILENT)

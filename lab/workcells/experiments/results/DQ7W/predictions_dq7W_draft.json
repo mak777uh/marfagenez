@@ -43,6 +43,6 @@
   "fires_threshold": 1e-06,
   "sham_dev_vs_accepted": 0.02747532281892442,
   "sham_threshold": 0.01,
-  "specific_rule": "|rel_dev(n=16384)| < |rel_dev(n=4096)| \u2014 finer FD resolution must give smaller deviation (FD2 ~1/n^2)"
+  "specific_rule": "spec Pe-monotonicity: |dev| at largest-Pe row (n=4096, h=1.5625e-5) >= 10x |dev| at smallest-Pe row (n=16384, h=7.8125e-6); predicted ratio ~16.0 (FD2 ~1/n^2)"
  }
 }
