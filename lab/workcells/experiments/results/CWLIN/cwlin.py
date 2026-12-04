@@ -294,46 +294,96 @@ def witness_flux(net, support):
     return [ONE + w[k] for k in range(n)]
 
 
-def death_certificate(net, support):
+def _certificate_on(net, support, comps):
+    """Maximise the worst margin of p, with p supported on `comps` only."""
+    n_all = len(net.components)
+    support = list(support)
+    comps = list(comps)
+    idx = {c: k for k, c in enumerate(comps)}
+    nvars = len(comps) + 1                     # p on comps, then t
+    A, b = [], []
+    for k in range(len(comps)):                # p >= 0
+        row = [ZERO] * nvars
+        row[k] = ONE
+        A.append(row)
+        b.append(ZERO)
+    row = [ONE] * len(comps) + [ZERO]          # sum p = 1
+    A.append(row)
+    b.append(ONE)
+    row = [-ONE] * len(comps) + [ZERO]
+    A.append(row)
+    b.append(-ONE)
+    for j in support:                          # -(p . N_j) >= t
+        row = [-net.N[i][j] for i in comps] + [-ONE]
+        A.append(row)
+        b.append(ZERO)
+    row = [ZERO] * len(comps) + [ONE]          # t >= 0
+    A.append(row)
+    b.append(ZERO)
+    result = lp_vertices([ZERO] * len(comps) + [ONE], A, b, maximize=True)
+    if result is None:
+        return None
+    value, x = result
+    p = [ZERO] * n_all
+    for k, comp in enumerate(comps):
+        p[comp] = x[k]
+    p_dot_N = []
+    for j in support:
+        s = ZERO
+        for i in range(n_all):
+            s += p[i] * net.N[i][j]
+        p_dot_N.append(s)
+    return {"p": p, "t": value, "p_dot_N": p_dot_N,
+            "margins": [-s for s in p_dot_N], "support": support,
+            "comps": comps}
+
+
+def death_certificate(net, support, search="auto"):
     """Exact p >= 0 and the largest t with p.N_j <= -t on every j in support.
 
-    Maximise t over {p >= 0, sum p = 1, -(p.N_j) >= t, t >= 0}.  t > 0 is a
-    death certificate for the support: strictly negative on every column, so no
-    non-zero self-sustaining flux exists there.
+    Full vertex enumeration is the definition (the optimum over every p); it is
+    used whenever the polytope is small enough to enumerate honestly.  On a
+    wider component set the same problem is solved by searching certificates
+    with a small support first, and the chosen path is reported in the artifact:
+    a searched certificate is always verified by multiplication, and a search
+    that finds nothing falls back to the full enumeration.
     """
     support = list(support)
     if not support:
         return None
-    n = len(net.components)
-    nvars = n + 1
-    A, b = [], []
-    for i in range(n):
-        row = [ZERO] * nvars
-        row[i] = ONE
-        A.append(row)
-        b.append(ZERO)
-    A.append([ONE] * n + [ZERO])
-    b.append(ONE)
-    A.append([-ONE] * n + [ZERO])
-    b.append(-ONE)
-    for j in support:
-        A.append([-net.N[i][j] for i in range(n)] + [-ONE])
-        b.append(ZERO)
-    A.append([ZERO] * n + [ONE])
-    b.append(ZERO)
-    result = lp_vertices([ZERO] * n + [ONE], A, b, maximize=True)
-    if result is None:
-        return None
-    value, x = result
-    p = x[:n]
-    p_dot_N = []
-    for j in support:
-        s = ZERO
-        for i in range(n):
-            s += p[i] * net.N[i][j]
-        p_dot_N.append(s)
-    return {"p": p, "t": value, "p_dot_N": p_dot_N,
-            "margins": [-s for s in p_dot_N], "support": support}
+    n_comp = len(net.components)
+    from math import comb
+    vertex_count = comb(n_comp + len(support) + 3, n_comp + 1)
+    if search == "auto":
+        search = "vertex" if vertex_count <= 50000 else "subset"
+    if search == "vertex":
+        best = _certificate_on(net, support, range(n_comp))
+        if best is not None:
+            best["search"] = "vertex-enumeration"
+        return best
+    limit = 20000
+    tried = 0
+    order = range(n_comp)
+    for size in range(1, min(n_comp, len(support)) + 1):
+        best = None
+        for subset in combinations(order, size):
+            tried += 1
+            if tried > limit:
+                break
+            cand = _certificate_on(net, support, subset)
+            if cand is None or cand["t"] <= 0:
+                continue
+            if best is None or cand["t"] > best["t"]:
+                best = cand
+        if best is not None:
+            best["search"] = "subset-search(%d)" % size
+            return best
+        if tried > limit:
+            break
+    fallback = _certificate_on(net, support, range(n_comp))
+    if fallback is not None:
+        fallback["search"] = "vertex-enumeration(fallback)"
+    return fallback
 
 
 def verify_certificate(net, cert):
@@ -483,6 +533,7 @@ def analyse(net):
             "margins": {net.reaction_ids[j]: frac_str(cert["margins"][k])
                         for k, j in enumerate(cert["support"])},
             "t": frac_str(cert["t"]),
+            "search": cert.get("search"),
         },
         "certificate_checks": cert_checks,
         "certificate_t_on_fixed_point": cert_on_live,

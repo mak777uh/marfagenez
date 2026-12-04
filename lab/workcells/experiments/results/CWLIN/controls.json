@@ -4,9 +4,9 @@
  "design": "docs/designs/EXP-CWLIN-F1.json",
  "created_at": "2026-12-04T04:22:43Z",
  "created_before_run": true,
- "prereg_sha256": "2df0d90c3a017ad6862e1fe42ce5b60e65667805048d887df92b37d9775c550d",
+ "prereg_sha256": "0560ed992fcb40601e20256568ef1bb1fdc980d0efc3cc297703eb52302a5b27",
  "engine_sha256": {
-  "cwlin.py": "2ad50a2755c66211a273d3d4dfda658d1c1c3f47ffd17c74d53d3f2c0be029ba",
+  "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
   "verdicts_cwlin.py": "8a20710dbe7c137330a1ccb176f890812be42eb81dc014f575e88f786ac2176c"
  },
  "fires": {
@@ -43,5 +43,6 @@
  "not_used_controls": {
   "horizon": "P-102: горизонт неприменим — в расчёте нет шагов по времени.",
   "seed": "Генератора случайных чисел в управляемом прогоне нет; seed=0 фиксируется для полноты контракта."
- }
+ },
+ "revision_note": "prereg пересмотрен до второго ревью: изменился sha движка (скорость), предсказания те же"
 }
