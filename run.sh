@@ -780,6 +780,47 @@ preflight_check problems_owner_selftest python3 checks/problems_owner.py --selft
   # «висит blocks_submit» — работа физически невозможна. Раньше не проверялось ни
   # то, ни другое: секция `inbox` не входила в `all` (P-059).
   preflight_check inbox_blocking python3 tools/inbox_gate.py --agent main --blocking --quiet
+  # H1 (CODE-2026-0011): у каждой проверки гейта есть объявленная проба, и это
+  # проверяется прибором, а не памятью. Печатаются ДВЕ меры рядом: «объявлено N
+  # из M» (selftest в гейте или запись docs/GATE-PROBES.json) и «исполнено K из
+  # M» (запись с машинным наблюдением: чисто rc=0, подложенный дефект rc≠0).
+  # Долг назван числом DEBT_LIMIT и держится в обе стороны: вырос — красное,
+  # упал без понижения лимита — тоже красное.
+  preflight_check gate_probes python3 checks/gate_probes.py
+  preflight_check gate_probes_selftest python3 checks/gate_probes.py --selftest
+  # H2 (CODE-2026-0010): квитанция приёмки. --check пересчитывает sha256 файлов
+  # артефактов ИЗ репозитория и сверяет поля с decisions; rc=3 (нет
+  # lab/state/control.db) preflight_check считает пропуском, а не зелёным.
+  preflight_check receipts python3 tools/receipt.py --check
+  preflight_check receipts_selftest python3 tools/receipt.py --selftest
+  # Пробы приборов, у которых selftest УЖЕ есть, но в гейт он не был подключён:
+  # объявленная проба без исполнения — обещание, подключённый selftest его
+  # исполняет. Измерено 04.12.2026: 22 таких selftest-а, все rc=0, вместе ~6 с.
+  # Два selftest-а нарочно НЕ подключены — они красные/падают на этом дереве, и
+  # это названный дефект их самих, а не моя проводка: checks/audit_append_only.py
+  # («allowlist не снял нарушение») и tools/fix_prose_numbers.py (падает).
+  preflight_check candidates_quarantine_selftest python3 checks/candidates_quarantine.py --selftest
+  preflight_check ci_workflow_selftest python3 checks/ci_workflow.py --selftest
+  preflight_check doc_numbers_selftest python3 checks/doc_numbers.py --selftest
+  preflight_check fnv_parity_selftest python3 checks/fnv_parity.py --selftest
+  preflight_check gate_files_exist_selftest python3 checks/gate_files_exist.py --selftest
+  preflight_check hash_version_selftest python3 checks/hash_version.py --selftest
+  preflight_check lean_lab_contract_selftest python3 checks/lean_lab_contract.py --selftest
+  preflight_check lean_quote_selftest python3 checks/lean_quote.py --selftest
+  preflight_check lean_refs_selftest python3 checks/lean_refs.py --selftest
+  preflight_check literature_contract_selftest python3 checks/literature_contract.py --selftest
+  preflight_check litsearch_contract_selftest python3 checks/litsearch_contract.py --selftest
+  preflight_check log_check_selftest python3 checks/log_check.py --selftest
+  preflight_check protocol_checks_selftest python3 checks/protocol_checks.py --selftest
+  preflight_check results_allowlist_selftest python3 checks/results_allowlist.py --selftest
+  preflight_check statement_lint_selftest python3 checks/statement_lint.py --selftest
+  preflight_check tool_artifacts_selftest python3 checks/tool_artifacts.py --selftest
+  preflight_check units_typed_selftest python3 checks/units_typed.py --selftest
+  preflight_check inbox_blocking_selftest python3 tools/inbox_gate.py --selftest
+  preflight_check lean_contract_selftest python3 tools/lean_contract.py --selftest
+  preflight_check lean_impact_selftest python3 tools/lean_impact.py --selftest
+  preflight_check live_numbers_selftest python3 tools/live_numbers.py --selftest
+  preflight_check reg_artifact_audit_selftest python3 tools/reg_artifact_audit.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1

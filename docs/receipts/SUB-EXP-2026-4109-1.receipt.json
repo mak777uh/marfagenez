@@ -1,0 +1,478 @@
+{
+  "schema": "receipt/v1",
+  "generated_at": "2026-12-04T04:00:56Z",
+  "generator": {
+    "tool": "tools/receipt.py",
+    "version": "1.0.0"
+  },
+  "submission_id": "SUB-EXP-2026-4109-1",
+  "task_id": "EXP-2026-4109",
+  "task_version": 1,
+  "task_version_sha256": "ecf0333d4a6a79e2736cdb799146f90e02734c988feb03f24e9e58f2396116e3",
+  "bundle_sha256": "dcf3c34f36b3124acd34dc69c22f6a7046566a1206273f1a51f2cfefa5c2f953",
+  "design_sha256": "68eee73f32d064acd3c1c9193b14d78c5a045602d98fa5b71e27445b55e882c9",
+  "design": {
+    "source": "task_versions.payload_json#/spec",
+    "sha256": "68eee73f32d064acd3c1c9193b14d78c5a045602d98fa5b71e27445b55e882c9",
+    "record": {
+      "task_id": "EXP-2026-4109",
+      "task_version": 1,
+      "title": "D-Q5: показатель скорости в двухосевом пороге на градуированном исходе (v3-closeout)",
+      "spec": {
+        "analysis_plan": "Для каждого cell×seed сохраняются successes и n=200. Подгонка биномиальных GLM с cloglog link и offset log(n); AICc, абсолютный held-out weighted log loss и seed-wise winners. Интеграл D — аналитический offset, не оценённый по данным. Подбор сетки, link или horizon по confirmatory данным запрещён.",
+        "axes": [
+          {
+            "name": "L",
+            "values": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5
+            ]
+          },
+          {
+            "name": "v",
+            "values": [
+              0.001,
+              0.002,
+              0.004,
+              0.008,
+              0.016
+            ]
+          }
+        ],
+        "controls": {
+          "fires": "Синтетическая калибровка с известным cloglog-моделью и m=2 при том же числе точек и n: анализ обязан восстановить m=2. Неспособность означает неисправность прибора, а не научный результат.",
+          "sham": "Повторить анализ на данных с одинаковым q0 во всех организмах ячейки; вывод о степени не должен зависеть от дисперсии начального состояния.",
+          "silent": "Перемешать метки v внутри блоков L и повторить подгонку; устойчивый winner не должен возникать.",
+          "specific": "Сравнить ramp с постоянной Lbar при одинаковом integral(D dt). Поскольку смертность линейна по D, dose-only должна объяснить оба режима; это прямой тест отсутствия независимой скоростной оси в текущем генераторе."
+        },
+        "expected_effect": "Ожидается, что dose-only модель не уступит лучшей полной: DeltaAICc=AICc(dose-only)-AICc(best full) будет не больше -4 либо разрыв будет меньше 4 при нестабильном winner. Это означает, что текущая модель не идентифицирует независимый показатель скорости. Квадратичная m=2 будет признана устойчивой только при DeltaAICc(full versus alternatives)>=4, победе над dose-only и согласии не менее 9 из 12 held-out seed folds; иначе результат — refuted_quadratic или insensitive_by_construction.",
+        "falsification": "Неидентифицируемость опровергнута, если полная модель устойчиво превосходит dose-only и m=2 выигрывает по заранее заданному правилу. Устойчивая победа m=1 или m=3 опровергает квадратичную гипотезу. Если полные модели не разделяются, показатель m не измерен.",
+        "hypothesis": "При фиксированной конечной нагрузке L и разной скорости её нарастания v градуированный исход содержит информацию о показателе m в члене v^m. Квадратичная форма m=2 будет лучше линейной и кубической с равным числом параметров и сохранит преимущество на held-out seeds.",
+        "kg_refs": [
+          "I-039",
+          "I-040",
+          "I-049",
+          "I-050",
+          "I-055",
+          "DIP31-0005",
+          "DIP34-0002",
+          "DIP34-0005",
+          "B16-01-0001",
+          "B16-01-0003",
+          "C-005"
+        ],
+        "limitations": [
+          "Скорость здесь задаёт время набора одной и той же нагрузки; результат не переносится на другие определения темпа.",
+          "q0 варьируется, чтобы получить градуированный исход; это источник шума, а не независимая биологическая ось.",
+          "Если данные зависят только от интеграла нагрузки, двухосевая формула не поддержана — это полноценный отрицательный результат.",
+          "Новый driver отсутствует в core; без main-owned реализации задача не готова к публикации."
+        ],
+        "mode": "experiment",
+        "no_unseeded_random": true,
+        "parameters": {
+          "H": 1000,
+          "L_values": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5
+          ],
+          "decision_rule": "Insensitive_by_construction: dose-only выигрывает с DeltaAICc_dose<=-4 ИЛИ лучшая полная модель не стабильна в >=3 folds. Устойчивая m=2: ее AICc не больше AICc каждой из двух других степеней и dose-only минимум на 4, winner совпадает в >=9/12 folds. Иные случаи классифицируются отдельно, без выбора лучшей ячейки.",
+          "dose_matched_constant": "Если L<=v*H: dose=L*H-L^2/(2*v); иначе dose=v*H^2/2. В обоих случаях Lbar=dose/H и constant имеет тот же integral(D dt)=dose.",
+          "floor": 0.0002,
+          "lambda": 0.001,
+          "likelihood": "биномиальный successes~Binomial(n=200, p); cloglog link; offset log(n); AICc считается по этой likelihood, а не по нормальной аппроксимации p",
+          "organisms_per_cell_per_seed": 200,
+          "p": 2,
+          "primary_endpoint": "DeltaAICc_dose = AICc(dose-only)-min(AICc(m=1),AICc(m=2),AICc(m=3)); secondary — held-out weighted log loss",
+          "q0_range": [
+            0.45,
+            0.55
+          ],
+          "rate": 0.01,
+          "seed_roles": {
+            "confirmatory": "4209-4220: единственная выборка для научного вывода",
+            "development": "4201-4204: только unit/calibration проверки",
+            "pilot": "4205-4208: проверка невырожденности и работы анализа; параметры не подгоняются"
+          },
+          "train_test_unit": "один seed целиком: 11 seeds train, 1 seed test; 12 leave-one-seed-out folds; log loss взвешен по n",
+          "v_values": [
+            0.001,
+            0.002,
+            0.004,
+            0.008,
+            0.016
+          ]
+        },
+        "prior_results": [
+          "I-039: двухосевая форма собрана из литературы, но не проверена на совместных данных",
+          "I-049/I-050: на трёх градуированных точках формы 1/2/3 неразличимы; нужно пять и более скоростей",
+          "FINDING-316: sqrt-масштаб универсален и не является собственным результатом; связь с m=2 остаётся гипотезой",
+          "Аудит trace.rs: --damage/--damage0 и within-run ramp отсутствуют; rate в aging_mortality входит линейно",
+          "SUB-EXP-2026-4102-1 (needs_work, DEC-40b513bc): v2-бандл побайтово воспроизведён из blob-store 91/91; честный void insensitive_by_construction; version-fence (сабмит v2, задача v3) закрыл accepted формально.",
+          "HARNESS-ADAPTER: runner 977eb053114acdc4bf91be823d0ee56b2537d12d92b068a9150d15f4f3a915fc (9 колонок), wrapper 2393958d02a38237da966899af25158adaeb2299e2420fff5078442e4d32e5d9 (перепинить на 4109 v1), analyzer frozen c41efa19; PRE-RUN-HARNESS-CORRECTION.md exper-20261129/EXP-2026-4102-v3."
+        ],
+        "publication_prerequisites": [
+          "Main должен реализовать standalone ramp driver; trace.rs нельзя считать уже готовым.",
+          "Зарегистрировать experiments-v1 1.0.0 или заменить профиль.",
+          "Обновить base_commit и заполнить публикационные поля."
+        ],
+        "reproduce": "Сохранить все L×v×seed исходы, q0, времена смерти, конфигурацию, seed-реестр, AICc-таблицы и held-out предсказания. Запуск только после публикации и разрешения main.",
+        "seeds": [
+          4201,
+          4202,
+          4203,
+          4204,
+          4205,
+          4206,
+          4207,
+          4208,
+          4209,
+          4210,
+          4211,
+          4212,
+          4213,
+          4214,
+          4215,
+          4216,
+          4217,
+          4218,
+          4219,
+          4220
+        ],
+        "target_setup": "Standalone ramp driver с аддитивным повреждением D(t)=min(L,v*t), q0~Uniform(0.45,0.55), mortality=floor+rate*q^p+lambda*D(t), horizon H=1000. В каждой ячейке L×v оценивается p_survival на H. Этот генератор намеренно НЕ содержит механизма, в котором скорость действует независимо от интеграла D; поэтому эксперимент проверяет идентифицируемость, а не пытается доказать заранее выбранную степень. Кандидаты: cloglog(p)=b0-bL*L-bv*v^m, m=1,2,3. Контрольная dose-only модель: cloglog(p)=c0-cD*integral(D(t)dt). Для ramp и постоянной нагрузки Lbar площадь под D заранее вычисляется аналитически: если L<=v*H, ramp dose=L*H-L^2/(2*v); иначе ramp dose=v*H^2/2; constant Lbar=dose/H."
+      }
+    }
+  },
+  "validator_profile": "experiments-v1",
+  "validator_version": "1.0.0",
+  "validator_command": null,
+  "validator_command_source": "не записана валидатором и не передана: квитанция не выдумывает команду",
+  "validator_rc": 0,
+  "validator_rc_source": "validations.payload_json#/checks[].rc (все нули)",
+  "artifacts": [
+    {
+      "path": "results/experiments/EXP-2026-4109/FINDING-EXP-2026-4109.md",
+      "sha256": "7933412ac9eaea4adcc1179419b55ca763c3db491958431f69956062420f4eb0",
+      "submitted_sha256": "7933412ac9eaea4adcc1179419b55ca763c3db491958431f69956062420f4eb0",
+      "bytes": 6967,
+      "submitted_bytes": 6967,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/analysis/fits.csv",
+      "sha256": "e08b0680b2ceab9366ebefebe163297a10c3acb76ebb905ac686d076033f8375",
+      "submitted_sha256": "e08b0680b2ceab9366ebefebe163297a10c3acb76ebb905ac686d076033f8375",
+      "bytes": 3670,
+      "submitted_bytes": 3670,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/analysis/folds.csv",
+      "sha256": "96c01563622158a8c83a9cadc1457b3ea389b0565c197698a16fc8c536bd4385",
+      "submitted_sha256": "96c01563622158a8c83a9cadc1457b3ea389b0565c197698a16fc8c536bd4385",
+      "bytes": 7106,
+      "submitted_bytes": 7106,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/analysis/heldout_predictions.csv",
+      "sha256": "1a824f1a139badacc053f8ea9fbb0e242a31e0e82dbf49ba267b10dbedbf373e",
+      "submitted_sha256": "1a824f1a139badacc053f8ea9fbb0e242a31e0e82dbf49ba267b10dbedbf373e",
+      "bytes": 725889,
+      "submitted_bytes": 725889,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/analysis/summary.json",
+      "sha256": "f0994d1342625d04eeb45a8be05a5bc8aacc57fbe6554f8a6b3322dee1c6508e",
+      "submitted_sha256": "f0994d1342625d04eeb45a8be05a5bc8aacc57fbe6554f8a6b3322dee1c6508e",
+      "bytes": 3981,
+      "submitted_bytes": 3981,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/claim.json",
+      "sha256": "440d34ed21459e9042d785ba632ed3d7d8d34cdfd89e99a2c8c0e04417574b88",
+      "submitted_sha256": "440d34ed21459e9042d785ba632ed3d7d8d34cdfd89e99a2c8c0e04417574b88",
+      "bytes": 480,
+      "submitted_bytes": 480,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/design.md",
+      "sha256": "c1285b7f1467fa0c8e513e6706be796e73ebf2efec0dec6025f2a9f771b23c97",
+      "submitted_sha256": "c1285b7f1467fa0c8e513e6706be796e73ebf2efec0dec6025f2a9f771b23c97",
+      "bytes": 8901,
+      "submitted_bytes": 8901,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/driver-source.rs",
+      "sha256": "1ad95c36c669daf1fccc5de7e817812c057794f759b5678ce88c4d22f949adfd",
+      "submitted_sha256": "1ad95c36c669daf1fccc5de7e817812c057794f759b5678ce88c4d22f949adfd",
+      "bytes": 13019,
+      "submitted_bytes": 13019,
+      "media_type": "text/rust"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/environment.json",
+      "sha256": "60f4b3f1cc4a0bbc7499a4a3b796437615794ef9187bca57a74382a0d2b301c0",
+      "submitted_sha256": "60f4b3f1cc4a0bbc7499a4a3b796437615794ef9187bca57a74382a0d2b301c0",
+      "bytes": 888,
+      "submitted_bytes": 888,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/environment.txt",
+      "sha256": "3cd0c4fb3697e2e66aaa7895e2349852a9c88059ca73b14a3d0126f74eaf8a90",
+      "submitted_sha256": "3cd0c4fb3697e2e66aaa7895e2349852a9c88059ca73b14a3d0126f74eaf8a90",
+      "bytes": 431,
+      "submitted_bytes": 431,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/PRE-RUN-HARNESS-CORRECTION.md",
+      "sha256": "403d6e1acb783d1df6356f3ea7c2148b20201aa8f7b6d4b04a2f8e00e80a5fca",
+      "submitted_sha256": "403d6e1acb783d1df6356f3ea7c2148b20201aa8f7b6d4b04a2f8e00e80a5fca",
+      "bytes": 3760,
+      "submitted_bytes": 3760,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/PRIOR-WORK-4102v3-reused.md",
+      "sha256": "0790c79b496784e04deb590c1a3298bb3ddef8cfa6de12b7625066f87f14bd98",
+      "submitted_sha256": "0790c79b496784e04deb590c1a3298bb3ddef8cfa6de12b7625066f87f14bd98",
+      "bytes": 8212,
+      "submitted_bytes": 8212,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/dq5_analyze.py",
+      "sha256": "c41efa19158db4e0f4705da451ed75dfac42d3e9c4427893f3125215ea680824",
+      "submitted_sha256": "c41efa19158db4e0f4705da451ed75dfac42d3e9c4427893f3125215ea680824",
+      "bytes": 23192,
+      "submitted_bytes": 23192,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/dq5_run_leased_4109.py",
+      "sha256": "aa32ecf990a41ce4c0b906516cc3a94caaf2ea1400b16ebe9b081b778a5e4fc6",
+      "submitted_sha256": "aa32ecf990a41ce4c0b906516cc3a94caaf2ea1400b16ebe9b081b778a5e4fc6",
+      "bytes": 6871,
+      "submitted_bytes": 6871,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/dq5_run_v3.sh",
+      "sha256": "977eb053114acdc4bf91be823d0ee56b2537d12d92b068a9150d15f4f3a915fc",
+      "submitted_sha256": "977eb053114acdc4bf91be823d0ee56b2537d12d92b068a9150d15f4f3a915fc",
+      "bytes": 8152,
+      "submitted_bytes": 8152,
+      "media_type": "text/x-shellscript"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/epmc-q1.json",
+      "sha256": "6d35991741d2d47395ec7c0904654c15f84a0064c1641456afba8b55c4d7a40e",
+      "submitted_sha256": "6d35991741d2d47395ec7c0904654c15f84a0064c1641456afba8b55c4d7a40e",
+      "bytes": 95914,
+      "submitted_bytes": 95914,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/epmc-q2.json",
+      "sha256": "58ccf208db17579f7bc65473ffdc1108dcefd3c7f892d75dd74d49d217039db3",
+      "submitted_sha256": "58ccf208db17579f7bc65473ffdc1108dcefd3c7f892d75dd74d49d217039db3",
+      "bytes": 21385,
+      "submitted_bytes": 21385,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/harness/epmc-q3.json",
+      "sha256": "037cc305f152ca98c36fa81d9711f70490ec9e7cbce4eee84ba044b51e6e94c0",
+      "submitted_sha256": "037cc305f152ca98c36fa81d9711f70490ec9e7cbce4eee84ba044b51e6e94c0",
+      "bytes": 23622,
+      "submitted_bytes": 23622,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/heartbeat.log",
+      "sha256": "a490b8e16d7562f2276b59f569d71fef1053b850c7d7c116811d421f07a5d41e",
+      "submitted_sha256": "a490b8e16d7562f2276b59f569d71fef1053b850c7d7c116811d421f07a5d41e",
+      "bytes": 444,
+      "submitted_bytes": 444,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/lease-run.json",
+      "sha256": "7fd2d2ce346e7cd75318eb0625ffd31f12a8987583d852eea590b798ac26c456",
+      "submitted_sha256": "7fd2d2ce346e7cd75318eb0625ffd31f12a8987583d852eea590b798ac26c456",
+      "bytes": 737,
+      "submitted_bytes": 737,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/prior-work-search.md",
+      "sha256": "12858b75c1c7e55d1e1a75a6f9831153e66a16efa9fe284bec13137ab11332e8",
+      "submitted_sha256": "12858b75c1c7e55d1e1a75a6f9831153e66a16efa9fe284bec13137ab11332e8",
+      "bytes": 4463,
+      "submitted_bytes": 4463,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/constant-combined.csv",
+      "sha256": "266c5a2137d8fa480fec586d2ef0176c3ac6c597239f721e85f1f7954af49aef",
+      "submitted_sha256": "266c5a2137d8fa480fec586d2ef0176c3ac6c597239f721e85f1f7954af49aef",
+      "bytes": 4172725,
+      "submitted_bytes": 4172725,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/constant-details.csv",
+      "sha256": "dd074d8e5b12b42cb3b1234fbe6ca9ac97c794e32a3a7eba0dfba9bdcabb1591",
+      "submitted_sha256": "dd074d8e5b12b42cb3b1234fbe6ca9ac97c794e32a3a7eba0dfba9bdcabb1591",
+      "bytes": 3735168,
+      "submitted_bytes": 3735168,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/constant.csv",
+      "sha256": "2c853e47d70e5442f671a0751952a34cfca9aeb014f2b43d32fe698cc1594cd5",
+      "submitted_sha256": "2c853e47d70e5442f671a0751952a34cfca9aeb014f2b43d32fe698cc1594cd5",
+      "bytes": 17613,
+      "submitted_bytes": 17613,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/manifest.json",
+      "sha256": "25e1966d599c9914e2c6c07110af930ec935d5557be1762dfd6617a926b8d375",
+      "submitted_sha256": "25e1966d599c9914e2c6c07110af930ec935d5557be1762dfd6617a926b8d375",
+      "bytes": 2257,
+      "submitted_bytes": 2257,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/ramp-combined.csv",
+      "sha256": "134ae0747930b83562555b519ea398d5f19e856b5ad66ee128b205eccf31f3af",
+      "submitted_sha256": "134ae0747930b83562555b519ea398d5f19e856b5ad66ee128b205eccf31f3af",
+      "bytes": 3932665,
+      "submitted_bytes": 3932665,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/ramp-details.csv",
+      "sha256": "e989d80799d1286ddc52f07515427ceae3049902249ab87674f8a143c4332ae7",
+      "submitted_sha256": "e989d80799d1286ddc52f07515427ceae3049902249ab87674f8a143c4332ae7",
+      "bytes": 3496284,
+      "submitted_bytes": 3496284,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/ramp.csv",
+      "sha256": "af2551d123e32c70121ed4c869e219fd40f1fca6f0740c546b3cc87d93c39562",
+      "submitted_sha256": "af2551d123e32c70121ed4c869e219fd40f1fca6f0740c546b3cc87d93c39562",
+      "bytes": 16437,
+      "submitted_bytes": 16437,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/sham-combined.csv",
+      "sha256": "219ddfbe5571fb42c6df22d827c487876adace15afaa313358f5027a92d8a0fe",
+      "submitted_sha256": "219ddfbe5571fb42c6df22d827c487876adace15afaa313358f5027a92d8a0fe",
+      "bytes": 2966772,
+      "submitted_bytes": 2966772,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/sham-details.csv",
+      "sha256": "8429635e0fe4ac4af45464cfc98aeee288d972ac903de9ffc1f532249906bb0c",
+      "submitted_sha256": "8429635e0fe4ac4af45464cfc98aeee288d972ac903de9ffc1f532249906bb0c",
+      "bytes": 2530775,
+      "submitted_bytes": 2530775,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/raw/sham.csv",
+      "sha256": "186c4d641502c818c09fb313b79bacae1ec7eb21d831ed09c71c6e1611e99885",
+      "submitted_sha256": "186c4d641502c818c09fb313b79bacae1ec7eb21d831ed09c71c6e1611e99885",
+      "bytes": 16053,
+      "submitted_bytes": 16053,
+      "media_type": "text/csv"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/run.stderr.log",
+      "sha256": "b3e520e8a84f4bf62fbee62e6ba08fb69569d233e4167c2bf1b6ae442230e26c",
+      "submitted_sha256": "b3e520e8a84f4bf62fbee62e6ba08fb69569d233e4167c2bf1b6ae442230e26c",
+      "bytes": 122,
+      "submitted_bytes": 122,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/run.stdout.log",
+      "sha256": "225cba3c200adccddad4db59c7540a4cfb3278f823e7f37f17f2db1c8b324627",
+      "submitted_sha256": "225cba3c200adccddad4db59c7540a4cfb3278f823e7f37f17f2db1c8b324627",
+      "bytes": 336,
+      "submitted_bytes": 336,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/task-version.json",
+      "sha256": "ad15a838376a874019fa55a0b19ba1c554f28bf29c964059d9d5df23896da427",
+      "submitted_sha256": "ad15a838376a874019fa55a0b19ba1c554f28bf29c964059d9d5df23896da427",
+      "bytes": 11648,
+      "submitted_bytes": 11648,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4109/toolchain.json",
+      "sha256": "a798b01acf8c35212d5ae4b2352cc419ad6ce1737d4ccc20b477f2d694978bf2",
+      "submitted_sha256": "a798b01acf8c35212d5ae4b2352cc419ad6ce1737d4ccc20b477f2d694978bf2",
+      "bytes": 254,
+      "submitted_bytes": 254,
+      "media_type": "application/json"
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4109.md",
+      "sha256": "7933412ac9eaea4adcc1179419b55ca763c3db491958431f69956062420f4eb0",
+      "submitted_sha256": "7933412ac9eaea4adcc1179419b55ca763c3db491958431f69956062420f4eb0",
+      "bytes": 6967,
+      "submitted_bytes": 6967,
+      "media_type": "text/markdown"
+    }
+  ],
+  "decision_id": "DEC-fbe3419e96a142a8",
+  "decision": "accepted",
+  "integration_id": "INT-cd94b4a43efd4ba3",
+  "integration_status": "integrated",
+  "model_version": null,
+  "model_version_source": "не записана",
+  "commit": "01ec7ae8b92246d11fedb36f14a63f78e32a9e81",
+  "commit_base": "12b08699",
+  "submission_scientific_outcome": "void",
+  "provenance": {
+    "submission_id": "submissions.id",
+    "task_id": "submissions.task_id",
+    "task_version": "submissions.task_version",
+    "task_version_sha256": "task_versions.task_version_sha256",
+    "bundle_sha256": "submissions.bundle_sha256",
+    "design_sha256": "docs/designs/<task_id>.json | task_versions.payload_json#/spec",
+    "validator_profile": "validations.validator_profile",
+    "validator_version": "validations.validator_version",
+    "validator_rc": "validations.payload_json#/checks[].rc",
+    "artifacts[].sha256": "пересчитан из файла в репозитории (этот файл)",
+    "artifacts[].submitted_sha256": "submissions.artifacts_json[].sha256",
+    "decision_id": "decisions.id",
+    "decision": "decisions.decision",
+    "integration_id": "integrations.id",
+    "integration_status": "integrations.status",
+    "commit": "integrations.head_after",
+    "commit_base": "submissions.base_commit",
+    "model_version": "validations.payload_json#/model_version | submissions.toolchain_json#/model_version | task_versions.payload_json#/spec/model_version",
+    "submission_scientific_outcome": "submissions.scientific_outcome"
+  },
+  "not_source_of_truth": "Квитанция производная: источник истины — decisions и integrations (lab/state/control.db). Приёмка квитанцию не читает. Расхождение разрешается в пользу decisions; --check показывает именно это."
+}

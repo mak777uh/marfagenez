@@ -1,0 +1,48 @@
+{
+  "schema": "gate-probes/v1",
+  "note": "Реестр проб: у каждой записи есть подложенный дефект, команда на чистом состоянии (обязана дать rc=0) и команда с дефектом (обязана дать rc≠0 И напечатать PROBE_PLANTED — иначе сломанная команда выдала бы себя за покрасневшую проверку). Наблюдения пишет только `python3 checks/gate_probes.py --run` на одноразовой копии дерева; руками поле observed не заполняется.",
+  "probes": [
+    {
+      "check": "checks/doc_links.py",
+      "defect": "в конец README.md дописана ссылка на несуществующий docs/NO-SUCH-DOC.md",
+      "expected": "red",
+      "clean_command": "python3 checks/doc_links.py",
+      "defect_command": "printf '\\n[сломанная ссылка](docs/NO-SUCH-DOC.md)\\n' >> README.md && echo PROBE_PLANTED && python3 checks/doc_links.py"
+    },
+    {
+      "check": "checks/sorry_code.py",
+      "defect": "в laws/Medium/ProbeTmp.lean положено `theorem probe_tmp : True := by sorry` (код, не комментарий)",
+      "expected": "red",
+      "clean_command": "python3 checks/sorry_code.py",
+      "defect_command": "printf 'theorem probe_tmp : True := by sorry\\n' > laws/Medium/ProbeTmp.lean && echo PROBE_PLANTED && python3 checks/sorry_code.py"
+    },
+    {
+      "check": "checks/gate_files_exist.py",
+      "defect": "удалён файл, на который ссылается run.sh: checks/policy_check.py",
+      "expected": "red",
+      "clean_command": "python3 checks/gate_files_exist.py",
+      "defect_command": "rm checks/policy_check.py && echo PROBE_PLANTED && python3 checks/gate_files_exist.py"
+    },
+    {
+      "check": "checks/main_board.py",
+      "defect": "в docs/agent/MAIN-BOARD.md вставлена строка M-99 с пустой колонкой «проверка»",
+      "expected": "red",
+      "clean_command": "python3 checks/main_board.py",
+      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/agent/MAIN-BOARD.md'); t=p.read_text(encoding='utf-8').splitlines(); i=[k for k,l in enumerate(t) if l.startswith('| M-03 |')][0]; t.insert(i,'| M-99 | проба | сейчас | main | main |  | 2026-12-04 |'); p.write_text(chr(10).join(t)+chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/main_board.py"
+    },
+    {
+      "check": "tools/receipt.py",
+      "defect": "в tools/receipt.py отключено сравнение sha256 файла с квитанцией (`if actual != item.get(\"sha256\"):` → `if False:`): подмена файла перестаёт ловиться",
+      "expected": "red",
+      "clean_command": "python3 tools/receipt.py --selftest",
+      "defect_command": "sed -i 's/if actual != item.get(\"sha256\"):/if False:/' tools/receipt.py && echo PROBE_PLANTED && python3 tools/receipt.py --selftest"
+    },
+    {
+      "check": "checks/finding_lint.py",
+      "defect": "в первый по алфавиту docs/FINDING-*.md дописана запрещённая фраза «продлевает жизнь; позднее — нет» (подмена контраста, класс A6)",
+      "expected": "red",
+      "clean_command": "python3 checks/finding_lint.py",
+      "defect_command": "f=$(ls docs/FINDING-*.md | head -1) && printf '\nПроверка: продлевает жизнь; позднее — нет.\n' >> \"$f\" && echo PROBE_PLANTED && python3 checks/finding_lint.py"
+    }
+  ]
+}

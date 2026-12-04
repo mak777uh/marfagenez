@@ -1,0 +1,232 @@
+{
+  "schema": "receipt/v1",
+  "generated_at": "2026-12-04T04:00:55Z",
+  "generator": {
+    "tool": "tools/receipt.py",
+    "version": "1.0.0"
+  },
+  "submission_id": "SUB-EXP-2026-4111-1",
+  "task_id": "EXP-2026-4111",
+  "task_version": 1,
+  "task_version_sha256": "5ae9cf18df174373582708aa0bff036f5c9e378e8978c72d3efcfc4ad0d91875",
+  "bundle_sha256": "580e1098e07aa5f6a334456a6b6423c9695a4b16f5ce2eb508dcd47ea9df714e",
+  "design_sha256": "68045c94435f53945e509c2d6af47c253d206128b75dfe359167c996017915dd",
+  "design": {
+    "source": "task_versions.payload_json#/spec",
+    "sha256": "68045c94435f53945e509c2d6af47c253d206128b75dfe359167c996017915dd",
+    "record": {
+      "task_id": "EXP-2026-4111",
+      "task_version": 1,
+      "title": "Синтез D-Q7: кросс-gb замыкание ε_res (gb=0.2/0.4/0.8) — артефакт результата",
+      "spec": {
+        "acceptance_criteria": "docs/FINDING-DQ7-SYNTHESIS.md содержит таблицу по gb в {0.2,0.4,0.8} с c1,c2,c3,c_eig,c_R, O1% и O2 dev%, для каждой строки указан источник числа; машинный файл с теми же числами лежит в results/experiments/EXP-2026-4111/; есть раздел ограничений; validate_submission.py по этой задаче даёт все проверки rc=0.",
+        "mode": "verify_value",
+        "required_evidence": [
+          "таблица c1, c2, c3, c_eig, c_R и отклонений O1/O2 для gb=0.2, 0.4, 0.8",
+          "для каждой строки — команда или файл, из которого взято число (не пересказ письма)",
+          "раздел «что это не доказывает»: одна точка на gb; c1 — самый слабый якорь; c2 post-hoc, раскрыт"
+        ],
+        "statement": "Кросс-gb синтез D-Q7 существует только как текст письма (MSG-EXPER2-DQ7-CLOSE-20261203-08). Нужен артефакт: FINDING с таблицей по трём gb и машинный файл с числами, чтобы результат пережил перезагрузку и смену агента."
+      }
+    }
+  },
+  "validator_profile": "experiments-v1",
+  "validator_version": "1.0.0",
+  "validator_command": null,
+  "validator_command_source": "не записана валидатором и не передана: квитанция не выдумывает команду",
+  "validator_rc": 0,
+  "validator_rc_source": "validations.payload_json#/checks[].rc (все нули)",
+  "artifacts": [
+    {
+      "path": "docs/FINDING-DQ7-SYNTHESIS.md",
+      "sha256": "62e1b8301bdf94a26e00fa29971869697e3a4f0e3f9c0336fe3a34fa42d253b0",
+      "submitted_sha256": "62e1b8301bdf94a26e00fa29971869697e3a4f0e3f9c0336fe3a34fa42d253b0",
+      "bytes": 5692,
+      "submitted_bytes": 5692,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/build_synthesis.py",
+      "sha256": "3e693a96fbd6e043f7b5e026ca8b92723426e776666bfa1b0a53d917fc6ae18c",
+      "submitted_sha256": "3e693a96fbd6e043f7b5e026ca8b92723426e776666bfa1b0a53d917fc6ae18c",
+      "bytes": 7023,
+      "submitted_bytes": 7023,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/claim.json",
+      "sha256": "f210385537d867e45ecd11637a98c3e60176869848085b0e8695fdf798027582",
+      "submitted_sha256": "f210385537d867e45ecd11637a98c3e60176869848085b0e8695fdf798027582",
+      "bytes": 479,
+      "submitted_bytes": 479,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/dq7_synthesis.json",
+      "sha256": "bfe72b3befb177d3d9cdf448563392d99bad43e27461e16223e4ef17b2f8ec8d",
+      "submitted_sha256": "bfe72b3befb177d3d9cdf448563392d99bad43e27461e16223e4ef17b2f8ec8d",
+      "bytes": 6298,
+      "submitted_bytes": 6298,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/environment.json",
+      "sha256": "3005755bf914cfb60ce9a8bb33038bdd028f51d06ebde5fc3f3905c4489b958d",
+      "submitted_sha256": "3005755bf914cfb60ce9a8bb33038bdd028f51d06ebde5fc3f3905c4489b958d",
+      "bytes": 548,
+      "submitted_bytes": 548,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/environment.txt",
+      "sha256": "98665fe6eccd705ab2f5a9b52e3df567ad2868159b4f04492b9fc9767b0cbf99",
+      "submitted_sha256": "98665fe6eccd705ab2f5a9b52e3df567ad2868159b4f04492b9fc9767b0cbf99",
+      "bytes": 39,
+      "submitted_bytes": 39,
+      "media_type": "text/plain"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7o_atlas_summary.json",
+      "sha256": "c637609d9e364bcaac2d6ef1a057e8059658160b703007f05c913573965fb0c4",
+      "submitted_sha256": "c637609d9e364bcaac2d6ef1a057e8059658160b703007f05c913573965fb0c4",
+      "bytes": 1188,
+      "submitted_bytes": 1188,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7o_h03125_result.json",
+      "sha256": "3650102429c2c1b0235ee43519acf50848ff0e7072a74a61bb7ba90064b2d34a",
+      "submitted_sha256": "3650102429c2c1b0235ee43519acf50848ff0e7072a74a61bb7ba90064b2d34a",
+      "bytes": 688,
+      "submitted_bytes": 688,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7p_recon_2166.json",
+      "sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+      "submitted_sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+      "bytes": 2436,
+      "submitted_bytes": 2436,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7q_points.jsonl",
+      "sha256": "5fd79fdbe97e9186685a0155db6cee48d5a7de74cc82c4cb69c6f4180acdb484",
+      "submitted_sha256": "5fd79fdbe97e9186685a0155db6cee48d5a7de74cc82c4cb69c6f4180acdb484",
+      "bytes": 587,
+      "submitted_bytes": 587,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_points.jsonl",
+      "sha256": "46d3938ceed66a845690673ea1fbc12f74ba037b2df8009c6f293f16c488f1ab",
+      "submitted_sha256": "46d3938ceed66a845690673ea1fbc12f74ba037b2df8009c6f293f16c488f1ab",
+      "bytes": 561,
+      "submitted_bytes": 561,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_predictions.json",
+      "sha256": "c39d8f940abc465d3689ecc66c8aa4be2f52f8a165ea48689f90c1f834c2da4c",
+      "submitted_sha256": "c39d8f940abc465d3689ecc66c8aa4be2f52f8a165ea48689f90c1f834c2da4c",
+      "bytes": 988,
+      "submitted_bytes": 988,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_run_dq7r_ck.py",
+      "sha256": "95deb987515b355d5cd59fbce649f770cd80ba34d5b9109b49e34d8f8d831d40",
+      "submitted_sha256": "95deb987515b355d5cd59fbce649f770cd80ba34d5b9109b49e34d8f8d831d40",
+      "bytes": 5458,
+      "submitted_bytes": 5458,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7r_verdicts.json",
+      "sha256": "a794ce78816e4a20bc32113a371116dcd6291234edcd4d8ae34caa37d45fc91e",
+      "submitted_sha256": "a794ce78816e4a20bc32113a371116dcd6291234edcd4d8ae34caa37d45fc91e",
+      "bytes": 1371,
+      "submitted_bytes": 1371,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_points.jsonl",
+      "sha256": "b69dbfa7b97620b2d39f8e0bf8957eef8eeb5a3049a6727edb23d50bb752f510",
+      "submitted_sha256": "b69dbfa7b97620b2d39f8e0bf8957eef8eeb5a3049a6727edb23d50bb752f510",
+      "bytes": 556,
+      "submitted_bytes": 556,
+      "media_type": "application/x-ndjson"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_predictions.json",
+      "sha256": "a3de29d6aa11e2507904be904470c3178ec7443d60d8471d7d60f9a5d0aa1ccb",
+      "submitted_sha256": "a3de29d6aa11e2507904be904470c3178ec7443d60d8471d7d60f9a5d0aa1ccb",
+      "bytes": 2414,
+      "submitted_bytes": 2414,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_run_dq7s.py",
+      "sha256": "12a4874a9534efb55dc15cd7d7d63457ff68a5dc5a1b70dc7986fe6c13ee237e",
+      "submitted_sha256": "12a4874a9534efb55dc15cd7d7d63457ff68a5dc5a1b70dc7986fe6c13ee237e",
+      "bytes": 5519,
+      "submitted_bytes": 5519,
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/sources/dq7s_verdicts.json",
+      "sha256": "01726b090be658680392f4b960e1d5e0306bb22fc3c9ee0455461b7ac26a05a0",
+      "submitted_sha256": "01726b090be658680392f4b960e1d5e0306bb22fc3c9ee0455461b7ac26a05a0",
+      "bytes": 1184,
+      "submitted_bytes": 1184,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/task-version.json",
+      "sha256": "34c35e31fba69a880f0d9e52a185ea3ba83a12092f08a7582e4bf96629e3dc04",
+      "submitted_sha256": "34c35e31fba69a880f0d9e52a185ea3ba83a12092f08a7582e4bf96629e3dc04",
+      "bytes": 410,
+      "submitted_bytes": 410,
+      "media_type": "application/json"
+    },
+    {
+      "path": "results/experiments/EXP-2026-4111/toolchain.json",
+      "sha256": "2d8ffdbb13f8775040cf2b422f24dbac2209ca0f7793ed386edb96abb3418285",
+      "submitted_sha256": "2d8ffdbb13f8775040cf2b422f24dbac2209ca0f7793ed386edb96abb3418285",
+      "bytes": 174,
+      "submitted_bytes": 174,
+      "media_type": "application/json"
+    }
+  ],
+  "decision_id": "DEC-f8a4d8fe46f54820",
+  "decision": "accepted",
+  "integration_id": "INT-a75e76cd7fc644c4",
+  "integration_status": "integrated",
+  "model_version": null,
+  "model_version_source": "не записана",
+  "commit": "feb145dc74f7efb1b501ec03eee7998f441a1d16",
+  "commit_base": "c738b690f35f7a0d4650d8c57b0fd64b08a59f1f",
+  "submission_scientific_outcome": "passed",
+  "provenance": {
+    "submission_id": "submissions.id",
+    "task_id": "submissions.task_id",
+    "task_version": "submissions.task_version",
+    "task_version_sha256": "task_versions.task_version_sha256",
+    "bundle_sha256": "submissions.bundle_sha256",
+    "design_sha256": "docs/designs/<task_id>.json | task_versions.payload_json#/spec",
+    "validator_profile": "validations.validator_profile",
+    "validator_version": "validations.validator_version",
+    "validator_rc": "validations.payload_json#/checks[].rc",
+    "artifacts[].sha256": "пересчитан из файла в репозитории (этот файл)",
+    "artifacts[].submitted_sha256": "submissions.artifacts_json[].sha256",
+    "decision_id": "decisions.id",
+    "decision": "decisions.decision",
+    "integration_id": "integrations.id",
+    "integration_status": "integrations.status",
+    "commit": "integrations.head_after",
+    "commit_base": "submissions.base_commit",
+    "model_version": "validations.payload_json#/model_version | submissions.toolchain_json#/model_version | task_versions.payload_json#/spec/model_version",
+    "submission_scientific_outcome": "submissions.scientific_outcome"
+  },
+  "not_source_of_truth": "Квитанция производная: источник истины — decisions и integrations (lab/state/control.db). Приёмка квитанцию не читает. Расхождение разрешается в пользу decisions; --check показывает именно это."
+}
