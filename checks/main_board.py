@@ -43,7 +43,8 @@ MAX_NOW = 5
 
 ID_RE = re.compile(r"^M-\d{2,3}$")
 DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
-COLUMNS = ("id", "что", "статус", "владелец", "проверка", "обновлено")
+COLUMNS = ("id", "что", "статус", "владелец", "кому", "проверка", "обновлено")
+ASSIGNEES = ("main", "сабагент", "исполнитель", "владелец")
 
 
 def parse(text: str) -> tuple[list[dict], list[str]]:
@@ -54,7 +55,10 @@ def parse(text: str) -> tuple[list[dict], list[str]]:
     for lineno, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
         if not stripped.startswith("|"):
-            header_seen = False if not stripped else header_seen
+            # пустая строка внутри таблицы не закрывает её: иначе строки после
+            # отбивки молча выпадали из проверки (доска: 66 из 72)
+            if stripped:
+                header_seen = False
             continue
         cells = [c.strip() for c in stripped.strip("|").split("|")]
         if len(cells) == len(COLUMNS) and tuple(cells) == COLUMNS:
@@ -85,6 +89,12 @@ def check_rows(rows: list[dict], today: dt.date) -> list[str]:
             problems.append(f"{ident}: пустая колонка «проверка» — это пожелание, а не задача")
         if not row["владелец"]:
             problems.append(f"{ident}: пустой владелец")
+        tokens = [t.strip() for t in row["кому"].split("+") if t.strip()]
+        if not tokens:
+            problems.append(f"{ident}: пустая колонка «кому» — у задачи нет адресата")
+        for token in tokens:
+            if token not in ASSIGNEES:
+                problems.append(f"{ident}: «кому» = «{token}» вне словаря {ASSIGNEES}")
         match = DATE_RE.match(row["обновлено"])
         if not match:
             problems.append(f"{ident}: дата «{row['обновлено']}» не вида YYYY-MM-DD")
@@ -152,11 +162,11 @@ def selftest() -> int:
             print(f"  BAD  {name}")
 
     today = dt.date(2026, 12, 4)
-    head = ("| id | что | статус | владелец | проверка | обновлено |" + chr(10)
-            + "|---|---|---|---|---|---|" + chr(10))
+    head = ("| id | что | статус | владелец | кому | проверка | обновлено |" + chr(10)
+            + "|---|---|---|---|---|---|---|" + chr(10))
 
-    def row(ident="M-01", status="сейчас", check="команда", date="2026-12-04"):
-        return (f"| {ident} | дело | {status} | main | {check} | {date} |" + chr(10))
+    def row(ident="M-01", status="сейчас", check="команда", date="2026-12-04", who="main"):
+        return (f"| {ident} | дело | {status} | main | {who} | {check} | {date} |" + chr(10))
 
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -177,6 +187,19 @@ def selftest() -> int:
 
         write(head + row(status="вроде-делаю"))
         chk("статус вне словаря — красное", check(root, today) == 1)
+
+        write(head + row(who="сабагент + исполнитель"))
+        chk("два адресата через плюс — зелено", check(root, today) == 0)
+
+        write(head + row(who=""))
+        chk("пустая колонка «кому» — красное", check(root, today) == 1)
+
+        write(head + chr(10) + row())
+        chk("пустая строка внутри таблицы не теряет строки", check(root, today) == 0)
+        chk("строка после отбивки видна прибору", len(measure(root, today)["rows"]) == 1)
+
+        write(head + row(who="кто-нибудь"))
+        chk("адресат вне словаря — красное", check(root, today) == 1)
 
         write(head + "".join(row(ident=f"M-{i:02d}") for i in range(1, 7)))
         chk("шесть строк «сейчас» — красное", check(root, today) == 1)
