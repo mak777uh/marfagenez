@@ -1,0 +1,48 @@
+{
+ "experiment": "EXP-2026-4119",
+ "design": "EXP-CWCUT-F1",
+ "prereg_sha256": "72373e28e4fdda4652c80588242d5bfa73165b4f4c6f594c22a6cb423e0f95d6",
+ "engine_sha256": "d3cf37eec0ea773472d59070b0dc943d9abde84dcafe378d60890b8c2c014724",
+ "results_sha256": "b47592c6afb8a5965c0615b691743bfeb260e6114bed2fde4e6e6cb2f6b81915",
+ "checks": {
+  "O1_discrimination": true,
+  "O2_kernel_exactness": true,
+  "O3_controls": true
+ },
+ "details": {
+  "N1_single": {
+   "verdict_ok": true,
+   "kernel_dim_ok": true,
+   "kernel_basis_ok": true,
+   "P_counts_ok": true,
+   "C_counts_ok": true,
+   "P_size1_sets_ok": true,
+   "C_size1_sets_ok": true,
+   "residual_zero": true,
+   "controls_ok": true
+  },
+  "N2_shared_dependency": {
+   "verdict_ok": true,
+   "kernel_dim_ok": true,
+   "kernel_basis_ok": true,
+   "P_counts_ok": true,
+   "C_counts_ok": true,
+   "P_size1_sets_ok": true,
+   "C_size1_sets_ok": true,
+   "shared_named": true,
+   "residual_zero": true,
+   "controls_ok": true
+  },
+  "N3_independent": {
+   "verdict_ok": true,
+   "kernel_dim_ok": true,
+   "kernel_basis_ok": true,
+   "P_counts_ok": true,
+   "C_counts_ok": true,
+   "C_size2_sets_ok": true,
+   "residual_zero": true,
+   "controls_ok": true
+  }
+ },
+ "verdict": "passed"
+}

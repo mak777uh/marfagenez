@@ -72,7 +72,6 @@ def main():
     out["checks"] = checks
     out["details"] = details
     out["verdict"] = "passed" if all(checks.values()) else "failed"
-    out["verdict"] = verdict
     (HERE / "verdicts_cwcut.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(out, ensure_ascii=False, indent=1))
 

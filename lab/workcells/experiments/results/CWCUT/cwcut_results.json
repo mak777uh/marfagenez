@@ -1,0 +1,348 @@
+{
+ "N1_single": {
+  "analysis": {
+   "component_cutsets": {
+    "base_verdict": "ClosedCandidate",
+    "counts": {
+     "1": 1,
+     "2": 0,
+     "3": 0
+    },
+    "sets": {
+     "1": [
+      [
+       "B"
+      ]
+     ],
+     "2": [],
+     "3": []
+    }
+   },
+   "kernel_basis_exact": [
+    [
+     "1",
+     "1"
+    ]
+   ],
+   "kernel_dim": 1,
+   "kernel_max_abs_residual": "0",
+   "matrix_S": [
+    [
+     1,
+     -1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "n_components": 2,
+   "n_processes": 2,
+   "process_cutsets": {
+    "base_verdict": "ClosedCandidate",
+    "counts": {
+     "1": 2,
+     "2": 0,
+     "3": 0
+    },
+    "sets": {
+     "1": [
+      [
+       "p1"
+      ],
+      [
+       "p2"
+      ]
+     ],
+     "2": [],
+     "3": []
+    }
+   },
+   "trivial_self_cutsets": 1,
+   "verdict": "ClosedCandidate"
+  },
+  "controls": {
+   "fires": {
+    "pass": true,
+    "violated_vectors": [
+     "w0"
+    ]
+   },
+   "sham": {
+    "pass": true
+   },
+   "silent": {
+    "pass": true
+   },
+   "specific": {
+    "pass": true
+   }
+  }
+ },
+ "N2_shared_dependency": {
+  "analysis": {
+   "component_cutsets": {
+    "base_verdict": "ClosedCandidate",
+    "counts": {
+     "1": 1,
+     "2": 0,
+     "3": 0
+    },
+    "sets": {
+     "1": [
+      [
+       "D"
+      ]
+     ],
+     "2": [],
+     "3": []
+    }
+   },
+   "kernel_basis_exact": [
+    [
+     "1",
+     "1",
+     "1"
+    ]
+   ],
+   "kernel_dim": 1,
+   "kernel_max_abs_residual": "0",
+   "matrix_S": [
+    [
+     1,
+     0,
+     -1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     -1,
+     -1,
+     1
+    ]
+   ],
+   "n_components": 3,
+   "n_processes": 3,
+   "process_cutsets": {
+    "base_verdict": "ClosedCandidate",
+    "counts": {
+     "1": 3,
+     "2": 0,
+     "3": 0
+    },
+    "sets": {
+     "1": [
+      [
+       "pA"
+      ],
+      [
+       "pB"
+      ],
+      [
+       "pD"
+      ]
+     ],
+     "2": [],
+     "3": []
+    }
+   },
+   "trivial_self_cutsets": 2,
+   "verdict": "ClosedCandidate"
+  },
+  "controls": {
+   "fires": {
+    "pass": true,
+    "violated_vectors": [
+     "w0"
+    ]
+   },
+   "sham": {
+    "pass": true
+   },
+   "silent": {
+    "pass": true
+   },
+   "specific": {
+    "pass": true
+   }
+  }
+ },
+ "N3_independent": {
+  "analysis": {
+   "component_cutsets": {
+    "base_verdict": "ClosedCandidate",
+    "counts": {
+     "1": 0,
+     "2": 2,
+     "3": 0
+    },
+    "sets": {
+     "1": [],
+     "2": [
+      [
+       "B1",
+       "B2"
+      ],
+      [
+       "C1",
+       "C2"
+      ]
+     ],
+     "3": []
+    }
+   },
+   "kernel_basis_exact": [
+    [
+     "1",
+     "0",
+     "1",
+     "1",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "1",
+     "0",
+     "0",
+     "1",
+     "1"
+    ]
+   ],
+   "kernel_dim": 2,
+   "kernel_max_abs_residual": "0",
+   "matrix_S": [
+    [
+     1,
+     -1,
+     1,
+     -1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     -1,
+     1,
+     -1
+    ],
+    [
+     -1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     -1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     -1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     -1,
+     1
+    ]
+   ],
+   "n_components": 6,
+   "n_processes": 8,
+   "process_cutsets": {
+    "base_verdict": "ClosedCandidate",
+    "counts": {
+     "1": 0,
+     "2": 8,
+     "3": 0
+    },
+    "sets": {
+     "1": [],
+     "2": [
+      [
+       "pA1",
+       "pA2"
+      ],
+      [
+       "pA1",
+       "pA2r"
+      ],
+      [
+       "pA1r",
+       "pA2"
+      ],
+      [
+       "pA1r",
+       "pA2r"
+      ],
+      [
+       "pB1",
+       "pB2"
+      ],
+      [
+       "pB1",
+       "pB2r"
+      ],
+      [
+       "pB1r",
+       "pB2"
+      ],
+      [
+       "pB1r",
+       "pB2r"
+      ]
+     ],
+     "3": []
+    }
+   },
+   "trivial_self_cutsets": 2,
+   "verdict": "ClosedCandidate"
+  },
+  "controls": {
+   "fires": {
+    "pass": true,
+    "violated_vectors": [
+     "w0"
+    ]
+   },
+   "sham": {
+    "pass": true
+   },
+   "silent": {
+    "pass": true
+   },
+   "specific": {
+    "pass": true
+   }
+  }
+ }
+}
