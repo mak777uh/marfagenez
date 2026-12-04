@@ -1,0 +1,43 @@
+START-CKL gb=0.4 Lscale=0.5 h=6.25e-05 ck=/root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SETUP DONE N=131072 M=21664 it=0
+SAVED it=1190 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=2000 ln_sum=-1.792373
+SAVED it=2248 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=3130 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=4000 ln_sum=-6.798991
+SAVED it=4250 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=5146 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=6000 ln_sum=-12.236744
+SAVED it=6308 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=7521 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=8000 ln_sum=-17.739420
+SAVED it=8682 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=9674 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=10000 ln_sum=-23.253796
+SAVED it=10834 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=11870 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=12000 ln_sum=-28.770363
+SAVED it=12932 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=14000 ln_sum=-34.287345
+SAVED it=14006 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=15431 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=16000 ln_sum=-39.804405
+SAVED it=17017 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=18000 ln_sum=-45.321479
+SAVED it=18740 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=20000 ln_sum=-50.838557
+SAVED it=20380 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=22000 ln_sum=-56.355635
+SAVED it=22228 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+SAVED it=23995 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=24000 ln_sum=-61.872713
+SAVED it=25740 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=26000 ln_sum=-67.389791
+SAVED it=27522 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=28000 ln_sum=-72.906869
+SAVED it=29391 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=30000 ln_sum=-78.423947
+SAVED it=31220 -> /root/exper-work/dq7L-pipe/ck_gb040_L0.5_h6.250e-05.npz
+BLOCK it=32000 ln_sum=-83.941025
+{"H": 0.002758539033994526, "H_check": 0.0027585389462350947, "iters": 32000, "kept": 0.9999999999999999, "N": 131072, "M": 21664, "elapsed": 703.0, "gb": 0.4, "h": 6.25e-05, "p": 0.01, "resumed": false, "c": 2.758539033994526e-07, "ts": "00:07:08", "engine": "run_dq7L_pipe_ck1", "lscale": 0.5}
+DQ7L POINT gb=0.4 L=0.5 COMPLETE

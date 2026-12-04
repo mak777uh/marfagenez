@@ -1,0 +1,7 @@
+START-CKL gb=0.4 Lscale=2.0 h=6.25e-05 ck=/root/exper-work/dq7L-pipe/ck_gb040_L2.0_h6.250e-05.npz
+RESUME /root/exper-work/dq7L-pipe/ck_gb040_L2.0_h6.250e-05.npz: it=124918 ln_sum=-298.967366
+SETUP DONE N=262144 M=86658 it=124918
+SAVED it=125304 -> /root/exper-work/dq7L-pipe/ck_gb040_L2.0_h6.250e-05.npz
+SAVED it=125689 -> /root/exper-work/dq7L-pipe/ck_gb040_L2.0_h6.250e-05.npz
+{"error": "mass vanished / non-finite", "iters": 126000, "h": 6.25e-05, "gb": 0.4, "c": null, "ts": "01:21:12", "engine": "run_dq7L_pipe_ck1", "lscale": 2.0}
+DQ7L POINT gb=0.4 L=2.0 COMPLETE
