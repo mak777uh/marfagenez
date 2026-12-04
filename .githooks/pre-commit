@@ -29,13 +29,47 @@ cd "$root" || exit 1
 
 updated="$(python3 tools/live_numbers.py --write 2>&1 | sed -n 's/^UPDATED //p')"
 updated="$updated $(python3 checks/doc_numbers.py --write 2>&1 | sed -n 's/^UPDATED //p')"
+# Prose numbers live outside the writers above: docs/LEAN-RESEARCH.md kept "375 FINDING" in
+# HEAD while every local gate read 376, and the clean clone was red (P-051, 04.12).
+updated="$updated $(python3 tools/fix_prose_numbers.py --write 2>&1 | sed -n 's/^UPDATED //p')"
 
 # Re-stage only the documents the writers touched AND that already belong to
 # this commit: a stray working-tree edit must not ride along.
-for f in $updated; do
+# A writer prints "UPDATED <path>: <what changed inside>", so the raw word is
+# "<path>:" - with a colon. Splitting on spaces and handing "docs/LAWS.md:" to
+# git add silently did nothing, which is exactly how a fixed number kept landing
+# in commits stale (measured 04.12: docs/LAWS.md 104 vs 105). Take the path only.
+paths=""
+for word in $updated; do
+    f=${word%:}
+    [ -e "$f" ] || continue
+    paths="$paths $f"
+done
+for f in $paths; do
     if ! git diff --cached --quiet -- "$f" 2>/dev/null; then
         git add -- "$f"
     fi
 done
+
+# The writers fix the working tree; the index is another matter. A file they
+# rewrote but nobody staged keeps the OLD number in the commit, while the gate
+# in this same checkout reads the NEW one: the local tree is green and a clean
+# clone is red. Measured twice on 04.12 (NOT-CLAIMED.md 375/376,
+# docs/LEAN-RESEARCH.md 375/376), so it stops the commit instead of hiding.
+stale=""
+for f in $paths; do
+    if git diff --cached --quiet -- "$f" 2>/dev/null; then
+        if ! git diff --quiet -- "$f" 2>/dev/null; then
+            stale="$stale $f"
+        fi
+    fi
+done
+if [ -n "$stale" ]; then
+    echo "ОТКАЗ: живое число исправлено прибором, но файл не в индексе:"
+    for f in $stale; do echo "  $f"; done
+    echo "Так число уедет в коммит старым, а гейт здесь будет читать новое."
+    echo "Добавь файл в индекс: git add <файл>"
+    exit 1
+fi
 
 python3 checks/doc_numbers.py --check || exit 1
