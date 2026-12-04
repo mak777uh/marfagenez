@@ -45,17 +45,18 @@ def lambda1_cheb(Dif, mu, a, b, N):
     M = Dif * D2[np.ix_(ii, ii)] + mu * D1[np.ix_(ii, ii)]
     w = eig(M, right=False, check_finite=False)
     lam_all = -w
-    # principal eigenvalue задачи — вещественна (дрейф калибруется в self-adjoint
-    # вид): выбираем наименьшее ВЕЩЕСТВЕННОЕ lam>0; комплексные пары —
-    # артефакт дискретизации, их real-часть не является оценкой lambda_1.
-    real_mask = np.isfinite(lam_all.real) & (lam_all.real > 0) & \
-        (np.abs(lam_all.imag) <= 1e-8 * np.maximum(np.abs(lam_all.real), 1e-300))
-    cand = lam_all[real_mask]
+    # principal candidate = smallest Re(lam)>0 among ALL eigenvalues.
+    # Complex pairs are NOT discarded: a complex principal eigenvalue means the
+    # collocation does not resolve lambda_1 -> cell is NOT-MEASURED (design
+    # exclusion_rules). floor is computed only when |Im/Re| <= 1e-8.
+    cand = lam_all[np.isfinite(lam_all.real) & (lam_all.real > 0)]
     if cand.size == 0:
-        return float("nan"), float("inf"), float(np.linalg.cond(M))
+        return None, None, None, False, float(np.linalg.cond(M))
     k = int(np.argmin(cand.real))
     wstar = cand[k]
-    return float(wstar.real), 0.0, float(np.linalg.cond(M))
+    imr = float(abs(wstar.imag) / max(abs(wstar.real), 1e-300))
+    measured = bool(imr <= 1e-8)
+    return float(wstar.real), float(wstar.imag), imr, measured, float(np.linalg.cond(M))
 
 def manufactured_err(Dif, mu, a, b, N, bc="dirichlet"):
     """BVP: D*phi'' + mu*phi' = g manufactured solution.
@@ -94,7 +95,7 @@ def manufactured_err(Dif, mu, a, b, N, bc="dirichlet"):
 
 def emit(rec):
     rec["ts"] = time.strftime("%H:%M:%S")
-    rec["engine"] = "dq7v1"
+    rec["engine"] = "dq7v3"
     with open(OUT, "a") as f:
         f.write(json.dumps(rec) + "\n"); f.flush()
     print(json.dumps(rec), flush=True)
@@ -109,17 +110,18 @@ def main():
             mu = mu_of_pe(Dif, Pe, L0)
             lex = lam_exact(Dif, Pe, L0)
             for N in NS:
-                lam, imr, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
-                if math.isfinite(lam):
-                    fr = abs(lam - lex) / lex
-                    fa = abs(lam - lex)
+                lam_re, lam_im, imr, measured, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
+                if measured and lam_re is not None:
+                    fr = abs(lam_re - lex) / lex
+                    fa = abs(lam_re - lex)
                     fc = P * P * fa
                 else:
                     fr = fa = fc = None
-                emit(dict(kind="floor", Pe=Pe, N=N, mu=mu, lambda_num=lam if math.isfinite(lam) else None,
+                emit(dict(kind="floor", Pe=Pe, N=N, mu=mu,
+                          lambda_re=lam_re, lambda_im=lam_im,
                           lambda_exact=lex, floor_rel=fr,
                           floor_abs=fa, floor_c=fc,
-                          im_over_re=imr, cond_M=kap))
+                          im_over_re=imr, measured=measured, cond_M=kap))
     if mode in ("manuf", "all"):
         for Pe in PES:
             mu = mu_of_pe(Dif, Pe, L0)
@@ -140,19 +142,22 @@ def main():
         lex = lam_exact(Dif, Pe, L0)
         errs = {}
         for N in (8, 16, 32, 64):
-            lam, imr, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
-            errs[N] = abs(lam - lex) / lex
+            lam_re, lam_im, imr, measured, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
+            errs[N] = (abs(lam_re - lex) / lex) if (measured and lam_re is not None) else None
+        def _ratio(a, b):
+            return (a / b) if (a is not None and b is not None and b > 0) else None
         emit(dict(kind="specific", Pe=Pe, errs=errs,
-                  ratio_8_16=errs[8] / max(errs[16], 1e-300),
-                  ratio_16_32=errs[16] / max(errs[32], 1e-300),
-                  ratio_32_64=errs[32] / max(errs[64], 1e-300)))
+                  ratio_8_16=_ratio(errs[8], errs[16]),
+                  ratio_16_32=_ratio(errs[16], errs[32]),
+                  ratio_32_64=_ratio(errs[32], errs[64])))
     if mode in ("silent", "all"):
         Pe, N = 50.0, 64
         mu = mu_of_pe(Dif, Pe, L0)
-        lam, imr, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
+        lam_re, lam_im, imr, measured, kap = lambda1_cheb(Dif, mu, A_W, B_W, N)
         le = lam_exact(Dif, Pe, L0)
-        emit(dict(kind="silent", Pe=Pe, N=N, lambda_num=lam,
-                  floor_rel=abs(lam - le) / le))
+        fr = (abs(lam_re - le) / le) if (measured and lam_re is not None) else None
+        emit(dict(kind="silent", Pe=Pe, N=N, lambda_re=lam_re, lambda_im=lam_im,
+                  floor_rel=fr, measured=measured))
     print("DONE", mode, flush=True)
 
 if __name__ == "__main__":

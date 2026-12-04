@@ -1,0 +1,31 @@
+{
+ "experiment": "EXP-2026-4117",
+ "design": "docs/designs/EXP-DQ7V-F1.json",
+ "frozen_predictions_sha256": "7586980a14b410cd706876dbab7ea5c0a0a693d840cf767d184156bd693154c6",
+ "created_at": "2026-12-04T10:10:00Z",
+ "created_by": "exper-2",
+ "controls": {
+  "fires": {
+   "description": "Manufactured solution: BVP D*phi''+mu*phi'=g с точным phi*=sin(pi*(x-a)/L) (Дирихле) на всех 15 ячейках (Pe,N). Ошибка обязана быть НЕ нулевой (дискретизация реальная). На measured-ячейках err_rel <= max(100*floor_rel, 1e-12); на NOT-MEASURED-ячейках floor не определён и критерий — 0 < err_rel <= 1e-12 (живость движка на неразрешённой own-задаче).",
+   "expected_outcome": "measured: 0 < err_rel <= max(100*floor_rel,1e-12); NM: 0 < err_rel <= 1e-12. err_rel==0 или выход за границу -> void",
+   "cost_cpu_hours_est": 0.0
+  },
+  "silent": {
+   "description": "Повтор governed-точки (Pe=50,N=64, measured-ветвь) тем же движком обязан воспроизвести lambda_re/lambda_im/floor_rel/measured бит-в-бит (детерминированный LAPACK, seeds=[0]).",
+   "expected_outcome": "все поля silent-строки совпадают с governed-строкой (50,64) до последнего знака",
+   "cost_cpu_hours_est": 0.0
+  },
+  "sham": {
+   "description": "Та же сетка (N=64) и тот же оператор без стенного члена: manufactured BVP с Neumann ГУ phi'(a)=phi'(b)=0 и совместимым phi*=cos(pi*(x-a)/L) против Дирихле-варианта. Пол обязан различаться фактором >2; совпадение означало бы, что меряется безразличная обусловленность матрицы, а не физика стен.",
+   "expected_outcome": "min_Pe max(err_d,err_n)/min(err_d,err_n) > 2 на всех Pe",
+   "cost_cpu_hours_est": 0.0
+  },
+  "specific": {
+   "description": "При Pe=10 на малом разрешении ошибка усечения обязана падать >=4x при удвоении N: err(8)/err(16)>=4 и err(16)/err(32)>=4 — по СОБСТВЕННЫМ значениям там, где principal measured. v3-семантика: N=8 при Pe=10 ожидается NOT-MEASURED (complex principal, im/re~0.32) — это репортится как not_evaluable-leg, а не провал; требуется >=1 измеримый consecutive leg с падением >=4x (ожидается 16->32 ~2.4e6). Если ни один leg не измерим или измеримый leg <4x -> провал.",
+   "expected_outcome": "хотя бы один measured consecutive-pair ratio >=4 при Pe=10; NM-legs репортятся not_evaluable",
+   "cost_cpu_hours_est": 0.0
+  }
+ },
+ "notes": "Все четыре контроля — секунды счёта; governed-прогон ~1.4 CPU-с. v3: семантика NOT-MEASURED восстановлена по exclusion_rules дизайна (complex principal -> NM); controls v3 переформулируют fires/specific под NM-ячейки и заморожены вместе с predictions v3 ДО governed-прогона. Smoke v3 disclosed в predictions.",
+ "provenance_note": "controls.json v3 заморожен после instrument smoke v3 и до governed-прогона v3; прогоны v1/v2 disclosed (dq7v_points_v2_disclosed.jsonl, dq7v_run_v2.log)."
+}

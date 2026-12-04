@@ -1,24 +1,26 @@
 # FINDING — EXP-2026-4117 (DQ7V): пол решателя floor(Pe, N) для коллокации DQ7
 
-**Статус:** COMPLETE — scientific_outcome=passed. Ответ: **да, пол растёт с Pe — на ~11–12 порядков**, но пол **не N-не зависим**: в разрешённом режиме это rounding-floor ∝ cond(M)~N⁴, при Pe≥50 — ошибка разрешения границы слоя, непмонотонная по N (спектральное загрязнение при N=128, Pe=100: floor=6.8).
-**Дизайн:** docs/designs/EXP-DQ7V-F1.json (experiment-spec/v2, spec_check PASS 16/16)
-**Prereg:** lab/workcells/experiments/results/DQ7V/predictions_dq7v.json (sha256 d7facb1188b107a54069e9f53ad4e99687eae9d3252f89aefbb52c927f690e4b, prereg v2; instrument smoke disclosed)
-**Controls:** lab/workcells/experiments/results/DQ7V/controls.json (frozen до governed-прогона)
-**Движок:** lab/workcells/experiments/results/DQ7V/dq7v.py v2 (sha256 e723f0bbdc64d0ae92991a113d74a36d8b813420122862b97b2d5c25b0c5b2fc, ~1.4 CPU-с)
+**Статус:** COMPLETE — scientific_outcome=**inconclusive** (governed verdicts v3). Ответ на вопрос задачи: **пол растёт с Pe — на ~11–12 порядков там, где он вообще измерим**, но измерим он только в части сетки: при Pe≥50 и N=32 и при Pe=100 на всех N≤128 principal собственное значение дискретной задачи **комплексно** — floor как вещественная величина не существует, ячейки NOT-MEASURED (5 из 15 > порога 3 → inconclusive по exclusion_rules).
+**Дизайн:** docs/designs/EXP-DQ7V-F1.json (experiment-spec/v2, spec_check PASS 16/16, sha f7cb10b2…)
+**Prereg:** lab/workcells/experiments/results/DQ7V/predictions_dq7v.json v3 (sha256 7586980a14b410cd706876dbab7ea5c0a0a693d840cf767d184156bd693154c6, frozen_before_runs)
+**Controls:** lab/workcells/experiments/results/DQ7V/controls.json v3
+**Движок:** lab/workcells/experiments/results/DQ7V/dq7v.py v3 (sha256 151d9c2575b208788ac31ec795a24efc44f133c623d2df8d2e3c080c9b5d3146, ~1.4 CPU-с)
 **Задача:** EXP-2026-4117 v2, lease LEASE-ca8455c24255 epoch 1, agent exper-2
-**Кампания:** CAMP-DQ7-2026-12 (budget_ref; потрачено ~0.001 CPU-ч из 4 CPU-h)
+**Кампания:** CAMP-DQ7-2026-12
 
 ## Вопрос (один)
 
 Какова измеренная нижняя граница различимой ошибки (пол) чебышёвской
 коллокации DQ7 как функция числа Пекле Pe и числа узлов N, и растёт ли пол с Pe?
 
-**Ответ: ДА.** floor(75)/floor(10) = 1.5e12 / 3.3e11 / 1.1e11 при N=32/64/128 —
-дискриминирующее предсказание (≥100) подтверждено с запасом ~9–10 порядков.
-Но пол **не является N-не зависимой величиной**: floor(N=128)/floor(N=32)
-= 55.1, 11.9, 2.66, 4.16, 55.8 при Pe=10…100 — полоса [0.3,3] держится
-только при Pe=50. Пол определяется не одной обусловленностью, а режимом:
-rounding-floor (Pe≤25) vs ошибка разрешения boundary layer (Pe≥50).
+**Ответ: ДА — но только в measured-области.** На evaluable N (64, 128):
+floor(75)/floor(10) = 3.3e11 / 1.2e11 ≥ 100 — дискриминирующее предсказание
+подтверждено с запасом ~9 порядков. N=32 not_evaluable (Pe75_N32 NM).
+Пол **не N-не зависим** и, что важнее, **имеет границу существования**:
+при Pe≥50 & N=32 и Pe=100 & N≤128 дискретный principal комплексен
+(im_over_re 0.08–0.36) — коллокация не производит вещественного λ₁,
+«пол» там не определён. Это и есть результат для P-101: контроль на
+c_eig в NM-области не может опираться на этот решатель.
 
 ## Прибор
 
@@ -26,92 +28,82 @@ rounding-floor (Pe≤25) vs ошибка разрешения boundary layer (Pe
 `D·φ'' + μ·φ' + λ·φ = 0`, φ=0 на [ln0.4, ln6]; D=var_eff(0.4)/2=5.2479e-5,
 L=ln15. Ось Pe задаётся μ=2D·Pe/L при фиксированном D. Точный референс
 λ₁=(D/L²)(π²+Pe²) (Medium.bm_principality/bm_spectrum, supported).
-floor_rel = |λ_num − λ_exact|/λ_exact; λ_num — наименьшее **вещественное**
-λ>0 (principal eigenvalue задачи вещественна — дрейф калибруется в
-self-adjoint вид).
 
-**Два дефекта, найденных и исправленных до governed-прогона (оба disclosed):**
-1. `cheb()` наследовал dX=X−X.T → знак D1 обратный (D@x=−1). На eigen-
-   результатах инвариантно (спектр симметричен μ→−μ), manufactured-ветвь
-   требовала исправления → X.T−X.
-2. **Driver v2**: выбор λ_num брал min real-part среди ВСЕХ собственных
-   значений, включая комплексные пары → 5 ячеек Pe≥50 давали фиктивно
-   огромный floor (комплексная пара с малой real-частью выигрывала у
-   настоящего реального λ₁). Исправлено: фильтр |Im|≤1e-8·|Re|, наименьшее
-   вещественное λ>0. Prereg v2 (sha d7facb11) перезаморожен до governed v2;
-   критерии контролей не менялись. Прогон v1 disclosed в prereg.
+**Principal candidate = наименьшее Re(λ)>0 среди ВСЕХ собственных значений;
+measured только при |Im/Re|≤1e-8, иначе NOT-MEASURED** — семантика
+exclusion_rules замороженного дизайна.
 
-## Таблица floor(Pe, N) — главный результат
+## Три версии движка — полная история disclosed
 
-floor_rel; floor_c = p²·|Δλ| — в единицах c-контролей серии DQ7.
+1. **v1** (defect): выбор λ_num = min real-part включая комплексные пары →
+   5 ячеек Pe≥50 давали фиктивно огромный floor. Прогон disclosed,
+   артефакты сохранены.
+2. **v2** (defect, найден independent review round 1): фильтр |Im|≤1e-8
+   ДО выбора + hardcode im_over_re=0 → exclusion_rules дизайна стали
+   недостижимы; «floor» Pe=100,N=128=6.77 был **ошибкой идентификации
+   моды** (наименьшее вещественное собственное значение вместо
+   principal-кандидата). Прогон disclosed
+   (`dq7v_points_v2_disclosed.jsonl`), governed заменён на v3.
+3. **v3** (текущая): консервативное правило ревьюера — complex principal
+   → NOT-MEASURED. Prereg v3 заморожен до governed-прогона; smoke v3
+   disclosed в prereg.
+
+## Таблица floor(Pe, N) — главный результат (verdicts_dq7v.json)
 
 | Pe \ N | 32 | 64 | 128 |
 |--------|----|----|-----|
-| 10  | 4.8e-14 | 8.8e-13 | 2.6e-12 |
-| 25  | 2.6e-08 | 5.4e-08 | 3.1e-07 |
-| 50  | 3.6e-02 | 9.9e-02 | 9.4e-02 |
-| 75  | 7.0e-02 | 2.9e-01 | 2.9e-01 |
-| 100 | 1.2e-01 | 6.2e-02 | **6.8e+00** |
+| 10  | 4.8e-14 ✓ | 8.8e-13 ✓ | 2.4e-12 ✓ |
+| 25  | 2.6e-08 ✓ | 5.4e-08 ✓ | 9.8e-09 ✓ |
+| 50  | **NM** (im/re 0.18) | 9.9e-02 ✓ | 9.0e-02 ✓ |
+| 75  | **NM** (im/re 0.28) | 2.9e-01 ✓ | 3.0e-01 ✓ |
+| 100 | **NM** (0.36) | **NM** (0.10) | **NM** (0.08) |
 
-Pe=100, N=128: floor=6.77 — спектральное загрязнение: при N=128 мелкие
-собственные значения становятся комплексными, наименьшее вещественное
-уходит на λ=0.556 (точное 0.0716). N=64 даёт лучший floor (0.062) —
-разрешение НЕ монотонно по N в неразрешённом режиме. Все 15 ячеек
-MEASURED (0 NOT-MEASURED).
+✓ = measured (floor_rel); NM = principal комплексен → floor не определён.
+Полные lambda_re/lambda_im/cond_M — в verdicts_dq7v.json floor_table.
 
-Полные floor_abs/floor_c/cond_M — в verdicts_dq7v.json (floor_table).
+## N-зависимость и alpha (только measured)
 
-## N-зависимость (отношение пола по N)
-
-floor(N=128)/floor(N=32): **55.1, 11.9, 2.66, 4.16, 55.8** (Pe=10…100).
-Полоса [0.3,3] — только Pe=50. В разрешённом режиме пол растёт с N
-(rounding ∝ cond(M)~N⁴: cond 6e3→1.5e6 при N 32→128); в переходном —
-падает (truncation доминирует); при Pe=100 немонотонно (загрязнение).
-
-## Alpha (показатель пола по Pe)
-
-log-log fit floor_rel ~ Pe^alpha (все 5 Pe, n=5 на N):
-α(N=32)=13.3 [9.7,16.8], α(N=64)=12.1 [8.1,16.2], α(N=128)=12.8 [10.5,15.0].
-Огромный α — артефакт fit через режимный переход (rounding-floor →
-unresolved), а не степенной закон: пол НЕ является степенной функцией Pe.
+- floor(128)/floor(32): Pe10 ≈ 51 (вне полосы [0.3,3]), Pe25 ≈ 0.37 (в
+  полосе); Pe50/75/100 — not_evaluable (N=32 NM).
+- O1 floor(75)/floor(10): N=64 → 3.28e11 PASS, N=128 → 1.25e11 PASS,
+  N=32 not_evaluable.
+- alpha (log-log, measured-ячейки): N=32 n=2 → not estimable;
+  N=64/128 n=4 → fit + OLS/bootstrap(1000,seed7) CI в verdicts.
 
 ## Контроли (все PASS)
 
-- **fires**: manufactured BVP err_rel на всех 15 ячейках — ненулевые,
-  ≤ max(100·floor_rel, 1e-12) ✓
+- **fires**: manufactured err на 15 ячейках — measured: ≤max(100·floor,1e-12);
+  NM: 0<err≤1e-12 ✓
 - **silent**: (Pe=50,N=64) воспроизведён bitwise ✓
-- **sham**: manufactured err Neumann vs Dirichlet при N=64 — factor
-  13.7–42.7 (>2 на всех Pe): пол не безразличная обусловленность ✓
-- **specific**: Pe=10 усечение err(8)/err(16)=5.8e6, err(16)/err(32)=2.4e6
-  (≥4) — режим усечения отделён от пола при N≤32 ✓
-- **prereg consistency**: все 15 floor-ячеек в factor-3 от prereg v2 ✓
+- **sham**: Dirichlet/Neumann manufactured err при N=64 — factor 13.7–42.7 >2 ✓
+- **specific**: N=8 при Pe=10 — NM (complex principal, im/re≈0.32, само по
+  себе находка: даже Pe=10 требует N≥16); измеримый leg err(16)/err(32)=
+  2.4e6 ≥4 PASS; N=8-leg репортится not_evaluable ✓
+- **governance**: cardinality/engine/sha256-manifest — PASS;
+  prereg-consistency — PASS (все measured в factor-3, все NM воспроизведены)
 
 ## Вывод для P-101 (правило допуска)
 
-Допуск любого контроля DQ7 обязан задаваться как **k × floor(Pe,N)** по
-измеренной таблице — не единым числом и не только по Pe:
+Допуск k·floor(Pe,N) применим **только в measured-области** таблицы:
 
-- Pe≤25, N≤128: floor ≤ 3.1e-7 (rel) / ≤1.4e-13 (c-единицы) — допуски серии
-  (0.5–1%) имеют запас ≥4 порядков.
-- Pe=50–75, N=64–128: floor ~0.09–0.29 — контроль с допуском <10% на этой
-  сетке неразличим; нужно N≫128 или допуск ~единицы.
-- Pe=100: floor немонотонен по N (0.12→0.062→6.77 при N 32→64→128) —
-  область применимости коллокации DQ7 заканчивается ниже Pe~50 при N≤128;
-  при Pe=100 годится только N=64-уровень разрешения, и то floor~6%.
-
-Рекомендуемое k: **k=100** над floor_rel (запас на воспроизводимость LAPACK
-и вариацию сетки); для c-метрик k_c=100 над floor_c. При floor>0.01
-допуск k·floor теряет различительную силу — фиксируется как ограничение.
+- Pe≤25, N≤128: floor ≤ 5.4e-8 — допуски серии (0.5–1%) имеют запас ≥7
+  порядков.
+- Pe=50–75, N=64–128: floor ~0.09–0.30 — контроль с допуском <10%
+  неразличим; нужно N≫128 или допуск ~единицы.
+- Pe≥50, N=32 и Pe=100, N≤128: **пол не существует** (complex principal)
+  — c_eig-контроль на этом решателе в этой области не определён;
+  рекомендация: другой решатель/постановка или N≫128 с перемеркой.
+- k=100 над floor_rel для measured-ячеек (запас на воспроизводимость).
 
 ## Limitations
 
 - Pe-ось при фиксированном D (gb=0.4); обобщение на другие gb не заявляется.
-- floor — расстояние |λ_num−λ_exact|/λ_exact для наименьшего вещественного
-  λ>0; при спектральном загрязнении (Pe=100,N=128) это ошибка разрешения,
-  не rounding-floor — терминология разделена.
-- Manufactured BVP и eigen-ветви — разные объекты ошибки; fires связывает
-  их двухветочным критерием, не отождествляет.
-- Smoke-test при разработке disclosed в prereg (floor-предсказания
-  откалиброваны на нём, factor 3); прогон v1 (defect eigen-selection)
-  disclosed и заменён governed v2.
-- Один детерминированный расчёт; seeds=[0] формальны.
+- «floor» определён только для measured-ячеек; NM-ячейки — это не «пол
+  большой», а отсутствие вещественного principal — терминология разделена.
+- Manufactured BVP и eigen-ветви — разные объекты ошибки.
+- Smoke-test при разработке disclosed в prereg v3 (floor-предсказания
+  откалиброваны на нём, factor 3); все три версии движка и прогонов
+  disclosed, governed — v3.
+- Independent review: round 1 CHANGES_REQUESTED (артефакт-provenance,
+  NM-semantics, manifest-checks) — все пункты закрыты в v3; round 2 —
+  см. review.json.
