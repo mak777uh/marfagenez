@@ -10,7 +10,7 @@
   "lease_epoch": 5,
   "agent_id": "exper-2",
   "instance_id": "exper-2@wsl-01",
-  "base_commit": "7fa99127be31527558b13ea22f506988338501c2",
+  "base_commit": "bc6d765333f816188347cd70a82d50a9897d520e",
   "bundle_sha256": "432da60c7830e1723cb91285e2473d721c862dacefe6317a3a3d8db226068126",
   "artifacts": [
     {
@@ -152,5 +152,5 @@
     ]
   },
   "complied_messages": [],
-  "submitted_at": "2026-12-04T08:41:08Z"
+  "submitted_at": "2026-12-04T08:41:34Z"
 }
