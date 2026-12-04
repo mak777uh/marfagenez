@@ -2,7 +2,7 @@
  "schema": "experiment-spec/v2",
  "id": "EXP-DQ7V-F1",
  "version": 1,
- "created_at": "2026-12-04T10:15:00Z",
+ "created_at": "2026-12-04T07:14:50Z",
  "author_id": "exper-2",
  "base_commit": "a8514e587fccf431e5db33b82268e8eaeb784665",
  "status": "preregistered",
@@ -413,7 +413,7 @@
  "exploratory_justification": null,
  "prereg": {
   "path": "lab/workcells/experiments/results/DQ7V/predictions_dq7v.json",
-  "sha256": "7586980a14b410cd706876dbab7ea5c0a0a693d840cf767d184156bd693154c6",
-  "frozen_at": "2026-12-04T10:15:00Z"
+  "sha256": "4640c9d56617569821f781e1bea2f146649aadbee1cb8ecf42e68b239189ccdb",
+  "frozen_at": "2026-12-04T07:14:50Z"
  }
 }

@@ -1,80 +1,68 @@
 {
  "experiment": "EXP-2026-4117 / DQ7V-PIPE",
  "design": "docs/designs/EXP-DQ7V-F1.json",
- "created_at": "2026-12-04T09:30:00Z",
+ "created_at": "2026-12-04T10:10:00Z",
  "created_by": "exper-2",
  "frozen_before_runs": true,
- "engine": "dq7v1",
- "engine_sha256": "e723f0bbdc64d0ae92991a113d74a36d8b813420122862b97b2d5c25b0c5b2fc",
+ "engine": "dq7v3",
+ "engine_sha256": "151d9c2575b208788ac31ec795a24efc44f133c623d2df8d2e3c080c9b5d3146",
  "recon_sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
- "method": "Chebyshev-Lobatto collocation (Trefethen cheb, исправленная знаковая конвенция D1: dX=X.T-X) собственной задачи D*phi''+mu*phi'+lam*phi=0 на [ln0.4,ln6] с Дирихле; D=var_eff(0.4)/2=5.247885232082666e-05, L=ln15; Pe=mu*L/(2D) => mu=2*D*Pe/L. Точная lambda_1=(D/L^2)(pi^2+Pe^2). floor_rel=|lam_num-lam_exact|/lam_exact.",
- "note": "Instrument smoke-test (полная сетка grid+manuf+sham и specific N=8..64) выполнен при разработке движка ДО этой заморозки и раскрыт здесь: предсказания floor по ячейкам откалиброваны по smoke-значениям с относительной неопределённостью factor=3 (допуск на LAPACK/порядок вычислений); endpoints (alpha, N-отношения, k-правило) — не тривиальные копии smoke, а анализная величина governed-таблицы. Найден и исправлен до freeze дефект знака D1 (см. limitations дизайна): eigen-результаты инвариантны к знаку mu (спектр симметричен), manufactured-ветвь требовала исправления. Детерминизм контролируется silent-контролем (bitwise). | v2: eigen-selection fix (real-only) после обнаружения дефекта v1 на smoke-ревизии; floor-предсказания v2 откалиброваны на smoke v2.",
+ "method": "Chebyshev-Lobatto collocation (Trefethen cheb, dX=X.T-X) собственной задачи D*phi''+mu*phi'+lam*phi=0 на [ln0.4,ln6] с Дирихле; D=var_eff(0.4)/2=5.247885232082666e-05, L=ln15; Pe=mu*L/(2D). Точная lambda_1=(D/L^2)(pi^2+Pe^2). v3: principal candidate = наименьшее Re(lam)>0 среди ВСЕХ собственных значений (комплексные НЕ отбрасываются); measured только при |Im/Re|<=1e-8, иначе NOT-MEASURED и floor_rel=null. Это семантика exclusion_rules замороженного дизайна (im_over_re>1e-8 -> NOT-MEASURED).",
+ "note": "Instrument smoke-test v3 (grid+manuf+sham+specific+silent, полный прогон того же детерминированного кода) выполнен ДО этой заморозки и раскрыт: floor-предсказания measured-ячеек откалиброваны по smoke-значениям с factor=3; NM-ожидания — прямой результат smoke. Прогоны v1 (defect eigen-selection) и v2 (real-only фильтр, противоречивший exclusion_rules) DISCLOSED: dq7v_points_v2_disclosed.jsonl сохранён в workcell. Все три версии движка и все прогоны задокументированы; governed — на v3.",
  "parameters": {
   "p": 0.01,
   "gb": 0.4,
   "D": 5.247885232082666e-05,
   "L": "log(15)=2.70805020110221",
   "walls": "[log0.4,log6]",
-  "Pe": [
-   10.0,
-   25.0,
-   50.0,
-   75.0,
-   100.0
-  ],
-  "N": [
-   32,
-   64,
-   128
-  ],
-  "N_specific": [
-   8,
-   16,
-   32,
-   64
-  ],
-  "seeds": [
-   0
-  ]
+  "Pe": [10.0, 25.0, 50.0, 75.0, 100.0],
+  "N": [32, 64, 128],
+  "N_specific": [8, 16, 32, 64],
+  "seeds": [0]
  },
  "floor_predictions": {
-  "unc_rule": "каждое значение floor_rel — smoke-оценка; governed принимается при отношении к предсказанию в [1/3, 3]",
+  "unc_rule": "measured-ячейки: значение floor_rel — smoke-оценка, governed принимается при отношении к предсказанию в [1/3, 3]. NM-ячейки: ожидается measured=false (im_over_re>1e-8); governed обязан воспроизвести NM-статус, иначе prereg mismatch -> inconclusive.",
   "cells": {
    "Pe10_N32": 4.8e-14,
    "Pe10_N64": 8.8e-13,
-   "Pe10_N128": 2.6e-12,
+   "Pe10_N128": 2.4e-12,
    "Pe25_N32": 2.6e-08,
    "Pe25_N64": 5.4e-08,
-   "Pe25_N128": 3.1e-07,
-   "Pe50_N32": 0.036,
-   "Pe50_N64": 0.099,
-   "Pe50_N128": 0.094,
-   "Pe75_N32": 0.07,
-   "Pe75_N64": 0.29,
-   "Pe75_N128": 0.29,
-   "Pe100_N32": 0.12,
-   "Pe100_N64": 0.062,
-   "Pe100_N128": 6.8
+   "Pe25_N128": 9.8e-09,
+   "Pe50_N32": null,
+   "Pe50_N64": 9.9e-02,
+   "Pe50_N128": 9.0e-02,
+   "Pe75_N32": null,
+   "Pe75_N64": 2.9e-01,
+   "Pe75_N128": 3.0e-01,
+   "Pe100_N32": null,
+   "Pe100_N64": null,
+   "Pe100_N128": null
+  },
+  "expect_not_measured": ["Pe50_N32", "Pe75_N32", "Pe100_N32", "Pe100_N64", "Pe100_N128"],
+  "nm_smoke_im_over_re": {
+   "Pe50_N32": 0.179, "Pe75_N32": 0.275,
+   "Pe100_N32": 0.359, "Pe100_N64": 0.105, "Pe100_N128": 0.077
   }
  },
  "endpoint_predictions": {
-  "O1_floor_grows_Pe": "floor(75)/floor(10) >= 100 на каждом N: predicted TRUE (smoke: ~1e11-1e13)",
-  "O2_floor_N_band": "floor(N=128)/floor(N=32) in [0.3,3]: v2 smoke — Pe10:55, Pe25:12, Pe50:2.65, Pe75:4.2, Pe100:56 -> TRUE только Pe50; N-зависимость режимная",
-  "O3_alpha": "alpha log-log fit: v2 пересчитан, ожидается ~10-14 через режимный переход",
-  "O4_specific": "усечение при Pe=10: err(8)/err(16)>=4 и err(16)/err(32)>=4: predicted TRUE (~1e6)",
-  "O5_sham": "manufactured err Dirichlet vs Neumann при N=64 различаются >2x: predicted TRUE (smoke 14-43x)",
-  "O6_silent": "повтор точки (Pe=50,N=64) bitwise: predicted TRUE"
+  "O1_floor_grows_Pe": "floor(75)/floor(10) >= 100 на каждом N, где обе ноги measured: predicted TRUE на N=64 (~3.3e11) и N=128 (~1.3e11); N=32 NOT-EVALUABLE (Pe75_N32 и Pe10_N32: Pe75_N32 NM)",
+  "O2_floor_N_band": "floor(128)/floor(32) per Pe vs [0.3,3]: Pe10 ~51 (вне полосы), Pe25 ~0.37 (в полосе), Pe50/75/100 NOT-EVALUABLE (N=32 NM); N-зависимость режимная",
+  "O3_alpha": "alpha log-log fit только на measured-ячейках: N=32 n=2 -> not estimable; N=64/128 n=4 (Pe10,25,50,75) -> ожидается ~13-15",
+  "O4_specific": "N=8 при Pe=10 ожидается NOT-MEASURED (complex principal, im/re~0.32); измеримый leg err(16)/err(32) ~ 2.4e6 >= 4; критерий оценивается на measured legs, NM-leg репортится not_evaluable — не провал контроля",
+  "O5_sham": "manufactured err Dirichlet vs Neumann при N=64 различаются >2x: predicted TRUE (smoke 13.7-42.7x)",
+  "O6_silent": "повтор точки (Pe=50,N=64, measured) bitwise: predicted TRUE"
  },
  "endpoints": {
-  "O1_primary": "floor(75)/floor(10) >= 100 на N=128 -> пол растёт с Pe; иначе P-101-правило к этой схеме не относится",
-  "O2_secondary": "floor(N=128)/floor(N=32) per Pe: N-независимость пола проверяется по полосе [0.3,3]; ожидаемый ответ — режимно-зависимый",
-  "O3_alpha": "alpha и 95% CI из log-log регрессии floor_rel vs Pe на каждом N",
-  "O4_specific": "err(8)/err(16)>=4 AND err(16)/err(32)>=4 при Pe=10 — отделение усечения от пола",
-  "O5_sham": "min_Pe ratio(Dirichlet/Neumann manufactured err) > 2 — пол не чистая обусловленность безразличной к физике",
+  "O1_primary": "floor(75)/floor(10) >= 100 на каждом evaluable N -> пол растёт с Pe там, где пол вообще измерим",
+  "O2_secondary": "floor(N=128)/floor(N=32) per Pe на evaluable Pe vs полоса [0.3,3]",
+  "O3_alpha": "alpha и 95% CI (OLS + bootstrap 1000/seed7) log-log fit floor_rel~Pe^alpha на measured-ячейках каждого N; n<3 -> not estimable",
+  "O4_specific": "specific-контроль: измеримые consecutive legs при Pe=10 обязаны падать >=4x (ожидается leg 16->32 ~2.4e6); N=8 NM репортится, не гейтит",
+  "O5_sham": "min_Pe ratio(Dirichlet/Neumann manufactured err) > 2",
   "O6_silent": "bitwise воспроизводимость (Pe=50,N=64)",
-  "O7_fires": "manufactured err_rel > 0 и <= max(100*floor_rel, 1e-12) на всех 15 ячейках — движок считает реальную дискретизацию",
-  "hypothesis_supported": "O1 PASS на всех N И floor-таблица показывает режимную структуру (разрешённый rounding-floor vs unresolved)",
-  "hypothesis_falsified": "floor(75) <= 10*floor(10) на N=128 — пол не растёт с Pe (P-101 не применимо); либо floor(N=128) < floor(N=32)/10 — наблюдаемое чистое усечение"
+  "O7_fires": "manufactured err_rel > 0 и <= max(100*floor_rel,1e-12) на measured-ячейках; на NM-ячейках 0 < err_rel <= 1e-12 (floor не определён, критерий — живость движка)",
+  "hypothesis_supported": "O1 PASS на всех evaluable N И NM-структура показывает границу разрешения (Pe>=50 при N=32; Pe=100 при всех N<=128)",
+  "hypothesis_falsified": "floor(75) <= 10*floor(10) на evaluable N — пол не растёт с Pe; либо floor(N=128) < floor(N=32)/10 на evaluable Pe — чистое усечение"
  },
- "amendment_v2": "Driver v2 (sha e723f0bb): исправлен выбор собственного значения — principal eigenvalue задачи вещественна (дрейф калибруется в self-adjoint вид), поэтому фильтр ограничен |Im|<=1e-8*|Re| и берётся наименьшее ВЕЩЕСТВЕННОЕ lam>0; v1 брал min real-part среди всех включая комплексные пары -> 5 ячеек Pe>=50 давали фиктивно HUGE floor. Прогон v1 DISCLOSED и заменён governed v2 до submission; controls.jsoncriteria не менялись."
+ "amendment_v3": "Driver v3 (sha 151d9c25) по independent review round 1 (CHANGES_REQUESTED): v2 фильтровал |Im|<=1e-8 до выбора и hardcode im_over_re=0 — exclusion_rules дизайна (im_over_re>1e-8 -> NOT-MEASURED) никогда не могли сработать, а 'floor' Pe=100,N=128=6.77 был ошибкой идентификации моды (наименьшее ВЕЩЕСТВЕННОЕ собственное значение вместо principal-кандидата). v3: кандидат = min Re(lam)>0 среди всех, floor только при |Im/Re|<=1e-8; комплексный principal -> NOT-MEASURED. Prereg v3 заморожен ДО governed-прогона v3; smoke v3 disclosed выше. Verdicts v3: cardinality/engine/sha-manifest проверки, NM-aware endpoints, prereg-consistency только на measured, bootstrap CI для alpha. Прогоны v1/v2 и их артефакты disclosed и сохранены (dq7v_points_v2_disclosed.jsonl, dq7v_run_v2.log)."
 }

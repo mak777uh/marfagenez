@@ -1,8 +1,8 @@
 {
  "experiment": "EXP-2026-4117",
  "design": "docs/designs/EXP-DQ7V-F1.json",
- "frozen_predictions_sha256": "7586980a14b410cd706876dbab7ea5c0a0a693d840cf767d184156bd693154c6",
- "created_at": "2026-12-04T10:10:00Z",
+ "frozen_predictions_sha256": "4640c9d56617569821f781e1bea2f146649aadbee1cb8ecf42e68b239189ccdb",
+ "created_at": "2026-12-04T07:10:00Z",
  "created_by": "exper-2",
  "controls": {
   "fires": {

@@ -1,8 +1,8 @@
 # FINDING — EXP-2026-4117 (DQ7V): пол решателя floor(Pe, N) для коллокации DQ7
 
 **Статус:** COMPLETE — scientific_outcome=**inconclusive** (governed verdicts v3). Ответ на вопрос задачи: **пол растёт с Pe — на ~11–12 порядков там, где он вообще измерим**, но измерим он только в части сетки: при Pe≥50 и N=32 и при Pe=100 на всех N≤128 principal собственное значение дискретной задачи **комплексно** — floor как вещественная величина не существует, ячейки NOT-MEASURED (5 из 15 > порога 3 → inconclusive по exclusion_rules).
-**Дизайн:** docs/designs/EXP-DQ7V-F1.json (experiment-spec/v2, spec_check PASS 16/16, sha f7cb10b2…)
-**Prereg:** lab/workcells/experiments/results/DQ7V/predictions_dq7v.json v3 (sha256 7586980a14b410cd706876dbab7ea5c0a0a693d840cf767d184156bd693154c6, frozen_before_runs)
+**Дизайн:** docs/designs/EXP-DQ7V-F1.json (experiment-spec/v2, spec_check PASS 16/16, sha 5c5a5eda…)
+**Prereg:** lab/workcells/experiments/results/DQ7V/predictions_dq7v.json v3 (sha256 4640c9d56617569821f781e1bea2f146649aadbee1cb8ecf42e68b239189ccdb, frozen_before_runs)
 **Controls:** lab/workcells/experiments/results/DQ7V/controls.json v3
 **Движок:** lab/workcells/experiments/results/DQ7V/dq7v.py v3 (sha256 151d9c2575b208788ac31ec795a24efc44f133c623d2df8d2e3c080c9b5d3146, ~1.4 CPU-с)
 **Задача:** EXP-2026-4117 v2, lease LEASE-ca8455c24255 epoch 1, agent exper-2
