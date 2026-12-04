@@ -1,0 +1,727 @@
+{
+ "arms": [
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "5/6",
+   "exact_independent": "5/6",
+   "formula": "5/6",
+   "k": 2,
+   "m": 3,
+   "r": "0",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-2/33",
+   "competing_deviation_float": -0.060606,
+   "exact_competing": "31/36",
+   "exact_independent": "11/12",
+   "formula": "11/12",
+   "k": 2,
+   "m": 3,
+   "r": "1/2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-1/9",
+   "competing_deviation_float": -0.111111,
+   "exact_competing": "8/9",
+   "exact_independent": "1",
+   "formula": "1",
+   "k": 2,
+   "m": 3,
+   "r": "1",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-4/21",
+   "competing_deviation_float": -0.190476,
+   "exact_competing": "17/18",
+   "exact_independent": "7/6",
+   "formula": "7/6",
+   "k": 2,
+   "m": 3,
+   "r": "2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-1/3",
+   "competing_deviation_float": -0.333333,
+   "exact_competing": "10/9",
+   "exact_independent": "5/3",
+   "formula": "5/3",
+   "k": 2,
+   "m": 3,
+   "r": "5",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "13/12",
+   "exact_independent": "13/12",
+   "formula": "13/12",
+   "k": 2,
+   "m": 4,
+   "r": "0",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-7/104",
+   "competing_deviation_float": -0.067308,
+   "exact_competing": "291/256",
+   "exact_independent": "39/32",
+   "formula": "39/32",
+   "k": 2,
+   "m": 4,
+   "r": "1/2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-35/264",
+   "competing_deviation_float": -0.132576,
+   "exact_competing": "229/192",
+   "exact_independent": "11/8",
+   "formula": "11/8",
+   "k": 2,
+   "m": 4,
+   "r": "1",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-1/4",
+   "competing_deviation_float": -0.25,
+   "exact_competing": "21/16",
+   "exact_independent": "7/4",
+   "formula": "7/4",
+   "k": 2,
+   "m": 4,
+   "r": "2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-35/72",
+   "competing_deviation_float": -0.486111,
+   "exact_competing": "111/64",
+   "exact_independent": "27/8",
+   "formula": "27/8",
+   "k": 2,
+   "m": 4,
+   "r": "5",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "77/60",
+   "exact_independent": "77/60",
+   "formula": "77/60",
+   "k": 2,
+   "m": 5,
+   "r": "0",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-10929/173875",
+   "competing_deviation_float": -0.062855,
+   "exact_competing": "81473/60000",
+   "exact_independent": "1391/960",
+   "formula": "1391/960",
+   "k": 2,
+   "m": 5,
+   "r": "1/2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-529/4125",
+   "competing_deviation_float": -0.128242,
+   "exact_competing": "899/625",
+   "exact_independent": "33/20",
+   "formula": "33/20",
+   "k": 2,
+   "m": 5,
+   "r": "1",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-4236/16375",
+   "competing_deviation_float": -0.258687,
+   "exact_competing": "12139/7500",
+   "exact_independent": "131/60",
+   "formula": "131/60",
+   "k": 2,
+   "m": 5,
+   "r": "2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-177/317",
+   "competing_deviation_float": -0.55836,
+   "exact_competing": "7/3",
+   "exact_independent": "317/60",
+   "formula": "317/60",
+   "k": 2,
+   "m": 5,
+   "r": "5",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "1/3",
+   "exact_independent": "1/3",
+   "formula": "1/3",
+   "k": 3,
+   "m": 3,
+   "r": "0",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "1/3",
+   "exact_independent": "1/3",
+   "formula": "1/3",
+   "k": 3,
+   "m": 3,
+   "r": "1/2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "1/3",
+   "exact_independent": "1/3",
+   "formula": "1/3",
+   "k": 3,
+   "m": 3,
+   "r": "1",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "1/3",
+   "exact_independent": "1/3",
+   "formula": "1/3",
+   "k": 3,
+   "m": 3,
+   "r": "2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "1/3",
+   "exact_independent": "1/3",
+   "formula": "1/3",
+   "k": 3,
+   "m": 3,
+   "r": "5",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "7/12",
+   "exact_independent": "7/12",
+   "formula": "7/12",
+   "k": 3,
+   "m": 4,
+   "r": "0",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-1/20",
+   "competing_deviation_float": -0.05,
+   "exact_competing": "19/32",
+   "exact_independent": "5/8",
+   "formula": "5/8",
+   "k": 3,
+   "m": 4,
+   "r": "1/2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-3/32",
+   "competing_deviation_float": -0.09375,
+   "exact_competing": "29/48",
+   "exact_independent": "2/3",
+   "formula": "2/3",
+   "k": 3,
+   "m": 4,
+   "r": "1",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-1/6",
+   "competing_deviation_float": -0.166667,
+   "exact_competing": "5/8",
+   "exact_independent": "3/4",
+   "formula": "3/4",
+   "k": 3,
+   "m": 4,
+   "r": "2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-5/16",
+   "competing_deviation_float": -0.3125,
+   "exact_competing": "11/16",
+   "exact_independent": "1",
+   "formula": "1",
+   "k": 3,
+   "m": 4,
+   "r": "5",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "0",
+   "competing_deviation_float": 0.0,
+   "exact_competing": "47/60",
+   "exact_independent": "47/60",
+   "formula": "47/60",
+   "k": 3,
+   "m": 5,
+   "r": "0",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-293/5125",
+   "competing_deviation_float": -0.057171,
+   "exact_competing": "302/375",
+   "exact_independent": "41/48",
+   "formula": "41/48",
+   "k": 3,
+   "m": 5,
+   "r": "1/2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-79/700",
+   "competing_deviation_float": -0.112857,
+   "exact_competing": "207/250",
+   "exact_independent": "14/15",
+   "formula": "14/15",
+   "k": 3,
+   "m": 5,
+   "r": "1",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-362/1675",
+   "competing_deviation_float": -0.216119,
+   "exact_competing": "1313/1500",
+   "exact_independent": "67/60",
+   "formula": "67/60",
+   "k": 3,
+   "m": 5,
+   "r": "2",
+   "residual": "0"
+  },
+  {
+   "competing_deviation": "-25/56",
+   "competing_deviation_float": -0.446429,
+   "exact_competing": "31/30",
+   "exact_independent": "28/15",
+   "formula": "28/15",
+   "k": 3,
+   "m": 5,
+   "r": "5",
+   "residual": "0"
+  }
+ ],
+ "summary": {
+  "controls": {
+   "fires": {
+    "expected": {
+     "k=2,m=3": "5/6",
+     "k=2,m=4": "13/12",
+     "k=2,m=5": "77/60"
+    },
+    "note": "rho = 0 обязан воспроизвести 5/6, 13/12, 77/60 — иначе цепь реализована не так, как описана",
+    "pass": true
+   },
+   "sham": {
+    "note": "при rho = 0 конкурирующий режим обязан совпасть с независимым: иначе в коде есть скрытый ремонт",
+    "pass": true
+   },
+   "silent": {
+    "exact_repeat_identical": true,
+    "monte_carlo_repeat_identical": true,
+    "note": "тот же расчёт и тот же seed обязаны дать те же числа до последней цифры",
+    "pass": true
+   },
+   "specific": {
+    "note": "гармоническая сумма растёт как ln(m/k), поэтому E(k,6) обязано быть меньше линейной экстраполяции E(k,k)*(6-k+1); линейный рост означал бы, что меряется не она",
+    "pass": true,
+    "ratios": {
+     "k=2,m=2_to_6": {
+      "exact_at_6": "29/20",
+      "exact_at_first": "1/2",
+      "linear_extrapolation": "5/2",
+      "ratio_to_linear": 0.58,
+      "sublinear": true
+     },
+     "k=3,m=3_to_6": {
+      "exact_at_6": "19/20",
+      "exact_at_first": "1/3",
+      "linear_extrapolation": "4/3",
+      "ratio_to_linear": 0.7125,
+      "sublinear": true
+     }
+    }
+   }
+  },
+  "design": "docs/designs/EXP-CWREP-F1.json",
+  "design_sha256": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
+  "driver_sha256": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3",
+  "engine_sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
+  "family_files_sha256": {
+   "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
+   "verdicts_cwrep.py": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3"
+  },
+  "numbers": {
+   "arms": 30,
+   "big_deviation_arms": {
+    "2,3,2": true,
+    "2,3,5": true
+   },
+   "competing_deviation_max": 0.0,
+   "competing_deviation_min": -0.55836,
+   "competing_monotone_in_r": true,
+   "competing_negative": false,
+   "competing_non_strict_holds": true,
+   "measured_deviation_all_arms_at_r_ge_2": {
+    "2,3,2": -0.190476,
+    "2,3,5": -0.333333,
+    "2,4,2": -0.25,
+    "2,4,5": -0.486111,
+    "2,5,2": -0.258687,
+    "2,5,5": -0.55836,
+    "3,3,2": 0.0,
+    "3,3,5": 0.0,
+    "3,4,2": -0.166667,
+    "3,4,5": -0.3125,
+    "3,5,2": -0.216119,
+    "3,5,5": -0.446429
+   },
+   "o1_independent_exact_residual_zero": true,
+   "o2_r0_limits": true,
+   "o3_slope_at_zero": true,
+   "o4_competing_direction_and_size": false,
+   "o4_frozen_criterion": {
+    "criterion_changed_after_count": false,
+    "identity": "при k = m цепь состоит из одного состояния m, u(m) = 0 в обоих режимах, поэтому E_competing = E_формула тождественно и строгая отрицательность на таких плечах невозможна",
+    "non_strict_holds": true,
+    "outcome": "O4 частично опровергнут под замороженной формулировкой: плечи 3,3,1/2, 3,3,1, 3,3,2, 3,3,5 дают ровно 0",
+    "statement": "отклонение (E_competing - E_формула)/E_формула отрицательно на каждом плече с r > 0: меньше ремонта — цепь умирает раньше",
+    "strict_negative_on_every_arm_with_r_positive": false,
+    "zero_deviation_arms": [
+     "3,3,1/2",
+     "3,3,1",
+     "3,3,2",
+     "3,3,5"
+    ]
+   },
+   "o5_two_thresholds": true,
+   "o6_sampler_matches_exact": true,
+   "o7_controls_pass": true,
+   "r0_limits": {
+    "k=2,m=3": "5/6",
+    "k=2,m=4": "13/12",
+    "k=2,m=5": "77/60",
+    "k=3,m=3": "1/3",
+    "k=3,m=4": "7/12",
+    "k=3,m=5": "47/60"
+   },
+   "residuals_nonzero": [],
+   "slopes_at_zero": {
+    "k=2,m=3": "1/6",
+    "k=2,m=4": "1/4",
+    "k=2,m=5": "3/10",
+    "k=3,m=3": "0",
+    "k=3,m=4": "1/12",
+    "k=3,m=5": "2/15"
+   },
+   "stochastic": {
+    "arm": {
+     "expected": "точное E[T] попадает в 99-процентный интервал выборочного среднего",
+     "k": 2,
+     "m": 3,
+     "paths": 20000,
+     "r": "1",
+     "seed": 20261204
+    },
+    "exact": "1",
+    "exact_float": 1.0,
+    "inside_ci": true,
+    "sample": {
+     "ci99_high": 1.0223724541878245,
+     "ci99_low": 0.9924343134795982,
+     "mean": 1.0074033838337113,
+     "paths": 20000,
+     "sd": 0.8217958971624155,
+     "seed": 20261204
+    }
+   },
+   "wall_seconds": 0.17
+  },
+  "parameters": {
+   "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
+   "cost_budget_cpu_seconds": 3600,
+   "horizon": "n/a: аналитическое решение цепи и точная формула; шагов по времени 0, τ не входит (P-102 неприменим)",
+   "k": [
+    2,
+    3
+   ],
+   "m": [
+    3,
+    4,
+    5
+   ],
+   "r": [
+    "0",
+    "1/2",
+    "1",
+    "2",
+    "5"
+   ],
+   "rho_mode": [
+    "independent",
+    "competing"
+   ],
+   "seed": 20261204
+  },
+  "prereg_sha256": "ee8f895d3ead0d97abd253555b764ad31cd6fc3d0580678805bc814a027eb145",
+  "review": {
+   "design_sha256_at_run": "996129f83ade3557ab1431e9a846c4218853333fa2f895038f2b2ce6f6a7ffa3",
+   "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим",
+   "open_findings": [
+    "CWLIN-CWREP-M2",
+    "CWLIN-CWREP-M1",
+    "CWLIN-CWREP-m1",
+    "CWLIN-CWREP-m2"
+   ],
+   "provisional": true,
+   "review_design_sha256": "871ab038648bc8761073644a829b22fb221cacac92e3b42dd87996800cacc689",
+   "review_matches_current_design": false,
+   "review_sha256": "04b1754bf94c61d9bbc50298c473669de422f92bf095aa122bc2c3b2a38f634a",
+   "review_verdict": "changes_requested",
+   "reviewer_id": "independent-review-subagent-cwlin"
+  },
+  "task": "EXP-2026-4122",
+  "two_thresholds": [
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 3,
+    "k_self": 2,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 3,
+    "k_self": 2,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/3",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 3,
+    "k_self": 2,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/2",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 3,
+    "k_self": 2,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 3,
+    "k_self": 2,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/3",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 3,
+    "k_self": 2,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/2",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 4,
+    "k_self": 2,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 4,
+    "k_self": 2,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/3",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 4,
+    "k_self": 2,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "4/7",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 4,
+    "k_self": 2,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 4,
+    "k_self": 2,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/3",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 2",
+    "k_func": 4,
+    "k_self": 2,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "4/7",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 4,
+    "k_self": 3,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 4,
+    "k_self": 3,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/4",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 4,
+    "k_self": 3,
+    "m": 4,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "2/5",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 4,
+    "k_self": 3,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 4,
+    "k_self": 3,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/4",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 4,
+    "k_self": 3,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "2/5",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 5,
+    "k_self": 3,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "0",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 5,
+    "k_self": 3,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "1/4",
+    "p_return_after_organismic_failure": "0"
+   },
+   {
+    "absorbing_set": "n < 3",
+    "k_func": 5,
+    "k_self": 3,
+    "m": 5,
+    "note": "организмическая смерть — поглощающее множество по построению: из n < k_self новых модулей не появляется, поэтому возврат невозможен; функциональная смерть возвратима, если k_self < k_func",
+    "p_reach_functional_failure": "1",
+    "p_return_after_functional_failure": "5/11",
+    "p_return_after_organismic_failure": "0"
+   }
+  ]
+ }
+}

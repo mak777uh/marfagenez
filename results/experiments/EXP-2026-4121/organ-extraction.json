@@ -1,0 +1,51 @@
+{
+ "components": 10,
+ "gating": [
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_chain.parts[0]"
+  },
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_chain.parts[1]"
+  },
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_chain.parts[2]"
+  },
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_division.a"
+  },
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_division.b"
+  },
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_flow.a"
+  },
+  {
+   "gate_source_lines": [],
+   "reaction": "repair_flow.b"
+  },
+  {
+   "gate_source_lines": [
+    "let gate = self.skin.q.powf(self.link_power.max(0.0)).min(1.0);"
+   ],
+   "reaction": "repair_organism.skin"
+  },
+  {
+   "gate_source_lines": [
+    "let gate = self.skin.q.powf(self.link_power.max(0.0)).min(1.0);"
+   ],
+   "reaction": "repair_organism.core"
+  }
+ ],
+ "path": "core/src/organ.rs",
+ "reactions": 9,
+ "readers_agree": true,
+ "sha256": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca",
+ "sha256_reader_a": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca",
+ "sha256_reader_b": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca"
+}

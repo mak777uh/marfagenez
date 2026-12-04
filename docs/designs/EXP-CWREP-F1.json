@@ -1,11 +1,11 @@
 {
  "schema": "experiment-spec/v2",
  "id": "EXP-CWREP-F1",
- "version": 1,
+ "version": 2,
  "created_at": "2026-12-04T04:27:44Z",
  "author_id": "experiments-worker-2",
  "base_commit": "5b943d2382d7fafb4fe82e3e4ef8d6c4c8c5b5af",
- "status": "preregistered",
+ "status": "analyzed",
  "mode": "confirmatory",
  "research": {
   "question": "Воспроизводится ли точная формула рецензии E[T]·δ = Σ_{n=k}^{m} Σ_{j=n}^{m} r^{j−n}(n−1)!/j!, r = ρ/δ, на цепи k-из-m с независимым восстановлением (k ∈ {2,3}, m ∈ {3,4,5}, r ∈ {0, 1/2, 1, 2, 5}), и что происходит с ней, когда ρ конкурирует за ту же пропускную способность, что и содержание уже имеющихся модулей?",
@@ -194,7 +194,7 @@
    ],
    "fixed": [
     "δ = 1 (масштаб времени), арифметика точная для цепи и формулы",
-    "движок cwrep.py sha256 в prereg, драйвер verdicts_cwrep.py sha256 в design.reproducibility",
+    "движок cwrep.py sha256 f485251e, драйвер verdicts_cwrep.py sha256 959a4bc9",
     "seed 20261204 для Монте-Карло; ГПСЧ — собственный LCG в cwrep.py, не зависит от версии Python"
    ]
   },
@@ -331,7 +331,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
-  "driver_sha256": "1748b512eb4e4241bbc6c0f7cb8f4e3ae8622002cf1e27d3d650c7e0ee32fa94",
+  "driver_sha256": "959a4bc9e977fc47443690a3cb848d08cf1414ffe81fa960e4f15b72710eeaa3",
   "toolchain": {
    "python": "3.14.4",
    "packages": "только стандартная библиотека (fractions, math, json, hashlib)"
@@ -348,11 +348,13 @@
   "Монте-Карло (20000 траекторий) — проверка сэмплера, а не оценка: доверительный интервал широкий по построению, и он не используется для вердикта о формуле.",
   "analysis_plan.bootstrap (resamples=100, seed=0) — схемный boilerplate: в детерминированном точном расчёте случайности нет (раскрыто, как в EXP-CWCUT-F1).",
   "number_of_arms = 30 в независимом режиме; конкурирующий режим считается на тех же 30 плечах, но его вердикт — secondary: он про механизм, а не про формулу.",
-  "Контроль horizon в design.controls не заводится: схемa его не допускает, а горизонт неприменим — записано в design.parameters.horizon."
+  "Контроль horizon в design.controls не заводится: схемa его не допускает, а горизонт неприменим — записано в design.parameters.horizon.",
+  "Статус результата — PROVISIONAL по ревью, хотя счёт выполнен: design.status переведён в analyzed, потому что результаты существуют и лежат в results/experiments/EXP-2026-4122/, а approved-ревью нет (первый круг 04b1754b — changes_requested, его находки закрыты в этой ревизии). Числа детерминированы: повторный прогон даёт побайтно тот же summary.json, кроме самого замера wall_seconds.",
+  "O4 опровергнут частично, и это не ослабляется: замороженный критерий требует строго отрицательного отклонения на каждом плече с r > 0, но при k = m цепь состоит из одного состояния m, u(m) = 0 в обоих режимах, поэтому E_competing = E_формула тождественно и отклонение там ровно 0 (плечи 3,3,2 и 3,3,5). Драйвер считает критерий буквально и печатает o4 = false с перечнем нулевых плеч; оговорка k < m была бы правкой критерия после счёта (criterion_changed_after_count) и требует новой предрегистрации, поэтому она не сделана."
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
-  "sha256": "a5bc44f1a77a9f44f07b5e7c094c901ab9d419d0bd7ab4f3cab864ae5e3b8cbd",
+  "sha256": "ee8f895d3ead0d97abd253555b764ad31cd6fc3d0580678805bc814a027eb145",
   "frozen_at": "2026-12-04T04:27:44Z"
  }
 }

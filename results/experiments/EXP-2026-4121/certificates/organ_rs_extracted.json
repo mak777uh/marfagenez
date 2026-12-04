@@ -1,0 +1,68 @@
+{
+ "checks": {
+  "margins": [
+   "1",
+   "1",
+   "1",
+   "1",
+   "1",
+   "1",
+   "1",
+   "1",
+   "1"
+  ],
+  "margins_strictly_positive": true,
+  "matches_optimiser": true,
+  "p_dot_N": [
+   "-1",
+   "-1",
+   "-1",
+   "-1",
+   "-1",
+   "-1",
+   "-1",
+   "-1",
+   "-1"
+  ],
+  "p_nonnegative": true,
+  "p_nonzero": true,
+  "p_sums_to_one": true
+ },
+ "margins": {
+  "repair_chain.parts[0]": "1",
+  "repair_chain.parts[1]": "1",
+  "repair_chain.parts[2]": "1",
+  "repair_division.a": "1",
+  "repair_division.b": "1",
+  "repair_flow.a": "1",
+  "repair_flow.b": "1",
+  "repair_organism.core": "1",
+  "repair_organism.skin": "1"
+ },
+ "network": "organ_rs_extracted",
+ "p": {
+  "chain.parts[0]": "0",
+  "chain.parts[1]": "0",
+  "chain.parts[2]": "0",
+  "division.a": "0",
+  "division.b": "0",
+  "energy": "1",
+  "flow.a": "0",
+  "flow.b": "0",
+  "organism.core": "0",
+  "organism.skin": "0"
+ },
+ "statement": "p >= 0, p.N_j <= -t < 0 для каждой реакции носителя: положительного самоподдерживающего потока на этом носителе не существует",
+ "support": [
+  "repair_chain.parts[0]",
+  "repair_chain.parts[1]",
+  "repair_chain.parts[2]",
+  "repair_division.a",
+  "repair_division.b",
+  "repair_flow.a",
+  "repair_flow.b",
+  "repair_organism.core",
+  "repair_organism.skin"
+ ],
+ "t": "1"
+}

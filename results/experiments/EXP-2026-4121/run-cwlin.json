@@ -1,0 +1,1266 @@
+{
+ "reports": {
+  "bow_tie": {
+   "certificate": null,
+   "certificate_checks": null,
+   "certificate_t_on_fixed_point": null,
+   "deleted": [],
+   "deletion_trace": [],
+   "f022": {
+    "components": 5,
+    "f022": "2/5",
+    "largest_scc": [
+     "W1",
+     "W2"
+    ],
+    "largest_scc_size": 2
+   },
+   "fixed_point": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7",
+    "b8"
+   ],
+   "fixed_point_size": 8,
+   "flux_witness": {
+    "b1": "1",
+    "b2": "1",
+    "b3": "1",
+    "b4": "1",
+    "b5": "1",
+    "b6": "1",
+    "b7": "1",
+    "b8": "1"
+   },
+   "network": {
+    "N": [
+     [
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1",
+      "0",
+      "-1",
+      "1/2",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "1",
+      "1/2",
+      "-1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1"
+     ]
+    ],
+    "components": [
+     "C1",
+     "C2",
+     "W1",
+     "W2",
+     "D"
+    ],
+    "id": "bow_tie",
+    "reactions": [
+     {
+      "id": "b1",
+      "net": {
+       "C2": "1"
+      }
+     },
+     {
+      "id": "b2",
+      "net": {
+       "C1": "1"
+      }
+     },
+     {
+      "id": "b3",
+      "net": {
+       "W1": "1"
+      }
+     },
+     {
+      "id": "b4",
+      "net": {
+       "W2": "1"
+      }
+     },
+     {
+      "id": "b5",
+      "net": {
+       "W1": "-1",
+       "W2": "1/2"
+      }
+     },
+     {
+      "id": "b6",
+      "net": {
+       "W1": "1/2",
+       "W2": "-1"
+      }
+     },
+     {
+      "id": "b7",
+      "net": {
+       "D": "1"
+      }
+     },
+     {
+      "id": "b8",
+      "net": {
+       "D": "-1"
+      }
+     }
+    ],
+    "source": "constructed for EXP-2026-4121; core + lossy wing + drain"
+   },
+   "null_reactions": [],
+   "predicates": {
+    "p2_nonzero_flux": true,
+    "p3_strict_flux": true
+   },
+   "verdict": "self_sustaining"
+  },
+  "bow_tie_unfed": {
+   "certificate": {
+    "margins": {
+     "b5": "1/4",
+     "b6": "1/4"
+    },
+    "p": {
+     "C1": "0",
+     "C2": "0",
+     "D": "0",
+     "W1": "1/2",
+     "W2": "1/2"
+    },
+    "p_dot_N": {
+     "b5": "-1/4",
+     "b6": "-1/4"
+    },
+    "search": "vertex-enumeration",
+    "support": [
+     "b5",
+     "b6"
+    ],
+    "t": "1/4"
+   },
+   "certificate_checks": {
+    "margins": [
+     "1/4",
+     "1/4"
+    ],
+    "margins_strictly_positive": true,
+    "matches_optimiser": true,
+    "p_dot_N": [
+     "-1/4",
+     "-1/4"
+    ],
+    "p_nonnegative": true,
+    "p_nonzero": true,
+    "p_sums_to_one": true
+   },
+   "certificate_t_on_fixed_point": "0",
+   "deleted": [
+    "b5",
+    "b6"
+   ],
+   "deletion_trace": [
+    {
+     "at_support": [
+      "b1",
+      "b2",
+      "b5",
+      "b6",
+      "b7",
+      "b8"
+     ],
+     "deleted": "b5"
+    },
+    {
+     "at_support": [
+      "b1",
+      "b2",
+      "b6",
+      "b7",
+      "b8"
+     ],
+     "deleted": "b6"
+    }
+   ],
+   "f022": {
+    "components": 5,
+    "f022": "2/5",
+    "largest_scc": [
+     "W1",
+     "W2"
+    ],
+    "largest_scc_size": 2
+   },
+   "fixed_point": [
+    "b1",
+    "b2",
+    "b7",
+    "b8"
+   ],
+   "fixed_point_size": 4,
+   "flux_witness": {
+    "b1": "1",
+    "b2": "1",
+    "b7": "1",
+    "b8": "1"
+   },
+   "network": {
+    "N": [
+     [
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "-1",
+      "1/2",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1/2",
+      "-1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1"
+     ]
+    ],
+    "components": [
+     "C1",
+     "C2",
+     "W1",
+     "W2",
+     "D"
+    ],
+    "id": "bow_tie_unfed",
+    "reactions": [
+     {
+      "id": "b1",
+      "net": {
+       "C2": "1"
+      }
+     },
+     {
+      "id": "b2",
+      "net": {
+       "C1": "1"
+      }
+     },
+     {
+      "id": "b5",
+      "net": {
+       "W1": "-1",
+       "W2": "1/2"
+      }
+     },
+     {
+      "id": "b6",
+      "net": {
+       "W1": "1/2",
+       "W2": "-1"
+      }
+     },
+     {
+      "id": "b7",
+      "net": {
+       "D": "1"
+      }
+     },
+     {
+      "id": "b8",
+      "net": {
+       "D": "-1"
+      }
+     }
+    ],
+    "source": "bow_tie without the two feeding reactions b3, b4"
+   },
+   "null_reactions": [],
+   "predicates": {
+    "p2_nonzero_flux": true,
+    "p3_strict_flux": true
+   },
+   "verdict": "self_sustaining"
+  },
+  "organ_rs_extracted": {
+   "certificate": {
+    "margins": {
+     "repair_chain.parts[0]": "1",
+     "repair_chain.parts[1]": "1",
+     "repair_chain.parts[2]": "1",
+     "repair_division.a": "1",
+     "repair_division.b": "1",
+     "repair_flow.a": "1",
+     "repair_flow.b": "1",
+     "repair_organism.core": "1",
+     "repair_organism.skin": "1"
+    },
+    "p": {
+     "chain.parts[0]": "0",
+     "chain.parts[1]": "0",
+     "chain.parts[2]": "0",
+     "division.a": "0",
+     "division.b": "0",
+     "energy": "1",
+     "flow.a": "0",
+     "flow.b": "0",
+     "organism.core": "0",
+     "organism.skin": "0"
+    },
+    "p_dot_N": {
+     "repair_chain.parts[0]": "-1",
+     "repair_chain.parts[1]": "-1",
+     "repair_chain.parts[2]": "-1",
+     "repair_division.a": "-1",
+     "repair_division.b": "-1",
+     "repair_flow.a": "-1",
+     "repair_flow.b": "-1",
+     "repair_organism.core": "-1",
+     "repair_organism.skin": "-1"
+    },
+    "search": "subset-search(1)",
+    "support": [
+     "repair_chain.parts[0]",
+     "repair_chain.parts[1]",
+     "repair_chain.parts[2]",
+     "repair_division.a",
+     "repair_division.b",
+     "repair_flow.a",
+     "repair_flow.b",
+     "repair_organism.core",
+     "repair_organism.skin"
+    ],
+    "t": "1"
+   },
+   "certificate_checks": {
+    "margins": [
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    "margins_strictly_positive": true,
+    "matches_optimiser": true,
+    "p_dot_N": [
+     "-1",
+     "-1",
+     "-1",
+     "-1",
+     "-1",
+     "-1",
+     "-1",
+     "-1",
+     "-1"
+    ],
+    "p_nonnegative": true,
+    "p_nonzero": true,
+    "p_sums_to_one": true
+   },
+   "certificate_t_on_fixed_point": null,
+   "deleted": [
+    "repair_chain.parts[0]",
+    "repair_chain.parts[1]",
+    "repair_chain.parts[2]",
+    "repair_division.a",
+    "repair_division.b",
+    "repair_flow.a",
+    "repair_flow.b",
+    "repair_organism.core",
+    "repair_organism.skin"
+   ],
+   "deletion_trace": [
+    {
+     "at_support": [
+      "repair_chain.parts[0]",
+      "repair_chain.parts[1]",
+      "repair_chain.parts[2]",
+      "repair_division.a",
+      "repair_division.b",
+      "repair_flow.a",
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_chain.parts[0]"
+    },
+    {
+     "at_support": [
+      "repair_chain.parts[1]",
+      "repair_chain.parts[2]",
+      "repair_division.a",
+      "repair_division.b",
+      "repair_flow.a",
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_chain.parts[1]"
+    },
+    {
+     "at_support": [
+      "repair_chain.parts[2]",
+      "repair_division.a",
+      "repair_division.b",
+      "repair_flow.a",
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_chain.parts[2]"
+    },
+    {
+     "at_support": [
+      "repair_division.a",
+      "repair_division.b",
+      "repair_flow.a",
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_division.a"
+    },
+    {
+     "at_support": [
+      "repair_division.b",
+      "repair_flow.a",
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_division.b"
+    },
+    {
+     "at_support": [
+      "repair_flow.a",
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_flow.a"
+    },
+    {
+     "at_support": [
+      "repair_flow.b",
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_flow.b"
+    },
+    {
+     "at_support": [
+      "repair_organism.core",
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_organism.core"
+    },
+    {
+     "at_support": [
+      "repair_organism.skin"
+     ],
+     "deleted": "repair_organism.skin"
+    }
+   ],
+   "f022": {
+    "components": 10,
+    "f022": "1/10",
+    "largest_scc": [
+     "chain.parts[0]"
+    ],
+    "largest_scc_size": 1
+   },
+   "fixed_point": [],
+   "fixed_point_size": 0,
+   "flux_witness": null,
+   "network": {
+    "N": [
+     [
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "-1"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1"
+     ]
+    ],
+    "components": [
+     "energy",
+     "chain.parts[0]",
+     "chain.parts[1]",
+     "chain.parts[2]",
+     "division.a",
+     "division.b",
+     "flow.a",
+     "flow.b",
+     "organism.core",
+     "organism.skin"
+    ],
+    "id": "organ_rs_extracted",
+    "reactions": [
+     {
+      "id": "repair_chain.parts[0]",
+      "net": {
+       "chain.parts[0]": "1",
+       "energy": "-1"
+      }
+     },
+     {
+      "id": "repair_chain.parts[1]",
+      "net": {
+       "chain.parts[1]": "1",
+       "energy": "-1"
+      }
+     },
+     {
+      "id": "repair_chain.parts[2]",
+      "net": {
+       "chain.parts[2]": "1",
+       "energy": "-1"
+      }
+     },
+     {
+      "id": "repair_division.a",
+      "net": {
+       "division.a": "1",
+       "energy": "-1"
+      }
+     },
+     {
+      "id": "repair_division.b",
+      "net": {
+       "division.b": "1",
+       "energy": "-1"
+      }
+     },
+     {
+      "id": "repair_flow.a",
+      "net": {
+       "energy": "-1",
+       "flow.a": "1"
+      }
+     },
+     {
+      "id": "repair_flow.b",
+      "net": {
+       "energy": "-1",
+       "flow.b": "1"
+      }
+     },
+     {
+      "id": "repair_organism.core",
+      "net": {
+       "energy": "-1",
+       "organism.core": "1"
+      }
+     },
+     {
+      "id": "repair_organism.skin",
+      "net": {
+       "energy": "-1",
+       "organism.skin": "1"
+      }
+     }
+    ],
+    "source": "core/src/organ.rs, rule R1-R3, reader A-block-regex"
+   },
+   "null_reactions": [],
+   "predicates": {
+    "p2_nonzero_flux": false,
+    "p3_strict_flux": false
+   },
+   "verdict": "dead"
+  },
+  "scc_counterexample": {
+   "certificate": {
+    "margins": {
+     "r1": "1/6",
+     "r2": "1/6",
+     "r3": "1/6"
+    },
+    "p": {
+     "A": "1/3",
+     "B": "1/3",
+     "C": "1/3"
+    },
+    "p_dot_N": {
+     "r1": "-1/6",
+     "r2": "-1/6",
+     "r3": "-1/6"
+    },
+    "search": "vertex-enumeration",
+    "support": [
+     "r1",
+     "r2",
+     "r3"
+    ],
+    "t": "1/6"
+   },
+   "certificate_checks": {
+    "margins": [
+     "1/6",
+     "1/6",
+     "1/6"
+    ],
+    "margins_strictly_positive": true,
+    "matches_optimiser": true,
+    "p_dot_N": [
+     "-1/6",
+     "-1/6",
+     "-1/6"
+    ],
+    "p_nonnegative": true,
+    "p_nonzero": true,
+    "p_sums_to_one": true
+   },
+   "certificate_t_on_fixed_point": null,
+   "deleted": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "deletion_trace": [
+    {
+     "at_support": [
+      "r1",
+      "r2",
+      "r3"
+     ],
+     "deleted": "r1"
+    },
+    {
+     "at_support": [
+      "r2",
+      "r3"
+     ],
+     "deleted": "r2"
+    },
+    {
+     "at_support": [
+      "r3"
+     ],
+     "deleted": "r3"
+    }
+   ],
+   "f022": {
+    "components": 3,
+    "f022": "1",
+    "largest_scc": [
+     "A",
+     "B",
+     "C"
+    ],
+    "largest_scc_size": 3
+   },
+   "fixed_point": [],
+   "fixed_point_size": 0,
+   "flux_witness": null,
+   "network": {
+    "N": [
+     [
+      "-1",
+      "0",
+      "1/2"
+     ],
+     [
+      "1/2",
+      "-1",
+      "0"
+     ],
+     [
+      "0",
+      "1/2",
+      "-1"
+     ]
+    ],
+    "components": [
+     "A",
+     "B",
+     "C"
+    ],
+    "id": "scc_counterexample",
+    "reactions": [
+     {
+      "id": "r1",
+      "net": {
+       "A": "-1",
+       "B": "1/2"
+      }
+     },
+     {
+      "id": "r2",
+      "net": {
+       "B": "-1",
+       "C": "1/2"
+      }
+     },
+     {
+      "id": "r3",
+      "net": {
+       "A": "1/2",
+       "C": "-1"
+      }
+     }
+    ],
+    "source": "docs/PROBLEMS.md P-108; docs/audit/2026-12-04-CLOSURE-TOPOLOGY-REVIEW.md §2.1"
+   },
+   "null_reactions": [],
+   "predicates": {
+    "p2_nonzero_flux": false,
+    "p3_strict_flux": false
+   },
+   "verdict": "dead"
+  }
+ },
+ "summary": {
+  "anchor_certificates_checked_by_multiplication": {
+   "bow_tie": null,
+   "bow_tie_unfed": {
+    "margins": {
+     "b5": "1/4",
+     "b6": "1/4"
+    },
+    "margins_positive": true,
+    "p_sums_to_one": true
+   },
+   "organ_rs_extracted": {
+    "margins": {
+     "repair_chain.parts[0]": "1",
+     "repair_chain.parts[1]": "1",
+     "repair_chain.parts[2]": "1",
+     "repair_division.a": "1",
+     "repair_division.b": "1",
+     "repair_flow.a": "1",
+     "repair_flow.b": "1",
+     "repair_organism.core": "1",
+     "repair_organism.skin": "1"
+    },
+    "margins_positive": true,
+    "p_sums_to_one": true
+   },
+   "scc_counterexample": {
+    "margins": {
+     "r1": "1/6",
+     "r2": "1/6",
+     "r3": "1/6"
+    },
+    "margins_positive": true,
+    "p_sums_to_one": true
+   }
+  },
+  "comparisons": {
+   "bow_tie": {
+    "anchor_p_valid": true,
+    "certificate_margins": true,
+    "certificate_present": true,
+    "certificate_t": true,
+    "deleted": true,
+    "f022": true,
+    "fixed_point": true,
+    "p2": true,
+    "p3": true,
+    "verdict": true
+   },
+   "bow_tie_unfed": {
+    "anchor_p_valid": true,
+    "certificate_margins": true,
+    "certificate_present": true,
+    "certificate_t": true,
+    "deleted": true,
+    "f022": true,
+    "fixed_point": true,
+    "p2": true,
+    "p3": true,
+    "verdict": true
+   },
+   "organ_rs_extracted": {
+    "anchor_p_valid": true,
+    "certificate_margins": true,
+    "certificate_present": true,
+    "certificate_t": true,
+    "deleted": true,
+    "f022": true,
+    "fixed_point": true,
+    "p2": true,
+    "p3": true,
+    "verdict": true
+   },
+   "scc_counterexample": {
+    "anchor_p_valid": true,
+    "certificate_margins": true,
+    "certificate_present": true,
+    "certificate_t": true,
+    "deleted": true,
+    "f022": true,
+    "fixed_point": true,
+    "p2": true,
+    "p3": true,
+    "verdict": true
+   }
+  },
+  "controls": {
+   "bow_tie": {
+    "cost_scale": {
+     "note": "в сети нет общего пула энергии: контроль не определён",
+     "status": "not_applicable"
+    },
+    "fires": {
+     "applicable": false,
+     "base_verdict": "self_sustaining",
+     "note": "сеть уже самоподдерживающаяся: сертификата нет, ломать нечего; контроль fires на ней не определён и не засчитывается как пройденный",
+     "status": "not_applicable"
+    },
+    "sham": {
+     "base_verdict": "self_sustaining",
+     "note": "нулевая колонка обязана быть названа и не менять ни вердикт, ни сертификат; иначе нулевая реакция объявляет жизнь",
+     "null_reactions": [
+      "sham_null"
+     ],
+     "pass": true,
+     "sham_verdict": "self_sustaining",
+     "status": "pass"
+    },
+    "silent": {
+     "cross_process": true,
+     "note": "счёт повторяется в ОТДЕЛЬНОМ процессе (другой PYTHONHASHSEED); отчёт обязан совпасть до байта, включая p и вердикт",
+     "status": "pass"
+    },
+    "specific": {
+     "note": "сертификата нет (сеть самоподдерживающаяся): нормировать нечего; контроль не засчитывается как пройденный",
+     "status": "not_applicable"
+    }
+   },
+   "organ_rs_extracted": {
+    "cost_scale": {
+     "base_verdict": "dead",
+     "note": "стоимость ремонта в organ.rs — параметр Part::cost; в сети взяты единичные стоимости. Умножение энергетического коэффициента на 1/2 и 3 не меняет вердикт: энергию не производит ни одна реакция",
+     "status": "pass",
+     "verdicts": {
+      "1": "dead",
+      "1/2": "dead",
+      "3": "dead"
+     }
+    },
+    "fires": {
+     "applicable": true,
+     "base_verdict": "dead",
+     "note": "производство из ничего обязано снять сертификат и сменить вердикт; если не снимает — прибор не видит баланс",
+     "pass": true,
+     "planted_certificate_t": null,
+     "planted_verdict": "self_sustaining",
+     "status": "pass"
+    },
+    "sham": {
+     "base_verdict": "dead",
+     "note": "нулевая колонка обязана быть названа и не менять ни вердикт, ни сертификат; иначе нулевая реакция объявляет жизнь",
+     "null_reactions": [
+      "sham_null"
+     ],
+     "pass": true,
+     "sham_verdict": "dead",
+     "status": "pass"
+    },
+    "silent": {
+     "cross_process": true,
+     "note": "счёт повторяется в ОТДЕЛЬНОМ процессе (другой PYTHONHASHSEED); отчёт обязан совпасть до байта, включая p и вердикт",
+     "status": "pass"
+    },
+    "specific": {
+     "note": "нормировка p на положительное число не меняет вердикт: знаки маржей сохраняются",
+     "pass": true,
+     "status": "pass",
+     "t": "1",
+     "t_scaled_by_3_over_7": "3/7"
+    }
+   },
+   "scc_counterexample": {
+    "cost_scale": {
+     "note": "в сети нет общего пула энергии: контроль не определён",
+     "status": "not_applicable"
+    },
+    "fires": {
+     "applicable": true,
+     "base_verdict": "dead",
+     "note": "производство из ничего обязано снять сертификат и сменить вердикт; если не снимает — прибор не видит баланс",
+     "pass": true,
+     "planted_certificate_t": null,
+     "planted_verdict": "self_sustaining",
+     "status": "pass"
+    },
+    "sham": {
+     "base_verdict": "dead",
+     "note": "нулевая колонка обязана быть названа и не менять ни вердикт, ни сертификат; иначе нулевая реакция объявляет жизнь",
+     "null_reactions": [
+      "sham_null"
+     ],
+     "pass": true,
+     "sham_verdict": "dead",
+     "status": "pass"
+    },
+    "silent": {
+     "cross_process": true,
+     "note": "счёт повторяется в ОТДЕЛЬНОМ процессе (другой PYTHONHASHSEED); отчёт обязан совпасть до байта, включая p и вердикт",
+     "status": "pass"
+    },
+    "specific": {
+     "note": "нормировка p на положительное число не меняет вердикт: знаки маржей сохраняются",
+     "pass": true,
+     "status": "pass",
+     "t": "1/6",
+     "t_scaled_by_3_over_7": "1/14"
+    }
+   }
+  },
+  "controls_status": {
+   "bow_tie": {
+    "cost_scale": "not_applicable",
+    "fires": "not_applicable",
+    "sham": "pass",
+    "silent": "pass",
+    "specific": "not_applicable"
+   },
+   "organ_rs_extracted": {
+    "cost_scale": "pass",
+    "fires": "pass",
+    "sham": "pass",
+    "silent": "pass",
+    "specific": "pass"
+   },
+   "scc_counterexample": {
+    "cost_scale": "not_applicable",
+    "fires": "pass",
+    "sham": "pass",
+    "silent": "pass",
+    "specific": "pass"
+   }
+  },
+  "design": "docs/designs/EXP-CWLIN-F1.json",
+  "design_sha256": "eba2151501ef164f76b93a95f7b0f2a1c6bbd0d6ecfbe04b8347998d6f33cb53",
+  "driver_sha256": "9fd02768ce62b7526d8eacf398e8362c33380534ad0346e9b7a805198433e04e",
+  "engine_sha256": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
+  "family_files_sha256": {
+   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
+   "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
+   "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
+   "selftest_cwlin.py": "2555fedbde08e2d06180489eae4009a7c9ce40cd419a37f5550db2ba481387af",
+   "verdicts_cwlin.py": "9fd02768ce62b7526d8eacf398e8362c33380534ad0346e9b7a805198433e04e"
+  },
+  "numbers": {
+   "cost_scale_robustness": {
+    "bow_tie": "not_applicable",
+    "organ_rs_extracted": "pass",
+    "scc_counterexample": "not_applicable"
+   },
+   "mismatched_checks": [],
+   "networks": 4,
+   "o1_predictions_match": true,
+   "o2_certificates_verify": true,
+   "o3_controls_defined_and_pass": true,
+   "o3_statuses": {
+    "bow_tie": {
+     "cost_scale": "not_applicable",
+     "fires": "not_applicable",
+     "sham": "pass",
+     "silent": "pass",
+     "specific": "not_applicable"
+    },
+    "organ_rs_extracted": {
+     "cost_scale": "pass",
+     "fires": "pass",
+     "sham": "pass",
+     "silent": "pass",
+     "specific": "pass"
+    },
+    "scc_counterexample": {
+     "cost_scale": "not_applicable",
+     "fires": "pass",
+     "sham": "pass",
+     "silent": "pass",
+     "specific": "pass"
+    }
+   },
+   "organ_readers_agree": true,
+   "verdicts": {
+    "bow_tie": {
+     "certificate_t": null,
+     "f022": "2/5",
+     "fixed_point_size": 8,
+     "verdict": "self_sustaining"
+    },
+    "bow_tie_unfed": {
+     "certificate_t": "1/4",
+     "f022": "2/5",
+     "fixed_point_size": 4,
+     "verdict": "self_sustaining"
+    },
+    "organ_rs_extracted": {
+     "certificate_t": "1",
+     "f022": "1/10",
+     "fixed_point_size": 0,
+     "verdict": "dead"
+    },
+    "scc_counterexample": {
+     "certificate_t": "1/6",
+     "f022": "1",
+     "fixed_point_size": 0,
+     "verdict": "dead"
+    }
+   },
+   "wall_seconds": 9.431
+  },
+  "organ_extraction": {
+   "components": 10,
+   "gating": [
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_chain.parts[0]"
+    },
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_chain.parts[1]"
+    },
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_chain.parts[2]"
+    },
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_division.a"
+    },
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_division.b"
+    },
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_flow.a"
+    },
+    {
+     "gate_source_lines": [],
+     "reaction": "repair_flow.b"
+    },
+    {
+     "gate_source_lines": [
+      "let gate = self.skin.q.powf(self.link_power.max(0.0)).min(1.0);"
+     ],
+     "reaction": "repair_organism.skin"
+    },
+    {
+     "gate_source_lines": [
+      "let gate = self.skin.q.powf(self.link_power.max(0.0)).min(1.0);"
+     ],
+     "reaction": "repair_organism.core"
+    }
+   ],
+   "path": "core/src/organ.rs",
+   "reactions": 9,
+   "readers_agree": true,
+   "sha256": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca",
+   "sha256_reader_a": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca",
+   "sha256_reader_b": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca"
+  },
+  "parameters": {
+   "arithmetic": "exact rational (fractions.Fraction)",
+   "cost_budget_cpu_seconds": 3600,
+   "feasibility_oracle": "Fourier-Motzkin elimination",
+   "horizon": "n/a: аналитический расчёт без интегрирования по времени; шагов по времени 0, τ не входит (P-102 неприменим)",
+   "networks": [
+    "scc_counterexample",
+    "bow_tie",
+    "organ_rs_extracted",
+    "bow_tie_unfed"
+   ],
+   "optimiser": "exact vertex enumeration",
+   "seed": 0
+  },
+  "prereg_sha256": "80893f86fae470c693eac10b19063917c55db09daaf90a65061f24886c9807e4",
+  "review": {
+   "design_sha256_at_run": "eba2151501ef164f76b93a95f7b0f2a1c6bbd0d6ecfbe04b8347998d6f33cb53",
+   "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим",
+   "open_findings": [
+    "CWLIN-M1",
+    "CWLIN-m1",
+    "CWLIN-m2",
+    "CWLIN-m3",
+    "CWLIN-m4"
+   ],
+   "provisional": true,
+   "review_design_sha256": "dc9937c75723f12b2ee0676b80aeec4ff0c0bbbd7c52967560712df5667876c3",
+   "review_matches_current_design": false,
+   "review_sha256": "7950db22a1ac0cb81835af35cca9f9d946bc2386bc4b94ed6555e486359ef958",
+   "review_verdict": "changes_requested",
+   "reviewer_id": "independent-review-subagent-cwlin"
+  },
+  "task": "EXP-2026-4121"
+ }
+}

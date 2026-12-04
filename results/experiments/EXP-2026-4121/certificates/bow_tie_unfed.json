@@ -1,0 +1,35 @@
+{
+ "checks": {
+  "margins": [
+   "1/4",
+   "1/4"
+  ],
+  "margins_strictly_positive": true,
+  "matches_optimiser": true,
+  "p_dot_N": [
+   "-1/4",
+   "-1/4"
+  ],
+  "p_nonnegative": true,
+  "p_nonzero": true,
+  "p_sums_to_one": true
+ },
+ "margins": {
+  "b5": "1/4",
+  "b6": "1/4"
+ },
+ "network": "bow_tie_unfed",
+ "p": {
+  "C1": "0",
+  "C2": "0",
+  "D": "0",
+  "W1": "1/2",
+  "W2": "1/2"
+ },
+ "statement": "p >= 0, p.N_j <= -t < 0 для каждой реакции носителя: положительного самоподдерживающего потока на этом носителе не существует",
+ "support": [
+  "b5",
+  "b6"
+ ],
+ "t": "1/4"
+}
