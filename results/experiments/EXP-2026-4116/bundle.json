@@ -1,0 +1,120 @@
+{
+  "task": "EXP-2026-4116",
+  "batch": "EXP-2026-4116",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+      "sha256": "ab425c21ef58f58fee7f8d728a4fa9b1a9da2ac993b82a320f4c05452a01d5b1",
+      "media_type": "application/json",
+      "bytes": 607
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/predictions_dq7U.json",
+      "sha256": "7badd0338f43597330dbcd22cb92bdb70f83cd8ed75de64787083208c7bab5c5",
+      "media_type": "application/json",
+      "bytes": 5282
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/controls.json",
+      "sha256": "9c497de489bf0083d4fc613701af879050d00168e89fba965f9a4d1188cdf549",
+      "media_type": "application/json",
+      "bytes": 1419
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/review.json",
+      "sha256": "4c360ee91ff410b90364525615472d5176ecaa6c01691653100df0a42bb62c69",
+      "media_type": "application/json",
+      "bytes": 2415
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.py",
+      "sha256": "76eb4ee3f83c8fdc45c46abe81575ece0ca2e743d8d340097acac7403f31d815",
+      "media_type": "text/x-python",
+      "bytes": 8064
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4116.md",
+      "sha256": "0290e869b441f5f640eb9d155180f108f55c873f9f1ae0985b19da034ec3f7e3",
+      "media_type": "text/markdown",
+      "bytes": 6109
+    },
+    {
+      "path": "docs/designs/EXP-DQ7U-F1.json",
+      "sha256": "11bd59652dabfca1d57a246e72c597d56cdab645fa7c0aceb5af25d8e71e10ef",
+      "media_type": "application/json",
+      "bytes": 18091
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/claim.json",
+      "sha256": "aeb4ffd2bb6c9b8ce686ba42d9ca4d8ce7df77c221bb394b6d256717956a41b1",
+      "media_type": "application/json",
+      "bytes": 511
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/task-version.json",
+      "sha256": "7222d18141a72abf778d9fc606f03cf76e30f1b34b137d3bfcd4b89be1580618",
+      "media_type": "application/json",
+      "bytes": 7446
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/environment.json",
+      "sha256": "b7fb2a71e3ff6e2dc576370cf7f0f07c0be40b2b445efea3fb73a3a0e9b8e3d7",
+      "media_type": "application/json",
+      "bytes": 151
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/environment.txt",
+      "sha256": "a2e89f19a446a73831b9e4fffdff8410cc51459ab7c99d3fd2211e78efdc002f",
+      "media_type": "text/plain",
+      "bytes": 121
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/toolchain.json",
+      "sha256": "65a0c3c73bba4015155d1d92f76d058902fc0502e58451d820b67d5afbea6138",
+      "media_type": "application/json",
+      "bytes": 24
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/design.json",
+      "sha256": "11bd59652dabfca1d57a246e72c597d56cdab645fa7c0aceb5af25d8e71e10ef",
+      "media_type": "application/json",
+      "bytes": 18091
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/prior-work-search.md",
+      "sha256": "184723f67382b1a5e9eb735b4f9e411e3900f247eb5ee741d4c81d4063c5811a",
+      "media_type": "text/markdown",
+      "bytes": 838
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/verdicts_dq7U.json",
+      "sha256": "ab425c21ef58f58fee7f8d728a4fa9b1a9da2ac993b82a320f4c05452a01d5b1",
+      "media_type": "application/json",
+      "bytes": 607
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/predictions_dq7U.json",
+      "sha256": "7badd0338f43597330dbcd22cb92bdb70f83cd8ed75de64787083208c7bab5c5",
+      "media_type": "application/json",
+      "bytes": 5282
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/controls.json",
+      "sha256": "9c497de489bf0083d4fc613701af879050d00168e89fba965f9a4d1188cdf549",
+      "media_type": "application/json",
+      "bytes": 1419
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/review.json",
+      "sha256": "4c360ee91ff410b90364525615472d5176ecaa6c01691653100df0a42bb62c69",
+      "media_type": "application/json",
+      "bytes": 2415
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/verdicts_dq7U.py",
+      "sha256": "76eb4ee3f83c8fdc45c46abe81575ece0ca2e743d8d340097acac7403f31d815",
+      "media_type": "text/x-python",
+      "bytes": 8064
+    }
+  ]
+}

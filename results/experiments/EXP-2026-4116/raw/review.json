@@ -1,0 +1,18 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-DQ7U-F1",
+ "design_sha256": "11bd59652dabfca1d57a246e72c597d56cdab645fa7c0aceb5af25d8e71e10ef",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagent-0c395d76",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Approved after two rounds. DQ7U — analysis-only Richardson-order test (gb=0.4, h={3.125e-5,1.5625e-5,7.8125e-6}); cC=h=7.8125e-6 arrives from governed EXP-2026-4113 AFTER prereg freeze — predictions c4_pred=2.5765586e-7, c_eig*_p2=2.5782698e-7, sham_dev 0.0245 independently recomputed by reviewer and confirmed exact. Round-1 CHANGES-REQUESTED (6 defects) all resolved: plausibility gate unified to [0.5,1.5]*cB across predictions/design/controls/verdicts (amendment-1 pre-data, disclosed); cC dedupe+fallback-only-if-primary-empty; converged-row markers H/H_check/iters required; cost 0.95<=1.0h budget; typos fixed. Round-2 residual 3 one-line defects fixed and grep-verified: controls.json plausibility text, design fires-description typo, O1-precedence limitations disclosure. Frozen sha chain: design.prereg.sha256=7badd033=controls.frozen_predictions_sha256; predictions.engine_sha256=design.driver_sha256=76eb4ee3. spec_check PASS 15/15; verdicts inconclusive-path verified live (cC absent).",
+ "findings": [
+  "round1 (agent 6b996dba) CHANGES-REQUESTED: HIGH spec-vs-code plausibility mismatch; MEDIUM cC dedupe across two paths; MEDIUM no converged-marker on cC row; MEDIUM O1-precedence masking; LOW cost 1.15>1.0h; LOW duplicated exclusion-rule typo",
+  "round2 (agent 0c395d76) CHANGES-REQUESTED: MEDIUM controls.json plausibility still old formula; LOW fires-description typo cC в cC вне; LOW missing precedence disclosure in limitations",
+  "all defects fixed pre-data (cC does not exist yet — amendment-1 legitimate, disclosed in predictions.note and review)",
+  "reviewer verified frozen predictions by hand: c4_pred, c_eig*_p2, band endpoints, limit_dev 6.64e-4, sham_dev 0.024476, silent_dev 9.547e-11 — all exact",
+  "residual INFO (accepted): silent/sham are evidence-level controls (accepted governed artifact + analytic equivariance), no new runs possible within 3600s budget; O4 silent is tautological-but-disclosed; source_sha256 fields in predictions are provenance records, verdicts trusts prereg values under sha chain"
+ ],
+ "created_at": "2026-12-04T02:20:00Z"
+}

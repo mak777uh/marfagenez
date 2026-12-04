@@ -1,0 +1,96 @@
+{
+ "experiment": "EXP-2026-4116",
+ "design": "EXP-DQ7U-F1",
+ "family": "DQ7U",
+ "created_at": "2026-12-04T01:10:00Z",
+ "created_by": "exper-2",
+ "frozen_before_runs": true,
+ "engine": "analysis-only: verdicts_dq7U.py over already-governed points; no new physics runs",
+ "engine_sha256": "76eb4ee3f83c8fdc45c46abe81575ece0ca2e743d8d340097acac7403f31d815",
+ "theory_sha256": "7e5dd255c98d7b85d1a166b6e0b24f962998271da10e82ef8798ff69a25f31d3",
+ "method": "c(h)=c*+A h^p, gb=0.4, h in {3.125e-5,1.5625e-5,7.8125e-6}; три оценки p: p_T (3-point solve), p_a=log2|cA-c*|/|cB-c*|, p_b=log2|cB-c*|/|cC-c*| (пары соседних сеток относительно c*_T); c_eig*=c*_T",
+ "note": "cC=h=7.8125e-6 берётся из governed-строки EXP-2026-4113 (engine=run_dq7T_ck1); дизайн и prereg заморожены ДО её появления — предсказания c4/p/c_eig* сделаны только из cA,cB и p in [1.7,2.3] | amendment-1 (pre-data): plausibility gate приведён к [0.5,1.5]*cB — ±5|cB-cA| был бы уже физически ожидаемого разброса c(h) и маскировал бы фальсификацию под inconclusive",
+ "parameters": {
+  "gb": 0.4,
+  "h": [
+   3.125e-05,
+   1.5625e-05,
+   7.8125e-06
+  ],
+  "p0": 0.01
+ },
+ "inputs": {
+  "cA": {
+   "h": 3.125e-05,
+   "c": 2.550891353418601e-07,
+   "source": "results/experiments/EXP-2026-4111/sources/dq7q_points.jsonl",
+   "source_sha256": "5fd79fdbe97e9186685a0155db6cee48d5a7de74cc82c4cb69c6f4180acdb484",
+   "provenance": "D-Q7q governed row gb=0.4 h=3.125e-5 (accepted via EXP-2026-4111)"
+  },
+  "cB": {
+   "h": 1.5625e-05,
+   "c": 2.5714251695270667e-07,
+   "source": "results/experiments/EXP-2026-4111/sources/dq7r_points.jsonl",
+   "source_sha256": "46d3938ceed66a845690673ea1fbc12f74ba037b2df8009c6f293f16c488f1ab",
+   "provenance": "D-Q7r governed row gb=0.4 h=1.5625e-5; EXP-2026-4112 governed repro c=2.571425169281561e-07 rel 9.55e-11"
+  },
+  "cC": {
+   "h": 7.8125e-06,
+   "c": null,
+   "source": "/root/exper-work/dq7T/dq7T_points.jsonl",
+   "engine_required": "run_dq7T_ck1",
+   "provenance": "EXP-2026-4113 governed row gb=0.4 h=7.8125e-6 — появляется после заморозки этого prereg"
+  },
+  "c_eig_analytic": {
+   "value": 2.5705606105869177e-07,
+   "provenance": "dq7p_recon_2166.json gb=0.4 (spectral reference, не эксперимент)"
+  },
+  "c_wall": {
+   "value": 7.0626982601486515e-09,
+   "provenance": "dq7p_recon_2166.json gb=0.4 eig2 wall component"
+  },
+  "c_bulk": {
+   "value": 2.499933627985431e-07,
+   "provenance": "dq7p_recon_2166.json gb=0.4"
+  }
+ },
+ "predictions": {
+  "gb0.4": {
+   "c4_pred": 2.576558623554183e-07,
+   "c4_pred_band": [
+    2.575594829862177e-07,
+    2.577745192773714e-07
+   ],
+   "c4_unc_abs": 1.1865704061001164e-10,
+   "p_band": [
+    1.7,
+    2.3
+   ],
+   "c_eig_star_pred_p2": 2.578269774896555e-07,
+   "c_eig_star_band": [
+    2.5766572780294384e-07,
+    2.580555328972157e-07
+   ],
+   "limit_dev_pred": 0.0006636820394175657,
+   "sham_walloff_dev_pred": 0.02447630218588129,
+   "silent_dev_evidence": 9.54745331609691e-11
+  }
+ },
+ "endpoints": {
+  "O1_primary": "p_T,p_a,p_b все определены и лежат в [1.7,2.3] И |c*_T-c(h_min)|/c*_T <= 0.001 (c(h_min)=cC=h=7.8125e-6)",
+  "O2_fires": "|cC_meas - c4_pred| <= c4_unc_abs",
+  "O3_sham": "|c*_T - c_wall - c_eig|/c_eig > 0.01 (стенной член вычтен аналитически; Айкен/Richardson эквивариантны константному сдвигу)",
+  "O4_silent": "rel_diff(cB, dq7r_pipe governed repro 2.571425169281561e-07) <= 1e-9 — evidence: EXP-2026-4112 accepted row",
+  "O5_specific": "обе ошибки |c_i-c*_T| убывают ~в 4 раза при удвоении h: ratios в [3.0,5.5]",
+  "O6_plausibility": "cC в [0.5,1.5]*cB — иначе inconclusive (грубый детектор сломанного инструмента; правка пре-регистрационная, до появления cC, раскрыта в review)"
+ },
+ "hypothesis_supported": "O1 PASS и все контроли PASS: p~2, предел геометрический",
+ "hypothesis_falsified": "хотя бы один p_i вне [1.7,2.3] (включая неопределённость p_T) ИЛИ |c*_T-c(h_min)|/c*_T > 0.001",
+ "outcome_mapping": "неполные данные/c4 отсутствует/sha mismatch/plausibility FAIL -> inconclusive; O1 FAIL -> failed; O1 PASS но контроль FAIL -> void; всё PASS -> passed",
+ "decision_delta": "ответ на вопрос задачи: второй ли порядок у сырой оценки c_eig и совпадает ли предел с мелкой сеткой; отрицательный ответ — равноправный результат",
+ "horizon": {
+  "note": "новых governed-прогонов нет — анализ готовых точек; tau=8B^2/(pi^2 sigma^2), B=1.38, sigma^2=var_eff=1.049577e-4 -> tau~14700 шагов, 10*tau~147k; унаследованные точки сходились по tol=1e-6 на ~94k итерациях — раскрыто в limitations",
+  "tau_steps": 14702,
+  "ten_tau": 147020
+ }
+}

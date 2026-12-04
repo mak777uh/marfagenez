@@ -1,0 +1,165 @@
+{
+  "schema": "submission/v1",
+  "id": "SUB-EXP-2026-4116-1",
+  "parent_submission_id": null,
+  "task_id": "EXP-2026-4116",
+  "task_version": 1,
+  "task_version_sha256": "b859d11cc2e6930a3a7ff5c853a97260477793dd0dc751237ae64b94f96b7c42",
+  "attempt_id": "EXP-2026-4116-a2",
+  "lease_id": "LEASE-86a496fe328c",
+  "lease_epoch": 2,
+  "agent_id": "exper-2",
+  "instance_id": "exper-2@wsl-01",
+  "base_commit": "adc7ae5d5383c54c90ec24d0ca7498bd4ab1ea47",
+  "bundle_sha256": "d61aed48d339839d830f4c9d52ce1612402879ee77203d6db6c93380f72229c2",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+      "sha256": "ab425c21ef58f58fee7f8d728a4fa9b1a9da2ac993b82a320f4c05452a01d5b1",
+      "media_type": "application/json",
+      "bytes": 607
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/predictions_dq7U.json",
+      "sha256": "7badd0338f43597330dbcd22cb92bdb70f83cd8ed75de64787083208c7bab5c5",
+      "media_type": "application/json",
+      "bytes": 5282
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/controls.json",
+      "sha256": "9c497de489bf0083d4fc613701af879050d00168e89fba965f9a4d1188cdf549",
+      "media_type": "application/json",
+      "bytes": 1419
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/review.json",
+      "sha256": "4c360ee91ff410b90364525615472d5176ecaa6c01691653100df0a42bb62c69",
+      "media_type": "application/json",
+      "bytes": 2415
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.py",
+      "sha256": "76eb4ee3f83c8fdc45c46abe81575ece0ca2e743d8d340097acac7403f31d815",
+      "media_type": "text/x-python",
+      "bytes": 8064
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4116.md",
+      "sha256": "0290e869b441f5f640eb9d155180f108f55c873f9f1ae0985b19da034ec3f7e3",
+      "media_type": "text/markdown",
+      "bytes": 6109
+    },
+    {
+      "path": "docs/designs/EXP-DQ7U-F1.json",
+      "sha256": "11bd59652dabfca1d57a246e72c597d56cdab645fa7c0aceb5af25d8e71e10ef",
+      "media_type": "application/json",
+      "bytes": 18091
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/claim.json",
+      "sha256": "aeb4ffd2bb6c9b8ce686ba42d9ca4d8ce7df77c221bb394b6d256717956a41b1",
+      "media_type": "application/json",
+      "bytes": 511
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/task-version.json",
+      "sha256": "7222d18141a72abf778d9fc606f03cf76e30f1b34b137d3bfcd4b89be1580618",
+      "media_type": "application/json",
+      "bytes": 7446
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/environment.json",
+      "sha256": "b7fb2a71e3ff6e2dc576370cf7f0f07c0be40b2b445efea3fb73a3a0e9b8e3d7",
+      "media_type": "application/json",
+      "bytes": 151
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/environment.txt",
+      "sha256": "a2e89f19a446a73831b9e4fffdff8410cc51459ab7c99d3fd2211e78efdc002f",
+      "media_type": "text/plain",
+      "bytes": 121
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/toolchain.json",
+      "sha256": "65a0c3c73bba4015155d1d92f76d058902fc0502e58451d820b67d5afbea6138",
+      "media_type": "application/json",
+      "bytes": 24
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/design.json",
+      "sha256": "11bd59652dabfca1d57a246e72c597d56cdab645fa7c0aceb5af25d8e71e10ef",
+      "media_type": "application/json",
+      "bytes": 18091
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/prior-work-search.md",
+      "sha256": "184723f67382b1a5e9eb735b4f9e411e3900f247eb5ee741d4c81d4063c5811a",
+      "media_type": "text/markdown",
+      "bytes": 838
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/verdicts_dq7U.json",
+      "sha256": "ab425c21ef58f58fee7f8d728a4fa9b1a9da2ac993b82a320f4c05452a01d5b1",
+      "media_type": "application/json",
+      "bytes": 607
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/predictions_dq7U.json",
+      "sha256": "7badd0338f43597330dbcd22cb92bdb70f83cd8ed75de64787083208c7bab5c5",
+      "media_type": "application/json",
+      "bytes": 5282
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/controls.json",
+      "sha256": "9c497de489bf0083d4fc613701af879050d00168e89fba965f9a4d1188cdf549",
+      "media_type": "application/json",
+      "bytes": 1419
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/review.json",
+      "sha256": "4c360ee91ff410b90364525615472d5176ecaa6c01691653100df0a42bb62c69",
+      "media_type": "application/json",
+      "bytes": 2415
+    },
+    {
+      "path": "results/experiments/EXP-2026-4116/raw/verdicts_dq7U.py",
+      "sha256": "76eb4ee3f83c8fdc45c46abe81575ece0ca2e743d8d340097acac7403f31d815",
+      "media_type": "text/x-python",
+      "bytes": 8064
+    }
+  ],
+  "summary": "DQ7U: порядок Ричардсона p и предел c_eig* для c(h) при gb=0.4 на h={3.125e-5,1.5625e-5,7.8125e-6} — анализ готовых governed точек (cC из EXP-2026-4113, engine=run_dq7T_ck1). Вердикт: outcome=failed — c(h) немонотонна (2.5509e-7 < 2.5673e-7 < 2.5714e-7), уравнение Ричардсона не имеет решения p>0, O(h^2)-модель неприменима; fires-контроль сработал (|cC-c4_pred|=9.26e-10 > unc 1.19e-10); O6 plausibility и O4 silent PASS; O3/O5 MISSING по exclusion_rules. Совместно с EXP-2026-4113 (failed): ни Aitken, ни Richardson не закрывают eps_res на 4-й сетке — осцилляция имеет минимум ещё ниже h=3.125e-5. Новых прогонов не потребовалось — все входы governed/принятые.",
+  "scientific_outcome": "failed",
+  "limitations": "cC заимствован из SUB-EXP-2026-4113-1 (ещё не accepted) — provenance заморожена в prereg; при needs_work по 4113 cC пересчитывается. O3/O5 недостижимы без c_eig_star — предусмотрено exclusion_rules. Немонотонность может быть артефактом одной точки, но cC прошёл plausibility и silent-гейты.",
+  "environment": {
+    "cpu": "x86_64 WSL2, 8 logical",
+    "os": "Linux-6.6.114.1-microsoft-standard-WSL2",
+    "sandbox_image_digest": "n/a"
+  },
+  "toolchain": {
+    "python": "Python 3.14.4",
+    "numpy": ">=1.24"
+  },
+  "reproduce": [
+    "cd /root/marfagenez/lab/workcells/experiments/results/DQ7U",
+    "python3 verdicts_dq7U.py",
+    "python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7U-F1.json",
+    "python3 tools/experiment_prerun.py docs/designs/EXP-DQ7U-F1.json --review lab/workcells/experiments/results/DQ7U/review.json"
+  ],
+  "links": {
+    "task": "EXP-2026-4116",
+    "design": "docs/designs/EXP-DQ7U-F1.json",
+    "campaign": "CAMP-DQ7-2026-12",
+    "prereg": "lab/workcells/experiments/results/DQ7U/predictions_dq7U.json",
+    "review": "lab/workcells/experiments/results/DQ7U/review.json",
+    "line": "dq7",
+    "prior": [
+      "EXP-2026-4111",
+      "EXP-2026-4112",
+      "EXP-2026-4113",
+      "docs/FINDING-EXP-2026-4113.md"
+    ]
+  },
+  "complied_messages": [],
+  "submitted_at": "2026-12-04T11:34:06Z"
+}
