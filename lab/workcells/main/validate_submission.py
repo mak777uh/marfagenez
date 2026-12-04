@@ -97,6 +97,20 @@ def finding_required(patterns: list[str]) -> bool:
     return any(re.search(r"FINDING", pat) for pat in patterns)
 
 
+def validation_seq(conn, submission_id: str) -> int:
+    """Номер проверки этой сдачи (P-143).
+
+    До этой правки id был жёстко VAL-<sub>-01, поэтому вторую проверку того же
+    submission записать было нельзя: record_validation отказывал по дублю id.
+    В результате уточняющая проверка (например, после появления новой
+    обязательной проверки bundle_manifest) либо не делалась, либо подменяла
+    первую, и в базе оставался вердикт, которого прибор уже не воспроизводит.
+    """
+    row = conn.execute("SELECT COUNT(*) FROM validations WHERE submission_id=?",
+                       (submission_id,)).fetchone()
+    return int(row[0]) + 1
+
+
 def check_blobs(row) -> dict:
     artifacts = json.loads(row["artifacts_json"] or "[]")
     bad, missing = [], []
@@ -308,7 +322,7 @@ def main(argv: list[str]) -> int:
 
     report = {
         "schema": "validation/v1",
-        "id": f"VAL-{row['id']}-01",
+        "id": f"VAL-{row['id']}-{validation_seq(conn, row['id']):02d}",
         "submission_id": row["id"],
         "bundle_sha256": row["bundle_sha256"],
         "validator_profile": validator[0] if validator else "unpinned",
