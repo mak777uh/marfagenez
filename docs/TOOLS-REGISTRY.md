@@ -186,3 +186,4 @@ StatisticalMechanics, Thermodynamics, QFT, Cosmology, Relativity, Units, …
 5. Тест в `tools/tests/` — чтобы поломка была видна.
 6. Проверить на **реальных данных**: краснеет ли на подложенном дефекте, молчит ли на чистом.
 | `checks/artifact_honesty.py` | `P-141`/`P-142`: согласованность полей артефакта (`provisional`, `review_matches_current_design`, `review_design_sha256`, `open_findings`, `not_applicable`) | `--selftest` 10 кейсов, `--root` для каталога, preflight + секция `honesty` |
+| `checks/gate_sec_nonflaky.py` | `P-137`: секция гейта обязана мочь провалиться (S1 путь провала при `rc=`, S2 `--selftest && echo` без `||`, S3 «ИНФОРМАЦИОННО» без потолка долга) | `--selftest` 4 кейса, `--file` для другого run.sh, preflight |

@@ -861,6 +861,9 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # купленный именем approved). Проверка читает только сами артефакты.
   preflight_check artifact_honesty python3 checks/artifact_honesty.py
   preflight_check artifact_honesty_selftest python3 checks/artifact_honesty.py --selftest
+  # P-137: секция, которая считает rc и возвращает 0, проверкой не является.
+  preflight_check gate_sec_nonflaky python3 checks/gate_sec_nonflaky.py
+  preflight_check gate_sec_nonflaky_selftest python3 checks/gate_sec_nonflaky.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
@@ -1640,7 +1643,12 @@ do_accepted() {
   fi
 
   # selftest'ы (быстрая проверка, что инструмент не сломан)
-  python3 tools/lean_batch.py --selftest >/dev/null 2>&1 && echo "    ok lean_batch"
+  if python3 tools/lean_batch.py --selftest >/dev/null 2>&1; then
+    echo "    ok lean_batch"
+  else
+    echo "    FAIL lean_batch selftest"
+    rc=1
+  fi
   for t in maw_profile novelty_check prereg_check_method; do
     if [ -f "tools/$t.py" ]; then
       if python3 "tools/$t.py" --selftest >/dev/null 2>&1; then
@@ -1705,7 +1713,7 @@ do_accepted() {
       prereg_check) python3 tools/prereg_check.py --help >/dev/null 2>&1 && echo "    ok prereg_check" ;;
       prereg_new) python3 tools/prereg_new.py --help >/dev/null 2>&1 && echo "    ok prereg_new" ;;
       kg_mining) python3 tools/kg_mining.py --help >/dev/null 2>&1 && echo "    ok kg_mining" ;;
-      maw_profile) python3 tools/maw_profile.py --selftest >/dev/null 2>&1 && echo "    ok maw_profile" ;;
+      maw_profile) python3 tools/maw_profile.py --selftest >/dev/null 2>&1 && echo "    ok maw_profile" || { echo "    FAIL maw_profile selftest"; } ;;
     esac
   done
 
@@ -1958,9 +1966,20 @@ do_mapedges() {
   else
     echo "    ИНФОРМАЦИОННО: нарушения есть (карантин сохранён, не удалены):"
     grep -E "^нарушений|УЗЕЛ-СТОК" "$out" | head -4 | sed "s/^/      /"
-    # НЕ красим гейт: 1016 исторических рёбер — это долг, а не регресс.
-    # Красить будем, когда карантин станет пустым (см. docs/LIT-CANON.md §5).
-    rc=0
+    # P-137: «долг, не регресс» — это утверждение о ДИНАМИКЕ, и оно проверяется
+    # потолком, равным сегодняшнему долгу (1120 = M-ES4 1088 + M-ES2 31 + M-ES1 1).
+    # храповиком: число не должно превышать объявленный потолок. Молчаливое
+    # освобождение от гейта заменяет слово числом.
+    local now ceiling
+    now=$(grep -oE "^нарушений:[[:space:]]*[0-9]+" "$out" | grep -oE "[0-9]+" | head -1)
+    ceiling=${MAP_EDGE_DEBT_CEILING:-1120}
+    if [ -n "$now" ] && [ "$now" -le "$ceiling" ]; then
+      echo "    долг ${now} <= потолка ${ceiling} (не регресс)"
+      rc=0
+    else
+      echo "    FAIL: нарушений ${now:-?} больше потолка ${ceiling} — долг вырос"
+      rc=1
+    fi
   fi
   rm -f "$out"
   return $rc
@@ -2095,6 +2114,20 @@ do_litstatus() {
   python3 checks/lit_status_audit.py >"$out" 2>&1 || rc=$?
   grep -E "^lit_status:" "$out" | sed "s/^/    /"
   rm -f "$out"
+  # P-137: прежняя строка была `return 0` — то есть падение чека не меняло вердикт
+  # секции, и «проверка» не могла провалиться. Информационность (247 исторических
+  # high без quote_verified) — это долг, а он выражается храповиком, а не молчанием:
+  # число не должно расти. Порог — единственное место, где «долг» разрешён.
+  if [ "$rc" -ne 0 ]; then
+    local debt
+    debt=$(grep -oE "high_without_quote_verified=[0-9]+" "$out" | grep -oE "[0-9]+" | head -1)
+    if [ -n "$debt" ] && [ "$debt" -le "${LIT_HIGH_DEBT_CEILING:-247}" ]; then
+      echo "    ИНФОРМАЦИОННО: rc=$rc при долге $debt <= ${LIT_HIGH_DEBT_CEILING:-247} (не регресс, число не растёт)"
+      return 0
+    fi
+    echo "    FAIL: lit_status_audit rc=$rc (долг ${debt:-?}) — это регресс, а не исторический хвост"
+    return $rc
+  fi
   return 0
 }
 
