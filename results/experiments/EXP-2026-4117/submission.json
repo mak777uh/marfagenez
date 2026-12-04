@@ -1,0 +1,225 @@
+{
+  "schema": "submission/v1",
+  "id": "SUB-EXP-2026-4117-1",
+  "parent_submission_id": null,
+  "task_id": "EXP-2026-4117",
+  "task_version": 2,
+  "task_version_sha256": "44d8a352fa4ecc40defada74cc6f74f4a9b2bbe3fc205ce87c4307d9e75fc356",
+  "attempt_id": "EXP-2026-4117-a1",
+  "lease_id": "LEASE-ca8455c24255",
+  "lease_epoch": 1,
+  "agent_id": "exper-2",
+  "instance_id": "exper-2@wsl-01",
+  "base_commit": "a8514e587fccf431e5db33b82268e8eaeb784665",
+  "bundle_sha256": "d3d55d5499086bdafa3151e0ffc24f5e319356f1a2d73346e3b675e8c3d9b2f2",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+      "sha256": "756e61bdb44f53b74ea8fa4f6820771b4428aa986fa1d34723c604bd0c361238",
+      "media_type": "application/json",
+      "bytes": 8618
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/dq7v_points.jsonl",
+      "sha256": "f71d695b99d6fb355919a07ff30093efc5a487378e64fc5af517a1f8b325dd1c",
+      "media_type": "application/jsonl",
+      "bytes": 8919
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/predictions_dq7v.json",
+      "sha256": "4640c9d56617569821f781e1bea2f146649aadbee1cb8ecf42e68b239189ccdb",
+      "media_type": "application/json",
+      "bytes": 6658
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/review.json",
+      "sha256": "343a251c730151975c8752ddd46f3f7c10f005a06b6d94ae0b7ea40f7acba727",
+      "media_type": "application/json",
+      "bytes": 3995
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/controls.json",
+      "sha256": "d82c032b8a8b5f02ccc944914abda43f02b4ea7d27a0858988ee9421edd65f47",
+      "media_type": "application/json",
+      "bytes": 3615
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/dq7v.py",
+      "sha256": "151d9c2575b208788ac31ec795a24efc44f133c623d2df8d2e3c080c9b5d3146",
+      "media_type": "text/x-python",
+      "bytes": 7433
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.py",
+      "sha256": "742bfd766e70c4a6db46200783b7821a407d5df4ab225522a8a7992bac825fc9",
+      "media_type": "text/x-python",
+      "bytes": 14592
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/dq7v_run.log",
+      "sha256": "d90a6a0a4616197b9110b4d855d2798553995b6c3286bf17b4d64ae43464e13c",
+      "media_type": "text/plain",
+      "bytes": 8928
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/dq7v_points_v2_disclosed.jsonl",
+      "sha256": "b357cb68b2a2f0ae50009512b4dbf2e2a0cd374a7c86e9fdfb68746ccf9138eb",
+      "media_type": "application/jsonl",
+      "bytes": 8424
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7V/dq7v_run_v2.log",
+      "sha256": "8ebe34632ec991c4e38559d29d64533852d5464bd8f170f9ac8694ca478a63d3",
+      "media_type": "text/plain",
+      "bytes": 8433
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4117.md",
+      "sha256": "b815a87bd1cfe892985e287540576f086cc5c673de938a32c977495ac76dacd1",
+      "media_type": "text/markdown",
+      "bytes": 7894
+    },
+    {
+      "path": "docs/designs/EXP-DQ7V-F1.json",
+      "sha256": "5c5a5eda9b5c35ec903f4d01b8170e7ff712b83c7377ba3863c303024f9f2342",
+      "media_type": "application/json",
+      "bytes": 20564
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/claim.json",
+      "sha256": "e3f2fa973238cd99b2434343f7771e5b33d5bced0f827e0ede62ef3368e6a7b7",
+      "media_type": "application/json",
+      "bytes": 530
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/task-version.json",
+      "sha256": "9878f3ba87f6729e43b1703144c7a4573cf5149cb1224c5762e08e5ca2333fd5",
+      "media_type": "application/json",
+      "bytes": 9128
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/environment.json",
+      "sha256": "69036257743027982dd684c0eaa47bd95606daaf64181eb82f95f491882f6ad1",
+      "media_type": "application/json",
+      "bytes": 185
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/environment.txt",
+      "sha256": "bede3c7d187a1379d481f79dd436b35f5c79ae63e8752fafceef592782450b90",
+      "media_type": "text/plain",
+      "bytes": 112
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/toolchain.json",
+      "sha256": "53d4d4b8273a015ed2b0850ef72b7d60479476e7945038401421b11f4263db4a",
+      "media_type": "application/json",
+      "bytes": 62
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/design.json",
+      "sha256": "59478c05db44edf9ae6022788ea7df6d3ef20a0d56ad5cbab52a3480f62a5439",
+      "media_type": "application/json",
+      "bytes": 19495
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/prior-work-search.md",
+      "sha256": "3bde2fafdcdc5b97619de323d8439461430ff118d45f3ee2b3aa57bf09cc7168",
+      "media_type": "text/markdown",
+      "bytes": 1379
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/dq7v.py",
+      "sha256": "151d9c2575b208788ac31ec795a24efc44f133c623d2df8d2e3c080c9b5d3146",
+      "media_type": "text/x-python",
+      "bytes": 7433
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/dq7v_points.jsonl",
+      "sha256": "f71d695b99d6fb355919a07ff30093efc5a487378e64fc5af517a1f8b325dd1c",
+      "media_type": "application/jsonl",
+      "bytes": 8919
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/dq7v_run.log",
+      "sha256": "d90a6a0a4616197b9110b4d855d2798553995b6c3286bf17b4d64ae43464e13c",
+      "media_type": "text/plain",
+      "bytes": 8928
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/predictions_dq7v.json",
+      "sha256": "7586980a14b410cd706876dbab7ea5c0a0a693d840cf767d184156bd693154c6",
+      "media_type": "application/json",
+      "bytes": 6587
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/controls.json",
+      "sha256": "f3d90cce9b24aa832b40611b0f29e8a75490dfb08fb7f37279e061e5f9f2617a",
+      "media_type": "application/json",
+      "bytes": 3615
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/verdicts_dq7v.py",
+      "sha256": "34d4184c1746f36f878b6ac46a3029336e9c0651366cd9f818ab8fb6e78879f2",
+      "media_type": "text/x-python",
+      "bytes": 14486
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/verdicts_dq7v.json",
+      "sha256": "5719d0fac5db0561b29b4763b8d9139449a0afff63086a32359e5b327617c903",
+      "media_type": "application/json",
+      "bytes": 8587
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/dq7v_points_v2_disclosed.jsonl",
+      "sha256": "b357cb68b2a2f0ae50009512b4dbf2e2a0cd374a7c86e9fdfb68746ccf9138eb",
+      "media_type": "application/jsonl",
+      "bytes": 8424
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/dq7v_run_v2.log",
+      "sha256": "8ebe34632ec991c4e38559d29d64533852d5464bd8f170f9ac8694ca478a63d3",
+      "media_type": "text/plain",
+      "bytes": 8433
+    },
+    {
+      "path": "results/experiments/EXP-2026-4117/raw/review.json",
+      "sha256": "343a251c730151975c8752ddd46f3f7c10f005a06b6d94ae0b7ea40f7acba727",
+      "media_type": "application/json",
+      "bytes": 3995
+    }
+  ],
+  "summary": "DQ7V: измеренная таблица floor(Pe,N) чебышёвской коллокации DQ7 (убитый BM, D*phi''+mu*phi'+lam*phi=0), driver v3 после independent review. Сетка Pe={10,25,50,75,100} x N={32,64,128}; principal = min Re(lam)>0 среди всех собственных значений, measured только при |Im/Re|<=1e-8 иначе NOT-MEASURED. Результат: status=inconclusive — 5/15 ячеек NM (complex principal: Pe50_N32, Pe75_N32, Pe100 все N) > порога 3; controls все PASS. Где пол измерим, он растёт с Pe: floor75/floor10 = 3.3e11 (N=64), 1.2e11 (N=128). Вывод для P-101: допуск k*floor(Pe,N) применим только в measured-области; в NM-области контролю на c_eig нужен другой решатель или N>>128. Прогоны v1/v2 disclosed.",
+  "scientific_outcome": "inconclusive",
+  "limitations": "Pe-ось при фиксированном D (gb=0.4). Floor определён только для measured-ячеек; NM-ячейки — отсутствие вещественного principal, не 'большой пол'. Три версии движка disclosed: v1 (complex в выборе lambda_num), v2 (real-only фильтр делал exclusion_rules недостижимыми, mode-misidentification при Pe=100,N=128), v3 (review-mandated: complex principal -> NOT-MEASURED). Prereg v3 заморожен до governed-прогона, smoke disclosed. Manufactured и eigen-ветви — разные объекты.",
+  "environment": {
+    "cpu": "x86_64 WSL2, 8 logical",
+    "os": "Linux-6.6.114.1-microsoft-standard-WSL2",
+    "sandbox_image_digest": "n/a"
+  },
+  "toolchain": {
+    "python": "Python 3.14.4",
+    "numpy": ">=2.0",
+    "scipy": ">=1.16"
+  },
+  "reproduce": [
+    "cd /root/marfagenez/lab/workcells/experiments/results/DQ7V",
+    "python3 dq7v.py",
+    "python3 verdicts_dq7v.py",
+    "python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7V-F1.json",
+    "python3 tools/experiment_prerun.py docs/designs/EXP-DQ7V-F1.json --review lab/workcells/experiments/results/DQ7V/review.json"
+  ],
+  "links": {
+    "task": "EXP-2026-4117",
+    "design": "docs/designs/EXP-DQ7V-F1.json",
+    "campaign": "CAMP-DQ7-2026-12",
+    "prereg": "lab/workcells/experiments/results/DQ7V/predictions_dq7v.json",
+    "review": "lab/workcells/experiments/results/DQ7V/review.json",
+    "line": "dq7",
+    "prior": [
+      "lab/workcells/experiments/results/DQ7X/cheb_dq7x.py",
+      "docs/FINDING-EXP-2026-4115.md"
+    ]
+  },
+  "complied_messages": [],
+  "submitted_at": "2026-12-04T07:18:44Z"
+}
