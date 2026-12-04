@@ -288,6 +288,10 @@ exp_lane3() {
   run_timed "budget_ledger.py" python3 checks/budget_ledger.py || { echo "LANE3_FAIL budget_ledger.py"; bad=1; }
   echo "--- capacity_two_answers.py ---"
   run_timed "capacity_two_answers.py" python3 checks/capacity_two_answers.py || { echo "LANE3_FAIL capacity_two_answers.py"; bad=1; }
+  echo "--- flow_mass_ledger.py ---"
+  run_timed "flow_mass_ledger.py" python3 checks/flow_mass_ledger.py --selftest || { echo "LANE3_FAIL flow_mass_ledger.py"; bad=1; }
+  echo "--- division_spectrum.py ---"
+  run_timed "division_spectrum.py" python3 checks/division_spectrum.py --selftest || { echo "LANE3_FAIL division_spectrum.py"; bad=1; }
   return $bad
 }
 
