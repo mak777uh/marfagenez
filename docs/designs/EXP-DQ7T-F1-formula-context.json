@@ -1,0 +1,29 @@
+{
+ "schema": "formula-context/v1",
+ "design": "EXP-DQ7T-F1",
+ "selection": "applied",
+ "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+ "theorems": [
+  {
+   "declaration": "Medium.bm_principality",
+   "file": "laws/Medium/BmSpectrum.lean",
+   "role": "c_eig=p^2*(mu^2/(2var)+var*pi^2/(2L^2)) — спектральный предел c(h); стеновой член c_wall=p^2*var*pi^2/(2L^2) — константный сдвиг -> c_bulk=p^2*mu^2/(2var)"
+  },
+  {
+   "declaration": "Medium.bm_spectrum",
+   "file": "laws/Medium/BmSpectral.lean",
+   "role": "спектр lambda_n=mu^2/(4D)+D*pi^2*n^2/L^2; стеновая часть — n=1-член"
+  },
+  {
+   "declaration": "Medium.bm_ref_gb_spread",
+   "file": "laws/Medium/DriftInvariant.lean",
+   "role": "c_eig убывает с gb (2.5965e-7>2.5706e-7>2.5424e-7) — направление specific-контроля"
+  }
+ ],
+ "derived_quantities": {
+  "c_R": "Айкен c3-(c3-c2)^2/(c3-2c2+c1) по трём подряд точкам h; эквивариантен константному сдвигу c -> c_walloff=c_R-c_wall",
+  "c_bulk": "p^2*mu_eff^2/(2*var_eff): gb0.2=2.499909e-7, gb0.4=2.499934e-7, gb0.8=2.499960e-7",
+  "c_wall": "c_eig-c_bulk: gb0.2=9.659e-9, gb0.4=7.063e-9, gb0.8=4.246e-9"
+ },
+ "note": "F-029 рассмотрена и исключена (не бифуркация)."
+}
