@@ -288,6 +288,10 @@ exp_lane3() {
   run_timed "budget_ledger.py" python3 checks/budget_ledger.py || { echo "LANE3_FAIL budget_ledger.py"; bad=1; }
   echo "--- capacity_two_answers.py ---"
   run_timed "capacity_two_answers.py" python3 checks/capacity_two_answers.py || { echo "LANE3_FAIL capacity_two_answers.py"; bad=1; }
+  echo "--- flow_mass_ledger.py ---"
+  run_timed "flow_mass_ledger.py" python3 checks/flow_mass_ledger.py --selftest || { echo "LANE3_FAIL flow_mass_ledger.py"; bad=1; }
+  echo "--- division_spectrum.py ---"
+  run_timed "division_spectrum.py" python3 checks/division_spectrum.py --selftest || { echo "LANE3_FAIL division_spectrum.py"; bad=1; }
   return $bad
 }
 
@@ -756,6 +760,8 @@ preflight_check run_cache_selftest python3 tools/run_cache.py --selftest
 # Board main: a task without a check is a wish, and a stale row is a forgotten one.
 preflight_check main_board python3 checks/main_board.py
 preflight_check main_board_selftest python3 checks/main_board.py --selftest
+preflight_check problems_owner python3 checks/problems_owner.py
+preflight_check problems_owner_selftest python3 checks/problems_owner.py --selftest
   preflight_check lean_module_graph_selftest python3 tools/lean_module_graph.py --selftest
   preflight_check theorem_count_selftest python3 checks/theorem_count.py --selftest
   preflight_check live_numbers python3 tools/live_numbers.py --check
