@@ -161,7 +161,8 @@ def main():
         gb0 = pred["rows"][0]["gb"]
         acc0 = recon[str(gb0)]["c_eig"]
         sham_dev = abs(c_sham(gb0, recon) - acc0) / acc0
-        ctl["sham"] = {"pass": sham_dev > 0.01, "dev": sham_dev}
+        sham_thr = cp.get("sham_threshold", 0.01)
+        ctl["sham"] = {"pass": sham_dev > sham_thr, "dev": sham_dev, "thr": sham_thr}
         ns = sorted(devs)
         if len(ns) >= 2:
             ctl["specific"] = {"pass": abs(devs[ns[-1]]) < abs(devs[ns[0]]),
