@@ -4,12 +4,12 @@
  "design": "docs/designs/EXP-CWLIN-F1.json",
  "created_at": "2026-12-04T04:22:43Z",
  "created_before_run": true,
- "prereg_sha256": "7038a1c8d866c6d1f3b33590d720d74e0f84a8d981cfe35af47a50961bcd06d0",
+ "prereg_sha256": "032dce9ee67375cdb336629b1c0ba0f58319045e7b4b6dfedde5893646ba4ac1",
  "engine_sha256": {
   "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
   "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
   "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
-  "verdicts_cwlin.py": "420f07ba8d694b211a1c307c68f6ec79924e3b9e9ecec0c0b12a1dacd4bb980f",
+  "verdicts_cwlin.py": "419c88f29d530a4734b5de5b3078f25ec84fa216d78b1099fb4ba114450584b6",
   "selftest_cwlin.py": "2555fedbde08e2d06180489eae4009a7c9ce40cd419a37f5550db2ba481387af"
  },
  "fires": {
