@@ -374,7 +374,12 @@
    }
   },
   "design": "docs/designs/EXP-CWREP-F1.json",
+  "driver_sha256": "a62b76a5958d1216ca6077ef2095192134c2ccbb8ae06300a70710a1c407443b",
   "engine_sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
+  "family_files_sha256": {
+   "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
+   "verdicts_cwrep.py": "a62b76a5958d1216ca6077ef2095192134c2ccbb8ae06300a70710a1c407443b"
+  },
   "numbers": {
    "arms": 30,
    "big_deviation_arms": {
@@ -444,7 +449,7 @@
      "seed": 20261204
     }
    },
-   "wall_seconds": 0.162
+   "wall_seconds": 0.13
   },
   "parameters": {
    "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
@@ -472,7 +477,13 @@
    ],
    "seed": 20261204
   },
-  "prereg_sha256": "92b2a821898f263eb81c54e65d6c4ffb1df28278f38abde5fadbeddc1f968fb5",
+  "prereg_sha256": "8de006780bc4411aeac18aefae2f9f1d6299ea8c252f79b6c9a87c843edd9ba2",
+  "review": {
+   "provisional": true,
+   "reason": "дизайн EXP-CWREP-F1 не проходил независимого ревью (G003 ни разу не был PASS, design.status = preregistered); числа детерминированы и воспроизводятся до байта, поэтому повторный governed-прогон после approved-ревью обязан дать те же артефакты",
+   "review_sha256": null,
+   "review_verdict": "not_reviewed"
+  },
   "task": "EXP-2026-4122",
   "two_thresholds": [
    {

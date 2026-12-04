@@ -1,0 +1,3 @@
+command: python3 lab/workcells/experiments/results/CWLIN/selftest_cwlin.py 120
+wall_seconds 7.91
+log: selftest_cwlin.json (полный отчёт селфтеста)

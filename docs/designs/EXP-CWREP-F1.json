@@ -331,7 +331,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
-  "driver_sha256": "cb2c8bec55b630cd920f5fa972aa8845d0fdd7bb0ca65d055a51ecaeddaa0a12",
+  "driver_sha256": "a62b76a5958d1216ca6077ef2095192134c2ccbb8ae06300a70710a1c407443b",
   "toolchain": {
    "python": "3.14.4",
    "packages": "только стандартная библиотека (fractions, math, json, hashlib)"
@@ -348,11 +348,12 @@
   "Монте-Карло (20000 траекторий) — проверка сэмплера, а не оценка: доверительный интервал широкий по построению, и он не используется для вердикта о формуле.",
   "analysis_plan.bootstrap (resamples=100, seed=0) — схемный boilerplate: в детерминированном точном расчёте случайности нет (раскрыто, как в EXP-CWCUT-F1).",
   "number_of_arms = 30 в независимом режиме; конкурирующий режим считается на тех же 30 плечах, но его вердикт — secondary: он про механизм, а не про формулу.",
-  "Контроль horizon в design.controls не заводится: схемa его не допускает, а горизонт неприменим — записано в design.parameters.horizon."
+  "Контроль horizon в design.controls не заводится: схемa его не допускает, а горизонт неприменим — записано в design.parameters.horizon.",
+  "Статус результата — PROVISIONAL: ревью дизайна EXP-CWREP-F1 не выполнялось (ревьюер работал по EXP-CWLIN-F1); числа детерминированы, повторный governed-прогон после ревью обязан дать те же артефакты. summary.json.review пишет это машинно."
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
-  "sha256": "92b2a821898f263eb81c54e65d6c4ffb1df28278f38abde5fadbeddc1f968fb5",
+  "sha256": "8de006780bc4411aeac18aefae2f9f1d6299ea8c252f79b6c9a87c843edd9ba2",
   "frozen_at": "2026-12-04T04:27:44Z"
  }
 }

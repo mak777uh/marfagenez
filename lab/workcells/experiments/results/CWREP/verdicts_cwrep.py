@@ -27,6 +27,18 @@ K_GRID = [2, 3]
 M_GRID = [3, 4, 5]
 R_GRID = [Fraction(0), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(5)]
 
+REVIEW_STATUS = {
+    "provisional": True,
+    "reason": "дизайн EXP-CWREP-F1 не проходил независимого ревью (G003 ни разу не был PASS, "
+              "design.status = preregistered); числа детерминированы и воспроизводятся до "
+              "байта, поэтому повторный governed-прогон после approved-ревью обязан дать "
+              "те же артефакты",
+    "review_verdict": "not_reviewed",
+    "review_sha256": None,
+}
+
+
+
 
 def sha256_file(path):
     digest = hashlib.sha256()
@@ -219,14 +231,32 @@ def main(argv):
     o6 = float(sample["ci99_low"]) <= float(exact_for_mc) <= float(sample["ci99_high"])
 
     controls = run_controls(prereg, table)
-    o7 = all(item["pass"] for item in controls.values())
+    # A non-boolean check value used to be taken as "not True" and turned a full
+    # match into a false verdict (the same defect as run 05:18Z in CWLIN).
+    # Refuse to aggregate anything that is not a real bool.
+    for name, item in controls.items():
+        if not isinstance(item["pass"], bool):
+            raise TypeError("control %s/pass is %r, not a bool: the aggregator "
+                            "refuses to interpret it" % (name, item["pass"]))
+    o7 = all(item["pass"] is True for item in controls.values())
 
+
+    for name, value in (("o1", o1), ("o2", o2), ("o3", o3), ("o4", o4),
+                       ("o5", o5), ("o6", o6), ("o7", o7)):
+        if not isinstance(value, bool):
+            raise TypeError("criterion %s is %r, not a bool" % (name, value))
     elapsed = time.time() - started
+
     summary = {
         "task": "EXP-2026-4122",
         "design": "docs/designs/EXP-CWREP-F1.json",
         "prereg_sha256": prereg_sha,
         "engine_sha256": sha256_file(os.path.join(HERE, "cwrep.py")),
+        "driver_sha256": sha256_file(os.path.join(HERE, "verdicts_cwrep.py")),
+        "family_files_sha256": {name: sha256_file(os.path.join(HERE, name))
+                                for name in ("cwrep.py", "verdicts_cwrep.py")},
+        "review": REVIEW_STATUS,
+
         "parameters": {
             "k": K_GRID,
             "m": M_GRID,

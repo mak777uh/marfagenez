@@ -37,6 +37,17 @@ CONTROLS = os.path.join(HERE, "controls.json")
 ORGAN_SOURCE = os.path.join(REPO, "core", "src", "organ.rs")
 
 
+REVIEW_STATUS = {
+    "provisional": True,
+    "reason": "прогон выполнен до approved-ревью дизайна: G003 ни разу не был PASS, "
+              "design.status = preregistered; числа детерминированы и воспроизводятся "
+              "до байта, поэтому повторный governed-прогон после approved-ревью обязан "
+              "дать те же артефакты",
+    "review_verdict": "changes_requested",
+    "review_sha256": "4c4cf4c9",
+}
+
+
 def sha256_file(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -346,6 +357,13 @@ def main(argv):
             raise SystemExit("prediction missing for %s" % net_id)
         comparisons[net_id] = compare_with_prereg(report, predicted)
 
+    # A non-boolean check value used to be taken as "not True" and turned a full
+    # match into a false o1/o2 = false (run 05:18Z).  Refuse to aggregate then.
+    for net_id, checks in comparisons.items():
+        for name, value in checks.items():
+            if not isinstance(value, bool):
+                raise TypeError("check %s/%s is %r, not a bool: the aggregator "
+                                "refuses to interpret it" % (net_id, name, value))
     o1 = all(all(v is True for v in checks.values()) for checks in comparisons.values())
     o2 = all((r["certificate_checks"] is None
               or all(v is True for k, v in r["certificate_checks"].items()
@@ -367,6 +385,12 @@ def main(argv):
         "design": "docs/designs/EXP-CWLIN-F1.json",
         "prereg_sha256": prereg_sha,
         "engine_sha256": sha256_file(os.path.join(HERE, "cwlin.py")),
+        "driver_sha256": sha256_file(os.path.join(HERE, "verdicts_cwlin.py")),
+        "family_files_sha256": {name: sha256_file(os.path.join(HERE, name))
+                                for name in ("cwlin.py", "networks_cwlin.py",
+                                             "organ_extract.py", "verdicts_cwlin.py",
+                                             "selftest_cwlin.py")},
+        "review": REVIEW_STATUS,
         "parameters": {
             "arithmetic": "exact rational (fractions.Fraction)",
             "feasibility_oracle": "Fourier-Motzkin elimination",
