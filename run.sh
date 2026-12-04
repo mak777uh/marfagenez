@@ -861,6 +861,16 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # купленный именем approved). Проверка читает только сами артефакты.
   preflight_check artifact_honesty python3 checks/artifact_honesty.py
   preflight_check artifact_honesty_selftest python3 checks/artifact_honesty.py --selftest
+  # P-147 (X2): числа артефакта не должны зависеть от числа потоков BLAS,
+  # которого артефакт не записал. Перепрогон драйвера DQ7V без пина дал 10 из
+  # 37 строк, отличающихся от артефакта, и перевернул предрегистрированную
+  # ячейку Pe25_N128 (9.8e-09 против 3.1e-07); с OMP/OPENBLAS/MKL = 1 — 0 из 37.
+  # Поэтому драйвер с numpy/scipy обязывает environment.json сдачи пинить три
+  # переменные потоков; унаследованный долг назван по именам и краснит только
+  # --strict, а НОВАЯ сдача без пина красная сразу. Счёт проверенных сдач
+  # печатает сам прибор, а не баннер гейта.
+  preflight_check numeric_env_pin python3 checks/numeric_env_pin.py --check
+  preflight_check numeric_env_pin_selftest python3 checks/numeric_env_pin.py --selftest
   # P-137: секция, которая считает rc и возвращает 0, проверкой не является.
   preflight_check gate_sec_nonflaky python3 checks/gate_sec_nonflaky.py
   preflight_check gate_sec_nonflaky_selftest python3 checks/gate_sec_nonflaky.py --selftest
