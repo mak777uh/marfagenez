@@ -44,6 +44,22 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRACE = os.path.join(ROOT, "core", "target", "release", "trace")
 
+# Кэш прогонов (M2c): ключ — содержимое бинаря, весь argv и версия
+# движка. Правка документации кэш не трогает; правка бинаря,
+# параметра или схемы результата — промах.
+sys.path.insert(0, ROOT)
+from tools.run_cache import (  # noqa: E402
+    Case,
+    argv_params,
+    crate_version,
+    open_cache,
+)
+
+ENGINE = crate_version(os.path.join(ROOT, "core", "Cargo.toml"))
+ARM_SCHEMA = "exp_look_order.arm.v1"
+CACHE = open_cache("exp_look_order")
+CACHE_STATS = {"hits": 0, "misses": 0}
+
 CELLS = 8
 N = 40
 STEPS = 200
@@ -59,8 +75,26 @@ ARMS = {
 }
 
 
-def run_arm(look_order: str) -> dict:
-    """Runs one arm and returns the metrics computed from its trace."""
+def _case(cmd: list) -> Case:
+    """Case для одного плеча: параметры снимаются с самого argv."""
+    return Case(
+        executable=TRACE,
+        params=argv_params(cmd[1:]),
+        inputs=(),
+        engine_version=ENGINE,
+        schema=ARM_SCHEMA,
+        label="exp_look_order",
+    )
+
+
+def run_arm(look_order: str, *, use_cache: bool = True) -> dict:
+    """Runs one arm and returns the metrics computed from its trace.
+
+    `use_cache=False` — нарочно живой прогон, без чтения кэша и без
+    записи в него. Так идёт контроль `silent`: повтор того же плеча
+    через кэш был бы тавтологией, и контроль перестал бы что-либо
+    проверять.
+    """
     fd, path = tempfile.mkstemp(suffix=".json")
     os.close(fd)
     try:
@@ -80,6 +114,13 @@ def run_arm(look_order: str) -> dict:
             "--seed", str(SEED),
             "--out", path,
         ]
+        case = _case(cmd)
+        if use_cache:
+            cached = CACHE.lookup(case)
+            if cached.hit:
+                CACHE_STATS["hits"] += 1
+                return cached.result
+            CACHE_STATS["misses"] += 1
         subprocess.run(cmd, check=True, capture_output=True)
         with open(path, "r", encoding="utf-8") as f:
             trace = json.load(f)
@@ -87,7 +128,10 @@ def run_arm(look_order: str) -> dict:
         if os.path.exists(path):
             os.unlink(path)
 
-    return metrics_from_trace(trace)
+    metrics = metrics_from_trace(trace)
+    if use_cache:
+        CACHE.put(case, metrics)
+    return metrics
 
 
 def metrics_from_trace(trace: dict) -> dict:
@@ -184,7 +228,8 @@ def main() -> int:
     )
     # silent: on a healthy input the control stays quiet -- here "healthy"
     # means the same arm run twice, which must give the same number.
-    again = run_arm(ARMS["look"][0])
+    # Нарочно живой прогон: через кэш этот контроль стал бы тавтологией.
+    again = run_arm(ARMS["look"][0], use_cache=False)
     exp.control(
         "silent",
         again["alive_at_end"] == look["alive_at_end"],
@@ -228,6 +273,8 @@ def main() -> int:
             f"{eat['alive_at_end']}",
         )
 
+    print("run-cache: hits %d, misses %d (lab/state/run-cache)"
+          % (CACHE_STATS["hits"], CACHE_STATS["misses"]))
     path = exp.save()
     print(f"\nsaved: {path}")
     return 0

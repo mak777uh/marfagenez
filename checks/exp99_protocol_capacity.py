@@ -113,7 +113,23 @@ OUT = ROOT / "results" / "protocol-capacity"
 OUT.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, str(ROOT / "checks"))
+sys.path.insert(0, str(ROOT))
 from experiment import Experiment  # noqa: E402
+
+# Кэш прогонов (M2c): ключ — содержимое бинаря, весь argv и версия
+# движка. Правка документации кэш не трогает; правка бинаря,
+# параметра или схемы результата — промах.
+from tools.run_cache import (  # noqa: E402
+    Case,
+    argv_params,
+    crate_version,
+    open_cache,
+)
+
+ENGINE = crate_version(ROOT / "core" / "Cargo.toml")
+ARM_SCHEMA = "exp99.arm.v1"
+CACHE = open_cache("exp99")
+CACHE_STATS = {"hits": 0, "misses": 0}
 
 SEED = 1
 CELLS = 20
@@ -231,6 +247,22 @@ def probe_k_prop():
     ]
 
 
+def arm_case(cmd):
+    """Case для одной клетки сетки: параметры снимаются с самого argv.
+
+    Отдельный список параметров рядом с argv разошёлся бы с ним, и
+    кэш отдал бы результат прогона, которого не было.
+    """
+    return Case(
+        executable=TRACE,
+        params=argv_params(cmd[1:]),
+        inputs=(),
+        engine_version=ENGINE,
+        schema=ARM_SCHEMA,
+        label="exp99 protocol-capacity",
+    )
+
+
 def run_arm(share, n, M, r, t, m, cells=CELLS, tag=""):
     """One arm: uniform field, `stay` policy, `n` organisms, one protocol."""
     out = OUT / f"trace-{tag}{share}-n{n}-M{M}-r{r}-t{t}-m{m}.json"
@@ -257,6 +289,12 @@ def run_arm(share, n, M, r, t, m, cells=CELLS, tag=""):
         "--share", share,
         "--out", str(out),
     ]
+    case = arm_case(cmd)
+    cached = CACHE.lookup(case)
+    if cached.hit:
+        CACHE_STATS["hits"] += 1
+        return cached.result
+    CACHE_STATS["misses"] += 1
     res = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT / "core"))
     if res.returncode != 0:
         print("TRACE FAILED", res.returncode, res.stderr[-600:])
@@ -272,7 +310,7 @@ def run_arm(share, n, M, r, t, m, cells=CELLS, tag=""):
     for s in last["samples"]:
         if s["alive"] and s["cell"] < cells:
             per_cell[s["cell"]] += 1
-    return {
+    metrics = {
         "alive": alive,
         "total": len(last["samples"]),
         "hash": data["hash"],
@@ -283,6 +321,8 @@ def run_arm(share, n, M, r, t, m, cells=CELLS, tag=""):
         "taken": sorted({round(s["taken"], 6) for s in last["samples"]}),
         "trace_file": str(out.relative_to(ROOT)),
     }
+    CACHE.put(case, metrics)
+    return metrics
 
 
 def main():
@@ -812,6 +852,8 @@ def main():
         "an integer is decided by the tolerance, not by the model."
     )
 
+    print("run-cache: hits %d, misses %d (lab/state/run-cache)"
+          % (CACHE_STATS["hits"], CACHE_STATS["misses"]))
     path = exp.save()
 
     print()
