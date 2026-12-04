@@ -1,0 +1,19 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-DQ7R-F1",
+ "design_sha256": "c02a358168eaa4f6186e083d6cbcb59c05b703a6e2ffdf9f9e635707a0cad3a9",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagent-13b86ba7",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Approved after two rounds. Round 1 (changes_requested): reviewer lacked WSL access but flagged via generator audit two real inherited defects — design.parameters.gb still 0.2 and formula_context artifact_path/snapshot_sha256 still pointing at EXP-DQ7S-F1; both fixed, spec_check re-run PASS 15/15, design sha now c02a3581. All UNKNOWN items verified on live files by author: driver diff vs exper run_dq7r_ck.py shows ONLY path/ck-naming/engine-tag changes (numerics identical, ck keyed by gb AND h so fires gb=0.8 h=3.125e-5 cannot collide with main gb=0.8 h=1.5625e-5); theory_dq7j.py byte-identical to DQ7S bundle copy and to /root/exper-work/dq7j original; predictions anchors equal exper frozen_anchors exactly, thresholds O1=0.015/O2=0.010 match; exper_c3 reproduction targets match dq7r_points.jsonl bit-for-bit; controls.json pins prereg sha a363f0f8; verdicts selftest OK. Residual non-blocking: inherited formal bootstrap block (disclosed as inapplicable), cpu_seconds is wall/lease budget not CPU-time (execution est ~12 CPU-h across 3 parallel processes, wall ~7h < 12h).",
+ "findings": [
+  "round1 BLOCKER design.parameters.gb=0.2 inherited — fixed to [0.4,0.8]",
+  "round1 MAJOR formula_context artifact_path/snapshot_sha256 stale (DQ7S) — fixed to EXP-DQ7R-F1-formula-context.json sha 0a70452a",
+  "round1 MINOR bootstrap block inherited — kept, disclosed formal-only",
+  "round1 MINOR cpu_seconds vs CPU-h ambiguity — clarified: budget is wall/lease, est wall ~7h",
+  "round1 NIT launcher nohup — setsid used for watchdog; run_all.sh launches via nohup (ck-resume covers restarts)",
+  "verified: anchors/thresholds/repro-targets/fires-anchor all match exper frozen values; driver numerics identical"
+ ],
+ "created_at": "2026-12-03T18:05:00Z"
+}
