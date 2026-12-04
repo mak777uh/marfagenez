@@ -339,6 +339,15 @@ do_models() {
   python3 checks/room_model.py 2>&1 | tail -8 || rc=$?
   perf_ledger_add models room_model.py "$(( $(date +%s) - t0 ))" "$rc"
   echo
+  # M1: три независимых слоя одного стационарного sd (формула непрерывного
+  # предела, перенос дискретной цепи, Монте-Карло). Полный скан всех строк
+  # таблиц в гейт не влезает по времени: здесь selftest и одна фиксированная
+  # строка, а `--scan` — отдельная документированная команда.
+  echo "--- budget_analytic.py --gate ---"
+  t0=$(date +%s)
+  python3 checks/budget_analytic.py --gate 2>&1 | tail -14 || rc=$?
+  perf_ledger_add models budget_analytic.py "$(( $(date +%s) - t0 ))" "$rc"
+  echo
   echo "--- perf_ledger_tests.py ---"
   python3 checks/perf_ledger_tests.py || { echo "MODELS_FAIL perf_ledger_tests.py"; rc=1; }
   echo
@@ -676,6 +685,9 @@ run_preflight() {
   preflight_check doc_numbers python3 checks/doc_numbers.py
   preflight_check campaign_schema python3 checks/campaign_schema.py
   preflight_check campaign_schema_selftest python3 checks/campaign_schema.py --selftest
+  # M1: аналитический слой budget-модели. Гейт гоняет selftest; полный скан
+  # всех строк таблиц — отдельная команда `python3 checks/budget_analytic.py --scan`.
+  preflight_check budget_analytic_selftest python3 checks/budget_analytic.py --selftest
   preflight_check orphan_submissions_selftest python3 tools/orphan_submissions.py --selftest
   preflight_check lean_leaf_goals_selftest python3 tools/lean_leaf_goals.py --selftest
   preflight_check lean_blueprint_selftest python3 tools/lean_blueprint.py --selftest
