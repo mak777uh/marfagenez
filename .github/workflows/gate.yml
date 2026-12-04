@@ -26,6 +26,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Полная история обязательна: preflight считает append-only журнал по
+          # коммитам (audit_append_only требует минимум 10) и accepted_tools_wired
+          # читает git log. На depth=1 гейт красный локально повторяемо:
+          # см. checks/ci_workflow.py и docs/agent/AGENT_LOG.md, цикл 536.
+          fetch-depth: 0
 
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@stable
