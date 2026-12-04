@@ -750,6 +750,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
   preflight_check review_integrity python3 checks/review_integrity.py
   preflight_check review_integrity_selftest python3 checks/review_integrity.py --selftest
+  preflight_check tail_cap_validate_selftest python3 checks/tail_cap_validate.py --selftest
   # Почта: полный гейт (все непрочитанные) — в секции `inbox`, а здесь только
   # блокирующее. Различие принципиально: «накопилось 89 писем» — повод прочитать,
   # «висит blocks_submit» — работа физически невозможна. Раньше не проверялось ни
