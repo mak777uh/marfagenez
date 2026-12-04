@@ -2799,7 +2799,11 @@
 - **Проверка:** `checks/artifact_honesty.py` — на живом дереве `rc=0`; подложенное approved-ревью с
   нулевым `design_sha256` → `rc=1`; подложенный `provisional: false` при `matches: false` → `rc=1`.
 - **Владелец:** experiments
-- **Статус:** open.
+- **Статус:** open (правка драйверов — у `experiments`, `M-135`); машинная проверка класса **сделана**
+  04.12: `checks/artifact_honesty.py`, восемь правил `H1…H8`, `--selftest` 10 из 10 (8 подложенных
+  нарушений краснеют, честный артефакт и законный `provisional=true` молчат), на живом дереве
+  `2 артефакта с блоком review, нарушений 0`. Подключено: `preflight` (два вызова), секция
+  `bash run.sh honesty`, лан `exp`; строка в `PROTOCOL.md` и `docs/TOOLS-REGISTRY.md`.
 - **Открыл:** main по третьему кругу внешнего ревью 04.12.2026 (`review.json` sha `4e3b74bf`, `2dc52ff5`).
 
 ### P-142. Второй MAJOR третьего круга: правило `not_applicable` противоречит фактам артефакта

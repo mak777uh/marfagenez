@@ -625,6 +625,15 @@ do_recall() {
 # дерева — настоящую блокировку sqlite, настоящий timeout, настоящий обрезанный
 # JSONL — и гоняет их через `keep`/`preflight_check`, извлечённые из этого же
 # файла. В preflight стоит только `--selftest`.
+do_honesty() {
+  section "Честность артефактов (artifact_honesty)"
+  echo "    артефакт не утверждает больше, чем проверено: provisional=false требует"
+  echo "    совпадения байтов ревью, not_applicable — названной причины"
+  python3 checks/artifact_honesty.py || return 1
+  echo "    selftest: обе стороны (подложенные H1..H8 краснеют, честный молчит)"
+  python3 checks/artifact_honesty.py --selftest || return 1
+}
+
 do_gatefault() {
   section "Неисправности канала против секций гейта (PR-04 / M-91)"
   local rc=0 code
@@ -847,6 +856,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # `--selftest` (обе стороны и мутанты, доли секунды); сама матрица — секция
   # `gatefault`. Гейт обязан оставаться быстрым, а прибор — уметь краснеть.
   preflight_check gatefault_selftest python3 checks/gate_fault_injection.py --selftest
+  # P-141/P-142: артефакт не имеет права утверждать больше, чем проверено
+  # (provisional=false при review_matches_current_design=false — пропуск,
+  # купленный именем approved). Проверка читает только сами артефакты.
+  preflight_check artifact_honesty python3 checks/artifact_honesty.py
+  preflight_check artifact_honesty_selftest python3 checks/artifact_honesty.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
@@ -2171,6 +2185,7 @@ case "$WHAT" in
   maininbox) do_maininbox; keep $? maininbox ;;
   recall)  do_recall;  keep $? recall ;;
   gatefault) do_gatefault; keep $? gatefault ;;
+  honesty) do_honesty; keep $? honesty ;;
   all)
     run_preflight
     preflight_rc=$?
@@ -2201,7 +2216,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault]"
+    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault|honesty]"
     exit 2
     ;;
 esac

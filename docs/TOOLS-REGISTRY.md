@@ -185,3 +185,4 @@ StatisticalMechanics, Thermodynamics, QFT, Cosmology, Relativity, Units, …
 4. `--selftest` — чтобы можно было проверить сам чекер без дерева.
 5. Тест в `tools/tests/` — чтобы поломка была видна.
 6. Проверить на **реальных данных**: краснеет ли на подложенном дефекте, молчит ли на чистом.
+| `checks/artifact_honesty.py` | `P-141`/`P-142`: согласованность полей артефакта (`provisional`, `review_matches_current_design`, `review_design_sha256`, `open_findings`, `not_applicable`) | `--selftest` 10 кейсов, `--root` для каталога, preflight + секция `honesty` |
