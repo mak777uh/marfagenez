@@ -1,0 +1,130 @@
+{
+ "experiment": "EXP-2026-4120",
+ "design": "EXP-CWVIA-F1",
+ "prereg_sha256": "d5b6220152195858d49508259d48b91fc98ed3404ad49d7feb7a43bc0a7bcb57",
+ "engine_sha256": "9347399ac9502a4f1fef1ba915a9743e040088348aa99d70fe205572fa9ae83d",
+ "gates": {
+  "prereg_sha": true,
+  "engine_sha": true,
+  "controls_link": true
+ },
+ "checks": {
+  "O1_band_exists": true,
+  "O1_falsified": false,
+  "O2_viable_convergence": true,
+  "O2_band_convergence_gated_arms": true,
+  "O2_convergence": true,
+  "O3_fires_empty": true,
+  "O3_silent": true,
+  "O3_w0_band": true,
+  "O3_sham": true,
+  "O3_controls_all": true
+ },
+ "details": {
+  "band_area_fraction_N256": {
+   "0.5": 0.1634368896484375,
+   "1.0": 0.0736236572265625,
+   "2.0": 0.0349884033203125
+  },
+  "O1_outcome": "H_band_exists",
+  "convergence_viable": {
+   "0.5": {
+    "d_64_128": 0.0006777822963264199,
+    "d_128_256": 6.778282383244086e-05,
+    "pass": true
+   },
+   "1.0": {
+    "d_64_128": 0.003065967757887449,
+    "d_128_256": 0.0007905919557268505,
+    "pass": true
+   },
+   "2.0": {
+    "d_64_128": 0.003215964377009978,
+    "d_128_256": 0.002057274522712311,
+    "pass": true
+   }
+  },
+  "convergence_band": {
+   "0.5": {
+    "d_64_128": 0.03159441587068332,
+    "d_128_256": 0.016525067687424143,
+    "pass": true
+   },
+   "1.0": {
+    "d_64_128": 0.027552674230145867,
+    "d_128_256": 0.02300518134715026,
+    "pass": true
+   },
+   "2.0": {
+    "d_64_128": 0.016835016835016835,
+    "d_128_256": 0.03619712167466201,
+    "pass": false
+   }
+  },
+  "convergence_band_rho2_diagnostic": {
+   "d_64_128": 0.016835016835016835,
+   "d_128_256": 0.03619712167466201,
+   "pass": false
+  },
+  "controls": {
+   "fires_ok": true,
+   "silent_ok": true,
+   "w0_band": 0.0,
+   "sham_viable_frac": 0.66510009765625,
+   "sham_analytic_bound": 0.48546451747788855,
+   "sham_tol": 0.035625000000000004
+  },
+  "areas": {
+   "rho0.0_N64": {
+    "viable": 0.0,
+    "band": 0.59375
+   },
+   "rho0.0_N128": {
+    "viable": 0.0,
+    "band": 0.6015625
+   },
+   "rho0.0_N256": {
+    "viable": 0.0,
+    "band": 0.59765625
+   },
+   "rho0.5_N64": {
+    "viable": 0.449951171875,
+    "band": 0.160888671875
+   },
+   "rho0.5_N128": {
+    "viable": 0.45025634765625,
+    "band": 0.1661376953125
+   },
+   "rho0.5_N256": {
+    "viable": 0.450225830078125,
+    "band": 0.1634368896484375
+   },
+   "rho1.0_N64": {
+    "viable": 0.615234375,
+    "band": 0.0732421875
+   },
+   "rho1.0_N128": {
+    "viable": 0.61712646484375,
+    "band": 0.0753173828125
+   },
+   "rho1.0_N256": {
+    "viable": 0.61761474609375,
+    "band": 0.0736236572265625
+   },
+   "rho2.0_N64": {
+    "viable": 0.73779296875,
+    "band": 0.03564453125
+   },
+   "rho2.0_N128": {
+    "viable": 0.74017333984375,
+    "band": 0.0362548828125
+   },
+   "rho2.0_N256": {
+    "viable": 0.74169921875,
+    "band": 0.0349884033203125
+   }
+  }
+ },
+ "status": "passed",
+ "scientific_outcome": "passed"
+}

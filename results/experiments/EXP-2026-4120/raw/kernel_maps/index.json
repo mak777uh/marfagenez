@@ -1,0 +1,50 @@
+{
+ "viable_rho0_0_N64.npy": [
+  64,
+  64
+ ],
+ "viable_rho0_0_N128.npy": [
+  128,
+  128
+ ],
+ "viable_rho0_0_N256.npy": [
+  256,
+  256
+ ],
+ "viable_rho0_5_N64.npy": [
+  64,
+  64
+ ],
+ "viable_rho0_5_N128.npy": [
+  128,
+  128
+ ],
+ "viable_rho0_5_N256.npy": [
+  256,
+  256
+ ],
+ "viable_rho1_0_N64.npy": [
+  64,
+  64
+ ],
+ "viable_rho1_0_N128.npy": [
+  128,
+  128
+ ],
+ "viable_rho1_0_N256.npy": [
+  256,
+  256
+ ],
+ "viable_rho2_0_N64.npy": [
+  64,
+  64
+ ],
+ "viable_rho2_0_N128.npy": [
+  128,
+  128
+ ],
+ "viable_rho2_0_N256.npy": [
+  256,
+  256
+ ]
+}

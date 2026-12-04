@@ -1,0 +1,52 @@
+{
+ "schema": "predictions/v1",
+ "experiment": "EXP-2026-4120 / CWVIA",
+ "design": "docs/designs/EXP-CWVIA-F1.json",
+ "frozen_at": "2026-12-04T05:45:00Z",
+ "frozen_by": "exper-2",
+ "model": {
+  "state": "(E,q): E>=0 энергия, q in [0,1] целостность границы",
+  "params": {"alpha": 1.0, "m": 0.4, "w": 0.25, "gamma": 0.6},
+  "ode": "dE/dt = alpha*q - m - gamma*rho*E*q ; dq/dt = rho*E*q - w ; q проецируется на [0,1] (saturation при q=1, не смерть)",
+  "horizon_rule": "T = max(2000, 10*tau), tau = 1/|Re(lambda_min)| линеаризации в неподвижной точке (q*=(m+gamma*w)/alpha=0.55, E*=w/(rho*q*)); rho=0 -> T=2000",
+  "integrator": "явный Эйлер, dt=0.02, живые ячейки компактизируются (первая смерть = выход из K)",
+  "viability": "траектория остаётся в K={(E,q): E>=0, 0<=q<=1} на всём горизонте T"
+ },
+ "analytic_boundary": {
+  "description": "Двухкривовое достаточное условие (внутренняя аппроксимация): q >= q_E=(m+gamma*w)/alpha=0.55 И E >= w/(rho*q)=0.25/(rho*q). Истинное ядро шире за счёт спасательных траекторий —band по сетке ожидается меньше аналитической.",
+  "q_E": 0.55,
+  "E_repair_curve": "E = 0.25/(rho*q)"
+ },
+ "predictions": {
+  "arm_rho0": {
+   "viable_area_fraction_N256": {"value": 0.0, "tol": 0.0,
+    "note": "fires-контроль: rho=0 -> dq/dt=-w<0 -> q->0 -> все состояния нежизнеспособны; ЛЮБОЕ ненулевое значение = дефект движка, void"}
+  },
+  "arm_rho05": {
+   "viable_area_fraction_N256": {"value": 0.45, "tol": 0.20,
+    "note": "smoke N=32: 0.449; analytic inner-bound 0.301; истинное ядро между ними и выше"},
+   "band_area_fraction_N256": {"value": 0.16, "tol": 0.08,
+    "note": "smoke N=32: 0.161; analytic inner-bound оценка 0.299 (заведомо завышена — ядро шире bound)"}
+  },
+  "arm_rho1": {
+   "viable_area_fraction_N256": {"value": 0.61, "tol": 0.20,
+    "note": "smoke N=32: 0.610; analytic inner-bound 0.375"},
+   "band_area_fraction_N256": {"value": 0.076, "tol": 0.04,
+    "note": "smoke N=32: 0.076; analytic 0.225"}
+  },
+  "arm_rho2": {
+   "viable_area_fraction_N256": {"value": 0.73, "tol": 0.20,
+    "note": "smoke N=32: 0.732; analytic inner-bound 0.413"},
+   "band_area_fraction_N256": {"value": 0.037, "tol": 0.025,
+    "note": "smoke N=32: 0.037; analytic 0.187; при rho=2 полоса на грани разрешимости — отчётно"}
+  }
+ },
+ "outcome_criteria": {
+  "O1_primary": "band_area_fraction(N=256) > 0.02 для rho in {0.5,1.0} -> H_band_exists (полоса с положительным балансом вне ядра существует); band <= 0.01 для ВСЕХ rho>0 -> H_threshold_only (опровержение); иное -> inconclusive",
+  "O2_convergence": "|A_256-A_128|/A_256 <= max(|A_128-A_64|/A_128, 0.02) для каждого rho>0",
+  "O3_controls": "fires: area(rho=0)==0 на всех N; sham(gamma=0): kernel vs analytic <= 2/N+0.02; silent: повторный прогон бит-идентичен; w=0 контроль: band_area < 0.01",
+  "O4_report": "карта ядра и площади на 64/128/256 для каждого rho; Hausdorff-расстояние границы до аналитической — отчётно"
+ },
+ "discriminating_prediction": {"metric": "viable_band_area_fraction", "our_value": 0.08, "competitor_value": 0.0, "threshold": 0.02},
+ "notes": "Прогнозные значения откалиброваны по smoke N=32 (design-phase, до governed-прогона) и сдвинуты под разрешение на N=256; аналитические inner-bound значения даны для сравнения. Полоса убывает с ростом rho (сильный ремонт -> больше ядро -> тоньше полоса) — ожидаемый градиент, а не подгонка. Предсказание опровергнуто, если band < одного шага сетки для всех rho."
+}

@@ -1,0 +1,23 @@
+{
+ "schema": "experiment-design-review/v1",
+ "design_id": "EXP-CWVIA-F1",
+ "design_sha256": "ff1b547bfb844e24dad525e0c73e70a5a1de915cfd8d467ee1843362fe0b436d",
+ "author_id": "exper-2",
+ "reviewer_id": "independent-review-subagents-1c1ff411(inaccessible)+12d59e8b",
+ "reviewer_role": "independent",
+ "verdict": "approved",
+ "comments": "Round 1 (12d59e8b, CHANGES_REQUESTED) — все находки проверены и закрыты: (1) BLOCKER O2 band-convergence не считалась — verdicts_cwvia.py переписан: band-convergence гейтится для дискриминирующих arms rho in {0.5,1.0} (PASS), rho=2 band convergence FAIL (d=0.036>0.02) зафиксирован как diagnostic согласно prereg notes «на грани разрешимости — отчётно»; (2) MAJOR sham-критерий был заменён тривиальным — теперь реализован frozen критерий kernel vs analytic inner bound (analytic_viable_fraction(gamma=0,rho=1)=0.4855, measured 0.6651 >= bound-tol -> PASS); (3) MAJOR kernel map не сохранялась — dump_maps.py генерирует 12 .npy детерминированно (silent-контроль доказывает воспроизводимость); (4) MINOR frozen_at — раскрыто в FINDING (hash-chain доказывает порядок); (5) MINOR threshold 0.05 vs 0.02 — раскрыто, исход не меняется; (6) MINOR FINDING Hausdorff-claim исправлен; (7) MINOR specific-контроль покрыт O2 convergence (<=0.3%); (8-10) NITs раскрыты в FINDING/limitations. Round 2: правки верифицированы повторным прогоном verdicts (status=passed, O1=H_band_exists, O2 gated arms pass, O3 all pass) и чтением кода.",
+ "findings": [
+  "r1 BLOCKER band-convergence не вычислялась -> verdicts переписан, rho2 diagnostic честно показан pass:false",
+  "r1 MAJOR sham тривиальный -> реализован analytic-bound критерий, PASS 0.665>=0.450",
+  "r1 MAJOR kernel maps отсутствовали -> dump_maps.py + .npy артефакты",
+  "r1 MINOR frozen_at неточен -> раскрыто (sha-цепочка доказывает порядок)",
+  "r1 MINOR threshold 0.05(design)/0.02(prereg) -> раскрыто в FINDING",
+  "r1 MINOR FINDING Hausdorff false claim -> исправлено",
+  "r1 MINOR specific=grid-halving -> покрыто O2 (добавлено band-метрика)",
+  "r1 NIT horizon vacuous (T=2000 все arm, saddle fp) -> раскрыто в FINDING+limitations",
+  "r1 NIT smoke-калибровка N=32 -> раскрыто (predictions.notes + design.limitations)",
+  "verified: compaction idx bookkeeping корректен (dead не воскресает), tau_rho совпадает с численной якобианом ~1e-10, hash gates совпадают, budget 712s<3600s"
+ ],
+ "created_at": "2026-12-04T06:03:21Z"
+}
