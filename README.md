@@ -560,7 +560,7 @@ marfagenez/
 | Модули Lean `Medium` | <!-- live:medium_files -->117<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->762<!-- /live --> |
 | Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->797<!-- /live --> |
-| Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->131<!-- /live --> |
+| Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->130<!-- /live --> |
 
 <!-- README:auto:start -->
 
