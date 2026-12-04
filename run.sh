@@ -292,6 +292,8 @@ exp_lane3() {
   run_timed "flow_mass_ledger.py" python3 checks/flow_mass_ledger.py --selftest || { echo "LANE3_FAIL flow_mass_ledger.py"; bad=1; }
   echo "--- division_spectrum.py ---"
   run_timed "division_spectrum.py" python3 checks/division_spectrum.py --selftest || { echo "LANE3_FAIL division_spectrum.py"; bad=1; }
+  echo "--- commutator_map.py ---"
+  run_timed "commutator_map.py" python3 checks/commutator_map.py || { echo "LANE3_FAIL commutator_map.py"; bad=1; }
   return $bad
 }
 
@@ -1705,6 +1707,19 @@ do_instructionlint() {
   python3 tools/instruction_lint.py
 }
 
+do_commutator() {
+  section "Карта коммутаторов шага (commutator_map)"
+  # PR-01 / M-92: один прибор на три прецедента «порядок важен» (FINDING-142,
+  # WHERE-WE-ARE 19.3, M-64). Переставляет пары соседних операций step в КОПИИ
+  # core/ и мерит Δ на замороженном probe-наборе; канон обязан остаться
+  # побитово тем же (`git status --porcelain -- core` пуст — это проверяет сам
+  # прибор, а не глаз). Сборка песочницы ~30 с, поэтому лан гоняется отдельно:
+  #   bash run.sh commutator
+  # Значения по умолчанию те же, что в лане 3 секции exp: --selftest здесь не
+  # нужен, лан 3 гоняет прибор целиком.
+  python3 checks/commutator_map.py
+}
+
 do_gatewiring() {
   section "Детектор fail-open (gate_wiring)"
   # Предложение 95 кодера: удаление судящего чекера зеленело гейт, и это никто
@@ -2126,6 +2141,7 @@ case "$WHAT" in
   migrations) do_migrations; keep $? migrations ;;
   fnv) do_fnv; keep $? fnv ;;
   oracles) do_oracles; keep $? oracles ;;
+  commutator) do_commutator; keep $? commutator ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
   memory) do_memory; keep $? memory ;;

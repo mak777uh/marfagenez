@@ -1,0 +1,237 @@
+{
+  "schema": "lab/commutator-map.json",
+  "generated_by": "python3 checks/commutator_map.py --write",
+  "measured_commit": "33c5e66de74adee83c640279ef8819fe99801f42",
+  "profile": "cargo build --bin commutator_probe (dev profile, Lean bridge = stub)",
+  "seeds": {
+    "life_seq": 20250101,
+    "life_prop": 777003,
+    "flow": "no rng",
+    "skin": "no rng",
+    "organism": "no rng"
+  },
+  "scenarios": {
+    "flow": [
+      "a_q",
+      "alive",
+      "b_q",
+      "last_draw",
+      "ran",
+      "steps",
+      "stock"
+    ],
+    "skin": [
+      "alive",
+      "energy",
+      "q",
+      "ran",
+      "repaired",
+      "steps"
+    ],
+    "organism": [
+      "alive",
+      "damage",
+      "energy",
+      "ran"
+    ],
+    "life_seq": [
+      "alive",
+      "field_sum",
+      "mean_damage",
+      "mean_energy",
+      "moves",
+      "ran",
+      "step",
+      "total"
+    ],
+    "life_prop": [
+      "alive",
+      "field_sum",
+      "mean_damage",
+      "mean_energy",
+      "moves",
+      "ran",
+      "step",
+      "total"
+    ]
+  },
+  "controls": {
+    "deterministic": true,
+    "double_swap": true,
+    "sandbox_restored": true
+  },
+  "pairs": [
+    {
+      "id": "life.record-fields",
+      "file": "core/src/life.rs",
+      "expectation": "zero",
+      "affects": [],
+      "declaration": {
+        "status": "undeclared",
+        "why": "нет ни объявления (doc + дословная цитата), ни записи known_undeclared"
+      },
+      "measured": {
+        "nonzero": false,
+        "changed_scenarios": [],
+        "readouts": {},
+        "delta_max": 0.0
+      }
+    },
+    {
+      "id": "life.memory-decay-vs-observe",
+      "file": "core/src/life.rs",
+      "expectation": "zero",
+      "affects": [],
+      "declaration": {
+        "status": "undeclared",
+        "why": "нет ни объявления (doc + дословная цитата), ни записи known_undeclared"
+      },
+      "measured": {
+        "nonzero": false,
+        "changed_scenarios": [],
+        "readouts": {},
+        "delta_max": 0.0
+      }
+    },
+    {
+      "id": "life.share-counts-vs-move",
+      "file": "core/src/life.rs",
+      "expectation": "nonzero",
+      "affects": [
+        "life_prop"
+      ],
+      "declaration": {
+        "status": "declared",
+        "why": "core/src/life.rs"
+      },
+      "measured": {
+        "nonzero": true,
+        "changed_scenarios": [
+          "life_prop"
+        ],
+        "readouts": {
+          "life_prop": [
+            "mean_energy",
+            "moves",
+            "trace"
+          ]
+        },
+        "delta_max": 6.0
+      }
+    },
+    {
+      "id": "skin.decay-before-repair",
+      "file": "core/src/skin.rs",
+      "expectation": "nonzero",
+      "affects": [
+        "skin"
+      ],
+      "declaration": {
+        "status": "declared",
+        "why": "core/src/skin.rs"
+      },
+      "measured": {
+        "nonzero": true,
+        "changed_scenarios": [
+          "skin"
+        ],
+        "readouts": {
+          "skin": [
+            "q",
+            "trace"
+          ]
+        },
+        "delta_max": 0.026931826338543963
+      }
+    },
+    {
+      "id": "flow.a-repair-before-b",
+      "file": "core/src/organ.rs",
+      "expectation": "nonzero",
+      "affects": [
+        "flow"
+      ],
+      "declaration": {
+        "status": "known_undeclared",
+        "why": "кто первым берёт из общего запаса — A или B — нигде не объявлено; комментарий шага говорит только «A отдаёт в запас, B тратит из него»"
+      },
+      "measured": {
+        "nonzero": true,
+        "changed_scenarios": [
+          "flow"
+        ],
+        "readouts": {
+          "flow": [
+            "a_q",
+            "b_q",
+            "last_draw",
+            "steps",
+            "ran",
+            "trace"
+          ]
+        },
+        "delta_max": 3.0
+      }
+    },
+    {
+      "id": "organism.cap-after-repair",
+      "file": "core/src/organism.rs",
+      "expectation": "nonzero",
+      "affects": [
+        "organism",
+        "life_seq",
+        "life_prop"
+      ],
+      "declaration": {
+        "status": "declared",
+        "why": "docs/FINDING-the-cap-is-applied-after-the-spend.md"
+      },
+      "measured": {
+        "nonzero": true,
+        "changed_scenarios": [
+          "life_prop",
+          "life_seq",
+          "organism"
+        ],
+        "readouts": {
+          "organism": [
+            "energy",
+            "trace"
+          ],
+          "life_seq": [
+            "mean_energy",
+            "trace"
+          ],
+          "life_prop": [
+            "mean_energy",
+            "trace"
+          ]
+        },
+        "delta_max": 0.375
+      }
+    },
+    {
+      "id": "organism.maintenance-vs-damage",
+      "file": "core/src/organism.rs",
+      "expectation": "zero",
+      "affects": [],
+      "declaration": {
+        "status": "undeclared",
+        "why": "нет ни объявления (doc + дословная цитата), ни записи known_undeclared"
+      },
+      "measured": {
+        "nonzero": false,
+        "changed_scenarios": [],
+        "readouts": {},
+        "delta_max": 0.0
+      }
+    }
+  ],
+  "totals": {
+    "pairs": 7,
+    "nonzero": 4,
+    "zero": 3,
+    "declared": 3,
+    "known_undeclared": 1
+  }
+}
