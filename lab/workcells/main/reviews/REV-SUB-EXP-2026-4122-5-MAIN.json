@@ -1,0 +1,67 @@
+{
+ "author_id": "exper-2",
+ "axiom_list": [],
+ "bundle_sha256": "432da60c7830e1723cb91285e2473d721c862dacefe6317a3a3d8db226068126",
+ "checks_covered": [
+  "blobs_sha256",
+  "bundle_manifest",
+  "version_pinned",
+  "write_scope_contract",
+  "finding_final"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 lab/workcells/main/validate_submission.py SUB-EXP-2026-4122-5",
+   "evidence": "recommendation=accepted; bundle_manifest rc=0: дайджест 432da60c7830 совпал с каноническим пересчётом и с деревом; blobs_sha256 — все артефакты сходятся",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 tools/experiment_prerun.py docs/designs/EXP-CWREP-F1.json",
+   "evidence": "verdict PASS; G003 design_sha_match=True verdict=approved; G010 PASS — гейт пройден без флага --review (P-144)",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 checks/artifact_honesty.py",
+   "evidence": "артефактов с блоком review — 2, нарушений 0; provisional и matches не противоречат друг другу",
+   "rc": 0
+  },
+  {
+   "cmd": "git rev-parse HEAD",
+   "evidence": "head a61910be; дизайн f6132f37 — те же байты, по которым выдан approved, и те же, что в сводке",
+   "rc": 0
+  }
+ ],
+ "counterexamples_tried": [
+  "искал подмену предмета проверки у себя: первая версия bundle_manifest сравнивала sha файла с каноническим дайджестом и краснела на всех сдачах истории — это P-148; проверка переписана, pretty-файл теперь законно имеет другой sha файла при верном дайджесте",
+  "искал невоспроизводимость чисел: перепрогон DQ7V без пина потоков даёт 10 из 37 отличий и переворачивает ячейку Pe25_N128; с OMP/OPENBLAS/MKL=1 — 0 из 37 и два прогона побайтно равны (P-147; к CWLIN/CWREP не относится — numpy/scipy в приборах нет)",
+  "искал сдачу с байтами, которых нет в дереве: манифест пересобран из текущего дерева, каждая запись сверена по sha256 и bytes",
+  "искал подмену исхода под результат: у 4122 rc=2 и замороженный O4 остаётся частично опровергнутым, criterion_changed_after_count=false — критерий не переписан после счёта"
+ ],
+ "created_at": "2026-12-04T08:50:13Z",
+ "id": "REV-SUB-EXP-2026-4122-5-MAIN",
+ "independence": {
+  "basis": "у main нет попытки по этой задаче; материал — immutable bundle, замороженная предрегистрация и прогон драйвера в отдельном каталоге, а не каталог автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "пять сдач линии отклонены ранее по P-146; эта проверена заново"
+ },
+ "method": "челночная сверка: машинный валидатор, гейт prerun без флага --review, artifact_honesty на живом дереве, чтение сводки против prereg",
+ "reason": "Принимаю: байты дизайна и prereg совпадают с approved, гейт PASS без флага, манифест сходится с деревом, числа приборов прежние. Прошлые пять сдач линии отклонены не из-за науки, а из-за манифеста (P-146) и моей ошибки в предмете проверки (P-148).",
+ "reviewed_at": "2026-12-04T08:50:13Z",
+ "reviewed_object_sha": "432da60c7830e1723cb91285e2473d721c862dacefe6317a3a3d8db226068126",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "schema": "review/v1",
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "Заявление «числа приборов не сдвинулись» верно: сводка даёт wall 7.629 (CWLIN) и 0.148 (CWREP), design cf65e8b7 / f6132f37, драйверы 419c88f2 / 3c41fb50, review_matches_current_design=true.",
+   "Заявление об исходе не сильнее данных: у 4122 исход passed при rc=2 и частично опровергнутом O4 — принято как есть, без переписывания критерия.",
+   "Отчёт агента про FINDING проверен: старые sha стоят как названная история кругов."
+  ],
+  "summary": "Заявления сдачи не сильнее данных: исход passed при rc=2 у CWREP записан как частичное опровержение замороженного O4, числа приборов совпадают с прежними кругами"
+ },
+ "submission_id": "SUB-EXP-2026-4122-5",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4122-5-01",
+ "verdict": "accepted"
+}

@@ -135,46 +135,43 @@ def check_bundle_manifest(row) -> dict:
     """Манифест бандла, а не только загруженные блобы (P-146).
 
     До этой проверки валидатор сверял artifacts_json сдачи с деревом, но не
-    bundle.json, лежащий в дереве. P-146: сдача SUB-EXP-2026-4119-1 прошла с
-    "24/24 artifacts verified", хотя её бандл пинил review.json 3905 байт и
-    design 19134 байта — байты, которых в дереве уже нет (4152/19116), а сам
-    файл бандла не давал заявленный bundle_sha256. Манифест, разошедшийся с
-    деревом, — не формальность: он описывает, что именно исполнялось.
+    bundle.json, лежащий в дереве, а он описывает, что именно исполнялось.
+    Сдача SUB-EXP-2026-4119-1 проходила с «24/24 artifacts verified», хотя её
+    манифест перечислял review.json 3905 байт и дизайн 19134 байта, тогда как в
+    дереве было 4152 и 19116.
 
-    Три сверки: (а) файл бандла даёт submissions.bundle_sha256; (б) каждая
-    запись манифеста существует и её sha256/bytes совпадают; (в) набор путей
-    манифеста равен набору путей artifacts_json — иначе сдача и бандл
-    описывают разные наборы артефактов.
+    Три сверки: (а) записи манифеста существуют, их sha256 и bytes совпадают с
+    деревом; (б) набор путей манифеста равен набору путей artifacts_json;
+    (в) дайджест бандла сходится.
+
+    Про (в) отдельно, потому что здесь я сам сначала ошибся (P-148). Дайджест
+    бандла — это sha256 КАНОНИЧЕСКОЙ записи {task,batch,artifacts}, а не sha
+    байтов файла: файл пишется pretty (indent=2), сервис считает по канону,
+    поэтому sha файла и дайджест различаются по построению. Первая версия
+    проверки сравнивала sha файла с дайджестом и краснела на всех сдачах
+    истории — то есть мерила не тот предмет.
     """
     bundle_path = REPO / "results" / "experiments" / row["task_id"] / "bundle.json"
     if not bundle_path.exists():
         return {"name": "bundle_manifest", "rc": 1,
                 "evidence": f"нет файла бандла: {bundle_path.relative_to(REPO)}"}
     declared = (row["bundle_sha256"] or "").strip()
-    got = sha256_file(bundle_path)
-    entries = []
     try:
         payload = json.loads(bundle_path.read_text())
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         return {"name": "bundle_manifest", "rc": 1,
                 "evidence": f"bundle.json не разбирается: {exc}"}
+    entries = []
     for key in ("artifacts", "files", "blobs"):
         if isinstance(payload.get(key), list):
             entries = payload[key]
             break
     problems = []
-    drift = []
-    if got != declared:
-        # Дрейф файла бандла сам по себе — не всегда дефект: после легального
-        # перепрогона артефактов бандл пересобирается, и историческая сдача
-        # продолжает хранить свой дайджест. Блокирует он только на стадии
-        # решения (сдача ещё received/validating): там дерево обязано быть
-        # ровно тем, что сдано. Для уже решённых сдач это запись, не отказ.
-        line = f"bundle sha {got[:12]} != declared {declared[:12]}"
-        if str(row["status"] or "") in ("received", "validating"):
-            problems.append(line)
-        else:
-            drift.append(line)
+    canonical = hashlib.sha256(json.dumps(
+        {"task": row["task_id"], "batch": row["task_id"], "artifacts": entries},
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+    if canonical != declared:
+        problems.append(f"дайджест бандла {canonical[:12]} != заявленный {declared[:12]}")
     manifest_paths = set()
     for art in entries:
         if not isinstance(art, dict) or "path" not in art:
@@ -195,13 +192,8 @@ def check_bundle_manifest(row) -> dict:
         only_manifest = sorted(manifest_paths - uploaded)[:3]
         only_upload = sorted(uploaded - manifest_paths)[:3]
         problems.append(f"наборы путей разные: только в бандле {only_manifest}, только в сдаче {only_upload}")
-    if problems:
-        evidence = "; ".join(problems[:5])
-    elif drift:
-        evidence = (f"манифест сходится с деревом: {len(entries)} записей; дрейф файла бандла после решения: "
-                    + "; ".join(drift))
-    else:
-        evidence = f"манифест бандла сходится с деревом: {len(entries)} записей, sha бандла {got[:12]}"
+    evidence = ("; ".join(problems[:5]) if problems else
+                f"манифест сходится с деревом: {len(entries)} записей, дайджест {canonical[:12]}")
     return {"name": "bundle_manifest", "rc": 0 if not problems else 1, "evidence": evidence}
 
 

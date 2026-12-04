@@ -110,7 +110,10 @@ class BundleManifestTest(unittest.TestCase):
         payload = {"artifacts": entries}
         self.bundle.write_text(json.dumps(payload))
         arts = [e for e in entries] + list(extra_paths)
-        row = {"task_id": "EXP-1", "bundle_sha256": hashlib.sha256(self.bundle.read_bytes()).hexdigest(),
+        digest = hashlib.sha256(json.dumps(
+            {"task": "EXP-1", "batch": "EXP-1", "artifacts": entries},
+            sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+        row = {"task_id": "EXP-1", "bundle_sha256": digest,
                "artifacts_json": json.dumps(arts), "status": "received"}
         return row
 
@@ -143,20 +146,27 @@ class BundleManifestTest(unittest.TestCase):
         self.assertEqual(res["rc"], 1)
         self.assertIn("наборы путей разные", res["evidence"])
 
-    def test_digest_drift_blocks_undecided_submission(self):
+    def test_digest_disagreement_is_red(self):
         row = self._write_bundle([self._entry()])
-        self.bundle.write_text(json.dumps({"artifacts": [self._entry()], "touched": True}))
+        second = self.root / "docs" / "B.json"
+        second.write_text("{}")
+        payload = json.loads(self.bundle.read_text())
+        payload["artifacts"].append({"path": "docs/B.json",
+                                     "sha256": hashlib.sha256(second.read_bytes()).hexdigest(),
+                                     "bytes": second.stat().st_size})
+        self.bundle.write_text(json.dumps(payload))
         res = vs.check_bundle_manifest(row)
         self.assertEqual(res["rc"], 1)
-        self.assertIn("bundle sha", res["evidence"])
+        self.assertIn("дайджест бандла", res["evidence"])
 
-    def test_digest_drift_after_decision_is_a_note_not_a_refusal(self):
+    def test_pretty_file_bytes_are_not_the_digest(self):
+        """P-148: sha файла и дайджест — разные предметы, и это не дефект."""
         row = self._write_bundle([self._entry()])
-        self.bundle.write_text(json.dumps({"artifacts": [self._entry()], "touched": True}))
-        row["status"] = "integrated"
+        pretty = self.bundle.read_text()
+        self.bundle.write_text(json.dumps(json.loads(pretty), indent=2, ensure_ascii=False))
+        self.assertNotEqual(hashlib.sha256(self.bundle.read_bytes()).hexdigest(), row["bundle_sha256"])
         res = vs.check_bundle_manifest(row)
         self.assertEqual(res["rc"], 0, res["evidence"])
-        self.assertIn("дрейф", res["evidence"])
 
 
 if __name__ == "__main__":
