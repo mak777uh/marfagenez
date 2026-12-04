@@ -1,0 +1,1 @@
+Linux DESKTOP-PE9BOJ5 6.6.114.1-microsoft-standard-WSL2 x86_64; python3.14, numpy2.5.5, scipy1.16.3; no network

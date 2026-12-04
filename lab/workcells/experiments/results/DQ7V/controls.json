@@ -1,0 +1,31 @@
+{
+ "experiment": "EXP-2026-4117",
+ "design": "docs/designs/EXP-DQ7V-F1.json",
+ "frozen_predictions_sha256": "664ee1b8c236d4a0075cd27dbac477492c88ff3472052b782dcd5c2543b9c0b8",
+ "created_at": "2026-12-04T09:30:00Z",
+ "created_by": "exper-2",
+ "controls": {
+  "fires": {
+   "description": "Manufactured solution: BVP D*phi''+mu*phi'=g с точным phi*=sin(pi*(x-a)/L) (Дирихле) на всех 15 ячейках (Pe,N). Ошибка обязана быть НЕ нулевой (дискретизация реальная) и порядка пола: err_rel <= max(100*floor_rel(Pe,N), 1e-12). На ячейках Pe>=50 floor_rel~0.1-0.8 — это ошибка разрешения собственной задачи, manufactured-ветвь остаётся ~1e-14, поэтому критерий двухветочный.",
+   "expected_outcome": "0 < err_rel <= max(100*floor_rel, 1e-12) на всех 15 ячейках; err_rel==0 на любой ячейке -> движок считает не то -> void",
+   "cost_cpu_hours_est": 0.0
+  },
+  "silent": {
+   "description": "Повтор governed-точки (Pe=50,N=64) тем же движком обязан воспроизвести lambda_num и floor_rel бит-в-бит (детерминированный LAPACK, seeds=[0]).",
+   "expected_outcome": "lambda_num и floor_rel совпадают с governed-строкой до последнего знака",
+   "cost_cpu_hours_est": 0.0
+  },
+  "sham": {
+   "description": "Та же сетка (N=64) и тот же оператор без стенного члена: manufactured BVP с Neumann ГУ phi'(a)=phi'(b)=0 и совместимым phi*=cos(pi*(x-a)/L) против Дирихле-варианта. Пол обязан различаться фактором >2; совпадение означало бы, что меряется безразличная обусловленность матрицы, а не физика стен.",
+   "expected_outcome": "min_Pe max(err_d,err_n)/min(err_d,err_n) > 2 на всех Pe",
+   "cost_cpu_hours_est": 0.0
+  },
+  "specific": {
+   "description": "При Pe=10 на малом разрешении ошибка усечения обязана падать >=4x при удвоении N: err(8)/err(16)>=4 и err(16)/err(32)>=4 (N=8,16,32 вне governed-сетки N={32,64,128}, где уже rounding-floor). Если не падает — измерения не отделяют усечение от пола.",
+   "expected_outcome": "ratio_8_16>=4 AND ratio_16_32>=4 при Pe=10",
+   "cost_cpu_hours_est": 0.0
+  }
+ },
+ "notes": "Все четыре контроля — секунды счёта; governed-прогон ~1.4 CPU-с. Пол по определению floor_rel=|lam_num-lam_exact|/lam_exact — минимальная различимая ошибка собственной задачи; manufactured-ветвь даёт независимую проверку того же оператора на BVP.",
+ "provenance_note": "controls.json заморожен после instrument smoke при разработке dq7v.py и до governed-прогона; smoke раскрыт в predictions_dq7v.json."
+}

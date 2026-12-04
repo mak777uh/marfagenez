@@ -1,0 +1,417 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7V-F1",
+ "version": 1,
+ "created_at": "2026-12-04T09:35:00Z",
+ "author_id": "exper-2",
+ "base_commit": "a6e37d4ad7688eba5459856fb2012f9f19b5d353",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Какова измеренная нижняя граница различимой ошибки (пол) чебышёвской коллокации DQ7 как функция числа Пекле Pe и числа узлов N, и растёт ли пол с Pe? По записи P-101 допуски контролей должны задаваться кратностью измеренного пола.",
+  "goal_link": "GOAL §1a / D-Q7: все допуски контролей серии D-Q7 (eps_res<=1%, c_eig<=0.5-1%) не были откалиброваны по полу решателя; P-101 (по EXP-2026-4115) показал, что допуск ниже пола делает контроль вечно-красным ни о чём не свидетельствующим. Задача EXP-2026-4117 требует измеренную таблицу floor(Pe,N).",
+  "question_refs": [
+   "Q-024",
+   "P-101",
+   "D-Q7v-floor"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H1-floor-grows-Pe",
+    "statement": "Пол растёт с Pe: floor(75)/floor(10) >= 100 на N=128 (по discriminating_prediction задачи); механизм — обусловленность/разрешение растут с градиентом поля.",
+    "predictions": [
+     {
+      "metric": "floor_rel",
+      "value": 2.6e-12,
+      "unit": "relative",
+      "arm_id": "pt_pe10",
+      "uncertainty": 7.8e-12,
+      "falsifier": "|floor_rel( Pe=10, N=128) - 2.6e-12| / 2.6e-12 > 3 (вне smoke-калибровки factor 3)"
+     },
+     {
+      "metric": "floor_rel",
+      "value": 3.1e-07,
+      "unit": "relative",
+      "arm_id": "pt_pe25",
+      "uncertainty": 9.3e-07,
+      "falsifier": "|floor_rel( Pe=25, N=128) - 3.1e-07| / 3.1e-07 > 3 (вне smoke-калибровки factor 3)"
+     },
+     {
+      "metric": "floor_rel",
+      "value": 0.094,
+      "unit": "relative",
+      "arm_id": "pt_pe50",
+      "uncertainty": 0.28200000000000003,
+      "falsifier": "|floor_rel( Pe=50, N=128) - 0.094| / 0.094 > 3 (вне smoke-калибровки factor 3)"
+     },
+     {
+      "metric": "floor_rel",
+      "value": 0.29,
+      "unit": "relative",
+      "arm_id": "pt_pe75",
+      "uncertainty": 0.8699999999999999,
+      "falsifier": "|floor_rel( Pe=75, N=128) - 0.29| / 0.29 > 3 (вне smoke-калибровки factor 3)"
+     },
+     {
+      "metric": "floor_rel",
+      "value": 0.43,
+      "unit": "relative",
+      "arm_id": "pt_pe100",
+      "uncertainty": 1.29,
+      "falsifier": "|floor_rel( Pe=100, N=128) - 0.43| / 0.43 > 3 (вне smoke-калибровки factor 3)"
+     }
+    ]
+   },
+   {
+    "id": "H2-floor-N-independent",
+    "statement": "Пол не зависит от N: floor(N=128)/floor(N=32) в [0.3,3] для всех Pe — тогда достаточно таблицы floor(Pe).",
+    "predictions": [
+     {
+      "metric": "floor_N_ratio",
+      "value": 1.0,
+      "unit": "ratio",
+      "arm_id": "pt_pe75",
+      "uncertainty": 2.0,
+      "falsifier": "floor(128)/floor(32) вне [0.3,3] хотя бы на одном Pe"
+     },
+     {
+      "metric": "floor_rel",
+      "value": 0.28,
+      "unit": "relative",
+      "arm_id": "pt_pe50",
+      "uncertainty": 0.5,
+      "falsifier": "floor(50,N=32) вне [0.05,1.5] — N-плоскость пола не подтверждена"
+     }
+    ]
+   },
+   {
+    "id": "H3-floor-is-rounding",
+    "statement": "В разрешённом режиме (Pe<=25) пол — чистый rounding-floor: растёт с N вслед за cond(M), усечение уже ниже 1e-13 при N>=32 (specific-контроль подтверждает падение усечения >=4x на N=8->16->32).",
+    "predictions": [
+     {
+      "metric": "specific_ratio_16_32",
+      "value": 1000000.0,
+      "unit": "ratio",
+      "arm_id": "pt_pe10",
+      "uncertainty": 100000.0,
+      "falsifier": "err(16)/err(32) < 4 при Pe=10 — усечение не отделяется от пола"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "floor_rel",
+   "unit": "relative",
+   "direction": "increase",
+   "equivalence_margin": 0.0,
+   "alpha": 0.05,
+   "correction": "none: детерминированная таблица 15 ячеек; вердикт по каждому Pe и N отдельно"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "0a70452ad9b75e73f93f87444b35fd890fc240f9167a233639b0f42d1514e821",
+   "artifact_path": "docs/designs/EXP-DQ7R-F1-formula-context.json",
+   "reason": "Математика та же, что в EXP-DQ7R-F1/DQ7X-F1: lambda_1 = mu^2/(4D) + D*(pi/L)^2 для D*phi''+mu*phi'+lam*phi=0 со стенками Дирихле (D-Q7p). Формула lambda_1 используется как точный референс для измерения пола — это и есть постановка задачи (пол = |num-exact|/exact). F-029 исключена — не задача на собственные значения бифуркации."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "EXP-2026-4115 (DQ7X): независимая проверка c_eig — outcome failed, P-101 (допуски ниже пола)",
+   "EXP-2026-4110 (DQ7S, accepted), EXP-2026-4112 (DQ7R-PIPE, accepted)",
+   "FINDING-EXP-2026-4115"
+  ],
+  "contradictions": [
+   "Ожидание задачи: пол N-не зависит ([0.3,3]) и есть чистый conditioning floor; smoke показывает два режима — rounding-floor при Pe<=25 (растёт с N) и unresolved при Pe>=50 (error 0.09-0.84, N-зависим не монотонно)"
+  ],
+  "gaps": [
+   "нет измеренной таблицы floor(Pe,N) — все допуски DQ7 заданы абсолютными числами без привязки к полу",
+   "неизвестно, при каких (Pe,N) коллокация вообще разрешает собственную задачу"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0<D",
+     "0<L",
+     "phi(0)=phi(L)=0",
+     "D*phi''+mu*phi'+lam*phi=0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 = (D/L^2)(pi^2+Pe^2) при Pe=mu*L/(2D) — точный референс для пола"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum дублирует имена с BmSpectrum.lean (P-057) — ссылки по файлам"
+  ],
+  "units_and_domain": [
+   "floor_rel безразмерен; lambda в 1/step; c=p^2*lambda при p=0.01",
+   "D=5.247885232082666e-05 (var_eff(0.4)/2, GH-320 recon_2166); L=ln(15)=2.70805020110221",
+   "Pe=mu*L/(2D) — cell-Peclet; mu=2*D*Pe/L"
+  ],
+  "unformalized_gaps": [
+   "пол как функция (Pe,N) — чисто численный объект, в Lean не представлен"
+  ]
+ },
+ "design": {
+  "target_setup": "Та же спектральная коллокация и то же ядро, что DQ7S/DQ7X (уравнение D*phi''+mu*phi'+lam*phi=0, стены Дирихле [ln0.4,ln6]); ось Pe задаётся му=2*D*Pe/L при фиксированном D=var_eff(0.4)/2. Сетка Pe in {10,25,50,75,100} x N in {32,64,128}; manufactured BVP (phi*=sin для Дирихле, cos для Neumann) для fires/sham; specific на N in {8,16,32,64} при Pe=10. Бюджет <=4 CPU-h (факт ~1.4 CPU-с).",
+  "arms": [
+   {
+    "id": "pt_pe10",
+    "condition": "Pe=10, N in {32,64,128}, D=var_eff(0.4)/2, L=ln15, mu=2*D*Pe/L",
+    "role": "test",
+    "expected_effect": {
+     "metric": "floor_rel",
+     "value": 2.6e-12,
+     "unit": "relative eigenvalue error",
+     "uncertainty": 7.8e-12
+    }
+   },
+   {
+    "id": "pt_pe25",
+    "condition": "Pe=25, N in {32,64,128}, D=var_eff(0.4)/2, L=ln15, mu=2*D*Pe/L",
+    "role": "test",
+    "expected_effect": {
+     "metric": "floor_rel",
+     "value": 3.1e-07,
+     "unit": "relative eigenvalue error",
+     "uncertainty": 9.3e-07
+    }
+   },
+   {
+    "id": "pt_pe50",
+    "condition": "Pe=50, N in {32,64,128}, D=var_eff(0.4)/2, L=ln15, mu=2*D*Pe/L",
+    "role": "test",
+    "expected_effect": {
+     "metric": "floor_rel",
+     "value": 0.094,
+     "unit": "relative eigenvalue error",
+     "uncertainty": 0.28200000000000003
+    }
+   },
+   {
+    "id": "pt_pe75",
+    "condition": "Pe=75, N in {32,64,128}, D=var_eff(0.4)/2, L=ln15, mu=2*D*Pe/L",
+    "role": "test",
+    "expected_effect": {
+     "metric": "floor_rel",
+     "value": 0.29,
+     "unit": "relative eigenvalue error",
+     "uncertainty": 0.8699999999999999
+    }
+   },
+   {
+    "id": "pt_pe100",
+    "condition": "Pe=100, N in {32,64,128}, D=var_eff(0.4)/2, L=ln15, mu=2*D*Pe/L",
+    "role": "test",
+    "expected_effect": {
+     "metric": "floor_rel",
+     "value": 0.43,
+     "unit": "relative eigenvalue error",
+     "uncertainty": 1.29
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Manufactured BVP D*phi''+mu*phi'=g с точным phi* на всех 15 ячейках (Pe,N): Дирихле phi*=sin(pi*(x-a)/L). Ошибка обязана быть ненулевой и порядка пола.",
+    "expected_outcome": "0 < err_rel <= max(100*floor_rel(Pe,N), 1e-12) на всех 15 ячейках; err_rel==0 -> void"
+   },
+   "silent": {
+    "description": "Повтор governed-точки (Pe=50,N=64) тем же движком обязан воспроизвести lambda_num и floor_rel бит-в-бит.",
+    "expected_outcome": "lambda_num и floor_rel совпадают с governed-строкой до последнего знака"
+   },
+   "sham": {
+    "description": "Та же сетка (N=64) и тот же оператор без стенного члена: manufactured BVP с Neumann ГУ phi'(a)=phi'(b)=0 и совместимым phi*=cos(pi*(x-a)/L) против Дирихле-варианта.",
+    "expected_outcome": "min_Pe max(err_d,err_n)/min(err_d,err_n) > 2 на всех Pe; совпадение -> меряется безразличная обусловленность"
+   },
+   "specific": {
+    "description": "При Pe=10 ошибка усечения обязана падать >=4x при удвоении N на N in {8,16,32} (в governed-сетке N>=32 уже rounding-floor).",
+    "expected_outcome": "err(8)/err(16)>=4 AND err(16)/err(32)>=4 при Pe=10; иначе измерения не отделяют усечение от пола"
+   }
+  },
+  "parameters": {
+   "D": 5.247885232082666e-05,
+   "L": "log(15)=2.70805020110221",
+   "walls": "[log(0.4),log(6)]",
+   "Pe": [
+    10.0,
+    25.0,
+    50.0,
+    75.0,
+    100.0
+   ],
+   "N": [
+    32,
+    64,
+    128
+   ],
+   "N_specific": [
+    8,
+    16,
+    32,
+    64
+   ],
+   "p": 0.01,
+   "seed": 0
+  },
+  "variables": {
+   "manipulated": [
+    "Pe in {10,25,50,75,100} via mu=2*D*Pe/L",
+    "N in {32,64,128}"
+   ],
+   "measured": [
+    "floor_rel=|lambda_num-lambda_exact|/lambda_exact",
+    "floor_abs",
+    "floor_c=p^2*floor_abs",
+    "cond_M",
+    "im_over_re",
+    "manufactured err_rel (dirichlet/neumann)"
+   ],
+   "fixed": [
+    "D=var_eff(0.4)/2",
+    "L=ln15",
+    "walls Dirichlet",
+    "engine dq7v1",
+    "seed=0"
+   ]
+  },
+  "axes": [
+   {
+    "name": "Pe",
+    "values": [
+     10,
+     25,
+     50,
+     75,
+     100
+    ]
+   },
+   {
+    "name": "N",
+    "values": [
+     32,
+     64,
+     128
+    ]
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid_cell",
+   "n": 15,
+   "power_rationale": "Детерминированное полное покрытие сетки 5x3 собственных задач + manufactured/control ветви; статмощность не требуется — ноль стохастики."
+  },
+  "numerical_validation": {
+   "convergence_plan": "Пол измеряется на трёх разрешениях N={32,64,128}; N-зависимость отчитывается как floor(N=128)/floor(N=32) per Pe против полосы [0.3,3]; усечение проверяется specific-контролем на N={8,16,32} при Pe=10 (ожидание падения >=4x на удвоение).",
+   "resolutions": [
+    32,
+    64,
+    128
+   ],
+   "tolerance": 0.02,
+   "known_issue": "При Pe>=50 собственные значения частично комплексны (im_over_re до ~0.36): collocation не разрешает boundary layer — floor там отражает неразрешение, а не rounding-floor; такие ячейки помечаются NOT-MEASURED по exclusion_rules."
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "floor_rel(Pe,N) = |lambda_num - lambda_exact|/lambda_exact, таблица 5x3",
+  "secondary": [
+   "O1: floor(75)/floor(10) >= 100 на каждом N",
+   "O2: floor(N=128)/floor(N=32) per Pe vs полоса [0.3,3]",
+   "O3: alpha и 95% CI log-log fit floor_rel~Pe^alpha на каждом N",
+   "O4: specific ratios >=4",
+   "O5: sham ratio >2",
+   "O6: silent bitwise",
+   "O7: fires двухветочный критерий",
+   "k-правило: рекомендация допуска = k x floor(Pe,N) с измеренным floor; k выбирается так, чтобы допуск был выше floor на целевую точность контроля"
+  ],
+  "exclusion_rules": [
+   "fires/silent/specific/sham FAIL -> outcome=void (инструмент негоден)",
+   "im_over_re > 1e-8 на ячейке -> ячейка NOT-MEASURED -> если >3 ячеек NOT-MEASURED -> inconclusive",
+   "floor-таблица governed-прогона обязана совпасть с prereg-предсказаниями в factor 3 на каждой ячейке; иначе -> inconclusive (не воспроизводимость)",
+   "отсутствие/дубли строк governed-прогона или sha-несовпадение артефактов -> inconclusive"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "15 детерминированных ячеек; вердикт по каждой; семейный PASS требует O1 на всех N",
+  "equivalence_rule": "floor(75)/floor(10) >= 100 на N=128 считается подтверждением роста пола с Pe"
+ },
+ "falsification": "Правило P-101 опровергнуто для этой схемы, если floor(75) <= 10*floor(10) на N=128 (пол не растёт с Pe — допуск нельзя выводить из обусловленности). Дополнительно: если floor(N=128) < floor(N=32)/10 на большинстве Pe — наблюдаемое чистое усечение, пол как объект не существует и P-101 переписывается на усечение. Оба исхода — результат. Провал fires/silent/specific/sham — void.",
+ "discriminating_prediction": {
+  "metric": "floor_rel_ratio_75_10",
+  "our_value": 100000000000.0,
+  "competitor_value": 10.0,
+  "unit": "ratio",
+  "separation": 100000000000.0,
+  "threshold": 100.0
+ },
+ "decision_delta": {
+  "passed": "таблица floor(Pe,N) измерена; пол растёт с Pe (floor75/floor10>=100); дан alpha с CI, N-отношения и правило допуска=k*floor(Pe,N) с измеренным floor — вход для пересмотра допусков DQ7 по P-101",
+  "failed": "floor(75)<=10*floor(10) — пол не растёт с Pe, правило P-101 к схеме не относится (отрицательный результат принимается)",
+  "inconclusive": ">3 ячеек NOT-MEASURED (im_over_re>1e-8) или governed-таблица вне factor-3 от prereg — измерение недействительно",
+  "void": "fires/silent/specific/sham провалены — инструмент негоден"
+ },
+ "cost": {
+  "design": 1.5,
+  "execution": 0.01,
+  "analysis": 1.0,
+  "review": 1.5,
+  "reproduction": 0.0,
+  "total": 4.01,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7V/dq7v.py",
+  "driver_sha256": "f5d77a921157cdf4b9c76197126912d5a708057280f5c7cd8cd54d4a0b0fe83c",
+  "toolchain": {
+   "python": "3.11",
+   "numpy": ">=1.24",
+   "scipy": ">=1.11"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network; чистый численный расчёт ~1.4 CPU-с",
+  "raw_hash_policy": "dq7v_points.jsonl append + sha256 всех артефактов в submission",
+  "independent_reproduction_plan": "тот же dq7v.py из чистого клона после интеграции; независимость метода — та же коллокация, но задача иная (пол, не c_eig)"
+ },
+ "limitations": [
+  "floor определён через |lambda_num-lambda_exact|/lambda_exact: при Pe>=50 и N<=128 own-значение частично комплексно (im_over_re до 0.36 на части ячеек) — там floor отражает неразрешение boundary layer, а не rounding-floor; такие ячейки помечаются NOT-MEASURED и исключаются из alpha-fit",
+  "Pe-ось — через му=2*D*Pe/L при фиксированном D=var_eff(0.4)/2: пол как функция Pe измерен для одной точки (gb=0.4); обобщение на другие gb не заявляется",
+  "manufactured BVP и eigen-ветви — разные объекты ошибки; fires связывает их двухветочным критерием, а не отождествляет",
+  "smoke-test при разработке disclosed в prereg: floor-предсказания откалиброваны на нём с factor 3; endpoints — анализ governed-таблицы",
+  "Дефект знака D1 (dX=X-X.T вместо X.T-X) найден и исправлен ДО freeze: eigen-значения инвариантны к знаку mu (спектр задачи симметричен), manufactured-ветвь и specific были бы неверны без исправления; governed run — на исправленном движке",
+  "Один детерминированный расчёт; seeds=[0] формальны"
+ ],
+ "exploratory_justification": null,
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7V/predictions_dq7v.json",
+  "sha256": "664ee1b8c236d4a0075cd27dbac477492c88ff3472052b782dcd5c2543b9c0b8",
+  "frozen_at": "2026-12-04T09:35:00Z"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "experiment": "EXP-2026-4117 / DQ7V-PIPE",
+ "design": "docs/designs/EXP-DQ7V-F1.json",
+ "created_at": "2026-12-04T09:30:00Z",
+ "created_by": "exper-2",
+ "frozen_before_runs": true,
+ "engine": "dq7v1",
+ "engine_sha256": "f5d77a921157cdf4b9c76197126912d5a708057280f5c7cd8cd54d4a0b0fe83c",
+ "recon_sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+ "method": "Chebyshev-Lobatto collocation (Trefethen cheb, исправленная знаковая конвенция D1: dX=X.T-X) собственной задачи D*phi''+mu*phi'+lam*phi=0 на [ln0.4,ln6] с Дирихле; D=var_eff(0.4)/2=5.247885232082666e-05, L=ln15; Pe=mu*L/(2D) => mu=2*D*Pe/L. Точная lambda_1=(D/L^2)(pi^2+Pe^2). floor_rel=|lam_num-lam_exact|/lam_exact.",
+ "note": "Instrument smoke-test (полная сетка grid+manuf+sham и specific N=8..64) выполнен при разработке движка ДО этой заморозки и раскрыт здесь: предсказания floor по ячейкам откалиброваны по smoke-значениям с относительной неопределённостью factor=3 (допуск на LAPACK/порядок вычислений); endpoints (alpha, N-отношения, k-правило) — не тривиальные копии smoke, а анализная величина governed-таблицы. Найден и исправлен до freeze дефект знака D1 (см. limitations дизайна): eigen-результаты инвариантны к знаку mu (спектр симметричен), manufactured-ветвь требовала исправления. Детерминизм контролируется silent-контролем (bitwise).",
+ "parameters": {
+  "p": 0.01,
+  "gb": 0.4,
+  "D": 5.247885232082666e-05,
+  "L": "log(15)=2.70805020110221",
+  "walls": "[log0.4,log6]",
+  "Pe": [10.0, 25.0, 50.0, 75.0, 100.0],
+  "N": [32, 64, 128],
+  "N_specific": [8, 16, 32, 64],
+  "seeds": [0]
+ },
+ "floor_predictions": {
+  "unc_rule": "каждое значение floor_rel — smoke-оценка; governed принимается при отношении к предсказанию в [1/3, 3]",
+  "cells": {
+   "Pe10_N32":  4.8e-14,  "Pe10_N64":  8.8e-13,  "Pe10_N128": 2.6e-12,
+   "Pe25_N32":  2.6e-08,  "Pe25_N64":  5.4e-08,  "Pe25_N128": 3.1e-07,
+   "Pe50_N32":  4.6e-01,  "Pe50_N64":  9.9e-02,  "Pe50_N128": 9.4e-02,
+   "Pe75_N32":  7.3e-01,  "Pe75_N64":  2.9e-01,  "Pe75_N128": 2.9e-01,
+   "Pe100_N32": 8.4e-01,  "Pe100_N64": 5.1e-01,  "Pe100_N128":4.3e-01
+  }
+ },
+ "endpoint_predictions": {
+  "O1_floor_grows_Pe": "floor(75)/floor(10) >= 100 на каждом N: predicted TRUE (smoke: ~1e11-1e13)",
+  "O2_floor_N_band": "floor(N=128)/floor(N=32) in [0.3,3]: predicted FALSE для Pe<=50 (smoke: 55,12,0.21), TRUE для Pe>=75 (0.40,0.51) — пол не N-не зависит в разрешённом режиме",
+  "O3_alpha": "alpha из log-log fit floor~Pe^alpha по N=64: predicted ~12 (два режима: rounding-floor Pe<=25 и unresolved Pe>=50)",
+  "O4_specific": "усечение при Pe=10: err(8)/err(16)>=4 и err(16)/err(32)>=4: predicted TRUE (~1e6)",
+  "O5_sham": "manufactured err Dirichlet vs Neumann при N=64 различаются >2x: predicted TRUE (smoke 14-43x)",
+  "O6_silent": "повтор точки (Pe=50,N=64) bitwise: predicted TRUE"
+ },
+ "endpoints": {
+  "O1_primary": "floor(75)/floor(10) >= 100 на N=128 -> пол растёт с Pe; иначе P-101-правило к этой схеме не относится",
+  "O2_secondary": "floor(N=128)/floor(N=32) per Pe: N-независимость пола проверяется по полосе [0.3,3]; ожидаемый ответ — режимно-зависимый",
+  "O3_alpha": "alpha и 95% CI из log-log регрессии floor_rel vs Pe на каждом N",
+  "O4_specific": "err(8)/err(16)>=4 AND err(16)/err(32)>=4 при Pe=10 — отделение усечения от пола",
+  "O5_sham": "min_Pe ratio(Dirichlet/Neumann manufactured err) > 2 — пол не чистая обусловленность безразличной к физике",
+  "O6_silent": "bitwise воспроизводимость (Pe=50,N=64)",
+  "O7_fires": "manufactured err_rel > 0 и <= max(100*floor_rel, 1e-12) на всех 15 ячейках — движок считает реальную дискретизацию",
+  "hypothesis_supported": "O1 PASS на всех N И floor-таблица показывает режимную структуру (разрешённый rounding-floor vs unresolved)",
+  "hypothesis_falsified": "floor(75) <= 10*floor(10) на N=128 — пол не растёт с Pe (P-101 не применимо); либо floor(N=128) < floor(N=32)/10 — наблюдаемое чистое усечение"
+ }
+}
