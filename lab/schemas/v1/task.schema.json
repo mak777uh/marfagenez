@@ -293,70 +293,86 @@
       ]
     },
     "discriminating_prediction": {
-      "description": "A5/П4. Форма 1:1 с properties.discriminating_prediction в lab/schemas/v2/experiment-spec.schema.json (расхождение ловит checks/task_schema_contract.py).",
-      "type": "object",
-      "required": [
-        "metric",
-        "our_value",
-        "competitor_value",
-        "unit",
-        "separation",
-        "threshold"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "metric": {
+      "description": "A5/П4. Чем предсказание нашей гипотезы численно отличается от ближайшей конкурирующей. Две формы: строка (так это пишут, когда величин ещё нет, — не короче 30 символов: «n/a», «нет», «не знаю» и «никакое решение не изменится» короче и отвергаются) и объект experiment-spec/v2. Объектная форма обязана совпадать с properties.discriminating_prediction в lab/schemas/v2/experiment-spec.schema.json (расхождение ловит checks/task_schema_contract.py). В required схемы task/v1 с 04.12: публикация mode=experiment без поля отвергается сервисом.",
+      "oneOf": [
+        {
           "type": "string",
-          "minLength": 1
+          "minLength": 30
         },
-        "our_value": {
-          "type": "number"
-        },
-        "competitor_value": {
-          "type": "number"
-        },
-        "unit": {
-          "type": "string",
-          "minLength": 1
-        },
-        "separation": {
-          "type": "number",
-          "minimum": 0
-        },
-        "threshold": {
-          "type": "number",
-          "minimum": 0
+        {
+          "type": "object",
+          "required": [
+            "metric",
+            "our_value",
+            "competitor_value",
+            "unit",
+            "separation",
+            "threshold"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "type": "string",
+              "minLength": 1
+            },
+            "our_value": {
+              "type": "number"
+            },
+            "competitor_value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "separation": {
+              "type": "number",
+              "minimum": 0
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
         }
-      }
+      ]
     },
     "decision_delta": {
-      "description": "A5/П4. Форма 1:1 с properties.decision_delta в lab/schemas/v2/experiment-spec.schema.json (расхождение ловит checks/task_schema_contract.py).",
-      "type": "object",
-      "required": [
-        "passed",
-        "failed",
-        "inconclusive",
-        "void"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "passed": {
+      "description": "A5/П4. Какое решение лаборатории изменится при passed, failed, inconclusive и void. Две формы: строка не короче 30 символов (по той же причине, что у discriminating_prediction) и объект experiment-spec/v2. Объектная форма обязана совпадать с properties.decision_delta в lab/schemas/v2/experiment-spec.schema.json (расхождение ловит checks/task_schema_contract.py). В required схемы task/v1 с 04.12: публикация mode=experiment без поля отвергается сервисом.",
+      "oneOf": [
+        {
           "type": "string",
-          "minLength": 20
+          "minLength": 30
         },
-        "failed": {
-          "type": "string",
-          "minLength": 20
-        },
-        "inconclusive": {
-          "type": "string",
-          "minLength": 20
-        },
-        "void": {
-          "type": "string",
-          "minLength": 20
+        {
+          "type": "object",
+          "required": [
+            "passed",
+            "failed",
+            "inconclusive",
+            "void"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "passed": {
+              "type": "string",
+              "minLength": 20
+            },
+            "failed": {
+              "type": "string",
+              "minLength": 20
+            },
+            "inconclusive": {
+              "type": "string",
+              "minLength": 20
+            },
+            "void": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
         }
-      }
+      ]
     },
     "spec_experiments": {
       "type": "object",
@@ -365,7 +381,9 @@
         "hypothesis",
         "controls",
         "falsification",
-        "analysis_plan"
+        "analysis_plan",
+        "discriminating_prediction",
+        "decision_delta"
       ],
       "additionalProperties": true,
       "properties": {
@@ -477,11 +495,11 @@
         },
         "discriminating_prediction": {
           "$ref": "#/$defs/discriminating_prediction",
-          "description": "A5/П4: чем предсказание нашей гипотезы численно отличается от ближайшей конкурирующей. В required не стоит: ни одна опубликованная mode=experiment версия его не несёт, а версия неизменяема — required сломал бы все и не подлежал бы починке. Машина для новых дизайнов: lab/schemas/v2/experiment-spec.schema.json (там он в required); здесь — форма, тип и долг docs/PROBLEMS.md P-036."
+          "description": "A5/П4: чем предсказание нашей гипотезы численно отличается от ближайшей конкурирующей. С 04.12 в required: публикация mode=experiment без него отвергается сервисом (проверено CLI на копии БД). Долг закрыт здесь, а не в счётчике: версии, опубликованные ДО этого требования, поля не несут и неизменяемы (append-only), поэтому они остаются измеренным историческим числом в checks/task_schema_contract.py — LATE_REQUIRED_SPEC_LIMIT, и это число может только падать. Точные числа живут в чекере, не здесь: в схеме они протухают."
         },
         "decision_delta": {
           "$ref": "#/$defs/decision_delta",
-          "description": "A5/П4: какое решение лаборатории изменится при passed/failed/inconclusive/void. В required не стоит по той же причине, что discriminating_prediction: опубликованных значений нет, версия неизменяема. Машина: experiment-spec/v2; здесь — форма, тип и долг docs/PROBLEMS.md P-036."
+          "description": "A5/П4: какое решение лаборатории изменится при passed/failed/inconclusive/void. С 04.12 в required по той же причине и с тем же историческим долгом, что discriminating_prediction (checks/task_schema_contract.py, LATE_REQUIRED_SPEC_LIMIT)."
         },
         "falsification": {
           "type": "string",

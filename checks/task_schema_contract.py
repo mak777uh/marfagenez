@@ -55,31 +55,74 @@
 
   * `analysis_plan` — В required. Все 24 опубликованные версии уже несут его
     непустым: обязательность стоит 0 поломок и закрывает разрыв документов.
-  * `controls.sham` (9 без поля), `formula_context` (24), `discriminating_prediction`
-    (24), `decision_delta` (24) — в required НЕ ставятся. `task_version` неизменяема
-    (append-only + собственный sha256): required сломал бы эти записи навсегда, и
-    починить их правкой нельзя — только новой версией, которая не отменяет старую.
-    Схема получает ФОРМУ этих полей (тип, объект как в v2), а обязательность для
-    новых дизайнов даёт experiment-spec/v2, где все четыре уже в required. Для
-    опубликованных записей это долг P-036, а не тишина.
   * `expected_effect`, `axes`, `parameters`, `seeds`, `limitations` — в v2 required
     (в v2 `expected_effect` требуется на уровне `design.arms[]`), в task/v1 остаются
     опциональными по решению аудита §6: старые task/v1 читаются, миграции нет.
+  * `controls.sham`, `formula_context` — остаются долгом (см. ниже): в required они
+    не поставлены, потому что часть уже опубликованных версий их не несёт.
 
-## Две границы вместо одной (как в checks/finding_artifacts.py)
+## Замер решения по P-041 (04.12, HEAD bdd3f9f1, копия живой БД через sqlite3 Backup API)
 
-    DEBT_LIMIT = 26      дефектов контракта: 25 опубликованных version + 1 документ
-                         в task-drafts. Ровно столько → WARN и зелёный гейт,
-                         больше → RED (это НОВЫЙ дефект, а не унаследованный),
-                         меньше → WARN и напоминание опустить границу. Граница
-                         выросла 03.12 на одну версию: EXP-2026-4110 v1 опубликована
-                         без decision_delta и discriminating_prediction (P-080), и это
-                         рост долга, а не изменение счёта.
-    SPEC_DEBT_LIMIT = 7  версий, чей spec не проходит $defs.spec_experiments по
-                         ДРУГИМ полям (seeds прозой, controls без fires) — другой
-                         класс, другой владелец (P-037), поэтому и число своё.
-    --strict             любой дефект → RED: режим, в который переходят, когда долг
-                         закрыт. Молчаливый `return 0` отвергнут: это болезнь T1.
+    task_versions 270; документов task/v1 84; legacy ingest 186; mode=experiment 33
+    discriminating_prediction   есть 0   непусто 0   нет 33
+    decision_delta              есть 0   непусто 0   нет 33
+
+  Повторный замер того же дня (272 строки, 01:18Z) даёт 86 документов и 35
+  mode=experiment: за время работы канон опубликовал ещё две версии без этих полей по
+  старой схеме. Отсюда и правило ниже: число таких версий — снимок, а не константа.
+
+  Предпосылка записи P-041 «схема ЗАПРЕЩАЕТ эти два поля» замером не подтверждается:
+  в `$defs.spec_experiments` `additionalProperties: true`, и оба имени уже были в
+  `properties` (объект 1:1 с experiment-spec/v2). Запрещена была не ФОРМА поля, а
+  ОТСУТСТВИЕ обязательности: публикация без них проходила, и долг рос на каждой новой
+  версии. Отказ `{"error": 400, "message": "task/v1 validation failed: $.spec: expected
+  exactly one matching spec branch, got 0"}`, который видел автор P-041, давало то, что
+  при `required`, спрятанном за `oneOf`, нет ветки, которая сходится: `oneOf` глотает
+  причину и печатает только число совпавших веток.
+
+  Поэтому закрыт корень, а не счётчик: оба поля поставлены в `required` схемы task/v1
+  (публикация отвергается на входе), и каждому дан ВТОРОЙ тип — строка не короче 30
+  символов, чтобы честный короткий ответ был допустим там, где численных величин ещё
+  нет. Что 30: «n/a» (3), «нет» (3), «не знаю» (7), «пока нет» (8) и ровно тот
+  антипаттерн, который документ роли называет инвентарём, а не экспериментом —
+  «никакое решение не изменится» (28) — короче 30 и отвергаются, а честная короткая
+  фраза вида «Ниже порога — переделываю дизайн.» (33) проходит.
+
+  Цена честности, измеренная, а не предположенная: 35 уже опубликованных
+  mode=experiment версий (замер 04.12 01:18Z на копии живой БД, 272 строки) этих полей
+  не несут и неизменяемы (append-only + sha256), поэтому после правки они не проходят
+  текущую схему. Это не «долг контракта»
+  (счётчик 3 упал 34 → 26, потому что поля больше не долг), а отдельный, названный
+  класс «версия старше требования» — LATE_REQUIRED_SPEC_LIMIT. Он отделён от P-037
+  намеренно: иначе 7 нарушений P-037 (seeds прозой) спрятались бы в числе 33.
+
+## Три границы вместо одной (как в checks/finding_artifacts.py)
+
+    DEBT_LIMIT = 26                  дефектов контракта (секция 3): 24 опубликованные
+                                     version без controls.sham/formula_context + 1
+                                     документ task-drafts, который считается ещё и
+                                     битым документом в секции 4, — так счётчик считал
+                                     и раньше. Ровно столько → зелёный гейт, больше →
+                                     RED (это НОВЫЙ дефект), меньше → напоминание
+                                     опустить границу. Число измерено на 04.12;
+                                     поднято быть не может.
+    SPEC_DEBT_LIMIT = 7              версий, чей spec не проходит $defs.spec_experiments
+                                     по ДРУГИМ полям (seeds прозой, controls без fires)
+                                     — класс и владелец P-037.
+    LATE_REQUIRED_SPEC_LIMIT = 28    версий, чей spec перестал проходить схему ровно
+                                     потому, что они старше требования P-041: после
+                                     исключения discriminating_prediction и
+                                     decision_delta из required такой spec проходит.
+                                     Отдельное число, отдельный владелец (P-041),
+                                     только вниз: переиздание с
+                                     supersedes_version уменьшает его.
+    --strict                         любой дефект → RED: режим, в который переходят,
+                                     когда долг закрыт. Молчаливый `return 0` отвергнут:
+                                     это болезнь T1.
+    rc=3                             измерить нечем (нет БД): это НЕ зелёно. «Не смог
+                                     измерить» и «измерил, всё хорошо» — разные
+                                     утверждения, и первое не имеет права выглядеть
+                                     как второе.
 
 ## Что здесь НЕ проверяется
 
@@ -89,6 +132,16 @@
     `note`, `seeds`) — это P-037, отдельный класс; здесь печатается числом, краснеет
     только валидность документов в `task-drafts/`, где дизайнер ещё может её исправить.
   * публикация/сервис не трогаются: проверка только читает (`mode=ro` по БД).
+  * строка вместо объекта в discriminating_prediction/decision_delta проверяется
+    ТОЛЬКО по длине (>= 30). Численной машины для строки нет: `separation >=
+    threshold > 0` умеет проверять только объектная форма (lab/validators/
+    experiment_spec_check.py, experiment-spec/v2). То есть строка от 30 символов
+    отсекает «n/a» и «никакое решение не изменится», но не отличает честный
+    короткий ответ от хорошо написанной отписки. Это цена того, что честная фраза
+    допустима; для новых дизайнов v2 остаётся строже.
+  * фрагменты task-drafts (`spec` без `schema=task/v1`) по спеке не проверяются —
+    как и раньше; документ-черновик проверяется целиком (секция 4) и там отсутствие
+    обязательного поля краснеет сразу, до публикации.
 
 ## Использование
 
@@ -100,6 +153,7 @@
     python3 checks/task_schema_contract.py --selftest  # фикстуры в памяти, дерево не читается
     python3 checks/task_schema_contract.py --db /tmp/x.db --drafts /tmp/drafts \
             --schema /tmp/task.schema.json --contract /tmp/role-required.json   # planted defect
+    # rc=3 (TASK_SCHEMA_UNMEASURED): БД нет — измерить нечем, это не «зелено»
 """
 
 from __future__ import annotations
@@ -122,21 +176,48 @@ CONTRACT = ROOT / "lab" / "schemas" / "v1" / "role-required.json"
 DB_DEFAULT = ROOT / "lab" / "state" / "control.db"
 DRAFTS_DEFAULT = ROOT / "task-drafts"
 
-#: Измеренный долг на 02.12 (HEAD 6f4bf54f): 24 опубликованные mode=experiment
-#: версии без одного из полей {controls.sham, formula_context,
-#: discriminating_prediction, decision_delta} + 1 документ в task-drafts.
-#: Ровно DEBT_LIMIT → WARN и зелёный гейт; больше → RED; меньше → WARN и
-#: напоминание опустить границу. Запись долга: docs/PROBLEMS.md P-036.
-DEBT_LIMIT = 26  # 03.12: +1 — EXP-2026-4110 v1 опубликована без decision_delta
-               # и discriminating_prediction (P-080); долг назван числом, а не скрыт.
+#: Измеренный долг: 24 опубликованные mode=experiment версии без одного из полей
+#: {controls.sham, formula_context} + 1 документ task-drafts (он же — битый документ
+#: в секции 4; счётчик складывает обе секции, так было и раньше).
+#: Ровно DEBT_LIMIT → зелёный гейт; больше → RED; меньше → напоминание опустить.
+#: Запись долга: docs/PROBLEMS.md P-036.
+#:
+#: 04.12 перебазировано по замеру на HEAD bdd3f9f1 (копия живой БД): дефектов 26,
+#: до этой правки их было 34 при границе 26 — гейт был красный. Почему прежнее
+#: число 26 было плохой границей: она ограничивала величину, которая росла ПО
+#: УСТРОЙСТВУ — discriminating_prediction и decision_delta не были обязательны при
+#: публикации, поэтому каждая новая mode=experiment версия добавляла дефект, и
+#: границу приходилось поднимать (25 → 26 на P-080), описывая рост, который можно
+#: было не допустить. После правки эти два поля в required схемы, рост закрыт на
+#: входе (публикация без них отвергается), и в этой границе их больше нет.
+#: Число может только падать.
+DEBT_LIMIT = 26  # 04.12: замер 26 при 26 — не рост, а новое устройство счёта.
 
 #: Другой класс: 7 версий не проходят $defs.spec_experiments по полям, которые
 #: УЖЕ в required (seeds прозой; controls без fires). Долг P-037, свой владелец.
 SPEC_DEBT_LIMIT = 7
 
+#: Поля, которые поставлены в required схемы task/v1 04.12 (P-041). Версии,
+#: опубликованные раньше, их не несут и неизменяемы, поэтому текущая схема их
+#: отвергает — но ровно и только из-за этих двух имён. Такой spec отделяется от
+#: нарушений P-037: класс «версия старше требования», свой владелец и своё число.
+LATE_REQUIRED_FIELDS = ("discriminating_prediction", "decision_delta")
+
+#: Замеры 04.12, оба на копии живой БД через sqlite3 Backup API (mode=ro):
+#:   строк 270 (01:00Z): невалидных 33, из них 26 — ровно из-за LATE_REQUIRED_FIELDS,
+#:                       7 — P-037;
+#:   строк 272 (01:18Z): невалидных 35, из них 28 — LATE_REQUIRED_FIELDS, 7 — P-037.
+#: Разница не в счёте: канон опубликовал EXP-2026-4119 и EXP-2026-4120 по старой схеме,
+#: пока эта ветка писалась. Поэтому число здесь — СНИМОК растущего счётчика, и оно
+#: может только падать: как только схема с этим требованием станет каноном, публикация
+#: без полей отвергается сервисом, и рост возможен лишь в обход (прямая запись в БД) —
+#: такой обход краснит гейт, потому что он выходит за снимок.
+LATE_REQUIRED_SPEC_LIMIT = 28
+
 MARK_OK = "TASK_SCHEMA_OK"
 MARK_WARN = "TASK_SCHEMA_WARN"
 MARK_RED = "TASK_SCHEMA_RED"
+MARK_UNMEASURED = "TASK_SCHEMA_UNMEASURED"
 
 TOKEN = re.compile(r"`([^`]+)`")
 #: имя поля: нижний регистр и подчёркивания. Цифры запрещены намеренно:
@@ -151,12 +232,18 @@ def load_json(path: pathlib.Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _validators(schema: dict, common: dict):
+def _validators(schema: dict, common: dict, drop_required: tuple[str, ...] = ()):
     """(валидатор полного документа, валидатор spec_experiments) Draft2020-12.
 
     jsonschema 4.19 умеет $ref на common.schema.json только через registry;
     раздел $defs отдельно не валидируется (в нём абсолютные ссылки #/$defs/...),
     поэтому для spec собирается корень-обёртка с теми же $defs.
+
+    `drop_required` убирает имена из required `$defs.spec_experiments` в КОПИИ
+    $defs. Это нужно, чтобы отличить «версия не проходит схему вообще» (P-037)
+    от «версия старше требования P-041»: если spec проходит схему без этих имён
+    и только на них падает с ними — причина ровно в них. Схема на диске при этом
+    не меняется: инструмент читает её, а не правит.
     """
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
@@ -167,12 +254,18 @@ def _validators(schema: dict, common: dict):
                  for d in (schema, common) if d.get("$id")]
     full = Draft202012Validator(schema, registry=Registry().with_resources(resources))
 
+    defs = copy.deepcopy(schema.get("$defs", {}))
+    spec_def = defs.get("spec_experiments")
+    if drop_required and isinstance(spec_def, dict):
+        spec_def["required"] = [n for n in spec_def.get("required", [])
+                                if n not in drop_required]
+
     # База обёртки — URI в каталоге схем, не `urn:`: иначе $ref "common.schema.json"
     # из скопированных $defs резолвится относительно urn и не находится.
     wrapper_id = (ROOT / "lab" / "schemas" / "v1" / "_spec_wrapper.json").resolve().as_uri()
     wrapper = {"$schema": schema.get("$schema", "https://json-schema.org/draft/2020-12/schema"),
                "$id": wrapper_id,
-               "$defs": schema.get("$defs", {}),
+               "$defs": defs,
                "$ref": "#/$defs/spec_experiments"}
     spec = Draft202012Validator(wrapper, registry=Registry().with_resources(
         [(wrapper_id, Resource.from_contents(wrapper, default_specification=DRAFT202012))] + resources))
@@ -506,16 +599,25 @@ def contract_defects(docs: list[dict], contract: dict) -> list[dict]:
 
 
 def spec_violations(docs: list[dict], schema: dict, common: dict) -> list[dict]:
+    """Версии, чей spec не проходит $defs.spec_experiments, с причиной.
+
+    `late=True` — spec проходит ту же схему, если убрать из required имена
+    LATE_REQUIRED_FIELDS: значит, причина ровно в них, то есть версия старше
+    требования P-041. Иначе — это класс P-037 (spec сломан по своей сути:
+    seeds прозой, controls без fires), и он считается отдельным числом.
+    Классификация fail-closed: если spec не проходит и БЕЗ этих имён, он
+    попадает в `late=False`, то есть в строгий счётчик.
+    """
     _, spec_validator = _validators(schema, common)
-    out = []
-    for item in experiment_items(docs):
-        out.append(item)
+    _, late_validator = _validators(schema, common, drop_required=LATE_REQUIRED_FIELDS)
     bad = []
-    for item in out:
+    for item in experiment_items(docs):
         errors = list(spec_validator.iter_errors(item["spec"]))
-        if errors:
-            bad.append({"id": item["id"], "version": item["version"],
-                        "error": errors[0].message[:120]})
+        if not errors:
+            continue
+        late = not list(late_validator.iter_errors(item["spec"]))
+        bad.append({"id": item["id"], "version": item["version"], "late": late,
+                    "error": errors[0].message[:120]})
     return bad
 
 
@@ -569,6 +671,10 @@ def report(root: pathlib.Path, schema_path: pathlib.Path, contract_path: pathlib
 
     docs, db_note, db_broken = db_documents(db_path)
     drafts, drafts_note = draft_documents(drafts_dir)
+    # «Измерил» — это «БД была и открылась». Пустой файл и нечитаемая таблица уже
+    # попали в broken (rc=1), а отсутствие файла означает «измерить нечем» (rc=3):
+    # три состояния базы не равны друг другу, см. db_documents.
+    result["measured"] = db_path.exists() and not db_broken
     if db_broken:
         result["broken"] = [db_note]
     elif db_note:
@@ -588,21 +694,36 @@ def report(root: pathlib.Path, schema_path: pathlib.Path, contract_path: pathlib
     return result
 
 
+def spec_debt_split(violations: list[dict]) -> tuple[int, int]:
+    """(версии старше требования P-041, прочие нарушения спека = P-037)."""
+    late = sum(1 for v in violations if v.get("late"))
+    return late, len(violations) - late
+
+
 def verdict(result: dict, strict: bool) -> tuple[int, str]:
     if result.get("fatal"):
         return 2, "FATAL"
     if result.get("broken"):
         return 1, "поломка входа: " + "; ".join(result["broken"])[:160]
-    defects = len(result["contract_defects"]) + len(result["document_violations"])
-    spec_bad = len(result["spec_violations"])
     if result["discrepancies"]:
         return 1, "контракт схемы с документами разошёлся"
-    if strict and (defects or spec_bad):
-        return 1, f"strict: любой дефект красный ({defects} контракта, {spec_bad} спека)"
+    if not result.get("measured", True):
+        # Не смог измерить — это НЕ «измерил, всё хорошо». Отдельный код, чтобы
+        # гейт не мог покрасить отсутствие БД в зелёный (fail-closed на входе).
+        return 3, ("измерить нечем: БД опубликованных версий нет — контракт сверен, "
+                   "фактический долг НЕ измерен, зелёного вердикта нет")
+    defects = len(result["contract_defects"]) + len(result["document_violations"])
+    late, other = spec_debt_split(result["spec_violations"])
+    if strict and (defects or late or other):
+        return 1, f"strict: любой дефект красный ({defects} контракта, {other} спека P-037, {late} старше P-041)"
     if defects > DEBT_LIMIT:
         return 1, f"рост долга: {defects} > DEBT_LIMIT {DEBT_LIMIT} (это новый дефект)"
-    if spec_bad > SPEC_DEBT_LIMIT:
-        return 1, f"рост долга спека: {spec_bad} > SPEC_DEBT_LIMIT {SPEC_DEBT_LIMIT}"
+    if other > SPEC_DEBT_LIMIT:
+        return 1, f"рост долга спека (P-037): {other} > SPEC_DEBT_LIMIT {SPEC_DEBT_LIMIT}"
+    if late > LATE_REQUIRED_SPEC_LIMIT:
+        return 1, (f"рост числа версий старше требования P-041: {late} > "
+                   f"LATE_REQUIRED_SPEC_LIMIT {LATE_REQUIRED_SPEC_LIMIT} — новая "
+                   f"mode=experiment версия без discriminating_prediction/decision_delta?")
     return 0, "в границах записанного долга"
 
 
@@ -635,21 +756,31 @@ def render(result: dict, status: str, code: int, verbose: bool) -> str:
     add("  строк task_versions: %d; документов task/v1: %d; legacy ingest (не task/v1): %d;"
         % (m["db_rows"], m["documents"], result.get("legacy", 0)))
     add("  из документов mode=experiment: %d" % m["experiments"])
+    if not result.get("measured", True):
+        add("  ЗАМЕР НЕВОЗМОЖЕН: нет БД опубликованных версий — фактический долг не измерен.")
+        add("  Это не «зелено»: rc=3 (%s), а не 0. Сверка контракта выше от БД не зависит."
+            % MARK_UNMEASURED)
     if not m["experiments"]:
         add("  замер пуст: нет ни одной mode=experiment версии — проверять нечего (см. примечания)")
-        return "\n".join(out)
-    add("  | %-28s | есть | непусто | нет | если поставить в required |" % "поле")
-    add("  |%-30s|------|---------|-----|---------------------------|" % ("-" * 30))
-    required_set = set(result.get("_required_v1") or [])
-    for row in m["rows"]:
-        add("  | %-28s | %4d | %7d | %3d | %+25d |"
-            % (row["field"], row["have"], row["nonempty"], row["missing"], row["breaks_if_required"]))
-    add("  в required схемы сейчас: %s" % (", ".join(sorted(required_set)) or "—"))
+    else:
+        add("  | %-28s | есть | непусто | нет | если поставить в required |" % "поле")
+        add("  |%-30s|------|---------|-----|---------------------------|" % ("-" * 30))
+        required_set = set(result.get("_required_v1") or [])
+        for row in m["rows"]:
+            add("  | %-28s | %4d | %7d | %3d | %+25d |"
+                % (row["field"], row["have"], row["nonempty"], row["missing"], row["breaks_if_required"]))
+        add("  в required схемы сейчас: %s" % (", ".join(sorted(required_set)) or "—"))
 
     add("")
     add("== 3. Дефекты контракта (долг P-036) ==")
-    defects = len(result["contract_defects"])
-    add("  дефектов контракта: %d, граница DEBT_LIMIT=%d" % (defects, DEBT_LIMIT))
+    # Число здесь — то же, которое сравнивает verdict: контракт + битые документы
+    # из task-drafts. Раньше печаталось только первое, и при нуле битых документов
+    # это совпадало; после P-041 документ-черновик без двух полей стал битым, и
+    # печать «25 при границе 26» рядом с вердиктом по 26 вводила бы в заблуждение.
+    defects = len(result["contract_defects"]) + len(result["document_violations"])
+    add("  дефектов контракта: %d (в том числе битых документов task-drafts: %d), "
+        "граница DEBT_LIMIT=%d"
+        % (defects, len(result["document_violations"]), DEBT_LIMIT))
     if defects < DEBT_LIMIT:
         add("    ВНИМАНИЕ: долг меньше границы — опусти DEBT_LIMIT до %d, иначе следующий "
             "дефект спрячется за старым числом" % defects)
@@ -667,16 +798,25 @@ def render(result: dict, status: str, code: int, verbose: bool) -> str:
         add("    БИТЫЙ ДОКУМЕНТ %s: %s" % (item["id"], item["error"]))
     add("")
     add("== 5. Спец-валидация $defs.spec_experiments (схема применяется) ==")
-    spec_bad = len(result["spec_violations"])
-    add("  невалидных версий: %d, граница SPEC_DEBT_LIMIT=%d" % (spec_bad, SPEC_DEBT_LIMIT))
-    if spec_bad < SPEC_DEBT_LIMIT:
-        add("    ВНИМАНИЕ: долг спека меньше границы — опусти SPEC_DEBT_LIMIT до %d" % spec_bad)
+    late, other = spec_debt_split(result["spec_violations"])
+    add("  невалидных версий всего: %d" % (late + other))
+    add("    старше требования P-041 (нет discriminating_prediction/decision_delta): "
+        "%d, граница LATE_REQUIRED_SPEC_LIMIT=%d" % (late, LATE_REQUIRED_SPEC_LIMIT))
+    add("    прочие нарушения схемы (P-037: seeds прозой, controls без fires): "
+        "%d, граница SPEC_DEBT_LIMIT=%d" % (other, SPEC_DEBT_LIMIT))
+    if late < LATE_REQUIRED_SPEC_LIMIT:
+        add("    ВНИМАНИЕ: версий старше требования меньше границы — опусти "
+            "LATE_REQUIRED_SPEC_LIMIT до %d" % late)
+    if other < SPEC_DEBT_LIMIT:
+        add("    ВНИМАНИЕ: долг спека меньше границы — опусти SPEC_DEBT_LIMIT до %d" % other)
     if verbose:
         for item in result["spec_violations"]:
-            add("    %s v%s: %s" % (item["id"], item["version"], item["error"]))
+            add("    %s v%s%s: %s"
+                % (item["id"], item["version"],
+                   "" if item.get("late") else " [P-037]", item["error"]))
     add("")
     add("ИТОГ: rc=%d — %s" % (code, status))
-    marker = MARK_OK if code == 0 else (MARK_RED if code == 1 else MARK_WARN)
+    marker = {0: MARK_OK, 1: MARK_RED, 3: MARK_UNMEASURED}.get(code, MARK_WARN)
     add(marker)
     return "\n".join(out)
 
@@ -840,9 +980,11 @@ def selftest() -> int:
              len(violations) == 1 and violations[0]["id"] == "b.json")
 
     # 12. границы: ровно DEBT_LIMIT — зелено, больше — красный
-    def fake(n: int, spec_bad: int = 0) -> dict:
+    def fake(n: int, spec_bad: int = 0, late: int = 0, measured: bool = True) -> dict:
         return {"discrepancies": [], "contract_defects": [{}] * n,
-                "document_violations": [], "spec_violations": [{}] * spec_bad,
+                "document_violations": [],
+                "spec_violations": [{}] * spec_bad + [{"late": True}] * late,
+                "measured": measured,
                 "measure": {"rows": [], "total_documents": 0, "experiments": 1}}
 
     case("ровно DEBT_LIMIT — rc=0", verdict(fake(DEBT_LIMIT), False)[0] == 0)
@@ -852,6 +994,61 @@ def selftest() -> int:
     case("strict: ноль дефектов — rc=0", verdict(fake(0), True)[0] == 0)
     case("спек сверх границы — rc=1", verdict(fake(0, SPEC_DEBT_LIMIT + 1), False)[0] == 1)
     case("спек ровно на границе — rc=0", verdict(fake(0, SPEC_DEBT_LIMIT), False)[0] == 0)
+    case("версии старше P-041 ровно на границе — rc=0",
+         verdict(fake(0, 0, LATE_REQUIRED_SPEC_LIMIT), False)[0] == 0)
+    case("версий старше P-041 больше границы — rc=1",
+         verdict(fake(0, 0, LATE_REQUIRED_SPEC_LIMIT + 1), False)[0] == 1
+         and "P-041" in verdict(fake(0, 0, LATE_REQUIRED_SPEC_LIMIT + 1), False)[1])
+    case("класс P-037 не прячется за классом P-041",
+         verdict(fake(0, SPEC_DEBT_LIMIT + 1, LATE_REQUIRED_SPEC_LIMIT), False)[0] == 1)
+    case("strict красит и от версий старше P-041",
+         verdict(fake(0, 0, 1), True)[0] == 1)
+    case("без БД — rc=3, а не 0 (неизмеренное не зелено)",
+         verdict(fake(0, 0, 0, measured=False), False)[0] == 3)
+    _broken_contract = fake(0, 0, 0, measured=False)
+    _broken_contract["discrepancies"] = ["x"]
+    case("без БД, но контракт разошёлся — rc=1: расхождение видно и без БД",
+         verdict(_broken_contract, False)[0] == 1)
+
+    # 12c. классификация «версия старше требования» против нарушений P-037
+    schema_min = {"$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "$id": "urn:selftest-spec", "$defs": {"spec_experiments": {
+                      "type": "object",
+                      "required": ["mode", "hypothesis", "analysis_plan"] + list(LATE_REQUIRED_FIELDS),
+                      "properties": {"mode": {"const": "experiment"},
+                                     "hypothesis": {"type": "string", "minLength": 1},
+                                     "analysis_plan": {"type": "string", "minLength": 1},
+                                     "discriminating_prediction": {"type": "string", "minLength": 30},
+                                     "decision_delta": {"type": "string", "minLength": 30}}}}}
+    common_min = {"$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "$id": "urn:selftest-common", "$defs": {}}
+    late_doc = {"id": "EXP-X", "version": 1, "source": "db", "diagram": True,
+                "doc": {"schema": "task/v1", "spec": {"mode": "experiment",
+                                                      "hypothesis": "h",
+                                                      "analysis_plan": "a"}}}
+    got = spec_violations([late_doc], schema_min, common_min)
+    case("spec без двух полей P-041 классифицируется как late",
+         len(got) == 1 and got[0]["late"] is True)
+    other_doc = {"id": "EXP-Y", "version": 1, "source": "db", "diagram": True,
+                 "doc": {"schema": "task/v1", "spec": {"mode": "experiment",
+                                                       "analysis_plan": "a"}}}
+    got = spec_violations([other_doc], schema_min, common_min)
+    case("spec, сломанный не только полями P-041, — строгий класс (fail-closed)",
+         len(got) == 1 and got[0]["late"] is False)
+    full_doc = {"id": "EXP-Z", "version": 1, "source": "db", "diagram": True,
+                "doc": {"schema": "task/v1", "spec": {
+                    "mode": "experiment", "hypothesis": "h", "analysis_plan": "a",
+                    "discriminating_prediction": "наша величина 0.9 против 0.2 у конкурента",
+                    "decision_delta": "ниже порога — переделываю дизайн, а не запускаю"}}}
+    case("spec с обоими полями не попадает в невалидные",
+         spec_violations([full_doc], schema_min, common_min) == [])
+    short_doc = {"id": "EXP-W", "version": 1, "source": "db", "diagram": True,
+                 "doc": {"schema": "task/v1", "spec": {
+                     "mode": "experiment", "hypothesis": "h", "analysis_plan": "a",
+                     "discriminating_prediction": "n/a",
+                     "decision_delta": "никакое решение не изменится"}}}
+    case("заглушки короче 30 символов отвергаются схемой (обе ветки — не строка короче)",
+         len(spec_violations([short_doc], schema_min, common_min)) == 1)
 
     # 12b. три состояния БД не равны: нет файла — состояние, пустой файл — поломка
     with tempfile.TemporaryDirectory() as tmp:
@@ -910,11 +1107,18 @@ def main() -> int:
         payload["status"] = status
         payload["debt_limit"] = DEBT_LIMIT
         payload["spec_debt_limit"] = SPEC_DEBT_LIMIT
+        payload["late_required_spec_limit"] = LATE_REQUIRED_SPEC_LIMIT
+        payload["late_required_spec"] = spec_debt_split(result["spec_violations"])[0]
+        payload["p037_spec"] = spec_debt_split(result["spec_violations"])[1]
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return code
 
     if a.measure:
         m = result.get("measure") or {"rows": [], "experiments": 0, "documents": 0, "db_rows": 0}
+        if not result.get("measured", True):
+            print("ЗАМЕР НЕВОЗМОЖЕН: нет БД опубликованных версий (%s) — rc=3, а не 0"
+                  % MARK_UNMEASURED)
+            return code
         print("mode=experiment версий: %d (документов task/v1: %d, legacy ingest: %d, строк БД: %d)"
               % (m["experiments"], m["documents"], result.get("legacy", 0), m["db_rows"]))
         print("| поле                        | есть | непусто | нет | сломает если required |")

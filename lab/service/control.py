@@ -129,6 +129,36 @@ def _schema_type_matches(value: Any, expected: str) -> bool:
     raise _TaskSchemaError(f"unsupported schema type: {expected}")
 
 
+def _spec_branch_for(value: Any, alternative: Any, task_schema: dict,
+                     common_schema: dict) -> bool:
+    """Ветка `spec` — про ЭТОТ документ? Спрашиваем её собственный дискриминатор `mode`.
+
+    Нужен только для текста отказа: у `spec` четыре ветки, и три из них всегда
+    падают «не тем полем». Без этого фильтра отказ советовал бы дизайнеру
+    experiments добавить `required_status` — поле чужой ветки (P-041).
+    """
+    target = alternative
+    ref = target.get("$ref") if isinstance(target, dict) else None
+    if isinstance(ref, str):
+        try:
+            if ref.startswith("#/"):
+                target = _schema_pointer(task_schema, ref)
+            elif ref.startswith("common.schema.json#/"):
+                target = _schema_pointer(common_schema, ref[len("common.schema.json"):])
+            else:
+                return False
+        except _TaskSchemaError:
+            return False
+    mode_schema = ((target or {}).get("properties") or {}).get("mode") or {}
+    if not isinstance(value, dict):
+        return False
+    if "const" in mode_schema:
+        return value.get("mode") == mode_schema["const"]
+    if "enum" in mode_schema:
+        return value.get("mode") in mode_schema["enum"]
+    return False
+
+
 def _validate_schema_subset(value: Any, schema: Any, task_schema: dict,
                             common_schema: dict, path: str = "$") -> None:
     """Validate the dependency-free JSON-Schema subset used by task/v1.
@@ -166,12 +196,25 @@ def _validate_schema_subset(value: Any, schema: Any, task_schema: dict,
         if not isinstance(alternatives, list):
             raise _TaskSchemaError(f"{path}: oneOf must be an array")
         matches = 0
+        reasons: list[str] = []
         for alternative in alternatives:
             try:
                 _validate_schema_subset(value, alternative, task_schema, common_schema, path)
-            except _TaskSchemaError:
+            except _TaskSchemaError as exc:
+                reasons.append(str(exc))
                 continue
             matches += 1
+        if matches == 0:
+            # ПОЧЕМУ причина в тексте отказа: «got 0» не говорит, ЧЕГО не хватает.
+            # Автор P-041 получал ровно это дважды («$.spec: expected exactly one
+            # matching spec branch, got 0») и не мог понять, какое поле добавить:
+            # ветки spec глотали причину. Причина ветки — часть отказа, а не лог.
+            # Ветка, у которой совпал дискриминатор `mode`, точнее трёх остальных.
+            focused = [reason for alt, reason in zip(alternatives, reasons)
+                       if _spec_branch_for(value, alt, task_schema, common_schema)]
+            detail = ", ".join((focused or reasons)[:3])
+            raise _TaskSchemaError(f"{path}: expected exactly one matching spec branch, "
+                                   f"got 0 — {detail}")
         if matches != 1:
             raise _TaskSchemaError(f"{path}: expected exactly one matching spec branch, got {matches}")
 

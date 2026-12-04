@@ -497,6 +497,10 @@ class TestFormulaContextTaskContract(Base):
         # 02.12 (волна H, П4/A5): analysis_plan стоит в required — все 24
         # опубликованные mode=experiment версии несли его непустым, поэтому
         # требование стоило 0 поломок; отстала только эта фикстура (P-058).
+        # 04.12 (P-041): discriminating_prediction и decision_delta тоже в required.
+        # Отстала опять только фикстура — тест проверяет легаси-совместимость
+        # formula_context, а не отсутствие этих полей; поэтому они добавлены сюда,
+        # а не вычеркнуты из схемы (тот же разбор, что у P-058).
         spec = {
             "mode": "experiment",
             "hypothesis": "testable threshold relation",
@@ -507,6 +511,8 @@ class TestFormulaContextTaskContract(Base):
             },
             "falsification": "если порог не сдвигается при удвоении нагрузки — гипотеза ложна",
             "analysis_plan": "primary cell: threshold sweep; secondary: seed dispersion; correction: Holm",
+            "discriminating_prediction": "наша величина 0.91 против 0.22 у ближайшего конкурента",
+            "decision_delta": "Если separation ниже порога, я не запускаю прогон и переделываю дизайн",
         }
         if formula_context is not None:
             spec["formula_context"] = formula_context
