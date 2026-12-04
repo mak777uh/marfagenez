@@ -305,7 +305,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.py",
-  "driver_sha256": "ec421344217f653ff7d05529c178257bd0ae46abd5515c6a6a6315ddb6c78be1",
+  "driver_sha256": "412bb61bc5baa189a715ae9812b88e0a93aa02a159d5de9fa020a6032f1b27ed",
   "toolchain": {
    "python": "3.11",
    "sympy": ">=1.12"
@@ -319,7 +319,10 @@
   "Компонентные сечения считаются только по НЕ-критическим компонентам: удаление критического компонента — тривиальная смерть требования (self-cutset), не отказ опоры; тривиальные считаются отдельно (trivial_self_cutsets)",
   "Предсказания получены ручным перебором при дизайне и сверены с design-phase dry-run cwcut.py; governed-пересчёт обязан воспроизвести в точности — независимость проверяется контролем silent, а не повторным дизайном",
   "Порт fixed-point семантики closure.rs на Python может отличаться от Rust-оригинала на краевых случаях (процессы без consumes/produces); сети спроектированы без таких краев, кроме явных контролов sham/fires",
-  "Область кампании: design_id EXP-CWCUT-F1 даёт family=CWCUT, scope.families=[DQ7] не покрывает — ожидается G002 in_scope=False до решения владельца (аналог P-054); прогон до решения не выполняется"
+  "Область кампании: design_id EXP-CWCUT-F1 даёт family=CWCUT, scope.families=[DQ7] не покрывает — ожидается G002 in_scope=False до решения владельца (аналог P-054); прогон до решения не выполняется",
+  "Семантика cwcut.py — ОСОЗНАННО СУЖЕННЫЙ порт closure.rs (review round-2, MEDIUM, disclosed): verdict() реализует только класс Unproduced (критический компонент без производителя); классы MissingInput и ExternalOnly из breaks() не портированы; self_sustaining() игнорирует out-of-range consume-индексы (в closure.rs такой процесс не может работать) — в pipeline OOB делегирован remove_elems ( dangling ref => unrunnable ), поэтому на governed-входах дивергенция недостижима (подтверждено reachability-анализом ревьюера).",
+  "Сечения считаются ПО СЕМЕЙСТВАМ (процессы ИЛИ не-критические компоненты); смешанные removals {компонент+процесс} вне области — минимальное смешанное сечение может быть меньше чисто-семейного, это ограничение зафиксировано.",
+  "analysis_plan.bootstrap — схемный boilerplate (resamples=100, seed=7); случайности в эксперименте нет, детерминированное полное перечисление — поле не несёт смысла."
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWCUT/predictions_cwcut.json",

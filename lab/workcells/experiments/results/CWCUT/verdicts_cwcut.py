@@ -147,8 +147,8 @@ def main():
             got1 = a["component_cutsets"]["sets"]["1"]
             d["C_size1_sets_ok"] = sorted(got1) == sorted(p["component_cutsets_size1"])
             if "shared_dependency_component" in p:
-                d["shared_named"] = bool(got1) and \
-                    p["shared_dependency_component"] in got1[0]
+                d["shared_named"] = bool(got1) and any(
+                    p["shared_dependency_component"] in s_ for s_ in got1)
         if "component_cutsets_size2" in p:
             d["C_size2_sets_ok"] = sorted(a["component_cutsets"]["sets"]["2"]) == \
                 sorted(p["component_cutsets_size2"])
