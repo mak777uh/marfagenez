@@ -26,6 +26,9 @@
    "gb": 0.4,
    "n_fd": 4096,
    "role": "governed",
+   "h_label": "h1.5625e-5",
+   "c_eig_accepted": 2.570560610586918e-07,
+   "rel_dev_tol": 1e-06,
    "c_indep_pred": 2.5705606071262714e-07,
    "rel_dev_pred": -1.3462615099501927e-09
   },
@@ -34,6 +37,9 @@
    "gb": 0.4,
    "n_fd": 16384,
    "role": "governed",
+   "h_label": "h7.8125e-6",
+   "c_eig_accepted": 2.570560610586918e-07,
+   "rel_dev_tol": 1e-06,
    "c_indep_pred": 2.570560610370548e-07,
    "rel_dev_pred": -8.417242928264292e-11
   }
