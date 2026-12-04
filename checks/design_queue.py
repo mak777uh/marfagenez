@@ -206,6 +206,41 @@ def declared_ids(path: pathlib.Path) -> tuple[set[str], bool]:
     return ids, readable
 
 
+
+def referenced_specs(db_path: pathlib.Path) -> dict[str, list[str]]:
+    """Спеки, которые опубликованные задачи называют в своём `write_scope`.
+
+    Поле связи design_id в дизайне не обязано существовать (P-107), а `write_scope`
+    в версии задачи есть всегда и называет файл точно: `docs/designs/<имя>.json`.
+    Поэтому связь читается со стороны задачи: правило 1 перестаёт зависеть от того,
+    совпало ли имя спеки с id задачи.
+    """
+    if not db_path.is_file():
+        return {}
+    try:
+        con = sqlite3.connect("file:%s?mode=ro" % db_path.as_posix(), uri=True)
+    except sqlite3.Error:
+        return {}
+    try:
+        rows = con.execute("SELECT task_id, payload_json FROM task_versions").fetchall()
+    except sqlite3.Error:
+        return {}
+    finally:
+        con.close()
+    prefix = "docs/designs/"
+    out: dict[str, list[str]] = {}
+    for task_id, payload in rows:
+        try:
+            doc = json.loads(payload)
+        except (TypeError, ValueError):
+            continue
+        for entry in doc.get("write_scope") or []:
+            if isinstance(entry, str) and entry.startswith(prefix) and entry.endswith(".json"):
+                name = entry[len(prefix):]
+                if "/" not in name:
+                    out.setdefault(name, []).append(task_id)
+    return out
+
 def measure(root: pathlib.Path, db_path: pathlib.Path | None = None) -> dict:
     designs = root / DESIGNS
     on_disk = sorted(p.name for p in designs.iterdir() if p.is_file()) if designs.is_dir() else []
@@ -250,6 +285,14 @@ def measure(root: pathlib.Path, db_path: pathlib.Path | None = None) -> dict:
                 if not readable:
                     no_id.append(name)
 
+    db_for_scope = db_path if db_path is not None else root / DB_DEFAULT
+    referenced = referenced_specs(db_for_scope)
+    if published is not None:
+        for name in untracked_all:
+            if name in referenced and name not in lost:
+                lost.append(name)
+                drafts = [d for d in drafts if d != name]
+
     missing_refs = sorted(n for n in mentioned if n not in on_disk)
     # Обе стороны счёта — про ОДНО множество: спеки на диске и те из них, что в индексе.
     # Иначе в «из них в индексе» попадал README.md и висячие записи индекса, и число
@@ -260,7 +303,7 @@ def measure(root: pathlib.Path, db_path: pathlib.Path | None = None) -> dict:
         "published": published,
         "db_state": db_state, "db_note": db_note,
         "untracked_all": untracked_all, "untracked": lost, "drafts": drafts,
-        "no_id": no_id, "unclassified": unclassified,
+        "no_id": no_id, "unclassified": unclassified, "referenced": referenced,
         "mentioned": mentioned, "missing_refs": missing_refs,
     }
 
@@ -318,6 +361,7 @@ def check(root: pathlib.Path, db_path: pathlib.Path | None = None,
         print(f"  draft {n} — id не в tasks, гейт не краснит")
     for n in m["no_id"]:
         print(f"  draft {n} — JSON не прочитался, id взят только из имени")
+    print("спек названо в write_scope опубликованных задач: %d" % len(m["referenced"]))
     print(f"спек упомянуто в README/DESIGN-QUEUE: {len(m['mentioned'])}, "
           f"отсутствует: {len(m['missing_refs'])}")
     if problems:
@@ -352,6 +396,17 @@ def _make_db(path: pathlib.Path, ids: list[str]) -> None:
     con.commit()
     con.close()
 
+
+
+
+def _add_scope_reference(db: pathlib.Path, task_id: str, spec_name: str) -> None:
+    """Добавить в базу версию задачи, которая называет спеку в write_scope (P-107)."""
+    payload = json.dumps({"id": task_id, "write_scope": ["docs/designs/" + spec_name]})
+    con = sqlite3.connect(db)
+    con.execute("create table if not exists task_versions (task_id text, payload_json text)")
+    con.execute("insert into task_versions values (?, ?)", (task_id, payload))
+    con.commit()
+    con.close()
 
 def _capture(fn) -> tuple[int, str]:
     """Вызвать check() и вернуть (rc, stdout) — чтобы проверять и текст, а не только код."""
@@ -476,6 +531,20 @@ def selftest() -> int:
         chk("в чужих деревьях git не путается",
             measure(root, db)["specs"] == ["EXP-2026-0001.json", "EXP-DQ7T-F1-formula-context.json",
                                            "EXP-DQ7T-F1.json"])
+
+        # P-107: связь дизайна с задачей читается из write_scope, а не из имени файла.
+        (designs / "EXP-DQ7U-F1.json").write_text('{"id": "EXP-DQ7U-F1"}', encoding="utf-8")
+        chk("спека семейства без ссылки из задачи — черновик, не расхождение",
+            check(root, db) == 0)
+        scoped = pathlib.Path(tmp) / "scoped.db"
+        _make_db(scoped, ["EXP-2026-0001", "EXP-2026-4116"])
+        _add_scope_reference(scoped, "EXP-2026-4116", "EXP-DQ7U-F1.json")
+        rc_scoped, out_scoped = _capture(lambda: check(root, scoped))
+        chk("названа в write_scope опубликованной задачи и вне индекса — расхождение",
+            rc_scoped == 1 and "EXP-DQ7U-F1.json" in out_scoped)
+        _git(["add", "docs/designs/EXP-DQ7U-F1.json"], root)
+        chk("та же спека в индексе — снова зелено",
+            check(root, scoped) == 0)
 
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
