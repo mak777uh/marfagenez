@@ -374,12 +374,12 @@
    }
   },
   "design": "docs/designs/EXP-CWREP-F1.json",
-  "design_sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
-  "driver_sha256": "5d6d36742a203b0ac8e5ec97bd4617d1ec2bb81a0a7b4d413319c2efbff19818",
+  "design_sha256": "1a6470865bbb8085402f2f80bbc35a8978f49fadf12ba36b2590baf634f8a223",
+  "driver_sha256": "3c41fb50fca3ddbe4e3de108a97b402913d70c53966f2d48e1019fcda2ed5702",
   "engine_sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
   "family_files_sha256": {
    "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
-   "verdicts_cwrep.py": "5d6d36742a203b0ac8e5ec97bd4617d1ec2bb81a0a7b4d413319c2efbff19818"
+   "verdicts_cwrep.py": "3c41fb50fca3ddbe4e3de108a97b402913d70c53966f2d48e1019fcda2ed5702"
   },
   "numbers": {
    "arms": 30,
@@ -465,7 +465,7 @@
      "seed": 20261204
     }
    },
-   "wall_seconds": 0.189
+   "wall_seconds": 0.122
   },
   "parameters": {
    "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
@@ -493,18 +493,23 @@
    ],
    "seed": 20261204
   },
-  "prereg_sha256": "2f7e12e6226f5ea1e764e5048883aa0dd6cc2f8d2bc86cd0d77362397c46e80e",
+  "prereg_sha256": "b4b5cb75776bf2d43883fcfe04b6e95a208676cbdfb7c78012d0a69ed6f8f2fe",
   "review": {
-   "design_sha256_at_run": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
+   "design_sha256_at_run": "1a6470865bbb8085402f2f80bbc35a8978f49fadf12ba36b2590baf634f8a223",
    "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим; approved по чужим байтам provisional не снимает",
    "open_findings": [
     "CWLIN-CWREP-m1",
     "CWLIN-CWREP-m2"
    ],
-   "provisional": false,
+   "open_findings_blocking": false,
+   "open_findings_severity": {
+    "CWLIN-CWREP-m1": "MINOR",
+    "CWLIN-CWREP-m2": "MINOR"
+   },
+   "provisional": true,
    "provisional_rule": "provisional = not (review_verdict == approved and review_matches_current_design)",
    "review_design_sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
-   "review_matches_current_design": true,
+   "review_matches_current_design": false,
    "review_sha256": "83d828339734595d2b567b461b200db26f9d21d14e5e6c19701882293829d019",
    "review_verdict": "approved",
    "reviewer_id": "independent-review-subagent-cwlin"

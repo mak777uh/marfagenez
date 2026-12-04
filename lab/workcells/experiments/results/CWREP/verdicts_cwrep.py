@@ -93,6 +93,16 @@ def review_link(design_sha):
     doc = json.loads(raw.decode("utf-8"))
     matches = doc.get("design_sha256") == design_sha
     approved = doc.get("verdict") == "approved"
+    findings = doc.get("findings", [])
+    severities = {str(item.get("id")): str(item.get("severity", "")).strip().upper()
+                  for item in findings}
+    # H4 (checks/artifact_honesty.py): provisional=false рядом с непустым
+    # open_findings обязан сказать, блокируют ли находки, иначе читатель не
+    # отличает "принято с оговоркой" от "принято, а оговорки забыли".  Значение
+    # выводится из severity в review.json, а не вписывается руками; правило
+    # fail-closed — неблокирующей считается только явная MINOR, отсутствующая
+    # или неизвестная severity считается блокирующей.
+    open_findings_blocking = any(sev != "MINOR" for sev in severities.values())
     # Reviews 4e3b74bf / 2dc52ff5 (P-141): "approved" alone is not approval.
     # An approved review of OTHER bytes used to come out as provisional: false
     # right next to review_matches_current_design: false -- the very state G003
@@ -108,7 +118,9 @@ def review_link(design_sha):
         "review_design_sha256": doc.get("design_sha256"),
         "design_sha256_at_run": design_sha,
         "review_matches_current_design": matches,
-        "open_findings": [item.get("id") for item in doc.get("findings", [])],
+        "open_findings": [item.get("id") for item in findings],
+        "open_findings_severity": severities,
+        "open_findings_blocking": open_findings_blocking,
         "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, "
                 "меняют эти байты, поэтому здесь записано, какой именно снимок "
                 "дизайна видело ревью и совпадает ли он с текущим; approved по "
