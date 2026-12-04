@@ -1,0 +1,58 @@
+{
+ "schema": "cwlin-controls/v1",
+ "experiment": "EXP-2026-4121",
+ "design": "docs/designs/EXP-CWLIN-F1.json",
+ "created_at": "2026-12-04T04:22:43Z",
+ "created_before_run": true,
+ "prereg_sha256": "8615273cf109a1b2d1e3dfdf65bfb10f3bb00fd699f6185e65bcf5787f6d09c8",
+ "engine_sha256": {
+  "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
+  "verdicts_cwlin.py": "40fc5e17ed5d7145356d3fad544913d60992973c182b074eda00e225608923d1",
+  "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe"
+ },
+ "fires": {
+  "what": "Подложенная реакция, производящая вещество из ничего: в копию сети добавляется реакция planted_from_nothing с чистым выходом +1 по первому компоненту и без потребления.",
+  "applies_to": [
+   "scc_counterexample",
+   "organ_rs_extracted"
+  ],
+  "expected": "Вердикт меняется с dead на self_sustaining, сертификат исчезает (certificate = None). Если сертификат остаётся, прибор не видит баланс и все вердикты недействительны.",
+  "pass_rule": "planted_verdict != dead и planted_certificate == None на каждой мёртвой сети.",
+  "not_applicable_rule": "На самоподдерживающейся сети (bow_tie) сертификата нет и ломать нечего: контроль помечается not_applicable с причиной, а не «pass по умолчанию»."
+ },
+ "silent": {
+  "what": "Повторный полный анализ той же матрицы тем же движком (второй вызов analyse).",
+  "expected": "Побайтово тот же JSON: те же p, t, маржи, вердикт, носитель.",
+  "pass_rule": "json.dumps(повтор) == json.dumps(первый прогон) при sort_keys=True."
+ },
+ "specific": {
+  "what": "Нормировка сертификата на положительное рациональное 3/7: p и все маржи умножаются на 3/7.",
+  "applies_to": [
+   "scc_counterexample",
+   "bow_tie_unfed",
+   "organ_rs_extracted"
+  ],
+  "expected": "Знаки маржей сохраняются, маржи остаются строго положительными (p.N_j остаются строго отрицательными), вердикт не меняется.",
+  "pass_rule": "margins_strictly_positive == True после умножения на 3/7.",
+  "not_applicable_rule": "На сети без сертификата нормировать нечего: not_applicable с причиной."
+ },
+ "sham": {
+  "what": "Добавление реакции с нулевой колонкой: ничего не производит и не потребляет.",
+  "expected": "Реакция названа в null_reactions, исключена из оператора удаления, ни вердикт, ни неподвижная точка не меняются. Нулевая колонка не имеет права объявить мёртвую сеть живой.",
+  "pass_rule": "sham_verdict == base_verdict и null_reactions == [sham_null] и fixed_point совпадает.",
+  "status_rule": "pass | not_applicable: неопределённый контроль не засчитывается как пройденный"
+ },
+ "not_used_controls": {
+  "horizon": "P-102: горизонт неприменим — в расчёте нет шагов по времени.",
+  "seed": "Генератора случайных чисел в управляемом прогоне нет; seed=0 фиксируется для полноты контракта."
+ },
+ "revision_note": "ревизия по ревью bc818d67: добавлен cost_scale, статусы контролей pass|not_applicable",
+ "cost_scale": {
+  "what": "энергетический коэффициент каждой реакции умножается на 1/2 и 3 (стоимость ремонта — параметр Part::cost)",
+  "expected": "вердикт не меняется: энергию не производит ни одна реакция сети",
+  "pass_rule": "все три варианта дают тот же вердикт, что базовый",
+  "applies_to": [
+   "organ_rs_extracted"
+  ]
+ }
+}

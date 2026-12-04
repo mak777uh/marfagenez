@@ -1,0 +1,240 @@
+{
+ "schema": "cwlin-prereg/v1",
+ "experiment": "EXP-2026-4121",
+ "design": "docs/designs/EXP-CWLIN-F1.json",
+ "author_id": "experiments-worker-2",
+ "frozen_at": "2026-12-04T04:22:43Z",
+ "frozen_note": "Все предсказания ниже выведены рукой до первого запуска движка на управляемых сетях. Движок проверен только на игрушечных сетях (selftest_cwlin.py), управляемых сетей он до заморозки не касался.",
+ "engine": {
+  "cwlin.py": "5fd0ba065786c14b2f622011cd101c22bcf8245228957dda934ad981e1505091",
+  "networks_cwlin.py": "a3ceab9ae62106e1f9ea310a7c63d4fa04459ad588dfd98995bc94c3be86f312",
+  "organ_extract.py": "bd7d4dcee97ca931f62861bd538447690c34254945ff23de88ae056998606cbe",
+  "verdicts_cwlin.py": "40fc5e17ed5d7145356d3fad544913d60992973c182b074eda00e225608923d1",
+  "selftest_cwlin.py": "b170457d1d0a36b5af0530ffab50c5b945a37e541163029a8c85d117f7ac2b9f"
+ },
+ "how_derived": {
+  "scc_counterexample": "Сертификат p=(1/3,1/3,1/3): маржи m1 = p_A - p_B/2 = 1/6, m2 = p_B - p_C/2 = 1/6, m3 = -p_A/2 + p_C = 1/6. Сумма маржей = (p_A+p_B+p_C)/2 = 1/2, средняя = 1/6, а минимум не больше среднего — значит t* = 1/6 ровно. Никакого потока: из N v >= 0 следует v1 <= v2/2 <= v3/4 <= v1/8, значит v = 0.",
+  "bow_tie": "Поток v = (1,1,1,1,1,1,1,1): C1 +1 от b2, C2 +1 от b1, W1: 1 + 1/2 - 1 = 1/2 >= 0, W2: 1 + 1/2 - 1 = 1/2 >= 0, D: 1 - 1 = 0 >= 0. Значит P3 выполнено и по альтернативе сертификата нет. Оператор удаления не удаляет ничего: каждая реакция поддержана внутри полного набора (b8 поддержана через b7).",
+  "bow_tie_unfed": "Без b3/b4 балансы крыла: W1: v_b6/2 - v_b5 >= 0, W2: v_b5/2 - v_b6 >= 0 влекут v_b5 = v_b6 = 0, значит обе удаляются. Остаётся {b1,b2,b7,b8} с потоком (1,1,1,1): C1: +1, C2: +1, D: 1-1 = 0. Сертификат на {b5,b6}: p = (0,0,1/2,1/2,0), маржи 1/4 и 1/4, сумма 1/2, средняя 1/4, минимум не больше средней — t* = 1/4.",
+  "organ_rs_extracted": "По правилу R2 каждая реакция-ремонт даёт +1 своей части и -1 энергетическому пулу, а энергия не производится ни одной реакцией (income приходит аргументом step, то есть извне). Тогда любая сумма потоков даёт отрицательный баланс энергии: -sum v >= 0, значит v = 0. Сертификат p = e_energy: p.N_j = -1 для всех девяти ремонтов, t = 1.",
+  "f022": "A: граф C1->C2->C1, W1<->W2, D изолирован => наибольшая SCC 2 из 5 = 2/5. Контрпример: A->B->C->A => 3 из 3 = 1. organ.rs: энергия -> части, обратных рёбер нет => все SCC единичные, 1 из 10."
+ },
+ "networks": {
+  "scc_counterexample": {
+   "verdict": "dead",
+   "fixed_point": [],
+   "deleted": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "p2_nonzero_flux": false,
+   "p3_strict_flux": false,
+   "f022": "1",
+   "certificate_present": true,
+   "certificate_t": "1/6",
+   "certificate_margins": {
+    "r1": "1/6",
+    "r2": "1/6",
+    "r3": "1/6"
+   },
+   "anchor_p": {
+    "A": "1/3",
+    "B": "1/3",
+    "C": "1/3"
+   },
+   "anchor_support": [
+    "r1",
+    "r2",
+    "r3"
+   ]
+  },
+  "bow_tie": {
+   "verdict": "self_sustaining",
+   "fixed_point": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7",
+    "b8"
+   ],
+   "deleted": [],
+   "p2_nonzero_flux": true,
+   "p3_strict_flux": true,
+   "f022": "2/5",
+   "certificate_present": false,
+   "certificate_t": null,
+   "certificate_margins": null
+  },
+  "bow_tie_unfed": {
+   "verdict": "self_sustaining",
+   "fixed_point": [
+    "b1",
+    "b2",
+    "b7",
+    "b8"
+   ],
+   "deleted": [
+    "b5",
+    "b6"
+   ],
+   "p2_nonzero_flux": true,
+   "p3_strict_flux": true,
+   "f022": "2/5",
+   "certificate_present": true,
+   "certificate_t": "1/4",
+   "certificate_margins": {
+    "b5": "1/4",
+    "b6": "1/4"
+   },
+   "anchor_p": {
+    "W1": "1/2",
+    "W2": "1/2"
+   },
+   "anchor_support": [
+    "b5",
+    "b6"
+   ]
+  },
+  "organ_rs_extracted": {
+   "verdict": "dead",
+   "fixed_point": [],
+   "deleted": [
+    "repair_chain.parts[0]",
+    "repair_chain.parts[1]",
+    "repair_chain.parts[2]",
+    "repair_division.a",
+    "repair_division.b",
+    "repair_flow.a",
+    "repair_flow.b",
+    "repair_organism.core",
+    "repair_organism.skin"
+   ],
+   "p2_nonzero_flux": false,
+   "p3_strict_flux": false,
+   "f022": "1/10",
+   "certificate_present": true,
+   "certificate_t": "1",
+   "certificate_margins": {
+    "repair_chain.parts[0]": "1",
+    "repair_chain.parts[1]": "1",
+    "repair_chain.parts[2]": "1",
+    "repair_division.a": "1",
+    "repair_division.b": "1",
+    "repair_flow.a": "1",
+    "repair_flow.b": "1",
+    "repair_organism.core": "1",
+    "repair_organism.skin": "1"
+   },
+   "anchor_p": {
+    "energy": "1"
+   },
+   "anchor_support": [
+    "repair_chain.parts[0]",
+    "repair_chain.parts[1]",
+    "repair_chain.parts[2]",
+    "repair_division.a",
+    "repair_division.b",
+    "repair_flow.a",
+    "repair_flow.b",
+    "repair_organism.core",
+    "repair_organism.skin"
+   ],
+   "organ_readers_agree": true,
+   "organ_network_sha256": "228018791d750e2f72d0b3ecd77650d92169068c0eb362dcf66af18eebd566ca",
+   "organ_components": 10,
+   "organ_reactions": 9
+  }
+ },
+ "discriminating_prediction": {
+  "statement": "F-022 (доля в наибольшей SCC) не разделяет жизнь и смерть, а пара (замкнутость, самоподдержание LP) разделяет: F-022 контрпримера = 1 и сеть мертва, F-022 галстука-бабочки = 2/5 и сеть жива, F-022 organ.rs = 1/10 и сеть мертва. Монотонной связи между F-022 и вердиктом нет ни в одну сторону.",
+  "metric": "verdict_mismatch_count",
+  "our_value": 0,
+  "competitor_value": 1,
+  "unit": "count",
+  "separation": 1,
+  "threshold": 0.5
+ },
+ "primary_endpoint": "O1: все предсказания по всем четырём сетям (вердикт, неподвижная точка, удалённые реакции, P2, P3, F-022, наличие и величина сертификата, маржи) совпадают с насчитанным; расхождений 0.",
+ "secondary": [
+  "O2: каждый сертификат проверен умножением с нулём допуска (p >= 0, sum p = 1, p.N_j <= -t < 0 на каждой реакции носителя)",
+  "O3: контроли fires/silent/specific/sham/cost_scale проходят там, где определены, и помечены not_applicable с причиной там, где нет",
+  "O4: два независимых читателя organ.rs дают побайтово одну сеть (sha256 совпадает)",
+  "O5: для каждой сети метод Фурье-Моцкина и перебор вершин согласны по P3; расхождений 0",
+  "O6: F-022 и вердикт не связаны монотонно: 1/dead, 2/5/alive, 1/10/dead",
+  "O7: стоимость ремонта не меняет вердикт: контроль cost_scale (множители 1/2 и 3 на энергетический коэффициент)"
+ ],
+ "falsification": "Опровергнуто, если (1) на контрпримере SCC найдётся строго положительный поток v > 0 при N v >= 0 — тогда замыкание там действительно есть и контрпример P-108 ложен; (2) на контрпримере не найдётся рационального p со строго отрицательными маржами — тогда теорема об альтернативе применена неверно; (3) сеть из organ.rs даст разные сети у двух читателей или вердикт, зависящий от того, кто выписал граф — тогда граф всё ещё рисуется, а не читается; (4) F-022 окажется монотонно связанной с вердиктом на четырёх сетях — тогда замена F-022 парой не даёт ничего нового.",
+ "controls_expectations": {
+  "fires": "На каждой мёртвой сети (контрпример, organ.rs) подложенная реакция «производство из ничего» снимает сертификат и меняет вердикт на self_sustaining; на живой сети контроль не определён и это фиксируется как not_applicable с причиной.",
+  "silent": "Повторный счёт на той же матрице даёт побайтово тот же отчёт, включая p, t и вердикт.",
+  "specific": "Сертификат, умноженный на положительное рациональное 3/7, остаётся сертификатом: знаки маржей сохраняются, вердикт не меняется.",
+  "sham": "Реакция с нулевой колонкой (ничего не производит и не потребляет) названа по имени, исключена из оператора и не меняет ни вердикт, ни сертификат."
+ },
+ "cost_estimate": {
+  "unit": "cpu_hours",
+  "design": 0.2,
+  "execution": 0.01,
+  "analysis": 0.04,
+  "review": 0.1,
+  "reproduction": 0.05,
+  "total": 0.4,
+  "note": "замер селфтеста: python3 selftest_cwlin.py 120 → 924 носителя, wall 29.8 s (лог selftest_cwlin.json в сем же каталоге)"
+ },
+ "horizon": {
+  "applicable": false,
+  "reason": "Нет интегрирования по времени: задача структурная, шагов по времени 0, τ не входит. P-102 (горизонт = max(2000, 10*tau)) к аналитическому расчёту неприменим; вместо горизонта — полный перебор вершин и точная арифметика."
+ },
+ "revision": {
+  "n": 3,
+  "at": "2026-12-04T05:01:02Z",
+  "what": "правки по ревью bc818d67: реализован контроль cost_scale (BLOCKER CWLIN-B1), контроли получают статус pass|not_applicable вместо pass по умолчанию (CWLIN-M2), silent стал межпроцессным, смета согласована с дизайном (CWLIN-M3), метрики армов вынесены в этот файл",
+  "why": "вердикт независимого ревью changes_requested",
+  "predictions_changed": false
+ },
+ "arm_metrics": {
+  "arm_scc_counterexample": [
+   "verdict",
+   "fixed_point",
+   "deleted",
+   "p2_nonzero_flux",
+   "p3_strict_flux",
+   "f022",
+   "certificate_present",
+   "certificate_t",
+   "certificate_margins"
+  ],
+  "arm_bow_tie": [
+   "verdict",
+   "fixed_point",
+   "deleted",
+   "p2_nonzero_flux",
+   "p3_strict_flux",
+   "f022"
+  ],
+  "arm_organ_rs_extracted": [
+   "verdict",
+   "fixed_point",
+   "deleted",
+   "f022",
+   "certificate_t",
+   "organ_readers_agree"
+  ],
+  "arm_bow_tie_unfed": [
+   "verdict",
+   "fixed_point",
+   "deleted",
+   "certificate_t",
+   "certificate_margins"
+  ],
+  "arm_all_networks": [
+   "verdict_mismatch_count",
+   "certificate_checks",
+   "f022"
+  ],
+  "exact_note": "certificate_t для scc_counterexample есть ровно 1/6; в JSON-числах дизайна 0.16666666666666666 — это транспортная форма, точная дробь живёт здесь"
+ }
+}
