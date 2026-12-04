@@ -5,6 +5,9 @@
 # counts. What is still wrong after them (outcome wording, ambiguous Lean
 # file counts, claim-bound numbers) is fail-closed and stops the commit:
 # a hook must not talk the gate down.
+#
+# Правила отказа (X5, .githooks/pre-commit.d/*.sh) идут ещё раньше приборов:
+# отказ не имеет права оставить за собой переписанный индекс.
 
 # ── ЧУЖАЯ ТЕРРИТОРИЯ (02.12, два инцидента) ──────────────────────────
 # lit ведёт literature/map/ и kg/. Если main делает `git add -A` в общем
@@ -21,6 +24,34 @@ if [ "${MAIN_TOUCH_LIT:-0}" != "1" ]; then
     echo "Если это осознанно: MAIN_TOUCH_LIT=1 git commit ..."
     exit 1
   fi
+fi
+
+# ── PRE-COMMIT.D (X5): правила отказа из .githooks/pre-commit.d/*.sh ──
+# Правило, которое отказывает по факту (toplevel рабочего дерева и ветка),
+# лежит отдельным файлом, чтобы его можно было проверить без коммита:
+# .githooks/pre-commit.d/10-canon-guard.sh (--selftest).
+# Место в хуке принципиально: правила идут ДО приборов ниже. Приборы правят
+# рабочий каталог и переставляют индекс (live numbers, restage), а отказ не
+# должен оставлять за собой переписанный индекс — иначе «отказ» уже что-то
+# изменил. Любой ненулевой код скрипта отменяет коммит (fail-closed),
+# порядок — по имени файла.
+hook_root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -n "${hook_root:-}" ] && [ -d "$hook_root/.githooks/pre-commit.d" ]; then
+  for guard in "$hook_root"/.githooks/pre-commit.d/*.sh; do
+    [ -f "$guard" ] || continue
+    guard_rc=0
+    if [ -x "$guard" ]; then
+      "$guard" || guard_rc=$?
+    else
+      sh "$guard" || guard_rc=$?
+    fi
+    if [ "$guard_rc" -ne 0 ]; then
+      echo ""
+      echo "ОТКАЗ: коммит остановлен правилом .githooks/pre-commit.d/${guard##*/} (rc=$guard_rc)."
+      echo "Причина и что делать — в тексте выше."
+      exit 1
+    fi
+  done
 fi
 
 set -u
