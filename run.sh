@@ -762,6 +762,7 @@ preflight_check main_board python3 checks/main_board.py
 preflight_check main_board_selftest python3 checks/main_board.py --selftest
 preflight_check problems_owner python3 checks/problems_owner.py
 preflight_check problems_owner_selftest python3 checks/problems_owner.py --selftest
+preflight_check materialize_artifacts_selftest python3 tools/materialize_artifacts.py --selftest
   preflight_check lean_module_graph_selftest python3 tools/lean_module_graph.py --selftest
   preflight_check theorem_count_selftest python3 checks/theorem_count.py --selftest
   preflight_check live_numbers python3 tools/live_numbers.py --check
