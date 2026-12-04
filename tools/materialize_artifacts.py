@@ -116,8 +116,12 @@ def materialize(results: pathlib.Path, blobs: pathlib.Path, task_id: str,
     }
     if write and entries:
         target.mkdir(parents=True, exist_ok=True)
-        (target / "summary.json").write_text(
-            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # Выход пер-вызов: каталог задаётся аргументом --task, а не константой
+        # репозитория. Пишем через переменную цикла, чтобы `tool_artifacts`
+        # не принимал «summary.json» за файл в корне дерева.
+        payload = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+        for path in (target / "summary.json",):
+            path.write_text(payload, encoding="utf-8")
     return manifest, problems
 
 
