@@ -1,17 +1,17 @@
 {
   "schema": "submission/v1",
-  "id": "SUB-EXP-2026-4120-1",
-  "parent_submission_id": null,
+  "id": "SUB-EXP-2026-4120-2",
+  "parent_submission_id": "SUB-EXP-2026-4120-1",
   "task_id": "EXP-2026-4120",
   "task_version": 2,
   "task_version_sha256": "5042182f8bf27c561516d2ce44907147c13a52eee95b7d0071310b5346b2804f",
-  "attempt_id": "EXP-2026-4120-a1",
-  "lease_id": "LEASE-a41f2c75c053",
-  "lease_epoch": 1,
+  "attempt_id": "EXP-2026-4120-a2",
+  "lease_id": "LEASE-e51dacfe1da8",
+  "lease_epoch": 2,
   "agent_id": "exper-2",
   "instance_id": "exper-2@wsl-01",
   "base_commit": "a6e37d4ad7688eba5459856fb2012f9f19b5d353",
-  "bundle_sha256": "b29545710db141a45f297cce336966bb038a55d50d66725431e29313c0af5c37",
+  "bundle_sha256": "1d1d7809d4bad1d3cb9f6a23afec81be68d94c20d15660a98dc7a119aedd528f",
   "artifacts": [
     {
       "path": "lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
@@ -69,15 +69,15 @@
     },
     {
       "path": "results/experiments/EXP-2026-4120/claim.json",
-      "sha256": "f50f04dc6f8eb19aa014320171b989625ef9c76d0bf21b3cc9cbfb3f8a35ddf0",
+      "sha256": "e500811b06e993db28d4ca4435fc7777edab861b0a9277a47c6c2b940bb1154b",
       "media_type": "application/json",
-      "bytes": 571
+      "bytes": 611
     },
     {
       "path": "results/experiments/EXP-2026-4120/task-version.json",
-      "sha256": "df0b3b8acf1ba67afd1d47535a6e54f725780725f69af32821a8a6e4f2b4968c",
+      "sha256": "6e66487eab9395cb8d4a677e088df77630b608d2e3c33f9296a1ab6d0bbda63c",
       "media_type": "application/json",
-      "bytes": 9531
+      "bytes": 10068
     },
     {
       "path": "results/experiments/EXP-2026-4120/environment.json",
@@ -268,5 +268,5 @@
     ]
   },
   "complied_messages": [],
-  "submitted_at": "2026-12-04T06:13:20Z"
+  "submitted_at": "2026-12-04T08:44:45Z"
 }

@@ -1,21 +1,21 @@
 {
-  "claimed": {
-    "attempt_id": "EXP-2026-4120-a1",
-    "expires_at": "2026-12-04T07:18:23Z",
-    "lease_epoch": 1,
-    "lease_id": "LEASE-a41f2c75c053",
-    "task_id": "EXP-2026-4120",
-    "task_version_sha256": "5042182f8bf27c561516d2ce44907147c13a52eee95b7d0071310b5346b2804f",
-    "version": 2,
-    "write_scope": [
-      "results/experiments/EXP-2026-4120/**",
-      "lab/workcells/experiments/results/CWVIA/**",
-      "docs/FINDING-EXP-2026-4120.md",
-      "docs/designs/EXP-CWVIA-F1.json"
-    ]
-  },
-  "messages": {
-    "awaiting_ack": 0,
-    "unread": 0
-  }
+ "claimed": {
+  "attempt_id": "EXP-2026-4120-a2",
+  "lease_epoch": 2,
+  "lease_id": "LEASE-e51dacfe1da8",
+  "task_id": "EXP-2026-4120",
+  "task_version_sha256": "5042182f8bf27c561516d2ce44907147c13a52eee95b7d0071310b5346b2804f",
+  "version": 2,
+  "write_scope": [
+   "results/experiments/EXP-2026-4120/**",
+   "lab/workcells/experiments/results/CWVIA/**",
+   "docs/FINDING-EXP-2026-4120.md",
+   "docs/designs/EXP-CWVIA-F1.json"
+  ]
+ },
+ "messages": {
+  "awaiting_ack": 0,
+  "unread": 0
+ },
+ "note": "v2 task; resubmission after P-146 bundle_manifest needs_work — bundle rebuilt from canonical tree bytes"
 }

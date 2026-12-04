@@ -76,15 +76,15 @@
     },
     {
       "path": "results/experiments/EXP-2026-4117/claim.json",
-      "sha256": "e3f2fa973238cd99b2434343f7771e5b33d5bced0f827e0ede62ef3368e6a7b7",
+      "sha256": "75250e5748eea38ccd3bedec55036efb908b61bbfa2e0049df9bf44a91613fd3",
       "media_type": "application/json",
-      "bytes": 530
+      "bytes": 609
     },
     {
       "path": "results/experiments/EXP-2026-4117/task-version.json",
-      "sha256": "9878f3ba87f6729e43b1703144c7a4573cf5149cb1224c5762e08e5ca2333fd5",
+      "sha256": "6205cad2bf492fb7eca0cce295e13d4d84618ce4eaa57963f55b2be2a4e5da71",
       "media_type": "application/json",
-      "bytes": 9128
+      "bytes": 9129
     },
     {
       "path": "results/experiments/EXP-2026-4117/environment.json",
@@ -106,9 +106,9 @@
     },
     {
       "path": "results/experiments/EXP-2026-4117/design.json",
-      "sha256": "59478c05db44edf9ae6022788ea7df6d3ef20a0d56ad5cbab52a3480f62a5439",
+      "sha256": "5c5a5eda9b5c35ec903f4d01b8170e7ff712b83c7377ba3863c303024f9f2342",
       "media_type": "application/json",
-      "bytes": 19495
+      "bytes": 20564
     },
     {
       "path": "results/experiments/EXP-2026-4117/prior-work-search.md",

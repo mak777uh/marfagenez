@@ -1,9 +1,8 @@
 {
  "claimed": {
-  "attempt_id": "EXP-2026-4117-a1",
-  "expires_at": "2026-12-04T08:15:33Z",
-  "lease_epoch": 1,
-  "lease_id": "LEASE-ca8455c24255",
+  "attempt_id": "EXP-2026-4117-a2",
+  "lease_epoch": 2,
+  "lease_id": "LEASE-51e84d8a941f",
   "task_id": "EXP-2026-4117",
   "task_version_sha256": "44d8a352fa4ecc40defada74cc6f74f4a9b2bbe3fc205ce87c4307d9e75fc356",
   "version": 2,
@@ -17,5 +16,6 @@
  "messages": {
   "awaiting_ack": 0,
   "unread": 0
- }
+ },
+ "note": "v2 task; resubmission after P-146 bundle_manifest needs_work — bundle rebuilt from canonical tree bytes"
 }

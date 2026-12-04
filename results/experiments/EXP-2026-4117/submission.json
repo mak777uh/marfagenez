@@ -1,17 +1,17 @@
 {
   "schema": "submission/v1",
-  "id": "SUB-EXP-2026-4117-1",
-  "parent_submission_id": null,
+  "id": "SUB-EXP-2026-4117-2",
+  "parent_submission_id": "SUB-EXP-2026-4117-1",
   "task_id": "EXP-2026-4117",
   "task_version": 2,
   "task_version_sha256": "44d8a352fa4ecc40defada74cc6f74f4a9b2bbe3fc205ce87c4307d9e75fc356",
-  "attempt_id": "EXP-2026-4117-a1",
-  "lease_id": "LEASE-ca8455c24255",
-  "lease_epoch": 1,
+  "attempt_id": "EXP-2026-4117-a2",
+  "lease_id": "LEASE-51e84d8a941f",
+  "lease_epoch": 2,
   "agent_id": "exper-2",
   "instance_id": "exper-2@wsl-01",
   "base_commit": "a8514e587fccf431e5db33b82268e8eaeb784665",
-  "bundle_sha256": "d3d55d5499086bdafa3151e0ffc24f5e319356f1a2d73346e3b675e8c3d9b2f2",
+  "bundle_sha256": "20bd99740d46bd276b2eb667636af90af102b7a97ca6d74b0a8fc75e68f7a32c",
   "artifacts": [
     {
       "path": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
@@ -87,15 +87,15 @@
     },
     {
       "path": "results/experiments/EXP-2026-4117/claim.json",
-      "sha256": "e3f2fa973238cd99b2434343f7771e5b33d5bced0f827e0ede62ef3368e6a7b7",
+      "sha256": "75250e5748eea38ccd3bedec55036efb908b61bbfa2e0049df9bf44a91613fd3",
       "media_type": "application/json",
-      "bytes": 530
+      "bytes": 609
     },
     {
       "path": "results/experiments/EXP-2026-4117/task-version.json",
-      "sha256": "9878f3ba87f6729e43b1703144c7a4573cf5149cb1224c5762e08e5ca2333fd5",
+      "sha256": "6205cad2bf492fb7eca0cce295e13d4d84618ce4eaa57963f55b2be2a4e5da71",
       "media_type": "application/json",
-      "bytes": 9128
+      "bytes": 9129
     },
     {
       "path": "results/experiments/EXP-2026-4117/environment.json",
@@ -117,9 +117,9 @@
     },
     {
       "path": "results/experiments/EXP-2026-4117/design.json",
-      "sha256": "59478c05db44edf9ae6022788ea7df6d3ef20a0d56ad5cbab52a3480f62a5439",
+      "sha256": "5c5a5eda9b5c35ec903f4d01b8170e7ff712b83c7377ba3863c303024f9f2342",
       "media_type": "application/json",
-      "bytes": 19495
+      "bytes": 20564
     },
     {
       "path": "results/experiments/EXP-2026-4117/prior-work-search.md",
@@ -221,5 +221,5 @@
     ]
   },
   "complied_messages": [],
-  "submitted_at": "2026-12-04T07:18:44Z"
+  "submitted_at": "2026-12-04T08:44:45Z"
 }
