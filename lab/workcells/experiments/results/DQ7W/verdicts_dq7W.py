@@ -105,6 +105,7 @@ def main():
     except Exception as e:
         v["verdict"] = "INCONCLUSIVE"; v["error"] = f"integrity load: {e}"
         emit(v); return
+    v["driver_sha256"] = sha(DRIVER)
     v["sha_all_ok"] = all(v[k] for k in ("sha_pred_ok", "sha_driver_ok", "sha_recon_ok",
                                        "sha_engine_ok", "sha_engine_tag_ok",
                                        "sha_controls_link_ok", "accepted_matches_recon"))
