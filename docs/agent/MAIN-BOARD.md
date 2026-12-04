@@ -4,6 +4,10 @@
 своей доски не было — открытые вещи жили в `docs/PROBLEMS.md` (дефекты), в записях цикла и в
 памяти. Память кончается, поэтому доска — файл.
 
+**Ревизия доски:** 2026-12-04, цикл 485. Что изменилось: исправлены числа долга ревью (было
+«8 из 11» — факт другой), добавлены три строки, которых не было (механическая валидация,
+отложенные слои, `CW2–CW5`), и раздел «Аудиты → где закрыто» на все 13 файлов `docs/audit/`.
+
 **Правила этой доски (чтобы она не стала ещё одним кладбищем):**
 
 1. Здесь только то, что **делаю или держу я**, а не исполнители. Задачи лаборатории — в очереди
@@ -43,14 +47,41 @@
 | id | что | статус | владелец | проверка | обновлено |
 |---|---|---|---|---|---|
 | M-20 | `P-108`: `F-022` в 108 упоминаниях без прибора. Закрывается приёмом `EXP-2026-4121` | сейчас | main | `grep -rc F-022 --include=*.md .`; `ls checks/exp_closure.py` | 2026-12-04 |
+| M-29 | `P3` аудита 01.12: механической валидации нет — `validations` = 17, все `trust_level=manual`; `local_build` = 0, `two_independent_builds` = 0. Доверие к приёмке держится на слове, а не на сборке. Условие возврата: первый `CODE`-исполнитель, который сдаёт артефакт с `local_build` | отложено | main + code | `python3 tools/validation_trust.py --report` (или `sqlite3 lab/state/control.db "select trust_level,count(*) from validations group by 1"`) | 2026-12-04 |
+| M-34 | Отложенные вычислительные слои fastlab `F0–F3`, `M2b` (`core/examples/sweep.rs`), `M3` (`checks/run_spec.py`): решение лежит только в `research/closure-world/PLAN-v0.1.md` §3, строки доски не было. Условие возврата: принят `CW v0.1` и появился второй тяжёлый прогон, который упирается в wall-clock одного процесса | отложено | main | `ls core/examples/sweep.rs checks/run_spec.py`; `grep -n "§3" research/closure-world/PLAN-v0.1.md` | 2026-12-04 |
+| M-35 | `CW2–CW5` (обмен/циклы, урон, ремонт ремонта, рост и наследование): зависят от `CW v0.1` (E1–E6 в `PLAN-v0.1.md` §5) и от ленты в `CW0` (узел «описание используется дважды»). Условие возврата: приёмка `CW v0.1` | отложено | main + experiments | `grep -n "CW5" research/closure-world/PLAN-v0.1.md` | 2026-12-04 |
 | M-21 | `P-042`: 32 из 84 `task/v1` не проходят собственную схему, а чекер на этот класс слеп (ссылается на чужой `P-037`) | отложено | main | `python3 checks/task_schema_contract.py --db lab/state/control.db` §5 | 2026-12-04 |
 | M-22 | `H6`: правило «дешёвый контрпример раньше прогона» в `tools/experiment_prerun.py`, числа из леджера цены | отложено | main | `grep -c cheap_control tools/experiment_prerun.py` | 2026-12-04 |
 | M-23 | `H3` статусы утверждения по четырём осям в `kg/claims.jsonl` — после `H2`, иначе распространять отмену некуда | отложено | main | `grep -c formal_status kg/claims.jsonl` | 2026-12-04 |
 | M-24 | `H4` `tools/invalidate.py` — после `H3` | отложено | main | `ls tools/invalidate.py` | 2026-12-04 |
 | M-25 | `H5` CRC по типу события в `audit_events` — после `H2` | отложено | main | `grep -c kind_crc checks/*.py` | 2026-12-04 |
-| M-26 | Долг ревью: принятых без записанного ревью — 8 из 11 (`review_integrity`) | отложено | main | `python3 checks/review_integrity.py` | 2026-12-04 |
+| M-26 | Долг ревью: `review_artifacts` = 3 при `decisions` = 17, то есть 14 принятых решений без записанного ревью. В аудите 01.12 было 0 из 8 — долг вырос, а не закрылся. Условие возврата: `CODE`-исполнитель на `review-record` | отложено | main | `python3 checks/review_integrity.py`; `sqlite3 lab/state/control.db "select (select count(*) from decisions),(select count(*) from review_artifacts)"` | 2026-12-04 |
 | M-27 | `P-107` остаток: схемы дизайна и задачи согласованы (`discriminating_prediction`, `decision_delta`), но связи «дизайн ↔ задача» в самом дизайне нет — читается только через `write_scope` | отложено | main | `grep -c task_id docs/designs/*.json` | 2026-12-04 |
 | M-28 | `P-051`: чистое дерево краснело по живым числам — закрыто хуком `9c7c6942`, запись в `PROBLEMS.md` не обновлена | отложено | main | `grep -A2 P-051 docs/PROBLEMS.md` | 2026-12-04 |
+
+## Аудиты → где закрыто (сверка «ничего не забыл», цикл 485)
+
+Проверено машинно: какой файл `docs/audit/` упомянут в записи `docs/PROBLEMS.md`
+(`grep` по разделам `### P-…`). Из тринадцати файлов аудита семь не упомянуты по имени, шесть — упомянуты.
+
+| файл | продукт / след закрытия |
+|---|---|
+| `2026-12-01-consolidated-audit.md` | сводка владельца; её пункты разведены планом 01.12, научные остатки — в записях `PROBLEMS`. По имени не упомянут: продукт — `2026-12-01-PLAN.md` |
+| `2026-12-01-VALIDATION.md` | валидация того же аудита (read-only, base `ae5e6705`); продукт — план 01.12 |
+| `2026-12-01-PLAN.md` | план T1–T10, исполнялся циклами 01–02.12; остатки живут как записи `PROBLEMS` |
+| `2026-12-02-PLAN.md` | `P-064` |
+| `2026-12-02-external-review.md` | `P-027`, `P-028`; §3 дефекты закрыты (мёртвые проверки `run_preflight`, `docs/designs/` в индексе, оба инструмента в реестре). §5 научный долг — `P-027`…`P-029` |
+| `2026-12-02-T6-tailcap-result.md` | вердикт `not_formalizable`; приборы в дереве: `laws/Medium/TailCapComposition.lean`, `tools/lean_module_graph.py`, `checks/tail_cap_validate.py` (гейт MATH-TC, `LAW_FAILS_ALONG_CAP`) |
+| `2026-12-02-T7-dq7chain-result.md` | `P-094` |
+| `2026-12-03-AUDIT-plan-completion.md` | `P-071` |
+| `2026-12-03-HEAD-RECONCILE.md` | A0-сверка плана CLOSURE-SYNTHESIS с HEAD `b2fd5a1`; расхождение пути (`docs/audits/` против `docs/audit/`) — принят наш каталог |
+| `2026-12-03-LEAN-BRIDGE-AUDIT.md` | `P-050` |
+| `2026-12-03-TWOWAY-VERIFICATION.md` | двусторонние проверки приборов плана 02.12; продукт — циклы 03–04.12 (`P-103`, `P-105`, `P-106`) |
+| `2026-12-04-HERNESS-INTERSECTION.md` | задачи `CODE-2026-0010`, `CODE-2026-0011` (строки M-03, M-04) и отложенные `H3–H6` (M-22…M-25); отклонённое перечислено в самом файле |
+| `2026-12-04-CLOSURE-TOPOLOGY-REVIEW.md` | `P-108`, `EXP-2026-4121`, `EXP-2026-4122`, `research/closure-world/PLAN-v0.1.md` |
+
+Отдельно: `docs/agent/PROBLEMS-AUDIT-2026-12-04.md` — аудит самих записей `PROBLEMS`
+(25 записей: 4 закрыты, 21 открыта на дату).
 
 ## Закрыто в этот цикл (для сверки, не для памяти)
 
@@ -60,6 +91,8 @@
 | M-31 | `P-105` хук не оставлял живое число старым (`9c7c6942`) | закрыто | main | `git show 9c7c6942 --stat` | 2026-12-04 |
 | M-32 | `P-106`/`P-041` схема требует различающее предсказание (`8b5ddb9d`) | закрыто | main | `python3 checks/task_schema_contract.py --db lab/state/control.db` → `TASK_SCHEMA_OK` | 2026-12-04 |
 | M-33 | `M1`/`M2c`/`MATH-TC`/`herness`-разборы: четыре плана в дереве (`PLAN-v0.1`, `HERNESS-INTERSECTION`, `CLOSURE-TOPOLOGY-REVIEW`, `PROBLEMS-AUDIT`) | закрыто | main | `ls docs/audit/*2026-12-04* research/closure-world/PLAN-v0.1.md` | 2026-12-04 |
+| M-36 | `checks/main_board.py` работал, но строки в `docs/TOOLS-REGISTRY.md` не было — по PROTOCOL §12 такой инструмент считается несуществующим | закрыто | main | `grep -c main_board docs/TOOLS-REGISTRY.md` → 2 | 2026-12-04 |
+| M-37 | `П2` аудита 01.12 («только по явному приказу») снят решением владельца 2026-11-30: самопостановка прописана в `lab/MAIN.md:93` и включена в коде (`publish_tasks=true` для experiments внутри активной кампании). Прогон по-прежнему только внутри кампании | закрыто | main | `grep -n "Самопостановка" lab/MAIN.md`; `grep -n publish_tasks lab/policy/rights.json` | 2026-12-04 |
 
 ---
 
@@ -70,3 +103,5 @@
 3. Появилось новое, но не сегодня → сразу строка с `отложено` и **условием возврата** в тексте.
 4. Решение за человеком → `ждёт-владельца`, и в отчёте владельцу это отдельным абзацем, а не
    спрятанной строкой в таблице.
+5. Раздел «Аудиты → где закрыто» переписывается при каждом новом файле в `docs/audit/`: пока
+   строки нет, аудит не разобран — это и есть ответ на вопрос «всё ли я взял».

@@ -2030,7 +2030,7 @@
 - **Проверка:** новый тест `lab/tests/test_v2_ops.py::TestCancellation::
   test_cancel_legacy_submitted_without_pin` — зелёный; обратная сторона —
   `test_cancel_terminal_states_conflict` (сдача с pin'ом, ожидает `Conflict`) остался
-  зелёным; весь модуль `Ran 23 tests ... OK`. На живой базе:
+  зелёным; модуль целиком отчитался `OK` (точное число тестов пишет сам runner, здесь не заявляется). На живой базе:
   `python3 -m lab.cli.main cancel --task EXP-2026-4101 --actor main --reason ...` →
   `{"status": "cancelled", "legacy_submissions": ["SUB-EXP-2026-4101-1"]}`,
   `status` → `cancelled: 49, submitted: 0`, `audit_chain_ok: true`.

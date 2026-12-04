@@ -4,7 +4,7 @@
 Обновлять при добавлении инструмента. Запись без строки в этом файле считается
 несуществующей (как правило «инструмент без вызова» — P-009).
 
-Дата ревизии: **2026-12-01** (T-P2-2: review/v1 + resolve-manual-review). Источник статусов — `run.sh`, `watcher.sh`, `docs/PROBLEMS.md`.
+Дата ревизии: **2026-12-04** (main_board в preflight). Предыдущая — 2026-12-01 (T-P2-2: review/v1 + resolve-manual-review). Источник статусов — `run.sh`, `watcher.sh`, `docs/PROBLEMS.md`.
 
 ---
 
@@ -44,6 +44,7 @@
 | `checks/finding_artifacts.py` | FINDING, заявляющий прогон, обязан иметь машинный след в `results/` или `artifact: none — причина`; режим warn (долг 18, воспроизводится из коммита; `--strict` краснеет) | `findingartifacts` | main, T11 (аналог A2) |
 | `checks/design_queue.py` | **T9**: каждая спека `docs/designs/` в индексе git, каждая ссылка `*.json` в `docs/designs/README.md` и `docs/DESIGN-QUEUE.md` разрешается; `--json`, `--selftest` (23/23: потеря спеки опубликованной задачи краснеет, черновик непубликованной учтён числом) | `preflight` | main, T9 |
 | `checks/lean_copies_match.py` | копия `.integration.lean` против модуля: имена теорем (с порядком) и тело доказательств; `#print` не в счёт; probe-исключения только с причиной | `preflight` | main, T4 |
+| `checks/main_board.py` | доска main: форма (колонки, статусы, не более пяти `сейчас`, нет `|` в колонке проверки) и срок — строка `сейчас`/`ждёт-*` не старше 10 дней; `--selftest` краснеет на каждой из девяти поломок | `preflight` (`main_board`, `main_board_selftest`) | main, цикл 484 |
 | `checks/instruction_consistency.py` | инструкции не противоречат политике: `.coord/` не пишется, «только по приказу» не при `self_service`, `git add -A` не разрешён при запрете в `rights.json` (X-1..X-4, A1) | `preflight` | main, A1 |
 | `checks/lean_refs.py` | ссылки `I-NNN`/`C-NNN` в законах существуют | `lean` | было |
 | `checks/lean_tautology.py` | нет теорем-тавтологий (`(h:p):p`) | `lean` | было |
