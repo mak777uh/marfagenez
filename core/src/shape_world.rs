@@ -100,9 +100,34 @@ pub struct ShapeRules {
     /// A shared stock, when there is one. `None` keeps `FINDING-217`'s world: independent
     /// margins and no competition.
     pub pool: Option<Pool>,
+    /// Ceiling on a single form's stored energy. `None` by default, which is the contract:
+    /// every world measured before this field existed must reproduce its numbers bit for bit.
+    ///
+    /// Зачем потолок вообще нужен (`M-120`, буфер-лемма). Закон среднего двух фаз
+    /// `f̄ = (1 + (1 - d/S))/2` — свойство **аккумулятора**, а не среды: неограниченный
+    /// накопитель складывает две фазы и превращает переменный доход в его среднее. Если
+    /// потолок связывает, среднее перестаёт быть доступным, и граница обязана уехать от
+    /// среднего (`8·0.96 − 1.025 = 6.655` при `S = 100`) к худшей фазе
+    /// (`8·0.84 − 1.025 = 6.335`). Это и проверяется примером `shape_buffer_lemma`.
+    pub energy_cap: Option<f64>,
 }
 
 impl ShapeRules {
+    /// Потолок энергии: `Some(k)` при `k > 0`, иначе `None` (без потолка).
+    pub fn with_energy_cap(mut self, cap: Option<f64>) -> Option<Self> {
+        match cap {
+            Some(k) if k.is_finite() && k > 0.0 => {
+                self.energy_cap = Some(k);
+                Some(self)
+            }
+            Some(_) => None,
+            None => {
+                self.energy_cap = None;
+                Some(self)
+            }
+        }
+    }
+
     pub fn new(economy: ShapeEconomy, birth_cost: f64) -> Option<Self> {
         if !(birth_cost.is_finite() && birth_cost > 0.0) {
             return None;
@@ -117,6 +142,7 @@ impl ShapeRules {
             p_grow: 0.5,
             max_population: 32,
             pool: None,
+            energy_cap: None,
         })
     }
 }
@@ -204,6 +230,14 @@ impl ShapeWorld {
         for (f, inc) in self.forms.iter_mut().zip(income.iter()) {
             consumed += *inc;
             f.energy += *inc - self.rules.economy.upkeep(&f.form);
+            // Потолок применяется сразу после начисления, до смерти и до рождения: иначе
+            // запасы, накопленные до первого рождения, продолжали бы жить в аккумуляторе
+            // и потолок не связывал бы ничего.
+            if let Some(cap) = self.rules.energy_cap {
+                if f.energy > cap {
+                    f.energy = cap;
+                }
+            }
         }
         if let Some(pool) = self.rules.pool {
             let refill = pool.inflow * (1.0 - pool.fullness(self.stock));
@@ -309,6 +343,26 @@ mod tests {
         }
         assert!(world.alive() >= 1, "a solvent form must persist");
         assert!(world.births >= 1, "and must give birth");
+    }
+
+    /// `M-120`: потолок обязан быть выключен по умолчанию и отказываться от мусора.
+    ///
+    /// Почему это проверяется: поле добавлено ради буфер-леммы, и если бы по умолчанию оно
+    /// было не `None`, все прежние числа (`FINDING-244`, 6.335/6.655/6.815) поехали бы молча.
+    #[test]
+    fn energy_cap_is_off_by_default_and_refuses_nonpositive() {
+        let economy = ShapeEconomy::new(2.0, 1.0, 0.1)
+            .and_then(|e| e.with_fixed_cost(4.0))
+            .expect("economy");
+        let base = ShapeRules::new(economy, 40.0).expect("rules");
+        assert_eq!(base.energy_cap, None, "по умолчанию потолка быть не должно");
+        assert!(base.with_energy_cap(Some(0.0)).is_none(), "ноль — не потолок");
+        assert!(base.with_energy_cap(Some(-1.0)).is_none(), "отрицательный — не потолок");
+        assert!(base.with_energy_cap(Some(f64::NAN)).is_none(), "NaN — не потолок");
+        assert_eq!(
+            base.with_energy_cap(Some(0.5)).expect("cap").energy_cap,
+            Some(0.5)
+        );
     }
 
     #[test]

@@ -208,7 +208,7 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | судящая проверка | что решает |
 |---|---|
-| `cargo test --release` | 496 тестов Rust |
+| `cargo test --release` | 497 тестов Rust |
 | `lake build` | <!-- live:lean_theorems -->797<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
@@ -922,7 +922,7 @@ preflight), вторая — только в on-demand секции `accepted`. 
 ### 12.4 Прозаические числа словом: у этого вида есть держатель
 
 `checks/doc_numbers.py` ловит число в двух видах — live-маркер (`<!-- live:name -->`) и
-счётчик единиц («496 тестов») — и печатает для обоих **номер строки**. Прозаическое
+счётчик единиц («497 тестов») — и печатает для обоих **номер строки**. Прозаическое
 проза вида «всего N теорем» он не ловит: слова «теорем» нет в его `COUNT_CLAIM`, и подложенная
 проза даёт rc=0 вместе с вердиктом «совпадают».
 
