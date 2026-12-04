@@ -3,7 +3,7 @@
  "experiment": "EXP-2026-4122",
  "design": "docs/designs/EXP-CWREP-F1.json",
  "created_before_run": true,
- "prereg_sha256": "b4b5cb75776bf2d43883fcfe04b6e95a208676cbdfb7c78012d0a69ed6f8f2fe",
+ "prereg_sha256": "9e689367bd31f88bfaf472479baec9481b94d9a135b038bfe47684c4f2af6327",
  "engine_sha256": {
   "cwrep.py": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
   "verdicts_cwrep.py": "3c41fb50fca3ddbe4e3de108a97b402913d70c53966f2d48e1019fcda2ed5702"

@@ -354,7 +354,7 @@
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
-  "sha256": "b4b5cb75776bf2d43883fcfe04b6e95a208676cbdfb7c78012d0a69ed6f8f2fe",
+  "sha256": "9e689367bd31f88bfaf472479baec9481b94d9a135b038bfe47684c4f2af6327",
   "frozen_at": "2026-12-04T04:27:44Z"
  }
 }

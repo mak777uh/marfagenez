@@ -41,7 +41,7 @@
   }
  },
  "design": "docs/designs/EXP-CWREP-F1.json",
- "design_sha256": "1a6470865bbb8085402f2f80bbc35a8978f49fadf12ba36b2590baf634f8a223",
+ "design_sha256": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b",
  "driver_sha256": "3c41fb50fca3ddbe4e3de108a97b402913d70c53966f2d48e1019fcda2ed5702",
  "engine_sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
  "family_files_sha256": {
@@ -132,7 +132,7 @@
     "seed": 20261204
    }
   },
-  "wall_seconds": 0.122
+  "wall_seconds": 0.142
  },
  "parameters": {
   "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",
@@ -160,26 +160,26 @@
   ],
   "seed": 20261204
  },
- "prereg_sha256": "b4b5cb75776bf2d43883fcfe04b6e95a208676cbdfb7c78012d0a69ed6f8f2fe",
+ "prereg_sha256": "9e689367bd31f88bfaf472479baec9481b94d9a135b038bfe47684c4f2af6327",
  "review": {
-  "design_sha256_at_run": "1a6470865bbb8085402f2f80bbc35a8978f49fadf12ba36b2590baf634f8a223",
+  "design_sha256_at_run": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b",
   "note": "ревью проверяет байты дизайна; правки, закрывающие его находки, меняют эти байты, поэтому здесь записано, какой именно снимок дизайна видело ревью и совпадает ли он с текущим; approved по чужим байтам provisional не снимает",
   "open_findings": [
    "CWLIN-CWREP-m1",
-   "CWLIN-CWREP-m2"
+   "CWREP-r6-n3"
   ],
   "open_findings_blocking": false,
   "open_findings_severity": {
    "CWLIN-CWREP-m1": "MINOR",
-   "CWLIN-CWREP-m2": "MINOR"
+   "CWREP-r6-n3": "MINOR"
   },
-  "provisional": true,
+  "provisional": false,
   "provisional_rule": "provisional = not (review_verdict == approved and review_matches_current_design)",
-  "review_design_sha256": "3ed9ee7ef1d4118a818d5f7ad7c867dd6941e473459f1cc93c3e485708e842a1",
-  "review_matches_current_design": false,
-  "review_sha256": "83d828339734595d2b567b461b200db26f9d21d14e5e6c19701882293829d019",
+  "review_design_sha256": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b",
+  "review_matches_current_design": true,
+  "review_sha256": "a4293b08d236ec240eb172134c411274205f4754f103b28272ee033d3675305b",
   "review_verdict": "approved",
-  "reviewer_id": "independent-review-subagent-cwlin"
+  "reviewer_id": "independent-review-subagent-ccc1a9bf"
  },
  "task": "EXP-2026-4122",
  "two_thresholds": [

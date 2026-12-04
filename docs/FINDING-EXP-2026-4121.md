@@ -1,13 +1,13 @@
 # `FINDING-EXP-2026-4121`: пара (замкнутость, самоподдержание) с рациональным сертификатом различает сети, а F-022 — нет
 
 **Задача:** `EXP-2026-4121` («сертификат смерти»). **Дизайн:** `docs/designs/EXP-CWLIN-F1.json`
-(`EXP-CWLIN-F1`, prereg `7038a1c8…`, движок `cwlin.py` `5fd0ba06…`, драйвер `verdicts_cwlin.py`
-`420f07ba…`, дизайн `463598d4…`). **Прогон:** 2026-12-04, точная рациональная арифметика, `wall` 7.2 с.
+(`EXP-CWLIN-F1`, prereg `7059fed6…`, движок `cwlin.py` `5fd0ba06…`, драйвер `verdicts_cwlin.py`
+`419c88f2…`, дизайн `cf65e8b7…`). **Прогон:** 2026-12-04, точная рациональная арифметика, `wall` 7.2 с.
 **Машинный след:** `results/experiments/EXP-2026-4121/{summary.json, run-cwlin.json, networks.json,
 organ-extraction.json, certificates/*.json}`.
 **Смета:** 0.01 CPU-ч при бюджете 1 CPU-ч; аренда `LEASE-8cad0776eaab` (задача на priority 9 после подъёма main), submission подан; стена 7.2 с.
 
-**Статус:** provisional по ревью при готовом счёте — `design.status` переведён в `analyzed`, потому что результаты существуют, а approved-ревью нет (G003 не PASS). Круги ревью: второй `7950db22` (закрыт), третий `4e3b74bf` — changes_requested, закрыт здесь: `provisional` теперь учитывает не только вердикт, но и совпадение байтов (`provisional = not (verdict == approved and review_matches_current_design)`), поэтому approved по чужим байтам provisional не снимает (P-141); правило применимости `cost_scale` переписано по фактическому признаку (пул `energy`, а не наличие сертификата) и совпадает с артефактом (P-142). Раньше закрыто: один фактический sha драйвера во всех местах манифеста плюс предполётная сверка манифеста с деревом, `cost_scale` назван в дизайне и в O7, противоречащая строка про `silent` убрана, `selftest_cwlin.log` и `wall_seconds` пишет сам селфтест, ссылка на ревью в артефакте — машинная (`summary.json.review.review_sha256`). Четвёртый круг `5f908463` — **approved** по байтам `design 463598d4…` (`experiment_prerun --review` на них давал `verdict: PASS`, G003 и G010 PASS). Правка поля `open_findings_blocking` (H4) перепинила драйвер, дизайн стал `12ff424a…`, и это одобрение относится теперь к предыдущим байтам: артефакт честно пишет `provisional: true`, `review_matches_current_design: false`, пока артефакт не переиздан под новый sha. Само поле выводится из severity находок (`MINOR` → `false`), `open_findings_severity` рядом. Открытый долг — две MINOR четвёртого круга (limitations ссылаются на ревью прошлых кругов; в `prereg.revision` нет записи о переморозке под новый драйвер), M-138: правятся вместе со следующим осмысленным изменением байтов, потому что обнулят approved. Числа детерминированы: повторный прогон даёт побайтно тот же `summary.json`, кроме самого замера `wall_seconds`.
+**Статус:** provisional по ревью при готовом счёте — `design.status` переведён в `analyzed`, потому что результаты существуют, а approved-ревью нет (G003 не PASS). Круги ревью: второй `7950db22` (закрыт), третий `4e3b74bf` — changes_requested, закрыт здесь: `provisional` теперь учитывает не только вердикт, но и совпадение байтов (`provisional = not (verdict == approved and review_matches_current_design)`), поэтому approved по чужим байтам provisional не снимает (P-141); правило применимости `cost_scale` переписано по фактическому признаку (пул `energy`, а не наличие сертификата) и совпадает с артефактом (P-142). Раньше закрыто: один фактический sha драйвера во всех местах манифеста плюс предполётная сверка манифеста с деревом, `cost_scale` назван в дизайне и в O7, противоречащая строка про `silent` убрана, `selftest_cwlin.log` и `wall_seconds` пишет сам селфтест, ссылка на ревью в артефакте — машинная (`summary.json.review.review_sha256`). Четвёртый круг `5f908463` — **approved** по байтам `design 463598d4…` (`experiment_prerun --review` на них давал `verdict: PASS`, G003 и G010 PASS). Правка поля `open_findings_blocking` (H4) перепинила драйвер, дизайн стал `12ff424a…`, и это одобрение относится теперь к предыдущим байтам: артефакт честно пишет `provisional: true`, `review_matches_current_design: false`, пока артефакт не переиздан под новый sha. Пятый круг (независимое ревью текущих байтов) запросил правки: репин engine manifest записан ревизией 10 prereg, текст `how_derived.f022` исправлен (C1/C2 — не SCC), sha в этом документе обновлены, добавлено ограничение про ex nihilo-производство в bow_tie. Само поле выводится из severity находок (`MINOR` → `false`), `open_findings_severity` рядом. Открытый долг — две MINOR четвёртого круга (limitations ссылаются на ревью прошлых кругов; в `prereg.revision` нет записи о переморозке под новый драйвер), M-138: правятся вместе со следующим осмысленным изменением байтов, потому что обнулят approved. Числа детерминированы: повторный прогон даёт побайтно тот же `summary.json`, кроме самого замера `wall_seconds`.
 
 ## 1. Вопрос и ответ одной строкой
 
@@ -26,7 +26,7 @@ organ-extraction.json, certificates/*.json}`.
 | сеть | вердикт | неподвижная точка | сертификат | `F-022` |
 |---|---|---|---|---|
 | `scc_counterexample` (P-108: `r1: A→½B`, `r2: B→½C`, `r3: C→½A`) | **dead** | пусто (удалены все три) | `p = (1/3, 1/3, 1/3)`, маржи `(1/6, 1/6, 1/6)`, `t = 1/6`, перебор вершин | **1** (SCC = {A,B,C}) |
-| `bow_tie` (ядро `C1/C2`, крыло с потерями `W1/W2`, сток `D`, крыло питается ядром) | **self_sustaining** | все 8 реакций | нет (по альтернативе его и не может быть) | **2/5** (наибольшая SCC — две по два: ядро `C1/C2` и крыло `W1/W2`; в отчёте названа первая по обходу) |
+| `bow_tie` (ядро `C1/C2`, крыло с потерями `W1/W2`, сток `D`, крыло питается ядром) | **self_sustaining** | все 8 реакций | нет (по альтернативе его и не может быть) | **2/5** (единственная нетривиальная SCC — `{W1,W2}`; `C1`/`C2` не SCC: ядро только производит компоненты, рёбер между ними по правилу ребра нет) |
 | `bow_tie_unfed` (то же без питания крыла) | **self_sustaining** | `{b1, b2, b7, b8}` | на удалённых `{b5, b6}`: `p = (0,0,½,½,0)`, маржи `(¼, ¼)`, `t = 1/4` | **2/5** |
 | `organ_rs_extracted` (10 компонентов, 9 ремонтов, читается из `core/src/organ.rs`) | **dead** | пусто (удалены все девять) | `p = e_energy`, маржи `1` на всех девяти, `t = 1`, `subset-search(1)` | **1/10** |
 
@@ -94,7 +94,7 @@ organ-extraction.json, certificates/*.json}`.
 python3 lab/workcells/experiments/results/CWLIN/verdicts_cwlin.py          # пишет results/experiments/EXP-2026-4121/
 python3 lab/workcells/experiments/results/CWLIN/organ_extract.py core/src/organ.rs   # два читателя, sha256 сети
 python3 lab/workcells/experiments/results/CWLIN/selftest_cwlin.py 120      # прибор на игрушечных сетях
-sha256sum lab/workcells/experiments/results/CWLIN/predictions_cwlin.json   # 7038a1c8…
+sha256sum lab/workcells/experiments/results/CWLIN/predictions_cwlin.json   # 7059fed6…
 python3 tools/experiment_prerun.py docs/designs/EXP-CWLIN-F1.json          # G001,G002,G004-G008 PASS
 ```
 

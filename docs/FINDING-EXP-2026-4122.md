@@ -1,13 +1,13 @@
 # `FINDING-EXP-2026-4122`: формула ремонта точна при независимом ρ и ломается, когда ρ конкурирует за ту же пропускную способность
 
 **Задача:** `EXP-2026-4122`. **Дизайн:** `docs/designs/EXP-CWREP-F1.json` (`EXP-CWREP-F1`, prereg
-`2f7e12e6…`, движок `cwrep.py` `f485251e…`, драйвер `verdicts_cwrep.py` `5d6d3674…`, дизайн `3ed9ee7e…`).
+`9e689367…`, движок `cwrep.py` `f485251e…`, драйвер `verdicts_cwrep.py` `3c41fb50…`, дизайн `f6132f37…`).
 **Прогон:** 2026-12-04, точное решение цепи дробями + Монте-Карло как проверка сэмплера, `wall` 0.12 с.
 **Машинный след:** `results/experiments/EXP-2026-4122/{summary.json, run-cwrep.json, table.jsonl,
 two-thresholds.json}`.
 **Смета:** 0.02 CPU-ч при бюджете 1 CPU-ч; аренда `LEASE-a8089a58e106` (задача на priority 9 после подъёма main), submission подан; стена 0.12 с.
 
-**Статус:** provisional по ревью при готовом счёте — `design.status` переведён в `analyzed`, потому что результаты существуют, а approved-ревью нет (G003 не PASS). Круги ревью: первый `04b1754b` (закрыт), третий `2dc52ff5` — changes_requested, закрыт здесь: `provisional` учитывает не только вердикт, но и совпадение байтов ревью с текущими (`provisional = not (verdict == approved and review_matches_current_design)`), поэтому approved по чужим байтам provisional не снимает (P-141). Раньше закрыто: манифест движка сверяется с деревом предполётной проверкой, смета сходится по пяти статьям, вторичные критерии содержат O7 и строку про `table.jsonl`. **Критерий O4 при этом остался замороженным и частично опровергнут — см. §2 и §5**; ревьюер подтвердил своим независимым решателем, что нулевых плеч 4 из 24 (а не 2 из 12) и что оговорку `k < m` вносить нельзя — она сделала бы O4 выполненным задним числом. Четвёртый круг `83d82833` — **approved** по байтам `design 3ed9ee7e…` (`experiment_prerun --review` на них: `verdict: PASS`, G003 и G010 PASS). Правка поля `open_findings_blocking` (H4) перепинила драйвер, дизайн стал `1a647086…`, поэтому одобрение относится к предыдущим байтам и артефакт пишет `provisional: true`, `review_matches_current_design: false` до переиздания артефакта под новый sha. Поле выводится из severity (`MINOR` → `false`). Открытый долг — две MINOR четвёртого круга (limitations ссылаются на ревью прошлых кругов; в `prereg.revision` нет записи о переморозке под новый драйвер), M-138. Числа детерминированы: повторный прогон даёт побайтно тот же `summary.json`, кроме самого замера `wall_seconds`.
+**Статус:** provisional по ревью при готовом счёте — `design.status` переведён в `analyzed`, потому что результаты существуют, а approved-ревью нет (G003 не PASS). Круги ревью: первый `04b1754b` (закрыт), третий `2dc52ff5` — changes_requested, закрыт здесь: `provisional` учитывает не только вердикт, но и совпадение байтов ревью с текущими (`provisional = not (verdict == approved and review_matches_current_design)`), поэтому approved по чужим байтам provisional не снимает (P-141). Раньше закрыто: манифест движка сверяется с деревом предполётной проверкой, смета сходится по пяти статьям, вторичные критерии содержат O7 и строку про `table.jsonl`. **Критерий O4 при этом остался замороженным и частично опровергнут — см. §2 и §5**; ревьюер подтвердил своим независимым решателем, что нулевых плеч 4 из 24 (а не 2 из 12) и что оговорку `k < m` вносить нельзя — она сделала бы O4 выполненным задним числом. Четвёртый круг `83d82833` — **approved** по байтам `design 3ed9ee7e…` (`experiment_prerun --review` на них: `verdict: PASS`, G003 и G010 PASS). Правка поля `open_findings_blocking` (H4) перепинила драйвер, дизайн стал `1a647086…`, поэтому одобрение относится к предыдущим байтам и артефакт пишет `provisional: true`, `review_matches_current_design: false` до переиздания артефакта под новый sha. Поле выводится из severity (`MINOR` → `false`). Пятый круг (независимое ревью текущих байтов) запросил правки: репин engine manifest записан ревизией 6 prereg, sha в этом документе обновлены. Открытый долг — две MINOR четвёртого круга (limitations ссылаются на ревью прошлых кругов; в `prereg.revision` нет записи о переморозке под новый драйвер), M-138. Числа детерминированы: повторный прогон даёт побайтно тот же `summary.json`, кроме самого замера `wall_seconds`.
 
 ## 1. Вопрос и ответ
 
@@ -105,7 +105,7 @@ E[T]·δ = Σ_{n=k}^{m} Σ_{j=n}^{m} r^{j−n} (n−1)!/j!,   r = ρ/δ
 
 ```bash
 python3 lab/workcells/experiments/results/CWREP/verdicts_cwrep.py        # пишет results/experiments/EXP-2026-4122/, rc=2: O4 опровергнут частично
-sha256sum lab/workcells/experiments/results/CWREP/predictions_cwrep.json # 2f7e12e6…
+sha256sum lab/workcells/experiments/results/CWREP/predictions_cwrep.json # 9e689367…
 python3 tools/experiment_prerun.py docs/designs/EXP-CWREP-F1.json        # G001,G002,G004-G008 PASS
 ```
 
