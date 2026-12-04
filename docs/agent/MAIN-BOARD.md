@@ -4,7 +4,7 @@
 своей доски не было — открытые вещи жили в `docs/PROBLEMS.md` (дефекты), в записях цикла и в
 памяти. Память кончается, поэтому доска — файл.
 
-**Ревизия доски:** 2026-12-04, цикл 485. Что изменилось: исправлены числа долга ревью (было
+**Ревизия доски:** 2026-12-04, циклы 485–486. Что изменилось: исправлены числа долга ревью (было
 «8 из 11» — факт другой), добавлены три строки, которых не было (механическая валидация,
 отложенные слои, `CW2–CW5`), и раздел «Аудиты → где закрыто» на все 13 файлов `docs/audit/`.
 
@@ -28,8 +28,7 @@
 
 | id | что | статус | владелец | проверка | обновлено |
 |---|---|---|---|---|---|
-| M-01 | `design_queue` красный на `EXP-DQ7U-F1.json`: спека названа в `write_scope` задачи `EXP-2026-4116`, лежит на диске, не в индексе | ждёт-агента | experiments | `python3 checks/design_queue.py` → `РАСХОЖДЕНИЙ: 1` | 2026-12-04 |
-| M-02 | Принять `vibe/m2a-parallel`, когда субагент закончит: равенство `trace_hash` до/после | ждёт-агента | main | `git log --oneline --all --grep=m2a` | 2026-12-04 |
+
 | M-03 | `CODE-2026-0011` реестр проб (H1) не взят: у каждой проверки гейта обязан быть подложенный дефект | ждёт-агента | code | `python3 -m lab.cli.main status` → `ready` содержит `CODE-2026-0011` | 2026-12-04 |
 | M-04 | `CODE-2026-0010` квитанция приёмки (H2) не взят | ждёт-агента | code | то же, `CODE-2026-0010` | 2026-12-04 |
 | M-05 | `EXP-2026-4121` (сертификат смерти) и `EXP-2026-4122` (полиномы ремонта) не взяты | ждёт-агента | experiments | `python3 -m lab.cli.main status` → `ready` | 2026-12-04 |
@@ -46,6 +45,7 @@
 
 | id | что | статус | владелец | проверка | обновлено |
 |---|---|---|---|---|---|
+| M-39 | `vibe/m2a-parallel`: ветка жива, но `git log insurance/F-016..vibe/m2a-parallel` пуст — коммитов сверх канона нет, принимать нечего; M2a остаётся невыполненным | отложено | main | `git log --oneline insurance/F-016..vibe/m2a-parallel` → пусто | 2026-12-04 |
 | M-20 | `P-108`: `F-022` в 108 упоминаниях без прибора. Закрывается приёмом `EXP-2026-4121` | сейчас | main | `grep -rc F-022 --include=*.md .`; `ls checks/exp_closure.py` | 2026-12-04 |
 | M-29 | `P3` аудита 01.12: механической валидации нет — `validations` = 17, все `trust_level=manual`; `local_build` = 0, `two_independent_builds` = 0. Доверие к приёмке держится на слове, а не на сборке. Условие возврата: первый `CODE`-исполнитель, который сдаёт артефакт с `local_build` | отложено | main + code | `python3 tools/validation_trust.py --report` (или `sqlite3 lab/state/control.db "select trust_level,count(*) from validations group by 1"`) | 2026-12-04 |
 | M-34 | Отложенные вычислительные слои fastlab `F0–F3`, `M2b` (`core/examples/sweep.rs`), `M3` (`checks/run_spec.py`): решение лежит только в `research/closure-world/PLAN-v0.1.md` §3, строки доски не было. Условие возврата: принят `CW v0.1` и появился второй тяжёлый прогон, который упирается в wall-clock одного процесса | отложено | main | `ls core/examples/sweep.rs checks/run_spec.py`; `grep -n "§3" research/closure-world/PLAN-v0.1.md` | 2026-12-04 |
@@ -55,7 +55,7 @@
 | M-23 | `H3` статусы утверждения по четырём осям в `kg/claims.jsonl` — после `H2`, иначе распространять отмену некуда | отложено | main | `grep -c formal_status kg/claims.jsonl` | 2026-12-04 |
 | M-24 | `H4` `tools/invalidate.py` — после `H3` | отложено | main | `ls tools/invalidate.py` | 2026-12-04 |
 | M-25 | `H5` CRC по типу события в `audit_events` — после `H2` | отложено | main | `grep -c kind_crc checks/*.py` | 2026-12-04 |
-| M-26 | Долг ревью: `review_artifacts` = 3 при `decisions` = 17, то есть 14 принятых решений без записанного ревью. В аудите 01.12 было 0 из 8 — долг вырос, а не закрылся. Условие возврата: `CODE`-исполнитель на `review-record` | отложено | main | `python3 checks/review_integrity.py`; `sqlite3 lab/state/control.db "select (select count(*) from decisions),(select count(*) from review_artifacts)"` | 2026-12-04 |
+| M-26 | Долг ревью: `review_artifacts` = 3 при **принятых** решениях 11 — `review_integrity.py` печатает «долг 8 из 11» (в аудите 01.12 было 0 из 8). Сырые `decisions` = 17 считать нельзя: в таблице лежат и отклонённые, знаменатель — только принятые. Условие возврата: `CODE`-исполнитель на `review-record` | отложено | main | `python3 checks/review_integrity.py` → «долг 8 из 11» | 2026-12-04 |
 | M-27 | `P-107` остаток: схемы дизайна и задачи согласованы (`discriminating_prediction`, `decision_delta`), но связи «дизайн ↔ задача» в самом дизайне нет — читается только через `write_scope` | отложено | main | `grep -c task_id docs/designs/*.json` | 2026-12-04 |
 | M-28 | `P-051`: чистое дерево краснело по живым числам — закрыто хуком `9c7c6942`, запись в `PROBLEMS.md` не обновлена | отложено | main | `grep -A2 P-051 docs/PROBLEMS.md` | 2026-12-04 |
 
@@ -91,6 +91,7 @@
 | M-31 | `P-105` хук не оставлял живое число старым (`9c7c6942`) | закрыто | main | `git show 9c7c6942 --stat` | 2026-12-04 |
 | M-32 | `P-106`/`P-041` схема требует различающее предсказание (`8b5ddb9d`) | закрыто | main | `python3 checks/task_schema_contract.py --db lab/state/control.db` → `TASK_SCHEMA_OK` | 2026-12-04 |
 | M-33 | `M1`/`M2c`/`MATH-TC`/`herness`-разборы: четыре плана в дереве (`PLAN-v0.1`, `HERNESS-INTERSECTION`, `CLOSURE-TOPOLOGY-REVIEW`, `PROBLEMS-AUDIT`) | закрыто | main | `ls docs/audit/*2026-12-04* research/closure-world/PLAN-v0.1.md` | 2026-12-04 |
+| M-38 | `design_queue` был красный на `EXP-DQ7U-F1.json` — experiments опубликовал спеку: сейчас «опубликованных задач вне индекса: 0; drafts: 0», расхождений нет | закрыто | experiments | `python3 checks/design_queue.py` → расхождений нет | 2026-12-04 |
 | M-36 | `checks/main_board.py` работал, но строки в `docs/TOOLS-REGISTRY.md` не было — по PROTOCOL §12 такой инструмент считается несуществующим | закрыто | main | `grep -c main_board docs/TOOLS-REGISTRY.md` → 2 | 2026-12-04 |
 | M-37 | `П2` аудита 01.12 («только по явному приказу») снят решением владельца 2026-11-30: самопостановка прописана в `lab/MAIN.md:93` и включена в коде (`publish_tasks=true` для experiments внутри активной кампании). Прогон по-прежнему только внутри кампании | закрыто | main | `grep -n "Самопостановка" lab/MAIN.md`; `grep -n publish_tasks lab/policy/rights.json` | 2026-12-04 |
 
