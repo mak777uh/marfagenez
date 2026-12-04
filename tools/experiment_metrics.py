@@ -81,7 +81,157 @@ def sha256(path: pathlib.Path) -> str | None:
         return None
 
 
-def bundle_report(path: pathlib.Path) -> dict:
+def design_manifest(repo: pathlib.Path, bundle_id: str) -> dict | None:
+    """Паспорт бандла — `docs/designs/EXP-<ID>-F1.json`.
+
+    Зачем это здесь. Прежняя версия считала «есть ли артефакт» по именам файлов РЯДОМ с
+    бандлом. Для линии CW это ложь в обе стороны: драйвер у неё `verdicts_cwlin.py` (не `.rs`),
+    предрегистрация лежит как `predictions_cwlin.json` (не `PREREG*`), и оба записаны в
+    дизайне путём и sha256. Замерено 04.12: для `CWLIN` прежний счётчик давал
+    `prereg=False, driver=False` при живых файлах. Поэтому паспорт читается из дизайна, и
+    каждый артефакт обязан совпасть по sha256 — «названо» ≠ «есть».
+    """
+    path = repo / "docs/designs" / f"EXP-{bundle_id}-F1.json"
+    if not path.is_file():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    out = {"path": str(path.relative_to(repo)), "driver": False, "prereg": False,
+           "literature_refs": 0, "theorem_refs": 0}
+    rep = doc.get("reproducibility") or {}
+    driver, want = rep.get("driver"), rep.get("driver_sha256")
+    if isinstance(driver, str) and isinstance(want, str):
+        f = repo / driver
+        out["driver"] = f.is_file() and sha256(f) == want
+    pre = doc.get("prereg") or {}
+    pp, ps = pre.get("path"), pre.get("sha256")
+    if isinstance(pp, str) and isinstance(ps, str):
+        f = repo / pp
+        out["prereg"] = f.is_file() and sha256(f) == ps
+    out["literature_refs"] = len((doc.get("context") or {}).get("literature_refs") or [])
+    out["theorem_refs"] = len((doc.get("lean_context") or {}).get("theorem_refs") or [])
+    return out
+
+
+
+def verdict_status(value) -> str:
+    """Один вердикт контроля в нормальном виде.
+
+    Три формы живут в дереве, и все три — факт, а не долг: строка (`"fires": "pass"`),
+    объект со `status` (дизайн v2) и объект с булевым `pass` (линия CWREP).
+    """
+    if isinstance(value, str):
+        return value.strip().lower()
+    if isinstance(value, dict):
+        status = value.get("status")
+        if isinstance(status, str):
+            return status.strip().lower()
+        passed = value.get("pass")
+        if isinstance(passed, bool):
+            return "pass" if passed else "fail"
+    return "unknown"
+
+
+CONTROL_KEYS = ("fires", "silent", "specific", "sham")
+CONTROL_OK = ("pass", "not_applicable")
+
+
+def controls_verdict_from_run(repo: pathlib.Path, bundle_id: str, experiment: str | None) -> tuple[bool, str]:
+    """Вердикты контролей могут жить не в объявлении, а в артефакте прогона.
+
+    Замерено 04.12 на линии CW: `lab/workcells/experiments/results/CWLIN/controls.json` объявляет
+    контроли ДО прогона (`what`, `expected`, `pass_rule`) и поля `status` в нём нет вообще —
+    по построению. Вердикты лежат в `results/experiments/EXP-2026-4121/run-cwlin.json` в
+    `summary.controls_status` по каждой сети. Прежняя метрика искала `status` в объявлении,
+    поэтому `with_controls_pass` был 0 из 19 при живых и пройденных контролях. Это не «долг
+    проекта», это слепота метрики (P-149).
+    """
+    root = repo / "results/experiments"
+    found = []
+    if root.is_dir():
+        named, other = [], []
+        for d in sorted(root.iterdir()):
+            if not d.is_dir():
+                continue
+            for f in sorted(d.glob("run-*.json")):
+                if bundle_id.lower() not in f.name.lower():
+                    continue
+                try:
+                    doc = json.loads(f.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                summary = doc.get("summary") or {}
+                maps = []
+                flat = summary.get("controls_status")
+                if isinstance(flat, dict) and flat:
+                    maps.append(flat)
+                grouped = summary.get("controls")
+                if isinstance(grouped, dict) and any(k in grouped for k in CONTROL_KEYS):
+                    maps.append({"_single": grouped})
+                if maps:
+                    (named if experiment and d.name == experiment else other).append((f, maps))
+        # Сначала артефакт из объявленного прогона, иначе — единственный по имени бандла:
+        # объявление может ссылаться на каталог, которого уже нет после переименования задачи.
+        found = named or other
+    if not found:
+        return False, "none"
+    checked = 0
+    for f, maps in found:
+        for status in maps:
+            for network, values in status.items():
+                if not isinstance(values, dict):
+                    return False, str(f.relative_to(repo)) + " (форма не та)"
+                seen = [verdict_status(values.get(k)) for k in CONTROL_KEYS]
+                if not all(v in CONTROL_OK for v in seen):
+                    return False, str(f.relative_to(repo)) + ":" + str(network)
+                checked += 1
+    if not checked:
+        return False, "none"
+    return True, str(found[0][0].relative_to(repo)) + " (" + str(checked) + " сетей)"
+
+
+PASSPORTS = "lab/state/experiment-passports"
+TRUSTED_LEVELS = {"independently_reproduced", "trusted_reproduced"}
+
+
+def passport_trust(repo: pathlib.Path, bundle_id: str) -> str:
+    """Ступень доверия из паспорта эксперимента (`tools/experiment_passport.py --write`).
+
+    Пока паспортов не написано ни одного — честный ответ `none`, а не «наверное, проверено».
+    """
+    for name in (bundle_id + ".json", bundle_id.lower() + ".json"):
+        f = repo / PASSPORTS / name
+        if f.is_file():
+            try:
+                doc = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return "none"
+            level = doc.get("trust_level")
+            return str(level) if isinstance(level, str) else "none"
+    return "none"
+
+
+def claim_legs(repo: pathlib.Path, bundle: dict) -> dict:
+    """Четыре ноги утверждения — дословно по `M-131`: формализация, свидетельство,
+    независимый прогон, литературный якорь. Плюс `checked` — качество свидетельства
+    (контроли прошли и есть артефакт ревью), но это не нога, а условие его силы.
+    """
+    manifest = bundle.get("manifest") or {}
+    trust = passport_trust(repo, bundle["id"])
+    return {
+        "formalization": bool(manifest.get("theorem_refs")),
+        "witness": bool(bundle["legs"].get("finding")),
+        "independent_run": trust in TRUSTED_LEVELS,
+        "literature_anchor": bool(manifest.get("literature_refs")),
+        "checked": bool(bundle["controls_pass"]) and bool(bundle["review"]),
+        "trust_level": trust,
+    }
+
+
+def bundle_report(path: pathlib.Path, repo: pathlib.Path | None = None) -> dict:
+    repo = repo or REPO
     files = [p.name for p in path.iterdir() if p.is_file()] if path.is_dir() else []
     present = {}
     for key, patterns in REQUIRED_BUNDLE_FILES.items():
@@ -99,22 +249,42 @@ def bundle_report(path: pathlib.Path) -> dict:
     if m:
         outcome = m.group(1).lower()
     controls_ok = False
+    controls_source = "none"
+    declared_experiment = None
     for name in files:
         if re.match(r"^controls.*\.json$", name, re.IGNORECASE):
             try:
                 sc = json.loads((path / name).read_text(encoding="utf-8"))
-                vals = [str(sc.get(k, {}).get("status", "unknown")) for k in ("fires", "silent", "specific", "sham")
-                        if isinstance(sc.get(k), dict)]
-                controls_ok = len(vals) == 4 and all(v in ("pass", "not_applicable") for v in vals)
             except (OSError, ValueError):
-                controls_ok = False
+                continue
+            if isinstance(sc.get("experiment"), str):
+                declared_experiment = sc["experiment"]
+            vals = [verdict_status(sc.get(k)) for k in CONTROL_KEYS if k in sc]
+            if len(vals) == 4 and all(v in CONTROL_OK for v in vals):
+                controls_ok = True
+                controls_source = name
+    if not controls_ok:
+        controls_ok, controls_source = controls_verdict_from_run(repo, path.name, declared_experiment)
+    review = any(re.search(r"^review.*\.json$", n, re.IGNORECASE) for n in files)
+    manifest = design_manifest(repo, path.name)
+    legs = dict(present)
+    if manifest:
+        legs["driver"] = present["driver"] or manifest["driver"]
+        legs["prereg"] = present["prereg"] or manifest["prereg"]
+    # `complete` ОБЯЗАН включать controls_pass и review. Прежняя формула
+    # `all(present.values())` считала бандл полным, если рядом лежит controls.json —
+    # даже когда контроль провален, и даже без ревью. Это fail-open в самой метрике,
+    # которой измеряется `M-131` (записано как P-149).
     return {
         "id": path.name,
         "files": len(files),
         "present": present,
-        "complete": all(present.values()),
-        "review": any(re.search(r"^review.*\.json$", n, re.IGNORECASE) for n in files),
+        "legs": legs,
+        "manifest": manifest,
+        "complete": all(legs.values()) and controls_ok and review,
+        "review": review,
         "controls_pass": controls_ok,
+        "controls_source": controls_source,
         "scientific_outcome": outcome,
     }
 
@@ -220,7 +390,9 @@ def kg_coverage(repo: pathlib.Path, bundles: list[dict]) -> dict:
 
 def measure(repo: pathlib.Path = REPO) -> dict:
     results_dir = repo / "lab/workcells/experiments/results"
-    bundles = [bundle_report(p) for p in sorted(results_dir.iterdir()) if p.is_dir()] if results_dir.exists() else []
+    bundles = [bundle_report(p, repo) for p in sorted(results_dir.iterdir()) if p.is_dir()] if results_dir.exists() else []
+    for b in bundles:
+        b["claim_legs"] = claim_legs(repo, b)
     db = db_stats(repo)
     prereg = prereg_stats(repo)
     kg = kg_coverage(repo, bundles)
@@ -239,6 +411,16 @@ def measure(repo: pathlib.Path = REPO) -> dict:
         "with_analysis": cover("analysis"),
         "with_driver": cover("driver"),
         "with_review": sum(1 for b in bundles if b["review"]),
+        "with_design": sum(1 for b in bundles if b["manifest"]),
+        "legs_formalization": sum(1 for b in bundles if b["claim_legs"]["formalization"]),
+        "legs_witness": sum(1 for b in bundles if b["claim_legs"]["witness"]),
+        "legs_independent_run": sum(1 for b in bundles if b["claim_legs"]["independent_run"]),
+        "legs_literature_anchor": sum(1 for b in bundles if b["claim_legs"]["literature_anchor"]),
+        "bundles_claim_complete": sum(1 for b in bundles if all(
+            b["claim_legs"][k] for k in ("formalization", "witness", "independent_run", "literature_anchor"))),
+        "with_verified_driver": sum(1 for b in bundles if b["legs"]["driver"]),
+        "with_literature_anchor": sum(1 for b in bundles if b["manifest"] and b["manifest"]["literature_refs"] > 0),
+        "with_lean_formalization": sum(1 for b in bundles if b["manifest"] and b["manifest"]["theorem_refs"] > 0),
         "known_outcome": sum(1 for b in bundles if b["scientific_outcome"] != "unknown"),
         "prereg_before_run_coverage": round(cover("prereg") / n, 4) if n else None,
         "review_coverage": round(sum(1 for b in bundles if b["review"]) / n, 4) if n else None,
@@ -280,7 +462,15 @@ def render_md(m: dict, head_sha: str | None) -> str:
         "| metric | value | of |",
         "|---|---|---|",
         "| result bundles | " + str(m["bundles"]) + " | - |",
-        "| complete bundles (prereg+finding+deviations+controls+raw+analysis+driver) | " + str(m["bundles_complete"]) + " | " + str(m["bundles"]) + " |",
+        "| complete bundles (prereg+finding+deviations+controls+raw+analysis+driver, controls PASS, review present) | " + str(m["bundles_complete"]) + " | " + str(m["bundles"]) + " |",
+        "| with a design passport (`docs/designs/EXP-<ID>-F1.json`) | " + str(m["with_design"]) + " | " + str(m["bundles"]) + " |",
+        "| driver verified by sha256 through the passport | " + str(m["with_verified_driver"]) + " | " + str(m["bundles"]) + " |",
+        "| with a literature anchor in the design | " + str(m["with_literature_anchor"]) + " | " + str(m["bundles"]) + " |",
+        "| with a Lean formalization (`lean_context.theorem_refs` non-empty) | " + str(m["with_lean_formalization"]) + " | " + str(m["bundles"]) + " |",
+        "| claim legs (M-131): formalization / witness / independent run / literature anchor | "
+        + str(m["legs_formalization"]) + " / " + str(m["legs_witness"]) + " / "
+        + str(m["legs_independent_run"]) + " / " + str(m["legs_literature_anchor"]) + " | " + str(m["bundles"]) + " |",
+        "| claims with all four legs (the `M-131` number) | " + str(m["bundles_claim_complete"]) + " | " + str(m["bundles"]) + " |",
         "| with preregistration | " + str(m["with_prereg"]) + " | " + str(m["bundles"]) + " |",
         "| with findings | " + str(m["with_finding"]) + " | " + str(m["bundles"]) + " |",
         "| with deviations log | " + str(m["with_deviations"]) + " | " + str(m["bundles"]) + " |",
@@ -359,7 +549,11 @@ def selftest() -> int:
         (root / "kg/nodes.jsonl").write_text('{"id":"E-1","text":"DQ1A"}\n', encoding="utf-8")
         m = measure(root)
         assert m["bundles"] == 4, m["bundles"]
-        assert m["bundles_complete"] == 4, m["bundles_complete"]
+        # `complete` теперь требует ещё controls PASS и artifact ревью. В фикстуре ревью
+        # есть только у DQ1A — значит полный бандл ровно один. Прежнее ожидание 4
+        # закрепляло fail-open: бандл без ревью считался полным (P-149).
+        assert m["bundles_complete"] == 1, m["bundles_complete"]
+        assert m["with_controls_pass"] == 4, m["with_controls_pass"]
         assert m["with_review"] == 1
         assert m["kg"]["bundles_mentioned"] == 1
         assert m["review_coverage"] == 0.25
@@ -379,9 +573,91 @@ def selftest() -> int:
         assert any(g["code"] == "M6_series_stop" and g["status"] == "PASS" for g in m2["gates"]), \
             [g for g in m2["gates"] if g["code"] == "M6_series_stop"]
 
+        # ОБЕ СТОРОНЫ ДЛЯ НОВЫХ ПРАВИЛ: (а) артефакт ревью добавляет полноту,
+        # (б) провал контроля её снимает.
+        (results / "DQ1B" / "review.json").write_text("{}", encoding="utf-8")
+        m3 = measure(root)
+        assert m3["bundles_complete"] == 2, m3["bundles_complete"]
+        (results / "DQ1B" / "controls.json").write_text(
+            json.dumps({"fires": {"status": "fail"}, "silent": {"status": "pass"},
+                        "specific": {"status": "pass"}, "sham": {"status": "pass"}}),
+            encoding="utf-8")
+        m4 = measure(root)
+        assert m4["bundles_complete"] == 1, m4["bundles_complete"]
+        assert m4["with_controls_pass"] == 3, m4["with_controls_pass"]
+
+        # КОНТРОЛИ ИЗ АРТЕФАКТА ПРОГОНА: объявление без `status` вовсе не значит «провал».
+        # DQ1B: controls.json без статусов + run-артефакт с вердиктами -> зачёт; порча вердикта -> снятие.
+        (results / "DQ1B" / "controls.json").write_text(
+            json.dumps({"schema": "dq/v1", "fires": {"what": "x"}, "silent": {"what": "x"},
+                        "specific": {"what": "x"}, "sham": {"what": "x"}}), encoding="utf-8")
+        run_dir = root / "results/experiments/EXP-TEST-1"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "run-dq1b.json").write_text(json.dumps({
+            "summary": {"controls_status": {"net1": {"fires": "pass", "silent": "pass",
+                                                     "specific": "not_applicable", "sham": "pass"}}}
+        }), encoding="utf-8")
+        m7 = measure(root)
+        by7 = {b["id"]: b for b in m7["bundle_detail"]}
+        assert by7["DQ1B"]["controls_pass"], by7["DQ1B"]
+        assert "run-dq1b.json" in by7["DQ1B"]["controls_source"], by7["DQ1B"]["controls_source"]
+        (run_dir / "run-dq1b.json").write_text(json.dumps({
+            "summary": {"controls": {"fires": {"pass": False, "note": "x"},
+                                     "silent": {"pass": True}, "specific": {"pass": True},
+                                     "sham": {"pass": True}}}
+        }), encoding="utf-8")
+        m8 = measure(root)
+        by8 = {b["id"]: b for b in m8["bundle_detail"]}
+        assert not by8["DQ1B"]["controls_pass"], by8["DQ1B"]
+
+        # ПАСПОРТ: драйвер и предрегистрация вне бандла засчитываются ТОЛЬКО по sha256.
+        # DQ1C и DQ1D уже полные? Нет — у них нет ревью; поэтому проверяем ровно `legs`.
+        outside = root / "docs/designs"
+        outside.mkdir(parents=True, exist_ok=True)
+        (results / "DQ1C" / "driver.rs").unlink()
+        (results / "DQ1C" / "PREREG-DQ.md").unlink()
+        driver = root / "somewhere/driver_c.py"
+        driver.parent.mkdir(parents=True, exist_ok=True)
+        driver.write_text("print(1)", encoding="utf-8")
+        import hashlib as _h
+        (outside / "EXP-DQ1C-F1.json").write_text(json.dumps({
+            "reproducibility": {"driver": "somewhere/driver_c.py",
+                                "driver_sha256": _h.sha256(driver.read_bytes()).hexdigest()},
+            "prereg": {"path": "somewhere/driver_c.py",
+                       "sha256": _h.sha256(driver.read_bytes()).hexdigest()},
+            "context": {"literature_refs": ["a", "b"]},
+        }), encoding="utf-8")
+        m5 = measure(root)
+        by_id = {b["id"]: b for b in m5["bundle_detail"]}
+        assert by_id["DQ1C"]["legs"]["driver"] and by_id["DQ1C"]["legs"]["prereg"], by_id["DQ1C"]
+        assert by_id["DQ1C"]["manifest"]["literature_refs"] == 2
+        assert m5["with_literature_anchor"] == 1, m5["with_literature_anchor"]
+        assert m5["with_lean_formalization"] == 0
+        # (в) подмена содержимого драйвера обязана снять зачёт
+        driver.write_text("print(2)", encoding="utf-8")
+        m6 = measure(root)
+        by_id6 = {b["id"]: b for b in m6["bundle_detail"]}
+        assert not by_id6["DQ1C"]["legs"]["driver"], by_id6["DQ1C"]
+        assert not by_id6["DQ1C"]["legs"]["prereg"], by_id6["DQ1C"]
+
+        # НОГИ УТВЕРЖДЕНИЯ: независимый прогон берётся из паспорта, а не из надежды.
+        passports = root / "lab/state/experiment-passports"
+        passports.mkdir(parents=True, exist_ok=True)
+        (passports / "DQ1A.json").write_text(json.dumps({"trust_level": "mechanically_checked"}), encoding="utf-8")
+        m9 = measure(root)
+        by9 = {b["id"]: b for b in m9["bundle_detail"]}
+        assert not by9["DQ1A"]["claim_legs"]["independent_run"], by9["DQ1A"]["claim_legs"]
+        assert m9["legs_independent_run"] == 0, m9["legs_independent_run"]
+        (passports / "DQ1A.json").write_text(json.dumps({"trust_level": "independently_reproduced"}), encoding="utf-8")
+        m10 = measure(root)
+        by10 = {b["id"]: b for b in m10["bundle_detail"]}
+        assert by10["DQ1A"]["claim_legs"]["independent_run"], by10["DQ1A"]["claim_legs"]
+        assert m10["legs_independent_run"] == 1, m10["legs_independent_run"]
+        assert by10["DQ1A"]["claim_legs"]["witness"], by10["DQ1A"]["claim_legs"]
+
         md = render_md(m, "abc123")
         assert "Experimenter metrics" in md
-    print("selftest: OK (bundle coverage, series stop both ways, KG coverage, gates)")
+    print("selftest: OK (bundle coverage, complete needs controls+review both ways, passport by sha256 both ways, series stop both ways, KG coverage, gates)")
     return 0
 
 

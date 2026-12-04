@@ -1,38 +1,44 @@
 # Experimenter metrics
 
-Generated: 2026-12-02T19:54:11Z at `66cd0ad58f20d8ce37e8adde1b6b229c4c1c5e15` by `tools/experiment_metrics.py`.
+Generated: 2026-12-04T11:24:13Z at `d599bf6703cf84ea4835a2e7e6f8cf55287b1946` by `tools/experiment_metrics.py`.
 This file is generated; do not hand-edit numbers. A dash means not measured, never zero.
 
 ## Coverage
 
 | metric | value | of |
 |---|---|---|
-| result bundles | 9 | - |
-| complete bundles (prereg+finding+deviations+controls+raw+analysis+driver) | 0 | 9 |
-| with preregistration | 9 | 9 |
-| with findings | 9 | 9 |
-| with deviations log | 9 | 9 |
-| with controls file | 0 | 9 |
-| controls all pass | 0 | 9 |
-| with raw data | 6 | 9 |
-| with analysis artifact | 6 | 9 |
-| with review artifact | 0 | 9 |
-| with known outcome | 0 | 9 |
-| referenced in KG | 0 | 9 |
+| result bundles | 19 | - |
+| complete bundles (prereg+finding+deviations+controls+raw+analysis+driver, controls PASS, review present) | 0 | 19 |
+| with a design passport (`docs/designs/EXP-<ID>-F1.json`) | 11 | 19 |
+| driver verified by sha256 through the passport | 16 | 19 |
+| with a literature anchor in the design | 9 | 19 |
+| with a Lean formalization (`lean_context.theorem_refs` non-empty) | 7 | 19 |
+| claim legs (M-131): formalization / witness / independent run / literature anchor | 7 / 9 / 0 / 9 | 19 |
+| claims with all four legs (the `M-131` number) | 0 | 19 |
+| with preregistration | 9 | 19 |
+| with findings | 9 | 19 |
+| with deviations log | 9 | 19 |
+| with controls file | 10 | 19 |
+| controls all pass | 2 | 19 |
+| with raw data | 6 | 19 |
+| with analysis artifact | 6 | 19 |
+| with review artifact | 10 | 19 |
+| with known outcome | 0 | 19 |
+| referenced in KG | 0 | 19 |
 
 ## Rates
 
-- prereg-before-run coverage: 1.0
-- review coverage: 0.0
-- raw-data coverage: 0.6667
+- prereg-before-run coverage: 0.4737
+- review coverage: 0.5263
+- raw-data coverage: 0.3158
 - KG integration coverage: 0.0
 
 ## Control plane
 
-- validations by trust level: {"manual": 13}
-- review artifacts: 0 (reviewer == author: 0)
-- accepted decisions: 8
-- messages: 275
+- validations by trust level: {"manual": 40}
+- review artifacts: 12 (reviewer == author: 0)
+- accepted decisions: 20
+- messages: 446
 
 ## Unreviewed series
 
@@ -40,10 +46,10 @@ This file is generated; do not hand-edit numbers. A dash means not measured, nev
 
 ## Gates
 
-- PASS `M1_prereg`: 9/9 bundles have a preregistration
-- PASS `M2_finding`: 9/9 bundles have a finding
-- FAIL `M3_raw`: 6/9 bundles have raw data
-- FAIL `M4_controls`: 0/9 bundles have a controls file
+- FAIL `M1_prereg`: 9/19 bundles have a preregistration
+- FAIL `M2_finding`: 9/19 bundles have a finding
+- FAIL `M3_raw`: 6/19 bundles have raw data
+- FAIL `M4_controls`: 10/19 bundles have a controls file
 - PASS `M5_no_self_review`: 0 review artifacts where reviewer == author
 - PASS `M6_series_stop`: series longer than 3 runs need a stop record: []
 
