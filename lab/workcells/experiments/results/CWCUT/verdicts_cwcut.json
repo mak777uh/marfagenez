@@ -1,9 +1,34 @@
 {
  "experiment": "EXP-2026-4119",
  "design": "EXP-CWCUT-F1",
+ "gates": {
+  "prereg_sha": true,
+  "engine_sha": true,
+  "controls_link": true,
+  "driver_sha": true
+ },
  "prereg_sha256": "72373e28e4fdda4652c80588242d5bfa73165b4f4c6f594c22a6cb423e0f95d6",
  "engine_sha256": "d3cf37eec0ea773472d59070b0dc943d9abde84dcafe378d60890b8c2c014724",
+ "driver_sha256": "ec421344217f653ff7d05529c178257bd0ae46abd5515c6a6a6315ddb6c78be1",
+ "silent_rerun_identical": true,
  "results_sha256": "b47592c6afb8a5965c0615b691743bfeb260e6114bed2fde4e6e6cb2f6b81915",
+ "deep_controls": {
+  "N1_single": {
+   "sham_deep": true,
+   "specific_deep": true,
+   "minimality": true
+  },
+  "N2_shared_dependency": {
+   "sham_deep": true,
+   "specific_deep": true,
+   "minimality": true
+  },
+  "N3_independent": {
+   "sham_deep": true,
+   "specific_deep": true,
+   "minimality": true
+  }
+ },
  "checks": {
   "O1_discrimination": true,
   "O2_kernel_exactness": true,
@@ -18,8 +43,11 @@
    "C_counts_ok": true,
    "P_size1_sets_ok": true,
    "C_size1_sets_ok": true,
+   "trivial_ok": true,
    "residual_zero": true,
-   "controls_ok": true
+   "controls_keys_ok": true,
+   "controls_ok": true,
+   "deep_ok": true
   },
   "N2_shared_dependency": {
    "verdict_ok": true,
@@ -30,8 +58,11 @@
    "P_size1_sets_ok": true,
    "C_size1_sets_ok": true,
    "shared_named": true,
+   "trivial_ok": true,
    "residual_zero": true,
-   "controls_ok": true
+   "controls_keys_ok": true,
+   "controls_ok": true,
+   "deep_ok": true
   },
   "N3_independent": {
    "verdict_ok": true,
@@ -40,8 +71,11 @@
    "P_counts_ok": true,
    "C_counts_ok": true,
    "C_size2_sets_ok": true,
+   "trivial_ok": true,
    "residual_zero": true,
-   "controls_ok": true
+   "controls_keys_ok": true,
+   "controls_ok": true,
+   "deep_ok": true
   }
  },
  "verdict": "passed"

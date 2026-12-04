@@ -305,7 +305,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.py",
-  "driver_sha256": "ddfd96170768aee0c6e083f7de751399f8a4d6c489bb49aa8d8544c584ed820b",
+  "driver_sha256": "ec421344217f653ff7d05529c178257bd0ae46abd5515c6a6a6315ddb6c78be1",
   "toolchain": {
    "python": "3.11",
    "sympy": ">=1.12"
