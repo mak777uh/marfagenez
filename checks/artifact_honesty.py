@@ -78,8 +78,15 @@ def check_artifact(path: pathlib.Path, doc: dict) -> list[str]:
             bad.append("H2 provisional=false при пустом/нулевом review_design_sha256")
         if verdict not in ALLOWED_VERDICTS:
             bad.append(f"H3 provisional=false при вердикте {verdict!r}")
-        if findings:
-            bad.append(f"H4 provisional=false при непустых open_findings: {findings}")
+        # H4: «непредварительный» не означает «без замечаний». Ревью бывает approved
+        # с мелкими находками, которые автор правит вместе со следующим изменением
+        # байтов (так и было на четвёртом круге). Но тогда артефакт обязан СКАЗАТЬ,
+        # что находки неблокирующие: иначе читатель не отличает «принято с
+        # оговоркой» от «принято, а оговорки забыли». Молчание — дефект, явное
+        # `open_findings_blocking: false` — законная запись.
+        if findings and review.get("open_findings_blocking") is not False:
+            bad.append(f"H4 provisional=false при непустых open_findings без "
+                       f"`open_findings_blocking: false`: {findings}")
 
     if matches is True:
         at_run = review.get("design_sha256_at_run")
@@ -143,8 +150,14 @@ def selftest() -> int:
          {"review": {**good["review"], "review_design_sha256": ZERO}}, 1),
         ("H3 provisional=false при вердикте changes_requested",
          {"review": {**good["review"], "review_verdict": "changes_requested"}}, 1),
-        ("H4 provisional=false с открытыми находками",
+        ("H4 provisional=false с открытыми находками без объявления",
          {"review": {**good["review"], "open_findings": ["MAJOR-1"]}}, 1),
+        ("H4 находки объявлены неблокирующими — законно",
+         {"review": {**good["review"], "open_findings": ["m1", "m2"],
+                     "open_findings_blocking": False}}, 0),
+        ("H4 находки объявлены блокирующими — красный",
+         {"review": {**good["review"], "open_findings": ["MAJOR-1"],
+                     "open_findings_blocking": True}}, 1),
         ("H5 matches=true при расхождении sha",
          {"review": {**good["review"], "design_sha256_at_run": "c" * 64}}, 1),
         ("H6 not_applicable без причины",
