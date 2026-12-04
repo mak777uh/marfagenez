@@ -37,7 +37,7 @@ def c_sham(gb, recon):
 def main():
     pred = json.load(open(PRED_PATH))
     recon = json.load(open(RECON))
-    rows = [json.loads(l) for l in open(PTS) if l.strip()]
+    rows = [json.loads(l) for l in open(PTS) if l.strip()] if os.path.exists(PTS) else []
     pts = [r for r in rows if r.get("kind") == "point"]
     res = {"experiment": "EXP-2026-4118", "engine": "verdicts_dq7W.py",
            "pred_sha256": hashlib.sha256(open(PRED_PATH, "rb").read()).hexdigest(),
@@ -45,6 +45,7 @@ def main():
     tol = pred["tolerances"]["rel_dev_max"]
     need_nonzero = pred["tolerances"]["require_nonzero_dev"]
     ok_o1 = True
+    bad_integrity = False
     devs = {}
     for want in pred["rows"]:
         gb, n, label = want["gb"], want["n_fd"], want["label"]
@@ -52,11 +53,11 @@ def main():
         row = {"label": label, "gb": gb, "n": n, "expected": want}
         if len(got) != 1:
             row["status"] = "MISSING" if not got else "DUP"
-            ok_o1 = False
+            ok_o1 = False; bad_integrity = True
             res["rows"].append(row); continue
         p = got[0]
         if p.get("engine") != "run_dq7w_fd1":
-            row["status"] = "WRONG_ENGINE"; ok_o1 = False
+            row["status"] = "WRONG_ENGINE"; ok_o1 = False; bad_integrity = True
             res["rows"].append(row); continue
         # silent: recompute bitwise
         c_re = fd_c(gb, n, recon)
@@ -93,7 +94,10 @@ def main():
         if len(ns) >= 2:
             ctl["specific"] = {"pass": abs(devs[ns[-1]]) < abs(devs[ns[0]]),
                                "devs": {str(k): devs[k] for k in ns}}
-    res["O1_replication"] = "PASS" if ok_o1 and res["rows"] and all(r.get("status") == "OK" for r in res["rows"]) else ("INCOMPLETE" if not res["rows"] else "FAIL")
+    if bad_integrity or not res["rows"]:
+        res["O1_replication"] = "INCOMPLETE"
+    else:
+        res["O1_replication"] = "PASS" if ok_o1 and all(r.get("status") == "OK" for r in res["rows"]) else "FAIL"
     res["controls"] = ctl
     all_ctl = all(c.get("pass") for c in ctl.values()) if ctl else False
     if res["O1_replication"] == "PASS" and not all_ctl:
