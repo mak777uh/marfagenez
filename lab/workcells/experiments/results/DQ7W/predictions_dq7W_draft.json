@@ -1,16 +1,19 @@
 {
  "experiment": "EXP-2026-4118 / DQ7W",
- "frozen_at": "2026-12-04T12:07:47Z",
- "note": "DRAFT \u2014 pending main confirmation of row interpretation; freeze timestamp set at official freeze",
+ "frozen_at": "PENDING-OFFICIAL-FREEZE",
+ "note": "DRAFT v2 \u2014 pending main confirmation of row interpretation; freeze timestamp set at official freeze",
+ "recon_sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+ "engine_sha256": "f25d39b9ff2594950c5e0fbe8af031dcec9ec92ebfb476317c3086bbd8dcb354",
+ "engine_required": "run_dq7w_fd1",
  "accepted": {
   "c_eig_gb04": {
-   "value": 2.5705606105869177e-07,
+   "value": 2.570560610586918e-07,
    "source": "lab/workcells/experiments/results/DQ7P/recon_2166.json gb=0.4.c_eig",
    "source_sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931"
   },
   "formula_check": {
    "c_eig_formula": 2.5705606105869177e-07,
-   "rel": 0.0
+   "rel": -2.0594557850673069e-16
   }
  },
  "tolerances": {
@@ -24,7 +27,7 @@
    "n_fd": 4096,
    "role": "governed",
    "c_indep_pred": 2.5705606071262714e-07,
-   "rel_dev_pred": -1.3462613040046147e-09
+   "rel_dev_pred": -1.3462615099501927e-09
   },
   {
    "label": "h7.8125e-6",
@@ -32,15 +35,14 @@
    "n_fd": 16384,
    "role": "governed",
    "c_indep_pred": 2.570560610370548e-07,
-   "rel_dev_pred": -8.417222333706442e-11
+   "rel_dev_pred": -8.417242928264292e-11
   }
  ],
  "controls_pred": {
   "fires_min_rel_shift": 2.747532150956641e-05,
   "fires_threshold": 1e-06,
-  "sham_dev_vs_accepted": 0.02747532281892422,
+  "sham_dev_vs_accepted": 0.02747532281892442,
   "sham_threshold": 0.01,
   "specific_rule": "|rel_dev(n=16384)| < |rel_dev(n=4096)| \u2014 finer FD resolution must give smaller deviation (FD2 ~1/n^2)"
- },
- "engine_required": "run_dq7w_fd1"
+ }
 }
