@@ -1,17 +1,17 @@
 {
   "schema": "submission/v1",
-  "id": "SUB-EXP-2026-4119-1",
-  "parent_submission_id": null,
+  "id": "SUB-EXP-2026-4119-2",
+  "parent_submission_id": "SUB-EXP-2026-4119-1",
   "task_id": "EXP-2026-4119",
-  "task_version": 2,
-  "task_version_sha256": "b18408faf05c57baa929b46b1c2b7f1800acf8b9ee2151bf74354fe6e97d7de0",
-  "attempt_id": "EXP-2026-4119-a3",
-  "lease_id": "LEASE-20a09ffe2857",
-  "lease_epoch": 3,
+  "task_version": 3,
+  "task_version_sha256": "715e33718ce978decca1156dc6b3a6000955818024aa8c8abe0d2d8ad2cbde07",
+  "attempt_id": "EXP-2026-4119-a4",
+  "lease_id": "LEASE-0e235d58dead",
+  "lease_epoch": 4,
   "agent_id": "exper-2",
   "instance_id": "exper-2@wsl-01",
-  "base_commit": "a6e37d4ad7688eba5459856fb2012f9f19b5d353",
-  "bundle_sha256": "308f001b35072841d5354fb0c1f6e24a57fa5a8d29992cd7a384dbbd1cf39053",
+  "base_commit": "6709f8a7528ccc5703b44dd0b895b5c2a59477cf",
+  "bundle_sha256": "6ee770993810b4b814ce24359f6ac2326673ec7f681bf721a9c46dac30c233b5",
   "artifacts": [
     {
       "path": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
@@ -33,9 +33,9 @@
     },
     {
       "path": "lab/workcells/experiments/results/CWCUT/review.json",
-      "sha256": "9f7d47188e9fdfa5d38d26a2ffce1aee4e0b3e2b8f2d8c3d75a418f7bf570396",
+      "sha256": "8b67c30a27bfadda9e426bf298b92632e187a1c9c7bf774b1480585dd88671e4",
       "media_type": "application/json",
-      "bytes": 3905
+      "bytes": 4152
     },
     {
       "path": "lab/workcells/experiments/results/CWCUT/controls.json",
@@ -69,21 +69,21 @@
     },
     {
       "path": "docs/designs/EXP-CWCUT-F1.json",
-      "sha256": "eb0b9cbdb3bc73b703f28053ea21743c49af6ab0bcd097420289c317c8e6c1f3",
+      "sha256": "5889df6d310e4b3fcf44da12765988ffbb7678ea6919962a901101961902c377",
       "media_type": "application/json",
-      "bytes": 19134
+      "bytes": 19116
     },
     {
       "path": "results/experiments/EXP-2026-4119/claim.json",
-      "sha256": "fcded46511bf4f49e838e6c0427ed925b50751eac7c9c0fa13349da9beafc98e",
+      "sha256": "e44a5b76918974a942af5dac98549d558d17811060e731ef8e3170e23cf46436",
       "media_type": "application/json",
-      "bytes": 571
+      "bytes": 533
     },
     {
       "path": "results/experiments/EXP-2026-4119/task-version.json",
-      "sha256": "565a2e712be553bbbf33bc6840dffe10294a7182c0d50fcbc50003d3bcd4a198",
+      "sha256": "b13c6aebe4aaefcaf4b26393420930824ed6833e8ce2bf72e1adb905bc9da9c7",
       "media_type": "application/json",
-      "bytes": 9995
+      "bytes": 10734
     },
     {
       "path": "results/experiments/EXP-2026-4119/environment.json",
@@ -105,9 +105,9 @@
     },
     {
       "path": "results/experiments/EXP-2026-4119/design.json",
-      "sha256": "eb0b9cbdb3bc73b703f28053ea21743c49af6ab0bcd097420289c317c8e6c1f3",
+      "sha256": "5889df6d310e4b3fcf44da12765988ffbb7678ea6919962a901101961902c377",
       "media_type": "application/json",
-      "bytes": 19134
+      "bytes": 19116
     },
     {
       "path": "results/experiments/EXP-2026-4119/prior-work-search.md",
@@ -158,7 +158,7 @@
       "bytes": 4718
     }
   ],
-  "summary": "CWCUT: законы сохранения (левое ядро стехиометрии над QQ) и минимальные сечения по компонентам/процессам на трёх типизированных сетях closure-world. Все дискриминирующие предсказания выполнены точно: N1 — 2 P-сечения {p1},{p2}+C-сечение {B}; N2 — именованный общий компонент {D}; N3 — 0 сечений размера 1. Ядра dim 1/1/2, residual=0, silent rerun бит-идентичен, 12/12 deep controls.",
+  "summary": "CWCUT resubmission (v2): законы сохранения (левое ядро стехиометрии над QQ) и минимальные сечения по компонентам/процессам на трёх типизированных сетях closure-world. Все дискриминирующие предсказания выполнены точно: N1 — 2 P-сечения {p1},{p2}+C-сечение {B}; N2 — именованный общий компонент {D}; N3 — 0 сечений размера 1. Ядра dim 1/1/2, residual=0, silent rerun бит-идентичен, 12/12 deep controls. Reason: SUB-...-1 получил needs_work по P-146/P-148 (манифест бандла дрейфовал от дерева); бандл пересобран из канонических байтов, наука не менялась — task_version=3 поднял бюджет попыток (max_attempts=6) без изменения дизайна/prereg/драйвера.",
   "scientific_outcome": "passed",
   "limitations": "Структурное сечение доказано необходимым для остановки, но не означает динамической смерти — это явно зафиксировано в FINDING и verdicts. Порт fixed-point семантики closure.rs покрывает достижимые на governed-входах случаи (недостижимые ветки раскрыты в review limitations). Перебор ограничен размерами <=3 — достаточен для дискриминации трёх сетей по замороженному prereg.",
   "environment": {
@@ -191,5 +191,5 @@
     ]
   },
   "complied_messages": [],
-  "submitted_at": "2026-12-04T05:20:31Z"
+  "submitted_at": "2026-12-04T09:58:16Z"
 }
