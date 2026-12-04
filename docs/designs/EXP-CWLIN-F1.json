@@ -221,7 +221,7 @@
    ],
    "fixed": [
     "арифметика только рациональная (fractions.Fraction), допуска нет",
-    "движок cwlin.py sha256 5fd0ba06, драйвер verdicts_cwlin.py sha256 9fd02768",
+    "движок cwlin.py sha256 5fd0ba06, драйвер verdicts_cwlin.py sha256 420f07ba",
     "seed = 0 (генератора случайных чисел в управляемом прогоне нет)",
     "порядок сетей фиксирован prereg"
    ]
@@ -241,8 +241,8 @@
    "horizon": "n/a: шагов по времени 0, τ не входит (P-102 неприменим к аналитическому расчёту)",
    "cost_scale_control": {
     "what": "энергетический коэффициент каждой реакции умножается на 1/2 и на 3 (стоимость ремонта — параметр Part::cost; в сеть взяты единичные стоимости)",
-    "expected_outcome": "pass: вердикт и сертификат не меняются ни на одном множителе — цена ремонта не решает, жива сеть или мертва",
-    "not_applicable_rule": "применим только к сети, у которой есть сертификат: у мёртвой сети пересчитывать нечего, и она помечается not_applicable с причиной",
+    "expected_outcome": "pass: все три варианта (множители 1/2, 1, 3 на энергетический коэффициент) дают тот же вердикт, что базовый — энергию не производит ни одна реакция сети",
+    "not_applicable_rule": "контроль считается на управляемых плечах (primary: scc_counterexample, bow_tie, organ_rs_extracted); вспомогательная bow_tie_unfed в controls не входит вовсе. Из управляемых он применим только к сети с общим пулом энергии (компонент energy) — сейчас это organ_rs_extracted (controls.json: applies_to), потому что только там масштаб энергетического коэффициента что-то значит. Остальные помечаются not_applicable с причиной «в сети нет общего пула энергии»; наличие сертификата признаком применимости НЕ является (scc_counterexample сертификат имеет, но пула энергии в нём нет)",
     "why_here": "схема experiment-spec/v2 фиксирует в design.controls ровно четыре имени (fires/sham/silent/specific, additionalProperties=false), поэтому пятый контроль описан здесь, в свободном блоке parameters; исполняемое описание — lab/workcells/experiments/results/CWLIN/controls.json, вторичный критерий — analysis_plan.secondary O7"
    }
   },
@@ -335,7 +335,7 @@
  },
  "reproducibility": {
   "driver": "lab/workcells/experiments/results/CWLIN/verdicts_cwlin.py",
-  "driver_sha256": "9fd02768ce62b7526d8eacf398e8362c33380534ad0346e9b7a805198433e04e",
+  "driver_sha256": "420f07ba8d694b211a1c307c68f6ec79924e3b9e9ecec0c0b12a1dacd4bb980f",
   "toolchain": {
    "python": "3.14.4",
    "packages": "только стандартная библиотека (fractions, itertools, hashlib, json)"
@@ -365,7 +365,7 @@
  ],
  "prereg": {
   "path": "lab/workcells/experiments/results/CWLIN/predictions_cwlin.json",
-  "sha256": "80893f86fae470c693eac10b19063917c55db09daaf90a65061f24886c9807e4",
+  "sha256": "7038a1c8d866c6d1f3b33590d720d74e0f84a8d981cfe35af47a50961bcd06d0",
   "frozen_at": "2026-12-04T04:22:43Z"
  }
 }
