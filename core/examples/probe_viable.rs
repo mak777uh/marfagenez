@@ -46,6 +46,7 @@ fn main() {
                         let w = World {
                             income,
                             maintenance_cost: maint,
+                            energy_leak: 0.0,
                             repair_cost: repair,
                             damage_rate: damage,
                             capacity: cap,

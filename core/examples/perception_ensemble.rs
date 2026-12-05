@@ -35,6 +35,7 @@ fn world(read_cost: f64) -> World {
         income: INCOME,
         read_cost,
         maintenance_cost: UPKEEP,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.02,
         capacity: 10.0,

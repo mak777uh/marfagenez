@@ -32,6 +32,7 @@ fn quiet_world(birth_threshold: f64, birth_cost: f64, max_population: usize) -> 
     World {
         income: 0.0,
         maintenance_cost: 0.0,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.0,
         capacity: 10.0,
@@ -102,6 +103,7 @@ fn births_are_off_by_default_so_the_population_never_grows() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.6,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.01,
         capacity: 10.0,
@@ -203,6 +205,7 @@ fn a_dead_slot_is_reused_before_the_vec_grows() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.9,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.0,
         capacity: 10.0,

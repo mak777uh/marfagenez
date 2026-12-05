@@ -235,6 +235,7 @@ fn main() {
     let world = World {
         income: a.income,
         maintenance_cost: a.maintenance,
+        energy_leak: 0.0,
         repair_cost: a.repair_cost,
         damage_rate: a.damage_rate,
         capacity: a.capacity,

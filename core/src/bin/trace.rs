@@ -56,6 +56,7 @@ fn main() {
     let mut n = 40usize;
     let mut cells = 40usize;
     let mut capacity = 10.0f64;
+    let mut energy_leak = 0.0f64;
     let mut damage_rate = 0.02f64;
     let mut income = 0.8f64;
     let mut maintenance = 0.6f64;
@@ -151,6 +152,10 @@ fn main() {
             "--cells" => {
                 i += 1;
                 cells = number::<usize>(&args, i, "--cells");
+            }
+            "--energy-leak" => {
+                i += 1;
+                energy_leak = number::<f64>(&args, i, "--energy-leak");
             }
             "--capacity" => {
                 i += 1;
@@ -321,7 +326,7 @@ fn main() {
             }
             "--help" | "-h" => {
                 println!("usage: trace [--policy stay|random|remember|memory|sighted] [--steps N] [--every K] [--seed S] [--n N] [--cells C]");
-                println!("             [--capacity X] [--damage-rate X] [--income X] [--maintenance X]");
+                println!("             [--capacity X] [--damage-rate X] [--income X] [--maintenance X] [--energy-leak X]");
                 println!("             [--repair-cost X] [--move-cost X] [--energy X]");
                 println!("             [--field alternating|gradient|uniform|moving] [--memory-life N] [--shift X]");
                 println!("             [--rich X] [--poor X] [--regrow X] [--layout even] [--start-cell 0,2]");
@@ -344,6 +349,7 @@ fn main() {
     let world = World {
         income,
         maintenance_cost: maintenance,
+        energy_leak,
         repair_cost,
         damage_rate,
         capacity,
@@ -514,6 +520,7 @@ fn main() {
 
     println!("policy:   {}", name);
     println!("capacity: {}", capacity);
+    println!("leak:     {}", energy_leak);
     println!("damage:   {}", damage_rate);
     println!("field:    {}", field_kind);
     println!("memlife:  {}", memory_life);

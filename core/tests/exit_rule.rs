@@ -25,6 +25,7 @@ fn quiet(read_cost: f64, read_period: usize, look_on_shortfall: bool) -> World {
     World {
         income: 0.0,
         maintenance_cost: 0.6,
+        energy_leak: 0.0,
         repair_cost: 0.0,
         damage_rate: 0.0,
         capacity: 100.0,

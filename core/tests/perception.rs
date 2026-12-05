@@ -17,6 +17,7 @@ fn world() -> World {
     World {
         income: 2.0,
         maintenance_cost: 1.0,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.02,
         read_budget: 8,
@@ -79,6 +80,7 @@ fn a_window_sees_what_the_neighbours_hide() {
         let w = World {
             income: 0.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             damage_rate: 0.0,
             read_budget: 8,
             ..World::default()
@@ -140,6 +142,7 @@ fn a_window_lets_memory_hold_a_distant_cell() {
         let w = World {
             income: 0.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             damage_rate: 0.0,
             read_budget: 8,
             ..World::default()

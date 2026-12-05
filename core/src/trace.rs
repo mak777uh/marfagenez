@@ -540,6 +540,7 @@ mod tests {
         let world = World {
             income: 1.0,
             maintenance_cost: 0.6,
+            energy_leak: 0.0,
             repair_cost: 1.5,
             damage_rate: 0.01,
             capacity: 10.0,
@@ -681,6 +682,7 @@ mod tests {
         let world = World {
             income: 1.0,
             maintenance_cost: 0.6,
+            energy_leak: 0.0,
             repair_cost: 1.5,
             damage_rate: 0.01,
             capacity: 10.0,

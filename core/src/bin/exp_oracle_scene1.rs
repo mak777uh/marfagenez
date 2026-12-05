@@ -35,6 +35,7 @@ fn main() {
     let world = World {
         income: 1.7,
         maintenance_cost: 0.3,
+        energy_leak: 0.0,
         repair_cost: 0.9,
         damage_rate: 0.37,
         capacity: 5.3,

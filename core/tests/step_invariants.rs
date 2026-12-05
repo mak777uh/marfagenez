@@ -27,6 +27,7 @@ fn income_spending_energy_delta_and_spill_balance_on_rng2_traces() {
         let world = World {
             income: 2.0,
             maintenance_cost: 0.1,
+            energy_leak: 0.0,
             repair_cost: 1.5,
             damage_rate: 0.005,
             capacity: 12.0,
@@ -87,6 +88,7 @@ fn spill_is_zero_at_capacity_and_exactly_the_excess_above_it() {
     let world = World {
         income: 4.0,
         maintenance_cost: 1.0,
+        energy_leak: 0.0,
         repair_cost: 0.0,
         damage_rate: 0.0,
         capacity: 10.0,
@@ -418,6 +420,7 @@ fn trace_json_parse_and_serialize_is_byte_for_byte_stable() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.1,
+        energy_leak: 0.0,
         damage_rate: 0.001,
         repair_cost: 1.5,
         capacity: 10.0,

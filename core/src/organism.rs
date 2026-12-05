@@ -286,6 +286,20 @@ pub struct World {
     pub capacity: f64,
     /// Who gets what when several organisms stand on one cell.
     pub share: ShareProtocol,
+    /// Доля запаса, уходящая в шаг как цена поддержания тела: `E <- E - leak*E`.
+    ///
+    /// Зачем (`Q-041`, решение владельца 04.12.2026: механизм добавлять). У координаты энергии
+    /// в этом мире не было возвращающей силы: доход не зависит от `E`, `maintenance_cost` —
+    /// константа, поэтому `E` либо упирается в `capacity`, либо идёт в ноль за
+    /// `E_0/(maintenance_cost - income)` шагов (`M-118`, замерено). Сток, пропорциональный
+    /// запасу, делает баланс `dE/dt = m - leak*E` и даёт внутреннее устойчивое `E*`, то есть
+    /// сквозной поток и стационар — без него мера драйва (KL) считалась на вырожденной
+    /// координате.
+    ///
+    /// **Ноль по умолчанию — контракт, а не удобство.** Все прогоны, записанные до появления
+    /// поля, считались без стока, и ноль обязан сохранить их побитово: при `energy_leak == 0`
+    /// ветка не исполняется вовсе, а не «прибавляет ноль».
+    pub energy_leak: f64,
     /// How many **neighbour** cells an organism may read per step.
     ///
     /// `0` means no neighbour is read: the organism still knows the cell it
@@ -387,6 +401,7 @@ impl Default for World {
         Self {
             income: 1.0,
             maintenance_cost: 0.6,
+            energy_leak: 0.0,
             repair_cost: 1.5,
             damage_rate: 0.01,
             capacity: 10.0,
@@ -554,6 +569,12 @@ impl World {
             return Err(format!(
                 "damage_rate must be finite and non-negative, got {}",
                 self.damage_rate
+            ));
+        }
+        if !self.energy_leak.is_finite() || self.energy_leak < 0.0 {
+            return Err(format!(
+                "energy_leak must be finite and non-negative, got {}",
+                self.energy_leak
             ));
         }
         if !self.capacity.is_finite() || self.capacity <= 0.0 {
@@ -732,6 +753,15 @@ impl Organism {
         // 2. Maintenance: staying alive costs energy.
         self.energy -= world.maintenance_cost;
 
+        // 2b. The price of holding the reserve: `E -= leak*E`. This is the only
+        //     feedback from energy onto its own budget in this world, and it is
+        //     what turns an accumulator into a dissipative structure with an
+        //     interior steady state `E* = m(1 - leak)/leak` (`Q-041`). Skipped
+        //     entirely at zero so that no recorded run changes one bit.
+        if world.energy_leak > 0.0 {
+            self.energy -= world.energy_leak * self.energy.max(0.0);
+        }
+
         // 3. Damage accumulates.
         self.damage = (self.damage + world.damage_rate).min(1.0);
 
@@ -841,6 +871,7 @@ mod tests {
         let world = World {
             income: 0.5,
             maintenance_cost: 0.6,
+            energy_leak: 0.0,
             tiebreak: TieBreak::Left,
             ..Default::default()
         };
@@ -885,6 +916,7 @@ mod tests {
         let world = World {
             income: 0.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             repair_cost: 1e9,
             damage_rate: 0.1,
             capacity: 10.0,
@@ -918,6 +950,7 @@ mod tests {
         let world = World {
             income: 0.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             repair_cost: 1.0,
             damage_rate: 0.1,
             capacity: 10.0,
@@ -942,6 +975,7 @@ mod tests {
         let world = World {
             income: 0.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             repair_cost: 1.0,
             damage_rate: 1.0,
             capacity: 10.0,
@@ -989,6 +1023,7 @@ mod tests {
         let world = World {
             income: 100.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             repair_cost: 1.0,
             damage_rate: 0.0,
             capacity: 5.0,
@@ -1020,6 +1055,7 @@ mod repair_policy_tests {
         World {
             income: 0.0,
             maintenance_cost: 0.0,
+            energy_leak: 0.0,
             repair_cost,
             damage_rate: 0.0,
             capacity: 1e9,
@@ -1136,4 +1172,56 @@ mod repair_policy_tests {
         assert_eq!(sorted.len(), names.len(), "two strategies share a name");
         assert_eq!(RepairPolicy::default(), RepairPolicy::AllOrNothing);
     }
+    /// `Q-041`: сток по умолчанию ноль (контракт старых прогонов) и мусор отвергается.
+    #[test]
+    fn energy_leak_defaults_to_zero_and_validate_refuses_garbage() {
+        let base = World::default();
+        assert_eq!(base.energy_leak, 0.0, "по умолчанию стока быть не должно");
+        for bad in [-0.01, f64::NAN, f64::INFINITY] {
+            let mut w = World::default();
+            w.energy_leak = bad;
+            assert!(w.validate().is_err(), "validate обязан отвергнуть leak = {bad}");
+        }
+        let mut ok = World::default();
+        ok.energy_leak = 0.05;
+        assert!(ok.validate().is_ok());
+    }
+
+    /// `Q-041`: со стоком у запаса есть неподвижная точка `E* = m(1-λ)/λ`, и она устойчива.
+    ///
+    /// Проверка с ОБЕИХ сторон, иначе тест не отличает равновесие от «просто медленного роста».
+    /// Первая версия этого теста брала мир в `move`-замыкание и потом меняла `energy_leak`
+    /// снаружи: замыкание держало КОПИЮ, последний контроль проверял уже не тот мир и падал.
+    /// Поэтому здесь обычная функция с миром по ссылке.
+    fn settle_in(world: &World, start: f64, steps: usize) -> f64 {
+        let mut org = Organism::new(start.max(1e-12), 0.0).expect("organism");
+        for _ in 0..steps {
+            org.step_with(world, world.income, RepairPolicy::AllOrNothing);
+        }
+        org.energy()
+    }
+
+    #[test]
+    fn energy_leak_gives_an_interior_fixed_point_in_life() {
+        let mut world = World::default();
+        world.income = 1.0;
+        world.maintenance_cost = 0.6;
+        world.damage_rate = 0.0;
+        world.capacity = 500.0;
+        world.energy_leak = 0.02;
+        let margin: f64 = 0.4;
+        let leak: f64 = 0.02;
+        let star = margin * (1.0 - leak) / leak;
+        assert!((star - 19.6).abs() < 1e-12);
+
+        assert!((settle_in(&world, star, 1) - star).abs() < 1e-9, "из E* обязано остаться в E*");
+        assert!((settle_in(&world, 0.0, 2000) - star).abs() < 1e-6, "снизу приходит в E*");
+        assert!((settle_in(&world, 5.0 * star, 2000) - star).abs() < 1e-6, "сверху приходит в E*");
+
+        // Другая сторона: без стока равновесия нет, энергия упирается в потолок.
+        let mut no_leak = world;
+        no_leak.energy_leak = 0.0;
+        assert!((settle_in(&no_leak, 0.0, 2000) - 500.0).abs() < 1e-9, "без стока потолок связывает");
+    }
+
 }

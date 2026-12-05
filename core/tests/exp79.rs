@@ -53,6 +53,7 @@ fn exp79_the_poor_cell_organism_decides_to_move() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.6,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.05,
         capacity: 10.0,
@@ -98,6 +99,7 @@ fn exp79_the_poor_cell_organism_decides_to_move() {
     let tight = World {
         income: 1.0,
         maintenance_cost: 1.0,
+        energy_leak: 0.0,
         ..world
     };
     let mut free_life = Life::spawn(

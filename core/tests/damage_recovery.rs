@@ -20,6 +20,7 @@ fn world(repair_cost: f64) -> World {
     World {
         income: 0.0,
         maintenance_cost: 0.0,
+        energy_leak: 0.0,
         repair_cost,
         damage_rate: 0.0,
         capacity: 10.0,

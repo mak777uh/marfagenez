@@ -74,6 +74,7 @@ fn cheap_income_but_expensive_repair_is_viable_but_does_not_sustain() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.5,
+        energy_leak: 0.0,
         repair_cost: 100.0,
         damage_rate: 0.05,
         ..World::default()
@@ -107,6 +108,7 @@ fn capacity_below_maintenance_is_survivable() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.9,
+        energy_leak: 0.0,
         capacity: 0.5,
         ..World::default()
     };
@@ -133,6 +135,7 @@ fn surplus_just_above_repair_price_survives() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.8,
+        energy_leak: 0.0,
         repair_cost: 1.0,
         damage_rate: 0.2,
         ..World::default()
@@ -163,6 +166,7 @@ fn a_hair_below_the_boundary_kills() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.8001,
+        energy_leak: 0.0,
         repair_cost: 1.0,
         damage_rate: 0.2,
         ..World::default()
@@ -188,6 +192,7 @@ fn capacity_does_not_rescue_an_unpayable_per_step_repair() {
     let base = World {
         income: 1.0,
         maintenance_cost: 0.5,
+        energy_leak: 0.0,
         repair_cost: 100.0,
         damage_rate: 0.05,
         ..World::default()
@@ -222,6 +227,7 @@ fn a_full_tank_can_outlive_a_short_horizon_even_when_the_world_does_not_sustain(
     let world = World {
         income: 1.0,
         maintenance_cost: 0.1,
+        energy_leak: 0.0,
         damage_rate: 1.0,
         ..World::default()
     };
@@ -271,6 +277,7 @@ fn sustains_is_false_at_exact_repair_price_and_is_not_life_boundary() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.6,
+        energy_leak: 0.0,
         repair_cost: 13.333333333333334,
         damage_rate: 0.03,
         capacity: 10.0,
@@ -337,6 +344,7 @@ fn the_cadence_condition_of_finding_145_is_not_the_boundary_of_life() {
     let world = World {
         income: 1.0,
         maintenance_cost: 0.6,
+        energy_leak: 0.0,
         repair_cost: 13.466666666666669,
         damage_rate: 0.03,
         capacity: 10.0,

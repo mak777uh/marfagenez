@@ -23,6 +23,7 @@ fn scarce_world() -> World {
     World {
         income: 1.0,
         maintenance_cost: 0.0,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.0,
         capacity: 10.0,

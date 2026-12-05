@@ -19,6 +19,7 @@ fn world() -> World {
     World {
         income: 2.0,
         maintenance_cost: 1.0,
+        energy_leak: 0.0,
         repair_cost: 1.5,
         damage_rate: 0.02,
         read_budget: 1,
