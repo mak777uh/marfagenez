@@ -43,6 +43,25 @@
       "expected": "red",
       "clean_command": "python3 checks/finding_lint.py",
       "defect_command": "f=$(ls docs/FINDING-*.md | head -1) && printf '\nПроверка: продлевает жизнь; позднее — нет.\n' >> \"$f\" && echo PROBE_PLANTED && python3 checks/finding_lint.py"
+    },
+    {
+      "check": "anchor_quotes",
+      "defect": "во ВТОРОМ файле якорей (DQ7-anchors.json) у A-DQ7L-01 quote_status=verified заменён на misattributed без claim_supported_by: нарушение C6 и расхождение счётчиков C9. Дефект положен именно во второй файл, потому что P-157 был про то, что чекер читал один файл из двух — если он снова перестанет читать DQ7-anchors.json, этот дефект останется незамеченным и проба покраснеет.",
+      "expected": "red",
+      "clean_command": "python3 literature/anchors/check_anchors.py",
+      "defect_command": "sed -i '0,/\"quote_status\": \"verified\"/s//\"quote_status\": \"misattributed\"/' literature/anchors/DQ7-anchors.json && echo PROBE_PLANTED && python3 literature/anchors/check_anchors.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T07:33:52Z",
+        "copy": "git worktree",
+        "commit": "97445ec8"
+      },
+      "observed_seconds": {
+        "clean": 6.33,
+        "defect": 5.32
+      }
     }
   ]
 }
