@@ -950,6 +950,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # прогон» у DQ7L/DQ7V/DQ7X, то есть весь M-131. Прибор пересчитывает каждый файл.
   preflight_check reproduction_hashes python3 checks/reproduction_hashes.py
   preflight_check reproduction_hashes_selftest python3 checks/reproduction_hashes.py --selftest
+  # P-177: опора утверждений ВИДНА со стороны клеймов: 9 клеймов, у одного есть
+  # прогон, у восьми нет; пять из них помечены `established`. Потолок 8 опускается
+  # только вниз — стало хуже или долг уменьшился, гейт скажет об этом сам.
+  preflight_check kg_claim_coverage python3 checks/kg_claim_coverage.py
+  preflight_check kg_claim_coverage_selftest python3 checks/kg_claim_coverage.py --selftest
   # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
   # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
   # останется формально верным и фактически ложным. Прибор поймал это на живом
