@@ -173,7 +173,7 @@ cd /root/marfagenez
 python3 tools/live_numbers.py --write     # пересчитать маркеры
 python3 checks/doc_numbers.py             # проверить
 ```
-Числа в прозе **только** в виде `<!-- live:lean_theorems -->797<!-- /live -->`.
+Числа в прозе **только** в виде `<!-- live:lean_theorems -->803<!-- /live -->`.
 Жёстко вписанное число — всегда устареет. Если видишь `N теорем` без маркера
 в `docs/`/`README.md`/`PROTOCOL.md` — это дефект, переводи в маркер.
 
