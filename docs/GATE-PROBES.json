@@ -46,21 +46,21 @@
     },
     {
       "check": "anchor_quotes",
-      "defect": "у первой записи literature/anchors/DQ7-anchors.json очищены quotes, при этом quote_status оставлен verified — заявка без цитаты",
+      "defect": "во ВТОРОМ файле якорей (DQ7-anchors.json) у A-DQ7L-01 quote_status=verified заменён на misattributed без claim_supported_by: нарушение C6 и расхождение счётчиков C9. Дефект положен именно во второй файл, потому что P-157 был про то, что чекер читал один файл из двух — если он снова перестанет читать DQ7-anchors.json, этот дефект останется незамеченным и проба покраснеет.",
       "expected": "red",
       "clean_command": "python3 literature/anchors/check_anchors.py",
-      "defect_command": "python3 -c \"import json,pathlib;p=pathlib.Path('literature/anchors/DQ7-anchors.json');d=json.loads(p.read_text(encoding='utf-8'));d['anchors'][0]['quotes']=[];p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 literature/anchors/check_anchors.py",
+      "defect_command": "sed -i '0,/\"quote_status\": \"verified\"/s//\"quote_status\": \"misattributed\"/' literature/anchors/DQ7-anchors.json && echo PROBE_PLANTED && python3 literature/anchors/check_anchors.py",
       "observed": {
         "clean_rc": 0,
         "defect_rc": 1,
         "planted": true,
-        "at": "2026-12-05T08:00:48Z",
+        "at": "2026-12-05T07:33:52Z",
         "copy": "git worktree",
-        "commit": "2ee0457e"
+        "commit": "97445ec8"
       },
       "observed_seconds": {
-        "clean": 5.59,
-        "defect": 3.79
+        "clean": 6.33,
+        "defect": 5.32
       }
     }
   ]

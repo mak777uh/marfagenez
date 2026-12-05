@@ -495,7 +495,31 @@ def commits_since_log() -> list[tuple[str, str]]:
     return [tuple(line.split(" ", 1)) for line in out.splitlines() if line.strip()]
 
 
-def log_drift() -> list[str]:
+def _head_text() -> str | None:
+    """Версия журнала из HEAD — для одного вопроса (P-158): покрыт ли бэклог
+    записью, которая уже в истории, или только незакоммиченной правкой."""
+    try:
+        out = subprocess.run(["git", "show", "HEAD:" + LOG], cwd=ROOT,
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def uncommitted_coverage(backlog: list[tuple[str, str]], covered_tree: set[str],
+                         covered_committed: set[str]) -> list[str]:
+    """Хэши бэклога, покрытые ТОЛЬКО незакоммиченной правкой журнала (P-158).
+
+    Журнал читается из рабочего дерева, а бэклог считается по git, поэтому одна
+    незакоммиченная строка делает прогон зелёным ЗДЕСЬ и красным в чистом клоне.
+    Запретить это нельзя: запись пишут до коммита, и назвать собственный коммит
+    она не может — с запретом гейт неудовлетворим. Но и молчать нельзя: зелёный,
+    который держится на несохранённом, не отличим от зелёного по факту.
+    """
+    return [h for h, _ in backlog if h in covered_tree and h not in covered_committed]
+
+
+def log_drift() -> tuple[list[str], list[str]]:
     """Two questions, both about the journal being a record or a decoration.
 
     (a) Numbering: cycles are 1, 2, 3, ... A gap or a repeat means the journal
@@ -505,10 +529,11 @@ def log_drift() -> list[str]:
         journal silently stops being written and nothing notices. It did stop:
         one cycle was written while commits kept coming.
     """
-    out = []
+    out: list[str] = []
+    notes: list[str] = []
     path = ROOT / LOG
     if not path.exists():
-        return [f"{LOG}: нет файла журнала"]
+        return [f"{LOG}: нет файла журнала"], notes
     raw = path.read_text(encoding="utf-8")
     nums = cycles_in_log(raw)
     # A fence that never closes turns the whole journal into one code block, and an empty list of
@@ -543,6 +568,20 @@ def log_drift() -> list[str]:
         # record cannot name its own commit.
         covered = commits_named_in_log(path.read_text(encoding="utf-8"))
         missing = [(h, subj) for h, subj in backlog if h not in covered]
+        # P-158: бэклог может быть покрыт строкой, которой в HEAD нет. Тогда
+        # вердикт зависит от незакоммиченного состояния дерева, и это надо
+        # назвать вслух, а не оставлять читателю догадываться, почему чистый
+        # клон красный, а рабочее дерево зелёное.
+        if not missing:
+            head = _head_text()
+            if head is not None:
+                only_tree = uncommitted_coverage(backlog, covered, commits_named_in_log(head))
+                if only_tree:
+                    shown = ", ".join(only_tree[:3]) + (" …" if len(only_tree) > 3 else "")
+                    notes.append(
+                        f"{LOG}: бэклог покрыт записью, которой НЕТ в HEAD ({shown}) — "
+                        f"этот зелёный держится на незакоммиченной правке журнала; "
+                        f"в чистом клоне тот же коммит красный. Коммит запись.")
         if missing:
             out.append(
                 f"{LOG}: {len(missing)} коммитов после последней записи цикла "
@@ -552,7 +591,7 @@ def log_drift() -> list[str]:
                 out.append(f"    {h} {subj[:70]}")
             if len(missing) > 8:
                 out.append(f"    ... и ещё {len(missing) - 8}")
-    return out
+    return out, notes
 
 
 def selftest() -> int:
@@ -672,6 +711,29 @@ def selftest() -> int:
             bad += 1
         print(f"  {'OK  ' if ok else 'FAIL'} {name}  (got={got}, want={want})")
 
+    # P-158: покрытие, которое держится на незакоммиченной правке, обязано быть
+    # названо — и обязано НЕ называться, когда та же строка уже в HEAD.
+    p158 = [
+        # (name, journal text in tree, journal text in HEAD, backlog, expected)
+        ("fires: covered only by an uncommitted line",
+         "### Цикл 1 — `aaaaaaa`\n  `bbbbbbb`", "### Цикл 1 — `aaaaaaa`",
+         ["bbbbbbb"], ["bbbbbbb"]),
+        ("silent: the same line is already committed",
+         "### Цикл 1 — `aaaaaaa`\n  `bbbbbbb`", "### Цикл 1 — `aaaaaaa`\n  `bbbbbbb`",
+         ["bbbbbbb"], []),
+        ("specific: a commit outside the backlog is not coverage",
+         "### Цикл 1 — `aaaaaaa`\n  `zzzzzzz`", "### Цикл 1 — `aaaaaaa`",
+         ["bbbbbbb"], []),
+    ]
+    for name, tree_text, head_text, backlog, want in p158:
+        got = uncommitted_coverage([(h, "s") for h in backlog],
+                                   commits_named_in_log(tree_text),
+                                   commits_named_in_log(head_text))
+        ok = got == want
+        if not ok:
+            bad += 1
+        print(f"  {'OK  ' if ok else 'FAIL'} {name}  (got={got}, want={want})")
+
     # `--no-test-count` must beat a warm cache: the c1008 preflight checked
     # test claims it was told to skip because a probe had warmed the cache.
     tmp = Path(tempfile.mkdtemp(prefix="log-check-"))
@@ -697,7 +759,7 @@ def selftest() -> int:
     print(f"  {'OK  ' if cache_ok else 'FAIL'} skipped despite a warm cache  "
           f"(got={(passed, failed, how)})")
 
-    total = len(cases) + 4 + len(journal) + len(coverage) + 1
+    total = len(cases) + 4 + len(journal) + len(coverage) + len(p158) + 1
     print(f"selftest: {total - bad}/{total}")
     return 1 if bad else 0
 
@@ -802,7 +864,9 @@ def main() -> int:
                     if v not in known_tests:
                         drift.append((rel, n, "тестов", v, line.strip()))
 
-    log_problems = log_drift()
+    log_problems, log_notes = log_drift()
+    for note in log_notes:
+        print(f"  INFO: {note}")
 
     print(f"Заморожено файлов (датированные записи): {skipped}")
     if not drift:
