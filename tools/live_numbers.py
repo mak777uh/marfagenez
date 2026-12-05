@@ -18,13 +18,14 @@ from __future__ import annotations
 import argparse
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
 #: Определение счётчика теорем — одно на репозиторий (`checks/theorem_count.py`,
 #: PROTOCOL.md §12). Путь добавляется так же, как в `tools/map_ingest.py`.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "checks"))
-from theorem_count import count_tree  # noqa: E402
+from theorem_count import count_tree, files_in  # noqa: E402
 
 MARKER = re.compile(
     r"<!--\s*live:([a-z][a-z0-9_]*)\s*-->(\d+)<!--\s*/live\s*-->"
@@ -33,15 +34,30 @@ REQUIRED_DOCS = ("README.md", "laws/README.md")
 
 
 def _files(path: pathlib.Path, suffix: str) -> list[pathlib.Path]:
+    """Где вообще искать маркеры — по диску.
+
+    Документ — не счётчик: новый документ существует до `git add`, и `--write`
+    обязан уметь поправить маркер в нём, иначе вне хука инструмент бесполезен.
+    """
     if not path.exists():
         return []
     return sorted(p for p in path.rglob(f"*{suffix}") if p.is_file()
                   and not any(part in {".git", "target", ".lake"} for part in p.parts))
 
 
+def _counted(path: pathlib.Path, pattern: str, recursive: bool = True) -> list[pathlib.Path]:
+    """Что попадает в СЧЁТ — индекс, а не каталог (P-150).
+
+    Число из документа уезжает в коммит, поэтому untracked файл соседнего агента
+    не имеет права его двигать: в истории этого файла нет, и чистый клон число
+    не воспроизведёт.
+    """
+    return files_in(path, pattern, recursive=recursive)
+
+
 def measure(root: pathlib.Path) -> dict[str, int]:
     core_src = root / "core" / "src"
-    test_sources = _files(core_src, ".rs") + _files(root / "core" / "tests", ".rs")
+    test_sources = _counted(core_src, "*.rs") + _counted(root / "core" / "tests", "*.rs")
     def _count_default_tests(p: pathlib.Path) -> int:
         lines = p.read_text(encoding="utf-8").splitlines()
         gated = next(
@@ -51,9 +67,9 @@ def measure(root: pathlib.Path) -> dict[str, int]:
         )
         return sum(1 for line in lines[:gated] if "#[test]" in line)
     tests = sum(_count_default_tests(p) for p in test_sources)
-    test_files = len(_files(root / "core" / "tests", ".rs"))
-    src_files = len(list(core_src.glob("*.rs"))) if core_src.exists() else 0
-    bin_files = len(list((core_src / "bin").glob("*.rs"))) if (core_src / "bin").exists() else 0
+    test_files = len(_counted(root / "core" / "tests", "*.rs"))
+    src_files = len(_counted(core_src, "*.rs", recursive=False))
+    bin_files = len(_counted(core_src / "bin", "*.rs", recursive=False))
     tree = count_tree(root)
     medium = tree["libraries"]["Medium"]
     legacy = tree["libraries"]["Legacy"]
@@ -80,7 +96,7 @@ def measure(root: pathlib.Path) -> dict[str, int]:
         # внешний порт: считается, но в живое число не входит (§12)
         "portprobe_files": port.files_on_disk,
         "portprobe_theorems": port.theorems,
-        "exp_scripts": len(list((root / "checks").glob("exp*.py"))),
+        "exp_scripts": len(_counted(root / "checks", "exp*.py", recursive=False)),
     }
 
 
@@ -178,6 +194,31 @@ def selftest() -> list[str]:
         stale = update_or_check(root, write=False)
         if not any("tests is 2, tree has 3" in p for p in stale):
             problems.append("check selftest did not detect a stale value")
+
+        # ── P-150: счётчики читают индекс. Обе стороны. ─────────────────────
+        def git(*args: str) -> subprocess.CompletedProcess:
+            return subprocess.run(["git", "-C", str(root), *args],
+                                  capture_output=True, text=True, check=False)
+
+        if git("init", "-q").returncode or git("add", "-A").returncode:
+            problems.append("git init/add не сработали: индекс в selftest недоступен")
+        else:
+            before = measure(root)
+            (root / "checks" / "exp_two.py").write_text("", encoding="utf-8")
+            (root / "core" / "tests" / "two.rs").write_text("#[test]\n",
+                                                            encoding="utf-8")
+            stray = measure(root)
+            if (stray["exp_scripts"], stray["tests"]) != (before["exp_scripts"],
+                                                          before["tests"]):
+                problems.append(
+                    "untracked файл сдвинул счёт (exp_scripts/tests): читается каталог")
+            git("add", "checks/exp_two.py", "core/tests/two.rs")
+            staged = measure(root)
+            if (staged["exp_scripts"], staged["tests"]) != (before["exp_scripts"] + 1,
+                                                            before["tests"] + 1):
+                problems.append(
+                    "файл из индекса не попал в счёт: untracked и закоммиченный "
+                    "неразличимы")
     return problems
 
 
