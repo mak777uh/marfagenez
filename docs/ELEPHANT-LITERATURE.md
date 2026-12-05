@@ -7207,7 +7207,7 @@ MODES:                   набор из нескольких метрик ди�
   "sha256": null,
   "retrieved_at": "2026-12-05T08:35:00Z",
   "via": "openalex",
-  "via_detail": "api.openalex.org/works/https://doi.org/10.1093/bioinformatics/btn228 — аннотация; полного текста нет: издатель закрыл доступ, PMC не отдаёт"
+  "via_detail": "api.openalex.org + api.unpaywall.org — аннотация и статус OA; полного текста у нас нет: издатель открыл PDF (bronze), но автоматический доступ блокируется (OUP отдаёт 403), PMC-копии нет"
  },
  "inspection": {
   "scope": "partial",
@@ -7226,16 +7226,51 @@ MODES:                   набор из нескольких метрик ди�
  },
  "legacy": false,
  "legacy_reason": null,
- "downgrade_reason": "Читалась только аннотация; полного текста нет. Атрибуция в разборе §4 («Centler & Dittrich 2008») неточна: авторов четыре (Crossref: Centler, Kaleta, Speroni di Fenizio, Dittrich)."
+ "downgrade_reason": "Читалась только аннотация: открытая издательская копия есть (bronze по OpenAlex и Unpaywall), но машинно её не получить — OUP отвечает 403, PMC-копии нет, CiteseerX 429/404. Атрибуция в разборе §4 ( Centler & Dittrich 2008 ) неточна: авторов четыре (Crossref: Centler, Kaleta, Speroni di Fenizio, Dittrich).",
+ "open_copy": {
+  "found": true,
+  "oa_status": "bronze",
+  "url": "https://academic.oup.com/bioinformatics/article-pdf/24/14/1611/49047883/bioinformatics_24_14_1611.pdf",
+  "checked_at": "2026-12-05T21:10:00Z",
+  "by": [
+   {
+    "source": "OpenAlex",
+    "url": "https://api.openalex.org/works/doi:10.1093/bioinformatics/btn228",
+    "quote": "open_access: {is_oa: true, oa_status: bronze, oa_url: <OUP pdf>}"
+   },
+   {
+    "source": "Unpaywall",
+    "url": "https://api.unpaywall.org/v2/10.1093/bioinformatics/btn228",
+    "quote": "is_oa: true, oa_status: bronze, 1 location (host_type: publisher)"
+   },
+   {
+    "source": "EuropePMC",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1093/bioinformatics/btn228%22",
+    "quote": "hitCount 1; isOpenAccess N; inPMC N; hasPDF N — PMC-копии нет"
+   }
+  ],
+  "fetch": {
+   "artifact": null,
+   "attempts": [
+    "OUP article-pdf (+Referer): HTTP 403, text/html",
+    "OUP article-pdf?login=false: HTTP 403",
+    "CiteseerX 10.1.1.631.4492 (локация из OpenAlex): HTTP 429, затем document?repid=rep1: HTTP 404",
+    "TBI Vienna PREPRINTS/06-08-001.pdf: скачан 366542 байта, но это ДРУГАЯ работа (Benkö, Centler, Dittrich, Flamm, Stadler, Stadler — A Topological Approach to Chemical Organizations), отвергнут"
+   ],
+   "why_level_unchanged": "access.level означает, что прочли МЫ. Байтов нет — fragment_read не выставляется, иначе уровень стал бы декларацией"
+  }
+ }
 }
 ```
 
 **Кто.** Centler, F.; Kaleta, C.; Speroni di Fenizio, P.; Dittrich, P. (2008). *Computing chemical organizations in biological networks.* Bioinformatics 24(14): 1611-1618.
 **Ссылка.** https://doi.org/10.1093/bioinformatics/btn228
-**Проверено.** **фрагмент**: None (api.openalex.org/works/https://doi.org/10.1093/bioinformatics/btn228 — аннотация; полного текста нет: издатель закрыл доступ, PMC не отдаёт, sha256 None…), 2026-12-05T08:35:00Z; **аннотация** (sha256 8c9d8258…), полного текста нет, поэтому уровень abstract_read, а не фрагмент.
+**Проверено.** **фрагмент**: None (api.openalex.org/works/https://doi.org/10.1093/bioinformatics/btn228 — аннотация; api.openalex.org + api.unpaywall.org — аннотация и статус OA; полного текста у нас нет: издатель открыл PDF (bronze), но автоматический доступ блокируется (OUP отдаёт 403), PMC-копии нет, sha256 None…), 2026-12-05T08:35:00Z; **аннотация** (sha256 8c9d8258…), полного текста нет, поэтому уровень abstract_read, а не фрагмент.
 **Утверждение (цитата из аннотации, НЕ из полного текста).** «The network is decomposed into algebraically closed and self-maintaining subnetworks called organizations.»
 **Что даёт нам.** Закрывает вторую половину §4 п.2 (алгоритмы), опираясь на COT из L-026/L-042. Пока — указатель, не якорь.
 **Что меняет.** Ничего: цитаты полного текста нет. Атрибуция уточнена: у работы ЧЕТЫРЕ автора, а не «Centler & Dittrich», как в разборе §4.
+
+**Открытая копия (P-169, 2026-12-05T21:10:00Z).** Копия ЕСТЬ: OpenAlex is_oa: true, oa_status: bronze; Unpaywall подтверждает независимо (is_oa: true, oa_status: bronze, локация одна — издательская). Запись paywalled была устаревшей. Но байтов у нас нет: OUP отдаёт 403 (в т.ч. с ?login=false), CiteseerX — 429/404, PMC-копии нет (EuropePMC: inPMC N). Скачанный по пути PDF с TBI Vienna оказался другой работой (Benkö и др., A Topological Approach to Chemical Organizations) и в papers/ не положен. Поэтому уровень остаётся abstract_read: уровень говорит, что прочли МЫ, а не что разрешает издатель.
 
 ### L-121 · Hofmeyr 2021 — клетка, замкнутая по действующим причинам, биохимически реализуемо
 
@@ -7328,7 +7363,44 @@ MODES:                   набор из нескольких метрик ди�
  },
  "legacy": false,
  "legacy_reason": null,
- "downgrade_reason": "Учебник, полного текста в репозитории нет и цитаты нет. Проверено только то, что DOI ведёт на главу 6 «Gambling and Data Compression», то есть ссылка не фантомная."
+ "downgrade_reason": "Учебник, полного текста в репозитории нет и цитаты нет. Проверено только то, что DOI ведёт на главу 6 Gambling and Data Compression, то есть ссылка не фантомная. Открытой копии нет: перечень мест — в open_copy.checked.",
+ "open_copy": {
+  "found": false,
+  "oa_status": "closed",
+  "checked_at": "2026-12-05T21:10:00Z",
+  "checked": [
+   {
+    "where": "OpenAlex",
+    "url": "https://api.openalex.org/works/doi:10.1002/047174882X.ch6",
+    "result": "is_oa: false, oa_status: closed, any_repository_has_fulltext: false; единственная локация — Wiley eBooks без pdf_url"
+   },
+   {
+    "where": "Unpaywall",
+    "url": "https://api.unpaywall.org/v2/10.1002/047174882X.ch6",
+    "result": "is_oa: false, oa_locations: 0"
+   },
+   {
+    "where": "EuropePMC",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/047174882X.ch6%22",
+    "result": "hitCount 0 — в индексе нет"
+   },
+   {
+    "where": "Crossref",
+    "url": "https://api.crossref.org/works/10.1002/047174882X.ch6",
+    "result": "license только TDM (10.1002/tdm_license_1.1), открытой лицензии нет; link ведёт на onlinelibrary.wiley.com/doi/pdf/"
+   },
+   {
+    "where": "Wiley PDF напрямую",
+    "url": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/047174882X.ch6",
+    "result": "HTTP 403, text/html"
+   },
+   {
+    "where": "препринт-серверы",
+    "result": "не применимо: это глава учебника (type: book-chapter), препринтов у глав учебников не бывает"
+   }
+  ],
+  "verdict": "отказ подтверждён: легальной открытой копии нет; отсутствие копии установлено перечислением шести мест, а не молчанием"
+ }
 }
 ```
 
@@ -7338,3 +7410,5 @@ MODES:                   набор из нескольких метрик ди�
 **Утверждение (пересказ).** Ссылка §4 «Cover–Thomas гл. 6» указывает на главу «Gambling and Data Compression» — то есть на связку «ставки ↔ сжатие», ту же линию, что L-116 (Kelly).
 **Что даёт нам.** Уточняет, КУДА именно указывает ссылка на учебник: не «ценность информации» вообще, а глава про ставки и сжатие.
 **Что меняет.** Ничего: это книга, дословной цитаты нет; уровень metadata_only — проверены только метаданные главы.
+
+**Открытой копии нет (P-169, 2026-12-05T21:10:00Z).** Проверено шесть мест: OpenAlex (closed, локация только Wiley eBooks без pdf_url), Unpaywall (is_oa: false, 0 локаций), EuropePMC (hitCount 0), Crossref (лицензия только TDM, не открытая), прямой Wiley PDF (403), препринт-серверы (не применимо к главе учебника). Отказ подтверждён.
