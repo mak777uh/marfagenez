@@ -77,8 +77,9 @@ class NumericEnvPinTest(unittest.TestCase):
         """Сдача с манифестом и одним драйвером внутри своего каталога."""
         self.manifest(f"results/experiments/EXP-TEST-0001/{driver}")
 
-    def run_tree(self, debt=frozenset(), strict: bool = False) -> dict:
-        return pin.check_tree(self.tmp, debt=debt, strict=strict)
+    def run_tree(self, debt=frozenset(), strict: bool = False,
+                 reasons=None) -> dict:
+        return pin.check_tree(self.tmp, debt=debt, strict=strict, reasons=reasons)
 
     def unit(self, stats: dict) -> dict:
         return stats["units"][0]
@@ -180,18 +181,66 @@ class NumericEnvPinTest(unittest.TestCase):
         self.write("raw/driver.py", NUMPY_DRIVER)
         self.checked_by_manifest()
         self.write("environment.json", "{}")
+        debt = frozenset({"EXP-TEST-0001"})
+        reasons = {"EXP-TEST-0001": "влита до пина; владелец experiments"}
 
-        named = self.run_tree(debt=frozenset({"EXP-TEST-0001"}))
+        named = self.run_tree(debt=debt, reasons=reasons)
         self.assertEqual(pin.report_silent(named), 0)
         self.assertEqual([e["name"] for e in named["debt"]], ["EXP-TEST-0001"])
         self.assertEqual(named["defects"], [])
 
-        unnamed = self.run_tree(debt=frozenset())
+        unnamed = self.run_tree(debt=frozenset(), reasons=reasons)
         self.assertEqual(pin.report_silent(unnamed), 1)
         self.assertEqual(unnamed["debt"], [])
 
-        strict = self.run_tree(debt=frozenset({"EXP-TEST-0001"}), strict=True)
+        strict = self.run_tree(debt=debt, reasons=reasons, strict=True)
         self.assertEqual(pin.report_silent(strict), 1)
+
+    # -- P-163: долг без причины — не долг (fail-closed) --------------------
+    def test_debt_without_reason_is_red(self) -> None:
+        self.write("raw/driver.py", NUMPY_DRIVER)
+        self.checked_by_manifest()
+        self.write("environment.json", "{}")
+        stats = self.run_tree(debt=frozenset({"EXP-TEST-0001"}), reasons={})
+        self.assertEqual(pin.report_silent(stats), 1)
+        self.assertEqual(stats["debt_unexplained"], ["EXP-TEST-0001"])
+        self.assertEqual(stats["debt"], [])
+        out = pin.report_text(stats)
+        self.assertIn("долг без причины", out)
+        self.assertIn("обязательн", out)
+
+    def test_debt_reason_is_printed_next_to_the_name(self) -> None:
+        self.write("raw/driver.py", NUMPY_DRIVER)
+        self.checked_by_manifest()
+        self.write("environment.json", "{}")
+        reason = "влита до пина; владелец experiments; без пина не принимается"
+        stats = self.run_tree(debt=frozenset({"EXP-TEST-0001"}),
+                              reasons={"EXP-TEST-0001": reason})
+        out = pin.report_text(stats)
+        self.assertIn("причина: " + reason, out)
+        self.assertIn("причина и владелец есть у 1", out)
+        self.assertNotIn("долг без причины", out)
+
+    def test_clean_submission_with_unexplained_debt_is_red(self) -> None:
+        # пины на месте, но имя в DEBT без причины — это ошибка конфигурации,
+        # а не свойство сдачи: «решено не смотреть» без «почему» не проходит.
+        self.write("raw/driver.py", NUMPY_DRIVER)
+        self.checked_by_manifest()
+        self.write("environment.json", json.dumps(FULL_ENV))
+        stats = self.run_tree(debt=frozenset({"EXP-TEST-0001"}), reasons={})
+        self.assertEqual(pin.report_silent(stats), 1)
+        self.assertIn("EXP-TEST-0001", pin.report_text(stats))
+
+    def test_reason_without_debt_name_is_note_only(self) -> None:
+        self.write("raw/driver.py", NUMPY_DRIVER)
+        self.checked_by_manifest()
+        self.write("environment.json", json.dumps(FULL_ENV))
+        stats = self.run_tree(debt=frozenset(),
+                              reasons={"EXP-TEST-9999": "мёртвая причина"})
+        self.assertEqual(pin.report_silent(stats), 0)
+        out = pin.report_text(stats)
+        self.assertIn("NOTE EXP-TEST-9999", out)
+        self.assertIn("мёртвая строка", out)
 
     # -- CLI: счёт проверенных сдач печатает прибор -------------------------
     def test_cli_reports_number_of_checked_submissions(self) -> None:

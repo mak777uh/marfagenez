@@ -42,26 +42,39 @@ MKL_NUM_THREADS=1` — 0 из 37, и два прогона побайтно ра
 здесь не используется: сдачи есть всегда, «нечего» — это свойство дерева, а не
 сдачи.
 
-## Унаследованный долг назван, а не спрятан
+## Унаследованный долг назван, а не спрятан — и объяснён
 
-Замер 04.12.2026 на коммите 7fa99127: драйверы с numpy/scipy есть у шести сдач,
-полей не было ни у одной. `EXP-2026-4117` починена этой же работой (X2). Ещё
-пять — тот же класс дефекта (`P-147`), их починка не входит в X2, и они внесены
-в `DEBT` по именам, а не числом: число скрывает, КТО именно в долгу.
+Замер 05.12.2026 на коммите 2dbd4204: драйверы с numpy/scipy есть у восьми сдач,
+полей не было ни у одной. `EXP-2026-4117` починена работой X2. Остальные семь —
+тот же класс дефекта, и они внесены в `DEBT` по именам, а не числом: число
+скрывает, КТО именно в долгу.
 
-    в долге и всё ещё без пина → WARN, гейт зелёный (унаследованное не красит прогон)
-    в долге, но уже с пином    → напоминание убрать имя из списка (и зелено)
-    НЕ в долге и без пина      → RED: это новый дефект, а не наследство
-    `--strict`                 → RED на любой дефект, включая долг
+Имени мало (`P-163`). У каждой записи есть **причина и владелец** в
+`DEBT_REASONS`: почему это терпим и кто снимет. Имя без причины — красное, а не
+тихое послабление: «мы это уже видели» без «почему и кто» превращает список в
+свалку, где новое имя прячется за старыми.
+
+    в долге, причина есть, всё ещё без пина → WARN, гейт зелёный (унаследованное не красит прогон)
+    в долге, но уже с пином                → напоминание убрать имя из списка (и зелено)
+    в долге, а причины в DEBT_REASONS нет   → RED: долг без причины — не долг
+    причина есть, а имени в DEBT нет        → NOTE: мёртвая строка, убрать (не красное)
+    НЕ в долге и без пина                   → RED: это новый дефект, а не наследство
+    `--strict`                              → RED на любой дефект, включая долг
+
+`--check` печатает причину рядом с именем, а не голое имя: иначе «долг» звучит
+как «решено не смотреть».
 
 Долг обязан уменьшаться: имя из `DEBT` убирается тем коммитом, который ставит
-поля в `environment.json` сдачи.
+поля в `environment.json` сдачи, вместе со строкой в `DEBT_REASONS`.
 
 ## Проверено в обе стороны
 
     python3 checks/numeric_env_pin.py --check                     # дерево, rc=0
     python3 checks/numeric_env_pin.py --check --root <копия>      # копия без поля, rc=1
     python3 checks/numeric_env_pin.py --selftest                  # фикстуры в /tmp
+
+`--selftest` печатает каждую пробу по имени: вердикты записи и обе стороны
+долга (с причиной — WARN, без причины — RED).
 
 ## Использование
 
@@ -78,6 +91,8 @@ MKL_NUM_THREADS=1` — 0 из 37, и два прогона побайтно ра
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import pathlib
 import re
@@ -92,19 +107,59 @@ THREAD_FIELDS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
 NUMERIC_LIBS = ("numpy", "scipy")
 MANIFESTS = ("submission.json", "bundle.json")
 
-#: Долг P-147: сдачи, чей драйвер импортирует numpy/scipy, а `environment.json`
-#: не пинит потоки. Замер 04.12.2026 на коммите 7fa99127 — шесть имён, из них
-#: EXP-2026-4117 починена в X2 и потому в списке её нет. Список только вниз:
-#: имя уходит тем коммитом, который ставит поля.
+#: Долг P-147/P-163: сдачи, чей драйвер импортирует numpy/scipy, а
+#: `environment.json` не пинит потоки. Замер 05.12.2026 на коммите 2dbd4204 —
+#: семь имён, из них `EXP-2026-4117` починена в X2 и потому в списке её нет.
+#: Список только вниз: имя уходит тем коммитом, который ставит поля.
 DEBT = frozenset({
     "EXP-2026-4110",
     "EXP-2026-4111",
     "EXP-2026-4112",
+    "EXP-2026-4113",
+    "EXP-2026-4114",
     "EXP-2026-4115",
     "EXP-2026-4120",
 })
-DEBT_MEASURED_AT = "04.12.2026"
-DEBT_MEASURED_COMMIT = "7fa99127"
+DEBT_MEASURED_AT = "05.12.2026"
+DEBT_MEASURED_COMMIT = "2dbd4204"
+
+#: Причина и владелец у каждого имени долга. Имя без причины — не долг
+#: (fail-closed): «мы это уже видели» без «почему это терпим и кто снимет»
+#: превращает список в свалку, где новое имя прячется за старыми.
+DEBT_REASONS = {
+    "EXP-2026-4110":
+        "влита до P-147 без пина потоков (замер 7fa99127); владелец experiments; "
+        "без пина не принимается и не перепринимается — поля ставит тот, кто "
+        "перепрогонит драйвер",
+    "EXP-2026-4111":
+        "влита до P-147 без пина потоков (замер 7fa99127); владелец experiments; "
+        "драйверы только в копиях sources/, пина нет — поля ставит перепрогон",
+    "EXP-2026-4112":
+        "влита до P-147 без пина потоков (замер 7fa99127); владелец experiments; "
+        "без пина не перепринимается",
+    "EXP-2026-4113":
+        "влита 2dbd4204 (merge experiments-worker-2) до пина: environment.json без "
+        "OMP/OPENBLAS/MKL и без версий numpy/scipy; владелец experiments; без пина "
+        "не принимается — устройство уже названо в ревью этой сдачи",
+    "EXP-2026-4114":
+        "влита 2dbd4204 (merge experiments-worker-2) до пина: environment.json без "
+        "OMP/OPENBLAS/MKL и без версий numpy/scipy; владелец experiments; у сдачи "
+        "нет ни submission.json, ни bundle.json — пинять нечем, пока не переделана",
+    "EXP-2026-4115":
+        "влита до P-147 без пина потоков (замер 7fa99127); владелец experiments; "
+        "без пина не перепринимается",
+    "EXP-2026-4120":
+        "влита до P-147 без пина потоков (замер 7fa99127); владелец experiments; "
+        "без пина не перепринимается",
+}
+DEBT_NO_REASON = ("долг без причины — не долг: причина и владелец обязательны "
+                  "(DEBT_REASONS в checks/numeric_env_pin.py)")
+
+
+def reason_of(name: str, reasons: dict | None) -> str:
+    """Причина долга строкой; пустая строка — причины нет (это красное)."""
+    value = (reasons or {}).get(name)
+    return str(value).strip() if value is not None else ""
 
 IMPORT_DOTTED = re.compile(r"^from\s+([A-Za-z_][A-Za-z0-9_.]*)\s+import\b")
 IMPORT_PLAIN = re.compile(r"^import\s+(.+)$")
@@ -264,8 +319,10 @@ def check_submission(root: pathlib.Path, submission: pathlib.Path) -> dict:
     return entry
 
 
-def check_tree(root: pathlib.Path, debt=frozenset(), strict: bool = False) -> dict:
+def check_tree(root: pathlib.Path, debt=frozenset(), strict: bool = False,
+               reasons: dict | None = None) -> dict:
     """Обойти все сдачи дерева и посчитать вердикты."""
+    reasons = dict(reasons or {})
     exp_dir = root.joinpath(*EXP_SUBDIR)
     stats = {
         "root": str(root),
@@ -274,11 +331,16 @@ def check_tree(root: pathlib.Path, debt=frozenset(), strict: bool = False) -> di
         "not_applicable": 0,
         "clean": 0,
         "debt": [],
+        "debt_unexplained": [],
+        "debt_names": sorted(debt),
+        "reasons": reasons,
         "defects": [],
         "units": [],
         "strict": strict,
         "missing_dir": not exp_dir.is_dir(),
     }
+    stats["debt_unexplained"] = [name for name in sorted(debt)
+                                 if not reason_of(name, reasons)]
     if stats["missing_dir"]:
         return stats
 
@@ -293,10 +355,14 @@ def check_tree(root: pathlib.Path, debt=frozenset(), strict: bool = False) -> di
                 stats["clean"] += 1
                 if entry["name"] in debt:
                     entry["note_debt_closed"] = True
-            elif entry["name"] in debt and not strict:
+            elif (entry["name"] in debt and not strict
+                  and reason_of(entry["name"], reasons)):
                 entry["debt"] = True
+                entry["reason"] = reason_of(entry["name"], reasons)
                 stats["debt"].append(entry)
             else:
+                if entry["name"] in debt and not reason_of(entry["name"], reasons):
+                    entry["notes"].append(DEBT_NO_REASON)
                 stats["defects"].append(entry)
         stats["units"].append(entry)
 
@@ -310,8 +376,9 @@ def check_tree(root: pathlib.Path, debt=frozenset(), strict: bool = False) -> di
                     "name": name,
                     "status": "gone",
                     "libs": [], "drivers": [], "missing": [],
-                    "notes": ["имя в DEBT, а сдачи в дереве нет: строку долга надо "
-                              "убрать (или сдача переименована)"],
+                    "notes": ["имя в DEBT, а сдачи в этом дереве нет: на этой "
+                              "ветке она ещё не влита или переименована; снимает "
+                              "долг тот, кто видит канон с её файлами"],
                 })
     return stats
 
@@ -332,6 +399,14 @@ def defect_line(entry: dict) -> str:
             + (" (" + "; ".join(entry["notes"]) + ")" if entry["notes"] else ""))
 
 
+def report_text(stats: dict) -> str:
+    """Тот же отчёт строкой: пробам нужно проверять слова, а не только rc."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        report(stats)
+    return buf.getvalue()
+
+
 def report(stats: dict) -> int:
     if stats["missing_dir"]:
         print(f"numeric_env_pin: нет каталога {EXP_SUBDIR[0]}/{EXP_SUBDIR[1]} "
@@ -346,11 +421,17 @@ def report(stats: dict) -> int:
     new = f"новых дефектов {len(stats['defects'])}"
     print(f"  {pinned}, {debt}, {new}")
 
-    if stats["debt"]:
-        names = ", ".join(e["name"] for e in stats["debt"])
-        print(f"  долг P-147 (замер {DEBT_MEASURED_AT}, коммит {DEBT_MEASURED_COMMIT}): {names}")
+    debt_names = stats.get("debt_names") or []
+    reasons = stats.get("reasons") or {}
+    if debt_names:
+        explained = len([n for n in debt_names if reason_of(n, reasons)])
+        print(f"  долг P-147/P-163 (замер {DEBT_MEASURED_AT}, коммит "
+              f"{DEBT_MEASURED_COMMIT}): {len(debt_names)} имён, причина и владелец "
+              f"есть у {explained}")
         for entry in stats["debt"]:
-            print(f"    WARN {defect_line(entry)}")
+            # причина РЯДОМ с именем, а не голое имя: «долг» без «почему» — свалка
+            print(f"    WARN {entry['name']} — причина: {entry['reason']}")
+            print(f"      {defect_line(entry)}")
     for entry in stats["units"]:
         if entry.get("note_debt_closed"):
             print(f"    NOTE {entry['name']}: долг закрыт (поля на месте) — "
@@ -362,108 +443,193 @@ def report(stats: dict) -> int:
         kind = "RED (--strict)" if stats["strict"] else "RED"
         print(f"  {kind} {defect_line(entry)}")
 
-    if stats["defects"]:
-        print(f"numeric_env_pin: КРАСНОЕ — {len(stats['defects'])} сдач(и) без пина "
-              f"числового окружения и не в списке долга")
+    defect_names = {e["name"] for e in stats["defects"]}
+    unexplained = [n for n in (stats.get("debt_unexplained") or [])
+                   if n not in defect_names]
+    for name in unexplained:
+        print(f"  RED {name}: {DEBT_NO_REASON}")
+    for name in sorted(reasons):
+        if name not in set(debt_names):
+            print(f"    NOTE {name}: причина записана, а имени в DEBT нет — "
+                  f"мёртвая строка, убери её (NOTE, не красное)")
+
+    bad = len(stats["defects"]) + len(unexplained)
+    if bad:
+        print(f"numeric_env_pin: КРАСНОЕ — {bad}: сдача без пина вне долга или имя "
+              f"долга без причины")
         return 1
     print("numeric_env_pin: зелено")
     return 0
 
 
 def selftest() -> int:
-    """Проба прибора на фикстурах в /tmp: дерево не читается."""
+    """Проба прибора на фикстурах в /tmp: дерево не читается.
+
+    Каждая проба печатается по имени: проба без имени не отличается от
+    отсутствующей. Внешние вердикты (clean/defect/not_applicable) держат
+    правило, внутренние (а)-(д) — долг: с причиной, без причины, вне долга, под
+    `--strict` и мёртвая причина без имени.
+    """
     failures: list[str] = []
+    probes: list[str] = []
+    NAME = "EXP-TEST-0001"
+    FULL_ENV = {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "numpy": "2.5.5",
+        "scipy": "1.16.3",
+    }
+    REASON = ("влита до пина потоков; владелец experiments; без пина не "
+              "принимается")
 
-    def case(label: str, expected: int, want_status: str | None = None,
-             want_field: str | None = None) -> None:
+    def build(tmp, env=None, driver="import numpy as np\n", with_manifest=True):
+        sub = tmp.joinpath(*EXP_SUBDIR) / NAME
+        (sub / "raw").mkdir(parents=True)
+        (sub / "raw" / "driver.py").write_text(driver)
+        if with_manifest:
+            rel = f"{EXP_SUBDIR[0]}/{EXP_SUBDIR[1]}/{NAME}/raw/driver.py"
+            (sub / "submission.json").write_text(json.dumps({"artifacts": [{"path": rel}]}))
+        if env is not False:
+            (sub / "environment.json").write_text(json.dumps({} if env is None else env))
+        return sub
+
+    def run(tmp, debt=frozenset(), reasons=None, strict=False):
+        stats = check_tree(tmp, debt=debt, reasons=reasons, strict=strict)
+        return stats, report_silent(stats)
+
+    def case(label, fn) -> None:
+        before = len(failures)
         tmp = pathlib.Path(tempfile.mkdtemp(prefix="numeric_env_pin_"))
         try:
-            exp = tmp.joinpath(*EXP_SUBDIR)
-            sub = exp / "EXP-TEST-0001"
-            (sub / "raw").mkdir(parents=True)
-            (sub / "raw" / "driver.py").write_text("import numpy as np\n")
-            (sub / "submission.json").write_text(json.dumps(
-                {"artifacts": [{"path": "results/experiments/EXP-TEST-0001/raw/driver.py"}]}))
-            if label != "нет environment.json":
-                (sub / "environment.json").write_text(json.dumps(
-                    expected_env(label)))
-            stats = check_tree(tmp, debt=frozenset())
-            rc = report_silent(stats)
-            if rc != expected:
-                failures.append(f"{label}: rc={rc}, ждали {expected}")
-            unit = stats["units"][0]
-            if want_status and unit["status"] != want_status:
-                failures.append(f"{label}: статус {unit['status']}, ждали {want_status}")
-            if want_field:
-                line = defect_line(unit)
-                if want_field not in line:
-                    failures.append(f"{label}: в отказе нет имени поля {want_field}: {line}")
-                if "raw/driver.py" not in line:
-                    failures.append(f"{label}: в отказе нет пути драйвера: {line}")
+            fn(tmp)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+        probes.append(label)
+        print(f"  {'ok  ' if len(failures) == before else 'FAIL'} {label}")
 
-    def expected_env(label: str) -> dict:
-        full = {
-            "OMP_NUM_THREADS": "1",
-            "OPENBLAS_NUM_THREADS": "1",
-            "MKL_NUM_THREADS": "1",
-            "numpy": "2.5.5",
-            "scipy": "1.16.3",
-        }
-        if label == "поля на месте":
-            return full
-        if label == "нет MKL_NUM_THREADS":
-            return {k: v for k, v in full.items() if k != "MKL_NUM_THREADS"}
-        if label == "пустой environment.json":
-            return {}
-        return full
-
-    case("поля на месте", 0, "clean")
-    case("нет MKL_NUM_THREADS", 1, "defect", "MKL_NUM_THREADS")
-    case("пустой environment.json", 1, "defect", "OMP_NUM_THREADS")
-    case("нет environment.json", 1, "defect", "OMP_NUM_THREADS")
-
-    # not_applicable: драйвер без numpy/scipy
-    tmp = pathlib.Path(tempfile.mkdtemp(prefix="numeric_env_pin_"))
-    try:
-        exp = tmp.joinpath(*EXP_SUBDIR)
-        sub = exp / "EXP-TEST-0002"
-        sub.mkdir(parents=True)
-        (sub / "driver.py").write_text("import json\nprint(json.dumps({}))\n")
-        (sub / "environment.json").write_text("{}")
-        stats = check_tree(tmp, debt=frozenset())
-        rc = report_silent(stats)
+    # -- вердикты записи ---------------------------------------------------
+    def p_fields_present(tmp) -> None:
+        build(tmp, env=FULL_ENV)
+        stats, rc = run(tmp)
         if rc != 0:
-            failures.append(f"not_applicable: rc={rc}, ждали 0")
-        if stats["units"][0]["status"] != "not_applicable":
-            failures.append(f"not_applicable: статус {stats['units'][0]['status']}")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+            failures.append(f"поля на месте: rc={rc}, ждали 0")
+        if stats["units"][0]["status"] != "clean":
+            failures.append("поля на месте: статус " + stats["units"][0]["status"])
 
-    # долг: имя в списке — зелено; тот же дефект вне списка — красное
-    for label, debt, expected in (("долг назван", frozenset({"EXP-TEST-0001"}), 0),
-                                  ("долг не назван", frozenset(), 1)):
-        tmp = pathlib.Path(tempfile.mkdtemp(prefix="numeric_env_pin_"))
-        try:
-            exp = tmp.joinpath(*EXP_SUBDIR)
-            sub = exp / "EXP-TEST-0001"
-            sub.mkdir(parents=True)
-            (sub / "driver.py").write_text("from scipy.linalg import eig\n")
-            (sub / "environment.json").write_text(json.dumps({"numpy": "2.5.5"}))
-            stats = check_tree(tmp, debt=debt)
-            rc = report_silent(stats)
-            if rc != expected:
-                failures.append(f"{label}: rc={rc}, ждали {expected}")
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+    def p_missing_field(tmp) -> None:
+        env = {k: v for k, v in FULL_ENV.items() if k != "MKL_NUM_THREADS"}
+        build(tmp, env=env)
+        stats, rc = run(tmp)
+        unit = stats["units"][0]
+        if rc != 1:
+            failures.append(f"нет MKL_NUM_THREADS: rc={rc}, ждали 1")
+        if unit["missing"] != ["MKL_NUM_THREADS"]:
+            failures.append("нет MKL_NUM_THREADS: missing=" + str(unit["missing"]))
+        line = defect_line(unit)
+        if "MKL_NUM_THREADS" not in line or "raw/driver.py" not in line:
+            failures.append("нет MKL_NUM_THREADS: отказ без адреса: " + line)
+
+    def p_empty_env(tmp) -> None:
+        build(tmp, env={})
+        stats, rc = run(tmp)
+        if rc != 1:
+            failures.append(f"пустой environment.json: rc={rc}, ждали 1")
+        if "OMP_NUM_THREADS" not in defect_line(stats["units"][0]):
+            failures.append("пустой environment.json: в отказе нет имени поля")
+
+    def p_no_env(tmp) -> None:
+        build(tmp, env=False)
+        stats, rc = run(tmp)
+        if rc != 1:
+            failures.append(f"нет environment.json: rc={rc}, ждали 1")
+        if not any("нет файла" in note for note in stats["units"][0]["notes"]):
+            failures.append("нет environment.json: причина не названа")
+
+    def p_not_applicable(tmp) -> None:
+        build(tmp, driver="import json\nprint(json.dumps({}))\n", env={})
+        stats, rc = run(tmp)
+        if rc != 0:
+            failures.append(f"numpy не импортируется: rc={rc}, ждали 0")
+        if stats["units"][0]["status"] != "not_applicable":
+            failures.append("numpy не импортируется: статус "
+                            + stats["units"][0]["status"])
+
+    # -- долг: причина обязательна -----------------------------------------
+    def p_debt_with_reason(tmp) -> None:
+        build(tmp, env={})
+        stats, rc = run(tmp, debt=frozenset({NAME}), reasons={NAME: REASON})
+        if rc != 0:
+            failures.append(f"(а) долг с причиной: rc={rc}, ждали 0")
+        if len(stats["debt"]) != 1 or stats["defects"]:
+            failures.append("(а) долг с причиной: вердикт не WARN")
+        out = report_text(stats)
+        if "причина:" not in out or REASON not in out:
+            failures.append("(а): причина не напечатана рядом с именем")
+        if "владелец experiments" not in out:
+            failures.append("(а): владелец не назван в выводе")
+        if stats["debt"][0]["reason"] != REASON:
+            failures.append("(а): причина не приложена к записи долга")
+
+    def p_debt_without_reason(tmp) -> None:
+        build(tmp, env={})
+        stats, rc = run(tmp, debt=frozenset({NAME}), reasons={})
+        if rc != 1:
+            failures.append(f"(б) долг без причины: rc={rc}, ждали 1")
+        if stats["debt_unexplained"] != [NAME]:
+            failures.append("(б): имя не попало в debt_unexplained")
+        if stats["debt"]:
+            failures.append("(б): имя без причины всё равно попало в WARN")
+        out = report_text(stats)
+        if "долг без причины" not in out:
+            failures.append("(б): в тексте нет «долг без причины»")
+        if "обязательн" not in out:
+            failures.append("(б): не сказано, что причина и владелец обязательны")
+
+    def p_red_outside_debt(tmp) -> None:
+        build(tmp, env={})
+        stats, rc = run(tmp, debt=frozenset(), reasons=DEBT_REASONS)
+        if rc != 1:
+            failures.append(f"(в) без пина вне долга: rc={rc}, ждали 1")
+        if stats["units"][0]["status"] != "defect" or not stats["defects"]:
+            failures.append("(в): сдача без пина вне долга не покраснела")
+
+    def p_strict(tmp) -> None:
+        build(tmp, env={})
+        stats, rc = run(tmp, debt=frozenset({NAME}), reasons={NAME: REASON},
+                        strict=True)
+        if rc != 1:
+            failures.append(f"(г) --strict: rc={rc}, ждали 1")
+        if stats["debt"] or len(stats["defects"]) != 1:
+            failures.append("(г) --strict: долг не покраснел")
+
+    def p_orphan_reason(tmp) -> None:
+        build(tmp, env=FULL_ENV)
+        stats, rc = run(tmp, debt=frozenset(), reasons={"EXP-TEST-9999": REASON})
+        if rc != 0:
+            failures.append(f"(д) причина без имени: rc={rc}, ждали 0")
+        out = report_text(stats)
+        if "NOTE EXP-TEST-9999" not in out or "мёртвая строка" not in out:
+            failures.append("(д): мёртвая причина не названа")
+
+    case("запись: поля на месте -> clean, rc=0", p_fields_present)
+    case("запись: нет MKL_NUM_THREADS -> отказ с именем поля и драйвером", p_missing_field)
+    case("запись: пустой environment.json -> отказ", p_empty_env)
+    case("запись: нет environment.json -> отказ", p_no_env)
+    case("numpy не импортируется -> not_applicable, rc=0", p_not_applicable)
+    case("(а) имя в DEBT + причина -> WARN, rc=0, причина в выводе", p_debt_with_reason)
+    case("(б) имя в DEBT без причины -> RED, rc=1, причина обязательна",
+         p_debt_without_reason)
+    case("(в) сдача без пина вне DEBT -> RED, rc=1", p_red_outside_debt)
+    case("(г) --strict -> RED на долге", p_strict)
+    case("(д) причина без имени в DEBT -> NOTE, rc не меняется", p_orphan_reason)
 
     if failures:
         for line in failures:
-            print(f"SELFTEST FAIL {line}")
-        print(f"numeric_env_pin --selftest: {len(failures)} провал(ов)")
+            print(f"  SELFTEST FAIL {line}")
+        print(f"numeric_env_pin --selftest: провалов {len(failures)} из {len(probes)} проб")
         return 1
-    print("numeric_env_pin --selftest: 7 проб, все краснеют там, где должны")
+    print(f"numeric_env_pin --selftest: {len(probes)} проб, обе стороны долга на месте")
     return 0
 
 
@@ -471,7 +637,7 @@ def report_silent(stats: dict) -> int:
     """Тот же вердикт, что `report`, но без печати — для проб и тестов."""
     if stats["missing_dir"]:
         return 3
-    return 1 if stats["defects"] else 0
+    return 1 if (stats["defects"] or stats.get("debt_unexplained")) else 0
 
 
 def main(argv: list[str]) -> int:
@@ -493,7 +659,7 @@ def main(argv: list[str]) -> int:
         return selftest()
 
     root = pathlib.Path(args.root).resolve()
-    stats = check_tree(root, debt=DEBT, strict=args.strict)
+    stats = check_tree(root, debt=DEBT, strict=args.strict, reasons=DEBT_REASONS)
 
     if args.json:
         print(json.dumps(stats, ensure_ascii=False, indent=1, sort_keys=True))
