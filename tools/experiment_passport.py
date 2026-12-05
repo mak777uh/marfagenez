@@ -130,9 +130,27 @@ def manifest_hash(entries: list[dict]) -> str:
 
 def build(bundle: pathlib.Path, repo: pathlib.Path = REPO, design_path: pathlib.Path | None = None,
           prereg_path: pathlib.Path | None = None, review_path: pathlib.Path | None = None,
-          author_id: str = "exper") -> dict:
+          author_id: str | None = None) -> dict:
     esc = load_module(repo / "lab/validators/experiment_spec_check.py", "experiment_spec_check")
+    # Дизайн ищется по соглашению имени бандла, если путь не задан: без него автор известен только
+    # как литерал по умолчанию, проверка независимости воспроизведения вырождается в тождество
+    # (P-154, замер 05.12.2026: дизайн `exper-2`, `reproduced_by: exper-2`, а паспорт — «независимо»).
+    if design_path is None:
+        guess = repo / "docs/designs" / ("EXP-" + bundle.name + "-F1.json")
+        if guess.is_file():
+            design_path = guess
     design = parse_json(design_path)
+    # АВТОР БЕРЁТСЯ ИЗ ДИЗАЙНА, А НЕ ИЗ УМОЛЧАНИЯ CLI.
+    #
+    # Найдено 05.12.2026 на живых данных: дизайн `EXP-DQ7V-F1.json` объявляет `author_id: exper-2`,
+    # а `reproduction.json` — `reproduced_by: exper-2`, то есть тот же агент воспроизвёл свой же
+    # прогон. Паспорт всё равно ставил `independently_reproduced`, потому что по умолчанию
+    # `author_id` был литералом "exper", и правило `reproduced_by != author_id` выполнялось
+    # тождественно. Это fail-open ровно в том месте, которое отвечает за независимость: поле
+    # автора бралось не из документа, а из значения по умолчанию. Теперь умолчание — «взять из
+    # дизайна», а CLI-флаг остаётся для случаев, когда дизайна нет.
+    declared_author = design.get("author_id") if isinstance(design, dict) else None
+    author_id = author_id or (declared_author if isinstance(declared_author, str) and declared_author else "exper")
     prereg = prereg_path or pick(bundle, [r"^PREREG", r"^prereg"])
     finding = pick(bundle, [r"^FINDING", r"^finding"])
     deviations = pick_all(bundle, [r"^DEVIATIONS", r"^DEVIATION"])
@@ -337,6 +355,17 @@ def selftest() -> int:
             return 1
 
         # self-review must not create independence
+        # ОБЕ СТОРОНЫ ДЛЯ НЕЗАВИСИМОСТИ: тот же агент не даёт ступени, другой — даёт.
+        repro = bundle / "reproduction.json"
+        repro.write_text(json.dumps({"independent_build": True, "hashes_match": True,
+                                     "reproduced_by": "exper", "deterministic_replay": True}), encoding="utf-8")
+        p_same = build(bundle, root, design, prereg, author_id="exper")
+        assert p_same["trust_level"] != "independently_reproduced", p_same["trust_level"]
+        repro.write_text(json.dumps({"independent_build": True, "hashes_match": True,
+                                     "reproduced_by": "someone-else", "deterministic_replay": True}), encoding="utf-8")
+        p_other = build(bundle, root, design, prereg, author_id="exper")
+        assert p_other["trust_level"] in ("independently_reproduced", "trusted_reproduced"), p_other["trust_level"]
+
         (bundle / "review.json").write_text(json.dumps({"reviewer_id": "exper", "author_id": "exper", "verdict": "approved"}), encoding="utf-8")
         p = build(bundle, root, design, prereg, author_id="exper")
         if p["review"]["independent"]:
@@ -352,7 +381,9 @@ def main() -> int:
     ap.add_argument("--design", type=pathlib.Path)
     ap.add_argument("--prereg", type=pathlib.Path)
     ap.add_argument("--review", type=pathlib.Path)
-    ap.add_argument("--author", default="exper")
+    ap.add_argument("--author", default=None)
+    # Умолчание --author убрано намеренно: литерал "exper" перебивал автора из дизайна и делал проверку
+    # независимости воспроизведения тождественно истинной (P-154).
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--selftest", action="store_true")

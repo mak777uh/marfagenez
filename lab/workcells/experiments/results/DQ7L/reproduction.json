@@ -1,0 +1,34 @@
+{
+  "independent_build": true,
+  "hashes_match": true,
+  "reproduced_by": "exper-2",
+  "reproduced_at": "2026-12-05T05:17:24Z",
+  "deterministic_replay": true,
+  "commit": "78563593",
+  "clone": "/root/repro-7856 (fresh clone, detached at 78563593)",
+  "environment": {
+    "rustc": "1.85.0 (cargo 1.85.0)",
+    "note": "rustc -O exp_dq7l.rs; pure Rust, no BLAS; seeds/RNG mix64 per PREREG"
+  },
+  "driver_invocations": [
+    "rustc -O exp_dq7l.rs -o exp_dq7l",
+    "./exp_dq7l 1 10      > dev_repro.csv        (110 data rows + header = dev.csv)",
+    "./exp_dq7l 11 50010  > confirmatory_repro.csv (370000 data rows + header = confirmatory.csv)",
+    "second identical run of both -> deterministic_replay"
+  ],
+  "artifacts": [
+    {
+      "file": "dev.csv",
+      "deposited_sha256": "a2fb7a6e4a983e6224467ba2c9ebe7f23bf4ee4ed601c3fb0176e0872ac1ce13",
+      "reproduced_sha256": "a2fb7a6e4a983e6224467ba2c9ebe7f23bf4ee4ed601c3fb0176e0872ac1ce13",
+      "byte_identical": true
+    },
+    {
+      "file": "confirmatory.csv",
+      "deposited_sha256": "5fd9564e8144a74dce12753d37af8086dd7928420366398eb02c4b2420f39db3",
+      "reproduced_sha256": "5fd9564e8144a74dce12753d37af8086dd7928420366398eb02c4b2420f39db3",
+      "byte_identical": true
+    }
+  ],
+  "notes": "dev.csv and confirmatory.csv reproduced BYTE-IDENTICAL (sha256 match). Second full run bit-identical. Driver source unmodified (no path patches needed)."
+}

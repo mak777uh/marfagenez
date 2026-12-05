@@ -1,0 +1,43 @@
+{
+  "independent_build": true,
+  "hashes_match": true,
+  "reproduced_by": "exper-2",
+  "reproduced_at": "2026-12-05T05:17:10Z",
+  "deterministic_replay": true,
+  "commit": "78563593",
+  "clone": "/root/repro-7856 (fresh clone, detached at 78563593)",
+  "environment": {
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "scipy": "1.16.3",
+    "thread_caps": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "OPENBLAS_WAIT_POLICY": "PASSIVE"
+    },
+    "note": "matches EXP toolchain.json/environment.json; thread caps required for bit-exact LAPACK results"
+  },
+  "driver_invocations": [
+    "thread-capped python3 cheb_dq7x.py all 64 (x2)"
+  ],
+  "artifacts": [
+    {
+      "file": "dq7x_points.jsonl",
+      "deposited_sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+      "reproduced_sha256": "db53f8fd775cf3a030276333e3f0267e7d70fd41c27b33fe9881b4a2f5c3b3ff",
+      "deposited_rows": 9,
+      "reproduced_rows": 9,
+      "canonical_match": true,
+      "first_diff_row": null,
+      "note": "canonical = JSON rows minus volatile ts field"
+    }
+  ],
+  "deterministic_replay_detail": {
+    "run1_rows": 9,
+    "run2_rows": 9,
+    "canonical_equal": true
+  },
+  "notes": "all emits 9 rows (3 point+3 sham+1 fires+2 specific); uncapped runs showed last-ulp diffs in lam_2N; thread-capped reruns canonical-identical"
+}
