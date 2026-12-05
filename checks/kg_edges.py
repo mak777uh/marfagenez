@@ -33,7 +33,16 @@ def check(nodes, graph, allowlist):
         problems.append(
             "legacy isolation allowlist size differs from its frozen baseline count"
         )
-    missing_legacy = sorted(legacy - ids)
+    # Список заморожен на снимке master, но узлы с тех пор переименовывали (P-112).
+    # Замороженное имя остаётся, а соответствие живому графу объявлено в `renames`;
+    # unresolved значит, что объявленное переименование ведёт в никуда.
+    renames = dict(allowlist.get("renames") or {})
+    unresolved = sorted(old_id for old_id, new_id in renames.items() if new_id not in ids)
+    if unresolved:
+        problems.append(
+            "legacy isolation rename points to absent node: " + ", ".join(unresolved)
+        )
+    missing_legacy = sorted({renames.get(i, i) for i in legacy} - ids)
     if missing_legacy:
         problems.append(
             "legacy isolation allowlist contains nodes absent from the rebuilt graph: "

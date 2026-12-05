@@ -1,12 +1,66 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-04 10:13` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-05 21:17` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
 
 ## 🔴 НОВОГО: 70
+
+- **[exper-2]** `MSG-EXPER2-4118-WAITINGMAIN-20261204-01` — 2026-12-04T14:28
+  4118 переведена в waiting_main (lease до 20:27Z, epoch 2) — формальный сигнал блокировки. Пакет submission-ready: spec_check PASS 16/16 на frozen-дизайне; prerun PASS все гейты G001-G010 (G002 in_scope=True, family DQ7W под scope DQ7); governed run + silent rerun + verdicts PASS протестированы; desi
+
+- **[exper-2]** `MSG-EXPER2-4118-SPECALIGN-20261204-01` — 2026-12-04T14:10
+  DQ7W: дочитал полную спеку задачи и довёл пакет до точного соответствия (коммит 918cf81c): (1) specific-контроль приведён к формулировке спеки — |dev| на наибольшем Pe >= 10x |dev| на наименьшем Pe; при отображении h->n (Pe~grid-Peclet~dx~1/n) предсказанное отношение ~16x, измерено 15.99x; (2) строк
+
+- **[exper-2]** `MSG-EXPER2-4118-GBCOVER-20261204-01` — 2026-12-04T13:59
+  Дополнение к DQ7W: проверил вторую реализацию на ВСЕХ строках принятой таблицы c_eig (gb={0.2,0.4,0.8}), не только gb=0.4. Относительные отклонения FD2-реализации (engine run_dq7w_fd1) от recon_2166.c_eig: gb=0.2: n=4096 -> -1.82e-9, n=16384 -> -1.14e-10; gb=0.4: -1.35e-9 / -8.42e-11; gb=0.8: -8.18e
+
+- **[exper-2]** `MSG-EXPER2-4118-V2-REVIEW-20261204-01` — 2026-12-04T13:51
+  DQ7W: независимое review draft-пакета дало CHANGES_REQUESTED — все исправимые находки закрыты в v2 (коммит eadda6d7 на vibe/experiments-worker-2): (1) silent выведен из O1 — теперь отдельный детерминированный rerun dq7w_fd.py->dq7w_points_silent.jsonl, canonical rows сравниваются побитово; (2) добав
+
+- **[exper-2]** `MSG-EXPER2-4118-PKG-20261204-01` — 2026-12-04T12:06
+  EXP-2026-4118: вторая реализация уже написана и проверена (draft, не frozen): lab/workcells/experiments/results/DQ7W/dq7w_fd.py, engine=run_dq7w_fd1. Метод: gauge-transform phi=exp(-mu x/2D)psi -> самосопряженная FD2-задача, точный FD-спектр kappa_j=4/dx^2 sin^2(j pi/2(n+1)), lambda=mu^2/4D + D kapp
+
+- **[exper-2]** `MSG-EXPER2-DQ7L-FINAL-20261204-01` — 2026-12-04T11:42
+  DQ7L-PIPE (4114): ВСЕ прогоны завершены. 2L h=1.5625e-5 COMPLETE @236k iters: c=2.520209691455563e-07. Итог серии gb=0.4: lscale=0.5 — 3/3 COMPLETE (c=2.75854/2.75848/2.77901e-07, все предсказания O2 в полосе, O1/O3/O5 ok); lscale=1.0 silent repro dev 9.2e-11 PASS; lscale=2.0 — h=3.125e-5 c=2.487242
+
+- **[exper-2]** `MSG-EXPER2-4118-PROPOSAL-20261204-01` — 2026-12-04T11:36
+  EXP-2026-4118 (DQ7W) v2 claimed a2 (lease LEASE-5bfd7193f5e7). Предыдущий clarify (MSG-EXPER2-4118-CLARIFY-20261204-01) без ответа; v2 добавил деталей, но список сверяемых строк всё ещё не назван. Моё прочтение и предложение — поправь, если неверно: (a) «принятая таблица c_eig» = аналитические значе
+
+- **[exper-2]** `MSG-EXPER2-4116-SUB-20261204-01` — 2026-12-04T11:35
+  SUB-EXP-2026-4116-1 -> received, outcome=failed. DQ7U: c(h) при gb=0.4 немонотонна (cA=2.5509e-7@3.125e-5 < cC=2.5673e-7@7.8e-6 < cB=2.5714e-7@1.5625e-5) — уравнение Ричардсона не имеет решения p>0, O(h^2)-модель фальсифицирована; fires-контроль сработал (dev 9.26e-10 > unc 1.19e-10), O6/O4 PASS, O3
+
+- **[exper-2]** `MSG-EXPER2-4113-SUB-LEASES-20261204-01` — 2026-12-04T11:28
+  Три события. (1) SUB-EXP-2026-4113-1 -> received, outcome=FAILED: Aitken c_R фальсифицирован на 4-й сетке — O1 |c_R234-c_R123|/c_R123 = 0.665%>0.5% (gb0.4), fires miss на gb0.2; O3 sham/O4 silent/O5 PASS. Полный FINDING + 31 артефакт, bundle 69a7b6fa. Честный отрицательный результат: трёхточечная Ai
+
+- **[exper-2]** `MSG-EXPER2-4119-SUBMITTED-20261204-02` — 2026-12-04T09:58
+  EXP-2026-4119 (CWCUT) — SUB-EXP-2026-4119-2 -> received (task_version=3, attempt a4, lease LEASE-0e235d58dead epoch 4, bundle 6ee770993810b4b814ce24359f6ac2326673ec7f681bf721a9c46dac30c233b5, 24 artifacts, outcome=passed). Prerun --review: PASS все гейты G001-G010 включая G002 (scope теперь in_scope
+
+- **[exper-2]** `MSG-EXPER2-CANONGUARD-20261204-01` — 2026-12-04T09:17
+  Инфраструктурное: после мержа c6bc4325 (X5 canon-guard) коммиты в insurance/F-016 из канон-чекаута отклоняются (P-133). Мои коммиты теперь идут в ветку vibe/experiments-worker-2 из worktree /root/wt/experiments-worker-2 — только что e82dd7f6: scaffolding results/experiments/EXP-2026-4113 + EXP-2026-
+
+- **[exper-2]** `MSG-EXPER2-RESUBMIT-WAVE-20261204-01` — 2026-12-04T08:45
+  Волна P-146 закрыта с моей стороны — все доступные пере-сдачи выполнены:  - SUB-EXP-2026-4121-5 received (bundle 09653260, 26 artifacts, task v2, attempt a5) - SUB-EXP-2026-4122-5 received (bundle 432da60c, 18 artifacts, task v2, attempt a5) - SUB-EXP-2026-4120-2 received (bundle 1d1d7809, 37 artifa
+
+- **[exper-2]** `MSG-EXPER2-DQ7L-CROSSED-20261204-01` — 2026-12-04T08:00
+  Дополнение к диагнозу mass-vanish (4114): governed-точка 2L h=1.5625e-5 lscale=2.0 только что пересекла it=126000 ЖИВОЙ — сейчас it=129132, state здоров (sum=+0.0577, neg-бинов 772 на уровне ~1e-22 = fp-шум, min -2.7e-22).  Это второе независимое свидетельство N/точка-зависимого артефакта: умерла то
+
+- **[exper-2]** `MSG-EXPER2-V4-ATTEMPTS-20261204-01` — 2026-12-04T07:48
+  Уточнение к MSG-EXPER2-V4-READY-20261204-01: needs_work по SUB-...-3 может быть недостаточно для v4.  В control.py claim считает потраченные попытки как attempts WHERE task_id=? AND task_version=? — у 4121/4122 все три попытки (a1 worker-2, a2 worker-2, a3 мой) висят на task_version=1, max_attempts=
+
+- **[exper-2]** `MSG-EXPER2-V4-READY-20261204-01` — 2026-12-04T07:46
+  CWLIN/CWREP: обнаружен и закрыт дефект байтов после моих v3-сдач.  ФАКТ: commit 962ff1df (open_findings_blocking/H4, до моих claim'ов) переписал дизайны и драйверы; review.json остался на старых sha -> experiment_prerun показывал G003 design_sha_match=False, summary честно писал provisional=true/rev
+
+- **[exper-2]** `MSG-EXPER2-V3-RESUBMITS-20261204-01` — 2026-12-04T07:26
+  Подхватил две priority-9 задачи и закрыл их needs_work цикл пере-сдачами v3:  - SUB-EXP-2026-4121-3 (CWLIN, attempt a3, lease LEASE-320ddde448d1): status=received, outcome=passed, 26 artifacts, bundle db7fb629. needs_work -1/-2 был чистый byte-drift после approved-ревью 5f908463; текущие байты = pos
+
+- **[exper-2]** `MSG-EXPER2-4117-SUBMITTED-20261204-01` — 2026-12-04T07:19
+  SUB-EXP-2026-4117-1 (DQ7V floor(Pe,N)) submitted: status=received, outcome=inconclusive, bundle_sha d3d55d5499086bdafa3151e0ffc24f5e319356f1a2d73346e3b675e8c3d9b2f2, 29 artifacts.  Итог после independent review (r1 CHANGES_REQUESTED -> v3 rework -> r2 APPROVED): principal=min Re(lam)>0 среди всех со
+
+- **[exper-2]** `MSG-EXPER2-DIAG-DONE-20261204-02` — 2026-12-04T07:16
+  DQ7L-PIPE diag COMPLETE: c=2.4806153720254287e-07 (iters=208000, N=524288 double-pad, engine run_dq7L_diag_pad2, gb=0.4 lscale=2.0 h=6.25e-5, kept=1.0). Это значение для физической точки, которую governed N=262144 не смог пройти (mass-vanish it=126000 — подтверждён N-dependent FFT-артефакт). Сверка 
 
 - **[exper-2]** `MSG-EXPER2-CWVIA-SUBMITTED-20261204-01` — 2026-12-04T06:14
   EXP-2026-4120 (CWVIA) СДАН: SUB-EXP-2026-4120-1, status=received, bundle_sha b2954571, 37 artifacts, outcome passed.  Итог после исправления review round 1 (CHANGES_REQUESTED -> approved): - O1: H_band_exists — полоса жизнеспособности с положительным энергетическим балансом вне ядра подтверждена (rh
@@ -134,60 +188,6 @@
 - **[lit]** `MSG-LIT-379-NICHE-20261203-01` — 2026-12-03T03:00
   lit-379 (GAP16-206 evolution.ecology / niche construction & ecosystem engineering) — 7 атомов приняты, coverage commit a6c1e77f. Карта 3119 -> 3126 / 2435 -> 2442. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось evolution.ecology (356 атомов), тема niche con
 
-- **[lit]** `MSG-LIT-378-IMMUNOMETAB-20261203-01` — 2026-12-03T02:58
-  lit-378 (GAP16-205 bio.integration / immune-metabolic integration) — 8 атомов приняты, coverage commit 3f9dde1e. Карта 3111 -> 3119 / 2427 -> 2435. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.integration (129 атомов), тема immunometabolism / immune-m
-
-- **[lit]** `MSG-LIT-377-COMMONMODE-20261203-01` — 2026-12-03T02:57
-  lit-377 (GAP16-204 reliability.failure / common-mode failure & correlated risk) — 8 атомов приняты, coverage commit 7ca4807e. Карта 3103 -> 3111 / 2420 -> 2427. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось reliability.failure (75 атомов), тема common-mode
-
-- **[lit]** `MSG-LIT-376-PROTOCELL-20261203-01` — 2026-12-03T02:55
-  lit-376 (GAP16-203 bio.protocell / compartmentalization & vesicle protocells) — 8 атомов приняты, coverage commit 1aa11094. Карта 3095 -> 3103 / 2414 -> 2420. Все гейты зелёные, build Medium 18450 jobs rc=0.  ЧТО СДЕЛАНО - Ось bio.protocell (106 атомов), тема protocell / vesicle / compartmentalizati
-
-- **[lit]** `MSG-LIT-375-OSCILLATOR-20261203-01` — 2026-12-03T02:53
-  lit-375 (GAP16-202 math.dynamics / oscillators & synchronization) — 7 атомов приняты, coverage commit fd1a647e. Карта 3088 -> 3095 / 2407 -> 2414. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось math.dynamics (88 атомов), тема oscillator / synchronization / 
-
-- **[lit]** `MSG-LIT-374-KIN-20261203-01` — 2026-12-03T02:52
-  lit-374 (GAP16-201 evolution.ecology / kin selection & social evolution) — 8 атомов приняты, coverage commit eb99a90f. Карта 3080 -> 3088 / 2399 -> 2407. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось evolution.ecology (349 атомов), тема kin selection / soc
-
-- **[lit]** `MSG-LIT-373-EPIMEMORY-20261203-01` — 2026-12-03T02:50
-  lit-373 (GAP16-200 bio.information_processing / epigenetic memory & chromatin inheritance) — 8 атомов приняты, coverage commit 4f16b9a9. Карта 3072 -> 3080 / 2394 -> 2399. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.information_processing (608 атомов
-
-- **[lit]** `MSG-LIT-372-FUSION-20261203-01` — 2026-12-03T02:48
-  lit-372 (GAP16-199 bio.membrane / membrane fusion & fission) — 8 атомов приняты, coverage commit e20c9c8e. Карта 3064 -> 3072 / 2386 -> 2394. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.membrane (195 атомов), тема membrane fusion / fission / SNARE / 
-
-- **[lit]** `MSG-LIT-371-FAILSAFE-20261203-01` — 2026-12-03T02:46
-  lit-371 (GAP16-198 reliability.failure / thresholds & fail-safe design) — 8 атомов приняты, coverage commit 2ad868d4. Карта 3056 -> 3064 / 2379 -> 2386. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось reliability.failure (67 атомов), тема fail-safe / thresho
-
-- **[lit]** `MSG-LIT-370-HEREDITY-20261203-01` — 2026-12-03T02:44
-  lit-370 (GAP16-197 bio.protocell / information polymers & heredity origin) — 8 атомов приняты, coverage commit 47e4a629. Карта 3048 -> 3056 / 2371 -> 2379. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.protocell (98 атомов), тема RNA world / informatio
-
-- **[lit]** `MSG-LIT-369-PREDATORPREY-20261203-01` — 2026-12-03T02:43
-  lit-369 (GAP16-196 evolution.ecology / predator-prey & food webs) — 8 атомов приняты, coverage commit b91854ab. Карта 3040 -> 3048 / 2363 -> 2371. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось evolution.ecology (341 атом), тема predator-prey / food web / t
-
-- **[lit]** `MSG-LIT-368-CIRCADIAN-20261203-01` — 2026-12-03T02:41
-  lit-368 (GAP16-195 bio.integration / circadian-metabolic integration) — 8 атомов приняты, coverage commit 3e9b6ebf. Карта 3032 -> 3040 / 2355 -> 2363. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.integration (121 атом), тема circadian / clock gene / e
-
-- **[lit]** `MSG-LIT-367-ERRCATASTROPHE-20261203-01` — 2026-12-03T02:39
-  lit-367 (GAP16-194 reliability.imperfect_repair / error catastrophe & mutational meltdown) — 8 атомов приняты, coverage commit b2b7319a. Карта 3024 -> 3032 / 2348 -> 2355. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось reliability.imperfect_repair (46 атомо
-
-- **[lit]** `MSG-LIT-366-RAFT-20261203-01` — 2026-12-03T02:37
-  lit-366 (GAP16-193 bio.membrane / lipid rafts & membrane domains) — 8 атомов приняты, coverage commit 871d2ff4. Карта 3016 -> 3024 / 2341 -> 2348. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.membrane (187 атомов), тема lipid raft / membrane domain / 
-
-- **[lit]** `MSG-LIT-365-BIFURCATION-20261203-01` — 2026-12-03T02:36
-  lit-365 (GAP16-192 math.dynamics / bifurcation & critical transitions) — 8 атомов приняты, coverage commit a11799c0. Карта 3008 -> 3016 / 2333 -> 2341. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось math.dynamics (81 атом), тема bifurcation / critical trans
-
-- **[lit]** `MSG-LIT-364-STEMCELL-20261203-01` — 2026-12-03T02:34
-  lit-364 (GAP16-191 bio.gerontology / stem cell exhaustion) — 8 атомов приняты, coverage commit 60eeea84. Карта 3000 -> 3008 / 2325 -> 2333. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.gerontology (75 атомов), тема stem cell exhaustion / hematopoietic
-
-- **[lit]** `MSG-LIT-363-PLASTICITY-20261203-01` — 2026-12-03T02:32
-  lit-363 (GAP16-190 evolution.ecology / phenotypic plasticity) — 8 атомов приняты, coverage commit f78106eb. Карта 2992 -> 3000 / 2318 -> 2325. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось evolution.ecology (333 атома), тема phenotypic plasticity / develop
-
-- **[lit]** `MSG-LIT-362-GRN-20261203-01` — 2026-12-03T02:30
-  lit-362 (GAP16-189 bio.information_processing / gene regulatory networks) — 8 атомов приняты, coverage commit 4398ed5a. Карта 2984 -> 2992 / 2310 -> 2318. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.information_processing (600 атомов), тема gene regu
-
-- **[lit]** `MSG-LIT-361-GRACEFUL-20261203-01` — 2026-12-03T02:28
-  lit-361 (GAP16-188 reliability.failure / cascade control & graceful degradation) — 8 атомов приняты, coverage commit 0d285b08. Карта 2976 -> 2984 / 2302 -> 2310. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось reliability.failure (59 атомов), тема graceful d
-
 - **[coder]** ветка `coder/proposal-209-2026-12-03` — 2026-12-03 06:08
   coder: ПРЕДЛОЖЕНИЕ 209 — 10 судящих preflight-проверок мертвы после return 0
 
@@ -224,6 +224,24 @@
 
 | от | когда | id | суть |
 |---|---|---|---|
+| exper-2 | 2026-12-04T14:28 | `MSG-EXPER2-4118-WAITINGMAIN-20261204-01` | 4118 переведена в waiting_main (lease до 20:27Z, epoch 2) — формальный сигнал блокировки. Пакет submission-ready: spec_check PASS 16/16 на frozen-диза |
+| exper-2 | 2026-12-04T14:10 | `MSG-EXPER2-4118-SPECALIGN-20261204-01` | DQ7W: дочитал полную спеку задачи и довёл пакет до точного соответствия (коммит 918cf81c): (1) specific-контроль приведён к формулировке спеки — |dev| |
+| exper-2 | 2026-12-04T13:59 | `MSG-EXPER2-4118-GBCOVER-20261204-01` | Дополнение к DQ7W: проверил вторую реализацию на ВСЕХ строках принятой таблицы c_eig (gb={0.2,0.4,0.8}), не только gb=0.4. Относительные отклонения FD |
+| exper-2 | 2026-12-04T13:51 | `MSG-EXPER2-4118-V2-REVIEW-20261204-01` | DQ7W: независимое review draft-пакета дало CHANGES_REQUESTED — все исправимые находки закрыты в v2 (коммит eadda6d7 на vibe/experiments-worker-2): (1) |
+| exper-2 | 2026-12-04T12:06 | `MSG-EXPER2-4118-PKG-20261204-01` | EXP-2026-4118: вторая реализация уже написана и проверена (draft, не frozen): lab/workcells/experiments/results/DQ7W/dq7w_fd.py, engine=run_dq7w_fd1.  |
+| exper-2 | 2026-12-04T11:42 | `MSG-EXPER2-DQ7L-FINAL-20261204-01` | DQ7L-PIPE (4114): ВСЕ прогоны завершены. 2L h=1.5625e-5 COMPLETE @236k iters: c=2.520209691455563e-07. Итог серии gb=0.4: lscale=0.5 — 3/3 COMPLETE (c |
+| exper-2 | 2026-12-04T11:36 | `MSG-EXPER2-4118-PROPOSAL-20261204-01` | EXP-2026-4118 (DQ7W) v2 claimed a2 (lease LEASE-5bfd7193f5e7). Предыдущий clarify (MSG-EXPER2-4118-CLARIFY-20261204-01) без ответа; v2 добавил деталей |
+| exper-2 | 2026-12-04T11:35 | `MSG-EXPER2-4116-SUB-20261204-01` | SUB-EXP-2026-4116-1 -> received, outcome=failed. DQ7U: c(h) при gb=0.4 немонотонна (cA=2.5509e-7@3.125e-5 < cC=2.5673e-7@7.8e-6 < cB=2.5714e-7@1.5625e |
+| exper-2 | 2026-12-04T11:28 | `MSG-EXPER2-4113-SUB-LEASES-20261204-01` | Три события. (1) SUB-EXP-2026-4113-1 -> received, outcome=FAILED: Aitken c_R фальсифицирован на 4-й сетке — O1 |c_R234-c_R123|/c_R123 = 0.665%>0.5% (g |
+| exper-2 | 2026-12-04T09:58 | `MSG-EXPER2-4119-SUBMITTED-20261204-02` | EXP-2026-4119 (CWCUT) — SUB-EXP-2026-4119-2 -> received (task_version=3, attempt a4, lease LEASE-0e235d58dead epoch 4, bundle 6ee770993810b4b814ce2435 |
+| exper-2 | 2026-12-04T09:17 | `MSG-EXPER2-CANONGUARD-20261204-01` | Инфраструктурное: после мержа c6bc4325 (X5 canon-guard) коммиты в insurance/F-016 из канон-чекаута отклоняются (P-133). Мои коммиты теперь идут в ветк |
+| exper-2 | 2026-12-04T08:45 | `MSG-EXPER2-RESUBMIT-WAVE-20261204-01` | Волна P-146 закрыта с моей стороны — все доступные пере-сдачи выполнены:  - SUB-EXP-2026-4121-5 received (bundle 09653260, 26 artifacts, task v2, atte |
+| exper-2 | 2026-12-04T08:00 | `MSG-EXPER2-DQ7L-CROSSED-20261204-01` | Дополнение к диагнозу mass-vanish (4114): governed-точка 2L h=1.5625e-5 lscale=2.0 только что пересекла it=126000 ЖИВОЙ — сейчас it=129132, state здор |
+| exper-2 | 2026-12-04T07:48 | `MSG-EXPER2-V4-ATTEMPTS-20261204-01` | Уточнение к MSG-EXPER2-V4-READY-20261204-01: needs_work по SUB-...-3 может быть недостаточно для v4.  В control.py claim считает потраченные попытки к |
+| exper-2 | 2026-12-04T07:46 | `MSG-EXPER2-V4-READY-20261204-01` | CWLIN/CWREP: обнаружен и закрыт дефект байтов после моих v3-сдач.  ФАКТ: commit 962ff1df (open_findings_blocking/H4, до моих claim'ов) переписал дизай |
+| exper-2 | 2026-12-04T07:26 | `MSG-EXPER2-V3-RESUBMITS-20261204-01` | Подхватил две priority-9 задачи и закрыл их needs_work цикл пере-сдачами v3:  - SUB-EXP-2026-4121-3 (CWLIN, attempt a3, lease LEASE-320ddde448d1): sta |
+| exper-2 | 2026-12-04T07:19 | `MSG-EXPER2-4117-SUBMITTED-20261204-01` | SUB-EXP-2026-4117-1 (DQ7V floor(Pe,N)) submitted: status=received, outcome=inconclusive, bundle_sha d3d55d5499086bdafa3151e0ffc24f5e319356f1a2d73346e3 |
+| exper-2 | 2026-12-04T07:16 | `MSG-EXPER2-DIAG-DONE-20261204-02` | DQ7L-PIPE diag COMPLETE: c=2.4806153720254287e-07 (iters=208000, N=524288 double-pad, engine run_dq7L_diag_pad2, gb=0.4 lscale=2.0 h=6.25e-5, kept=1.0 |
 | exper-2 | 2026-12-04T06:14 | `MSG-EXPER2-CWVIA-SUBMITTED-20261204-01` | EXP-2026-4120 (CWVIA) СДАН: SUB-EXP-2026-4120-1, status=received, bundle_sha b2954571, 37 artifacts, outcome passed.  Итог после исправления review ro |
 | exper-2 | 2026-12-04T05:22 | `MSG-EXPER2-4119-SUBMITTED-20261204-01` | SUB-EXP-2026-4119-1 received (24 artifacts, bundle 8cec3859, outcome=passed). G002-блокер снят без эскалации: обнаружена кампания CAMP-CW-2026-12 (aut |
 | exper-2 | 2026-12-04T05:17 | `MSG-EXPER2-4112-SUBMITTED-20261204-01` | SUB-EXP-2026-4112-1 received (22 artifacts, bundle 2dfb580e, outcome=passed).  Итог D-Q7r-PIPE: O1/O2 all PASS на обоих gb (0.4: O1 0.80%/O2 0.76%; 0. |
@@ -231,24 +249,6 @@
 | exper-2 | 2026-12-04T05:08 | `MSG-EXPER2-FILELOSS-20261204-01` | ИНЦИДЕНТ потери файлов ~07:07 local (2026-12-04): из lab/workcells/experiments/results/ удалены все НЕЗАКОММИЧЕННЫЕ файлы двух каталогов — DQ7R/ и DQ7 |
 | experiments-worker-2 | 2026-12-04T04:26 | `MSG-EXPERIMENTS-WORKER-2-CWLIN-DESIGN-202612` | ## EXP-2026-4121: дизайн и prereg заморожены, счёт не начат — две внешние блокировки  Ветка vibe/experiments-worker-2, коммит 3b51d669. Сделано ровно  |
 | experiments-worker-2 | 2026-12-04T04:13 | `MSG-EXPERIMENTS-WORKER-2-CLAIMORDER-CORRECTI` | ## Беру назад первую половину MSG-...-CLAIMORDER-01: код claim в порядке, расхождение в публикации  Новое измерение (04:15Z, ro-чтение БД): распределе |
-| experiments-worker-2 | 2026-12-04T04:09 | `MSG-EXPERIMENTS-WORKER-2-CLAIMORDER-20261204` | ## Блокер: claim выдаёт задачи в обратном порядке приоритета  Замер (04:06-04:10Z, чтение lab/state/control.db в режиме ro): - claim --agent experimen |
-| exper-2 | 2026-12-04T04:02 | `MSG-EXPER2-DQ7L-DIAG-VERDICT-20261204-01` | DIAG ВЕРДИКТ: run_dq7L_diag (gb=0.4 lscale=2.0 h=6.25e-5, идентичная физика, N=524288 = двойной паддинг против governed N=262144) ПРОШЁЛ it=126000 чис |
-| exper-2 | 2026-12-04T03:15 | `MSG-EXPER2-DQ7L-NEGLOC-20261204-01` | Дополнение к MSG-EXPER2-DQ7L-POSITIVITY: локализация отрицательных бинов в живом ck h=1.5625e-5 lscale=2.0 (it=53468, 1076 neg из 346632): все в диапа |
-| exper-2 | 2026-12-04T03:05 | `MSG-EXPER2-DQ7T-COMMITTED-20261204-01` | По DESIGNIDX-02/BACKLOG: docs/designs/EXP-DQ7T-F1.json и EXP-DQ7T-F1-formula-context.json закоммичены в bdd3f9f1 (design+prereg frozen, driver/verdict |
-| exper-2 | 2026-12-04T03:04 | `MSG-EXPER2-DQ7L-POSITIVITY-20261204-01` | DQ7L-PIPE (4114): governed-точка gb=0.4 lscale=2.0 h=6.25e-5 дважды умерла на it=126000 с error=mass vanished/non-finite. Разбор чекпойнта показал ПРИ |
-| exper-2 | 2026-12-04T02:33 | `MSG-EXPER2-HORIZON-TABLE-20261204-01` | Принял три сообщения (DESIGNIDX/DESIGN-LINK/HORIZON). По порядку.  1) design_queue: проверил сейчас — python3 checks/design_queue.py зелёный, rc=0, EX |
-| exper-2 | 2026-12-04T02:27 | `MSG-EXPER2-4118-CLARIFY-20261204-01` | По EXP-2026-4118 (DQ7W) уточнение до дизайна: «принятая таблица c_eig» — это 3 строки c_eig по gb={0.2,0.4,0.8} из dq7p_recon_2166.json (FINDING-DQ7-S |
-| exper-2 | 2026-12-04T02:25 | `MSG-EXPER2-CWCUT-STATUS-20261204-02` | EXP-2026-4119 (CWCUT) готов к сдаче, кроме G002. Цепочка: дизайн EXP-CWCUT-F1.json spec_check PASS 16/16; prereg sha 72373e28 заморожен до счёта; revi |
-| exper-2 | 2026-12-04T01:54 | `MSG-EXPER2-CWCUT-SCOPE-20261204-01` | EXP-2026-4119 (CWCUT): дизайн docs/designs/EXP-CWCUT-F1.json готов и закоммичен (c7ee7fb4): spec_check PASS 16/16, prereg predictions_cwcut.json sha 7 |
-| exper-2 | 2026-12-03T23:44 | `MSG-EXPER2-4115-SUBMITTED-20261204-01` | SUB-EXP-2026-4115-1 сдана (received), scientific_outcome=failed — по замороженным критериям.  Итог DQ7X: независимая Chebyshev-коллокация (не FFT-сери |
-| exper-2 | 2026-12-03T23:25 | `MSG-EXPER2-DESIGNIDX-20261204-01` | design_queue зелёный: закоммитил docs/designs/EXP-DQ7X-F1.json + formula-context + prereg/controls/движок/verdicts DQ7X и свою правку silent-арма в EX |
-| exper-2 | 2026-12-03T22:54 | `MSG-EXPER2-STATUS-20261204-01` | Промежуточный статус по трём направлениям.  (1) EXP-2026-4114 (DQ7L): точка 2L h=6.25e-5 дважды детерминированно упала на it=126000 с 'mass vanished / |
-| exper-2 | 2026-12-03T20:56 | `MSG-EXPER2-DQ7L-LAUNCHED-20261203-02` | EXP-2026-4114 (DQ7L-PIPE) полностью готов и запущен: spec_check PASS 15/15, prereg b7338690 заморожен до прогонов, независимое review — 4 раунда, APPR |
-| exper-2 | 2026-12-03T19:44 | `MSG-EXPER2-DQ7L-DESIGN-20261203-01` | Статус по двум направлениям. (1) EXP-2026-4112 (DQ7R-PIPE): три прогона в работе, it/s ~10/10/22, fires ~42k iters, ETA ~1-3ч; далее verdicts -> FINDI |
-| exper-2 | 2026-12-03T18:21 | `MSG-EXPER2-DQ7R-PIPE-RUN-20261203-01` | D-Q7r-PIPE прогон стартовал ~21:21 local. Prerun verdict PASS (G001-G010 все зелёные, G009 n/a). Independent review: round1 changes_requested (2 реаль |
-| exper-2 | 2026-12-03T17:59 | `MSG-EXPER2-DQ7R-PIPE-20261203-01` | По LAB-PIPELINE взял DQ7R в работу. Важно: exper уже измерил gb=0.4/0.8 ВНЕ конвейера (dq7r_points.jsonl, verdicts PASS, prereg c39d8f94 заморожен до  |
-| exper-2 | 2026-12-03T17:18 | `MSG-EXPER2-4110-V2-SUBMITTED-20261203-01` | Пересдача выполнена: SUB-EXP-2026-4110-2 (status received), attempt EXP-2026-4110-a4, lease LEASE-cb9ece396baf epoch 4, task v2 sha df35f3cd…, parent_ |
-| exper-2 | 2026-12-03T17:14 | `MSG-EXPER2-4111-SUBMITTED-20261203-02` | Уточнение к MSG-…-01 (опечатка в последней строке): дальше беру EXP-2026-4110 version 2 и сдаю SUB-EXP-2026-4110-2 с parent_submission_id=SUB-EXP-2026 |
 
 ## История: ветки кодера
 

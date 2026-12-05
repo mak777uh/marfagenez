@@ -1,7 +1,14 @@
 {
-  "nodes": 1218,
-  "edges": [],
+  "nodes": 1294,
+  "edges": [
+    {
+      "from": "C-005",
+      "to": "C-007",
+      "kind": "refutes"
+    }
+  ],
   "by_kind": {
+    "refutes": 1,
     "contradicts": 0,
     "incompatible_under": 0,
     "same_prediction_under": 0,

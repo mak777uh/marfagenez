@@ -2108,6 +2108,998 @@
       }
     },
     {
+      "id": "X-EXP-2026-4110-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4110 submission bundle: artifacts 21",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4110",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4110/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-38ad1033a062395b"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4110/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 21
+      }
+    },
+    {
+      "id": "X-EXP-2026-4111-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4111 submission bundle: artifacts 20",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4111",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4111/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-fadf5728b7c9bc3d"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4111/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 20
+      }
+    },
+    {
+      "id": "X-EXP-2026-4112-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4112 submission bundle: artifacts 22",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4112",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4112/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-be52fbde9642ce1d"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4112/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 22
+      }
+    },
+    {
+      "id": "X-EXP-2026-4113-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4113 submission bundle: artifacts 31",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4113",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4113/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-c6028a26c5f9fa9f"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4113/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 31
+      }
+    },
+    {
+      "id": "X-EXP-2026-4116-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4116 submission bundle: artifacts 19",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4116",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4116/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-18eb5339f4f47c6d"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4116/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 19
+      }
+    },
+    {
+      "id": "X-EXP-2026-4117-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4117 submission bundle: artifacts 29",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4117",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4117/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-b8973c8b6a44d314"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4117/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 29
+      }
+    },
+    {
+      "id": "X-EXP-2026-4119-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4119 submission bundle: artifacts 24",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4119",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4119/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-6a25df65b4067903"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4119/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 24
+      }
+    },
+    {
+      "id": "X-EXP-2026-4120-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4120 submission bundle: artifacts 37",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4120",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4120/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-0edc00fccc35e56d"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4120/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 37
+      }
+    },
+    {
+      "id": "X-EXP-2026-4121-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4121 submission bundle: artifacts 26",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4121",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4121/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-1cbcf1df8f969394"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4121/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 26
+      }
+    },
+    {
+      "id": "X-EXP-2026-4122-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4122 submission bundle: artifacts 18",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4122",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4122/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-7d23985f61f62598"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4122/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 18
+      }
+    },
+    {
+      "id": "X-EXP-2026-4123-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4123 submission bundle: artifacts 11",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4123",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4123/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-fa8b6fecea1cb4dc"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4123/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 11
+      }
+    },
+    {
+      "id": "X-CAPMEAS-workcell",
+      "kind": "experiment",
+      "text": "CAPMEAS experiment workcell: files 4",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "CAPMEAS",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-da90a2ac392fd0b4"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 4
+      }
+    },
+    {
+      "id": "X-CWCUT-workcell",
+      "kind": "experiment",
+      "text": "CWCUT experiment workcell: files 6",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "CWCUT",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-4fc384dc9e956e6b"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 6
+      }
+    },
+    {
+      "id": "X-CWLIN-workcell",
+      "kind": "experiment",
+      "text": "CWLIN experiment workcell: files 5",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "CWLIN",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/CWLIN/controls.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-8156988c93bf5ccc"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/CWLIN/controls.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 5
+      }
+    },
+    {
+      "id": "X-CWREP-workcell",
+      "kind": "experiment",
+      "text": "CWREP experiment workcell: files 3",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "CWREP",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/CWREP/controls.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-104ac407e9280216"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/CWREP/controls.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 3
+      }
+    },
+    {
+      "id": "X-CWVIA-workcell",
+      "kind": "experiment",
+      "text": "CWVIA experiment workcell: files 5",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "CWVIA",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-373410da04c30b83"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 5
+      }
+    },
+    {
+      "id": "X-DQ7I-workcell",
+      "kind": "experiment",
+      "text": "DQ7I experiment workcell: files 7",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7I",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7I/FINDING-DQ7i.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-88855943634ce0fe"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7I/FINDING-DQ7i.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 7
+      }
+    },
+    {
+      "id": "X-DQ7J-workcell",
+      "kind": "experiment",
+      "text": "DQ7J experiment workcell: files 7",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7J",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7J/FINDING-DQ7j.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-7e5cfcb82a4c54aa"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7J/FINDING-DQ7j.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 7
+      }
+    },
+    {
+      "id": "X-DQ7K-workcell",
+      "kind": "experiment",
+      "text": "DQ7K experiment workcell: files 7",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7K",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7K/FINDING-DQ7k.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-3752170f301e2cb7"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7K/FINDING-DQ7k.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 7
+      }
+    },
+    {
+      "id": "X-DQ7L-workcell",
+      "kind": "experiment",
+      "text": "DQ7L experiment workcell: files 8",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7L",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-14b7d276b448b5b2"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 8
+      }
+    },
+    {
+      "id": "X-DQ7M-workcell",
+      "kind": "experiment",
+      "text": "DQ7M experiment workcell: files 7",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7M",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-975bfa9af039706c"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 7
+      }
+    },
+    {
+      "id": "X-DQ7N-workcell",
+      "kind": "experiment",
+      "text": "DQ7N experiment workcell: files 15",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7N",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7N/FINDING-DQ7n.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-5d6cc898332e47cf"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7N/FINDING-DQ7n.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 15
+      }
+    },
+    {
+      "id": "X-DQ7O-workcell",
+      "kind": "experiment",
+      "text": "DQ7O experiment workcell: files 21",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7O",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7O/FINDING-DQ7o.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-e12efd9250237c4f"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7O/FINDING-DQ7o.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 21
+      }
+    },
+    {
+      "id": "X-DQ7P-workcell",
+      "kind": "experiment",
+      "text": "DQ7P experiment workcell: files 10",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7P",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7P/FINDING-DQ7p.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-012ff187acebcc7f"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7P/FINDING-DQ7p.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 10
+      }
+    },
+    {
+      "id": "X-DQ7Q-workcell",
+      "kind": "experiment",
+      "text": "DQ7Q experiment workcell: files 11",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7Q",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7Q/FINDING-DQ7q.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-43cb068fc9294565"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7Q/FINDING-DQ7q.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 11
+      }
+    },
+    {
+      "id": "X-DQ7R-workcell",
+      "kind": "experiment",
+      "text": "DQ7R experiment workcell: files 5",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7R",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7R/verdicts_dq7r_pipe.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-f2295abcbcd39897"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7R/verdicts_dq7r_pipe.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 5
+      }
+    },
+    {
+      "id": "X-DQ7S-workcell",
+      "kind": "experiment",
+      "text": "DQ7S experiment workcell: files 5",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7S",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-27a32a171a7d5882"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 5
+      }
+    },
+    {
+      "id": "X-DQ7T-workcell",
+      "kind": "experiment",
+      "text": "DQ7T experiment workcell: files 8",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7T",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7T/verdicts_dq7T.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-f6e219a51363ea02"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7T/verdicts_dq7T.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 8
+      }
+    },
+    {
+      "id": "X-DQ7U-workcell",
+      "kind": "experiment",
+      "text": "DQ7U experiment workcell: files 4",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7U",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-fc6be9548d097ddc"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 4
+      }
+    },
+    {
+      "id": "X-DQ7V-workcell",
+      "kind": "experiment",
+      "text": "DQ7V experiment workcell: files 10",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7V",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-fd27a558246dfdf5"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 10
+      }
+    },
+    {
+      "id": "X-DQ7W-workcell",
+      "kind": "experiment",
+      "text": "DQ7W experiment workcell: files 5",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7W",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7W/FINDING_draft.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-8db0444bea266ec1"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7W/FINDING_draft.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 5
+      }
+    },
+    {
+      "id": "X-DQ7X-workcell",
+      "kind": "experiment",
+      "text": "DQ7X experiment workcell: files 7",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7X",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-d136a200ec7ddc78"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 7
+      }
+    },
+    {
       "id": "X-EXP-22-run-2026-11-12T12-46-12",
       "kind": "experiment",
       "text": "EXP-22 run run-2026-11-12T12-46-12: verdict passed",
@@ -3764,9 +4756,9 @@
       "updated_at": "2026-11-20"
     },
     {
-      "id": "X-EXP-DIVISION-THRESHOLD-run-2026-11-19T13-52-19",
+      "id": "X-EXP-FLOW-YIELD-THRESHOLD-run-2026-11-19T13-52-19",
       "kind": "experiment",
-      "text": "EXP-DIVISION-THRESHOLD run run-2026-11-19T13-52-19: verdict passed",
+      "text": "EXP-FLOW-YIELD-THRESHOLD run run-2026-11-19T13-52-19: verdict passed",
       "context": {
         "scope": "recorded run",
         "parameters": "{}",
@@ -3777,18 +4769,18 @@
       "evidence": [
         {
           "kind": "experiment",
-          "ref": "results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json",
+          "ref": "results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json",
           "strength": "strong"
         }
       ],
       "relations": [
         {
           "type": "has_data",
-          "target": "DATA-abef76f88dfbe5c8"
+          "target": "DATA-f904caed0afd6a46"
         }
       ],
       "data": {
-        "source": "results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json",
+        "source": "results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json",
         "license": "repo",
         "accessed_at": "",
         "model_commit": "84569ef",
@@ -10856,42 +11848,6 @@
       "updated_at": "2026-11-20"
     },
     {
-      "id": "X-memory-cost-run-2026-12-02T07-11-23-2e59fb581fd4",
-      "kind": "experiment",
-      "text": "memory-cost run run-2026-12-02T07-11-23-2e59fb581fd4: verdict failed",
-      "context": {
-        "scope": "recorded run",
-        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"poor\": 0.2, \"start_cell\": 3, \"read_budgets\": [1, 3], \"read_costs\": [0.0, 0.02, 0.05], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.7911}, \"fields\": [\"uniform\", \"pe",
-        "conditions": "commit 75287cfaa55b"
-      },
-      "epistemic": "refuted",
-      "provenance": "verified_agent",
-      "evidence": [
-        {
-          "kind": "experiment",
-          "ref": "results/memory-cost/run-2026-12-02T07-11-23-2e59fb581fd4.json",
-          "strength": "strong"
-        }
-      ],
-      "relations": [
-        {
-          "type": "has_data",
-          "target": "DATA-68a0ff8e2c94c2f1"
-        }
-      ],
-      "data": {
-        "source": "results/memory-cost/run-2026-12-02T07-11-23-2e59fb581fd4.json",
-        "license": "repo",
-        "accessed_at": "",
-        "model_commit": "75287cfaa55bd914e653db285b5fe0d0e6819ed7+dirty",
-        "seed": 3,
-        "command": "python3 checks/exp_memory_cost.py",
-        "rng_version": null
-      },
-      "created_at": "2026-12-02T07:11:23.392387+00:00",
-      "updated_at": "2026-11-20"
-    },
-    {
       "id": "X-memory-question-run-2026-11-16T08-32-15",
       "kind": "experiment",
       "text": "memory-question run run-2026-11-16T08-32-15: verdict not applicable",
@@ -11072,42 +12028,6 @@
       "updated_at": "2026-11-20"
     },
     {
-      "id": "X-memory-question-run-2026-12-02T07-11-29-859455b8b3d4",
-      "kind": "experiment",
-      "text": "memory-question run run-2026-12-02T07-11-29-859455b8b3d4: verdict not applicable",
-      "context": {
-        "scope": "recorded run",
-        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"read_budgets\": [0, 1, 2, 3], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.7911}, \"arms\": [\"oracle\", \"sighted\", \"intact\", \"sham\", \"erased\", \"stay\", \"random\"]}",
-        "conditions": "commit 75287cfaa55b"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [
-        {
-          "kind": "experiment",
-          "ref": "results/memory-question/run-2026-12-02T07-11-29-859455b8b3d4.json",
-          "strength": "strong"
-        }
-      ],
-      "relations": [
-        {
-          "type": "has_data",
-          "target": "DATA-29852d77243d2531"
-        }
-      ],
-      "data": {
-        "source": "results/memory-question/run-2026-12-02T07-11-29-859455b8b3d4.json",
-        "license": "repo",
-        "accessed_at": "",
-        "model_commit": "75287cfaa55bd914e653db285b5fe0d0e6819ed7+dirty",
-        "seed": 3,
-        "command": "python3 checks/exp_memory_question.py",
-        "rng_version": null
-      },
-      "created_at": "2026-12-02T07:11:29.276616+00:00",
-      "updated_at": "2026-11-20"
-    },
-    {
       "id": "X-memory-sampling-run-2026-11-16T11-11-09",
       "kind": "experiment",
       "text": "memory-sampling run run-2026-11-16T11-11-09: verdict void",
@@ -11285,42 +12205,6 @@
         "rng_version": null
       },
       "created_at": "2026-11-30T12:04:43.518144+00:00",
-      "updated_at": "2026-11-20"
-    },
-    {
-      "id": "X-memory-sampling-run-2026-12-02T07-11-38-9ad751d1c874",
-      "kind": "experiment",
-      "text": "memory-sampling run run-2026-12-02T07-11-38-9ad751d1c874: verdict void",
-      "context": {
-        "scope": "recorded run",
-        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"poor\": 0.2, \"start_cell\": 3, \"read_budgets\": [1, 3], \"read_costs\": [0.0, 0.02, 0.05], \"read_periods\": [1, 2, 4, 8], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.79",
-        "conditions": "commit 75287cfaa55b"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [
-        {
-          "kind": "experiment",
-          "ref": "results/memory-sampling/run-2026-12-02T07-11-38-9ad751d1c874.json",
-          "strength": "strong"
-        }
-      ],
-      "relations": [
-        {
-          "type": "has_data",
-          "target": "DATA-e1859d28125a7ffc"
-        }
-      ],
-      "data": {
-        "source": "results/memory-sampling/run-2026-12-02T07-11-38-9ad751d1c874.json",
-        "license": "repo",
-        "accessed_at": "",
-        "model_commit": "75287cfaa55bd914e653db285b5fe0d0e6819ed7+dirty",
-        "seed": 3,
-        "command": "python3 checks/exp_memory_sampling.py",
-        "rng_version": null
-      },
-      "created_at": "2026-12-02T07:11:38.266633+00:00",
       "updated_at": "2026-11-20"
     },
     {
@@ -17480,6 +18364,150 @@
       "updated_at": "2026-11-20"
     },
     {
+      "id": "X-EXP-2026-4106-run-plan",
+      "kind": "experiment",
+      "text": "EXP-2026-4106 run run-plan: verdict None",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{}",
+        "conditions": "commit ?"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4106/run-plan.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-bef5a62e54df7f8b"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4106/run-plan.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": null,
+        "seed": null,
+        "command": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-20"
+    },
+    {
+      "id": "X-EXP-2026-4121-run-cwlin",
+      "kind": "experiment",
+      "text": "EXP-2026-4121 run run-cwlin: verdict None",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{}",
+        "conditions": "commit ?"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4121/run-cwlin.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-a9433530b3c753cd"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4121/run-cwlin.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": null,
+        "seed": null,
+        "command": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-20"
+    },
+    {
+      "id": "X-EXP-2026-4122-run-cwrep",
+      "kind": "experiment",
+      "text": "EXP-2026-4122 run run-cwrep: verdict None",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{}",
+        "conditions": "commit ?"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4122/run-cwrep.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-419ca6e07a8a876d"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4122/run-cwrep.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": null,
+        "seed": null,
+        "command": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-20"
+    },
+    {
+      "id": "X-EXP-2026-4123-run-rescue",
+      "kind": "experiment",
+      "text": "EXP-2026-4123 run run-rescue: verdict None",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{}",
+        "conditions": "commit ?"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4123/run-rescue.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-3a795b1850b316c2"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4123/run-rescue.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": null,
+        "seed": null,
+        "command": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-20"
+    },
+    {
       "id": "L-001",
       "kind": "claim",
       "text": "Накопление повреждения даёт экспоненциальный рост смертности — В простой модели накопления повреждения с ограниченной починкой **экспоненциальный рост",
@@ -23511,6 +24539,452 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "L-113",
+      "kind": "claim",
+      "text": "Hordijk, Steel & Dittrich 2018 — замкнутые RAF это химические организации — «In particular, we show that so-called closed RAFs are chemical organizations, but that the converse is not necessarily true.» Вторая цитата: «This corrects a minor error in Contreras et al (2011), by showing that only closed autocatalytic subsets are chemical organizations.»",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: papers/hordijk18-raf-cot.pdf (iopscience.iop.org/article/10.1088/1"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/hordijk18-raf-cot.pdf",
+          "strength": "moderate",
+          "sha256": "4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: papers/hordijk18-raf-cot.pdf (iopscience.iop.org/article/10.1088/1",
+        "level_kind": "fragment_read",
+        "artifact": "papers/hordijk18-raf-cot.pdf",
+        "artifact_bytes": 1159597,
+        "artifact_sha256": "4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42",
+        "locator": {
+          "doi": "10.1088/1367-2630/aa9fcd",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1088/1367-2630/aa9fcd",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-114",
+      "kind": "claim",
+      "text": "Steel, Hordijk & Smith 2013 — наименьшая RAF NP-трудна, irrRAF полиномиальны — «While it is easy to determine whether a chemical reaction system contains an RAF (in which case there is a unique largest one [13]), we prove that finding a smallest RAF is an NP-hard problem.» Вторая цитата: «However, irreducible RAFs (irrRAFs) can be constructed in polynomial time, and we show it is possible to deter",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: papers/steel13-minimal-raf.pdf (arxiv.org/pdf/1212.4450 — препринт"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/steel13-minimal-raf.pdf",
+          "strength": "moderate",
+          "sha256": "38ea11498117cca0dfbc473866870c74e5266e4192df3eadbe9dc407640c64db"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: papers/steel13-minimal-raf.pdf (arxiv.org/pdf/1212.4450 — препринт",
+        "level_kind": "fragment_read",
+        "artifact": "papers/steel13-minimal-raf.pdf",
+        "artifact_bytes": 507649,
+        "artifact_sha256": "38ea11498117cca0dfbc473866870c74e5266e4192df3eadbe9dc407640c64db",
+        "locator": {
+          "doi": "10.1016/j.jtbi.2013.04.032",
+          "arxiv": "1212.4450",
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1016/j.jtbi.2013.04.032",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-115",
+      "kind": "claim",
+      "text": "Weller-Davies, Steel & Hein 2020 — цена ограничения: замкнутая RAF NP-полна — «We solve the open problem posed in [11, 25] by demonstrating the NP-completeness of finding closed subRAF.» Вторая цитата: «it turns out that there is a (polynomial-time) algorithm for computing the maxRAF within a given CRS, if one exists at all [8].»",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: papers/weller20-combinatorial-arxiv.pdf (arxiv.org/pdf/1910.09051 "
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/weller20-combinatorial-arxiv.pdf",
+          "strength": "moderate",
+          "sha256": "ddaa376f6a831207e55d5c24488cd61f4f2cc73903c9e45d62530ca03559d288"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: papers/weller20-combinatorial-arxiv.pdf (arxiv.org/pdf/1910.09051 ",
+        "level_kind": "fragment_read",
+        "artifact": "papers/weller20-combinatorial-arxiv.pdf",
+        "artifact_bytes": 1672260,
+        "artifact_sha256": "ddaa376f6a831207e55d5c24488cd61f4f2cc73903c9e45d62530ca03559d288",
+        "locator": {
+          "doi": "10.1016/j.mbs.2020.108365",
+          "arxiv": "1910.09051",
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": "32360772",
+          "url": "https://doi.org/10.1016/j.mbs.2020.108365",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-116",
+      "kind": "claim",
+      "text": "Kelly 1956 — темп роста капитала равен информационному темпу канала — «The maximum exponential rate of growth of the gambler's capital is equal to the rate of transmission of information over the channel.»",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: papers/kelly56-information-rate.pdf (princeton.edu/~wbialek/rome/r"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/kelly56-information-rate.pdf",
+          "strength": "moderate",
+          "sha256": "d422b93805694672f64a1daacbc7396504d4718f55d115c45cd29afbc5a477bb"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: papers/kelly56-information-rate.pdf (princeton.edu/~wbialek/rome/r",
+        "level_kind": "fragment_read",
+        "artifact": "papers/kelly56-information-rate.pdf",
+        "artifact_bytes": 102470,
+        "artifact_sha256": "d422b93805694672f64a1daacbc7396504d4718f55d115c45cd29afbc5a477bb",
+        "locator": {
+          "doi": "10.1002/j.1538-7305.1956.tb03809.x",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1002/j.1538-7305.1956.tb03809.x",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-117",
+      "kind": "claim",
+      "text": "Rivoire & Leibler 2011 — ценность информации для популяции в меняющейся среде — «The notion of information pervades informal descriptions of biological systems, but formal treatments face the problem of defining a quantitative measure of information rooted in a concept of fitness, which is itself an elusive notion.» Вторая цитата: «Here, we present a model of population dynamics where this problem",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: papers/rivoire11-value-information.pdf (arxiv.org/pdf/1010.5092 — "
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/rivoire11-value-information.pdf",
+          "strength": "moderate",
+          "sha256": "0778270a6185bda574f9ea72d84510dae3c1f3566dc0226b3c5779e9dc8fe05a"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: papers/rivoire11-value-information.pdf (arxiv.org/pdf/1010.5092 — ",
+        "level_kind": "fragment_read",
+        "artifact": "papers/rivoire11-value-information.pdf",
+        "artifact_bytes": 974794,
+        "artifact_sha256": "0778270a6185bda574f9ea72d84510dae3c1f3566dc0226b3c5779e9dc8fe05a",
+        "locator": {
+          "doi": "10.1007/s10955-011-0166-2",
+          "arxiv": "1010.5092",
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1007/s10955-011-0166-2",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-118",
+      "kind": "claim",
+      "text": "Csete & Doyle 2004 — bow tie: устойчивость и хрупкость из одного горлышка — «Highly organized, universal structures underlying biological and technological networks mediate effective trade-offs among efficiency, robustness and evolvability, with predictable fragilities that can be used to understand disease pathogenesis.» Вторая цитата: «This robust design has inherent fragilities. In a bow-tie st",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: papers/csete04-bowties.pdf (cs.cornell.edu/~ginsparg/physics/Phys4"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/csete04-bowties.pdf",
+          "strength": "moderate",
+          "sha256": "1b8fa2497eb1ba608e3aa7e868792c4227258928077b3b5460b69f83df5e7cc2"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: papers/csete04-bowties.pdf (cs.cornell.edu/~ginsparg/physics/Phys4",
+        "level_kind": "fragment_read",
+        "artifact": "papers/csete04-bowties.pdf",
+        "artifact_bytes": 123820,
+        "artifact_sha256": "1b8fa2497eb1ba608e3aa7e868792c4227258928077b3b5460b69f83df5e7cc2",
+        "locator": {
+          "doi": "10.1016/j.tibtech.2004.07.007",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1016/j.tibtech.2004.07.007",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-119",
+      "kind": "claim",
+      "text": "Carlson & Doyle 2002 — HOT: robust yet fragile — «highly structured, nongeneric, self-dissimilar internal configurations, and (ii) robust yet fragile external behavior»",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: None (api.openalex.org/works/https://doi.org/10.1073/pnas.01258249"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: None (api.openalex.org/works/https://doi.org/10.1073/pnas.01258249",
+        "level_kind": "abstract_read",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.1073/pnas.012582499",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": "11875207",
+          "url": "https://doi.org/10.1073/pnas.012582499",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-120",
+      "kind": "claim",
+      "text": "Centler, Kaleta, Speroni di Fenizio & Dittrich 2008 — алгоритмы иерархии организаций — «The network is decomposed into algebraically closed and self-maintaining subnetworks called organizations.»",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: None (api.openalex.org/works/https://doi.org/10.1093/bioinformatic"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: None (api.openalex.org/works/https://doi.org/10.1093/bioinformatic",
+        "level_kind": "abstract_read",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.1093/bioinformatics/btn228",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1093/bioinformatics/btn228",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-121",
+      "kind": "claim",
+      "text": "Hofmeyr 2021 — клетка, замкнутая по действующим причинам, биохимически реализуемо — «the processes in the living cell can be divided into three classes of efficient causes that produce each other, so making the cell closed to efficient causation, the hallmark of an organism»",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: None (eutils.ncbi.nlm.nih.gov efetch, PMID 34166730 — аннотация; п"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: None (eutils.ncbi.nlm.nih.gov efetch, PMID 34166730 — аннотация; п",
+        "level_kind": "abstract_read",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.1016/j.biosystems.2021.104463",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": "34166730",
+          "url": "https://doi.org/10.1016/j.biosystems.2021.104463",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-122",
+      "kind": "claim",
+      "text": "Cover & Thomas, Elements of Information Theory, гл. 6 «Gambling and Data Compression» — Ссылка §4 «Cover–Thomas гл. 6» указывает на главу «Gambling and Data Compression» — то есть на связку «ставки ↔ сжатие», ту же линию, что L-116 (Kelly).",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент**: None (api.crossref.org/works/10.1002/047174882X.ch6 — глава 6 учеб"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент**: None (api.crossref.org/works/10.1002/047174882X.ch6 — глава 6 учеб",
+        "level_kind": "metadata_only",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.1002/047174882X.ch6",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": null,
+          "pmid": null,
+          "url": "https://doi.org/10.1002/047174882X.ch6",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "DEF-01",
       "kind": "definition",
       "text": "Граница — Поверхность, которую надо поддерживать, ценой вещества.",
@@ -24342,6 +25816,806 @@
       },
       "created_at": "2026-11-21",
       "updated_at": "2026-11-21"
+    },
+    {
+      "id": "DATA-38ad1033a062395b",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4110/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4110/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4110/bundle.json",
+        "ref": "results/experiments/EXP-2026-4110/bundle.json",
+        "bytes": 4800,
+        "sha256": "2e56ea021e142ff0ebc44ee041efe831dcc89909d7854b0060024e4de087745c",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-fadf5728b7c9bc3d",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4111/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4111/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4111/bundle.json",
+        "ref": "results/experiments/EXP-2026-4111/bundle.json",
+        "bytes": 4671,
+        "sha256": "f71b9a02d69fd6811cf3b5724c2ff4acf6374ce8147ce15677af68f384b7c2a1",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-be52fbde9642ce1d",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4112/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4112/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4112/bundle.json",
+        "ref": "results/experiments/EXP-2026-4112/bundle.json",
+        "bytes": 5047,
+        "sha256": "6e4859783204c6e3c00a58498dc5f3aaa909224aa94d39efa5e280e14c1c0cd5",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-c6028a26c5f9fa9f",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4113/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4113/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4113/bundle.json",
+        "ref": "results/experiments/EXP-2026-4113/bundle.json",
+        "bytes": 7058,
+        "sha256": "4c7b2a1402184e95e89f337ff0804a5a176b215a7bc7b6883867b511ea72b642",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-18eb5339f4f47c6d",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4116/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4116/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4116/bundle.json",
+        "ref": "results/experiments/EXP-2026-4116/bundle.json",
+        "bytes": 4322,
+        "sha256": "f185fecce3aacd89821c6454dacc622e14c0882eebfb510365f454aed164a387",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-b8973c8b6a44d314",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4117/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4117/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4117/bundle.json",
+        "ref": "results/experiments/EXP-2026-4117/bundle.json",
+        "bytes": 6598,
+        "sha256": "ddc8f9c8e002cd4cda26bc701e30bcc1695e06fdfc1140f49122175ec697e4ca",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-6a25df65b4067903",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4119/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4119/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4119/bundle.json",
+        "ref": "results/experiments/EXP-2026-4119/bundle.json",
+        "bytes": 5475,
+        "sha256": "25c100ba50a1806b95b3106b07eb567d65a9214e2c37aaa9bc81d151f566494f",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-0edc00fccc35e56d",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4120/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4120/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4120/bundle.json",
+        "ref": "results/experiments/EXP-2026-4120/bundle.json",
+        "bytes": 8758,
+        "sha256": "6d866c43f0dc8a7b240246bd51574bee7d1b7920e952c3e67e27e68318f458e3",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-1cbcf1df8f969394",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4121/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4121/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4121/bundle.json",
+        "ref": "results/experiments/EXP-2026-4121/bundle.json",
+        "bytes": 5985,
+        "sha256": "9d2412225194729e2cd5dffbff32ab4025349dde407a9cde678963d69a699535",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-7d23985f61f62598",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4122/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4122/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4122/bundle.json",
+        "ref": "results/experiments/EXP-2026-4122/bundle.json",
+        "bytes": 4089,
+        "sha256": "7cf9f848336cdb1ef43e58535009bc3fc494ee781132acfd02febc645b1ae16c",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-fa8b6fecea1cb4dc",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4123/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4123/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4123/bundle.json",
+        "ref": "results/experiments/EXP-2026-4123/bundle.json",
+        "bytes": 2016,
+        "sha256": "463f5cafa758278c87bfc579906a43d88bc8bad332aed95ac6dbceb5eb786f37",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-da90a2ac392fd0b4",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
+        "ref": "lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
+        "bytes": 4549,
+        "sha256": "0bc0daa0b0a2b7afb7190ee11a2a802bf6a526de034173c08ebdd5dcd85e8f17",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-4fc384dc9e956e6b",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+        "ref": "lab/workcells/experiments/results/CWCUT/verdicts_cwcut.json",
+        "bytes": 1983,
+        "sha256": "1abdc48fb89bfa5fff9fc585dc3f1df746e15a76777c816417544f7a06a0d43e",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-8156988c93bf5ccc",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/CWLIN/controls.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/CWLIN/controls.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/CWLIN/controls.json",
+        "ref": "lab/workcells/experiments/results/CWLIN/controls.json",
+        "bytes": 5318,
+        "sha256": "201e32bbfe3408fa98b46c018b8983889a162f3661ecdafc83bf921721767cac",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-104ac407e9280216",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/CWREP/controls.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/CWREP/controls.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/CWREP/controls.json",
+        "ref": "lab/workcells/experiments/results/CWREP/controls.json",
+        "bytes": 1789,
+        "sha256": "dea9519d436a1c24d76e97668a9ab8dd14de519085fc7ed003e33ee638eb4e4c",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-373410da04c30b83",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
+        "ref": "lab/workcells/experiments/results/CWVIA/verdicts_cwvia.json",
+        "bytes": 2882,
+        "sha256": "bdc1f3a215ac456c29556ee0d5ab258ad369f87c212bb2380ef6fdfaa215e136",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-88855943634ce0fe",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7I/FINDING-DQ7i.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7I/FINDING-DQ7i.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7I/FINDING-DQ7i.md",
+        "ref": "lab/workcells/experiments/results/DQ7I/FINDING-DQ7i.md",
+        "bytes": 7853,
+        "sha256": "bc0df05fde68609988c26b51964ab8ae1a7087a376c69a33d33bcbdb8d89e44c",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-7e5cfcb82a4c54aa",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7J/FINDING-DQ7j.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7J/FINDING-DQ7j.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7J/FINDING-DQ7j.md",
+        "ref": "lab/workcells/experiments/results/DQ7J/FINDING-DQ7j.md",
+        "bytes": 9661,
+        "sha256": "90001a04a14ea8b4d0d65c76eb853e9ac3eb3f5a04fc240117693eb116503be8",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-3752170f301e2cb7",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7K/FINDING-DQ7k.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7K/FINDING-DQ7k.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7K/FINDING-DQ7k.md",
+        "ref": "lab/workcells/experiments/results/DQ7K/FINDING-DQ7k.md",
+        "bytes": 9747,
+        "sha256": "0727a8dcbc7a5964a4f2f3cb33cf03b1c2b50ddd5f5c543a040a5588055adfe0",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-14b7d276b448b5b2",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
+        "ref": "lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
+        "bytes": 6444,
+        "sha256": "9b15a4b13c1a816875b3b213f080fa433f61f73be0b86fdbbfb6a492dcf5cb75",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-975bfa9af039706c",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
+        "ref": "lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
+        "bytes": 7031,
+        "sha256": "a649a263e65363db42aba5851d9229087671977987dbf453d2eeb254f602fb26",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-5d6cc898332e47cf",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7N/FINDING-DQ7n.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7N/FINDING-DQ7n.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7N/FINDING-DQ7n.md",
+        "ref": "lab/workcells/experiments/results/DQ7N/FINDING-DQ7n.md",
+        "bytes": 11028,
+        "sha256": "79bd96f3cc7ccafbc866de409bf5af976da79a337ee300b141b3551a08b8b0b6",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-e12efd9250237c4f",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7O/FINDING-DQ7o.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7O/FINDING-DQ7o.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7O/FINDING-DQ7o.md",
+        "ref": "lab/workcells/experiments/results/DQ7O/FINDING-DQ7o.md",
+        "bytes": 7655,
+        "sha256": "08088cca0c3aac9f58da3c311573bca4f655af473773529bd3981986bfc10032",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-012ff187acebcc7f",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7P/FINDING-DQ7p.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7P/FINDING-DQ7p.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7P/FINDING-DQ7p.md",
+        "ref": "lab/workcells/experiments/results/DQ7P/FINDING-DQ7p.md",
+        "bytes": 8178,
+        "sha256": "cbdb0f7b5322eabfaa70f08e969c0753c75b56dcea5e14e5f2c793540529574c",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-43cb068fc9294565",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7Q/FINDING-DQ7q.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7Q/FINDING-DQ7q.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7Q/FINDING-DQ7q.md",
+        "ref": "lab/workcells/experiments/results/DQ7Q/FINDING-DQ7q.md",
+        "bytes": 4732,
+        "sha256": "ad5445ca532d169ddfe2110eeacde3ca87a5a5658e8e7ea9953426978813b894",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-f2295abcbcd39897",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7R/verdicts_dq7r_pipe.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7R/verdicts_dq7r_pipe.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7R/verdicts_dq7r_pipe.json",
+        "ref": "lab/workcells/experiments/results/DQ7R/verdicts_dq7r_pipe.json",
+        "bytes": 1665,
+        "sha256": "8498c3cee98c43e2d13732061b0a2098109d723d3e355873853a97e056355b2b",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-27a32a171a7d5882",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+        "ref": "lab/workcells/experiments/results/DQ7S/verdicts_dq7s.json",
+        "bytes": 1184,
+        "sha256": "01726b090be658680392f4b960e1d5e0306bb22fc3c9ee0455461b7ac26a05a0",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-f6e219a51363ea02",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7T/verdicts_dq7T.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7T/verdicts_dq7T.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7T/verdicts_dq7T.json",
+        "ref": "lab/workcells/experiments/results/DQ7T/verdicts_dq7T.json",
+        "bytes": 1137,
+        "sha256": "17457e3620f17d46dbc3a38b0e34e6bfbea308c98cf6b82d9a14892d62303c54",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-fc6be9548d097ddc",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+        "ref": "lab/workcells/experiments/results/DQ7U/verdicts_dq7U.json",
+        "bytes": 607,
+        "sha256": "ab425c21ef58f58fee7f8d728a4fa9b1a9da2ac993b82a320f4c05452a01d5b1",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-fd27a558246dfdf5",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+        "ref": "lab/workcells/experiments/results/DQ7V/verdicts_dq7v.json",
+        "bytes": 8618,
+        "sha256": "756e61bdb44f53b74ea8fa4f6820771b4428aa986fa1d34723c604bd0c361238",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-8db0444bea266ec1",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7W/FINDING_draft.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7W/FINDING_draft.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7W/FINDING_draft.md",
+        "ref": "lab/workcells/experiments/results/DQ7W/FINDING_draft.md",
+        "bytes": 5283,
+        "sha256": "191a6c7a3a2c81670f7b2e339ba51cfe1f652a27ec3f4465781b6a84fef33cb0",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-d136a200ec7ddc78",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+        "ref": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
+        "bytes": 799,
+        "sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
     },
     {
       "id": "DATA-6fb6268ddf1bf0d2",
@@ -25639,12 +27913,12 @@
       "updated_at": "2026-11-27"
     },
     {
-      "id": "DATA-abef76f88dfbe5c8",
+      "id": "DATA-f904caed0afd6a46",
       "kind": "evidence",
-      "text": "experiment result data results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json",
+      "text": "experiment result data results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json",
       "context": {
         "scope": "immutable result JSON",
-        "parameters": "results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json",
+        "parameters": "results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json",
         "conditions": "sha256-addressed file artifact"
       },
       "epistemic": "hypothesis",
@@ -25658,10 +27932,10 @@
       ],
       "data": {
         "artifact_type": "result_record",
-        "source": "results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json",
-        "ref": "results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json",
-        "bytes": 3525,
-        "sha256": "9a7f4cb75f821b632e227317806e97d83b3c9ede6839db4e6608d98dd6746c68",
+        "source": "results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json",
+        "ref": "results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json",
+        "bytes": 5023,
+        "sha256": "4c0d332d709943ea45616b5569e5de7aec0e1744a68c49d1444c2486fddac775",
         "seed": 20261119,
         "rng_version": null
       },
@@ -31519,36 +33793,6 @@
       "updated_at": "2026-11-27"
     },
     {
-      "id": "DATA-68a0ff8e2c94c2f1",
-      "kind": "evidence",
-      "text": "experiment result data results/memory-cost/run-2026-12-02T07-11-23-2e59fb581fd4.json",
-      "context": {
-        "scope": "immutable result JSON",
-        "parameters": "results/memory-cost/run-2026-12-02T07-11-23-2e59fb581fd4.json",
-        "conditions": "sha256-addressed file artifact"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [],
-      "relations": [
-        {
-          "type": "generated_by",
-          "target": "CODE-e55e7659827eb561"
-        }
-      ],
-      "data": {
-        "artifact_type": "result_record",
-        "source": "results/memory-cost/run-2026-12-02T07-11-23-2e59fb581fd4.json",
-        "ref": "results/memory-cost/run-2026-12-02T07-11-23-2e59fb581fd4.json",
-        "bytes": 134632,
-        "sha256": "08be2b152331dd33d006968bd3f18945883024332e08cac074ce56c46d9dd5ee",
-        "seed": 3,
-        "rng_version": null
-      },
-      "created_at": "2026-12-02T07:11:23.392387+00:00",
-      "updated_at": "2026-11-27"
-    },
-    {
       "id": "DATA-9ee99de67341e0d6",
       "kind": "evidence",
       "text": "experiment result data results/memory-question/run-2026-11-16T08-32-15.json",
@@ -31699,36 +33943,6 @@
       "updated_at": "2026-11-27"
     },
     {
-      "id": "DATA-29852d77243d2531",
-      "kind": "evidence",
-      "text": "experiment result data results/memory-question/run-2026-12-02T07-11-29-859455b8b3d4.json",
-      "context": {
-        "scope": "immutable result JSON",
-        "parameters": "results/memory-question/run-2026-12-02T07-11-29-859455b8b3d4.json",
-        "conditions": "sha256-addressed file artifact"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [],
-      "relations": [
-        {
-          "type": "generated_by",
-          "target": "CODE-4435618e6aa24d48"
-        }
-      ],
-      "data": {
-        "artifact_type": "result_record",
-        "source": "results/memory-question/run-2026-12-02T07-11-29-859455b8b3d4.json",
-        "ref": "results/memory-question/run-2026-12-02T07-11-29-859455b8b3d4.json",
-        "bytes": 34981,
-        "sha256": "5f0daee0266203f3c2df48c1636fb4033e725a1f2557f5cecb31137607047b22",
-        "seed": 3,
-        "rng_version": null
-      },
-      "created_at": "2026-12-02T07:11:29.276616+00:00",
-      "updated_at": "2026-11-27"
-    },
-    {
       "id": "DATA-cd2a6173d9b2bd72",
       "kind": "evidence",
       "text": "experiment result data results/memory-sampling/run-2026-11-16T11-11-09.json",
@@ -31876,36 +34090,6 @@
         "rng_version": null
       },
       "created_at": "2026-11-30T12:04:43.518144+00:00",
-      "updated_at": "2026-11-27"
-    },
-    {
-      "id": "DATA-e1859d28125a7ffc",
-      "kind": "evidence",
-      "text": "experiment result data results/memory-sampling/run-2026-12-02T07-11-38-9ad751d1c874.json",
-      "context": {
-        "scope": "immutable result JSON",
-        "parameters": "results/memory-sampling/run-2026-12-02T07-11-38-9ad751d1c874.json",
-        "conditions": "sha256-addressed file artifact"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [],
-      "relations": [
-        {
-          "type": "generated_by",
-          "target": "CODE-5c939868bb456913"
-        }
-      ],
-      "data": {
-        "artifact_type": "result_record",
-        "source": "results/memory-sampling/run-2026-12-02T07-11-38-9ad751d1c874.json",
-        "ref": "results/memory-sampling/run-2026-12-02T07-11-38-9ad751d1c874.json",
-        "bytes": 243154,
-        "sha256": "974f23d6404ee35fb483678b931e75c6add796b90400762bd96507f33e5abff9",
-        "seed": 3,
-        "rng_version": null
-      },
-      "created_at": "2026-12-02T07:11:38.266633+00:00",
       "updated_at": "2026-11-27"
     },
     {
@@ -36508,7 +38692,7 @@
       "relations": [
         {
           "type": "generated_by",
-          "target": "CODE-2086b76f911f8048"
+          "target": "CODE-1c1a566fbadf9d68"
         }
       ],
       "data": {
@@ -36538,7 +38722,7 @@
       "relations": [
         {
           "type": "generated_by",
-          "target": "CODE-2086b76f911f8048"
+          "target": "CODE-1c1a566fbadf9d68"
         }
       ],
       "data": {
@@ -37001,6 +39185,106 @@
         "rng_version": null
       },
       "created_at": "2026-11-15T05:24:24.656703+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-bef5a62e54df7f8b",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4106/run-plan.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4106/run-plan.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4106/run-plan.json",
+        "ref": "results/experiments/EXP-2026-4106/run-plan.json",
+        "bytes": 1323,
+        "sha256": "49df217d85104e56990c260ca8c2f84fcc25aae98d14e3248f7ad437232311e5",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-a9433530b3c753cd",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4121/run-cwlin.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4121/run-cwlin.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4121/run-cwlin.json",
+        "ref": "results/experiments/EXP-2026-4121/run-cwlin.json",
+        "bytes": 26354,
+        "sha256": "4cb4cc996bd467c60b9fc19da90f9026fe463fcb2f291a1893a160a9582e9e46",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-419ca6e07a8a876d",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4122/run-cwrep.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4122/run-cwrep.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4122/run-cwrep.json",
+        "ref": "results/experiments/EXP-2026-4122/run-cwrep.json",
+        "bytes": 25137,
+        "sha256": "fc78cba73423d67a1ef2b4b9179fcb0e0d19d10a922ee1e49ea280dc5da34396",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-3a795b1850b316c2",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4123/run-rescue.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4123/run-rescue.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4123/run-rescue.json",
+        "ref": "results/experiments/EXP-2026-4123/run-rescue.json",
+        "bytes": 6754,
+        "sha256": "e4c86e1f12d7bf146a36fc0c963bd32b4155e6aed077452eb7f2312ad7ab583d",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-20",
       "updated_at": "2026-11-27"
     },
     {
@@ -41504,12 +43788,12 @@
       "updated_at": "2026-11-27"
     },
     {
-      "id": "CODE-2086b76f911f8048",
+      "id": "CODE-1c1a566fbadf9d68",
       "kind": "evidence",
-      "text": "recorded model source locator git:25e1ee367cebab235f9f863bd207b175d473343d:checks/exp_closure.py",
+      "text": "recorded model source locator git:25e1ee367cebab235f9f863bd207b175d473343d",
       "context": {
         "scope": "recorded model source locator, not copied source bytes",
-        "parameters": "git:25e1ee367cebab235f9f863bd207b175d473343d:checks/exp_closure.py",
+        "parameters": "git:25e1ee367cebab235f9f863bd207b175d473343d",
         "conditions": "path comes from command; revision comes from model_commit"
       },
       "epistemic": "hypothesis",
@@ -41518,10 +43802,10 @@
       "relations": [],
       "data": {
         "artifact_type": "code_locator",
-        "source": "git:25e1ee367cebab235f9f863bd207b175d473343d:checks/exp_closure.py",
-        "ref": "git:25e1ee367cebab235f9f863bd207b175d473343d:checks/exp_closure.py",
+        "source": "git:25e1ee367cebab235f9f863bd207b175d473343d",
+        "ref": "git:25e1ee367cebab235f9f863bd207b175d473343d",
         "model_commit": "25e1ee367cebab235f9f863bd207b175d473343d",
-        "command_path": "checks/exp_closure.py",
+        "command_path": null,
         "command": "python3 checks/exp_closure.py",
         "version_pinned": true
       },
@@ -41637,6 +43921,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -41644,11 +43933,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -41672,8 +43956,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -41682,8 +43966,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -41707,11 +43991,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -41719,6 +43998,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -41872,11 +44156,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -41886,9 +44165,14 @@
       "type": "stated_in"
     },
     {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -41897,8 +44181,8 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -41954,6 +44238,166 @@
       "from": "F-031",
       "to": "F-022",
       "type": "derived_from"
+    },
+    {
+      "from": "X-EXP-2026-4110-bundle",
+      "to": "DATA-38ad1033a062395b",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4111-bundle",
+      "to": "DATA-fadf5728b7c9bc3d",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4112-bundle",
+      "to": "DATA-be52fbde9642ce1d",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4113-bundle",
+      "to": "DATA-c6028a26c5f9fa9f",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4116-bundle",
+      "to": "DATA-18eb5339f4f47c6d",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4117-bundle",
+      "to": "DATA-b8973c8b6a44d314",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4119-bundle",
+      "to": "DATA-6a25df65b4067903",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4120-bundle",
+      "to": "DATA-0edc00fccc35e56d",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4121-bundle",
+      "to": "DATA-1cbcf1df8f969394",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4122-bundle",
+      "to": "DATA-7d23985f61f62598",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4123-bundle",
+      "to": "DATA-fa8b6fecea1cb4dc",
+      "type": "has_data"
+    },
+    {
+      "from": "X-CAPMEAS-workcell",
+      "to": "DATA-da90a2ac392fd0b4",
+      "type": "has_data"
+    },
+    {
+      "from": "X-CWCUT-workcell",
+      "to": "DATA-4fc384dc9e956e6b",
+      "type": "has_data"
+    },
+    {
+      "from": "X-CWLIN-workcell",
+      "to": "DATA-8156988c93bf5ccc",
+      "type": "has_data"
+    },
+    {
+      "from": "X-CWREP-workcell",
+      "to": "DATA-104ac407e9280216",
+      "type": "has_data"
+    },
+    {
+      "from": "X-CWVIA-workcell",
+      "to": "DATA-373410da04c30b83",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7I-workcell",
+      "to": "DATA-88855943634ce0fe",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7J-workcell",
+      "to": "DATA-7e5cfcb82a4c54aa",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7K-workcell",
+      "to": "DATA-3752170f301e2cb7",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7L-workcell",
+      "to": "DATA-14b7d276b448b5b2",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7M-workcell",
+      "to": "DATA-975bfa9af039706c",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7N-workcell",
+      "to": "DATA-5d6cc898332e47cf",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7O-workcell",
+      "to": "DATA-e12efd9250237c4f",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7P-workcell",
+      "to": "DATA-012ff187acebcc7f",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7Q-workcell",
+      "to": "DATA-43cb068fc9294565",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7R-workcell",
+      "to": "DATA-f2295abcbcd39897",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7S-workcell",
+      "to": "DATA-27a32a171a7d5882",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7T-workcell",
+      "to": "DATA-f6e219a51363ea02",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7U-workcell",
+      "to": "DATA-fc6be9548d097ddc",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7V-workcell",
+      "to": "DATA-fd27a558246dfdf5",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7W-workcell",
+      "to": "DATA-8db0444bea266ec1",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7X-workcell",
+      "to": "DATA-d136a200ec7ddc78",
+      "type": "has_data"
     },
     {
       "from": "X-EXP-22-run-2026-11-12T12-46-12",
@@ -42186,8 +44630,8 @@
       "type": "has_data"
     },
     {
-      "from": "X-EXP-DIVISION-THRESHOLD-run-2026-11-19T13-52-19",
-      "to": "DATA-abef76f88dfbe5c8",
+      "from": "X-EXP-FLOW-YIELD-THRESHOLD-run-2026-11-19T13-52-19",
+      "to": "DATA-f904caed0afd6a46",
       "type": "has_data"
     },
     {
@@ -43171,11 +45615,6 @@
       "type": "has_data"
     },
     {
-      "from": "X-memory-cost-run-2026-12-02T07-11-23-2e59fb581fd4",
-      "to": "DATA-68a0ff8e2c94c2f1",
-      "type": "has_data"
-    },
-    {
       "from": "X-memory-question-run-2026-11-16T08-32-15",
       "to": "DATA-9ee99de67341e0d6",
       "type": "has_data"
@@ -43201,11 +45640,6 @@
       "type": "has_data"
     },
     {
-      "from": "X-memory-question-run-2026-12-02T07-11-29-859455b8b3d4",
-      "to": "DATA-29852d77243d2531",
-      "type": "has_data"
-    },
-    {
       "from": "X-memory-sampling-run-2026-11-16T11-11-09",
       "to": "DATA-cd2a6173d9b2bd72",
       "type": "has_data"
@@ -43228,11 +45662,6 @@
     {
       "from": "X-memory-sampling-run-2026-11-30T12-04-43-4cde57da1d01",
       "to": "DATA-6f8abb240889ec2d",
-      "type": "has_data"
-    },
-    {
-      "from": "X-memory-sampling-run-2026-12-02T07-11-38-9ad751d1c874",
-      "to": "DATA-e1859d28125a7ffc",
       "type": "has_data"
     },
     {
@@ -44091,6 +46520,26 @@
       "type": "has_data"
     },
     {
+      "from": "X-EXP-2026-4106-run-plan",
+      "to": "DATA-bef5a62e54df7f8b",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4121-run-cwlin",
+      "to": "DATA-a9433530b3c753cd",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4122-run-cwrep",
+      "to": "DATA-419ca6e07a8a876d",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4123-run-rescue",
+      "to": "DATA-3a795b1850b316c2",
+      "type": "has_data"
+    },
+    {
       "from": "GAP-01",
       "to": "C-003",
       "type": "stated_in"
@@ -44222,6 +46671,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -44229,11 +46683,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -44257,7 +46706,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -44267,7 +46716,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -44426,7 +46875,7 @@
       "type": "generated_by"
     },
     {
-      "from": "DATA-abef76f88dfbe5c8",
+      "from": "DATA-f904caed0afd6a46",
       "to": "CODE-521ecf910437571f",
       "type": "generated_by"
     },
@@ -45381,11 +47830,6 @@
       "type": "generated_by"
     },
     {
-      "from": "DATA-68a0ff8e2c94c2f1",
-      "to": "CODE-e55e7659827eb561",
-      "type": "generated_by"
-    },
-    {
       "from": "DATA-9ee99de67341e0d6",
       "to": "CODE-98c838be18f863d5",
       "type": "generated_by"
@@ -45411,11 +47855,6 @@
       "type": "generated_by"
     },
     {
-      "from": "DATA-29852d77243d2531",
-      "to": "CODE-4435618e6aa24d48",
-      "type": "generated_by"
-    },
-    {
       "from": "DATA-cd2a6173d9b2bd72",
       "to": "CODE-52a4d79255554fec",
       "type": "generated_by"
@@ -45437,11 +47876,6 @@
     },
     {
       "from": "DATA-6f8abb240889ec2d",
-      "to": "CODE-5c939868bb456913",
-      "type": "generated_by"
-    },
-    {
-      "from": "DATA-e1859d28125a7ffc",
       "to": "CODE-5c939868bb456913",
       "type": "generated_by"
     },
@@ -46182,12 +48616,12 @@
     },
     {
       "from": "DATA-e5a539c66ffc14b4",
-      "to": "CODE-2086b76f911f8048",
+      "to": "CODE-1c1a566fbadf9d68",
       "type": "generated_by"
     },
     {
       "from": "DATA-aa3d045f0de690c5",
-      "to": "CODE-2086b76f911f8048",
+      "to": "CODE-1c1a566fbadf9d68",
       "type": "generated_by"
     },
     {

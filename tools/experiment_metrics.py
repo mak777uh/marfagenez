@@ -474,13 +474,48 @@ def series_stats(bundles: list[dict], repo: pathlib.Path | None = None) -> list[
 
 
 def kg_coverage(repo: pathlib.Path, bundles: list[dict]) -> dict:
+    """P-172: интеграция — это УЗЕЛ с этим источником, а не совпадение имени в тексте.
+
+    Раньше метрика искала id бандла ПОДСТРОКОЙ в nodes.jsonl: имена вроде CAPMEAS не
+    встречаются ни в одном узле, поэтому покрытие всегда было 0 — при 427 узлах
+    экспериментов в графе. Теперь проверяется провенанс: у узла в data.source должен
+    стоять путь этой сдачи (results/experiments/<id>/...). Рёбра считаются отдельно
+    (`bundles_linked`), потому что связь с утверждением — следующий шаг, и мешать эти
+    два числа значило бы снова получить «ноль, который ничего не объясняет».
+    """
     path = repo / "kg/nodes.jsonl"
     if not path.exists():
-        return {"available": False, "nodes": 0, "bundles_mentioned": 0, "missing": [b["id"] for b in bundles]}
-    text = path.read_text(encoding="utf-8", errors="replace")
-    mentioned = [b["id"] for b in bundles if b["id"] in text]
-    return {"available": True, "nodes": len(text.splitlines()),
-            "bundles_mentioned": len(mentioned), "missing": [b["id"] for b in bundles if b["id"] not in mentioned]}
+        return {"available": False, "nodes": 0, "bundles_mentioned": 0,
+                "bundles_linked": 0, "missing": [b["id"] for b in bundles]}
+    CLAIM_KINDS = {"supports", "refutes", "qualifies", "predicted_by", "contradicts",
+                   "tests", "measures"}
+    sources, linked = set(), set()
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            node = json.loads(line)
+        except Exception:
+            continue
+        src = str((node.get("data") or {}).get("source") or "")
+        if not src:
+            continue
+        sources.add(src)
+        # «Связан» — это ребро К УТВЕРЖДЕНИЮ, а не любое ребро вообще: `has_data`
+        # говорит лишь о том, что мы сохранили файл, и не делает эксперимент знанием.
+        # Иначе число росло бы от одной записи данных (та же ошибка, что и подстрока).
+        if any((rel or {}).get("type") in CLAIM_KINDS for rel in (node.get("relations") or [])):
+            linked.add(src)
+    def belongs(src: str, bundle_id: str) -> bool:
+        # сегмент пути, а не подстрока: иначе CAPMEAS совпал бы с CAPMEAS2 и наоборот
+        return ("/" + bundle_id + "/") in ("/" + src)
+
+    mentioned = [b["id"] for b in bundles if any(belongs(s, b["id"]) for s in sources)]
+    linked_ids = [b["id"] for b in bundles if any(belongs(s, b["id"]) for s in linked)]
+    return {"available": True, "nodes": len(path.read_text(encoding="utf-8", errors="replace").splitlines()),
+            "bundles_mentioned": len(mentioned), "bundles_linked": len(linked_ids),
+            "missing": [b["id"] for b in bundles if b["id"] not in mentioned],
+            "unlinked": [b["id"] for b in bundles if b["id"] not in linked_ids]}
 
 
 def measure(repo: pathlib.Path = REPO) -> dict:
@@ -526,6 +561,9 @@ def measure(repo: pathlib.Path = REPO) -> dict:
         "review_coverage": round(sum(1 for b in bundles if b["review"]) / n, 4) if n else None,
         "raw_coverage": round(cover("raw") / n, 4) if n else None,
         "kg_integration_coverage": round(kg["bundles_mentioned"] / n, 4) if n and kg["available"] else None,
+        "kg_claim_links": kg.get("bundles_linked"),
+        "kg_claim_link_coverage": (round(kg["bundles_linked"] / n, 4)
+                                   if n and kg["available"] else None),
         "unreviewed_series": [s for s in series if s["exceeds_stop_limit"] and not s["has_stop_record"]],
         "db": db,
         "prereg": prereg,

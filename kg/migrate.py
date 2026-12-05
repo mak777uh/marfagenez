@@ -198,6 +198,70 @@ def experiments():
     # иначе ссылки свидетельств C-001/F-022/CORR-02 на архивированные EXP висят.
     paths = sorted(glob.glob(str(ROOT / "results" / "*" / "run-*.json")))
     paths += sorted(glob.glob(str(ROOT / "results" / "_archive" / "*" / "run-*.json")))
+    # P-172: сдачи живут в results/experiments/EXP-*/, и сборщик их не видел вовсе —
+    # отсюда 427 узлов экспериментов «старого протокола» и нулевое покрытие интеграции.
+    # Берём и прогоны, и манифест сдачи: без манифеста узел не отличить от прогона.
+    paths += sorted(glob.glob(str(ROOT / "results" / "experiments" / "*" / "run*.json")))
+    bundle_paths = sorted(glob.glob(str(ROOT / "results" / "experiments" / "*" / "bundle.json")))
+    for bpath in bundle_paths:
+        try:
+            bdoc = json.loads(pathlib.Path(bpath).read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise SystemExit("битый манифест сдачи " + bpath + ": " + str(exc) + "")
+        task = bdoc.get("task") or pathlib.Path(bpath).parent.name
+        artifacts = bdoc.get("artifacts") or []
+        out.append({
+            "id": "X-" + str(task) + "-bundle",
+            "kind": "experiment",
+            "text": str(task) + " submission bundle: artifacts " + str(len(artifacts)),
+            "context": {"scope": "submission bundle", "parameters": str(task),
+                        "conditions": "манифест сдачи (bundle.json)"},
+            "epistemic": "hypothesis",  # сдача без связи с утверждением — гипотеза, а не знание
+            "provenance": "verified_agent",
+            "evidence": [{"kind": "experiment",
+                          "ref": pathlib.Path(bpath).relative_to(ROOT).as_posix(),
+                          "strength": "strong"}],
+            "relations": [],
+            "data": {"source": pathlib.Path(bpath).relative_to(ROOT).as_posix(),
+                     "license": "repo", "accessed_at": "", "artifacts": len(artifacts)},
+        })
+    # P-172: главный урожай сдач лежит в lab/workcells/experiments/results/<ID>/
+    # (CAPMEAS, DQ7*, CW*): FINDING, prereg, анализ. Сборщик смотрел только в results/,
+    # поэтому 21 сдача в графе отсутствовала, и покрытие интеграции было 0 не потому,
+    # что связи нет, а потому, что узлов не было. Берём по одному узлу на сдачу;
+    # источник — существующий файл внутри каталога (integrity проверяет файл, не каталог).
+    workcell_root = ROOT / "lab" / "workcells" / "experiments" / "results"
+    if workcell_root.is_dir():
+        for wdir in sorted(p for p in workcell_root.iterdir() if p.is_dir()):
+            files = sorted(p for p in wdir.iterdir() if p.is_file() and p.suffix != ".py")
+            # Имя «главного» файла сдачи не унифицировано (FINDING, verdicts, controls,
+            # *_results.json), поэтому берём по приоритету, а последним — любой не-.py.
+            pick = None
+            for pattern in ("FINDING*", "bundle.json", "prereg-*.json", "analysis_*.json",
+                            "verdicts_*.json", "*_results.json", "controls.json",
+                            "review.json", "*.json", "*.md"):
+                for f in files:
+                    if f.match(pattern):
+                        pick = f
+                        break
+                if pick:
+                    break
+            if pick is None:
+                continue
+            rel = pick.relative_to(ROOT).as_posix()
+            out.append({
+                "id": "X-" + wdir.name + "-workcell",
+                "kind": "experiment",
+                "text": wdir.name + " experiment workcell: files " + str(len(files)),
+                "context": {"scope": "experiment workcell", "parameters": wdir.name,
+                            "conditions": "каталог сдачи в lab/workcells/experiments/results"},
+                "epistemic": "hypothesis",  # связь с утверждением — следующий шаг, не выдумываем её
+                "provenance": "verified_agent",
+                "evidence": [{"kind": "experiment", "ref": rel, "strength": "strong"}],
+                "relations": [],
+                "data": {"source": rel, "license": "repo", "accessed_at": "",
+                         "artifacts": len(files)},
+            })
     for path in paths:
         try:
             d = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))

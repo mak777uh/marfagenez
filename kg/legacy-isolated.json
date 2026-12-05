@@ -517,5 +517,9 @@
     "X-where-the-extra-cost-comes-from-run-2026-11-13T01-05-36",
     "X-where-the-sevenfold-gap-goes-run-2026-11-12T16-09-55",
     "X-where-the-sevenfold-gap-goes-run-2026-11-13T00-58-41"
-  ]
+  ],
+  "renames_note": "Переименования узлов после снимка master: замороженный id остаётся как был, сопоставление с живым графом объявляется здесь. Запись нужна там, где узел переименован (P-112), иначе список ссылается на несуществующий id.",
+  "renames": {
+    "X-EXP-DIVISION-THRESHOLD-run-2026-11-19T13-52-19": "X-EXP-FLOW-YIELD-THRESHOLD-run-2026-11-19T13-52-19"
+  }
 }

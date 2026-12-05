@@ -465,7 +465,7 @@
      "seed": 20261204
     }
    },
-   "wall_seconds": 0.148
+   "wall_seconds": 0.139
   },
   "parameters": {
    "arithmetic": "exact rational for the chain and the polynomial; floats only in the Monte-Carlo check",

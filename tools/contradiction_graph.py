@@ -18,7 +18,9 @@ NODES = ROOT / "kg" / "nodes.jsonl"
 CONTRA = ROOT / "kg" / "contradictions.jsonl"
 OUT = ROOT / "kg" / "contradictions.graph.json"
 
-KINDS = ("contradicts", "incompatible_under", "same_prediction_under",
+# "refutes" здесь обязателен: это единственный тип альтернативы, который реально есть в
+# графе (C-005 -refutes-> C-007), и без него витрина пуста при непустом источнике (P-167).
+KINDS = ("refutes", "contradicts", "incompatible_under", "same_prediction_under",
          "distinguishable_by", "special_case_of", "requires_assumption",
          "counterexample_to")
 
@@ -30,16 +32,40 @@ def load_jsonl(p: pathlib.Path) -> list[dict]:
 
 
 def build() -> dict:
+    """Витрина «что противоречит чему» из ЖИВОГО источника (P-167).
+
+    Раньше витрина собиралась только из `kg/contradictions.jsonl`, которого в дереве
+    нет вовсе: файл пуст, значит витрина пуста, а прибор свежести справедливо краснел
+    («рёбер в графе 1, в витрине 0»). Источник альтернатив — сам граф: семантические
+    relations узлов и рёбра `kg/graph.json` с теми же типами. Порядок рёбер
+    детерминирован, чтобы повторный --write не давал диффа (урок P-046).
+    """
     nodes = {n["id"]: n for n in load_jsonl(NODES)}
     edges = []
     for e in load_jsonl(CONTRA):
-        if e.get("kind") not in KINDS:
+        if e.get("kind") in KINDS:
+            edges.append(e)
+    for node in nodes.values():
+        for rel in node.get("relations") or []:
+            kind = rel.get("type")
+            if kind in KINDS and "target" in rel:
+                edges.append({"from": node["id"], "to": rel["target"], "kind": kind})
+    graph_path = NODES.parent / "graph.json"
+    if graph_path.exists():
+        graph = json.loads(graph_path.read_text(encoding="utf-8"))
+        for edge in graph.get("edges", []):
+            kind = edge.get("kind") or edge.get("type")
+            if kind in KINDS:
+                edges.append({"from": edge.get("from"), "to": edge.get("to"), "kind": kind})
+    seen, unique = set(), []
+    for e in sorted(edges, key=lambda x: (str(x.get("from")), str(x.get("to")), str(x.get("kind")))):
+        key = (e.get("from"), e.get("to"), e.get("kind"))
+        if key in seen or key[0] not in nodes or key[1] not in nodes:
             continue
-        if e.get("from") not in nodes or e.get("to") not in nodes:
-            continue
-        edges.append(e)
-    return {"nodes": len(nodes), "edges": edges, "by_kind": {
-        k: sum(1 for e in edges if e["kind"] == k) for k in KINDS}}
+        seen.add(key)
+        unique.append(e)
+    return {"nodes": len(nodes), "edges": unique, "by_kind": {
+        k: sum(1 for e in unique if e["kind"] == k) for k in KINDS}}
 
 
 def main(argv: list[str]) -> int:

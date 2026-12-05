@@ -1,33 +1,33 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-02T21:31:44+00:00",
+  "built_at": "2026-12-05T19:12:17+00:00",
   "counts": {
-    "total": 1218,
+    "total": 1294,
     "by_kind": {
-      "claim": 121,
+      "claim": 131,
       "formula": 32,
-      "experiment": 427,
+      "experiment": 460,
       "definition": 10,
       "gap": 3,
       "correspondence": 2,
-      "evidence": 623
+      "evidence": 656
     },
     "by_epistemic": {
       "established": 325,
-      "hypothesis": 822,
-      "refuted": 70,
+      "hypothesis": 899,
+      "refuted": 69,
       "bounded": 1
     },
     "by_provenance": {
-      "verified_agent": 1098,
-      "extracted": 120
+      "verified_agent": 1164,
+      "extracted": 130
     },
-    "edges": 927,
+    "edges": 957,
     "edges_by_type": {
       "qualifies": 3,
-      "tested_in": 28,
       "stated_in": 35,
+      "tested_in": 28,
       "extends": 2,
       "analogous_to": 3,
       "normalizes_to": 1,
@@ -35,21 +35,21 @@
       "refuted_by": 1,
       "supports": 1,
       "derived_from": 18,
-      "has_data": 427,
+      "has_data": 460,
       "bridges": 6,
       "maps_to": 4,
-      "generated_by": 397
+      "generated_by": 394
     },
     "by_epistemic_statements": {
       "established": 13,
-      "hypothesis": 148,
+      "hypothesis": 158,
       "refuted": 1,
       "bounded": 1
     },
     "by_epistemic_runs": {
+      "hypothesis": 80,
       "established": 312,
-      "refuted": 69,
-      "hypothesis": 46
+      "refuted": 68
     }
   },
   "invariants": [
@@ -106,11 +106,11 @@
       "id": "K5",
       "label": "прогоны",
       "hubs": [
-        "X-EXP-22-run-2026-11-12T12-46-12",
-        "X-EXP-22-run-2026-11-13T12-51-39",
-        "X-EXP-23-run-2026-11-12T12-55-33",
-        "X-EXP-24-run-2026-11-12T13-01-44",
-        "X-EXP-24-run-2026-11-12T13-03-34"
+        "X-CAPMEAS-workcell",
+        "X-CWCUT-workcell",
+        "X-CWLIN-workcell",
+        "X-CWREP-workcell",
+        "X-CWVIA-workcell"
       ]
     }
   ],
@@ -371,7 +371,17 @@
       "L-109",
       "L-110",
       "L-111",
-      "L-112"
+      "L-112",
+      "L-113",
+      "L-114",
+      "L-115",
+      "L-116",
+      "L-117",
+      "L-118",
+      "L-119",
+      "L-120",
+      "L-121",
+      "L-122"
     ],
     "refuted_still_referenced": [],
     "contested": []
@@ -393,6 +403,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "d67f2cb109afbbaa"
+    "graph": "6d7f83c843a6bcde"
   }
 }
