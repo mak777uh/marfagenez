@@ -88,8 +88,9 @@ clamp переехал, а арифметика осталась. Провал �
 from __future__ import annotations
 
 import json
+import os
 import re
-import subprocess
+import shutil
 import sys
 from pathlib import Path
 
@@ -102,6 +103,14 @@ WSL_BIN = f"{WSL_CORE}/target/release/trace"
 
 sys.path.insert(0, str(ROOT))
 from checks.experiment import Experiment  # noqa: E402
+from checks.parallel import GridFailure, run_grid_checked, summary  # noqa: E402
+
+#: Workers for the grid. `None` means the runner's documented default
+#: (`checks/parallel.py`: half the machine, never more than four). The
+#: environment override exists so that the measurement in
+#: `docs/migrations/MIG-M2a-parallel-grid.md` names the worker count it used
+#: instead of guessing it; it changes nothing about the cells.
+WORKERS = int(os.environ.get("MARFA_GRID_MAX_WORKERS") or 0) or None
 
 STEPS = 1200
 EVERY = 500
@@ -116,8 +125,12 @@ DAMAGE_BASE = 0.02
 DAMAGE_HIGH = 0.10
 RICH_INCOME = 0.8
 
-#: Where `trace` writes its JSON, relative to the crate. The file is copied
-#: into `results/frozen-ceiling/` below; this is only the staging path.
+#: Where `trace` writes its JSON, relative to the crate. Each cell of the grid
+#: gets its own directory under it (`cell-00/`, `cell-01/`, ...) and its own
+#: file inside; the file is then copied into `results/frozen-ceiling/`. Before
+#: M2a every arm wrote to ONE path, `trace-stay.json`, so the artifact left on
+#: disk was whichever arm happened to run last and no arm could be told from
+#: another by its file.
 TRACE_DIR = "results/frozen-ceiling"
 
 
@@ -136,68 +149,56 @@ def balance_on_rich(damage_rate: float) -> float:
     return RICH_INCOME - MAINTENANCE - damage_rate * REPAIR_COST
 
 
-def in_wsl() -> bool:
-    """True when we are already inside WSL (no `wsl` wrapper needed)."""
-    try:
-        with open("/proc/version", encoding="utf-8") as f:
-            return True  # Linux/WSL/CI: bash доступен напрямую
-    except OSError:
-        return False
+def arm_cmd(capacity: float, damage_rate: float) -> list:
+    """The argv of one arm. `{out}` is filled by the runner with THIS cell's file.
+
+    The cells are the same cells as before: same binary, same flags, same seed,
+    same order. Only the pool they run in and the path they write changed.
+    """
+    return [
+        WSL_BIN,
+        "--policy", "stay",
+        "--steps", str(STEPS),
+        "--every", str(EVERY),
+        "--seed", str(SEED),
+        "--n", str(N),
+        "--cells", str(CELLS),
+        "--capacity", str(capacity),
+        "--damage-rate", str(damage_rate),
+        "--maintenance", str(MAINTENANCE),
+        "--repair-cost", str(REPAIR_COST),
+        # `trace` does not pick a path for itself: the default is to print and
+        # write nothing (`written: nothing`). The path has to be asked for, and
+        # each cell asks for its own.
+        "--out", "{out}",
+    ]
 
 
-def shell(cmd: str) -> str:
-    """Runs a shell command, in WSL if we are there, else through `wsl`."""
-    argv = ["bash", "-c", cmd] if in_wsl() else ["wsl", "-e", "bash", "-c", cmd]
-    out = subprocess.run(argv, capture_output=True, text=True, timeout=300)
-    if out.returncode != 0:
-        raise SystemExit(f"command failed:\n{cmd}\n{out.stderr}")
-    return out.stdout
+def metrics(key: str, cell) -> dict:
+    """Hash, artifact and energies of one finished cell."""
+    if cell.returncode != 0:  # unreachable through run_grid_checked, kept honest
+        raise SystemExit("trace failed for arm %s (rc=%d):\n%s"
+                         % (key, cell.returncode, cell.stderr[-2000:]))
 
-
-def run_arm(capacity: float, damage_rate: float) -> dict:
-    """Runs one arm in WSL and returns its hash, trace file, and energy."""
-    args = " ".join([
-        "--policy stay",
-        f"--steps {STEPS}",
-        f"--every {EVERY}",
-        f"--seed {SEED}",
-        f"--n {N}",
-        f"--cells {CELLS}",
-        f"--capacity {capacity}",
-        f"--damage-rate {damage_rate}",
-        f"--maintenance {MAINTENANCE}",
-        f"--repair-cost {REPAIR_COST}",
-        # `trace` no longer picks a path for itself: since the 2026-11-13
-        # change the default is to print and write nothing, and it says
-        # `written: nothing`. The path has to be asked for.
-        f"--out {WSL_CORE}/{TRACE_DIR}/trace-stay.json",
-    ])
-    out = shell(f"cd {WSL_CORE} && ./target/release/trace {args}")
-
-    m = re.search(r"hash:\s+([0-9a-f]+)", out)
+    m = re.search(r"hash:\s+([0-9a-f]+)", cell.stdout)
     if not m:
-        raise SystemExit(f"no hash in output:\n{out}")
-    h = m.group(1)
+        raise SystemExit("no hash in output of arm %s:\n%s" % (key, cell.stdout))
 
-    # `trace` prints `wrote <path>` on stderr and `written: <path>` on stdout;
-    # the default is `written: nothing`, which is not a path.
-    f = re.search(r"written:\s+(\S+)", out)
+    # `trace` prints `written: <path>` on stdout; the default is
+    # `written: nothing`, which is not a path. The path is this cell's own.
+    f = re.search(r"written:\s+(\S+)", cell.stdout)
     if not f or f.group(1) == "nothing":
-        raise SystemExit(f"trace wrote no file:\n{out}")
-    wsl_path = f.group(1)
+        raise SystemExit("trace wrote no file for arm %s:\n%s" % (key, cell.stdout))
+    if f.group(1) != cell.out_path:
+        raise SystemExit("arm %s wrote %r, the grid gave it %r"
+                         % (key, f.group(1), cell.out_path))
 
-    # Copy the trace into the repo so the artifact is on disk here.
-    local_rel = Path("results") / "frozen-ceiling" / Path(wsl_path).name
+    # Copy the trace into the repo so the artifact is on disk here, one file
+    # per arm. `results/*/trace-*.json` is git-ignored, as before.
+    local_rel = Path("results") / "frozen-ceiling" / ("trace-stay-%s.json" % key)
     local_abs = ROOT / local_rel
     local_abs.parent.mkdir(parents=True, exist_ok=True)
-    src = Path(WSL_CORE) / wsl_path
-    if in_wsl():
-        local_abs.write_bytes(src.read_bytes())
-    else:
-        shell(
-            f"cp {WSL_CORE}/{wsl_path} /mnt/c/Users/Admin/Documents/Qoder/"
-            f"2026-10-18/82ab86cd/marfagenez/{local_rel.as_posix()}"
-        )
+    shutil.copyfile(cell.out_path, local_abs)
 
     data = json.loads(local_abs.read_text(encoding="utf-8"))
     last = data["frames"][-1]
@@ -206,7 +207,7 @@ def run_arm(capacity: float, damage_rate: float) -> dict:
     mean_e = sum(s["energy"] for s in alive) / len(alive) if alive else 0.0
 
     return {
-        "hash": h,
+        "hash": m.group(1),
         "file": str(local_rel),
         "alive": len(alive),
         "total": len(last["samples"]),
@@ -275,9 +276,29 @@ def main() -> int:
         },
     )
 
+    # -- the run loop: one grid, results in the order of `arms` -------------
+    # Three cells, three processes at once instead of three in a row. The cells
+    # are `arm_cmd(cap, dmg)` unchanged; only the runner is new. `{out}` is
+    # filled per cell, so no arm can overwrite another's artifact.
+    keys = list(arms)
+    cmds = [arm_cmd(cap, dmg) for (label, cap, dmg) in arms.values()]
+    try:
+        cells = run_grid_checked(
+            cmds, WORKERS,
+            outroot=str(CORE / TRACE_DIR),
+            cwd=WSL_CORE,
+            require_seed=True,
+            outname="trace-stay.json",
+        )
+    except GridFailure as exc:
+        print(exc.report())
+        return 1
+    if os.environ.get("MARFA_GRID_REPORT") == "1":
+        print(summary(cells, "exp05 grid", WORKERS, labels=keys))
+
     results = {}
-    for key, (label, cap, dmg) in arms.items():
-        r = run_arm(cap, dmg)
+    for key, (label, cap, dmg), cell in zip(keys, arms.values(), cells):
+        r = metrics(key, cell)
         results[key] = r
         exp.add_arm(
             key,

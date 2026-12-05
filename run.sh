@@ -722,6 +722,9 @@ run_preflight() {
   # M1: аналитический слой budget-модели. Гейт гоняет selftest; полный скан
   # всех строк таблиц — отдельная команда `python3 checks/budget_analytic.py --scan`.
   preflight_check budget_analytic_selftest python3 checks/budget_analytic.py --selftest
+  # M2a: параллельный раннер сеток. Цена — около 2 с, и она окупается: серийная сетка в 10 раз
+  # больше стоит 17 с, та же сетка на 4 потоках — 4.6 с (замер прогонами, не обещание).
+  preflight_check parallel_grid_selftest python3 checks/parallel.py --selftest
   preflight_check orphan_submissions_selftest python3 tools/orphan_submissions.py --selftest
   preflight_check lean_leaf_goals_selftest python3 tools/lean_leaf_goals.py --selftest
   preflight_check lean_blueprint_selftest python3 tools/lean_blueprint.py --selftest
