@@ -29,6 +29,7 @@ import Medium.CostSplit
 import Medium.Crowding
 import Medium.CumulativeHazard
 import Medium.Cwlin
+import Medium.CycleBoundary
 import Medium.DamagePlateau
 import Medium.DamageRoot
 import Medium.DeathLaw
@@ -83,6 +84,7 @@ import Medium.Project
 import Medium.RAFSets
 import Medium.Radial
 import Medium.Regimes
+import Medium.RepairAbsorbing
 import Medium.RepairCapacity
 import Medium.RepairRecords
 import Medium.Responding
