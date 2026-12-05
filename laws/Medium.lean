@@ -28,6 +28,7 @@ import Medium.Corrected
 import Medium.CostSplit
 import Medium.Crowding
 import Medium.CumulativeHazard
+import Medium.Cwlin
 import Medium.DamagePlateau
 import Medium.DamageRoot
 import Medium.DeathLaw
