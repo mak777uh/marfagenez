@@ -51,8 +51,11 @@ PROTOCOL.md §12 записывает это определение словам
 
 from __future__ import annotations
 
+import fnmatch
+import os
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -116,11 +119,102 @@ def declarations(text: str) -> int:
     return len(DECL_RE.findall(strip_comments(text)))
 
 
-def lean_files(directory: pathlib.Path) -> list[pathlib.Path]:
-    """`.lean` файлы каталога рекурсивно, без сборочного `.lake`."""
+#: Переменные, которые git выставляет хуку и которые подменяют дерево/индекс.
+#: С ними `git -C <подкаталог> rev-parse --show-toplevel` отвечает САМИМ
+#: подкаталогом, и префикс каталога перестаёт совпадать с путями индекса:
+#: счётчик молча получал 0, а `--write` вписывал нули в документы (05.12,
+#: поймано отказом хука: «живое число исправлено прибором, но файл не в индексе»).
+_GIT_ENV = (
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+)
+
+
+def _git_env() -> dict[str, str]:
+    """Окружение без GIT_*: считаем дерево, в котором лежим, а не то, что задал хук."""
+    return {k: v for k, v in os.environ.items() if k not in _GIT_ENV}
+
+
+def indexed(anchor: pathlib.Path) -> tuple[pathlib.Path, set[str]] | None:
+    """(корень git-дерева, пути индекса от него) или None, если `anchor` вне git.
+
+    Счётчик обязан видеть ровно то, что попадёт в историю. Untracked
+    `docs/FINDING-EXP-2026-4113.md` соседнего агента лежит в каталоге, но в
+    истории его нет — и число 384 в коммите чистый клон не воспроизведёт
+    (P-150: за один цикл трижды).
+
+    None — временное дерево selftest'а: истории там нет, и обход диска
+    единственный источник. Ошибку самого git скрывать нельзя: молчаливый
+    возврат к каталогу вернул бы ровно тот дефект, ради которого функция написана.
+    """
+    try:
+        top = subprocess.run(
+            ["git", "-C", str(anchor), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, check=False, env=_git_env(),
+        )
+    except OSError as exc:                            # git не установлен
+        raise RuntimeError(f"git недоступен, индекс не прочитать: {exc}") from exc
+    if top.returncode != 0:                           # не git-дерево
+        return None
+    root = pathlib.Path(top.stdout.strip())
+    # Листинг запускается ОТ КОРНЯ, а не от anchor: `git -C docs ls-files`
+    # печатает пути относительно docs, и префикс каталога перестал бы совпадать
+    # с ними (проверено: 0 находок вместо 383).
+    listing = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=False,
+        env=_git_env(),
+    )
+    if listing.returncode != 0:
+        raise RuntimeError(
+            "git ls-files не отработал в " + str(root) + ": "
+            + listing.stderr.decode("utf-8", "replace").strip()
+        )
+    paths = {p for p in listing.stdout.decode("utf-8", "surrogateescape").split("\0") if p}
+    return root, paths
+
+
+def files_in(directory: pathlib.Path, pattern: str,
+             recursive: bool = True) -> list[pathlib.Path]:
+    """Файлы каталога по маске — из индекса, а не из рабочего дерева (P-150).
+
+    `docs.glob("FINDING-*.md")` считал и файл, которого в индексе нет, поэтому
+    число в документе зависело от того, кто что успел положить в общий чекаут.
+    Здесь источник — `git ls-files`: ровно то, что уедет в коммит.
+
+    Индекс ∩ диск: у файла, удалённого из каталога, числа нет (счётчик зовётся
+    `files_on_disk`), а файл, добавленный в индекс и ещё не закоммиченный, число
+    двигает — он попадёт в историю именно этим коммитом.
+    """
     if not directory.exists():
         return []
-    return [f for f in sorted(directory.rglob("*.lean")) if ".lake" not in f.parts]
+    found = indexed(directory)
+    if found is None:                                 # не git: временное дерево
+        naively = directory.rglob(pattern) if recursive else directory.glob(pattern)
+        return sorted(p for p in naively if p.is_file())
+    top, paths = found
+    try:
+        prefix = directory.resolve().relative_to(top.resolve()).as_posix()
+    except ValueError:                                # каталог вне дерева (симлинк)
+        prefix = ""
+    prefix = "" if prefix in ("", ".") else prefix + "/"
+    out = []
+    for rel in paths:
+        if not rel.startswith(prefix):
+            continue
+        rest = rel[len(prefix):]
+        if not recursive and "/" in rest:             # glob вместо rglob
+            continue
+        if not fnmatch.fnmatchcase(rest, pattern):
+            continue
+        candidate = directory / rest
+        if candidate.is_file():
+            out.append(candidate)
+    return sorted(out)
+
+
+def lean_files(directory: pathlib.Path) -> list[pathlib.Path]:
+    """`.lean` файлы каталога рекурсивно, без сборочного `.lake` — по индексу."""
+    return [f for f in files_in(directory, "*.lean") if ".lake" not in f.parts]
 
 
 def count(directory: pathlib.Path) -> Counts:
@@ -209,6 +303,52 @@ def selftest() -> list[str]:
             + "  theorem planted_indented : True := by trivial\n", encoding="utf-8")
         if count(medium).theorems != 5:
             problems.append("лемма с отступом посчитана как объявление библиотеки")
+
+        # ── P-150: чей файл видит счёт. Обе стороны. ────────────────────────
+        # Untracked файл число двигать НЕ имеет права (считается индекс), иначе
+        # в коммит уезжает число, которого в чистом клоне нет. Файл из индекса
+        # двигать ОБЯЗАН — иначе счётчик говорит не об истории, а ни о чём.
+        def git(*args: str) -> subprocess.CompletedProcess:
+            return subprocess.run(["git", "-C", str(root), *args],
+                                  capture_output=True, text=True, check=False)
+
+        if git("init", "-q").returncode or git("add", "-A").returncode:
+            problems.append("git init/add не отработали: индекс в selftest недоступен")
+        else:
+            before = count(medium)
+            (medium / "Untracked.lean").write_text(
+                "theorem u : True := by trivial\n", encoding="utf-8")
+            after = count(medium)
+            if (after.files_on_disk, after.theorems) != (before.files_on_disk,
+                                                         before.theorems):
+                problems.append(
+                    "untracked `.lean` сдвинул счёт: читается каталог, а не индекс")
+            git("add", "laws/Medium/Untracked.lean")
+            staged = count(medium)
+            if (staged.files_on_disk, staged.theorems) != (before.files_on_disk + 1,
+                                                           before.theorems + 1):
+                problems.append(
+                    "`.lean` из индекса не попал в счёт: untracked и закоммиченный "
+                    "файл неразличимы")
+
+            # Те же числа ПОД ОКРУЖЕНИЕМ ХУКА: git выставляет GIT_DIR и
+            # GIT_INDEX_FILE, и с ними git считает корнем текущий подкаталог.
+            # Счётчик обязан читать своё дерево, а не то, что ему подсказали:
+            # иначе он молча отдаёт 0 и `--write` пишет нули в документы.
+            saved = {k: os.environ[k] for k in _GIT_ENV if k in os.environ}
+            os.environ["GIT_DIR"] = str(root / ".git")
+            os.environ["GIT_INDEX_FILE"] = str(root / ".git" / "index")
+            try:
+                hooked = count(medium)
+            finally:
+                for k in _GIT_ENV:
+                    os.environ.pop(k, None)
+                os.environ.update(saved)
+            if (hooked.files_on_disk, hooked.theorems) != (staged.files_on_disk,
+                                                           staged.theorems):
+                problems.append(
+                    "окружение хука (GIT_DIR/GIT_INDEX_FILE) сбило счёт: "
+                    f"{hooked.files_on_disk} файлов вместо {staged.files_on_disk}")
     return problems
 
 

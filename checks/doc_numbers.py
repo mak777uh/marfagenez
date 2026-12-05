@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -51,7 +52,7 @@ import tempfile
 # и именно она давала «864», пока README показывал 744 — документы спорили не о
 # числе, а о приборе. Импорт после DOCS, чтобы sys.path не влиял на чтение файлов.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from theorem_count import count_tree  # noqa: E402
+from theorem_count import count_tree, files_in  # noqa: E402
 
 DOCS = [
     "README.md",
@@ -188,8 +189,10 @@ def count_tests(root: pathlib.Path) -> int:
     # mode, so the default `cargo test` run cannot see them; count only the
     # tests the gate actually runs.
     n = 0
-    for p in list((root / "core" / "src").rglob("*.rs")) + list(
-        (root / "core" / "tests").rglob("*.rs")
+    # Источник файлов — индекс (P-150): untracked `.rs` соседа в чистом клоне
+    # не компилируется, значит и числа тестов он двигать не должен.
+    for p in files_in(root / "core" / "src", "*.rs") + files_in(
+        root / "core" / "tests", "*.rs"
     ):
         lines = p.read_text(encoding="utf-8").splitlines()
         gated = next(
@@ -252,13 +255,20 @@ def _is_historical(text: str, start: int, end: int) -> bool:
 def _tree_counts(root: pathlib.Path) -> dict[str, int]:
     return {
         "tests": count_tests(root),
-        "findings": len(list((root / "docs").glob("FINDING-*.md"))),
-        "figures": len(list((root / "docs" / "figures").glob("*.svg")))
-        if (root / "docs" / "figures").exists()
-        else 0,
+        # P-150: находки и фигуры — по индексу. `glob` по каталогу считал
+        # untracked `docs/FINDING-EXP-…md` соседнего агента, и `--write` вписывал
+        # в документ число, которого в чистом клоне нет (383 -> 384, трижды).
+        "findings": len(files_in(root / "docs", "FINDING-*.md", recursive=False)),
+        "figures": len(files_in(root / "docs" / "figures", "*.svg", recursive=False)),
         "theorems": count_theorems(root),
+        # run.sh может отсутствовать — во временном дереве selftest'а его нет.
+        # Тогда проверок ноль, а не FileNotFoundError: `fix_prose_numbers.py
+        # --selftest` падал именно здесь, и этого никто не видел, потому что
+        # selftest прозы не подключён в run.sh (найдено 05.12 при P-150).
         "checks": len(
-            set(re.findall(r"checks/([a-z_0-9]+\.py)", (root / "run.sh").read_text(encoding="utf-8")))
+            set(re.findall(r"checks/([a-z_0-9]+\.py)",
+                           (root / "run.sh").read_text(encoding="utf-8")
+                           if (root / "run.sh").exists() else ""))
         ),
     }
 
@@ -465,6 +475,41 @@ def selftest() -> list[str]:
             problems.append("remaining problems lost the Lean file count")
         if "four-outcome" not in rejoined:
             problems.append("remaining problems lost the outcome wording")
+
+        # ── P-150: находки считаются по индексу. Обе стороны. ───────────────
+        def git(*args: str) -> subprocess.CompletedProcess:
+            return subprocess.run(["git", "-C", str(root), *args],
+                                  capture_output=True, text=True, check=False)
+
+        if git("init", "-q").returncode or git("add", "-A").returncode:
+            problems.append("git init/add не сработали: индекс в selftest недоступен")
+        else:
+            base = _tree_counts(root)["findings"]
+            readme_before = (root / "README.md").read_text(encoding="utf-8")
+            # Сторона 1: чужая untracked находка не двигает ни число, ни документ.
+            (root / "docs" / "FINDING-EXP-9999.md").write_text(
+                "proof\n", encoding="utf-8")
+            if _tree_counts(root)["findings"] != base:
+                problems.append(
+                    "untracked FINDING сдвинул число находок: считается каталог, а не индекс")
+            touched, _ = write(root)
+            if "README.md" in touched:
+                problems.append(
+                    "писатель переписал документ из-за untracked FINDING (P-150)")
+            if (root / "README.md").read_text(encoding="utf-8") != readme_before:
+                problems.append("untracked FINDING изменил число находок в документе")
+            # Сторона 2: находка, вошедшая в историю, двигает и число, и документ.
+            git("add", "docs/FINDING-EXP-9999.md")
+            git("-c", "user.name=selftest", "-c", "user.email=selftest@local",
+                "-c", "commit.gpgsign=false", "commit", "-q", "-m", "finding")
+            committed = _tree_counts(root)["findings"]
+            if committed != base + 1:
+                problems.append(
+                    f"закоммиченный FINDING не попал в число: {committed}, "
+                    f"ожидалось {base + 1}")
+            write(root)
+            if f"{committed} находки" not in (root / "README.md").read_text(encoding="utf-8"):
+                problems.append("после коммита писатель не привёл число находок к индексу")
     return problems
 
 
