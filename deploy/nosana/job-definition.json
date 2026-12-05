@@ -1,0 +1,31 @@
+{
+  "version": "0.1",
+  "type": "container",
+  "meta": {
+    "trigger": "api"
+  },
+  "global": {
+    "image": "docker.io/CHANGE_ME/marfagenez-dq7:2026-12-05",
+    "gpu": false,
+    "work_dir": "/job",
+    "env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0"
+    }
+  },
+  "ops": [
+    {
+      "id": "dq7-slice",
+      "type": "container/run",
+      "args": {
+        "image": "docker.io/CHANGE_ME/marfagenez-dq7:2026-12-05",
+        "gpu": false,
+        "shm_size": "1g",
+        "cmd": ["/job/entrypoint.sh", "0.2", "3.125e-05"]
+      }
+    }
+  ]
+}
