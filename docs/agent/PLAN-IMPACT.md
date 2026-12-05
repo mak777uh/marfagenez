@@ -32,7 +32,7 @@
 | очередь лаборатории | `ready` 17, `claimed` 3, `integrated` 186 | `python3 -m lab.cli.main status` |
 | записи `PROBLEMS` | **125**, открытых **31**, у каждой владелец | `python3 checks/problems_owner.py` |
 | очередь вопросов владельцу | 26 открытых, 4 отвечено (`Q-030`…`Q-033`) | `python3 tools/questions_count.py` |
-| находки / проверки / теоремы / тесты | 377 FINDING, 110 проверок, 797 теорем Lean, 496 Rust-тестов | `python3 checks/doc_numbers.py` |
+| находки / проверки / теоремы / тесты | 383 FINDING, 118 проверок, 803 теоремы Lean, 501 Rust-тест | `python3 checks/doc_numbers.py` |
 
 ---
 
