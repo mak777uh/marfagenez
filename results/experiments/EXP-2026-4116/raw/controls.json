@@ -1,0 +1,19 @@
+{
+ "experiment": "EXP-2026-4116",
+ "design": "EXP-DQ7U-F1",
+ "frozen_predictions_sha256": "7badd0338f43597330dbcd22cb92bdb70f83cd8ed75de64787083208c7bab5c5",
+ "frozen_at": "2026-12-04T01:15:00Z",
+ "created_by": "exper-2",
+ "controls": {
+  "fires": "|cC_meas - c4_pred| <= c4_unc_abs (=1.1866e-10); c4_pred=2.576558623554183e-07 — Richardson p=2 прогноз из (cA,cB), полоса по p in [1.7,2.3]; plausibility: cC в [0.5,1.5]*cB иначе inconclusive",
+  "silent": "rel_diff <= 1e-9: evidence — EXP-2026-4112 governed row engine=run_dq7r_pipe_ck3 c=2.571425169281561e-07 vs canonical cB (rel 9.55e-11); движки серии численно идентичны (driver_equivalence DQ7T)",
+  "sham": "|c*_T - c_wall - c_eig|/c_eig > 0.01; c_wall=7.0626982601486515e-09 аналитический; предсказано ~0.0245",
+  "specific": "обе error-ratios |c_i-c*_T|/|c_{i+1}-c*_T| в [3.0,5.5] — согласовано с p in [1.7,2.3] (2^p = 3.25..4.92)",
+  "plausibility": "cC в [0.5,1.5]*cB — иначе inconclusive (грубый детектор сломанного инструмента; amendment-1 пре-регистрационный)"
+ },
+ "horizon": {
+  "tau": "8*B^2/(pi^2*sigma^2), B=1.38, sigma^2=1.049577e-4 -> tau~14702, 10*tau~147020 шагов",
+  "new_runs": 0,
+  "note": "анализ готовых точек; новых governed-прогонов нет"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "sha_pred_ok": true,
+ "sha_verdicts_ok": true,
+ "sha_controls_link_ok": true,
+ "sha_all_ok": true,
+ "cC_candidates": 1,
+ "cC_engine_ok": true,
+ "cC": 2.567302557536947e-07,
+ "plausibility_band": [
+  1.2857125847635333e-07,
+  3.8571377542906e-07
+ ],
+ "O6_plausibility": "PASS",
+ "p_T_valid": false,
+ "p_estimators": {
+  "p_T": null,
+  "p_a": null,
+  "p_b": null
+ },
+ "O1_primary": "FAIL",
+ "c_eig_star": null,
+ "O2_fires_dev": 9.256066017236209e-10,
+ "O2_fires": "FAIL",
+ "O3_sham": "MISSING",
+ "O4_silent_dev": 9.54745331609691e-11,
+ "O4_silent": "PASS",
+ "O5_specific": "MISSING",
+ "outcome": "failed"
+}
