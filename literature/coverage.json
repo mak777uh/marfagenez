@@ -1,13 +1,14 @@
 {
- "records": 112,
- "sections": 112,
+ "records": 122,
+ "sections": 122,
  "by_level": {
-  "abstract_read": 11,
-  "fragment_read": 78,
+  "abstract_read": 14,
+  "fragment_read": 84,
   "full_text_examined": 18,
+  "metadata_only": 1,
   "secondary_only": 5
  },
- "with_locator": 99,
+ "with_locator": 109,
  "without_locator": 13,
  "without_locator_ids": [
   "L-002",
@@ -24,14 +25,19 @@
   "L-045",
   "L-048"
  ],
- "with_artifact": 96,
- "with_abstract_sha256": 26,
+ "with_artifact": 102,
+ "with_abstract_sha256": 29,
  "legacy": 88,
  "downgraded": [
   "L-061",
   "L-065",
   "L-083",
-  "L-086"
+  "L-086",
+  "L-115",
+  "L-119",
+  "L-120",
+  "L-121",
+  "L-122"
  ],
- "papers_files": 85
+ "papers_files": 91
 }
