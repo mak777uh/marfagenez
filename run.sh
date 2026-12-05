@@ -757,8 +757,12 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check ci_workflow python3 checks/ci_workflow.py
   preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
   preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
-  preflight_check strict_front python3 -c 'import sys; sys.path.insert(0, "tools"); import strict_front; raise SystemExit(0 if strict_front.strict_front(__import__("pathlib").Path(".")) is not None else 1)'
-  preflight_check front_quota python3 -c 'import sys; sys.path.insert(0, "tools"); import front_quota; raise SystemExit(0 if front_quota.ready_quota(__import__("pathlib").Path(".")) is not None else 1)'
+  # P-170: обёртка спрашивала «не None», поэтому подменный модуль, возвращающий пустой
+  # словарь, проходил её насквозь (пустой словарь — не None, значит rc=0). Теперь вызван
+  # гейт, который СПРАШИВАЕТ метрику: пустой словарь, фронт без узлов, узел, которого нет
+  # в kg/graph.json, подменённое pct — красное с названием.
+  preflight_check strict_front python3 checks/front_metric_gate.py --metric strict_front
+  preflight_check front_quota python3 checks/front_metric_gate.py --metric front_quota
   # T5 (план 2026-12-02): reach и accepted_tools_wired были красными и при этом
   # невидимыми — первая жила в секции `reach`, вторая только в on-demand
   # `accepted`. Место проверки — там, где она исполняется всегда. Рядом с
