@@ -1,36 +1,38 @@
 {
-  "bundles": 19,
+  "bundles": 21,
   "bundles_complete": 0,
-  "with_prereg": 9,
-  "with_finding": 9,
+  "with_prereg": 10,
+  "with_finding": 11,
   "with_deviations": 9,
-  "with_controls_file": 10,
+  "with_controls_file": 11,
   "with_controls_pass": 2,
   "with_raw": 6,
-  "with_analysis": 6,
-  "with_driver": 6,
+  "with_analysis": 7,
+  "with_driver": 7,
   "with_review": 10,
   "with_design": 11,
   "legs_formalization": 7,
-  "legs_witness": 17,
-  "legs_independent_run": 1,
-  "legs_literature_anchor": 1,
+  "legs_witness": 21,
+  "legs_independent_run": 3,
+  "legs_literature_anchor": 8,
   "legs_literature_anchor_unverified": 1,
-  "legs_literature_anchor_unchecked": 7,
-  "bundles_claim_complete": 0,
-  "with_verified_driver": 16,
+  "legs_literature_anchor_unchecked": 0,
+  "bundles_claim_complete": 3,
+  "with_verified_driver": 17,
   "with_literature_anchor": 9,
   "with_lean_formalization": 7,
   "known_outcome": 0,
-  "prereg_before_run_coverage": 0.4737,
-  "review_coverage": 0.5263,
-  "raw_coverage": 0.3158,
-  "kg_integration_coverage": 0.0,
+  "prereg_before_run_coverage": 0.4762,
+  "review_coverage": 0.4762,
+  "raw_coverage": 0.2857,
+  "kg_integration_coverage": 1.0,
+  "kg_claim_links": 0,
+  "kg_claim_link_coverage": 0.0,
   "unreviewed_series": [],
   "db": {
     "available": true,
     "validations": {
-      "manual": 40
+      "manual": 41
     },
     "reviews": 12,
     "reviewer_equals_author": 0,
@@ -51,9 +53,12 @@
   },
   "kg": {
     "available": true,
-    "nodes": 1218,
-    "bundles_mentioned": 0,
-    "missing": [
+    "nodes": 1294,
+    "bundles_mentioned": 21,
+    "bundles_linked": 0,
+    "missing": [],
+    "unlinked": [
+      "CAPMEAS",
       "CWCUT",
       "CWLIN",
       "CWREP",
@@ -72,10 +77,50 @@
       "DQ7T",
       "DQ7U",
       "DQ7V",
+      "DQ7W",
       "DQ7X"
     ]
   },
   "bundle_detail": [
+    {
+      "id": "CAPMEAS",
+      "files": 5,
+      "present": {
+        "prereg": true,
+        "finding": true,
+        "deviations": false,
+        "controls": false,
+        "raw": false,
+        "analysis": true,
+        "driver": true
+      },
+      "legs": {
+        "prereg": true,
+        "finding": true,
+        "deviations": false,
+        "controls": false,
+        "raw": false,
+        "analysis": true,
+        "driver": true
+      },
+      "manifest": null,
+      "complete": false,
+      "review": false,
+      "controls_pass": false,
+      "controls_source": "none",
+      "scientific_outcome": "unknown",
+      "claim_legs": {
+        "formalization": false,
+        "witness": true,
+        "witness_source": "bundle",
+        "independent_run": false,
+        "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
+        "checked": false,
+        "trust_level": "none"
+      }
+    },
     {
       "id": "CWCUT",
       "files": 8,
@@ -409,13 +454,13 @@
       "claim_legs": {
         "formalization": true,
         "witness": true,
-        "witness_source": "bundle",
-        "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "witness_source": "docs/FINDING-EXP-2026-4114.md",
+        "independent_run": true,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
-        "trust_level": "none"
+        "trust_level": "independently_reproduced"
       }
     },
     {
@@ -651,9 +696,9 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4112.md",
         "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
         "trust_level": "none"
       }
@@ -696,16 +741,16 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4110.md",
         "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
         "trust_level": "none"
       }
     },
     {
       "id": "DQ7T",
-      "files": 7,
+      "files": 11,
       "present": {
         "prereg": false,
         "finding": false,
@@ -738,12 +783,12 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": true,
-        "witness": false,
-        "witness_source": "none",
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4113.md",
         "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
         "trust_level": "none"
       }
@@ -783,12 +828,12 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": true,
-        "witness": false,
-        "witness_source": "none",
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4116.md",
         "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
         "trust_level": "none"
       }
@@ -831,11 +876,50 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4117.md",
         "independent_run": true,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
         "trust_level": "independently_reproduced"
+      }
+    },
+    {
+      "id": "DQ7W",
+      "files": 7,
+      "present": {
+        "prereg": false,
+        "finding": true,
+        "deviations": false,
+        "controls": true,
+        "raw": false,
+        "analysis": false,
+        "driver": false
+      },
+      "legs": {
+        "prereg": false,
+        "finding": true,
+        "deviations": false,
+        "controls": true,
+        "raw": false,
+        "analysis": false,
+        "driver": false
+      },
+      "manifest": null,
+      "complete": false,
+      "review": false,
+      "controls_pass": false,
+      "controls_source": "none",
+      "scientific_outcome": "unknown",
+      "claim_legs": {
+        "formalization": false,
+        "witness": true,
+        "witness_source": "bundle",
+        "independent_run": false,
+        "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
+        "checked": false,
+        "trust_level": "none"
       }
     },
     {
@@ -875,12 +959,12 @@
         "formalization": true,
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4115.md",
-        "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "unchecked",
-        "literature_anchor_artifact": null,
+        "independent_run": true,
+        "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/DQ7-anchors.json",
         "checked": false,
-        "trust_level": "none"
+        "trust_level": "independently_reproduced"
       }
     }
   ],
@@ -888,22 +972,22 @@
     {
       "code": "M1_prereg",
       "status": "FAIL",
-      "detail": "9/19 bundles have a preregistration"
+      "detail": "10/21 bundles have a preregistration"
     },
     {
       "code": "M2_finding",
       "status": "FAIL",
-      "detail": "9/19 bundles have a finding"
+      "detail": "11/21 bundles have a finding"
     },
     {
       "code": "M3_raw",
       "status": "FAIL",
-      "detail": "6/19 bundles have raw data"
+      "detail": "6/21 bundles have raw data"
     },
     {
       "code": "M4_controls",
       "status": "FAIL",
-      "detail": "10/19 bundles have a controls file"
+      "detail": "11/21 bundles have a controls file"
     },
     {
       "code": "M5_no_self_review",
@@ -917,6 +1001,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "ff47c89caef337056dd9e331c66107d9e5b883f8",
-  "generated_at": "2026-12-05T06:22:09Z"
+  "head": "3df5d4213aa5a2d5eb98a5254db617df63a995d6",
+  "generated_at": "2026-12-05T19:30:18Z"
 }
