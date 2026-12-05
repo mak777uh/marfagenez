@@ -213,6 +213,44 @@ def passport_trust(repo: pathlib.Path, bundle_id: str) -> str:
     return "none"
 
 
+def finding_document(repo: pathlib.Path, bundle_id: str) -> str | None:
+    """Документ-свидетельство, если он ссылается на дизайн этого бандла.
+
+    Замерено 04.12.2026: у `CWLIN` свидетельство ЕСТЬ — `docs/FINDING-EXP-2026-4121.md`, и в нём
+    прямым текстом `**Дизайн:** docs/designs/EXP-CWLIN-F1.json`. Метрика его не видела, потому что
+    искала `FINDING*` рядом с бандлом (`lab/workcells/experiments/results/CWLIN/`), а документ
+    назван по номеру прогона, не по имени семейства. Это тот же класс, что драйвер `.py` и
+    предрегистрация `predictions_*.json`: измеряли расположение, а не существование.
+
+    Ссылка проверяется по существу: файл обязан быть в индексе git и содержать идентификатор
+    дизайна `EXP-<ID>-F1`. Обе стороны: убрать из документа строку с дизайном — нога пропадает.
+    """
+    design_id = f"EXP-{bundle_id}-F1"
+    docs = repo / "docs"
+    if not docs.is_dir():
+        return None
+    listed = set()
+    try:
+        out = subprocess.run(["git", "ls-files", "docs/FINDING-*.md"], cwd=repo,
+                             capture_output=True, text=True, timeout=20, check=False)
+        if out.returncode == 0:
+            listed = {line.strip() for line in out.stdout.splitlines() if line.strip()}
+    except (OSError, subprocess.SubprocessError):
+        listed = set()
+    for f in sorted(docs.glob("FINDING-*.md")):
+        rel = str(f.relative_to(repo))
+        # В индексе — значит в истории; untracked документ чужим агентом не засчитываем.
+        if listed and rel not in listed:
+            continue
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if design_id in text:
+            return rel
+    return None
+
+
 def claim_legs(repo: pathlib.Path, bundle: dict) -> dict:
     """Четыре ноги утверждения — дословно по `M-131`: формализация, свидетельство,
     независимый прогон, литературный якорь. Плюс `checked` — качество свидетельства
@@ -220,9 +258,11 @@ def claim_legs(repo: pathlib.Path, bundle: dict) -> dict:
     """
     manifest = bundle.get("manifest") or {}
     trust = passport_trust(repo, bundle["id"])
+    witness_doc = finding_document(repo, bundle["id"])
     return {
         "formalization": bool(manifest.get("theorem_refs")),
-        "witness": bool(bundle["legs"].get("finding")),
+        "witness": bool(bundle["legs"].get("finding")) or bool(witness_doc),
+        "witness_source": witness_doc or ("bundle" if bundle["legs"].get("finding") else "none"),
         "independent_run": trust in TRUSTED_LEVELS,
         "literature_anchor": bool(manifest.get("literature_refs")),
         "checked": bool(bundle["controls_pass"]) and bool(bundle["review"]),
@@ -639,6 +679,24 @@ def selftest() -> int:
         by_id6 = {b["id"]: b for b in m6["bundle_detail"]}
         assert not by_id6["DQ1C"]["legs"]["driver"], by_id6["DQ1C"]
         assert not by_id6["DQ1C"]["legs"]["prereg"], by_id6["DQ1C"]
+
+        # СВИДЕТЕЛЬСТВО ПО ССЫЛКЕ НА ДИЗАЙН: документ в docs/, названный по номеру прогона,
+        # засчитывается бандлу, если в нём назван идентификатор дизайна и он в индексе git.
+        (root / "docs").mkdir(parents=True, exist_ok=True)
+        finding = root / "docs/FINDING-EXP-9001.md"
+        finding.write_text("**Дизайн:** docs/designs/EXP-DQ1C-F1.json\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=False)
+        subprocess.run(["git", "add", "docs/FINDING-EXP-9001.md"], cwd=root, check=False)
+        m_w = measure(root)
+        by_w = {b["id"]: b for b in m_w["bundle_detail"]}
+        assert by_w["DQ1C"]["claim_legs"]["witness"], by_w["DQ1C"]["claim_legs"]
+        assert by_w["DQ1C"]["claim_legs"]["witness_source"] == "docs/FINDING-EXP-9001.md"
+        assert not by_w["DQ1A"]["claim_legs"]["witness_source"] == "docs/FINDING-EXP-9001.md"
+        # обратная сторона: убрать ссылку на дизайн — нога свидетельства пропадает
+        finding.write_text("ничего про этот дизайн\n", encoding="utf-8")
+        m_w2 = measure(root)
+        by_w2 = {b["id"]: b for b in m_w2["bundle_detail"]}
+        assert by_w2["DQ1C"]["claim_legs"]["witness_source"] == "bundle", by_w2["DQ1C"]["claim_legs"]
 
         # НОГИ УТВЕРЖДЕНИЯ: независимый прогон берётся из паспорта, а не из надежды.
         passports = root / "lab/state/experiment-passports"

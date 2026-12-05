@@ -1,10 +1,10 @@
 {
-  "bundles": 19,
+  "bundles": 20,
   "bundles_complete": 0,
   "with_prereg": 9,
-  "with_finding": 9,
+  "with_finding": 10,
   "with_deviations": 9,
-  "with_controls_file": 10,
+  "with_controls_file": 11,
   "with_controls_pass": 2,
   "with_raw": 6,
   "with_analysis": 6,
@@ -12,7 +12,7 @@
   "with_review": 10,
   "with_design": 11,
   "legs_formalization": 7,
-  "legs_witness": 9,
+  "legs_witness": 18,
   "legs_independent_run": 0,
   "legs_literature_anchor": 9,
   "bundles_claim_complete": 0,
@@ -20,9 +20,9 @@
   "with_literature_anchor": 9,
   "with_lean_formalization": 7,
   "known_outcome": 0,
-  "prereg_before_run_coverage": 0.4737,
-  "review_coverage": 0.5263,
-  "raw_coverage": 0.3158,
+  "prereg_before_run_coverage": 0.45,
+  "review_coverage": 0.5,
+  "raw_coverage": 0.3,
   "kg_integration_coverage": 0.0,
   "unreviewed_series": [],
   "db": {
@@ -33,7 +33,7 @@
     "reviews": 12,
     "reviewer_equals_author": 0,
     "accepted_decisions": 20,
-    "message_count": 446
+    "message_count": 455
   },
   "prereg": {
     "json": 6,
@@ -70,6 +70,7 @@
       "DQ7T",
       "DQ7U",
       "DQ7V",
+      "DQ7W",
       "DQ7X"
     ]
   },
@@ -109,7 +110,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": false,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4119.md",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -151,7 +153,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": false,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4121.md",
         "independent_run": false,
         "literature_anchor": true,
         "checked": true,
@@ -193,7 +196,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": false,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4122.md",
         "independent_run": false,
         "literature_anchor": true,
         "checked": true,
@@ -235,7 +239,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": false,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4120.md",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -272,6 +277,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -308,6 +314,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -344,6 +351,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -386,6 +394,7 @@
       "claim_legs": {
         "formalization": true,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": true,
         "checked": false,
@@ -422,6 +431,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -458,6 +468,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -494,6 +505,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -530,6 +542,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -566,6 +579,7 @@
       "claim_legs": {
         "formalization": false,
         "witness": true,
+        "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
         "checked": false,
@@ -607,7 +621,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": true,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4112.md",
         "independent_run": false,
         "literature_anchor": true,
         "checked": false,
@@ -649,7 +664,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": true,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4110.md",
         "independent_run": false,
         "literature_anchor": true,
         "checked": false,
@@ -692,6 +708,7 @@
       "claim_legs": {
         "formalization": true,
         "witness": false,
+        "witness_source": "none",
         "independent_run": false,
         "literature_anchor": true,
         "checked": false,
@@ -734,6 +751,7 @@
       "claim_legs": {
         "formalization": true,
         "witness": false,
+        "witness_source": "none",
         "independent_run": false,
         "literature_anchor": true,
         "checked": false,
@@ -775,9 +793,47 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": true,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4117.md",
         "independent_run": false,
         "literature_anchor": true,
+        "checked": false,
+        "trust_level": "none"
+      }
+    },
+    {
+      "id": "DQ7W",
+      "files": 7,
+      "present": {
+        "prereg": false,
+        "finding": true,
+        "deviations": false,
+        "controls": true,
+        "raw": false,
+        "analysis": false,
+        "driver": false
+      },
+      "legs": {
+        "prereg": false,
+        "finding": true,
+        "deviations": false,
+        "controls": true,
+        "raw": false,
+        "analysis": false,
+        "driver": false
+      },
+      "manifest": null,
+      "complete": false,
+      "review": false,
+      "controls_pass": false,
+      "controls_source": "none",
+      "scientific_outcome": "unknown",
+      "claim_legs": {
+        "formalization": false,
+        "witness": true,
+        "witness_source": "bundle",
+        "independent_run": false,
+        "literature_anchor": false,
         "checked": false,
         "trust_level": "none"
       }
@@ -817,7 +873,8 @@
       "scientific_outcome": "unknown",
       "claim_legs": {
         "formalization": true,
-        "witness": false,
+        "witness": true,
+        "witness_source": "docs/FINDING-EXP-2026-4115.md",
         "independent_run": false,
         "literature_anchor": true,
         "checked": false,
@@ -829,22 +886,22 @@
     {
       "code": "M1_prereg",
       "status": "FAIL",
-      "detail": "9/19 bundles have a preregistration"
+      "detail": "9/20 bundles have a preregistration"
     },
     {
       "code": "M2_finding",
       "status": "FAIL",
-      "detail": "9/19 bundles have a finding"
+      "detail": "10/20 bundles have a finding"
     },
     {
       "code": "M3_raw",
       "status": "FAIL",
-      "detail": "6/19 bundles have raw data"
+      "detail": "6/20 bundles have raw data"
     },
     {
       "code": "M4_controls",
       "status": "FAIL",
-      "detail": "10/19 bundles have a controls file"
+      "detail": "11/20 bundles have a controls file"
     },
     {
       "code": "M5_no_self_review",
@@ -858,6 +915,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "d599bf6703cf84ea4835a2e7e6f8cf55287b1946",
-  "generated_at": "2026-12-04T11:24:13Z"
+  "head": "dd200c3045699bfa4fe57f4971931aca07f1e31b",
+  "generated_at": "2026-12-05T04:57:37Z"
 }
