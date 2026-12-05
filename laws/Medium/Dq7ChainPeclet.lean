@@ -116,15 +116,19 @@ theorem peclet_without_two_is_wrong {D mu L : ℝ} (hD : 0 < D) (hL : L ≠ 0)
       = mu ^ 2 / D + D * (Real.pi / L) ^ 2 := by
     field_simp
     ring
-  rw [hkey]
-  unfold dq7CEig
-  have hdiff : mu ^ 2 / D - mu ^ 2 / (4 * D) = 3 * mu ^ 2 / (4 * D) := by
-    field_simp
-    ring
-  have hpos : 0 < 3 * mu ^ 2 / (4 * D) := by
-    apply div_pos _ (by linarith)
-    nlinarith
-  linarith
+  calc dq7CEig D mu L
+      = mu ^ 2 / (4 * D) + D * (Real.pi / L) ^ 2 := by
+        unfold dq7CEig
+        ring
+    _ < mu ^ 2 / D + D * (Real.pi / L) ^ 2 := by
+        have h4 : mu ^ 2 / (4 * D) = mu ^ 2 / D / 4 := by
+          field_simp
+        have hpos : 0 < mu ^ 2 / D := by
+          apply div_pos _ hD
+          nlinarith
+        rw [h4]
+        linarith
+    _ = D / L ^ 2 * (Real.pi ^ 2 + (mu * L / D) ^ 2) := hkey.symm
 
 /-- **Контроль `fires` прогона `DQ7X` — теперь теорема.** При выключенном дрейфе
 (`mu = 0`) цель обязана быть ровно `D*(pi/L)^2`: в `controls.json` (`DQ7X`)
