@@ -38,6 +38,7 @@ import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
 import Medium.Dq7Chain
+import Medium.Dq7ChainPeclet
 import Medium.Dq7ChainSpectral
 import Medium.DriftAtlas
 import Medium.DriftInvariant
