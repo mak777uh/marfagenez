@@ -27,13 +27,19 @@
 
 Три вещи прибор называет, но НЕ считает нарушением (замечания, не вердикт)
 =========================================================================
-1. **Пустой `kg_nodes`** — запись не связывает бандл ни с одним узлом и покрытия не даёт; она
-   описывает бандл целиком. Молчать об этом нельзя (иначе «22 принятые связи» звучит как 22
-   связи), но и красным это не является: честное «узла не нашлось» — не дефект записи.
-   `--require-nodes` превращает такие записи в нарушение, если владелец решит, что файл связей
-   обязан связывать.
-2. **Короткая цитата** (< 30 символов) — дословность доказана, а различает мало.
-3. **Повтор пары (exp_id, узел)** в разных записях — покрытие не растёт, а записей больше.
+1. **Короткая цитата** (< 30 символов) — дословность доказана, а различает мало.
+2. **Повтор пары (exp_id, узел)** в разных записях — покрытие не растёт, а записей больше.
+3. **Пустой `kg_nodes` при `status: "not_found"` и БЕЗ `relation`** — честное «узла не нашлось».
+   Такая запись покрытия не даёт, и прибор печатает её отдельным счётом («связей N из M записей»).
+
+А вот отношение без цели — НАРУШЕНИЕ, и это главное, что прибор добавил к сверке владельца
+==========================================================================================
+`relation: "uses"` при пустом `kg_nodes` — это связь с одним концом: у отношения нет узла, к
+которому оно относится. Формально такая запись проходит любую выборку (все поля на месте) и
+именно поэтому опасна: «22 записи» звучит как «22 связи», а связей меньше. Правило:
+`status: "not_found"` => `kg_nodes` пуст И `relation` не указан; названы узлы => `status` не
+`not_found`; `relation` без узлов => нарушение. `--lenient` понижает это до замечания — но
+ослабление тогда произнесено явно, а не подразумевается.
 
 Чего прибор НЕ проверяет — и это важно
 ======================================
@@ -108,7 +114,7 @@ def sha256_of(path: pathlib.Path) -> str:
 
 
 def check(root: pathlib.Path, bridge_path: pathlib.Path, require_nodes: bool = False,
-          verbose: bool = False) -> Report:
+          verbose: bool = False, lenient: bool = False) -> Report:
     out: List[str] = []
     violations: List[str] = []
     notices: List[str] = []
@@ -202,8 +208,30 @@ def check(root: pathlib.Path, bridge_path: pathlib.Path, require_nodes: bool = F
 
         # (е) отношение
         relation = rec.get("relation")
-        if relation not in ALLOWED_RELATIONS:
+        if relation is not None and relation not in ALLOWED_RELATIONS:
             problems.append("relation %r вне %s" % (relation, list(ALLOWED_RELATIONS)))
+        # отношение обязано иметь цель: иначе это связь без второго конца
+        status = rec.get("status")
+        if status is not None and status not in ("found", "not_found"):
+            problems.append("status %r вне ['found', 'not_found']" % (status,))
+        dangling: List[str] = []
+        if status == "not_found":
+            if kg_nodes:
+                dangling.append("status not_found, но названы узлы %s — статус и связь "
+                                "противоречат друг другу" % (kg_nodes,))
+            if relation is not None:
+                dangling.append("status not_found, а relation %r указан: отношение без цели "
+                                "(у связи нет ни одного узла)" % (relation,))
+        elif relation is not None and not kg_nodes:
+            dangling.append("relation %r указан, а kg_nodes пуст — отношение без цели" % (relation,))
+        elif relation is None and kg_nodes:
+            dangling.append("узлы названы, а relation не указан — связь без отношения")
+        if dangling:
+            if lenient:
+                for d in dangling:
+                    notices.append("%s: %s (--lenient: названо, но вердикт не меняет)" % (tag, d))
+            else:
+                problems.extend(dangling)
 
         # (б) эксперимент
         if exp_id and not (root / EXPERIMENTS / exp_id).is_dir():
@@ -302,6 +330,8 @@ def check(root: pathlib.Path, bridge_path: pathlib.Path, require_nodes: bool = F
 
     bundles_covered = len([b for b, v in link_nodes.items() if v])
     out.append("  связей (запись+узел, узел существует): %d" % links)
+    out.append("  записей-заявок в файле: %d, из них связей: %d, not_found: %d"
+               % (len(records), len(records) - len(empty_records), len(empty_records)))
     out.append("  различных узлов в связях: %d" % len({n for v in link_nodes.values() for n in v}))
     out.append("  бандлов с узлами: %d из %d в файле" % (bundles_covered, len(all_bundles)))
     out.append("  записей с перепином, названным причиной: %d" % repinned)
@@ -311,9 +341,10 @@ def check(root: pathlib.Path, bridge_path: pathlib.Path, require_nodes: bool = F
         for v in violations:
             out.append("  - " + v)
         return Report(rc=1, text="\n".join(out))
-    out.append("KG_BRIDGE_GREEN: записей %d, нарушений 0 — каждая связь машинно состоятельна "
-               "(эксперимент, узел, дословная цитата, sha или объявленный перепин, отношение, why)"
-               % len(records))
+    out.append("KG_BRIDGE_GREEN: записей-заявок %d, связей %d (узлов %d), нарушений 0 — каждая связь "
+               "машинно состоятельна (эксперимент, узел, дословная цитата, sha или объявленный "
+               "перепин, отношение с целью, why)"
+               % (len(records), len(records) - len(empty_records), links))
     out.append("  вердикт прибора: КАНДИДАТЫ состоятельны. Смысл связи (цитата действительно "
                "поддерживает узел) проверяется разбором docs/agent/KG-BRIDGE-REVIEW.md")
     return Report(rc=0, text="\n".join(out))
@@ -379,14 +410,16 @@ def selftest() -> int:
 
     def probe(title: str, lines: List[str], want_rc: int, want: List[str],
               must_not: Optional[List[str]] = None, require_nodes: bool = False,
-              finding: str = FIXTURE_FINDING, drop_bridge: bool = False) -> None:
+              finding: str = FIXTURE_FINDING, drop_bridge: bool = False,
+              lenient: bool = False) -> None:
         nonlocal ok, bad
         root = tmp / ("p%d" % len(list(tmp.iterdir())))
         root.mkdir(parents=True, exist_ok=True)
         _fixture(root, lines, finding)
         if drop_bridge:
             (root / DEFAULT_BRIDGE).unlink()
-        rep = check(root, root / DEFAULT_BRIDGE, require_nodes=require_nodes, verbose=True)
+        rep = check(root, root / DEFAULT_BRIDGE, require_nodes=require_nodes, verbose=True,
+                    lenient=lenient)
         missing = [w for w in want if w not in rep.text]
         present = [w for w in (must_not or []) if w in rep.text]
         if rep.rc == want_rc and not missing and not present:
@@ -454,13 +487,40 @@ def selftest() -> int:
           ["выходит за дерево"])
 
     probe("пустой kg_nodes — зелено, но замечанием (запись не связывает)",
-          [_rec(evidence={"sha256": real_sha}, kg_nodes=[])], 0,
-          ["KG_BRIDGE_GREEN", "пусто: 1 записей не называют ни одного узла"],
+          [_rec(evidence={"sha256": real_sha}, kg_nodes=[], relation=None)], 0,
+          ["KG_BRIDGE_GREEN", "пусто: 1 записей не называют ни одного узла",
+           "записей-заявок в файле: 1, из них связей: 0, not_found: 1"],
           ["связей (запись+узел, узел существует): 1"])
 
     probe("пустой kg_nodes с --require-nodes — краснеет",
-          [_rec(evidence={"sha256": real_sha}, kg_nodes=[])], 1,
+          [_rec(evidence={"sha256": real_sha}, kg_nodes=[], relation=None)], 1,
           ["KG_BRIDGE_RED", "kg_nodes пуст"], require_nodes=True)
+
+    # отношение без цели — класс, который проходит любую выборку
+    not_found_ok = _rec(evidence={"sha256": real_sha}, kg_nodes=[], relation=None,
+                        status="not_found")
+    probe("not_found без узлов и без relation — зелено", [not_found_ok], 0,
+          ["KG_BRIDGE_GREEN", "not_found: 1"])
+
+    probe("not_found, а relation 'uses' указан — краснеет: отношение без цели",
+          [_rec(evidence={"sha256": real_sha}, kg_nodes=[], relation="uses", status="not_found")], 1,
+          ["KG_BRIDGE_RED", "отношение без цели"])
+
+    probe("relation без узлов (как в живом файле) — краснеет",
+          [_rec(evidence={"sha256": real_sha}, kg_nodes=[], relation="uses")], 1,
+          ["KG_BRIDGE_RED", "отношение без цели"])
+
+    probe("то же с --lenient — названо, вердикт не меняет",
+          [_rec(evidence={"sha256": real_sha}, kg_nodes=[], relation="uses")], 0,
+          ["KG_BRIDGE_GREEN", "(--lenient: названо, но вердикт не меняет)"], lenient=True)
+
+    probe("not_found, но узлы названы — краснеет",
+          [_rec(evidence={"sha256": real_sha}, kg_nodes=["L-060"], status="not_found")], 1,
+          ["KG_BRIDGE_RED", "статус и связь противоречат"])
+
+    probe("status вне словаря — краснеет",
+          [_rec(evidence={"sha256": real_sha}, status="maybe")], 1,
+          ["status 'maybe' вне"])
 
     probe("битая JSON-строка — краснеет с номером строки",
           [clean, "{это не json}"], 1, ["строка 2", "не JSON"])
@@ -487,13 +547,15 @@ def main() -> int:
     ap.add_argument("--root", default=None, help="корень дерева (по умолчанию корень репозитория)")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--require-nodes", action="store_true", help="пустой kg_nodes = нарушение")
+    ap.add_argument("--lenient", action="store_true",
+                    help="«отношение без цели» — замечание, а не нарушение (ослабление произнесено)")
     ap.add_argument("--verbose", action="store_true", help="печатать и зелёные записи")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     root = pathlib.Path(a.root).resolve() if a.root else ROOT
     bridge = pathlib.Path(a.bridge) if a.bridge else root / DEFAULT_BRIDGE
-    rep = check(root, bridge, require_nodes=a.require_nodes, verbose=a.verbose)
+    rep = check(root, bridge, require_nodes=a.require_nodes, verbose=a.verbose, lenient=a.lenient)
     print(rep.text)
     return rep.rc
 
