@@ -18,6 +18,15 @@ checks/log_check.py проверяет только свежесть (журна
     Merge-коммиты по умолчанию пропускаются: конкурентная вставка двух
     агентов даёт законную перестановку. --merges check включает и их.
 
+  Что делать с ПРАВКОЙ записи (не перестановкой). Построчное сравнение не
+  отличает «строку исправили» от «строку удалили», поэтому правка всегда
+  красная — и это правильно: молча снимать её значило бы разрешить удаление.
+  Разрешение живёт в секции `allowed_amendments` того же allowlist и
+  срабатывает в range-режиме только вместе с доказательством: у записи есть
+  `was_sha256` (что исчезло) и `now_sha256` (чем это стало), и нарушение
+  снимается, ТОЛЬКО если исправленная строка реально присутствует в HEAD.
+  Пропала и она — снова красный, потому что тогда это уже не правка, а потеря.
+
 Замер на master 006fabbc: range --commits 50 -> 0 потерь (12 478 строк базы
 целиком есть в HEAD); per-commit -> 1 перестановка (8d10b365, lit-218
 перенесён, содержимое сохранено) -- она в allowlist.
@@ -35,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import subprocess
 import sys
@@ -43,6 +53,9 @@ from pathlib import Path
 
 DEFAULT_PATH = "docs/agent/AGENT_LOG.md"
 DEFAULT_ALLOWLIST = "lab/policy/audit-append-only-allowlist.json"
+
+#: секция allowlist для правок отдельных записей (в отличие от перестановок)
+AMENDMENTS_KEY = "allowed_amendments"
 
 
 def _git(root: Path, *args: str) -> bytes:
@@ -85,6 +98,16 @@ def _lines(b: bytes) -> list[bytes]:
     return [x for x in _norm(b).split(b"\n") if x.strip()]
 
 
+def _line_hash(line: bytes) -> str:
+    """Отпечаток строки журнала: правка сверяется побайтово, а не «на глаз».
+
+    Хэш, а не подстрока, потому что запись журнала — одна длинная строка, и
+    совпадение по префиксу сняло бы нарушение за настоящую потерю соседней
+    записи с тем же началом.
+    """
+    return hashlib.sha256(line).hexdigest()
+
+
 def _first_diff(old: bytes, new: bytes) -> tuple[int, bytes, bytes]:
     old_l, new_l = old.split(b"\n"), new.split(b"\n")
     for i, (a, b) in enumerate(zip(old_l, new_l), 1):
@@ -111,10 +134,41 @@ def load_allowlist(path: Path | None) -> dict[str, str]:
     return out
 
 
+def load_amendments(path: Path | None) -> list[dict]:
+    """Разрешённые ПРАВКИ отдельных записей журнала -- секция allowed_amendments.
+
+    Отличие от allowed (перестановок): там разрешают факт «запись перенесли», тут
+    разрешают факт «запись исправили». Второе опаснее, потому что правка и
+    удаление с точки зрения построчного сравнения неотличимы, поэтому запись
+    считается доказанной только вместе с исправленной строкой: range-режим
+    снимает нарушение, лишь если now_sha256 реально присутствует в HEAD.
+    Без этого запись вида «эта строка просто исправлена» прикрыла бы и потерю.
+    Неполные записи (нет was_sha256/now_sha256) отбрасываются: fail-closed.
+    """
+    if not path or not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        print(f"WARN: allowlist {path}: {e}", file=sys.stderr)
+        return []
+    rows = data.get(AMENDMENTS_KEY, []) if isinstance(data, dict) else []
+    out: list[dict] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if not row.get("was_sha256") or not row.get("now_sha256"):
+            print(f"WARN: allowlist: запись правки без was/now sha256 отброшена: {row}", file=sys.stderr)
+            continue
+        out.append(row)
+    return out
+
+
 def audit_range(root: Path, rel: str, commits: int) -> dict:
     shas = _git(root, "log", "--format=%H", "-n", str(commits), "--", rel).decode().split()
     if not shas:
-        return {"mode": "range", "checked": 0, "violations": [], "reorder": False}
+        return {"mode": "range", "checked": 0, "violations": [], "reorder": False,
+                "head_hashes": set()}
     base = shas[-1]
     a = _show(root, base, rel) or b""
     b = _show(root, "HEAD", rel) or b""
@@ -137,7 +191,8 @@ def audit_range(root: Path, rel: str, commits: int) -> dict:
     return {"mode": "range", "checked": len(shas), "base": base,
             "violations": violations,
             "reorder": not _norm(b).startswith(_norm(a)),
-            "old_len": len(a), "new_len": len(b)}
+            "old_len": len(a), "new_len": len(b),
+            "head_hashes": {_line_hash(x) for x in _lines(b)}}
 
 
 def audit_per_commit(root: Path, rel: str, commits: int, merges: str) -> dict:
@@ -170,18 +225,35 @@ def audit_per_commit(root: Path, rel: str, commits: int, merges: str) -> dict:
             "skipped_merges": skipped_merges, "violations": violations}
 
 
-def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10) -> int:
+def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10,
+           amendments: list[dict] | None = None) -> int:
     mode = result["mode"]
     v = result["violations"]
+    excused: set[int] = set()
     print(f"audit_append_only[{mode}]: {rel}: проверено {result.get('checked', 0)}")
     if mode == "range":
         if result.get("reorder"):
             print("  INFO: версия-база не является префиксом HEAD (перестановка при merge) — не провал")
+        # Правка записи — не потеря, но и не «честное слово»: нарушение снимается
+        # только если исправленная строка реально есть в HEAD. Иначе одна запись
+        # про исправление даты прикрыла бы и настоящее удаление этой же строки.
+        by_hash = {a["was_sha256"]: a for a in (amendments or [])}
+        head_hashes = result.get("head_hashes") or set()
         for row in v:
+            a = by_hash.get(_line_hash(row["line"]))
+            if a is not None and a["now_sha256"] in head_hashes:
+                print(f"  ALLOW правка записи (x{row['count']}) {str(a.get('commit', ''))[:8]}: "
+                      f"{a.get('reason', 'без причины')}")
+                excused.add(id(row))
+                continue
+            if a is not None:
+                print(f"  NOTE {str(a.get('commit', ''))[:8]}: исправленной строки в HEAD нет — "
+                      f"это потеря записи, а не правка; allowlist не применяется")
             print(f"  FAIL потеряна строка (x{row['count']}): {row['line'].decode('utf-8','replace')[:200]!r}")
         if v:
+            tail = "" if not excused else "; из них правок по allowlist: " + str(len(excused))
             print(f"  размер: {result['old_len']} -> {result['new_len']} байт; "
-                  f"потеряно строк: {v[0].get('missing_total', len(v))}")
+                  f"потеряно строк: {v[0].get('missing_total', len(v))}{tail}")
     else:
         if result.get("skipped_merges"):
             print(f"  INFO: merge-коммитов пропущено: {result['skipped_merges']}")
@@ -194,10 +266,10 @@ def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10) -> 
             print(f"  FAIL {c[:8]} (родитель {row['parent'][:8]}), строка {row['line']}")
             print(f"       было: {row['old']!r}")
             print(f"       стало: {row['new']!r}")
-    bad = [r for r in v if not (mode == "per-commit" and
-           (allowed.get(r["commit"]) or allowed.get(r["commit"][:8])))]
     if mode == "range":
-        bad = v
+        bad = [r for r in v if id(r) not in excused]
+    else:
+        bad = [r for r in v if not (allowed.get(r["commit"]) or allowed.get(r["commit"][:8]))]
     if bad:
         print("APPEND_ONLY_RED: прошлые записи переписаны/удалены")
         return 1
@@ -235,21 +307,62 @@ def selftest() -> int:
         if audit_range(repo, "log.md", 10)["violations"]:
             print("selftest FAIL: range счёл дописывание потерей")
             return 1
-        f.write_text("one\nTWO\nthree\n", encoding="utf-8")
+        # Истории должно быть не меньше MIN_CHECKED. На короткой истории report
+        # честно отвечает rc=2 (NOT_VERIFIABLE), и проверка allowlist ниже
+        # становится НЕДОСТИЖИМОЙ: именно так этот selftest и перестал проверять
+        # allowlist, продолжая печатать «ловят перезапись». Оба утверждения
+        # (red без allowlist и green с ним) обязаны исполняться, иначе проба
+        # доказывает только то, что она запускается.
+        for i in range(3, 13):
+            f.write_text(f.read_text(encoding="utf-8") + "l%d\n" % i, encoding="utf-8")
+            _commit(repo, "c%d append" % i)
+        f.write_text("one\nTWO\nthree\n" + "".join("l%d\n" % i for i in range(3, 13)),
+                     encoding="utf-8")
         c3 = _commit(repo, "c3 rewrite")
         rng = audit_range(repo, "log.md", 10)
-        if not rng["violations"]:
-            print("selftest FAIL: range не поймал постоянную перезапись")
+        if [r["line"] for r in rng["violations"]] != [b"two"]:
+            print("selftest FAIL: range не поймал перезапись ровно одной строки", rng["violations"])
+            return 1
+        if rng.get("checked", 0) < MIN_CHECKED:
+            print("selftest FAIL: окно range меньше MIN_CHECKED, утверждения недостижимы")
+            return 1
+        if report(rng, "log.md", {}) != 1:
+            print("selftest FAIL: range БЕЗ записи в allowlist не покраснел")
             return 1
         per = audit_per_commit(repo, "log.md", 10, "skip")
         if len(per["violations"]) != 1 or not per["violations"][0]["commit"].startswith(c3[:8]):
             print("selftest FAIL: per-commit не поймал перезапись", per["violations"])
             return 1
+        if per.get("checked", 0) < MIN_CHECKED:
+            print("selftest FAIL: окно per-commit меньше MIN_CHECKED, утверждения недостижимы")
+            return 1
         allowed = {c3: "тест: разрешено"}
         if report(per, "log.md", allowed) != 0:
             print("selftest FAIL: allowlist не снял нарушение")
             return 1
-        print(f"selftest OK: range и per-commit ловят перезапись {c3[:8]}, allowlist работает")
+        # --- allowlist ПРАВОК в range-режиме, обе стороны --------------------
+        # Окно уже MIN_CHECKED брать нельзя: на короткой истории report честно
+        # отвечает rc=2 (NOT_VERIFIABLE), и «зелёный» там означал бы «не вижу
+        # данных» — ровно тот ложный зелёный, от которого есть fail-closed.
+        # --- allowlist ПРАВОК в range-режиме, обе стороны --------------------
+        amend = [{"commit": c3, "reason": "тест: правка строки",
+                  "was_sha256": _line_hash(b"two"), "now_sha256": _line_hash(b"TWO")}]
+        if report(rng, "log.md", {}, amendments=amend) != 0:
+            print("selftest FAIL: allowlist не снял доказанную правку")
+            return 1
+        ghost = [{"commit": c3, "reason": "тест: исправленной строки нет",
+                  "was_sha256": _line_hash(b"two"), "now_sha256": _line_hash(b"GONE")}]
+        if report(rng, "log.md", {}, amendments=ghost) != 1:
+            print("selftest FAIL: allowlist снял нарушение, хотя исправленной строки в HEAD нет")
+            return 1
+        other = [{"commit": c3, "reason": "тест: не та строка",
+                  "was_sha256": _line_hash(b"three"), "now_sha256": _line_hash(b"TWO")}]
+        if report(rng, "log.md", {}, amendments=other) != 1:
+            print("selftest FAIL: allowlist снял нарушение по чужой строке")
+            return 1
+        print(f"selftest OK: range и per-commit ловят перезапись {c3[:8]}; "
+              f"allowlist перестановок и allowlist правок работают, "
+              f"и каждая снимает нарушение только в свою сторону")
         return 0
 
 
@@ -279,7 +392,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SKIP: {rel} не менялся в последних {args.commits} версиях")
         return 0
     allowed = load_allowlist(root / args.allowlist) if args.mode == "per-commit" else {}
-    return report(result, rel, allowed)
+    amendments = load_amendments(root / args.allowlist) if args.mode == "range" else []
+    return report(result, rel, allowed, amendments=amendments)
 
 
 if __name__ == "__main__":
