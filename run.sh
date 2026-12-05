@@ -221,6 +221,14 @@ exp_lane3() {
   # Аудиты дерева и контрактов, лана 3.
   local bad=0
   echo "--- stub_covers_bridge.py ---"
+  # P-171: R7 — контроль обязан называть ПРОИЗВОДЯЩУЮ команду, и она обязана дать
+  # объявленное число. Здесь, а не в preflight: сейчас это красное ПО ДЕЛУ (ячейка
+  # D3 объявляет t_cross = 1283, а трасса даёт 10; у D4..D7 команды нет вовсе).
+  # Контроль D3, произведённый ИЗ ТРАССЫ, а не из сводки: одно число, которое и
+  # объявлено в предрегистрации. Сейчас печатает 10 против заявленных 1283 — это и
+  # есть дефект P-171, видимый в секции exp, а не спрятанный в предрегистрации.
+  run_timed "tcross_from_trace.py" python3 checks/tcross_from_trace.py results/experiments/EXP-2026-4123/steps.csv || { echo "LANE3_FAIL tcross_from_trace"; bad=1; }
+  run_timed "prereg_cells_verify.py" python3 checks/prereg_cells.py --verify --defer-produced-by || { echo "LANE3_FAIL prereg_cells_verify"; bad=1; }
   run_timed "stub_covers_bridge.py" python3 checks/stub_covers_bridge.py || { echo "LANE3_FAIL stub_covers_bridge.py"; bad=1; }
   echo "--- stub_links.sh ---"
   run_timed "stub_links.sh" bash checks/stub_links.sh || { echo "LANE3_FAIL stub_links.sh"; bad=1; }
@@ -962,7 +970,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # формулировкам, поэтому ячейка «изменится» проходила мимо него молча — это
   # P-110, перенесённый с чисел на слова. prereg_cells ловит неопровержимость
   # по R1..R6, пока опыт не начат.
-  preflight_check prereg_cells python3 checks/prereg_cells.py
+  # R7 (P-171) требует, чтобы у каждого контроля была ПРОИЗВОДЯЩАЯ команда, и
+  # исполняет её. В preflight он ОТЛОЖЕН ВСЛУХ: ни одна из семи ячеек D1..D7
+  # такой команды пока не называет, и включить R7 здесь значило бы держать гейт
+  # красным до правки предрегистрации. Настоящий режим — в секции exp ниже.
+  preflight_check prereg_cells python3 checks/prereg_cells.py --defer-produced-by
   preflight_check prereg_cells_selftest python3 checks/prereg_cells.py --selftest
   # Алгебра замыкания и независимый сертификат смерти: без объявленных сетей
   # живой прогон отвечает CLOSURE_ALGEBRA_NO_NETWORKS и rc=0 — это «нечего

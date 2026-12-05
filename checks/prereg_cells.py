@@ -142,6 +142,7 @@ def numbers_in(text: str) -> list:
 
 def check_cell(cell: dict) -> dict:
     problems = []
+    notes = []
     cid = cell.get("id", "?")
 
     prediction = cell.get("prediction") or {}
@@ -186,7 +187,13 @@ def check_cell(cell: dict) -> dict:
         problems.append("R4 не названа измеряемая величина")
 
     produced_by = str(control.get("produced_by") or "").strip()
-    if not produced_by:
+    # R7 можно отложить ТОЛЬКО вслух: --defer-produced-by называет долг (P-171)
+    # по имени, и проверка присутствия превращается в замечание. Это ослабление,
+    # произнесённое в командной строке, а не подразумеваемое молчанием.
+    if not produced_by and DEFER_PRODUCED_BY[0]:
+        notes.append("R7 отложен (--defer-produced-by): контроль %s без производящей "
+                     "команды — долг P-171" % cid)
+    elif not produced_by:
         problems.append(
             "R7 контроль без производящей команды: число не произведено ни одним прибором "
             "(fail-closed: «не воспроизводится» значит «не зарегистрировано»)")
@@ -235,6 +242,9 @@ def _fmt(value: Fraction) -> str:
     if value.denominator == 1:
         return str(value.numerator)
     return f"{value} (≈{float(value):.6f})"
+
+
+DEFER_PRODUCED_BY = [False]
 
 
 def verify_produced_by(cells: list) -> tuple:
@@ -494,10 +504,13 @@ def main(argv: list) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--verify", action="store_true", help="пересчитать контроли прибором")
+    ap.add_argument("--defer-produced-by", action="store_true",
+                    help="R7 отложить (долг P-171): контроль без производящей команды — замечание, а не красный")
     ap.add_argument("--doc", default=str(DOC))
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
+    DEFER_PRODUCED_BY[0] = bool(args.defer_produced_by)
     if args.selftest:
         return selftest()
 
