@@ -544,9 +544,16 @@ def main(argv: list) -> int:
         paths = sorted(DECLARED.glob("*.json"))
 
     if not paths:
-        print("нет сетей: research/closure-world/declared/ пуст и --network не задан",
-              file=sys.stderr)
-        return 1
+        # Ни одной объявленной сети — это НЕ провал прибора: вердикты A1..A8
+        # живут в --selftest. Живой прогон без сетей говорит об этом и
+        # возвращается зелёным, иначе подключение прибора в гейт краснило бы
+        # дерево за отсутствие данных, а не за дефект.
+        print("\n=== closure_algebra: объявленных сетей нет ===")
+        print("  research/closure-world/declared/ пуст и --network не задан")
+        print("  вердикты восьми проб проверяются: "
+              "python3 checks/closure_algebra.py --selftest")
+        print("CLOSURE_ALGEBRA_NO_NETWORKS: проверять нечего, это не дефект")
+        return 0
 
     results = []
     for path in paths:
