@@ -2,7 +2,7 @@
   "schema": "experiment-passport/v1",
   "id": "PASS-EXP-DQ7V-F1",
   "experiment_id": "EXP-DQ7V-F1",
-  "created_at": "2026-12-05T06:02:46Z",
+  "created_at": "2026-12-05T06:41:06Z",
   "author_id": "exper-2",
   "base_commit": "a8514e587fccf431e5db33b82268e8eaeb784665",
   "bundle_path": "lab/workcells/experiments/results/DQ7V",
@@ -113,7 +113,7 @@
   },
   "provenance": {
     "generated_by": "tools/experiment_passport.py",
-    "generated_at": "2026-12-05T06:02:46Z",
+    "generated_at": "2026-12-05T06:41:06Z",
     "source_hashes": {
       "__manifest__": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },

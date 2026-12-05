@@ -87,5 +87,15 @@
       },
       "notes": "driver appends to deposited jsonl; deposited rows via git show HEAD. Earlier uncapped runs showed last-ulp LAPACK diffs; thread-capped reruns are canonical-identical."
     }
-  ]
+  ],
+  "provenance": {
+    "caveat": "the driver reads one input by an absolute path into the author tree, not into the clone (P-156)",
+    "input": "lab/workcells/experiments/results/DQ7P/recon_2166.json",
+    "path_used_by_driver": "/root/marfagenez/lab/workcells/experiments/results/DQ7P/recon_2166.json",
+    "sha256": "4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931",
+    "same_bytes_in_clone": true,
+    "checked": "sha256 identical in the canon tree, at commit 78563593 and inside the clone /root/repro-main",
+    "control": "renaming the clone copy away and rerunning still returned rc=0, which proves the driver reads the canon path, not the clone",
+    "scope": "the comparison of 37 canonical rows stands; what is narrower than claimed is the independence of the input path"
+  }
 }
