@@ -945,6 +945,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # у каждого якоря — без него красный, иначе правило обходится молчанием.
   preflight_check anchor_quote_verbatim python3 checks/anchor_quote_verbatim.py
   preflight_check anchor_quote_verbatim_selftest python3 checks/anchor_quote_verbatim.py --selftest
+  # P-173: `hashes_match: true` в reproduction.json — ПИСЬМО, пока никто не
+  # пересчитал deposited_sha256. На этой ступени доверия стоит нога «независимый
+  # прогон» у DQ7L/DQ7V/DQ7X, то есть весь M-131. Прибор пересчитывает каждый файл.
+  preflight_check reproduction_hashes python3 checks/reproduction_hashes.py
+  preflight_check reproduction_hashes_selftest python3 checks/reproduction_hashes.py --selftest
   # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
   # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
   # останется формально верным и фактически ложным. Прибор поймал это на живом
