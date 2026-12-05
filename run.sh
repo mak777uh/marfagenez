@@ -914,6 +914,12 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check transfer_pairs python3 checks/transfer_pairs.py
   preflight_check transfer_pairs_algebra python3 checks/transfer_pairs.py --algebra
   preflight_check transfer_pairs_selftest python3 checks/transfer_pairs.py --selftest
+  # P-164: якорь литературы обязан быть ДОСЛОВНЫМ в источнике, а не «похожим».
+  # literature_contract проверяет наличие quote и разрешимость локатора; этот
+  # прибор ищет фразу в тексте PDF, сверяет sha256 и требует закрытый quote_kind
+  # у каждого якоря — без него красный, иначе правило обходится молчанием.
+  preflight_check anchor_quote_verbatim python3 checks/anchor_quote_verbatim.py
+  preflight_check anchor_quote_verbatim_selftest python3 checks/anchor_quote_verbatim.py --selftest
   preflight_check grid_branch_coverage python3 checks/grid_branch_coverage.py
   preflight_check grid_branch_coverage_selftest python3 checks/grid_branch_coverage.py --selftest
   preflight_check repair_polynomials python3 checks/repair_polynomials.py
