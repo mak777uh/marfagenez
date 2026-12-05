@@ -893,9 +893,10 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # каждый импортируется сам, считает по дереву и имеет свою пробу в две стороны.
   # Секцию гейта они не открывают — preflight проверяет только пробу и живой прогон.
   # Тот же наряд: приборы, у которых своя проба зелёная и живой прогон быстрый.
-  # transfer_pairs на живом дереве даёт RED по делу (множитель Y*L без
-  # объявленного источника, P-161) — поэтому здесь только его проба, живой
-  # вердикт читается руками и записан в PROBLEMS.
+  # transfer_pairs с 05.12 даёт зелёный живой вердикт: множитель Y*L объявлен
+  # источником (organ.rs:407-409 и :414-417,450), а --algebra пересчитывает
+  # draw/shed/created точными дробями. Пока объявления не было, живой вердикт
+  # был RED по делу (P-161) и в preflight шла только проба.
   preflight_check bypass_flags python3 checks/bypass_flags.py
   preflight_check bypass_flags_selftest python3 checks/bypass_flags.py --selftest
   preflight_check finding_features python3 checks/finding_features.py
@@ -910,6 +911,8 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check oracle_rng_selftest python3 checks/oracle_rng.py --selftest
   preflight_check system_state_fresh python3 checks/system_state_fresh.py
   preflight_check system_state_fresh_selftest python3 checks/system_state_fresh.py --selftest
+  preflight_check transfer_pairs python3 checks/transfer_pairs.py
+  preflight_check transfer_pairs_algebra python3 checks/transfer_pairs.py --algebra
   preflight_check transfer_pairs_selftest python3 checks/transfer_pairs.py --selftest
   preflight_check grid_branch_coverage python3 checks/grid_branch_coverage.py
   preflight_check grid_branch_coverage_selftest python3 checks/grid_branch_coverage.py --selftest
