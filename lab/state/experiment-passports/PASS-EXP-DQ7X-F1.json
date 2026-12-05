@@ -1,0 +1,120 @@
+{
+  "schema": "experiment-passport/v1",
+  "id": "PASS-EXP-DQ7X-F1",
+  "experiment_id": "EXP-DQ7X-F1",
+  "created_at": "2026-12-05T06:27:24Z",
+  "author_id": "exper-2",
+  "base_commit": "703d6b1bb8efd49006779a7dba7d765a16354ad9",
+  "bundle_path": "lab/workcells/experiments/results/DQ7X",
+  "task": {
+    "task_id": null,
+    "task_version": null,
+    "task_version_sha256": null
+  },
+  "model": {
+    "driver_path": null,
+    "driver_sha256": null,
+    "binary_path": null,
+    "binary_sha256": null,
+    "model_version": null
+  },
+  "environment": {
+    "toolchain": {
+      "python": "3.11",
+      "numpy": ">=1.24",
+      "scipy": ">=1.11"
+    },
+    "sandbox_image_digest": null,
+    "network_profile": null,
+    "host": null
+  },
+  "parameters": {
+    "p": 0.01,
+    "delta": 0.001,
+    "gb": [
+      0.2,
+      0.4,
+      0.8
+    ],
+    "N_primary": 64,
+    "N_sham": 128,
+    "lscale_specific": [
+      0.5,
+      2.0
+    ],
+    "recon": "lab/workcells/experiments/results/DQ7P/recon_2166.json",
+    "seed_policy": "детерминированный численный метод, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "seeds": [
+    0
+  ],
+  "artifacts": {
+    "prereg": null,
+    "finding": null,
+    "deviations": [],
+    "raw": [],
+    "analysis": []
+  },
+  "controls": {
+    "fires": {
+      "status": "unknown",
+      "evidence": "no controls.json in bundle"
+    },
+    "silent": {
+      "status": "unknown",
+      "evidence": "no controls.json in bundle"
+    },
+    "specific": {
+      "status": "unknown",
+      "evidence": "no controls.json in bundle"
+    },
+    "sham": {
+      "status": "unknown",
+      "evidence": "no controls.json in bundle"
+    }
+  },
+  "reproduction": {
+    "deterministic_replay": true,
+    "independent_build": true,
+    "reproduced_by": "exp-role",
+    "reproduced_at": "2026-12-05T09:22:43Z",
+    "hashes_match": true,
+    "trusted_runner": {
+      "attested": false,
+      "runner_id": null,
+      "gate_script_sha256": null,
+      "sandbox_image_digest": null
+    }
+  },
+  "review": {
+    "reviewer_id": "independent-review-subagent-b0b0bada",
+    "reviewer_role": "independent",
+    "author_id": "exper-2",
+    "independent": true,
+    "reviewed_object_sha": null,
+    "verdict": "approved"
+  },
+  "trust_level": "independently_reproduced",
+  "scientific_outcome": "unknown",
+  "limitations": [],
+  "integration": {
+    "kg_nodes": [],
+    "formula_updates": [],
+    "lean_candidates": [],
+    "next_experiments": []
+  },
+  "provenance": {
+    "generated_by": "tools/experiment_passport.py",
+    "generated_at": "2026-12-05T06:27:24Z",
+    "source_hashes": {
+      "__manifest__": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "notes": [
+      "missing prereg",
+      "missing finding",
+      "missing raw data",
+      "missing analysis artifact",
+      "missing driver"
+    ]
+  }
+}

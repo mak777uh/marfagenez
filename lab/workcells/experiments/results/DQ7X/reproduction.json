@@ -1,11 +1,11 @@
 {
   "independent_build": true,
   "hashes_match": true,
-  "reproduced_by": "exper-2",
-  "reproduced_at": "2026-12-05T05:17:10Z",
+  "reproduced_by": "exp-role",
+  "reproduced_at": "2026-12-05T09:22:43Z",
   "deterministic_replay": true,
   "commit": "78563593",
-  "clone": "/root/repro-7856 (fresh clone, detached at 78563593)",
+  "clone": "/root/repro-role (fresh clone of the canon repo, detached at 78563593; not the author clone /root/repro-7856)",
   "environment": {
     "python": "3.14.4",
     "numpy": "2.5.5",
@@ -17,27 +17,76 @@
       "NUMEXPR_NUM_THREADS": "1",
       "OPENBLAS_WAIT_POLICY": "PASSIVE"
     },
-    "note": "matches EXP toolchain.json/environment.json; thread caps required for bit-exact LAPACK results"
+    "note": "same interpreter and libraries as results/experiments/EXP-2026-4117/environment.json; thread caps are required for bit-exact LAPACK eigenvalues (P-147)"
   },
   "driver_invocations": [
-    "thread-capped python3 cheb_dq7x.py all 64 (x2)"
+    "env OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1 OPENBLAS_WAIT_POLICY=PASSIVE PYTHONHASHSEED=0 python3 cheb_dq7x.py all 64 (run 1)",
+    "same command again, same shell, same clone (run 2, deterministic replay)"
   ],
   "artifacts": [
     {
       "file": "dq7x_points.jsonl",
       "deposited_sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
-      "reproduced_sha256": "db53f8fd775cf3a030276333e3f0267e7d70fd41c27b33fe9881b4a2f5c3b3ff",
+      "reproduced_sha256_run1": "9297ec8024bdc0542407bf84932c03c1db2bb536286e3941024d2dbd0a369918",
+      "reproduced_sha256_run2": "05aa91790351b1f2e301d0733338cbf3d0be29cb8d4922a394febdabb8ce6957",
       "deposited_rows": 9,
       "reproduced_rows": 9,
       "canonical_match": true,
       "first_diff_row": null,
-      "note": "canonical = JSON rows minus volatile ts field"
+      "canonical_sha256": "9fb41fc0be870178ff67c0c8b58cd548b46f0b85a9692a6905499cc358b34460",
+      "note": "canonical = JSON rows with the volatile ts field removed; raw byte hashes differ between runs because ts differs, canonical rows are identical (all three digests equal)"
     }
   ],
   "deterministic_replay_detail": {
     "run1_rows": 9,
     "run2_rows": 9,
-    "canonical_equal": true
+    "canonical_equal": true,
+    "canonical_compare": "deposited vs run1: 9/9 identical; deposited vs run2: 9/9 identical; run1 vs run2: 9/9 identical (first_diff_index=None in all three; float repr equal, no ulp drift)"
   },
-  "notes": "all emits 9 rows (3 point+3 sham+1 fires+2 specific); uncapped runs showed last-ulp diffs in lam_2N; thread-capped reruns canonical-identical"
+  "notes": "Driver appends to the deposited jsonl, so the three 9-row blocks were split by line range (1-9 deposited, 10-18 run 1, 19-27 run 2). DEPENDENCY WORTH KNOWING: cheb_dq7x.py hardcodes RECON = /root/marfagenez/lab/workcells/experiments/results/DQ7P/recon_2166.json, an absolute path into the canon checkout rather than into the clone. That input is content-addressed and unmodified: sha256 4f16d66e448e5025ed2065013f9236fc20aa2941706e28985e53dfc23f97f931 both in the canon working tree and at commit 78563593, so the run does not read author-mutable state. Driver source was NOT patched. The output path resolves inside the clone, so the canon bundle was not touched. The prior reproduction record is kept under prior_reproductions; this record is by a different agent (exp-role), which is what the passport independence rule requires.",
+  "prior_reproductions": [
+    {
+      "independent_build": true,
+      "hashes_match": true,
+      "reproduced_by": "exper-2",
+      "reproduced_at": "2026-12-05T05:17:10Z",
+      "deterministic_replay": true,
+      "commit": "78563593",
+      "clone": "/root/repro-7856 (fresh clone, detached at 78563593)",
+      "environment": {
+        "python": "3.14.4",
+        "numpy": "2.5.5",
+        "scipy": "1.16.3",
+        "thread_caps": {
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OPENBLAS_WAIT_POLICY": "PASSIVE"
+        },
+        "note": "matches EXP toolchain.json/environment.json; thread caps required for bit-exact LAPACK results"
+      },
+      "driver_invocations": [
+        "thread-capped python3 cheb_dq7x.py all 64 (x2)"
+      ],
+      "artifacts": [
+        {
+          "file": "dq7x_points.jsonl",
+          "deposited_sha256": "95a94e4d4331e1a2c515dac615f64cafb8a5c669675544f53e3fdae4ff22b552",
+          "reproduced_sha256": "db53f8fd775cf3a030276333e3f0267e7d70fd41c27b33fe9881b4a2f5c3b3ff",
+          "deposited_rows": 9,
+          "reproduced_rows": 9,
+          "canonical_match": true,
+          "first_diff_row": null,
+          "note": "canonical = JSON rows minus volatile ts field"
+        }
+      ],
+      "deterministic_replay_detail": {
+        "run1_rows": 9,
+        "run2_rows": 9,
+        "canonical_equal": true
+      },
+      "notes": "all emits 9 rows (3 point+3 sham+1 fires+2 specific); uncapped runs showed last-ulp diffs in lam_2N; thread-capped reruns canonical-identical"
+    }
+  ]
 }
