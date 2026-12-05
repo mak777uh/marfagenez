@@ -920,6 +920,17 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # у каждого якоря — без него красный, иначе правило обходится молчанием.
   preflight_check anchor_quote_verbatim python3 checks/anchor_quote_verbatim.py
   preflight_check anchor_quote_verbatim_selftest python3 checks/anchor_quote_verbatim.py --selftest
+  # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
+  # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
+  # останется формально верным и фактически ложным. Прибор поймал это на живом
+  # дереве сразу: yield_rate был указан как 407-409, а объявлен на 408-410.
+  preflight_check declared_source_addresses python3 checks/declared_source_addresses.py
+  preflight_check declared_source_addresses_selftest python3 checks/declared_source_addresses.py --selftest
+  # M-145: файл связей «бандл ↔ граф» проверяется машиной. Без строгого режима
+  # он краснеет на записях, где отношение заявлено без цели: «22 записи» не
+  # должны читаться как «22 связи». Ослабить можно только вслух (--lenient).
+  preflight_check kg_bridge_candidates python3 checks/kg_bridge_candidates.py
+  preflight_check kg_bridge_candidates_selftest python3 checks/kg_bridge_candidates.py --selftest
   preflight_check grid_branch_coverage python3 checks/grid_branch_coverage.py
   preflight_check grid_branch_coverage_selftest python3 checks/grid_branch_coverage.py --selftest
   preflight_check repair_polynomials python3 checks/repair_polynomials.py

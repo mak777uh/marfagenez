@@ -175,7 +175,14 @@ def check(root: pathlib.Path, bridge_path: pathlib.Path, require_nodes: bool = F
         problems: List[str] = []
 
         # (а) схема
+        # `relation` не требуется у честного «узла не нашлось»: у отношения нет
+        # второго конца, и требовать его значило бы заставлять писать связь там,
+        # где её нет. Проба обещала это (not_found без relation — зелено), но её
+        # фикстура передавала ключ со значением None, то есть проверяла пустоту,
+        # а не отсутствие. Живой файл вскрыл разницу: у него ключа нет вовсе.
         for field in REQUIRED_TOP:
+            if field == "relation" and rec.get("status") == "not_found":
+                continue
             if field not in rec:
                 problems.append("нет поля %s" % field)
         if isinstance(rec.get("bundle"), str) and rec["bundle"].strip():
@@ -499,6 +506,11 @@ def selftest() -> int:
     # отношение без цели — класс, который проходит любую выборку
     not_found_ok = _rec(evidence={"sha256": real_sha}, kg_nodes=[], relation=None,
                         status="not_found")
+    # у живого not_found-файла ключа relation НЕТ вовсе, а не None: проба обязана
+    # проверять именно этот случай, иначе она проверяет свою же фикстуру
+    _d = json.loads(not_found_ok)
+    _d.pop("relation", None)
+    not_found_ok = json.dumps(_d, ensure_ascii=False)
     probe("not_found без узлов и без relation — зелено", [not_found_ok], 0,
           ["KG_BRIDGE_GREEN", "not_found: 1"])
 
