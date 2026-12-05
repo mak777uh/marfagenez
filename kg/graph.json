@@ -2044,6 +2044,42 @@
       }
     },
     {
+      "id": "F-033",
+      "kind": "formula",
+      "text": "Квадратичный закон хвоста вымирания и его CAP-скейлинг",
+      "context": {
+        "scope": "formula record from ELEPHANT-LITERATURE",
+        "parameters": "see body",
+        "conditions": "see body"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [],
+      "relations": [],
+      "math": {
+        "latex": "закон хвоста (D-Q7l):   P(p) = exp(A − B·p − C·p²),  κ(p) = B + 2·C·p\nзаморожено (gb=0.4, d=0.001, фит по теории p ∈ [0.10, 0.15]):\n      A = 0.385916, B = 6.120862, C = 225.925592\nCAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·β, C = CAP·γ\nизмерено:               β = 0.0148/0.0153/0.0152, γ = 0.5691/0.5648/0.5638\n                        на CAP = 200/400/800 (поправки 0.2–0.6%)",
+        "structure": "",
+        "units": {},
+        "checked": {
+          "kind": "none",
+          "ref": ""
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21",
+      "lines": [
+        "porog",
+        "smert"
+      ],
+      "data": {
+        "lines_provenance": {
+          "method": "declared in formula record",
+          "source": "docs/ELEPHANT-LITERATURE.md",
+          "checked_by": null
+        }
+      }
+    },
+    {
       "id": "F-032",
       "kind": "formula",
       "text": "Стационарная ёмкость ремонта: порог и доступность upkeep",
@@ -44297,13 +44333,13 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -44332,8 +44368,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -44342,8 +44378,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -44497,8 +44533,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -44507,18 +44543,18 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -47082,12 +47118,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {

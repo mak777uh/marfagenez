@@ -1082,6 +1082,42 @@
       "assumptions": [],
       "review_status": "unreviewed",
       "review_note": "Необходимость: p < p* ⇒ не жив. [formalizer, 02.12]"
+    },
+    {
+      "formula_id": "F-033",
+      "declaration": "Medium.quadSurv_width",
+      "relation": "derived",
+      "assumptions": [
+        "A B C zq p : ℝ",
+        "hzq : zq ≠ 0"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "F-033 в КООРДИНАТЕ ШИРИНЫ: подстановка ширины гонки `DriftRace.driftRaceWidth zq p = zq·√2/10·p` в закон хвоста даёт квадратичный закон с коэффициентами по ширине, а не по давлению. Выведено из определений двух модулей (`DriftRace` × `TailLaw`), а не переименованием: до этой теоремы два модуля об одной величине не были связаны ничем.",
+      "lab_implication": "Наблюдаемый показатель можно мерить в координате ширины той же формулой: если измерение даёт не квадрат по ширине, F-033 в этой координате опровергнута."
+    },
+    {
+      "formula_id": "F-033",
+      "declaration": "Medium.capLinear_iff_cross",
+      "relation": "derived",
+      "assumptions": [
+        "Cfun : ℝ → ℝ",
+        "h0 : Cfun 0 = 0"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Отделяет ИЗМЕРИМОЕ содержание CAP-скейлинга от тождества: «C ∝ CAP» выполняется для любых коэффициентов (`cap_split_free`), а теорема говорит, что измеримо другое — постоянство отношения C/CAP на разных горизонтах. Эмпирика D-Q7m: C800/2 против C400 в пределах 0.2–0.6%.",
+      "lab_implication": "Проверка F-033 на новом горизонте — это проверка постоянства γ = C/CAP, а не проверка линейности, которую нельзя опровергнуть в принципе."
+    },
+    {
+      "formula_id": "F-033",
+      "declaration": "Medium.quadSurv_width",
+      "relation": "formalizes",
+      "assumptions": [
+        "A B C zq p : ℝ",
+        "hzq : zq ≠ 0"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Тот же закон в координате давления формализован в `Medium.TailLaw.quadSurv`; запись о том, что квадратичная форма F-033 в Lean есть, а не только в отчёте.",
+      "lab_implication": "Числа FIT из D-Q7l воспроизводятся теоремой о κ(p), а не памятью."
     }
   ],
   "verdicts": {

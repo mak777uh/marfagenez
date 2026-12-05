@@ -106,11 +106,16 @@ def signals(root: pathlib.Path) -> dict[str, tuple[bool, str]]:
     not_formalizable = ("not_formalizable" in tcc_text.lower()) and bool(
         re.search(r"not_formalizable[^\n]{0,20}(причин|reason|:", tcc_text, re.IGNORECASE))
     derived = derived_links(root)
-    out["T6"] = ((tcc.is_file() and bool(derived)) or not_formalizable,
-                 "TailCapComposition.lean есть, но `derived`-записей в lean-formula-links нет"
-                 if tcc.is_file() and not derived else
-                 "TailCapComposition.lean с записью not_formalizable и причиной"
-                 if not_formalizable else "модуля TailCapComposition.lean нет")
+    if tcc.is_file() and derived:
+        why_t6 = ("TailCapComposition.lean есть, `derived`-записей в lean-formula-links: "
+                  + str(len(derived)))
+    elif not_formalizable:
+        why_t6 = "TailCapComposition.lean с записью not_formalizable и названной причиной"
+    elif tcc.is_file():
+        why_t6 = "TailCapComposition.lean есть, но `derived`-записей в lean-formula-links нет"
+    else:
+        why_t6 = "модуля TailCapComposition.lean нет"
+    out["T6"] = ((tcc.is_file() and bool(derived)) or not_formalizable, why_t6)
 
     composition = [l for l in derived if isinstance(l.get("assumptions"), list) and l["assumptions"]]
     out["T7"] = (bool(composition), "есть `derived`-запись с непустыми assumptions")

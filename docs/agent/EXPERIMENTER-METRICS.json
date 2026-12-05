@@ -55,7 +55,7 @@
   },
   "kg": {
     "available": true,
-    "nodes": 1306,
+    "nodes": 1307,
     "bundles_mentioned": 21,
     "bundles_linked": 0,
     "missing": [],
@@ -1045,6 +1045,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "5da65cb11b05aa12c11075ef7f05fae938debbd5",
-  "generated_at": "2026-12-05T21:43:34Z"
+  "head": "4f6cc47065e0b5bf210bd1fe5650569f6f4e7bc2",
+  "generated_at": "2026-12-05T23:18:31Z"
 }
