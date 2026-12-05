@@ -6790,3 +6790,551 @@ MODES:                   набор из нескольких метрик ди�
 **фрагмент** papers/aps-constraint-closure.html (APS Framework, sha256 7188285d…, 2026-11-28, батч lit-3); «Constraint closure occurs when constraints form networks of mutual dependence» и «Constraint closure explains how organisation becomes self-maintaining» сверены дословно.
 **Утверждение.** Ограничения — не лимиты, а организованные отношения, направляющие активность в сохраняющее непрерывность русло; constraint closure — сеть взаимозависимых ограничений — делает организацию самоподдерживающейся и устойчиво персистентной.
 **Что даёт нам.** — (суждение не сделано).
+
+---
+
+### L-113 · Hordijk, Steel & Dittrich 2018 — замкнутые RAF это химические организации
+
+```json
+{
+ "L": "L-113",
+ "locator": {
+  "doi": "10.1088/1367-2630/aa9fcd",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1088/1367-2630/aa9fcd",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/hordijk18-raf-cot.pdf",
+  "bytes": 1159597,
+  "sha256": "4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42",
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "open-access-pdf",
+  "via_detail": "iopscience.iop.org/article/10.1088/1367-2630/aa9fcd/pdf (IOP, PAPER OPEN ACCESS), 14 страниц"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   },
+   {
+    "type": "section",
+    "from": "1. Introduction"
+   },
+   {
+    "type": "section",
+    "from": "2. Methods (closed RAF)"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "Autocatalytic sets and chemical organizations: modeling self-sustaining reaction networks at the origin of life",
+  "year": 2018,
+  "first_author": "Wim Hordijk"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Hordijk, W.; Steel, M.; Dittrich, P. (2018). *Autocatalytic sets and chemical organizations: modeling self-sustaining reaction networks at the origin of life.* New Journal of Physics 20(1): 015011.
+**Ссылка.** https://doi.org/10.1088/1367-2630/aa9fcd
+**Проверено.** **фрагмент**: papers/hordijk18-raf-cot.pdf (iopscience.iop.org/article/10.1088/1367-2630/aa9fcd/pdf (IOP, PAPER OPEN ACCESS), 14 страниц, sha256 4003cb10…), 2026-12-05T08:35:00Z; дословные цитаты найдены машинным поиском в файле (правило C11 в literature/anchors/check_anchors.py); места: Abstract (с. 1); 1. Introduction (с. 2).
+**Утверждение (цитата).** «In particular, we show that so-called closed RAFs are chemical organizations, but that the converse is not necessarily true.» Вторая цитата: «This corrects a minor error in Contreras et al (2011), by showing that only closed autocatalytic subsets are chemical organizations.»
+**Что даёт нам.** Ближайшая опора волны F: связывает RAF (L-027, L-043, L-095) с химическими организациями (L-026, L-042, L-063). Направление связи важнее самого факта: организация шире замкнутой RAF, поэтому «замкнутость по процессам» из L-060 нельзя молча отождествлять с RAF.
+**Что меняет.** В карте появляется мост RAF↔COT, которого не было (L-026 и L-043 стояли рядом без ребра). В коде — ничего.
+
+### L-114 · Steel, Hordijk & Smith 2013 — наименьшая RAF NP-трудна, irrRAF полиномиальны
+
+```json
+{
+ "L": "L-114",
+ "locator": {
+  "doi": "10.1016/j.jtbi.2013.04.032",
+  "arxiv": "1212.4450",
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1016/j.jtbi.2013.04.032",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/steel13-minimal-raf.pdf",
+  "bytes": 507649,
+  "sha256": "38ea11498117cca0dfbc473866870c74e5266e4192df3eadbe9dc407640c64db",
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "arxiv-preprint-pdf",
+  "via_detail": "arxiv.org/pdf/1212.4450 — препринт печатной статьи J. Theor. Biol. 332:96-107 (2013), 28 страниц"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   },
+   {
+    "type": "section",
+    "from": "1. Introduction"
+   },
+   {
+    "type": "section",
+    "from": "4. Algorithmic questions"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "Minimal autocatalytic networks",
+  "year": 2013,
+  "first_author": "Mike Steel"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Steel, M.; Hordijk, W.; Smith, J. (2013). *Minimal autocatalytic networks.* Journal of Theoretical Biology 332: 96-107.
+**Ссылка.** https://doi.org/10.1016/j.jtbi.2013.04.032
+**Проверено.** **фрагмент**: papers/steel13-minimal-raf.pdf (arxiv.org/pdf/1212.4450 — препринт печатной статьи J. Theor. Biol. 332:96-107 (2013), 28 страниц, sha256 38ea1149…), 2026-12-05T08:35:00Z; дословные цитаты найдены машинным поиском в файле (правило C11 в literature/anchors/check_anchors.py); места: Abstract (с. 1); Abstract (с. 1); 4.1 (с. 7).
+**Утверждение (цитата).** «While it is easy to determine whether a chemical reaction system contains an RAF (in which case there is a unique largest one [13]), we prove that finding a smallest RAF is an NP-hard problem.» Вторая цитата: «However, irreducible RAFs (irrRAFs) can be constructed in polynomial time, and we show it is possible to determine in polynomial time whether a bounded size set of these irrRAFs contain the smallest RAFs within a system.»
+**Что даёт нам.** Закрывает долг L-043, где NP-полнота минимальной irrRAF стояла «из вторых рук»: теперь это первый автор, дословно.
+**Что меняет.** Ничего в коде; L-043 не переписан задним числом (правило реестра), вместо этого появилась запись-первоисточник L-114.
+
+### L-115 · Weller-Davies, Steel & Hein 2020 — цена ограничения: замкнутая RAF NP-полна
+
+```json
+{
+ "L": "L-115",
+ "locator": {
+  "doi": "10.1016/j.mbs.2020.108365",
+  "arxiv": "1910.09051",
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": "32360772",
+  "url": "https://doi.org/10.1016/j.mbs.2020.108365",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/weller20-combinatorial-arxiv.pdf",
+  "bytes": 1672260,
+  "sha256": "ddaa376f6a831207e55d5c24488cd61f4f2cc73903c9e45d62530ca03559d288",
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "arxiv-preprint-pdf",
+  "via_detail": "arxiv.org/pdf/1910.09051 — препринт тех же трёх авторов под заголовком «Combinatorial results for network-based models of metabolic origins», 29 страниц; печатная работа вышла как Math. Biosci. 325:108365"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   },
+   {
+    "type": "section",
+    "from": "1. Introduction"
+   },
+   {
+    "type": "section",
+    "from": "4. Closed RAFs"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "Complexity results for autocatalytic network models",
+  "year": 2020,
+  "first_author": "Oliver Weller-Davies"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": "Текст прочитан по препринту arXiv:1910.09051, чей заголовок отличается от печатного. Тождество работы установлено по авторам и содержанию, не по заголовку, поэтому confidence понижена до medium."
+}
+```
+
+**Кто.** Weller-Davies, O.; Steel, M.; Hein, J. (2020). *Complexity results for autocatalytic network models.* Mathematical Biosciences 325: 108365.
+**Ссылка.** https://doi.org/10.1016/j.mbs.2020.108365
+**Проверено.** **фрагмент**: papers/weller20-combinatorial-arxiv.pdf (arxiv.org/pdf/1910.09051 — препринт тех же трёх авторов под заголовком «Combinatorial results for network-based models of metabolic origins», 29 страниц; печатная работа вышла как Math. Biosci. 325:108365, sha256 ddaa376f…), 2026-12-05T08:35:00Z; дословные цитаты найдены машинным поиском в файле (правило C11 в literature/anchors/check_anchors.py); места: 4. Closed RAFs (с. 12); 2. Definitions (с. 3).
+**Утверждение (цитата).** «We solve the open problem posed in [11, 25] by demonstrating the NP-completeness of finding closed subRAF.» Вторая цитата: «it turns out that there is a (polynomial-time) algorithm for computing the maxRAF within a given CRS, if one exists at all [8].»
+**Что даёт нам.** «Карта стен» §4 в точном виде: сложность даёт не сама RAF, а ДОБАВЛЕННОЕ ограничение. Это прямой аргумент к Q-006 (нельзя «найти одну RAF» превращать в «найти минимальную замкнутую»).
+**Что меняет.** Ничего в коде; в карте появляется явная граница класса задач по RAF.
+
+### L-116 · Kelly 1956 — темп роста капитала равен информационному темпу канала
+
+```json
+{
+ "L": "L-116",
+ "locator": {
+  "doi": "10.1002/j.1538-7305.1956.tb03809.x",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1002/j.1538-7305.1956.tb03809.x",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/kelly56-information-rate.pdf",
+  "bytes": 102470,
+  "sha256": "d422b93805694672f64a1daacbc7396504d4718f55d115c45cd29afbc5a477bb",
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "reproduced-pdf",
+  "via_detail": "princeton.edu/~wbialek/rome/refs/kelly_56.pdf — воспроизведение статьи с разрешения AT&T, 10 страниц, с пометой «reproduced with permission of AT&T»"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   },
+   {
+    "type": "section",
+    "from": "1. Introduction"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "A New Interpretation of Information Rate",
+  "year": 1956,
+  "first_author": "J. L. Kelly"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Kelly, J. L., Jr. (1956). *A New Interpretation of Information Rate.* Bell System Technical Journal 35(4): 917-926.
+**Ссылка.** https://doi.org/10.1002/j.1538-7305.1956.tb03809.x
+**Проверено.** **фрагмент**: papers/kelly56-information-rate.pdf (princeton.edu/~wbialek/rome/refs/kelly_56.pdf — воспроизведение статьи с разрешения AT&T, 10 страниц, с пометой «reproduced with permission of AT&T», sha256 d422b938…), 2026-12-05T08:35:00Z; дословные цитаты найдены машинным поиском в файле (правило C11 в literature/anchors/check_anchors.py); места: Аннотация (с. 1).
+**Утверждение (цитата).** «The maximum exponential rate of growth of the gambler's capital is equal to the rate of transmission of information over the channel.»
+**Что даёт нам.** Это и есть «ценность информации» из §4 п.4: скаляр, которым меряется цена знания. У нас на него опирается линия Kelly/Rivoire (checks/perception_signal.py) — сама формула не наша.
+**Что меняет.** Ничего в коде; в карте впервые появляется первоисточник линии «цена взгляда».
+
+### L-117 · Rivoire & Leibler 2011 — ценность информации для популяции в меняющейся среде
+
+```json
+{
+ "L": "L-117",
+ "locator": {
+  "doi": "10.1007/s10955-011-0166-2",
+  "arxiv": "1010.5092",
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1007/s10955-011-0166-2",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/rivoire11-value-information.pdf",
+  "bytes": 974794,
+  "sha256": "0778270a6185bda574f9ea72d84510dae3c1f3566dc0226b3c5779e9dc8fe05a",
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "arxiv-preprint-pdf",
+  "via_detail": "arxiv.org/pdf/1010.5092 — препринт печатной статьи J. Stat. Phys. 142(6):1124-1166, 32 страницы"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   },
+   {
+    "type": "section",
+    "from": "1. Introduction"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "The Value of Information for Populations in Varying Environments",
+  "year": 2011,
+  "first_author": "Olivier Rivoire"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Rivoire, O.; Leibler, S. (2011). *The Value of Information for Populations in Varying Environments.* Journal of Statistical Physics 142(6): 1124-1166.
+**Ссылка.** https://doi.org/10.1007/s10955-011-0166-2
+**Проверено.** **фрагмент**: papers/rivoire11-value-information.pdf (arxiv.org/pdf/1010.5092 — препринт печатной статьи J. Stat. Phys. 142(6):1124-1166, 32 страницы, sha256 0778270a…), 2026-12-05T08:35:00Z; дословные цитаты найдены машинным поиском в файле (правило C11 в literature/anchors/check_anchors.py); места: Аннотация (с. 1).
+**Утверждение (цитата).** «The notion of information pervades informal descriptions of biological systems, but formal treatments face the problem of defining a quantitative measure of information rooted in a concept of fitness, which is itself an elusive notion.» Вторая цитата: «Here, we present a model of population dynamics where this problem is amenable to a mathematical analysis.»
+**Что даёт нам.** Даёт рамку для «цены взгляда» на уровне популяции, а не одной ставки: сравнивать можно темпы роста, а не выигрыши. Полезно там, где наша граница оценивается через выживание линии.
+**Что меняет.** Ничего в коде; в карте линия «цена взгляда» получает вторую опору (после L-116).
+
+### L-118 · Csete & Doyle 2004 — bow tie: устойчивость и хрупкость из одного горлышка
+
+```json
+{
+ "L": "L-118",
+ "locator": {
+  "doi": "10.1016/j.tibtech.2004.07.007",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1016/j.tibtech.2004.07.007",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/csete04-bowties.pdf",
+  "bytes": 123820,
+  "sha256": "1b8fa2497eb1ba608e3aa7e868792c4227258928077b3b5460b69f83df5e7cc2",
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "author-copy-pdf",
+  "via_detail": "cs.cornell.edu/~ginsparg/physics/Phys446-546/doyle_bowties.pdf — авторская копия, 5 страниц (= печатные 446-450)"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   },
+   {
+    "type": "section",
+    "from": "текст о bow-tie и хрупкости"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "Bow ties, metabolism and disease",
+  "year": 2004,
+  "first_author": "Marie Csete"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Csete, M.; Doyle, J. (2004). *Bow ties, metabolism and disease.* Trends in Biotechnology 22(9): 446-450.
+**Ссылка.** https://doi.org/10.1016/j.tibtech.2004.07.007
+**Проверено.** **фрагмент**: papers/csete04-bowties.pdf (cs.cornell.edu/~ginsparg/physics/Phys446-546/doyle_bowties.pdf — авторская копия, 5 страниц (= печатные 446-450), sha256 1b8fa249…), 2026-12-05T08:35:00Z; дословные цитаты найдены машинным поиском в файле (правило C11 в literature/anchors/check_anchors.py); места: Аннотация (с. 1); раздел о bow-tie (с. 2).
+**Утверждение (цитата).** «Highly organized, universal structures underlying biological and technological networks mediate effective trade-offs among efficiency, robustness and evolvability, with predictable fragilities that can be used to understand disease pathogenesis.» Вторая цитата: «This robust design has inherent fragilities. In a bow-tie structure, a chief source of fragility is that the universal common currencies responsible for robustness can be easily hijacked by parasites or used to amplify pathological processes.»
+**Что даёт нам.** Язык «robust yet fragile» для нашего узкого места: граница, которая одновременно держит систему и является её слабым звеном. Это опора для формулировки, а не формула.
+**Что меняет.** Ничего в коде; в карте появляется опора для «горлышка» — до этого ее не было вовсе (grep Csete по реестру давал 0).
+
+### L-119 · Carlson & Doyle 2002 — HOT: robust yet fragile
+
+```json
+{
+ "L": "L-119",
+ "locator": {
+  "doi": "10.1073/pnas.012582499",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": "11875207",
+  "url": "https://doi.org/10.1073/pnas.012582499",
+  "none": false
+ },
+ "access": {
+  "level": "abstract_read",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "openalex",
+  "via_detail": "api.openalex.org/works/https://doi.org/10.1073/pnas.012582499 — аннотация; полного текста нет: pnas.org/doi/pdf отдаёт 403, pmc.ncbi.nlm.nih.gov/articles/PMC128573 — тоже"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   }
+  ]
+ },
+ "abstract_sha256": "2714f8b3a18e0bba30fba77de6bdf7fe3b81f9283e764c1bbd856c7d64f242ce",
+ "bibliographic": {
+  "title": "Complexity and robustness",
+  "year": 2002,
+  "first_author": "J. M. Carlson"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": "Читалась только аннотация. Дословной цитаты из полного текста нет, поэтому quote_status=unresolved и запись не может считаться литературным якорем — ровно то правило, из-за которого P-152 переделывал метрику."
+}
+```
+
+**Кто.** Carlson, J. M.; Doyle, J. (2002). *Complexity and robustness.* Proceedings of the National Academy of Sciences 99(suppl_1): 2538-2545.
+**Ссылка.** https://doi.org/10.1073/pnas.012582499
+**Проверено.** **фрагмент**: None (api.openalex.org/works/https://doi.org/10.1073/pnas.012582499 — аннотация; полного текста нет: pnas.org/doi/pdf отдаёт 403, pmc.ncbi.nlm.nih.gov/articles/PMC128573 — тоже, sha256 None…), 2026-12-05T08:35:00Z; **аннотация** (sha256 2714f8b3…), полного текста нет, поэтому уровень abstract_read, а не фрагмент.
+**Утверждение (цитата из аннотации, НЕ из полного текста).** «highly structured, nongeneric, self-dissimilar internal configurations, and (ii) robust yet fragile external behavior»
+**Что даёт нам.** Вторая опора линии bow-tie/robust-yet-fragile (после L-118); в §4 п.5 названа как «Carlson & Doyle (HOT)».
+**Что меняет.** Ничего: цитаты полного текста нет, поэтому запись НЕ якорь, а указатель (см. поле Проверено).
+
+### L-120 · Centler, Kaleta, Speroni di Fenizio & Dittrich 2008 — алгоритмы иерархии организаций
+
+```json
+{
+ "L": "L-120",
+ "locator": {
+  "doi": "10.1093/bioinformatics/btn228",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1093/bioinformatics/btn228",
+  "none": false
+ },
+ "access": {
+  "level": "abstract_read",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "openalex",
+  "via_detail": "api.openalex.org/works/https://doi.org/10.1093/bioinformatics/btn228 — аннотация; полного текста нет: издатель закрыл доступ, PMC не отдаёт"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   }
+  ]
+ },
+ "abstract_sha256": "8c9d82588990d868685bfa5f566c29cdef5f9ad0f9da682e3152f461faeb165d",
+ "bibliographic": {
+  "title": "Computing chemical organizations in biological networks",
+  "year": 2008,
+  "first_author": "Florian Centler"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": "Читалась только аннотация; полного текста нет. Атрибуция в разборе §4 («Centler & Dittrich 2008») неточна: авторов четыре (Crossref: Centler, Kaleta, Speroni di Fenizio, Dittrich)."
+}
+```
+
+**Кто.** Centler, F.; Kaleta, C.; Speroni di Fenizio, P.; Dittrich, P. (2008). *Computing chemical organizations in biological networks.* Bioinformatics 24(14): 1611-1618.
+**Ссылка.** https://doi.org/10.1093/bioinformatics/btn228
+**Проверено.** **фрагмент**: None (api.openalex.org/works/https://doi.org/10.1093/bioinformatics/btn228 — аннотация; полного текста нет: издатель закрыл доступ, PMC не отдаёт, sha256 None…), 2026-12-05T08:35:00Z; **аннотация** (sha256 8c9d8258…), полного текста нет, поэтому уровень abstract_read, а не фрагмент.
+**Утверждение (цитата из аннотации, НЕ из полного текста).** «The network is decomposed into algebraically closed and self-maintaining subnetworks called organizations.»
+**Что даёт нам.** Закрывает вторую половину §4 п.2 (алгоритмы), опираясь на COT из L-026/L-042. Пока — указатель, не якорь.
+**Что меняет.** Ничего: цитаты полного текста нет. Атрибуция уточнена: у работы ЧЕТЫРЕ автора, а не «Centler & Dittrich», как в разборе §4.
+
+### L-121 · Hofmeyr 2021 — клетка, замкнутая по действующим причинам, биохимически реализуемо
+
+```json
+{
+ "L": "L-121",
+ "locator": {
+  "doi": "10.1016/j.biosystems.2021.104463",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": "34166730",
+  "url": "https://doi.org/10.1016/j.biosystems.2021.104463",
+  "none": false
+ },
+ "access": {
+  "level": "abstract_read",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": "2026-12-05T08:35:00Z",
+  "via": "pubmed",
+  "via_detail": "eutils.ncbi.nlm.nih.gov efetch, PMID 34166730 — аннотация; препринт bioRxiv 10.1101/2021.06.07.447371 существует, но PDF отдаёт 403"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "section",
+    "from": "abstract"
+   }
+  ]
+ },
+ "abstract_sha256": "38b79e6781901e0d49afa52e11c00dfd4718a6709eefb82c157a74e9861fe1ca",
+ "bibliographic": {
+  "title": "A biochemically-realisable relational model of the self-manufacturing cell",
+  "year": 2021,
+  "first_author": "Jan-Hendrik S. Hofmeyr"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": "Читалась только аннотация (PubMed). Полного текста нет: издатель закрыт, препринт bioRxiv отдаёт 403."
+}
+```
+
+**Кто.** Hofmeyr, J.-H. S. (2021). *A biochemically-realisable relational model of the self-manufacturing cell.* Biosystems 207: 104463.
+**Ссылка.** https://doi.org/10.1016/j.biosystems.2021.104463
+**Проверено.** **фрагмент**: None (eutils.ncbi.nlm.nih.gov efetch, PMID 34166730 — аннотация; препринт bioRxiv 10.1101/2021.06.07.447371 существует, но PDF отдаёт 403, sha256 None…), 2026-12-05T08:35:00Z; **аннотация** (sha256 38b79e67…), полного текста нет, поэтому уровень abstract_read, а не фрагмент.
+**Утверждение (цитата из аннотации, НЕ из полного текста).** «the processes in the living cell can be divided into three classes of efficient causes that produce each other, so making the cell closed to efficient causation, the hallmark of an organism»
+**Что даёт нам.** Опора §4 п.6: замыкание причинности не метафизика, а конструкция из трёх классов процессов. Родственно L-094 (closure of constraints) и L-105, но с биохимической реализацией.
+**Что меняет.** Ничего: цитаты полного текста нет, запись — указатель.
+
+### L-122 · Cover & Thomas, Elements of Information Theory, гл. 6 «Gambling and Data Compression»
+
+```json
+{
+ "L": "L-122",
+ "locator": {
+  "doi": "10.1002/047174882X.ch6",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": null,
+  "pmid": null,
+  "url": "https://doi.org/10.1002/047174882X.ch6",
+  "none": false
+ },
+ "access": {
+  "level": "metadata_only",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": null,
+  "via": "crossref",
+  "via_detail": "api.crossref.org/works/10.1002/047174882X.ch6 — глава 6 учебника, заголовок «Gambling and Data Compression»; текста главы нет (книга)"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {
+    "type": "metadata",
+    "from": "crossref"
+   }
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "Gambling and Data Compression",
+  "year": 2005,
+  "first_author": "Thomas M. Cover"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": "Учебник, полного текста в репозитории нет и цитаты нет. Проверено только то, что DOI ведёт на главу 6 «Gambling and Data Compression», то есть ссылка не фантомная."
+}
+```
+
+**Кто.** Cover, T. M.; Thomas, J. A. (2005). *Gambling and Data Compression.* Elements of Information Theory (Wiley).
+**Ссылка.** https://doi.org/10.1002/047174882X.ch6
+**Проверено.** **фрагмент**: None (api.crossref.org/works/10.1002/047174882X.ch6 — глава 6 учебника, заголовок «Gambling and Data Compression»; текста главы нет (книга), sha256 None…), 2026-12-05T08:35:00Z; **метаданные** (Crossref); текста главы нет, поэтому уровень metadata_only.
+**Утверждение (пересказ).** Ссылка §4 «Cover–Thomas гл. 6» указывает на главу «Gambling and Data Compression» — то есть на связку «ставки ↔ сжатие», ту же линию, что L-116 (Kelly).
+**Что даёт нам.** Уточняет, КУДА именно указывает ссылка на учебник: не «ценность информации» вообще, а глава про ставки и сжатие.
+**Что меняет.** Ничего: это книга, дословной цитаты нет; уровень metadata_only — проверены только метаданные главы.

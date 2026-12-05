@@ -105,8 +105,12 @@ def check(art: dict) -> list[str]:
 
     # C8 — заморозка дизайнов (проверяем ДО разбора якорей: битый дизайн
     # обесценивает сверку текста ссылок)
-    recorded = art.get("scope", {}).get("design_sha256") or {}
-    if not recorded:
+    scope = art.get("scope") or {}
+    recorded = scope.get("design_sha256") or {}
+    # C8. Артефакт, разбирающий не design.json, а список литературы, замораживать нечего:
+    # пустой scope.designs это ЯВНОЕ заявление «дизайнов в области нет». Молчание (нет ни
+    # designs, ни design_sha256) по-прежнему краснеет, иначе правило обходится забывчивостью.
+    if not recorded and scope.get("designs") != []:
         fail(errors, "C8", "нет scope.design_sha256 — заморозку нечем проверить")
     for rel, want in recorded.items():
         path = ROOT / rel
@@ -239,6 +243,14 @@ def check(art: dict) -> list[str]:
     for key, want in recomputed.items():
         if counters.get(key) != want:
             fail(errors, "C9", "счётчик " + key + ": в артефакте " + repr(counters.get(key)) + ", пересчёт " + repr(want))
+
+    # C9 (продолжение). Артефакт без дизайнов обязан отчитаться отдельным счётчиком
+    # проверенных работ — и этот счётчик тоже пересчитывается, а не берётся на слово.
+    if "entries_quote_verified_any" in counters:
+        any_verified = sum(1 for a in anchors if a.get("quote_status") == "verified")
+        if counters["entries_quote_verified_any"] != any_verified:
+            fail(errors, "C9", "счётчик entries_quote_verified_any: в артефакте "
+                 + repr(counters["entries_quote_verified_any"]) + ", пересчёт " + repr(any_verified))
 
     # C10 — дословная сверка текста ссылки с design.json
     for a in anchors:

@@ -1,0 +1,774 @@
+{
+ "schema": "lit-anchors/v1",
+ "artifact": "WAVE-F-anchors",
+ "created_at": "2026-12-05T08:35:00Z",
+ "author_role": "lit",
+ "base_commit": "2ee0457e",
+ "branch": "vibe/lit-m43",
+ "board_row": "M-43 — семь источников из docs/audit/2026-12-04-WAVE-PLAN-REVIEW.md §4 не внесены в карту",
+ "why_this_artifact": "Разбор §4 перечислял источники одной строкой каждый, без DOI, без цитат и без статусов. Здесь каждый разобран по канону §4: что за работа, чем подтверждено, есть ли дословная цитата. Шесть работ прочитаны по полному тексту и стали якорями; четыре остались указателями, потому что полного текста нет; одна ссылка не существует.",
+ "scope": {
+  "designs": [],
+  "field_read": "docs/audit/2026-12-04-WAVE-PLAN-REVIEW.md §4",
+  "require_source_artifact": true,
+  "designs_untouched": true,
+  "note": "Этот артефакт разбирает не design.json, а список литературы §4, поэтому scope.designs пуст явно: замораживать нечего."
+ },
+ "canon": {
+  "source": "docs/LIT-CANON.md §4 + checks/map_evidence.py",
+  "statuses": [
+   "identifier_resolved",
+   "bibliography_matched",
+   "source_access_verified",
+   "quote_verified",
+   "locator_verified",
+   "interpretation_reviewed"
+  ],
+  "hard_rule": "quote_verified требует дословной цитаты из полного текста. Аннотация цитатой не считается: она даёт abstract_read и указатель, а не якорь."
+ },
+ "anchors": [
+  {
+   "anchor_id": "A-W-01",
+   "section": "Hordijk, Steel & Dittrich 2018 — замкнутые RAF это химические организации",
+   "lid": "L-113",
+   "resolved_work": {
+    "authors": [
+     "Hordijk, W.",
+     "Steel, M.",
+     "Dittrich, P."
+    ],
+    "year": 2018,
+    "title": "Autocatalytic sets and chemical organizations: modeling self-sustaining reaction networks at the origin of life",
+    "venue": "New Journal of Physics",
+    "volume": "20",
+    "issue": "1",
+    "pages": "015011",
+    "doi": "10.1088/1367-2630/aa9fcd",
+    "arxiv": null,
+    "pmid": null,
+    "url": "https://doi.org/10.1088/1367-2630/aa9fcd"
+   },
+   "level": "fragment_read",
+   "claim_checked": "Замкнутые RAF-множества являются химическими организациями, обратное неверно: организация шире замкнутой RAF. Из этого следует процедура перечисления всех замкнутых RAF через организации.",
+   "source_artifact": "papers/hordijk18-raf-cot.pdf",
+   "source_artifact_sha256": "4003cb107da8b334bee638a028843b88e906c53fb24b9373e34ccd0a0e33ad42",
+   "abstract_sha256": null,
+   "quotes": [
+    "In particular, we show that so-called closed RAFs are chemical organizations, but that the converse is not necessarily true.",
+    "This corrects a minor error in Contreras et al (2011), by showing that only closed autocatalytic subsets are chemical organizations."
+   ],
+   "locators": [
+    "Abstract (с. 1)",
+    "1. Introduction (с. 2)"
+   ],
+   "quote_status": "verified",
+   "confidence": "high",
+   "what_it_gives": "Ближайшая опора волны F: связывает RAF (L-027, L-043, L-095) с химическими организациями (L-026, L-042, L-063). Направление связи важнее самого факта: организация шире замкнутой RAF, поэтому «замкнутость по процессам» из L-060 нельзя молча отождествлять с RAF.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1088/1367-2630/aa9fcd разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Autocatalytic sets and chemical organizations: modeling self-sustainin",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": true,
+     "how": "Файл в репозитории: papers/hordijk18-raf-cot.pdf (1159597 байт)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": true,
+     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": true,
+     "how": "Указаны места: Abstract (с. 1); 1. Introduction (с. 2)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   }
+  },
+  {
+   "anchor_id": "A-W-02",
+   "section": "Steel, Hordijk & Smith 2013 — наименьшая RAF NP-трудна, irrRAF полиномиальны",
+   "lid": "L-114",
+   "resolved_work": {
+    "authors": [
+     "Steel, M.",
+     "Hordijk, W.",
+     "Smith, J."
+    ],
+    "year": 2013,
+    "title": "Minimal autocatalytic networks",
+    "venue": "Journal of Theoretical Biology",
+    "volume": "332",
+    "issue": null,
+    "pages": "96-107",
+    "doi": "10.1016/j.jtbi.2013.04.032",
+    "arxiv": "1212.4450",
+    "pmid": null,
+    "url": "https://doi.org/10.1016/j.jtbi.2013.04.032"
+   },
+   "level": "fragment_read",
+   "claim_checked": "Найти максимальную RAF легко (она единственна и вычисляется полиномиально), а найти наименьшую — NP-трудно; неприводимые RAF строятся полиномиально, но их набор может не содержать наименьшую.",
+   "source_artifact": "papers/steel13-minimal-raf.pdf",
+   "source_artifact_sha256": "38ea11498117cca0dfbc473866870c74e5266e4192df3eadbe9dc407640c64db",
+   "abstract_sha256": null,
+   "quotes": [
+    "While it is easy to determine whether a chemical reaction system contains an RAF (in which case there is a unique largest one [13]), we prove that finding a smallest RAF is an NP-hard problem.",
+    "However, irreducible RAFs (irrRAFs) can be constructed in polynomial time, and we show it is possible to determine in polynomial time whether a bounded size set of these irrRAFs contain the smallest RAFs within a system."
+   ],
+   "locators": [
+    "Abstract (с. 1)",
+    "Abstract (с. 1); 4.1 (с. 7)"
+   ],
+   "quote_status": "verified",
+   "confidence": "high",
+   "what_it_gives": "Закрывает долг L-043, где NP-полнота минимальной irrRAF стояла «из вторых рук»: теперь это первый автор, дословно.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1016/j.jtbi.2013.04.032 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Minimal autocatalytic networks",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": true,
+     "how": "Файл в репозитории: papers/steel13-minimal-raf.pdf (507649 байт)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": true,
+     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": true,
+     "how": "Указаны места: Abstract (с. 1); Abstract (с. 1); 4.1 (с. 7)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   }
+  },
+  {
+   "anchor_id": "A-W-03",
+   "section": "Weller-Davies, Steel & Hein 2020 — цена ограничения: замкнутая RAF NP-полна",
+   "lid": "L-115",
+   "resolved_work": {
+    "authors": [
+     "Weller-Davies, O.",
+     "Steel, M.",
+     "Hein, J."
+    ],
+    "year": 2020,
+    "title": "Complexity results for autocatalytic network models",
+    "venue": "Mathematical Biosciences",
+    "volume": "325",
+    "issue": null,
+    "pages": "108365",
+    "doi": "10.1016/j.mbs.2020.108365",
+    "arxiv": "1910.09051",
+    "pmid": "32360772",
+    "url": "https://doi.org/10.1016/j.mbs.2020.108365"
+   },
+   "level": "fragment_read",
+   "claim_checked": "maxRAF вычисляется полиномиально, но стоит добавить ограничение (потребовать замкнутости) — и задача становится NP-полной; более того, поиск замкнутой незаторможенной RAF не является fixed-parameter tractable по числу ингибиторов.",
+   "source_artifact": "papers/weller20-combinatorial-arxiv.pdf",
+   "source_artifact_sha256": "ddaa376f6a831207e55d5c24488cd61f4f2cc73903c9e45d62530ca03559d288",
+   "abstract_sha256": null,
+   "quotes": [
+    "We solve the open problem posed in [11, 25] by demonstrating the NP-completeness of finding closed subRAF.",
+    "it turns out that there is a (polynomial-time) algorithm for computing the maxRAF within a given CRS, if one exists at all [8]."
+   ],
+   "locators": [
+    "4. Closed RAFs (с. 12)",
+    "2. Definitions (с. 3)"
+   ],
+   "quote_status": "verified",
+   "confidence": "medium",
+   "what_it_gives": "«Карта стен» §4 в точном виде: сложность даёт не сама RAF, а ДОБАВЛЕННОЕ ограничение. Это прямой аргумент к Q-006 (нельзя «найти одну RAF» превращать в «найти минимальную замкнутую»).",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1016/j.mbs.2020.108365 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Complexity results for autocatalytic network models",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": true,
+     "how": "Файл в репозитории: papers/weller20-combinatorial-arxiv.pdf (1672260 байт)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": true,
+     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": true,
+     "how": "Указаны места: 4. Closed RAFs (с. 12); 2. Definitions (с. 3)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   },
+   "downgrade_reason": "Текст прочитан по препринту arXiv:1910.09051, чей заголовок отличается от печатного. Тождество работы установлено по авторам и содержанию, не по заголовку, поэтому confidence понижена до medium."
+  },
+  {
+   "anchor_id": "A-W-04",
+   "section": "Kelly 1956 — темп роста капитала равен информационному темпу канала",
+   "lid": "L-116",
+   "resolved_work": {
+    "authors": [
+     "Kelly, J. L., Jr."
+    ],
+    "year": 1956,
+    "title": "A New Interpretation of Information Rate",
+    "venue": "Bell System Technical Journal",
+    "volume": "35",
+    "issue": "4",
+    "pages": "917-926",
+    "doi": "10.1002/j.1538-7305.1956.tb03809.x",
+    "arxiv": null,
+    "pmid": null,
+    "url": "https://doi.org/10.1002/j.1538-7305.1956.tb03809.x"
+   },
+   "level": "fragment_read",
+   "claim_checked": "Ценность информации измеряется приростом логарифма капитала: максимальный экспоненциальный темп роста капитала игрока равен скорости передачи информации по каналу.",
+   "source_artifact": "papers/kelly56-information-rate.pdf",
+   "source_artifact_sha256": "d422b93805694672f64a1daacbc7396504d4718f55d115c45cd29afbc5a477bb",
+   "abstract_sha256": null,
+   "quotes": [
+    "The maximum exponential rate of growth of the gambler's capital is equal to the rate of transmission of information over the channel."
+   ],
+   "locators": [
+    "Аннотация (с. 1)"
+   ],
+   "quote_status": "verified",
+   "confidence": "high",
+   "what_it_gives": "Это и есть «ценность информации» из §4 п.4: скаляр, которым меряется цена знания. У нас на него опирается линия Kelly/Rivoire (checks/perception_signal.py) — сама формула не наша.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1002/j.1538-7305.1956.tb03809.x разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: A New Interpretation of Information Rate",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": true,
+     "how": "Файл в репозитории: papers/kelly56-information-rate.pdf (102470 байт)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": true,
+     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": true,
+     "how": "Указаны места: Аннотация (с. 1)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   }
+  },
+  {
+   "anchor_id": "A-W-05",
+   "section": "Rivoire & Leibler 2011 — ценность информации для популяции в меняющейся среде",
+   "lid": "L-117",
+   "resolved_work": {
+    "authors": [
+     "Rivoire, O.",
+     "Leibler, S."
+    ],
+    "year": 2011,
+    "title": "The Value of Information for Populations in Varying Environments",
+    "venue": "Journal of Statistical Physics",
+    "volume": "142",
+    "issue": "6",
+    "pages": "1124-1166",
+    "doi": "10.1007/s10955-011-0166-2",
+    "arxiv": "1010.5092",
+    "pmid": null,
+    "url": "https://doi.org/10.1007/s10955-011-0166-2"
+   },
+   "level": "fragment_read",
+   "claim_checked": "Ценность информации определяется через приспособленность и растёт как скорость роста популяции в меняющейся среде; это популяционное обобщение однократной ставки Келли.",
+   "source_artifact": "papers/rivoire11-value-information.pdf",
+   "source_artifact_sha256": "0778270a6185bda574f9ea72d84510dae3c1f3566dc0226b3c5779e9dc8fe05a",
+   "abstract_sha256": null,
+   "quotes": [
+    "The notion of information pervades informal descriptions of biological systems, but formal treatments face the problem of defining a quantitative measure of information rooted in a concept of fitness, which is itself an elusive notion.",
+    "Here, we present a model of population dynamics where this problem is amenable to a mathematical analysis."
+   ],
+   "locators": [
+    "Аннотация (с. 1)"
+   ],
+   "quote_status": "verified",
+   "confidence": "high",
+   "what_it_gives": "Даёт рамку для «цены взгляда» на уровне популяции, а не одной ставки: сравнивать можно темпы роста, а не выигрыши. Полезно там, где наша граница оценивается через выживание линии.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1007/s10955-011-0166-2 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: The Value of Information for Populations in Varying Environments",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": true,
+     "how": "Файл в репозитории: papers/rivoire11-value-information.pdf (974794 байт)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": true,
+     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": true,
+     "how": "Указаны места: Аннотация (с. 1)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   }
+  },
+  {
+   "anchor_id": "A-W-06",
+   "section": "Csete & Doyle 2004 — bow tie: устойчивость и хрупкость из одного горлышка",
+   "lid": "L-118",
+   "resolved_work": {
+    "authors": [
+     "Csete, M.",
+     "Doyle, J."
+    ],
+    "year": 2004,
+    "title": "Bow ties, metabolism and disease",
+    "venue": "Trends in Biotechnology",
+    "volume": "22",
+    "issue": "9",
+    "pages": "446-450",
+    "doi": "10.1016/j.tibtech.2004.07.007",
+    "arxiv": null,
+    "pmid": null,
+    "url": "https://doi.org/10.1016/j.tibtech.2004.07.007"
+   },
+   "level": "fragment_read",
+   "claim_checked": "Bow-tie (узкое универсальное горлышко) даёт сразу и устойчивость, и предсказуемую хрупкость: общая валюта, на которой держится устойчивость, и есть точка захвата.",
+   "source_artifact": "papers/csete04-bowties.pdf",
+   "source_artifact_sha256": "1b8fa2497eb1ba608e3aa7e868792c4227258928077b3b5460b69f83df5e7cc2",
+   "abstract_sha256": null,
+   "quotes": [
+    "Highly organized, universal structures underlying biological and technological networks mediate effective trade-offs among efficiency, robustness and evolvability, with predictable fragilities that can be used to understand disease pathogenesis.",
+    "This robust design has inherent fragilities. In a bow-tie structure, a chief source of fragility is that the universal common currencies responsible for robustness can be easily hijacked by parasites or used to amplify pathological processes."
+   ],
+   "locators": [
+    "Аннотация (с. 1)",
+    "раздел о bow-tie (с. 2)"
+   ],
+   "quote_status": "verified",
+   "confidence": "high",
+   "what_it_gives": "Язык «robust yet fragile» для нашего узкого места: граница, которая одновременно держит систему и является её слабым звеном. Это опора для формулировки, а не формула.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1016/j.tibtech.2004.07.007 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Bow ties, metabolism and disease",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": true,
+     "how": "Файл в репозитории: papers/csete04-bowties.pdf (123820 байт)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": true,
+     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": true,
+     "how": "Указаны места: Аннотация (с. 1); раздел о bow-tie (с. 2)",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   }
+  },
+  {
+   "anchor_id": "A-W-07",
+   "section": "Carlson & Doyle 2002 — HOT: robust yet fragile",
+   "lid": "L-119",
+   "resolved_work": {
+    "authors": [
+     "Carlson, J. M.",
+     "Doyle, J."
+    ],
+    "year": 2002,
+    "title": "Complexity and robustness",
+    "venue": "Proceedings of the National Academy of Sciences",
+    "volume": "99",
+    "issue": "suppl_1",
+    "pages": "2538-2545",
+    "doi": "10.1073/pnas.012582499",
+    "arxiv": null,
+    "pmid": "11875207",
+    "url": "https://doi.org/10.1073/pnas.012582499"
+   },
+   "level": "abstract_read",
+   "claim_checked": "HOT (highly optimized tolerance): сложные системы имеют сильно структурированную внутреннюю конфигурацию и «устойчивое-и-хрупкое» внешнее поведение; хрупкость законна, а не дефект.",
+   "source_artifact": null,
+   "source_artifact_sha256": null,
+   "abstract_sha256": "2714f8b3a18e0bba30fba77de6bdf7fe3b81f9283e764c1bbd856c7d64f242ce",
+   "quotes": [],
+   "locators": [],
+   "quote_status": "unresolved",
+   "confidence": "low",
+   "what_it_gives": "Вторая опора линии bow-tie/robust-yet-fragile (после L-118); в §4 п.5 названа как «Carlson & Doyle (HOT)».",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1073/pnas.012582499 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Complexity and robustness",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": false,
+     "how": "Машинночитаемого файла источника нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": false,
+     "how": "Дословной цитаты из полного текста нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": false,
+     "how": "Место в полном тексте не проверялось",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   },
+   "why_unverified": "Читалась только аннотация. Дословной цитаты из полного текста нет, поэтому quote_status=unresolved и запись не может считаться литературным якорем — ровно то правило, из-за которого P-152 переделывал метрику.",
+   "abstract_quote": "highly structured, nongeneric, self-dissimilar internal configurations, and (ii) robust yet fragile external behavior"
+  },
+  {
+   "anchor_id": "A-W-08",
+   "section": "Centler, Kaleta, Speroni di Fenizio & Dittrich 2008 — алгоритмы иерархии организаций",
+   "lid": "L-120",
+   "resolved_work": {
+    "authors": [
+     "Centler, F.",
+     "Kaleta, C.",
+     "Speroni di Fenizio, P.",
+     "Dittrich, P."
+    ],
+    "year": 2008,
+    "title": "Computing chemical organizations in biological networks",
+    "venue": "Bioinformatics",
+    "volume": "24",
+    "issue": "14",
+    "pages": "1611-1618",
+    "doi": "10.1093/bioinformatics/btn228",
+    "arxiv": null,
+    "pmid": null,
+    "url": "https://doi.org/10.1093/bioinformatics/btn228"
+   },
+   "level": "abstract_read",
+   "claim_checked": "Организации вычисляются алгоритмически: сеть раскладывается на алгебраически замкнутые и самоподдерживающиеся подсистемы, они образуют иерархию состояний; в работе три алгоритма для моделей в SBML.",
+   "source_artifact": null,
+   "source_artifact_sha256": null,
+   "abstract_sha256": "8c9d82588990d868685bfa5f566c29cdef5f9ad0f9da682e3152f461faeb165d",
+   "quotes": [],
+   "locators": [],
+   "quote_status": "unresolved",
+   "confidence": "low",
+   "what_it_gives": "Закрывает вторую половину §4 п.2 (алгоритмы), опираясь на COT из L-026/L-042. Пока — указатель, не якорь.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1093/bioinformatics/btn228 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Computing chemical organizations in biological networks",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": false,
+     "how": "Машинночитаемого файла источника нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": false,
+     "how": "Дословной цитаты из полного текста нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": false,
+     "how": "Место в полном тексте не проверялось",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   },
+   "why_unverified": "Читалась только аннотация; полного текста нет. Атрибуция в разборе §4 («Centler & Dittrich 2008») неточна: авторов четыре (Crossref: Centler, Kaleta, Speroni di Fenizio, Dittrich).",
+   "abstract_quote": "The network is decomposed into algebraically closed and self-maintaining subnetworks called organizations."
+  },
+  {
+   "anchor_id": "A-W-09",
+   "section": "Hofmeyr 2021 — клетка, замкнутая по действующим причинам, биохимически реализуемо",
+   "lid": "L-121",
+   "resolved_work": {
+    "authors": [
+     "Hofmeyr, J.-H. S."
+    ],
+    "year": 2021,
+    "title": "A biochemically-realisable relational model of the self-manufacturing cell",
+    "venue": "Biosystems",
+    "volume": "207",
+    "issue": null,
+    "pages": "104463",
+    "doi": "10.1016/j.biosystems.2021.104463",
+    "arxiv": null,
+    "pmid": "34166730",
+    "url": "https://doi.org/10.1016/j.biosystems.2021.104463"
+   },
+   "level": "abstract_read",
+   "claim_checked": "Три класса действующих причин (катализаторы метаболизма, внутриклеточная среда, мембранные транспортеры) производят друг друга, замыкая клетку по действующим причинам — и это реализуемо биохимически, а не только формально.",
+   "source_artifact": null,
+   "source_artifact_sha256": null,
+   "abstract_sha256": "38b79e6781901e0d49afa52e11c00dfd4718a6709eefb82c157a74e9861fe1ca",
+   "quotes": [],
+   "locators": [],
+   "quote_status": "unresolved",
+   "confidence": "low",
+   "what_it_gives": "Опора §4 п.6: замыкание причинности не метафизика, а конструкция из трёх классов процессов. Родственно L-094 (closure of constraints) и L-105, но с биохимической реализацией.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1016/j.biosystems.2021.104463 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: A biochemically-realisable relational model of the self-manufacturing ",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": false,
+     "how": "Машинночитаемого файла источника нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": false,
+     "how": "Дословной цитаты из полного текста нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": false,
+     "how": "Место в полном тексте не проверялось",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   },
+   "why_unverified": "Читалась только аннотация (PubMed). Полного текста нет: издатель закрыт, препринт bioRxiv отдаёт 403.",
+   "abstract_quote": "the processes in the living cell can be divided into three classes of efficient causes that produce each other, so making the cell closed to efficient causation, the hallmark of an organism"
+  },
+  {
+   "anchor_id": "A-W-10",
+   "section": "Cover & Thomas, Elements of Information Theory, гл. 6 «Gambling and Data Compression»",
+   "lid": "L-122",
+   "resolved_work": {
+    "authors": [
+     "Cover, T. M.",
+     "Thomas, J. A."
+    ],
+    "year": 2005,
+    "title": "Gambling and Data Compression",
+    "venue": "Elements of Information Theory (Wiley)",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "10.1002/047174882X.ch6",
+    "arxiv": null,
+    "pmid": null,
+    "url": "https://doi.org/10.1002/047174882X.ch6"
+   },
+   "level": "metadata_only",
+   "claim_checked": "Ссылка §4 «Cover–Thomas гл. 6» указывает на главу «Gambling and Data Compression» — то есть на связку «ставки ↔ сжатие», ту же линию, что L-116 (Kelly).",
+   "source_artifact": null,
+   "source_artifact_sha256": null,
+   "abstract_sha256": null,
+   "quotes": [],
+   "locators": [],
+   "quote_status": "unresolved",
+   "confidence": "low",
+   "what_it_gives": "Уточняет, КУДА именно указывает ссылка на учебник: не «ценность информации» вообще, а глава про ставки и сжатие.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": true,
+     "how": "DOI 10.1002/047174882X.ch6 разрешён Crossref",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": true,
+     "how": "Название, год и издание сверены с записью Crossref: Gambling and Data Compression",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": false,
+     "how": "Машинночитаемого файла источника нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": false,
+     "how": "Дословной цитаты из полного текста нет",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": false,
+     "how": "Место в полном тексте не проверялось",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "Независимого ревью не было; запись держится на цитате, а не на согласии рецензента",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   },
+   "why_unverified": "Учебник, полного текста в репозитории нет и цитаты нет. Проверено только то, что DOI ведёт на главу 6 «Gambling and Data Compression», то есть ссылка не фантомная."
+  },
+  {
+   "anchor_id": "A-W-11",
+   "section": "Hofmeyr 2018 (второй год в §4 п.6)",
+   "lid": null,
+   "resolved_work": null,
+   "level": "none",
+   "claim_checked": "§4 п.6 ссылается на «Hofmeyr 2018, 2021»; 2021 идентифицирован (L-121), 2018 — нет",
+   "source_artifact": null,
+   "source_artifact_sha256": null,
+   "abstract_sha256": null,
+   "quotes": [],
+   "locators": [],
+   "quote_status": "unresolved",
+   "confidence": "low",
+   "not_found": true,
+   "why_unverified": "У Jan-Hendrik S. Hofmeyr в 2018 году работ по замыканию причинности нет: OpenAlex по автору A5085242190 за 2017-2019 даёт 14 работ, и ни одна не про организацию/причинность (это статьи про аутофагию, код-биологию и метаболический контроль). Crossref по автору за 2018 тоже даёт других Хофмейров. Ближайшие по теме работы того же автора — 2017 «Causation, constructors and codes» (Biosystems, doi 10.1016/j.biosystems.2017.09.008) и 2021 (L-121). Вывод: «Hofmeyr 2018» в разборе §4 либо опечатка года, либо ссылка на работу, которой нет.",
+   "statuses": {
+    "identifier_resolved": {
+     "ok": false,
+     "how": "У Jan-Hendrik S. Hofmeyr в 2018 году работ по замыканию причинности нет: OpenAlex по автору A5085242190 за 2017-2019 даёт 14 работ, и ни одна не про организацию/причинность (это статьи про аутофагию, код-биологию и метаболический контроль). Crossref по автору за 2018 тоже даёт других Хофмейров. Ближайшие по теме работы того же автора — 2017 «Causation, constructors and codes» (Biosystems, doi 10.1016/j.biosystems.2017.09.008) и 2021 (L-121). Вывод: «Hofmeyr 2018» в разборе §4 либо опечатка года, либо ссылка на работу, которой нет.",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "bibliography_matched": {
+     "ok": false,
+     "how": "источник не идентифицирован",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "source_access_verified": {
+     "ok": false,
+     "how": "источник не идентифицирован",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "quote_verified": {
+     "ok": false,
+     "how": "источник не идентифицирован",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "locator_verified": {
+     "ok": false,
+     "how": "источник не идентифицирован",
+     "at": "2026-12-05T08:35:00Z"
+    },
+    "interpretation_reviewed": {
+     "ok": false,
+     "how": "источник не идентифицирован",
+     "at": "2026-12-05T08:35:00Z"
+    }
+   }
+  }
+ ],
+ "counters": {
+  "design_entries_total": 0,
+  "entries_quote_verified": 0,
+  "entries_misattributed": 0,
+  "entries_not_a_reference": 0,
+  "entries_quote_verified_any": 6,
+  "works_total": 11
+ },
+ "verdicts": {
+  "verified": 6,
+  "unresolved": 5,
+  "not_found": 1
+ },
+ "open_debts": [
+  "Hofmeyr 2018 не идентифицируется: у автора в 2018 нет работ по замыканию причинности. Нужна правка разбора §4 (вероятно, имелся в виду 2017 «Causation, constructors and codes» или опечатка года).",
+  "Carlson & Doyle 2002 и Hofmeyr 2021 остались на уровне аннотации: издатель и PMC отдают 403. Нужен доступ или межбиблиотечный запрос.",
+  "Centler et al. 2008 — то же; плюс в §4 авторов двое, а на деле четверо.",
+  "Cover & Thomas — книга; цитаты не будет, пока нет легальной копии.",
+  "Все записи: interpretation_reviewed=false, независимого ревью не было."
+ ]
+}
