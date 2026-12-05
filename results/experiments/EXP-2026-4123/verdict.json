@@ -1,0 +1,33 @@
+{
+  "schema": "dq9-d3-verdict/v1",
+  "experiment_id": "EXP-2026-4123",
+  "cell": "D3",
+  "registered": {
+    "t_cross": 1283,
+    "min_rescue_share": "1/8"
+  },
+  "measured": {
+    "t_cross_values": [
+      10
+    ],
+    "registered_control_match": false,
+    "control_diverged": false,
+    "per_mode": {
+      "instrument": {
+        "status": "evaluated",
+        "internal_returns": 0,
+        "internal_runs": 8,
+        "rescue_returns": 8,
+        "rescue_runs": 8,
+        "rescue_share": "1",
+        "min_required": "1/8",
+        "prediction_holds": true
+      }
+    }
+  },
+  "prediction_holds": true,
+  "verdict": "INCONCLUSIVE",
+  "why": "control_value_not_reproducible",
+  "by_letter_of_prereg_failure_condition": "FAIL",
+  "problems": []
+}
