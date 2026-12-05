@@ -1,0 +1,101 @@
+{
+ "author_id": "exper-2",
+ "axiom_list": [],
+ "bundle_sha256": "69a7b6fa3a292c3ed1d5fe424153ebdba0c0b2298a6a8118f591239c77bc21ba",
+ "checks_covered": [
+  "blobs_sha256",
+  "version_pinned",
+  "numeric_env_pin",
+  "verdict_recompute",
+  "finding_numbers"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 -c '\nimport sys, pathlib\nsys.path.insert(0, \"/root/wt/rev-subs/checks\")\nimport numeric_env_pin as n\nroot = pathlib.Path(\"/root/marfagenez\")\ne = n.check_submission(root, root / \"results/experiments\" / sys.argv[1])\nprint(e[\"name\"], e[\"status\"], \"libs=%s\" % e[\"libs\"], \"missing=%s\" % e[\"missing\"],\n      \"drivers=%s\" % (e.get(\"numeric_drivers\") or e[\"drivers\"]))\nsys.exit(0 if e[\"status\"] in (\"not_applicable\", \"clean\") else 1)\n' EXP-2026-4113",
+   "evidence": "вердикт прибора по самой сдаче: defect, libs=['numpy','scipy'], missing=[все пять полей]; драйверы raw/run_dq7T_ck.py, raw/theory_dq7j.py",
+   "rc": 1
+  },
+  {
+   "cmd": "cd /root/marfagenez && python3 checks/numeric_env_pin.py --check",
+   "evidence": "гейт по канону: 17 сдач, чисто 1, унаследованный долг 5, новых дефектов 2 — RED на EXP-2026-4113 и EXP-2026-4114",
+   "rc": 1
+  },
+  {
+   "cmd": "cd /root/wt/rev-subs && python3 checks/numeric_env_pin.py --check",
+   "evidence": "обратная сторона: на HEAD dd200c30 без незакоммиченных сдач 13 сдач, новых дефектов 0, «зелено» — красное даёт сдача, а не дерево",
+   "rc": 0
+  },
+  {
+   "cmd": "cd /root/wt/rev-subs && python3 checks/numeric_env_pin.py --selftest",
+   "evidence": "проба прибора: 7 фикстур краснеют там, где должны",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json\nE = \"/root/marfagenez/results/experiments/EXP-2026-4113/raw\"\np = json.load(open(E + \"/predictions_dq7T.json\"))\nR = [json.loads(l) for l in open(E + \"/dq7T_points.jsonl\") if l.strip()]\nc = {r[\"gb\"]: r[\"c\"] for r in R}\nK = (\"h6.25e-5\", \"h3.125e-5\", \"h1.5625e-5\")\ndef ait(a, b, x):\n    return x - (x - b) ** 2 / (x - 2 * b + a)\nfor g in (0.2, 0.4):\n    a = p[\"predictions\"][str(g)][\"anchors\"]\n    r123 = ait(a[K[0]], a[K[1]], a[K[2]])\n    r234 = ait(a[K[1]], a[K[2]], c[g])\n    dev = abs(r234 - r123) / r123\n    print(\"gb=%s c4=%.17g cR123=%.17g cR234=%.17g O1dev=%.6f%% fail>0.5%%=%s\"\n          % (g, c[g], r123, r234, dev * 100, dev > 0.005))\n'",
+   "evidence": "независимый пересчёт Айткена из raw: gb=0.2 dev=0.289809% (не фальсифицирует), gb=0.4 dev=0.664897% > 0.5% — итог failed; совпало с verdicts_dq7T.json до последнего знака",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json\nE = \"/root/marfagenez/results/experiments/EXP-2026-4113/raw\"\np = json.load(open(E + \"/predictions_dq7T.json\"))[\"predictions\"][\"0.4\"]\na, b, c3 = p[\"anchors\"][\"h6.25e-5\"], p[\"anchors\"][\"h3.125e-5\"], p[\"anchors\"][\"h1.5625e-5\"]\nrows = [json.loads(l) for l in open(E + \"/dq7T_points.jsonl\") if l.strip()]\nc4 = [r[\"c\"] for r in rows if r[\"gb\"] == 0.4][0]\nW = \"/root/marfagenez/lab/workcells/experiments/results\"\nDQ7R = [json.loads(l) for l in open(W + \"/DQ7R/dq7r_pipe_points.jsonl\") if l.strip()]\nrow = [r[\"c\"] for r in DQ7R if r.get(\"gb\") == 0.4 and r.get(\"h\") == 1.5625e-05][0]\nprint(\"якорь prereg h=1.5625e-5 :\", \"%.17g\" % c3)\nprint(\"строка DQ7R в дереве     :\", \"%.17g\" % row)\nprint(\"rel diff                 : %.6e\" % (abs(c3 - row) / row))\ndef ait(x, y, z):\n    return z - (z - y) ** 2 / (z - 2 * y + x)\nfor tag, cc in ((\"якорь prereg\", c3), (\"строка DQ7R\", row)):\n    r1, r2 = ait(a, b, cc), ait(b, cc, c4)\n    print(\"c3=%s -> O1dev=%.6f%% fail>0.5%%=%s\" % (tag, abs(r2 - r1) / r1 * 100, abs(r2 - r1) / r1 > 0.005))\n'",
+   "evidence": "якорь gb=0.4 h=1.5625e-5 — константа, ближайшая строка DQ7R 2.571425169281561e-07, rel 9.547e-11; O1_dev одинаков (0.664897%) при обоих значениях, исход не зависит",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json, hashlib, os, sys\nW = \"/root/marfagenez\"\nd = W + \"/results/experiments/\" + sys.argv[1]\nsub = json.load(open(os.path.join(d, \"submission.json\")))\nbad = []\nfor a in sub[\"artifacts\"]:\n    p = os.path.join(W, a[\"path\"])\n    if not os.path.isfile(p):\n        bad.append((a[\"path\"], \"нет файла\"))\n        continue\n    h = hashlib.sha256(open(p, \"rb\").read()).hexdigest()\n    if h != a[\"sha256\"] or os.path.getsize(p) != a[\"bytes\"]:\n        bad.append((a[\"path\"], \"sha/bytes\"))\nprint(sys.argv[1], \"артефактов\", len(sub[\"artifacts\"]), \"расхождений\", len(bad), bad[:3])\nsys.exit(1 if bad else 0)\n' EXP-2026-4113",
+   "evidence": "31 артефакт манифеста: sha256 и bytes сходятся, расхождений 0",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport re\nlines = open(\"/root/marfagenez/results/experiments/EXP-2026-4113/raw/verdicts_dq7T.py\", encoding=\"utf-8\").read().splitlines()\nfor i, l in enumerate(lines, 1):\n    if \"SILENT_ROW\" in l or \"C_ACCEPT\" in l or \"O4_silent_dev\" in l:\n        print(\"%d: %s\" % (i, l.strip()))\n'",
+   "evidence": "O4 silent: обе константы заданы литералами (строки 17-18), dev считается их разностью (строка 100) — контроль не может покраснеть",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json, hashlib, sys\nd = \"/root/marfagenez/results/experiments/\" + sys.argv[1]\ntv = json.load(open(d + \"/task-version.json\"))\ncl = json.load(open(d + \"/claim.json\"))[\"claimed\"]\nu = {k: v for k, v in tv.items() if k != \"task_version_sha256\"}\nsha = hashlib.sha256(json.dumps(u, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode()).hexdigest()\nprint(sys.argv[1], \"canon_digest\", sha, \"claim.version\", cl[\"version\"], \"совпало\", sha == cl[\"task_version_sha256\"])\nsys.exit(0 if sha == cl[\"task_version_sha256\"] else 1)\n' EXP-2026-4113",
+   "evidence": "канонический дайджест версии задачи cc6dab1f… совпадает с claim.json (version 1) — сдача ссылается на текущую версию",
+   "rc": 0
+  },
+  {
+   "cmd": "cd /root/wt/rev-subs && git rev-parse HEAD",
+   "evidence": "head dd200c3045699bfa4fe57f4971931aca07f1e31b — ревью шло от этого коммита",
+   "rc": 0
+  }
+ ],
+ "counterexamples_tried": [
+  "искал невоспроизводимость: пересчитал Айткена и H из логов BLOCK своим кодом — H сходится с points.jsonl до 1.4e-8 (логи печатают ln_sum с 6 знаками), O1_dev совпал до последнего знака; расхождения не нашёл",
+  "искал подмену якоря: сверил все шесть якорей с закоммиченными строками DQ7S/DQ7Q/DQ7O/DQ7R — пять побайтно, шестой принятая константа rel 9.547e-11; подставил строку дерева вместо константы — O1_dev не изменился",
+  "искал переписанный критерий: sha prereg 3362737c совпал с design.prereg.sha256, design.json побайтно равен docs/designs/EXP-DQ7T-F1.json (f0ef1892), prereg и review датированы раньше прогонов",
+  "искал подложенный дефект в собственном счёте: сдвиг c4 на +0.05%/+0.2%/+1% двигает O1_dev (0.274%/0.701%, 0.210%/0.841%, 1.279%/16.264%) — пересчёт живой, а не константа",
+  "искал спрятанное превышение бюджета: сложил elapsed из raw (74605.9 c = 20.72 ч против 3600 c) — превышение раскрыто в FINDING, не спрятано"
+ ],
+ "created_at": "2026-12-05T05:05:41Z",
+ "id": "REV-SUB-EXP-2026-4113-1-MAIN",
+ "independence": {
+  "basis": "у main нет попытки ни по одной из четырёх задач; материал — незакоммиченные каталоги сдач в каноне /root/marfagenez (открыты только на чтение, ни один файл сдачи не изменён) и закоммиченные артефакты HEAD dd200c30, прочитанные из отдельного worktree /root/wt/rev-subs, а не из каталога автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "git worktree add /root/wt/rev-subs -b vibe/rev-subs dd200c30; git rev-parse HEAD = dd200c3045699bfa4fe57f4971931aca07f1e31b; правки в дереве только в lab/workcells/main/reviews/"
+ },
+ "method": "челночная сверка: (1) независимый пересчёт заявленных чисел из raw (Айткен/Ричардсон, O1..O6) своим кодом, а не скриптом вердиктов автора; (2) сверка sha256/bytes каждого артефакта манифеста; (3) гейт checks/numeric_env_pin.py по канону и по чистому worktree (красное/зелёное в обе стороны) плюс --selftest; (4) чтение FINDING против артефактов; (5) сверка канонического дайджеста версии задачи с claim.json. Канонический пересчёт bundle_manifest инструментом main невозможен: в worktree нет lab/state/control.db, validate_submission.py падает с 'no such table: submissions', поэтому bundle_sha256 в этом ревью — объявленное значение из submission.json, а не пересчитанное; вместо него пересчитаны sha256 и bytes всех артефактов. bundle_sha256 = объявленный submission.bundle_sha256 69a7b6fa…",
+ "reason": "ВЕРДИКТ: changes_requested (словарь review/v1: needs_work). Числа сдачи воспроизводятся из raw точно: мой независимый пересчёт дал O1_dev 0.289809%/0.664897% (в сводке 0.290%/0.665%), O3 sham 3.51%/2.85%, O4 9.547e-11, O5 PASS, outcome=failed — то же, что в verdicts_dq7T.json; H, пересчитанный из логов BLOCK независимо от points.jsonl, сходится до 1.4e-8. Критерий заморожен до счёта (prereg 2026-12-03T23:59Z, design 00:02Z, review 03:30Z против прогонов 09:41Z/11:15Z при MSK=UTC+3). Отказ по одному MAJOR: environment.json не пинит числовое окружение, хотя драйверы импортируют numpy и scipy, и checks/numeric_env_pin.py --check краснеет именно на этой сдаче — это новый дефект P-147, а не унаследованный долг. Остальные находки MINOR и научного исхода не касаются.",
+ "reviewed_at": "2026-12-05T05:05:41Z",
+ "reviewed_object_sha": "69a7b6fa3a292c3ed1d5fe424153ebdba0c0b2298a6a8118f591239c77bc21ba",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "schema": "review/v1",
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "MAJOR — числовое окружение прогона не записано. environment.json (151 Б) содержит только cpu/os/sandbox_image_digest/hostname, toolchain.json — только python, а toolchain в submission.json даёт диапазон numpy \">=2.0\" вместо версии; при этом raw/run_dq7T_ck.py импортирует numpy, raw/theory_dq7j.py — numpy и scipy.special. Поля OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, numpy, scipy отсутствуют все пять. EXP-2026-4113 нет в DEBT, то есть это новый дефект P-147, а не наследство. Свидетель: `cd /root/marfagenez && python3 checks/numeric_env_pin.py --check` (rc=1) — RED с адресом «нет поля OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, numpy, scipy в results/experiments/EXP-2026-4113/environment.json; драйверы .../raw/run_dq7T_ck.py, .../raw/theory_dq7j.py импортируют numpy, scipy»; обратная сторона — та же команда на HEAD dd200c30 без незакоммиченных сдач даёт rc=0 «зелено», то есть красное приходит от сдачи, а не от дерева.",
+   "MINOR — O4 silent не измерение, а разность двух литералов: в raw/verdicts_dq7T.py строки 17-18 задают SILENT_ROW и C_ACCEPT числами, строка 100 считает abs(SILENT_ROW[\"c\"] - C_ACCEPT)/C_ACCEPT и не читает ни одного артефакта, поэтому контроль не может покраснеть по построению, а 9.547e-11 — свойство двух констант. В limitations FINDING «cross-experiment якорь, не повторный прогон» это раскрыто, поэтому MINOR. Свидетель: выбор строк verdicts_dq7T.py (rc=0).",
+   "MINOR — замороженное правило не определяет исход, когда сработали и O1, и контроль: analysis_plan.exclusion_rules говорит «O1 FAIL -> failed» и «O2/O3/O4/O5 FAIL -> void», а здесь O1 FAIL (0.664897% > 0.5%) и O2 fires FAIL (промах 1.169e-9 при полосе 5.478e-10) одновременно. Выбран failed; выбор обоснован в FINDING, но правилом не вынужден — при обратном прочтении тот же прогон даёт void. Наука не зависит: O1 FAIL сам по себе даёт failed. Свидетель: пересчёт O1/fires по raw (rc=0).",
+   "MINOR — prereg строже постановки задачи, и это меняет ярлык контроля: task-version.spec.controls.fires сформулирован «при gb=0.4», а prereg расширил fires на оба gb. По постановке контроль ВЫПОЛНЕН (gb=0.4: |c4-c4_pred|=1.63e-9 <= 2.083e-9), а verdicts пишет O2_fires FAIL — из-за gb=0.2. FINDING описывает это точно, но сводка читается как провал контроля задачи. Свидетель: пересчёт O1/fires по raw (rc=0).",
+   "MINOR — стоимость: task-version.budget.cpu_seconds=3600, а сумма elapsed из raw/dq7T_points.jsonl = 74605.9 c = 20.72 ч, то есть 20.7x бюджета (заявленные «~20.7 CPU-ч» сходятся). Но elapsed — wall-clock одного прогона, а без пина потоков BLAS wall не равен CPU, поэтому и величина в «CPU-ч» не пиннута — тот же дефект, что MAJOR выше. Превышение раскрыто и вынесено main (MSG-EXPER2-4113-BUDGET), поэтому MINOR, а не MAJOR.",
+   "MINOR — один из шести якорей не является строкой дерева: якорь gb=0.4 h=1.5625e-5 = 2.5714251695270667e-07 не совпадает побайтно ни с одной закоммиченной строкой (ближайшая DQ7R: 2.571425169281561e-07, rel 9.547e-11) — это принятая константа. Проверено, что выбор не влияет на исход: O1_dev=0.664897% при обоих значениях. Пять остальных якорей совпадают с governed-строками DQ7S/DQ7Q/DQ7O побайтно. Свидетель: команда сверки якоря (rc=0)."
+  ],
+  "summary": "Заявления сдачи не сильнее данных: отрицательный исход failed следует из замороженного O1 (0.664897% > 0.5% на gb=0.4) и воспроизводится моим пересчётом; но форма сдачи неполна — числовое окружение прогона на numpy/scipy не записано."
+ },
+ "submission_id": "SUB-EXP-2026-4113-1",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4113-1-NA",
+ "verdict": "needs_work"
+}

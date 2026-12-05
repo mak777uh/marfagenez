@@ -1,0 +1,86 @@
+{
+ "author_id": "exper-2",
+ "axiom_list": [],
+ "bundle_sha256": "5503778d2ae723db62ecc30aa77404f6e4e13aab87036f1ea16a72c9fe2f3bab",
+ "checks_covered": [
+  "version_pinned",
+  "numeric_env_pin",
+  "raw_equals_workcell_sha",
+  "verdict_recompute",
+  "finding_numbers",
+  "submission_present"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 -c '\nimport json, os\nW = \"/root/marfagenez\"\nE = W + \"/results/experiments\"\nfor n in (\"EXP-2026-4113\", \"EXP-2026-4114\", \"EXP-2026-4116\", \"EXP-2026-4118\"):\n    d = os.path.join(E, n)\n    man = [f for f in (\"submission.json\", \"bundle.json\") if os.path.exists(os.path.join(d, f))]\n    py = []\n    for root, _x, files in os.walk(d):\n        py += [os.path.relpath(os.path.join(root, f), W) for f in files if f.endswith(\".py\")]\n    print(n, \"манифесты:\", man, \"| *.py в сдаче:\", py)\nprint()\nneedle = \"2.4806153720254287e-07\"\ncnt = {}\nfor root, _x, files in os.walk(E + \"/EXP-2026-4114\"):\n    for f in files:\n        t = open(os.path.join(root, f), encoding=\"utf-8\", errors=\"replace\").read()\n        if needle in t:\n            cnt[os.path.relpath(os.path.join(root, f), E + \"/EXP-2026-4114\")] = t.count(needle)\nprint(\"diag-число\", needle, \"встречается:\", cnt)\n'",
+   "evidence": "по всем четырём сдачам: у 4113/4116 манифесты есть, у 4114 и 4118 — пусто; diag-число 2.4806153720254287e-07 встречается только в prior-work-search.md",
+   "rc": 0
+  },
+  {
+   "cmd": "cd /root/marfagenez && python3 checks/numeric_env_pin.py --check",
+   "evidence": "гейт по канону: RED EXP-2026-4114 «нет поля OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, numpy, scipy … драйверы raw/run_dq7L_pipe_ck.py, raw/theory_dq7j.py импортируют numpy, scipy»",
+   "rc": 1
+  },
+  {
+   "cmd": "python3 -c '\nimport sys, pathlib\nsys.path.insert(0, \"/root/wt/rev-subs/checks\")\nimport numeric_env_pin as n\nroot = pathlib.Path(\"/root/marfagenez\")\ne = n.check_submission(root, root / \"results/experiments\" / sys.argv[1])\nprint(e[\"name\"], e[\"status\"], \"libs=%s\" % e[\"libs\"], \"missing=%s\" % e[\"missing\"],\n      \"drivers=%s\" % (e.get(\"numeric_drivers\") or e[\"drivers\"]))\nsys.exit(0 if e[\"status\"] in (\"not_applicable\", \"clean\") else 1)\n' EXP-2026-4114",
+   "evidence": "вердикт прибора по самой сдаче: defect, libs=['numpy','scipy'], missing=[все пять полей]",
+   "rc": 1
+  },
+  {
+   "cmd": "diff -r /root/marfagenez/results/experiments/EXP-2026-4114/raw /root/marfagenez/lab/workcells/experiments/results/DQ7L/pipe --exclude=__pycache__",
+   "evidence": "raw сдачи побайтно равна рабочей копии DQ7L/pipe (расхождений 0) — материал цельный, не хватает только манифеста; это же подтверждает sha256 controls/predictions/verdicts/review",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json\nE = \"/root/marfagenez/results/experiments/EXP-2026-4114/raw\"\np = json.load(open(E + \"/predictions_dq7L_pipe.json\"))\nR = [json.loads(l) for l in open(E + \"/dq7L_pipe_points.jsonl\") if l.strip()]\nK = {6.25e-05: \"6.25e-05\", 3.125e-05: \"3.125e-05\", 1.5625e-05: \"1.5625e-05\"}\ngot = {}\nfor r in R:\n    if \"error\" in r or r.get(\"c\") is None:\n        continue\n    got[(round(float(r.get(\"lscale\", -9)), 10), float(r[\"h\"]))] = r\nprint(\"отброшенные строки:\", [(r.get(\"lscale\"), r.get(\"h\"), r.get(\"error\")) for r in R if \"error\" in r])\nfor name, ls in ((\"L/2\", 0.5), (\"2L\", 2.0)):\n    print(\"--\", name)\n    for h in (6.25e-05, 3.125e-05, 1.5625e-05):\n        r = got.get((ls, h))\n        if not r:\n            print(\"   h=%.4e НЕТ строки\" % h)\n            continue\n        cp = p[\"point_predictions\"][name][K[h]]\n        rel = (r[\"c\"] - cp[\"c_pred\"]) / cp[\"c_pred\"]\n        print(\"   h=%.4e c=%.17g c_pred=%.10g rel=%+.5f%% в полосе +-%.2f%%: %s\"\n              % (h, r[\"c\"], cp[\"c_pred\"], rel * 100, cp[\"unc_rel\"] * 100,\n                 abs(rel) <= cp[\"unc_rel\"]))\nsil = got[(1.0, 1.5625e-05)]\nanch = 2.5714251695270667e-07\nprint(\"silent lscale=1.0: c=%.17g iters=%s rel_vs_anchor=%.4e <=1e-9: %s\"\n      % (sil[\"c\"], sil[\"iters\"], abs(sil[\"c\"] - anch) / anch, abs(sil[\"c\"] - anch) / anch <= 1e-9))\n'",
+   "evidence": "независимый пересчёт O2/silent из raw: L/2 все три точки в полосе, 2L h=3.125e-5 вне полосы (−0.44365% при ±0.40%), silent 9.2258e-11; Aitken L/2 c_R=2.75853887598419e-07, dev 0.859%",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json, hashlib, sys\nd = \"/root/marfagenez/results/experiments/\" + sys.argv[1]\ntv = json.load(open(d + \"/task-version.json\"))\ncl = json.load(open(d + \"/claim.json\"))[\"claimed\"]\nu = {k: v for k, v in tv.items() if k != \"task_version_sha256\"}\nsha = hashlib.sha256(json.dumps(u, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode()).hexdigest()\nprint(sys.argv[1], \"canon_digest\", sha, \"claim.version\", cl[\"version\"], \"совпало\", sha == cl[\"task_version_sha256\"])\nsys.exit(0 if sha == cl[\"task_version_sha256\"] else 1)\n' EXP-2026-4114",
+   "evidence": "канонический дайджест версии задачи 23f2963c… совпадает с claim.json (version 1)",
+   "rc": 0
+  },
+  {
+   "cmd": "cd /root/wt/rev-subs && git rev-parse HEAD",
+   "evidence": "head dd200c3045699bfa4fe57f4971931aca07f1e31b",
+   "rc": 0
+  }
+ ],
+ "counterexamples_tried": [
+  "искал, не спрятана ли неполнота: пересчитал все восемь строк points по ключам (lscale,h) — двух точек 2L нет из-за error-строк, verdict INCOMPLETE честный",
+  "искал отрицательный результат, который не показан: пересчитал O2 и для неполной серии — точка 2L h=3.125e-5 вне своей полосы (−0.44365%), в вердиктах и FINDING этого нет",
+  "искал число без свидетеля: grep по каталогу сдачи для diag-значения — только текст prior-work-search.md, ни лога, ни строки points",
+  "искал подмену чисел после счёта: raw сдачи побайтно равна DQ7L/pipe (diff -r rc=0), predictions sha b7338690 совпал с замороженной константой FROZEN_PRED_SHA в вердиктном скрипте",
+  "искал, не выдана ли пустота за результат: L/2-серия проверена полностью (Aitken, dev, O2 3/3, O3, O5) и сходится — то есть провал сдачи не технический, а формальный"
+ ],
+ "created_at": "2026-12-05T05:05:41Z",
+ "id": "REV-SUB-EXP-2026-4114-1-MAIN",
+ "independence": {
+  "basis": "у main нет попытки ни по одной из четырёх задач; материал — незакоммиченные каталоги сдач в каноне /root/marfagenez (открыты только на чтение, ни один файл сдачи не изменён) и закоммиченные артефакты HEAD dd200c30, прочитанные из отдельного worktree /root/wt/rev-subs, а не из каталога автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "git worktree add /root/wt/rev-subs -b vibe/rev-subs dd200c30; git rev-parse HEAD = dd200c3045699bfa4fe57f4971931aca07f1e31b; правки в дереве только в lab/workcells/main/reviews/"
+ },
+ "method": "челночная сверка: (1) независимый пересчёт заявленных чисел из raw (Айткен/Ричардсон, O1..O6) своим кодом, а не скриптом вердиктов автора; (2) сверка sha256/bytes каждого артефакта манифеста; (3) гейт checks/numeric_env_pin.py по канону и по чистому worktree (красное/зелёное в обе стороны) плюс --selftest; (4) чтение FINDING против артефактов; (5) сверка канонического дайджеста версии задачи с claim.json. Канонический пересчёт bundle_manifest инструментом main невозможен: в worktree нет lab/state/control.db, validate_submission.py падает с 'no such table: submissions', поэтому bundle_sha256 в этом ревью — объявленное значение из submission.json, а не пересчитанное; вместо него пересчитаны sha256 и bytes всех артефактов. bundle_sha256 заменён на sha256 единственного объекта, который я действительно ревьюил — raw/verdicts_dq7L_pipe.json 5503778d…: манифеста в сдаче нет, и объявлять бандл, которого не существует, было бы хуже.",
+ "reason": "ВЕРДИКТ: changes_requested (словарь review/v1: needs_work). Сдачи как документа нет: в results/experiments/EXP-2026-4114 нет ни submission.json, ни bundle.json, поэтому ни blobs_sha256, ни bundle_manifest, ни write_scope_contract по ней не выполняются — проверять нечего. Числа при этом воспроизводятся: L/2 Aitken c_R=2.75853887598419e-07, dev_vs_ceig 0.859%, O2 3/3 точек в полосе ±0.4%, O3 |Δ|=0.108%, O5 10.34%, silent 9.2258e-11 — всё сошлось с raw. Ещё три MAJOR: нет пина числового окружения при драйверах на numpy/scipy; измеренная точка 2L h=3.125e-5 выходит за замороженную полосу (rel −0.44365% при допуске ±0.40%) и это нигде не сказано; число 2.4806153720254287e-07 из раздела об инциденте не имеет ни одного артефакта.",
+ "reviewed_at": "2026-12-05T05:05:41Z",
+ "reviewed_object_sha": "5503778d2ae723db62ecc30aa77404f6e4e13aab87036f1ea16a72c9fe2f3bab",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "schema": "review/v1",
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "MAJOR — сдачи нет: results/experiments/EXP-2026-4114 не содержит submission.json и bundle.json (есть claim.json, environment.*, task-version.json, design.json, prior-work-search.md, raw/, toolchain.json). Без манифеста нечем проверить blobs_sha256 (какие файлы и с какими sha сданы), bundle_manifest и write_scope_contract; write_scope из claim.json при этом объявлен, то есть работа велась, а сдача не собрана. Свидетель: команда «манифесты: []» для EXP-2026-4114 (rc=0).",
+   "MAJOR — числовое окружение прогона не записано: environment.json содержит только cpu/os/sandbox_image_digest/hostname, toolchain.json — только python, а raw/run_dq7L_pipe_ck.py импортирует numpy, raw/theory_dq7j.py — numpy и scipy.special; нет ни OMP/OPENBLAS/MKL_NUM_THREADS, ни версий numpy/scipy. EXP-2026-4114 нет в DEBT — это новый дефект P-147. Свидетель: `cd /root/marfagenez && python3 checks/numeric_env_pin.py --check` (rc=1), в выводе RED EXP-2026-4114 с адресом полей и драйверов.",
+   "MAJOR — измеренная точка 2L h=3.125e-5 выходит за замороженную полосу и это не отражено: c=2.4872424887308363e-07 против c_pred=2.4983264309e-07, rel=−0.44365% при допуске point_predictions.2L.3.125e-05.unc_rel=0.004, то есть O2 для этой точки FAIL. В verdicts_dq7L_pipe.json этого нет, потому что скрипт при неполной серии делает `continue` до расчёта O2 (см. verdicts_dq7L_pipe.py, ветка `if missing:`), а FINDING говорит только «2 измерены, но вердикты по 2L не выносятся». Отрицательное свидетельство против ε-переноса, которое уже измерено, читателю не показано. Свидетель: пересчёт O2 по raw (rc=0) — строка «rel=-0.44365% в полосе ±0.40%: False».",
+   "MAJOR — число без артефакта: FINDING и prior-work-search ссылаются на c=2.4806153720254287e-07 (diag-ран run_dq7L_diag_pad2, N=524288) как на доказательство того, что отказ governed-точки — N-зависимый FFT-артефакт. Этого числа нет ни в одном файле сдачи: поиск по каталогу даёт единственное вхождение — в тексте prior-work-search.md, лога diag-рана и строки points нет. Число нельзя ни пересчитать, ни проверить. Свидетель: поиск diag-числа по каталогу (rc=0), вхождение {'prior-work-search.md': 1}.",
+   "MINOR — серия 2L неполна по технической причине, и это честно записано: две строки lscale=2.0 h=6.25e-5 упали с «mass vanished / non-finite» на it=126000, verdict=INCOMPLETE, scientific_outcome=void; подстановка diag-значения требует решения main и раскрыта. Это не дефект счёта, но треть арма потеряна, а замена не governed. Свидетель: тот же пересчёт (строка «отброшенные строки: [(2.0, 6.25e-05, 'mass vanished / non-finite'), (2.0, 6.25e-05, 'mass vanished / non-finite')]»)."
+  ],
+  "summary": "Что можно проверить — сходится: L/2-серия воспроизводится из raw полностью, silent — настоящий повторный прогон (lscale=1.0, 94000 итераций). Что нельзя проверить — не оформлено: манифеста нет, пина окружения нет, а один измеренный результат 2L (за пределами своей полосы) и одно цитируемое число (diag-ран) в артефактах отсутствуют."
+ },
+ "submission_id": "SUB-EXP-2026-4114-1",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4114-1-NA",
+ "verdict": "needs_work"
+}
