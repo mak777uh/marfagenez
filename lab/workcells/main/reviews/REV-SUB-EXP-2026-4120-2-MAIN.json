@@ -1,0 +1,64 @@
+{
+ "author_id": "exper-2",
+ "axiom_list": [],
+ "bundle_sha256": "1d1d7809d4bad1d3cb9f6a23afec81be68d94c20d15660a98dc7a119aedd528f",
+ "checks_covered": [
+  "blobs_sha256",
+  "bundle_manifest",
+  "version_pinned",
+  "write_scope_contract",
+  "finding_final"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 lab/workcells/main/validate_submission.py SUB-EXP-2026-4120-2",
+   "evidence": "все пять проверок rc=0, включая bundle_manifest: дайджест 1d1d7809d4ba сходится с каноническим пересчётом записей и записи совпадают с деревом",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 tools/experiment_prerun.py docs/designs/EXP-CWVIA-F1.json",
+   "evidence": "verdict PASS; G003 design_sha_match=True verdict=approved; дизайн ff1b547b",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 checks/artifact_honesty.py",
+   "evidence": "2 артефакта с блоком review, нарушений 0",
+   "rc": 0
+  },
+  {
+   "cmd": "git rev-parse HEAD",
+   "evidence": "head feb28af3",
+   "rc": 0
+  }
+ ],
+ "counterexamples_tried": [
+  "искал, не выдана ли пустота за результат: доля полосы измерена на трёх rho и трёх N, шам-контроль 0.665 против границы 0.485",
+  "искал подмену метрики: O2 смотрит сходимость по N, а не только наличие полосы"
+ ],
+ "created_at": "2026-12-04T09:07:11Z",
+ "id": "REV-SUB-EXP-2026-4120-2-MAIN",
+ "independence": {
+  "basis": "у main нет попытки по задаче; материал — immutable bundle и замороженная предрегистрация, проверка шла в каноне, а не в каталоге автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "сдача -1 отклонена по манифесту (P-146); эта пересобрана из канона"
+ },
+ "method": "челночная сверка: машинный валидатор (пять проверок), гейт prerun без флага, независимый пересчёт/перепрогон, чтение FINDING против артефактов",
+ "reason": "Принимаю по существу и записываю остаток: Перепрогон драйвера в дереве дал те же числа поле-в-поле (0.1634368896484375 / 0.0736236572265625 / 0.0349884033203125), отличается только elapsed_s (712.6 против 393.3), то есть без содержательного дрейфа.",
+ "reviewed_at": "2026-12-04T09:07:11Z",
+ "reviewed_object_sha": "1d1d7809d4bad1d3cb9f6a23afec81be68d94c20d15660a98dc7a119aedd528f",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "schema": "review/v1",
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "Заявление «ядро жизнеспособности не сводится к энергетическому порогу» подтверждено числами 16.3 / 7.4 / 3.5 % и аналитической границей ниже измеренной.",
+   "Перепрогон драйвера в дереве дал те же числа поле-в-поле (0.1634368896484375 / 0.0736236572265625 / 0.0349884033203125), отличается только elapsed_s (712.6 против 393.3), то есть без содержательного дрейфа."
+  ],
+  "summary": "Заявление «ядро жизнеспособности не сводится к энергетическому порогу» подтверждено числами 16.3 / 7.4 / 3.5 % и аналитической границей ниже измеренной."
+ },
+ "submission_id": "SUB-EXP-2026-4120-2",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4120-2-01",
+ "verdict": "accepted"
+}

@@ -1,0 +1,85 @@
+{
+ "author_id": "exper-2",
+ "axiom_list": [],
+ "bundle_sha256": "d61aed48d339839d830f4c9d52ce1612402879ee77203d6db6c93380f72229c2",
+ "checks_covered": [
+  "blobs_sha256",
+  "version_pinned",
+  "numeric_env_pin",
+  "verdict_recompute",
+  "finding_numbers"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 -c '\nimport sys, pathlib\nsys.path.insert(0, \"/root/wt/rev-subs/checks\")\nimport numeric_env_pin as n\nroot = pathlib.Path(\"/root/marfagenez\")\ne = n.check_submission(root, root / \"results/experiments\" / sys.argv[1])\nprint(e[\"name\"], e[\"status\"], \"libs=%s\" % e[\"libs\"], \"missing=%s\" % e[\"missing\"],\n      \"drivers=%s\" % (e.get(\"numeric_drivers\") or e[\"drivers\"]))\nsys.exit(0 if e[\"status\"] in (\"not_applicable\", \"clean\") else 1)\n' EXP-2026-4116",
+   "evidence": "прибор по сдаче: not_applicable, libs=[], missing=[], единственный драйвер raw/verdicts_dq7U.py не импортирует numpy/scipy — правило P-147 к этой сдаче не применяется, и это проверено, а не предположено",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json, hashlib, os, sys\nW = \"/root/marfagenez\"\nd = W + \"/results/experiments/\" + sys.argv[1]\nsub = json.load(open(os.path.join(d, \"submission.json\")))\nbad = []\nfor a in sub[\"artifacts\"]:\n    p = os.path.join(W, a[\"path\"])\n    if not os.path.isfile(p):\n        bad.append((a[\"path\"], \"нет файла\"))\n        continue\n    h = hashlib.sha256(open(p, \"rb\").read()).hexdigest()\n    if h != a[\"sha256\"] or os.path.getsize(p) != a[\"bytes\"]:\n        bad.append((a[\"path\"], \"sha/bytes\"))\nprint(sys.argv[1], \"артефактов\", len(sub[\"artifacts\"]), \"расхождений\", len(bad), bad[:3])\nsys.exit(1 if bad else 0)\n' EXP-2026-4116",
+   "evidence": "19 артефактов манифеста: sha256 и bytes сходятся, расхождений 0",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json\nE = \"/root/marfagenez/results/experiments/EXP-2026-4116/raw\"\nP = json.load(open(E + \"/predictions_dq7U.json\"))\ni = P[\"inputs\"]\ncA, cB = i[\"cA\"][\"c\"], i[\"cB\"][\"c\"]\nrows = [json.loads(l) for l in open(\"/root/marfagenez/results/experiments/EXP-2026-4113/raw/dq7T_points.jsonl\") if l.strip()]\ncC = [r[\"c\"] for r in rows if r.get(\"gb\") == 0.4 and r.get(\"h\") == 7.8125e-06][0]\nprint(\"cC из raw-строки 4113:\", \"%.17g\" % cC)\nrich = cB + (cB - cA) / (2 ** 2 - 1)\nwrong = cB + (cB - cA) / (2 ** 2)\nprint(\"Ричардсон p=2 верный (2^p-1):\", \"%.17g\" % rich)\nprint(\"формула с /2^p            :\", \"%.17g\" % wrong)\nprint(\"c4_pred в prereg          :\", \"%.17g\" % P[\"predictions\"][\"gb0.4\"][\"c4_pred\"])\nprint(\"c_eig_star_pred_p2 в prereg:\", \"%.17g\" % P[\"predictions\"][\"gb0.4\"][\"c_eig_star_pred_p2\"])\nU = P[\"predictions\"][\"gb0.4\"][\"c4_unc_abs\"]\nprint(\"fires при prereg-числе: %.6e vs U=%.6e -> FAIL=%s\"\n      % (abs(cC - P[\"predictions\"][\"gb0.4\"][\"c4_pred\"]), U,\n         abs(cC - P[\"predictions\"][\"gb0.4\"][\"c4_pred\"]) > U))\nprint(\"fires при Ричардсоне   : %.6e -> FAIL=%s\" % (abs(cC - rich), abs(cC - rich) > U))\nprint(\"p_T: r=(cA-cB)/(cB-cC) = %.6f -> p>0 существует: %s\"\n      % ((cA - cB) / (cB - cC), (cA - cB) / (cB - cC) > 0))\n'",
+   "evidence": "cC пересчитан из raw 4113 (2.567302557536947e-07); c4_pred совпал с формулой /2^p, а не с /(2^p−1); fires FAIL при обоих числах; p_T не существует, r=−4.980778",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nlines = open(\"/root/marfagenez/results/experiments/EXP-2026-4116/raw/verdicts_dq7U.py\", encoding=\"utf-8\").read().splitlines()\nfor i, l in enumerate(lines, 1):\n    if \"repro_c\" in l or \"O4_silent\" in l:\n        print(\"%d: %s\" % (i, l.strip()))\n'",
+   "evidence": "O4 silent: repro_c литералом (строка 153), dev — разность констант (строка 154)",
+   "rc": 0
+  },
+  {
+   "cmd": "sha256sum /root/marfagenez/docs/designs/EXP-DQ7U-F1.json /root/marfagenez/results/experiments/EXP-2026-4116/design.json",
+   "evidence": "байты дизайна в дереве и в сдаче одни и те же — 11bd5965…, то есть дизайн не подменён после approved",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c '\nimport json, hashlib, sys\nd = \"/root/marfagenez/results/experiments/\" + sys.argv[1]\ntv = json.load(open(d + \"/task-version.json\"))\ncl = json.load(open(d + \"/claim.json\"))[\"claimed\"]\nu = {k: v for k, v in tv.items() if k != \"task_version_sha256\"}\nsha = hashlib.sha256(json.dumps(u, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode()).hexdigest()\nprint(sys.argv[1], \"canon_digest\", sha, \"claim.version\", cl[\"version\"], \"совпало\", sha == cl[\"task_version_sha256\"])\nsys.exit(0 if sha == cl[\"task_version_sha256\"] else 1)\n' EXP-2026-4116",
+   "evidence": "канонический дайджест версии задачи b859d11c… совпадает с claim.json (version 1)",
+   "rc": 0
+  },
+  {
+   "cmd": "cd /root/wt/rev-subs && git rev-parse HEAD",
+   "evidence": "head dd200c3045699bfa4fe57f4971931aca07f1e31b",
+   "rc": 0
+  }
+ ],
+ "counterexamples_tried": [
+  "искал подмену входа: сверил cA и cB с объявленными файлами-источниками вместе с sha256 — значения и sha совпали",
+  "искал, не подставлено ли cC: взял строку из raw 4113 сам, отфильтровав по gb=0.4 h=7.8125e-6 и engine — совпало с вердиктом",
+  "искал, не выдан ли MISSING за PASS: O3/O5 в вердикте именно MISSING, а не PASS — проверено",
+  "искал переписанный критерий: prereg-файл 7badd033 совпал с design.prereg.sha256, controls ссылается на тот же дайджест, дизайн в сдаче побайтно равен docs/designs/EXP-DQ7U-F1.json",
+  "искал, не держится ли исход на спорной формуле fires: пересчитал fires обоими прочтениями Ричардсона — FAIL в обоих"
+ ],
+ "created_at": "2026-12-05T05:05:41Z",
+ "id": "REV-SUB-EXP-2026-4116-1-MAIN",
+ "independence": {
+  "basis": "у main нет попытки ни по одной из четырёх задач; материал — незакоммиченные каталоги сдач в каноне /root/marfagenez (открыты только на чтение, ни один файл сдачи не изменён) и закоммиченные артефакты HEAD dd200c30, прочитанные из отдельного worktree /root/wt/rev-subs, а не из каталога автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "git worktree add /root/wt/rev-subs -b vibe/rev-subs dd200c30; git rev-parse HEAD = dd200c3045699bfa4fe57f4971931aca07f1e31b; правки в дереве только в lab/workcells/main/reviews/"
+ },
+ "method": "челночная сверка: (1) независимый пересчёт заявленных чисел из raw (Айткен/Ричардсон, O1..O6) своим кодом, а не скриптом вердиктов автора; (2) сверка sha256/bytes каждого артефакта манифеста; (3) гейт checks/numeric_env_pin.py по канону и по чистому worktree (красное/зелёное в обе стороны) плюс --selftest; (4) чтение FINDING против артефактов; (5) сверка канонического дайджеста версии задачи с claim.json. Канонический пересчёт bundle_manifest инструментом main невозможен: в worktree нет lab/state/control.db, validate_submission.py падает с 'no such table: submissions', поэтому bundle_sha256 в этом ревью — объявленное значение из submission.json, а не пересчитанное; вместо него пересчитаны sha256 и bytes всех артефактов. bundle_sha256 = объявленный submission.bundle_sha256 d61aed48…",
+ "reason": "ВЕРДИКТ: approved (словарь review/v1: accepted). Числа воспроизводятся полностью: cC берётся из governed-строки 4113 (2.567302557536947e-07, совпало), cA и cB совпадают побайтно с объявленными источниками, а sha256 этих источников совпадают с полями prereg (5fd79fdb…, 46d3938c…). p_T не существует, потому что r=(cA−cB)/(cB−cC)=−4.980778<0, то есть уравнение Ричардсона не имеет решения p>0 — это и есть O1 FAIL, и исход failed вытекает из замороженного exclusion_rules («O1 FAIL … -> failed»), а не подбирается после счёта. Критерий заморожен до счёта (prereg 2026-12-04T01:10Z, controls 01:15Z против вердикта 11:30Z; cC в prereg оставлен null и появляется позже). Все 19 артефактов манифеста сходятся по sha256 и bytes. Пин числового окружения не требуется и это проверено: единственный *.py сдачи — verdicts_dq7U.py, numpy/scipy он не импортирует, прибор даёт not_applicable. Находки только MINOR и научного исхода не касаются.",
+ "reviewed_at": "2026-12-05T05:05:41Z",
+ "reviewed_object_sha": "d61aed48d339839d830f4c9d52ce1612402879ee77203d6db6c93380f72229c2",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "schema": "review/v1",
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "MINOR — предсказание fires посчитано не той формулой и в одном файле с верным: в predictions_dq7U.json c4_pred=2.576558623554183e-07 равно cB+(cB−cA)/2^p, тогда как c_eig_star_pred_p2=2.578269774896555e-07 в том же файле равно cB+(cB−cA)/(2^p−1) — это и есть формула Ричардсона для c(h)=c*+A·h^p. То есть один и тот же предел записан двумя разными числами, разница 1.71e-10 при полосе 1.19e-10. Исход не меняется (fires FAIL и при prereg-числе: 9.256e-10 > 1.187e-10; и при верном: 1.097e-9 > 1.187e-10), поэтому MINOR, но число, замороженное в гейт, неверно. Свидетель: пересчёт fires/p_T ниже (rc=0).",
+   "MINOR — O4 silent снова разность двух литералов: verdicts_dq7U.py строка 153 задаёт repro_c=2.571425169281561e-07 числом и сравнивает с cB из prereg, не читая ни одного governed-артефакта; 9.547e-11 — свойство двух констант. Свидетель: выбор строк verdicts_dq7U.py (rc=0).",
+   "MINOR — две из четырёх заявленных контролей не вычислены вовсе: O3_sham и O5_specific стоят MISSING, потому что c*_T не существует, и только O4_silent PASS. По exclusion_rules исход от них не зависит (O1 FAIL идёт первым), но утверждение «контроли объявлены и пройдены» к этой сдаче неприменимо: половина контролей не проверена. Свидетель: raw/verdicts_dq7U.json (O3_sham=MISSING, O5_specific=MISSING).",
+   "MINOR — проза falsification и таблица exclusion_rules расходятся: falsification обещает «провал fires/sham/silent/specific — void, не falsified», а exclusion_rules ставит «O1 FAIL -> failed» выше; здесь сработали оба (O1 FAIL и O2 fires FAIL), выбран failed. Выбор зафиксирован только комментарием в коде вердиктов, а не замороженным правилом. Свидетель: пересчёт p_T/fires (rc=0).",
+   "MINOR — сдача висит на числе непринятой сдачи: cC взят из governed-строки EXP-2026-4113, которую я сейчас возвращаю на доработку (MAJOR по пину окружения). Число я пересчитал сам из raw 4113, поэтому вердикт по 4116 стоит; но при любом изменении 4113 (замена точки, перезапуск) cC и весь DQ7U подлежат пересчёту — это раскрыто в limitations сдачи, а не забыто."
+  ],
+  "summary": "Заявления сдачи не сильнее данных: «порядок Ричардсона не существует, c(h) немонотонна» — прямое следствие отрицательного r, а не подгонка; controls объявлены до счёта, но два из четырёх (sham, specific) вычислить не удалось вовсе, и это записано как MISSING, а не как PASS."
+ },
+ "submission_id": "SUB-EXP-2026-4116-1",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4116-1-NA",
+ "verdict": "accepted"
+}

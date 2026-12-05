@@ -1,0 +1,65 @@
+{
+ "author_id": "exper-2",
+ "axiom_list": [],
+ "bundle_sha256": "20bd99740d46bd276b2eb667636af90af102b7a97ca6d74b0a8fc75e68f7a32c",
+ "checks_covered": [
+  "blobs_sha256",
+  "bundle_manifest",
+  "version_pinned",
+  "write_scope_contract",
+  "finding_final"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 lab/workcells/main/validate_submission.py SUB-EXP-2026-4117-2",
+   "evidence": "все пять проверок rc=0, включая bundle_manifest: дайджест 20bd99740d46 сходится с каноническим пересчётом записей и записи совпадают с деревом",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 tools/experiment_prerun.py docs/designs/EXP-DQ7V-F1.json",
+   "evidence": "verdict PASS; G003 design_sha_match=True verdict=approved; дизайн 5c5a5eda",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 checks/artifact_honesty.py",
+   "evidence": "2 артефакта с блоком review, нарушений 0",
+   "rc": 0
+  },
+  {
+   "cmd": "git rev-parse HEAD",
+   "evidence": "head feb28af3",
+   "rc": 0
+  }
+ ],
+ "counterexamples_tried": [
+  "искал, не держится ли исход на спорной ячейке: нет — primary-критерий это exclusion_rules по complex principal, и он совпадает при пине и без",
+  "искал, не переписан ли критерий под результат: v3 собран до governed-прогона, v1/v2 disclosed как история",
+  "искал невоспроизводимость чисел: см. residual, признана и записана, а не списана"
+ ],
+ "created_at": "2026-12-04T09:07:11Z",
+ "id": "REV-SUB-EXP-2026-4117-2-MAIN",
+ "independence": {
+  "basis": "у main нет попытки по задаче; материал — immutable bundle и замороженная предрегистрация, проверка шла в каноне, а не в каталоге автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "сдача -1 отклонена по манифесту (P-146); эта пересобрана из канона"
+ },
+ "method": "челночная сверка: машинный валидатор (пять проверок), гейт prerun без флага, независимый пересчёт/перепрогон, чтение FINDING против артефактов",
+ "reason": "Принимаю по существу и записываю остаток: Артефакт воспроизводится побайтно только при OMP/OPENBLAS/MKL_NUM_THREADS=1: два прогона с пином дают 0 расхождений из 37 строк, без пина — 10 из 37 и ячейка Pe25_N128 переворачивается из pass в fail. Поля окружения в environment.json отсутствуют (P-147). Заявленный исход inconclusive от этой ячейки не зависит: он вытекает из exclusion_rules (5 NOT-MEASURED из 15 при пороге 3), а эти ячейки одинаковы в обоих режимах.",
+ "reviewed_at": "2026-12-04T09:07:11Z",
+ "reviewed_object_sha": "20bd99740d46bd276b2eb667636af90af102b7a97ca6d74b0a8fc75e68f7a32c",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "schema": "review/v1",
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "Заявление «пол растёт с Pe на ~11–12 порядков, но измерим не везде» не сильнее данных: O1 проходит на N=64/128, N=32 помечен not_evaluable.",
+   "Артефакт воспроизводится побайтно только при OMP/OPENBLAS/MKL_NUM_THREADS=1: два прогона с пином дают 0 расхождений из 37 строк, без пина — 10 из 37 и ячейка Pe25_N128 переворачивается из pass в fail. Поля окружения в environment.json отсутствуют (P-147). Заявленный исход inconclusive от этой ячейки не зависит: он вытекает из exclusion_rules (5 NOT-MEASURED из 15 при пороге 3), а эти ячейки одинаковы в обоих режимах."
+  ],
+  "summary": "Заявление «пол растёт с Pe на ~11–12 порядков, но измерим не везде» не сильнее данных: O1 проходит на N=64/128, N=32 помечен not_evaluable."
+ },
+ "submission_id": "SUB-EXP-2026-4117-2",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4117-2-01",
+ "verdict": "accepted"
+}
