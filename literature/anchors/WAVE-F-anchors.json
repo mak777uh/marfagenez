@@ -57,9 +57,14 @@
     "In particular, we show that so-called closed RAFs are chemical organizations, but that the converse is not necessarily true.",
     "This corrects a minor error in Contreras et al (2011), by showing that only closed autocatalytic subsets are chemical organizations."
    ],
+   "quote_kind": "verbatim",
    "locators": [
     "Abstract (с. 1)",
     "1. Introduction (с. 2)"
+   ],
+   "quote_pages_pdf": [
+    2,
+    3
    ],
    "quote_status": "verified",
    "confidence": "high",
@@ -127,9 +132,14 @@
     "While it is easy to determine whether a chemical reaction system contains an RAF (in which case there is a unique largest one [13]), we prove that finding a smallest RAF is an NP-hard problem.",
     "However, irreducible RAFs (irrRAFs) can be constructed in polynomial time, and we show it is possible to determine in polynomial time whether a bounded size set of these irrRAFs contain the smallest RAFs within a system."
    ],
+   "quote_kind": "verbatim",
    "locators": [
     "Abstract (с. 1)",
     "Abstract (с. 1); 4.1 (с. 7)"
+   ],
+   "quote_pages_pdf": [
+    2,
+    1
    ],
    "quote_status": "verified",
    "confidence": "high",
@@ -197,9 +207,14 @@
     "We solve the open problem posed in [11, 25] by demonstrating the NP-completeness of finding closed subRAF.",
     "it turns out that there is a (polynomial-time) algorithm for computing the maxRAF within a given CRS, if one exists at all [8]."
    ],
+   "quote_kind": "verbatim",
    "locators": [
-    "4. Closed RAFs (с. 12)",
-    "2. Definitions (с. 3)"
+    "4. Closed RAFs: абзац «We solve the open problem posed in [11, 25]…» (препринт, с. 14)",
+    "2. Definitions: абзац про maxRAF (препринт, с. 5)"
+   ],
+   "quote_pages_pdf": [
+    14,
+    5
    ],
    "quote_status": "verified",
    "confidence": "medium",
@@ -222,13 +237,13 @@
     },
     "quote_verified": {
      "ok": true,
-     "how": "Цитаты найдены машинным поиском в файле источника (правило C11)",
-     "at": "2026-12-05T08:35:00Z"
+     "how": "q1 и q2 найдены дословно машинно в papers/weller20-combinatorial-arxiv.pdf: q1 — с. 14, q2 — с. 5 (checks/anchor_quote_verbatim.py, правила V2/V8). Отличие от файла только перенос строки внутри фразы и лигатура «fi» в «finding»",
+     "at": "2026-12-05T16:02:54Z"
     },
     "locator_verified": {
      "ok": true,
-     "how": "Указаны места: 4. Closed RAFs (с. 12); 2. Definitions (с. 3)",
-     "at": "2026-12-05T08:35:00Z"
+     "how": "страницы подтверждены машинно: q1 — с. 14, q2 — с. 5 (нумерация совпадает с колонцифрой PDF). Прежние «с. 12» и «с. 3» машинно не подтвердились; они сохранены в locators_previous",
+     "at": "2026-12-05T16:02:54Z"
     },
     "interpretation_reviewed": {
      "ok": false,
@@ -236,7 +251,19 @@
      "at": "2026-12-05T08:35:00Z"
     }
    },
-   "downgrade_reason": "Текст прочитан по препринту arXiv:1910.09051, чей заголовок отличается от печатного. Тождество работы установлено по авторам и содержанию, не по заголовку, поэтому confidence понижена до medium."
+   "downgrade_reason": "Текст прочитан по препринту arXiv:1910.09051, чей заголовок отличается от печатного. Тождество работы установлено по авторам и содержанию, не по заголовку, поэтому confidence понижена до medium.",
+   "locators_previous": [
+    "4. Closed RAFs (с. 12)",
+    "2. Definitions (с. 3)"
+   ],
+   "external_check": {
+    "source": "docs/INBOX/EXTERNAL-001/wave-f-quotes.jsonl",
+    "claim": "q1 не найдена нигде, вероятно композитный парафраз",
+    "checked_against": "papers/weller20-combinatorial-arxiv.pdf (sha256 ddaa376f6a831207e55d5c24488cd61f4f2cc73903c9e45d62530ca03559d288)",
+    "result": "опровергнуто: q1 есть дословно на с. 14",
+    "why_external_failed": "внешний агент сверялся с HTML-рендером ar5iv (arxiv 1910.09051), а не с нашим PDF; приведённая им «настоящая» фраза — из Введения (с. 2), это другое предложение, а не доказательство отсутствия",
+    "at": "2026-12-05T16:02:54Z"
+   }
   },
   {
    "anchor_id": "A-W-04",
@@ -265,8 +292,12 @@
    "quotes": [
     "The maximum exponential rate of growth of the gambler's capital is equal to the rate of transmission of information over the channel."
    ],
+   "quote_kind": "verbatim",
    "locators": [
     "Аннотация (с. 1)"
+   ],
+   "quote_pages_pdf": [
+    1
    ],
    "quote_status": "verified",
    "confidence": "high",
@@ -333,8 +364,13 @@
     "The notion of information pervades informal descriptions of biological systems, but formal treatments face the problem of defining a quantitative measure of information rooted in a concept of fitness, which is itself an elusive notion.",
     "Here, we present a model of population dynamics where this problem is amenable to a mathematical analysis."
    ],
+   "quote_kind": "verbatim",
    "locators": [
     "Аннотация (с. 1)"
+   ],
+   "quote_pages_pdf": [
+    1,
+    1
    ],
    "quote_status": "verified",
    "confidence": "high",
@@ -401,9 +437,14 @@
     "Highly organized, universal structures underlying biological and technological networks mediate effective trade-offs among efficiency, robustness and evolvability, with predictable fragilities that can be used to understand disease pathogenesis.",
     "This robust design has inherent fragilities. In a bow-tie structure, a chief source of fragility is that the universal common currencies responsible for robustness can be easily hijacked by parasites or used to amplify pathological processes."
    ],
+   "quote_kind": "verbatim",
    "locators": [
     "Аннотация (с. 1)",
     "раздел о bow-tie (с. 2)"
+   ],
+   "quote_pages_pdf": [
+    1,
+    2
    ],
    "quote_status": "verified",
    "confidence": "high",
@@ -467,7 +508,9 @@
    "source_artifact_sha256": null,
    "abstract_sha256": "2714f8b3a18e0bba30fba77de6bdf7fe3b81f9283e764c1bbd856c7d64f242ce",
    "quotes": [],
+   "quote_kind": "reference_only",
    "locators": [],
+   "quote_pages_pdf": [],
    "quote_status": "unresolved",
    "confidence": "low",
    "what_it_gives": "Вторая опора линии bow-tie/robust-yet-fragile (после L-118); в §4 п.5 названа как «Carlson & Doyle (HOT)».",
@@ -534,7 +577,9 @@
    "source_artifact_sha256": null,
    "abstract_sha256": "8c9d82588990d868685bfa5f566c29cdef5f9ad0f9da682e3152f461faeb165d",
    "quotes": [],
+   "quote_kind": "reference_only",
    "locators": [],
+   "quote_pages_pdf": [],
    "quote_status": "unresolved",
    "confidence": "low",
    "what_it_gives": "Закрывает вторую половину §4 п.2 (алгоритмы), опираясь на COT из L-026/L-042. Пока — указатель, не якорь.",
@@ -598,7 +643,9 @@
    "source_artifact_sha256": null,
    "abstract_sha256": "38b79e6781901e0d49afa52e11c00dfd4718a6709eefb82c157a74e9861fe1ca",
    "quotes": [],
+   "quote_kind": "reference_only",
    "locators": [],
+   "quote_pages_pdf": [],
    "quote_status": "unresolved",
    "confidence": "low",
    "what_it_gives": "Опора §4 п.6: замыкание причинности не метафизика, а конструкция из трёх классов процессов. Родственно L-094 (closure of constraints) и L-105, но с биохимической реализацией.",
@@ -663,7 +710,9 @@
    "source_artifact_sha256": null,
    "abstract_sha256": null,
    "quotes": [],
+   "quote_kind": "reference_only",
    "locators": [],
+   "quote_pages_pdf": [],
    "quote_status": "unresolved",
    "confidence": "low",
    "what_it_gives": "Уточняет, КУДА именно указывает ссылка на учебник: не «ценность информации» вообще, а глава про ставки и сжатие.",
@@ -712,6 +761,7 @@
    "source_artifact_sha256": null,
    "abstract_sha256": null,
    "quotes": [],
+   "quote_kind": "not_found",
    "locators": [],
    "quote_status": "unresolved",
    "confidence": "low",
@@ -748,7 +798,12 @@
      "how": "источник не идентифицирован",
      "at": "2026-12-05T08:35:00Z"
     }
-   }
+   },
+   "searched_where": [
+    "OpenAlex, автор A5085242190, окно 2017-2019 (запись артефакта, повторно не проверялась)",
+    "Crossref, автор за 2018 (запись артефакта, повторно не проверялась)",
+    "локальный корпус papers/ — файлов этого автора нет (проверено 05.12: ls papers/ | grep -i hofmeyr пуст)"
+   ]
   }
  ],
  "counters": {
@@ -757,7 +812,15 @@
   "entries_misattributed": 0,
   "entries_not_a_reference": 0,
   "entries_quote_verified_any": 6,
-  "works_total": 11
+  "works_total": 11,
+  "quotes_total": 11,
+  "quotes_verbatim_found": 11,
+  "by_quote_kind": {
+   "verbatim": 6,
+   "composite_paraphrase": 0,
+   "not_found": 1,
+   "reference_only": 4
+  }
  },
  "verdicts": {
   "verified": 6,
@@ -770,5 +833,31 @@
   "Centler et al. 2008 — то же; плюс в §4 авторов двое, а на деле четверо.",
   "Cover & Thomas — книга; цитаты не будет, пока нет легальной копии.",
   "Все записи: interpretation_reviewed=false, независимого ревью не было."
+ ],
+ "quote_kind_vocabulary": {
+  "verbatim": "фраза есть в источнике дословно; нужны quotes, локатор, источник и машинная сверка текста",
+  "composite_paraphrase": "фраза склеена из нескольких мест; части обязаны быть названы в composite_of",
+  "not_found": "фразы нет ни в одном доступном источнике; обязано быть сказано, где искали (searched_where)",
+  "reference_only": "цитаты нет вовсе (указатель/аннотация); quotes обязан быть пустым"
+ },
+ "external_check": {
+  "pack": "docs/INBOX/EXTERNAL-001/wave-f-quotes.jsonl",
+  "received": "2026-12-05",
+  "outcome": "1 находка из 11 опровергнута, 10 подтверждены",
+  "detail": "внешний агент пометил A-W-03 q1 как «не найдена нигде» (verified=false). Проверка по нашему артефакту даёт обратное: фраза есть дословно на с. 14 препринта. Внешний агент сверялся с HTML-рендером ar5iv, а не с PDF в papers/."
+ },
+ "changelog": [
+  {
+   "at": "2026-12-05T16:02:54Z",
+   "task": "P-164",
+   "what": [
+    "добавлен quote_kind всем 11 якорям: verbatim=6, reference_only=4, not_found=1",
+    "все 11 цитат найдены дословно в локальных артефактах; записаны quote_pages_pdf",
+    "A-W-03 q1 (L-115): дословно найдена в papers/weller20-combinatorial-arxiv.pdf, с. 14 — статус verified остаётся, но теперь под ним машинное доказательство",
+    "A-W-03: локаторы исправлены 12->14 и 3->5; прежние сохранены в locators_previous",
+    "внешняя находка по A-W-03 q1 опровергнута, разбор — в external_check"
+   ],
+   "why": "дефект, который поймал внешний аудит, вернулся бы снова: literature_contract проверяет наличие quote, а не дословность. Прибор checks/anchor_quote_verbatim.py закрывает это машинно"
+  }
  ]
 }

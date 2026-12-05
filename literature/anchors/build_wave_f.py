@@ -34,6 +34,9 @@ sys.path.insert(0, str(HERE))
 
 import check_anchors  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "checks"))
+import anchor_quote_verbatim as aqv  # noqa: E402
+
 NOW = "2026-12-05T08:35:00Z"
 BASE = "2ee0457e"
 REGISTRY = ROOT / "docs" / "ELEPHANT-LITERATURE.md"
@@ -124,7 +127,7 @@ WORKS = [
             "We solve the open problem posed in [11, 25] by demonstrating the NP-completeness of finding closed subRAF.",
             "it turns out that there is a (polynomial-time) algorithm for computing the maxRAF within a given CRS, if one exists at all [8].",
         ],
-        "locators": ["4. Closed RAFs (с. 12)", "2. Definitions (с. 3)"],
+        "locators": ["4. Closed RAFs: абзац «We solve the open problem posed in [11, 25]…» (препринт, с. 14)", "2. Definitions: абзац про maxRAF (препринт, с. 5)"],
         "claim": "maxRAF вычисляется полиномиально, но стоит добавить ограничение (потребовать замкнутости) — и задача становится NP-полной; более того, поиск замкнутой незаторможенной RAF не является fixed-parameter tractable по числу ингибиторов.",
         "gives": "«Карта стен» §4 в точном виде: сложность даёт не сама RAF, а ДОБАВЛЕННОЕ ограничение. Это прямой аргумент к Q-006 (нельзя «найти одну RAF» превращать в «найти минимальную замкнутую»).",
         "changes": "Ничего в коде; в карте появляется явная граница класса задач по RAF.",
@@ -333,6 +336,11 @@ WORKS = [
 NOT_FOUND = {
     "sid": "W-11",
     "label": "Hofmeyr 2018 (второй год в §4 п.6)",
+    "searched_where": [
+        "OpenAlex, автор A5085242190, окно 2017-2019 (запись артефакта, повторно не проверялась)",
+        "Crossref, автор за 2018 (запись артефакта, повторно не проверялась)",
+        "локальный корпус papers/ — файлов этого автора нет (проверено 05.12: ls papers/ | grep -i hofmeyr пуст)",
+    ],
     "why": "У Jan-Hendrik S. Hofmeyr в 2018 году работ по замыканию причинности нет: OpenAlex по автору A5085242190 за 2017-2019 даёт 14 работ, и ни одна не про организацию/причинность (это статьи про аутофагию, код-биологию и метаболический контроль). Crossref по автору за 2018 тоже даёт других Хофмейров. Ближайшие по теме работы того же автора — 2017 «Causation, constructors and codes» (Biosystems, doi 10.1016/j.biosystems.2017.09.008) и 2021 (L-121). Вывод: «Hofmeyr 2018» в разборе §4 либо опечатка года, либо ссылка на работу, которой нет.",
 }
 
@@ -358,6 +366,24 @@ def verify() -> None:
         else:
             assert not w["quotes"], w["sid"] + ": цитата без артефакта — так нельзя"
             assert w["level"] in ("abstract_read", "metadata_only"), w["sid"] + ": без артефакта уровень не может быть выше"
+
+
+def quote_pages(w: dict) -> list[int]:
+    """Страницы цитат в артефакте — тем же извлекателем, что и в приборе.
+
+    Почему не руками: страница, записанная глазами, снова стала бы утверждением
+    без машинного свидетеля. Прибор V8 потом сверит записанное с найденным.
+    """
+    if not w["quotes"]:
+        return []
+    pages = aqv.load_pages(ROOT / w["artifact"])
+    assert pages, w["sid"] + ": текст артефакта не извлекается"
+    out = []
+    for q in w["quotes"]:
+        found = aqv.find_verbatim(q, pages)
+        assert found is not None, w["sid"] + ": цитаты нет в источнике: " + q[:60]
+        out.append(found)
+    return out
 
 
 def anchor(w: dict, lid: str) -> dict:
@@ -388,7 +414,9 @@ def anchor(w: dict, lid: str) -> dict:
         "source_artifact_sha256": w["sha256"],
         "abstract_sha256": w["abstract_sha256"],
         "quotes": w["quotes"],
+        "quote_kind": "verbatim" if w["quotes"] else "reference_only",
         "locators": w["locators"],
+        "quote_pages_pdf": quote_pages(w),
         "quote_status": w["quote_status"],
         "confidence": w["confidence"],
         "what_it_gives": w["gives"],
@@ -417,9 +445,11 @@ def not_found_anchor() -> dict:
         "source_artifact_sha256": None,
         "abstract_sha256": None,
         "quotes": [],
+        "quote_kind": "not_found",
         "locators": [],
         "quote_status": "unresolved",
         "confidence": "low",
+        "searched_where": NOT_FOUND["searched_where"],
         "not_found": True,
         "why_unverified": NOT_FOUND["why"],
         "statuses": st,
