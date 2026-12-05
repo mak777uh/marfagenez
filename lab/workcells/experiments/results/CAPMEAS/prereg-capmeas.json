@@ -1,0 +1,166 @@
+{
+ "id": "EXP-CAPMEAS-F1",
+ "schema": "experiment-spec/v2",
+ "author_id": "exp-role",
+ "created_at": "2026-12-05T10:40:00Z",
+ "task": "docs/audit/2026-12-02-PLAN.md T6 — C proportional to CAP: prove or refute",
+ "status": "preregistered",
+ "why_a_new_run": "The T6/MATH-TC verdict rests on law_fits whose C was fitted to the THEORETICAL curve, not to simulated data (docs/migrations/MIG-MATH-TC-data-gate.md section 8: the gate is not a measurement). No common pressure window with three or more measured points exists across CAP=200/400/800 in the deposited DQ7M/ DQ7J /DQ7L cells, so the measured C cannot be recomputed from existing data. This run creates that common window.",
+ "design": {
+  "gb": 0.4,
+  "delta": 0.001,
+  "pressures": [
+   0.1,
+   0.11,
+   0.12
+  ],
+  "caps": [
+   200,
+   400,
+   800
+  ],
+  "n_per_cell": {
+   "200": 50000,
+   "400": 50000,
+   "800": 100000
+  },
+  "driver": "lab/workcells/experiments/results/CAPMEAS/exp_capmeas.rs",
+  "driver_note": "run_f copied VERBATIM from DQ7M/exp_dq7m.rs (mechanics, walls, RNG mix64, outcomes 0/1/2 unchanged); only the cell table and seed ids differ"
+ },
+ "primary_endpoint": {
+  "quantity": "D(CAP) = ln P(0.120) - ln P(0.100)",
+  "claim": "C proportional to CAP, i.e. every coefficient of the quadratic tail law scales with the horizon, implies D(CAP)/CAP is one constant across CAP",
+  "fitting_cap": 400,
+  "law": "D(CAP) = CAP * h, h = D_theory(400)/400",
+  "frozen_prediction": {
+   "200": -0.5608436553297897,
+   "400": -1.1216873106595795,
+   "800": -2.243374621319159
+  },
+  "criterion": "|z| = |D_measured(CAP) - D_predicted(CAP)| / SE(D_measured) <= 3, tested separately at CAP=200 and CAP=800",
+  "criterion_fixed_before_run": true,
+  "refuted_if": "|z| > 3 at CAP=200 or CAP=800",
+  "why_this_and_not_C_directly": "Isolating C instead needs the quadratic contrast, which on the only common window (0.100-0.120) is far below the binomial noise: the pre-computed SE(C)/C is in the tens to hundreds of percent (see power). D is dominated by the C term (89 percent of D at CAP=400) and is well conditioned, so it is the measurable form of the same claim. This limit is declared up front, not after seeing numbers."
+ },
+ "theory_inputs_from_existing_code": {
+  "module": "lab/workcells/experiments/results/DQ7M/theory_dq7m.py",
+  "function": "survive_exact(p, gb, delta, cap=CAP)",
+  "theory_P": {
+   "cap200_p0.100": 0.3095451259033663,
+   "cap200_p0.110": 0.2382909395782179,
+   "cap200_p0.120": 0.17618846031788,
+   "cap400_p0.100": 0.08335043078006577,
+   "cap400_p0.110": 0.04880727930164917,
+   "cap400_p0.120": 0.027149712767308334,
+   "cap800_p0.100": 0.006035201690993483,
+   "cap800_p0.110": 0.0020457819419073273,
+   "cap800_p0.120": 0.0006445644338993917
+  },
+  "theory_D": {
+   "200": -0.5635496646877967,
+   "400": -1.1216873106595795,
+   "800": -2.236789760786995
+  }
+ },
+ "power_computed_before_run": {
+  "per_cell": {
+   "cap200_p0.100": {
+    "P_theory": 0.3095451259033663,
+    "n": 50000,
+    "expected_survivors": 15477.256295168316,
+    "SE_logP": 0.006679141783936476
+   },
+   "cap200_p0.110": {
+    "P_theory": 0.2382909395782179,
+    "n": 50000,
+    "expected_survivors": 11914.546978910896,
+    "SE_logP": 0.007995687163729467
+   },
+   "cap200_p0.120": {
+    "P_theory": 0.17618846031788,
+    "n": 50000,
+    "expected_survivors": 8809.423015893999,
+    "SE_logP": 0.009670305697666472
+   },
+   "cap200": {
+    "SE_D": 0.01175269106444336,
+    "D_theory": -0.5635496646877967,
+    "rel_SE_D": 0.02085475655629089
+   },
+   "cap400_p0.100": {
+    "P_theory": 0.08335043078006577,
+    "n": 50000,
+    "expected_survivors": 4167.521539003288,
+    "SE_logP": 0.014830737319972
+   },
+   "cap400_p0.110": {
+    "P_theory": 0.04880727930164917,
+    "n": 50000,
+    "expected_survivors": 2440.3639650824584,
+    "SE_logP": 0.019742718685069167
+   },
+   "cap400_p0.120": {
+    "P_theory": 0.027149712767308334,
+    "n": 50000,
+    "expected_survivors": 1357.4856383654167,
+    "SE_logP": 0.026770432269448398
+   },
+   "cap400": {
+    "SE_D": 0.03060403263210805,
+    "D_theory": -1.1216873106595795,
+    "rel_SE_D": 0.027283925155676524
+   },
+   "cap800_p0.100": {
+    "P_theory": 0.006035201690993483,
+    "n": 100000,
+    "expected_survivors": 603.5201690993483,
+    "SE_logP": 0.04058257573181181
+   },
+   "cap800_p0.110": {
+    "P_theory": 0.0020457819419073273,
+    "n": 100000,
+    "expected_survivors": 204.57819419073272,
+    "SE_logP": 0.06984344275719508
+   },
+   "cap800_p0.120": {
+    "P_theory": 0.0006445644338993917,
+    "n": 100000,
+    "expected_survivors": 64.45644338993917,
+    "SE_logP": 0.12451647583229147
+   },
+   "cap800": {
+    "SE_D": 0.13096296501958815,
+    "D_theory": -2.236789760786995,
+    "rel_SE_D": 0.05854951918838808
+   }
+  },
+  "C_isolation_SE": {
+   "cap200": {
+    "SE_C": 99.22824698707377,
+    "note": "SE of the quadratic coefficient C on the common window"
+   },
+   "cap400": {
+    "SE_C": 249.78523672248616,
+    "note": "SE of the quadratic coefficient C on the common window"
+   },
+   "cap800": {
+    "SE_C": 957.3886884908545,
+    "note": "SE of the quadratic coefficient C on the common window"
+   }
+  }
+ },
+ "secondary_endpoint": {
+  "quantity": "C(CAP) fitted from measured P_hat on the common window",
+  "status_declared_in_advance": "EXPECTED_NOT_MEASURABLE; reported with its SE, not used for the verdict"
+ },
+ "criterion_changed_after_count": 0,
+ "analysis_plan": [
+  "count survivors per cell",
+  "P_hat = survivors/n",
+  "D_hat = ln P_hat(0.120) - ln P_hat(0.100)",
+  "SE(D_hat) from binomial variances",
+  "z per cap",
+  "verdict"
+ ],
+ "planted_defect_plan": "rerun the analysis on a copy where one cell survivor count is scaled 1.5x; the verdict must name the broken cap"
+}
