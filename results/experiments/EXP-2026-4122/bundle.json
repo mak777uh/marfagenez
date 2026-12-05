@@ -1,114 +1,114 @@
 {
-  "task": "EXP-2026-4122",
-  "batch": "EXP-2026-4122",
   "artifacts": [
     {
-      "path": "docs/designs/EXP-CWREP-F1.json",
-      "sha256": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b",
-      "media_type": "application/json",
-      "bytes": 23019
-    },
-    {
+      "bytes": 14446,
+      "media_type": "text/markdown",
       "path": "docs/FINDING-EXP-2026-4122.md",
-      "sha256": "f1cb237c6798b80c5b14b76d4f008e65a7d3ace09a61d1df2bfb07820ca754dd",
-      "media_type": "text/markdown",
-      "bytes": 14446
+      "sha256": "f1cb237c6798b80c5b14b76d4f008e65a7d3ace09a61d1df2bfb07820ca754dd"
     },
     {
-      "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
-      "sha256": "9e689367bd31f88bfaf472479baec9481b94d9a135b038bfe47684c4f2af6327",
+      "bytes": 23019,
       "media_type": "application/json",
-      "bytes": 7080
+      "path": "docs/designs/EXP-CWREP-F1.json",
+      "sha256": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b"
     },
     {
+      "bytes": 1789,
+      "media_type": "application/json",
       "path": "lab/workcells/experiments/results/CWREP/controls.json",
-      "sha256": "dea9519d436a1c24d76e97668a9ab8dd14de519085fc7ed003e33ee638eb4e4c",
-      "media_type": "application/json",
-      "bytes": 1789
+      "sha256": "dea9519d436a1c24d76e97668a9ab8dd14de519085fc7ed003e33ee638eb4e4c"
     },
     {
+      "bytes": 8232,
+      "media_type": "application/json",
       "path": "lab/workcells/experiments/results/CWREP/cwrep.py",
-      "sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef",
-      "media_type": "text/x-python",
-      "bytes": 8232
+      "sha256": "f485251e8d76f19830402f33f8dfb23652acfd797575cb4e0ea8c6ea54a4c1ef"
     },
     {
-      "path": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
-      "sha256": "3c41fb50fca3ddbe4e3de108a97b402913d70c53966f2d48e1019fcda2ed5702",
-      "media_type": "text/x-python",
-      "bytes": 21376
+      "bytes": 7080,
+      "media_type": "application/json",
+      "path": "lab/workcells/experiments/results/CWREP/predictions_cwrep.json",
+      "sha256": "9e689367bd31f88bfaf472479baec9481b94d9a135b038bfe47684c4f2af6327"
     },
     {
+      "bytes": 3954,
+      "media_type": "application/json",
       "path": "lab/workcells/experiments/results/CWREP/review.json",
-      "sha256": "a4293b08d236ec240eb172134c411274205f4754f103b28272ee033d3675305b",
+      "sha256": "a4293b08d236ec240eb172134c411274205f4754f103b28272ee033d3675305b"
+    },
+    {
+      "bytes": 21376,
       "media_type": "application/json",
-      "bytes": 3954
+      "path": "lab/workcells/experiments/results/CWREP/verdicts_cwrep.py",
+      "sha256": "3c41fb50fca3ddbe4e3de108a97b402913d70c53966f2d48e1019fcda2ed5702"
     },
     {
-      "path": "results/experiments/EXP-2026-4122/summary.json",
-      "sha256": "86a0c162e77980591bec42e70904c2e9ead0b970ecd64b4a614134d2a844b781",
+      "bytes": 606,
       "media_type": "application/json",
-      "bytes": 17993
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/run-cwrep.json",
-      "sha256": "a87796a7ee21af4450cff31bd49130cee0e3d9c9b7449cede5af81d62a7c3eb9",
-      "media_type": "application/json",
-      "bytes": 25137
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/table.jsonl",
-      "sha256": "4fb97ce7b414e7c0f0aa3cbb9919b9c82d9591d72c3f1e233ad9636f35d6890c",
-      "media_type": "application/jsonl",
-      "bytes": 5698
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/two-thresholds.json",
-      "sha256": "0ab353e4fdb0ea5fa0383d80dbee96311baf51f07216f7afc0a2c9630c16e4bf",
-      "media_type": "application/json",
-      "bytes": 11575
-    },
-    {
       "path": "results/experiments/EXP-2026-4122/claim.json",
-      "sha256": "5bff41dbbc1d45a7fb5e31e722a60107f5b37bc0586dd90407c12b8b207e63f6",
+      "sha256": "5bff41dbbc1d45a7fb5e31e722a60107f5b37bc0586dd90407c12b8b207e63f6"
+    },
+    {
+      "bytes": 23019,
       "media_type": "application/json",
-      "bytes": 606
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/task-version.json",
-      "sha256": "bac7abfe2ad4796bff22b654f3fc4aa253850e5d6a6f84711ac5d0f8d12d71dc",
-      "media_type": "application/json",
-      "bytes": 10551
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/environment.json",
-      "sha256": "1fd5d48674901eb6da6299ff34d150c5c58cae2e5b4681c42eac362522416ff8",
-      "media_type": "application/json",
-      "bytes": 150
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/environment.txt",
-      "sha256": "926ebbcd969527af685f9cd22edbbeb7d03872d60093d779084e8425867634f7",
-      "media_type": "text/plain",
-      "bytes": 119
-    },
-    {
-      "path": "results/experiments/EXP-2026-4122/toolchain.json",
-      "sha256": "c862b58767b2fd2f9f3414c57d677dff1a7e37646173d97412dbaaa3113cab18",
-      "media_type": "application/json",
-      "bytes": 23
-    },
-    {
       "path": "results/experiments/EXP-2026-4122/design.json",
-      "sha256": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b",
-      "media_type": "application/json",
-      "bytes": 23019
+      "sha256": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b"
     },
     {
-      "path": "results/experiments/EXP-2026-4122/prior-work-search.md",
-      "sha256": "d92f58cb10b54d35dc19cceafda84fe8b8a48f8cc1b961ff812b77b5ffb4e8cc",
+      "bytes": 150,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/environment.json",
+      "sha256": "1fd5d48674901eb6da6299ff34d150c5c58cae2e5b4681c42eac362522416ff8"
+    },
+    {
+      "bytes": 119,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/environment.txt",
+      "sha256": "926ebbcd969527af685f9cd22edbbeb7d03872d60093d779084e8425867634f7"
+    },
+    {
+      "bytes": 1400,
       "media_type": "text/markdown",
-      "bytes": 1400
+      "path": "results/experiments/EXP-2026-4122/prior-work-search.md",
+      "sha256": "d92f58cb10b54d35dc19cceafda84fe8b8a48f8cc1b961ff812b77b5ffb4e8cc"
+    },
+    {
+      "bytes": 25137,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/run-cwrep.json",
+      "sha256": "a87796a7ee21af4450cff31bd49130cee0e3d9c9b7449cede5af81d62a7c3eb9"
+    },
+    {
+      "bytes": 17993,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/summary.json",
+      "sha256": "86a0c162e77980591bec42e70904c2e9ead0b970ecd64b4a614134d2a844b781"
+    },
+    {
+      "bytes": 5698,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/table.jsonl",
+      "sha256": "4fb97ce7b414e7c0f0aa3cbb9919b9c82d9591d72c3f1e233ad9636f35d6890c"
+    },
+    {
+      "bytes": 10551,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/task-version.json",
+      "sha256": "bac7abfe2ad4796bff22b654f3fc4aa253850e5d6a6f84711ac5d0f8d12d71dc"
+    },
+    {
+      "bytes": 23,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/toolchain.json",
+      "sha256": "c862b58767b2fd2f9f3414c57d677dff1a7e37646173d97412dbaaa3113cab18"
+    },
+    {
+      "bytes": 11575,
+      "media_type": "application/json",
+      "path": "results/experiments/EXP-2026-4122/two-thresholds.json",
+      "sha256": "0ab353e4fdb0ea5fa0383d80dbee96311baf51f07216f7afc0a2c9630c16e4bf"
     }
-  ]
+  ],
+  "batch": "EXP-2026-4122",
+  "task": "EXP-2026-4122"
 }

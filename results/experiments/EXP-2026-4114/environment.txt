@@ -1,0 +1,1 @@
+Linux DESKTOP-PE9BOJ5 6.6.114.1-microsoft-standard-WSL2 x86_64; FFT-итерация D-Q7, checkpoint/resume, no network

@@ -1,0 +1,335 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7T-F1",
+ "version": 1,
+ "created_at": "2026-12-04T00:02:00Z",
+ "author_id": "exper-2",
+ "base_commit": "703d6b1bb8efd49006779a7dba7d765a16354ad9",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Устойчива ли Айтен-оценка c_R к выбору трёх точек: совпадает ли независимая оценка c_R(2,3,4) по точкам h={3.125e-5,1.5625e-5,7.8125e-6} с оценкой c_R(1,2,3) по h={6.25e-5,3.125e-5,1.5625e-5} в пределах 0.5% на gb in {0.2,0.4}? Замыкание eps_res доказано только выбором точек 1-2-3; четвёртая сетка h=7.8125e-6 даёт независимую проверку.",
+  "goal_link": "GOAL §1a / D-Q7: серия утверждает |c_R-c_eig|/c_eig<=1%, но c_R посчитан по трём точкам — main MSG-MAIN-EXPER-ACCEPTED-20261203-13: «проверка, что замыкание не артефакт выбранных трёх точек»; urgent MSG-MAIN-EXPER-AITKEN-20261203-01: 0.76% остаток — свойство Айткен-оценки, не измерения (raw c3 в 3-30x лучше)",
+  "question_refs": [
+   "Q-024",
+   "D-Q7t-aitken-robustness"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H1-robust",
+    "statement": "c_R(234) ~= c_R(123) <=0.5%: замыкание устойчиво к выбору точек экстраполяции",
+    "predictions": [
+     {
+      "metric": "max_abs_cR234_minus_cR123_over_cR123",
+      "value": 0.005,
+      "unit": "relative",
+      "arm_id": "pt_gb04_h4",
+      "uncertainty": 0.005,
+      "falsifier": "max_gb |c_R(234)-c_R(123)|/c_R(123) > 0.005"
+     }
+    ]
+   },
+   {
+    "id": "H2-artifact",
+    "statement": "|c_R(234)-c_R(123)| >0.5%: совпадение с c_eig — артефакт трёхточечного выбора, не свойство схемы",
+    "predictions": [
+     {
+      "metric": "max_abs_cR234_minus_cR123_over_cR123",
+      "value": 0.02,
+      "unit": "relative",
+      "arm_id": "pt_gb04_h4",
+      "uncertainty": 0.01,
+      "falsifier": "max_gb |c_R(234)-c_R(123)|/c_R(123) <= 0.005"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "max_abs_cR234_minus_cR123_over_cR123",
+   "unit": "relative",
+   "direction": "decrease",
+   "equivalence_margin": 0.005,
+   "alpha": 0.05,
+   "correction": "none: две детерминированные точки gb; вердикт — максимум |dev|; статистическая поправка не применима"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "used",
+   "snapshot_sha256": "04f147d33ff823d348b53964fb45e00cdaa9f6a39a4318b85e02318ddbf7cf71",
+   "artifact_path": "docs/designs/EXP-DQ7T-F1-formula-context.json",
+   "reason": "Та же спектральная математика, что EXP-DQ7R-F1/DQ7L-F1/DQ7X-F1: c(h)->c_eig=p^2*(mu^2/(2var)+var*pi^2/(2L^2)) (D-Q7p, laws/Medium/{DriftKernel,BmSpectrum,BmSpectral}.lean). Манипулируемая величина — выбор трёх точек Айтен-экстраполяции и новая сетка h, не физические параметры. F-029 рассмотрена и исключена."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "DQ7O",
+   "DQ7P",
+   "DQ7Q",
+   "DQ7S (SUB-EXP-2026-4110-2, accepted)",
+   "DQ7R-PIPE (SUB-EXP-2026-4112, в работе)",
+   "DQ7X (SUB-EXP-2026-4115-1, в работе)",
+   "FINDING-DQ7-SYNTHESIS",
+   "MSG-MAIN-EXPER-AITKEN-20261203-01"
+  ],
+  "contradictions": [
+   "MSG-MAIN-EXPER-AITKEN-20261203-01: 0.76% «замыкание» — свойство Айтен-оценки, не измерения; raw c3 в 3-30x лучше c_R",
+   "eps_res осциллирует нерегулярно (смена знака h2->h3 на всех gb) — предсказание c4 имеет широкую честную полосу"
+  ],
+  "gaps": [
+   "c_R(1,2,3) доказан только выбором точек 1-2-3; независимой оценки c_R(2,3,4) не было",
+   "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0 < D",
+     "0 < L",
+     "phi(0)=phi(L)=0",
+     "phi не тождественно ноль",
+     "D*phi'' + mu*phi' + lam*phi = 0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 — наименьшее собственное значение; c_eig = p^2*(mu^2/(2 var) + var*pi^2/(2 L^2)) является спектральным пределом c(h) при h->0"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "спектр задачи с двумя стенками Дирихле: lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_ref_gb_spread",
+    "file": "laws/Medium/DriftInvariant.lean",
+    "assumptions": [
+     "hypothesis-free: закрытый арифметический факт (norm_num/decide)"
+    ],
+    "derived_predictions": [
+     "delta^2/4 BM-reference варьируется < 0.03% по gb"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum и Medium.bm_spectrum_core дублируют имена с BmSpectrum.lean (P-057) — ссылки по файлам"
+  ],
+  "units_and_domain": [
+   "c безразмерно (c = H*p^2, p=0.01); lambda_1 — скорость вымирания на шаг",
+   "mu_eff, var_eff — GH-320 точные моменты приращения (D-Q7P recon_2166.json)",
+   "L = log(15) = 2.70805020110221; стены [log 0.4, log 6]"
+  ],
+  "unformalized_gaps": [
+   "устойчивость Айтен-экстраполяции c(h)->c_eig к выбору трёх точек не формализована в Lean — предмет этого дизайна",
+   "порядок сходимости c(h) по Ричардсону — отдельная задача EXP-2026-4116 (DQ7U)"
+  ]
+ },
+ "design": {
+  "target_setup": "Тот же FFT-движок, что серия D-Q7: per-step свёртка ядра law_moments(GH-320) с абсорбирующими стенами log(0.4)/log(6), p=0.01, delta=0.001, umax=1.5. Новая сетка h=7.8125e-6 (ровно h3/2) при gb in {0.2,0.4}; движок run_dq7T_ck.py — клон run_dq7s_ck (численно идентичен run_dq7r_ck: та же последовательность итераций, checkpoint/resume, критерий tol=1e-6). Измеряемое: c=H*1e-4 после сходимости.",
+  "arms": [
+   {
+    "id": "pt_gb02_h4",
+    "condition": "gb=0.2, h=7.8125e-6: c4 vs предсказание c_R(1,2,3)=2.6048566759335566e-07 ± U=5.477773e-10",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c4",
+     "value": 2.6048566759335566e-07,
+     "unit": "1/step",
+     "uncertainty": 5.477773e-10
+    }
+   },
+   {
+    "id": "pt_gb04_h4",
+    "condition": "gb=0.4, h=7.8125e-6: c4 vs предсказание c_R(1,2,3)=2.5510301372e-07 ± U=2.082731e-09",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c4",
+     "value": 2.5510301372e-07,
+     "unit": "1/step",
+     "uncertainty": 2.082731e-09
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Предсказание c4 из трёх известных точек (c4_pred=c_R(1,2,3), U4=|c3-c_R|+|eps3|*c_eig/2) обязано попасть в измеренную четвёртую точку в пределах заявленной неопределённости на каждом gb; промах больше допуска — контроль сработал",
+    "expected_outcome": "|c4_meas - c4_pred| <= c4_unc_abs на gb in {0.2,0.4}"
+   },
+   "silent": {
+    "description": "Воспроизведение принятого c(h=1.5625e-5,gb=0.4)=2.5714251695270667e-07 в пределах rel 1e-9 — свидетельство governed-строка EXP-2026-4112 engine=run_dq7r_pipe_ck3 c=2.571425169281561e-07 (rel diff 9.55e-11); движки численно идентичны",
+    "expected_outcome": "rel_diff <= 1e-9 по существующему governed-артефакту"
+   },
+   "sham": {
+    "description": "c_R с выключенным стенным членом: c_wall=p^2*D*pi^2/L^2 — константный сдвиг c_eig->c_bulk; Айкен эквивариантен сдвигу => c_R_walloff=c_R-c_wall из governed-данных без доп. прогонов; обязано уйти от c_eig >1% (заморожено 3.51% при gb=0.4)",
+    "expected_outcome": "|c_R_walloff - c_eig|/c_eig > 0.01 на gb=0.4"
+   },
+   "specific": {
+    "description": "Специфичность направления: c4(gb=0.2) > c4(gb=0.4) — c монотонно убывает с gb по атласу D-Q7o",
+    "expected_outcome": "c4(0.2) > c4(0.4)"
+   }
+  },
+  "variables": {
+   "manipulated": [
+    "h: добавлена четвёртая точка 7.8125e-6",
+    "gb in {0.2,0.4}"
+   ],
+   "measured": [
+    "c4 на каждом gb",
+    "c_R(2,3,4)",
+    "|c_R(234)-c_R(123)|/c_R(123)",
+    "|c4-c4_pred|/U4",
+    "c_R_walloff-c_eig"
+   ],
+   "fixed": [
+    "p=0.01",
+    "delta=0.001",
+    "стены [log0.4,log6]",
+    "umax=1.5",
+    "движок run_dq7T_ck1",
+    "якоря c1-c3 заморожены"
+   ]
+  },
+  "parameters": {
+   "p": 0.01,
+   "delta": 0.001,
+   "gb": [
+    0.2,
+    0.4
+   ],
+   "h_anchors": [
+    6.25e-05,
+    3.125e-05,
+    1.5625e-05,
+    7.8125e-06
+   ],
+   "seed_policy": "детерминированный численный метод, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "axes": [
+   {
+    "name": "gb",
+    "values": [
+     0.2,
+     0.4
+    ],
+    "unit": "граничный параметр дрейф-ядра"
+   },
+   {
+    "name": "h",
+    "values": [
+     6.25e-05,
+     3.125e-05,
+     1.5625e-05,
+     7.8125e-06
+    ],
+    "unit": "шаг сетки"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid point",
+   "n": 2,
+   "power_rationale": "Две новые точки h=7.8125e-6 (gb 0.2/0.4) + анализ на замороженных якорях; детерминированный движок — статмощность не требуется, сравнение оценок точное"
+  },
+  "numerical_validation": {
+   "convergence_plan": "Двигатель идентичен принятой серии (fires-бит-в-бит доказан в EXP-2026-4110, воспроизведение c3 gb=0.4 в EXP-2026-4112 rel 9.55e-11); критерий сходимости H tol=1e-6 как в серии; контрольные точки fires/sham/silent/specific — без доп. прогонов",
+   "resolutions": [
+    6.25e-05,
+    3.125e-05,
+    1.5625e-05,
+    7.8125e-06
+   ],
+   "tolerance": 1e-09,
+   "known_issue": "последовательность eps_res=c/c_eig-1 осциллирует нерегулярно (смена знака между h2->h3 на всех gb) — предсказание c4 имеет широкую честную неопределённость U4; при h=7.8e-6 N~2^21, M~346k"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "max_gb |c_R(2,3,4)-c_R(1,2,3)|/c_R(1,2,3) — максимум по gb in {0.2,0.4}",
+  "secondary": [
+   "O2 fires: |c4-c4_pred| <= c4_unc_abs на каждом gb",
+   "O3 sham: |c_R_walloff-c_eig|/c_eig > 0.01 на gb=0.4 (c_R_walloff=c_R-c_wall, Айкен-эквивариантность)",
+   "O4 silent: rel_diff(c_repro_4112, 2.5714251695270667e-07) <= 1e-9",
+   "O5 specific: c4(0.2) > c4(0.4)",
+   "per-gb таблица c1..c4, c_R(123), c_R(234), eps_res"
+  ],
+  "exclusion_rules": [
+   "O1 FAIL (|c_R234-c_R123|/c_R123 > 0.005 на любом gb) — гипотеза опровергнута: outcome=failed",
+   "O2/O3/O4/O5 FAIL — инструмент/контроль негоден: outcome=void",
+   "отсутствие/дубли governed-строк h=7.8125e-6 или sha-несовпадение артефактов -> inconclusive",
+   "ошибка движка (mass vanished/non-finite) на точке -> inconclusive для этой точки"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "Две primary-ячейки (gb): вердикт O1 — максимум; семейный PASS требует обеих <=0.005",
+  "equivalence_rule": "|c_R(234)-c_R(123)|/c_R(123) <= 0.005 на КАЖДОМ gb считается подтверждением устойчивости"
+ },
+ "falsification": "Гипотеза опровергнута, если |c_R(2,3,4)-c_R(1,2,3)|/c_R(1,2,3) >0.005 хотя бы на одном gb — тогда замыкание в пределах 1% есть свойство трёхточечного выбора, а не схемы (по постановке задачи EXP-2026-4113). Провал fires/sham/silent/specific — void, не falsified.",
+ "discriminating_prediction": {
+  "metric": "max_gb_abs_cR234_minus_cR123_over_cR123",
+  "our_value": 0.002,
+  "competitor_value": 0.02,
+  "unit": "relative",
+  "separation": 0.018,
+  "threshold": 0.005
+ },
+ "decision_delta": {
+  "passed": "две независимые Айтен-оценки совпадают <=0.5% на обоих gb — замыкание устойчиво к выбору точек, вывод D-Q7 сохраняет силу",
+  "failed": "оценки разошлись >0.5% — замыкание артефакт трёхточечной экстраполяции; вывод D-Q7 ослабляется (результат, не дефект)",
+  "void": "контроль fires/sham/silent/specific провалён — инструмент негоден, измерение недействительно",
+  "inconclusive": "NOT-MEASURED / sha mismatch / неполные данные"
+ },
+ "cost": {
+  "design": 1.0,
+  "execution": 26.0,
+  "analysis": 1.0,
+  "review": 1.5,
+  "reproduction": 0.0,
+  "total": 29.5,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7T/run_dq7T_ck.py",
+  "driver_sha256": "89273ba39dd14ec7987740c9d2baafdf69f11af4fd28ceab8a1c496f3228dfd3",
+  "toolchain": {
+   "python": "3.11",
+   "numpy": ">=1.24",
+   "scipy": ">=1.11"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network; FFT-итерация ~9-13 CPU-ч на точку (N~2^21, M~346k, ~70-94k итераций) + setup-свёртка",
+  "raw_hash_policy": "dq7T_points.jsonl append + sha256 всех артефактов в raw-manifest.json",
+  "independent_reproduction_plan": "тот же run_dq7T_ck.py из чистого клона после интеграции; checkpoint/resume из /root/exper-work/dq7T/ck_*.npz"
+ },
+ "limitations": [
+  "Предсказание c4=c_R(1,2,3) с U4=|c3-c_R|+|eps3|*c_eig/2 — честная, но широкая полоса (gb=0.4: ±0.82%): fires может не сработать при сохраняющейся осцилляции ~0.5% — это валидный void, не подгонка",
+  "eps_res(c/c_eig-1) осциллирует нерегулярно (смена знака h2->h3 на всех gb): двухточечная модель envelope не гарантирует c4 внутри U4",
+  "Silent-контроль ссылается на governed-строку EXP-2026-4112 (другой task, тот же класс движка) — раскрыто; движки численно идентичны по схеме, но не побайтово (CKDIR/OUT/engine-tag)",
+  "Sham без доп. прогона через Айкен-эквивариантность: c_R_walloff=c_R-c_wall использует теоретический c_wall — проверяет связь замыкания со стеновым членом, но не независимую стеновую симуляцию",
+  "Стоимость: ~2 точки x 9-13 CPU-ч + setups; budget_ref кампании должен покрывать ~30 CPU-ч; при контенции с DQ7L/DQ7R wall-время увеличивается (ck-resume без потерь)",
+  "Совпадение c_R(234) и c_R(123) <=0.5% НЕ доказывает сходимость к c_eig — только устойчивость оценки к выбору точек; связка с c_eig — зона DQ7X (SUB-EXP-2026-4115-1)"
+ ],
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7T/predictions_dq7T.json",
+  "sha256": "3362737cd6c1a1eae5d6585e3d12f2b77278e2814f87f51e607c3639b1b9ce4f",
+  "frozen_at": "2026-12-04T00:00:00Z"
+ }
+}

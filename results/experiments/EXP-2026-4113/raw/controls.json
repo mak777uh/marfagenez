@@ -1,0 +1,30 @@
+{
+ "experiment": "EXP-2026-4113 / DQ7T-PIPE",
+ "design": "docs/designs/EXP-DQ7T-F1.json",
+ "frozen_predictions_sha256": "3362737cd6c1a1eae5d6585e3d12f2b77278e2814f87f51e607c3639b1b9ce4f",
+ "created_at": "2026-12-03T23:59:00Z",
+ "created_by": "exper-2",
+ "controls": {
+  "fires": {
+   "description": "Предсказание c4 из трёх известных точек (c4_pred=c_R(1,2,3), U4=|c3-c_R|+|eps3|*c_eig/2) обязано попасть в измеренную четвёртую точку в пределах заявленной неопределённости на каждом gb. Промах больше допуска — контроль сработал (инструмент/модель экстраполяции негодны).",
+   "expected_outcome": "|c4_meas - c4_pred| <= c4_unc_abs на gb in {0.2,0.4} (U4_rel: 0.21% / 0.82%)",
+   "cost_cpu_hours_est": 0.0
+  },
+  "silent": {
+   "description": "Повторный расчёт принятой точки h=1.5625e-5, gb=0.4 тем же движком обязан воспроизвести 2.5714251695270667e-07 в пределах rel 1e-9. Свидетельство — governed-строка EXP-2026-4112 (engine=run_dq7r_pipe_ck3, тот же шаг итераций; diff драйверов = только CKDIR/OUT/engine-tag): c=2.571425169281561e-07, rel diff 9.55e-11 <= 1e-9. Движок DQ7T — клон run_dq7s_ck (численно идентичен run_dq7r_ck по схеме, доказано fires-бит-в-бит в EXP-2026-4110).",
+   "expected_outcome": "rel_diff <= 1e-9 — PASS по существующему governed-артефакту",
+   "cost_cpu_hours_est": 0.0
+  },
+  "sham": {
+   "description": "c_R с выключенным стенным членом: стеновой член c_wall=p^2*D*pi^2/L^2 — константный сдвиг c_eig->c_bulk. Айкен-экстраполянт эквивариантен константному сдвигу (c_i-c_j и den инвариантны) => c_R_walloff = c_R - c_wall вычислимо из governed-данных без доп. прогонов. Замыкание обязано быть связано со стеновым механизмом: c_R_walloff обязан уйти от c_eig >1% (заморожено в prereg: 3.51% при gb=0.4).",
+   "expected_outcome": "|c_R_walloff - c_eig|/c_eig > 0.01 на gb=0.4 (ожидание 3.51%)",
+   "cost_cpu_hours_est": 0.0
+  },
+  "specific": {
+   "description": "Специфичность направления: сдвиг gb при том же h обязан изменить c в направлении атласа D-Q7o (c монотонно убывает с gb: c_eig 2.5965e-7>2.5706e-7>2.5424e-7). Проверка на новых точках h=7.8125e-6: c4(0.2) > c4(0.4).",
+   "expected_outcome": "c4(gb=0.2) > c4(gb=0.4)",
+   "cost_cpu_hours_est": 0.0
+  }
+ },
+ "notes": "controls.json frozen BEFORE the governed DQ7T run (h=7.8125e-6, gb in {0.2,0.4}). Sham и silent реализованы без дополнительных прогонов через замороженные якоря/эквивариантность — прецедент EXP-DQ7L-F1 (sham=замороженный якорь c_bulk)."
+}

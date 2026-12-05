@@ -1,10 +1,14 @@
 {
  "experiment": "EXP-2026-4114 / DQ7L-PIPE",
- "n_rows": 0,
+ "n_rows": 8,
  "checks": {
   "O6_silent": {
-   "ok": false,
-   "reason": "silent reproduction point not found or duplicated"
+   "c_repro": 2.5714251692898334e-07,
+   "anchor": 2.5714251695270667e-07,
+   "rel_diff": 9.225750953564472e-11,
+   "ok": true,
+   "engine": "run_dq7L_pipe_ck1",
+   "source": "dq7L lscale=1.0 dedicated"
   },
   "O1_closure": false,
   "O2_predictions": false,
@@ -12,23 +16,71 @@
   "O4_fires_design": true,
   "O5_sham_wall_specificity": false
  },
- "rejected_rows": [],
+ "rejected_rows": [
+  {
+   "key": [
+    2.0,
+    6.25e-05
+   ],
+   "why": "error:mass vanished / non-finite"
+  },
+  {
+   "key": [
+    2.0,
+    6.25e-05
+   ],
+   "why": "error:mass vanished / non-finite"
+  }
+ ],
  "per_L": {
   "L/2": {
-   "status": "INCOMPLETE",
-   "missing_h": [
-    "6.250e-05",
-    "3.125e-05",
-    "1.563e-05"
-   ],
-   "conflicted_h": []
+   "status": "COMPLETE",
+   "c1": 2.758539033994526e-07,
+   "c2": 2.758482007679691e-07,
+   "c3": 2.7790059171942176e-07,
+   "cR": 2.75853887598419e-07,
+   "c_eig": 2.782441558391379e-07,
+   "dev_vs_ceig": 0.00859054248061475,
+   "O1_closure_ok": true,
+   "O2_points_ok": true,
+   "O2_detail": {
+    "6.250e-05": {
+     "c_meas": 2.758539033994526e-07,
+     "c_pred": 2.7613022891e-07,
+     "rel_diff": -0.001000707208472594,
+     "ok": true
+    },
+    "3.125e-05": {
+     "c_meas": 2.758482007679691e-07,
+     "c_pred": 2.7611510437e-07,
+     "rel_diff": -0.0009666389045970647,
+     "ok": true
+    },
+    "1.563e-05": {
+     "c_meas": 2.7790059171942176e-07,
+     "c_pred": 2.7833773794e-07,
+     "rel_diff": -0.0015705603696199418,
+     "ok": true
+    }
+   },
+   "O3_shift": {
+    "frac_shift_cR_meas": 0.08134311536358761,
+    "frac_shift_ceig": 0.08242596845677297,
+    "abs_diff": 0.001082853093185357,
+    "ok": true
+   },
+   "iters": {
+    "6.250e-05": 32000,
+    "3.125e-05": 32000,
+    "1.563e-05": 32000
+   },
+   "O5_sham_dev_vs_cbulk": 0.10344484553662145,
+   "O5_sham_ok": true
   },
   "2L": {
    "status": "INCOMPLETE",
    "missing_h": [
-    "6.250e-05",
-    "3.125e-05",
-    "1.563e-05"
+    "6.250e-05"
    ],
    "conflicted_h": []
   }

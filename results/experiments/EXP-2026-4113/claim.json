@@ -1,0 +1,20 @@
+{
+ "claimed": {
+  "attempt_id": "EXP-2026-4113-a2",
+  "lease_epoch": 2,
+  "lease_id": "LEASE-2861e5f7d5bb",
+  "task_id": "EXP-2026-4113",
+  "task_version_sha256": "cc6dab1ffa67042b83a3f63417ef57ecf119133cdcd68e5d51b32e471b517fca",
+  "version": 1,
+  "write_scope": [
+   "results/experiments/EXP-2026-4113/**",
+   "lab/workcells/experiments/results/DQ7T/**",
+   "docs/FINDING-EXP-2026-4113.md",
+   "docs/designs/EXP-DQ7T-F1.json"
+  ]
+ },
+ "messages": {
+  "awaiting_ack": 0,
+  "unread": 0
+ }
+}

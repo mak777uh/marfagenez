@@ -1,0 +1,102 @@
+{
+ "experiment": "EXP-2026-4114 / DQ7L-PIPE",
+ "design": "docs/designs/EXP-DQ7L-F1.json",
+ "created_at": "2026-12-03T19:30:00Z",
+ "created_by": "exper-2",
+ "frozen_before_runs": true,
+ "engine": "run_dq7L_pipe_ck1 (wall-parameterized clone of run_dq7r_ck3; identical iteration math)",
+ "parameters": {
+  "p": 0.01,
+  "delta": 0.001,
+  "gb": 0.4,
+  "seeds": [
+   0
+  ],
+  "CAP": 400
+ },
+ "wall_protocol": "L scaled about fixed log-center c*=(log0.4+log6)/2=0.437944; A_W=c*-L/2, B_W=c*+L/2, X0=0.0 unchanged; L0=log(15)=2.708050",
+ "c_eig_formula": "c_eig = p^2*mu_eff^2/(2*var_eff) + p^2*var_eff*pi^2/(2*L^2); mu_eff=mu2-mu1, var_eff=var1+var2 (GH-320 exact moments, gb=0.4, delta=0.001, p=0.01)",
+ "c_eig": {
+  "L/2": 2.782441558391379e-07,
+  "L": 2.570560610586918e-07,
+  "2L": 2.517590373635803e-07
+ },
+ "c_bulk_no_wall_term": 2.499933627985431e-07,
+ "wall_term_fraction": {
+  "L/2": 0.10153,
+  "L": 0.02748,
+  "2L": 0.00701
+ },
+ "epsilon_transfer": {
+  "method": "eps_h = c_h(L,gb=0.4)/c_eig(L) - 1 measured on accepted baseline series; predict c(h,Lx) = c_eig(Lx)*(1+eps_h); assumes discretization residual is L-independent to first order",
+  "eps": {
+   "6.25e-05": -0.007597,
+   "3.125e-05": -0.007652,
+   "1.5625e-05": 0.000336
+  },
+  "uncertainty_rel": 0.004,
+  "uncertainty_justification": "L-dependence of eps_res unknown a priori; +-0.4% covers half the 1% closure band and exceeds plausible smooth L-variation of a quadrature residual"
+ },
+ "point_predictions": {
+  "L/2": {
+   "6.25e-05": {
+    "c_pred": 2.7613022891e-07,
+    "unc_rel": 0.004
+   },
+   "3.125e-05": {
+    "c_pred": 2.7611510437e-07,
+    "unc_rel": 0.004
+   },
+   "1.5625e-05": {
+    "c_pred": 2.7833773794e-07,
+    "unc_rel": 0.004
+   }
+  },
+  "2L": {
+   "6.25e-05": {
+    "c_pred": 2.4984632798e-07,
+    "unc_rel": 0.004
+   },
+   "3.125e-05": {
+    "c_pred": 2.4983264309e-07,
+    "unc_rel": 0.004
+   },
+   "1.5625e-05": {
+    "c_pred": 2.518437117e-07,
+    "unc_rel": 0.004
+   }
+  }
+ },
+ "cR_predictions": {
+  "method": "Aitken c_R = c3 - (c3-c2)^2/((c3-c2)-(c2-c1)) applied to predicted triple",
+  "L/2": {
+   "cR_pred": 2.7613012669e-07,
+   "dev_vs_ceig_pred": 0.0076
+  },
+  "2L": {
+   "cR_pred": 2.4984623548e-07,
+   "dev_vs_ceig_pred": 0.0076
+  }
+ },
+ "shift_predictions": {
+  "ceig_frac_L_to_Lhalf": 0.082426,
+  "ceig_frac_L_to_2L": -0.020606,
+  "cR_frac_L_to_Lhalf_pred": 0.08243,
+  "cR_frac_L_to_2L_pred": -0.02061,
+  "baseline_cR_L": 2.5510301372350873e-07
+ },
+ "endpoints": {
+  "O1_closure_per_L": "|c_R(Lx) - c_eig(Lx)| / c_eig(Lx) <= 0.010 for Lx in {L/2, 2L}; expected ~0.0076 if eps transfers",
+  "O2_point_predictions": "all 6 measured c within c_pred*(1+-0.004)",
+  "O3_shift_consistency": "|frac_shift_cR(Lx vs L) - frac_shift_ceig(Lx vs L)| <= 0.01 (absolute, fraction) for both Lx",
+  "O4_fires_design_control": "|c_eig(L/2)-c_eig(L)|/c_eig(L) = 0.0824 > 0.01 verified analytically ex-ante; manipulation discriminates",
+  "O5_sham": "|c_R(L/2) - c_bulk| / c_bulk expected ~0.105 >> 0.01; wall-term-off anchor must NOT be matched -> closure is wall-specific",
+  "O6_silent": "reproduction of accepted c3(L,gb=0.4,h=1.5625e-05)=2.5714251695270667e-07 within rel 1e-9; satisfied by DQ7R-PIPE identical-parameter run (same walls, same iteration math) or dedicated rerun"
+ },
+ "known_limitations": [
+  "At 2L the wall term is only 0.70% of c_eig: O1 can only fail via eps_res>1%, not via missing wall term",
+  "eps-transfer assumes eps_res(h) is L-independent; that IS the hypothesis under test",
+  "gb=0.4 baseline Aitken c_R(1,2,3) is ill-conditioned (c1~c2, dev 0.76%); per-L c_R inherits this",
+  "single seed=0 deterministic engine; no statistical ensemble"
+ ]
+}

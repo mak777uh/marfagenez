@@ -1,21 +1,21 @@
 {
-  "claimed": {
-    "attempt_id": "EXP-2026-4119-a3",
-    "expires_at": "2026-12-04T07:17:15Z",
-    "lease_epoch": 3,
-    "lease_id": "LEASE-20a09ffe2857",
-    "task_id": "EXP-2026-4119",
-    "task_version_sha256": "b18408faf05c57baa929b46b1c2b7f1800acf8b9ee2151bf74354fe6e97d7de0",
-    "version": 2,
-    "write_scope": [
-      "results/experiments/EXP-2026-4119/**",
-      "lab/workcells/experiments/results/CWCUT/**",
-      "docs/FINDING-EXP-2026-4119.md",
-      "docs/designs/EXP-CWCUT-F1.json"
-    ]
-  },
-  "messages": {
-    "awaiting_ack": 0,
-    "unread": 0
-  }
+ "claimed": {
+  "attempt_id": "EXP-2026-4119-a4",
+  "expires_at": "2026-12-04T11:51:01Z",
+  "lease_epoch": 4,
+  "lease_id": "LEASE-0e235d58dead",
+  "task_id": "EXP-2026-4119",
+  "task_version_sha256": "715e33718ce978decca1156dc6b3a6000955818024aa8c8abe0d2d8ad2cbde07",
+  "version": 3,
+  "write_scope": [
+   "results/experiments/EXP-2026-4119/**",
+   "lab/workcells/experiments/results/CWCUT/**",
+   "docs/FINDING-EXP-2026-4119.md",
+   "docs/designs/EXP-CWCUT-F1.json"
+  ]
+ },
+ "messages": {
+  "awaiting_ack": 0,
+  "unread": 0
+ }
 }
