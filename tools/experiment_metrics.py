@@ -251,20 +251,71 @@ def finding_document(repo: pathlib.Path, bundle_id: str) -> str | None:
     return None
 
 
-def claim_legs(repo: pathlib.Path, bundle: dict) -> dict:
+ANCHOR_DIR = "literature/anchors"
+ANCHOR_OK = {"verified", "quote_verified"}
+
+
+def anchors_by_design(repo: pathlib.Path) -> dict:
+    """Проверенные литературные якоря по дизайнам, из машинного артефакта лит-аудита.
+
+    Зачем. До 05.12 нога «литературный якорь» считала ЗАПИСИ в `design.json.context.literature_refs`,
+    то есть заявку, а не проверку. Аудит линии CW (`literature/anchors/CW-anchors.json`) показал,
+    насколько это разные вещи: записей 5, подтверждённых дословной цитатой — 0, одна запись
+    приписана не тем авторам (Schilling 2019 не существует, содержание принадлежит Hordijk, Steel
+    & Dittrich 2018), одна вообще не является ссылкой. Считать заявку якорем — тот же класс, что
+    считать имя файла артефактом (P-149, P-151).
+    """
+    out: dict = {}
+    d = repo / ANCHOR_DIR
+    if not d.is_dir():
+        return out
+    for f in sorted(d.glob("*.json")):
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for entry in doc.get("anchors") or []:
+            design = entry.get("design")
+            if not isinstance(design, str):
+                continue
+            slot = out.setdefault(design, {"verified": 0, "unverified": 0, "artifact": str(f.relative_to(repo))})
+            status = str(entry.get("quote_status") or "unresolved").strip().lower()
+            if status in ANCHOR_OK:
+                slot["verified"] += 1
+            else:
+                slot["unverified"] += 1
+    return out
+
+
+def claim_legs(repo: pathlib.Path, bundle: dict, anchors: dict | None = None) -> dict:
     """Четыре ноги утверждения — дословно по `M-131`: формализация, свидетельство,
     независимый прогон, литературный якорь. Плюс `checked` — качество свидетельства
     (контроли прошли и есть артефакт ревью), но это не нога, а условие его силы.
     """
+    anchors = anchors if anchors is not None else anchors_by_design(repo)
     manifest = bundle.get("manifest") or {}
     trust = passport_trust(repo, bundle["id"])
     witness_doc = finding_document(repo, bundle["id"])
+    design_path = "docs/designs/EXP-" + bundle["id"] + "-F1.json"
+    audit = anchors.get(design_path) or {}
+    verified = int(audit.get("verified", 0))
+    unverified = int(audit.get("unverified", 0))
+    if verified:
+        anchor_state = "verified"
+    elif unverified:
+        anchor_state = "unverified"
+    elif manifest.get("literature_refs"):
+        anchor_state = "unchecked"
+    else:
+        anchor_state = "none"
     return {
         "formalization": bool(manifest.get("theorem_refs")),
         "witness": bool(bundle["legs"].get("finding")) or bool(witness_doc),
         "witness_source": witness_doc or ("bundle" if bundle["legs"].get("finding") else "none"),
         "independent_run": trust in TRUSTED_LEVELS,
-        "literature_anchor": bool(manifest.get("literature_refs")),
+        "literature_anchor": verified > 0,
+        "literature_anchor_state": anchor_state,
+        "literature_anchor_artifact": audit.get("artifact"),
         "checked": bool(bundle["controls_pass"]) and bool(bundle["review"]),
         "trust_level": trust,
     }
@@ -431,8 +482,9 @@ def kg_coverage(repo: pathlib.Path, bundles: list[dict]) -> dict:
 def measure(repo: pathlib.Path = REPO) -> dict:
     results_dir = repo / "lab/workcells/experiments/results"
     bundles = [bundle_report(p, repo) for p in sorted(results_dir.iterdir()) if p.is_dir()] if results_dir.exists() else []
+    anchors = anchors_by_design(repo)
     for b in bundles:
-        b["claim_legs"] = claim_legs(repo, b)
+        b["claim_legs"] = claim_legs(repo, b, anchors)
     db = db_stats(repo)
     prereg = prereg_stats(repo)
     kg = kg_coverage(repo, bundles)
@@ -456,6 +508,10 @@ def measure(repo: pathlib.Path = REPO) -> dict:
         "legs_witness": sum(1 for b in bundles if b["claim_legs"]["witness"]),
         "legs_independent_run": sum(1 for b in bundles if b["claim_legs"]["independent_run"]),
         "legs_literature_anchor": sum(1 for b in bundles if b["claim_legs"]["literature_anchor"]),
+        "legs_literature_anchor_unverified": sum(
+            1 for b in bundles if b["claim_legs"]["literature_anchor_state"] == "unverified"),
+        "legs_literature_anchor_unchecked": sum(
+            1 for b in bundles if b["claim_legs"]["literature_anchor_state"] == "unchecked"),
         "bundles_claim_complete": sum(1 for b in bundles if all(
             b["claim_legs"][k] for k in ("formalization", "witness", "independent_run", "literature_anchor"))),
         "with_verified_driver": sum(1 for b in bundles if b["legs"]["driver"]),
@@ -697,6 +753,25 @@ def selftest() -> int:
         m_w2 = measure(root)
         by_w2 = {b["id"]: b for b in m_w2["bundle_detail"]}
         assert by_w2["DQ1C"]["claim_legs"]["witness_source"] == "bundle", by_w2["DQ1C"]["claim_legs"]
+
+        # ЛИТЕРАТУРНЫЙ ЯКОРЬ: заявка в дизайне больше не считается проверкой.
+        good = root / "literature/anchors"
+        good.mkdir(parents=True, exist_ok=True)
+        (good / "t.json").write_text(json.dumps({"anchors": [
+            {"design": "docs/designs/EXP-DQ1A-F1.json", "quote_status": "verified"},
+        ]}), encoding="utf-8")
+        m_a = measure(root)
+        by_a = {b["id"]: b for b in m_a["bundle_detail"]}
+        assert by_a["DQ1A"]["claim_legs"]["literature_anchor"], by_a["DQ1A"]["claim_legs"]
+        assert by_a["DQ1A"]["claim_legs"]["literature_anchor_state"] == "verified"
+        (good / "t.json").write_text(json.dumps({"anchors": [
+            {"design": "docs/designs/EXP-DQ1A-F1.json", "quote_status": "unresolved"},
+        ]}), encoding="utf-8")
+        m_b = measure(root)
+        by_b = {b["id"]: b for b in m_b["bundle_detail"]}
+        assert not by_b["DQ1A"]["claim_legs"]["literature_anchor"], by_b["DQ1A"]["claim_legs"]
+        assert by_b["DQ1A"]["claim_legs"]["literature_anchor_state"] == "unverified"
+        assert m_b["legs_literature_anchor"] == 0 and m_b["legs_literature_anchor_unverified"] == 1
 
         # НОГИ УТВЕРЖДЕНИЯ: независимый прогон берётся из паспорта, а не из надежды.
         passports = root / "lab/state/experiment-passports"

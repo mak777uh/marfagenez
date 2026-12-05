@@ -14,7 +14,9 @@
   "legs_formalization": 7,
   "legs_witness": 18,
   "legs_independent_run": 0,
-  "legs_literature_anchor": 9,
+  "legs_literature_anchor": 1,
+  "legs_literature_anchor_unverified": 1,
+  "legs_literature_anchor_unchecked": 7,
   "bundles_claim_complete": 0,
   "with_verified_driver": 16,
   "with_literature_anchor": 9,
@@ -114,6 +116,8 @@
         "witness_source": "docs/FINDING-EXP-2026-4119.md",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -157,6 +161,8 @@
         "witness_source": "docs/FINDING-EXP-2026-4121.md",
         "independent_run": false,
         "literature_anchor": true,
+        "literature_anchor_state": "verified",
+        "literature_anchor_artifact": "literature/anchors/CW-anchors.json",
         "checked": true,
         "trust_level": "none"
       }
@@ -199,7 +205,9 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4122.md",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unverified",
+        "literature_anchor_artifact": "literature/anchors/CW-anchors.json",
         "checked": true,
         "trust_level": "none"
       }
@@ -243,6 +251,8 @@
         "witness_source": "docs/FINDING-EXP-2026-4120.md",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -280,6 +290,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -317,6 +329,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -354,6 +368,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -396,7 +412,9 @@
         "witness": true,
         "witness_source": "bundle",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -434,6 +452,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -471,6 +491,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -508,6 +530,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -545,6 +569,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -582,6 +608,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -624,7 +652,9 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4112.md",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -667,7 +697,9 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4110.md",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -710,7 +742,9 @@
         "witness": false,
         "witness_source": "none",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -753,7 +787,9 @@
         "witness": false,
         "witness_source": "none",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -796,7 +832,9 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4117.md",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -834,6 +872,8 @@
         "witness_source": "bundle",
         "independent_run": false,
         "literature_anchor": false,
+        "literature_anchor_state": "none",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -876,7 +916,9 @@
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4115.md",
         "independent_run": false,
-        "literature_anchor": true,
+        "literature_anchor": false,
+        "literature_anchor_state": "unchecked",
+        "literature_anchor_artifact": null,
         "checked": false,
         "trust_level": "none"
       }
@@ -915,6 +957,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "dd200c3045699bfa4fe57f4971931aca07f1e31b",
-  "generated_at": "2026-12-05T04:57:37Z"
+  "head": "78563593192e7e4ea7783d378c5d9d8ca39a3fa9",
+  "generated_at": "2026-12-05T05:05:00Z"
 }

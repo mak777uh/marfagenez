@@ -1,0 +1,436 @@
+{
+  "schema": "lit-anchors/v1",
+  "artifact": "CW-anchors",
+  "created_at": "2026-12-05T04:59:02Z",
+  "author_role": "lit",
+  "base_commit": "dd200c3045699bfa4fe57f4971931aca07f1e31b",
+  "branch": "vibe/lit-anchors",
+  "scope": {
+    "designs": [
+      "docs/designs/EXP-CWLIN-F1.json",
+      "docs/designs/EXP-CWREP-F1.json"
+    ],
+    "field_read": "context.literature_refs",
+    "designs_untouched": true,
+    "design_sha256": {
+      "docs/designs/EXP-CWLIN-F1.json": "cf65e8b7303486bb902d82d9c163c11cec53cfee61a897c47086576c58643bfc",
+      "docs/designs/EXP-CWREP-F1.json": "f6132f372eda2564511e995c90717035111799e18061c27c93464faca86ac99b"
+    },
+    "why_untouched": "Дизайны заморожены под approved-ревью: правка байтов обнулила бы approved. Поэтому исправление (в т.ч. замена ошибочной ссылки) вынесено в этот артефакт, а не в дизайн."
+  },
+  "canon": {
+    "source": "docs/LIT-CANON.md §4 + checks/map_evidence.py",
+    "statuses": [
+      "identifier_resolved",
+      "bibliography_matched",
+      "source_access_verified",
+      "quote_verified",
+      "locator_verified",
+      "interpretation_reviewed"
+    ],
+    "rule": "high = identifier_resolved AND bibliography_matched AND quote_verified; medium = identifier_resolved AND bibliography_matched; иначе low.",
+    "hard_rule": "quote_verified требует дословной цитаты из полного текста, а не разрешившегося DOI."
+  },
+  "anchors": [
+    {
+      "anchor_id": "A-CWLIN-01",
+      "design": "docs/designs/EXP-CWLIN-F1.json",
+      "design_ref_index": 0,
+      "design_ref_text": "Stiemke E. (1915), über positive Lösungen homogener linearer Gleichungen — альтернатива для строго отрицательного сертификата",
+      "design_claim": "Работа даёт альтернативу, на которой строится строго отрицательный сертификат самоподдержания (нет v>=0, v!=0 с N*v>=0).",
+      "resolved_work": {
+        "authors": [
+          "Stiemke, E."
+        ],
+        "year": 1915,
+        "title": "Über positive Lösungen homogener linearer Gleichungen",
+        "venue": "Mathematische Annalen 76 (2-3)",
+        "pages": "340-342",
+        "doi": null,
+        "registry": "GDZ/DML, PPN235181684, Band 76 (1915)",
+        "url": "https://gdz.sub.uni-goettingen.de/id/PPN235181684_0076"
+      },
+      "statuses": {
+        "identifier_resolved": {
+          "ok": true,
+          "how": "Работа найдена в реестре GDZ/DML (том Math. Annalen 76, 1915), где статья стоит в выпуске. DOI у издания 1915 нет — реестром служит GDZ, не OpenAlex.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "bibliography_matched": {
+          "ok": true,
+          "how": "Название, год и страницы совпали в двух независимых библиографических источниках: цитирующая статья со ссылкой 'Math. 76, 340-342 (1915)' и индекс тома DML 'PPN235181684, Volume 76 (1915)'. Третичный источник (конспект ETH) указывает Crelle 76 — как противоречащий отвергнут.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "source_access_verified": {
+          "ok": false,
+          "how": "Скан GDZ отдаётся только картинками в JS-вьюере; байтов источника с sha256 нет.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "quote_verified": {
+          "ok": false,
+          "how": "Дизайн цитаты не приводит (только пересказ в одну строку). Дословный фрагмент из работы не получен: полного текста в машинночитаемом виде нет, доступных переводов не найдено.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "locator_verified": {
+          "ok": false,
+          "how": "Локатор (страница/строка) в дизайне не указан, проверять нечего.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "interpretation_reviewed": {
+          "ok": false,
+          "how": "Требует независимого агента по канону §4; автор этого артефакта сам искал источник, поэтому судить толкование не может.",
+          "at": "2026-12-05T04:59:02Z"
+        }
+      },
+      "confidence": "low",
+      "quote_status": "unresolved",
+      "claim_supported_by": null,
+      "notes": "Библиография верна, цитата не подтверждена. Замечание аналитика (НЕ ревью): у Штимке альтернатива даёт строго положительный двойственный вектор (A^T y > 0 покоординатно), а сертификат дизайна — p >= 0 с нулями вне носителя и строгой отрицательностью только на носителе; это форма Фаркаша/Гордана на носителе, а не чистый Штимке. Требует interpretation_reviewed, статус в дизайне не меняю."
+    },
+    {
+      "anchor_id": "A-CWLIN-02",
+      "design": "docs/designs/EXP-CWLIN-F1.json",
+      "design_ref_index": 1,
+      "design_ref_text": "Farkas Gy. (1902), Theorie der einfachen Ungleichungen — сертификат неразрешимости LP",
+      "design_claim": "Работа — источник сертификата неразрешимости линейной системы (p >= 0, p*N_j <= -t < 0 на каждой реакции носителя).",
+      "resolved_work": {
+        "authors": [
+          "Farkas, Julius"
+        ],
+        "year": 1902,
+        "title": "Theorie der einfachen Ungleichungen",
+        "venue": "Journal für die reine und angewandte Mathematik 124",
+        "pages": "1-27",
+        "doi": "10.1515/crll.1902.124.1",
+        "registry": "EuDML doc/149129; DOI реестра CrossRef",
+        "url": "https://eudml.org/doc/149129"
+      },
+      "statuses": {
+        "identifier_resolved": {
+          "ok": true,
+          "how": "DOI 10.1515/crll.1902.124.1 и запись EuDML doc/149129 для той же статьи.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "bibliography_matched": {
+          "ok": true,
+          "how": "Автор, название, том, страницы и год совпали в двух независимых записях (EuDML BibTeX: 124 (1902) 1-27; запись Semantic Scholar с тем же DOI).",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "source_access_verified": {
+          "ok": false,
+          "how": "Страница EuDML отдаёт только метаданные; том Crelle 124 в GDZ — картинки в JS-вьюере. Байтов статьи с sha256 нет.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "quote_verified": {
+          "ok": false,
+          "how": "Цитаты из работы получить не удалось, в дизайне её тоже нет. Пересказ содержания есть только во вторичных источниках (напр. де-вики статья о лемме), а вторичный источник цитатой не считается.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "locator_verified": {
+          "ok": false,
+          "how": "Локатор в дизайне не указан.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "interpretation_reviewed": {
+          "ok": false,
+          "how": "Независимого ревью не было.",
+          "at": "2026-12-05T04:59:02Z"
+        }
+      },
+      "confidence": "low",
+      "quote_status": "unresolved",
+      "claim_supported_by": null,
+      "notes": "Самая надёжная из трёх: библиография точная, ссылка на 1902 год уместна. Но по канону §4 'DOI разрешился != цитата подтверждена', поэтому quote_verified=false."
+    },
+    {
+      "anchor_id": "A-CWLIN-03",
+      "design": "docs/designs/EXP-CWLIN-F1.json",
+      "design_ref_index": 2,
+      "design_ref_text": "Schilling C. H. et al. (2019), RAF/COT — замыкание как свойство самоподдерживающегося множества, а не SCC",
+      "design_claim": "Замыкание — свойство самоподдерживающегося множества (chemical organization / closed RAF), а не свойство сильно связной компоненты графа.",
+      "resolved_work": null,
+      "statuses": {
+        "identifier_resolved": {
+          "ok": false,
+          "how": "Работа с таким автором, годом и темой НЕ найдена: четыре разных запроса к веб-поиску дали только Hordijk-Steel-Dittrich (2018) и обзор Hordijk (2018) в Life. Строка 'Schilling' встречается в репозитории ровно в двух местах — в самом дизайне и в его замороженной копии results/experiments/EXP-2026-4121/design.json.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "bibliography_matched": {
+          "ok": false,
+          "how": "Сверять нечего: ни названия, ни журнала, ни DOI в записи нет.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "source_access_verified": {
+          "ok": false,
+          "how": "Нет источника.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "quote_verified": {
+          "ok": false,
+          "how": "Нет работы — нет цитаты.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "locator_verified": {
+          "ok": false,
+          "how": "Нет локатора.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "interpretation_reviewed": {
+          "ok": false,
+          "how": "Не ревьюировалось.",
+          "at": "2026-12-05T04:59:02Z"
+        }
+      },
+      "confidence": "low",
+      "quote_status": "misattributed",
+      "claim_supported_by": "A-CWLIN-03-SUB",
+      "notes": "Атрибуция не подтверждается. Содержание утверждения при этом верно и подтверждено другой работой (см. A-CWLIN-03-SUB) — но это не делает запись в дизайне цитируемой. Похоже на сгенерированную ссылку: автор правдоподобен (C.H. Schilling действительно публикуется по химической организации метаболизма), а работы нет."
+    },
+    {
+      "anchor_id": "A-CWLIN-03-SUB",
+      "design": "docs/designs/EXP-CWLIN-F1.json",
+      "design_ref_index": null,
+      "design_ref_text": "ПОДСТАНОВКА (не запись дизайна): Hordijk W., Steel M., Dittrich P. (2018), Autocatalytic sets and chemical organizations: Modeling self-sustaining reaction networks at the origin of life, New J. Phys. 20, 015011",
+      "design_claim": "Та же мысль, что в A-CWLIN-03, но у настоящих авторов.",
+      "resolved_work": {
+        "authors": [
+          "Hordijk, Wim",
+          "Steel, Mike",
+          "Dittrich, Peter"
+        ],
+        "year": 2018,
+        "title": "Autocatalytic sets and chemical organizations: Modeling self-sustaining reaction networks at the origin of life",
+        "venue": "New Journal of Physics 20",
+        "pages": "015011",
+        "doi": "10.1088/1367-2630/aa9fcd",
+        "registry": "DOI в шапке авторского PDF и в записи ResearchGate",
+        "url": "https://www.worldwidewanderings.net/Publications/closedRAFs.pdf"
+      },
+      "statuses": {
+        "identifier_resolved": {
+          "ok": true,
+          "how": "DOI 10.1088/1367-2630/aa9fcd и New J. Phys. 20 (2018) 015011 — совпадают в шапке PDF и в метаданных записи.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "bibliography_matched": {
+          "ok": true,
+          "how": "Авторы из шапки PDF (Hordijk, Steel, Dittrich) совпадают с заявленными; название и год совпадают.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "source_access_verified": {
+          "ok": false,
+          "how": "Полный текст читался как текст, извлечённый коннектором веб-поиска из авторского PDF; байтов PDF с sha256 у меня нет, поэтому по канону §4 это не source_access_verified.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "quote_verified": {
+          "ok": true,
+          "how": "Три фрагмента найдены ДОСЛОВНО в полном тексте (см. quotes). Извлечение шло из PDF, поэтому лигатуры (fi/ff) в нём склеены; в цитатах они развёрнуты обратно, других правок нет.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "locator_verified": {
+          "ok": false,
+          "how": "В извлечённом тексте нет пагинации издания, поэтому страницу/строку подтвердить нельзя.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "interpretation_reviewed": {
+          "ok": false,
+          "how": "Независимого ревью не было; совпадение цитаты с утверждением дизайна оценивал я сам.",
+          "at": "2026-12-05T04:59:02Z"
+        }
+      },
+      "quotes": [
+        "we show that so-called closed RAFs are chemical organizations, but that the converse is not necessarily true.",
+        "In other words, a closed RAF is a RAF in which each reaction that can happen indeed will happen.",
+        "The self-maintaining condition formalizes the notion that molecules that can react will eventually react and that molecules can be regenerated as fast as they are used up (at least for some setting of the reaction rates as specified by v)."
+      ],
+      "confidence": "medium",
+      "quote_status": "verified",
+      "claim_supported_by": null,
+      "notes": "Подтверждает ЧАСТЬ утверждения: замыкание — свойство множества (cl(O,R)=O) и самоподдержание — существование потока v (это ровно LP дизайна). Слова 'а не SCC' в тексте НЕТ: работа не сравнивает замыкание с сильно связными компонентами, она сравнивает RAF с chemical organizations. Разжаловать в medium пришлось из-за source_access_verified=false и interpretation_reviewed=false."
+    },
+    {
+      "anchor_id": "A-CWREP-01",
+      "design": "docs/designs/EXP-CWREP-F1.json",
+      "design_ref_index": 0,
+      "design_ref_text": "к-chain надёжность: система k-из-m с ремонтом, классическая модель Маркова",
+      "design_claim": "Формула E[T]*d = sum_{n=k}^{m} sum_{j=n}^{m} r^{j-n} (n-1)!/j! — стандартная точная формула для цепи k-из-m с независимым восстановлением.",
+      "resolved_work": null,
+      "statuses": {
+        "identifier_resolved": {
+          "ok": false,
+          "how": "В записи нет ни автора, ни года, ни названия, ни журнала — идентифицировать нечего. Это описание темы, а не ссылка.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "bibliography_matched": {
+          "ok": false,
+          "how": "Нет библиографии.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "source_access_verified": {
+          "ok": false,
+          "how": "Нет источника.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "quote_verified": {
+          "ok": false,
+          "how": "Нет работы — нет цитаты.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "locator_verified": {
+          "ok": false,
+          "how": "Нет локатора.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "interpretation_reviewed": {
+          "ok": false,
+          "how": "Не ревьюировалось.",
+          "at": "2026-12-05T04:59:02Z"
+        }
+      },
+      "confidence": "low",
+      "quote_status": "unresolved",
+      "claim_supported_by": null,
+      "notes": "Именно здесь у CWLIN/CWREP теряется 'литературный якорь': запись занимает место ссылки, но ссылкой не является. Замены предложены отдельно в cwrep_replacement_candidates и НЕ вписаны в дизайн (он заморожен)."
+    },
+    {
+      "anchor_id": "A-CWREP-02",
+      "design": "docs/designs/EXP-CWREP-F1.json",
+      "design_ref_index": 1,
+      "design_ref_text": "Farkas/Stiemke в этой задаче не используются: здесь точное решение цепи, а не LP",
+      "design_claim": "Методологическая оговорка: в этой задаче альтернативы Фаркаша/Штимке не применяются.",
+      "resolved_work": null,
+      "statuses": {
+        "identifier_resolved": {
+          "ok": false,
+          "how": "Это не ссылка на работу, а утверждение о методе.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "bibliography_matched": {
+          "ok": false,
+          "how": "Нет библиографии.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "source_access_verified": {
+          "ok": false,
+          "how": "Нет источника.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "quote_verified": {
+          "ok": false,
+          "how": "Нет цитаты.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "locator_verified": {
+          "ok": false,
+          "how": "Нет локатора.",
+          "at": "2026-12-05T04:59:02Z"
+        },
+        "interpretation_reviewed": {
+          "ok": false,
+          "how": "Не ревьюировалось.",
+          "at": "2026-12-05T04:59:02Z"
+        }
+      },
+      "confidence": "low",
+      "quote_status": "not_a_reference",
+      "claim_supported_by": null,
+      "notes": "Оговорка полезна, но якорем быть не может: она не подтверждает ничего о литературе. В счётчике M-131 такие записи не должны считаться ссылками."
+    }
+  ],
+  "counters": {
+    "design_entries_total": 5,
+    "cwlin_entries": 3,
+    "cwrep_entries": 2,
+    "entries_naming_identifiable_work": 2,
+    "entries_bibliography_matched": 2,
+    "entries_quote_verified": 0,
+    "entries_misattributed": 1,
+    "entries_no_work_named": 1,
+    "entries_not_a_reference": 1,
+    "substitute_anchors_quote_verified": 1
+  },
+  "headline": "0 из 5 записей literature_refs в CWLIN и CWREP являются quote_verified-якорями. Две имеют верную библиографию, но не цитату; одна приписана несуществующей работе (нашлась настоящая); две не являются ссылками.",
+  "repair_cascade_and_MR": [
+    {
+      "id": "R-01",
+      "work": "Rosen R. (1958). A relational theory of biological systems. Bulletin of Mathematical Biophysics 20:245-260.",
+      "doi": null,
+      "registry_note": "Библиографическая запись подтверждена вторичным источником; DOI не проверялся, поэтому не заявлен.",
+      "what_we_take": "Ремонт у Розена — такое же отображение системы, как метаболизм (Phi переводит компоненты в компоненты), поэтому 'ремонт ремонта' есть законный объект той же теории; r — это Phi, применённое к носителю Phi, а не внешняя надстройка.",
+      "quote_status": "unresolved",
+      "quote_verified": false,
+      "how_checked": "Название/год/том/страницы сверены по цитирующему источнику; полного текста не читал."
+    },
+    {
+      "id": "R-02",
+      "work": "Letelier J.C., Marin G., Mpodozis J. (2003). Autopoietic and (M,R) systems. Journal of Theoretical Biology 222(2):261-272.",
+      "doi": "10.1016/S0022-5193(03)00034-1",
+      "registry_note": "DOI, том, страницы, дата — из записи PubMed.",
+      "what_we_take": "(M,R) и аутопоэз формально связаны: организация есть замкнутая сеть действующих причин, поэтому ремонт входит в определение, а не добавляется к нему — берём как аргумент, что r-петля не 'дополнительный член'.",
+      "quote_status": "unresolved",
+      "quote_verified": false,
+      "how_checked": "Аннотация прочитана целиком; полного текста нет."
+    },
+    {
+      "id": "R-03",
+      "work": "Gavrilov L.A., Gavrilova N.S. (2001). The reliability theory of aging and longevity. Journal of Theoretical Biology 213(4):527-545.",
+      "doi": "10.1006/jtbi.2001.2430",
+      "registry_note": "DOI, том, выпуск, страницы — из записи PubMed.",
+      "what_we_take": "Теория надёжности избыточных систем: отказ системы с заданным уровнем избыточности разворачивается как каскад, и это даёт готовый язык 'уровень избыточности' плюс предсказание формы кривой смертности — второй порядок r получает измеримый смысл и проверяемую форму.",
+      "quote_status": "unresolved",
+      "quote_verified": false,
+      "how_checked": "Аннотация прочитана; полного текста нет."
+    },
+    {
+      "id": "R-04",
+      "work": "Orgel L.E. (1963). The maintenance of the accuracy of protein synthesis and its relevance to ageing. PNAS 49(4):517-521.",
+      "doi": "10.1073/pnas.49.4.517",
+      "registry_note": "DOI и пагинация — из записи PMC/ADS.",
+      "what_we_take": "Точность аппарата, который сам производит точность, зависит от его же продукции — это первичный источник идеи петли второго порядка с порогом; берём как обоснование, что у r есть критическое значение, а не только линейный снос.",
+      "quote_status": "unresolved",
+      "quote_verified": false,
+      "how_checked": "PDF PNAS и страница PMC отказали в доступе коннектору; текст не читал."
+    },
+    {
+      "id": "R-05",
+      "work": "Hipp M.S., Kasturi P., Hartl F.U. (2019). The proteostasis network and its decline in ageing. Nature Reviews Molecular Cell Biology 20:421-435.",
+      "doi": "10.1038/s41580-019-0101-y",
+      "registry_note": "Авторы, том, страницы, год — из страницы журнала; НЕ 2014 и НЕ 'Hipp, Park, Hartl', как я предположил на старте поиска.",
+      "what_we_take": "Шапероны и протеазы сами являются клиентами той же сети, и сеть деградирует с возрастом — измеренный пример 'ремонта ремонта' в биологии; даёт эмпирический знак и порядок величины для r.",
+      "quote_status": "unresolved",
+      "quote_verified": false,
+      "how_checked": "Аннотация прочитана; полного текста нет."
+    }
+  ],
+  "cwrep_replacement_candidates": [
+    {
+      "id": "C-01",
+      "work": "Barlow R.E., Proschan F. (1965). Mathematical Theory of Reliability. Wiley (переиздано SIAM Classics, doi 10.1137/1.9781611971194).",
+      "why": "Каноническая книга по k-из-n структурам и марковским моделям ремонтируемых систем: там же язык, на котором записана цепь дизайна.",
+      "status": "identifier_resolved: да (издательская страница SIAM); quote_verified: нет"
+    },
+    {
+      "id": "C-02",
+      "work": "Lie C.H., Hwang C.L., Tillman F.A. (1977). Availability of maintained systems: a state-of-the-art survey. AIIE Transactions 9(3):247-259.",
+      "why": "Обзор точных марковских моделей ремонтируемых систем — ближайший обзор к E[T] на цепи k-из-m с независимым восстановлением.",
+      "status": "identifier_resolved: да (страница Taylor & Francis, том 9, выпуск 3, 1977); quote_verified: нет"
+    }
+  ],
+  "metric_note": "M-131 'литературный якорь 9/19' считает ЗАПИСИ в design.json, а не проверенные цитаты. По этому артефакту видно, как расходятся эти две величины: у CWLIN 3 записи, из них подтверждаемых на уровне цитаты — 1 (и то через подстановку, а не через запись дизайна); у CWREP 2 записи, из них ссылок — 0.",
+  "open_items": [
+    "Заменить в новом дизайне (CWLIN-F2) 'Schilling C.H. et al. (2019)' на Hordijk, Steel & Dittrich (2018) — автор артефакта дизайн не правил.",
+    "Дописать в CWLIN-F2 точный локатор к Штимке/Фаркашу и снять с них low только после quote_verified.",
+    "В CWREP-F2 заменить запись 'к-chain надёжность...' на конкретную работу (кандидаты C-01, C-02).",
+    "Довести до quote_verified Оргела (1963): нужен доступ к полному тексту PNAS/PMC.",
+    "Отдать interpretation_reviewed независимому агенту: без него у всех записей потолок medium."
+  ],
+  "two_sided_check": {
+    "validator": "literature/anchors/check_anchors.py",
+    "green_run": "python3 literature/anchors/check_anchors.py -> exit 0",
+    "injected_defects": [
+      "A-CWLIN-01.quote_status=verified при пустой цитате -> exit 1 (правило 'verified требует цитаты')",
+      "A-CWLIN-03.confidence=high при identifier_resolved=false -> exit 1 (потолок уверенности)",
+      "правка байтов docs/designs/EXP-CWLIN-F1.json -> exit 1 (заморозка дизайна)"
+    ]
+  }
+}

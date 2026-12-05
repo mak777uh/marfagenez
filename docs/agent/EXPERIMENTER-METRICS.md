@@ -1,6 +1,6 @@
 # Experimenter metrics
 
-Generated: 2026-12-05T04:57:37Z at `dd200c3045699bfa4fe57f4971931aca07f1e31b` by `tools/experiment_metrics.py`.
+Generated: 2026-12-05T05:05:00Z at `78563593192e7e4ea7783d378c5d9d8ca39a3fa9` by `tools/experiment_metrics.py`.
 This file is generated; do not hand-edit numbers. A dash means not measured, never zero.
 
 ## Coverage
@@ -13,7 +13,7 @@ This file is generated; do not hand-edit numbers. A dash means not measured, nev
 | driver verified by sha256 through the passport | 16 | 20 |
 | with a literature anchor in the design | 9 | 20 |
 | with a Lean formalization (`lean_context.theorem_refs` non-empty) | 7 | 20 |
-| claim legs (M-131): formalization / witness / independent run / literature anchor | 7 / 18 / 0 / 9 | 20 |
+| claim legs (M-131): formalization / witness / independent run / literature anchor | 7 / 18 / 0 / 1 | 20 |
 | claims with all four legs (the `M-131` number) | 0 | 20 |
 | with preregistration | 9 | 20 |
 | with findings | 10 | 20 |
