@@ -44,7 +44,7 @@ PREFLIGHT_GREEN: 103 проверок
 гейта есть подложенный дефект и она краснеет там, где должна (`gate_probes`,
 `numeric_env_pin --selftest`), ни одна секция не может провалиться молча
 (`gate_sec_nonflaky`), артефакты экспериментов не противоречат сами себе
-(`artifact_honesty`), манифест сдачи сходится с деревом (`bundle_manifest`).
+(`artifact_honesty`), сдача не разъезжается с деревом (`tools/submission_drift.py`) и байты артефактов ревью не подменены (`checks/review_integrity.py`).
 
 Не доказывает: научную истинность утверждений. Уровни доверия и их потолки описаны в
 `PROTOCOL.md`; `trusted_reproduced` недостижим без независимого runner — см. `G009` в
