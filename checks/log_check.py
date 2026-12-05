@@ -89,6 +89,14 @@ FROZEN = (
     # finding. Rewriting them would be falsifying the record, and the live numbers are checked in the
     # documents that state them as current.
     "docs/agent/AGENT-HISTORY.md",
+    # Журнал циклов — такой же датированный снимок, как AGENT-HISTORY, и по
+    # правилу audit_append_only прошлые записи НЕЛЬЗЯ править. Пока журнала не
+    # было в этом списке, две проверки требовали противоположного: log_check
+    # краснел на «803 теоремы» в записи от 04.12 (в дереве уже 826), а
+    # audit_append_only краснел на самой попытке это исправить. Противоречие
+    # двух судей — дефект гейта, а не запись; живое число проверяется там, где
+    # оно заявлено как живое (PROTOCOL, CLAIMS, LAWS, BRIEF-for-models).
+    "docs/agent/AGENT_LOG.md",
 )
 FROZEN_PREFIX = (
     "docs/FINDING-", "docs/SYNTHESIS-", "docs/LAW-",
@@ -128,6 +136,9 @@ FROZEN_PREFIX = (
     # подделывать измерение. 04.12 такой отчёт уронил гейт на фразе «файлов 152» из
     # цитаты вывода, то есть проверка читала доказательство как притязание.
     "docs/agent/PROBLEMS-AUDIT-",
+    # Внешние аудиты с датой в имени (docs/AUDIT-2026-12-04-EXTERNAL.md) —
+    # цитаты чужого разбора на дату; их числа не про сегодняшнее дерево.
+    "docs/AUDIT-2026-",
 )
 
 #: Wording that marks a mention as a record of the past, not a live claim.
