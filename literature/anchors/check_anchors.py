@@ -18,6 +18,9 @@ checks/map_evidence.py, чтобы у нас не было двух разных
   C8  заморозка дизайнов: sha256 двух design.json совпадают с записанными
   C9  счётчики артефакта равны пересчитанным из самих якорей
   C10 текст ссылки скопирован из дизайна дословно, а не пересказан
+  C11 цитата verified обязана найтись ДОСЛОВНО в source_artifact с указанным sha256
+  C12 при scope.require_source_artifact=true verified без артефакта запрещён
+  C13 объявленные отсутствующими термины обязаны в источнике отсутствовать
 
 Почему C10 важен: пересказ «своими словами» уже приводил к тому, что дизайн
 ссылался на работу, которой нет. Сверка строки байт-в-байт с design.json
@@ -30,8 +33,10 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -46,6 +51,37 @@ STATUSES = (
 )
 QUOTE_STATES = ("verified", "unresolved", "misattributed", "not_a_reference")
 MIN_QUOTE = 25
+
+
+def squeeze(s: str) -> str:
+    """Сравнительная форма текста: только буквы и цифры, нижний регистр.
+
+    Зачем так, а не побайтово. В PDF переносы ставят дефис внутри слова
+    (ef- fective), а в XML теги рвут фразу на части. Если сравнивать байты,
+    настоящая цитата не совпадёт из-за вёрстки, и правило начнут обходить.
+    При таком сжатии пробелы, дефисы, кавычки и точки перестают влиять, а
+    замена слова (increases -> decreases) или потеря отрицания (never attains
+    -> attains) ломают совпадение. Это ровно те adversarial-тесты, что
+    требует docs/LIT-CANON.md §4.
+    """
+    return "".join(ch.lower() for ch in s if ch.isalnum())
+
+
+def artifact_text(path: pathlib.Path) -> str | None:
+    """Машинный текст источника; None, если прочитать нельзя (fail-closed)."""
+    suf = path.suffix.lower()
+    try:
+        if suf in (".xml", ".html"):
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            return html.unescape(re.sub(r"<[^>]+>", " ", raw))
+        if suf == ".pdf":
+            import pymupdf
+            doc = pymupdf.open(str(path))
+            text = "".join(page.get_text() for page in doc)
+            return text.replace("ﬁ", "fi").replace("ﬂ", "fl")
+        return path.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return None
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -143,6 +179,48 @@ def check(art: dict) -> list[str]:
         sub = a.get("claim_supported_by")
         if sub and sub not in ids:
             fail(errors, "C6", str(a.get("anchor_id")) + ": claim_supported_by ссылается на несуществующий якорь " + str(sub))
+
+    # C11-C13 — цитата обязана лежать в записанном источнике.
+    # Зачем. Без этого правила quote_status=verified означает только заявление
+    # агента о цитате, а не проверку: тот же класс дефекта, который P-152 нашёл
+    # у метрики (считались заявки, а не проверки). Здесь текст источника лежит
+    # в репозитории с sha256, и чекер сам ищет цитату в нём.
+    require_src = bool((art.get("scope") or {}).get("require_source_artifact"))
+    for a in anchors:
+        aid = str(a.get("anchor_id") or "<без id>")
+        ver = bool(((a.get("statuses") or {}).get("quote_verified") or {}).get("ok"))
+        src = a.get("source_artifact")
+        if require_src and ver and not src:
+            fail(errors, "C12", aid + ": verified без source_artifact — цитату негде перепроверить")
+        if not src:
+            if a.get("source_absent_terms"):
+                fail(errors, "C13", aid + ": source_absent_terms без source_artifact")
+            continue
+        path = ROOT / str(src)
+        if not path.exists():
+            fail(errors, "C11", aid + ": source_artifact не найден: " + str(src))
+            continue
+        want = a.get("source_artifact_sha256")
+        got = sha256_file(path)
+        if want != got:
+            fail(errors, "C11", aid + ": sha256 источника не совпал: " + str(want)[:12] + " != " + got[:12])
+        for extra in a.get("other_artifacts") or []:
+            ep = ROOT / str(extra.get("path"))
+            if not ep.exists():
+                fail(errors, "C11", aid + ": второй артефакт не найден: " + str(extra.get("path")))
+            elif sha256_file(ep) != extra.get("sha256"):
+                fail(errors, "C11", aid + ": sha256 второго артефакта не совпал: " + str(extra.get("path")))
+        text = artifact_text(path)
+        if text is None:
+            fail(errors, "C11", aid + ": источник не читается машинно — цитату проверить нечем")
+            continue
+        hay = squeeze(text)
+        for q in a.get("quotes") or []:
+            if squeeze(str(q)) not in hay:
+                fail(errors, "C11", aid + ": цитаты нет в источнике дословно: " + str(q)[:70])
+        for term in a.get("source_absent_terms") or []:
+            if squeeze(str(term)) in hay:
+                fail(errors, "C13", aid + ": термин объявлен отсутствующим, но найден: " + str(term))
 
     # C9 — счётчики обязаны быть пересчитываемыми
     counters = art.get("counters") or {}
