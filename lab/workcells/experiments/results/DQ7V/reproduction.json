@@ -1,11 +1,11 @@
 {
   "independent_build": true,
   "hashes_match": true,
-  "reproduced_by": "exper-2",
-  "reproduced_at": "2026-12-05T05:17:10Z",
+  "reproduced_by": "main",
+  "reproduced_at": "2026-12-05T06:02:26Z",
   "deterministic_replay": true,
   "commit": "78563593",
-  "clone": "/root/repro-7856 (fresh clone, detached at 78563593)",
+  "clone": "/root/repro-main (fresh clone of the canon repo, detached at 78563593; not the author's clone)",
   "environment": {
     "python": "3.14.4",
     "numpy": "2.5.5",
@@ -17,27 +17,75 @@
       "NUMEXPR_NUM_THREADS": "1",
       "OPENBLAS_WAIT_POLICY": "PASSIVE"
     },
-    "note": "matches EXP toolchain.json/environment.json; thread caps required for bit-exact LAPACK results"
+    "note": "same interpreter and libraries as results/experiments/EXP-2026-4117/environment.json; thread caps are required for bit-exact LAPACK eigenvalues"
   },
   "driver_invocations": [
-    "OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1 OPENBLAS_WAIT_POLICY=PASSIVE python3 dq7v.py all (x2)"
+    "OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1 OPENBLAS_WAIT_POLICY=PASSIVE PYTHONHASHSEED=0 python3 dq7v.py all (run 1)",
+    "same command again, same shell, same clone (run 2, deterministic replay)"
   ],
   "artifacts": [
     {
       "file": "dq7v_points.jsonl",
       "deposited_sha256": "f71d695b99d6fb355919a07ff30093efc5a487378e64fc5af517a1f8b325dd1c",
-      "reproduced_sha256": "4e47228c63125e62cd33b68ab4f5d9a9838f6ad47ff43ac7261a6a3eef9b332a",
+      "reproduced_sha256_run1": "9bb17de4e7fe869b1952116b60d967bf3bbd8d3bce6386f635ec63116ed7d994",
+      "reproduced_sha256_run2": "172596ad06e90d86224936b547414f2dacf95c6462ee01e7b52e28c85fe4986c",
       "deposited_rows": 37,
       "reproduced_rows": 37,
       "canonical_match": true,
       "first_diff_row": null,
-      "note": "canonical = JSON rows minus volatile ts field"
+      "note": "canonical = JSON rows with the volatile ts field removed; byte hashes of the raw files differ between runs because ts differs, canonical rows are identical"
     }
   ],
   "deterministic_replay_detail": {
     "run1_rows": 37,
     "run2_rows": 37,
-    "canonical_equal": true
+    "canonical_equal": true,
+    "canonical_compare": "deposited vs run1: 37/37 identical; deposited vs run2: 37/37 identical; run1 vs run2: 37/37 identical (float repr equal, no ulp drift)"
   },
-  "notes": "driver appends to deposited jsonl; deposited rows via git show HEAD. Earlier uncapped runs showed last-ulp LAPACK diffs; thread-capped reruns are canonical-identical."
+  "notes": "Driver appends to the deposited jsonl, so the three 37-row blocks were split by line range. Wall time 6 s per run. The author's own reproduction record is kept under prior_reproductions; this record is by a different agent (main), which is what the passport's independence rule requires.",
+  "prior_reproductions": [
+    {
+      "independent_build": true,
+      "hashes_match": true,
+      "reproduced_by": "exper-2",
+      "reproduced_at": "2026-12-05T05:17:10Z",
+      "deterministic_replay": true,
+      "commit": "78563593",
+      "clone": "/root/repro-7856 (fresh clone, detached at 78563593)",
+      "environment": {
+        "python": "3.14.4",
+        "numpy": "2.5.5",
+        "scipy": "1.16.3",
+        "thread_caps": {
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "NUMEXPR_NUM_THREADS": "1",
+          "OPENBLAS_WAIT_POLICY": "PASSIVE"
+        },
+        "note": "matches EXP toolchain.json/environment.json; thread caps required for bit-exact LAPACK results"
+      },
+      "driver_invocations": [
+        "OMP/OPENBLAS/MKL/NUMEXPR_NUM_THREADS=1 OPENBLAS_WAIT_POLICY=PASSIVE python3 dq7v.py all (x2)"
+      ],
+      "artifacts": [
+        {
+          "file": "dq7v_points.jsonl",
+          "deposited_sha256": "f71d695b99d6fb355919a07ff30093efc5a487378e64fc5af517a1f8b325dd1c",
+          "reproduced_sha256": "4e47228c63125e62cd33b68ab4f5d9a9838f6ad47ff43ac7261a6a3eef9b332a",
+          "deposited_rows": 37,
+          "reproduced_rows": 37,
+          "canonical_match": true,
+          "first_diff_row": null,
+          "note": "canonical = JSON rows minus volatile ts field"
+        }
+      ],
+      "deterministic_replay_detail": {
+        "run1_rows": 37,
+        "run2_rows": 37,
+        "canonical_equal": true
+      },
+      "notes": "driver appends to deposited jsonl; deposited rows via git show HEAD. Earlier uncapped runs showed last-ulp LAPACK diffs; thread-capped reruns are canonical-identical."
+    }
+  ]
 }

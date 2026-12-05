@@ -201,7 +201,11 @@ def passport_trust(repo: pathlib.Path, bundle_id: str) -> str:
 
     Пока паспортов не написано ни одного — честный ответ `none`, а не «наверное, проверено».
     """
-    for name in (bundle_id + ".json", bundle_id.lower() + ".json"):
+    # P-155: `tools/experiment_passport.py` пишет паспорт под именем `PASS-<id дизайна>.json`,
+    # то есть `PASS-EXP-DQ7V-F1.json`, а метрика искала `DQ7V.json` и не находила ничего.
+    # Ступень доверия существовала, нога «независимый прогон» не могла включиться ни разу.
+    for name in (bundle_id + ".json", bundle_id.lower() + ".json",
+                 "PASS-EXP-" + bundle_id + "-F1.json", "PASS-" + bundle_id + ".json"):
         f = repo / PASSPORTS / name
         if f.is_file():
             try:
@@ -788,9 +792,23 @@ def selftest() -> int:
         assert m10["legs_independent_run"] == 1, m10["legs_independent_run"]
         assert by10["DQ1A"]["claim_legs"]["witness"], by10["DQ1A"]["claim_legs"]
 
+        # P-155, вторая сторона: тот же паспорт, но под тем именем, которое создаёт
+        # `tools/experiment_passport.py` (`PASS-EXP-<ID>-F1.json`). Низкая ступень — ноги нет,
+        # высокая — нога есть. Проверяется именно реальное имя файла, а не удобное.
+        (passports / "DQ1A.json").unlink()
+        real = passports / "PASS-EXP-DQ1A-F1.json"
+        real.write_text(json.dumps({"trust_level": "self_reported"}), encoding="utf-8")
+        by11 = {b["id"]: b for b in measure(root)["bundle_detail"]}
+        assert not by11["DQ1A"]["claim_legs"]["independent_run"], by11["DQ1A"]["claim_legs"]
+        real.write_text(json.dumps({"trust_level": "independently_reproduced"}), encoding="utf-8")
+        m12 = measure(root)
+        by12 = {b["id"]: b for b in m12["bundle_detail"]}
+        assert by12["DQ1A"]["claim_legs"]["independent_run"], by12["DQ1A"]["claim_legs"]
+        assert m12["legs_independent_run"] == 1, m12["legs_independent_run"]
+
         md = render_md(m, "abc123")
         assert "Experimenter metrics" in md
-    print("selftest: OK (bundle coverage, complete needs controls+review both ways, passport by sha256 both ways, series stop both ways, KG coverage, gates)")
+    print("selftest: OK (bundle coverage, complete needs controls+review both ways, passport by sha256 both ways, passport file name P-155 both ways, series stop both ways, KG coverage, gates)")
     return 0
 
 
