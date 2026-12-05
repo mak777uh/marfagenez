@@ -83,6 +83,7 @@ import Medium.Project
 import Medium.RAFSets
 import Medium.Radial
 import Medium.Regimes
+import Medium.RepairAbsorbing
 import Medium.RepairCapacity
 import Medium.RepairRecords
 import Medium.Responding
