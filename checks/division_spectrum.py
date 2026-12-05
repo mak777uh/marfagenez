@@ -46,7 +46,7 @@ from fractions import Fraction as F
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ORGAN = ROOT / "core" / "src" / "organ.rs"
-ARTIFACT = ROOT / "results" / "EXP-DIVISION-THRESHOLD" / "run-2026-11-19T13-52-19.json"
+ARTIFACT = ROOT / "results" / "EXP-FLOW-YIELD-THRESHOLD" / "run-2026-11-19T13-52-19.json"
 
 DEFECTS = {
     "income_in_ub": "u_b = income·d_b·q_min: бисекция по income делает порог чувствительным к нему",

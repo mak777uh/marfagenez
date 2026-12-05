@@ -55,7 +55,7 @@ from fractions import Fraction as F
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 ORGAN = ROOT / "core" / "src" / "organ.rs"
-ARTIFACT = ROOT / "results" / "EXP-DIVISION-THRESHOLD" / "run-2026-11-19T13-52-19.json"
+ARTIFACT = ROOT / "results" / "EXP-FLOW-YIELD-THRESHOLD" / "run-2026-11-19T13-52-19.json"
 
 # Подложенные дефекты: имя -> что именно ломается.
 DEFECTS = {
