@@ -205,7 +205,7 @@ def check_cell(cell: dict) -> dict:
         elif not (ROOT / producer.group(1)).exists():
             problems.append(f"R7 мёртвая производящая команда: {producer.group(1)} в дереве нет")
 
-    return {"id": cid, "problems": problems,
+    return {"id": cid, "problems": problems, "notes": notes,
             "prediction": prediction_text or ", ".join(str(v) for v in values),
             "control": f"{control.get('quantity')} = {control_value}",
             "failure": f"{operator} {failure.get('value')}",
@@ -320,6 +320,11 @@ def report(doc: dict, cells: list, strict_table: bool = True) -> int:
           "(REVISION-DQ9) ===")
     print(f"  предрегистрация: {doc.get('path', DOC.name)}")
     print(f"  ячеек в таблице: {len(table_ids)}   в машинной части: {len(cells)}")
+    # Отложенное ослабление обязано быть ВИДНО в выводе, а не только в флаге:
+    # иначе «зелено» читается как «R7 пройден», хотя он отложен.
+    for cell in cells:
+        for note in (check_cell(cell).get("notes") or []):
+            print("  INFO " + note)
 
     red = 0
     hidden = [cid for cid in table_ids if cid not in {c.get("id") for c in cells}]
