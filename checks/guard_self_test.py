@@ -43,9 +43,12 @@ CASES = [
     (
         "doc numbers: a count that is not the tree's",
         "checks/doc_numbers.py",
-        "NOT-CLAIMED.md",
-        "| 234 FINDING",
-        "| 934 FINDING",
+        "docs/LAWS.md",
+        # Живой маркер теоремы: число подменено таким, которого в дереве нет.
+        # Прежний якорь (| 234 FINDING в NOT-CLAIMED.md) уехал, и кейс выродился
+        # в пропуск — см. P-174.
+        "lean_theorems -->",
+        "lean_theorems -->999",
         True,
     ),
     (
@@ -102,14 +105,21 @@ def main(argv: list[str]) -> int:
     for label, guard, target, old, new, must_fail in CASES:
         path = root / target
         if not path.exists():
-            print(f"  SKIP  {label}: {target} is missing")
+            # P-174: пропуск кейса — не зелёный. Страж, чей вход исчез, ничего не
+            # сторожит; «SKIP» в выводе читается как «проверено», и гейт зеленеет
+            # на пустом самопроверочном наборе.
+            print(f"  WRONG {label}: {target} отсутствует — кейс не мог сработать")
+            bad += 1
             continue
         backup = pathlib.Path(f"/tmp/guard_selftest_{path.name}.bak")
         shutil.copy2(path, backup)
         try:
             text = path.read_text(encoding="utf-8")
             if old not in text:
-                print(f"  SKIP  {label}: the anchor {old[:30]!r} is not in {target}")
+                # То же правило: якорь уехал — проба перестала быть пробой.
+                print(f"  WRONG {label}: якорь {old[:30]!r} не найден в {target} — "
+                      "проба выродилась, обнови якорь")
+                bad += 1
                 continue
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
             rc = run_guard(guard, root)

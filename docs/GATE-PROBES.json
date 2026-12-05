@@ -62,6 +62,146 @@
         "clean": 6.33,
         "defect": 5.32
       }
+    },
+    {
+      "check": "tools/fix_prose_numbers.py",
+      "unit": "prose_numbers",
+      "defect": "в docs/UNREPRODUCIBLE.md дописана строка с числом `.lean`, которого в дереве нет",
+      "expected": "red",
+      "clean_command": "python3 tools/fix_prose_numbers.py --check",
+      "defect_command": "sed -i 's/\\*\\*387 находки\\*\\*/**999 находки**/' docs/BRIEF-for-models.md && echo PROBE_PLANTED && python3 tools/fix_prose_numbers.py --check",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:17:44Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 1.36,
+        "defect": 1.3
+      }
+    },
+    {
+      "check": "tools/map.py",
+      "unit": "map_coverage",
+      "defect": "в literature/map/atoms.jsonl дописан атом, а coverage.json не пересчитан",
+      "expected": "red",
+      "clean_command": "python3 tools/map.py coverage --check",
+      "defect_command": "printf '{\"id\": \"PROBE-ATOM\", \"domain\": \"probe\"}\\n' >> literature/map/atoms.jsonl && echo PROBE_PLANTED && python3 tools/map.py coverage --check",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:17:57Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 0.25,
+        "defect": 0.4
+      }
+    },
+    {
+      "check": "checks/map_coverage_fresh.py",
+      "unit": "map_coverage_fresh",
+      "defect": "в literature/map/atoms.jsonl дописан атом — сводка coverage.json отстала от источника",
+      "expected": "red",
+      "clean_command": "python3 checks/map_coverage_fresh.py",
+      "defect_command": "printf '{\"id\": \"PROBE-ATOM\", \"domain\": \"probe\"}\\n' >> literature/map/atoms.jsonl && echo PROBE_PLANTED && python3 checks/map_coverage_fresh.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:18:01Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 0.3,
+        "defect": 0.26
+      }
+    },
+    {
+      "check": "checks/policy_check.py",
+      "unit": "policy_check",
+      "defect": "в lab/policy/rights.json роли coder разрешён push в master",
+      "expected": "red",
+      "clean_command": "python3 checks/policy_check.py",
+      "defect_command": "sed -i '0,/\"may_push_master\": false/s//\"may_push_master\": true/' lab/policy/rights.json && echo PROBE_PLANTED && python3 checks/policy_check.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:18:05Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 0.09,
+        "defect": 0.11
+      }
+    },
+    {
+      "check": "checks/coord_cutover.py",
+      "unit": "legacy_coord",
+      "defect": "в allow-list архива .coord добавлен пишущий подкоманд note — legacy-мутатор перестал отказывать",
+      "expected": "red",
+      "clean_command": "python3 checks/coord_cutover.py",
+      "defect_command": "sed -i 's/legacy_read_only = {\"list\", \"stale\", \"status\", \"inbox\", \"unread\"}/legacy_read_only = {\"list\", \"stale\", \"status\", \"inbox\", \"unread\", \"note\"}/' tools/coord.py && echo PROBE_PLANTED && python3 checks/coord_cutover.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:18:10Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 0.24,
+        "defect": 0.26
+      }
+    },
+    {
+      "check": "checks/front_metric_gate.py",
+      "unit": "strict_front",
+      "defect": "метрика M-03 возвращает пустой словарь — ровно тот случай, на котором зеленела старая обёртка",
+      "expected": "red",
+      "clean_command": "python3 checks/front_metric_gate.py --metric strict_front",
+      "defect_command": "python3 -c \"import pathlib; p = pathlib.Path('tools/strict_front.py'); t = p.read_text(encoding='utf-8'); i = t.index('def strict_front(repo'); j = t.index(':', t.index(')', i)) + 1; p.write_text(t[:j] + chr(10) + '    return {}' + t[j:], encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/front_metric_gate.py --metric strict_front",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:18:15Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 1.07,
+        "defect": 0.23
+      }
+    },
+    {
+      "check": "tools/lit_coverage.py",
+      "unit": "lit_coverage",
+      "defect": "число записей в literature/coverage.json подправлено руками — сводка разошлась с реестром",
+      "expected": "red",
+      "clean_command": "python3 tools/lit_coverage.py --check",
+      "defect_command": "python3 -c \"import json, pathlib; p = pathlib.Path('literature/coverage.json'); d = json.loads(p.read_text(encoding='utf-8')); k = next(k for k in d if isinstance(d[k], int)); d[k] = d[k] + 7; p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 tools/lit_coverage.py --check",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T20:18:19Z",
+        "copy": "git worktree",
+        "commit": "ad224740"
+      },
+      "observed_seconds": {
+        "clean": 0.08,
+        "defect": 0.12
+      }
     }
   ]
 }
