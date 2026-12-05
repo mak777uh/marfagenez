@@ -211,4 +211,11 @@ theorem not_measured_rule_is_relative : ¬ notMeasured demoWildComplex := by
   unfold notMeasured imOverRe demoWildComplex
   norm_num
 
+#print axioms dq7CEig_peclet
+#print axioms peclet_without_two_is_wrong
+#print axioms dq7CEig_at_zero_drift
+#print axioms notMeasured_ofReal
+#print axioms dq7_spectrum_no_complex_candidate
+#print axioms not_measured_rule_is_relative
+
 end Medium
