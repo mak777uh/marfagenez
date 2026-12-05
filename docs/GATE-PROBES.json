@@ -43,6 +43,25 @@
       "expected": "red",
       "clean_command": "python3 checks/finding_lint.py",
       "defect_command": "f=$(ls docs/FINDING-*.md | head -1) && printf '\nПроверка: продлевает жизнь; позднее — нет.\n' >> \"$f\" && echo PROBE_PLANTED && python3 checks/finding_lint.py"
+    },
+    {
+      "check": "anchor_quotes",
+      "defect": "у первой записи literature/anchors/DQ7-anchors.json очищены quotes, при этом quote_status оставлен verified — заявка без цитаты",
+      "expected": "red",
+      "clean_command": "python3 literature/anchors/check_anchors.py",
+      "defect_command": "python3 -c \"import json,pathlib;p=pathlib.Path('literature/anchors/DQ7-anchors.json');d=json.loads(p.read_text(encoding='utf-8'));d['anchors'][0]['quotes']=[];p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 literature/anchors/check_anchors.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T08:00:48Z",
+        "copy": "git worktree",
+        "commit": "2ee0457e"
+      },
+      "observed_seconds": {
+        "clean": 5.59,
+        "defect": 3.79
+      }
     }
   ]
 }
