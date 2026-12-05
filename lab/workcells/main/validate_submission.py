@@ -42,6 +42,7 @@ import datetime
 import fnmatch
 import hashlib
 import json
+import subprocess
 import os
 import pathlib
 import re
@@ -111,23 +112,51 @@ def validation_seq(conn, submission_id: str) -> int:
     return int(row[0]) + 1
 
 
+def blob_sha256(rel_path: str) -> str | None:
+    """sha256 файла ИЗ КОММИТА, а не с диска (P-160).
+
+    Валидатор раньше читал байты с диска, поэтому чужая незакоммиченная правка в общем
+    чекауте переворачивала вердикт уже принятой сдачи. Вердикт обязан зависеть от байтов
+    коммита; расхождение с рабочей копией — отдельный факт, а не приговор сдаче.
+    """
+    proc = subprocess.run(["git", "-C", str(REPO), "show", f"HEAD:{rel_path}"],
+                          capture_output=True)
+    if proc.returncode != 0:
+        return None
+    return hashlib.sha256(proc.stdout).hexdigest()
+
+
 def check_blobs(row) -> dict:
     artifacts = json.loads(row["artifacts_json"] or "[]")
-    bad, missing = [], []
+    bad, missing, drift, untracked = [], [], [], []
     for art in artifacts:
-        path = REPO / art["path"]
-        if not path.exists():
-            missing.append(art["path"])
-            continue
-        got = sha256_file(path)
-        if got != art["sha256"]:
-            bad.append(f"{art['path']} ({got[:12]} != {art['sha256'][:12]})")
+        rel = art["path"]
+        path = REPO / rel
+        got_commit = blob_sha256(rel)
+        if got_commit is None:
+            untracked.append(rel)
+            if not path.exists():
+                missing.append(rel)
+                continue
+            got_commit = sha256_file(path)
+        elif path.exists():
+            on_disk = sha256_file(path)
+            if on_disk != got_commit:
+                drift.append(rel)
+        if got_commit != art["sha256"]:
+            bad.append(f"{rel} ({got_commit[:12]} != {art['sha256'][:12]})")
+    if bad or missing:
+        evidence = f"mismatch: {bad[:3]}; missing: {missing[:3]}"
+    else:
+        evidence = f"{len(artifacts)}/{len(artifacts)} artifacts verified against the commit bytes"
+        if untracked:
+            evidence += f"; не в коммите, сверено по диску: {untracked[:3]}"
+        if drift:
+            evidence += f"; working_tree_drift: {drift[:3]} (вердикт сдачи не затронут, P-160)"
     return {
         "name": "blobs_sha256",
         "rc": 0 if not (bad or missing) else 1,
-        "evidence": (f"{len(artifacts)}/{len(artifacts)} artifacts verified against the tree"
-                     if not (bad or missing)
-                     else f"mismatch: {bad[:3]}; missing: {missing[:3]}"),
+        "evidence": evidence,
     }
 
 
