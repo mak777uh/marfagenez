@@ -1082,6 +1082,18 @@ def selftest() -> int:
     alg_probe("алгебра без перечисления факторов — краснеет", good_checks, None, 1,
               ["ALGEBRA_RED", "factors"])
 
+    # 11. объявление вовсе без algebra: имя есть, проверки нет
+    bare = dict(PROBE_DECLARED["declarations"][0])
+    bare_path = tmp / "algebra_bare.json"
+    bare_path.write_text(json.dumps({"declarations": [bare]}), encoding="utf-8")
+    rep = algebra_check(tmp, bare_path)
+    if rep.rc == 1 and "нет поля algebra" in rep.text:
+        ok += 1
+        print("  проба ok — объявление без поля algebra — краснеет")
+    else:
+        bad += 1
+        print("  ПРОБА FAIL — объявление без поля algebra (rc=%d)" % rep.rc)
+
     print("  SELFTEST: %d ok, %d bad" % (ok, bad))
     return 0 if bad == 0 else 1
 
