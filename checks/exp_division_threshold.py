@@ -1,4 +1,13 @@
-"""EXP-DIVISION-THRESHOLD: цена разделения через поток.
+"""EXP-FLOW-YIELD-THRESHOLD: цена фонтана `Flow` — порог по внешнему притоку `yield_rate`.
+
+## Что здесь меряется и чего здесь нет (P-112)
+
+Меряется **порог Flow**: при каком внешнем притоке `yield` часть перестаёт гибнуть. Число `5/3` —
+цена фонтана `shed = Y·L·q_a·d_a` при `u_a = α·d_a·q_min`, а не порог `Division`: её порог идёт по
+`u_b`, и в этих плечах `u_b` фиксирован (`d.step(b.decay * q_min)`), поэтому `income` его не двигает
+(`insensitive_by_construction`). Запись переименована из `EXP-DIVISION-THRESHOLD` 04.12.2026
+(`results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json`, поле `renamed_from`); числа и
+вердикт сохранены исторически.
 
 ## Вопрос
 
@@ -61,8 +70,8 @@ def run_arms() -> list[dict]:
 
 def main() -> int:
     exp = Experiment(
-        experiment_id="EXP-DIVISION-THRESHOLD",
-        question="живёт ли разделение через поток, когда часть производит избыток, и где именно его порог?",
+        experiment_id="EXP-FLOW-YIELD-THRESHOLD",
+        question="при каком внешнем притоке yield часть перестаёт гибнуть: где порог фонтана Flow (не порог Division по u_b)?",
         arithmetic={
             "inflow": "yield * q_a * d_a",
             "outflow": "1.5 * need_a + q_b * d_b",

@@ -1,6 +1,25 @@
 {
   "schema": "marfagenez.experiment-result.v2",
-  "experiment_id": "EXP-DIVISION-THRESHOLD",
+  "experiment_id": "EXP-FLOW-YIELD-THRESHOLD",
+  "renamed_from": "EXP-DIVISION-THRESHOLD",
+  "renamed_at": "2026-12-04",
+  "rename_reason": "P-112: запись меряет порог Flow по yield_rate (цена фонтана 5/3), а не порог Division по u_b. Числа, вердикт, контроли и хэши сохранены исторически; изменены имя записи и добавлены поля measured / what_varies",
+  "measured": {
+    "model": "Flow",
+    "not_model": "Division",
+    "quantity": "yield_rate",
+    "quantity_kind": "порог по внешнему притоку (цена фонтана), не порог по u_b",
+    "value": 1.6666666666666667,
+    "exact": "5/3",
+    "formula": "Y_crit = (1.5*need_a + q_b*d_b) / (q_a*d_a)",
+    "locus": "core/src/organ.rs::Flow::step, shed = yield_rate * lift * q_a * d_a",
+    "division_threshold_not_measured": "порог Division по u_b: в этой записи u_b фиксирован (d.step(b.decay * q_min), organ.rs:485), поэтому income его не двигает"
+  },
+  "what_varies": {
+    "varied": ["yield (A, B, C, D)", "stock_max (E против B)"],
+    "fixed": ["q_a = 0.3", "q_b = 0.2", "d = 0.05", "need_a", "repair_cost = 1.5", "horizon = 200000"],
+    "conclusion": "варьируется только приток; u_b и цена починки фиксированы, значит запись относится к Flow и не может подтверждать порог Division"
+  },
   "run_id": "run-2026-11-19T13-52-19",
   "model_commit": "84569ef",
   "hash_version": "2-prev-cell",
