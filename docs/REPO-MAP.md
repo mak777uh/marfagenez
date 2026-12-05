@@ -1,10 +1,10 @@
 # REPO-MAP — карта репозитория
 
-Обновлено `2026-12-06 01:11` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
+Обновлено `2026-12-06 01:33` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
 
 > Генерируется из файлов и базы. Руками не править — правьте `TOP_PURPOSE` в скрипте.
 
-`HEAD` `11ca0cbe` · ahead `0` · Lean **142** · checks **325** · tools **185** · тестов **22** · FINDING **387** · FORMULA **57** · проблем **173**
+`HEAD` `5cd389e8` · ahead `1` · Lean **142** · checks **325** · tools **185** · тестов **22** · FINDING **387** · FORMULA **57** · проблем **174**
 
 ## Где что лежит
 
@@ -107,7 +107,7 @@
 Почты и ветки: `docs/agent/MAIL-INBOX.md`, `docs/CODER-INBOX.md`.
 Мост: `/mnt/c/111/wsl-bridge/watcher.sh` исполняет `cmd/*.sh` → `out/*.out`.
 
-## Не подключено (290) — кандидаты в P-009
+## Не подключено (289) — кандидаты в P-009
 
 Файлы есть, но `run.sh` и watcher их не зовут. Это может быть эксперимент,
 а может быть забытая защита. Проверять по одному.
@@ -137,7 +137,7 @@
 - `tools/cuticle_cost.py`
 - `tools/dcap_bounds.py`
 - `tools/dcritical.py`
-- … и ещё 265
+- … и ещё 264
 
 ## Ключевые файлы
 

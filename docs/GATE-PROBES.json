@@ -202,6 +202,26 @@
         "clean": 0.08,
         "defect": 0.12
       }
+    },
+    {
+      "check": "checks/finding_artifacts.py",
+      "unit": "finding_artifacts",
+      "defect": "новая находка ссылается на несуществующий каталог `results/EXP-2026-PROBE-DEFECT/` и не объявляет `artifact: none — причина`",
+      "expected": "red",
+      "clean_command": "python3 checks/finding_artifacts.py",
+      "defect_command": "printf '# FINDING probe\\n\\nСсылка на прогон: results/EXP-2026-PROBE-DEFECT/summary.json\\n' > docs/FINDING-PROBE-DEFECT.md && echo PROBE_PLANTED && python3 checks/finding_artifacts.py --strict",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-05T22:34:54Z",
+        "copy": "git worktree",
+        "commit": "5cd389e8"
+      },
+      "observed_seconds": {
+        "clean": 0.23,
+        "defect": 0.23
+      }
     }
   ]
 }
