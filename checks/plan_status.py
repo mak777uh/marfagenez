@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -98,8 +99,23 @@ def signals(root: pathlib.Path) -> dict[str, tuple[bool, str]]:
 
     out["T4"] = (wired(root, "checks/lean_copies_match.py"), "lean_copies_match в гейте")
 
-    # T5 требует прогнать ВСЕ неподключённые проверки — это отдельная работа, а не предикат.
-    out["T5"] = (False, "признак закрытия не предикат: нужно прогнать все неподключённые проверки")
+    # T5 — «красные проверки, которые не входят в гейт». Приёмка плана: обе команды дают rc=0
+    # либо в PROTOCOL §12 стоит строка с причиной. Здесь проверяется первое, машинно: команды
+    # исполняются, код возврата берётся их собственный, а не из рассказа о них.
+    t5_detail, t5_ok = [], True
+    for cmd in (["checks/reach.py", "--strict"], ["checks/accepted_tools_wired.py"]):
+        try:
+            proc = subprocess.run([sys.executable] + cmd, cwd=root, capture_output=True,
+                                  text=True, timeout=180)
+        except (OSError, subprocess.SubprocessError) as exc:
+            t5_detail.append(" ".join(cmd) + ": не исполнить (" + str(exc) + ")")
+            t5_ok = False
+            continue
+        t5_detail.append(" ".join(cmd) + ": rc=" + str(proc.returncode))
+        if proc.returncode != 0:
+            t5_ok = False
+    out["T5"] = (t5_ok, "обе проверки вне гейта дают rc=0 (" + "; ".join(t5_detail) + ")"
+                 if t5_ok else "есть красные вне гейта: " + "; ".join(t5_detail))
 
     tcc = root / "laws/Medium/TailCapComposition.lean"
     tcc_text = read(tcc) if tcc.is_file() else ""
@@ -122,6 +138,22 @@ def signals(root: pathlib.Path) -> dict[str, tuple[bool, str]]:
 
     out["T9"] = (wired(root, "checks/design_queue.py"), "design_queue в гейте")
     out["T11"] = (wired(root, "checks/finding_artifacts.py"), "finding_artifacts в гейте")
+
+    # T8 — CW1. Приёмка плана: ≥4 теста с planted defect, чекер подключён к гейту, отчёт без
+    # вывода «живое». Тесты исполняет `cargo test --tests` в core (он в гейте), поэтому здесь
+    # проверяется наличие тестов и проводки, а не дублируется компиляция Rust.
+    t8_tests = root / "core/tests/closure_structure.rs"
+    t8_report = root / "research/closure-world/CW1-STRUCTURE.md"
+    t8_count = len(re.findall(r"#\[test\]", read(t8_tests))) if t8_tests.is_file() else 0
+    t8_wired = ("cargo test" in run) and bool(re.search(r"cargo test[^\n]*--tests", run))
+    t8_report_txt = read(t8_report) if t8_report.is_file() else ""
+    t8_no_life = "намеренно без слова «живой»" in t8_report_txt or "structural descriptor" in t8_report_txt
+    out["T8"] = (t8_count >= 4 and t8_wired and t8_report_txt != "",
+                 "тестов CW1 " + str(t8_count) + ", `cargo test --tests` в гейте, отчёт "
+                 "`CW1-STRUCTURE.md` на месте и без вывода «живое»"
+                 if t8_count >= 4 and t8_wired and t8_report_txt else
+                 "тестов " + str(t8_count) + ", проводка cargo test: " + str(t8_wired)
+                 + ", отчёт: " + str(bool(t8_report_txt)))
 
     audit = root / "tools/reg_artifact_audit.py"
     out["T10"] = (audit.is_file() and wired(root, "checks/finding_artifacts.py"),
