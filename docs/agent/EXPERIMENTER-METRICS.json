@@ -27,6 +27,8 @@
   "raw_coverage": 0.2857,
   "kg_integration_coverage": 1.0,
   "kg_claim_links": 0,
+  "kg_submissions": 39,
+  "kg_claim_edges": 1,
   "kg_claim_link_coverage": 0.0,
   "unreviewed_series": [],
   "db": {
@@ -53,7 +55,7 @@
   },
   "kg": {
     "available": true,
-    "nodes": 1294,
+    "nodes": 1306,
     "bundles_mentioned": 21,
     "bundles_linked": 0,
     "missing": [],
@@ -79,6 +81,48 @@
       "DQ7V",
       "DQ7W",
       "DQ7X"
+    ],
+    "submissions": 39,
+    "submissions_with_claim_edge": 1,
+    "submissions_without_claim_edge": [
+      "CAPMEAS",
+      "CWCUT",
+      "CWLIN",
+      "CWREP",
+      "CWVIA",
+      "DQ7I",
+      "DQ7J",
+      "DQ7K",
+      "DQ7L",
+      "DQ7M",
+      "DQ7N",
+      "DQ7O",
+      "DQ7P",
+      "DQ7Q",
+      "DQ7R",
+      "DQ7S",
+      "DQ7T",
+      "DQ7U",
+      "DQ7V",
+      "DQ7W",
+      "DQ7X",
+      "EXP-2026-4106",
+      "EXP-2026-4107",
+      "EXP-2026-4109",
+      "EXP-2026-4110",
+      "EXP-2026-4111",
+      "EXP-2026-4112",
+      "EXP-2026-4113",
+      "EXP-2026-4114",
+      "EXP-2026-4115",
+      "EXP-2026-4116",
+      "EXP-2026-4117",
+      "EXP-2026-4118",
+      "EXP-2026-4119",
+      "EXP-2026-4120",
+      "EXP-2026-4121",
+      "EXP-2026-4122",
+      "EXP-2026-4123"
     ]
   },
   "bundle_detail": [
@@ -1001,6 +1045,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "3df5d4213aa5a2d5eb98a5254db617df63a995d6",
-  "generated_at": "2026-12-05T19:30:18Z"
+  "head": "e09d5c83b582b476eba3b3c147cc84d4a48b058f",
+  "generated_at": "2026-12-05T20:50:07Z"
 }

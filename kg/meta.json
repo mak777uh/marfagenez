@@ -1,41 +1,41 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-05T19:12:17+00:00",
+  "built_at": "2026-12-05T20:50:08+00:00",
   "counts": {
-    "total": 1294,
+    "total": 1306,
     "by_kind": {
       "claim": 131,
       "formula": 32,
-      "experiment": 460,
+      "experiment": 466,
       "definition": 10,
       "gap": 3,
       "correspondence": 2,
-      "evidence": 656
+      "evidence": 662
     },
     "by_epistemic": {
       "established": 325,
-      "hypothesis": 899,
+      "hypothesis": 911,
       "refuted": 69,
       "bounded": 1
     },
     "by_provenance": {
-      "verified_agent": 1164,
+      "verified_agent": 1176,
       "extracted": 130
     },
-    "edges": 957,
+    "edges": 964,
     "edges_by_type": {
       "qualifies": 3,
-      "stated_in": 35,
       "tested_in": 28,
+      "stated_in": 35,
       "extends": 2,
       "analogous_to": 3,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
-      "supports": 1,
+      "supports": 2,
       "derived_from": 18,
-      "has_data": 460,
+      "has_data": 466,
       "bridges": 6,
       "maps_to": 4,
       "generated_by": 394
@@ -47,7 +47,7 @@
       "bounded": 1
     },
     "by_epistemic_runs": {
-      "hypothesis": 80,
+      "hypothesis": 86,
       "established": 312,
       "refuted": 68
     }
@@ -403,6 +403,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "6d7f83c843a6bcde"
+    "graph": "18b6417eb409a0bf"
   }
 }

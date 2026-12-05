@@ -512,10 +512,28 @@ def kg_coverage(repo: pathlib.Path, bundles: list[dict]) -> dict:
 
     mentioned = [b["id"] for b in bundles if any(belongs(s, b["id"]) for s in sources)]
     linked_ids = [b["id"] for b in bundles if any(belongs(s, b["id"]) for s in linked)]
+    # P-176: клейм-связь нельзя мерить только по 21 каталогу `lab/workcells/...`:
+    # сдачи живут в ДВУХ деревьях, и мост «сдача → утверждение» применяется к
+    # results/experiments/<ID>/ тоже. Иначе связь есть, а число её не видит.
+    claim_dirs, linked_dirs = set(), set()
+    for rel_root in ("lab/workcells/experiments/results", "results/experiments"):
+        base = repo / rel_root
+        if not base.is_dir():
+            continue
+        for d in base.iterdir():
+            if not d.is_dir():
+                continue
+            prefix = "/" + d.name + "/"
+            if any(prefix in ("/" + s) for s in sources):
+                claim_dirs.add(d.name)
+            if any(prefix in ("/" + s) for s in linked):
+                linked_dirs.add(d.name)
     return {"available": True, "nodes": len(path.read_text(encoding="utf-8", errors="replace").splitlines()),
             "bundles_mentioned": len(mentioned), "bundles_linked": len(linked_ids),
             "missing": [b["id"] for b in bundles if b["id"] not in mentioned],
-            "unlinked": [b["id"] for b in bundles if b["id"] not in linked_ids]}
+            "unlinked": [b["id"] for b in bundles if b["id"] not in linked_ids],
+            "submissions": len(claim_dirs), "submissions_with_claim_edge": len(linked_dirs),
+            "submissions_without_claim_edge": sorted(claim_dirs - linked_dirs)}
 
 
 def measure(repo: pathlib.Path = REPO) -> dict:
@@ -562,6 +580,8 @@ def measure(repo: pathlib.Path = REPO) -> dict:
         "raw_coverage": round(cover("raw") / n, 4) if n else None,
         "kg_integration_coverage": round(kg["bundles_mentioned"] / n, 4) if n and kg["available"] else None,
         "kg_claim_links": kg.get("bundles_linked"),
+        "kg_submissions": kg.get("submissions"),
+        "kg_claim_edges": kg.get("submissions_with_claim_edge"),
         "kg_claim_link_coverage": (round(kg["bundles_linked"] / n, 4)
                                    if n and kg["available"] else None),
         "unreviewed_series": [s for s in series if s["exceeds_stop_limit"] and not s["has_stop_record"]],

@@ -225,6 +225,44 @@ def experiments():
             "data": {"source": pathlib.Path(bpath).relative_to(ROOT).as_posix(),
                      "license": "repo", "accessed_at": "", "artifacts": len(artifacts)},
         })
+    # P-176: у части сдач в results/experiments/<ID>/ нет ни run*.json, ни bundle.json
+    # (пример: EXP-2026-4108 — analysis.json, driver.rs, trace.csv). Такой каталог
+    # в граф не попадал вовсе, и мост «сдача → утверждение» не мог к нему прицепиться:
+    # свидетельство есть, узла нет. Даём каждой такой сдаче узел-сдачу с провенансом
+    # на существующий файл внутри каталога.
+    seen_dirs = {pathlib.Path(p).parent.name for p in paths + bundle_paths}
+    exp_root = ROOT / "results" / "experiments"
+    if exp_root.is_dir():
+        for sdir in sorted(q for q in exp_root.iterdir() if q.is_dir()):
+            if sdir.name in seen_dirs:
+                continue
+            files = sorted(f for f in sdir.iterdir() if f.is_file() and f.suffix != ".py")
+            pick = None
+            for pattern in ("FINDING*", "run-summary*", "analysis*.json", "trace.csv",
+                            "*.json", "*.md", "*.csv", "*.txt", "*.rs"):
+                for f in files:
+                    if f.match(pattern):
+                        pick = f
+                        break
+                if pick:
+                    break
+            if pick is None:
+                continue
+            rel = pick.relative_to(ROOT).as_posix()
+            out.append({
+                "id": "X-" + sdir.name + "-submission",
+                "kind": "experiment",
+                "text": sdir.name + " submission: files " + str(len(files)),
+                "context": {"scope": "submission directory", "parameters": sdir.name,
+                            "conditions": "каталог сдачи без run*.json и bundle.json"},
+                "epistemic": "hypothesis",
+                "provenance": "verified_agent",
+                "evidence": [{"kind": "experiment", "ref": rel, "strength": "strong"}],
+                "relations": [],
+                "data": {"source": rel, "license": "repo", "accessed_at": "",
+                         "artifacts": len(files)},
+            })
+
     # P-172: главный урожай сдач лежит в lab/workcells/experiments/results/<ID>/
     # (CAPMEAS, DQ7*, CW*): FINDING, prereg, анализ. Сборщик смотрел только в results/,
     # поэтому 21 сдача в графе отсутствовала, и покрытие интеграции было 0 не потому,
@@ -712,12 +750,66 @@ def artifact_nodes(base):
             }
     return list(artifacts.values()) + list(code_nodes.values())
 
+BRIDGE = pathlib.Path("docs/agent/KG-BRIDGE-CANDIDATES.jsonl")
+
+
+def apply_bridge_links(nodes):
+    """Мост «сдача -> утверждение» применяется к графу, а не лежит рядом с ним.
+
+    `P-172` показал: пока связи живут отдельным файлом, метрика `kg_claim_links`
+    честно показывает ноль, и разрыв не двигается. Здесь применяются только
+    записи со `status: found`: у `not_found` связи нет, и выдумывать её при
+    переносе нельзя. Узел-сдача ищется по провенансу (`data.source` начинается
+    с `results/experiments/<exp_id>/`), цель — существующий узел графа;
+    несуществующая цель не «чинится» молча, а называется.
+    """
+    path = ROOT / BRIDGE
+    if not path.is_file():
+        return nodes
+    by_id = {n["id"]: n for n in nodes}
+    applied, skipped = 0, []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if rec.get("status") != "found":
+            continue
+        exp_id, relation = rec.get("exp_id"), rec.get("relation")
+        prefix = "results/experiments/" + str(exp_id) + "/"
+        hosts = [n for n in nodes
+                 if n.get("kind") == "experiment"
+                 and str((n.get("data") or {}).get("source") or "").startswith(prefix)]
+        if not hosts or relation not in ("supports", "contradicts", "uses"):
+            skipped.append(str(exp_id) + ": нет узла-сдачи или отношение вне списка")
+            continue
+        for target in rec.get("kg_nodes") or []:
+            if target not in by_id:
+                skipped.append(str(exp_id) + ": цели " + str(target) + " нет в графе")
+                continue
+            for host in hosts:
+                rels = host.setdefault("relations", [])
+                if any(r.get("type") == relation and r.get("target") == target for r in rels):
+                    continue
+                rels.append({"type": relation, "target": target,
+                             "source": "docs/agent/KG-BRIDGE-CANDIDATES.jsonl"})
+                applied += 1
+    if applied:
+        print("bridge: применено связей " + str(applied))
+    for why in skipped:
+        print("bridge: пропущено — " + why)
+    return nodes
+
+
 def build_nodes():
     """Единый конвейер сборки: regress.py сверяет ровно этот список проходов,
     иначе «корпус -- источник истины» мерил бы другой пайплайн, а не реальную сборку."""
     base = claims() + formulas() + experiments() + literature() + definitions() + bridges()
     base = apply_lit_refs(base)
     base = apply_node_refs(base)
+    base = apply_bridge_links(base)
     nodes = base + evidence_nodes(base) + artifact_nodes(base)
     seen = set()
     unique = []

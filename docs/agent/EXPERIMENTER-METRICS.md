@@ -1,6 +1,6 @@
 # Experimenter metrics
 
-Generated: 2026-12-05T19:30:18Z at `3df5d4213aa5a2d5eb98a5254db617df63a995d6` by `tools/experiment_metrics.py`.
+Generated: 2026-12-05T20:50:07Z at `e09d5c83b582b476eba3b3c147cc84d4a48b058f` by `tools/experiment_metrics.py`.
 This file is generated; do not hand-edit numbers. A dash means not measured, never zero.
 
 ## Coverage
