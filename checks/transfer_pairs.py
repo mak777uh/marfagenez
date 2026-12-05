@@ -34,8 +34,25 @@ checks/transfer_pairs_declared.json с полями name, where, sources (имя
 нашлась бы). Величина с min/max/clamp/powf остаётся ИМЕНЕМ: ограниченное значение — не то же
 самое, что его выражение.
 
+Что объявление обязано доказать (P-161, `--algebra`)
+====================================================
+Объявление множителя — утверждение о модели, а не справка. Поэтому у записи есть поле
+`algebra`: `factors` перечисляет РОВНО имена из `multiplier.take`, а каждая проверка
+объявляет `y`, `l`, `qd` и ожидаемые `draw`, `shed`, `created`. Прибор пересчитывает
+точными дробями (`Fraction`, без допусков)
+
+    draw = q·d,        shed = Y·L·q·d,        created = shed - draw = (Y·L - 1)·q·d
+
+Наш случай: при `Y·L <= 1` создано ровно 0 (чистое сохранение), при `Y·L = 5/3` и
+`q·d = 3/200` создано ровно `1/100` за шаг. То есть `Y·L` перестаёт быть числом на месте
+доказательства, а `Flow` назван тем, что он и есть: незамкнутой системой с названным
+потоком извне. Строку `created` на живых числах измеряет `checks/flow_mass_ledger.py` —
+два прибора обязаны совпасть, иначе один из них врёт.
+
 Что НЕ покрыто (честно)
 =======================
+* объявление сверяется по ИМЕНАМ и АДРЕСАМ, а не по тексту кода на этих адресах: если
+  `yield_rate`/`lift` перепишут, объявление останется формально верным (класс P-159).
 * S = f(...) без S в правой части (self.stock = energy.max(0.0), self.last_draw = self.stock -
   energy) — это определение, а не обновление; перенос stock -> energy прибор не видит.
 * член распознаётся по ЛИСТУ имени: self.q и self.a.q — один член, a.q и b.q прибор не различит.
@@ -44,6 +61,7 @@ checks/transfer_pairs_declared.json с полями name, where, sources (имя
 Использование
 =============
     python3 checks/transfer_pairs.py                  # по дереву: core/src/organ.rs
+    python3 checks/transfer_pairs.py --algebra          # точная алгебра объявленных источников
     python3 checks/transfer_pairs.py --selftest
     python3 checks/transfer_pairs.py core/src/organ.rs --verbose
     python3 checks/transfer_pairs.py --declarations checks/transfer_pairs_declared.json
@@ -59,6 +77,7 @@ import re
 import sys
 import tempfile
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Dict, Iterable, List, Optional, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -1031,6 +1050,50 @@ def selftest() -> int:
                   {"organ.rs": patched}, None, 0,
                   ["величины равны", "GREEN", "с множителем: 0"], ["RED"])
 
+    # 9-10. алгебра объявления: точные дроби не декорация
+    def alg_probe(title: str, checks_list: list, factors, want_rc: int,
+                  want: List[str]) -> None:
+        nonlocal ok, bad
+        decl = dict(PROBE_DECLARED["declarations"][0])
+        decl["algebra"] = {"checks": checks_list}
+        if factors is not None:
+            decl["algebra"]["factors"] = factors
+        path = tmp / ("algebra_%d.json" % len(list(tmp.iterdir())))
+        path.write_text(json.dumps({"declarations": [decl]}), encoding="utf-8")
+        rep = algebra_check(tmp, path)
+        missing = [w for w in want if w not in rep.text]
+        if rep.rc == want_rc and not missing:
+            ok += 1
+            print("  проба ok — " + title)
+        else:
+            bad += 1
+            print("  ПРОБА FAIL — " + title + " (rc=%d, ждали %d, нет: %s)"
+                  % (rep.rc, want_rc, missing))
+
+    good_checks = [{"why": "порог фонтана", "y": "5/3", "l": "1", "qd": "3/200",
+                    "expect_shed": "1/40", "expect_created": "1/100"}]
+    alg_probe("алгебра объявления сходится — зелено", good_checks,
+              {"yield_rate": "y", "lift": "l"}, 0, ["ALGEBRA_OK", "created 1/100"])
+
+    wrong_checks = [dict(good_checks[0], expect_created="1/150")]
+    alg_probe("неверное число в алгебре объявления — краснеет", wrong_checks,
+              {"yield_rate": "y", "lift": "l"}, 1, ["ALGEBRA_RED", "created = 1/100"])
+
+    alg_probe("алгебра без перечисления факторов — краснеет", good_checks, None, 1,
+              ["ALGEBRA_RED", "factors"])
+
+    # 11. объявление вовсе без algebra: имя есть, проверки нет
+    bare = dict(PROBE_DECLARED["declarations"][0])
+    bare_path = tmp / "algebra_bare.json"
+    bare_path.write_text(json.dumps({"declarations": [bare]}), encoding="utf-8")
+    rep = algebra_check(tmp, bare_path)
+    if rep.rc == 1 and "нет поля algebra" in rep.text:
+        ok += 1
+        print("  проба ok — объявление без поля algebra — краснеет")
+    else:
+        bad += 1
+        print("  ПРОБА FAIL — объявление без поля algebra (rc=%d)" % rep.rc)
+
     print("  SELFTEST: %d ok, %d bad" % (ok, bad))
     return 0 if bad == 0 else 1
 
@@ -1038,11 +1101,104 @@ def selftest() -> int:
 # --------------------------------------------------------------------------- main
 
 
+
+# --------------------------------------------------------------------------- алгебра объявления
+
+
+def algebra_check(root: pathlib.Path, decl_path: pathlib.Path) -> Report:
+    """Точная алгебра объявленных источников: `--algebra`.
+
+    Объявление множителя — это утверждение о модели, а не справка. Здесь оно
+    проверяется **точными дробями**:
+
+      * у объявления есть поле `algebra` (иначе множитель объявлен без алгебры —
+        это тот же класс, что «число на месте доказательства»: имя есть, а
+        проверки нет);
+      * `algebra.factors` перечисляет РОВНО те имена, которые стоят в
+        `multiplier.take`: необъявленный множитель не проскочит;
+      * каждая проверка `algebra.checks[]` объявляет `y`, `l`, `qd` и ожидаемые
+        `expect_draw`, `expect_shed`, `expect_created`; прибор пересчитывает
+
+            draw    = qd
+            shed    = y * l * qd
+            created = shed - draw
+
+        и требует ТОЧНОГО равенства (Fraction, никаких допусков).
+
+    Этим `Y·L` перестаёт быть числом на месте доказательства: `created` из
+    объявления обязан совпадать с тем, что измеряет `checks/flow_mass_ledger.py`.
+    """
+    decls, err = load_declarations(decl_path)
+    out: List[str] = []
+    out.append("=== transfer_pairs --algebra: точная алгебра объявленных источников ===")
+    out.append("  объявления: %s" % decl_path)
+    out.append("")
+    violations: List[str] = []
+    if err:
+        violations.append(err)
+    checked = 0
+    for decl in decls:
+        name = str(decl.get("name") or "?")
+        take = ((decl.get("multiplier") or {}).get("take") or {})
+        alg = decl.get("algebra")
+        if not isinstance(alg, dict):
+            violations.append("%s: нет поля algebra — множитель объявлен без точной алгебры" % name)
+            out.append("  %s: RED — нет поля algebra" % name)
+            continue
+        factors = alg.get("factors") or {}
+        if set(factors) != set(take):
+            violations.append("%s: factors %s не совпадают с множителями объявления %s"
+                              % (name, sorted(factors), sorted(take)))
+            out.append("  %s: RED — factors %s != take %s"
+                       % (name, sorted(factors), sorted(take)))
+        out.append("  %s: множитель %s, факторы %s, где %s"
+                   % (name, fact_str(take), sorted(factors), decl.get("where")))
+        for chk in alg.get("checks") or []:
+            why = str(chk.get("why") or "")
+            try:
+                y = Fraction(str(chk["y"]))
+                l = Fraction(str(chk["l"]))
+                qd = Fraction(str(chk["qd"]))
+            except (KeyError, ValueError) as exc:
+                violations.append("%s: в проверке «%s» нет точных полей: %s" % (name, why, exc))
+                out.append("    RED «%s»: поля y/l/qd не разбираются (%s)" % (why, exc))
+                continue
+            draw = qd
+            shed = y * l * qd
+            created = shed - draw
+            bad_row = False
+            for field, value in (("draw", draw), ("shed", shed), ("created", created)):
+                expect = chk.get("expect_" + field)
+                if expect is None:
+                    continue
+                want = Fraction(str(expect))
+                if value != want:
+                    bad_row = True
+                    violations.append("%s «%s»: %s = %s, объявлено %s"
+                                      % (name, why, field, value, want))
+            checked += 1
+            mark = "RED" if bad_row else "ok"
+            out.append("    %s «%s»: y·l = %s, q·d = %s -> draw %s, shed %s, created %s"
+                       % (mark, why, y * l, qd, draw, shed, created))
+    out.append("")
+    if violations:
+        out.append("TRANSFER_PAIRS_ALGEBRA_RED: нарушений %d" % len(violations))
+        for v in violations:
+            out.append("  - " + v)
+    else:
+        out.append("TRANSFER_PAIRS_ALGEBRA_OK: объявлений %d, точных проверок %d — "
+                   "множитель = произведение объявленных источников, created = (Y·L − 1)·q·d"
+                   % (len(decls), checked))
+    return Report(rc=1 if violations else 0, text="\n".join(out))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="парность переносов: член с двумя знаками обязан"
                                              " иметь равную величину")
     ap.add_argument("paths", nargs="*", help="Rust-файлы (по умолчанию %s)" % ", ".join(DEFAULT_FILES))
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--algebra", action="store_true",
+                    help="проверить точную алгебру объявленных источников")
     ap.add_argument("--declarations", default=None, help="файл объявленных источников")
     ap.add_argument("--root", default=None)
     ap.add_argument("--verbose", action="store_true", help="печатать формы вне разбора")
@@ -1054,6 +1210,10 @@ def main() -> int:
     root = pathlib.Path(a.root) if a.root else ROOT
     files = a.paths or list(DEFAULT_FILES)
     decl_path = pathlib.Path(a.declarations) if a.declarations else root / DEFAULT_DECLARATIONS
+    if a.algebra:
+        rep = algebra_check(root, decl_path)
+        print(rep.text)
+        return rep.rc
     rep = run(files, root, decl_path,
               require_anchor=not a.no_anchor and not a.paths, verbose=a.verbose)
     print(rep.text)
