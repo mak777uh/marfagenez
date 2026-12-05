@@ -750,6 +750,13 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
   preflight_check review_integrity python3 checks/review_integrity.py
   preflight_check review_integrity_selftest python3 checks/review_integrity.py --selftest
+  # M2a: параллельный раннер сеток (checks/parallel.py). В preflight стоит ТОЛЬКО
+  # его selftest — сам он подкладывает два дефекта в копию себя (результаты по
+  # времени завершения вместо порядка входа; одна директория на все ячейки) и
+  # обязан покраснеть на обоих, иначе прибор ничего не стоит. Цена: 2.0 с
+  # (три прогона: 1.99/1.97/1.97 с). Сами сетки гоняются отдельными командами —
+  # см. docs/migrations/MIG-M2a-parallel-grid.md.
+  preflight_check parallel_grid_selftest python3 checks/parallel.py --selftest
   # Почта: полный гейт (все непрочитанные) — в секции `inbox`, а здесь только
   # блокирующее. Различие принципиально: «накопилось 89 писем» — повод прочитать,
   # «висит blocks_submit» — работа физически невозможна. Раньше не проверялось ни

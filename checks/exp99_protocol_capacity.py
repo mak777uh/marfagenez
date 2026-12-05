@@ -100,7 +100,6 @@ not where a population would settle.
 import json
 import math
 import os as _os
-import subprocess
 import sys
 import sys as _sys
 from pathlib import Path
@@ -112,8 +111,22 @@ TRACE = ROOT / "core" / "target" / "release" / "trace"
 OUT = ROOT / "results" / "protocol-capacity"
 OUT.mkdir(parents=True, exist_ok=True)
 
+#: Where the grid stages the traces themselves: one directory per cell, under
+#: the crate's ignored `core/results/`. `results/` stays for run records only
+#: (`checks/results_allowlist.py` is the census of what may live there), and
+#: `core/results/` is git-ignored as a whole, so a grid of thirty cells leaves
+#: thirty directories there without making the tree dirty.
+GRID_ROOT = ROOT / "core" / "results" / "protocol-capacity"
+
 sys.path.insert(0, str(ROOT / "checks"))
 from experiment import Experiment  # noqa: E402
+from parallel import GridFailure, run_grid_checked, summary  # noqa: E402
+
+#: Workers for the grid. `None` means the runner's documented default; the
+#: environment override lets the measurement in
+#: `docs/migrations/MIG-M2a-parallel-grid.md` name the count it used. It
+#: changes nothing about the cells.
+WORKERS = int(_os.environ.get("MARFA_GRID_MAX_WORKERS") or 0) or None
 
 SEED = 1
 CELLS = 20
@@ -231,10 +244,9 @@ def probe_k_prop():
     ]
 
 
-def run_arm(share, n, M, r, t, m, cells=CELLS, tag=""):
-    """One arm: uniform field, `stay` policy, `n` organisms, one protocol."""
-    out = OUT / f"trace-{tag}{share}-n{n}-M{M}-r{r}-t{t}-m{m}.json"
-    cmd = [
+def arm_cmd(share, n, M, r, t, m, cells=CELLS, tag=""):
+    """The argv of one arm. `{out}` is filled by the runner with THIS cell's file."""
+    return [
         str(TRACE),
         "--cells", str(cells),
         "--n", str(n),
@@ -255,12 +267,26 @@ def run_arm(share, n, M, r, t, m, cells=CELLS, tag=""):
         "--layout", "even",
         "--seed", str(SEED),
         "--share", share,
-        "--out", str(out),
+        "--out", "{out}",
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT / "core"))
-    if res.returncode != 0:
-        print("TRACE FAILED", res.returncode, res.stderr[-600:])
-        sys.exit(1)
+
+
+def arm_outname(share, n, M, r, t, m, tag=""):
+    """The file name of one arm inside that arm's own directory."""
+    return f"trace-{tag}{share}-n{n}-M{M}-r{r}-t{t}-m{m}.json"
+
+
+def metrics(share, cells, cell):
+    """What one finished cell measured: alive, hash, per-cell crowd, takes.
+
+    The arithmetic below is the arithmetic this file always did; only its input
+    changed -- the trace is now the file the runner gave this cell, not `the
+    newest file in the output directory`.
+    """
+    if cell.returncode != 0:  # unreachable through run_grid_checked, kept honest
+        print("TRACE FAILED", cell.returncode, cell.stderr[-600:])
+        raise SystemExit(1)
+    out = Path(cell.out_path)
     data = json.loads(out.read_text())
     last = data["frames"][-1]
     alive = sum(1 for s in last["samples"] if s["alive"])
@@ -408,7 +434,14 @@ def main():
         },
     )
 
-    rows = []
+    # -- the ladder, planned first, run as ONE grid -------------------------
+    # This section used to run the cells one after another: 3 cases x a ladder
+    # of up to 5 rungs x 2 protocols, about thirty spawns of `trace`, each paid
+    # in full before the next began. The plan below is the same plan in the
+    # same order; only the running changed. Every cell carries its own `--out`
+    # inside its own directory, so no cell can read another one's file, and the
+    # rows are built from cells in input order after the grid has finished.
+    plan = []
     for case_i, (M, r, t, m) in enumerate(cases):
         S = M * r
         ks = k_sequential(S, t, m)
@@ -427,38 +460,72 @@ def main():
             max(threshold_seq, threshold_prop) + 2 * CELLS,
         })
         for n in ladder:
-            a = run_arm("sequential", n, M, r, t, m)
-            b = run_arm("proportional", n, M, r, t, m)
-            k = n / CELLS
-            # Sequential: the supply caps the population at cells*k_seq.
-            seq_pred = min(n, threshold_seq)
-            # Proportional: everyone survives while income/k >= m.
-            prop_pred = n if t / k >= m - EPS else 0
-            row = {
-                "_case": case_i,
-                "M": M, "r": r, "t": t, "m": m, "S": round(S, 6),
-                "cells": CELLS, "k_seq": ks, "k_prop": kp,
-                "threshold_seq_n": threshold_seq,
-                "threshold_prop_n": threshold_prop,
-                "n": n, "k_per_cell": k,
-                "share_per_organism": round(t / k, 6),
-                "seq_predicted": seq_pred, "prop_predicted": prop_pred,
-                "seq_alive": a["alive"], "prop_alive": b["alive"],
-                "seq_per_cell_max": a["per_cell_max"],
-                "prop_per_cell_max": b["per_cell_max"],
-                "seq_hash": a["hash"], "prop_hash": b["hash"],
-                "seq_taken": a["taken"], "prop_taken": b["taken"],
-                "seq_ok": a["alive"] == seq_pred,
-                "prop_ok": b["alive"] == prop_pred,
-            }
-            rows.append(row)
-            print(
-                f"M={M} r={r} t={t} m={m} n={n:>4} (k={k:>4.1f}, "
-                f"inc/k={t/k:.4f}, k_seq={ks}, k_prop={kp}): "
-                f"seq {a['alive']:>4}/{seq_pred:<4} "
-                f"prop {b['alive']:>4}/{prop_pred:<4} "
-                f"{'OK' if row['seq_ok'] and row['prop_ok'] else 'MISMATCH'}"
-            )
+            for share in ("sequential", "proportional"):
+                plan.append({
+                    "_case": case_i, "M": M, "r": r, "t": t, "m": m, "S": S,
+                    "k_seq": ks, "k_prop": kp,
+                    "threshold_seq": threshold_seq,
+                    "threshold_prop": threshold_prop,
+                    "n": n, "share": share,
+                })
+
+    cmds = [arm_cmd(s["share"], s["n"], s["M"], s["r"], s["t"], s["m"]) for s in plan]
+    outnames = [arm_outname(s["share"], s["n"], s["M"], s["r"], s["t"], s["m"]) for s in plan]
+    try:
+        cells = run_grid_checked(
+            cmds, WORKERS,
+            outroot=str(GRID_ROOT),
+            cwd=str(ROOT / "core"),
+            require_seed=True,
+            outname=outnames,
+            timeout=900,
+        )
+    except GridFailure as exc:
+        print(exc.report())
+        return 1
+    if _os.environ.get("MARFA_GRID_REPORT") == "1":
+        print(summary(cells, "protocol-capacity grid", WORKERS))
+
+    rows = []
+    for pair in range(len(plan) // 2):
+        a = metrics("sequential", CELLS, cells[2 * pair])
+        b = metrics("proportional", CELLS, cells[2 * pair + 1])
+        spec = plan[2 * pair]
+        case_i = spec["_case"]
+        M, r, t, m, S = spec["M"], spec["r"], spec["t"], spec["m"], spec["S"]
+        ks, kp = spec["k_seq"], spec["k_prop"]
+        threshold_seq, threshold_prop = spec["threshold_seq"], spec["threshold_prop"]
+        n = plan[2 * pair + 1]["n"]
+        k = n / CELLS
+        # Sequential: the supply caps the population at cells*k_seq.
+        seq_pred = min(n, threshold_seq)
+        # Proportional: everyone survives while income/k >= m.
+        prop_pred = n if t / k >= m - EPS else 0
+        row = {
+            "_case": case_i,
+            "M": M, "r": r, "t": t, "m": m, "S": round(S, 6),
+            "cells": CELLS, "k_seq": ks, "k_prop": kp,
+            "threshold_seq_n": threshold_seq,
+            "threshold_prop_n": threshold_prop,
+            "n": n, "k_per_cell": k,
+            "share_per_organism": round(t / k, 6),
+            "seq_predicted": seq_pred, "prop_predicted": prop_pred,
+            "seq_alive": a["alive"], "prop_alive": b["alive"],
+            "seq_per_cell_max": a["per_cell_max"],
+            "prop_per_cell_max": b["per_cell_max"],
+            "seq_hash": a["hash"], "prop_hash": b["hash"],
+            "seq_taken": a["taken"], "prop_taken": b["taken"],
+            "seq_ok": a["alive"] == seq_pred,
+            "prop_ok": b["alive"] == prop_pred,
+        }
+        rows.append(row)
+        print(
+            f"M={M} r={r} t={t} m={m} n={n:>4} (k={k:>4.1f}, "
+            f"inc/k={t/k:.4f}, k_seq={ks}, k_prop={kp}): "
+            f"seq {a['alive']:>4}/{seq_pred:<4} "
+            f"prop {b['alive']:>4}/{prop_pred:<4} "
+            f"{'OK' if row['seq_ok'] and row['prop_ok'] else 'MISMATCH'}"
+        )
 
     for i, row in enumerate(rows):
         exp.add_arm(

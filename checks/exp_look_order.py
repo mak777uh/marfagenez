@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
+import shutil
 import sys
 import tempfile
 
@@ -40,6 +40,14 @@ try:
 except ImportError:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from checks.experiment import Experiment
+
+from checks.parallel import GridFailure, run_grid_checked, summary
+
+#: Workers for the grid. `None` means the runner's documented default; the
+#: environment override exists so that the measurement in
+#: `docs/migrations/MIG-M2a-parallel-grid.md` can name the count it used. It
+#: changes nothing about the cells.
+WORKERS = int(os.environ.get("MARFA_GRID_MAX_WORKERS") or 0) or None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRACE = os.path.join(ROOT, "core", "target", "release", "trace")
@@ -59,35 +67,35 @@ ARMS = {
 }
 
 
-def run_arm(look_order: str) -> dict:
-    """Runs one arm and returns the metrics computed from its trace."""
-    fd, path = tempfile.mkstemp(suffix=".json")
-    os.close(fd)
-    try:
-        cmd = [
-            TRACE,
-            "--cells", str(CELLS),
-            "--n", str(N),
-            "--policy", "memory",
-            "--steps", str(STEPS),
-            "--every", str(STEPS),
-            "--read-budget", str(READ_BUDGET),
-            "--field", "uniform",
-            "--rich", str(RICH),
-            "--poor", str(POOR),
-            "--regrow", str(REGROW),
-            "--look-order", look_order,
-            "--seed", str(SEED),
-            "--out", path,
-        ]
-        subprocess.run(cmd, check=True, capture_output=True)
-        with open(path, "r", encoding="utf-8") as f:
-            trace = json.load(f)
-    finally:
-        if os.path.exists(path):
-            os.unlink(path)
+def arm_cmd(look_order: str) -> list:
+    """The argv of one arm. `{out}` is filled by the runner with this cell's file."""
+    return [
+        TRACE,
+        "--cells", str(CELLS),
+        "--n", str(N),
+        "--policy", "memory",
+        "--steps", str(STEPS),
+        "--every", str(STEPS),
+        "--read-budget", str(READ_BUDGET),
+        "--field", "uniform",
+        "--rich", str(RICH),
+        "--poor", str(POOR),
+        "--regrow", str(REGROW),
+        "--look-order", look_order,
+        "--seed", str(SEED),
+        "--out", "{out}",
+    ]
 
-    return metrics_from_trace(trace)
+
+def metrics_from_cell(cell) -> dict:
+    """The metrics of one finished cell, read from the file that cell wrote."""
+    if cell.returncode != 0:  # unreachable through run_grid_checked, kept honest
+        raise SystemExit(
+            f"trace failed for look_order cell {cell.index} (rc={cell.returncode}):\n"
+            f"{cell.stderr[-2000:]}"
+        )
+    with open(cell.out_path, "r", encoding="utf-8") as f:
+        return metrics_from_trace(json.load(f))
 
 
 def metrics_from_trace(trace: dict) -> dict:
@@ -162,9 +170,31 @@ def main() -> int:
         },
     )
 
+    # -- the run loop: one grid of three cells, results in input order ------
+    # `look`, `eat`, and the repeat of `look` that the `silent` control needs
+    # are three processes at once instead of three in a row. The commands are
+    # the commands this file used before (`arm_cmd`); each cell writes its own
+    # file, and every file is read after the grid has finished, so no cell can
+    # read another one's artifact.
+    keys = ["look", "eat", "look-again"]
+    orders = [ARMS["look"][0], ARMS["eat"][0], ARMS["look"][0]]
+    outroot = tempfile.mkdtemp(prefix="look-order-grid-")
+    try:
+        cells = run_grid_checked(
+            [arm_cmd(order) for order in orders], WORKERS,
+            outroot=outroot, require_seed=True, outname="trace-memory.json",
+        )
+        if os.environ.get("MARFA_GRID_REPORT") == "1":
+            print(summary(cells, "look-order grid", WORKERS, labels=keys))
+        measured = [metrics_from_cell(cell) for cell in cells]
+    except GridFailure as exc:
+        print(exc.report())
+        return 1
+    finally:
+        shutil.rmtree(outroot, ignore_errors=True)
+
     results = {}
-    for key, (order, label) in ARMS.items():
-        m = run_arm(order)
+    for (key, (order, label)), m in zip(ARMS.items(), measured[:2]):
         results[key] = m
         exp.add_arm(key, label, m, trace_hash=m["trace_hash"])
         print(f"{label:26s} alive={m['alive_at_end']:3d} "
@@ -183,8 +213,9 @@ def main() -> int:
         f"{eat['alive_at_end']}",
     )
     # silent: on a healthy input the control stays quiet -- here "healthy"
-    # means the same arm run twice, which must give the same number.
-    again = run_arm(ARMS["look"][0])
+    # means the same arm run twice, which must give the same number. The repeat
+    # is the third cell of the grid (`look-again`), run in its own directory.
+    again = measured[2]
     exp.control(
         "silent",
         again["alive_at_end"] == look["alive_at_end"],
