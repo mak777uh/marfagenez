@@ -508,6 +508,29 @@
    "source_artifact_sha256": null,
    "abstract_sha256": "2714f8b3a18e0bba30fba77de6bdf7fe3b81f9283e764c1bbd856c7d64f242ce",
    "quotes": [],
+   "source_checked": [
+    {
+     "where": "OpenAlex",
+     "url": "https://api.openalex.org/works/doi:10.1073/pnas.012582499",
+     "result": "is_oa: true, oa_status: green, oa_url PMC128573, any_repository_has_fulltext: true — открытая копия ЕСТЬ"
+    },
+    {
+     "where": "Unpaywall",
+     "url": "https://api.unpaywall.org/v2/10.1073/pnas.012582499",
+     "result": "is_oa: true, oa_status: green, 1 локация (repository)"
+    },
+    {
+     "where": "PMC, страница статьи PMC128573",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC128573/",
+     "result": "HTTP 200, 173299 байт HTML — полный текст доступен, но в papers/ его нет"
+    },
+    {
+     "where": "EuropePMC fullTextXML",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC128573/fullTextXML",
+     "result": "HTTP 500 Internal Server Error — машинного текста не отдал"
+    }
+   ],
+   "verdict": "цитаты нет, но открытый полный текст СУЩЕСТВУЕТ (PMC, green). Уровень не поднят осознанно: без артефакта в papers/ и записи в реестре fragment_read был бы декларацией. Конкретный следующий шаг назван в open_debts.",
    "quote_kind": "reference_only",
    "locators": [],
    "quote_pages_pdf": [],
@@ -577,6 +600,39 @@
    "source_artifact_sha256": null,
    "abstract_sha256": "8c9d82588990d868685bfa5f566c29cdef5f9ad0f9da682e3152f461faeb165d",
    "quotes": [],
+   "source_checked": [
+    {
+     "where": "OpenAlex",
+     "url": "https://api.openalex.org/works/doi:10.1093/bioinformatics/btn228",
+     "result": "open_access: is_oa true, oa_status bronze, oa_url — издательская PDF; any_repository_has_fulltext: false"
+    },
+    {
+     "where": "Unpaywall",
+     "url": "https://api.unpaywall.org/v2/10.1093/bioinformatics/btn228",
+     "result": "is_oa: true, oa_status: bronze, локация одна — издатель"
+    },
+    {
+     "where": "EuropePMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1093/bioinformatics/btn228%22",
+     "result": "hitCount 1; isOpenAccess N; inPMC N; hasPDF N — PMC-копии нет"
+    },
+    {
+     "where": "OUP article-pdf (издатель)",
+     "url": "https://academic.oup.com/bioinformatics/article-pdf/24/14/1611/49047883/bioinformatics_24_14_1611.pdf",
+     "result": "HTTP 403 text/html — и с Referer, и с ?login=false"
+    },
+    {
+     "where": "CiteseerX (локация из OpenAlex)",
+     "url": "https://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.631.4492",
+     "result": "HTTP 429, затем document?repid=rep1 -> HTTP 404"
+    },
+    {
+     "where": "TBI Vienna PREPRINTS/06-08-001.pdf (поиск копии авторов)",
+     "url": "https://www.tbi.univie.ac.at/papers/PREPRINTS/06-08-001.pdf",
+     "result": "скачан, 366542 байта, 30 страниц — но это ДРУГАЯ работа (Benkö, Centler, Dittrich, Flamm, Stadler, Stadler, A Topological Approach to Chemical Organizations); отвергнут, в papers/ не положен"
+    }
+   ],
+   "verdict": "копия открыта (bronze), но байтов у нас нет: цитаты нет. Уровень abstract_read сохранён; подробности — в реестре L-120, поле open_copy.",
    "quote_kind": "reference_only",
    "locators": [],
    "quote_pages_pdf": [],
@@ -643,6 +699,29 @@
    "source_artifact_sha256": null,
    "abstract_sha256": "38b79e6781901e0d49afa52e11c00dfd4718a6709eefb82c157a74e9861fe1ca",
    "quotes": [],
+   "source_checked": [
+    {
+     "where": "OpenAlex",
+     "url": "https://api.openalex.org/works/doi:10.1016/j.biosystems.2021.104463",
+     "result": "is_oa: false, oa_status: closed, any_repository_has_fulltext: false; авторы и название сверены: Hofmeyr, A biochemically-realisable relational model of the self-manufacturing cell"
+    },
+    {
+     "where": "Unpaywall",
+     "url": "https://api.unpaywall.org/v2/10.1016/j.biosystems.2021.104463",
+     "result": "is_oa: false, oa_locations: 0"
+    },
+    {
+     "where": "Crossref",
+     "url": "https://api.crossref.org/works/10.1016/j.biosystems.2021.104463",
+     "result": "лицензии только Elsevier TDM (tdm/userlicense, tdmrep, policy-*), открытой нет"
+    },
+    {
+     "where": "bioRxiv-препринт 10.1101/2021.06.07.447371",
+     "url": "https://www.biorxiv.org/content/10.1101/2021.06.07.447371v1.full.pdf",
+     "result": "HTTP 403 — препринт закрыт (подтверждает запись в why_unverified)"
+    }
+   ],
+   "verdict": "закрыто со всех четырёх сторон; единственная открытая надежда (bioRxiv) отдаёт 403. Цитаты нет.",
    "quote_kind": "reference_only",
    "locators": [],
    "quote_pages_pdf": [],
@@ -710,6 +789,38 @@
    "source_artifact_sha256": null,
    "abstract_sha256": null,
    "quotes": [],
+   "source_checked": [
+    {
+     "where": "OpenAlex",
+     "url": "https://api.openalex.org/works/doi:10.1002/047174882X.ch6",
+     "result": "is_oa: false, oa_status: closed, any_repository_has_fulltext: false; локация одна — Wiley eBooks без pdf_url"
+    },
+    {
+     "where": "Unpaywall",
+     "url": "https://api.unpaywall.org/v2/10.1002/047174882X.ch6",
+     "result": "is_oa: false, oa_locations: 0"
+    },
+    {
+     "where": "EuropePMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/047174882X.ch6%22",
+     "result": "hitCount 0 — в индексе нет"
+    },
+    {
+     "where": "Crossref",
+     "url": "https://api.crossref.org/works/10.1002/047174882X.ch6",
+     "result": "license только TDM (10.1002/tdm_license_1.1); link ведёт на onlinelibrary.wiley.com/doi/pdf/"
+    },
+    {
+     "where": "Wiley PDF напрямую",
+     "url": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/047174882X.ch6",
+     "result": "HTTP 403 text/html"
+    },
+    {
+     "where": "препринт-серверы",
+     "result": "не применимо: это глава учебника (Crossref type: book-chapter)"
+    }
+   ],
+   "verdict": "глава платного учебника; открытой копии нет ни в одном из шести перечисленных мест. Цитаты быть не может.",
    "quote_kind": "reference_only",
    "locators": [],
    "quote_pages_pdf": [],
@@ -803,7 +914,23 @@
     "OpenAlex, автор A5085242190, окно 2017-2019 (запись артефакта, повторно не проверялась)",
     "Crossref, автор за 2018 (запись артефакта, повторно не проверялась)",
     "локальный корпус papers/ — файлов этого автора нет (проверено 05.12: ls papers/ | grep -i hofmeyr пуст)"
-   ]
+   ],
+   "source_checked": [
+    {
+     "where": "OpenAlex, автор A5085242190, окно 2017-2019",
+     "url": "https://api.openalex.org/works?filter=author.id:A5085242190,from_publication_date:2017-01-01,to_publication_date:2019-12-31",
+     "result": "count 14; среди них Measuring autophagosome flux (2018), The Precision Control of Autophagic Flux… (2018), Delving deeper… (2018) — ни одной про организацию или замыкание причинности"
+    },
+    {
+     "where": "локальный корпус papers/",
+     "result": "файлов этого автора нет: ls papers/ | grep -i hofmeyr — пусто"
+    },
+    {
+     "where": "Crossref, автор за 2018",
+     "result": "по записи артефакта за 2018 год — другие Хофмейры; повторно не перепроверялось"
+    }
+   ],
+   "verdict": "работы «Hofmeyr 2018» про замыкание причинности не существует: 14 работ автора в окне 2017-2019 к теме не относятся. Ближайшая по теме — 2017 «Causation, constructors and codes», то есть вероятна опечатка года."
   }
  ],
  "counters": {
@@ -820,7 +947,11 @@
    "composite_paraphrase": 0,
    "not_found": 1,
    "reference_only": 4
-  }
+  },
+  "anchors_total": 11,
+  "anchors_with_quote_kind": 11,
+  "anchors_with_source_checked": 5,
+  "places_enumerated": 23
  },
  "verdicts": {
   "verified": 6,
@@ -828,11 +959,12 @@
   "not_found": 1
  },
  "open_debts": [
-  "Hofmeyr 2018 не идентифицируется: у автора в 2018 нет работ по замыканию причинности. Нужна правка разбора §4 (вероятно, имелся в виду 2017 «Causation, constructors and codes» или опечатка года).",
+  "A-W-07 / L-119 (Carlson & Doyle 2002): открытый полный текст ЕСТЬ (PMC128573, oa_status green, страница отдаёт 200 и 173299 байт), но в papers/ его нет, а EuropePMC fullTextXML отдаёт 500. Следующий шаг: забрать текст PMC, положить артефакт, поднять уровень L-119 до fragment_read — и только тогда цитата.",
   "Carlson & Doyle 2002 и Hofmeyr 2021 остались на уровне аннотации: издатель и PMC отдают 403. Нужен доступ или межбиблиотечный запрос.",
   "Centler et al. 2008 — то же; плюс в §4 авторов двое, а на деле четверо.",
   "Cover & Thomas — книга; цитаты не будет, пока нет легальной копии.",
-  "Все записи: interpretation_reviewed=false, независимого ревью не было."
+  "Все записи: interpretation_reviewed=false, независимого ревью не было.",
+  "A-W-11 / Hofmeyr 2018: остаётся not_found; вероятная правка — год 2017 («Causation, constructors and codes»)."
  ],
  "quote_kind_vocabulary": {
   "verbatim": "фраза есть в источнике дословно; нужны quotes, локатор, источник и машинная сверка текста",
@@ -847,6 +979,18 @@
   "detail": "внешний агент пометил A-W-03 q1 как «не найдена нигде» (verified=false). Проверка по нашему артефакту даёт обратное: фраза есть дословно на с. 14 препринта. Внешний агент сверялся с HTML-рендером ar5iv, а не с PDF в papers/."
  },
  "changelog": [
+  {
+   "at": "2026-12-05T21:20:00Z",
+   "task": "P-168-лит",
+   "what": [
+    "у всех 5 якорей с reference_only/not_found появились source_checked[] и verdict: 2-6 мест каждый, с URL и кодами ответов",
+    "A-W-07: найдено, что открытая копия есть (PMC, green) — раньше в записи стояло «машинночитаемого файла нет»; это долг, а не цитата",
+    "A-W-08: перечислены все попытки получить bronze-копию (403/429/404) и отвергнутая похожая работа (TBI 06-08-001)",
+    "A-W-11: перепроверено по OpenAlex (14 работ автора за 2017-2019, ни одной по теме) — оценка подтвердилась",
+    "в приборе появилось правило V9: reference_only и not_found без source_checked/verdict — красные"
+   ],
+   "why": "absence of evidence не равно evidence of absence: без перечисления мест «цитаты нет» — утверждение, которое нельзя опровергнуть"
+  },
   {
    "at": "2026-12-05T16:02:54Z",
    "task": "P-164",

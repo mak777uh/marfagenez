@@ -29,6 +29,9 @@ P-164 показал это на живой записи (A-W-03, q1): пров�
       quote_kind=verbatim
   V7  anchor_id уникальны
   V8  записанная страница (quote_pages_pdf) обязана совпасть с найденной машинно
+  V9  reference_only и not_found обязаны нести source_checked[] (где искали и что
+      нашли) и verdict. Отсутствие копии, названное молчанием, — это отсутствие
+      свидетельства, выданное за свидетельство отсутствия
 
 Коды возврата:
 
@@ -157,6 +160,32 @@ def _source_pointer(anchor: dict, root: pathlib.Path) -> tuple[bool, str]:
     return False, "нет ни файла в papers/, ни url/doi"
 
 
+def _check_enumeration(anchor: dict, aid: str, errors: list[str]) -> None:
+    """V9: перечисление мест поиска обязательно для reference_only и not_found.
+
+    Почему отдельным правилом: «цитаты нет» без списка мест — утверждение,
+    которое нельзя ни проверить, ни опровергнуть. Перечисление делает его
+    проверяемым: видно, где смотрели и что там лежит вместо цитаты.
+    """
+    kind = anchor.get("quote_kind")
+    if kind not in ("reference_only", "not_found"):
+        return
+    entries = anchor.get("source_checked")
+    if not isinstance(entries, list) or not entries:
+        errors.append("V9: " + aid + ": " + str(kind) + " без source_checked (где искали и что нашли)")
+    else:
+        for index, entry in enumerate(entries, start=1):
+            if not isinstance(entry, dict):
+                errors.append("V9: " + aid + ": source_checked[" + str(index) + "] не объект")
+                continue
+            if not str(entry.get("where") or "").strip():
+                errors.append("V9: " + aid + ": source_checked[" + str(index) + "] без where")
+            if not str(entry.get("result") or "").strip():
+                errors.append("V9: " + aid + ": source_checked[" + str(index) + "] без result")
+    if not str(anchor.get("verdict") or "").strip():
+        errors.append("V9: " + aid + ": " + str(kind) + " без verdict (почему такой вывод)")
+
+
 def check_registry(registry: dict, root: pathlib.Path) -> tuple[list[str], list[str]]:
     """Возвращает (нарушения, неразрешимые). Нарушения печатаются поимённо."""
     errors: list[str] = []
@@ -254,6 +283,7 @@ def check_registry(registry: dict, root: pathlib.Path) -> tuple[list[str], list[
                 errors.append("V4: " + aid + ": not_found без searched_where (где искали)")
             if verified:
                 errors.append("V4: " + aid + ": not_found не может быть quote_verified=true")
+            _check_enumeration(anchor, aid, errors)
 
         elif kind == "reference_only":
             # V5 — закрывает лазейку «спрятать цитату под видом указателя»
@@ -264,6 +294,7 @@ def check_registry(registry: dict, root: pathlib.Path) -> tuple[list[str], list[
                 errors.append("V5: " + aid + ": reference_only без разрешимого указателя (" + how + ")")
             if verified:
                 errors.append("V5: " + aid + ": reference_only не может быть quote_verified=true")
+            _check_enumeration(anchor, aid, errors)
 
     return errors, cannot_judge
 
@@ -372,13 +403,34 @@ def selftest() -> int:
         parked.pop("quote_pages_pdf", None)
         expect("reference_only с цитатой (лазейка)", [parked], False, "A-T-01")
 
+        clean_ref = json.loads(json.dumps(parked))
+        clean_ref["quotes"] = []
+        clean_ref["source_checked"] = [{"where": "OpenAlex", "result": "closed, локаций нет"}]
+        clean_ref["verdict"] = "копии нет"
+        expect("reference_only с перечислением (положительный)", [clean_ref], True)
+
+        no_enum = json.loads(json.dumps(clean_ref))
+        no_enum.pop("source_checked")
+        expect("reference_only без source_checked", [no_enum], False, "A-T-01")
+
+        no_verdict = json.loads(json.dumps(clean_ref))
+        no_verdict.pop("verdict")
+        expect("reference_only без verdict", [no_verdict], False, "A-T-01")
+
         notfound = _base_anchor("papers/source.txt", sha)
         notfound["quote_kind"] = "not_found"
         notfound["quote_status"] = "unresolved"
         notfound["quotes"] = []
         notfound["statuses"] = {"quote_verified": {"ok": False, "how": "t", "at": "t"}}
         notfound.pop("quote_pages_pdf", None)
-        expect("not_found без searched_where", [notfound], False, "A-T-01")
+        notfound["source_checked"] = [{"where": "OpenAlex", "result": "ничего"}]
+        notfound["verdict"] = "не найдено"
+        no_sw = json.loads(json.dumps(notfound))
+        expect("not_found без searched_where", [no_sw], False, "A-T-01")
+
+        no_enum_nf = json.loads(json.dumps(notfound))
+        no_enum_nf.pop("source_checked")
+        expect("not_found без source_checked", [no_enum_nf], False, "A-T-01")
 
         page_off = _base_anchor("papers/source.txt", sha)
         page_off["quote_pages_pdf"] = [7]
