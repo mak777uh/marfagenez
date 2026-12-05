@@ -261,16 +261,37 @@ def check(art: dict) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    path = pathlib.Path(argv[0]) if argv else DEFAULT
-    art = json.loads(path.read_text(encoding="utf-8"))
-    errors = check(art)
-    if errors:
-        print("anchors: КРАСНО, нарушений " + str(len(errors)))
-        for e in errors:
-            print("  " + e)
+    """Без аргумента проверяются ВСЕ артефакты каталога, а не только CW.
+
+    P-157: по умолчанию проверялся один `CW-anchors.json`, поэтому артефакт `DQ7-anchors.json`,
+    на котором стоит нога «литературный якорь» у семи бандлов, не проверялся никем: ни
+    чекером по умолчанию, ни гейтом (в `run.sh` его не вызывали вовсе).
+    """
+    if argv:
+        paths = [pathlib.Path(argv[0])]
+    else:
+        paths = sorted(DEFAULT.parent.glob("*.json"))
+        if not paths:
+            print("anchors: КРАСНО, артефактов в " + str(DEFAULT.parent) + " нет")
+            return 1
+    bad = 0
+    total = 0
+    for path in paths:
+        art = json.loads(path.read_text(encoding="utf-8"))
+        errors = check(art)
+        n = len(art.get("anchors") or [])
+        total += n
+        if errors:
+            bad += len(errors)
+            print("anchors: КРАСНО " + path.name + ", нарушений " + str(len(errors)))
+            for e in errors:
+                print("  " + e)
+        else:
+            print("anchors: зелено " + path.name + ", якорей " + str(n))
+    if bad:
+        print("anchors: КРАСНО всего, нарушений " + str(bad) + " в файлах: " + str(len(paths)))
         return 1
-    n = len(art.get("anchors") or [])
-    print("anchors: ЗЕЛЕНО, якорей " + str(n) + ", нарушений 0")
+    print("anchors: ЗЕЛЕНО, файлов " + str(len(paths)) + ", якорей " + str(total) + ", нарушений 0")
     return 0
 
 

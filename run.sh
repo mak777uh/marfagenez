@@ -717,6 +717,7 @@ run_preflight() {
   section "Preflight: дешёвые проверки до тяжёлого гейта"
   preflight_check log_check python3 checks/log_check.py --no-test-count
   preflight_check doc_numbers python3 checks/doc_numbers.py
+  preflight_check anchor_quotes python3 literature/anchors/check_anchors.py
   preflight_check campaign_schema python3 checks/campaign_schema.py
   preflight_check campaign_schema_selftest python3 checks/campaign_schema.py --selftest
   # M1: аналитический слой budget-модели. Гейт гоняет selftest; полный скан
