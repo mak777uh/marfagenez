@@ -1,0 +1,340 @@
+{
+  "schema": "dq9-d3-arms/v1",
+  "experiment_id": "EXP-2026-4123",
+  "cell": "D3",
+  "instrument": {
+    "path": "core/src/bin/exp_b_unit.rs",
+    "binary": "core/target/release/exp_b_unit",
+    "command": "exp_b_unit --seeds 8 --seed-base 5401 --steps-out steps.csv",
+    "schedule_fingerprint": "t*=5;t**=10;t***=15;m=3;k=2;r0=R0/2",
+    "m": 3,
+    "k_self": 2,
+    "arms": {
+      "internal": "B3-ko2",
+      "rescue": "rescue"
+    }
+  },
+  "registered": {
+    "t_cross": 1283,
+    "min_return_share": "1/8",
+    "source": "docs/REVISION-DQ9-prereg.md",
+    "cell": "D3"
+  },
+  "seeds": [
+    5401,
+    5402,
+    5403,
+    5404,
+    5405,
+    5406,
+    5407,
+    5408
+  ],
+  "checks": {
+    "paired_until_rescue": true,
+    "lean_invariant_holds": true
+  },
+  "per_arm": {
+    "internal": {
+      "n_seeds": 8,
+      "returned": 0,
+      "p_return": 0.0,
+      "t_cross_per_seed": {
+        "5401": 10,
+        "5402": 10,
+        "5403": 10,
+        "5404": 10,
+        "5405": 10,
+        "5406": 10,
+        "5407": 10,
+        "5408": 10
+      }
+    },
+    "rescue": {
+      "n_seeds": 8,
+      "returned": 8,
+      "p_return": 1.0,
+      "t_cross_per_seed": {
+        "5401": 10,
+        "5402": 10,
+        "5403": 10,
+        "5404": 10,
+        "5405": 10,
+        "5406": 10,
+        "5407": 10,
+        "5408": 10
+      }
+    }
+  },
+  "rows": [
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5401,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5402,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5403,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5404,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5405,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5406,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5407,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "internal",
+      "arm_label": "B3-ko2",
+      "seed": 5408,
+      "t_cross": 10,
+      "returned": false,
+      "returned_at": null,
+      "n_at_rescue": null,
+      "final_n": 1,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5401,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5402,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5403,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5404,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5405,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5406,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5407,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    },
+    {
+      "mode": "instrument",
+      "arm": "rescue",
+      "arm_label": "rescue",
+      "seed": 5408,
+      "t_cross": 10,
+      "returned": true,
+      "returned_at": 15,
+      "n_at_rescue": 2,
+      "final_n": 2,
+      "steps_observed": 40,
+      "events": [
+        "5:ko1",
+        "10:ko2",
+        "15:rescue"
+      ]
+    }
+  ],
+  "environment_pins": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  }
+}

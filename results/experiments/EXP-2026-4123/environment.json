@@ -1,0 +1,14 @@
+{
+  "pins": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "scipy": "1.16.3",
+  "os": "Linux 6.6.114.1-microsoft-standard-WSL2",
+  "cpu": "x86_64 WSL2",
+  "note": "P-147: прогон под пином потоков; без пина численные библиотеки дают другой порядок редукций и артефакт не воспроизводится побайтно",
+  "rust": "cargo build --release --bin exp_b_unit (release, 16.4 s)"
+}
