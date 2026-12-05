@@ -292,6 +292,8 @@ exp_lane3() {
   run_timed "flow_mass_ledger.py" python3 checks/flow_mass_ledger.py --selftest || { echo "LANE3_FAIL flow_mass_ledger.py"; bad=1; }
   echo "--- division_spectrum.py ---"
   run_timed "division_spectrum.py" python3 checks/division_spectrum.py --selftest || { echo "LANE3_FAIL division_spectrum.py"; bad=1; }
+  echo "--- artifact_name_matches_measured.py ---"
+  run_timed "artifact_name_matches_measured.py" python3 checks/artifact_name_matches_measured.py --selftest || { echo "LANE3_FAIL artifact_name_matches_measured.py"; bad=1; }
   echo "--- commutator_map.py ---"
   run_timed "commutator_map.py" python3 checks/commutator_map.py || { echo "LANE3_FAIL commutator_map.py"; bad=1; }
   return $bad

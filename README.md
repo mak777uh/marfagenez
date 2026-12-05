@@ -922,7 +922,8 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/exp_b3_tiebreak.py` | EXP-B3: правило ничьей — параметр, а не константа |
 | `checks/exp_capacity_edge.py` | EXP-149: is the edge of life the capacity cap `capacity + surplus`? |
 | `checks/exp_competition_edge.py` | EXP-151: does the boundary of life survive competition, or was it loneliness? |
-| `checks/exp_division_threshold.py` | EXP-FLOW-YIELD-THRESHOLD: цена разделения через поток. |
+| `checks/exp_division_threshold.py` | EXP-FLOW-YIELD-THRESHOLD: цена фонтана `Flow` — порог по притоку `yield` (не порог `Division` по `u_b`). |
+| `checks/artifact_name_matches_measured.py` | имя артефакта сверяется с тем, что он объявил измеренным (`measured`, `what_varies`). |
 | `checks/exp_env_map.py` | A map of environment space: how comfortable it is, and how much it distinguishes. |
 | `checks/exp_env_prior.py` | A declared prior over environments, and the fraction where memory pays. |
 | `checks/exp_exit_rule.py` | Paired comparison of the declared exit rule on the declared prior. |

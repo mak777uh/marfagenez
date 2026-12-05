@@ -2243,15 +2243,41 @@
   не зависит вовсе, при \`α=1.5, β=1, q_min=0.2\` равно \`0.06 < 1\` — \`income\` не решает ничего.
   Это \`insensitive_by_construction\` в живом приборе (хуже мёртвого кода: он вызывается из
   \`checks/exp_division_threshold.py\`).
-- **Статус:** open. Владелец — experiments (имя и вердикт артефакта) и main (правило «порог,
-  вытекающий из арифметики модели, не является подтверждением»). **Закрытие:** артефакт
+- **Статус:** по имени закрыт 04.12.2026 (артефакт назван по измеренному); открыт по
+  `division_threshold` — вторая половина пункта, владелец code. Владелец имени — experiments,
+  правило «порог, вытекающий из арифметики модели, не является подтверждением» — main. **Закрытие:** артефакт
   переименован в \`EXP-FLOW-YIELD-THRESHOLD\` либо помечен «измеряет Flow»; вердикт сохранён исторически;
   \`division_threshold\` получает пометку \`insensitive_by_construction\` и заменяется порогом по \`u_b\`.
-- **Проверка:** \`python3 -c "import json;d=json.load(open('results/EXP-DIVISION-THRESHOLD/run-2026-11-19T13-52-19.json'));print(d['arithmetic']['predicted_threshold_yield'], d['verdict']['kind'])"\`;
+- **Проверка:** \`python3 -c "import json;d=json.load(open('results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json'));print(d['measured']['model'], d['arithmetic']['predicted_threshold_yield'], d['verdict']['kind'])"\`;
   \`grep -n "d.step(b.decay \\* q_min)" core/src/organ.rs\`.
 - **Владелец:** code
 - **Открыл:** main, 04.12.2026, при проверке шести находок по коду
   (\`docs/audit/2026-12-04-FLOW-FOUNTAIN-REVIEW.md\` §3).
+- **Закрытие по имени (04.12.2026, experiments):** запись переименована по измеренному —
+  \`results/EXP-FLOW-YIELD-THRESHOLD/run-2026-11-19T13-52-19.json\` (\`experiment_id = EXP-FLOW-YIELD-THRESHOLD\`,
+  поля \`renamed_from\`, \`renamed_at\`, \`rename_reason\`, \`measured\` (model \`Flow\`, quantity \`yield_rate\`,
+  \`exact 5/3\`, \`locus organ.rs::Flow::step\`) и \`what_varies\` (varied: \`yield\`, \`stock_max\`; fixed:
+  \`q_a\`, \`q_b\`, \`d\`, \`need_a\`, \`repair_cost\`, \`horizon\`)). Числа, вердикт \`passed\`, контроли и хэши
+  сохранены исторически — переименование не переписывает результат. Подпись прибора и его docstring
+  (\`checks/exp_division_threshold.py\`) переписаны по измеренному, добавлен раздел «что здесь меряется
+  и чего здесь нет»; потребители записи переведены на новый путь: \`checks/flow_mass_ledger.py\`,
+  \`checks/division_spectrum.py\`, \`PROTOCOL.md\`, \`README.md\`, \`docs/FINDING-293.md\`,
+  \`docs/prereg/PREREG-flow-5-3.md\`.
+- **Почему это не осталось «назвали и ладно»:** в гейт добавлена проверка
+  \`checks/artifact_name_matches_measured.py\` (судящая, lane3): для записей из реестра \`REGISTRY\` она
+  требует, чтобы \`experiment_id\` совпадал с каталогом (\`R1\`), чтобы имя называло объявленную модель
+  (\`R2\`; имя без токена модели — красное, fail-closed), величину и порог (\`R3\`), чтобы \`what_varies\`
+  совпадал с фактически варьируемыми параметрами, разобранными из подписей плеч (\`R4\`; отсутствие
+  параметра в плече считается значением), и чтобы реестр не указывал в пустоту (\`R5\`). Новый артефакт
+  попадает в \`REGISTRY\` тем же коммитом, что и создаётся.
+- **Проверка (обе стороны):** \`python3 checks/artifact_name_matches_measured.py\` → rc=0 на дереве;
+  \`--selftest\` → 7/7. Подложенное имя (вернуть \`EXP-DIVISION-THRESHOLD\` в \`experiment_id\` или сменить
+  \`measured.model\` на \`Division\`) даёт rc=1 с уликой \`R2 имя обещает Division, запись объявляет
+  model='Flow'\`; скрытая ось в \`what_varies\` — rc=1 с \`R4 ... ['yield'] != ... ['stock_max', 'yield']\`.
+- **Что осталось у code (вторая половина P-112):** \`division_threshold\` в \`core/src/organ.rs:485\`
+  по-прежнему перебирает \`income\` при фиксированном \`u_b\` (\`d.step(b.decay * q_min)\`) — вызов из
+  \`checks/exp_division_threshold.py\` убран вместе с именем, но сама функция остаётся
+  \`insensitive_by_construction\` до замены порогом по \`u_b\`.
 
 ### P-113. Три соглашения о смерти в двух модулях: зона «жив, но не может чинить»
 
