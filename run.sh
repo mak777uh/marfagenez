@@ -955,6 +955,15 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # только вниз — стало хуже или долг уменьшился, гейт скажет об этом сам.
   preflight_check kg_claim_coverage python3 checks/kg_claim_coverage.py
   preflight_check kg_claim_coverage_selftest python3 checks/kg_claim_coverage.py --selftest
+  # T10/T11 плана: у находки бывает текст без прогона за спиной, и это должно
+  # быть слышно в гейте. Режим warn: унаследованный долг (18 находок) печатается
+  # числом, новый дефект краснеет в --strict. Пока не строгий — долг назван.
+  preflight_check finding_artifacts python3 checks/finding_artifacts.py
+  # P-178: план не врёт о своём состоянии. Блок `plan-status` в PLAN.md сверяется
+  # с деревом: «в документе закрыто, а в дереве нет» и «в дереве закрыто, а документ
+  # молчит» — оба красные. Признаки закрытия — файл и проводка, а не слово.
+  preflight_check plan_status python3 checks/plan_status.py
+  preflight_check plan_status_selftest python3 checks/plan_status.py --selftest
   # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
   # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
   # останется формально верным и фактически ложным. Прибор поймал это на живом
