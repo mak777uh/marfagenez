@@ -830,9 +830,14 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # Пробы приборов, у которых selftest УЖЕ есть, но в гейт он не был подключён:
   # объявленная проба без исполнения — обещание, подключённый selftest его
   # исполняет. Измерено 04.12.2026: 22 таких selftest-а, все rc=0, вместе ~6 с.
-  # Два selftest-а нарочно НЕ подключены — они красные/падают на этом дереве, и
-  # это названный дефект их самих, а не моя проводка: checks/audit_append_only.py
-  # («allowlist не снял нарушение») и tools/fix_prose_numbers.py (падает).
+  # НЕ подключённых selftest-а два, и оба названы с причиной.
+  # tools/fix_prose_numbers.py — падает, это дефект его самого.
+  # checks/audit_append_only.py — падал не по существу проверки, а потому что
+  # фикстура была короче MIN_CHECKED=10 и утверждения про allowlist были
+  # недостижимы (rc=2 NOT_VERIFIABLE). 05.12 фикстура исправлена, --selftest
+  # зелёный и проверяет обе стороны, но в гейт он НЕ подключён намеренно:
+  # подключение опускает долг проб 10 -> 9 и требует снизить DEBT_LIMIT в
+  # checks/gate_probes.py — это правка реестра проб, а не этой проверки.
   preflight_check candidates_quarantine_selftest python3 checks/candidates_quarantine.py --selftest
   preflight_check ci_workflow_selftest python3 checks/ci_workflow.py --selftest
   preflight_check doc_numbers_selftest python3 checks/doc_numbers.py --selftest

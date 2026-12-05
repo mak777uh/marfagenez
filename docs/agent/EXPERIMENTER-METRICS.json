@@ -1,10 +1,10 @@
 {
-  "bundles": 20,
+  "bundles": 19,
   "bundles_complete": 0,
   "with_prereg": 9,
-  "with_finding": 10,
+  "with_finding": 9,
   "with_deviations": 9,
-  "with_controls_file": 11,
+  "with_controls_file": 10,
   "with_controls_pass": 2,
   "with_raw": 6,
   "with_analysis": 6,
@@ -12,8 +12,8 @@
   "with_review": 10,
   "with_design": 11,
   "legs_formalization": 7,
-  "legs_witness": 18,
-  "legs_independent_run": 0,
+  "legs_witness": 17,
+  "legs_independent_run": 1,
   "legs_literature_anchor": 1,
   "legs_literature_anchor_unverified": 1,
   "legs_literature_anchor_unchecked": 7,
@@ -22,9 +22,9 @@
   "with_literature_anchor": 9,
   "with_lean_formalization": 7,
   "known_outcome": 0,
-  "prereg_before_run_coverage": 0.45,
-  "review_coverage": 0.5,
-  "raw_coverage": 0.3,
+  "prereg_before_run_coverage": 0.4737,
+  "review_coverage": 0.5263,
+  "raw_coverage": 0.3158,
   "kg_integration_coverage": 0.0,
   "unreviewed_series": [],
   "db": {
@@ -72,7 +72,6 @@
       "DQ7T",
       "DQ7U",
       "DQ7V",
-      "DQ7W",
       "DQ7X"
     ]
   },
@@ -376,7 +375,7 @@
     },
     {
       "id": "DQ7L",
-      "files": 9,
+      "files": 10,
       "present": {
         "prereg": true,
         "finding": true,
@@ -706,7 +705,7 @@
     },
     {
       "id": "DQ7T",
-      "files": 11,
+      "files": 7,
       "present": {
         "prereg": false,
         "finding": false,
@@ -796,7 +795,7 @@
     },
     {
       "id": "DQ7V",
-      "files": 11,
+      "files": 12,
       "present": {
         "prereg": false,
         "finding": false,
@@ -831,56 +830,17 @@
         "formalization": true,
         "witness": true,
         "witness_source": "docs/FINDING-EXP-2026-4117.md",
-        "independent_run": false,
+        "independent_run": true,
         "literature_anchor": false,
         "literature_anchor_state": "unchecked",
         "literature_anchor_artifact": null,
         "checked": false,
-        "trust_level": "none"
-      }
-    },
-    {
-      "id": "DQ7W",
-      "files": 7,
-      "present": {
-        "prereg": false,
-        "finding": true,
-        "deviations": false,
-        "controls": true,
-        "raw": false,
-        "analysis": false,
-        "driver": false
-      },
-      "legs": {
-        "prereg": false,
-        "finding": true,
-        "deviations": false,
-        "controls": true,
-        "raw": false,
-        "analysis": false,
-        "driver": false
-      },
-      "manifest": null,
-      "complete": false,
-      "review": false,
-      "controls_pass": false,
-      "controls_source": "none",
-      "scientific_outcome": "unknown",
-      "claim_legs": {
-        "formalization": false,
-        "witness": true,
-        "witness_source": "bundle",
-        "independent_run": false,
-        "literature_anchor": false,
-        "literature_anchor_state": "none",
-        "literature_anchor_artifact": null,
-        "checked": false,
-        "trust_level": "none"
+        "trust_level": "independently_reproduced"
       }
     },
     {
       "id": "DQ7X",
-      "files": 8,
+      "files": 9,
       "present": {
         "prereg": false,
         "finding": false,
@@ -928,22 +888,22 @@
     {
       "code": "M1_prereg",
       "status": "FAIL",
-      "detail": "9/20 bundles have a preregistration"
+      "detail": "9/19 bundles have a preregistration"
     },
     {
       "code": "M2_finding",
       "status": "FAIL",
-      "detail": "10/20 bundles have a finding"
+      "detail": "9/19 bundles have a finding"
     },
     {
       "code": "M3_raw",
       "status": "FAIL",
-      "detail": "6/20 bundles have raw data"
+      "detail": "6/19 bundles have raw data"
     },
     {
       "code": "M4_controls",
       "status": "FAIL",
-      "detail": "11/20 bundles have a controls file"
+      "detail": "10/19 bundles have a controls file"
     },
     {
       "code": "M5_no_self_review",
@@ -957,6 +917,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "78563593192e7e4ea7783d378c5d9d8ca39a3fa9",
-  "generated_at": "2026-12-05T05:05:00Z"
+  "head": "ff47c89caef337056dd9e331c66107d9e5b883f8",
+  "generated_at": "2026-12-05T06:22:09Z"
 }
