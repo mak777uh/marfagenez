@@ -913,6 +913,21 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check grid_branch_coverage_selftest python3 checks/grid_branch_coverage.py --selftest
   preflight_check repair_polynomials python3 checks/repair_polynomials.py
   preflight_check repair_polynomials_selftest python3 checks/repair_polynomials.py --selftest
+  # Наряд code-queue, продолжение CODE-2026-0012/0013: предрегистрация
+  # проверяется ДО прогона. repair_polynomials сверяет числа и слеп к
+  # формулировкам, поэтому ячейка «изменится» проходила мимо него молча — это
+  # P-110, перенесённый с чисел на слова. prereg_cells ловит неопровержимость
+  # по R1..R6, пока опыт не начат.
+  preflight_check prereg_cells python3 checks/prereg_cells.py
+  preflight_check prereg_cells_selftest python3 checks/prereg_cells.py --selftest
+  # Алгебра замыкания и независимый сертификат смерти: без объявленных сетей
+  # живой прогон отвечает CLOSURE_ALGEBRA_NO_NETWORKS и rc=0 — это «нечего
+  # проверять», а не зелёный вердикт. Сертификат обязан не импортировать
+  # решатель, иначе он свидетельствует сам о себе.
+  preflight_check closure_algebra python3 checks/closure_algebra.py
+  preflight_check closure_algebra_selftest python3 checks/closure_algebra.py --selftest
+  preflight_check closure_certificate_selftest python3 checks/closure_certificate.py --selftest
+  preflight_check closure_certificate_independent python3 checks/closure_certificate.py --check-imports
   preflight_check spectral_boundary python3 checks/spectral_boundary.py
   preflight_check spectral_boundary_selftest python3 checks/spectral_boundary.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
