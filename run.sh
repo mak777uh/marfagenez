@@ -444,6 +444,17 @@ do_kg() {
   cat "$out"
   grep -q "FAIL" "$out" && rc_edges=1
 
+  # P-167: витрина противоречий обязана быть пересчитана из источника. Здесь, а не
+  # в preflight, осознанно: сейчас она красная ПО ДЕЛУ (в графе 927 рёбер и живое
+  # ребро C-005 -refutes-> C-007, а витрина пуста), и зелёный preflight не должен
+  # покупаться отключением этой строки молча.
+  echo "--- kg_contradictions_fresh.py ---"
+  : >"$out"
+  python3 checks/kg_contradictions_fresh.py >"$out" 2>&1
+  rc_contra=$?
+  cat "$out"
+  grep -q "RED" "$out" && rc_contra=1
+
   # F2: цена обязана быть производной функции значения, а не правилом по флагу.
   : >"$out"
   python3 checks/bridge_price_derivative.py >"$out" 2>&1
@@ -456,11 +467,13 @@ do_kg() {
   [ "$rc_regress" -eq 0 ] || rc=1
   [ "$rc_edges" -eq 0 ] || rc=1
   [ "$rc_price" -eq 0 ] || rc=1
+  [ "$rc_contra" -eq 0 ] || rc=1
   [ "$rc_selftest" -eq 0 ] || rc=1
 
   if [ "$rc" -ne 0 ]; then
     [ "$rc_edges" -eq 0 ] || echo "KG_FAIL kg_edges.py (rc=$rc_edges)"
     [ "$rc_price" -eq 0 ] || echo "KG_FAIL bridge_price_derivative.py (rc=$rc_price)"
+    [ "$rc_contra" -eq 0 ] || echo "KG_FAIL kg_contradictions_fresh.py (rc=$rc_contra)"
     [ "$rc_selftest" -eq 0 ] || echo "KG_FAIL gate_kg_fail_closed.py (rc=$rc_selftest)"
     echo "KG_SECTION_RED rc=$rc (check=$rc_check regress=$rc_regress edges=$rc_edges price=$rc_price selftest=$rc_selftest)"
     return 1
@@ -931,6 +944,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # должны читаться как «22 связи». Ослабить можно только вслух (--lenient).
   preflight_check kg_bridge_candidates python3 checks/kg_bridge_candidates.py
   preflight_check kg_bridge_candidates_selftest python3 checks/kg_bridge_candidates.py --selftest
+  # P-168: «цитата узла» обязана быть цитатой. text узла — склейка (kg/migrate.py:392),
+  # и поиск «дословно» по нему даёт ложные отсутствия; прибор требует quotes с
+  # адресом источника, а glued+quotes одновременно краснит.
+  preflight_check kg_node_quotes python3 checks/kg_node_quotes.py
+  preflight_check kg_node_quotes_selftest python3 checks/kg_node_quotes.py --selftest
   preflight_check grid_branch_coverage python3 checks/grid_branch_coverage.py
   preflight_check grid_branch_coverage_selftest python3 checks/grid_branch_coverage.py --selftest
   preflight_check repair_polynomials python3 checks/repair_polynomials.py
