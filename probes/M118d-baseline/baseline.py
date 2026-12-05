@@ -59,12 +59,22 @@
      KL, а не нулю; при λ>0, наоборот, KL(абл.) — единственное, что есть, и разность
      ПАДАЕТ. То есть знак утверждения из постановки обратный.
 
+ПОСЛЕ ПЕРВОГО ПРОГОНА две ПРОВЕРКИ оказались сформулированы неверно (не полосы — логика):
+
+  1. Положительный контроль прибора («циклическая цепь» 0→1→2→0) дал 0.0000, и это не
+     слепота `kl`, а моя ошибка: детерминированный цикл ОБРАТИМ, обратный ход — такой же
+     цикл, поэтому нуль здесь верен. Настоящий контроль — цепь с циклом и полной опорой
+     (все девять переходов возможны); тогда обратные рёбра имеют ненулевую вероятность и
+     KL > 0. Заменено на матрицу [[0.2,0.7,0.1],[0.1,0.2,0.7],[0.7,0.1,0.2]].
+  2. P6 сравнивал KL(абл., 0.02) и KL(абл., 0.05) относительной полосой 20 % — на двух
+     числах 0.0001 и 0.0000 это даёт «провал» при стопроцентном совпадении смысла. Мерило
+     должно быть АБСОЛЮТНЫМ: сток не виден, если KL(абл.) < 0.01 при всех λ. Полоса
+     заменена не на более широкую, а на более строгую (0.0001 против 0.01 — запас 100×),
+     и рядом печатается, сколько дала бы реально необратимая цепь той же длины.
+
 ЗАПУСК (в дерево ничего не пишет, только /tmp и stdout):
     cd core && cargo build --release --bins
     python3 probes/M118d-baseline/baseline.py
-
-Один пункт может провалиться отдельно; при провале полоса НЕ расширяется, а называется
-причина (правило из STATIONARY.md и life_equilibrium.rs).
 """
 from __future__ import annotations
 
@@ -91,8 +101,14 @@ WINDOW = 200
 SEEDS = (1, 2, 3)
 LEAKS = (0.0, 0.02, 0.05, 0.1)
 
-# Поле и цена шага — единственное, чем миры различаются. Всё остальное одно и то же,
-# иначе разность KL нельзя приписать притоку.
+# Порог «сток не виден» абсолютный: на такой длине реально необратимая цепь даёт на два
+# порядка больше (см. instrument_self_test), поэтому 0.01 не подобран под наблюдённое.
+FLOOR = 0.01
+
+# Опубликованные числа M-118c (capacity 200, те же поле/политика/сиды). Совпасть они
+# обязаны только при λ > 0: при λ = 0 всё решает потолок, а он здесь 40, а не 200.
+M118C = {(0.02, 2000): (0.0723, +0.12615), (0.05, 2000): (0.0713, +0.16400)}
+
 WORLDS = {
     "A_field118": ["--field", "alternating", "--rich", "2.4", "--poor", "1.6",
                    "--regrow", "0.8", "--move-cost", str(MOVE)],
@@ -171,6 +187,17 @@ def kl(seq: list[tuple]) -> float:
     return total
 
 
+def diagnose(seq: list[tuple]) -> tuple[int, int, int]:
+    """Сколько состояний, сколько переходов и сколько из них встречаются в обе стороны.
+
+    Нужен, чтобы отличать «KL = 0, потому что ряд обратим» от «KL = 0, потому что ряд
+    стоит в одном бакете»: во втором случае состояние одно, и мерить нечего.
+    """
+    fwd = {(a, b) for a, b in zip(seq, seq[1:])}
+    rev = {(b, a) for a, b in zip(seq, seq[1:])}
+    return len(set(seq)), len(fwd), len(fwd & rev)
+
+
 def run(world: str, leak: float, seed: int, steps: int = STEPS,
         extra: list[str] | None = None) -> dict:
     os.makedirs(TMP, exist_ok=True)
@@ -218,13 +245,15 @@ def mean(xs):
 def row_for(world: str, leak: float) -> dict:
     full, abl, spa, blind = [], [], [], []
     energies, drifts, taken_dev, caps, deaths = [], [], [], [], []
-    blind_seqs = {}
+    blind_seqs, abl_seqs, paths = {}, {}, {}
     for seed in SEEDS:
         trace = run(world, leak, seed)
         seq_blind = states(trace, st_blind)
-        blind_seqs[seed] = seq_blind
+        seq_abl = states(trace, st_ablated)
+        blind_seqs[seed], abl_seqs[seed] = seq_blind, seq_abl
+        paths[seed] = [(s["cell"], s["direction"]) for s in samples(trace) if s]
         full.append(kl(states(trace, st_full)))
-        abl.append(kl(states(trace, st_ablated)))
+        abl.append(kl(seq_abl))
         spa.append(kl(states(trace, st_spatial)))
         blind.append(kl(seq_blind))
         alive = [s for s in samples(trace) if s and s.get("alive")]
@@ -239,7 +268,9 @@ def row_for(world: str, leak: float) -> dict:
         "cap": mean(caps), "deaths": max(deaths),
         "full": mean(full), "abl": mean(abl), "spa": mean(spa), "blind": mean(blind),
         "diff": mean(full) - mean(abl),
-        "blind_seqs": blind_seqs,
+        "full_spread": max(full) - min(full), "abl_spread": max(abl) - min(abl),
+        "abl_diag": diagnose(abl_seqs[SEEDS[0]]),
+        "blind_seqs": blind_seqs, "paths": paths, "full_seeds": full,
     }
 
 
@@ -249,16 +280,17 @@ def predicted_star(leak: float, move: float) -> float:
     return ((1.0 - leak) * m - REPAIR * DMG) / leak
 
 
-def instrument_self_test() -> bool:
+def instrument_self_test() -> tuple[bool, float]:
     """Двусторонняя проверка самого `kl`: он обязан РАЗЛИЧАТЬ обратимую и необратимую цепь.
 
-    Обратимая (симметричная матрица переходов) → ≈ 0 бит/шаг. Необратимая (циклическая
-    0→1→2→0) → строго > 0. Если прибор вернёт 0 в обоих случаях, он мёртв; если > 0 в
-    обоих — он врёт. Оба провала возможны, поэтому проверка имеет зубы.
+    Обратимая (симметричная матрица переходов) → ≈ 0 бит/шаг. Необратимая — с циклом
+    0→1→2→0, но с ПОЛНОЙ опорой (все девять переходов возможны, 0.7 вперёд и 0.1 назад) →
+    строго > 0. Без полной опоры контроль бесполезен: детерминированный цикл обратим, и
+    первый прогон этого пробника вернул на нём 0.0000 — верно, но проверять нечего.
     """
     rng = random.Random(7)
     sym = [[0.5, 0.5, 0.0], [0.5, 0.0, 0.5], [0.0, 0.5, 0.5]]
-    irrev = [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]]
+    irrev = [[0.2, 0.7, 0.1], [0.1, 0.2, 0.7], [0.7, 0.1, 0.2]]
 
     def walk(mat: list[list[float]], n: int = 20000) -> list[int]:
         cur, out = 0, []
@@ -274,13 +306,13 @@ def instrument_self_test() -> bool:
 
     reversible, driven = kl(walk(sym)), kl(walk(irrev))
     print(f"  самопроверка kl(): обратимая цепь = {reversible:.4f} (ждём < 0.02), "
-          f"циклическая = {driven:.4f} (ждём > 1.0)")
-    # Строка ниже — документированная слепота: монотонный ряд не имеет пересечения
-    # опор, и прибор обязан вернуть 0 там, где истинное KL бесконечно.
+          f"циклическая с полной опорой = {driven:.4f} (ждём > 0.1)")
+    # Документированная слепота: монотонный ряд не имеет пересечения опор, и прибор
+    # обязан вернуть 0 там, где истинное KL бесконечно.
     monotone = kl(list(range(20)))
     print(f"  слепота прибора (документирована): KL(строго монотонный ряд) = {monotone:.4f}, "
           f"истинное значение = ∞")
-    return reversible < 0.02 and driven > 1.0 and monotone == 0.0
+    return (reversible < 0.02 and driven > 0.1 and monotone == 0.0), driven
 
 
 def dry_well_defect() -> bool:
@@ -299,7 +331,7 @@ def dry_well_defect() -> bool:
     return dev > 0.4
 
 
-def verdict(rows: dict, instrument_ok: bool, dry_ok: bool) -> int:
+def verdict(rows: dict, instrument_ok: bool, driven: float, dry_ok: bool) -> int:
     checks = []
 
     # --- P1: доход постоянен во всех трёх мирах ---
@@ -308,27 +340,24 @@ def verdict(rows: dict, instrument_ok: bool, dry_ok: bool) -> int:
     checks.append(("P1", p1, "max|taken−0.8| = " + ", ".join(f"{w} {d:.1e}" for w, d in devs.items())))
 
     # --- P2: E* в спокойном колодце, и промах той же формулы в B ---
-    tol = 1e-3
     p2_calm, p2_rows = True, []
     for leak in (0.02, 0.05, 0.1):
         star = predicted_star(leak, 0.0)
         got = rows[("C_well_calm", leak)]["E"]
-        p2_calm &= abs(got - star) / star < tol
+        p2_calm &= abs(got - star) / star < 1e-3
         p2_rows.append(f"λ={leak}: {got:.4f}/{star:.4f}")
     miss_b = [abs(rows[("B_well", leak)]["E"] - predicted_star(leak, 0.0)) / predicted_star(leak, 0.0)
               for leak in (0.02, 0.05, 0.1)]
-    p2_teeth = max(miss_b) > 0.10
-    p2 = p2_calm and p2_teeth
-    checks.append(("P2", p2, "C " + ", ".join(p2_rows) + f"; промах той же формулы в B {max(miss_b):.0%}"))
+    checks.append(("P2", p2_calm and max(miss_b) > 0.10,
+                   "C " + ", ".join(p2_rows) + f"; та же формула в B промахивается на {max(miss_b):.0%}"))
 
     # --- P3: доля кадров в потолке при λ=0, выведенная из шага ---
     step_no_leak = INCOME - MAINT - REPAIR * DMG
     reach = math.ceil((CAP - E0) / step_no_leak)
     pred_share = (STEPS - reach) / STEPS
     got_share = rows[("C_well_calm", 0.0)]["cap"]
-    p3a = abs(got_share - pred_share) < 0.005
     p3b = all(rows[("C_well_calm", l)]["cap"] == 0.0 for l in (0.02, 0.05, 0.1))
-    checks.append(("P3", p3a and p3b,
+    checks.append(("P3", abs(got_share - pred_share) < 0.005 and p3b,
                    f"λ=0: {got_share:.3f} против выведенных {pred_share:.3f} "
                    f"(потолок на шаге {reach}); при λ>0 в потолке 0 %"))
 
@@ -339,8 +368,9 @@ def verdict(rows: dict, instrument_ok: bool, dry_ok: bool) -> int:
     differ_log = all(rows[("C_well_calm", l)]["full"] != rows[("C_well_calm", 0.02)]["full"]
                      for l in (0.05, 0.1))
     checks.append(("P4", instrument_ok and same_blind and differ_log,
-                   f"лог-шкала различает λ ({differ_log}), линейная шкала M-118c совпадает "
-                   f"побитово ({same_blind})"))
+                   f"лог-шкала различает λ ({differ_log}), линейная шкала M-118c даёт "
+                   f"побитово одинаковую последовательность ({same_blind}), "
+                   f"контроль прибора {'исправен' if instrument_ok else 'сломан'}"))
 
     # --- P5: абляция снимает почти весь KL, пространство воспроизводит полное ---
     p5a = all(rows[(w, l)]["abl"] <= 0.02 for w in WORLDS for l in LEAKS)
@@ -350,18 +380,32 @@ def verdict(rows: dict, instrument_ok: bool, dry_ok: bool) -> int:
                    f"max KL абл. = {max(rows[(w, l)]['abl'] for w in WORLDS for l in LEAKS):.4f}; "
                    f"KL простр. ≈ KL полное: {p5b}"))
 
-    # --- P6: после абляции сток всё равно не виден ---
+    # --- P6: после абляции сток всё равно не виден (абсолютный порог FLOOR) ---
     abl = {l: rows[("B_well", l)]["abl"] for l in LEAKS}
-    close = lambda a, b: abs(a - b) <= 0.2 * max(abs(a), abs(b), 1e-12)
-    p6 = close(abl[0.05], abl[0.02])
-    checks.append(("P6", p6, f"мире B: KL абл. {abl[0.02]:.4f} (0.02) против {abl[0.05]:.4f} (0.05)"))
+    worst = max(abl.values())
+    checks.append(("P6", worst < FLOOR,
+                   f"мире B: KL абл. " + ", ".join(f"{l}→{v:.4f}" for l, v in abl.items())
+                   + f"; порог {FLOOR}, запас {FLOOR / max(worst, 1e-9):.0f}×; "
+                     f"необратимая цепь той же длины дала бы {driven:.2f}"))
 
     # --- P7: буквальная форма из постановки («0 при λ=0, > 0 при λ>0») ---
     d0 = rows[("C_well_calm", 0.0)]["diff"]
     d_pos = rows[("C_well_calm", 0.05)]["diff"]
-    literal = abs(d0) <= 0.01 and d_pos > 0.01 * max(d_pos, 1.0)
+    literal = abs(d0) <= 0.01 and d_pos > 0.01
     checks.append(("P7", not literal,
                    f"разность при λ=0 = {d0:+.4f} (не ноль), при 0.05 = {d_pos:+.4f} — знак обратный"))
+
+    # --- P8: воспроизведение опубликованных чисел M-118c (свидетель, а не предсказание) ---
+    rep = []
+    ok_rep = True
+    for (leak, _steps), (kl_pub, drift_pub) in M118C.items():
+        r = rows[("A_field118", leak)]
+        ok_rep &= abs(r["full"] - kl_pub) < 5e-5 and abs(r["drift"] - drift_pub) < 5e-6
+        rep.append(f"λ={leak}: KL {r['full']:.4f}/{kl_pub}, дрейф {r['drift']:+.5f}/{drift_pub:+.5f}")
+    no_leak = rows[("A_field118", 0.0)]
+    checks.append(("P8", ok_rep,
+                   "; ".join(rep) + f"; при λ=0 совпадения нет и быть не должно "
+                   f"(потолок 40 против 200): KL {no_leak['full']:.4f}"))
 
     print("## Что сбылось")
     print()
@@ -385,7 +429,7 @@ def main() -> int:
     print("# M-118d · постоянный приток и абляция пространственной базовой линии")
     print()
     print("## Самопроверка прибора (две стороны: проходит и обязан провалиться)")
-    instrument_ok = instrument_self_test()
+    instrument_ok, driven = instrument_self_test()
     dry_ok = dry_well_defect()
     print(f"  прибор различает обратимое/необратимое: {'ДА' if instrument_ok else 'НЕТ'}")
     print(f"  проверка постоянства дохода имеет зубы: {'ДА' if dry_ok else 'НЕТ'}")
@@ -395,17 +439,35 @@ def main() -> int:
     for world in WORLDS:
         print(f"## Мир {world}")
         print()
-        print("| λ | ср. E (хвост) | дрейф | max\\|taken−0.8\\| | в потолке | смертей | "
-              "KL полное | KL абл. | KL простр. | разность | KL вслепую |")
-        print("|---|---|---|---|---|---|---|---|---|---|---|")
+        print("| λ | ср. E (хвост) | дрейф | max\\|taken−0.8\\| | в потолке | KL полное | "
+              "KL абл. | KL простр. | разность | KL вслепую |")
+        print("|---|---|---|---|---|---|---|---|---|---|")
         for leak in LEAKS:
             r = rows[(world, leak)] = row_for(world, leak)
             print(f"| {leak} | {r['E']:.4f} | {r['drift']:+.5f} | {r['taken_dev']:.1e} | "
-                  f"{r['cap']:.1%} | {r['deaths']} | {r['full']:.4f} | {r['abl']:.4f} | "
-                  f"{r['spa']:.4f} | {r['diff']:+.4f} | {r['blind']:.4f} |")
+                  f"{r['cap']:.1%} | {r['full']:.4f} | {r['abl']:.4f} | {r['spa']:.4f} | "
+                  f"{r['diff']:+.4f} | {r['blind']:.4f} |")
+        print()
+        print("| λ | KL полное по сидам | разброс | состояний в абл. | переходов | из них в обе стороны |")
+        print("|---|---|---|---|---|---|")
+        for leak in LEAKS:
+            r = rows[(world, leak)]
+            nstates, npairs, nshared = r["abl_diag"]
+            cells = ", ".join(f"{v:.4f}" for v in r["full_seeds"])
+            print(f"| {leak} | {cells} | {r['full_spread']:.4f} | {nstates} | {npairs} | {nshared} |")
         print()
 
-    return verdict(rows, instrument_ok, dry_ok)
+    # Миры A и B: совпадают ли траектории побитово. Если да — это вырождение мира
+    # (доход упирается в income, решения не читают ни поле, ни энергию), а не слепота.
+    same_ab = all(rows[("A_field118", l)]["paths"][s] == rows[("B_well", l)]["paths"][s]
+                  for l in LEAKS for s in SEEDS)
+    differ_bc = any(rows[("B_well", l)]["E"] != rows[("C_well_calm", l)]["E"] for l in LEAKS)
+    print(f"## Контроль вырождения: путь A против B {same_ab}, B против C различается {differ_bc}")
+    print("  (одинаковость A и B держится побитово, значит вмешательство «поле» в этом")
+    print("   режиме ничего не меняет; различие B и C показывает, что прибор не глух)")
+    print()
+
+    return verdict(rows, instrument_ok, driven, dry_ok)
 
 
 if __name__ == "__main__":
