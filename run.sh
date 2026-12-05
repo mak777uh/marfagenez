@@ -887,6 +887,34 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # P-137: секция, которая считает rc и возвращает 0, проверкой не является.
   preflight_check gate_sec_nonflaky python3 checks/gate_sec_nonflaky.py
   preflight_check gate_sec_nonflaky_selftest python3 checks/gate_sec_nonflaky.py --selftest
+  # Приборы, принятые из наряда code-queue (CODE-2016 части 2-3, CODE-2026-0014):
+  # каждый импортируется сам, считает по дереву и имеет свою пробу в две стороны.
+  # Секцию гейта они не открывают — preflight проверяет только пробу и живой прогон.
+  # Тот же наряд: приборы, у которых своя проба зелёная и живой прогон быстрый.
+  # transfer_pairs на живом дереве даёт RED по делу (множитель Y*L без
+  # объявленного источника, P-161) — поэтому здесь только его проба, живой
+  # вердикт читается руками и записан в PROBLEMS.
+  preflight_check bypass_flags python3 checks/bypass_flags.py
+  preflight_check bypass_flags_selftest python3 checks/bypass_flags.py --selftest
+  preflight_check finding_features python3 checks/finding_features.py
+  preflight_check finding_features_selftest python3 checks/finding_features.py --selftest
+  preflight_check oracle_energy_step python3 checks/oracle_energy_step.py
+  preflight_check oracle_energy_step_selftest python3 checks/oracle_energy_step.py --selftest
+  preflight_check oracle_field_regrow python3 checks/oracle_field_regrow.py
+  preflight_check oracle_field_regrow_selftest python3 checks/oracle_field_regrow.py --selftest
+  preflight_check oracle_field_step python3 checks/oracle_field_step.py
+  preflight_check oracle_field_step_selftest python3 checks/oracle_field_step.py --selftest
+  preflight_check oracle_rng python3 checks/oracle_rng.py
+  preflight_check oracle_rng_selftest python3 checks/oracle_rng.py --selftest
+  preflight_check system_state_fresh python3 checks/system_state_fresh.py
+  preflight_check system_state_fresh_selftest python3 checks/system_state_fresh.py --selftest
+  preflight_check transfer_pairs_selftest python3 checks/transfer_pairs.py --selftest
+  preflight_check grid_branch_coverage python3 checks/grid_branch_coverage.py
+  preflight_check grid_branch_coverage_selftest python3 checks/grid_branch_coverage.py --selftest
+  preflight_check repair_polynomials python3 checks/repair_polynomials.py
+  preflight_check repair_polynomials_selftest python3 checks/repair_polynomials.py --selftest
+  preflight_check spectral_boundary python3 checks/spectral_boundary.py
+  preflight_check spectral_boundary_selftest python3 checks/spectral_boundary.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1
