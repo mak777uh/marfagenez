@@ -415,10 +415,21 @@ def main(argv: list) -> int:
     ap.add_argument("--m", type=int, default=5)
     ap.add_argument("--r", default=None, help="значение r (дробь: 0, 1/3, 3, 5)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--value", action="store_true",
+                    help="напечатать РОВНО одно число E[T]*delta_R при заданных k, m, r — "
+                         "машинная форма для checks/prereg_cells.py --verify (правило R7: "
+                         "команда контроля обязана печатать одно число, иначе не объявлено, "
+                         "какое из чисел контроль)")
     args = ap.parse_args(argv)
 
     if args.selftest:
         return selftest()
+
+    if args.value:
+        # Ровно одна строка stdout и ничего больше: это контракт R7.
+        r_value = Fraction(args.r) if args.r is not None else Fraction(0)
+        print(evaluate(args.k, args.m, r_value))
+        return 0
 
     if args.r is not None:
         r = Fraction(args.r)

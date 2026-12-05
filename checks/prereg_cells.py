@@ -36,7 +36,21 @@
 (ячейка, спрятанная от машины, — красное);
 `R6` `--verify` пересчитывает контроль ячеек, у которых объявлена проверка
 `rho_zero`, прибором `checks/repair_polynomials.py` и требует точного
-совпадения с объявленным числом.
+совпадения с объявленным числом;
+`R7` у КАЖДОЙ ячейки контроль обязан назвать команду, которая его ПРОИЗВОДИТ
+(`control.produced_by`), а `--verify` обязан эту команду ИСПОЛНИТЬ и сравнить
+напечатанное число с объявленным. Нет команды — красное (fail-closed:
+«не воспроизводится» значит «не зарегистрировано»); команда не исполняется —
+красное с её названием; команда даёт другое число — красное с ОБОИМИ числами;
+команда печатает больше одного числа — красное («какое из них контроль, не
+объявлено»: иначе подставляется число, случайно совпавшее с заявленным).
+
+ПОЧЕМУ R7, а не «достаточно R6». `P-171`: ячейка `D3` прожила с контролем
+`t_cross = 1283`, которого не производит ни один прибор дерева (объявленное
+расписание отказов даёт `10`). R6 пересчитывал только матричное семейство
+(`r = 0`), поэтому величина, задаваемая ПРОГОНОМ, не проверялась вообще.
+Контроль без производящей команды не может ни подтвердиться, ни провалиться:
+он число в тексте.
 
 ## Использование
 
@@ -56,7 +70,9 @@ import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
+import tempfile
 from fractions import Fraction
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -77,6 +93,11 @@ OPERATORS = ("=", "≠", "<", "≤", ">", "≥", "==", "!=", "<=", ">=", "±")
 
 NUMBER_RE = re.compile(r"[-+]?\d+(?:[.,]\d+)?(?:/\d+)?")
 COMMAND_RE = re.compile(r"(checks/[\w./-]+\.py|laws/[\w./-]+\.lean|core/[\w./-]+\.rs|tools/[\w./-]+\.py)")
+#: R7: команда, ПРОИЗВОДЯЩАЯ контроль, обязана называть файл дерева — свободная форма
+#: (`python3 -c "print(1283)"`) тогда контролем не считается: число, напечатанное ниоткуда,
+#: не отличается от числа в тексте.
+PRODUCER_RE = re.compile(r"((?:checks|tools|core|laws|results|lab)/[\w./-]+\.(?:py|rs|lean|json|csv|sh))")
+PRODUCE_TIMEOUT = 180
 
 
 # ---------------------------------------------------------------------------
@@ -164,11 +185,24 @@ def check_cell(cell: dict) -> dict:
     if not measurement.get("quantity"):
         problems.append("R4 не названа измеряемая величина")
 
+    produced_by = str(control.get("produced_by") or "").strip()
+    if not produced_by:
+        problems.append(
+            "R7 контроль без производящей команды: число не произведено ни одним прибором "
+            "(fail-closed: «не воспроизводится» значит «не зарегистрировано»)")
+    else:
+        producer = PRODUCER_RE.search(produced_by)
+        if not producer:
+            problems.append("R7 производящая команда не называет файл дерева "
+                            "(checks/, tools/, core/, laws/, results/, lab/)")
+        elif not (ROOT / producer.group(1)).exists():
+            problems.append(f"R7 мёртвая производящая команда: {producer.group(1)} в дереве нет")
+
     return {"id": cid, "problems": problems,
             "prediction": prediction_text or ", ".join(str(v) for v in values),
             "control": f"{control.get('quantity')} = {control_value}",
             "failure": f"{operator} {failure.get('value')}",
-            "verify": cell.get("verify")}
+            "verify": cell.get("verify"), "produced_by": produced_by}
 
 
 # ---------------------------------------------------------------------------
@@ -194,6 +228,73 @@ def verify_rho_zero(cells: list) -> tuple[list, list]:
                        f"{got}, предрегистрация объявляет {declared}")
         else:
             done.append(f"{cell.get('id')}: r = 0 при k={k}, m={m} = {got} (совпало)")
+    return bad, done
+
+
+def _fmt(value: Fraction) -> str:
+    if value.denominator == 1:
+        return str(value.numerator)
+    return f"{value} (≈{float(value):.6f})"
+
+
+def verify_produced_by(cells: list) -> tuple:
+    """R7: исполнить команду контроля и сравнить напечатанное число с объявленным.
+
+    Правила сравнения (fail-closed — здесь легче всего получить ложное зелёное):
+      * команды нет — красное с названием величины и числа;
+      * команда упала (rc != 0) — красное с командой и последней строкой вывода;
+      * команда не напечатала чисел — красное;
+      * команда напечатала БОЛЬШЕ одного числа — красное: какое из них контроль, не объявлено
+        (иначе подставляется число, случайно совпавшее, — ровно болезнь `P-171`);
+      * напечатанное число не равно объявленному — красное с ОБОИМИ числами.
+    """
+    bad, done = [], []
+    for cell in cells:
+        cid = cell.get("id")
+        control = cell.get("control") or {}
+        quantity = control.get("quantity") or "?"
+        declared_raw = str(control.get("value"))
+        cmd = str(control.get("produced_by") or "").strip()
+        if not cmd:
+            bad.append(f"{cid}: контроль «{quantity} = {declared_raw}» не произведён ни одной "
+                       f"командой (R7, fail-closed)")
+            continue
+        try:
+            proc = subprocess.run(cmd, shell=True, cwd=str(ROOT), capture_output=True,
+                                  text=True, timeout=PRODUCE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            bad.append(f"{cid}: команда контроля не исполняется за {PRODUCE_TIMEOUT} с: {cmd}")
+            continue
+        except OSError as exc:
+            bad.append(f"{cid}: команда контроля не исполняется: {cmd} — {exc}")
+            continue
+        if proc.returncode != 0:
+            tail = ((proc.stderr or "").strip() or (proc.stdout or "").strip()).splitlines()
+            bad.append(f"{cid}: команда контроля упала (rc={proc.returncode}): {cmd} — "
+                       f"{tail[-1][:160] if tail else 'вывода нет'}")
+            continue
+        numbers = numbers_in(proc.stdout)
+        if not numbers:
+            bad.append(f"{cid}: команда контроля не напечатала ни одного числа: {cmd}")
+            continue
+        if len(numbers) > 1:
+            bad.append(f"{cid}: команда контроля напечатала {len(numbers)} чисел "
+                       f"({', '.join(str(n) for n in numbers[:6])}), а какое из них контроль — "
+                       f"не объявлено: {cmd}")
+            continue
+        try:
+            declared = Fraction(declared_raw)
+        except (ValueError, ZeroDivisionError):
+            bad.append(f"{cid}: объявленное число контроля {declared_raw!r} не разбирается "
+                       f"как дробь")
+            continue
+        produced = numbers[0]
+        if produced != declared:
+            hint = "" if _fmt(declared) == declared_raw.strip() else f" ({_fmt(declared)})"
+            bad.append(f"{cid}: команда контроля даёт {_fmt(produced)}, а предрегистрация "
+                       f"объявляет {declared_raw}{hint} — {cmd}")
+        else:
+            done.append(f"{cid}: {quantity} = {declared_raw} — произведено командой {cmd}")
     return bad, done
 
 
@@ -260,7 +361,9 @@ def _cell(**kw) -> dict:
                         "quantity": "E[T]*delta_R при r = 0"},
         "prediction": {"values": ["5/6"], "text": "ровно 5/6"},
         "control": {"quantity": "E[T]*delta_R при r = 0, m = 4", "value": "13/12",
-                    "why": "тождество: оно не должно сдвигаться"},
+                    "why": "тождество: оно не должно сдвигаться",
+                    "produced_by": ("python3 checks/tcross_from_trace.py "
+                                     "results/experiments/EXP-2026-4123/steps.csv")},
         "failure": {"condition": "значение не равно 5/6", "operator": "≠", "value": "5/6"},
     }
     base.update(kw)
@@ -313,6 +416,64 @@ def selftest() -> int:
     hidden = [cid for cid in doc_hidden["table_ids"] if cid not in {c["id"] for c in doc_hidden["machine"]["cells"]}]
     check("ячейка, спрятанная от машины, видна по R5", hidden == ["D2"], f"скрыто: {hidden}")
 
+    # ---- R7: контроль обязан назвать команду, и она обязана дать заявленное число
+    tmpdir = pathlib.Path(tempfile.mkdtemp(prefix="prereg_cells_"))
+    trace = tmpdir / "steps.csv"
+    trace.write_text(chr(10).join(["arm,step,n_t", "A,0,3", "A,1,3", "A,2,1"]) + chr(10),
+                     encoding="utf-8")
+    good_cmd = f"python3 checks/tcross_from_trace.py {trace}"   # печатает 2
+
+    cell_cmd = _cell(id="D11", control={"quantity": "t_cross", "value": "2",
+                                        "why": "расписание общее", "produced_by": good_cmd})
+    row_cmd = check_cell(cell_cmd)
+    check("R7: команда названа и жива — R7 молчит",
+          not [problem for problem in row_cmd["problems"] if problem.startswith("R7")],
+          [p for p in row_cmd["problems"] if p.startswith("R7")])
+    bad_ok, done_ok = verify_produced_by([cell_cmd])
+    check("(а) команда даёт заявленное число — зелено", not bad_ok and done_ok,
+          bad_ok or done_ok)
+
+    cell_nocmd = _cell(id="D12", control={"quantity": "t_cross", "value": "2",
+                                          "why": "расписание общее"})
+    row_nocmd = check_cell(cell_nocmd)
+    check("(б) контроль без команды краснеет по R7 (fail-closed)",
+          any(p.startswith("R7") and "без производящей" in p for p in row_nocmd["problems"]),
+          row_nocmd["problems"])
+    bad_nocmd, _ = verify_produced_by([cell_nocmd])
+    check("(б) --verify называет контроль без команды",
+          any("не произведён ни одной" in b for b in bad_nocmd), bad_nocmd)
+
+    cell_wrong = _cell(id="D13", control={"quantity": "t_cross", "value": "1283",
+                                          "why": "расписание общее", "produced_by": good_cmd})
+    bad_wrong, _ = verify_produced_by([cell_wrong])
+    check("(в) другое число — красное с ОБОИМИ числами",
+          any("даёт 2" in b and "объявляет 1283" in b for b in bad_wrong), bad_wrong)
+
+    missing = tmpdir / "net-takoy.csv"
+    cell_fail = _cell(id="D14", control={"quantity": "t_cross", "value": "2", "why": "w",
+                                         "produced_by": f"python3 checks/tcross_from_trace.py {missing}"})
+    bad_fail, _ = verify_produced_by([cell_fail])
+    check("(г) команда падает — красное с её названием",
+          any("упала (rc=" in b and "tcross_from_trace" in b for b in bad_fail), bad_fail)
+
+    cell_dead = _cell(id="D15", control={"quantity": "q", "value": "2", "why": "w",
+                                        "produced_by": "python3 checks/no_such_producer.py"})
+    row_dead = check_cell(cell_dead)
+    check("R7: мёртвая производящая команда краснеет",
+          any("мёртвая производящая" in p for p in row_dead["problems"]), row_dead["problems"])
+
+    cell_bare = _cell(id="D16", control={"quantity": "q", "value": "2", "why": "w",
+                                         "produced_by": "python3 -c 'print(2)'"})
+    row_bare = check_cell(cell_bare)
+    check("R7: команда без файла дерева краснеет",
+          any("не называет файл дерева" in p for p in row_bare["problems"]), row_bare["problems"])
+
+    cell_many = _cell(id="D17", control={"quantity": "q", "value": "2", "why": "w",
+                                         "produced_by": "python3 checks/tcross_from_trace.py --selftest"})
+    bad_many, _ = verify_produced_by([cell_many])
+    check("R7: несколько чисел в выводе — красное (какое из них контроль)",
+          any("напечатала" in b and "чисел" in b for b in bad_many), bad_many)
+
     good_doc = parse_doc(_doc([clean]))
     rc = report(good_doc, good_doc["machine"]["cells"])
     check("чистая предрегистрация зелёная", rc == 0, f"rc={rc}")
@@ -353,13 +514,20 @@ def main(argv: list) -> int:
     rc = report(doc, cells)
 
     if args.verify:
-        bad_verify, done = verify_rho_zero(cells)
-        print("\n  --verify: контроль пересчитан прибором repair_polynomials.py")
-        for line in done:
+        bad_rho, done_rho = verify_rho_zero(cells)
+        print("\n  --verify R6: контроль пересчитан прибором repair_polynomials.py")
+        for line in done_rho:
             print(f"    ok   {line}")
-        for line in bad_verify:
+        for line in bad_rho:
             print(f"    RED  {line}")
-        if bad_verify:
+
+        bad_cmd, done_cmd = verify_produced_by(cells)
+        print("\n  --verify R7: контроль ИСПОЛНЕН командой, которую назвала ячейка")
+        for line in done_cmd:
+            print(f"    ok   {line}")
+        for line in bad_cmd:
+            print(f"    RED  {line}")
+        if bad_rho or bad_cmd:
             rc = 1
 
     return rc
