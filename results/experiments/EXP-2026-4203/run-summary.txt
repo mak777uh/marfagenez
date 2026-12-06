@@ -1,0 +1,6 @@
+EXP-2026-4203 run-summary
+driver: x' = x_seed + s*(x_parent - x_seed) + eps, sigma=0.02, 400 особей, 80 поколений, seed_rng=20261206, отбора нет
+correlation parent-offspring: s=1 -> 0.704029, s=0 -> -0.003429
+slope log(spread) vs log(generation), window 10..80: s=1 -> 0.443093, s=0 -> 0.000385
+spread at generation 80: s=1 -> 0.175568, s=0 -> 0.019065
+verify: все четыре величины внутри допуска 0.05
