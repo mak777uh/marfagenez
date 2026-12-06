@@ -1,0 +1,93 @@
+{
+ "experiment": "EXP-2026-4123 / DQ7L4",
+ "design": "docs/designs/EXP-DQ7L-F2.json",
+ "created_at": "2026-12-06T14:08:20Z",
+ "created_by": "exper-3",
+ "frozen_before_runs": true,
+ "engine": "run_dq7L_diag_pad2 (double-pad N*=2*next_pow2(M+klen+4))",
+ "parameters": {
+  "p": 0.01,
+  "delta": 0.001,
+  "gb": 0.4,
+  "seeds": [
+   0
+  ]
+ },
+ "wall_protocol": "lscale about fixed log-center c*=(log0.4+log6)/2=0.437944; A_W=c*−lscale*L0/2, B_W=c*+lscale*L0/2; lscale=4.0 → L_abs=10.832202; X0=0; lscale=1.0 (silent) → точные стены log(0.4)/log(6); L0=log(15)=2.708050",
+ "c_eig_formula": "c_eig = p^2*mu_eff^2/(2*var_eff) + p^2*var_eff*pi^2/(2*L^2); mu_eff=mu2-mu1, var_eff=var1+var2 (GH-320 exact moments, gb=0.4, delta=0.001, p=0.01)",
+ "c_eig": {
+  "L/2": 2.782441558391378e-07,
+  "L": 2.5705606105869177e-07,
+  "2L": 2.5175903736358024e-07,
+  "4L": 2.5043478143980235e-07
+ },
+ "c_bulk_no_wall_term": 2.4999336279854306e-07,
+ "wall_term_fraction": {
+  "L/2": 0.10153238602764215,
+  "L": 0.027475322818924425,
+  "2L": 0.0070133512724203035,
+  "4L": 0.0017626091660331094
+ },
+ "eps_res_curve": {
+  "measured_abs": {
+   "0.5": 0.008590542480614563,
+   "1.0": 0.007597748627826019,
+   "2.0": 0.015348951229574723
+  },
+  "cR_measured": {
+   "L": 2.5510301372350873e-07,
+   "2L": 2.4789480017748196e-07
+  },
+  "source": "accepted DQ7L v2 (SUB-EXP-2026-4114-2, DEC-81bc3fcd0e574729) + accepted baseline L series (D-Q7o/q/s)",
+  "fit_exact": {
+   "slope_pct_per_lscale": 0.4969262513941334,
+   "intercept_pct": 0.4714941179740212,
+   "r2": 0.809679321729186,
+   "fit_4L_pct": 2.4591991235505546,
+   "note": "точно пересчитанный фит main цикла 884 (be311a44): 0.471 + 0.497*lscale, прогноз 4L = 2.46%"
+  }
+ },
+ "discriminator_bands": {
+  "H_growth": "eps_res(4L) >= 0.020 (фит 2.46%; owner-канал, сообщение 06.12)",
+  "H_plateau": "eps_res(4L) <= 0.016",
+  "inconclusive": "0.016 < eps_res(4L) < 0.020",
+  "frozen_before_runs": true
+ },
+ "epsilon_transfer": {
+  "method": "eps_h = c_h(L,gb=0.4)/c_eig(L) - 1 measured on accepted baseline L series; predict c(h,4L) = c_eig(4L)*(1+eps_h); assumes discretization residual is L-independent to first order (уже нарушено на 2L — замороженный фильтр, не утверждение)",
+  "eps": {
+   "6.25e-05": -0.007597381239453971,
+   "3.125e-05": -0.007651738335718861,
+   "1.5625e-05": 0.00033633089085238765
+  },
+  "uncertainty_rel": 0.004,
+  "uncertainty_justification": "как в DQ7L-F1: ±0.4% покрывает половину полосы замыкания 1% и превышает плавную L-вариацию квадратурного остатка"
+ },
+ "point_predictions": {
+  "4L": {
+   "6.25e-05": 2.4853213292958485e-07,
+   "3.125e-05": 2.4851852002206207e-07,
+   "1.5625e-05": 2.505190103929444e-07
+  }
+ },
+ "aitken_formula": "cR = c3 - d2^2/(d2-d1), d1=c2-c1, d2=c3-c2 (заморожена в DQ7L v2 verdicts_dq7L_pipe.py)",
+ "aitken_prediction": {
+  "cR_pred_4L": 2.485320409227582e-07,
+  "dev_vs_ceig": -0.007597748627826075,
+  "note": "H1-transfer ожидание |dev|=0.7598% попадает в полосу насыщения; H-рост (фит) 2.4592% — в полосу роста; измеренный остаток различает"
+ },
+ "criteria": {
+  "growth": "eps_res(4L) >= 0.020",
+  "saturation": "eps_res(4L) <= 0.016",
+  "inconclusive": "0.016 < eps_res(4L) < 0.020",
+  "silent": "|c_repro - 2.5714251695270667e-07| / 2.5714251695270667e-07 <= 1e-9",
+  "o2_transfer": "все |c_meas(4L,h) - c_pred| / c_pred <= 0.004",
+  "o3_shift": "|frac_shift(c_R, 2L→4L) - frac_shift(c_eig, 2L→4L)| <= 0.01"
+ },
+ "maxiter_caps": {
+  "6.25e-05": 600000,
+  "3.125e-05": 500000,
+  "1.5625e-05": 400000
+ },
+ "budget_disclosure": "смета точки c3(4L) (h=1.5625e-5, N=2,097,152 double-pad) 12-25 CPU-ч может превышать кампанийский потолок 12 CPU-ч/точку в верхней оценке; правило F1: при превышении — стоп и отчёт (мониторинг elapsed, остановка при 12 CPU-ч без сходимости, отчёт main); owner-канал заказал решающий прогон с честной сметой (сообщение 06.12)"
+}

@@ -1,0 +1,379 @@
+{
+ "schema": "experiment-spec/v2",
+ "id": "EXP-DQ7L-F2",
+ "version": 1,
+ "created_at": "2026-12-06T14:08:20Z",
+ "author_id": "exper-3",
+ "base_commit": "4b0fbbe501f547eeaaf4e47a4190893d17d40e80",
+ "status": "preregistered",
+ "mode": "confirmatory",
+ "research": {
+  "question": "Stopping rule (Стратегический обзор, цикл 882) + анализ кривой (цикл 884, be311a44): измеренная кривая eps_res(L) — 0.859% (L/2) → 0.760% (L) → 1.535% (2L), фит 0.471% + 0.497%·lscale, прогноз 4L = 2.46% — деградация замыкания продолжается линейно с L (H-рост: eps_res(4L) ≥ 2%) или кривая выходит на плато (H-насыщение: ≤ 1.6%)? Зона (1.6%, 2.0%) — инконклюзив.",
+  "goal_link": "GOAL §1a: eps_res-замыкание серии D-Q7. EXP-2026-4114 (DQ7L v2, SUB-EXP-2026-4114-2, accepted DEC-81bc3fcd0e574729): eps_res(2L)=1.535% > 1% — замыкание на 2L НЕ выполняется. Stopping rule (цикл 882): различить рост и насыщение точкой 4L. Анализ кривой (цикл 884, be311a44): наклон лог-лог L→2L = +1.014, фит eps_res = 0.471 + 0.497·lscale, прогноз 4L = 2.46%. Owner-канал заказал решающий прогон (сообщение 06.12): прогноз H-рост eps_res(4L) ≥ 2%, прогноз H-насыщение ≤ 1.6%, приоритет движка diag_pad2, честная смета.",
+  "question_refs": [
+   "Q-024",
+   "D-Q7l-box"
+  ],
+  "competing_hypotheses": [
+   {
+    "id": "H-linear-growth",
+    "statement": "Деградация продолжается линейно с L (фит кривой: eps_res(lscale) = 0.471% + 0.497%·lscale): eps_res(4L) ≥ 2% (точечный прогноз 2.46%); замыкание не является свойством схемы — деградация систематическая и продолжается на всей измеренной оси L",
+    "predictions": [
+     {
+      "metric": "abs_cR_minus_ceig_over_ceig_4L",
+      "value": 0.024591991235505546,
+      "unit": "relative",
+      "arm_id": "new_4L_h15625",
+      "uncertainty": 0.004,
+      "falsifier": "eps_res(4L) <= 0.016"
+     }
+    ]
+   },
+   {
+    "id": "H-plateau",
+    "statement": "Кривая выходит на плато: eps_res(4L) ≤ 1.6%% — деградация замедляется/останавливается на уровне ~2L (1.5%%); неограниченного роста нет, вопрос о схем-инвариантности остаётся открытым в узкой полосе",
+    "predictions": [
+     {
+      "metric": "abs_cR_minus_ceig_over_ceig_4L",
+      "value": 0.016,
+      "unit": "relative",
+      "arm_id": "new_4L_h15625",
+      "uncertainty": 0.004,
+      "falsifier": "eps_res(4L) >= 0.02"
+     }
+    ]
+   }
+  ],
+  "primary_endpoint": {
+   "metric": "abs_cR_minus_ceig_over_ceig_4L",
+   "unit": "relative",
+   "direction": "increase",
+   "equivalence_margin": 0.004,
+   "alpha": 0.05,
+   "correction": "none: один детерминированный primary (Айтен-остаток на 4L); поправка не применима — нет выборки"
+  }
+ },
+ "context": {
+  "kg_refs": [
+   "C-005",
+   "L-051"
+  ],
+  "formula_context": {
+   "selection": "considered_but_excluded",
+   "snapshot_sha256": "c0c7b587187e1c2b4c6ae8b6608e65bf6050c450fa8a915afec12f41bfcbb230",
+   "artifact_path": "docs/designs/EXP-DQ7L-F1-formula-context.json",
+   "reason": "Математика та же, что в EXP-DQ7L-F1: спектральный предел c_eig = p^2*mu_eff^2/(2*var_eff) + p^2*var_eff*pi^2/(2*L^2) (D-Q7p, laws/Medium/*); L-вариация меняет только стеновой член — это и есть манипуляция; снапшот формулы переиспользован из EXP-DQ7L-F1 без изменений."
+  },
+  "literature_refs": [
+   "L-051",
+   "L-104"
+  ],
+  "prior_results": [
+   "DQ7O",
+   "DQ7P",
+   "DQ7Q",
+   "DQ7S (SUB-EXP-2026-4110-2, accepted)",
+   "DQ7R-PIPE (SUB-EXP-2026-4112, accepted)",
+   "DQ7L-PIPE v2 (SUB-EXP-2026-4114-2, accepted DEC-81bc3fcd0e574729)",
+   "FINDING-DQ7-SYNTHESIS (SUB-EXP-2026-4111-1, accepted)",
+   "анализ кривой eps_res(L) (цикл 884, be311a44)"
+  ],
+  "contradictions": [
+   "DQ7L v2 (DEC-81bc3fcd0e574729): замыкание НЕ выполняется на 2L (eps_res 1.535% > 1%), O2 fail на coarse-точках — eps_h растёт с L быстрее линейного переноса",
+   "FINDING-DQ7-SYNTHESIS: c1 — самый слабый якорь; базовый ряд gb=0.4 имеет вырожденный Айтен (c1≈c2)",
+   "DQ7Q FINDING: eps_res знакопеременный — паттерн остаточной осцилляции"
+  ],
+  "gaps": [
+   "stopping rule (цикл 882): точка 4L не измерена — рост или насыщение неизвестны",
+   "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
+  ]
+ },
+ "lean_context": {
+  "theorem_refs": [
+   {
+    "declaration": "Medium.bm_principality",
+    "file": "laws/Medium/BmSpectrum.lean",
+    "assumptions": [
+     "0 < D",
+     "0 < L",
+     "phi(0)=phi(L)=0",
+     "phi не тождественно ноль",
+     "D*phi'' + mu*phi' + lam*phi = 0"
+    ],
+    "derived_predictions": [
+     "lambda_1 = mu^2/(4D) + D*(pi/L)^2 — наименьшее собственное значение; c_eig = p^2*(mu^2/(2 var) + var*pi^2/(2 L^2)) является спектральным пределом c(h) при h->0"
+    ],
+    "empirical_status": "supported"
+   },
+   {
+    "declaration": "Medium.bm_spectrum",
+    "file": "laws/Medium/BmSpectral.lean",
+    "assumptions": [
+     "см. сигнатуру bm_spectrum"
+    ],
+    "derived_predictions": [
+     "спектр задачи с двумя стенками Дирихле: lambda_n = mu^2/(4D) + D*pi^2*n^2/L^2"
+    ],
+    "empirical_status": "supported"
+   }
+  ],
+  "counterexamples": [
+   "Medium.bm_spectrum и Medium.bm_spectrum_core дублируют имена с BmSpectrum.lean (P-057) — ссылки даны по файлам, не по голым именам"
+  ],
+  "units_and_domain": [
+   "c безразмерно (c = H*p^2, p=0.01)",
+   "h — шаг сетки в координате x=log B",
+   "gb=0.4; L0=log15≈2.708; lscale=4.0: L_abs=4*L0=10.832, стены [c*−2*L0, c*+2*L0], c*=(log0.4+log6)/2; X0=0"
+  ],
+  "unformalized_gaps": [
+   "eps_res(lscale) измерена на трёх L (0.5, 1, 2); точка 4L — предмет этого дизайна",
+   "айтен-экстраполяция и её погрешность в Lean не представлены"
+  ]
+ },
+ "design": {
+  "target_setup": "FFT-движок диффузии убитого блуждания run_dq7L4_diag_pad2 (double-pad N*=2*next_pow2(M+klen+4); итерационная математика байт-в-байт от ck1 — отличается только паттерн fp-округления FFT; приоритет owner-канала: ck1 трижды mass-vanish на 2L при N=262144, diag воспроизвёл 2L h=6.25e-5 бит-в-бит). ТРИ новых точки: lscale=4.0 (L_abs=10.832, стены [c*−2*L0, c*+2*L0], c*=(log0.4+log6)/2=0.437944, X0=0), h∈{6.25e-5, 3.125e-5, 1.5625e-5}, p=0.01, δ=0.001, gb=0.4, umax=1.5, tol=1e-6, checkpoint=2000. Плюс silent-контроль: тот же движок при lscale=1.0, h=1.5625e-5 обязан воспроизвести принятый якорь c3(L)=2.5714251695270667e-07 (кросс-движковая валидация против ck1-якоря). Якоря 2L заморожены из accepted DQ7L v2.",
+  "arms": [
+   {
+    "id": "anchor_c1_2L",
+    "condition": "c(h=6.25e-5, gb=0.4, 2L) — принятая точка DQ7L v2 (diag-движок, SUB-EXP-2026-4114-2)",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.4806153720254287e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c2_2L",
+    "condition": "c(h=3.125e-5, gb=0.4, 2L) — принятая точка DQ7L v2 (ck1)",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.4872424887308363e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "anchor_c3_2L",
+    "condition": "c(h=1.5625e-5, gb=0.4, 2L) — принятая точка DQ7L v2 (ck1)",
+    "role": "baseline",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.520209691455563e-07,
+     "unit": "1/step",
+     "uncertainty": 0.0
+    }
+   },
+   {
+    "id": "new_4L_h625",
+    "condition": "c(h=6.25e-5, gb=0.4, 4L), стены [c*−2*L0, c*+2*L0]; предсказание eps-transfer: 2.4853213293e-07 ±0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.4853213292958485e-07,
+     "unit": "1/step",
+     "uncertainty": 9.941285317183393e-10
+    }
+   },
+   {
+    "id": "new_4L_h3125",
+    "condition": "c(h=3.125e-5, gb=0.4, 4L); предсказание: 2.4851852002e-07 ±0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.4851852002206207e-07,
+     "unit": "1/step",
+     "uncertainty": 9.940740800882482e-10
+    }
+   },
+   {
+    "id": "new_4L_h15625",
+    "condition": "c(h=1.5625e-5, gb=0.4, 4L); предсказание: 2.5051901039e-07 ±0.4%",
+    "role": "test",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.505190103929444e-07,
+     "unit": "1/step",
+     "uncertainty": 1.0020760415717776e-09
+    }
+   },
+   {
+    "id": "silent_c3_L_diag",
+    "condition": "c(h=1.5625e-5, gb=0.4, lscale=1.0) движком run_dq7L4_diag_pad2 — обязан воспроизвести принятый якорь 2.5714251695270667e-07 в rel 1e-9 (при lscale=1.0 точные стены log(0.4)/log(6) — валидация diag-движка против ck1-якоря)",
+    "role": "control",
+    "expected_effect": {
+     "metric": "c",
+     "value": 2.5714251695270667e-07,
+     "unit": "1/step",
+     "uncertainty": 2.5714251695270666e-16
+    }
+   }
+  ],
+  "controls": {
+   "fires": {
+    "description": "Design-level discrimination: полосы H-рост (eps_res(4L) >= 2%) и H-насыщение (<= 1.6%) разделены 0.4пп; точность residual — бит-уровень воспроизводимости c(h) (repro 05.12 бит-в-бит; silent <=1e-9) — полосы разрешаются. DISCLOSED: смещение c_eig при шаге 2L→4L = 0.526% (< 1% — слабее, чем 8.24% в DQ7L): дискриминатор — полосы остатка Айтена, не смещение c_eig; проверено аналитически ex-ante из замороженной формулы.",
+    "expected_outcome": "PASS by construction (полосы >=2% и <=1.6% разделены 0.4пп при бит-уровневой воспроизводимости); run-level fires — eps-transfer предсказания трёх точек 4L обязаны попасть в измеренные c в пределах ±0.4%"
+   },
+   "silent": {
+    "description": "Воспроизводимость принятого числа КРОСС-ДВИЖКОМ: c3(L,gb=0.4,h=1.5625e-5)=2.5714251695270667e-07 в пределах rel 1e-9 прогоном движка run_dq7L4_diag_pad2 при lscale=1.0 (седьмой прогон; при lscale=1.0 движок использует точные стены log(0.4)/log(6); diag-движок против ck1-принятого якоря — валидация первичного движка эксперимента).",
+    "expected_outcome": "|c_repro - 2.5714251695270667e-07| / 2.5714251695270667e-07 <= 1e-9"
+   },
+   "specific": {
+    "description": "Стенной член — носитель сдвига: сдвиг c_R(4L) относительно c_R(2L) обязан совпадать со сдвигом c_eig(2L→4L) = -0.526% в пределах 1пп (O3-консистентность, формула Айтена заморожена).",
+    "expected_outcome": "|frac_shift(c_R, 2L→4L) - frac_shift(c_eig, 2L→4L)| <= 0.01"
+   },
+   "sham": {
+    "not_applicable_reason": "при 4L доля стенового члена 0.1763% < 1% — тест с выключенным стенным членом не несёт различающей силы (аналог v1: при 2L 0.70% < 1%); sham-отклонение |c_R(4L)-c_bulk|/c_bulk ~ 0.18% заведомо внутри полосы остатка 1.6-2.5%"
+   }
+  },
+  "variables": {
+   "manipulated": [
+    "L (размер ящика): lscale=4.0 (4L) относительно замороженных якорей 2L",
+    "h (шаг сетки): 6.25e-5, 3.125e-5, 1.5625e-5"
+   ],
+   "measured": [
+    "c = H*p^2 — скорость вымирания на стационарном профиле",
+    "c_R — Айтен по трём сеткам 4L (замороженная формула cR = c3 - d2^2/(d2-d1))",
+    "eps_res(4L) = |c_R - c_eig(4L)|/c_eig(4L) — против полос ≥2%/≤1.6%",
+    "eps_h(4L) — остатки трёх точек против eps-transfer предсказаний ±0.4%"
+   ],
+   "fixed": [
+    "p=0.01",
+    "delta=0.001",
+    "gb=0.4",
+    "центр стен c*=(log0.4+log6)/2",
+    "X0=0",
+    "umax=1.5",
+    "tol=1e-6",
+    "движок run_dq7L4_diag_pad2 (double-pad) — итерационная математика идентична ck1"
+   ]
+  },
+  "parameters": {
+   "p": 0.01,
+   "delta": 0.001,
+   "gb": 0.4,
+   "L0": "log 15",
+   "wall_center": "(log 0.4 + log 6)/2",
+   "lscale": [
+    1.0,
+    4.0
+   ],
+   "umax": 1.5,
+   "checkpoint_iters": 2000,
+   "tol": 1e-06,
+   "maxiter": 600000,
+   "seed_policy": "движок детерминирован, RNG отсутствует; seeds=[0] — формальный элемент схемы"
+  },
+  "axes": [
+   {
+    "name": "L",
+    "values": [
+     "4L"
+    ],
+    "unit": "log-box width; lscale=4.0 about fixed center c*; L0=log15≈2.708"
+   },
+   {
+    "name": "h",
+    "values": [
+     6.25e-05,
+     3.125e-05,
+     1.5625e-05
+    ],
+    "unit": "grid spacing in x=log B"
+   }
+  ],
+  "seeds": [
+   0
+  ],
+  "sample_size": {
+   "unit": "grid point",
+   "n": 7,
+   "power_rationale": "Детерминированные измерения: 3 тестовые точки 4L (три сетки) + 3 замороженных якоря 2L (accepted DQ7L v2) + 1 silent-контроль (lscale=1.0, diag-движок); вердикт по замороженным полосам eps_res(4L); статистическая мощность не применима."
+  },
+  "numerical_validation": {
+   "convergence_plan": "Двухуровневая: (1) внутренний критерий |H1-H2|/H<1e-6 на блоках по 2000 итераций, иначе точка NOT-MEASURED; maxiter caps: h=6.25e-5 → 600k, h=3.125e-5 → 500k, h=1.5625e-5 → 400k (ДИСКЛОЗ: смета точки c3(4L) ~12-25 CPU-ч может превышать кампанийский потолок 12 CPU-ч/точку в верхней оценке; правило F1 «при превышении — стоп и отчёт»: мониторинг elapsed, при 12 CPU-ч без сходимости — остановка, отчёт main, исход inconclusive); (2) внешняя проверка eps-transfer: измеренные c(4L,h) обязаны попасть в предсказания ±0.4%; (3) silent-контроль кросс-движком: diag воспроизводит принятый ck1-якорь c3(L) в пределах 1e-9",
+   "resolutions": [
+    6.25e-05,
+    3.125e-05,
+    1.5625e-05
+   ],
+   "tolerance": 1e-06,
+   "known_issue": "c3(4L) h=1.5625e-5: N=2,097,152 (double-pad), M≈693,263, klen=192,001; транзиент ~1/L²: iters 350-590k (2L h15625: 236k); смета 12-25 CPU-ч — может превышать потолок 12 CPU-ч/точку; движок diag_pad2 (double-pad) уже является mitigацией mass-vanish; при исчерпании maxiter — NOT-MEASURED → inconclusive (поднять сетку до нового различения, вслепую не повторять)"
+  }
+ },
+ "analysis_plan": {
+  "primary_cell": "abs_cR_minus_ceig_over_ceig_4L — |c_R - c_eig(4L)|/c_eig(4L), где c_R — Айтен по трём сеткам 4L (замороженная формула cR = c3 - d2^2/(d2-d1)), c_eig(4L) — замороженная спектральная формула (2.5043478144e-07)",
+  "secondary": [
+   "O2: все 3 измеренных c(4L,h) в пределах eps-transfer предсказаний ±0.4%",
+   "O3: |frac_shift(c_R, 2L→4L) - frac_shift(c_eig, 2L→4L)| <= 0.01",
+   "O4 fires: полосы ≥2%/≤1.6% разрешены (дизайн-гейт; смещение c_eig 0.526% disclosed)",
+   "O5 sham: not_applicable при 4L (стеновой член 0.176% < 1%)",
+   "O6 silent: repro c3(L) diag-движком <= 1e-9",
+   "O7: eps_res(4L) против замороженных полос: ≥2% → H-рост; ≤1.6% → H-насыщение; (1.6%, 2.0%) → инконклюзив"
+  ],
+  "exclusion_rules": [
+   "точка исключается (NOT-MEASURED), если внутренний критерий |H1-H2|/H<1e-6 не достигнут за свой maxiter cap",
+   "все производные недействительны, если silent-контроль не воспроизводит принятый c3(L) в пределах 1e-9"
+  ],
+  "bootstrap": {
+   "resamples": 1000,
+   "seed": 7
+  },
+  "multiple_comparison": "Один primary-ячейка (eps_res(4L)); O2/O3 — вспомогательные; поправка не применима — детерминированные измерения",
+  "equivalence_rule": "полосы дискриминатора заморожены ДО прогона: eps_res(4L) >= 0.020 → H-рост; <= 0.016 → H-насыщение; (0.016, 0.020) → инконклюзив (полосы не различены)"
+ },
+ "falsification": "H-рост фальсифицирован, если eps_res(4L) <= 0.016 (насыщение: деградация останавливается); H-насыщение фальсифицировано, если eps_res(4L) >= 0.020 (рост продолжается линейно). Зона (0.016, 0.020) — инконклюзив. Если O3 FAIL (|frac_shift(c_R) - frac_shift(c_eig)| > 0.01 при 4L) — c_eig не является пределом Айтена на 4L. Если O2 FAIL — eps_h(4L) отклоняется от линейного переноса больше ±0.4% (результат о сеточной ошибке). Все критерии заморожены в predictions_dq7L4.json (sha 6b052dc262645269485b6f58ff5493c825390aaeffe1811a1d19b8f109dcc800) до расчёта.",
+ "discriminating_prediction": {
+  "metric": "abs_cR_minus_ceig_over_ceig_4L",
+  "our_value": 0.024591991235505546,
+  "competitor_value": 0.016,
+  "unit": "relative",
+  "separation": 0.008591991235505546,
+  "threshold": 0.004
+ },
+ "decision_delta": {
+  "passed": "H-рост подтверждён: eps_res(4L) >= 2% (полоса фита 2.46%) — деградация замыкания продолжается линейно с L; stopping rule (цикл 882) срабатывает: гипотеза схем-инвариантности eps_res закрыта как опровергнутая на всей измеренной оси L (0.5-4); вопрос Q-024/D-Q7l-box закрывается вердиктом «деградация линейна», отчёт main",
+  "failed": "H-насыщение подтверждено: eps_res(4L) <= 1.6% — кривая выходит на плато на уровне ~1.5-1.6%; деградация замедляется, неограниченного роста нет; вопрос о схем-инвариантности остаётся открытым в узкой полосе — возврат main для решения о следующем различении",
+  "inconclusive": "eps_res(4L) ∈ (1.6%, 2.0%) или точка не сошлась (NOT-MEASURED за maxiter): полосы не различены; поднять сетку/разрешение до нового различения, вслепую не повторять",
+  "void": "silent-контроль не воспроизвёл принятый c3(L)=2.5714251695270667e-07 в 1e-9: инструмент негоден, измерение недействительно, серия не продолжается до разбора",
+  "passed_with_comparator_drift": "научные критерии PASS (eps_res(4L) в одной из замороженных полос), но сравнение с внешней цепочкой не проходит repro-порог по причине, названной ДО прогона в провенансе компаратора (например, silent-прогон diag-движком не бьётся с ck1-якорем в 1e-9 из-за задокументированного изменения fp-округления FFT): измерение остаётся в силе, repro остаётся FAIL с объяснением"
+ },
+ "cost": {
+  "design": 1.0,
+  "execution": 30.0,
+  "analysis": 1.0,
+  "review": 1.5,
+  "reproduction": 0.0,
+  "total": 33.5,
+  "unit": "cpu_hours",
+  "budget_ref": "CAMP-DQ7-2026-12"
+ },
+ "reproducibility": {
+  "driver": "lab/workcells/experiments/results/DQ7L4/run_dq7L4_diag_pad2.py",
+  "driver_sha256": "ce7e229a30b5ae573a80b8cd17add2f7d745f792fa6672f29e5852688123114e",
+  "toolchain": {
+   "python": "3.14",
+   "numpy": ">=1.24"
+  },
+  "environment": "WSL2 Ubuntu, Linux x86_64, no network, checkpoint/resume npz каждые 30с; последовательные прогоны (по одному); workdir /root/exper-work/dq7L4-pipe",
+  "raw_hash_policy": "dq7L4_points.jsonl append + sha256 всех артефактов в raw-manifest.json; checkpoint npz не является результатом, только состоянием",
+  "independent_reproduction_plan": "второй прогон тем же драйвером из чистого клона после интеграции; до trusted runner потолок доверия mechanically_checked"
+ },
+ "limitations": [
+  "ДИСКЛОЗ: смета точки c3(4L) (h=1.5625e-5, N=2,097,152 double-pad) — 12-25 CPU-ч — может превышать кампанийский потолок 12 CPU-ч/точку в верхней оценке; правило F1 «при превышении — стоп и отчёт»: мониторинг elapsed, при 12 CPU-ч без сходимости остановка и отчёт main; maxiter cap 400k; owner-канал заказал решающий прогон с честной сметой (сообщение 06.12)",
+  "полосы дискриминатора (≥2%/≤1.6%) — экстраполяция фита трёх точек за измеренный диапазон (×2 дальше последней точки); инконклюзивная зона (1.6, 2.0) — буфер",
+  "базовый ряд gb=0.4 имеет вырожденный Айтен (у 4L-ряда d1 ≈ -1.4e-12 против d2 ≈ 2.0e-9 — обусловленность ~1000:1); c_R наследует эту обусловленность — disclosed в v2 (DEC-81bc3fcd0e574729)",
+  "eps-transfer предполагает L-независимость eps_h(h) — уже нарушено на 2L (O2 fail); предсказания точек — замороженный фильтр, не утверждение о результате",
+  "смещение c_eig при шаге 2L→4L = 0.526% < 1% — слабое смещение цели (disclosed; дискриминатор — полосы остатка Айтена)",
+  "один детерминированный сид; статистической выборки нет",
+  "движок diag_pad2 отличается от ck1 только паддингом (double-pad); эквивалентность итерационной математики — из driver_equivalence_diag_pad2.json (v2) + silent-контроль кросс-движком в этом эксперименте"
+ ],
+ "exploratory_justification": null,
+ "prereg": {
+  "path": "lab/workcells/experiments/results/DQ7L4/predictions_dq7L4.json",
+  "sha256": "6b052dc262645269485b6f58ff5493c825390aaeffe1811a1d19b8f109dcc800",
+  "frozen_at": "2026-12-06T14:08:20Z"
+ }
+}
