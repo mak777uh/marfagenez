@@ -160,6 +160,13 @@ preflight на свежем клоне» сам по себе не означа�
 'cd /root/marfagenez && bash run.sh preflight'`. Heredoc с вложенными кавычками ломается
 и здесь: код скрипта писать файлом, а не в строку команды.
 
+**SSH-канал WSL (06.12):** алиас `ssh wsl '<команда>'` с Windows-хоста
+(127.0.0.1:2222, только по ключу `~/.ssh/wsl_marf`, root; mirrored networking).
+Длинные полезные нагрузки — файлом/stdin: `ssh wsl bash -s < file.sh` — argv-квотинг
+в этом пути отсутствует по построению. Порчу генерации не лечит:
+sha256-верификация артефактов обязательна как раньше. sshd поднимает
+`/usr/local/bin/wsl-boot.sh` при старте WSL.
+
 ```bash
 # 1. write файла в .dsh-switchman/<name>.py (или .sh)
 # 2. затем:
