@@ -15434,3 +15434,9 @@ ACTION REQUIRED: нет — доска чистая
 - `tools/live_numbers.py`: selftest получил `run.sh` в темповом корне (measure() читает его) — selftest зелёный
 - `tools/lit_coverage.py`: штамп `generated_at_utc` в артефакте, сверка его не учитывает; `doi_cache_update.py` исключён решением (сеть, владелец lit) в WIRING-EXEMPTIONS.json
 - P-041 закрыт: разногласие схема/документы устранено, чекер live, долг под гейтом
+
+### Цикл 896 (продолжение) — 2026-12-06 — храповик покрытия и добивка preflight
+
+- `fe3ef2b5`: GATE-COVERAGE.json пересчитан после коммита цикла (приборов 166, сирот 0)
+- `dea1db69`: храповик покрытия 165->166 — payload_charset (P-202) подключён в preflight, база поднята с причиной
+- STALE_LIMIT 1->0 в checks/problems_closure.py (просроченных 0), P-041 закрыт с формулировкой по дереву
