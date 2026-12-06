@@ -419,7 +419,19 @@
       "defect": "в summary.json граница персистентности сдвинута на шаг сетки (1/6 -> 0.167) — подложено «порог не 1/6», ровно то, что ловит сверка прогона C-004 с prereg",
       "expected": "red",
       "clean_command": "python3 results/experiments/EXP-2026-4204/verify.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"results/experiments/EXP-2026-4204/summary.json\\\"); s=json.loads(p.read_text(encoding=\\\"utf-8\\\")); s[\\\"critical_product_bisection\\\"]=0.167; p.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4204/verify.py"
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"results/experiments/EXP-2026-4204/summary.json\\\"); s=json.loads(p.read_text(encoding=\\\"utf-8\\\")); s[\\\"critical_product_bisection\\\"]=0.167; p.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4204/verify.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T07:17:32Z",
+        "copy": "git worktree",
+        "commit": "78d60b43"
+      },
+      "observed_seconds": {
+        "clean": 0.14,
+        "defect": 0.17
+      }
     }
   ]
 }
