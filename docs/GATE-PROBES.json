@@ -489,6 +489,25 @@
         "clean": 0.06,
         "defect": 0.09
       }
+    },
+    {
+      "check": "checks/silent_excepts.py",
+      "defect": "в копии kg/legacy-isolated.json дописан id FAKE-01, которого нет в графе — прибор обязан краснеть",
+      "expected": "red",
+      "clean_command": "python3 checks/silent_excepts.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"kg/legacy-isolated.json\\\"); d=json.loads(p.read_text(encoding=\\\"utf-8\\\")); d[\\\"ids\\\"].append(\\\"FAKE-01\\\"); p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && echo PROBE_PLANTED && python3 checks/legacy_evidence.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T08:20:33Z",
+        "copy": "git worktree",
+        "commit": "1bdaa0a2"
+      },
+      "observed_seconds": {
+        "clean": 0.17,
+        "defect": 0.11
+      }
     }
   ]
 }
