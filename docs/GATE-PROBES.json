@@ -470,6 +470,13 @@
         "clean": 0.08,
         "defect": 0.1
       }
+    },
+    {
+      "check": "legacy_evidence",
+      "defect": "в копии kg/legacy-isolated.json дописан id FAKE-01, которого нет в графе — ведомость обязана краснеть",
+      "expected": "red",
+      "clean_command": "python3 checks/legacy_evidence.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"kg/legacy-isolated.json\\\"); d=json.loads(p.read_text(encoding=\\\"utf-8\\\")); d[\\\"ids\\\"].append(\\\"FAKE-01\\\"); p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/legacy_evidence.py"
     }
   ]
 }
