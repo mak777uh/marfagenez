@@ -904,6 +904,7 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check legacy_evidence python3 checks/legacy_evidence.py
   preflight_check env_lock python3 checks/env_lock.py
   preflight_check silent_excepts python3 checks/silent_excepts.py
+  preflight_check research_state_fresh python3 checks/research_state_fresh.py
   # P-197: пример-политика experiment-spec/v2 обязан держаться своей схемы
   preflight_check example_spec_valid python3 checks/example_spec_valid.py
   preflight_check example_spec_valid_selftest python3 checks/example_spec_valid.py --selftest
