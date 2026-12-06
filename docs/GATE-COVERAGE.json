@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 153,
+    "gate": 161,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 182,
+  "gate_lines": 190,
   "inputs_sha256": {
     "checks/LEGACY.txt": "05563258b723eb4fb2e07280a946b0311680925037a1ba74e0132a55f8da97fd",
-    "checks_listing": "fe2586420dbb4a1447f622eea87cab7ff07cdece1726383f5bdd3d5371dba98a",
-    "run.sh": "fb04525605efc24d40f8437c37a57fe9b08a0dd6c3457f9fc48b86a8d5768131",
+    "checks_listing": "cd5156efaa0b476101b232db118035877c690e3115bfab08af91becbd1e73107",
+    "run.sh": "02b3035caf75eb9b0098ac822a830cc88ba4d0f2381a546135fed3a70a8c6bb6",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 153,
+  "instruments": 161,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -59,6 +59,9 @@
     "checks/coord_cutover.py": "gate",
     "checks/corrected_model.py": "gate",
     "checks/counts.py": "imported",
+    "checks/cw2_minimal_world.py": "gate",
+    "checks/cw3_repair_world.py": "gate",
+    "checks/cw4_interventions.py": "gate",
     "checks/damage_clock.py": "gate",
     "checks/declared_source_addresses.py": "gate",
     "checks/design_queue.py": "gate",
@@ -68,6 +71,11 @@
     "checks/doc_absences.py": "legacy",
     "checks/doc_links.py": "gate",
     "checks/doc_numbers.py": "gate",
+    "checks/dq9_confirmatory.py": "gate",
+    "checks/dq9_koutofm_unit.py": "gate",
+    "checks/dq9_mde.py": "gate",
+    "checks/dq9_stochastic_pilot.py": "gate",
+    "checks/dq9a_saturation.py": "gate",
     "checks/eliminated_feed.py": "gate",
     "checks/embeddings_fresh.py": "gate",
     "checks/energy_range.py": "legacy",

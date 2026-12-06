@@ -833,6 +833,17 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check live_numbers python3 tools/live_numbers.py --check
   preflight_check prose_numbers python3 tools/fix_prose_numbers.py --check
   preflight_check units_typed python3 checks/units_typed.py
+  # D-Q9/CW линия (main, циклы 866-869): детерминированный юнит-тест k-out-of-m,
+  # стохастический пилот, confirmatory, насыщение R0, миры CW2/CW3/CW4 —
+  # все детерминированные, без сна и сети, суммарно < 5 c.
+  preflight_check dq9_koutofm_unit python3 checks/dq9_koutofm_unit.py
+  preflight_check dq9_stochastic_pilot python3 checks/dq9_stochastic_pilot.py
+  preflight_check dq9_confirmatory python3 checks/dq9_confirmatory.py
+  preflight_check dq9a_saturation python3 checks/dq9a_saturation.py
+  preflight_check dq9_mde python3 checks/dq9_mde.py
+  preflight_check cw2_minimal_world python3 checks/cw2_minimal_world.py
+  preflight_check cw3_repair_world python3 checks/cw3_repair_world.py
+  preflight_check cw4_interventions python3 checks/cw4_interventions.py
   # T9 плана 02.12: очередь дизайнов обязана существовать в git, а ссылки в
   # README/DESIGN-QUEUE — разрешаться. До 03.12 прибора не было вовсе, а приёмка
   # опиралась на `git status --porcelain`, который отдаёт rc=0 и в грязном дереве (P-064).
