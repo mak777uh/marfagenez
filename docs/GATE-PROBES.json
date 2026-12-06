@@ -343,7 +343,19 @@
       "defect": "в узел C-001 подложена ссылка свидетельства на несуществующий файл docs/PROBE-NO-SUCH-DOC.md — ровно та дыра, которую прибор обязан назвать",
       "expected": "red",
       "clean_command": "python3 checks/kg_evidence_addresses.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/nodes.jsonl'); lines=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; lines[0]['evidence'].append({'kind': 'doc', 'ref': 'docs/PROBE-NO-SUCH-DOC.md'}); p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in lines),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_evidence_addresses.py"
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/nodes.jsonl'); lines=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; lines[0]['evidence'].append({'kind': 'doc', 'ref': 'docs/PROBE-NO-SUCH-DOC.md'}); p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in lines),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_evidence_addresses.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T04:09:19Z",
+        "copy": "git worktree",
+        "commit": "8df8aa2e"
+      },
+      "observed_seconds": {
+        "clean": 0.49,
+        "defect": 0.45
+      }
     }
   ]
 }
