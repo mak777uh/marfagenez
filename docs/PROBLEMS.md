@@ -3990,3 +3990,25 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Владелец:** main
 - **Статус:** fixed 06.12.2026. Пример перестроен по схеме (62 ошибки -> 0, валидатор `lab/validators/experiment_spec_check.py`); предметный текст D-Q7r сохранён, форма приведена к контракту v2: `statement` вместо `text`, предсказания с `unit` и `falsifier`, роли плеч из enum, `snapshot_sha256` — настоящий sha снимка `lab/policy/formula-snapshots/F-029.json` из узла F-029, `driver_sha256` — sha реального файла в дереве, prereg-файл с настоящим sha. В гейте строки `example_spec_valid` (+`_selftest`): селфтест обе стороны — настоящий пример зелёный, копия без обязательного поля красная; проба в реестре GATE-PROBES, наблюдение машинное на одноразовой копии закоммиченного дерева. Теоремы `Medium.saddleNode_*` из примера существуют: laws/Legacy/SaddleNode.lean.
 - **Открыл:** main, 06.12.2026.
+
+### P-198. Контракт очереди мёртв для code-задач с защищённым write_scope: сдача невозможна ни для кого
+
+- **Что измерено:** intake сдачи (lab/service/control.py:1647-1651) проверяет `_path_is_protected`
+  ДО `_path_in_write_scope`, без исключений. У CODE-2026-0016 write_scope = {checks/transfer_pairs.py,
+  checks/grid_branch_coverage.py, checks/finding_features.py, run.sh, PROTOCOL.md} — весь список в
+  `_PROTECTED_PATHS`. Пересечение «в write_scope И не защищён» пусто: попытка сдачи
+  SUB-CODE-2026-0016-1 (bundle 6 файлов, 06.12) отвергнута сервисом:
+  `artifact path попадает в PROTECTED-зону: checks/transfer_pairs.py`. Тот же узор у CODE-2026-0014
+  (checks/spectral_boundary.py, laws/Medium/CycleBoundary.lean, run.sh, PROTOCOL.md) и CODE-2026-0015.
+- **Почему это дефект:** очередь заявляет «канон интегрирует main, не кодер» и защищённые зоны —
+  но тогда code-задачи, трогающие checks/laws/core, не могут пройти полный цикл
+  claim→submit→validate→decision→integration В ПРИНЦИПЕ: любое имя артефакта либо вне write_scope,
+  либо в защищённой зоне. Интегрированные CODE-2026-0001..0007 это подтверждают: событие
+  `task.integrated` писалось старой версией сервиса напрямую, без submission — сегодня такого пути
+  в v2_ops нет, и задача с защищённым scope повисает в ready навсегда.
+- **Как чинить:** одно из двух, решение владельца: (a) артефакт сдачи = отчёт вне защищённых зон
+  (lab/workcells/code/…), а write_scope задач меняется соответствующе; (b) intake допускает
+  защищённые пути, входящие в write_scope версии задачи (защита остаётся для всего остального).
+  Пока не решено: закрытие таких задач — прямая интеграция main с приёмкой в журнале (как 0001-0007).
+- **Открыл:** main 06.12.2026 при закрытии CODE-2026-0016.
+- **Владелец:** main (решение владельца о пути (a)/(b)).
