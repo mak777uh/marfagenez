@@ -1,0 +1,252 @@
+{
+  "experiment_id": "EXP-2026-4204",
+  "claim": "C-004",
+  "measure": "chao_symmetric_division_equilibrium_threshold",
+  "parameters": {
+    "Pi": 20.0,
+    "asymmetry_a": 0.5,
+    "paper_point_lambda": 0.005,
+    "above_threshold_lambda": 0.009,
+    "scan_lo": 0.15,
+    "scan_hi": 0.183,
+    "scan_step": 0.001,
+    "max_generations": 200000
+  },
+  "critical_product_bisection": 0.1666666665077209,
+  "critical_interval": [
+    0.16666666603088376,
+    0.16666666698455807
+  ],
+  "paper_point_equilibrium": 24.502964531062954,
+  "paper_point_outcome": "converged",
+  "paper_point_generations": 47,
+  "paper_point_equation10_value": 24.502964531088274,
+  "paper_caption_value": 24.5,
+  "threshold_double_root_over_pi": 2.0,
+  "threshold_discriminant": 0.0,
+  "above_threshold_roots_real": 0,
+  "above_threshold_converges": 0,
+  "above_threshold_outcome": "no_division",
+  "above_threshold_generations": 11,
+  "scan_points": 34,
+  "scan_misclassified": 0,
+  "scan_persistent_below": 17,
+  "fold_escape_exponent": -0.5056684101344189,
+  "fold_escape_monotone": 1,
+  "fold_escape_generations": {
+    "0.001": 50,
+    "1e-06": 1706,
+    "1e-09": 54073
+  },
+  "fold_escape_outcomes": {
+    "0.001": "no_division",
+    "1e-06": "no_division",
+    "1e-09": "no_division"
+  },
+  "scan": [
+    {
+      "product": 0.15,
+      "outcome": "converged",
+      "generations": 74,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.151,
+      "outcome": "converged",
+      "generations": 76,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.152,
+      "outcome": "converged",
+      "generations": 78,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.153,
+      "outcome": "converged",
+      "generations": 80,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.154,
+      "outcome": "converged",
+      "generations": 82,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.155,
+      "outcome": "converged",
+      "generations": 85,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.156,
+      "outcome": "converged",
+      "generations": 87,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.157,
+      "outcome": "converged",
+      "generations": 91,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.158,
+      "outcome": "converged",
+      "generations": 94,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.159,
+      "outcome": "converged",
+      "generations": 99,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.16,
+      "outcome": "converged",
+      "generations": 104,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.161,
+      "outcome": "converged",
+      "generations": 111,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.162,
+      "outcome": "converged",
+      "generations": 119,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.163,
+      "outcome": "converged",
+      "generations": 131,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.164,
+      "outcome": "converged",
+      "generations": 149,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.165,
+      "outcome": "converged",
+      "generations": 180,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.166,
+      "outcome": "converged",
+      "generations": 264,
+      "predicted_persistent": true
+    },
+    {
+      "product": 0.167,
+      "outcome": "no_division",
+      "generations": 89,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.168,
+      "outcome": "no_division",
+      "generations": 43,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.169,
+      "outcome": "no_division",
+      "generations": 31,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.17,
+      "outcome": "no_division",
+      "generations": 25,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.171,
+      "outcome": "no_division",
+      "generations": 22,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.172,
+      "outcome": "no_division",
+      "generations": 19,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.173,
+      "outcome": "no_division",
+      "generations": 17,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.174,
+      "outcome": "no_division",
+      "generations": 16,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.175,
+      "outcome": "no_division",
+      "generations": 15,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.176,
+      "outcome": "no_division",
+      "generations": 14,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.177,
+      "outcome": "no_division",
+      "generations": 13,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.178,
+      "outcome": "no_division",
+      "generations": 12,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.179,
+      "outcome": "no_division",
+      "generations": 11,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.18,
+      "outcome": "no_division",
+      "generations": 11,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.181,
+      "outcome": "no_division",
+      "generations": 10,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.182,
+      "outcome": "no_division",
+      "generations": 10,
+      "predicted_persistent": false
+    },
+    {
+      "product": 0.183,
+      "outcome": "no_division",
+      "generations": 9,
+      "predicted_persistent": false
+    }
+  ]
+}

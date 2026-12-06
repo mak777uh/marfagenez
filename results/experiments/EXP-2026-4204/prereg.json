@@ -72,7 +72,7 @@
   "frozen_at": "2026-12-06T07:13:34Z",
   "corrections": [
     {
-      "at": "2026-12-06T07:16:20Z",
+      "at": "2026-12-06T07:14:53Z",
       "field": "frozen_predictions.fold_escape_exponent",
       "was": 0.5,
       "now": -0.5,
