@@ -59,6 +59,7 @@ def judge(payload: dict, baseline: dict, root: pathlib.Path = ROOT) -> tuple[lis
 
 
 def selftest() -> int:
+    import shutil
     import tempfile
 
     failures = []
@@ -66,6 +67,9 @@ def selftest() -> int:
         root = pathlib.Path(tmp)
         (root / "checks").mkdir()
         (root / "docs").mkdir()
+        (root / "tools").mkdir()
+        # переписчик обязан существовать в фиксуре: артефакт несёт его версию
+        shutil.copy(ROOT / "tools" / "gate_coverage.py", root / "tools" / "gate_coverage.py")
         (root / "run.sh").write_text("preflight_check a python3 checks/a.py\n", encoding="utf-8")
         (root / "checks" / "a.py").write_text("print(1)\n", encoding="utf-8")
         (root / "checks" / "LEGACY.txt").write_text("", encoding="utf-8")
