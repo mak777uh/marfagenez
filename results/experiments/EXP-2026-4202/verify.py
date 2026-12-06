@@ -63,7 +63,7 @@ def selftest() -> int:
         ok, _ = compare(copy)
         if not ok:
             failures.append("чистая копия обязана сходиться")
-        cases = [("band_lo", lambda s: s.__setitem__("band_lo", 0.38)),
+        cases = [("band_lo", lambda s: s.__setitem__("band_lo", s["band_lo"] + 0.01)),
                  ("band_holes", lambda s: s.__setitem__("band_holes", 1)),
                  ("band_width", lambda s: s.__setitem__("band_width", 0.61))]
         for title, mutate in cases:

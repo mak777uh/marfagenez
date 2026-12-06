@@ -183,3 +183,4 @@ transition2.py — исторический зонд, оставлен как з
 transition3.py — исторический зонд, оставлен как запись; гейт его не запускает
 viability.py — исторический зонд, оставлен как запись; гейт его не запускает
 width.py — исторический зонд, оставлен как запись; гейт его не запускает
+checks/admission_contract.py — T2.3 draft admission contract, superseded by v2_ops publish validation

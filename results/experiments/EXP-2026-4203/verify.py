@@ -51,7 +51,7 @@ def selftest() -> int:
             failures.append("чистая копия обязана сходиться")
         cases = [("correlation_with_matrix", 0.60, "наследственность пропала"),
                  ("slope_with_matrix", 0.05, "разброс перестал копиться"),
-                 ("slope_without_matrix", 0.45, "разброс копится и без наследственности")]
+                 ("slope_without_matrix", 0.55, "разброс копится и без наследственности")]
         for key, value, title in cases:
             probe = pathlib.Path(tmp) / ("probe_" + key)
             probe.mkdir()

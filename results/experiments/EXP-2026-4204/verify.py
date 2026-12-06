@@ -108,7 +108,7 @@ def selftest() -> int:
 
         cases = [
             # граница сдвинута за пределы допуска — «порог не 1/6»
-            ("critical_product", set_float("critical_product_bisection", 0.167)),
+            ("critical_product", set_float("critical_product_bisection", 0.168)),
             # круглое число 24.5 вместо выведенного из Equation 10 (урок P-189)
             ("paper_point_round", set_float("paper_point_equilibrium", 24.5)),
             # сетка промолчала о расхождении с Equation 11

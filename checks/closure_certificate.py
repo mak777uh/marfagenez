@@ -210,10 +210,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true",
                     help="прогон всех проб с ожидаемыми вердиктами")
+    ap.add_argument("--check-imports", action="store_true",
+                    help="только import-гвард решателя (rc=0/1), без проб")
     a = ap.parse_args(argv)
 
     bad = 0
-    print("== пробы алгебры замыкания ==")
+    if not a.check_imports:
+        print("== пробы алгебры замыкания ==")
 
     # независимость верификатора: решатель не импортируется (по собственному файлу)
     src = pathlib.Path(__file__).read_text(encoding="utf-8")
@@ -221,6 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         if f"import {lib}" in src or f"from {lib}" in src:
             print(f"  WRONG верификатор импортирует решатель: {lib}")
             bad += 1
+    if a.check_imports:
+        print("CLOSURE_CERTIFICATE_INDEPENDENT_OK: решатель не импортируется"
+              if bad == 0 else f"нарушений: {bad}")
+        return 0 if bad == 0 else 1
 
     for name, net, mode, arg, expected in PROBES:
         ok, why = run_probe(name, net, mode, arg, expected)
