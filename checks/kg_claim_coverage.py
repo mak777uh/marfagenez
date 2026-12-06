@@ -46,6 +46,10 @@ CLAIM_KINDS = ("supports", "refutes", "contradicts", "qualifies", "predicted_by"
 # 05.12.2026, цикл 582 (P-182): учтено объявленное свидетельство в поле evidence —
 # опора у C-001, C-002, C-003, C-009; долг 5, потолок опущен.
 CLAIM_DEBT_LIMIT = 5
+# Второй долг, названный отдельно: утверждения, у которых опора ТОЛЬКО литературная —
+# это перенос чужого результата, а не наше измерение. 05.12.2026: 4 (C-004, C-005, C-006, C-008).
+# Опускается только вниз: увидел меньше — обязан опустить потолок.
+LITERATURE_ONLY_LIMIT = 4
 
 
 def load_nodes(path: pathlib.Path) -> list[dict]:
@@ -79,6 +83,55 @@ def edges(nodes: list[dict], graph_path: pathlib.Path | None) -> tuple[list[tupl
     return out, sorted(set(stale))
 
 
+def support_legs(root: pathlib.Path, nodes: list[dict]) -> dict[str, dict]:
+    """Опора утверждения раскладывается на ВИДЫ, а не сливается в одно число.
+
+    Замер 05.12 показал, почему это важно: `C-004` «без прогона» — не значит «без опоры».
+    У него свидетельство другого вида: литературное (L-051, дословная сверка с PDF) и
+    формульное (F-019). Слить это с «нет ничего» значило бы требовать прогон там, где
+    утверждение по природе своей — перенос чужого результата.
+
+      run        есть ребро к узлу-прогону
+      proof      формульное свидетельство ведёт в формулу, у которой есть принятая
+                 (`main_accepted`) запись `derived|proves_under_assumptions|formalizes`
+      literature литературное или результатное свидетельство разрешается в существующий
+                 узел, у которого есть своё свидетельство (то есть запись называет источник)
+
+    Виды печатаются отдельно, чтобы «опора есть» не прятало вопрос «какая».
+    """
+    by_id = {n["id"]: n for n in nodes}
+    links_path = root / "lab/lean-formula-links.json"
+    accepted = set()
+    if links_path.is_file():
+        doc = json.loads(links_path.read_text(encoding="utf-8"))
+        for link in doc.get("links", []):
+            rel = link.get("relation")
+            if rel in ("derived", "proves_under_assumptions", "formalizes") and \
+                    link.get("review_status") in ("main_accepted", "accepted"):
+                accepted.add(str(link.get("formula_id")))
+    kinds = {n["id"]: ("supports", "refutes", "contradicts", "qualifies", "predicted_by",
+                       "uses", "evidenced_by") for n in nodes}
+    del kinds  # рёбра считаются ниже в measure(); здесь только объявленное свидетельство
+    legs: dict[str, dict] = {}
+    for node in nodes:
+        if node.get("kind") != "claim" or not CLAIM_ID.match(node["id"]):
+            continue
+        found = {"run": [], "proof": [], "literature": []}
+        for item in node.get("evidence") or []:
+            if not isinstance(item, dict):
+                continue
+            ref = str(item.get("ref") or "")
+            kind = str(item.get("kind") or "")
+            target = by_id.get(ref)
+            if kind == "formula" and (ref in accepted or (target and target["id"] in accepted)):
+                found["proof"].append(ref)
+            elif kind in ("literature", "result", "doc") and target is not None \
+                    and (target.get("evidence") or []):
+                found["literature"].append(ref)
+        legs[node["id"]] = found
+    return legs
+
+
 def measure(root: pathlib.Path) -> dict:
     nodes_path = root / NODES
     if not nodes_path.is_file():
@@ -110,6 +163,10 @@ def measure(root: pathlib.Path) -> dict:
             if other in experiment_ids and other not in supported[claim_id]:
                 supported[claim_id].append(other)
 
+    legs = support_legs(root, nodes)
+    for claim_id, exp in supported.items():
+        if exp and claim_id in legs:
+            legs[claim_id]["run"] = exp
     without = sorted(c for c, exp in supported.items() if not exp)
     established_without = sorted(c for c in without if by_id[c].get("epistemic") == "established")
     return {
@@ -123,6 +180,12 @@ def measure(root: pathlib.Path) -> dict:
         "limit": CLAIM_DEBT_LIMIT,
         "debt": len(without),
         "detail": {c: supported[c] for c in sorted(supported)},
+        "legs": {c: legs.get(c, {"run": [], "proof": [], "literature": []}) for c in sorted(supported)},
+        "no_leg": sorted(c for c in supported if not any(legs.get(c, {}).values())),
+        "literature_only": sorted(c for c in supported
+                                  if (legs.get(c) or {}).get("literature")
+                                  and not (legs.get(c) or {}).get("run")
+                                  and not (legs.get(c) or {}).get("proof")),
     }
 
 
@@ -135,7 +198,16 @@ def report(rep: dict) -> int:
     for c in rep["supported"]:
         print(f"  ok   {c}: {', '.join(rep['detail'][c])}")
     for c in rep["without_support"]:
-        print(f"  нет  {c}" + ("  ← established" if c in rep["established_without_support"] else ""))
+        legs = (rep.get("legs") or {}).get(c) or {}
+        kinds = [k for k in ("run", "proof", "literature") if legs.get(k)]
+        mark = "ok  " if kinds else "нет "
+        shown = ("опора: " + "+".join(kinds)) if kinds else "опоры нет"
+        print(f"  {mark} {c}: {shown}" + ("  ← established" if c in rep["established_without_support"] else ""))
+    if rep.get("literature_only"):
+        print("  только литературная опора (перенос чужого результата, не наше измерение): "
+              + ", ".join(rep["literature_only"]))
+    if rep.get("no_leg"):
+        print("  утверждений без опоры ЛЮБОГО вида: " + ", ".join(rep["no_leg"]))
     if rep["established_without_support"]:
         print("  установленные без прогона: " + ", ".join(rep["established_without_support"]))
     for d in rep["dangling"]:
@@ -147,6 +219,19 @@ def report(rep: dict) -> int:
         return 1
     if rep["debt"] > rep["limit"]:
         print(f"kg_claim_coverage: КРАСНОЕ — неопёртых {rep['debt']} > потолка {rep['limit']}: стало хуже")
+        return 1
+    if rep.get("no_leg"):
+        print("kg_claim_coverage: КРАСНОЕ — у утверждений нет опоры НИ ОДНОГО вида: "
+              + ", ".join(rep["no_leg"]))
+        return 1
+    if len(rep.get("literature_only") or []) > LITERATURE_ONLY_LIMIT:
+        print(f"kg_claim_coverage: КРАСНОЕ — утверждений на одной литературной опоре "
+              f"{len(rep['literature_only'])} > потолка {LITERATURE_ONLY_LIMIT}: стало хуже")
+        return 1
+    if len(rep.get("literature_only") or []) < LITERATURE_ONLY_LIMIT:
+        print(f"kg_claim_coverage: КРАСНОЕ — на литературной опоре "
+              f"{len(rep['literature_only'])} < потолка {LITERATURE_ONLY_LIMIT}: "
+              f"потолок обязан опуститься до {len(rep['literature_only'])} (только вниз)")
         return 1
     if rep["debt"] < rep["limit"]:
         print(f"kg_claim_coverage: КРАСНОЕ — неопёртых {rep['debt']} < потолка {rep['limit']}: "
