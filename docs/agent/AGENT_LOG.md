@@ -15324,3 +15324,13 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - bugfix tools/main_briefing.py: _age_hours парсит ISO и epoch (падал на смешанных created_at)
 - опубликованы CODE-2026-0017 (T1.4 cycle_close, worker) и CODE-2026-0018 (T2 instruction_structure); снят долг EXP-2026-4114 из numeric_env_pin DEBT
 
+
+### Цикл 885 — 2026-12-06 — карточка MAIN.md 651→234 строк, intake scope-grant, P-201..P-204, аудит моста встречно
+
+- брифинг: docs/agent/briefings/B-20261206T135352Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-885
+- справочник вынесен в lab/MAIN-REFERENCE.md (10-12, 14-18, 21-24, 27 научное руководство, 28 очереди); дубль 26 устранён
+- lab/service/control.py: _scope_grants — точный путь write_scope перекрывает защиту зон (glob и секреты — нет), unit-проверено
+- checks/cycle_close.py подключён в preflight (cycleclose), PROTOCOL назвал, 166 проверок
+- P-201..P-204 записаны по внешнему аудиту; числа исправлены по живым замерам (vhdx 67.5, занято 46, reclaim около 21 ГБ)
+

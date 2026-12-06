@@ -116,7 +116,6 @@ DEBT = frozenset({
     "EXP-2026-4111",
     "EXP-2026-4112",
     "EXP-2026-4113",
-    "EXP-2026-4114",
     "EXP-2026-4115",
     "EXP-2026-4120",
 })
@@ -141,10 +140,6 @@ DEBT_REASONS = {
         "влита 2dbd4204 (merge experiments-worker-2) до пина: environment.json без "
         "OMP/OPENBLAS/MKL и без версий numpy/scipy; владелец experiments; без пина "
         "не принимается — устройство уже названо в ревью этой сдачи",
-    "EXP-2026-4114":
-        "влита 2dbd4204 (merge experiments-worker-2) до пина: environment.json без "
-        "OMP/OPENBLAS/MKL и без версий numpy/scipy; владелец experiments; у сдачи "
-        "нет ни submission.json, ни bundle.json — пинять нечем, пока не переделана",
     "EXP-2026-4115":
         "влита до P-147 без пина потоков (замер 7fa99127); владелец experiments; "
         "без пина не перепринимается",

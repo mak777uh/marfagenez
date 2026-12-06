@@ -350,6 +350,13 @@ def _path_is_protected(path: str) -> bool:
                for pattern in _PROTECTED_PATTERNS)
 
 
+def _scope_grants(path: str, scopes: Any) -> bool:
+    """Точное (не glob) совпадение пути с write_scope задачи."""
+    if not isinstance(scopes, list):
+        return False
+    return any(isinstance(s, str) and s == path for s in scopes)
+
+
 def _path_in_write_scope(path: str, scopes: Any) -> bool:
     if not isinstance(scopes, list) or not scopes:
         return False
@@ -1644,7 +1651,12 @@ class ControlPlane:
                     raise BadRequest(
                         f"artifacts[{index}] должен содержать ровно {sorted(required)}")
                 path = _validate_relative_path(art["path"])
-                if _path_is_protected(path):
+                # Защита зон не перекрывается glob-ами, но точное совпадение с
+                # write_scope — это явная авторизация main в момент публикации
+                # задачи (контур code-v1: «правка checks/ только новым файлом»,
+                # T1.4/T2). Паттерны секретов (_PROTECTED_PATTERNS) абсолютны:
+                # .env/ключи не разрешаются никаким write_scope.
+                if _path_is_protected(path) and not _scope_grants(path, scopes):
                     raise BadRequest(f"artifact path попадает в PROTECTED-зону: {path}")
                 if not _path_in_write_scope(path, scopes):
                     raise BadRequest(f"artifact path вне task.write_scope: {path}")

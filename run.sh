@@ -1013,6 +1013,7 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check kg_evidence_addresses python3 checks/kg_evidence_addresses.py
   preflight_check kg_evidence_addresses_selftest python3 checks/kg_evidence_addresses.py --selftest
   preflight_check problems_closure python3 checks/problems_closure.py
+  preflight_check cycleclose python3 checks/cycle_close.py
   preflight_check problems_closure_selftest python3 checks/problems_closure.py --selftest
   preflight_check gate_coverage_dups python3 tools/gate_coverage.py --dups
   preflight_check gate_coverage_fresh python3 checks/gate_coverage_fresh.py
