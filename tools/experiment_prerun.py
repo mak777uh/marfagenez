@@ -141,11 +141,22 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
                          f"duplicate_design_id={duplicate}"))
 
     # G006 goal link and decision delta are substantive
+    # P-200: шестой исход обязателен только для дизайнов, замороженных с 06.12
+    # (ретроактивности нет: замороженные до — валидны, drift закрывается disclosure)
     research = doc.get("research", {})
     dd = doc.get("decision_delta", {})
-    ok = len(research.get("goal_link", "")) >= 20 and all(len(dd.get(k, "")) >= 20 for k in ("passed", "failed", "inconclusive", "void", "passed_with_comparator_drift"))
+    CUTOFF = "2026-12-06T00:00:00Z"
+    frozen_at = str(doc.get("created_at") or doc.get("frozen_at") or "")
+    sixth_required = frozen_at >= CUTOFF
+    base_ok = len(research.get("goal_link", "")) >= 20 and all(
+        len(dd.get(k, "")) >= 20 for k in ("passed", "failed", "inconclusive", "void"))
+    sixth_ok = len(dd.get("passed_with_comparator_drift", "")) >= 20
+    ok = base_ok and (sixth_ok or not sixth_required)
+    sixth_note = "required/ok" if (sixth_required and sixth_ok) else (
+        "required/MISSING" if sixth_required else "not-required(pre-06.12)")
     checks.append(result("G006", PASS if ok else FAIL,
-                         f"goal_link={len(research.get('goal_link', ''))}, decision_delta_complete={ok}"))
+                         f"goal_link={len(research.get('goal_link', ''))}, "
+                         f"decision_delta_complete={ok}, sixth={sixth_note}"))
 
     # G007 driver is present and hashed
     rep = doc.get("reproducibility", {})
