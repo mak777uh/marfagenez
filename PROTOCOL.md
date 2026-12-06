@@ -261,6 +261,14 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/statement_lint.py` | подпись теоремы сверяется с контрактом (`<=`/`<`, число гипотез, `∀`/`∃`) |
 | `checks/audit_append_only.py` | журнал и датированные записи не переписаны: правка закрытого события — FAIL |
 | `checks/units_typed.py` | размерностная алгебра формул: `selftest` и сверка размерностей |
+| `checks/dq9_koutofm_unit.py` | детерминированный юнит-тест k-out-of-m семантики D-Q9: 4 prereg-прогноза (ступень, placebo хэшей) |
+| `checks/dq9_stochastic_pilot.py` | стохастический пилот D-Q9: 8 парных seed, порядок AURD B-1<B-2<B-3 (p=0.0078) |
+| `checks/dq9_confirmatory.py` | confirmatory D-Q9 на свежих seed 201-208: сильный контраст 8/8 |
+| `checks/dq9a_saturation.py` | прогноз A-ветки: f(T) монотонно не убывает по R_0, насыщение |
+| `checks/dq9_mde.py` | расчёт MDE и требуемого N confirmatory-фазы по парной дисперсии пилота |
+| `checks/cw2_minimal_world.py` | мир CW2: консервация массы/энергии, нет отрицательных запасов, P5-арифметика запаса |
+| `checks/cw3_repair_world.py` | мир CW3: стационар C*=C0/(1+tau*gamma*D), порог gamma* (полюс, не бифуркация), P1 recovery |
+| `checks/cw4_interventions.py` | мир CW4: интервенции knockout/sham/rescue — P2 и P3 (rescue растит persistence, не ISF) |
 | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
 | `checks/accepted_tools_wired.py` | каждый принятый инструмент из `tools/` либо вызван **в коде** `run.sh`, либо исключён в `docs/WIRING-EXEMPTIONS.json` с причиной И владельцем; комментарий в `run.sh` вызовом не считается. Печатает три числа: настоящий вызов, только `--selftest`, исключено решением (P-009, P-031) | preflight |
 | `checks/reach.py` | каждый `.lean` достижим от цели сборки, которую называет `laws/lakefile.toml`; модуль, оставленный вне цели **по решению**, назван в `OUT_OF_SCOPE` с причиной и владельцем и считается отдельно («вне цели осознанно: N»), а мёртвая запись решения и исключение, которое на деле компилируется, — красное | preflight, reach |
