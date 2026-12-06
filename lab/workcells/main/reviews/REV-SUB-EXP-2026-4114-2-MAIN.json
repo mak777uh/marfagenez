@@ -1,0 +1,60 @@
+{
+ "schema": "review/v1",
+ "id": "REV-SUB-EXP-2026-4114-2-MAIN",
+ "submission_id": "SUB-EXP-2026-4114-2",
+ "author_id": "exper-3",
+ "reviewer_id": "main",
+ "reviewer_role": "main/steward",
+ "verdict": "accepted",
+ "trust_level": "mechanically_checked",
+ "validation_id": "VAL-SUB-EXP-2026-4114-2-01",
+ "bundle_sha256": "79814e600973f34259440eb710ebf78610d56cc0808aae2bf15a75af594cf8d3",
+ "reviewed_object_sha": "79814e600973f34259440eb710ebf78610d56cc0808aae2bf15a75af594cf8d3",
+ "axiom_list": [],
+ "counterexamples_tried": [
+  "искал подгонку вердикта под желаемый исход: научный исход failed (O1 FAIL на 2L) не переписывался под accepted — принимается ФОРМА и честность чисел, а не «положительный результат»; отрицательный результат по §12 — полноценный результат",
+  "искал расхождение FINDING с артефактами: ключевые c1,c2,c3 точки 2L и L/2 из FINDING совпадают с raw-логами и verdicts_dq7L_pipe.json",
+  "пытался опровергнуть FAIL независимым пересчётом Айтена своим кодом, не скриптом автора: c_R(2L) и c_R(L/2) совпали бит-в-бит с заявленными, eps_res(2L)=1.535% подтверждён — вердикт FAIL арифметически верен"
+ ],
+ "independence": {
+  "basis": "у main нет собственной попытки по EXP-2026-4114; материал — закоммиченные артефакты HEAD (aa47503d, 77588cf3), каталог сдачи read-only, числа пересчитаны отдельным кодом ревьюера, а не verdicts-скриптом автора",
+  "shared_attempt_with_author": false,
+  "verified_by": "validate_submission.py (механические 5 проверок) + независимый пересчёт Айтена и eps_res в python3 -c (свидетельство в commands[1])"
+ },
+ "method": "(1) механическая валидация lab/workcells/main/validate_submission.py: blobs_sha256/version_pinned/write_scope_contract/finding_final/validator_pinned — все rc=0, escalate_to_main=false; (2) независимый пересчёт Айтена из (c1,c2,c3) точек 2L и L/2 своим кодом — совпадение с заявленными c_R бит-в-бит; (3) арифметика eps_res: |c_R−c_eig|/c_eig = 0.015349 → FAIL при пороге 1% подтверждён; (4) сверка FINDING с verdicts_dq7L_pipe.json: O1=false, O2=false (2L вне полосы), O3/O4/O5/O6=true — исход failed честный; (5) prereg sha b7338690… и controls afe87c8b… заморожены 03.12 до прогонов, дизайн EXP-DQ7L-F1 approved (4 раунда независимого ревью)",
+ "checks_covered": [
+  "blobs_sha256",
+  "bundle_manifest",
+  "version_pinned",
+  "write_scope_contract",
+  "finding_final"
+ ],
+ "commands": [
+  {
+   "cmd": "python3 lab/workcells/main/validate_submission.py SUB-EXP-2026-4114-2",
+   "evidence": "5 проверок rc=0, recommendation=accepted, escalate_to_main=false",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c 'c1,c2,c3=2.4806153720254287e-07,2.4872424887308363e-07,2.520209691455563e-07; cR=c3-(c3-c2)**2/((c3-c2)-(c2-c1)); ceig=2.517590373635803e-07; print(cR, abs(cR-ceig)/ceig)'",
+   "evidence": "независимый пересчёт: cR=2.4789480017748196e-07 (бит-в-бит с FINDING), eps_res=0.015349=1.535% > 1% — O1 FAIL подтверждён, исход failed верен",
+   "rc": 0
+  },
+  {
+   "cmd": "python3 -c 'import json; d=json.load(open(\"lab/workcells/experiments/results/DQ7L/pipe/verdicts_dq7L_pipe.json\")); print(d[\"checks\"])'",
+   "evidence": "O6_silent ok=true (rel_diff 9.2e-11), O1_closure=false, O2_predictions=false, O3=true, O4=true, O5=true — вердикты FINDING соответствуют артефакту",
+   "rc": 0
+  }
+ ],
+ "statement_review": {
+  "checked": true,
+  "findings": [
+   "MINOR — diag-точка 2L h=6.25e-5 считалась движком run_dq7L_diag_pad2 (отклонение от основного движка) из-за численной неустойчивости основного; точка воспроизведена бит-в-бит дважды с разницей в два дня и не меняет вердикта (O1 FAIL опирается и на две другие точки 2L, посчитанные основным движком). Свидетель: FINDING «Отклонение от протокола», reproduction.json",
+   "MINOR — две строки [2.0, 6.25e-05] отклонены вердиктами с error:mass vanished / non-finite и не входят в governed-счёт; на O1/eps_res не влияют (diag-точка заменяет их). Свидетель: verdicts rejected_rows"
+  ],
+  "summary": "Форма сдачи полная и механически чистая; ключевые числа независимо пересчитаны и совпали бит-в-бит; научный исход failed (eps_res-замыкание не переносится на 2L: 1.535% при пороге 1%) подтверждён. Принимается как честный отрицательный результат по §12."
+ },
+ "reason": "Принято: механические 5 проверок зелёные, независимый пересчёт Айтена совпал бит-в-бит, eps_res(2L)=1.535% подтверждён, вердикты FINDING соответствуют артефактам, prereg/controls заморожены до прогонов, дизайн approved. Отрицательный результат — полноценный результат (§12)",
+ "created_at": "2026-12-06T13:20:00Z",
+ "reviewed_at": "2026-12-06T13:20:00Z"
+}

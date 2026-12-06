@@ -15291,3 +15291,11 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - verdicts (замороженный скрипт, 9 строк): verdict=FAIL, scientific_outcome=failed — eps_res(2L)=1.535%>1% (O1 FAIL), O2(2L) fail на двух coarse-точках; контроли fires/sham/silent/specific все PASS; на L/2 замыкание держится (0.859%)
 - FINDING v2 переписан (docs/FINDING-EXP-2026-4114.md): failed — перенос Айтен-c_R с coarse-сеток не работает, c_eig остаётся пределом на мелкой сетке (+0.10% на 2L); P-200 (дрейф схемы P-136) записан и закрыт циклом 878
 - submission SUB-EXP-2026-4114-2 (42 артефакта, bundle 79814e60…) через lab.cli.main submit
+
+### Цикл 881 — 2026-12-06 — `114b26b7`: EXP-2026-4114 принят (DEC-81bc3fcd0e574729) — eps-замыкание не переносится на 2L, честный failed
+
+- брифинг: docs/agent/briefings/B-20261206T132141Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-881
+- приёмка SUB-EXP-2026-4114-2: валидация VAL-…-01 (5 проверок rc=0), ревью REV-SUB-EXP-2026-4114-2-MAIN (независимый пересчёт Айтена бит-в-бит), решение accepted, интеграция INT-ffd5ccb77fa5416e
+- научный итог: eps_res(L/2)=0.859%, eps_res(L)=0.76%, eps_res(2L)=1.535% — замыкание свойственно ящику L, не схеме
+
