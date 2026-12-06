@@ -459,16 +459,16 @@
       "clean_command": "python3 checks/example_spec_valid.py",
       "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"lab/policy/spec-v2-example.json\\\"); doc=json.loads(p.read_text(encoding=\\\"utf-8\\\")); del doc[\\\"decision_delta\\\"][\\\"passed_with_comparator_drift\\\"]; p.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && python3 checks/example_spec_valid.py",
       "observed": {
-        "clean_rc": 2,
-        "defect_rc": 2,
+        "clean_rc": 0,
+        "defect_rc": 1,
         "planted": false,
-        "at": "2026-12-06T07:48:28Z",
+        "at": "2026-12-06T07:54:19Z",
         "copy": "git worktree",
-        "commit": "d10dd003"
+        "commit": "effa567c"
       },
       "observed_seconds": {
-        "clean": 0.04,
-        "defect": 0.07
+        "clean": 0.09,
+        "defect": 0.1
       }
     }
   ]
