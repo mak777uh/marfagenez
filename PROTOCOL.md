@@ -266,6 +266,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/dq9_confirmatory.py` | confirmatory D-Q9 на свежих seed 201-208: сильный контраст 8/8 |
 | `checks/dq9a_saturation.py` | прогноз A-ветки: f(T) монотонно не убывает по R_0, насыщение |
 | `checks/dq9_mde.py` | расчёт MDE и требуемого N confirmatory-фазы по парной дисперсии пилота |
+| `checks/agents_fresh.py` | реестр агентов свежий: активный агент без lease за TTL_DAYS=14 дней красный; постоянных агентов по X-08 нет, реанимация легаси запрещена |
 | `checks/cw2_minimal_world.py` | мир CW2: консервация массы/энергии, нет отрицательных запасов, P5-арифметика запаса |
 | `checks/cw3_repair_world.py` | мир CW3: стационар C*=C0/(1+tau*gamma*D), порог gamma* (полюс, не бифуркация), P1 recovery |
 | `checks/cw4_interventions.py` | мир CW4: интервенции knockout/sham/rescue — P2 и P3 (rescue растит persistence, не ISF) |
