@@ -15457,3 +15457,9 @@ ACTION REQUIRED: нет — доска чистая
 - checks/bridge_contract.py selftest GREEN: mutant_flock_red пойман по имени
 - selftest'ы: bridge_contract 10/10, bridge_copies_match 4/4, payload_charset GREEN
 - воркер b09c7ace: отчёт 10/10 зелёных; деплой live-watcher — только main в окне без гейта
+
+### Цикл 901 — 2026-12-06 — preflight пул BS-5.1 принят
+
+- CODE-2026-0022: tools/preflight_pool.py (selftest 5/5, 199/199 эквивалентность jobs=1/jobs=6), 3 строки perf_ledger_add в preflight_check() run.sh
+- M-TOOL-02: tools/lean_graph.py — аудит композиции Lean (изоляты/дубли), CRLF→LF фикс, владелец main
+- полные selftest'ы зелёные: bridge_contract 10/10, bridge_copies_match 4/4, payload_charset, accepted_tools_wired, plan_status
