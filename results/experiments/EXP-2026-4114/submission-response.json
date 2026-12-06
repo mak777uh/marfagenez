@@ -1,1 +1,22 @@
-{"status": "received", "submission_id": "SUB-EXP-2026-4114-2"}
+{
+ "status": "accepted",
+ "submission_id": "SUB-EXP-2026-4114-2",
+ "validation_id": "VAL-SUB-EXP-2026-4114-2-01",
+ "validator": {
+  "profile": "experiments-v1",
+  "actor": "validation-service"
+ },
+ "accepted_at": "2026-12-06T13:15:09Z",
+ "submitted_at": "2026-12-06T13:08:16Z",
+ "decision": {
+  "id": "DEC-81bc3fcd0e574729",
+  "submission_id": "SUB-EXP-2026-4114-2",
+  "validation_id": "VAL-SUB-EXP-2026-4114-2-01",
+  "decision": "accepted",
+  "reason": "принято: 5 механических проверок зелёные, независимый пересчёт Айтена совпал бит-в-бит, eps_res(2L)=1.535 процента подтверждён, исход failed честный (параграф 12: отрицательный результат полноценен)",
+  "actor": "main",
+  "payload_sha256": "8e741ca05ef8217402a8fecafe0b65a85b6f306919e96e8d3d8e73fdf85bb190",
+  "payload_json": "{\"actor\":\"main\",\"decided_at\":\"2026-12-06T13:20:25Z\",\"decision\":\"accepted\",\"id\":\"DEC-81bc3fcd0e574729\",\"reason\":\"принято: 5 механических проверок зелёные, независимый пересчёт Айтена совпал бит-в-бит, eps_res(2L)=1.535 процента подтверждён, исход failed честный (параграф 12: отрицательный результат полноценен)\",\"schema\":\"decision/v1\",\"submission_id\":\"SUB-EXP-2026-4114-2\",\"validation_id\":\"VAL-SUB-EXP-2026-4114-2-01\"}",
+  "created_at": "2026-12-06T13:20:25Z"
+ }
+}
