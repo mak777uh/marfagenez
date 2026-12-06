@@ -15131,3 +15131,6 @@ identifier (то есть low), не больше.
   ЦИКЛ 606: ROLE-IMPACT-CONTRACTS принят — единый источник контрактов импакта ролей (docs/agent/ROLE-IMPACT-CONTRACTS.md): 5-вопросный тест импакта, объект-факт вместо инвентаря, дешевле-различение до прогона; INDEX строка 7. Стратегический фокус всех ролей — bottleneck M-96/DC-02 (конкурирующие объяснения динамического самоподдержания), CW-лестница, D-Q9.
 
   ЦИКЛ 607: T2.2 и T2.3 исполнены — object_quota в lab_metrics (обе стороны: 5/10 зелёное, 3/10 красное); admission_contract в checks/ — goal_link+decision_delta или harness_reason трёх видов; задача без поля не публикуется. Сеть лежит: пуш докатится при первом живом окне, 6 коммитов ждут.
+
+
+  ЦИКЛ 608 (дополнение): T2.4 research_state_fresh — RESEARCH-STATE свеж, секции на месте, FINDING-цитаты разрешаются на HEAD; log_check требует назвать коммит: `27b75077` — research_state_fresh, `8ff5111b` — T0.4 M-119 CW3, `70a82c84` — T2.2 object_quota, `78deee4f` — T2.3 admission_contract. Прибор checks/env_lock.py (GC-5) и checks/legacy_evidence.py (GC-3) зелёные; пуш ушёл с прямым соединением (-c http.proxy= -c https.proxy=).
