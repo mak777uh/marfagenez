@@ -36,6 +36,7 @@
 | 4b | [`docs/WHERE-WE-ARE.md`](WHERE-WE-ARE.md) | весь путь: что держится, что опровергнуто, чего нет | ~290 |
 | 5 | [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md) | что делать прямо сейчас (короткий файл; история — в `AGENT-HISTORY.md`) | ~144 |
 | 6 | [`docs/agent/RESEARCH-STATE.md`](agent/RESEARCH-STATE.md) | текущее главное научное неизвестное, конкурирующие объяснения и следующий обоснованный шаг | ~100 |
+| 7 | [`docs/agent/ROLE-IMPACT-CONTRACTS.md`](agent/ROLE-IMPACT-CONTRACTS.md) | контракты импакта ролей — что каждая роль двигает к цели сейчас | ~230 |
 
 **Потом** — в зависимости от задачи: [`POSITIVE.md`](../POSITIVE.md) (что установлено, с командами) или
 [`docs/QUESTIONS.md`](QUESTIONS.md) (что открыто).
