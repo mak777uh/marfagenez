@@ -55,5 +55,39 @@ def main() -> int:
     return 0
 
 
+def selftest() -> int:
+    import pathlib
+    import tempfile
+    global DB
+    old_db = DB
+    with tempfile.TemporaryDirectory() as tmp:
+        DB = str(pathlib.Path(tmp) / "c.db")
+        c = sqlite3.connect(DB)
+        c.execute("CREATE TABLE agents (agent_id TEXT, status TEXT, created_at TEXT)")
+        c.execute("CREATE TABLE leases (agent_id TEXT)")
+        now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        c.execute("INSERT INTO agents VALUES ('probe-fresh','active',?)", (now,))
+        c.commit()
+        c.close()
+        if main() != 0:
+            DB = old_db
+            print("selftest: fresh agent reddened", file=sys.stderr)
+            return 1
+        c = sqlite3.connect(DB)
+        stale = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=30)).isoformat()
+        c.execute("UPDATE agents SET created_at=? WHERE agent_id='probe-fresh'", (stale,))
+        c.commit()
+        c.close()
+        if main() == 0:
+            DB = old_db
+            print("selftest: stale agent stayed green", file=sys.stderr)
+            return 1
+    DB = old_db
+    print("selftest: OK (fresh green, stale red)")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        sys.exit(selftest())
     sys.exit(main())

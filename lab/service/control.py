@@ -1821,6 +1821,32 @@ class ControlPlane:
                                 ",".join(stuck_ids)[:200],
                                 {"reason": "lease_expired_cancel_timeout",
                                  "count": len(stuck_ids)})
+            # P-199, исторические лизы (EXP-2026-4118): лиз мог быть засчитан
+            # истёкшим reaper'ом ДО того, как здесь появилась ветка
+            # cancellation_requested — теперь его state='expired', в RETURNING
+            # он не попадает, и задача висит в cancellation_requested с
+            # claimed_by и БЕЗ активного лиза навсегда. Ловим отсутствие
+            # активного лиза, а не переход: только что отменённые задачи с
+            # живым лизом остаются на изящном пути acknowledge_cancel.
+            historical = c.execute(
+                "SELECT t.id FROM tasks t WHERE t.status='cancellation_requested' "
+                "AND t.claimed_by IS NOT NULL AND NOT EXISTS ("
+                "SELECT 1 FROM leases l WHERE l.task_id=t.id AND l.state='active')"
+            ).fetchall()
+            historical_ids = [r[0] for r in historical]
+            if historical_ids:
+                hist_marks = ",".join("?" * len(historical_ids))
+                c.execute(f"UPDATE tasks SET status='cancelled', claimed_by=NULL, "
+                          f"lease_expires_at_mono=NULL "
+                          f"WHERE id IN ({hist_marks})", tuple(historical_ids))
+                c.execute(f"UPDATE submissions SET status='late', status_reason=? "
+                          f"WHERE status IN ('received','validating') "
+                          f"AND task_id IN ({hist_marks})",
+                          ("lease_expired_cancel_timeout", *historical_ids))
+                self._audit(c, "reaper", "task.cancel_lease_timeout", "task",
+                            ",".join(historical_ids)[:200],
+                            {"reason": "lease_expired_cancel_timeout",
+                             "count": len(historical_ids)})
             if expired_ids:
                 marks = ",".join("?" * len(expired_ids))
                 c.execute(f"UPDATE attempts SET status='expired', ended_at=?, "

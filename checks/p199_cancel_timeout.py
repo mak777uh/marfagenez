@@ -15,8 +15,11 @@ cancellation_requested, вернуть в очередь легальным де
 
 1. `cancel_task` идемпотентен: повторный cancel из cancellation_requested с тем
    же reason возвращает rc=0 и не меняет статус.
-2. `reap` переводит cancellation_requested с истёкшим лизом в cancelled; в
-   аудите — причина lease_expired_cancel_timeout.
+2. `reap` переводит cancellation_requested с лизом, только что перешедшим в
+   expired, в cancelled; в аудите — причина lease_expired_cancel_timeout.
+3. Живой-проверка (EXP-2026-4118, исторический лиз): лиз УЖЕ state='expired'
+   (reaped до появления ветки cancellation_requested) — reap всё равно
+   закрывает задачу, потому что активного лиза нет.
 
 ## Использование
 
@@ -39,6 +42,7 @@ from lab.service.v2_ops import ControlPlane2  # noqa: E402
 
 REASON = "исполнитель исчез, подтверждать некому"
 TASK_ID = "EXP-2026-4199"
+TASK_ID_LEGACY = "EXP-2026-4200"
 
 
 class Clock:
@@ -101,8 +105,8 @@ def status_of(cp: ControlPlane2, task_id: str) -> str:
         "SELECT status FROM tasks WHERE id=?", (task_id,)).fetchone()[0]
 
 
-def scenario(tmp: pathlib.Path) -> list[str]:
-    """Сценарий дефекта на живом сервисе; пустой список = зелёный."""
+def fresh_expiry(tmp: pathlib.Path) -> list[str]:
+    """Лиз истекает во время reap (обычный путь)."""
     found: list[str] = []
     clock = Clock()
     cp = ControlPlane2(pathlib.Path(tmp) / "control.sqlite3",
@@ -153,9 +157,64 @@ def scenario(tmp: pathlib.Path) -> list[str]:
     return found
 
 
+def historical_expiry(tmp: pathlib.Path) -> list[str]:
+    """Лиз УЖЕ expired (reaped до фикса) — EXP-2026-4118: задача без активного
+    лиза в cancellation_requested обязана закрываться reap'ом."""
+    found: list[str] = []
+    clock = Clock()
+    cp = ControlPlane2(pathlib.Path(tmp) / "legacy.sqlite3",
+                       artifacts=pathlib.Path(tmp) / "artifacts",
+                       wall=clock.wall, mono=clock.mono)
+    cp.init()
+    cp.register_agent("agent-p199")
+    try:
+        payload = task_payload("EXP-2026-4200")
+        cp.publish_task(payload)
+        claim = cp.claim("agent-p199", "inst-2", "experiments", "idem-p199-b")
+        lease_id = (claim.get("claimed") or {}).get("lease_id")
+        if not lease_id:
+            return [f"claim не выдал лиз: {claim}"]
+
+        # Исторический случай: лиз засчитан истёкшим reaper'ом ДО того, как
+        # в reap появилась ветка cancellation_requested. В RETURNING он
+        # больше не попадёт — ловим отсутствие активного лиза.
+        cp.connect().execute(
+            "UPDATE leases SET state='expired' WHERE lease_id=?", (lease_id,))
+
+        cp.cancel_task(payload["id"], "main", REASON)
+        if status_of(cp, payload["id"]) != "cancellation_requested":
+            found.append("legacy: после cancel статус не cancellation_requested")
+        stuck_without_lease = cp.connect().execute(
+            "SELECT COUNT(*) FROM tasks WHERE status='cancellation_requested' "
+            "AND claimed_by IS NOT NULL AND NOT EXISTS (SELECT 1 FROM leases l "
+            "WHERE l.task_id=tasks.id AND l.state='active')").fetchone()[0]
+        if stuck_without_lease != 1:
+            found.append(f"ловушка не приготовлена: stuck_without_lease="
+                         f"{stuck_without_lease}")
+        cp.reap()
+        if status_of(cp, payload["id"]) != "cancelled":
+            found.append("historical: reap не закрыл задачу без активного лиза "
+                         f"(сейчас {status_of(cp, payload['id'])})")
+        else:
+            audit = cp.connect().execute(
+                "SELECT details_json FROM audit_events "
+                "WHERE action='task.cancel_lease_timeout'").fetchall()
+            reasons = [json.loads(r[0]).get("reason") for r in audit]
+            if "lease_expired_cancel_timeout" not in reasons:
+                found.append("historical: в аудите нет lease_expired_cancel_timeout")
+        if cp.verify_audit_chain() is not True:
+            found.append("цепочка аудита сломана (historical)")
+    finally:
+        cp.close()
+    return found
+
+
 def check() -> int:
+    found: list[str] = []
     with tempfile.TemporaryDirectory(prefix="p199-cancel-") as tmp:
-        found = scenario(pathlib.Path(tmp))
+        found += fresh_expiry(pathlib.Path(tmp))
+    with tempfile.TemporaryDirectory(prefix="p199-legacy-") as tmp:
+        found += historical_expiry(pathlib.Path(tmp))
     if found:
         for item in found:
             print(f"  РАСХОЖДЕНИЕ: {item}")
