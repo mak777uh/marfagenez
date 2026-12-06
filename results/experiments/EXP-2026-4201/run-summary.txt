@@ -1,0 +1,2 @@
+EXP-2026-4201: closure_measure chain=0.25 partial_cycle=0.75 closed_cycle=1.0
+command: cd results/experiments/EXP-2026-4201 && python3 driver.py > summary.json

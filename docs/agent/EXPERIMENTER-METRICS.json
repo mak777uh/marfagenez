@@ -27,8 +27,8 @@
   "raw_coverage": 0.2857,
   "kg_integration_coverage": 1.0,
   "kg_claim_links": 0,
-  "kg_submissions": 39,
-  "kg_claim_edges": 1,
+  "kg_submissions": 40,
+  "kg_claim_edges": 2,
   "kg_claim_link_coverage": 0.0,
   "unreviewed_series": [],
   "db": {
@@ -55,7 +55,7 @@
   },
   "kg": {
     "available": true,
-    "nodes": 1307,
+    "nodes": 1309,
     "bundles_mentioned": 21,
     "bundles_linked": 0,
     "missing": [],
@@ -82,8 +82,8 @@
       "DQ7W",
       "DQ7X"
     ],
-    "submissions": 39,
-    "submissions_with_claim_edge": 1,
+    "submissions": 40,
+    "submissions_with_claim_edge": 2,
     "submissions_without_claim_edge": [
       "CAPMEAS",
       "CWCUT",
@@ -1045,6 +1045,6 @@
     }
   ],
   "verdict": "FAIL",
-  "head": "4f6cc47065e0b5bf210bd1fe5650569f6f4e7bc2",
-  "generated_at": "2026-12-05T23:18:31Z"
+  "head": "2ac6a05b75e6d461d186fea981d839821eb4274c",
+  "generated_at": "2026-12-06T00:19:03Z"
 }

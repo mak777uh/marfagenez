@@ -2676,6 +2676,42 @@
       }
     },
     {
+      "id": "X-EXP-2026-4201-submission",
+      "kind": "experiment",
+      "text": "EXP-2026-4201 submission: files 4",
+      "context": {
+        "scope": "submission directory",
+        "parameters": "EXP-2026-4201",
+        "conditions": "каталог сдачи без run*.json и bundle.json"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "supports",
+          "target": "C-003",
+          "source": "docs/agent/KG-BRIDGE-CANDIDATES.jsonl"
+        },
+        {
+          "type": "has_data",
+          "target": "DATA-05c8ac4eff5f59e9"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 4
+      }
+    },
+    {
       "id": "X-CAPMEAS-workcell",
       "kind": "experiment",
       "text": "CAPMEAS experiment workcell: files 4",
@@ -26470,6 +26506,31 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-05c8ac4eff5f59e9",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+        "ref": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+        "bytes": 2355,
+        "sha256": "78ac872c3af440a6d93a856300bc34d838f5e4a5abb1318ee99db18114c2e87e",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-da90a2ac392fd0b4",
       "kind": "evidence",
       "text": "experiment result data lab/workcells/experiments/results/CAPMEAS/FINDING-CAPMEAS.md",
@@ -44303,12 +44364,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -44368,6 +44429,11 @@
     },
     {
       "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -44375,11 +44441,6 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -44533,6 +44594,11 @@
     },
     {
       "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -44540,11 +44606,6 @@
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
-    },
-    {
-      "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -44704,6 +44765,16 @@
     {
       "from": "X-EXP-2026-4118-submission",
       "to": "DATA-9c5f017b7124723b",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4201-submission",
+      "to": "C-003",
+      "type": "supports"
+    },
+    {
+      "from": "X-EXP-2026-4201-submission",
+      "to": "DATA-05c8ac4eff5f59e9",
       "type": "has_data"
     },
     {
@@ -47088,12 +47159,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {

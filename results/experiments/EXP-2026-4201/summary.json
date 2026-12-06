@@ -1,0 +1,32 @@
+{
+  "experiment_id": "EXP-2026-4201",
+  "claim": "C-003",
+  "measure": "largest_scc_fraction",
+  "graphs": {
+    "chain": {
+      "vertices": 4,
+      "scc_sizes": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "closure_measure": 0.25
+    },
+    "partial_cycle": {
+      "vertices": 4,
+      "scc_sizes": [
+        3,
+        1
+      ],
+      "closure_measure": 0.75
+    },
+    "closed_cycle": {
+      "vertices": 4,
+      "scc_sizes": [
+        4
+      ],
+      "closure_measure": 1.0
+    }
+  }
+}

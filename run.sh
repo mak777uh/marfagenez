@@ -964,6 +964,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # молчит» — оба красные. Признаки закрытия — файл и проводка, а не слово.
   preflight_check plan_status python3 checks/plan_status.py
   preflight_check plan_status_selftest python3 checks/plan_status.py --selftest
+  # C-003 (M-155): утверждение стояло без прогона. Прогон поставлен, и его числа
+  # сверяются с замороженным предсказанием не глазом, а этим прибором: расхождение
+  # с prereg — красное, с обоими числами.
+  preflight_check exp4201_prereg_match python3 results/experiments/EXP-2026-4201/verify.py
+  preflight_check exp4201_prereg_match_selftest python3 results/experiments/EXP-2026-4201/verify.py --selftest
   # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
   # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
   # останется формально верным и фактически ложным. Прибор поймал это на живом

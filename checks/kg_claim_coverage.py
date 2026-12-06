@@ -39,8 +39,9 @@ NODES = pathlib.Path("kg/nodes.jsonl")
 GRAPHS = (pathlib.Path("kg/graph.json"),)
 CLAIM_ID = re.compile(r"^C-\d{3}$")
 CLAIM_KINDS = ("supports", "refutes", "contradicts", "qualifies", "predicted_by", "uses")
-# Потолок долга на 05.12.2026: неопёртых 8 из 9. Опускается только вниз.
-CLAIM_DEBT_LIMIT = 8
+# Потолок долга. 05.12.2026: 8 из 9 (опора у C-009).
+# 05.12.2026, цикл 581: у C-003 появился прогон EXP-2026-4201 — долг 7, потолок опущен.
+CLAIM_DEBT_LIMIT = 7
 
 
 def load_nodes(path: pathlib.Path) -> list[dict]:
