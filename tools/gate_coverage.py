@@ -6,7 +6,8 @@
 
 Классификация каждого `checks/*.py`:
 
-    gate       строка `preflight_check ... checks/<name>.py` в `run.sh`
+    gate       строка `preflight_check ... checks/<name>.py` в `run.sh` или
+             вызов `python3 checks/<name>.py` в теле run.sh
     imported   имя модуля встречается в другом `checks/*.py` или `tools/*.py`
     legacy     назван в `checks/LEGACY.txt` (исторический зонд)
     orphan     ни то, ни другое, ни третье — файл, о котором nobody знает: ДЕФЕКТ
@@ -33,6 +34,7 @@ LEGACY = ROOT / "checks/LEGACY.txt"
 CHECKS = ROOT / "checks"
 OUT = ROOT / "docs/GATE-COVERAGE.json"
 CALL_RE = re.compile(r"^\s*preflight_check\s+(\S+)\s+(.+?)\s*$")
+BODY_CALL_RE = re.compile(r"python3\s+checks/([A-Za-z0-9_./-]+\.py)")
 INSTRUMENT_RE = re.compile(r"((?:checks|tools)/[A-Za-z0-9_./-]+\.py)")
 SCHEMA = "gate-coverage/v1"
 
@@ -64,6 +66,12 @@ def census(root: pathlib.Path = ROOT) -> dict:
         found = INSTRUMENT_RE.search(command)
         if found and found.group(1).startswith("checks/"):
             gate_instruments.setdefault(found.group(1), label)
+    # вызов python3 checks/<name>.py в теле run.sh — тоже исполнение гейтом,
+    # даже если строки preflight_check у прибора нет
+    for line in run_text.splitlines():
+        code = line.split("#", 1)[0]
+        for body_call in BODY_CALL_RE.finditer(code):
+            gate_instruments.setdefault("checks/" + body_call.group(1), "run-body")
     units: dict[str, str] = {}
     for path in sorted((root / "checks").glob("*.py")):
         rel = "checks/" + path.name
@@ -89,8 +97,10 @@ def census(root: pathlib.Path = ROOT) -> dict:
         "inputs_sha256": {
             # версия самого переписчика: правка инструмента обязана менять артефакт,
             # иначе дата артефакта отстаёт и проверка артефактов краснеет справедливо
+            # в фиксстурах selftest переписчика может не быть — тогда None
             "tools/gate_coverage.py": sha256_bytes(
-                (root / "tools/gate_coverage.py").read_bytes()),
+                (root / "tools/gate_coverage.py").read_bytes())
+            if (root / "tools/gate_coverage.py").is_file() else None,
             "run.sh": sha256_bytes(run_text.encode("utf-8")),
             "checks/LEGACY.txt": sha256_bytes(legacy.read_bytes()) if legacy.is_file() else None,
             "checks_listing": sha256_bytes(
@@ -171,6 +181,25 @@ def selftest() -> int:
             failures.append("дублирующая метка с разными командами обязана падать")
         except ValueError:
             pass
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "checks").mkdir()
+        (root / "docs").mkdir()
+        (root / "checks" / "gchost.py").write_text("print(1)\n", encoding="utf-8")
+        # вызов в теле run.sh — гейт
+        (root / "run.sh").write_text(
+            "if [ -f checks/gchost.py ]; then python3 checks/gchost.py; fi\n",
+            encoding="utf-8")
+        payload = census(root)
+        if payload["by_kind"]["gate"] != 1:
+            failures.append(f"вызов в теле run.sh обязан считаться гейтом: {payload['by_kind']}")
+        # упоминание без вызова — не гейт
+        (root / "run.sh").write_text(
+            "if [ -f checks/gchost.py ]; then echo x; fi\n"
+            "# python3 checks/gchost.py\n", encoding="utf-8")
+        payload = census(root)
+        if payload["by_kind"] != {"gate": 0, "imported": 0, "legacy": 0, "orphan": 1}:
+            failures.append(f"упоминание без вызова не обязано быть гейтом: {payload['by_kind']}")
     if failures:
         print("selftest: КРАСНОЕ")
         for failure in failures:
