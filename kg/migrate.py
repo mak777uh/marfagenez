@@ -750,6 +750,66 @@ def artifact_nodes(base):
             }
     return list(artifacts.values()) + list(code_nodes.values())
 
+def apply_claim_evidence(nodes):
+    """P-182: клейм объявляет своё свидетельство в поле `evidence`, и это уже связь.
+
+    До этой правки опора искалась только в `relations`, а у клеймов связи жили в
+    `evidence` — то есть граф знал про прогон, но ребра между ними не было, и
+    счётчик опоры честно показывал ноль там, где работа была сделана. Здесь
+    `evidence` переводится в ребро `evidenced_by` с разрешением ссылки в
+    существующий узел. Неразрешённая ссылка не выдумывается: она печатается.
+
+    Разрешение: точный id, затем префикс `X-<ref>-` (у прогонов id составной),
+    затем для result-ссылок `EV-<ref>` — без догадок по смыслу.
+    """
+    by_id = {n["id"]: n for n in nodes}
+    prefixes = {}
+    for node_id in by_id:
+        prefixes.setdefault(node_id, node_id)
+    applied, unresolved = 0, []
+    for node in nodes:
+        if node.get("kind") != "claim":
+            continue
+        for item in node.get("evidence") or []:
+            if not isinstance(item, dict):
+                continue
+            ref = str(item.get("ref") or "").strip()
+            kind = str(item.get("kind") or "")
+            if not ref:
+                continue
+            target = None
+            if ref in by_id:
+                target = ref
+            else:
+                # У свидетельств свои префиксы: прогоны живут как `X-<ref>-<run>`,
+                # найденные документы — как `EV-<ref>`. Порядок попыток фиксирован,
+                # догадок по смыслу нет: только эти два вида.
+                candidates = [ref, "X-" + ref]
+                if kind == "result":
+                    candidates.insert(0, "EV-" + ref)
+                for candidate in candidates:
+                    hits = sorted(i for i in by_id
+                                  if i == candidate or i.startswith(candidate + "-"))
+                    if hits:
+                        target = hits[-1]
+                        break
+            if target is None:
+                unresolved.append(node["id"] + " -> " + kind + ":" + ref)
+                continue
+            rels = node.setdefault("relations", [])
+            if any(r.get("type") == "evidenced_by" and r.get("target") == target for r in rels):
+                continue
+            rels.append({"type": "evidenced_by", "target": target,
+                         "note": "объявлено в evidence клейма (" + kind + ")"})
+            applied += 1
+    if applied:
+        print("claim evidence: рёбер из объявленного свидетельства " + str(applied))
+    if unresolved:
+        print("claim evidence: ссылок без узла " + str(len(unresolved)) + " — "
+              + ", ".join(unresolved[:6]) + (" …" if len(unresolved) > 6 else ""))
+    return nodes
+
+
 BRIDGE = pathlib.Path("docs/agent/KG-BRIDGE-CANDIDATES.jsonl")
 
 
@@ -811,6 +871,7 @@ def build_nodes():
     base = apply_node_refs(base)
     base = apply_bridge_links(base)
     nodes = base + evidence_nodes(base) + artifact_nodes(base)
+    nodes = apply_claim_evidence(nodes)
     seen = set()
     unique = []
     for n in nodes:

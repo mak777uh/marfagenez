@@ -38,10 +38,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 NODES = pathlib.Path("kg/nodes.jsonl")
 GRAPHS = (pathlib.Path("kg/graph.json"),)
 CLAIM_ID = re.compile(r"^C-\d{3}$")
-CLAIM_KINDS = ("supports", "refutes", "contradicts", "qualifies", "predicted_by", "uses")
-# Потолок долга. 05.12.2026: 8 из 9 (опора у C-009).
-# 05.12.2026, цикл 581: у C-003 появился прогон EXP-2026-4201 — долг 7, потолок опущен.
-CLAIM_DEBT_LIMIT = 7
+# `evidenced_by` — объявленное клеймом свидетельство (P-182): оно и есть опора,
+# если ведёт в узел-прогон. Без него счётчик видел ноль там, где работа сделана.
+CLAIM_KINDS = ("supports", "refutes", "contradicts", "qualifies", "predicted_by",
+               "uses", "evidenced_by")
+# Потолок долга. 05.12.2026: 8 из 9, затем 7 (C-003 получил прогон).
+# 05.12.2026, цикл 582 (P-182): учтено объявленное свидетельство в поле evidence —
+# опора у C-001, C-002, C-003, C-009; долг 5, потолок опущен.
+CLAIM_DEBT_LIMIT = 5
 
 
 def load_nodes(path: pathlib.Path) -> list[dict]:
