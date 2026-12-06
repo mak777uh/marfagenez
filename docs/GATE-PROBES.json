@@ -222,6 +222,26 @@
         "clean": 0.23,
         "defect": 0.23
       }
+    },
+    {
+      "check": "exp4201_prereg_match",
+      "unit": "exp4201_prereg_match",
+      "defect": "в summary.json подставлено 0.8 вместо замороженного 0.75 — прогон разошёлся с предрегистрацией",
+      "expected": "red",
+      "clean_command": "python3 results/experiments/EXP-2026-4201/verify.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4201/summary.json'); d=json.loads(p.read_text(encoding='utf-8')); d['graphs']['partial_cycle']['closure_measure']=0.8; p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4201/verify.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T00:28:58Z",
+        "copy": "git worktree",
+        "commit": "e0c69c99"
+      },
+      "observed_seconds": {
+        "clean": 0.06,
+        "defect": 0.09
+      }
     }
   ]
 }
