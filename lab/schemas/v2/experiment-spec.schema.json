@@ -696,7 +696,8 @@
         "passed",
         "failed",
         "inconclusive",
-        "void"
+        "void",
+        "passed_with_comparator_drift"
       ],
       "properties": {
         "passed": {
@@ -714,6 +715,11 @@
         "void": {
           "type": "string",
           "minLength": 20
+        },
+        "passed_with_comparator_drift": {
+          "type": "string",
+          "minLength": 20,
+          "description": "Шестой исход (P-136, M-100): научные критерии PASS, сравнение с внешней цепочкой не проходит порог по причине, названной ДО прогона (провенанс компаратора); доверие к измерению не снижает и не повышает."
         }
       }
     },
@@ -802,6 +808,24 @@
         "independent_reproduction_plan": {
           "type": "string",
           "minLength": 20
+        },
+        "comparator": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "engine_sha256": {
+              "type": "string",
+              "minLength": 8
+            },
+            "resumed": {
+              "type": "boolean"
+            },
+            "driver_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Внешняя цепочка сравнения. Полнота провенанса требует прибор прогона (G011): без sha движка, resumed-флага и версии драйвера на старте цепочки repro-порог измеряет чужие чекпойнты, а не наш код."
         }
       }
     },

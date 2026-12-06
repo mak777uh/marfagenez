@@ -564,7 +564,7 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-06, коммит `8880e0ee`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-06, коммит `8352b838`._
 
 ### Дерево в цифрах
 
@@ -648,6 +648,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/formula_audit.py` | Аудит наших собственных формул: размерность, пределы, что различает варианты. |
 | `tools/formula_records.py` | Полнота записей формул в карте знаний: единицы, проверка прогоном, литературная опора. |
 | `tools/front_quota.py` | Квота ready-доски по T-P1-4: чем публиковать knowledge-задачи. |
+| `tools/gate_coverage.py` | GC-1: агрегатор покрытия гейта — кто в гейте, кто легаси, кто сирота. |
 | `tools/gen_status.py` | Генератор docs/STATUS.md — единый живой статус проекта (B1). |
 | `tools/gompertz_check.py` | F-020: Гомпертц, Макегам и пределы. Что проверяемо из записи. |
 | `tools/grain_bet_hedging.py` | `F-026`: зерно среды задаёт тип bet-hedging — проверка различимости. |
@@ -965,6 +966,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/front_gradient.py` | Does the front go faster toward food? The question that twice could not be asked. |
 | `checks/front_metric_gate.py` | checks/front_metric_gate.py — гейт метрик M-03 и квоты: спрашивает метрику, а не «не None». |
 | `checks/front_with_price.py` | Price on a MOVING front, and the pre-run check I failed twice. |
+| `checks/gate_coverage_fresh.py` | GC-1: свежесть артефакта покрытия и храповик против `docs/GATE-COVERAGE-BASELINE.json`. |
 | `checks/gate_fault_injection.py` | checks/gate_fault_injection.py — каталог неисправностей КАНАЛА против секций гейта (PR-04, M-91). |
 | `checks/gate_files_exist.py` | checks/gate_files_exist.py — каждый файл, на который ссылается run.sh, существует. |
 | `checks/gate_kg_fail_closed.py` | Fail-closed regression test for run.sh's do_kg section. |

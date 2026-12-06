@@ -143,7 +143,7 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
     # G006 goal link and decision delta are substantive
     research = doc.get("research", {})
     dd = doc.get("decision_delta", {})
-    ok = len(research.get("goal_link", "")) >= 20 and all(len(dd.get(k, "")) >= 20 for k in ("passed", "failed", "inconclusive", "void"))
+    ok = len(research.get("goal_link", "")) >= 20 and all(len(dd.get(k, "")) >= 20 for k in ("passed", "failed", "inconclusive", "void", "passed_with_comparator_drift"))
     checks.append(result("G006", PASS if ok else FAIL,
                          f"goal_link={len(research.get('goal_link', ''))}, decision_delta_complete={ok}"))
 
@@ -177,6 +177,22 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
                              f"design_author={author}, review_author={rev.get('author_id')}, reviewer={rev.get('reviewer_id')}"))
     else:
         checks.append(result("G010", BLOCKED, "no review to establish reviewer independence"))
+
+    # G011 comparator provenance (P-136): repro threshold against an external
+    # chain measures foreign checkpoints unless the comparator names its engine
+    # sha, resumed flag and driver version before the run.
+    comp = rep.get("comparator")
+    if comp is None:
+        checks.append(result("G011", NA,
+                             "no external comparator declared; the drift outcome is unreachable"))
+    else:
+        prov_ok = (bool(str(comp.get("engine_sha256") or "").strip())
+                   and isinstance(comp.get("resumed"), bool)
+                   and bool(str(comp.get("driver_version") or "").strip()))
+        checks.append(result("G011", PASS if prov_ok else FAIL,
+                             f"engine_sha256={bool(str(comp.get('engine_sha256') or '').strip())}, "
+                             f"resumed={comp.get('resumed')!r}, "
+                             f"driver_version={bool(str(comp.get('driver_version') or '').strip())}"))
 
     return {"schema": "experiment-prerun-gate/v1", "design": str(design_path),
             "campaign": campaign.get("id") if campaign else None,
@@ -249,7 +265,29 @@ def selftest() -> int:
         if report["verdict"] != FAIL:
             print("selftest over-budget not FAIL", file=sys.stderr)
             return 1
-    print("selftest: OK (3 gate cases: pass, blocked, fail)")
+        # P-136, both sides: comparator without provenance -> FAIL ...
+        drift = json.loads(design_path.read_text(encoding="utf-8"))
+        drift["reproducibility"]["comparator"] = {"resumed": True}
+        design_path.write_text(json.dumps(drift), encoding="utf-8")
+        rev2 = json.loads(review.read_text(encoding="utf-8"))
+        rev2["design_sha256"] = esc.sha256_file(design_path)
+        rev2_path = root / "review-drift.json"
+        rev2_path.write_text(json.dumps(rev2), encoding="utf-8")
+        report = gate(design_path, campaigns, rev2_path, root)
+        if report["verdict"] != FAIL:
+            print("selftest comparator without provenance not FAIL", file=sys.stderr)
+            return 1
+        # ... and with full provenance -> PASS again
+        drift["reproducibility"]["comparator"] = {"engine_sha256": "a" * 64, "resumed": False,
+                                                  "driver_version": "driver v1"}
+        design_path.write_text(json.dumps(drift), encoding="utf-8")
+        rev2["design_sha256"] = esc.sha256_file(design_path)
+        rev2_path.write_text(json.dumps(rev2), encoding="utf-8")
+        report = gate(design_path, campaigns, rev2_path, root)
+        if report["verdict"] != PASS:
+            print("selftest comparator with provenance not PASS", file=sys.stderr)
+            return 1
+    print("selftest: OK (5 gate cases: pass, blocked, fail, drift-red, drift-green)")
     return 0
 
 
