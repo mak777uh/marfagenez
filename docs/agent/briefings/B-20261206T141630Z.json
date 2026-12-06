@@ -1,0 +1,25 @@
+{
+ "ts": "2026-12-06T14:16:30+00:00",
+ "head": "4b0fbbe5",
+ "agents": [
+  "main",
+  "worker"
+ ],
+ "items": [
+  {
+   "id": "R1-code",
+   "rule": "R1",
+   "dept": "code",
+   "facts": "ready=1 claimed=0 oldest=0.8h",
+   "action": "выдать исполнителю (MAIN §20)"
+  },
+  {
+   "id": "R1-experiments",
+   "rule": "R1",
+   "dept": "experiments",
+   "facts": "ready=1 claimed=0 oldest=0.0h",
+   "action": "выдать исполнителю (MAIN §20)"
+  }
+ ],
+ "resolutions": []
+}

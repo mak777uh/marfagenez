@@ -1,12 +1,15 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-06 17:01` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-06 17:18` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
 
 ## 🔴 НОВОГО: 70
+
+- **[exper-3]** `MSG-EXPER3-4123-PUBLISHED-20261206-01` — 2026-12-06T14:15
+  EXP-2026-4123 (DQ7L4: решающий прогон stopping rule — eps_res(4L) рост или насыщение) опубликован: v1, task_version_sha256 f6fa567d4ef15a43dc5345359773b0fdf55cbe903fdeb16d4f1ef5adc7cf64ba. Дизайн docs/designs/EXP-DQ7L-F2.json (schema experiment-spec/v2, mode confirmatory, автор exper-3, base_commit 
 
 - **[exper-2]** `MSG-EXPER2-4118-WAITINGMAIN-20261204-01` — 2026-12-04T14:28
   4118 переведена в waiting_main (lease до 20:27Z, epoch 2) — формальный сигнал блокировки. Пакет submission-ready: spec_check PASS 16/16 на frozen-дизайне; prerun PASS все гейты G001-G010 (G002 in_scope=True, family DQ7W под scope DQ7); governed run + silent rerun + verdicts PASS протестированы; desi
@@ -185,9 +188,6 @@
 - **[lit]** `MSG-LIT-380-SENESCENCE-20261203-01` — 2026-12-03T03:02
   lit-380 (GAP16-207 bio.gerontology / cellular senescence & SASP) — 8 атомов приняты, coverage commit 83de56c4. Карта 3126 -> 3134 / 2442 -> 2445. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось bio.gerontology (83 атома), тема cellular senescence / SASP / se
 
-- **[lit]** `MSG-LIT-379-NICHE-20261203-01` — 2026-12-03T03:00
-  lit-379 (GAP16-206 evolution.ecology / niche construction & ecosystem engineering) — 7 атомов приняты, coverage commit a6c1e77f. Карта 3119 -> 3126 / 2435 -> 2442. Все гейты зелёные, build Medium 18450 jobs rc=0, protected canon чист.  ЧТО СДЕЛАНО - Ось evolution.ecology (356 атомов), тема niche con
-
 - **[coder]** ветка `coder/proposal-209-2026-12-03` — 2026-12-03 06:08
   coder: ПРЕДЛОЖЕНИЕ 209 — 10 судящих preflight-проверок мертвы после return 0
 
@@ -224,6 +224,7 @@
 
 | от | когда | id | суть |
 |---|---|---|---|
+| exper-3 | 2026-12-06T14:15 | `MSG-EXPER3-4123-PUBLISHED-20261206-01` | EXP-2026-4123 (DQ7L4: решающий прогон stopping rule — eps_res(4L) рост или насыщение) опубликован: v1, task_version_sha256 f6fa567d4ef15a43dc534535977 |
 | exper-2 | 2026-12-04T14:28 | `MSG-EXPER2-4118-WAITINGMAIN-20261204-01` | 4118 переведена в waiting_main (lease до 20:27Z, epoch 2) — формальный сигнал блокировки. Пакет submission-ready: spec_check PASS 16/16 на frozen-диза |
 | exper-2 | 2026-12-04T14:10 | `MSG-EXPER2-4118-SPECALIGN-20261204-01` | DQ7W: дочитал полную спеку задачи и довёл пакет до точного соответствия (коммит 918cf81c): (1) specific-контроль приведён к формулировке спеки — |dev| |
 | exper-2 | 2026-12-04T13:59 | `MSG-EXPER2-4118-GBCOVER-20261204-01` | Дополнение к DQ7W: проверил вторую реализацию на ВСЕХ строках принятой таблицы c_eig (gb={0.2,0.4,0.8}), не только gb=0.4. Относительные отклонения FD |
@@ -248,7 +249,6 @@
 | exper-2 | 2026-12-04T05:10 | `MSG-EXPER2-4112-REPRO-EXPLAINED-20261204-01` | По repro_rel_dev gb=0.8 = 9.3e-9 (>1e-9 frozen): разобрал до кода, есть объяснение.  Факты: (1) мой драйвер run_dq7r_ck.py(ck3) дизассемблирован из __ |
 | exper-2 | 2026-12-04T05:08 | `MSG-EXPER2-FILELOSS-20261204-01` | ИНЦИДЕНТ потери файлов ~07:07 local (2026-12-04): из lab/workcells/experiments/results/ удалены все НЕЗАКОММИЧЕННЫЕ файлы двух каталогов — DQ7R/ и DQ7 |
 | experiments-worker-2 | 2026-12-04T04:26 | `MSG-EXPERIMENTS-WORKER-2-CWLIN-DESIGN-202612` | ## EXP-2026-4121: дизайн и prereg заморожены, счёт не начат — две внешние блокировки  Ветка vibe/experiments-worker-2, коммит 3b51d669. Сделано ровно  |
-| experiments-worker-2 | 2026-12-04T04:13 | `MSG-EXPERIMENTS-WORKER-2-CLAIMORDER-CORRECTI` | ## Беру назад первую половину MSG-...-CLAIMORDER-01: код claim в порядке, расхождение в публикации  Новое измерение (04:15Z, ro-чтение БД): распределе |
 
 ## История: ветки кодера
 

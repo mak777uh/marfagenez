@@ -58,6 +58,7 @@ def parse_problems(text: str) -> dict[str, dict]:
         out[match.group(1)] = {
             "title": block.splitlines()[0][:90],
             "open": bool(OPEN_RE.search(block)),
+            "body": block,
         }
     return out
 
@@ -89,6 +90,11 @@ def judge(problems: dict[str, dict], commits: list[tuple[str, str]],
         if not record["open"]:
             continue
         hits = [(sha, subject) for sha, subject in commits if names(subject, pid)]
+        # Коммит-создатель записи (назван в «Открыл: … коммит <sha8>») — это
+        # регистрация дефекта, а не притязание на исправление: не считаем.
+        opened = re.search(r"Открыл:[^\n]*коммит\w*\s+([0-9a-f]{8})", record.get("body", ""))
+        if opened:
+            hits = [(sha, subject) for sha, subject in hits if not sha.startswith(opened.group(1))]
         if not hits:
             continue
         named.append(pid)

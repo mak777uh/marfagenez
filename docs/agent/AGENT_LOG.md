@@ -15343,3 +15343,12 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - v2_ops.py: integration-finish тоже принимает точный write_scope путь мимо защиты зон; импорт _scope_grants
 - validate_submission.py: bundle_manifest not_applicable для не-экспериментальных сдач (байты сверяет blobs_sha256)
 
+
+### Цикл 887 — 2026-12-06 — problems_closure отличает создание от притязания; EXP-DQ7L-F2 в индекс; cycleclose selftest-пара
+
+- брифинг: docs/agent/briefings/B-20261206T141630Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-887
+- checks/problems_closure.py: коммит-создатель (sha из Открыл) не считается притязанием; selftest 5/5
+- docs/designs/EXP-DQ7L-F2.json (exper-3, решающий прогон 4L) принят в индекс
+- preflight_check cycleclose_selftest добавлен (122 из 122 проб)
+
