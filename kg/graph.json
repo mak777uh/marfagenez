@@ -241,6 +241,11 @@
       "provenance": "verified_agent",
       "evidence": [
         {
+          "kind": "experiment",
+          "ref": "EXP-2026-4204",
+          "strength": "passed с первого прогона, сверка с prereg в гейте"
+        },
+        {
           "kind": "literature",
           "ref": "L-051",
           "strength": "strong",
@@ -265,6 +270,11 @@
         },
         {
           "type": "evidenced_by",
+          "target": "X-EXP-2026-4204-submission",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
           "target": "L-051",
           "note": "объявлено в evidence клейма (literature)"
         },
@@ -275,7 +285,7 @@
         }
       ],
       "created_at": "2026-11-20",
-      "updated_at": "2026-11-20",
+      "updated_at": "2026-12-06",
       "lines": [
         "porog"
       ],
@@ -2982,6 +2992,42 @@
       ],
       "data": {
         "source": "results/experiments/EXP-2026-4203/FINDING-EXP-2026-4203.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 4
+      }
+    },
+    {
+      "id": "X-EXP-2026-4204-submission",
+      "kind": "experiment",
+      "text": "EXP-2026-4204 submission: files 4",
+      "context": {
+        "scope": "submission directory",
+        "parameters": "EXP-2026-4204",
+        "conditions": "каталог сдачи без run*.json и bundle.json"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "supports",
+          "target": "C-004",
+          "source": "docs/agent/KG-BRIDGE-CANDIDATES.jsonl"
+        },
+        {
+          "type": "has_data",
+          "target": "DATA-3b47cc0783e710aa"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
         "license": "repo",
         "accessed_at": "",
         "artifacts": 4
@@ -26138,6 +26184,30 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "EV-EXP-2026-4204",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-2026-4204",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-2026-4204",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-2026-4204",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-004"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-EXP-CLOSURE-MEASURE",
       "kind": "evidence",
       "text": "серия прогонов EXP-CLOSURE-MEASURE",
@@ -26898,6 +26968,31 @@
         "ref": "results/experiments/EXP-2026-4203/FINDING-EXP-2026-4203.md",
         "bytes": 5383,
         "sha256": "39649881ffd1542a090e9302f6dc3462970bcac5999673994e0f7743fddd11ee",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-3b47cc0783e710aa",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
+        "ref": "results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
+        "bytes": 9454,
+        "sha256": "ba241d36f85db3f42da161b343df2718c1ab4d048301c5ea0603a53769449065",
         "seed": null,
         "rng_version": null
       },
@@ -44798,8 +44893,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -44808,8 +44903,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -44848,17 +44943,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -44878,6 +44973,11 @@
     },
     {
       "from": "C-004",
+      "to": "X-EXP-2026-4204-submission",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-004",
       "to": "L-051",
       "type": "evidenced_by"
     },
@@ -44885,6 +44985,16 @@
       "from": "C-004",
       "to": "F-019",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-004",
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-004",
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -44953,13 +45063,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -45028,13 +45138,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -45103,6 +45213,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -45112,14 +45227,9 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -45128,8 +45238,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -45304,6 +45414,16 @@
     {
       "from": "X-EXP-2026-4203-submission",
       "to": "DATA-c316c28ca08796a9",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4204-submission",
+      "to": "C-004",
+      "type": "supports"
+    },
+    {
+      "from": "X-EXP-2026-4204-submission",
+      "to": "DATA-3b47cc0783e710aa",
       "type": "has_data"
     },
     {
@@ -47718,7 +47838,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -47728,7 +47848,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
