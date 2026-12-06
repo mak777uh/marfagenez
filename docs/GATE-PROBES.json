@@ -362,7 +362,19 @@
       "defect": "в очередь дописана ОТКРЫТАЯ запись `P-160`, у которой в истории уже есть коммит «P-160 fixed: …» — просрочка становится 10 при потолке 9",
       "expected": "red",
       "clean_command": "python3 checks/problems_closure.py",
-      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/PROBLEMS.md'); p.write_text(p.read_text(encoding='utf-8') + chr(10) + '### P-160. подложенная открытая запись уже исправленного' + chr(10) + chr(10) + '- **Статус:** open.' + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/problems_closure.py"
+      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/PROBLEMS.md'); p.write_text(p.read_text(encoding='utf-8') + chr(10) + '### P-160. подложенная открытая запись уже исправленного' + chr(10) + chr(10) + '- **Статус:** open.' + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/problems_closure.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T04:40:45Z",
+        "copy": "git worktree",
+        "commit": "7f392c93"
+      },
+      "observed_seconds": {
+        "clean": 0.21,
+        "defect": 0.25
+      }
     }
   ]
 }
