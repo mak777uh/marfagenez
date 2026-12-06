@@ -816,15 +816,15 @@
       "clean_command": "python3 checks/payload_charset.py",
       "defect_command": "printf 'x\\u4e2d = 1\\n' >> checks/doc_links.py && echo PROBE_PLANTED && python3 checks/payload_charset.py",
       "observed": {
-        "clean_rc": 1,
+        "clean_rc": 0,
         "defect_rc": 1,
         "planted": true,
-        "at": "2026-12-06T20:00:44Z",
+        "at": "2026-12-06T20:01:14Z",
         "copy": "git worktree",
-        "commit": "097d9865"
+        "commit": "6e91682d"
       },
       "observed_seconds": {
-        "clean": 2.02,
+        "clean": 1.95,
         "defect": 1.97
       }
     }
