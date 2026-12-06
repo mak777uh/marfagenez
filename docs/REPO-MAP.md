@@ -1,10 +1,10 @@
 # REPO-MAP — карта репозитория
 
-Обновлено `2026-12-06 07:46` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
+Обновлено `2026-12-06 08:17` · `python3 tools/repo_map.py --write` (watcher, раз в 10 мин)
 
 > Генерируется из файлов и базы. Руками не править — правьте `TOP_PURPOSE` в скрипте.
 
-`HEAD` `8880e0ee` · ahead `3` · Lean **142** · checks **330** · tools **185** · тестов **22** · FINDING **387** · FORMULA **57** · проблем **189**
+`HEAD` `746d7779` · ahead `0` · Lean **142** · checks **330** · tools **185** · тестов **22** · FINDING **387** · FORMULA **57** · проблем **190**
 
 ## Где что лежит
 

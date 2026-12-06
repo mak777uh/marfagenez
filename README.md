@@ -564,16 +564,16 @@ marfagenez/
 
 <!-- README:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-05, коммит `4a60abc9`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-06, коммит `8880e0ee`._
 
 ### Дерево в цифрах
 
 | показатель | значение |
 |---|---:|
-| Модули Lean `Medium` + `Legacy` | **127** `.lean` |
-| Теоремы и леммы | **797** |
-| Связи теорема ↔ формула | **99** |
-| Формул со связями | **21** |
+| Модули Lean `Medium` + `Legacy` | **131** `.lean` |
+| Теоремы и леммы | **826** |
+| Связи теорема ↔ формула | **102** |
+| Формул со связями | **22** |
 
 Числа Rust-тестов и экспериментальных скриптов — в таблице «Живые числа дерева» ниже.
 
@@ -769,7 +769,9 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/access_levels.py` | Canonical literature access levels shared by map and literature checks. |
 | `checks/alpha_fit.py` | Правильное масштабирование: mu_dt = mu*dt, sigma_dt = sigma*sqrt(dt). |
 | `checks/alpha_limit.py` | Сходится ли дискретный процесс к экспоненте exp(αx)? |
+| `checks/anchor_quote_verbatim.py` | Дословность цитаты в якоре: то, чего не видит checks/literature_contract.py. |
 | `checks/artifact_honesty.py` | checks/artifact_honesty.py — артефакт не имеет права утверждать больше, чем проверено. |
+| `checks/artifact_name_matches_measured.py` | Названное и измеренное — одна вещь (P-112, класс «права на имя»). |
 | `checks/audit_append_only.py` | checks/audit_append_only.py - P-12: журнал аудита неизменяем, а не «на честном слове». |
 | `checks/ball_measure.py` | Сохраняет ли радиальный fold равномерное распределение в шаре? |
 | `checks/ball_measure2.py` | Правильный тест: точки СНАРУЖИ шара. |
@@ -792,7 +794,11 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/capacity_law.py` | Binomial(n, 1/cells) pmf, in log space to avoid overflow. |
 | `checks/capacity_two_answers.py` | LAW-capacity's closed form against the code it claims to derive from. |
 | `checks/ci_workflow.py` | Does the CI workflow describe a gate that can actually run? |
+| `checks/claim_evidence_quote.py` | Опора утверждения обязана нести ДОСЛОВНУЮ цитату и sha256 источника. |
+| `checks/claim_status_vs_evidence.py` | Статус утверждения против его же свидетельства: снятая заявка не может числиться знанием. |
 | `checks/cli_refuses.py` | Do the command-line programs refuse a typo instead of quietly using a default? |
+| `checks/closure_algebra.py` | checks/closure_algebra.py — алгебра замыкания: замкнутость, самоподдержание, maxRAF. |
+| `checks/closure_certificate.py` | checks/closure_certificate.py — независимый верификатор сертификата смерти. |
 | `checks/commutator_map.py` | checks/commutator_map.py — карта коммутаторов шага: зависит ли результат от ПОРЯДКА. |
 | `checks/consistency.py` | Согласованность законов: предсказания Lean против симуляции. |
 | `checks/contract.py` | Проверяет, что каждый результат в `results/` соблюдает контракт. |
@@ -801,6 +807,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/corrected_model.py` | Reproduce the two tables in `laws/Medium/Corrected.lean` (clamp vs reflect). |
 | `checks/counts.py` | Integer bounds that do not lose one at exact multiples. |
 | `checks/damage_clock.py` | `K`, the damage clock, against `ceil(1/dr)`. |
+| `checks/declared_source_addresses.py` | checks/declared_source_addresses.py — адрес в объявлении обязан разрешаться в дерево. |
 | `checks/design_queue.py` | checks/design_queue.py — очередь дизайнов существует в git (T9 плана 02.12). |
 | `checks/dip_reports.py` | Отчёты дип-ресерчера: без отчёта о покрытии партия не считается работой. |
 | `checks/dispatcher.py` | Диагностика диспетчера `run.sh`: провал одной проверки не теряется. |
@@ -922,8 +929,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/exp_b3_tiebreak.py` | EXP-B3: правило ничьей — параметр, а не константа |
 | `checks/exp_capacity_edge.py` | EXP-149: is the edge of life the capacity cap `capacity + surplus`? |
 | `checks/exp_competition_edge.py` | EXP-151: does the boundary of life survive competition, or was it loneliness? |
-| `checks/exp_division_threshold.py` | EXP-FLOW-YIELD-THRESHOLD: цена фонтана `Flow` — порог по притоку `yield` (не порог `Division` по `u_b`). |
-| `checks/artifact_name_matches_measured.py` | имя артефакта сверяется с тем, что он объявил измеренным (`measured`, `what_varies`). |
+| `checks/exp_division_threshold.py` | EXP-FLOW-YIELD-THRESHOLD: цена фонтана `Flow` — порог по внешнему притоку `yield_rate`. |
 | `checks/exp_env_map.py` | A map of environment space: how comfortable it is, and how much it distinguishes. |
 | `checks/exp_env_prior.py` | A declared prior over environments, and the fraction where memory pays. |
 | `checks/exp_exit_rule.py` | Paired comparison of the declared exit rule on the declared prior. |
@@ -951,11 +957,13 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/field_with_price.py` | Price as a trial: the structure from FINDING-180, now that existing costs. |
 | `checks/finding_artifacts.py` | checks/finding_artifacts.py — FINDING без артефакта не существует (T11, P2). |
 | `checks/finding_elephant_line.py` | Does every new finding say what it gives the elephant? |
+| `checks/finding_features.py` | checks/finding_features.py — структурное прилагательное в заголовке FINDING обязано |
 | `checks/finding_lint.py` | checks/finding_lint.py — формулировки FINDING, которые однажды сказали больше, чем измерено. |
 | `checks/flow_mass_ledger.py` | Баланс вещества `Flow` и отдельная строка «создано вещества» — прибор, а не вывод. |
 | `checks/fnv_parity.py` | checks/fnv_parity.py — чекер паритета FNV-1a между Rust и независимым Python. |
 | `checks/formula_units_ceiling.py` | Порог исторического долга: число формул без единиц не должно расти. |
 | `checks/front_gradient.py` | Does the front go faster toward food? The question that twice could not be asked. |
+| `checks/front_metric_gate.py` | checks/front_metric_gate.py — гейт метрик M-03 и квоты: спрашивает метрику, а не «не None». |
 | `checks/front_with_price.py` | Price on a MOVING front, and the pre-run check I failed twice. |
 | `checks/gate_fault_injection.py` | checks/gate_fault_injection.py — каталог неисправностей КАНАЛА против секций гейта (PR-04, M-91). |
 | `checks/gate_files_exist.py` | checks/gate_files_exist.py — каждый файл, на который ссылается run.sh, существует. |
@@ -966,13 +974,20 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/gate_sec_nonflaky.py` | checks/gate_sec_nonflaky.py — секция гейта не имеет права не мочь провалиться. |
 | `checks/gate_wiring.py` | checks/gate_wiring.py — гейт не должен зеленеть от удалённого чекера (fail-closed). |
 | `checks/goal_features.py` | Does GOAL.md name symbols the model does not have? |
+| `checks/grid_branch_coverage.py` | checks/grid_branch_coverage.py — покрытие валидационной сетки считается по ВЕТВЯМ, а не по точкам. |
 | `checks/growing.py` | Почему gradual комната хуже jump? |
 | `checks/guard_self_test.py` | A self-test for the guards: each one must fire on a planted fault and stay silent without it. |
 | `checks/hash_version.py` | Is a recorded hash comparable to a freshly computed one? |
 | `checks/ingest_integrity.py` | Самодостаточные проверки транзакционного приёма карты и Windows-моста. |
 | `checks/insights_contract.py` | Контракт инсайтов: инсайт без опровержения и без опыта — не инсайт. |
 | `checks/instruction_consistency.py` | checks/instruction_consistency.py — согласованность инструкций и политики. |
+| `checks/kg_bridge_candidates.py` | checks/kg_bridge_candidates.py — машинная проверка файла связей «эксперимент -> узел KG». |
+| `checks/kg_claim_coverage.py` | Опора утверждений: у какого клейма есть эксперимент, а у какого нет. |
+| `checks/kg_contradictions_fresh.py` | checks/kg_contradictions_fresh.py — витрина противоречий не имеет права врать пустотой. |
 | `checks/kg_edges.py` | Fail when newly introduced established KG nodes have no graph edges. |
+| `checks/kg_evidence_addresses.py` | Ссылка свидетельства обязана куда-то вести: узел или существующий файл, но не пустота. |
+| `checks/kg_graph_fresh.py` | Витрина графа обязана совпадать с узлами: kg/graph.json — не второй источник правды. |
+| `checks/kg_node_quotes.py` | checks/kg_node_quotes.py — «цитата узла» обязана быть цитатой источника (P-168). |
 | `checks/kg_transaction_integrity.py` | Изолированные регрессии commit/recovery/receipt для tools/kg_inbox.py. |
 | `checks/lean_axioms.py` | Audit of axioms: what our theorems actually rest on. |
 | `checks/lean_cleanroom.py` | checks/lean_cleanroom.py — чистая пересборка модуля из того, что лежит в git. |
@@ -1014,18 +1029,24 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/paper_numbers.py` | Every number the paper draft quotes, re-measured against the model. |
 | `checks/paper_prose.py` | Mechanical prose checks on the paper: doubled words and mixed spelling. |
 | `checks/paper_unqualified_numbers.py` | List sentences that state a number without saying how sure the number is. |
+| `checks/parallel.py` | M2a: a parallel grid runner that changes no number it carries. |
 | `checks/perception_signal.py` | A calculation before any code: what signal does a sensory rule actually have? |
 | `checks/perf_ledger_tests.py` | checks/perf_ledger_tests.py — контракт леджера M0, проверенный запуском. |
+| `checks/plan_status.py` | Состояние плана: документ не врёт о том, какие пункты закрыты. |
 | `checks/planted_defects.py` | Planted defects: the checks must fail when they should. |
 | `checks/policy_check.py` | tools/policy_check.py - CODE-2026-0007. lab/policy/rights.json is single source of role rights. |
+| `checks/prereg_cells.py` | checks/prereg_cells.py — предрегистрация обязана дискриминировать: число, контроль, условие провала. |
 | `checks/probe_alternating.py` | Why does nothing move on an alternating field? |
 | `checks/probe_boundary.py` | Why does checkerboard_split report on_poor = 19 and never 20? |
+| `checks/problems_closure.py` | Открытая запись, у которой уже есть коммит «fixed», — это не долг, а забытая запись. |
 | `checks/problems_owner.py` | Открытая запись `PROBLEMS.md` обязана иметь владельца, а id — быть уникальным. |
 | `checks/proposals_applied.py` | checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено». |
 | `checks/protocol_checks.py` | PROTOCOL.md and the gate must describe the same set of checks — in both directions. |
 | `checks/reach.py` | Which .lean files does the build actually reach? |
 | `checks/readme_features.py` | Does the README still describe the model that exists? |
+| `checks/repair_polynomials.py` | checks/repair_polynomials.py — полиномы ремонта точными дробями и проба дискретизации. |
 | `checks/reproduce_pin.py` | REPRODUCE.md должен называть существующий пин и рабочую команду гейта. |
+| `checks/reproduction_hashes.py` | Хеши воспроизведения: `hashes_match: true` обязано быть числом, а не словом. |
 | `checks/result.py` | Единый формат результатов эксперимента. |
 | `checks/result_commit_test.py` | Focused regression tests for result model_commit pinning. |
 | `checks/results_allowlist.py` | `results/` holds run records of the model — and nothing else. |
@@ -1038,6 +1059,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/shape_fill.py` | The interval at the stock the world actually has, and the fill fraction it demands. |
 | `checks/shape_interval.py` | The interval of sizes that pays for itself once a form has a fixed cost. |
 | `checks/sorry_code.py` | checks/sorry_code.py - count sorry/admit only in Lean CODE, not comments. |
+| `checks/spectral_boundary.py` | checks/spectral_boundary.py — прибор спектральной границы поддержания. |
 | `checks/statement_lint.py` | checks/statement_lint.py - CODE-2026-0010 (T-P1-1). Close 'верное число по неверной причине'. |
 | `checks/stitch_coverage_floor.py` | Пол: строгая литературная опора не должна уменьшаться. |
 | `checks/structure_arithmetic.py` | Arithmetic before code: what shapes can pay for themselves, and how big can they get? |
@@ -1047,6 +1069,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/system_state_fresh.py` | checks/system_state_fresh.py — снимок состояниясистемы свежий и полный. |
 | `checks/tail_cap_validate.py` | MATH-TC data gate: is `I(CAP,g) = C(CAP,g)*(0.98+g)^2 = kappa*CAP` falsifiable? |
 | `checks/task_schema_contract.py` | checks/task_schema_contract.py — схема task/v1 против требований документов ролей (A5/П4). |
+| `checks/tcross_from_trace.py` | checks/tcross_from_trace.py — `t_cross` из трассы прогона: шаг, на котором `n_t < k_self`. |
 | `checks/test_result_design.py` | Regression tests for result role/phase metadata. |
 | `checks/theorem_count.py` | Одно определение счётчика теорем — и только оно. |
 | `checks/tilt.py` | Равновесный разброс при постоянном толчке: формула `alpha = 2*mu/sigma^2`. |
