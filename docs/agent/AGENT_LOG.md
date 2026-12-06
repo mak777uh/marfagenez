@@ -15450,3 +15450,10 @@ ACTION REQUIRED: нет — доска чистая
 ### Цикл 899 — 2026-12-06 — числа прозы к белому списку log_check
 
 - 3e96c466: PLAN-MASTER §8 и UQ-BENCHMARK-SELECTION без «файлов N» вне белого списка; воркер b09c7ace добивает мост v3 (4 красных сценария контракта названы ему)
+
+### Цикл 900 — 2026-12-06 — мост v3 опубликован
+
+- CODE-2026-0021: tools/bridge/watcher.sh v3.1 (hot loop off-9p, flock-воркеры, sha256 после tr -d '\r', .ready-протокол), bridge_put.sh v3 (PID в tmp, mv -n), bridge_seq.sh v3 (O(1))
+- checks/bridge_contract.py selftest GREEN: mutant_flock_red пойман по имени
+- selftest'ы: bridge_contract 10/10, bridge_copies_match 4/4, payload_charset GREEN
+- воркер b09c7ace: отчёт 10/10 зелёных; деплой live-watcher — только main в окне без гейта
