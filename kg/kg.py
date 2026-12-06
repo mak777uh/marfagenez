@@ -48,7 +48,8 @@ EXPAND_CAP = 60        # nodes printed before the "+K ещё" marker
 RELATIONS = {"supports", "refutes", "qualifies", "extends", "replicates", "supersedes", "same_as",
              "derived_from",
              "predicted_by", "analogous_to", "candidate_supports", "tested_in", "stated_in", "normalizes_to",
-             "refuted_by", "bridges", "maps_to", "has_data", "generated_by"}
+             "refuted_by", "bridges", "maps_to", "has_data", "generated_by",
+             "evidenced_by"}
 # relations that carry epistemic weight; mechanical ones do not, by construction (D-07)
 EPISTEMIC_RELATIONS = {"supports", "refutes", "qualifies", "extends", "replicates", "supersedes", "same_as"}
 
@@ -102,7 +103,10 @@ def resolve_refs(nodes):
             ref = ev.get("ref") or ""
             kind = ev.get("kind") or "?"
             ok = False
-            if ref in by_id or ref in exp_aliases:
+            # Один ответ на вопрос "куда ведёт ссылка": та же функция, что у expand
+            # (ref_targets). До этого здесь жило второе правило, и  резолвился
+            # по-разному в check и в expand.
+            if ref in by_id or ref in exp_aliases or ref_targets(nodes, ref):
                 ok = True
             elif "/" in ref and (ROOT / ref).exists():
                 ok = True

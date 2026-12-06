@@ -19,7 +19,13 @@
         {
           "kind": "result",
           "ref": "FINDING-317",
-          "strength": "полный"
+          "strength": "полный",
+          "locator": "результаты, прогон 2 (passed)",
+          "quote": "Веса `w = (2, 3, 1)` (починка ценнее). Теперь нижняя граница **связывает**, и цена = `w₂ − w₁ = 1.0` при любом `c > 0`,",
+          "quote_line": 25,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-317.md",
+          "source_sha256": "702d10bbc0d6e03ec4cc47829a1ba6fdc4c3374a1c24bbd3a151450ed0dc271f"
         },
         {
           "kind": "formula",
@@ -32,6 +38,21 @@
           "type": "qualifies",
           "target": "L-062",
           "note": "теневая цена = аналог химического потенциала"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-317",
+          "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-023",
+          "note": "объявлено в evidence клейма (formula)"
         }
       ],
       "created_at": "2026-11-20",
@@ -68,13 +89,25 @@
         {
           "kind": "result",
           "ref": "FINDING-318",
-          "strength": "полный"
+          "strength": "полный",
+          "locator": "результаты, положение излома",
+          "quote": "- **Излом наступает при смене активного ограничения**, и его положение вычисляется: `a* = I − s − r_max`.",
+          "quote_line": 37,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-318.md",
+          "source_sha256": "3827a8d3646618abd5c65fec5183bdcb5322716d2176b0159aa460fdb89492de"
         },
         {
           "kind": "result",
           "ref": "FINDING-320",
           "strength": "weak",
-          "note": "левое значение цены исправлено: 0, а не 1; излом и точка не изменились"
+          "note": "левое значение цены исправлено: 0, а не 1; излом и точка не изменились",
+          "locator": "что проверяли, значения прогона",
+          "quote": "**1 → 3** с изломом при `a = 0.4`.",
+          "quote_line": 10,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-320-price-rule-vs-derivative.md",
+          "source_sha256": "5423cc49ed69a4ec0cad6847554ae20c270b2d2f5f6f68fc092998f043bd3581"
         }
       ],
       "relations": [
@@ -87,6 +120,21 @@
           "type": "extends",
           "target": "L-062",
           "note": "двойственная цена кусочна"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-318",
+          "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-320",
+          "note": "объявлено в evidence клейма (result)"
         }
       ],
       "created_at": "2026-11-20",
@@ -128,7 +176,13 @@
         {
           "kind": "result",
           "ref": "FINDING-319",
-          "strength": "полный"
+          "strength": "полный",
+          "locator": "результаты, таблица структур",
+          "quote": "| цепочка | `0→1, 1→2, 2→3` | **0.25** |",
+          "quote_line": 16,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-319.md",
+          "source_sha256": "d35f5c3b20643bf518855212ced6f8cb6939a1dac5de5209e09bb1abcd026d51"
         },
         {
           "kind": "formula",
@@ -146,6 +200,21 @@
           "type": "analogous_to",
           "target": "L-060",
           "note": "мера замыкания как свойство графа"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-319",
+          "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-022",
+          "note": "объявлено в evidence клейма (formula)"
         }
       ],
       "created_at": "2026-11-20",
@@ -174,7 +243,13 @@
         {
           "kind": "literature",
           "ref": "L-051",
-          "strength": "strong"
+          "strength": "strong",
+          "locator": "figure legends, результаты (Equation 11)",
+          "quote_page": 1,
+          "source": "papers/chao10-damage-load.xml",
+          "source_sha256": "c3415b4c9b29e3d7e0d55b6993ee146eaa586ada6b4eafa31059e773855b93af",
+          "quote": "lifetime damage rate of Πλ = 0.10 is less than the threshold of 1/6 (Equation 11)",
+          "quote_kind": "verbatim"
         },
         {
           "kind": "formula",
@@ -187,6 +262,16 @@
           "type": "normalizes_to",
           "target": "L-051",
           "note": "C-004 нормализует теорему L-051, это свидетельство, а не мост (V-01)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "L-051",
+          "note": "объявлено в evidence клейма (literature)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-019",
+          "note": "объявлено в evidence клейма (formula)"
         }
       ],
       "created_at": "2026-11-20",
@@ -215,12 +300,26 @@
         {
           "kind": "result",
           "ref": "FINDING-316",
-          "strength": "заявка снята"
+          "strength": "снята прежняя формулировка новизны",
+          "note": "FINDING-316 снимает прежнюю заявку «корень у нашего порога — наша находка»; действующий текст C-005 — исправленная версия: расходимость есть универсальный масштаб складки, перенесённый из реконструкции Chao (L-023), а не наше открытие.",
+          "locator": "шапка записи, статус заявки",
+          "quote": "**Дата:** 2026-11-20. **Статус:** заявка снята. **Цикл:** 292.",
+          "quote_line": 8,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-316.md",
+          "source_sha256": "b861a2194c84051552f8d49193c8c8589295e0f21d73b2eb6a4d622f411b76fb"
         },
         {
           "kind": "literature",
           "ref": "L-023",
-          "strength": "реконструкция Chao"
+          "strength": "реконструкция Chao",
+          "locator": "результаты, Equation 11 (стр. 4)",
+          "quote_page": 4,
+          "source": "papers/chao10-plosgenet.pdf",
+          "source_sha256": "28a06c1eef3c6e33f22a8a6dc71e942ebf26fe7d4a283d47a027456b305402f9",
+          "quote": "lifetime damage rate of Pl = 0.10 is less than the threshold of 1/6 (Equation 11)",
+          "quote_kind": "verbatim",
+          "supports_in_source": "модель и порог 1/6; расходимость D* у полюса — наш счёт по этой модели, в источнике её нет"
         }
       ],
       "relations": [
@@ -233,6 +332,16 @@
           "type": "analogous_to",
           "target": "L-023",
           "note": "складка и её универсальный масштаб"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-316",
+          "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "L-023",
+          "note": "объявлено в evidence клейма (literature)"
         }
       ],
       "created_at": "2026-11-20",
@@ -261,14 +370,27 @@
       "provenance": "extracted",
       "evidence": [
         {
+          "kind": "experiment",
+          "ref": "EXP-2026-4202",
+          "strength": "passed с первого прогона, сверка с prereg в гейте"
+        },
+        {
           "kind": "literature",
           "ref": "L-065",
-          "strength": "определение ядра"
+          "strength": "определение ядра",
+          "quote_status": "no_text",
+          "searched_where": "у L-065 в docs/ELEPHANT-LITERATURE.md нет access.artifact (поле пустое), в papers/ файла нет; цитату взять не из чего"
         },
         {
           "kind": "literature",
           "ref": "L-066",
-          "strength": "граница выживания"
+          "strength": "граница выживания",
+          "locator": "abstract",
+          "quote_page": 1,
+          "source": "papers/mcshaffrey26-viability-space.html",
+          "source_sha256": "6e123b909b50112739d889fb909c89770812a2c8767d97d6e5dc4f7aa8e09e1b",
+          "quote": "an analysis framework for ordinary differential equation models of agents with viability constraints",
+          "quote_kind": "verbatim"
         },
         {
           "kind": "formula",
@@ -281,6 +403,26 @@
           "type": "analogous_to",
           "target": "L-065",
           "note": "ядро выживания"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-2026-4202-submission",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "L-065",
+          "note": "объявлено в evidence клейма (literature)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "L-066",
+          "note": "объявлено в evidence клейма (literature)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-024",
+          "note": "объявлено в evidence клейма (formula)"
         }
       ],
       "created_at": "2026-11-20",
@@ -309,12 +451,20 @@
         {
           "kind": "formula",
           "ref": "F-018",
-          "strength": "контрпример и правило 1/k"
+          "strength": "опровергает закон 1/(m+1)",
+          "note": "Medium.twoLinearChannels_refute_count_law: два линейных канала дают показатель 1, а закон 1/(m+1) при m = 2 требует 2 — то есть показатель 1/(m+1) опровергнут выводом из определений, а не заявлен."
         },
         {
           "kind": "literature",
           "ref": "L-081",
-          "strength": "показатель привязан к типу, не к числу каналов"
+          "strength": "показатель привязан к типу, не к числу каналов",
+          "note": "",
+          "locator": "abstract",
+          "quote_page": 1,
+          "source": "papers/leonel16-universality-classes.pdf",
+          "source_sha256": "9207d687073150b19e2b90ae2240d13fdb322794b6db19cec9815528f38c4650",
+          "quote": "A scaling law is derived hence relating the three exponents.",
+          "quote_kind": "verbatim"
         }
       ],
       "relations": [
@@ -322,6 +472,16 @@
           "type": "refuted_by",
           "target": "L-081",
           "note": "направление восстановлено 2026-11-21"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-018",
+          "note": "объявлено в evidence клейма (formula)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "L-081",
+          "note": "объявлено в evidence клейма (literature)"
         }
       ],
       "created_at": "2026-11-20",
@@ -355,12 +515,24 @@
         {
           "kind": "literature",
           "ref": "L-076",
-          "strength": "эффект матрицы в эксперименте"
+          "strength": "эффект матрицы в эксперименте",
+          "locator": "abstract",
+          "quote_page": 1,
+          "source": "papers/markvoort10-vesicle-matrix.html",
+          "source_sha256": "e0bf2f51f5bf802f6e37a21a8bcb1c8e354480dc334398871cdfa64f9e5c35e3",
+          "quote": "This so-called matrix effect is believed to be a key feature of early life.",
+          "quote_kind": "verbatim"
         },
         {
           "kind": "result",
           "ref": "FINDING-247",
-          "strength": "дрейф линии"
+          "strength": "дрейф линии",
+          "locator": "что остаётся верным — и теперь измерено",
+          "quote": "Вопрос не «есть ли наследование», а **держит ли линия форму**. `core/examples/shape_lineage.rs`: 200",
+          "quote_line": 18,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-247.md",
+          "source_sha256": "c6769d81b5f2ecc03ee1fab15e999ce65d44bcd311b5bde84c16e47dce8c4ea8"
         }
       ],
       "relations": [
@@ -373,6 +545,16 @@
           "type": "supports",
           "target": "L-076",
           "note": "эффект матрицы объясняет дрейф формы"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "L-076",
+          "note": "объявлено в evidence клейма (literature)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-247",
+          "note": "объявлено в evidence клейма (result)"
         }
       ],
       "created_at": "2026-11-20",
@@ -408,7 +590,13 @@
         {
           "kind": "doc",
           "ref": "docs/FORMULA-REPAIR-CAPACITY.md",
-          "strength": "preregistered task v2; no confirmatory result yet"
+          "strength": "preregistered task v2; no confirmatory result yet",
+          "locator": "шапка формулы, статус применимости",
+          "quote": "**Статус:** `derived / model-scoped` — стационарная алгебра непрерывной модели формализована Lean.",
+          "quote_line": 4,
+          "quote_kind": "verbatim",
+          "source": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "source_sha256": "9851164edf367af24f07311b7c08ea80beecd23a938b58541a1b6f5c73457fff"
         }
       ],
       "relations": [
@@ -416,6 +604,11 @@
           "note": "The claim is the mechanistic separation tested by EXP-2026-4108.",
           "target": "F-032",
           "type": "derived_from"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-032",
+          "note": "объявлено в evidence клейма (formula)"
         }
       ],
       "data": {
@@ -2706,6 +2899,42 @@
       ],
       "data": {
         "source": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 4
+      }
+    },
+    {
+      "id": "X-EXP-2026-4202-submission",
+      "kind": "experiment",
+      "text": "EXP-2026-4202 submission: files 4",
+      "context": {
+        "scope": "submission directory",
+        "parameters": "EXP-2026-4202",
+        "conditions": "каталог сдачи без run*.json и bundle.json"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4202/FINDING-EXP-2026-4202.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "supports",
+          "target": "C-006",
+          "source": "docs/agent/KG-BRIDGE-CANDIDATES.jsonl"
+        },
+        {
+          "type": "has_data",
+          "target": "DATA-769eb03fe38dd3ea"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4202/FINDING-EXP-2026-4202.md",
         "license": "repo",
         "accessed_at": "",
         "artifacts": 4
@@ -25814,6 +26043,30 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "EV-EXP-2026-4202",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-2026-4202",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-2026-4202",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-2026-4202",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-006"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-EXP-CLOSURE-MEASURE",
       "kind": "evidence",
       "text": "серия прогонов EXP-CLOSURE-MEASURE",
@@ -26524,6 +26777,31 @@
         "ref": "results/experiments/EXP-2026-4201/FINDING-EXP-2026-4201.md",
         "bytes": 2355,
         "sha256": "78ac872c3af440a6d93a856300bc34d838f5e4a5abb1318ee99db18114c2e87e",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-769eb03fe38dd3ea",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4202/FINDING-EXP-2026-4202.md",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4202/FINDING-EXP-2026-4202.md",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4202/FINDING-EXP-2026-4202.md",
+        "ref": "results/experiments/EXP-2026-4202/FINDING-EXP-2026-4202.md",
+        "bytes": 5487,
+        "sha256": "8105b55088695225df67285d98b325861097ad2810ecb3ea0c1eb385f553fc7a",
         "seed": null,
         "rng_version": null
       },
@@ -44359,6 +44637,26 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-FINDING-317",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-001",
+      "to": "F-023",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -44366,11 +44664,6 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -44394,17 +44687,32 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-FINDING-318",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-FINDING-320",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -44426,6 +44734,21 @@
       "from": "C-003",
       "to": "L-060",
       "type": "analogous_to"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-003",
+      "to": "EV-FINDING-319",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-003",
+      "to": "F-022",
+      "type": "evidenced_by"
     },
     {
       "from": "C-003",
@@ -44460,6 +44783,16 @@
     {
       "from": "C-004",
       "to": "L-051",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-004",
+      "to": "F-019",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-004",
+      "to": "L-051",
       "type": "stated_in"
     },
     {
@@ -44480,6 +44813,16 @@
     {
       "from": "C-005",
       "to": "EV-FINDING-316",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-005",
+      "to": "L-023",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-005",
+      "to": "EV-FINDING-316",
       "type": "stated_in"
     },
     {
@@ -44491,6 +44834,36 @@
       "from": "C-006",
       "to": "L-065",
       "type": "analogous_to"
+    },
+    {
+      "from": "C-006",
+      "to": "X-EXP-2026-4202-submission",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-006",
+      "to": "L-065",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-006",
+      "to": "L-066",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-006",
+      "to": "F-024",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-006",
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-006",
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -44515,6 +44888,16 @@
     {
       "from": "C-007",
       "to": "F-018",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-007",
+      "to": "L-081",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-007",
+      "to": "F-018",
       "type": "stated_in"
     },
     {
@@ -44535,6 +44918,16 @@
     {
       "from": "C-008",
       "to": "L-076",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-008",
+      "to": "EV-FINDING-247",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-008",
+      "to": "L-076",
       "type": "stated_in"
     },
     {
@@ -44546,6 +44939,11 @@
       "from": "C-009",
       "to": "F-032",
       "type": "derived_from"
+    },
+    {
+      "from": "C-009",
+      "to": "F-032",
+      "type": "evidenced_by"
     },
     {
       "from": "C-009",
@@ -44614,12 +45012,12 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -44775,6 +45173,16 @@
     {
       "from": "X-EXP-2026-4201-submission",
       "to": "DATA-05c8ac4eff5f59e9",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-2026-4202-submission",
+      "to": "C-006",
+      "type": "supports"
+    },
+    {
+      "from": "X-EXP-2026-4202-submission",
+      "to": "DATA-769eb03fe38dd3ea",
       "type": "has_data"
     },
     {
@@ -47154,6 +47562,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -47161,11 +47574,6 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -47194,12 +47602,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
