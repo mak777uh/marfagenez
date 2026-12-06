@@ -1797,6 +1797,30 @@ class ControlPlane:
                 c.execute(f"UPDATE tasks SET status='ready', claimed_by=NULL, "
                           f"lease_expires_at_mono=NULL WHERE status IN ('claimed','waiting_main') "
                           f"AND id IN ({marks})", tuple(task_ids))
+            # P-199: задача в cancellation_requested с истёкшим лизом — исполнитель
+            # исчез и подтвердить отмену некому (acknowledge_cancel требует живой
+            # лиз). Без этой ветки статус занят навсегда (EXP-2026-4118): закрываем
+            # по таймауту, лексика причины — lease_expired_cancel_timeout.
+            cancel_ids = sorted({r[1] for r in expired if r[1]})
+            if cancel_ids:
+                cancel_marks = ",".join("?" * len(cancel_ids))
+                stuck = c.execute(
+                    f"SELECT id FROM tasks WHERE status='cancellation_requested' "
+                    f"AND id IN ({cancel_marks})", tuple(cancel_ids)).fetchall()
+                stuck_ids = [r[0] for r in stuck]
+                if stuck_ids:
+                    stuck_marks = ",".join("?" * len(stuck_ids))
+                    c.execute(f"UPDATE tasks SET status='cancelled', claimed_by=NULL, "
+                              f"lease_expires_at_mono=NULL WHERE status='cancellation_requested' "
+                              f"AND id IN ({stuck_marks})", tuple(stuck_ids))
+                    c.execute(f"UPDATE submissions SET status='late', status_reason=? "
+                              f"WHERE status IN ('received','validating') "
+                              f"AND task_id IN ({stuck_marks})",
+                              ("lease_expired_cancel_timeout", *stuck_ids))
+                    self._audit(c, "reaper", "task.cancel_lease_timeout", "task",
+                                ",".join(stuck_ids)[:200],
+                                {"reason": "lease_expired_cancel_timeout",
+                                 "count": len(stuck_ids)})
             if expired_ids:
                 marks = ",".join("?" * len(expired_ids))
                 c.execute(f"UPDATE attempts SET status='expired', ended_at=?, "

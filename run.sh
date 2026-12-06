@@ -750,6 +750,8 @@ run_preflight() {
   # больше стоит 17 с, та же сетка на 4 потоках — 4.6 с (замер прогонами, не обещание).
   preflight_check parallel_grid_selftest python3 checks/parallel.py --selftest
   preflight_check orphan_submissions_selftest python3 tools/orphan_submissions.py --selftest
+  # P-199: отмена задачи с исчезнувшим исполнителем (reap-таймаут + идемпотентный cancel).
+  preflight_check p199_cancel_timeout python3 checks/p199_cancel_timeout.py
   preflight_check lean_leaf_goals_selftest python3 tools/lean_leaf_goals.py --selftest
   preflight_check lean_blueprint_selftest python3 tools/lean_blueprint.py --selftest
   preflight_check lean_cleanroom_selftest python3 checks/lean_cleanroom.py --selftest

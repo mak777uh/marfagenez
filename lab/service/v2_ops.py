@@ -860,6 +860,16 @@ class V2OpsMixin:
                     return {"task_id": task_id, "status": "cancelled",
                             "legacy_submissions": ids,
                             "note": "закрыта сдача до контракта неизменяемых версий"}
+            if st == "cancellation_requested":
+                # P-199: идемпотентный повторный cancel — тот же reason не ошибка
+                # и статус не ломает; закрытие по таймауту лиза делает reap.
+                self._audit(c, actor, "task.cancel_request_idempotent", "task", task_id,
+                            {"reason": reason})
+                c.execute("COMMIT")
+                return {"task_id": task_id, "status": "cancellation_requested",
+                        "idempotent": True,
+                        "note": "уже в cancellation_requested; повторный cancel "
+                                "ничего не меняет"}
             raise Conflict(
                 f"задача {task_id} в статусе {st}: отмена на этом этапе — "
                 f"решение main-review (validating/accepted/...)")
