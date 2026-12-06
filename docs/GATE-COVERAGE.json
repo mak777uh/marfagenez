@@ -5,11 +5,11 @@
     "legacy": 166,
     "orphan": 33
   },
-  "gate_lines": 172,
+  "gate_lines": 174,
   "inputs_sha256": {
     "checks/LEGACY.txt": "7a79550a3643a48c311de1583f0440161be2774f2f05d658c8487521c0da1a47",
     "checks_listing": "4beec3029a4190d548509268b40c7af15e8c70125e2f83374f7600e04cc3ce22",
-    "run.sh": "ff3657a8c4780f574d41df46597066a238efbde38826640ff21747d3c8d76820",
+    "run.sh": "86f0077bfd170d9dbbe9aa138c9188bda9ce34aa5cb70e3855f62e83b5d85934",
     "tools/gate_coverage.py": "741502b73426de00418d5ad6c162e0c5e7a95a32f2b99edd1d4c2be5bf010c6a"
   },
   "instruments": 78,
