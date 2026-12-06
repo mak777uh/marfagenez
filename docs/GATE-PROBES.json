@@ -508,6 +508,13 @@
         "clean": 0.17,
         "defect": 0.11
       }
+    },
+    {
+      "check": "checks/env_lock.py",
+      "defect": "в копии docs/ENV-LOCK.md подменена версия python — сверка байт в байт краснеет",
+      "expected": "red",
+      "clean_command": "python3 checks/env_lock.py",
+      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path(\\\"docs/ENV-LOCK.md\\\"); t=p.read_text(encoding=\\\"utf-8\\\").replace(\\\"python: \\\", \\\"python(drifted): \\\", 1); p.write_text(t, encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/env_lock.py"
     }
   ]
 }
