@@ -769,6 +769,8 @@ run_preflight() {
 preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check litsearch_contract python3 checks/litsearch_contract.py
   preflight_check results_allowlist python3 checks/results_allowlist.py
+  preflight_check eliminated_feed python3 checks/eliminated_feed.py
+  preflight_check eliminated_feed_selftest python3 checks/eliminated_feed.py --selftest
   preflight_check hash_version python3 checks/hash_version.py
   preflight_check lean_refs python3 checks/lean_refs.py
   preflight_check lean_quote python3 checks/lean_quote.py
