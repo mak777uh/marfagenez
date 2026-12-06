@@ -1,0 +1,5 @@
+EXP-2026-4202 run-summary
+driver: r' = min(R, r + min(u,S) - m), m=0.37 S=0.55 R=3.0, grid 0.01/0.01
+kernel states: 19264
+band: [0.37, 1.0] width 0.63; boundary distance 0.63; holes 0
+verify: match within tolerance 0.01

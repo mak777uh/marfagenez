@@ -280,6 +280,13 @@
         "clean": 0.32,
         "defect": 0.37
       }
+    },
+    {
+      "check": "exp4202_prereg_match",
+      "defect": "в summary.json нижняя граница полосы сдвинута на один шаг сетки (0.37 -> 0.38), то есть подложена ровно та ошибка, которую ловит разница между '>=' и '>'",
+      "expected": "red",
+      "clean_command": "python3 results/experiments/EXP-2026-4202/verify.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4202/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['band_lo']=0.38; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4202/verify.py"
     }
   ]
 }

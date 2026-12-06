@@ -1,0 +1,21 @@
+{
+  "experiment_id": "EXP-2026-4202",
+  "claim": "C-006",
+  "measure": "projection_of_viability_kernel_on_income_share",
+  "parameters": {
+    "m": 0.37,
+    "S": 0.55,
+    "R": 3.0,
+    "grid_step_r": 0.01,
+    "grid_step_u": 0.01
+  },
+  "kernel_states": 19264,
+  "band_lo": 0.37,
+  "band_hi": 1.0,
+  "band_width": 0.63,
+  "boundary_lo": 0.37,
+  "boundary_hi": 1.0,
+  "boundary_distance": 0.63,
+  "band_holes": 0,
+  "grid_step_u": 0.01
+}

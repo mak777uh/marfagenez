@@ -969,6 +969,8 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # с prereg — красное, с обоими числами.
   preflight_check exp4201_prereg_match python3 results/experiments/EXP-2026-4201/verify.py
   preflight_check exp4201_prereg_match_selftest python3 results/experiments/EXP-2026-4201/verify.py --selftest
+  preflight_check exp4202_prereg_match python3 results/experiments/EXP-2026-4202/verify.py
+  preflight_check exp4202_prereg_match_selftest python3 results/experiments/EXP-2026-4202/verify.py --selftest
   # P-184: статус утверждения и его свидетельство не могут говорить разное. Снятая
   # заявка, помеченная `established`, и `refuted` без названного опровержения — красное.
   preflight_check claim_status_vs_evidence python3 checks/claim_status_vs_evidence.py
