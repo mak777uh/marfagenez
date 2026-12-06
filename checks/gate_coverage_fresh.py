@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import shutil
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -66,6 +67,9 @@ def selftest() -> int:
         root = pathlib.Path(tmp)
         (root / "checks").mkdir()
         (root / "docs").mkdir()
+        (root / "tools").mkdir()
+        # переписчик обязан существовать в фиксуре: артефакт несёт его версию
+        shutil.copy(ROOT / "tools" / "gate_coverage.py", root / "tools" / "gate_coverage.py")
         (root / "run.sh").write_text("preflight_check a python3 checks/a.py\n", encoding="utf-8")
         (root / "checks" / "a.py").write_text("print(1)\n", encoding="utf-8")
         (root / "checks" / "LEGACY.txt").write_text("", encoding="utf-8")

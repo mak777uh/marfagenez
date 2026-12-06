@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 78,
+    "gate": 79,
     "imported": 54,
     "legacy": 166,
     "orphan": 33
   },
-  "gate_lines": 172,
+  "gate_lines": 174,
   "inputs_sha256": {
     "checks/LEGACY.txt": "7a79550a3643a48c311de1583f0440161be2774f2f05d658c8487521c0da1a47",
-    "checks_listing": "4beec3029a4190d548509268b40c7af15e8c70125e2f83374f7600e04cc3ce22",
-    "run.sh": "ff3657a8c4780f574d41df46597066a238efbde38826640ff21747d3c8d76820",
+    "checks_listing": "4696fec6677bf420509adb86f0cc5f4c04cd1cc9ca29cb79cdfb99bc2fd2ae7b",
+    "run.sh": "1e96f9c5c82dde7892a920af0047f4824222348208b0d5d1916794af651f7aca",
     "tools/gate_coverage.py": "741502b73426de00418d5ad6c162e0c5e7a95a32f2b99edd1d4c2be5bf010c6a"
   },
-  "instruments": 78,
+  "instruments": 79,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -67,6 +67,7 @@
     "checks/doc_absences.py": "legacy",
     "checks/doc_links.py": "gate",
     "checks/doc_numbers.py": "gate",
+    "checks/eliminated_feed.py": "gate",
     "checks/embeddings_fresh.py": "orphan",
     "checks/energy_range.py": "legacy",
     "checks/env_prior_tails.py": "imported",
