@@ -973,6 +973,8 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # заявка, помеченная `established`, и `refuted` без названного опровержения — красное.
   preflight_check claim_status_vs_evidence python3 checks/claim_status_vs_evidence.py
   preflight_check claim_status_vs_evidence_selftest python3 checks/claim_status_vs_evidence.py --selftest
+  preflight_check claim_evidence_quote python3 checks/claim_evidence_quote.py
+  preflight_check claim_evidence_quote_selftest python3 checks/claim_evidence_quote.py --selftest
   # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
   # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
   # останется формально верным и фактически ложным. Прибор поймал это на живом

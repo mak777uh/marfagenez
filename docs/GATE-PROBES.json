@@ -261,6 +261,25 @@
         "clean": 0.07,
         "defect": 0.09
       }
+    },
+    {
+      "check": "checks/claim_evidence_quote.py",
+      "defect": "у C-004 опора L-051 переписана пересказом («damage rate is below the threshold») вместо дословной цитаты из papers/chao10-damage-load.xml",
+      "expected": "red",
+      "clean_command": "python3 checks/claim_evidence_quote.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.update({'quote':'damage rate is below the threshold'}) for r in rows if r['id']=='C-004' for e in r.get('evidence') or [] if e.get('ref')=='L-051']; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_evidence_quote.py",
+      "observed": {
+        "clean_rc": 2,
+        "defect_rc": 2,
+        "planted": true,
+        "at": "2026-12-06T02:22:10Z",
+        "copy": "git worktree",
+        "commit": "103a669e"
+      },
+      "observed_seconds": {
+        "clean": 0.04,
+        "defect": 0.07
+      }
     }
   ]
 }
