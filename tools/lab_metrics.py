@@ -791,5 +791,15 @@ def main() -> int:
     return 0
 
 
+
+
+def object_quota(integrated: int, touching_core_laws: int) -> dict:
+    """M-123: доля integrated-задач, трогающих core/laws, за 14 дней."""
+    if integrated <= 0:
+        return {"integrated": 0, "touching": 0, "quota_pct": 0.0, "green": False}
+    q = touching_core_laws / integrated * 100.0
+    return {"integrated": integrated, "touching": touching_core_laws,
+            "quota_pct": round(q, 1), "green": q >= 40.0}
+
 if __name__ == "__main__":
     sys.exit(main())
