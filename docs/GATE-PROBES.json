@@ -324,7 +324,19 @@
       "defect": "в summary.json наклон разброса БЕЗ наследственности формы подменён на 0.45 — то есть подложено «разброс копится и без эффекта матрицы», прямо против C-008",
       "expected": "red",
       "clean_command": "python3 results/experiments/EXP-2026-4203/verify.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4203/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['slope_without_matrix']=0.45; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4203/verify.py"
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4203/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['slope_without_matrix']=0.45; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4203/verify.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T03:25:46Z",
+        "copy": "git worktree",
+        "commit": "b3c8ae05"
+      },
+      "observed_seconds": {
+        "clean": 0.06,
+        "defect": 0.09
+      }
     }
   ]
 }
