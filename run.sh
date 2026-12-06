@@ -987,6 +987,9 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check kg_evidence_addresses_selftest python3 checks/kg_evidence_addresses.py --selftest
   preflight_check problems_closure python3 checks/problems_closure.py
   preflight_check problems_closure_selftest python3 checks/problems_closure.py --selftest
+  preflight_check gate_coverage_dups python3 tools/gate_coverage.py --dups
+  preflight_check gate_coverage_fresh python3 checks/gate_coverage_fresh.py
+  preflight_check gate_coverage_fresh_selftest python3 checks/gate_coverage_fresh.py --selftest
   # M-145/P-159: ссылка обязана разрешаться в дерево. Объявленный источник
   # множителя Y·L ссылается на адреса organ.rs; если код перепишут, объявление
   # останется формально верным и фактически ложным. Прибор поймал это на живом

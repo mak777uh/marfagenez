@@ -375,6 +375,44 @@
         "clean": 0.21,
         "defect": 0.25
       }
+    },
+    {
+      "check": "checks/gate_coverage_fresh.py",
+      "defect": "в базе храповика подменено число приборов гейта (77 → 999) — подложен «из гейта исчез 921 прибор», и свежесть обязана это назвать",
+      "expected": "red",
+      "clean_command": "python3 checks/gate_coverage_fresh.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('docs/GATE-COVERAGE-BASELINE.json'); b=json.loads(p.read_text(encoding='utf-8')); b['gate']=999; p.write_text(json.dumps(b,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_coverage_fresh.py",
+      "observed": {
+        "clean_rc": 2,
+        "defect_rc": 1,
+        "planted": false,
+        "at": "2026-12-06T05:57:37Z",
+        "copy": "git worktree",
+        "commit": "567b6b7b"
+      },
+      "observed_seconds": {
+        "clean": 0.04,
+        "defect": 0.2
+      }
+    },
+    {
+      "check": "tools/gate_coverage.py",
+      "defect": "в run.sh дописана строка гейта с уже существующей КОМАНДОЙ (checks/doc_links.py) под новой меткой — дубликат, который --dups обязан назвать",
+      "expected": "red",
+      "clean_command": "python3 tools/gate_coverage.py --dups",
+      "defect_command": "printf '\\n  preflight_check dup_probe python3 checks/doc_links.py\\n' >> run.sh && echo PROBE_PLANTED && python3 tools/gate_coverage.py --dups",
+      "observed": {
+        "clean_rc": 2,
+        "defect_rc": 2,
+        "planted": true,
+        "at": "2026-12-06T05:57:33Z",
+        "copy": "git worktree",
+        "commit": "567b6b7b"
+      },
+      "observed_seconds": {
+        "clean": 0.05,
+        "defect": 0.05
+      }
     }
   ]
 }
