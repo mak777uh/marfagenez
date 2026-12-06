@@ -4029,3 +4029,13 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
   Решение владельца о ветке сервиса.
 - **Открыл:** main 06.12.2026 при возврате EXP-2026-4118 в очередь.
 - **Владелец:** main (решение владельца о ветке сервиса).
+
+### P-200. Шестой исход passed_with_comparator_drift (909032fd) задним числом красит все дизайны до P-136
+
+- **Где:** lab/schemas/v2/experiment-spec.schema.json (decision_delta.required), tools/experiment_prerun.py G006, lab/validators/experiment_spec_check.py R005
+- **Что:** поле passed_with_comparator_drift добавлено в required схемы 06.12.2026 (909032fd). Все дизайны, замороженные до этого (EXP-DQ7T-F1 — принят, EXP-DQ7R-F1 — принят, EXP-DQ7L-F1 — заморожен и одобрен ревью 4 раундами), теперь дают SCHEMA error и FAIL G001/G006. Правка дизайна пост-фактум ломает G003 (design_sha_match с одобренным ревью): исправимый тупик — поле не влияет на предсказания и пороги.
+- **Цена:** ~30 мин разбора в цикле EXP-2026-4114 v2 (exper-3); решение отложено, submission идёт с disclosure.
+- **Статус:** open
+- **Проверка:** python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7T-F1.json → SCHEMA $.decision_delta: missing required field
+- **Открыл:** exper-3 06.12.2026 при прогоне EXP-2026-4114 v2.
+- **Владелец:** main (схема и validator profile — зона main; решение о ретроактивности шестого исхода — циклом 869).
