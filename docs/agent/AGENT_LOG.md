@@ -15403,3 +15403,13 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - AGENTS.md: SSH-канал WSL записан (sshd 127.0.0.1:2222 по ключу, алиас ssh wsl, payload файлом/stdin, sha256-дисциплина остаётся)
 - lab.cli.main publish: CODE-2026-0019 (payload_charset + apply_patch, P-202/P-203), task_version_sha256 f98343bbb07db137
 
+### Цикл 894 — 2026-12-06 — AUD-T2 doc_links v2 + payload_charset в гейте + решения Q-044..048
+
+- брифинг: docs/agent/briefings/B-20261206T155503Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-894
+- checks/doc_links.py v2: backtick-пути витрины под красным, redirect-семантика allow-файла, selftest 3 стороны
+- checks/payload_charset.py (P-202): CJK/zero-width/FFFD/CRLF в кодовых файлах = RED; подклюён в run.sh preflight
+- мейкбейк experiment_opportunity.py:166 вылечен («построчная»); PLAN-MASTER §4: решения владельца Q-044..048 зафиксированы
+- коммиты: `2e21847f` (python_checks=96 живой маркер), `6ad9fb87` (doc_links v2)
+- `6ad9fb87`: doc_links v2 — backtick-пути витрины под красным, redirect-семантика, selftest 3 стороны
+- `2e21847f`: живой маркер python_checks=96 (было рукописное 59); мейкбейк experiment_opportunity.py:166 вылечен
