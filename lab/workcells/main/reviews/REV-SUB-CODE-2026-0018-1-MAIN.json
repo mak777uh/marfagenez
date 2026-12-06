@@ -1,0 +1,43 @@
+{
+  "schema": "review/v1",
+  "id": "REV-SUB-CODE-2026-0018-1-MAIN",
+  "submission_id": "SUB-CODE-2026-0018-1",
+  "author_id": "worker",
+  "reviewer_id": "main",
+  "reviewer_role": "main/steward",
+  "verdict": "accepted",
+  "trust_level": "mechanically_checked",
+  "validation_id": "VAL-SUB-CODE-2026-0018-1-01",
+  "bundle_sha256": "a0123e9358659ea4687a01b34400fbcf4a130e74ac246daa38817e3dc434bc46",
+  "reviewed_object_sha": "a0123e9358659ea4687a01b34400fbcf4a130e74ac246daa38817e3dc434bc46",
+  "axiom_list": [],
+  "counterexamples_tried": [
+    "обе стороны подмен: дубль секции в копии карточки → RED; битая ссылка (см. §17 без §17) → RED; выброшенный шаг дайджеста из §1 → RED",
+    "specific: внешние ссылки (§5 аудита, §2 Целей устава) и диапазоны §10–§12 справочника не краснеют",
+    "WARN-храповик: 234 строки > 220 печатается числом, гейт не роняет — граница честная"
+  ],
+  "independence": {
+    "basis": "main публиковал задачу и подключал в гейт; ревью — воспроизведение reproduce-команд и сверка sha256 с бандлом",
+    "shared_attempt_with_author": false,
+    "verified_by": "selftest 7/7; живая карточка INSTRUCTION_STRUCTURE_GREEN rc=0 (WARN 234>220); unittest lab.tests.test_instruction_structure OK; sha256 трёх артефактов = заявленным"
+  },
+  "method": "повторение reproduce-команд; сверка sha256 с bundle; чтение кода (S1–S4 обе стороны, regex внешних ссылок доказан selftest)",
+  "checks_covered": ["blobs_sha256", "version_pinned", "write_scope_contract"],
+  "commands": [
+    {"cmd": "python3 checks/instruction_structure.py --selftest", "evidence": "SELFTEST: 7 ok, 0 bad", "rc": 0},
+    {"cmd": "python3 checks/instruction_structure.py", "evidence": "INSTRUCTION_STRUCTURE_GREEN + WARN: 234 строк > потолка 220", "rc": 0},
+    {"cmd": "python3 -m unittest lab.tests.test_instruction_structure", "evidence": "OK (11 тестов)", "rc": 0},
+    {"cmd": "sha256sum checks/instruction_structure.py lab/tests/test_instruction_structure.py docs/TOOLS-REGISTRY.md", "evidence": "5ef3a2f38dd3 / eb3e46b2807f / b2208990f238 — совпадают с заявленными", "rc": 0}
+  ],
+  "statement_review": {
+    "checked": true,
+    "findings": [
+      "NOTE — wiring (run.sh instruction_structure + selftest-пара, строка PROTOCOL.md) выполнен main до записи решения; в сдачу не входил",
+      "NOTE — потолок 220 пока WARN (карточка 234): жёстким станет отдельным коммитом main после выноса остатка справочника"
+    ],
+    "summary": "T2 готов: карточка MAIN.md не может молча обзавестись дублем секции, битой ссылкой или потерять обязательный шаг цикла; рост строк назван числом"
+  },
+  "reason": "принято: reproduce воспроизведён, sha256 артефактов = бандлу и коммиту b77b5f9d, границы write_scope соблюдены, instruction_structure + selftest-пара в preflight",
+  "created_at": "2026-12-06T14:50:00Z",
+  "reviewed_at": "2026-12-06T14:50:00Z"
+}

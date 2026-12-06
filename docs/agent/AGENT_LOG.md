@@ -15387,11 +15387,19 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - cycle_close валидирует только главную запись (агентские записи не двигают вердикт, P-091); allowlist на правку 601
 - гейт: 167 проверок, все 124 прибора с пробами, PREFLIGHT_GREEN
 
-
 ### Цикл 892 — 2026-12-06 — правило владельца: пуш автоматический после каждого зелёного цикла
 
 - брифинг: docs/agent/briefings/B-20261206T151349Z.json (ACTION REQUIRED: нет)
 - digest: docs/agent/OWNER-DIGEST.md#цикл-892
 - lab/MAIN.md §1 шаг 5: коммит → пуш origin без ожидания слова; границы: canon-guard, force-push только явно
 - первый автоматический пуш: 11 коммитов (c1212515..87442f02) в insurance/F-016 + master
+
+### Цикл 893 — 2026-12-06 — PLAN-MASTER: аудит и мост в одном плане; SSH-канал записан; CODE-2026-0019 опубликован
+
+- брифинг: docs/agent/briefings/B-20261206T155503Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-893
+- docs/audit/2026-12-06-EXTERNAL-AUDIT-VERIFIED.md: A-01..A-10 верифицированы локально (6 подтверждены, кейс A-02 опровергнут, A-05 «59» против 197, A-09/A-10 на решение владельца)
+- docs/plans/PLAN-MASTER-2026-12.md: консолидация — очередь 0019/0020/0021/0022, W0 AUD-T1..T6, W1/W2, Q-044..Q-048 владельцу, хост/диск
+- AGENTS.md: SSH-канал WSL записан (sshd 127.0.0.1:2222 по ключу, алиас ssh wsl, payload файлом/stdin, sha256-дисциплина остаётся)
+- lab.cli.main publish: CODE-2026-0019 (payload_charset + apply_patch, P-202/P-203), task_version_sha256 f98343bbb07db137
 

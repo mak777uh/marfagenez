@@ -1,0 +1,25 @@
+{
+ "ts": "2026-12-06T15:55:03+00:00",
+ "head": "99ad52c9",
+ "agents": [
+  "main",
+  "worker"
+ ],
+ "items": [
+  {
+   "id": "R1-code",
+   "rule": "R1",
+   "dept": "code",
+   "facts": "ready=1 claimed=0 oldest=0.0h",
+   "action": "выдать исполнителю (MAIN §20)"
+  }
+ ],
+ "resolutions": [
+  {
+   "item": "R1-code",
+   "action": "claim",
+   "ref": "CODE-2026-0019-published-f98343bb",
+   "ts": "2026-12-06T16:16:03+00:00"
+  }
+ ]
+}
