@@ -453,7 +453,7 @@
       }
     },
     {
-      "check": "example_spec_valid",
+      "check": "checks/example_spec_valid.py",
       "defect": "в копии примера удалено обязательное поле decision_delta.passed_with_comparator_drift — образец разошёлся со схемой, что и ловит прибор (P-197)",
       "expected": "red",
       "clean_command": "python3 checks/example_spec_valid.py",
@@ -462,9 +462,9 @@
         "clean_rc": 0,
         "defect_rc": 1,
         "planted": true,
-        "at": "2026-12-06T07:57:32Z",
+        "at": "2026-12-06T07:58:57Z",
         "copy": "git worktree",
-        "commit": "7c2d63bf"
+        "commit": "8710574c"
       },
       "observed_seconds": {
         "clean": 0.08,
