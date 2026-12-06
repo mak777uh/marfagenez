@@ -1,7 +1,7 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-06T07:19:23+00:00",
+  "built_at": "2026-12-06T07:25:55+00:00",
   "counts": {
     "total": 1318,
     "by_kind": {
@@ -23,12 +23,12 @@
       "verified_agent": 1187,
       "extracted": 131
     },
-    "edges": 1002,
+    "edges": 1003,
     "edges_by_type": {
       "qualifies": 3,
       "evidenced_by": 24,
       "tested_in": 31,
-      "stated_in": 38,
+      "stated_in": 39,
       "extends": 2,
       "analogous_to": 3,
       "normalizes_to": 1,
@@ -406,6 +406,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "31f940e34f985204"
+    "graph": "ca48f30a59c28fe7"
   }
 }
