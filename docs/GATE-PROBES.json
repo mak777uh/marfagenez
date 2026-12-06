@@ -305,7 +305,19 @@
       "defect": "из витрины kg/graph.json вычеркнут узел C-006 вместе со своими рёбрами — ровно то, что случилось бы, если бы сборку снова никто не запустил",
       "expected": "red",
       "clean_command": "python3 checks/kg_graph_fresh.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/graph.json'); g=json.loads(p.read_text(encoding='utf-8')); g['nodes']=[n for n in g['nodes'] if n['id']!='C-006']; g['edges']=[e for e in g['edges'] if e['from']!='C-006' and e['to']!='C-006']; p.write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_graph_fresh.py"
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/graph.json'); g=json.loads(p.read_text(encoding='utf-8')); g['nodes']=[n for n in g['nodes'] if n['id']!='C-006']; g['edges']=[e for e in g['edges'] if e['from']!='C-006' and e['to']!='C-006']; p.write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_graph_fresh.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T03:10:52Z",
+        "copy": "git worktree",
+        "commit": "3cfeeb19"
+      },
+      "observed_seconds": {
+        "clean": 0.13,
+        "defect": 0.19
+      }
     }
   ]
 }
