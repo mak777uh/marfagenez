@@ -37,6 +37,15 @@ def q(db: sqlite3.Connection, sql: str, args=()):
     return db.execute(sql, args).fetchall()
 
 
+def _age_hours(now: "datetime.datetime", created) -> float:
+    s = str(created)
+    if "T" in s:
+        t = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    else:
+        t = datetime.datetime.fromtimestamp(float(s), datetime.timezone.utc)
+    return (now - t).total_seconds() / 3600
+
+
 def collect(db: sqlite3.Connection) -> dict:
     now = datetime.datetime.now(datetime.timezone.utc)
     depts = {}
@@ -47,9 +56,7 @@ def collect(db: sqlite3.Connection) -> dict:
         if status == "ready":
             d["ready"] = n
             if oldest:
-                age = (now - datetime.datetime.fromtimestamp(
-                    float(oldest), datetime.timezone.utc)).total_seconds() / 3600
-                d["oldest_ready_h"] = round(age, 1)
+                d["oldest_ready_h"] = round(_age_hours(now, oldest), 1)
         elif status == "claimed":
             d["claimed"] = n
     items = []
@@ -68,8 +75,7 @@ def collect(db: sqlite3.Connection) -> dict:
         select m.id, m.sender, m.created_at from messages m
         left join message_receipts rc on rc.message_id = m.id and rc.agent_id = 'main'
         where m.requires_ack = 1 and rc.ack_at is null"""):
-        ts = (now - datetime.datetime.fromtimestamp(
-            float(r["created_at"]), datetime.timezone.utc)).total_seconds() / 3600
+        ts = _age_hours(now, r["created_at"])
         if ts > ACK_AGE_H:
             items.append({
                 "id": f"R4-{r['id']}", "rule": "R4",

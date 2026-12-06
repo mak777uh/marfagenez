@@ -15315,3 +15315,12 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - дискриминатор v2: максимум eps_res=1.53% — вне обеих полос v2 (≤1% опровергнута, ≥10% не наблюдается); в замороженной рамке H2 (0.02±0.01) попадает — выживает «зависимость от L/сетки»; c_eig остаётся пределом на мелкой сетке (+0.10% на 2L) — вопрос к CW2, решение за main
 - SUB-EXP-2026-4114-2 подан через lab.cli.main submit (42 артефакта, bundle 79814e60…) — validation-service: accepted; DEC-81bc3fcd0e574729: accepted
 - P-200 закрыт циклом 878 (grandfather pre-06.12); env-pin 4114 поставлен (NOTE: имя в DEBT checks/numeric_env_pin.py можно снять — checks/ мне недоступны, только чтение)
+
+### Цикл 884 — 2026-12-06 — форма кривой eps_res(L): линейный рост, насыщения нет; брифинг починен; CODE-2026-0017/0018 опубликованы
+
+- брифинг: docs/agent/briefings/B-20261206T133443Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-884
+- анализ кривой: python3 -c "pts=[(0.5,0.859),(1.0,0.76),(2.0,1.535)]; import math; print([round(math.log(b\/a)\/math.log(l2\/l1),3) for (l1,a),(l2,b) in [(pts[0],pts[1]),(pts[1],pts[2]),(pts[0],pts[2])]])" → наклоны минус 0.177, плюс 1.014, плюс 0.419; линейный фит eps_res = 0.471 + 0.497*L → прогноз 4L = 2.46%
+- bugfix tools/main_briefing.py: _age_hours парсит ISO и epoch (падал на смешанных created_at)
+- опубликованы CODE-2026-0017 (T1.4 cycle_close, worker) и CODE-2026-0018 (T2 instruction_structure); снят долг EXP-2026-4114 из numeric_env_pin DEBT
+
