@@ -267,7 +267,19 @@
       "defect": "у C-004 литературная опора L-051 переписана пересказом («damage rate is below the threshold»), у C-003 сдача FINDING-319 процитирована своим же ЗАГОЛОВКОМ вместо строки из таблицы результатов",
       "expected": "red",
       "clean_command": "python3 checks/claim_evidence_quote.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.update({'quote':'damage rate is below the threshold'}) for r in rows if r['id']=='C-004' for e in r.get('evidence') or [] if e.get('ref')=='L-051']; [e.update({'quote':'# FINDING-319. Мера замыкания различает структуры: 0.25 у цепочки, 0.75 у частичного цикла, 1.0 у замкнутого','quote_line':1}) for r in rows if r['id']=='C-003' for e in r.get('evidence') or [] if e.get('ref')=='FINDING-319']; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_evidence_quote.py"
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.update({'quote':'damage rate is below the threshold'}) for r in rows if r['id']=='C-004' for e in r.get('evidence') or [] if e.get('ref')=='L-051']; [e.update({'quote':'# FINDING-319. Мера замыкания различает структуры: 0.25 у цепочки, 0.75 у частичного цикла, 1.0 у замкнутого','quote_line':1}) for r in rows if r['id']=='C-003' for e in r.get('evidence') or [] if e.get('ref')=='FINDING-319']; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_evidence_quote.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T02:30:48Z",
+        "copy": "git worktree",
+        "commit": "51aba8f7"
+      },
+      "observed_seconds": {
+        "clean": 0.32,
+        "defect": 0.37
+      }
     }
   ]
 }
