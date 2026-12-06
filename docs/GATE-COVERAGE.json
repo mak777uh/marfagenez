@@ -1,23 +1,24 @@
 {
   "by_kind": {
-    "gate": 161,
+    "gate": 162,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 190,
+  "gate_lines": 191,
   "inputs_sha256": {
     "checks/LEGACY.txt": "05563258b723eb4fb2e07280a946b0311680925037a1ba74e0132a55f8da97fd",
-    "checks_listing": "cd5156efaa0b476101b232db118035877c690e3115bfab08af91becbd1e73107",
-    "run.sh": "02b3035caf75eb9b0098ac822a830cc88ba4d0f2381a546135fed3a70a8c6bb6",
+    "checks_listing": "5a66df93d66a7e7f6dd408656e3556f9840cdcbe694eade3e1d0acc9f7b2e313",
+    "run.sh": "57ec4fe53a4716fb4102135ef8482553349bcfbfcf35577b4f003076a80ece1f",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 161,
+  "instruments": 162,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
     "checks/access_levels.py": "gate",
     "checks/admission_contract.py": "legacy",
+    "checks/agents_fresh.py": "gate",
     "checks/alpha_fit.py": "legacy",
     "checks/alpha_limit.py": "legacy",
     "checks/anchor_quote_verbatim.py": "gate",

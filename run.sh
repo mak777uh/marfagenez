@@ -841,6 +841,7 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check dq9_confirmatory python3 checks/dq9_confirmatory.py
   preflight_check dq9a_saturation python3 checks/dq9a_saturation.py
   preflight_check dq9_mde python3 checks/dq9_mde.py
+  preflight_check agents_fresh python3 checks/agents_fresh.py
   preflight_check cw2_minimal_world python3 checks/cw2_minimal_world.py
   preflight_check cw3_repair_world python3 checks/cw3_repair_world.py
   preflight_check cw4_interventions python3 checks/cw4_interventions.py
