@@ -337,6 +337,13 @@
         "clean": 0.06,
         "defect": 0.09
       }
+    },
+    {
+      "check": "checks/kg_evidence_addresses.py",
+      "defect": "в узел C-001 подложена ссылка свидетельства на несуществующий файл docs/PROBE-NO-SUCH-DOC.md — ровно та дыра, которую прибор обязан назвать",
+      "expected": "red",
+      "clean_command": "python3 checks/kg_evidence_addresses.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/nodes.jsonl'); lines=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; lines[0]['evidence'].append({'kind': 'doc', 'ref': 'docs/PROBE-NO-SUCH-DOC.md'}); p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in lines),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_evidence_addresses.py"
     }
   ]
 }
