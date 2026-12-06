@@ -419,7 +419,19 @@
       "defect": "в docs/PROBLEMS.md дописана закрытая запись P-9999 со статусом fixed без якоря в docs/ELIMINATED.md",
       "expected": "red",
       "clean_command": "python3 checks/eliminated_feed.py",
-      "defect_command": "printf '\\n### P-9999. подложенная закрытая запись\\n\\n- **Статус:** fixed `deadbeef` — проба eliminated_feed.\\n' >> docs/PROBLEMS.md && echo PROBE_PLANTED && python3 checks/eliminated_feed.py"
+      "defect_command": "printf '\\n### P-9999. подложенная закрытая запись\\n\\n- **Статус:** fixed `deadbeef` — проба eliminated_feed.\\n' >> docs/PROBLEMS.md && echo PROBE_PLANTED && python3 checks/eliminated_feed.py",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T07:34:52Z",
+        "copy": "git worktree",
+        "commit": "2f04e6c5"
+      },
+      "observed_seconds": {
+        "clean": 0.19,
+        "defect": 0.17
+      }
     }
   ]
 }
