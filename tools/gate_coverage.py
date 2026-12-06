@@ -87,6 +87,10 @@ def census(root: pathlib.Path = ROOT) -> dict:
     payload = {
         "schema": SCHEMA,
         "inputs_sha256": {
+            # версия самого переписчика: правка инструмента обязана менять артефакт,
+            # иначе дата артефакта отстаёт и проверка артефактов краснеет справедливо
+            "tools/gate_coverage.py": sha256_bytes(
+                (root / "tools/gate_coverage.py").read_bytes()),
             "run.sh": sha256_bytes(run_text.encode("utf-8")),
             "checks/LEGACY.txt": sha256_bytes(legacy.read_bytes()) if legacy.is_file() else None,
             "checks_listing": sha256_bytes(
