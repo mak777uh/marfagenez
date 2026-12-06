@@ -1,0 +1,53 @@
+{
+  "id": "F-029",
+  "kind": "formula",
+  "text": "Нормальные формы и размытие перехода",
+  "context": {
+    "scope": "formula record from ELEPHANT-LITERATURE",
+    "parameters": "see body",
+    "conditions": "see body"
+  },
+  "epistemic": "hypothesis",
+  "provenance": "extracted",
+  "evidence": [],
+  "relations": [],
+  "math": {
+    "latex": "saddle-node:      ẋ = r + x²          (касание → пара корней)\ntranscritical:    ẋ = r·x − x²\npitchfork:        ẋ = r·x − x³        (нужна симметрия)\n\nнесовершенная складка с несовершенством ε:\n      переход размыт на ширину  Δ ~ ε^(2/3)      (классический результат, L-082)",
+    "structure": "",
+    "units": {
+      "r": "1/с",
+      "x": "состояние, 1",
+      "eps": "параметр несовершенства, 1",
+      "a": "1/с",
+      "b": "1/с",
+      "c": "1/с",
+      "Delta_r": "1/с — ширина по параметру, ~ eps^(2/3)",
+      "Delta_x": "1 — сдвиг по состоянию, ~ eps^(1/3)"
+    },
+    "checked": {
+      "kind": "none",
+      "ref": ""
+    }
+  },
+  "created_at": "2026-11-20",
+  "updated_at": "2026-11-21",
+  "lines": [
+    "porog"
+  ],
+  "data": {
+    "lines_provenance": {
+      "method": "declared in formula record",
+      "source": "docs/ELEPHANT-LITERATURE.md",
+      "checked_by": null
+    },
+    "lit_ref": [
+      "B22-01-0004",
+      "DIP33-0005",
+      "DIP33-0006",
+      "DIP46-0001",
+      "DIP47-0002",
+      "DIP47-0003",
+      "DIP53-0011"
+    ]
+  }
+}

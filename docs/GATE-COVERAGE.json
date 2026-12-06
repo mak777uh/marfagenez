@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 148,
+    "gate": 149,
     "imported": 18,
     "legacy": 166,
     "orphan": 0
   },
-  "gate_lines": 176,
+  "gate_lines": 178,
   "inputs_sha256": {
     "checks/LEGACY.txt": "7a79550a3643a48c311de1583f0440161be2774f2f05d658c8487521c0da1a47",
-    "checks_listing": "4696fec6677bf420509adb86f0cc5f4c04cd1cc9ca29cb79cdfb99bc2fd2ae7b",
-    "run.sh": "bb23dcc35049f3c9ab802e540b4bf79456ac22de542e7d36d035bf93d0d3d7af",
+    "checks_listing": "10f8da523a986b772bde2ac527e5223ea0676e9be2e861ad1af93addde47064a",
+    "run.sh": "fa567271a996a982774f49141ce331666133a5c3c4699d9b2dd0deb1fb04518c",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 148,
+  "instruments": 149,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -72,6 +72,7 @@
     "checks/energy_range.py": "legacy",
     "checks/env_prior_tails.py": "gate",
     "checks/eval_verdict.py": "legacy",
+    "checks/example_spec_valid.py": "gate",
     "checks/exp02_action.py": "legacy",
     "checks/exp03_memory.py": "legacy",
     "checks/exp04_repair.py": "legacy",

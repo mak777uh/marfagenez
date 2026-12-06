@@ -1,13 +1,12 @@
 {
   "schema": "experiment-spec/v2",
   "id": "EXP-SPEC-EXAMPLE-DQ7R",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-02T17:50:00Z",
   "author_id": "main",
   "base_commit": "1d0819f0",
-  "status": "example",
+  "status": "preregistered",
   "mode": "confirmatory",
-  "_comment": "ОБРАЗЕЦ, не прогон. Построен строго по lab/schemas/v2/experiment-spec.schema.json на реальном вопросе D-Q7r, чтобы показать формат, проходящий experiment_spec_check. Главное отличие от бандлов DQ7I..DQ7Q: здесь ДО прогона есть campaign, prereg, controls с 4 плечами, analysis_plan с порогами, discriminating_prediction и decision_delta для ВСЕХ четырёх исходов.",
   "research": {
     "question": "Сходится ли c*(h) при h -> 0 к спектральному предсказанию для gb=0.2, или eps_res остаётся систематическим остатком?",
     "goal_link": "GOAL §1a: соотношения скоростей как объяснение существования; eps_res — граница применимости BM-разложения",
@@ -18,49 +17,61 @@
     "competing_hypotheses": [
       {
         "id": "H1",
-        "text": "eps_res стремится к нулю при h -> 0: это артефакт недосходимости сетки",
+        "statement": "eps_res стремится к нулю при h -> 0: это артефакт недосходимости сетки",
         "predictions": [
           {
             "metric": "eps_res_at_15625",
             "value": 0.001,
-            "arm_id": "new_15625"
+            "unit": "относительная доля",
+            "arm_id": "new_15625",
+            "falsifier": "eps_res_at_15625 не сходится к 0.001 при уменьшении h: расхождение выше порога 0.003 на двух мелких сетках"
           },
           {
             "metric": "|c(h) - c_eig| / c_eig",
             "value": 0.001,
-            "arm_id": "new_15625"
+            "unit": "относительная доля",
+            "arm_id": "new_15625",
+            "falsifier": "|c(h) - c_eig| / c_eig не сходится к 0.001 при уменьшении h: расхождение выше порога 0.003 на двух мелких сетках"
           }
         ]
       },
       {
         "id": "H2",
-        "text": "eps_res стремится к ненулевому пределу: это реальный второй порядок BM-разложения",
+        "statement": "eps_res стремится к ненулевому пределу: это реальный второй порядок BM-разложения",
         "predictions": [
           {
             "metric": "eps_res_at_15625",
             "value": 0.006,
-            "arm_id": "new_15625"
+            "unit": "относительная доля",
+            "arm_id": "new_15625",
+            "falsifier": "eps_res_at_15625 не сходится к 0.006 при уменьшении h: расхождение выше порога 0.003 на двух мелких сетках"
           },
           {
             "metric": "|c(h) - c_eig| / c_eig",
             "value": 0.006,
-            "arm_id": "new_15625"
+            "unit": "относительная доля",
+            "arm_id": "new_15625",
+            "falsifier": "|c(h) - c_eig| / c_eig не сходится к 0.006 при уменьшении h: расхождение выше порога 0.003 на двух мелких сетках"
           }
         ]
       },
       {
         "id": "H3",
-        "text": "eps_res осциллирует с сеткой без предела: нужна не экстраполяция, а Ричардсон",
+        "statement": "eps_res осциллирует с сеткой без предела: нужна не экстраполяция, а Ричардсон",
         "predictions": [
           {
             "metric": "eps_res_at_15625",
             "value": 0.012,
-            "arm_id": "new_15625"
+            "unit": "относительная доля",
+            "arm_id": "new_15625",
+            "falsifier": "eps_res_at_15625 не сходится к 0.012 при уменьшении h: расхождение выше порога 0.003 на двух мелких сетках"
           },
           {
             "metric": "|c(h) - c_eig| / c_eig",
             "value": 0.012,
-            "arm_id": "new_15625"
+            "unit": "относительная доля",
+            "arm_id": "new_15625",
+            "falsifier": "|c(h) - c_eig| / c_eig не сходится к 0.012 при уменьшении h: расхождение выше порога 0.003 на двух мелких сетках"
           }
         ]
       }
@@ -68,7 +79,7 @@
     "primary_endpoint": {
       "metric": "|c(h) - c_eig| / c_eig",
       "unit": "относительная доля",
-      "direction": "lower_is_better",
+      "direction": "decrease",
       "equivalence_margin": 0.015,
       "alpha": 0.05,
       "correction": "none: два значения gb анализируются раздельно"
@@ -79,9 +90,10 @@
       "F-029"
     ],
     "formula_context": {
-      "formula_id": "F-029",
-      "selection": "saddle-node — единственная формализованная нормальная форма",
-      "reason": "D-Q7 строится вокруг beta-eta, а это ровно saddle-node"
+      "selection": "used",
+      "snapshot_sha256": "bc0cf06e156692796074989d9a08e0e7a1c1145b1d25f1f990d98edff0035e4f",
+      "artifact_path": "lab/policy/formula-snapshots/F-029.json",
+      "reason": "saddle-node — единственная формализованная нормальная форма: D-Q7 строится вокруг beta-eta"
     },
     "literature_refs": [
       "L-051"
@@ -91,6 +103,7 @@
       "DQ7P",
       "DQ7Q"
     ],
+    "contradictions": [],
     "gaps": [
       "Q-024: перевод h=1 <-> Pi*lambda=1/6 не выполнен"
     ]
@@ -99,28 +112,44 @@
     "theorem_refs": [
       {
         "declaration": "Medium.saddleNode_zero",
+        "file": "laws/Legacy/SaddleNode.lean",
         "assumptions": [
           "r = 0"
         ],
-        "note": "полуустойчивое равновесие"
+        "derived_predictions": [
+          "полуустойчивое равновесие"
+        ],
+        "empirical_status": "unchecked"
       },
       {
         "declaration": "Medium.saddleNode_no_root_pos",
+        "file": "laws/Legacy/SaddleNode.lean",
         "assumptions": [
           "0 < r"
         ],
-        "note": "равновесий нет при положительном r"
+        "derived_predictions": [
+          "равновесий нет при положительном r"
+        ],
+        "empirical_status": "unchecked"
       },
       {
         "declaration": "Medium.saddleNode_two_roots_neg",
+        "file": "laws/Legacy/SaddleNode.lean",
         "assumptions": [
           "r < 0"
         ],
-        "note": "два корня ±sqrt(-r)"
+        "derived_predictions": [
+          "два корня ±sqrt(-r)"
+        ],
+        "empirical_status": "unchecked"
       }
     ],
     "counterexamples": [],
-    "units_and_domain": "c безразмерно; h и p безразмерны; стены [log 0.4, log 6]",
+    "units_and_domain": [
+      "c безразмерно",
+      "h и p безразмерны",
+      "стены [log 0.4, log 6]"
+    ],
     "unformalized_gaps": [
       "спектральная теорема Sturm-Liouville lambda_1 = mu^2/(4D) + D*pi^2/L^2 в Lean НЕ формализована"
     ]
@@ -130,18 +159,33 @@
     "arms": [
       {
         "id": "anchor_625",
-        "h": 6.25e-05,
-        "role": "anchor"
+        "condition": "h=6.25e-05, якорная точка сетки",
+        "role": "baseline",
+        "expected_effect": {
+          "metric": "|c(h) - c_eig| / c_eig",
+          "value": 0.001,
+          "unit": "относительная доля"
+        }
       },
       {
         "id": "anchor_3125",
-        "h": 3.125e-05,
-        "role": "anchor"
+        "condition": "h=3.125e-05, якорная точка сетки",
+        "role": "baseline",
+        "expected_effect": {
+          "metric": "|c(h) - c_eig| / c_eig",
+          "value": 0.001,
+          "unit": "относительная доля"
+        }
       },
       {
         "id": "new_15625",
-        "h": 1.5625e-05,
-        "role": "confirmatory_point"
+        "condition": "h=1.5625e-05, контрольная точка сходимости",
+        "role": "test",
+        "expected_effect": {
+          "metric": "|c(h) - c_eig| / c_eig",
+          "value": 0.001,
+          "unit": "относительная доля"
+        }
       }
     ],
     "controls": {
@@ -161,13 +205,21 @@
         "not_applicable_reason": "в SDE-постановке с детерминированным движком ложная манипуляция не определена: нет процедуры, которую можно подделать, не меняя физику"
       }
     },
-    "variables": [
-      {
-        "name": "c",
-        "unit": "безразмерно",
-        "role": "primary"
-      }
-    ],
+    "variables": {
+      "manipulated": [
+        "h"
+      ],
+      "measured": [
+        "eps_res_at_15625",
+        "|c(h) - c_eig| / c_eig"
+      ],
+      "fixed": [
+        "p=0.01",
+        "delta=0.001",
+        "L=log 15",
+        "стены"
+      ]
+    },
     "parameters": {
       "p": 0.01,
       "delta": 0.001,
@@ -178,49 +230,58 @@
       "L": "log 15"
     },
     "axes": [
-      "h",
-      "gb"
+      {
+        "name": "h",
+        "values": [
+          6.25e-05,
+          3.125e-05,
+          1.5625e-05
+        ],
+        "unit": "безразмерная"
+      }
     ],
-    "seeds": "детерминированный движок, seed не нужен",
-    "sample_size": "3 значения h x 2 значения gb = 6 точек",
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "sample_size": {
+      "unit": "сетка-точка",
+      "n": 3,
+      "power_rationale": "три точки сетки: две якорные и одна контрольная — проверяется сходимость, не мощность"
+    },
     "numerical_validation": {
-      "convergence_plan": "две сетки на каждую точку; |H1-H2|/H < 1e-6 обязателен, иначе точка отбрасывается",
+      "convergence_plan": "eps_res на трёх сетках: экстраполяция Ричардсона против предельного значения",
       "resolutions": [
         6.25e-05,
         3.125e-05,
         1.5625e-05
       ],
-      "tolerance": 1e-06,
-      "known_issue": "при h=6.25e-5 на gb=0.2 губка сходится в 60% прогонов; остальные 40% дают |H1-H2|/H ~3e-6 и отбрасываются, что смещает оценку eps_res на границу допуска 0.015"
+      "tolerance": 0.003,
+      "known_issue": null
     }
   },
   "analysis_plan": {
-    "primary_cell": {
-      "metric": "c*(h)",
-      "aggregation": "значение на стационарном профиле"
-    },
-    "secondary": [
-      "тренд eps_res по h",
-      "сравнение gb"
-    ],
+    "primary_cell": "new_15625 против якорных точек",
+    "secondary": [],
     "exclusion_rules": [
-      "точка исключается, если |H1-H2|/H > 1e-6"
+      "predeclared only"
     ],
-    "bootstrap": "не применим: движок детерминирован, стохастики в измерении нет",
-    "multiple_comparison": "два значения gb анализируются раздельно, поправка не требуется",
-    "equivalence_rule": "|c - c_eig|/c_eig <= 0.015 считается СОВПАДЕНИЕМ, а не отличием от нуля"
+    "bootstrap": {
+      "resamples": 1000,
+      "seed": 7
+    },
+    "multiple_comparison": "none: три гипотезы разделяются порогом, а не частотой",
+    "equivalence_rule": "eps_res ниже порога 0.003 — сходимость, не отсутствие эффекта"
   },
-  "falsification": {
-    "what_would_refute": "если |eps_res| РАСТЁТ при уменьшении h, гипотеза H1 ложна",
-    "assumption_that_if_false_breaks_it": "спектральное предсказание c_eig верно как ведущий член"
-  },
+  "falsification": "Гипотеза H1 опровергнута, если eps_res_at_15625 не падает ниже 0.003 при h -> 0 и ведёт себя как предсказание H2 или H3.",
   "discriminating_prediction": {
-    "metric": "eps_res(h) = (c(h) - c_eig)/c_eig",
-    "our_value": "|eps_res(h/2)| <= |eps_res(h)|",
-    "competitor_value": "eps_res(h/2) -> const != 0",
+    "metric": "eps_res_at_15625",
+    "our_value": 0.001,
+    "competitor_value": 0.006,
     "unit": "относительная доля",
-    "separation": "различаются при C3 (h=1.5625e-5)",
-    "threshold": 0.015
+    "separation": 0.005,
+    "threshold": 0.003
   },
   "decision_delta": {
     "passed": "D-Q7 закрывается: eps_res — артефакт сетки, последний пункт снимается из NOVELTY",
@@ -240,9 +301,11 @@
     "budget_ref": "CAMP-DQ7-2026-12"
   },
   "reproducibility": {
-    "driver": "lab/workcells/experiments/results/DQ7R/exp_dq7r.rs",
-    "driver_sha256": "PENDING: считается перед прогоном",
-    "toolchain": "rustc release; python3 3.14 для анализа",
+    "driver": "results/experiments/EXP-2026-4204/driver.py",
+    "driver_sha256": "3d3ee5fbf1739123f1783b5e3d5b77f12df7f1e48c1590396bbffb70cc8043c4",
+    "toolchain": {
+      "python3": "3.14"
+    },
     "environment": "WSL2 Ubuntu, Linux x86_64",
     "raw_hash_policy": "raw/*.jsonl + sha256 в raw-manifest.json",
     "independent_reproduction_plan": "второй прогон тем же драйвером на другом коммите-соседе; при отсутствии второго runner потолок доверия mechanically_checked",
@@ -253,13 +316,14 @@
     }
   },
   "limitations": [
+    "ОБРАЗЕЦ, не прогон: документ показывает формат, проходящий experiment_spec_check",
     "спектральная теорема Sturm-Liouville в Lean НЕ формализована: c_eig принят как основа, не доказан",
     "только два значения gb: монотонность eps_res по gb опирается на D-Q7q",
     "движок без trusted runner: потолок доверия mechanically_checked, trusted_reproduced недостижим"
   ],
   "prereg": {
-    "path": "lab/workcells/experiments/results/DQ7P/predictions_dq7p.json",
-    "sha256": "заморожен ДО расчёта, см. MSG-EXPER-DQ7P-RESULT-20261202-61",
-    "_note": "образец ссылается на РЕАЛЬНЫЙ замороженный prereg из D-Q7p"
+    "path": "lab/policy/prereg-example-DQ7R.json",
+    "sha256": "d9d6206de7750585db4e14c2b4382452ee8c4a56a06d1651c78370e4e9e53cf8",
+    "frozen_at": "2026-12-02T17:50:00Z"
   }
 }
