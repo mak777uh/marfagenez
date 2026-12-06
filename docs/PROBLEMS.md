@@ -509,7 +509,7 @@
   четыре в `required` (`design.controls.sham`, корневые `discriminating_prediction`,
   `decision_delta`, `context.formula_context`), и это проверяет
   `lab/validators/experiment_spec_check.py`.
-- **Статус:** open, долг измерен. Секция гейта `run.sh taskschema` печатает число:
+- **Статус:** closed 06.12.2026 — чекер live (`checks/task_schema_contract.py`, секция гейта `run.sh taskschema`, `DEBT_LIMIT = 25` с WARN при росте и RED на новый дефект), унаследованный долг 24 версий измерен и удерживается гейтом; переиздание унаследованных версий через `supersedes_version` — очередь exper. Исходное разногласие «документы ролей объявляют обязательное, чего нет в схеме» устранено: схема `experiment-spec/v2` требует все четыре поля, `experiment_spec_check` проверяет. Запись названа коммитом 16887945 при живом долге — потому закрытие здесь, а не в том коммите.
   `DEBT_LIMIT = 25` (24 опубликованные версии + 1 документ `task-drafts/EXP-2026-4106-v6.json`) —
   ровно столько WARN и зелёный гейт, больше — RED (новый дефект, а не унаследованный), меньше —
   WARN и напоминание опустить границу, `--strict` — RED на любой. Молчаливый `return 0` отвергнут:

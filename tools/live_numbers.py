@@ -160,6 +160,7 @@ def selftest() -> list[str]:
     problems: list[str] = []
     with tempfile.TemporaryDirectory(prefix="live-numbers-") as temp:
         root = pathlib.Path(temp)
+        (root / "run.sh").write_text("#!/usr/bin/env bash\n", encoding="utf-8")
         (root / "core" / "src" / "bin").mkdir(parents=True)
         (root / "core" / "tests").mkdir(parents=True)
         (root / "laws" / "Medium").mkdir(parents=True)

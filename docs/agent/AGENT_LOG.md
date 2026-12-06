@@ -15426,3 +15426,11 @@ ACTION REQUIRED: нет — доска чистая
 - 895-й ход: preflight зелёный, коммит несёт нормализации
 - `097d9865`: UQ-план (вероятностная неопределённость) принят поэтапно с дедупликацией, PLAN-MASTER §4c
 - `e8f1363c`: оборот, проба payлoad_charset
+
+### Цикл 896 — 2026-12-06 — preflight к зелёному: freshness-артефакты, квитанции, live_numbers
+
+- коммит `a59517b6`: артефакты freshness пересчитаны (experiment-opportunities, coverage.json, README/TOOLS-TABLE)
+- квитанции DQ7S/DQ7X: файлы, тронутые CRLF-нормализацией после приёмки, восстановлены байт-в-байт из `6e91682d^` (приёмка снова сходится, `receipt.py --check` rc=0)
+- `tools/live_numbers.py`: selftest получил `run.sh` в темповом корне (measure() читает его) — selftest зелёный
+- `tools/lit_coverage.py`: штамп `generated_at_utc` в артефакте, сверка его не учитывает; `doi_cache_update.py` исключён решением (сеть, владелец lit) в WIRING-EXEMPTIONS.json
+- P-041 закрыт: разногласие схема/документы устранено, чекер live, долг под гейтом

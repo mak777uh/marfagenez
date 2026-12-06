@@ -15,6 +15,7 @@ import json
 import pathlib
 import re
 import sys
+from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "docs" / "ELEPHANT-LITERATURE.md"
@@ -87,6 +88,7 @@ def check_committed(report: dict) -> int:
     except json.JSONDecodeError as exc:
         print(f"COVERAGE_DRIFT: literature/coverage.json не разбирается как JSON: {exc}")
         return 1
+    committed.pop("generated_at_utc", None)  # штамп генерации не участвует в сверке
     if committed == report:
         print(f"coverage.json свежий: records {report['records']}, sections {report['sections']}")
         return 0
@@ -102,6 +104,9 @@ def main(argv: list[str]) -> int:
     report = build_report()
     if "--check" in argv:
         return check_committed(report)
+    if "--write" in argv:
+        report = dict(report)
+        report["generated_at_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if "--write" in argv:
         OUT.parent.mkdir(parents=True, exist_ok=True)
