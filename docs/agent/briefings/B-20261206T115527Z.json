@@ -1,0 +1,172 @@
+{
+ "ts": "2026-12-06T11:55:27+00:00",
+ "head": "b2914ff0",
+ "agents": [
+  "main"
+ ],
+ "items": [
+  {
+   "id": "R4-MSG-MAIN-LIT-S7VAL-20261130-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 153.2 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-LIT-S5ORPHAN-20261130-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 151.8 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-S3BUDGET-20261130-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 149.4 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-S3V3-20261130-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 145.7 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-S7M01-CANCEL-20261130-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 133.6 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-CODER-CUTOVER-20261201-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 127.7 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-CODER-OPS-20261201-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 127.7 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-CODER-WELCOME-20261201-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 127.5 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-S3-RAM-GRANT-20261201-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 127.0 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-WORKER-WELCOME-20261201-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 126.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-WORKER-START-20261201-02",
+   "rule": "R4",
+   "facts": "requires_ack без ack 125.9 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-LIT-INBOX-FIX-20261201-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 125.6 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-CODER-TASK1-20261201-03",
+   "rule": "R4",
+   "facts": "requires_ack без ack 124.5 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-CODER-TASK2-20261201-04",
+   "rule": "R4",
+   "facts": "requires_ack без ack 124.0 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-S3-V7-6GIB-20261201-02",
+   "rule": "R4",
+   "facts": "requires_ack без ack 123.9 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-SANDBOX-DEFECT-20261201-03",
+   "rule": "R4",
+   "facts": "requires_ack без ack 123.2 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-OBLIG-CODER-20261201-05",
+   "rule": "R4",
+   "facts": "requires_ack без ack 122.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-OBLIG-EXPER-20261201-05",
+   "rule": "R4",
+   "facts": "requires_ack без ack 122.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-OBLIG-LIT-20261201-05",
+   "rule": "R4",
+   "facts": "requires_ack без ack 122.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER-RESTART-FIX-20261201-06",
+   "rule": "R4",
+   "facts": "requires_ack без ack 121.9 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-LIT-BRANCH-20261203-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 82.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER2-P054-RESOLVED-20261203-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 81.0 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-P062-ALIAS-SMOKE-20261203-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 80.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-MAIN-EXPER2-RUN-MISSING-20261203-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 79.1 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-EXPER2-4118-PROPOSAL-20261204-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 48.3 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-EXPER2-DQ7L-FINAL-20261204-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 48.2 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  },
+  {
+   "id": "R4-MSG-EXPER2-4118-PKG-20261204-01",
+   "rule": "R4",
+   "facts": "requires_ack без ack 47.8 ч",
+   "action": "ответить отправителю (MAIN §5)"
+  }
+ ],
+ "resolutions": []
+}
