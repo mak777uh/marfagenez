@@ -76,7 +76,11 @@ def measure(root: pathlib.Path) -> dict[str, int]:
     total = tree["total"]
     port = tree["separate"]["PortProbe"]
 
+    gate = (root / "run.sh").read_text(encoding="utf-8")
+    python_checks = len(set(re.findall(
+        r"preflight_check\s+\S+.*?(checks/[a-z_0-9]+\.py)", gate)))
     return {
+        "python_checks": python_checks,
         "tests": tests,
         "test_files": test_files,
         "src_files": src_files,

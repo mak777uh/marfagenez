@@ -202,7 +202,7 @@ cargo run --release --bin trace -- --policy stay --steps 500 --every 10
 wsl -e bash /root/marfagenez/run.sh all
 ```
 
-Гейт запускает **59** разных python-проверок `checks/*.py` плюс JS/SH, Rust и Lean. Их два разных рода, и путать
+Гейт запускает <!-- live:python_checks -->96<!-- /live --> разных python-проверок `checks/*.py` плюс JS/SH, Rust и Lean. Их два разных рода, и путать
 их нельзя: **судящие** проверки решают, зелёный ли прогон, а **экспериментальные** перепроверяют
 свои числа и падают, если модель сдвинулась.
 
