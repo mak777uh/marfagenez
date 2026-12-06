@@ -155,14 +155,22 @@ def check_entry(entry: str, n: int, tmp: pathlib.Path,
 
 
 def problems_for(journal: pathlib.Path) -> list[str]:
-    """Проблемы последней записи журнала; пустой список = цикл закрыт."""
+    """Проблемы последней ЗАКРЫВАЕМОЙ (main'овской) записи; пустой список = цикл закрыт.
+
+    Гейт валидирует только собственные циклы main (P-091): запись main несёт
+    строку `брифинг:` (протокол §1); агентские записи (самопостановки, сдачи)
+    брифинга не имеют и вердикт не двигают. Поэтому от конца журнала идём
+    назад до последней записи с `брифинг:`; агентские записи после неё — шум.
+    """
     text = journal.read_text(encoding="utf-8")
     entries = journal_entries(text)
     if not entries:
         return [f"журнал {journal.name} не содержит ни одной записи '### Цикл N'"]
-    n, entry = entries[-1]
-    with tempfile.TemporaryDirectory(prefix="cycle-close-") as td:
-        return check_entry(entry, n, pathlib.Path(td), REPO)
+    for n, entry in reversed(entries):
+        if BRIEF_RE.search(entry):
+            with tempfile.TemporaryDirectory(prefix="cycle-close-") as td:
+                return check_entry(entry, n, pathlib.Path(td), REPO)
+    return ["журнал не содержит ни одной записи main (с 'брифинг:') — цикл не закрыт"]
 
 
 # --------------------------------------------------------------- selftest

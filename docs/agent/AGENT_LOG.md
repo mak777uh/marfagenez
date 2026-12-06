@@ -15368,3 +15368,13 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - publish v1 task_version_sha256 f6fa567d4ef15a43dc5345359773b0fdf55cbe903fdeb16d4f1ef5adc7cf64ba; MSG-EXPER3-4123-PUBLISHED-20261206-01 main; claim EXP-2026-4123-a1 (LEASE-7638d9801602, epoch 1), watchdog heartbeat 240с
 - ДЕВИАЦИИ ДО ПРОГОНОВ (DQ7L4/DEVIATIONS.md, DEV-1..3): klen=4*kmax+1 (ошибка сметы в known_issue дизайна), движки по точкам: c1 diag_pad2 double-pad N=1,048,576 (single-pad=смертельная N=262,144), c2/c3 single-pad governed-движок (класс N>=1M доказанно стабилен; double-pad c3 = N=4,194,304 = 32-115 CPU-ч — вне смет), честные сметы: c1 11-14ч, c2 8-16ч, c3 16-34ч, silent 4-6ч
 - прогоны запущены: silent (lscale=1.0, diag N=2M), c1 (4L h625, diag N=1M), c2 (4L h3125, pad1 N=1M); c3 (4L h15625, pad1 N=2M) — следующим слотом; heartbeat-watchdog 240с активен
+
+### Цикл 890 — 2026-12-06 — CODE-2026-0018 (T2 instruction_structure) принят; cycle_close валидирует главную запись; allowlist-запись на правку 601
+
+- брифинг: docs/agent/briefings/B-20261206T144743Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-890
+- приёмка SUB-CODE-2026-0018-1: selftest 7/7, живой GREEN (WARN 234 против 220), unittest 11/11, sha256 = бандлу
+- cycle_close: агентские записи не двигают вердикт (валеется последняя запись с брифингом) — P-091
+- audit_append_only: allowed_amendments для правки цикла 601 (0a00a5bd) — краевой эффект окна 50
+- instruction_structure + selftest-пара в preflight (167 проверок)
+

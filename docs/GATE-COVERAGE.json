@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 164,
+    "gate": 165,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 194,
+  "gate_lines": 197,
   "inputs_sha256": {
     "checks/LEGACY.txt": "05563258b723eb4fb2e07280a946b0311680925037a1ba74e0132a55f8da97fd",
-    "checks_listing": "93dc05edd7755be416ad31da2271222e0f2a51043d90260cb5c12228b5db10a9",
-    "run.sh": "dfb268d3364025545bbd09fa65052ee89e7721e8c30307a19c3522b5678c172c",
+    "checks_listing": "97f1061191625f5d3ca5c8deaa6ba051ece4477f43786e59c1c99d413efdb327",
+    "run.sh": "ee2ba24f8f3bebe681ec29e40c3b3eeffa4319269c87fff9235731ef08829f4b",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 164,
+  "instruments": 165,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -252,6 +252,7 @@
     "checks/ingest_integrity.py": "gate",
     "checks/insights_contract.py": "gate",
     "checks/instruction_consistency.py": "gate",
+    "checks/instruction_structure.py": "gate",
     "checks/kg_bridge_candidates.py": "gate",
     "checks/kg_claim_coverage.py": "gate",
     "checks/kg_contradictions_fresh.py": "gate",
