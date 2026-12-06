@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 150,
+    "gate": 152,
     "imported": 18,
     "legacy": 166,
     "orphan": 0
   },
-  "gate_lines": 179,
+  "gate_lines": 181,
   "inputs_sha256": {
     "checks/LEGACY.txt": "7a79550a3643a48c311de1583f0440161be2774f2f05d658c8487521c0da1a47",
-    "checks_listing": "ed057284c37cc700bfd6adf171d2af1117e47cfc8a40c5a770ebff5c15eb7c9f",
-    "run.sh": "c5992a63cb33968ec8d4b1f4568b7ecfe04bce36f88923b88833b3e107f08b58",
+    "checks_listing": "f27a7a8a4088f3c6cef954dfef2b80fceb6bc362369dcb6543506d6d6dd018ea",
+    "run.sh": "433d739a1ba1dae8fe318f8caacc45a2593416df5cfb6c0053ef1c9f7fb6834f",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 150,
+  "instruments": 152,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -70,6 +70,7 @@
     "checks/eliminated_feed.py": "gate",
     "checks/embeddings_fresh.py": "gate",
     "checks/energy_range.py": "legacy",
+    "checks/env_lock.py": "gate",
     "checks/env_prior_tails.py": "gate",
     "checks/eval_verdict.py": "legacy",
     "checks/example_spec_valid.py": "gate",
@@ -322,6 +323,7 @@
     "checks/sample_bias.py": "legacy",
     "checks/shape_fill.py": "legacy",
     "checks/shape_interval.py": "legacy",
+    "checks/silent_excepts.py": "gate",
     "checks/sorry_code.py": "gate",
     "checks/spectral_boundary.py": "gate",
     "checks/statement_lint.py": "gate",
