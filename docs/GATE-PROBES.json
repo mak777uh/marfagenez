@@ -383,16 +383,16 @@
       "clean_command": "python3 checks/gate_coverage_fresh.py",
       "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('docs/GATE-COVERAGE-BASELINE.json'); b=json.loads(p.read_text(encoding='utf-8')); b['gate']=999; p.write_text(json.dumps(b,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_coverage_fresh.py",
       "observed": {
-        "clean_rc": 2,
+        "clean_rc": 0,
         "defect_rc": 1,
-        "planted": false,
-        "at": "2026-12-06T05:57:37Z",
+        "planted": true,
+        "at": "2026-12-06T06:03:36Z",
         "copy": "git worktree",
-        "commit": "567b6b7b"
+        "commit": "172fc8a3"
       },
       "observed_seconds": {
-        "clean": 0.04,
-        "defect": 0.2
+        "clean": 27.93,
+        "defect": 29.31
       }
     },
     {
@@ -402,16 +402,16 @@
       "clean_command": "python3 tools/gate_coverage.py --dups",
       "defect_command": "printf '\\n  preflight_check dup_probe python3 checks/doc_links.py\\n' >> run.sh && echo PROBE_PLANTED && python3 tools/gate_coverage.py --dups",
       "observed": {
-        "clean_rc": 2,
-        "defect_rc": 2,
+        "clean_rc": 0,
+        "defect_rc": 1,
         "planted": true,
-        "at": "2026-12-06T05:57:33Z",
+        "at": "2026-12-06T05:58:13Z",
         "copy": "git worktree",
-        "commit": "567b6b7b"
+        "commit": "dd7ff395"
       },
       "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.05
+        "clean": 0.11,
+        "defect": 0.1
       }
     }
   ]
