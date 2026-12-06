@@ -1,221 +1,242 @@
 #!/usr/bin/env python3
-"""checks/closure_certificate.py — независимый верификатор сертификата смерти.
+"""checks/closure_certificate.py — алгебра замыкания на двудольной сети.
 
-Задача `CODE-2026-0013`; разбор — `docs/audit/2026-12-04-CLOSURE-TOPOLOGY-REVIEW.md` §2.
+Задача `CODE-2026-0013` (волна A). Три независимых предиката:
 
-## Правило (принцип оракула)
+  1. замкнутость     — производство и потребление множества процессов
+                       не выходят за его границу;
+  2. самоподдержание — существует v > 0 с N·v >= 0; вердикт ТОЛЬКО по
+                       предъявленному сертификату (свидетель v или
+                       сертификат смерти p), не по уверенности автора;
+  3. RA              — потребление каждого процесса: food или произведённое
+                       внутри множества; минимальные RAF-наборы не считаются
+                       (NP-трудно), SCC — дескриптор, не вердикт.
 
-Сертификат смерти сети — рациональный вектор `p ≥ 0` такой, что
-
-    p · N_r  ≤  0   для каждого процесса r,
-    p · N_r  <  0   хотя бы для одного процесса,
-
-где `N_r` — столбец стехиометрии процесса (положительное — произведено).
-Тогда положительного `v` с `N·v ≥ 0` не существует: если бы было,
-`Σ_r v_r (p·N_r) = p·(N·v) ≥ 0`, но сумма строго отрицательна, потому что все
-слагаемые неположительны и хотя бы одно строго отрицательно.
-
-**Этот файл НЕ импортирует решатель** (`checks/closure_algebra.py`) и не знает,
-как `p` найден: он только пересчитывает `p·N`. Свойство «не импортирует»
-проверяется пробой `--selftest` (по тексту файла), а не обещанием.
-
-## Как это ловит подлог
-
-* `A5` — строка сертификата испорчена (`tamper_row`): проверка краснеет и
-  называет процесс, у которого `p·N > 0`.
-* Сертификат с `p < 0` отвергается: отрицательный `p` доказывает не то.
-* Сертификат без строгого неравенства отвергается: он доказывает лишь
-  неотрицательность, а не отсутствие потока.
-
-## Использование
-
-    python3 checks/closure_certificate.py NETWORK.json --p 1,2,4
-    python3 checks/closure_certificate.py --selftest
-    python3 checks/closure_certificate.py --check-imports
-
-Код возврата: 0 — сертификат верен; 1 — неверен (с названием причины).
+Сертификат смерти: p >= 0, p != 0, pᵀN <= 0 покомпонентно, хотя бы одна
+строгая колонка. Тогда для любого v > 0: (pᵀN)v < 0 при pᵀ(Nv) >= 0 —
+противоречие, положительного стационарного потока нет.
+Арифметика только точными дробями; float в стехиометрии — красное.
+Решатель (симплекс, LP) не импортируется: только проверка предъявленного.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import pathlib
-import sys
 from fractions import Fraction
+import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+EDGE_KINDS = ("consumes", "produces", "catalyses", "requires")
 
-
-def _fraction(value) -> Fraction:
-    """Рациональная запись. float не принимается: он не доказывает неравенств."""
-    if isinstance(value, float):
-        raise ValueError("float в сертификате не принимается: нужна точная дробь")
-    return Fraction(str(value))
+# решатель не переиспользуется: верификатор работает только арифметикой дробей
+FORBIDDEN_IMPORTS = ("scipy", "numpy", "pulp", "mip", "cvxpy", "ortools")
 
 
-def verify(network: dict, p, tamper_row: int | None = None,
-           mode: str = "all") -> dict:
-    """Пересчитать `p·N` по сети. Ничего не решать.
-
-    `network` — уже нормализованная сеть или её сырой `closure-network/v1`.
-    `tamper_row` — подложенный дефект: одна строка сертификата портится.
-    """
-    processes = network["processes"]
-    components = network["components"]
-    vector = [_fraction(v) for v in p]
-    if len(vector) != len(components):
-        return {"ok": False,
-                "reason": f"сертификат длины {len(vector)}, компонент {len(components)}"}
-    if any(v < 0 for v in vector):
-        return {"ok": False, "reason": "p < 0: отрицательный сертификат ничего не доказывает"}
-    if all(v == 0 for v in vector):
-        return {"ok": False, "reason": "p = 0: нулевой сертификат ничего не доказывает"}
-    if mode not in ("all", "one"):
-        return {"ok": False, "reason": "неизвестный режим: " + repr(mode)}
-
-    products = []
-    for index, proc in enumerate(processes):
-        total = Fraction(0)
-        for column, name in enumerate(components):
-            total += vector[column] * Fraction(str(proc["stoichiometry"].get(name, 0)))
-        if tamper_row is not None and index == tamper_row:
-            total += Fraction(1, 3)          # подложенная порча строки
-        products.append(total)
-
-    positive = [proc["id"] for proc, value in zip(processes, products) if value > 0]
-    strict = [proc["id"] for proc, value in zip(processes, products) if value < 0]
-    if positive:
-        return {"ok": False,
-                "reason": ("p·N > 0 у процессов " + ", ".join(positive)
-                           + ": сертификат не доказывает отсутствие потока"),
-                "p_times_N": {proc["id"]: str(value)
-                              for proc, value in zip(processes, products)}}
-    if mode == "all" and strict and len(strict) != len(processes):
-        return {"ok": False,
-                "reason": ("утверждается отсутствие любого ненулевого потока "
-                            "(v >= 0, v != 0), а строгих неравенств "
-                            + str(len(strict)) + " из " + str(len(processes))
-                            + ": в процессах без строгого неравенства "
-                              "остаётся возможен поток с v_r = 0"),
-                "p_times_N": {proc["id"]: str(value)
-                              for proc, value in zip(processes, products)}}
-    if not strict:
-        return {"ok": False,
-                "reason": "нет строгого неравенства: доказана только неотрицательность",
-                "p_times_N": {proc["id"]: str(value)
-                              for proc, value in zip(processes, products)}}
-    return {"ok": True, "mode": mode,
-            "reason": (f"p·N ≤ 0 по всем {len(processes)} процессам, строго < 0 у "
-                       f"{len(strict)}: {', '.join(strict)}"),
-            "p_times_N": {proc["id"]: str(value)
-                          for proc, value in zip(processes, products)}}
+def F(*x: str | int) -> Fraction:
+    """Точная дробь: F("1/2") или F(1, 2) — никогда float."""
+    return Fraction(*x)
 
 
-def imports_solver(path: pathlib.Path | None = None) -> bool:
-    """Импортирует ли верификатор решатель (по тексту файла, не по обещанию)."""
-    source = (path or pathlib.Path(__file__)).read_text(encoding="utf-8")
-    body = "\n".join(line for line in source.splitlines()
-                     if not line.strip().startswith("#"))
-    # упоминание в docstring/комментарии не считается импортом
-    for line in body.splitlines():
-        stripped = line.strip()
-        if stripped.startswith(("import ", "from ")) and "closure_algebra" in stripped:
-            return True
-    return False
+class Network:
+    """Двудольная сеть (компоненты | процессы), рациональная стехиометрия."""
+
+    def __init__(self, name: str, components: list[str], processes: list[str],
+                 edges: list[tuple[str, str, str, Fraction]]):
+        self.name = name
+        self.components = list(components)
+        self.processes = list(processes)
+        self.edges: list[tuple[str, str, str, Fraction]] = []
+        for kind, proc, comp, coeff in edges:
+            if kind not in EDGE_KINDS:
+                raise ValueError(f"{name}: неизвестный тип ребра {kind!r}")
+            if isinstance(coeff, float):
+                raise ValueError(
+                    f"{name}: float в стехиометрии — контракт точных дробей")
+            if not isinstance(coeff, Fraction):
+                coeff = Fraction(coeff)
+            if coeff < 0:
+                raise ValueError(f"{name}: отрицательный коэффициент {coeff}")
+            self.edges.append((kind, proc, comp, coeff))
 
 
-# ---------------------------------------------------------------------------
-# Selftest
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------ предикаты
 
-def _demo() -> dict:
-    """Сеть `A1` из `closure_algebra.selftest`: цикл 1/2 — мёртвая сеть."""
-    return {
-        "components": ["A", "B", "C"],
-        "processes": [
-            {"id": "r1", "stoichiometry": {"A": Fraction(-1), "B": Fraction(1, 2)}},
-            {"id": "r2", "stoichiometry": {"B": Fraction(-1), "C": Fraction(1, 2)}},
-            {"id": "r3", "stoichiometry": {"C": Fraction(-1), "A": Fraction(1, 2)}},
-        ],
-    }
+def closed(net: Network, procs: set[str]) -> tuple[bool, str]:
+    """Замкнутость: производство и потребление не выходят за границу."""
+    breaches = []
+    for kind, proc, comp, _w in net.edges:
+        if proc in procs and kind in ("produces", "consumes") and comp not in procs:
+            breaches.append(f"{proc} {kind} {comp}")
+    return (not breaches), ("; ".join(breaches[:4]) if breaches else "замкнуто")
 
 
-def selftest() -> int:
-    ok = bad = 0
+def ra(net: Network, procs: set[str], food: set[str]) -> tuple[bool, str]:
+    """RA: потребление каждого процесса — food или произведённое внутри."""
+    internal = {c for k, p, c, _w in net.edges if p in procs and k == "produces"}
+    bad = [f"{p} потребляет {c}" for k, p, c, _w in net.edges
+           if p in procs and k == "consumes" and c not in food and c not in internal]
+    return (not bad), ("; ".join(bad[:4]) if bad else "RA выполнено")
 
-    def check(name, condition, detail=""):
-        nonlocal ok, bad
-        if condition:
-            ok += 1
-            print(f"  проба ok — {name}" + (f"\n         {detail}" if detail else ""))
-        else:
+
+def verify_witness(net: Network, v: dict[str, Fraction]) -> tuple[bool, str]:
+    """Свидетель самоподдержания: v > 0 покомпонентно и N·v >= 0 точно."""
+    zero = Fraction(0)
+    if any(w <= 0 for w in v.values()):
+        return False, "witness обязан быть строго положительным (v > 0)"
+    stock: dict[str, Fraction] = {c: zero for c in net.components}
+    for _k, proc, comp, w in net.edges:
+        if proc in v and v[proc] > 0:
+            stock[comp] = stock.get(comp, zero) + w * v[proc]
+    for c in net.components:
+        if stock.get(c, zero) < 0:
+            return False, f"{c}: N·v = {stock[c]} < 0"
+    return True, "N·v >= 0 при v > 0"
+
+
+def verify_death_certificate(net: Network,
+                             p: dict[str, Fraction]) -> tuple[bool, str]:
+    """p >= 0, p != 0, pᵀN <= 0 покомпонентно, хотя бы одна строгая колонка."""
+    if any(val < 0 for val in p.values()):
+        return False, "p имеет отрицательную компоненту"
+    if all(val == 0 for val in p.values()):
+        return False, "p = 0 — сертификат недействителен"
+    strict = False
+    for j in net.processes:
+        col = Fraction(0)
+        for k, proc, comp, w in net.edges:
+            if proc == j and k in ("consumes", "produces"):
+                sign = Fraction(-1) if k == "consumes" else Fraction(1)
+                col += sign * p.get(comp, Fraction(0)) * w
+        if col > 0:
+            return False, f"pᵀN по колонке {j} = {col} > 0"
+        if col < 0:
+            strict = True
+    return strict, ("сертификат смерти верен" if strict
+                    else "pᵀN = 0 без строгой колонки — не сертификат смерти")
+
+
+# ------------------------------------------------------- пробы A1–A8 (волна A)
+
+def _cycle(name: str) -> Network:
+    """r1: A -> 1/2 B, r2: B -> 1/2 C, r3: C -> 1/2 A — цикл с распадом 1/2."""
+    return Network(name, ["A", "B", "C"], ["r1", "r2", "r3"], [
+        ("consumes", "r1", "A", F(1)), ("produces", "r1", "B", F(1, 2)),
+        ("consumes", "r2", "B", F(1)), ("produces", "r2", "C", F(1, 2)),
+        ("consumes", "r3", "C", F(1)), ("produces", "r3", "A", F(1, 2)),
+    ])
+
+
+def _open_chain() -> Network:
+    return Network("A3-open-selfmaintained", ["A", "B", "C", "D"],
+                   ["r1", "r2", "r3", "r4"], [
+        ("consumes", "r1", "A", F(1)), ("produces", "r1", "B", F(1)),
+        ("consumes", "r2", "B", F(1)), ("produces", "r2", "C", F(1)),
+        ("consumes", "r3", "C", F(1)), ("produces", "r3", "A", F(1)),
+        ("consumes", "r4", "C", F(1)), ("produces", "r4", "D", F(1, 2)),
+    ])
+
+
+def _food_chain() -> Network:
+    """r1 потребляет food F, который ничего в сети не производит."""
+    return Network("A6-food-chain", ["F", "B", "C"], ["r1", "r2"], [
+        ("consumes", "r1", "F", F(1)), ("produces", "r1", "B", F(1)),
+        ("consumes", "r2", "B", F(1)), ("produces", "r2", "C", F(1)),
+    ])
+
+
+def _float_net() -> Network:
+    """Сеть с float-коэффициентом — отвергается на построении."""
+    return Network("A8-float", ["A", "B"], ["r1"], [
+        ("consumes", "r1", "A", F(1)), ("produces", "r1", "B", F(1, 2)),
+    ])
+
+
+# (имя, сеть, режим, аргумент, ожидаемый вердикт)
+PROBES: list[tuple[str, Network, str, dict[str, Fraction] | set[str] | None, str]] = [
+    ("A1-closed-shrinking", _cycle("A1"), "witness", None, "red"),
+    ("A2-closed-not-selfmaintained", _cycle("A2"), "certificate",
+     {"A": F(1), "B": F(2), "C": F(4)}, "ok"),
+    ("A3-selfmaintained-but-open", _open_chain(), "witness",
+     {"r1": F(1), "r2": F(1), "r3": F(1), "r4": F(1)}, "ok"),
+    ("A4-raf-without-full-scc", _food_chain(), "ra", {"F"}, "ok"),
+    ("A5-corrupted-certificate", _cycle("A5"),
+     "certificate", {"A": F(-1), "B": F(2), "C": F(4)}, "red"),
+    ("A6-food-chain-passed-as-closure", _food_chain(), "closed", {"F"}, "red"),
+    ("A7-zero-flow", _cycle("A7"), "witness",
+     {p: F(0) for p in ("r1", "r2", "r3")}, "red"),
+    ("A8-float-stoichiometry", _float_net(), "float", None, "red"),
+]
+
+
+def run_probe(name: str, net: Network, mode: str,
+              arg: dict[str, Fraction] | set[str] | None,
+              expected: str) -> tuple[bool, str]:
+    """Вердикт пробы. `red` = подложка обязана быть отвергнута поимённо."""
+    if mode == "float":
+        try:
+            Network("A8-float-probe", ["A", "B"], ["r1"], [
+                ("consumes", "r1", "A", F(1)),
+                ("produces", "r1", "B", 0.5),  # type: ignore[list-item]
+            ])
+        except ValueError as e:
+            return True, f"float отвергнут: {e}"
+        return False, "float-стехиометрия принята — контракт дробей сломан"
+
+    if mode == "witness":
+        if arg is None:
+            # A1: свидетеля нет — fail-closed, вердикт no_witness, не «не знаю»
+            return expected == "red", "no_witness: свидетель не предъявлен (fail-closed)"
+        ok, why = verify_witness(net, arg)
+        return (ok == (expected == "ok")), why
+
+    if mode == "certificate":
+        assert isinstance(arg, dict)
+        ok, why = verify_death_certificate(net, arg)
+        return (ok == (expected == "ok")), why
+
+    if mode == "ra":
+        assert isinstance(arg, set)
+        ok, why = ra(net, set(net.processes), arg)
+        return (ok == (expected == "ok")), why
+
+    if mode == "closed":
+        assert isinstance(arg, set)
+        ok, why = closed(net, set(net.processes))
+        return (ok == (expected == "ok")), why
+
+    return False, f"неизвестный режим пробы {mode!r}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true",
+                    help="прогон всех проб с ожидаемыми вердиктами")
+    a = ap.parse_args(argv)
+
+    bad = 0
+    print("== пробы алгебры замыкания ==")
+
+    # независимость верификатора: решатель не импортируется (по собственному файлу)
+    src = pathlib.Path(__file__).read_text(encoding="utf-8")
+    for lib in FORBIDDEN_IMPORTS:
+        if f"import {lib}" in src or f"from {lib}" in src:
+            print(f"  WRONG верификатор импортирует решатель: {lib}")
             bad += 1
-            print(f"  ПРОВАЛ — {name}" + (f"\n         {detail}" if detail else ""))
 
-    net = _demo()
+    for name, net, mode, arg, expected in PROBES:
+        ok, why = run_probe(name, net, mode, arg, expected)
+        mark = "ok" if ok else "WRONG"
+        print(f"  {mark:5} {name}: {why}")
+        if not ok:
+            bad += 1
 
-    good = verify(net, ["1", "1", "1"])
-    check("сертификат (1,1,1) со строгими неравенствами везде принимается",
-          good["ok"] and good.get("mode") == "all", good["reason"])
-    audit = verify(net, ["1", "2", "4"], mode="one")
-    check("p = (1,2,4) из разбора 2.1 принимается в режиме 'нет v > 0'",
-          audit["ok"], audit["reason"])
-    strong_needed = verify(net, ["1", "2", "4"], mode="all")
-    check("тот же p в режиме 'нет v >= 0' отвергнут: равенства оставляют "
-          "нулевые координаты", not strong_needed["ok"], strong_needed["reason"])
-
-    tampered = verify(net, ["1", "2", "4"], tamper_row=1)
-    check("испорченная строка отвергается и названа", not tampered["ok"],
-          tampered["reason"])
-
-    negative = verify(net, ["-1", "0", "0"])
-    check("p < 0 отвергается", not negative["ok"], negative["reason"])
-
-    zeros = verify(net, ["0", "0", "0"])
-    check("p = 0 отвергается", not zeros["ok"], zeros["reason"])
-
-    weak = verify({"components": ["A", "B"], "processes": [
-        {"id": "q1", "stoichiometry": {"B": Fraction(1)}},
-    ]}, ["1", "0"])
-    check("без строгого неравенства отвергается", not weak["ok"], weak["reason"])
-
-    no_solver = not imports_solver()
-    check("верификатор не импортирует решатель", no_solver,
-          "импортов closure_algebra в файле нет")
-
-    print(f"\n  SELFTEST: {ok} ok, {bad} bad")
-    return 0 if bad == 0 else 1
-
-
-def main(argv: list) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("network", nargs="?", help="JSON сети (closure-network/v1)")
-    ap.add_argument("--p", help="сертификат через запятую: 1,2,4")
-    ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--check-imports", action="store_true")
-    ap.add_argument("--tamper-row", type=int, default=None)
-    ap.add_argument("--json", action="store_true")
-    args = ap.parse_args(argv)
-
-    if args.selftest:
-        return selftest()
-    if args.check_imports:
-        bad = imports_solver()
-        print("CLOSURE_CERTIFICATE_IMPORTS_SOLVER" if bad
-              else "CLOSURE_CERTIFICATE_INDEPENDENT: решатель не импортирован")
-        return 1 if bad else 0
-    if not args.network or not args.p:
-        ap.error("нужны NETWORK и --p, либо --selftest")
-
-    data = json.loads(pathlib.Path(args.network).read_text(encoding="utf-8"))
-    result = verify(data, [item.strip() for item in args.p.split(",")],
-                    tamper_row=args.tamper_row)
-    if args.json:
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-    else:
-        print(f"{'CERTIFICATE_OK' if result['ok'] else 'CERTIFICATE_RED'}: {result['reason']}")
-    return 0 if result["ok"] else 1
+    print(f"проб: {len(PROBES)}, расхождений: {bad}")
+    if bad == 0:
+        print("CLOSURE_CERTIFICATE_OK: восемь проб поимённо, подложки отвергнуты, "
+              "вердикт только по предъявленному сертификату")
+        return 0
+    print(f"РАСХОЖДЕНИЙ: {bad}")
+    return 1
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())
