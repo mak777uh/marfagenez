@@ -269,16 +269,16 @@
       "clean_command": "python3 checks/claim_evidence_quote.py",
       "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.update({'quote':'damage rate is below the threshold'}) for r in rows if r['id']=='C-004' for e in r.get('evidence') or [] if e.get('ref')=='L-051']; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_evidence_quote.py",
       "observed": {
-        "clean_rc": 2,
-        "defect_rc": 2,
+        "clean_rc": 0,
+        "defect_rc": 1,
         "planted": true,
-        "at": "2026-12-06T02:22:10Z",
+        "at": "2026-12-06T02:23:06Z",
         "copy": "git worktree",
-        "commit": "103a669e"
+        "commit": "8259bf34"
       },
       "observed_seconds": {
-        "clean": 0.04,
-        "defect": 0.07
+        "clean": 0.32,
+        "defect": 0.34
       }
     }
   ]
