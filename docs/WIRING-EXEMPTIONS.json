@@ -30,5 +30,6 @@
   "main_briefing.py": "Интерактивный диспетчерский прибор main (T1.1 PLAN-MAIN-LOOP): --new/--check/--resolve вызываются main в начале цикла по протоколу §1 п.0, не гейт. Владелец: main.",
   "agent_roundup.py": "Интерактивный леджер передач и генератор таблицы про всех агентов (T1.2 PLAN-MAIN-LOOP): вызывается main в цикле §1 (шаг 2/4), не гейт. Владелец: main.",
   "owner_digest.py": "Генератор и линтер дайджеста владельцу (T1.3 PLAN-MAIN-LOOP): --new/--check/--append вызываются main в шаге 4 протокола §1; не гейт до T1.4. Владелец: main.",
-  "doi_cache_update.py": "единственное место, ходящее в Crossref/EuropePMC (B5); в гейт не входит осознанно: сеть в preflight недопустима, целостность DOI-кеша проверяет checks/literature_contract.py (R11) по офлайн-кешу literature/doi-cache.json"
+  "doi_cache_update.py": "единственное место, ходящее в Crossref/EuropePMC (B5); в гейт не входит осознанно: сеть в preflight недопустима, целостность DOI-кеша проверяет checks/literature_contract.py (R11) по офлайн-кешу literature/doi-cache.json",
+  "lean_graph.py": "периодический отчёт о композиции Lean-слоя (изоляты, дубли теорем); не гейт — читает laws/ и печатает, ничего не требует"
 }
