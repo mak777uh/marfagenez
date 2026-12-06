@@ -121,7 +121,10 @@ def duplicates() -> list[str]:
 
 def write(root: pathlib.Path = ROOT) -> int:
     payload = census(root)
-    (root / "docs/GATE-COVERAGE.json").write_text(
+    # артефакт пишется именованной константой OUT — checks/tool_artifacts.py (P-009)
+    # обязан видеть путь выхода; в тестовой фиксуре путь свой, а не живой OUT
+    target = OUT if root == ROOT else root / "docs/GATE-COVERAGE.json"
+    target.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"записано docs/GATE-COVERAGE.json: приборов {payload['instruments']}, "
           f"юнитов {len(payload['units'])}, "
