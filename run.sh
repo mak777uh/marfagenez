@@ -709,6 +709,9 @@ preflight_check() {
   rc=$?
   ended=$(date +%s)
   echo "    [preflight $label: $((ended-started))с, rc=$rc]"
+  # BS-0.1 (CODE-2026-0022): секунды каждой preflight-проверки — в леджер
+  # (section=preflight; топ-10 по леджеру, не по прозе). Запись не меняет rc.
+  perf_ledger_add preflight "$label" "$((ended-started))" "$rc"
   if [ "$rc" -eq 3 ]; then
     # «Проверять нечего» — не провал и не зелёный: состояние лаборатории
     # (lab/state/control.db) не версионируется, в чистом клоне его нет (P-091).
