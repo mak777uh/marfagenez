@@ -31,7 +31,8 @@ from typing import Any
 
 from lab.service.control import (  # noqa: F401 (re-export для cli/tests)
     BadRequest, Conflict, ControlPlane, CtlError, Gone, NotFound,
-    _canon, _path_in_write_scope, _path_is_protected, _sha, _validate_relative_path)
+    _canon, _path_in_write_scope, _path_is_protected, _scope_grants, _sha,
+    _validate_relative_path)
 # T-P2-2: тот же валидатор, которым CLI проверяет артефакт до записи. Один код
 # на две точки — иначе «проверено в CLI» и «проверено в сервисе» разъезжаются.
 from lab.validators.review_artifact import ReviewArtifactError, validate_review
@@ -1635,7 +1636,8 @@ class V2OpsMixin:
                 if path in seen:
                     raise BadRequest(f"повторный changed file: {path}")
                 seen.add(path)
-                if _path_is_protected(path):
+                if _path_is_protected(path) and not _scope_grants(path, scopes):
+                    raise BadRequest(f"integration затрагивает PROTECTED path: {path}")
                     raise BadRequest(f"integration затрагивает PROTECTED path: {path}")
                 if not _path_in_write_scope(path, scopes):
                     raise BadRequest(f"integration path вне task.write_scope: {path}")

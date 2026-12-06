@@ -1,0 +1,18 @@
+{
+ "ts": "2026-12-06T14:01:39+00:00",
+ "head": "791e681b",
+ "agents": [
+  "main",
+  "worker"
+ ],
+ "items": [
+  {
+   "id": "R1-code",
+   "rule": "R1",
+   "dept": "code",
+   "facts": "ready=1 claimed=0 oldest=0.5h",
+   "action": "выдать исполнителю (MAIN §20)"
+  }
+ ],
+ "resolutions": []
+}

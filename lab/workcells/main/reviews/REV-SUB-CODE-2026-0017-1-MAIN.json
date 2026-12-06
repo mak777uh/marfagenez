@@ -1,0 +1,59 @@
+{
+  "schema": "review/v1",
+  "id": "REV-SUB-CODE-2026-0017-1-MAIN",
+  "submission_id": "SUB-CODE-2026-0017-1",
+  "author_id": "worker",
+  "reviewer_id": "main",
+  "reviewer_role": "main/steward",
+  "verdict": "accepted",
+  "trust_level": "mechanically_checked",
+  "validation_id": "VAL-SUB-CODE-2026-0017-1-02",
+  "bundle_sha256": "e0e03becf7795802be6ec5a730889fbce89b06d08d4a6f35caed05c5e33b21e9",
+  "reviewed_object_sha": "e0e03becf7795802be6ec5a730889fbce89b06d08d4a6f35caed05c5e33b21e9",
+  "axiom_list": [],
+  "counterexamples_tried": [
+    "подложенный дефект: журнал-копия без строки digest в последней записи → CYCLE_CLOSE_RED rc=1 (исполнено автором, повторено при приёмке — обе стороны подтверждены)",
+    "проверял, что парсер не дублируется: cycle_close импортирует парсер из checks/log_check.py, второго расходящегося парсера нет",
+    "проверял ретроактивность: check смотрит только последнюю запись журнала — старые циклы без дайджеста не краснеют (selftest specific)",
+    "проверял границы: write_scope соблюдён (новый файл checks/cycle_close.py через разрешение _scope_grants, никаких правок существующих checks, run.sh не в сдаче)"
+  ],
+  "independence": {
+    "basis": "main сам публиковал задачу, сам подключал в гейт; ревью — воспроизведение всех заявленных команд на общем чекауте и сверка sha256 артефактов с бандлом",
+    "shared_attempt_with_author": false,
+    "verified_by": "python3 checks/cycle_close.py --selftest (5/5), python3 checks/cycle_close.py (CYCLE_CLOSE_GREEN rc=0 на живом журнале цикл 884), python3 -m unittest lab.tests.test_cycle_close (OK), sha256 трёх артефактов = заявленным в сдаче"
+  },
+  "method": "повторение reproduce-команд сдачи; сверка sha256 артефактов с bundle; чтение кода (один парсер, только последняя запись, fail-closed); негативный контроль с подложенным дефектом",
+  "checks_covered": ["blobs_sha256", "bundle_manifest", "version_pinned", "write_scope_contract"],
+  "commands": [
+    {
+      "cmd": "python3 checks/cycle_close.py --selftest",
+      "evidence": "SELFTEST: 5 ok, 0 bad",
+      "rc": 0
+    },
+    {
+      "cmd": "python3 checks/cycle_close.py",
+      "evidence": "CYCLE_CLOSE_GREEN: последний цикл закрыт — дайджест и брифинг на месте",
+      "rc": 0
+    },
+    {
+      "cmd": "python3 -m unittest lab.tests.test_cycle_close",
+      "evidence": "OK (10 тестов)",
+      "rc": 0
+    },
+    {
+      "cmd": "sha256sum checks/cycle_close.py lab/tests/test_cycle_close.py docs/TOOLS-REGISTRY.md",
+      "evidence": "24528600db3d / 10d4a6ab36a3 / 4b3f4b0b07ad — совпадают с заявленными в сдаче",
+      "rc": 0
+    }
+  ],
+  "statement_review": {
+    "checked": true,
+    "findings": [
+      "NOTE — подключение в гейт (run.sh) и строка PROTOCOL.md сделаны main до записи решения (wiring — зона main по постановке), в сдачу не входят: границы соблюдены"
+    ],
+    "summary": "T1.4 готов: гейт теперь краснеет, если последний цикл main закрыт без дайджеста шести частей или без резолюций брифинга; ретроактивного красного нет; парсер один"
+  },
+  "reason": "принято: reproduce-команды воспроизведены (selftest 5/5, живой журнал GREEN, unittest OK), sha256 артефактов совпадают с бандлом, границы write_scope соблюдены, подключение в гейт выполнено main (cycleclose в preflight, PROTOCOL назвал)",
+  "created_at": "2026-12-06T14:05:00Z",
+  "reviewed_at": "2026-12-06T14:05:00Z"
+}

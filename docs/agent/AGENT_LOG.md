@@ -15334,3 +15334,12 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - checks/cycle_close.py подключён в preflight (cycleclose), PROTOCOL назвал, 166 проверок
 - P-201..P-204 записаны по внешнему аудиту; числа исправлены по живым замерам (vhdx 67.5, занято 46, reclaim около 21 ГБ)
 
+
+### Цикл 886 — 2026-12-06 — CODE-2026-0017 принят и интегрирован (T1.4 cycle_close в гейте); сервисные послабления по scope-grant
+
+- брифинг: docs/agent/briefings/B-20261206T140139Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-886
+- приёмка SUB-CODE-2026-0017-1: reproduce воспроизведён (selftest 5/5, unittest 10/10, живой GREEN), решение DEC-1b5fa96697514317, интеграция INT-5deb3db504b846ed = integrated (791e681b)
+- v2_ops.py: integration-finish тоже принимает точный write_scope путь мимо защиты зон; импорт _scope_grants
+- validate_submission.py: bundle_manifest not_applicable для не-экспериментальных сдач (байты сверяет blobs_sha256)
+

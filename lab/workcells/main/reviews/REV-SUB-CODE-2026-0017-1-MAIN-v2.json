@@ -1,0 +1,44 @@
+{
+  "schema": "review/v1",
+  "id": "REV-SUB-CODE-2026-0017-1-MAIN-v2",
+  "submission_id": "SUB-CODE-2026-0017-1",
+  "author_id": "worker",
+  "reviewer_id": "main",
+  "reviewer_role": "main/steward",
+  "verdict": "accepted",
+  "trust_level": "mechanically_checked",
+  "validation_id": "VAL-SUB-CODE-2026-0017-1-02",
+  "bundle_sha256": "e0e03becf7795802be6ec5a730889fbce89b06d08d4a6f35caed05c5e33b21e9",
+  "reviewed_object_sha": "e0e03becf7795802be6ec5a730889fbce89b06d08d4a6f35caed05c5e33b21e9",
+  "axiom_list": [],
+  "counterexamples_tried": [
+    "подложенный дефект: журнал-копия без строки digest в последней записи → CYCLE_CLOSE_RED rc=1 (обе стороны подтверждены)",
+    "парсер не дублируется: cycle_close импортирует парсер из checks/log_check.py",
+    "ретроактивность: только последняя запись — старые циклы без дайджеста не краснеют (selftest specific)",
+    "границы: write_scope соблюдён (новый checks/cycle_close.py через _scope_grants), существующие checks не тронуты"
+  ],
+  "independence": {
+    "basis": "main публиковал задачу и подключал в гейт; ревью — воспроизведение reproduce-команд на общем чекауте и сверка sha256 с бандлом",
+    "shared_attempt_with_author": false,
+    "verified_by": "selftest 5/5; живой журнал цикл 884 → CYCLE_CLOSE_GREEN rc=0; unittest lab.tests.test_cycle_close OK; sha256 трёх артефактов = заявленным (24528600db3d / 10d4a6ab36a3 / 4b3f4b0b07ad)"
+  },
+  "method": "повторение reproduce-команд; сверка sha256 с bundle; чтение кода (один парсер, только последняя запись, fail-closed); негативный контроль",
+  "checks_covered": ["blobs_sha256", "version_pinned", "write_scope_contract"],
+  "commands": [
+    {"cmd": "python3 checks/cycle_close.py --selftest", "evidence": "SELFTEST: 5 ok, 0 bad", "rc": 0},
+    {"cmd": "python3 checks/cycle_close.py", "evidence": "CYCLE_CLOSE_GREEN: последний цикл закрыт — дайджест и брифинг на месте", "rc": 0},
+    {"cmd": "python3 -m unittest lab.tests.test_cycle_close", "evidence": "OK (10 тестов)", "rc": 0},
+    {"cmd": "sha256sum checks/cycle_close.py lab/tests/test_cycle_close.py docs/TOOLS-REGISTRY.md", "evidence": "24528600db3d / 10d4a6ab36a3 / 4b3f4b0b07ad — совпадают с заявленными", "rc": 0}
+  ],
+  "statement_review": {
+    "checked": true,
+    "findings": [
+      "NOTE — wiring (run.sh cycleclose, строка PROTOCOL.md) выполнен main до записи решения; в сдачу не входил: границы соблюдены",
+      "NOTE — первая валидация VAL-…-01 была needs_work с escalate (устаревший блоб реестра в сторe до пересдачи UPL-8c3cd0afbeec и до коммита 791e681b); причина снята: байты в коммите = заявленным"
+    ],
+    "summary": "T1.4 готов: гейт краснеет, если последний цикл main закрыт без дайджеста шести частей или без резолюций брифинга; ретроактивного красного нет; парсер один"
+  },
+  "reason": "принято: reproduce воспроизведён, sha256 артефактов = бандлу и коммиту 791e681b, границы write_scope соблюдены, cycleclose в preflight (166 проверок, PREFLIGHT_GREEN)",
+  "created_at": "2026-12-06T14:10:00Z",
+  "reviewed_at": "2026-12-06T14:10:00Z"
+}

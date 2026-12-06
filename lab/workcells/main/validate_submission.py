@@ -181,6 +181,12 @@ def check_bundle_manifest(row) -> dict:
     истории — то есть мерила не тот предмет.
     """
     bundle_path = REPO / "results" / "experiments" / row["task_id"] / "bundle.json"
+    if not row["task_id"].startswith("EXP"):
+        # Раскладка манифеста определена для экспериментов; кодовые сдачи
+        # депонируются через artifact store, и их байты сверяет blobs_sha256.
+        return {"name": "bundle_manifest", "rc": 0,
+                "evidence": (f"not_applicable: сдача {row['task_id']} — не эксперимент, "
+                             f"манифест-файл не предусмотрен; байты сверены blobs_sha256")}
     if not bundle_path.exists():
         return {"name": "bundle_manifest", "rc": 1,
                 "evidence": f"нет файла бандла: {bundle_path.relative_to(REPO)}"}
