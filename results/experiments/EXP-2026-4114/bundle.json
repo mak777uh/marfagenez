@@ -130,9 +130,9 @@
     },
     {
       "path": "docs/FINDING-EXP-2026-4114.md",
-      "sha256": "e1628ec42155e4d406cb04d7c3a3631e34f5ffa26df72784497ad9caab84b7c8",
+      "sha256": "b6ec6441ed249f0e784a3f0db9fbc3fa593166ee5220c2a7fc6d9676ec967068",
       "media_type": "text/markdown",
-      "bytes": 17560
+      "bytes": 17899
     },
     {
       "path": "docs/designs/EXP-DQ7L-F1.json",

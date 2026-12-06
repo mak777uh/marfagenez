@@ -11,7 +11,7 @@
   "agent_id": "exper-3",
   "instance_id": "exper-3@wsl-01",
   "base_commit": "feb145dc74f7efb1b501ec03eee7998f441a1d16",
-  "bundle_sha256": "d7d9d21d1fe4c861352cc6800700a80ce5917fbdfbbaefad9f5152b83649563d",
+  "bundle_sha256": "79814e600973f34259440eb710ebf78610d56cc0808aae2bf15a75af594cf8d3",
   "artifacts": [
     {
       "path": "lab/workcells/experiments/results/DQ7L/pipe/verdicts_dq7L_pipe.json",
@@ -141,9 +141,9 @@
     },
     {
       "path": "docs/FINDING-EXP-2026-4114.md",
-      "sha256": "e1628ec42155e4d406cb04d7c3a3631e34f5ffa26df72784497ad9caab84b7c8",
+      "sha256": "b6ec6441ed249f0e784a3f0db9fbc3fa593166ee5220c2a7fc6d9676ec967068",
       "media_type": "text/markdown",
-      "bytes": 17560
+      "bytes": 17899
     },
     {
       "path": "docs/designs/EXP-DQ7L-F1.json",
@@ -307,5 +307,5 @@
     ]
   },
   "complied_messages": [],
-  "submitted_at": "2026-12-06T13:01:01Z"
+  "submitted_at": "2026-12-06T13:04:15Z"
 }
