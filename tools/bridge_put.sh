@@ -1,10 +1,20 @@
 #!/bin/bash
-# tools/bridge_put.sh — атомарная публикация команды в очередь моста.
+# tools/bridge_put.sh — атомарная публикация команды в очередь моста. v3.
 # Использование: bridge_put.sh <long|fast> <slug> [файл-команды|-]
 #   lane: long | fast; slug — имя без номера; контент — из файла или stdin.
-# Номер выдаётся из состояния (next_seq / tools/bridge_seq.sh).
-# Атомарность: пишем в соседний .tmp, вычищаем CR (tr -d '\r'), затем mv.
+# Номер выдаётся из состояния (tools/bridge_seq.sh v3 — счётчик из файла).
+# Атомарность: пишем в соседний .tmp, вычищаем CR (tr -d '\r'), затем mv -n.
 # Отказ (rc!=0), если номер уже занят (файл с таким именем существует).
+#
+# ФИКС MAIN (CODE-2026-0021): tmp="$cdir/.$slug.tmp.$$" — PID в имени tmp.
+# В присланном v3 было `tmp=".$slug.tmp.$"` без PID: два публикатора одного
+# slug писали в ОДИН tmp -> порча контента. Теперь у каждого публикатора свой
+# tmp; публикация mv -n (без перезаписи) + проверка исчезновения tmp; при
+# занятом номере — именованный отказ.
+#
+# Двухфазная публикация для watcher v3.1: после mv команды ставится маркер
+# <имя>.sh.ready (тоже через .tmp+mv); watcher исполняет только маркированное
+# (или лежащее дольше legacy-окна — старые публикаторы).
 set -u
 
 lane="${1:-}"; slug="${2:-}"; src="${3:--}"
@@ -29,7 +39,9 @@ num=$("$SEQ" "$lane") || { echo "не удалось выдать номер" >&
 
 name=$(printf '%03d-%s.sh' "$num" "$slug")
 target="$cmd_dir/$name"
-tmp="$cmd_dir/.$name.tmp.$$"
+# ФИКС MAIN: PID реального процесса в имени tmp — два публикатора одного slug
+# не делят tmp и не портят контент друг друга.
+tmp="$cmd_dir/.$slug.tmp.$$"
 
 # отказ, если номер/имя заняты
 if [ -e "$target" ]; then
@@ -37,7 +49,7 @@ if [ -e "$target" ]; then
 fi
 
 rm -f "$tmp"
-trap 'rm -f "$tmp"' EXIT
+trap 'rm -f "$tmp" "$tmp.lf"' EXIT
 
 if [ "$src" = "-" ]; then
   cat > "$tmp"
@@ -47,10 +59,22 @@ else
 fi
 tr -d '\r' < "$tmp" > "$tmp.lf" && mv -f "$tmp.lf" "$tmp"
 
-# повторная проверка прямо перед публикацией + атомарный mv
+# повторная проверка прямо перед публикацией + атомарный mv БЕЗ перезаписи
 if [ -e "$target" ]; then
   echo "номер занят: $target" >&2; exit 1
 fi
-mv -f "$tmp" "$target"
+mv -n "$tmp" "$target"
+if [ -e "$tmp" ]; then
+  # mv -n не перезаписал: номер перехвачен конкурентом между проверкой и mv
+  echo "номер занят (гонка публикации): $target" >&2
+  rm -f "$tmp"
+  exit 1
+fi
 trap - EXIT
+
+# маркер готовности для watcher v3.1 — последним шагом, тоже атомарно
+ready="$target.ready"
+printf '%s\n' "$(date -Is)" > "$cmd_dir/.$name.ready.tmp.$$" \
+  && mv -f "$cmd_dir/.$name.ready.tmp.$$" "$ready"
+
 printf '%s\n' "$target"
