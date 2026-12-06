@@ -8,7 +8,7 @@
 **22 набора прeregistered-предсказаний** с сохранившимися формулами, условиями и seeds:
 
 - DQ7-серия (спектральная задача, замороженные якоря c1/c2/c_eig, Aitken-замыкание):
-  17 файлов `lab/workcells/experiments/results/DQ7*/predictions_*.json` —
+  наборы `lab/workcells/experiments/results/DQ7*/predictions_*.json` —
   DQ7J, DQ7K, DQ7L, DQ7L4, DQ7M, DQ7N, DQ7O, DQ7P, DQ7Q, DQ7R, DQ7S, DQ7T, DQ7U, DQ7V,
   плюс черновики DQ7W (draft ×2, в бенчмарк не входят).
 - CW-серия (жизнеспособность на общей среде): 4 файла
