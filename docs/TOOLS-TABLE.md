@@ -8,12 +8,14 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-06, коммит `7da76279`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-06, коммит `4ca22aa7`._
 
 | инструмент | что делает |
 |---|---|
 | `tools/adder_noise.py` | `F-028`: adder, sizer, timer — проверка числа `CV²_s = ln 4 − 1 ≈ 0,386`. |
 | `tools/adjudication_bench.py` | Заготовка теста: хватает ли слабой модели интеллекта для адъюдикации вопросов `probe`. |
+| `tools/agent_roundup.py` | Леджер передач сабагентам и таблица «про всех агентов» (T1.2 PLAN-MAIN-LOOP). |
+| `tools/apply_patch.py` | apply_patch.py -- единственная разрешённая замена текста в кодовых файлах. |
 | `tools/ask_owner.py` | Build a questionnaire for the owner: HTML, autosave, download, and a free-text field on every question. |
 | `tools/birth_death_median.py` | `F-013`: `ρ ≈ 2^(−1/m)` — какая медиана имеется в виду? |
 | `tools/budget.py` | OpenAlex budget: read it from the API, keep a ledger, decide whether a request is worth spending. |
@@ -126,6 +128,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/litsearch.py` | One search, three channels, one replayable snapshot. |
 | `tools/live_numbers.py` | Generate/check live numeric markers in Markdown from the repository tree. |
 | `tools/locator_audit.py` | Проверка: числа с локатором в формулах-обобщениях должны встречаться в атоме. |
+| `tools/main_briefing.py` | Диспетчерская доска main: один экран с ACTION REQUIRED (T1.1 PLAN-MAIN-LOOP). |
 | `tools/main_inbox.py` | tools/main_inbox.py — ЕДИНЫЙ вход: все сообщения от всех ролей в одном файле. |
 | `tools/maintenance_cost.py` | `F-004`: цена поддержания и замыкание — размерность и предел. |
 | `tools/map.py` | Карта: приём атомарных ячеек, агрегация и масштабирование. |
@@ -146,6 +149,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/openness_metrics.py` | `F-030`: метрики открытости — можно ли их считать на наших же данных. |
 | `tools/orphan_reach.py` | Насколько оставшийся долг сирот вообще связуем — и сколько из него требует аналогий. |
 | `tools/orphan_submissions.py` | tools/orphan_submissions.py — сдачи, которые некому валидировать (P-097). |
+| `tools/owner_digest.py` | Дайджест владельцу: шесть частей, линтер, append-only (T1.3 PLAN-MAIN-LOOP). |
 | `tools/perf_baseline.py` | tools/perf_baseline.py — генерирует docs/performance/BASELINE.md из леджера. |
 | `tools/perf_ledger.py` | tools/perf_ledger.py — измеряемый леджер длительностей гейта (JSONL). |
 | `tools/phase2_locators.py` | B5 phase 2: targeted locator fixes for records whose DOI points at a different |
@@ -201,6 +205,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/accepted_tools_wired.py` | checks/accepted_tools_wired.py — принятый инструмент обязан быть подключён. |
 | `checks/access_levels.py` | Canonical literature access levels shared by map and literature checks. |
 | `checks/admission_contract.py` | checks/admission_contract.py — admission-контракт публикации задач (T2.3). |
+| `checks/agents_fresh.py` | Проверка свежести реестра агентов (авто-срок годности регистрации). |
 | `checks/alpha_fit.py` | Правильное масштабирование: mu_dt = mu*dt, sigma_dt = sigma*sqrt(dt). |
 | `checks/alpha_limit.py` | Сходится ли дискретный процесс к экспоненте exp(αx)? |
 | `checks/anchor_quote_verbatim.py` | Дословность цитаты в якоре: то, чего не видит checks/literature_contract.py. |
@@ -232,7 +237,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/claim_status_vs_evidence.py` | Статус утверждения против его же свидетельства: снятая заявка не может числиться знанием. |
 | `checks/cli_refuses.py` | Do the command-line programs refuse a typo instead of quietly using a default? |
 | `checks/closure_algebra.py` | checks/closure_algebra.py — алгебра замыкания: замкнутость, самоподдержание, maxRAF. |
-| `checks/closure_certificate.py` | checks/closure_certificate.py — независимый верификатор сертификата смерти. |
+| `checks/closure_certificate.py` | checks/closure_certificate.py — алгебра замыкания на двудольной сети. |
 | `checks/commutator_map.py` | checks/commutator_map.py — карта коммутаторов шага: зависит ли результат от ПОРЯДКА. |
 | `checks/consistency.py` | Согласованность законов: предсказания Lean против симуляции. |
 | `checks/contract.py` | Проверяет, что каждый результат в `results/` соблюдает контракт. |
@@ -240,6 +245,10 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/coord_cutover.py` | Fail-closed test for the archived `.coord` CLI. |
 | `checks/corrected_model.py` | Reproduce the two tables in `laws/Medium/Corrected.lean` (clamp vs reflect). |
 | `checks/counts.py` | Integer bounds that do not lose one at exact multiples. |
+| `checks/cw2_minimal_world.py` | CW2 минимальный мир: конечные потоки и энергетика (лестница DESIGN §CW2). |
+| `checks/cw3_repair_world.py` | CW3 мир: износ и внутреннее восстановление поверх CW2 (лестница DESIGN §CW3). |
+| `checks/cw4_interventions.py` | CW4 мир: причинные интервенции (knockout / sham / rescue) поверх CW3. |
+| `checks/cycle_close.py` | checks/cycle_close.py — цикл main не закрыт без доклада и резолюций брифинга (T1.4 PLAN-MAIN-LOOP). |
 | `checks/damage_clock.py` | `K`, the damage clock, against `ceil(1/dr)`. |
 | `checks/declared_source_addresses.py` | checks/declared_source_addresses.py — адрес в объявлении обязан разрешаться в дерево. |
 | `checks/design_queue.py` | checks/design_queue.py — очередь дизайнов существует в git (T9 плана 02.12). |
@@ -247,8 +256,13 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/dispatcher.py` | Диагностика диспетчера `run.sh`: провал одной проверки не теряется. |
 | `checks/division_spectrum.py` | Спектр `Division`: когда деление растёт — по матрице, а не по названию эксперимента. |
 | `checks/doc_absences.py` | doc_absences.py -- every doc sentence that claims something is absent. |
-| `checks/doc_links.py` | doc_links.py -- a link to a file that does not exist is a broken promise. |
+| `checks/doc_links.py` | doc_links.py v2 -- ссылка на несуществующий файл = нарушенное обещание. |
 | `checks/doc_numbers.py` | Do the documents' numbers match the tree? |
+| `checks/dq9_confirmatory.py` | D-Q9 confirmatory: свежие seed 201-208, тот же парный дизайн. |
+| `checks/dq9_koutofm_unit.py` | Детерминированный unit-test k-out-of-m логики D-Q9 (дизайн §13.6/13.7). |
+| `checks/dq9_mde.py` | D-Q9: MDE и требуемое N для confirmatory-фазы (§13.7 п.4). |
+| `checks/dq9_stochastic_pilot.py` | D-Q9 стохастический пилот (exploratory, §13.7 п.3): 8 парных seed. |
+| `checks/dq9a_saturation.py` | D-Q9-A: насыщение и монотонность по R_0 (прогноз DESIGN §13.4). |
 | `checks/eliminated_feed.py` | checks/eliminated_feed.py — каждый отрицательный результат обязан попасть в docs/ELIMINATED.md. |
 | `checks/embeddings_fresh.py` | The embedding index must describe the graph that exists now, not the one it was built from. |
 | `checks/energy_range.py` | Где на самом деле живёт энергия? |
@@ -419,6 +433,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/ingest_integrity.py` | Самодостаточные проверки транзакционного приёма карты и Windows-моста. |
 | `checks/insights_contract.py` | Контракт инсайтов: инсайт без опровержения и без опыта — не инсайт. |
 | `checks/instruction_consistency.py` | checks/instruction_consistency.py — согласованность инструкций и политики. |
+| `checks/instruction_structure.py` | checks/instruction_structure.py — карточка не расползается (T2 PLAN-MAIN-LOOP). |
 | `checks/kg_bridge_candidates.py` | checks/kg_bridge_candidates.py — машинная проверка файла связей «эксперимент -> узел KG». |
 | `checks/kg_claim_coverage.py` | Опора утверждений: у какого клейма есть эксперимент, а у какого нет. |
 | `checks/kg_contradictions_fresh.py` | checks/kg_contradictions_fresh.py — витрина противоречий не имеет права врать пустотой. |
@@ -462,6 +477,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/oracle_field_regrow.py` | checks/oracle_field_regrow.py — независимый оракул поля, сцена 2. |
 | `checks/oracle_field_step.py` | checks/oracle_field_step.py — независимый оракул СОВМЕСТНОГО шага, сцена 3. |
 | `checks/oracle_rng.py` | checks/oracle_rng.py — независимый оракул генератора, сцена 4. |
+| `checks/p199_cancel_timeout.py` | checks/p199_cancel_timeout.py — отмена задачи с исчезнувшим исполнителем (P-199). |
 | `checks/paper_claims.py` | A small reader for the paper draft: does the text claim more than the numbers? |
 | `checks/paper_format.py` | Format checks for the paper draft: the invariants that can be enforced by machine. |
 | `checks/paper_long_sentences.py` | Lists the longest sentences in the paper, so they can be read one at a time. |
@@ -469,6 +485,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/paper_prose.py` | Mechanical prose checks on the paper: doubled words and mixed spelling. |
 | `checks/paper_unqualified_numbers.py` | List sentences that state a number without saying how sure the number is. |
 | `checks/parallel.py` | M2a: a parallel grid runner that changes no number it carries. |
+| `checks/payload_charset.py` | Tracked-файлы по git; вне репо (тесты) — rglob по диску. |
 | `checks/perception_signal.py` | A calculation before any code: what signal does a sensory rule actually have? |
 | `checks/perf_ledger_tests.py` | checks/perf_ledger_tests.py — контракт леджера M0, проверенный запуском. |
 | `checks/plan_status.py` | Состояние плана: документ не врёт о том, какие пункты закрыты. |
@@ -483,7 +500,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/protocol_checks.py` | PROTOCOL.md and the gate must describe the same set of checks — in both directions. |
 | `checks/reach.py` | Which .lean files does the build actually reach? |
 | `checks/readme_features.py` | Does the README still describe the model that exists? |
-| `checks/repair_polynomials.py` | checks/repair_polynomials.py — полиномы ремонта точными дробями и проба дискретизации. |
+| `checks/repair_polynomials.py` | checks/repair_polynomials.py — полиномы времени ремонта, точные дроби. |
 | `checks/reproduce_pin.py` | REPRODUCE.md должен называть существующий пин и рабочую команду гейта. |
 | `checks/reproduction_hashes.py` | Хеши воспроизведения: `hashes_match: true` обязано быть числом, а не словом. |
 | `checks/research_state_fresh.py` | checks/research_state_fresh.py — T2.4: RESEARCH-STATE свеж и цитаты разрешаются. |

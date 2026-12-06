@@ -1,7 +1,7 @@
 {
   "schema": "experiment-opportunities/v1",
-  "generated_at": "2026-12-02T19:54:10Z",
-  "head": "66cd0ad58f20d8ce37e8adde1b6b229c4c1c5e15",
+  "generated_at": "2026-12-06T20:08:37Z",
+  "head": "4ca22aa7c4075d8d49d2cd29fd76eb274c69b9bd",
   "weights": {
     "novelty": 3.0,
     "goal": 2.0,
@@ -9,9 +9,9 @@
     "gap": 1.5
   },
   "counts": {
-    "candidates": 42,
+    "candidates": 43,
     "open": 41,
-    "answered": 1
+    "answered": 2
   },
   "top": [
     {
@@ -62,20 +62,6 @@
       "ref": "D-Q6",
       "question": "что расходится у порога (груз/производная/время): самостоятельная ценность, не дубликат 3;",
       "goal": 0.0,
-      "answered": false,
-      "novelty": 1.0,
-      "gap_pressure": 0.0,
-      "discriminating": 1.0,
-      "cost": null,
-      "priority": null,
-      "already_answered": false
-    },
-    {
-      "id": "OPP-D-Q7",
-      "source": "design_queue",
-      "ref": "D-Q7",
-      "question": "синхронизация внутренней организации и границы.",
-      "goal": 0.25,
       "answered": false,
       "novelty": 1.0,
       "gap_pressure": 0.0,
@@ -307,6 +293,21 @@
       "cost": null,
       "priority": null,
       "already_answered": false
+    },
+    {
+      "id": "OPP-F-015",
+      "source": "formula",
+      "ref": "F-015",
+      "question": "is F-015 empirically true in the target system: Sizer / adder / timer",
+      "goal": 0.0,
+      "answered": false,
+      "formalized": false,
+      "novelty": 1.0,
+      "gap_pressure": 0.0,
+      "discriminating": 1.0,
+      "cost": null,
+      "priority": null,
+      "already_answered": false
     }
   ],
   "excluded_as_answered": [
@@ -314,6 +315,11 @@
       "id": "OPP-D-Q8",
       "ref": "D-Q8",
       "question": "участие в создании своих условий."
+    },
+    {
+      "id": "OPP-D-Q7",
+      "ref": "D-Q7",
+      "question": "синхронизация внутренней организации и границы."
     }
   ],
   "method": "priority = (3*novelty + 2*goal + 2.5*discriminating + 1.5*gap) / cost"
