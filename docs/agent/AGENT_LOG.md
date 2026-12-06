@@ -15413,3 +15413,15 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - коммиты: `2e21847f` (python_checks=96 живой маркер), `6ad9fb87` (doc_links v2)
 - `6ad9fb87`: doc_links v2 — backtick-пути витрины под красным, redirect-семантика, selftest 3 стороны
 - `2e21847f`: живой маркер python_checks=96 (было рукописное 59); мейкбейк experiment_opportunity.py:166 вылечен
+
+### Цикл 895 — 2026-12-06 — нормализация корпуса (CRLF 49 файлов) + Narrative принят (e601c661)
+
+- брифинг: docs/agent/briefings/B-20261206T190828Z.json
+ACTION REQUIRED: нет — доска чистая
+снапшот: docs/agent/briefings/B-20261206T190828Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-895
+- payload_charset (P-202) подключён в гейт; нормализовано 49 кодовых файлов (CRLF→LF), два мейкбейка вылечены
+- `e601c661`: Research Narrative принят с анти-дрейф-условиями (AUD-T10), PLAN-MASTER §4b
+- решения владельца Q-044..048 зафиксированы в PLAN-MASTER §4
+- 895-й ход: preflight зелёный, коммит несёт нормализации
+- `097d9865`: UQ-план (вероятностная неопределённость) принят поэтапно с дедупликацией, PLAN-MASTER §4c

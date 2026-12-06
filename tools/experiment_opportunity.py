@@ -163,7 +163,7 @@ _KG_CACHE: dict[str, str] | None = None
 def _novelty_from_kg(cand: dict, repo: pathlib.Path) -> float | None:
     """Насколько формула ещё НЕ изучена: run=0, doc/literature=0.4, none=1.0.
 
-    Было `0 if answered else 1` — одна по��строковая проверка `F-00x` в тексте,
+    Было `0 if answered else 1` — одна построчная проверка `F-00x` в тексте,
     из-за которой 0 из 32 формул считались проверенными, хотя у 4 стоит
     `math.checked.kind="run"` и у 8 — непустое.
     """

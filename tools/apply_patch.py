@@ -51,11 +51,37 @@ def apply_patch(file, old, new, expect_count=1, actor="main"):
     return 0, f"применено: {file} (count={n}, before={before[:12]}, after={after[:12]})"
 
 
+def selftest():
+    """Обе стороны на tmp-дереве: применение ровно один раз; отказы не пишут файл."""
+    import tempfile
+    global ROOT, RECEIPT
+    old_root, old_receipt = ROOT, RECEIPT
+    with tempfile.TemporaryDirectory() as td:
+        root = pathlib.Path(td)
+        ROOT = root
+        RECEIPT = root / 'receipts.jsonl'
+        f = root / 'code.py'
+        f.write_text('alpha = 1\n', encoding='utf-8')
+        rc1, _ = apply_patch(str(f), 'alpha = 1', 'alpha = 2')
+        same = f.read_text(encoding='utf-8') == 'alpha = 2\n'
+        rc2, _ = apply_patch(str(f), 'НЕТ ТАКОЙ СТРОКИ', 'x')
+        untouched = f.read_text(encoding='utf-8') == 'alpha = 2\n'
+        rc3, _ = apply_patch(str(f), 'alpha', 'beta', expect_count=5)
+        no_write = f.read_text(encoding='utf-8') == 'alpha = 2\n'
+    ROOT, RECEIPT = old_root, old_receipt
+    ok = rc1 == 0 and same and rc2 == 1 and untouched and rc3 == 1 and no_write
+    print('SELFTEST', 'OK' if ok else 'FAIL')
+    return 0 if ok else 1
+
+
 def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", help="JSON-задание; нет --file -> читаем stdin")
+    ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
     try:
         task = json.loads(pathlib.Path(a.file).read_text(encoding="utf-8")
                           if a.file else sys.stdin.read())

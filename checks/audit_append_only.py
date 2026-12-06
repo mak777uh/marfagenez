@@ -273,7 +273,7 @@ def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10,
     if bad:
         print("APPEND_ONLY_RED: прошлые записи переписаны/удалены")
         return 1
-    # Fail-closed на НЕДОСТАТОЧНОЙ ист��рии.
+    # Fail-closed на НЕДОСТАТОЧНОЙ истории.
     # shallow clone (CI: actions/checkout default fetch-depth=1) даёт checked=1,
     # и старый код печатал GREEN — гейт зеленел от того, что НЕ ВИДИТ данных.
     # Это хуже красного: красный замечают, ложный зелёный — нет.

@@ -808,6 +808,25 @@
         "clean": 0.39,
         "defect": 0.34
       }
+    },
+    {
+      "check": "checks/payload_charset.py",
+      "defect": "в кодовый файл дописана строка с CJK-глифом в идентификаторе — сигнатура порчи полезной нагрузки, которую прибор обязан ловить",
+      "expected": "red",
+      "clean_command": "python3 checks/payload_charset.py",
+      "defect_command": "printf 'x\\u4e2d = 1\\n' >> checks/doc_links.py && echo PROBE_PLANTED && python3 checks/payload_charset.py",
+      "observed": {
+        "clean_rc": 1,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-06T20:00:44Z",
+        "copy": "git worktree",
+        "commit": "097d9865"
+      },
+      "observed_seconds": {
+        "clean": 2.02,
+        "defect": 1.97
+      }
     }
   ],
   "debt_limit": 0,

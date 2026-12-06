@@ -763,6 +763,8 @@ run_preflight() {
   preflight_check lean_lab_contract python3 checks/lean_lab_contract.py
   preflight_check protocol_checks python3 checks/protocol_checks.py
   preflight_check doc_links python3 checks/doc_links.py
+preflight_check payload_charset python3 checks/payload_charset.py
+preflight_check apply_patch python3 tools/apply_patch.py --selftest
   preflight_check map_contract_selftest python3 checks/map_contract.py --selftest
   preflight_check access_levels python3 checks/access_levels.py --selftest
   preflight_check legacy_coord python3 checks/coord_cutover.py
