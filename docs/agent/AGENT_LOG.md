@@ -15360,3 +15360,11 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - снапшот 887: R1-code → claim (worker берёт CODE-2026-0018), R1-experiments → claim (exper-3, самопостановка); --check зелёный
 - моя строка 887 «ACTION REQUIRED: нет» была неверной — прибор не пустил цикл с ложью; правило: строку доски перепроверять --check до записи
 
+
+### Цикл 889 — 2026-12-06 — `51edb1e1`+`d91271fa`: EXP-2026-4123 (DQ7L4) опубликована, claim a1, прогоны 4L запущены
+
+- exper-3, самопостановка по §101 (R1-experiments из снапшота 887): stopping rule цикла 882 — точка 4L, H-рост (eps_res >= 2%, фит 2.459%) против H-насыщения (<= 1.6%), инконклюзив (1.6, 2.0)
+- дизайн docs/designs/EXP-DQ7L-F2.json (experiment-spec/v2, confirmatory): spec_check PASS 16/16; независимое ревью APPROVED (independent-review-dq7l-f2-01, DQ7L4/review.json, все числа пересчитаны ревьюером); prerun PASS G001-G010; prereg sha 6b052dc2...dcc800 заморожен ДО прогонов; controls_dq7L4.json заморожен
+- publish v1 task_version_sha256 f6fa567d4ef15a43dc5345359773b0fdf55cbe903fdeb16d4f1ef5adc7cf64ba; MSG-EXPER3-4123-PUBLISHED-20261206-01 main; claim EXP-2026-4123-a1 (LEASE-7638d9801602, epoch 1), watchdog heartbeat 240с
+- ДЕВИАЦИИ ДО ПРОГОНОВ (DQ7L4/DEVIATIONS.md, DEV-1..3): klen=4*kmax+1 (ошибка сметы в known_issue дизайна), движки по точкам: c1 diag_pad2 double-pad N=1,048,576 (single-pad=смертельная N=262,144), c2/c3 single-pad governed-движок (класс N>=1M доказанно стабилен; double-pad c3 = N=4,194,304 = 32-115 CPU-ч — вне смет), честные сметы: c1 11-14ч, c2 8-16ч, c3 16-34ч, silent 4-6ч
+- прогоны запущены: silent (lscale=1.0, diag N=2M), c1 (4L h625, diag N=1M), c2 (4L h3125, pad1 N=1M); c3 (4L h15625, pad1 N=2M) — следующим слотом; heartbeat-watchdog 240с активен
