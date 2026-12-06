@@ -270,6 +270,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/cw2_minimal_world.py` | мир CW2: консервация массы/энергии, нет отрицательных запасов, P5-арифметика запаса |
 | `checks/cw3_repair_world.py` | мир CW3: стационар C*=C0/(1+tau*gamma*D), порог gamma* (полюс, не бифуркация), P1 recovery |
 | `checks/cw4_interventions.py` | мир CW4: интервенции knockout/sham/rescue — P2 и P3 (rescue растит persistence, не ISF) |
+| `checks/p199_cancel_timeout.py` | P-199: таймаут отмены с исчезнувшим исполнителем + идемпотентный cancel |
 | `checks/doc_numbers.py` | числа в документах (тесты, находки, фигуры, проверки) совпадают с деревом |
 | `checks/accepted_tools_wired.py` | каждый принятый инструмент из `tools/` либо вызван **в коде** `run.sh`, либо исключён в `docs/WIRING-EXEMPTIONS.json` с причиной И владельцем; комментарий в `run.sh` вызовом не считается. Печатает три числа: настоящий вызов, только `--selftest`, исключено решением (P-009, P-031) | preflight |
 | `checks/reach.py` | каждый `.lean` достижим от цели сборки, которую называет `laws/lakefile.toml`; модуль, оставленный вне цели **по решению**, назван в `OUT_OF_SCOPE` с причиной и владельцем и считается отдельно («вне цели осознанно: N»), а мёртвая запись решения и исключение, которое на деле компилируется, — красное | preflight, reach |

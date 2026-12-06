@@ -9,7 +9,7 @@ HEAD 8352b838, никто не заметил, потому что пример 
 Правила:
   E1  пример валиден против `lab/schemas/v2/experiment-spec.schema.json` — 0 ошибок;
   E2  `--selftest` держит обе стороны: настоящий пример зелёный; копия с удалённым
-      обязательным полем `decision_delta.passed_with_comparator_drift` красная.
+      обязательным полем `decision_delta.void` красная.
 
 Коды возврата: 0 — зелено; 1 — красное; 3 — проверять нечего (нет примера или схемы).
 """
@@ -60,7 +60,7 @@ def selftest() -> int:
     import tempfile
     doc = json.loads(EXAMPLE.read_text(encoding="utf-8"))
     # подложенный дефект: обязательное поле шестого исхода удалено
-    del doc["decision_delta"]["passed_with_comparator_drift"]
+    del doc["decision_delta"]["void"]
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td) / "example.json"
         tmp.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")

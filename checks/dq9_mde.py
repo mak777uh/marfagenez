@@ -58,3 +58,8 @@ print(f"парные разности AURD(B-2) - AURD(B-1): {["%.4f" % x for x 
 print(f"d_bar = {d_bar:.4f}, sigma_d = {sd:.4f}, Cohen dz = {dz:.3f}")
 print(f"пилот N=8: MDE = {mde_at_8:.4f}")
 print(f"confirmatory: N = {math.ceil(n_needed)} (мощность 0.9, альфа 0.05), MDE там = {mde_at_n:.4f}")
+
+if not (n_needed <= 8):
+    print("FAIL: confirmatory N exceeds 8 seeds budget")
+    raise SystemExit(1)
+print("PASS: mde — 8 seeds enough for confirmatory")

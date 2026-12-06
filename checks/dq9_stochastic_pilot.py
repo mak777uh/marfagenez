@@ -56,3 +56,8 @@ p12 = 2 * (0.5 ** 8) if sign12 in (0, 8) else None
 p23 = 2 * (0.5 ** 8) if sign23 in (0, 8) else None
 print(f"\nB-1 < B-2 в {sign12}/8 seed (парный знак, p={p12})")
 print(f"B-2 < B-3 в {sign23}/8 seed (парный знак, p={p23})")
+
+if p12 is None or p23 is None:
+    print("FAIL: sign test not unanimous on 8 seeds")
+    raise SystemExit(1)
+print("PASS: pilot sign test unanimous 8/8 + 8/8")

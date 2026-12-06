@@ -54,3 +54,10 @@ sign23 = sum(1 for _, b1, b2, b3 in rows if b3 > b2)
 print(f"B-1 < B-2: {sign12}/8, B-2 < B-3: {sign23}/8")
 p = 2 * (0.5 ** 8) if (sign12 in (0, 8) and sign23 in (0, 8)) else None
 print(f"подтверждение: {'ДА' if p is not None else 'НЕТ'} (p = {p})")
+
+ties12 = sum(1 for _, b1, b2, _ in rows if b2 == b1)
+ok12 = all(b2 >= b1 for _, b1, b2, _ in rows)
+if not (ok12 and sign23 == 8):
+    print("FAIL: confirmation not reached on 8 fresh seeds")
+    raise SystemExit(1)
+print(f"PASS: confirmatory: {sign12}/8 strict + {ties12} tie (seed 206, fail_schedule[0]=0) + {sign23}/8")

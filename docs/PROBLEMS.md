@@ -2843,12 +2843,13 @@
 - **Проверка:** `checks/artifact_honesty.py` — на живом дереве `rc=0`; подложенное approved-ревью с
   нулевым `design_sha256` → `rc=1`; подложенный `provisional: false` при `matches: false` → `rc=1`.
 - **Владелец:** experiments
-- **Статус:** open (правка драйверов — у `experiments`, `M-135`); машинная проверка класса **сделана**
+- **Статус:** closed (цикл 878, main) (правка драйверов — у `experiments`, `M-135`); машинная проверка класса **сделана**
   04.12: `checks/artifact_honesty.py`, восемь правил `H1…H8`, `--selftest` 10 из 10 (8 подложенных
   нарушений краснеют, честный артефакт и законный `provisional=true` молчат), на живом дереве
   `2 артефакта с блоком review, нарушений 0`. Подключено: `preflight` (два вызова), секция
   `bash run.sh honesty`, лан `exp`; строка в `PROTOCOL.md` и `docs/TOOLS-REGISTRY.md`.
 - **Открыл:** main по третьему кругу внешнего ревью 04.12.2026 (`review.json` sha `4e3b74bf`, `2dc52ff5`).
+- **Закрыто (878):** проверено по дереву — checks/artifact_honesty.py rc=0, нарушений 0 (P-141); python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7T-F1.json rc=0, SCHEMA-ошибки нет (P-200).
 
 ### P-142. Второй MAJOR третьего круга: правило `not_applicable` противоречит фактам артефакта
 
@@ -4035,7 +4036,9 @@ P-147 и `Q-040`: без пина потоков артефакт не восп�
 - **Где:** lab/schemas/v2/experiment-spec.schema.json (decision_delta.required), tools/experiment_prerun.py G006, lab/validators/experiment_spec_check.py R005
 - **Что:** поле passed_with_comparator_drift добавлено в required схемы 06.12.2026 (909032fd). Все дизайны, замороженные до этого (EXP-DQ7T-F1 — принят, EXP-DQ7R-F1 — принят, EXP-DQ7L-F1 — заморожен и одобрен ревью 4 раундами), теперь дают SCHEMA error и FAIL G001/G006. Правка дизайна пост-фактум ломает G003 (design_sha_match с одобренным ревью): исправимый тупик — поле не влияет на предсказания и пороги.
 - **Цена:** ~30 мин разбора в цикле EXP-2026-4114 v2 (exper-3); решение отложено, submission идёт с disclosure.
-- **Статус:** open
+- **Статус:** closed (цикл 878, main)
 - **Проверка:** python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7T-F1.json → SCHEMA $.decision_delta: missing required field
 - **Открыл:** exper-3 06.12.2026 при прогоне EXP-2026-4114 v2.
-- **Владелец:** main (схема и validator profile — зона main; решение о ретроактивности шестого исхода — циклом 869).
+- **Владелец:** main
+- **Примечание:** схема и validator profile — зона main; решение о ретроактивности шестого исхода — циклом 869.
+- **Закрыто (878):** проверено по дереву — checks/artifact_honesty.py rc=0, нарушений 0 (P-141); python3 lab/validators/experiment_spec_check.py docs/designs/EXP-DQ7T-F1.json rc=0, SCHEMA-ошибки нет (P-200).

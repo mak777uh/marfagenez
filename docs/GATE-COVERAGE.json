@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 162,
+    "gate": 163,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 191,
+  "gate_lines": 192,
   "inputs_sha256": {
     "checks/LEGACY.txt": "05563258b723eb4fb2e07280a946b0311680925037a1ba74e0132a55f8da97fd",
-    "checks_listing": "5a66df93d66a7e7f6dd408656e3556f9840cdcbe694eade3e1d0acc9f7b2e313",
-    "run.sh": "57ec4fe53a4716fb4102135ef8482553349bcfbfcf35577b4f003076a80ece1f",
+    "checks_listing": "51136b98edb9ffdb2a28dac3d57bec2092d1e862628ee28d2ef9928619172114",
+    "run.sh": "87274d3d02c0842e5e0f5926e4b9ca9d377cabcc34aeb0ccafd5081ce3650132",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 162,
+  "instruments": 163,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -295,6 +295,7 @@
     "checks/oracle_field_regrow.py": "gate",
     "checks/oracle_field_step.py": "gate",
     "checks/oracle_rng.py": "gate",
+    "checks/p199_cancel_timeout.py": "gate",
     "checks/paper_claims.py": "gate",
     "checks/paper_format.py": "gate",
     "checks/paper_long_sentences.py": "legacy",
