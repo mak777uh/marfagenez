@@ -15378,3 +15378,12 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - audit_append_only: allowed_amendments для правки цикла 601 (0a00a5bd) — краевой эффект окна 50
 - instruction_structure + selftest-пара в preflight (167 проверок)
 
+
+### Цикл 891 — 2026-12-06 — `b77b5f9d`: PLAN-MAIN-LOOP закрыт (T0+T1+T2 приборами), 0018 интегрирован
+
+- брифинг: docs/agent/briefings/B-20261206T145514Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-891
+- приёмка SUB-CODE-2026-0018-1: DEC-ad9a77fa820c4892, INT-a3374ae320ef4397 = integrated
+- cycle_close валидирует только главную запись (агентские записи не двигают вердикт, P-091); allowlist на правку 601
+- гейт: 167 проверок, все 124 прибора с пробами, PREFLIGHT_GREEN
+
