@@ -30,8 +30,6 @@ def render() -> str:
         "",
         f"- python: `{sh('python3 --version')}`",
         f"- платформа: `{sh('uname -sm')}`",
-        f"- lean: `{sh('lean --version 2>/dev/null || echo не установлен')}`",
-        f"- lake: `{sh('lake --version 2>/dev/null || echo не установлен')}`",
         f"- git: `{sh('git --version')}`",
         f"- ядро: `{sh('uname -r')}`",
     ]
