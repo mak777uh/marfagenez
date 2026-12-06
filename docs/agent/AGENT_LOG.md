@@ -15469,3 +15469,9 @@ ACTION REQUIRED: нет — доска чистая
 - CODE-2026-0022: tools/preflight_pool.py (selftest 5/5, jobs=1 vs jobs=6 — 199/199 identical), 3 lines perf_ledger_add in preflight_check() run.sh
 - lean_graph.py: CRLF→LF, owner main in WIRING-EXEMPTIONS (65843f3a was without owner)
 - worker report: bridge_contract 10/10, bridge_copies_match 4/4, payload_charset/accepted_tools_wired/plan_status — green
+
+### Цикл 902 — 2026-12-06 — UQ-02 схема + preflight пул
+
+- 956716e8: UQ-02 контракт предсказания (lab/schemas/v1/prediction.schema.json: provenance commit_sha, forecast lo/point/hi, falsifiers)
+- worker: tools/preflight_pool.py (selftest 5/5, POOL=0), tests/differential/test_dq7_formulas.py (276 кейсов, 0 расхождений, негативный контроль краснеет)
+- fix: lean_graph.py CRLF→LF + владелец main (PC=0, ATW=0)
