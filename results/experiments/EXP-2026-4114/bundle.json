@@ -1,0 +1,258 @@
+{
+  "task": "EXP-2026-4114",
+  "batch": "EXP-2026-4114",
+  "artifacts": [
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/verdicts_dq7L_pipe.json",
+      "sha256": "ebea4be9bd1d5c47b78f425b8d9cbdc67d9df69307f463dd5d04884abaac03ae",
+      "media_type": "application/json",
+      "bytes": 2880
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/verdicts_dq7L_pipe.py",
+      "sha256": "eb22ac0eadd2d309b246992c98238de0afa88fa13c2e3803d605174c79634c2e",
+      "media_type": "text/x-python",
+      "bytes": 8885
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_pipe_points.jsonl",
+      "sha256": "2b4350401e9c65b2fc225d85e060a351a2cc0cf937f6882c191bd9fd1470a015",
+      "media_type": "application/jsonl",
+      "bytes": 2420
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/predictions_dq7L_pipe.json",
+      "sha256": "b73386905226aa8819a7d6220190135b39ea67b33480c336179a597e9187cd92",
+      "media_type": "application/json",
+      "bytes": 3664
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/controls.json",
+      "sha256": "afe87c8bb5612d095964a6d3dd66d8853dc3306a42851a1d9e61d5aadec70a31",
+      "media_type": "application/json",
+      "bytes": 2529
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/review.json",
+      "sha256": "d62284c478e977fb72ed69b3ff8682637edbac831acf262a06566ef3b6160dd6",
+      "media_type": "application/json",
+      "bytes": 1697
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/review_r2.json",
+      "sha256": "b9bea7fc11c44ecf78c516ace31343492e0ff9dbe375723a40dc2afeff940408",
+      "media_type": "application/json",
+      "bytes": 1329
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/run_dq7L_pipe_ck.py",
+      "sha256": "b0e336910c3deec1ffd9d664a1306f599b122ef71e9a495942b0c0a3fa6ff899",
+      "media_type": "text/x-python",
+      "bytes": 5925
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/run_dq7L_diag_pad2.py",
+      "sha256": "a609994a804ccb8da4c5b5a25a3889b69194ae8481431f19df4f3e9898936b49",
+      "media_type": "text/x-python",
+      "bytes": 6891
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/theory_dq7j.py",
+      "sha256": "7e5dd255c98d7b85d1a166b6e0b24f962998271da10e82ef8798ff69a25f31d3",
+      "media_type": "text/x-python",
+      "bytes": 5573
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/driver_equivalence_diag_pad2.json",
+      "sha256": "651c3505352dbf2d3c62f7469c56920cd10e985ceec1cffb45621c04e57f1a7c",
+      "media_type": "application/json",
+      "bytes": 5650
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_2L_h15625.log",
+      "sha256": "8257491f9b93aa0f2bf8bd11848b275cb9cce86e7106b3e1b632de053de85d4c",
+      "media_type": "text/plain",
+      "bytes": 123166
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_2L_h3125.log",
+      "sha256": "daa2003c848bacf336cdae9588cf74d03adf35d498ea97d220676c10b5e46079",
+      "media_type": "text/plain",
+      "bytes": 52490
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_2L_h625.log",
+      "sha256": "765e7331fb6c8a9ce31ab3d5358a4ae7d6861a25e0e1b8029b6448e53d482a6c",
+      "media_type": "text/plain",
+      "bytes": 13289
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_2L_h625_r2.log",
+      "sha256": "28a7161b0fd2a255cd1b3eed9028240110ac2f2ff0cc88f6ee09f141617fa429",
+      "media_type": "text/plain",
+      "bytes": 570
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_Lhalf_h15625.log",
+      "sha256": "035f0eda7f77ea0805fee8f7f9b2e44551ead34dca01603be93db387772da2ab",
+      "media_type": "text/plain",
+      "bytes": 13366
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_Lhalf_h3125.log",
+      "sha256": "b6ff3eccb8c2a3d2540e4c733341325c2fb81c070a0d1c55e99021ef24dcec59",
+      "media_type": "text/plain",
+      "bytes": 4882
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_Lhalf_h625.log",
+      "sha256": "da37a7ddc59745aebd16c2f556c90d72a2d661b7b557e9690271fc8c5211c39d",
+      "media_type": "text/plain",
+      "bytes": 2675
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/dq7L_silent_l1.log",
+      "sha256": "4f04ee1dcae1a9725948beb3fdd769869d0c6cfe04c5335ce995999f68102df2",
+      "media_type": "text/plain",
+      "bytes": 72815
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/pipe/diag_pad2_r1.log",
+      "sha256": "b22fe59b289e2cc2ced45695f75a9dc6591f14cee114ff035aa4f18fcc50fec2",
+      "media_type": "text/plain",
+      "bytes": 20402
+    },
+    {
+      "path": "lab/workcells/experiments/results/DQ7L/review.json",
+      "sha256": "d62284c478e977fb72ed69b3ff8682637edbac831acf262a06566ef3b6160dd6",
+      "media_type": "application/json",
+      "bytes": 1697
+    },
+    {
+      "path": "docs/FINDING-EXP-2026-4114.md",
+      "sha256": "e1628ec42155e4d406cb04d7c3a3631e34f5ffa26df72784497ad9caab84b7c8",
+      "media_type": "text/markdown",
+      "bytes": 17560
+    },
+    {
+      "path": "docs/designs/EXP-DQ7L-F1.json",
+      "sha256": "4dc94fea23e269b00a634579ab914384142e4568c2f557610feb8c7c365ff97c",
+      "media_type": "application/json",
+      "bytes": 23882
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/claim.json",
+      "sha256": "1733d274c37d25422a53863ffc19ce5476254e8a35135db183696652711b69fb",
+      "media_type": "application/json",
+      "bytes": 491
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/task-version.json",
+      "sha256": "8e01bb08c9c107531d9d6712f87bef064db38e227c910d4672cc76734d05ebad",
+      "media_type": "application/json",
+      "bytes": 8404
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/design.json",
+      "sha256": "4dc94fea23e269b00a634579ab914384142e4568c2f557610feb8c7c365ff97c",
+      "media_type": "application/json",
+      "bytes": 23882
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/environment.json",
+      "sha256": "2c8ee59f89e729cb6698c5b3620554d9b436656217aa45d28c23968c85b0e4e1",
+      "media_type": "application/json",
+      "bytes": 270
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/environment.txt",
+      "sha256": "7d906622b407ae8180fa3aa21d7fa461b44df50c7edf1ecf98e2c9591a67048b",
+      "media_type": "text/plain",
+      "bytes": 219
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/toolchain.json",
+      "sha256": "a964a63634b506740f6e245913c0577f1a2da5e18d51a817944c1521cf5bbbda",
+      "media_type": "application/json",
+      "bytes": 63
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/prior-work-search.md",
+      "sha256": "7caff7eb2bc9f585f153d2cadf42fa3bccfe43c1bd506686a9150a46192fd5f6",
+      "media_type": "text/markdown",
+      "bytes": 1317
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/verdicts_dq7L_pipe.json",
+      "sha256": "ebea4be9bd1d5c47b78f425b8d9cbdc67d9df69307f463dd5d04884abaac03ae",
+      "media_type": "application/json",
+      "bytes": 2880
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/verdicts_dq7L_pipe.py",
+      "sha256": "eb22ac0eadd2d309b246992c98238de0afa88fa13c2e3803d605174c79634c2e",
+      "media_type": "text/x-python",
+      "bytes": 8885
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/dq7L_pipe_points.jsonl",
+      "sha256": "2b4350401e9c65b2fc225d85e060a351a2cc0cf937f6882c191bd9fd1470a015",
+      "media_type": "application/jsonl",
+      "bytes": 2420
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/predictions_dq7L_pipe.json",
+      "sha256": "b73386905226aa8819a7d6220190135b39ea67b33480c336179a597e9187cd92",
+      "media_type": "application/json",
+      "bytes": 3664
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/controls.json",
+      "sha256": "afe87c8bb5612d095964a6d3dd66d8853dc3306a42851a1d9e61d5aadec70a31",
+      "media_type": "application/json",
+      "bytes": 2529
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/review.json",
+      "sha256": "d62284c478e977fb72ed69b3ff8682637edbac831acf262a06566ef3b6160dd6",
+      "media_type": "application/json",
+      "bytes": 1697
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/review_r2.json",
+      "sha256": "b9bea7fc11c44ecf78c516ace31343492e0ff9dbe375723a40dc2afeff940408",
+      "media_type": "application/json",
+      "bytes": 1329
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/run_dq7L_pipe_ck.py",
+      "sha256": "b0e336910c3deec1ffd9d664a1306f599b122ef71e9a495942b0c0a3fa6ff899",
+      "media_type": "text/x-python",
+      "bytes": 5925
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/run_dq7L_diag_pad2.py",
+      "sha256": "a609994a804ccb8da4c5b5a25a3889b69194ae8481431f19df4f3e9898936b49",
+      "media_type": "text/x-python",
+      "bytes": 6891
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/theory_dq7j.py",
+      "sha256": "7e5dd255c98d7b85d1a166b6e0b24f962998271da10e82ef8798ff69a25f31d3",
+      "media_type": "text/x-python",
+      "bytes": 5573
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/driver_equivalence_diag_pad2.json",
+      "sha256": "651c3505352dbf2d3c62f7469c56920cd10e985ceec1cffb45621c04e57f1a7c",
+      "media_type": "application/json",
+      "bytes": 5650
+    },
+    {
+      "path": "results/experiments/EXP-2026-4114/raw/diag_pad2_r1.log",
+      "sha256": "b22fe59b289e2cc2ced45695f75a9dc6591f14cee114ff035aa4f18fcc50fec2",
+      "media_type": "text/plain",
+      "bytes": 20402
+    }
+  ]
+}

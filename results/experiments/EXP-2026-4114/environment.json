@@ -2,5 +2,10 @@
  "cpu": "x86_64 WSL2, 8 logical",
  "os": "Linux-6.6.114.1-microsoft-standard-WSL2",
  "sandbox_image_digest": "n/a",
- "hostname": "DESKTOP-PE9BOJ5"
+ "hostname": "DESKTOP-PE9BOJ5",
+ "OMP_NUM_THREADS": "1",
+ "OPENBLAS_NUM_THREADS": "1",
+ "MKL_NUM_THREADS": "1",
+ "numpy": "2.5.5",
+ "scipy": "1.16.3"
 }

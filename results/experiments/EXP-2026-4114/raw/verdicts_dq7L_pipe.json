@@ -1,6 +1,6 @@
 {
  "experiment": "EXP-2026-4114 / DQ7L-PIPE",
- "n_rows": 8,
+ "n_rows": 9,
  "checks": {
   "O6_silent": {
    "c_repro": 2.5714251692898334e-07,
@@ -12,9 +12,9 @@
   },
   "O1_closure": false,
   "O2_predictions": false,
-  "O3_shift_consistency": false,
+  "O3_shift_consistency": true,
   "O4_fires_design": true,
-  "O5_sham_wall_specificity": false
+  "O5_sham_wall_specificity": true
  },
  "rejected_rows": [
   {
@@ -78,13 +78,48 @@
    "O5_sham_ok": true
   },
   "2L": {
-   "status": "INCOMPLETE",
-   "missing_h": [
-    "6.250e-05"
-   ],
-   "conflicted_h": []
+   "status": "COMPLETE",
+   "c1": 2.4806153720254287e-07,
+   "c2": 2.4872424887308363e-07,
+   "c3": 2.520209691455563e-07,
+   "cR": 2.4789480017748196e-07,
+   "c_eig": 2.517590373635803e-07,
+   "dev_vs_ceig": 0.015348951229574932,
+   "O1_closure_ok": false,
+   "O2_points_ok": false,
+   "O2_detail": {
+    "6.250e-05": {
+     "c_meas": 2.4806153720254287e-07,
+     "c_pred": 2.4984632798e-07,
+     "rel_diff": -0.007143554167424148,
+     "ok": false
+    },
+    "3.125e-05": {
+     "c_meas": 2.4872424887308363e-07,
+     "c_pred": 2.4983264309e-07,
+     "rel_diff": -0.004436546814729487,
+     "ok": false
+    },
+    "1.563e-05": {
+     "c_meas": 2.520209691455563e-07,
+     "c_pred": 2.518437117e-07,
+     "rel_diff": 0.0007038390768613567,
+     "ok": true
+    }
+   },
+   "O3_shift": {
+    "frac_shift_cR_meas": -0.028256089337460072,
+    "frac_shift_ceig": -0.020606492114193298,
+    "abs_diff": 0.007649597223266774,
+    "ok": true
+   },
+   "iters": {
+    "6.250e-05": 208000,
+    "3.125e-05": 148000,
+    "1.563e-05": 236000
+   }
   }
  },
- "verdict": "INCOMPLETE",
- "scientific_outcome": "void"
+ "verdict": "FAIL",
+ "scientific_outcome": "failed"
 }

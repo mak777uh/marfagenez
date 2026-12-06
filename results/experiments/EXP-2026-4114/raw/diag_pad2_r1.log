@@ -1,0 +1,317 @@
+START-DIAG gb=0.4 Lscale=2.0 h=6.25e-05 ck=/root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SETUP DONE N=524288 M=86658 it=0
+START-DIAG gb=0.4 Lscale=2.0 h=6.25e-05 ck=/root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SETUP DONE N=524288 M=86658 it=0
+SAVED it=939 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=1771 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=2000 ln_sum=-0.000133
+SAVED it=2652 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=3717 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=4000 ln_sum=-0.477854
+SAVED it=4664 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=5569 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=6000 ln_sum=-2.900925
+SAVED it=6538 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=7470 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=8000 ln_sum=-6.544876
+SAVED it=8431 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=9414 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=10000 ln_sum=-10.750814
+SAVED it=10328 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=11229 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=12000 ln_sum=-15.244388
+SAVED it=12004 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=12901 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=13849 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=14000 ln_sum=-19.900997
+SAVED it=14809 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=15802 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=16000 ln_sum=-24.657330
+SAVED it=16813 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=17821 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=18000 ln_sum=-29.478227
+SAVED it=18887 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=19937 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=20000 ln_sum=-34.342768
+SAVED it=20992 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=22000 ln_sum=-39.237797
+SAVED it=22024 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=23061 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=23871 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=24000 ln_sum=-44.154647
+SAVED it=24743 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=25738 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=26000 ln_sum=-49.087372
+SAVED it=26815 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=27956 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=28000 ln_sum=-54.031739
+SAVED it=29044 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=29982 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=30000 ln_sum=-58.984637
+SAVED it=30935 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=31778 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=32000 ln_sum=-63.943721
+SAVED it=32689 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=33608 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=34000 ln_sum=-68.907186
+SAVED it=34482 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=35309 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=36000 ln_sum=-73.873628
+SAVED it=36124 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=37277 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=38000 ln_sum=-78.841951
+SAVED it=38436 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=39552 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=40000 ln_sum=-83.811307
+SAVED it=40517 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=41418 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=42000 ln_sum=-88.781050
+SAVED it=42620 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=43632 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=44000 ln_sum=-93.750703
+SAVED it=44540 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=45481 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=46000 ln_sum=-98.719925
+SAVED it=46472 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=47490 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=48000 ln_sum=-103.688492
+SAVED it=48613 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=49652 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=50000 ln_sum=-108.656271
+SAVED it=50384 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=50977 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=51850 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=52000 ln_sum=-113.623200
+SAVED it=52760 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=53543 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=54000 ln_sum=-118.589270
+SAVED it=54296 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=55245 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=56000 ln_sum=-123.554510
+SAVED it=56236 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=57236 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=58000 ln_sum=-128.518977
+SAVED it=58054 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=58847 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=59839 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=60000 ln_sum=-133.482743
+SAVED it=60757 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=61885 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=62000 ln_sum=-138.445899
+SAVED it=62690 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=63602 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=64000 ln_sum=-143.408539
+SAVED it=64507 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=65379 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=66000 ln_sum=-148.370756
+SAVED it=66267 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=67198 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=68000 ln_sum=-153.332639
+SAVED it=68244 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=69291 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=70000 ln_sum=-158.294261
+SAVED it=70061 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=70715 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=71485 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=72000 ln_sum=-163.255685
+SAVED it=72360 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=73207 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=74000 ln_sum=-168.216961
+SAVED it=74070 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=74932 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=75788 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=76000 ln_sum=-173.178128
+SAVED it=76635 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=77726 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=78000 ln_sum=-178.139222
+SAVED it=78751 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=79797 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=80000 ln_sum=-183.100270
+SAVED it=80566 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=81337 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=82000 ln_sum=-188.061295
+SAVED it=82007 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=82846 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=83684 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=84000 ln_sum=-193.022312
+SAVED it=84560 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=85455 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=86000 ln_sum=-197.983335
+SAVED it=86496 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=87526 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=88000 ln_sum=-202.944372
+SAVED it=88384 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=88799 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=89220 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=89668 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=90000 ln_sum=-207.905428
+SAVED it=90119 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=90597 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=91046 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=91587 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=92000 ln_sum=-212.866508
+SAVED it=92453 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=93423 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=94000 ln_sum=-217.827609
+SAVED it=94381 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=95363 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=96000 ln_sum=-222.788726
+SAVED it=96331 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=97254 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=98000 ln_sum=-227.749855
+SAVED it=98402 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=99575 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=100000 ln_sum=-232.710992
+SAVED it=100760 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=101992 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=102000 ln_sum=-237.672137
+SAVED it=103200 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=104000 ln_sum=-242.633288
+SAVED it=104422 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=105487 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=106000 ln_sum=-247.594445
+SAVED it=106711 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=107719 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=108000 ln_sum=-252.555610
+SAVED it=108475 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=109505 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=110000 ln_sum=-257.516782
+SAVED it=110625 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=111870 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=112000 ln_sum=-262.477963
+SAVED it=113142 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=114000 ln_sum=-267.439150
+SAVED it=114218 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=115148 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=116000 ln_sum=-272.400343
+SAVED it=116128 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=117231 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=118000 ln_sum=-277.361539
+SAVED it=118478 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=119716 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=120000 ln_sum=-282.322735
+SAVED it=120898 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=122000 ln_sum=-287.283931
+SAVED it=122111 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=122959 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=123952 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=124000 ln_sum=-292.245122
+SAVED it=125137 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=126000 ln_sum=-297.206308
+SAVED it=126125 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=127264 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=128000 ln_sum=-302.167489
+SAVED it=128351 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=129682 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=130000 ln_sum=-307.128669
+SAVED it=130807 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=132000 ln_sum=-312.089856
+SAVED it=132018 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=133115 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=134000 ln_sum=-317.051058
+SAVED it=134266 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=135243 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=136000 ln_sum=-322.012280
+SAVED it=136390 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=137406 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=138000 ln_sum=-326.973526
+SAVED it=138461 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=139468 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=140000 ln_sum=-331.934793
+SAVED it=140464 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=141427 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=142000 ln_sum=-336.896078
+SAVED it=142699 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=143971 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=144000 ln_sum=-341.857374
+SAVED it=145350 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=146000 ln_sum=-346.818675
+SAVED it=146783 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=148000 ln_sum=-351.779978
+SAVED it=148056 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=149343 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=150000 ln_sum=-356.741276
+SAVED it=150459 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=151491 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=152000 ln_sum=-361.702566
+SAVED it=152505 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=153634 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=154000 ln_sum=-366.663847
+SAVED it=154723 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=155959 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=156000 ln_sum=-371.625116
+SAVED it=157099 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=158000 ln_sum=-376.586373
+SAVED it=158256 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=159442 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=160000 ln_sum=-381.547618
+SAVED it=160474 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=161637 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=162000 ln_sum=-386.508853
+SAVED it=162845 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=164000 ln_sum=-391.470079
+SAVED it=164013 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=165223 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=166000 ln_sum=-396.431301
+SAVED it=166475 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=167708 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=168000 ln_sum=-401.392521
+SAVED it=168906 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=170000 ln_sum=-406.353744
+SAVED it=170210 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=171565 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=172000 ln_sum=-411.314975
+SAVED it=172816 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=174000 ln_sum=-416.276218
+SAVED it=174189 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=175501 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=176000 ln_sum=-421.237476
+SAVED it=176672 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=177867 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=178000 ln_sum=-426.198745
+SAVED it=178945 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=179724 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=180000 ln_sum=-431.160019
+SAVED it=180592 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=181507 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=182000 ln_sum=-436.121288
+SAVED it=182552 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=183701 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=184000 ln_sum=-441.082547
+SAVED it=184635 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=185661 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=186000 ln_sum=-446.043791
+SAVED it=186886 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=188000 ln_sum=-451.005021
+SAVED it=188113 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=189313 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=190000 ln_sum=-455.966238
+SAVED it=190396 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=191684 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=192000 ln_sum=-460.927444
+SAVED it=192935 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=193939 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=194000 ln_sum=-465.888643
+SAVED it=194657 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=195543 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=196000 ln_sum=-470.849839
+SAVED it=196467 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=197330 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=198000 ln_sum=-475.811037
+SAVED it=198362 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=199176 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=199974 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=200000 ln_sum=-480.772236
+SAVED it=201058 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=202000 ln_sum=-485.733437
+SAVED it=202211 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=203406 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=204000 ln_sum=-490.694635
+SAVED it=204512 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=205327 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=206000 ln_sum=-495.655830
+SAVED it=206292 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+SAVED it=207249 -> /root/exper-work/dq7L-pipe/ckdiag_gb040_L2.0_h6.250e-05.npz
+BLOCK it=208000 ln_sum=-500.617024
+{"H": 0.0024806153720254285, "H_check": 0.002480613527350916, "iters": 208000, "kept": 0.9999999999999999, "N": 524288, "M": 86658, "elapsed": 6234.7, "gb": 0.4, "h": 6.25e-05, "p": 0.01, "resumed": false, "c": 2.4806153720254287e-07, "ts": "15:54:39", "engine": "run_dq7L_diag_pad2", "lscale": 2.0}
+DQ7L DIAG POINT gb=0.4 L=2.0 COMPLETE
