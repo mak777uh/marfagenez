@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lab/schemas/v1/prediction.schema.json",
+  "title": "Prediction contract (UQ-02)",
+  "description": "Прeregistered предсказание модели до запуска эксперимента. Обобщает реальный формат predictions_*.json серии DQ7 (frozen_anchors + forecast + falsifier rules). Правила: предсказание фиксируется ДО запуска; пересчёт не переписывает старое (новая версия или новый файл); отсутствие результата не трактуется как исход.",
+  "type": "object",
+  "required": ["prediction_id", "experiment_id", "created_before_run", "forecast", "falsifiers", "limitations"],
+  "properties": {
+    "prediction_id": {
+      "type": "string",
+      "pattern": "^PRED-[0-9]{3,}$",
+      "description": "Уникальный идентификатор предсказания (PRED-001 и далее)."
+    },
+    "experiment_id": {
+      "type": "string",
+      "description": "Ссылка на эксперимент (EXP-YYYY-NNNN или кодовый id серии, например DQ7S)."
+    },
+    "hypothesis_id": {
+      "type": ["string", "null"],
+      "description": "Ссылка на гипотезу в KG, если предсказание её проверяет."
+    },
+    "model_version": {
+      "type": ["string", "null"],
+      "description": "Версия модели/инструмента, породившего предсказание; null для ручных аналитических предсказаний."
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["commit_sha", "committed_at"],
+      "properties": {
+        "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{8,40}$"},
+        "committed_at": {"type": "string", "format": "date-time"},
+        "retrospective": {
+          "type": "boolean",
+          "description": "true — предсказание восстановлено задним числом из исторических артефактов (в основной benchmark не входит)."
+        }
+      }
+    },
+    "frozen_anchors": {
+      "type": "object",
+      "description": "Замороженные входные величины: имя -> {value, source}. Каждый якорь обязан иметь источник.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "source"],
+        "properties": {
+          "value": {"type": "number"},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "forecast": {
+      "type": "object",
+      "description": "Предсказание по условиям: ключ — условие (например, значение gb), значение — интервал/точка/примечание.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["lo", "point", "hi"],
+        "properties": {
+          "lo": {"type": "number"},
+          "point": {"type": "number"},
+          "hi": {"type": "number"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "falsifiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["rule"],
+        "properties": {
+          "name": {"type": "string"},
+          "rule": {"type": "string", "description": "Условие фальсификации на языке наблюдаемых."},
+          "threshold": {"type": "number"}
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Честные ограничения: известные смещения, слабые якоря, ретро-происхождение."
+    }
+  }
+}
