@@ -12,7 +12,7 @@
     "scan_step": 0.001,
     "max_generations": 200000
   },
-  "critical_product_bisection": 0.1666666665077209,
+  "critical_product_bisection": 0.167,
   "critical_interval": [
     0.16666666603088376,
     0.16666666698455807

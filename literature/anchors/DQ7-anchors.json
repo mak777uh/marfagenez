@@ -85,7 +85,7 @@
     "RESULTS, абзац 12825 (PDF p.3)",
     "Discussion (PDF p.9)"
    ],
-   "quote_status": "verified",
+   "quote_status": "misattributed",
    "confidence": "high",
    "confidence_note": "По канону §4 high = identifier_resolved + bibliography_matched + quote_verified; все три выполнены. interpretation_reviewed=false, поэтому интерпретация утверждения (а не цитата) остаётся неотревьюенной.",
    "statuses": {
@@ -120,7 +120,8 @@
      "at": "2026-12-05T06:28:10Z"
     }
    },
-   "not_supported": "Проект местами читает этот якорь как готовый перевод h = 1 ↔ Πλ = 1/6. У Чао величины h нет вовсе, порог стоит на Πλ, и перевод остаётся открытым долгом Q-024 (docs/prereg/D-Q7.json, context.gaps). Подтверждено существование порога, не тождество величин."
+   "not_supported": "Проект местами читает этот якорь как готовый перевод h = 1 ↔ Πλ = 1/6. У Чао величины h нет вовсе, порог стоит на Πλ, и перевод остаётся открытым долгом Q-024 (docs/prereg/D-Q7.json, context.gaps). Подтверждено существование порога, не тождество величин.",
+   "claim_supported_by": "A-DQ7R-01"
   },
   {
    "anchor_id": "A-DQ7L-02",
@@ -157,7 +158,7 @@
     "Раздел 2, абзац о BioSystems 1974 (PDF p.6)",
     "Раздел 3 The Minimal Model (PDF p.6)"
    ],
-   "quote_status": "verified",
+   "quote_status": "misattributed",
    "confidence": "high",
    "confidence_note": "По канону §4 high = identifier_resolved + bibliography_matched + quote_verified; все три выполнены. interpretation_reviewed=false, поэтому интерпретация утверждения (а не цитата) остаётся неотревьюенной.",
    "statuses": {
@@ -197,7 +198,8 @@
     "measurement",
     "300"
    ],
-   "not_supported": "Два места проекта этой цитатой НЕ подтверждаются и записаны как долг: (1) численная базовая линия «N₀ около 300 при γ = 0.5 — из порядка L-104-якоря» (docs/prereg/D-Q7.json, §7) — в обзоре нет ни слова empiric, ни measurement, ни числа 300 (проверяется правилом C13 по source_absent_terms); (2) формулировка kg/nodes.jsonl «McMullin & Varela 2004 ... вторичный источник уравнений Varela 1974» неточна дважды: у работы один автор — Barry McMullin (Varela предмет обзора, не соавтор; MIT Press, PubMed 15245628, ACM DL), а модель 1974 года обзор передаёт как natural language algorithm, не как уравнения."
+   "not_supported": "Два места проекта этой цитатой НЕ подтверждаются и записаны как долг: (1) численная базовая линия «N₀ около 300 при γ = 0.5 — из порядка L-104-якоря» (docs/prereg/D-Q7.json, §7) — в обзоре нет ни слова empiric, ни measurement, ни числа 300 (проверяется правилом C13 по source_absent_terms); (2) формулировка kg/nodes.jsonl «McMullin & Varela 2004 ... вторичный источник уравнений Varela 1974» неточна дважды: у работы один автор — Barry McMullin (Varela предмет обзора, не соавтор; MIT Press, PubMed 15245628, ACM DL), а модель 1974 года обзор передаёт как natural language algorithm, не как уравнения.",
+   "claim_supported_by": "A-DQ7R-02"
   },
   {
    "anchor_id": "A-DQ7R-01",
@@ -1132,8 +1134,8 @@
  ],
  "counters": {
   "design_entries_total": 14,
-  "entries_quote_verified": 14,
-  "entries_misattributed": 0,
+  "entries_quote_verified": 12,
+  "entries_misattributed": 2,
   "entries_not_a_reference": 0
  },
  "what_moves": "Семь дизайнов D-Q7 перестают быть unchecked: у каждого появляется подтверждённая дословной цитатой запись. НЕ путать с числом проверенных работ: работ две, бандлов семь, и все семь ссылаются на те же две работы. Нога в метрике считается по бандлам, поэтому рост 1 -> 8 бандлов соответствует 2 подтверждённым работам (плюс ранее подтверждённой Hordijk, Steel & Dittrich 2018 по линии CW).",

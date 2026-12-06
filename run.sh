@@ -1037,8 +1037,7 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # живой прогон отвечает CLOSURE_ALGEBRA_NO_NETWORKS и rc=0 — это «нечего
   # проверять», а не зелёный вердикт. Сертификат обязан не импортировать
   # решатель, иначе он свидетельствует сам о себе.
-  preflight_check closure_algebra python3 checks/closure_algebra.py
-  preflight_check closure_algebra_selftest python3 checks/closure_algebra.py --selftest
+  preflight_check closure_certificate python3 checks/closure_certificate.py
   preflight_check closure_certificate_selftest python3 checks/closure_certificate.py --selftest
   preflight_check closure_certificate_independent python3 checks/closure_certificate.py --check-imports
   preflight_check spectral_boundary python3 checks/spectral_boundary.py
@@ -1879,6 +1878,9 @@ do_accepted() {
   fi
   if [ -f tools/lab_metrics.py ]; then
     python3 tools/lab_metrics.py --science >/dev/null 2>&1 && echo "    ok lab_metrics --science" || { echo "    FAIL lab_metrics"; rc=1; }
+  fi
+  if [ -f tools/elephant_table.py ]; then
+    python3 tools/elephant_table.py >/dev/null 2>&1 && echo "    ok elephant_table" || { echo "    FAIL elephant_table"; rc=1; }
   fi
 
   # остальные: проверяем, что импортируются и отвечают на --help
