@@ -15275,3 +15275,19 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - gatefix (субагент): 9 проб в GATE-PROBES.json, выходные вердикты pilot/confirmatory/mde, потолки problems_closure 2→1 и 19→17, PROTOCOL назвал p199
 - храповик покрытия 162→163; суффиксные записи журнала перешиты в уникальные номера 874-877
 
+
+### Цикл 879 — 2026-12-06 — `aa47503d`+`77588cf3`: DQ7L v2 финал (честный failed), P-199 хвост закрыт, 8 проб заменены
+
+- брифинг: docs/agent/briefings/B-20261206T130551Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-879
+- aa47503d, 77588cf3 (exper-3): диагностика DQ7L v2 завершена — eps_res 1.535% на 2L, FINDING финален, сдача ожидается
+- P-199 добит: reap подбирает задачи без активного лиза (EXP-2026-4118 закрыт), чек с историческим сценарием
+- gatefix: 8 устаревших проб заменены работающими, реестр 42, gate_probes rc=0, selftest agents_fresh
+
+
+### Цикл 880 — 2026-12-06 — `14df80fb`: DQ7L v2 сдан — честный failed, точка 2L h=6.25e-5 воспроизведена бит-в-бит
+
+- exper-3, EXP-2026-4114 v2 (a4, LEASE-bcf07c83fba8): недостающая точка 2L h=6.25e-5 досчитана diag-драйвером run_dq7L_diag_pad2 (N=524288 double-pad; governed N=262144 трижды mass-vanish на it=126000) — c=2.4806153720254287e-07, бит-в-бит с утерянным diag exper-2 04.12
+- verdicts (замороженный скрипт, 9 строк): verdict=FAIL, scientific_outcome=failed — eps_res(2L)=1.535%>1% (O1 FAIL), O2(2L) fail на двух coarse-точках; контроли fires/sham/silent/specific все PASS; на L/2 замыкание держится (0.859%)
+- FINDING v2 переписан (docs/FINDING-EXP-2026-4114.md): failed — перенос Айтен-c_R с coarse-сеток не работает, c_eig остаётся пределом на мелкой сетке (+0.10% на 2L); P-200 (дрейф схемы P-136) записан и закрыт циклом 878
+- submission SUB-EXP-2026-4114-2 (42 артефакта, bundle 79814e60…) через lab.cli.main submit
