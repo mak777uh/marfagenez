@@ -242,6 +242,26 @@
         "clean": 0.06,
         "defect": 0.09
       }
+    },
+    {
+      "check": "claim_status_vs_evidence",
+      "unit": "claim_status_vs_evidence",
+      "defect": "у C-005 снято пояснение к пометке «снята прежняя формулировка»: статус established стоит рядом со снятой заявкой без указания, что снято",
+      "expected": "red",
+      "clean_command": "python3 checks/claim_status_vs_evidence.py",
+      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.pop('note',None) for r in rows if r['id']=='C-005' for e in r['evidence']]; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_status_vs_evidence.py",
+      "observed": {
+        "clean_rc": 2,
+        "defect_rc": 2,
+        "planted": true,
+        "at": "2026-12-06T01:34:05Z",
+        "copy": "git worktree",
+        "commit": "fccd136f"
+      },
+      "observed_seconds": {
+        "clean": 0.04,
+        "defect": 0.08
+      }
     }
   ]
 }
