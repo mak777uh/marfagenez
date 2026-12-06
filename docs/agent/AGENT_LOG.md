@@ -15352,3 +15352,11 @@ docs/agent/briefings/B-*.json + экран), --check (незакрытые ст�
 - docs/designs/EXP-DQ7L-F2.json (exper-3, решающий прогон 4L) принят в индекс
 - preflight_check cycleclose_selftest добавлен (122 из 122 проб)
 
+
+### Цикл 888 — 2026-12-06 — cycle_close поймал мою ложь в журнале; резолюции R1-code/R1-experiments дописаны
+
+- брифинг: docs/agent/briefings/B-20261206T142138Z.json (ACTION REQUIRED: нет)
+- digest: docs/agent/OWNER-DIGEST.md#цикл-888
+- снапшот 887: R1-code → claim (worker берёт CODE-2026-0018), R1-experiments → claim (exper-3, самопостановка); --check зелёный
+- моя строка 887 «ACTION REQUIRED: нет» была неверной — прибор не пустил цикл с ложью; правило: строку доски перепроверять --check до записи
+

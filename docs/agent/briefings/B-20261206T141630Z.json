@@ -21,5 +21,18 @@
    "action": "выдать исполнителю (MAIN §20)"
   }
  ],
- "resolutions": []
+ "resolutions": [
+  {
+   "item": "R1-code",
+   "action": "claim",
+   "ref": "worker claim CODE-2026-0018 (наряд отправлен)",
+   "ts": "2026-12-06T14:21:21+00:00"
+  },
+  {
+   "item": "R1-experiments",
+   "action": "claim",
+   "ref": "exper-3 claim EXP-DQ7L-F2 (самопостановка, §101)",
+   "ts": "2026-12-06T14:21:21+00:00"
+  }
+ ]
 }
