@@ -774,6 +774,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check lean_quote python3 checks/lean_quote.py
   preflight_check candidates_quarantine python3 checks/candidates_quarantine.py
   preflight_check guard_self_test python3 checks/guard_self_test.py
+  preflight_check guard_self_test_selftest python3 checks/guard_self_test.py --selftest
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
   preflight_check ci_workflow python3 checks/ci_workflow.py
   preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
@@ -807,6 +808,7 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check fnv_parity python3 checks/fnv_parity.py
   preflight_check gate_files_exist python3 checks/gate_files_exist.py
   preflight_check audit_append_only python3 checks/audit_append_only.py
+  preflight_check audit_append_only_selftest python3 checks/audit_append_only.py --selftest
   preflight_check finding_lint python3 checks/finding_lint.py
   preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
   preflight_check policy_check python3 checks/policy_check.py
