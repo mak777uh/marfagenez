@@ -1709,6 +1709,7 @@ class V2OpsMixin:
             finally:
                 os.close(fd)
         except OSError:
+            # молчаливо: каталог без fsync — поддержка файловой системы, не прибора
             # Some supported filesystems/platforms do not implement directory fsync.
             pass
 

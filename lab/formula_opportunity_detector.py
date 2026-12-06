@@ -657,6 +657,7 @@ def _atomic_write(path: Path, payload: bytes) -> None:
             finally:
                 os.close(dir_fd)
         except OSError:
+            # молчаливо: fsync каталога не поддержан платформой — это не дефект данных
             # Some platforms/filesystems do not permit fsync on directories.
             pass
     except Exception:

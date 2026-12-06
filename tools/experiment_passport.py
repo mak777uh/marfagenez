@@ -285,6 +285,7 @@ def build(bundle: pathlib.Path, repo: pathlib.Path = REPO, design_path: pathlib.
                 try:
                     hits.append(json.loads(line).get("id"))
                 except ValueError:
+                    # молчаливо: битая строка чужого манифеста — читаем только id, не наш контракт
                     continue
         passport["integration"]["kg_nodes"] = [h for h in hits if h]
     passport["provenance"]["source_hashes"]["__manifest__"] = manifest_hash(
