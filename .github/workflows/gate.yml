@@ -85,7 +85,9 @@ jobs:
           sudo apt-get install --yes shellcheck
 
       - name: Python YAML dependency
-        run: python3 -m pip install --disable-pip-version-check pyyaml numpy
+        # pymupdf нужен checks/anchors (литературный preflight): artifact_text()
+        # читает PDF-артефакты; версия закреплена по локально проверенному прогону.
+        run: python3 -m pip install --disable-pip-version-check pyyaml numpy pymupdf==2.1
 
       - name: Validate workflow contract
         run: python3 checks/ci_workflow.py
@@ -98,6 +100,12 @@ jobs:
         env:
           MARFA_LEAN_STRICT: "1"
         run: cargo test --release --no-default-features --lib --features lean-ffi -- --test-threads=1
+
+      - name: Seed control state schema
+        # lab/state не версионируется (источник истины — живой дерево); на чистом
+        # клоне создаём схему control.db без данных: без этого agents_fresh,
+        # design_queue и inbox_blocking краснеют «no such table» (HOSTED-C).
+        run: python3 tools/seed_control_db.py
 
       - name: Full repository gate
         run: bash run.sh all
