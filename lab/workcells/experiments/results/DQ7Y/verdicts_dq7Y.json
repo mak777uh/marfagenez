@@ -1,0 +1,31 @@
+{
+ "c1_h6.25e-5": 2.5530260366325023e-07,
+ "c2_h3.125e-5": 2.587249801403481e-07,
+ "c3_h1.5625e-5": 2.5507149220700493e-07,
+ "c_eig_frozen": 2.5538310205327036e-07,
+ "interval_frozen": [
+  2.515523555224713e-07,
+  2.592138485840694e-07
+ ],
+ "closure_c3": {
+  "rel": 0.001220166266914657,
+  "threshold": 0.015,
+  "pass": true
+ },
+ "uq_interval": {
+  "lo": 2.515523555224713e-07,
+  "hi": 2.592138485840694e-07,
+  "meas": 2.5507149220700493e-07,
+  "pass": true
+ },
+ "aitken": {
+  "c_R": 2.5695790117484613e-07,
+  "rel": 0.006166418642872025,
+  "threshold": 0.01,
+  "pass": true
+ },
+ "status": "PASS",
+ "engine_used": "run_dq7Y_gpu (cupy/cuFFT FP64); CPU-движок pad2 воспроизведён на c1-пункте",
+ "experiment": "EXP-2026-4124 / DQ7Y",
+ "frozen_predictions_sha256": "426357f42794e10bbf0a44b560045bfeaf8153a6906beeefaad4bebdac96e360"
+}
