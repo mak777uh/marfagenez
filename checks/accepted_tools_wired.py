@@ -41,6 +41,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUN = ROOT / "run.sh"
+WORKFLOW_DIR = ROOT / ".github" / "workflows"
 EXEMPT = ROOT / "docs" / "WIRING-EXEMPTIONS.json"
 
 TOOL_RE = re.compile(r"tools/[A-Za-z0-9_]+\.py")
@@ -80,6 +81,24 @@ def mentions(run_text: str) -> dict[str, list[str]]:
                 "selftest" if SELFTEST_RE.search(code) else "call"
             )
     return out
+
+
+def wired_text() -> str:
+    """Тексты, в которых ищутся вызовы: run.sh + workflow-файлы.
+
+    Вызов в workflow — тоже вызов (P-009): `tools/seed_control_db.py` зовётся
+    из `.github/workflows/gate.yml` (seed схемы state-БД перед гейтом,
+    HOSTED-C). Сводить приёмку к одному run.sh — объявлять подключённый
+    инструмент отсутствующим.
+    """
+    parts = [RUN.read_text(encoding="utf-8")] if RUN.exists() else []
+    if WORKFLOW_DIR.is_dir():
+        for wf in sorted(WORKFLOW_DIR.glob("*.y*ml")):
+            try:
+                parts.append(wf.read_text(encoding="utf-8"))
+            except OSError:
+                pass
+    return "\n".join(parts)
 
 
 def exemptions() -> tuple[dict[str, str], dict[str, str]]:
@@ -171,6 +190,12 @@ def selftest() -> int:
                      for p in problems(run.replace("# python3 tools/orphan.py", ""),
                                        tools, reasons, owners)))
 
+    # вызов в workflow-файле (строка `run: python3 tools/x.py`) — настоящий вызов
+    got_wf = classify("      run: python3 tools/wf_tool.py\n",
+                      ["tools/wf_tool.py"], {}, {})
+    bad += check("вызов в workflow считается настоящим вызовом",
+                 got_wf["real"] == ["tools/wf_tool.py"], str(got_wf))
+
     # planted defect 2: исключение без причины
     bad += check("исключение без причины -> красное",
                  any("без причины" in p
@@ -200,15 +225,17 @@ def main(argv: list[str]) -> int:
         return 1
     reasons, owners = exemptions()
     tools = recent_tools()
-    kind = classify(RUN.read_text(encoding="utf-8"), tools, reasons, owners)
+    kind = classify(wired_text(), tools, reasons, owners)
     print("принятых инструментов (git, последние коммиты): %d" % len(tools))
+    n_wf = len(sorted(WORKFLOW_DIR.glob("*.y*ml"))) if WORKFLOW_DIR.is_dir() else 0
+    print("  вызовы ищутся в run.sh и .github/workflows (%d файлов)" % n_wf)
     print("  подключено настоящим вызовом: %d" % len(kind["real"]))
     print("  подключено только --selftest: %d" % len(kind["selftest"]))
     print("  исключено решением (причина + владелец): %d" % len(kind["exempt"]))
     for rel in kind["exempt"]:
         bare = pathlib.PurePosixPath(rel).name
         print("     %s — владелец: %s" % (rel, owners.get(bare, "не назван")))
-    bad = problems(RUN.read_text(encoding="utf-8"), tools, reasons, owners)
+    bad = problems(wired_text(), tools, reasons, owners)
     for p in bad:
         print("  WRONG " + p)
     if bad:
