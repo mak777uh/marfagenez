@@ -108,4 +108,19 @@ jobs:
         run: python3 tools/seed_control_db.py
 
       - name: Full repository gate
-        run: bash run.sh all
+        # Провал hosted-гейта раньше нельзя было диагностировать без `gh` и токена
+        # (M-124). Печатаем имена провалившихся проверок как аннотации GitHub
+        # (`::error::`): они публичны и читаются через API прогонов без авторизации.
+        run: |
+          set -o pipefail
+          status=0
+          bash run.sh all > "$RUNNER_TEMP/gate.log" 2>&1 || status=$?
+          fails=$(grep -oE 'PREFLIGHT_FAIL [a-z0-9_]+' "$RUNNER_TEMP/gate.log" | awk '{print $2}' | sort -u | paste -sd, -)
+          if [ -n "$fails" ]; then
+            echo "::error title=preflight::провалились проверки: $fails"
+          fi
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::error title=gate::${line}"
+          done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ)' "$RUNNER_TEMP/gate.log" || true)
+          tail -40 "$RUNNER_TEMP/gate.log"
+          exit "$status"
