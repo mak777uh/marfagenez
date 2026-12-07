@@ -15510,16 +15510,22 @@ ACTION REQUIRED: нет — доска чистая
 - провод: run.sh preflight_check gen_status_fresh (строка 770, сразу после payload_charset)
 - негативный контроль: подложенный контент → RED по имени; регенерация write-режимом → GREEN
 - верификация: tamper → RED, restore → GREEN, rc-дисциплина соблюдена
-### Цикл 910 — 2026-12-07 — M-TOOL-11 закрыт: Criterion baseline Rust-порта
+### Цикл 910 — 2026-12-07 — M-TOOL-11 закрыт: Criterion baseline Rust-порта [harness]
 
 - benches/budget_port.rs: 5 точек, seed 5001+N (независимый от дифференциального прибора)
 - equal 13.6с / skewed 14.0с / very_skewed 13.9с / one_only 17.7с / total_4cells 4.9ns
 - контекст: Python-гейт budget_model 653с → Rust-порт ~55с на 4 ячейки, ускорение ~12x
 - артефакт: lab/bench/budget-port-criterion-2026-12-07.log (полный прогон criterion)
 - M-TOOL-03/11 в гейте не состоят: bench по требованию, не на каждый коммит (цена 130с/точка)
-### Цикл 911 — 2026-12-07 — AUD-T5 закрыт: счётчики верифицированы, дрейф гейта пойман
+### Цикл 911 — 2026-12-07 — AUD-T5 закрыт: счётчики верифицированы, дрейф гейта пойман [harness]
 
 - tools/gate_sections.py: do_* функции run.sh против списков all/gate_wait_all; EXCEPTIONS-храповик; selftest ловит ghost_section
 - пойманный прибором дефект: gate_wait_all не ждал inbox/maininbox (rc секций не записывался — провал прошёл бы зелёным); исправлено, 15/15
 - кеш счётчика тестов пересобран реальным прогоном: Rust 501 passed, 0 failed (measured) — клайм CLAIMS.md подтверждён
 - PROTOCOL §12 уже на live-маркерах (live:python_checks, live:lean_theorems); провод: preflight line 771
+### Цикл 912 — 2026-12-07 — AUD-T6 закрыт: теги science/harness/debt в журнале [harness]
+
+- checks/log_tags.py: тег обязателен от baseline 910 (храповик; старые записи не переписываются); unknown-тег ловится
+- доля science измеряется для owner_digest (пол не вводится — Q-044); окно сейчас: 2 записи, обе harness
+- selftest: подложенная запись без тега и с фиктивным тегом — обе ловятся по номеру
+- провод: preflight line 772

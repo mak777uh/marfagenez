@@ -769,6 +769,7 @@ run_preflight() {
 preflight_check payload_charset python3 checks/payload_charset.py
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
 preflight_check gate_sections python3 tools/gate_sections.py
+preflight_check log_tags python3 checks/log_tags.py
 preflight_check apply_patch python3 tools/apply_patch.py --selftest
   preflight_check map_contract_selftest python3 checks/map_contract.py --selftest
   preflight_check access_levels python3 checks/access_levels.py --selftest
