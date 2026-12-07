@@ -15481,3 +15481,7 @@ ACTION REQUIRED: нет — доска чистая
 - tools/uq_baselines.py: log score spectral 18.451 vs persistence 18.376 на замеренных c3 (n=3, out-of-sample) — теория бьёт инерцию данных
 - tools/uq_intervals.py: покрытие замороженных forecast-интервалов 2/3, промах gb=0.4 назван поимённо
 - оба прибора читают только verdicts/predictions, ничего не пишут; selftest'ы зелёные
+
+### Цикл 904 — 2026-12-07 — триаж изолятов
+
+- b56a9a8e: docs/research/LEAN-GRAPH-TRIAGA.md — 11 изолят разобраны: 2 корня, 8 PortProbe (норма), 1 кандидат (ShockShape.integration, 24 теоремы, решение за formalizer); CRLF-факсы uq-файлов
