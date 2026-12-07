@@ -5,11 +5,76 @@
     "decision": "Q-045 (владелец, 07.12): после 10 циклов без ответа вопрос принимается по дефолту с записанным допущением; окно вето владельца — 3 цикла"
   },
   "questions": [
-    {"id": "Q-041", "raised_cycle": 855, "default": "обратная связь в законе энергии (реализовано)", "decided_at_cycle": 861},
-    {"id": "Q-044", "raised_cycle": 900, "default": "пол science-доли 30% с 10 цикла", "decided_at_cycle": 915},
-    {"id": "Q-045", "raised_cycle": 900, "default": "aging очереди с авто-дефолтом", "decided_at_cycle": 915},
-    {"id": "Q-046", "raised_cycle": 900, "default": "v1 freeze + v2", "decided_at_cycle": 915},
-    {"id": "Q-047", "raised_cycle": 900, "default": "критерий успеха Q-018 как записан", "decided_at_cycle": 915},
-    {"id": "Q-048", "raised_cycle": 900, "default": "новые миры только с projection-планом", "decided_at_cycle": 915}
+    {
+      "id": "Q-041",
+      "raised_cycle": 855,
+      "default": "обратная связь в законе энергии (реализовано)",
+      "decided_at_cycle": 861
+    },
+    {
+      "id": "Q-044",
+      "raised_cycle": 900,
+      "default": "пол science-доли 30% с 10 цикла",
+      "decided_at_cycle": 915
+    },
+    {
+      "id": "Q-045",
+      "raised_cycle": 900,
+      "default": "aging очереди с авто-дефолтом",
+      "decided_at_cycle": 915
+    },
+    {
+      "id": "Q-046",
+      "raised_cycle": 900,
+      "default": "v1 freeze + v2",
+      "decided_at_cycle": 915
+    },
+    {
+      "id": "Q-047",
+      "raised_cycle": 900,
+      "default": "критерий успеха Q-018 как записан",
+      "decided_at_cycle": 915
+    },
+    {
+      "id": "Q-048",
+      "raised_cycle": 900,
+      "default": "новые миры только с projection-планом",
+      "decided_at_cycle": 915
+    },
+    {
+      "id": "Q-002",
+      "raised_cycle": 800,
+      "default": "определён владельцем/main 07.12",
+      "decided_at_cycle": 918,
+      "note": "запускать (владелец 07.12); прогон выполнен — формула min(income,S)>maint не подтверждена на 4 ячейках (см. probes/outside-window)"
+    },
+    {
+      "id": "Q-003",
+      "raised_cycle": 800,
+      "default": "определён владельцем/main 07.12",
+      "decided_at_cycle": 918,
+      "note": "main: горизонт по формуле 1/dr + capacity/(maint-taken+dr*rc) с запасом x2; при taken>=maint базовый T"
+    },
+    {
+      "id": "Q-007",
+      "raised_cycle": 800,
+      "default": "определён владельцем/main 07.12",
+      "decided_at_cycle": 918,
+      "note": "main: energy0=capacity везде, запас маскирует порог — записано в limitations прогонов"
+    },
+    {
+      "id": "Q-008",
+      "raised_cycle": 800,
+      "default": "определён владельцем/main 07.12",
+      "decided_at_cycle": 918,
+      "note": "main: безразмерный критерий sigma=(q-maint)/(dr*rc) принят; ширина полосы ~1 при всех dr"
+    },
+    {
+      "id": "Q-009",
+      "raised_cycle": 800,
+      "default": "определён владельцем/main 07.12",
+      "decided_at_cycle": 918,
+      "note": "main: утверждение «порог выживания — income» — про предельный цикл (асимптотику); ниже maint исход рваный"
+    }
   ]
 }
