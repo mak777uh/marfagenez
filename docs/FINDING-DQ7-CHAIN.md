@@ -317,3 +317,20 @@ cd /root/marfagenez && python3 checks/reach.py --strict        # "NOT reached : 
 cd /root/marfagenez && python3 checks/doc_numbers.py           # счётчики дерева
 cd /root/marfagenez && bash run.sh preflight                   # общий гейт
 ```
+
+Числа §2.10 воспроизводятся из дерева без внешних каталогов (снимок точек лежит
+рядом с приборами):
+
+```
+cd /root/marfagenez/lab/workcells/experiments/results/DQ7Y
+python3 dq7y_repro_matrix.py    # сверка с ОПУБЛИКОВАННОЙ таблицей: полоса 1e-6, по ячейкам
+python3 dq7y_axis_report.py     # ось gb целиком: c_eig из замороженного predictions_dq7Y.json
+python3 verdicts_dq7Y.py        # вердикт gb=0.6 по замороженным критериям (sha256-гейт)
+python3 verdicts_dq7Y.py --selftest   # прибор обязан краснеть: две подлога, ожидается GREEN
+```
+
+Границы, которые эти приборы не размывают: `dq7y_repro_matrix.py` не пересчитывает
+опубликованные значения, а только читает их; `dq7y_axis_report.py` не выносит
+вердиктов (для 0.4/0.8 это делает `DQ7R/verdicts_dq7r_pipe.py` со своими критериями);
+вердикт gb=0.6 считается по тройке h, замороженной до прогона, и появление новых
+сеток её не переопределяет.
