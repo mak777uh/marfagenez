@@ -65,8 +65,8 @@ def dq7_rows():
 
 # --- CW-серия ----------------------------------------------------------------
 
-# Замороженный маппинг arm -> сетка N256 в verdicts details.areas (CWVIA):
-# arm_rho0 -> rho0.0_N256, arm_rho05 -> rho0.5_N256 и т.д.
+# Замороженный маппинг arm -> сетка в verdicts details.areas (CWVIA);
+# имена сеток берутся из файлов, не выводятся: 05 -> 0.5, 1 -> 1.0 и т.п.
 CWVIA_ARM_RHO = {"arm_rho0": "0.0", "arm_rho05": "0.5", "arm_rho1": "1.0", "arm_rho2": "2.0"}
 # Endpoint предсказания -> короткое имя замера в details.areas:
 CWVIA_ENDPOINT_METRIC = {
@@ -89,8 +89,9 @@ def cw_rows():
         p = json.loads(pathlib.Path(pred_files[0]).read_text(encoding="utf-8"))
 
         if fam == "CWVIA":
-            # Числовые замеры: details.areas[f"rho{rho}_N256"][metric] —
-            # доля жизнеспособных ячеек и доля plausibility-полосы, сетка N256.
+            # Числовые замеры: details.areas[<сетка>][metric] — доля
+            # жизнеспособных ячеек и доля plausibility-полосы на именованной
+            # сетке; имена полей берутся из файлов, не выводятся.
             areas = v.get("details", {}).get("areas", {})
             if not areas:
                 notes.append((fam, "булевы гейты, числового счёта нет"))
@@ -160,7 +161,7 @@ def main():
     print()
     if cw:
         print(f"{'эксп':8s} {'точка':16s} {'поле':8s} {'замер':>9s} {'центр':>9s} {'сигма':>9s} {'log score':>12s}")
-        cs = 0
+        cs = 0.0
         n_exact = 0
         for r in cw:
             if r["exact"]:
@@ -182,6 +183,21 @@ def main():
         print("числовых точек нет")
     for fam, note in notes:
         print(f"{fam:8s} {note}")
+
+    # Сводка трёх baseline-ов: DQ7-пара (spectral, persistence) и CW-вердикты
+    # как третий — только реально посчитанные числа из замороженных
+    # value/tol и замеров; где счёта нет, названо словами.
+    print()
+    print("## Сводка baseline-ов")
+    if rows:
+        print(f"  B1 spectral   : {s1/len(rows):.3f} (DQ7, точек {len(rows)})")
+        print(f"  B2 persistence: {s2/max(n2,1):.3f} (DQ7, точек {n2})")
+    gauss = [r for r in cw if not r["exact"]]
+    if gauss:
+        print(f"  B3 CW-вердикты: {cs/len(gauss):.3f} "
+              f"(гауссовых точек {len(gauss)}, точных {n_exact})")
+    else:
+        print("  B3 CW-вердикты: числового счёта нет")
     return 0
 
 
