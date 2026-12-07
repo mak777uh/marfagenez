@@ -24,7 +24,7 @@
 
 set -uo pipefail
 
-export PATH=/root/.elan/bin:/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
+export PATH="$PATH:/root/.elan/bin:/root/.cargo/bin"
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 cd "$ROOT" || { echo "нет каталога скрипта: $ROOT"; exit 1; }
 
