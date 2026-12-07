@@ -53,6 +53,7 @@ import copy
 import json
 import os
 import pathlib
+import re
 import shutil
 import struct
 import subprocess
@@ -358,6 +359,19 @@ PAIRS = [
         "expectation": "zero",
         "affects": [],
         "why": "разные переменные: расход энергии и прирост повреждения не делят ни одной",
+        # (A) Немые пары проверяются чтением, а не перестановкой: между операциями
+        # стоит условный блок стока (`if world.energy_leak`), который тоже пишет
+        # `self.energy` — двигать границы ради зелени запрещено (это ровно то,
+        # что прибор должен ловить). Заявление машинно проверяется: если операции
+        # пары на самом деле пишут одну переменную — красное по имени переменной.
+        "span_read_only": {
+            "reason": (
+                "между операциями стоит код стока (if world.energy_leak), "
+                "перестановка невозможна; немость держится на непересечении "
+                "записываемых переменных и проверяется чтением текста"
+            ),
+            "since": "2026-12-07 (EXP-TAIL)",
+        },
     },
 ]
 
@@ -442,6 +456,50 @@ def locate(text: str, spec: dict, where: str) -> tuple[int, int]:
             raise SpanError(f"{where}: после фрагмента нет открывающей скобки блока: {needle[:70]}")
         return ls, _block_end(text, brace, where)
     raise SpanError(f"{where}: у фрагмента нет ни exact, ни block")
+
+
+#: Левая часть присваивания: `x =`, `x -=`, `x +=`, `x *=`, `x /=` (но не `==`).
+ASSIGN_LHS_RE = re.compile(r"([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*)\s*(?:\+=|-=|\*=|/=|=(?!=))")
+
+
+def written_variables(text: str, pair: dict) -> tuple[list[set[str]] | None, str]:
+    """Переменные, в которые ПИШЕТ каждая операция пары (по левой части присваиваний).
+
+    Это машинное основание объявления span_read_only: пара с expectation zero
+    не переставляется только если операции честно не делят записываемую
+    переменную. Возврат (None, причина) — операции не найдены или в операции
+    нет присваивания: объявление тогда не проверить, и это красное.
+    """
+    where = pair["file"] + " / " + pair["id"]
+    try:
+        a = locate(text, pair["first"], where)
+        b = locate(text, pair["second"], where)
+    except SpanError as exc:
+        return None, str(exc)
+    out = []
+    for span in (a, b):
+        names: set[str] = set()
+        for line in text[span[0]:span[1]].splitlines():
+            code = line.split("//", 1)[0]
+            found = ASSIGN_LHS_RE.search(code)
+            if found:
+                names.add(found.group(1))
+        if not names:
+            return None, f"{where}: в операции нет присваивания — объявление не проверить"
+        out.append(names)
+    return out, ""
+
+
+def read_only_error(text: str, pair: dict) -> str | None:
+    """None — объявление честно (операции пишут разные переменные), иначе причина."""
+    vars_, err = written_variables(text, pair)
+    if err:
+        return err
+    shared = sorted(vars_[0] & vars_[1])
+    if shared:
+        return (f"{pair['file']} / {pair['id']}: объявление span_read_only ложно — "
+                f"обе операции пишут: {', '.join(shared)}")
+    return None
 
 
 def swap_pair(text: str, pair: dict) -> str:
@@ -632,6 +690,16 @@ def measure(pairs: list[dict], verbose: bool = True) -> dict:
 
         for pair in pairs:
             row: dict = {"id": pair["id"], "file": pair["file"]}
+            if pair.get("span_read_only"):
+                row["span_read_only"] = True
+                row["read_only_error"] = read_only_error(pristine[pair["file"]], pair)
+                result["rows"].append(row)
+                if verbose:
+                    mark = "проверено чтением, не перестановкой"
+                    if row["read_only_error"]:
+                        mark = f"ОБЪЯВЛЕНИЕ ЛОЖНО — {row['read_only_error']}"
+                    print(f"    {pair['id']}: {mark}")
+                continue
             try:
                 patched = swap_pair(pristine[pair["file"]], pair)
             except SpanError as exc:
@@ -766,6 +834,16 @@ def verify(result: dict, pairs: list[dict], canon_dirty: list[str] | None = None
         if row is None:
             defects.append((f"PAIR-MISSING {pid}", "пара не измерена"))
             continue
+        if pair.get("span_read_only"):
+            if pair["expectation"] != "zero":
+                defects.append((f"PAIR-READ-ONLY {pid}",
+                                "span_read_only разрешён только немой паре (expectation zero)"))
+            elif not row.get("span_read_only"):
+                defects.append((f"PAIR-READ-ONLY {pid}",
+                                "объявление span_read_only не исполнено: пара не проверена чтением"))
+            elif row.get("read_only_error"):
+                defects.append((f"PAIR-READ-ONLY {pid}", row["read_only_error"]))
+            continue
         if row.get("span_error"):
             defects.append((f"PAIR-SPAN {pid}", row["span_error"]))
             continue
@@ -880,7 +958,11 @@ def report(result: dict, pairs: list[dict], defects: list[tuple[str, str]]) -> N
         pid = pair["id"]
         row = rows.get(pid, {})
         status, why = declaration_status(pair)
-        if row.get("span_error") or row.get("build_error"):
+        if row.get("span_read_only"):
+            moved = "—"
+            delta = "—"
+            mark = "немой" if not row.get("read_only_error") else "ОШИБКА ЧТЕНИЯ"
+        elif row.get("span_error") or row.get("build_error"):
             mark = "НЕ ИЗМЕРЕНО"
             moved = "—"
             delta = "—"
@@ -902,8 +984,9 @@ def report(result: dict, pairs: list[dict], defects: list[tuple[str, str]]) -> N
                  why.splitlines()[0][:60] if why else "—"))
     nonzero = sum(1 for p in pairs
                   if rows.get(p["id"], {}).get("changed_scenarios"))
-    print("    итого пар: %d, несущих порядков: %d, немых: %d"
-          % (len(pairs), nonzero, len(pairs) - nonzero))
+    read_only = sum(1 for p in pairs if p.get("span_read_only"))
+    print("    итого пар: %d, несущих порядков: %d, немых: %d (проверено чтением: %d)"
+          % (len(pairs), nonzero, len(pairs) - nonzero, read_only))
     for code, message in defects:
         print(f"    FAIL {code}: {message}")
 
@@ -1120,6 +1203,70 @@ def mode_selftest() -> int:
     drifted = artifact_drift(stale, pairs)
     case(f"устаревший статус объявления в артефакте назван ({np_id})",
          any(c == f"ARTIFACT-STALE {np_id}" for c, _ in drifted), str(drifted[:3]))
+
+    # 11. span_read_only: объявление исполнено, вердикт зелёный, пара названа строкой.
+    ro_pair = next((p for p in pairs if p.get("span_read_only")), None)
+    ro_row = rows.get(ro_pair["id"], {}) if ro_pair else {}
+    case("честное span_read_only исполнено и зелено",
+         bool(ro_pair) and ro_row.get("span_read_only") is True
+         and not ro_row.get("read_only_error")
+         and not any(c.startswith("PAIR-READ-ONLY") for c, _ in good),
+         f"{(ro_pair or {}).get('id')}: {good[:2]}")
+
+    # 12. Ложное объявление: «вторая операция» пишет ту же переменную.
+    #     Ловится чтением текста, красное называет переменную и пару.
+    ro_text = (ROOT / ro_pair["file"]).read_text(encoding="utf-8")
+    liar = copy.deepcopy(ro_pair)
+    liar["id"] = "organism.maintenance-vs-cap"
+    liar["second"] = {"exact": "self.energy = self.energy.min(world.capacity).max(0.0);"}
+    _vars, _werr = written_variables(ro_text, liar)
+    ro_err = read_only_error(ro_text, liar)
+    case("ложное span_read_only ловится чтением по имени переменной",
+         _vars is not None and "self.energy" in str(ro_err), str(ro_err))
+    liar_result = copy.deepcopy(result)
+    liar_result["rows"].append({"id": liar["id"], "file": liar["file"],
+                                "span_read_only": True, "read_only_error": ro_err})
+    liar_pairs = copy.deepcopy(pairs)
+    for pair in liar_pairs:
+        if pair["id"] == ro_pair["id"]:
+            pair["id"] = liar["id"]
+            pair["second"] = liar["second"]
+    found = codes(verify(liar_result, liar_pairs, canon_dirty=[]))
+    case("ложное span_read_only красит verify поимённо",
+         any(c == f"PAIR-READ-ONLY {liar['id']}" for c in found), str(found))
+
+    # 13. span_read_only на несущей паре запрещён (иначе он спрячет порядок).
+    wrong_kind = copy.deepcopy(pairs)
+    for pair in wrong_kind:
+        if pair["id"] == np_id:
+            pair["span_read_only"] = {"reason": "попытка спрятать несущий порядок",
+                                      "since": "2026-12-07"}
+    found = codes(verify(result, wrong_kind, canon_dirty=[]))
+    case("span_read_only на несущей паре красит поимённо",
+         any(c == f"PAIR-READ-ONLY {np_id}" for c in found), str(found))
+
+    # 14. PAIR-SPAN жив без объявления: код между операциями красит, как раньше.
+    span_pair = copy.deepcopy(ro_pair)
+    span_pair.pop("span_read_only", None)
+    span_named = False
+    try:
+        swap_pair((ROOT / span_pair["file"]).read_text(encoding="utf-8"), span_pair)
+    except SpanError as exc:
+        span_named = "между операциями стоит код" in str(exc)
+    span_pairs = copy.deepcopy(pairs)
+    for pair in span_pairs:
+        if pair["id"] == span_pair["id"]:
+            pair.pop("span_read_only", None)
+    stub = copy.deepcopy(result)
+    for row in stub["rows"]:
+        if row["id"] == span_pair["id"]:
+            row.clear()
+            row.update({"id": span_pair["id"], "file": span_pair["file"],
+                        "span_error": "между операциями стоит код"})
+    found = codes(verify(stub, span_pairs, canon_dirty=[]))
+    case("PAIR-SPAN жив: код между операциями без объявления красит поимённо",
+         span_named and f"PAIR-SPAN {span_pair['id']}" in found,
+         f"имя в ошибке={span_named}, дефекты={found[:3]}")
 
     print(f"  selftest: ok {ok}, failed {bad}")
     return 0 if bad == 0 else 1
