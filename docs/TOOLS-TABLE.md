@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-07, коммит `5a2a66c0`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-07, коммит `011515a0`._
 
 | инструмент | что делает |
 |---|---|
@@ -177,6 +177,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/rng_battery.py` | Measure RNG bit balance, serial correlation and Box-Muller tails. |
 | `tools/rng_result_audit.py` | Report historic result records whose RNG pairing cannot be reproduced. |
 | `tools/run_cache.py` | tools/run_cache.py — кэш прогонов сетки, который промахивается при любом сомнении. |
+| `tools/seed_control_db.py` | Идемпотентный seed схемы lab/state/control.db для холодного окружения (HOSTED-C). |
 | `tools/semantic_search.py` | Local semantic search over scholarly metadata. No API keys, no cloud embeddings. |
 | `tools/shapes.py` | Какие формы зависимости «темп → исход» реально измерены. |
 | `tools/stale_leases.py` | tools/stale_leases.py — lease, который держится, но работа не идёт. |
