@@ -430,8 +430,46 @@ def science() -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+def _empty_ops(why: str) -> dict:
+    """Операционный слой, когда базы нет. Числа — `None`, а не ноль.
+
+    Почему не исключение и не нули: METRICS — отчёт, он обязан собраться даже
+    без `lab/state/control.db` (в pin-копии состояния нет, и `lab/tests`
+    падал именно так: `unable to open database file` из `collect()`). Ноль
+    здесь был бы ложью («0 задач» вместо «не посчитано»), поэтому все
+    операционные поля пустые, а причина едет в `db_error` и печатается.
+    """
+    agent_state_lines = 0
+    ags = REPO / "docs/agent/AGENT_STATE.md"
+    if ags.exists():
+        agent_state_lines = len(ags.read_text(encoding="utf-8", errors="replace").splitlines())
+    return {
+        "head": _head(),
+        "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "db_error": why,
+        "user_version": None,
+        "board": {},
+        "by_dept": [],
+        "oldest_ready_age_min": None,
+        "integrated_24h": None,
+        "trust_level": {},
+        "agents": [],
+        "active_leases": None,
+        "unacked_required": None,
+        "audit_chain_ok": None,
+        "n_tasks": None,
+        "n_validations": None,
+        "agent_state_lines": agent_state_lines,
+        "strict_front": _strict_front(),
+    }
+
+
 def collect() -> dict:
-    c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    try:
+        c = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+        c.execute("select count(*) from sqlite_master")
+    except sqlite3.Error as e:
+        return _empty_ops(f"база {DB} не читается: {type(e).__name__}: {e}")
     q = lambda sql, *a: c.execute(sql, a).fetchall()
     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
 
@@ -676,6 +714,30 @@ def _render_science(sc: dict) -> list[str]:
 
 def render(m: dict) -> str:
     L = []
+    if m.get("db_error"):
+        L.append("# МЕТРИКИ ЛАБЫ — сгенерировано, не редактировать руками")
+        L.append("")
+        L.append(f"`HEAD`: `{m['head']}` · сгенерировано: `{m['generated']}` · "
+                 f"схема: `{'нет базы' if m['user_version'] is None else 'v%s' % m['user_version']}`")
+        L.append("")
+        L.append("## Операционные числа")
+        L.append("")
+        L.append(f"- **НЕ ПОСЧИТАНО**: `{m['db_error']}`")
+        L.append("- это НЕ ноль: без базы нельзя утверждать «0 задач», «0 lease», «0 валидаций».")
+        L.append("")
+        sf = m.get("strict_front") or {}
+        if "error" in sf:
+            L.append("## Строгая опора на активном фронте (T-P1-4, M-03)")
+            L.append("")
+            L.append(f"- **НЕ ПОСЧИТАНО**: `{sf['error']}`")
+            L.append("")
+        elif sf:
+            L.extend(strict_front.render_front(m))
+            L.extend(front_quota.render_quota(front_quota.ready_quota(REPO)))
+        L.append(f"- `AGENT_STATE.md`: **{m['agent_state_lines']} строк**")
+        L.append("")
+        L.extend(_render_science(m.get("science") or science()))
+        return "\n".join(L)
     L.append("# МЕТРИКИ ЛАБЫ — сгенерировано, не редактировать руками")
     L.append("")
     L.append(f"`HEAD`: `{m['head']}` · сгенерировано: `{m['generated']}` · схема: `v{m['user_version']}`")

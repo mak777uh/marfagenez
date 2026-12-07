@@ -34,9 +34,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 
 OWNER = "mak777uh"
@@ -44,13 +46,36 @@ REPO = "marfagenez"
 API = f"https://api.github.com/repos/{OWNER}/{REPO}"
 
 
+RETRIES = 4
+
+
 def api(path: str) -> dict:
+    """Запрос к публичному API с повторами.
+
+    Прибор падал не на логике, а на канале: `http.client.IncompleteRead` —
+    сервер закрыл соединение посреди тела ответа, и `--wait` умирал, хотя прогон
+    жив (цикл 971, ожидание `7c0642c4`). Обрыв канала — не вердикт: повторяем с
+    нарастающей паузой, а после исчерпания попыток говорим ЧТО случилось, а не
+    бросаем трейсбек.
+    """
     request = urllib.request.Request(f"{API}{path}", headers={
         "Accept": "application/vnd.github+json",
         "User-Agent": "marfagenez-ci-status",
     })
-    with urllib.request.urlopen(request, timeout=40) as response:
-        return json.loads(response.read().decode("utf-8"))
+    last: Exception | None = None
+    for attempt in range(RETRIES):
+        try:
+            with urllib.request.urlopen(request, timeout=40) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, OSError) as error:
+            last = error
+            if attempt + 1 < RETRIES:
+                time.sleep(2 * (attempt + 1))
+        except json.JSONDecodeError as error:
+            last = error
+            if attempt + 1 < RETRIES:
+                time.sleep(2 * (attempt + 1))
+    raise SystemExit(f"ci_status: канал к api.github.com не отдал ответ за {RETRIES} попыток: {last!r}")
 
 
 def run_of_sha(sha: str) -> dict | None:

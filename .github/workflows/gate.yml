@@ -128,6 +128,15 @@ jobs:
           fi
           while IFS= read -r line; do
             [ -n "$line" ] && echo "::error title=gate::${line}"
-          done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ)' "$RUNNER_TEMP/gate.log" || true)
+          done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ|FAIL:|GATE_RED)' "$RUNNER_TEMP/gate.log" || true)
+          # Провал может случиться РАНЬШЕ диспетчера разделов (pin, lock, ранний
+          # `exit 1`) — тогда маркеров в логе нет, и прогон `7c0642c4` остался
+          # недиагностируемым: аннотаций ноль, лог без токена не читается.
+          # Поэтому в таком случае называем последние строки лога.
+          if [ -z "$fails" ] && ! grep -qE '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ)' "$RUNNER_TEMP/gate.log"; then
+            while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=gate-tail::${line:0:900}"
+            done < <(tail -n 12 "$RUNNER_TEMP/gate.log")
+          fi
           tail -40 "$RUNNER_TEMP/gate.log"
           exit "$status"
