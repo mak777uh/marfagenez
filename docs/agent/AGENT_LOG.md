@@ -15499,3 +15499,8 @@ ACTION REQUIRED: нет — доска чистая
 - d64c6032: PLAN-MASTER §10a — planted sorry-теорема отвергнута checker'ом по имени (sorryAxiom in planted_sorry_probe); обе стороны спайка зелёные
 - пуш 930d0071..d64c6032 в master и insurance/F-016 через прямой канал (repo-proxy 127.0.0.1:10809 мёртв, обход -c http.proxy= -c https.proxy=)
 - журнал догнан до d64c6032
+### Цикл 908 — 2026-12-07 — M-TOOL-10 закрыт: воспроизводимая Python-среда
+
+- pyproject.toml + uv.lock: numpy/scipy/sympy/requests/pytest/hypothesis, venv собран через uv sync
+- hypothesis установлена в venv (PEP-668 обход) — differential-тесты DQ7 подняты с fallback-каркаса на property-движок
+- верификация: differential под venv — PASS (расхождений нет); log_check зелёный
