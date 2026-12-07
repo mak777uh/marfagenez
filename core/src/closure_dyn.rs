@@ -37,7 +37,10 @@
 //! 2. exchange: uptake and leakage, both scaled by boundary integrity;
 //! 3. processes, in index order;
 //! 4. wear: parts to waste, boundary integrity down;
-//! 5. viability is *read*, never enforced — dying is the caller's observation.
+//! 5. boundary repair, paid from the internal flow — only if the world has one
+//!    ([`BoundaryRepair`]); a world without it wears its constraint away, which
+//!    is the H1-refuting baseline of `DC-02`;
+//! 6. viability is *read*, never enforced — dying is the caller's observation.
 //!
 //! ## The errors this module makes unrepresentable
 //!
@@ -141,6 +144,17 @@ impl Fraction {
         if rate.is_finite() && rate > 0.0 {
             let left = self.0 - rate;
             self.0 = if left > 0.0 { left } else { 0.0 };
+        }
+    }
+
+    /// Raise by a non-negative amount, never above one.
+    ///
+    /// This is restoration of a *constraint*: the boundary does not grow past
+    /// intact, and the amount restored is what was paid for, not what is wanted.
+    pub fn restore(&mut self, delta: f64) {
+        if delta.is_finite() && delta > 0.0 {
+            let up = self.0 + delta;
+            self.0 = if up < 1.0 { up } else { 1.0 };
         }
     }
 }
@@ -277,6 +291,55 @@ impl Reaction {
     }
 }
 
+/// Repair of the boundary: how much integrity per step, paid in what.
+///
+/// The boundary is a *constraint* (`DC-02` H3): restoring it is what lets every
+/// other process keep running, so its price belongs in the books like any other
+/// price. Units are explicit: `rate` is integrity per step; `energy_per_unit`
+/// and `substrate_per_unit` are paid **per 1.0 of integrity**, so a step that
+/// restores `Δq` costs `Δq · energy_per_unit` energy and `Δq · substrate_per_unit`
+/// substrate.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BoundaryRepair {
+    /// Integrity restored per step at most. Zero means "no repair at all".
+    pub rate: f64,
+    /// Energy per 1.0 of integrity — the price the discriminating threshold is
+    /// about.
+    pub energy_per_unit: f64,
+    /// Held substrate kind spent on repair.
+    pub substrate_kind: usize,
+    /// Held substrate units per 1.0 of integrity.
+    pub substrate_per_unit: f64,
+    /// Is the repair paid from **this step's flow** rather than from the stored
+    /// pool? The two worlds answer the threshold question differently, and that
+    /// difference is a result, not a nuisance: with a stored pool any price
+    /// eventually becomes affordable and the threshold disappears, so a world
+    /// that claims a price threshold must say where its surplus goes.
+    pub pays_from_flow: bool,
+}
+
+impl BoundaryRepair {
+    /// A repair setting; `None` for a negative or non-finite value.
+    pub fn new(
+        rate: f64,
+        energy_per_unit: f64,
+        substrate_kind: usize,
+        substrate_per_unit: f64,
+    ) -> Option<Self> {
+        let ok = |x: f64| x.is_finite() && x >= 0.0;
+        if !ok(rate) || !ok(energy_per_unit) || !ok(substrate_per_unit) {
+            return None;
+        }
+        Some(Self {
+            rate,
+            energy_per_unit,
+            substrate_kind,
+            substrate_per_unit,
+            pays_from_flow: false,
+        })
+    }
+}
+
 /// Everything the world needs before the first step.
 ///
 /// Split from [`World`] so two arms cannot differ in the setup by accident: both
@@ -309,6 +372,9 @@ pub struct Setup {
     pub critical: Vec<bool>,
     /// Processes, in execution order.
     pub reactions: Vec<Reaction>,
+    /// Boundary repair, if this world repairs its own constraint. `None` is the
+    /// world whose boundary only wears — the H1-refuting baseline.
+    pub boundary_repair: Option<BoundaryRepair>,
 }
 
 impl Setup {
@@ -330,6 +396,7 @@ impl Setup {
             capacity: vec![0.0; part_kinds],
             critical: vec![false; part_kinds],
             reactions: Vec::new(),
+            boundary_repair: None,
         }
     }
 }
@@ -420,6 +487,8 @@ pub struct World {
     pub critical: Vec<bool>,
     /// Processes in execution order.
     pub reactions: Vec<Reaction>,
+    /// Boundary repair, if this world repairs its own constraint.
+    pub boundary_repair: Option<BoundaryRepair>,
     /// Knockout: one process index that does not run. `None` is the intact arm.
     pub knockout: Option<usize>,
     /// Exchange off: uptake, energy uptake and leakage through the boundary stop.
@@ -502,6 +571,7 @@ impl World {
             part_wear: s.part_wear,
             critical: s.critical,
             reactions: s.reactions,
+            boundary_repair: s.boundary_repair,
             knockout: None,
             exchange_off: false,
             restored_internal: vec![0.0; n_part],
@@ -702,6 +772,11 @@ impl World {
                 report.leaked[k] = back;
             }
         }
+        // What crossed the boundary this step. With `pays_from_flow` this is
+        // the whole repair budget; the stored pool cannot buy the boundary
+        // back, which is the difference between the two worlds of the
+        // threshold experiment.
+        let mut flow_left = report.energy_taken;
 
         // 3. Processes, in order. A knocked-out process does not run; one that
         //    needs exchange does not run when exchange is off.
@@ -777,7 +852,57 @@ impl World {
             report.worn[k] = lost;
         }
 
-        // 5. Viability is read, not enforced: dying is the caller's observation.
+        // 5. Boundary repair, paid from the internal flow. Restoration is
+        //    limited by the rate, by what is left of the boundary, by energy
+        //    and by held substrate; the payment is booked, never free.
+        //    `pays_from_flow` limits the energy budget to what crossed the
+        //    boundary this step; the stored pool then cannot buy the boundary
+        //    back after a dry spell — the two worlds differ exactly there.
+        if let Some(rep) = self.boundary_repair {
+            if rep.rate > 0.0 && self.integrity.get() < 1.0 {
+                let mut dq = rep.rate.min(1.0 - self.integrity.get());
+                if rep.pays_from_flow {
+                    if rep.energy_per_unit > 0.0 && flow_left / rep.energy_per_unit < dq {
+                        dq = flow_left / rep.energy_per_unit;
+                    }
+                } else if rep.energy_per_unit > 0.0 {
+                    let afford = self.energy.get() / rep.energy_per_unit;
+                    if afford < dq {
+                        dq = afford;
+                    }
+                }
+                if rep.substrate_per_unit > 0.0 {
+                    let afford = self.held[rep.substrate_kind].get() / rep.substrate_per_unit;
+                    if afford < dq {
+                        dq = afford;
+                    }
+                }
+                if dq.is_finite() && dq > 0.0 {
+                    // Substrate goes to waste (matter leaves the internal flow),
+                    // energy to `spent` — both sides of the ledger see it.
+                    if rep.substrate_per_unit > 0.0 {
+                        let used = self.held[rep.substrate_kind].take(rep.substrate_per_unit * dq);
+                        self.waste.add(used);
+                    }
+                    if rep.energy_per_unit > 0.0 {
+                        let cost = rep.energy_per_unit * dq;
+                        // The flow landed in the pool first, so the payment
+                        // leaves the pool; `flow_left` only bounds what this
+                        // step's flow can pay. Paying twice was the bug the
+                        // ledger would have caught.
+                        let paid = self.energy.take(cost);
+                        if rep.pays_from_flow {
+                            flow_left -= paid;
+                        }
+                        self.spent_energy += paid;
+                        report.energy_spent += paid;
+                    }
+                    self.integrity.restore(dq);
+                }
+            }
+        }
+
+        // 6. Viability is read, not enforced: dying is the caller's observation.
         report.integrity = self.integrity.get();
         self.step += 1;
         report.step = self.step;
