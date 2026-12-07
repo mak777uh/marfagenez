@@ -1,6 +1,6 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-07 14:51` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-07 15:12` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
