@@ -132,6 +132,17 @@ PY
     echo "    FAIL: $sorry незакрытых sorry -- сборка зелёная, доказательство дырявое"
     rc=1
   fi
+  # Проверка аксиом компилирует пробу с `import Medium` и `import Legacy`
+  # (checks/lean_axioms.py), но сборка выше строит только ИЗМЕНЁННЫЕ модули
+  # (defaultTargets lakefile = Medium). В свежем дереве у Legacy нет olean-ов:
+  # проба падает «unknown module prefix», и все теоремы дают «no #print axioms
+  # output» (прогон 0bb4a5a4). Строим оба модуля явно: цена -- разовая
+  # (далее lake кэширует), а проверка обязана видеть оба слоя теорем.
+  local axioms_out
+  axioms_out=$(mktemp)
+  ( cd laws && lake build Medium Legacy ) >"$axioms_out" 2>&1 || rc=1
+  grep -E "error" "$axioms_out" | head -3 | sed "s/^/    /"
+  rm -f "$axioms_out"
   python3 checks/lean_tautology.py || rc=1
   python3 checks/lean_axioms.py || rc=1
   return $rc
