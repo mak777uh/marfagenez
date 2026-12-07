@@ -15529,3 +15529,9 @@ ACTION REQUIRED: нет — доска чистая
 - доля science измеряется для owner_digest (пол не вводится — Q-044); окно сейчас: 2 записи, обе harness
 - selftest: подложенная запись без тега и с фиктивным тегом — обе ловятся по номеру
 - провод: preflight line 772
+### Цикл 913 — 2026-12-07 — причина постоянных смертей фоновых процессов: OOM, не баг
+
+- swap=0 при капе 12GB: тяжёлый билд (Lean/cargo, пиковый RSS > капа) → Windows убивает vmmemWSL целиком
+- mitigation: .wslconfig swap=0→4GB (применится при следующем старте VM, без --shutdown сейчас)
+- тяжёлые прогоны впредь: jobs<=2 и через managed background (tools.process), не голый nohup
+- cargo-mutants: бинарник установлен; smoke на life.rs — baseline доходит до Test-фазы, полный прогон перенесён в фон с jobs<=2
