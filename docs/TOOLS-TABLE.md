@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-07, коммит `caf6d9b7`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-07, коммит `e9afe941`._
 
 | инструмент | что делает |
 |---|---|
@@ -27,6 +27,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/check_derived.py` | tools/check_derived.py — мета-чек реестра производных артефактов (X-07, `4.5). |
 | `tools/check_osmotic.py` | Подстановка измеренных чисел в двухосевую формулу. |
 | `tools/checks_coverage.py` | tools/checks_coverage.py - CODE-2026-0005. which checks/*.py are called in run.sh? |
+| `tools/ci_status.py` | ci_status.py — что говорит hosted-гейт на GitHub, без `gh` и без токена. |
 | `tools/claim_inventory.py` | What the graph actually claims, versus what we intend to claim. |
 | `tools/closure_condition.py` | `F-022`: замыкание как свойство графа — проверка условия и контрпример. |
 | `tools/coder_sync.py` | tools/coder_sync.py — автоучёт работ кодера: ВСЁ, что он сделал, видно сразу. |
