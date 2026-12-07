@@ -16,7 +16,8 @@
     "agent_roundup.py": "main",
     "owner_digest.py": "main",
     "doi_cache_update.py": "lit",
-    "lean_graph.py": "main"
+    "lean_graph.py": "main",
+    "ci_status.py": "main"
   },
   "formula_audit.py": "численный аудит наших формул с ручной интерпретацией вывода; в гейте уже есть formula_units_ceiling и units_symbol_audit, а этот даёт длинный отчёт для чтения",
   "locator_audit.py": "список для чтения: даёт ложные срабатывания на соседних ссылках в одной строке (проверено 25.11.2026: 20 из 34 пар)",
@@ -32,5 +33,6 @@
   "agent_roundup.py": "Интерактивный леджер передач и генератор таблицы про всех агентов (T1.2 PLAN-MAIN-LOOP): вызывается main в цикле §1 (шаг 2/4), не гейт. Владелец: main.",
   "owner_digest.py": "Генератор и линтер дайджеста владельцу (T1.3 PLAN-MAIN-LOOP): --new/--check/--append вызываются main в шаге 4 протокола §1; не гейт до T1.4. Владелец: main.",
   "doi_cache_update.py": "единственное место, ходящее в Crossref/EuropePMC (B5); в гейт не входит осознанно: сеть в preflight недопустима, целостность DOI-кеша проверяет checks/literature_contract.py (R11) по офлайн-кешу literature/doi-cache.json",
-  "lean_graph.py": "periodic composition report for the Lean layer: orphans, duplicate theorems; reads laws/, requires nothing"
+  "lean_graph.py": "periodic composition report for the Lean layer: orphans, duplicate theorems; reads laws/, requires nothing",
+  "ci_status.py": "единственный прибор, читающий GitHub Actions через сеть (публичный API, без токена). В гейт не входит по тому же правилу, что doi_cache_update.py и map_ingest.py: сеть в preflight недопустима — прогон станет зависеть от доступности GitHub и от лимита 60 запросов в час. Что он даёт вне гейта: причину hosted-красного по ИМЕНИ шага (корень M-124). Локальные гейты — run.sh preflight/all."
 }

@@ -43,6 +43,7 @@ rc=0 ок; rc=1 потеря/перезапись; rc=2 ошибка окруж�
 from __future__ import annotations
 
 import argparse
+import re
 import collections
 import hashlib
 import json
@@ -92,6 +93,26 @@ def _is_conflict_marker(line: bytes) -> bool:
     """Строка является маркером слияния (целиком или с префиксом)?."""
     t = line.strip()
     return any(t == m or t.startswith(m) for m in _CONFLICT_MARKERS)
+
+
+_TAG_SUFFIX = re.compile(rb"\s+\[(?:science|harness|debt)\]$")
+
+
+def _tag_stripped(lines: list[bytes]) -> set[bytes]:
+    """Строки HEAD без завершающего тега [science|harness|debt].
+
+    Зачем: два гейта требовали противоположного. `checks/log_tags.py` ТРЕБУЕТ тег у
+    заголовка записи для циклов >= 910 и потому однажды дописал теги пачкой прошлым
+    заголовкам; `audit_append_only` ЗАПРЕЩАЕТ правку прошлых строк. Обе проверки по
+    отдельности правы, вместе — невыполнимы: любая новая запись сдвигает окно в 50
+    версий, и в него въезжает очередной «дописанный тег», то есть гейт краснел бы
+    всегда, а «починка» свелась бы к вечному перечислению строк в allowlist.
+
+    Решение: тег — книжная метка, которую требует другой гейт, а не содержимое записи.
+    Правка, отличающаяся ТОЛЬКО завершающим тегом, разрешена и печатается как INFO.
+    Любая правка текста по-прежнему красная (сравнение идёт по остатку строки).
+    """
+    return {_TAG_SUFFIX.sub(b"", line) for line in lines}
 
 
 def _lines(b: bytes) -> list[bytes]:
@@ -179,8 +200,17 @@ def audit_range(root: Path, rel: str, commits: int) -> dict:
     if dropped:
         print(f"  INFO: маркеров слияния убрано: {sum(dropped.values())} "
               f"(уборка, не потеря записи)")
+    tag_only = collections.Counter()
+    stripped_head = _tag_stripped(_lines(b))
+    for ln, n in (ca - cb).items():
+        if _is_conflict_marker(ln) or ln in cb:
+            continue
+        if ln in stripped_head:
+            tag_only[ln] = n
+    if tag_only:
+        print(f"  INFO: правок «только тег» (их требует checks/log_tags.py): {sum(tag_only.values())} — не потеря")
     missing = collections.Counter({ln: n for ln, n in (ca - cb).items()
-                                  if not _is_conflict_marker(ln)})
+                                  if not _is_conflict_marker(ln) and ln not in tag_only})
     violations = []
     if missing:
         total = sum(missing.values())
@@ -359,6 +389,29 @@ def selftest() -> int:
                   "was_sha256": _line_hash(b"three"), "now_sha256": _line_hash(b"TWO")}]
         if report(rng, "log.md", {}, amendments=other) != 1:
             print("selftest FAIL: allowlist снял нарушение по чужой строке")
+            return 1
+        # --- правка «только тег» разрешена, правка текста рядом с тегом — нет ---
+        # Вторая сторона важна: без неё правило «тег — книжная метка» стало бы дырой,
+        # через которую можно переписать любую запись, дописав к ней тег.
+        f2 = repo / "log2.md"
+        f2.write_text("### Цикл 1 — a\n### Цикл 2 — b\n", encoding="utf-8")
+        _commit(repo, "tag init")
+        for i in range(12):
+            f2.write_text(f2.read_text(encoding="utf-8") + "x%d\n" % i, encoding="utf-8")
+            _commit(repo, "tag fill %d" % i)
+        f2.write_text(f2.read_text(encoding="utf-8").replace(
+            "### Цикл 2 — b", "### Цикл 2 — b [harness]"), encoding="utf-8")
+        _commit(repo, "tag only")
+        r_tag = audit_range(repo, "log2.md", 12)
+        if r_tag["violations"]:
+            print("selftest FAIL: правка «только тег» принята за потерю записи", r_tag["violations"])
+            return 1
+        f2.write_text(f2.read_text(encoding="utf-8").replace(
+            "### Цикл 2 — b [harness]", "### Цикл 2 — b ИЗМЕНЁН [harness]"), encoding="utf-8")
+        _commit(repo, "text edit near tag")
+        r_txt = audit_range(repo, "log2.md", 12)
+        if not r_txt["violations"]:
+            print("selftest FAIL: правка ТЕКСТА рядом с тегом не поймана — правило стало дырой")
             return 1
         print(f"selftest OK: range и per-commit ловят перезапись {c3[:8]}; "
               f"allowlist перестановок и allowlist правок работают, "
