@@ -143,6 +143,8 @@ ROOT CAUSE бут-лупа WSL. Ручная проверка работает �
 | `lab-cli manual-review-status` / `reviews-for --submission` | что висит в `manual_review` без резолюции / какие ревью есть у сдачи | — |
 | `tools/translation_notes_lint.py` | **T-P2-6**: формат `docs/TRANSLATION-NOTES.md` — обязательные поля записи, вердикт из закрытого списка, запрет `ТОЖДЕСТВО` без строки `РАСХОЖДЕНИЕ`, названный уровень источника. `--selftest` | — (`python3 tools/translation_notes_lint.py docs/TRANSLATION-NOTES.md`) |
 
+| `lab/workcells/experiments/results/DQ7Y/run_dq7Y_gpu.py` | **GPU-движок DQ7Y** (cupy/cuFFT FP64; официальный путь DQ7Y с цикла 928, 30-79x на шаге): математика `rate_H_ck` байт-в-байт от CPU pad2, state/KF/msk резидентно на GPU, одна D2H на блок. **Дисциплина второго движка**: перед каждым использованием — сверка на c1-якоре H=2.553026036632502e-03 (gb=0.6, h=6.25e-5, N=2^19, 120k итераций), требование rel <= 1e-9 при том же N; смена N меняет fp-паттерн на ~1e-8 (цикл 930: снятие DOUBLE-PAD даёт -9.4e-9 — за полосой), поэтому любой N-вариант фиксируется собственным якорем; каноничный выбор N — с DOUBLE-PAD, как в CPU pad2 | эксперименты (вне гейта); сверка на якоре руками, логи в `lab/state/` |
+
 ## 7. Мост WSL ↔ Windows
 
 | инструмент | что делает |
