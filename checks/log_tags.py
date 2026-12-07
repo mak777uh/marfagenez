@@ -20,6 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOG = ROOT / "docs/agent/AGENT_LOG.md"
 
 BASELINE_CYCLE = 910
+FLOOR_AFTER = 10      # Q-044 (решено 07.12): с 10-го измеренного цикла
+FLOOR_SHARE = 0.30    # science-доля не ниже 30%
 TAGS = ("science", "harness", "debt")
 HEAD = re.compile(r"^### Цикл (\d+) — .+\[([a-z]+)\]\s*$")
 HEAD_ANY = re.compile(r"^### Цикл (\d+) — .+$")
@@ -76,6 +78,9 @@ def main() -> int:
             print(x)
         return 1
     total, s = share(entries)
+    if total >= FLOOR_AFTER and s < FLOOR_SHARE:
+        print(f"LOG_TAGS RED: science-доля {s:.2f} < пола {FLOOR_SHARE:.2f} при {total} измеренных циклах (Q-044)")
+        return 1
     print(f"LOG_TAGS GREEN: записей от baseline {BASELINE_CYCLE}: {total}; science-доля окна: {s:.2f}")
     return 0
 
