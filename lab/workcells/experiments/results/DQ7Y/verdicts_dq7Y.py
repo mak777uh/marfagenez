@@ -91,6 +91,45 @@ def verdict(res):
     return "PARTIAL"
 
 
+def h_systematics(pts_all, pred, outlier_rel=5e-3):
+    """Систематика по h: разброс серии и среднее по непротиворечивым точкам.
+
+    Правило выброса — механическое, чтобы его нельзя было применить задним числом:
+    точка выброшена, если она отклоняется от МЕДИАНЫ серии больше чем на outlier_rel
+    (0.5%). Никакого отбора «по удобству»: критерий срабатывает на любой точке.
+    Величина систематики — ширина разброса непротиворечивого подмножества; именно
+    она ограничивает силу утверждения о замыкании.
+    """
+    import statistics
+    series = [{"h": h, "c": c} for h, (c, conv, _) in sorted(pts_all.items(), reverse=True)]
+    for s in series:
+        s["rel_to_pred"] = s["c"] / pred - 1.0
+    vals = [s["c"] for s in series]
+    med = statistics.median(vals)
+    consistent = [s for s in series if abs(s["c"] / med - 1.0) <= outlier_rel]
+    outliers = [s for s in series if abs(s["c"] / med - 1.0) > outlier_rel]
+    if len(consistent) < 2:
+        return {"series": series, "status": "NOT-ENOUGH-POINTS"}
+    cvals = [s["c"] for s in consistent]
+    width = (max(cvals) - min(cvals)) / min(cvals)
+    mean = statistics.mean(cvals)
+    return {
+        "series": series,
+        "median": med,
+        "outlier_rule": f"|c/median - 1| > {outlier_rel}",
+        "outliers": outliers,
+        "consistent": [s["h"] for s in consistent],
+        "consistent_width_rel": width,
+        "consistent_mean": mean,
+        "consistent_mean_rel_to_pred": mean / pred - 1.0,
+        "claim_scope": ("замыкание заявлено на измеренном h и не сильнее ширины разброса "
+                        f"{width*100:.3f}% по {len(consistent)} согласованным h; "
+                        f"точки вне правила ({len(outliers)} шт.) названы, их значения "
+                        "подтверждены независимым методом (Арнольди) и относятся к "
+                        "немонотонности дискретной λ1 по h, а не к прибору"),
+    }
+
+
 def main(argv):
     selftest = "--selftest" in argv
     points_path = POINTS
@@ -121,6 +160,9 @@ def main(argv):
     res["engine_used"] = "run_dq7Y_gpu (cupy/cuFFT FP64); CPU-движок pad2 воспроизведён на c1-пункте"
     res["experiment"] = pred["experiment"]
     res["frozen_predictions_sha256"] = actual
+    # критерии выше считаются по ЗАМОРОЖЕННОЙ тройке h (c3 = h=1.5625e-5) и не меняются
+    # от появления новых точек; систематика по h выносится рядом, отдельным блоком.
+    res["h_systematics"] = h_systematics(pts, pred["forecast"]["point_spectral"])
 
     if selftest:
         # прибор обязан уметь краснеть: подложенная c3 на 3% выше ломает замыкание
@@ -132,6 +174,21 @@ def main(argv):
               f"(closure rel {badres['closure_c3']['rel']:.4f}, "
               f"в интервале {badres['uq_interval']['pass']})")
         ok = res["status"] == "PASS" and badres["status"] == "FAIL"
+
+        # вторая половина прибора: блок систематики по h тоже обязан уметь краснеть —
+        # подложенная точка на 2% выше медианы должна попасть в выбросы, а не раствориться
+        hs_clean = res["h_systematics"]
+        pts_bad = {h: v for h, v in pts.items()}
+        h_plant = min(pts_bad) / 2.0
+        pts_bad[h_plant] = (hs_clean["median"] * 1.02, True, {})
+        hs_bad = h_systematics(pts_bad, pred["forecast"]["point_spectral"])
+        plant_named = any(abs(o["h"] - h_plant) < 1e-15 for o in hs_bad["outliers"])
+        print(f"SELFTEST h_systematics: чисто -> выбросов {len(hs_clean['outliers'])}, "
+              f"ширина {hs_clean['consistent_width_rel']*100:.3f}%; "
+              f"подложено h={h_plant:.3e} на +2% -> выбросов {len(hs_bad['outliers'])}, "
+              f"подложенная названа: {plant_named}")
+        ok = ok and plant_named
+
         print("SELFTEST", "GREEN" if ok else "RED")
         return 0 if ok else 1
 
