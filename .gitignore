@@ -93,3 +93,6 @@ kg/.embeddings_dirty
 # Файлы-копии почты: содержимое живёт в lab/state/control.db (источник истины),
 # дайджест пишет tools/inbox_sync.py. Новые копии не коммитить (P-077).
 docs/agent/MSG-*.json
+
+# Скомпилированные дифференциальные порты (M-TOOL-05): источник — .rs, бинарь локальный
+tools/mutation/budget_port
