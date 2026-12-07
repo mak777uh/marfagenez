@@ -497,6 +497,12 @@ def sandbox_env(tmp: pathlib.Path) -> dict:
     env = {k: v for k, v in os.environ.items() if not k.startswith("MARFA_LEAN")}
     env["HOME"] = str(tmp)
     env["CARGO_HOME"] = str(tmp / "cargo-home")
+    # RUSTUP_HOME обязан остаться НАСТОЯЩИМ: `rustup` ищет выбранный тулчейн в
+    # своём домашнем каталоге, а подменённый HOME уводит его в пустоту — сборка
+    # падала с «no default is configured», и прибор объявлял FAIL INSTRUMENT
+    # (наблюдено цикл 973). CARGO_HOME остаётся изолированным: кеш реестра общий
+    # через оффлайн-сборку не нужен, а мусор в живой ~/.cargo не попадает.
+    env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME") or str(pathlib.Path.home() / ".rustup")
     env["PATH"] = "/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
     env["RUSTFLAGS"] = ""
     return env

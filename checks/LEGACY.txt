@@ -183,4 +183,5 @@ transition2.py — исторический зонд, оставлен как з
 transition3.py — исторический зонд, оставлен как запись; гейт его не запускает
 viability.py — исторический зонд, оставлен как запись; гейт его не запускает
 width.py — исторический зонд, оставлен как запись; гейт его не запускает
-checks/admission_contract.py — T2.3 draft admission contract, superseded by v2_ops publish validation
+admission_contract.py — T2.3 draft admission contract, superseded by v2_ops publish validation
+closure_algebra.py — алгебра замыкания (F-022/P-048, CODE-2026-0013); в гейт не берётся, пока не починен selftest: вызывает closure_certificate.verify, которого нет (AttributeError), то есть проверка не может доказать собственные пробы

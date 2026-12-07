@@ -51,7 +51,7 @@ def main(argv: list[str]) -> int:
     if exempt:
         print(f"осознанно не подключены (docs/WIRING-EXEMPTIONS.json): {len(exempt)}")
         for name, why in sorted(exempt.items()):
-            print(f"   {name}: {why[:90]}")
+            print(f"   {name}: {str(why)[:90]}")
     print()
     if unwired:
         print("Подключите в run.sh или объясните в docs/WIRING-EXEMPTIONS.json, почему нет.")
