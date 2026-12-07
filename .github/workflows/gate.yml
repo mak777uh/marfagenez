@@ -44,7 +44,7 @@ jobs:
       - name: Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install Verus
         env:
@@ -111,9 +111,16 @@ jobs:
         # Провал hosted-гейта раньше нельзя было диагностировать без `gh` и токена
         # (M-124). Печатаем имена провалившихся проверок как аннотации GitHub
         # (`::error::`): они публичны и читаются через API прогонов без авторизации.
+        env:
+          # Площадка названа явно: checks/env_lock.py сверяет снимок площадки
+          # (ядро/uname/git) только на записавшей машине, а портативную часть
+          # (минор python) — везде. Иначе замок краснел на раннере всегда.
+          GATE_ENV: hosted
         run: |
           set -o pipefail
           status=0
+          python3 --version
+          which -a python3 | head -3
           bash run.sh all > "$RUNNER_TEMP/gate.log" 2>&1 || status=$?
           fails=$(grep -oE 'PREFLIGHT_FAIL [a-z0-9_]+' "$RUNNER_TEMP/gate.log" | awk '{print $2}' | sort -u | paste -sd, -)
           if [ -n "$fails" ]; then

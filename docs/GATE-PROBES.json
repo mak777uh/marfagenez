@@ -583,7 +583,7 @@
     },
     {
       "check": "checks/env_lock.py",
-      "defect": "в копии docs/ENV-LOCK.md подменена версия python — сверка байт в байт краснеет",
+      "defect": "в копии docs/ENV-LOCK.md подменена версия python — портативная часть сверки краснеет; дрейф снимка площадки краснеет только на своей площадке, на чужой печатает INFO (см. python3 checks/env_lock.py --selftest: 6 случаев)",
       "expected": "red",
       "clean_command": "python3 checks/env_lock.py",
       "defect_command": "python3 -c \"import pathlib; p=pathlib.Path(\\\"docs/ENV-LOCK.md\\\"); t=p.read_text(encoding=\\\"utf-8\\\").replace(\\\"python: \\\", \\\"python(drifted): \\\", 1); p.write_text(t, encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/env_lock.py",
@@ -598,7 +598,8 @@
       "observed_seconds": {
         "clean": 0.08,
         "defect": 0.11
-      }
+      },
+      "note": "INFO-путь проверяется --selftest приборa (случаи `дрейф снимка на чужой площадке → 0` и `дрейф портативной части на чужой площадке → 1`)"
     },
     {
       "check": "checks/research_state_fresh.py",
