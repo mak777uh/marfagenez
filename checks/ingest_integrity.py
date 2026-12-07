@@ -409,16 +409,22 @@ def test_report_backup_survives_pending_transaction() -> None:
 
 def test_safe_contract_failure_rolls_back() -> None:
     with Fixture() as fx:
+        # Контракт-отказ доводим базовой картой: атом medium без conditions
+        # нарушает M4 и краснит шаг 4 всегда. Входящий атом так не может: с
+        # 02.12 (bb2a7da9, потолок уверенности cap_confidence, AGENT_LOG:13043)
+        # medium без шести статусов понижается до low и контракт не красит.
+        write_jsonl(fx.atoms, [base_atom(), win_atom('BAD-M4-BASE', confidence='medium')])
         before = map_bytes(fx)
         incoming = fx.root / 'medium.atoms.jsonl'
         edges = fx.root / 'medium.edges.jsonl'
-        # map_ingest принимает medium, но map_contract требует conditions и должен вызвать откат ingest_safe.
         write_jsonl(incoming, [win_atom('WIN-MEDIUM', confidence='medium')])
         write_jsonl(edges, [win_edge('WIN-MEDIUM')])
         proc = fx.run('tools/ingest_safe.py', incoming, '--edges', edges, '--agent', 'main')
         require_rc(proc, 1)
         require('ОТКАТ' in output(proc), output(proc))
         require(map_bytes(fx) == before, 'contract failure не восстановил обе таблицы')
+        require('ОТКАТ выполнен; контракт после отката: КРАСНЫЙ — нужен main' in output(proc),
+                'вердикт повторной проверки после отката не назван: ' + output(proc)[-400:])
         backups = fx.root / '.coord/backups'
         require(not backups.exists() or not any(backups.iterdir()), 'после отката остался backup-мусор')
 
@@ -478,6 +484,11 @@ def test_non_main_report_symlink_escape_is_rejected() -> None:
 
 def test_safe_report_rolls_back_with_pair() -> None:
     with Fixture() as fx:
+        # Контракт-отказ доводим базовой картой: атом medium без conditions
+        # нарушает M4 и краснит шаг 4 всегда. Входящий атом так не может: с
+        # 02.12 (bb2a7da9, потолок уверенности cap_confidence, AGENT_LOG:13043)
+        # medium без шести статусов понижается до low и контракт не красит.
+        write_jsonl(fx.atoms, [base_atom(), win_atom('BAD-M4-BASE', confidence='medium')])
         incoming = fx.map / 'inbox/fast-report-rollback.jsonl'
         edges = fx.map / 'inbox/fast-report-rollback-edges.jsonl'
         report = fx.root / 'docs/DIP-fast-report-rollback.md'
@@ -490,12 +501,23 @@ def test_safe_report_rolls_back_with_pair() -> None:
         require('ОТКАТ' in output(proc), output(proc))
         require(map_bytes(fx) == before, 'contract failure не восстановил обе таблицы')
         require(report.read_bytes() == b'report sentinel\n', 'contract failure не восстановил отчёт')
+        require('ОТКАТ выполнен; контракт после отката: КРАСНЫЙ — нужен main' in output(proc),
+                'вердикт повторной проверки после отката не назван: ' + output(proc)[-400:])
         backups = fx.root / '.coord/backups'
         require(not backups.exists() or not any(backups.iterdir()), 'успешный откат оставил backup-мусор')
 
 
 def test_safe_restore_failure_preserves_backup() -> None:
     with Fixture() as fx:
+        # Контракт-отказ доводим базовой картой: атом medium без conditions
+        # нарушает M4 и краснит шаг 4 всегда. Входящий атом так не может: с
+        # 02.12 (bb2a7da9, потолок уверенности cap_confidence, AGENT_LOG:13043)
+        # medium без шести статусов понижается до low и контракт не красит.
+        # Приём (шаг 3) успешен: входящий атом понижен до low и принят.
+        # Шаг 4 краснеет от нарушителя M4 в базовой карте, откат вызывается,
+        # и injected OSError в atomic_restore роняет сам откат: rc!=0,
+        # КРИТИЧНО, ровно один backup с тремя целыми файлами.
+        write_jsonl(fx.atoms, [base_atom(), win_atom('BAD-M4-BASE', confidence='medium')])
         incoming = fx.map / 'inbox/fast-restore-failure.jsonl'
         edges = fx.map / 'inbox/fast-restore-failure-edges.jsonl'
         report = fx.root / 'docs/DIP-fast-restore-failure.md'
