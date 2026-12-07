@@ -3718,7 +3718,7 @@
     {
       "id": "X-DQ7Y-workcell",
       "kind": "experiment",
-      "text": "DQ7Y experiment workcell: files 1",
+      "text": "DQ7Y experiment workcell: files 3",
       "context": {
         "scope": "experiment workcell",
         "parameters": "DQ7Y",
@@ -3729,21 +3729,21 @@
       "evidence": [
         {
           "kind": "experiment",
-          "ref": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+          "ref": "lab/workcells/experiments/results/DQ7Y/verdicts_dq7Y.json",
           "strength": "strong"
         }
       ],
       "relations": [
         {
           "type": "has_data",
-          "target": "DATA-9c0596e284ec0dbf"
+          "target": "DATA-e2f10aa49238eba1"
         }
       ],
       "data": {
-        "source": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+        "source": "lab/workcells/experiments/results/DQ7Y/verdicts_dq7Y.json",
         "license": "repo",
         "accessed_at": "",
-        "artifacts": 1
+        "artifacts": 3
       }
     },
     {
@@ -27629,12 +27629,12 @@
       "updated_at": "2026-11-27"
     },
     {
-      "id": "DATA-9c0596e284ec0dbf",
+      "id": "DATA-e2f10aa49238eba1",
       "kind": "evidence",
-      "text": "experiment result data lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7Y/verdicts_dq7Y.json",
       "context": {
         "scope": "immutable result JSON",
-        "parameters": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+        "parameters": "lab/workcells/experiments/results/DQ7Y/verdicts_dq7Y.json",
         "conditions": "sha256-addressed file artifact"
       },
       "epistemic": "hypothesis",
@@ -27643,10 +27643,10 @@
       "relations": [],
       "data": {
         "artifact_type": "result_record",
-        "source": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
-        "ref": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
-        "bytes": 2604,
-        "sha256": "426357f42794e10bbf0a44b560045bfeaf8153a6906beeefaad4bebdac96e360",
+        "source": "lab/workcells/experiments/results/DQ7Y/verdicts_dq7Y.json",
+        "ref": "lab/workcells/experiments/results/DQ7Y/verdicts_dq7Y.json",
+        "bytes": 2193,
+        "sha256": "f58a4197dbc4702db6bd49ba1c3ab2241f90c2b96c62b6885c371dc2516b8476",
         "seed": null,
         "rng_version": null
       },
@@ -44972,8 +44972,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -44982,8 +44982,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -45072,11 +45072,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -45084,6 +45079,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -45192,13 +45192,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -45267,13 +45267,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -45342,11 +45342,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -45354,6 +45349,11 @@
       "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -45667,7 +45667,7 @@
     },
     {
       "from": "X-DQ7Y-workcell",
-      "to": "DATA-9c0596e284ec0dbf",
+      "to": "DATA-e2f10aa49238eba1",
       "type": "has_data"
     },
     {
@@ -47962,8 +47962,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -47972,8 +47972,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
