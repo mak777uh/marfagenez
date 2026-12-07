@@ -18,3 +18,10 @@ path = "src/lib.rs"
 [profile.release]
 overflow-checks = true
 lto = true
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "budget_port"
+harness = false

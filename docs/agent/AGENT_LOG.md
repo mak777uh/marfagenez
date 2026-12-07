@@ -15510,3 +15510,10 @@ ACTION REQUIRED: нет — доска чистая
 - провод: run.sh preflight_check gen_status_fresh (строка 770, сразу после payload_charset)
 - негативный контроль: подложенный контент → RED по имени; регенерация write-режимом → GREEN
 - верификация: tamper → RED, restore → GREEN, rc-дисциплина соблюдена
+### Цикл 911 — 2026-12-07 — M-TOOL-11 закрыт: Criterion baseline Rust-порта
+
+- benches/budget_port.rs: 5 точек, seed 5001+N (независимый от дифференциального прибора)
+- equal 13.6с / skewed 14.0с / very_skewed 13.9с / one_only 17.7с / total_4cells 4.9ns
+- контекст: Python-гейт budget_model 653с → Rust-порт ~55с на 4 ячейки, ускорение ~12x
+- артефакт: lab/bench/budget-port-criterion-2026-12-07.log (полный прогон criterion)
+- M-TOOL-03/11 в гейте не состоят: bench по требованию, не на каждый коммит (цена 130с/точка)

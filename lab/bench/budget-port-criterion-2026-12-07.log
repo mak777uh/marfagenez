@@ -1,0 +1,142 @@
+warning: unused import: `crate::organism::LookOrder`
+  --> src/trace.rs:42:5
+   |
+42 | use crate::organism::LookOrder;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::f64::consts::PI`
+ --> src/budget_port.rs:5:5
+  |
+5 | use std::f64::consts::PI;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: value assigned to `reads_left` is never read
+   --> src/life.rs:992:17
+    |
+992 |                 reads_left -= 1;
+    |                 ^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `lean_initialize` is never used
+  --> src/bridge.rs:65:8
+   |
+65 |     fn lean_initialize();
+   |        ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `lean_init_task_manager` is never used
+  --> src/bridge.rs:66:8
+   |
+66 |     fn lean_init_task_manager();
+   |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lean_io_mark_end_initialization` is never used
+  --> src/bridge.rs:67:8
+   |
+67 |     fn lean_io_mark_end_initialization();
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `lean_finalize_thread` is never used
+  --> src/bridge.rs:69:8
+   |
+69 |     fn lean_finalize_thread();
+   |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: `medium-core` (lib) generated 7 warnings (run `cargo fix --lib -p medium-core` to apply 2 suggestions)
+warning: function `survivors` is never used
+   --> src/bin/exp_dq5.rs:132:4
+    |
+132 | fn survivors(l: f64, v: f64, seed: u64, mode: Mode, sham: bool) -> usize {
+    |    ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `medium-core` (bin "exp_dq5") generated 1 warning
+warning: unused import: `ShareProtocol`
+  --> src/bin/exp_oracle_scene1.rs:24:53
+   |
+24 | use medium_core::organism::{Organism, RepairPolicy, ShareProtocol, World};
+   |                                                     ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `label` is never used
+  --> src/bin/exp_wear_vec.rs:57:8
+   |
+56 | impl Form {
+   | --------- method in this implementation
+57 |     fn label(self) -> &'static str { match self { Form::Scalar => "scalar", Form::Vector => "vector" } }
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `parse` is never used
+  --> src/bin/exp_wear_vec.rs:64:8
+   |
+63 | impl Control {
+   | ------------ associated function in this implementation
+64 |     fn parse(s: &str) -> Option<Control> {
+   |        ^^^^^
+
+warning: method `total` is never used
+   --> src/bin/exp_wear_vec.rs:125:8
+    |
+120 | impl Wear {
+    | --------- method in this implementation
+...
+125 |     fn total(self) -> f64 {
+    |        ^^^^^
+
+warning: `medium-core` (bin "exp_oracle_scene1") generated 1 warning (run `cargo fix --bin "exp_oracle_scene1" -p medium-core` to apply 1 suggestion)
+warning: `medium-core` (bin "exp_wear_vec") generated 3 warnings
+   Compiling medium-core v0.1.0 (/root/marfagenez/core)
+    Finished `bench` profile [optimized] target(s) in 19.36s
+     Running benches/budget_port.rs (target/release/build/medium-core/56bff9d88be4ba19/out/budget_port-56bff9d88be4ba19)
+Gnuplot not found, using plotters backend
+Benchmarking budget_port/equal
+Benchmarking budget_port/equal: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 20.0s. You may wish to increase target time to 130.5s.
+Benchmarking budget_port/equal: Collecting 10 samples in estimated 130.47 s (10 iterations)
+Benchmarking budget_port/equal: Analyzing
+budget_port/equal       time:   [13.419 s 13.572 s 13.725 s]
+Benchmarking budget_port/skewed
+Benchmarking budget_port/skewed: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 20.0s. You may wish to increase target time to 138.1s.
+Benchmarking budget_port/skewed: Collecting 10 samples in estimated 138.13 s (10 iterations)
+Benchmarking budget_port/skewed: Analyzing
+budget_port/skewed      time:   [13.837 s 14.021 s 14.268 s]
+Found 2 outliers among 10 measurements (20.00%)
+  1 (10.00%) low mild
+  1 (10.00%) high severe
+Benchmarking budget_port/very_skewed
+Benchmarking budget_port/very_skewed: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 20.0s. You may wish to increase target time to 148.8s.
+Benchmarking budget_port/very_skewed: Collecting 10 samples in estimated 148.79 s (10 iterations)
+Benchmarking budget_port/very_skewed: Analyzing
+budget_port/very_skewed time:   [13.709 s 13.936 s 14.160 s]
+Benchmarking budget_port/one_only
+Benchmarking budget_port/one_only: Warming up for 3.0000 s
+
+Warning: Unable to complete 10 samples in 20.0s. You may wish to increase target time to 147.8s.
+Benchmarking budget_port/one_only: Collecting 10 samples in estimated 147.81 s (10 iterations)
+Benchmarking budget_port/one_only: Analyzing
+budget_port/one_only    time:   [16.616 s 17.652 s 18.523 s]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) low mild
+Benchmarking budget_port/total_4cells
+Benchmarking budget_port/total_4cells: Warming up for 3.0000 s
+Benchmarking budget_port/total_4cells: Collecting 10 samples in estimated 20.000 s (4.6B iterations)
+Benchmarking budget_port/total_4cells: Analyzing
+budget_port/total_4cells
+                        time:   [4.3603 ns 4.8502 ns 5.1839 ns]
+Found 1 outliers among 10 measurements (10.00%)
+  1 (10.00%) high mild
+
