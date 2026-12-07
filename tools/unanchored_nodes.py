@@ -69,6 +69,17 @@ def main(argv: list[str]) -> int:
         except Exception:
             exempt = {}
     if exempt:
+        # Исключение обязано быть датированным и с указанием, что поиск делался
+        # (собственный контракт файла, docs/ANCHOR-EXEMPTIONS.json _about).
+        # Иначе одна пустая запись молча гасит красное по узлу.
+        bad_ex = sorted(
+            k for k, v in exempt.items()
+            if not (isinstance(v, dict) and str(v.get("reason", "")).strip()
+                    and str(v.get("since", "")).strip()))
+        if bad_ex:
+            print("КРАСНОЕ: исключения без причины/даты (обязаны быть датированными, "
+                  "с указанием, что поиск делался): " + ", ".join(bad_ex))
+            return 1
         before = len(rows)
         rows = [r for r in rows if r["id"] not in exempt]
         print(f"объявлены собственными конструкциями: {before - len(rows)} "
@@ -92,6 +103,13 @@ def main(argv: list[str]) -> int:
     print()
     print("Что делать: найти источник (lit_ref/evidence), связать с деревом (relations) или объявить пробел.")
     if "--strict" in argv:
+        # Долг исчерпан (ни одной неопорной записи) — зелено независимо от
+        # потолка: потолок 0 при нуле долга не может быть красным, иначе
+        # названный пробел («объявлены собственными конструкциями») не гасит
+        # красное никогда и исключение не имеет силы.
+        if not rows:
+            print("СТРОГИЙ РЕЖИМ: без опоры никого — зелено")
+            return 0
         if ceiling and len(rows) > ceiling:
             print(f"СТРОГИЙ РЕЖИМ: без опоры стало больше потолка ({len(rows)} > {ceiling})")
             return 1
