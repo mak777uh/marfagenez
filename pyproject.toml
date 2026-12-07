@@ -11,3 +11,20 @@ dependencies = [
     "pytest",
     "hypothesis",
 ]
+
+[project.optional-dependencies]
+# GPU-путь DQ7Y (цикл 928): cupy/cuFFT FP64 даёт 30-79x на шаге.
+# nvidia-пакеты не нужны на CPU, но без них cupy работает только из кеша кубинов:
+#   nvidia-cuda-runtime-cu12 — заголовки cudart для JIT новых ядер (без них
+#   «Failed to find CUDA headers»), cufft — сама библиотека FFT, nvrtc/nvjitlink — компиляция.
+# Ставить: uv sync --extra gpu
+gpu = [
+    "cupy-cuda12x",
+    "nvidia-cufft-cu12",
+    "nvidia-cuda-runtime-cu12",
+    "nvidia-cuda-nvrtc-cu12",
+    "nvidia-curand-cu12",
+    "nvidia-nvjitlink-cu12",
+]
+# CPU-ускорение FFT без смены математики: 3.41x при N=2^20 на 4 потоках (цикл 928).
+cpu-fft = ["pyfftw"]
