@@ -72,10 +72,21 @@ def build_lines(sha: str, date: str) -> list:
 
 
 STAMP_RE = re.compile(r"^- \*\*Сгенерировано:\*\* .+$")
+HEAD_RE = re.compile(r"^- \*\*HEAD:\*\* .+$")
 
 
 def mask_stamp(lines: list) -> list:
-    return ["<stamp>" if STAMP_RE.match(ln) else ln for ln in lines]
+    # HEAD-строка маскируется вместе со штампом: SHA пинится к HEAD и меняется
+    # каждым коммитом; сигнал прибора — протухшие модели/структура, не SHA.
+    out = []
+    for ln in lines:
+        if STAMP_RE.match(ln):
+            out.append("<stamp>")
+        elif HEAD_RE.match(ln):
+            out.append("<head>")
+        else:
+            out.append(ln)
+    return out
 
 
 def main() -> int:
