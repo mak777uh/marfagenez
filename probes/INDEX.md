@@ -29,4 +29,6 @@
 | `outside-window/outside_window2.py` | Q-002 усиленная граница: три режима (FINDING-2027, цикл 919) |
 
 
+| `gpu/dq7y_gpu_probe.py` | GPU-замер ядра DQ7Y: numpy FP64 CPU против cupy FP64 (цикл 927) |
+
 Новый зонд: положить сюда, добавить строку в таблицу, не трогать `run.sh`.
