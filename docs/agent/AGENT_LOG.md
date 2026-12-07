@@ -15602,3 +15602,8 @@ ACTION REQUIRED: нет — доска чистая
 - live-числа перегенерированы автоматикой под новые файлы (README/CLAIMS/LAWS/MODEL/BRIEF/UNREPRODUCIBLE/PROTOCOL/NOT-CLAIMED/LEAN-RESEARCH)
 - main: core/src/lib.rs — pub mod budget_port (незакоммиченный хвост M-TOOL-11), core/Cargo.lock (criterion)
 - категория: science (параметрический срез CW: побитовая сходимость ядра)
+### Цикл 926 — 2026-12-07 — AUD-T8 подтверждён воркером; вердикт M-TOOL-03 записан [harness]
+
+- AUD-T8 (воркер, проверено main): projection.rs с GOLDEN_HASH единственным источником эталона, hash_golden импортирует его; побитово 0xdd4794034c2148e2; негативный контроль --steps 119 → 0x98f55840d74e1005, outcome=failed с именем «steps»; verdict() по шести исходам
+- M-TOOL-03 вердикт: копийный режим мутатора непригоден (LTO-пересборка воркспейса >15 мин), путь — --in-place в тихом окне, jobs<=2
+- testbed-копия /tmp/cc (hardlink, без .git) подтвердила: debug-профиль медленный, release проходит
