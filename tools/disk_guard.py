@@ -79,6 +79,24 @@ DUMP_ROOT_GLOB = "/mnt/c/Users/*/AppData/Local/Temp/wsl-crashes"
 #: Worktree, у которого `.lake` НЕ удаляем: там идёт работа.
 KEEP_LAKE_IN = ("lit260", "marfagenez")
 
+#: Одноразовые песочницы — вторая причина смерти диска (08.12). Каждый клон в
+#: /tmp, которому понадобился Lean, строит СВОЙ Mathlib: `laws/.lake` на 6-8 ГБ.
+#: cargo-скретчи в /tmp добавляют ещё гигабайты (`/tmp/cc`: 2.4 ГБ target).
+#: Правила самоочистки: чистый (или «одноразово грязный») клон старше часа
+#: тишины удаляется целиком; тяжёлая сборка внутри живого клона удаляется,
+#: если сама молчит дольше часа. Свежая работа не трогается никогда.
+SCRATCH_ROOT = "/tmp"
+SCRATCH_MIN_AGE_S = 3600
+SCRATCH_MIN_MB = 300
+
+#: Грязь, которая не делает клон «работой»: одноразовые следы прогонов.
+IGNORED_DIRTY = (
+    "lab/perf-ledger",
+    "docs/MAIN-INBOX",
+    "docs/PROBE-TRIAGE",
+    "docs/agent/MAIL-INBOX",
+)
+
 
 def host_free_gb() -> float | None:
     """Свободно на C: (Windows). Именно это правда, не `df`."""
@@ -131,6 +149,87 @@ def verdict(free_gb: float | None, n_candidates: int) -> int:
     return 1 if free_gb < MIN_FREE_GB else 0
 
 
+def du_mb(p: pathlib.Path) -> float:
+    """Размер каталога в МБ (0, если не читается)."""
+    try:
+        r = subprocess.run(["du", "-sm", str(p)], capture_output=True, text=True, timeout=300)
+        return float(r.stdout.split()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return 0.0
+
+
+def old_enough(p: pathlib.Path, now: float, min_age_s: float) -> bool:
+    """Молчал ли путь дольше min_age_s."""
+    try:
+        return (now - p.stat().st_mtime) >= min_age_s
+    except OSError:
+        return False
+
+
+def dirty_beyond_ignorable(d: pathlib.Path) -> str | None:
+    """Незакоммиченная РАБОТА клона, без одноразовых следов прогонов.
+
+    None — работы нет или её не видно. Unknown (git упал) трактуется как работа:
+    незнакомое состояние не удаляется (fail-closed).
+    """
+    r = subprocess.run(["git", "status", "--porcelain"], cwd=d,
+                       capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return "git status недоступен"
+    lines = [ln for ln in r.stdout.splitlines()
+             if ln.strip() and not any(g in ln for g in IGNORED_DIRTY)]
+    return lines[0] if lines else None
+
+
+def scratch_candidates(
+    root: str = SCRATCH_ROOT,
+    now: float | None = None,
+    min_age_s: float = SCRATCH_MIN_AGE_S,
+    min_mb: float = SCRATCH_MIN_MB,
+) -> list[tuple[pathlib.Path, float, str]]:
+    """Кандидаты на удаление среди песочниц /tmp: (путь, МБ, причина).
+
+    Классификация чистая (время и пороги — аргументы), поэтому selftest
+    проверяет её на синтетике, не заполняя диск.
+    """
+    now = time.time() if now is None else now
+    out: list[tuple[pathlib.Path, float, str]] = []
+    base = pathlib.Path(root)
+    if not base.is_dir():
+        return out
+    for d in sorted(base.iterdir()):
+        if not d.is_dir():
+            continue
+        try:
+            has_git = (d / ".git").exists()
+        except OSError:
+            continue
+        if has_git:
+            dirty = dirty_beyond_ignorable(d)
+            if dirty is not None:
+                # Клон с работой целиком не трогается; его тяжёлая сборка —
+                # можно, если она сама молчит дольше часа.
+                for sub in ("laws/.lake", "core/target"):
+                    heavy = d / sub
+                    if heavy.is_dir() and old_enough(heavy, now, min_age_s):
+                        sz = du_mb(heavy)
+                        if sz >= min_mb:
+                            out.append((heavy, sz, f"тяжёлая сборка в клоне с работой ({dirty[:40]})"))
+                continue
+            if not old_enough(d, now, min_age_s):
+                continue
+            sz = du_mb(d)
+            if sz >= min_mb:
+                out.append((d, sz, "чистый клон, молчит дольше часа"))
+        else:
+            if not old_enough(d, now, min_age_s):
+                continue
+            sz = du_mb(d)
+            if sz >= min_mb:
+                out.append((d, sz, "тяжёлый каталог без .git"))
+    return sorted(out, key=lambda x: -x[1])
+
+
 def candidates(root_override: str | None = None) -> list[tuple[pathlib.Path, float]]:
     out = []
     for pat in SAFE_PATTERNS:
@@ -149,6 +248,9 @@ def candidates(root_override: str | None = None) -> list[tuple[pathlib.Path, flo
     # Дампы падений: память упавших процессов. Удалять безопасно — падение уже
     # записано в логах, а дамп этот проект не читает.
     out.extend(dump_files(root_override))
+    # Одноразовые песочницы /tmp: клоны с собственным Mathlib и cargo-скретчи.
+    for p, sz_mb, _why in scratch_candidates():
+        out.append((p, sz_mb / 1024.0))
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -241,6 +343,8 @@ def main() -> int:
                     help="подставить свободное место (для проб; по умолчанию — хост)")
     ap.add_argument("--dump-root", type=str, default=None,
                     help="искать дампы здесь, а не в %%TEMP%% (для проб)")
+    ap.add_argument("--quiet", action="store_true",
+                    help="для планировщика: молчать, если чистить нечего и место есть")
     a = ap.parse_args()
 
     force_pins = a.force_pins
@@ -253,16 +357,19 @@ def main() -> int:
     total = sum(sz for _, sz in cands)
     rc = verdict(free, len(cands))
 
-    print("=== disk_guard ===")
+    if not a.quiet:
+        print("=== disk_guard ===")
     if free is not None:
         print(f"  C: свободно {free:.1f} ГБ (реальный индикатор; df в WSL врёт — P-023)")
     if cands:
-        print(f"  безопасно удалить: {len(cands)} объектов, {total:.1f} ГБ")
+        if not a.quiet:
+            print(f"  безопасно удалить: {len(cands)} объектов, {total:.1f} ГБ")
         for p, sz in cands[:12]:
-            print(f"    {sz:6.2f} ГБ  {p}")
-        if len(cands) > 12:
+            if not a.quiet:
+                print(f"    {sz:6.2f} ГБ  {p}")
+        if len(cands) > 12 and not a.quiet:
             print(f"    … и ещё {len(cands) - 12}")
-    else:
+    elif not a.quiet:
         print("  безопасно удалить: нечего — причина занятого места вне известных шаблонов")
 
     if a.clean:
@@ -291,7 +398,8 @@ def main() -> int:
         if not cands:
             print("  известных кандидатов нет: смотри объём C: целиком, а не только шаблоны")
         return 1
-    print("\n  ок; запусти --clean если нужно освободить")
+    if not a.quiet:
+        print("\n  ок; запусти --clean если нужно освободить")
     return rc
 
 
