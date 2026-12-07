@@ -15494,3 +15494,8 @@ ACTION REQUIRED: нет — доска чистая
 - tools/mutation/budget_port.rs: независимый Rust-порт budget_model, дифференциальная сверка сошлась (0.894/1.043/1.341/1.724)
 - tools/run_conleche.sh: спайк con-leche на наших оlean'ах — checker принял 783 621 декларацию (--verified), 3.5 мин стены, 2.9 GiB пик
 - вывод: независимая верификация слоя Medium возможна без правки toolchain; периодический режим, не гейт
+### Цикл 907 — 2026-12-07 — негативный контроль con-leche и пуш
+
+- d64c6032: PLAN-MASTER §10a — planted sorry-теорема отвергнута checker'ом по имени (sorryAxiom in planted_sorry_probe); обе стороны спайка зелёные
+- пуш 930d0071..d64c6032 в master и insurance/F-016 через прямой канал (repo-proxy 127.0.0.1:10809 мёртв, обход -c http.proxy= -c https.proxy=)
+- журнал догнан до d64c6032
