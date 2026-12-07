@@ -835,6 +835,25 @@
       "expected": "red",
       "clean_command": "python3 tools/gen_status.py --check",
       "defect_command": "printf 'строка мимо генератора\\n' >> docs/STATUS.md && echo PROBE_PLANTED && python3 tools/gen_status.py --check"
+    },
+    {
+      "check": "tools/disk_guard.py",
+      "defect": "подставлено свободное место 0.5 ГБ при пороге 5 ГБ (--free-gb): вердикт обязан быть красным",
+      "expected": "red",
+      "clean_command": "python3 tools/disk_guard.py --check --free-gb 50",
+      "defect_command": "python3 tools/disk_guard.py --check --free-gb 0.5",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": false,
+        "at": "2026-12-07T21:40:00Z",
+        "copy": "working tree",
+        "commit": "PENDING"
+      },
+      "observed_seconds": {
+        "clean": 0.3,
+        "defect": 0.3
+      }
     }
   ],
   "debt_limit": 0,

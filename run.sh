@@ -767,6 +767,9 @@ run_preflight() {
   preflight_check protocol_checks python3 checks/protocol_checks.py
   preflight_check doc_links python3 checks/doc_links.py
 preflight_check payload_charset python3 checks/payload_charset.py
+# 07.12: свободное место на хосте — в preflight, а не только в секции disk.
+# Диск, кончившийся между прогонами, выглядел как сломанный репозиторий.
+preflight_check disk_free python3 tools/disk_guard.py --check
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
 preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest

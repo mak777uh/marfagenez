@@ -16,6 +16,22 @@
 **Главное:** `df` внутри WSL показывает размер VHD (898 «свободно»), а не место
 на хосте. Индикатор — `Get-PSDrive C` на Windows (P-023).
 
+## Второй раз, 07.12: дампы падений
+
+`C:` ушёл в ноль, и дистрибутив начал отдавать I/O error (`getpwnam(root)
+failed`) — это выглядело как сломанный репозиторий, а был полный диск. Причина:
+`%TEMP%\\wsl-crashes\\*.dmp`, дамп памяти упавшего процесса, по 2.1 ГБ за штуку.
+Тестовые бинарники линкуют Lean-рантайм, где упавший `assert` не разворачивается
+(`failed to initiate panic`), а обрывается; четыре таких падения дали 8.1 ГБ.
+Ключа, чтобы выключить дампы, в WSL 2.7.3 нет (`wsl2.crashDumpEnabled`
+отвергается как неизвестный), поэтому их можно только видеть и удалять.
+
+**Почему инструмент молчал.** `main()` печатал «нечего чистить» и возвращал 0
+**до** проверки места: при пустом списке кандидатов ответ не зависел от
+свободного места вовсе. Дампов в кандидатах не было, значит места было 15 МБ, а
+прибор говорил «ок». Теперь вердикт считает `verdict(free, n)`, дампы — в списке,
+а «нечего чистить» больше не означает «всё хорошо».
+
 ## Что делает
 
     --check      показать, сколько занято и сколько освободится (rc=1 если <5 ГБ)
@@ -41,6 +57,7 @@ import shutil
 import time
 import subprocess
 import sys
+import tempfile
 
 MIN_FREE_GB = 5.0
 
@@ -55,6 +72,9 @@ SAFE_PATTERNS = (
     "/tmp/prop3",
     "/tmp/shallow",
 )
+
+#: Дампы падений WSL. Лежат на хосте, поэтому ищутся не `df`, а по пути `%TEMP%`.
+DUMP_ROOT_GLOB = "/mnt/c/Users/*/AppData/Local/Temp/wsl-crashes"
 
 #: Worktree, у которого `.lake` НЕ удаляем: там идёт работа.
 KEEP_LAKE_IN = ("lit260", "marfagenez")
@@ -80,7 +100,38 @@ def du_gb(p: pathlib.Path) -> float:
         return 0.0
 
 
-def candidates() -> list[tuple[pathlib.Path, float]]:
+def dump_dirs(root_override: str | None = None) -> list[pathlib.Path]:
+    """Каталоги дампов: все найденные или тот, что указан явно (для проб)."""
+    if root_override:
+        p = pathlib.Path(root_override)
+        return [p] if p.is_dir() else []
+    return [d for d in pathlib.Path("/").glob(DUMP_ROOT_GLOB.lstrip("/")) if d.is_dir()]
+
+
+def dump_files(root_override: str | None = None) -> list[tuple[pathlib.Path, float]]:
+    """Файлы дампов с размерами в ГБ, крупнейший первым."""
+    out: list[tuple[pathlib.Path, float]] = []
+    for d in dump_dirs(root_override):
+        for f in d.glob("*.dmp"):
+            try:
+                out.append((f, f.stat().st_size / 1024.0 ** 3))
+            except OSError:
+                continue
+    return sorted(out, key=lambda x: -x[1])
+
+
+def verdict(free_gb: float | None, n_candidates: int) -> int:
+    """Вердикт зависит от свободного места, и только от него.
+
+    Пустой список кандидатов — это «причина вне известных шаблонов», а не «всё
+    хорошо» (07.12: места 15 МБ, кандидатов 0, вердикт был «ок»).
+    """
+    if free_gb is None:
+        return 0  # хост не виден (чужой раннер) — не выдумываем число
+    return 1 if free_gb < MIN_FREE_GB else 0
+
+
+def candidates(root_override: str | None = None) -> list[tuple[pathlib.Path, float]]:
     out = []
     for pat in SAFE_PATTERNS:
         for p in pathlib.Path("/").glob(pat.lstrip("/")):
@@ -95,6 +146,9 @@ def candidates() -> list[tuple[pathlib.Path, float]]:
             lake = d / "laws/.lake"
             if lake.exists():
                 out.append((lake, du_gb(lake)))
+    # Дампы падений: память упавших процессов. Удалять безопасно — падение уже
+    # записано в логах, а дамп этот проект не читает.
+    out.extend(dump_files(root_override))
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -158,6 +212,19 @@ def selftest() -> int:
     case("чужой каталог не пин", pin_is_live("/var/tmp/other-123") == (False, ""))
     case("старый пин без метки не защищён",
          pin_is_live("/var/tmp/marfagenez-gatepin-OLD999")[0] is False)
+    # 07.12: вердикт обязан зависеть от места, а не от списка кандидатов.
+    case("мало места и нечего чистить -> красный", verdict(0.5, 0) == 1)
+    case("мало места и есть кандидаты -> красный", verdict(1.0, 3) == 1)
+    case("много места -> зелёный", verdict(50.0, 0) == 0)
+    case("ровно порог -> зелёный", verdict(MIN_FREE_GB, 0) == 0)
+    case("хост не виден -> не красный", verdict(None, 0) == 0)
+    case("шаблон дампов ведёт в wsl-crashes", "wsl-crashes" in DUMP_ROOT_GLOB)
+    with tempfile.TemporaryDirectory() as tmp:
+        planted = pathlib.Path(tmp) / "wsl-crash-planted.dmp"
+        planted.write_bytes(b"x" * 2048)
+        found = dump_files(tmp)
+        case("подложенный дамп найден и посчитан", len(found) == 1 and found[0][0] == planted)
+        case("каталог без дампов даёт пустой список", dump_files(str(pathlib.Path(tmp) / "nope")) == [])
 
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
@@ -170,6 +237,10 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--force-pins", action="store_true",
                     help="сносить даже ЖИВОЙ пин (осознанно; по умолчанию защищён)")
+    ap.add_argument("--free-gb", type=float, default=None,
+                    help="подставить свободное место (для проб; по умолчанию — хост)")
+    ap.add_argument("--dump-root", type=str, default=None,
+                    help="искать дампы здесь, а не в %%TEMP%% (для проб)")
     a = ap.parse_args()
 
     force_pins = a.force_pins
@@ -177,24 +248,22 @@ def main() -> int:
     if a.selftest:
         return selftest()
 
-    free = host_free_gb()
-    cands = candidates()
+    free = a.free_gb if a.free_gb is not None else host_free_gb()
+    cands = candidates(a.dump_root)
     total = sum(sz for _, sz in cands)
-
-    if not cands:
-        print("  нечего чистить")
-        if free is not None:
-            print(f"  C: свободно {free:.1f} ГБ")
-        return 0
+    rc = verdict(free, len(cands))
 
     print("=== disk_guard ===")
     if free is not None:
         print(f"  C: свободно {free:.1f} ГБ (реальный индикатор; df в WSL врёт — P-023)")
-    print(f"  безопасно удалить: {len(cands)} объектов, {total:.1f} ГБ")
-    for p, sz in cands[:12]:
-        print(f"    {sz:6.2f} ГБ  {p}")
-    if len(cands) > 12:
-        print(f"    … и ещё {len(cands) - 12}")
+    if cands:
+        print(f"  безопасно удалить: {len(cands)} объектов, {total:.1f} ГБ")
+        for p, sz in cands[:12]:
+            print(f"    {sz:6.2f} ГБ  {p}")
+        if len(cands) > 12:
+            print(f"    … и ещё {len(cands) - 12}")
+    else:
+        print("  безопасно удалить: нечего — причина занятого места вне известных шаблонов")
 
     if a.clean:
         removed = 0.0
@@ -204,7 +273,10 @@ def main() -> int:
                 print(f"    ПРОПУЩЕН {p}: {why} — идёт прогон; --force-pins чтобы снести")
                 continue
             try:
-                shutil.rmtree(p)
+                if p.is_file():
+                    p.unlink()
+                else:
+                    shutil.rmtree(p)
                 removed += sz
             except OSError as e:
                 print(f"    НЕ УДАЛЕНО {p}: {e}")
@@ -214,11 +286,13 @@ def main() -> int:
             print(f"  C: свободно {f2:.1f} ГБ")
         return 0
 
-    if free is not None and free < MIN_FREE_GB:
+    if rc == 1:
         print(f"\n  МАЛО МЕСТА: {free:.1f} ГБ < {MIN_FREE_GB} ГБ — запусти --clean")
+        if not cands:
+            print("  известных кандидатов нет: смотри объём C: целиком, а не только шаблоны")
         return 1
     print("\n  ок; запусти --clean если нужно освободить")
-    return 0
+    return rc
 
 
 if __name__ == "__main__":
