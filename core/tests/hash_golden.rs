@@ -34,10 +34,9 @@ use medium_core::life::{Life, Policy};
 use medium_core::organism::{LookOrder, ShareProtocol, TieBreak, World};
 use medium_core::trace::{record, Trace};
 
-/// The hash of the scenario below, computed with `HASH_VERSION = "3-move-bounds"`.
-///
-/// Re-pin this only together with a bump of `HASH_VERSION` in `core/src/trace.rs`.
-const GOLDEN_HASH: u64 = 0xdd4794034c2148e2;
+// Эталон живёт в `core/src/projection.rs` (AUD-T8): единственный источник,
+// тест и projection-runner читают одно и то же константное значение.
+use medium_core::projection::GOLDEN_HASH;
 
 fn golden_trace() -> Trace {
     let world = World {

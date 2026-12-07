@@ -1,0 +1,67 @@
+{
+ "experiment": "EXP-2026-4124 / DQ7Y",
+ "design": "наряд owner-канала (сообщение 07.12, фоновый прогон); UQ-forecast точка gb=0.6 — новая внутренняя точка gb-оси (покрыто 0.2 DQ7S / 0.4 DQ7R / 0.8 DQ7R)",
+ "created_at": "2026-12-07T10:37:37Z",
+ "created_by": "exper-3",
+ "frozen_before_runs": true,
+ "engine": "run_dq7Y_diag_pad2 (double-pad; python .venv 3.14.4, numpy 2.5.5; дифтест DQ7 под venv PASS 276 кейсов)",
+ "parameters": {
+  "p": 0.01,
+  "delta": 0.001,
+  "gb": 0.6,
+  "seeds": [
+   0
+  ],
+  "lscale": 1.0,
+  "h": [
+   6.25e-05,
+   3.125e-05,
+   1.5625e-05
+  ]
+ },
+ "wall_protocol": "lscale=1.0: точные стены log(0.4)/log(6); L0=log(15)=2.708050; X0=0; gb входит в закон B=0.98+gb, стены не зависят от gb",
+ "c_eig_formula": "c_eig = p^2*mu_eff^2/(2*var_eff) + p^2*var_eff*pi^2/(2*L^2); mu_eff=mu2-mu1, var_eff=var1+var2 (GH-320 exact moments, B=0.98+gb, delta=0.001, p=0.01)",
+ "c_eig": {
+  "0.2": 2.596499299515834e-07,
+  "0.4": 2.5705606105869177e-07,
+  "0.6": 2.5538310205327036e-07,
+  "0.8": 2.54241587395713e-07
+ },
+ "c_bulk_no_wall_term": 2.499949365952085e-07,
+ "wall_term_fraction_0.6": 0.021098363261865042,
+ "sanity": {
+  "c_eig(0.4) vs принятый 2.570560610586918e-07": -2.0594557850673069e-16
+ },
+ "forecast": {
+  "metric": "c3(gb=0.6, h=1.5625e-5, lscale=1.0)",
+  "point_spectral": 2.5538310205327036e-07,
+  "point_persistence": 2.5714251695270667e-07,
+  "persistence_justification": "ближайшая измеренная c3 по оси gb (gb=0.4, расстояние 0.2)",
+  "interval": {
+   "lo": 2.515523555224713e-07,
+   "hi": 2.592138485840694e-07,
+   "rule": "±1.5% (O1-порог серии)"
+  },
+  "provenance": {
+   "commit_sha": "fe6267f0fe719ed5a41056bc8c763157030bda5a",
+   "frozen_at": "2026-12-07T10:37:37Z",
+   "frozen_by": "exper-3"
+  }
+ },
+ "forecast_intervals_exploratory": {
+  "0.6": {
+   "lo": 2.515523555224713e-07,
+   "hi": 2.592138485840694e-07
+  }
+ },
+ "criteria": {
+  "closure_c3": "|c3_meas - c_eig(0.6)| / c_eig(0.6) <= 0.015",
+  "uq_interval": "c3_meas в [lo, hi] замороженного интервала",
+  "aitken": "c_R = Aйтен(c1,c2,c3) по замороженной формуле cR = c3 - d2^2/(d2-d1); |c_R - c_eig(0.6)|/c_eig <= 0.01"
+ },
+ "falsifiers": [
+  "|c3_meas - cEig(0.6)|/cEig > 0.015 — замыкание нарушено на новой оси gb",
+  "c3_meas вне [lo, hi] — forecast-интервал промахнут (UQ-счёт минус)"
+ ],
+ "maxiter": 1200000
+}

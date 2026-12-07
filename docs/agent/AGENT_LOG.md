@@ -15596,3 +15596,9 @@ ACTION REQUIRED: нет — доска чистая
 - тот же тест в release: все 5 passed за 23.7с (elapsed прибора)
 - причина: cargo-mutants по умолчанию гоняет debug; вычислительно тяжёлые тесты в нём медленнее на порядки
 - правило: мутационные прогоны — только --profile release (и jobs<=2); smoke перезапущен в release
+### Цикл 925 — 2026-12-07 — AUD-T8 projection-runner (worker) + синхронизация live-чисел [science]
+
+- worker: core/src/projection.rs + bin/projection.rs + tests/projection_slice.rs (4 теста) + hash_golden.rs на единый источник эталона; побитово 0xdd4794034c2148e2; негативный контроль RED по имени; cargo test 6/6
+- live-числа перегенерированы автоматикой под новые файлы (README/CLAIMS/LAWS/MODEL/BRIEF/UNREPRODUCIBLE/PROTOCOL/NOT-CLAIMED/LEAN-RESEARCH)
+- main: core/src/lib.rs — pub mod budget_port (незакоммиченный хвост M-TOOL-11), core/Cargo.lock (criterion)
+- категория: science (параметрический срез CW: побитовая сходимость ядра)
