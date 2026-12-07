@@ -37,17 +37,32 @@ RUN = ROOT / "run.sh"
 #: перекрыта ею -- и проверка станет тавтологией. Раньше здесь стоял
 #: комментарий над `keep` (то есть выше функций), и инъекция старого
 #: `|| RC=$?` в `case` проходила незамеченной: 6/6 при любом поведении.
-MARKER = "\nRC=0\ncase \"$WHAT\" in"
+ANCHOR = "  test)   do_test;   keep $? test ;;"  # уникальная первая ветка диспетчера
+MARKER = "\ncase \"$WHAT\" in"
 
-STUBS = """do_test(){{ :; }}; do_lean(){{ :; }}; do_reach(){{ :; }}; do_instructionlint(){{ :; }}
-do_dispatcher(){{ :; }}; do_verus(){{ :; }}; do_build(){{ :; }}
-do_audit(){{ :; }}
-do_exp(){{ return {exp_rc}; }}
-do_claims(){{ return {claims_rc}; }}; do_export(){{ :; }}; do_models(){{ :; }}
-do_kg(){{ return {kg_rc}; }}
-do_lab(){{ :; }}; do_recall(){{ :; }}; do_gatefault(){{ :; }}
-do_agents(){{ return {agents_rc}; }}
-"""
+def stub_names() -> list[str]:
+    """Все `do_*`, определённые в run.sh."""
+    out = []
+    for line in RUN.read_text(encoding="utf-8").splitlines():
+        if line.startswith("do_") and "()" in line:
+            out.append(line[3:line.index("()")])
+    return sorted(set(out))
+
+
+def stub_lines(exp_rc: int, agents_rc: int, claims_rc: int, kg_rc: int) -> str:
+    """Заглушка на КАЖДУЮ `do_*`, а не на список, который забывают дополнять.
+
+    Статический список отставал молча: `inbox` и `maininbox` появились в `case`
+    без заглушек, в фикстуре они падали «инструмент отсутствует — удалён?
+    fail-closed», и `runtime_integrity` читал это как «диспетчер сломан».
+    Теперь список заглушек ВЫВОДИТСЯ из run.sh, и отстать ему нечем.
+    """
+    codes = {"exp": exp_rc, "agents": agents_rc, "claims": claims_rc, "kg": kg_rc}
+    lines = []
+    for name in stub_names():
+        body = f"return {codes[name]};" if name in codes else ":;"
+        lines.append(f"do_{name}(){{ {body} }}")
+    return chr(10).join(lines) + chr(10)
 
 
 def build(directory: Path, exp_rc: int, agents_rc: int, claims_rc: int = 0,
@@ -56,16 +71,25 @@ def build(directory: Path, exp_rc: int, agents_rc: int, claims_rc: int = 0,
     text = RUN.read_text(encoding="utf-8")
     if MARKER not in text:
         raise SystemExit(f"нет маркера «{MARKER}» в run.sh -- проверка устарела")
-    head, tail = text.split(MARKER, 1)
+    # Берём ПОСЛЕДНЕЕ вхождение: `case "$WHAT" in` встречается и внутри
+    # функций (например, в оценке классов неисправностей), и разрез по
+    # первому оставлял незакрытую `{` — сборка скрипта падала на syntax error,
+    # а тест читал это как «диспетчер сломан».
+    a = text.find(ANCHOR)
+    if a < 0:
+        raise SystemExit("нет якоря диспетчера в run.sh -- проверка устарела")
+    # Начало строки `case` перед якорем: всё, что выше — определения функций.
+    pos = text.rfind("\ncase ", 0, a) + 1
+    if pos <= 0:
+        raise SystemExit("нет строки case перед якорем диспетчера")
+    head, tail = text[:pos], text[pos:]
     path = directory / f"run-{exp_rc}-{agents_rc}-{claims_rc}-{kg_rc}.sh"
     path.write_text(
         head
-        + STUBS.format(exp_rc=exp_rc, agents_rc=agents_rc, claims_rc=claims_rc,
-                       kg_rc=kg_rc)
+        + stub_lines(exp_rc, agents_rc, claims_rc, kg_rc)
         + "make_pin() { GATE_PIN=$ROOT; echo TEST_PIN_STUB; :; }\n"
         + "pin_assert_clean() { echo TEST_PIN_CLEAN_STUB; :; }\n"
         + "drop_pin() { :; }\n"
-        + MARKER
         + tail,
         encoding="utf-8",
     )
@@ -132,28 +156,54 @@ CASES = [
 ]
 
 
-def unstubbed() -> list[str]:
-    """`do_*` из run.sh, для которых нет заглушки.
+def _do_tokens(line: str) -> list[str]:
+    """Имена `do_*`, упомянутые в строке (без регулярных выражений)."""
+    out = []
+    start = 0
+    while True:
+        k = line.find("do_", start)
+        if k < 0:
+            return out
+        end = k + 3
+        while end < len(line) and (line[end].isalnum() or line[end] == "_"):
+            end += 1
+        out.append(line[k + 3:end])
+        start = end
 
-    Заглушка обязана покрывать КАЖДУЮ функцию: незаглушённая `do_*`
-    выполняется по-настоящему и упирается в таймаут. Проверка ловит это
-    сразу и по имени -- таймаут о причине молчит.
+
+def branches_calling_unknown_do() -> list[str]:
+    """Ветви диспетчера, которые зовут `do_*`, не определённую в run.sh.
+
+    Заглушки строятся по ВСЕМ определённым `do_*`, поэтому отстать от дерева они
+    не могут. Остаётся другой дефект: ветвь зовёт функцию с опечаткой или
+    удалённую — тогда в фикстуре эта ветвь выполнится по-настоящему и упадёт не
+    по делу. Проверка называет такие ветви по имени.
     """
     text = RUN.read_text(encoding="utf-8")
-    defined = set(re.findall(r"^do_([a-z0-9_]+)\(\)", text, re.MULTILINE))
-    stubbed = set(re.findall(r"do_([a-z0-9_]+)\(\)\{\{", STUBS))
-    return sorted(defined - stubbed)
-
+    names = set(stub_names())
+    missing = []
+    inside = False
+    for line in text.splitlines():
+        if line.startswith('case "$WHAT" in'):
+            inside = True
+            continue
+        if inside and line.startswith("esac"):
+            break
+        if inside:
+            for token in _do_tokens(line):
+                if token not in names:
+                    missing.append(token)
+    return sorted(set(missing))
 
 def main() -> int:
     if not RUN.exists():
         print(f"нет {RUN}", file=sys.stderr)
         return 1
 
-    missing = unstubbed()
+    missing = branches_calling_unknown_do()
     if missing:
-        print(f"    FAIL: без заглушки остались do_*: {', '.join(missing)}")
-        print("       незаглушённая функция выполняется по-настоящему")
+        print(f"    FAIL: диспетчер зовёт неопределённые do_*: {', '.join(missing)}")
+        print("       такая ветвь выполнится по-настоящему и упадёт не по делу")
         return 1
 
     failures = 0
