@@ -1,5 +1,8 @@
 # Paper draft: the maintenance boundary of a minimal resource-limited consumer
 
+> **v1 — ЗАМОРОЖЕНО 2026-12-07 (Q-046).** Текст не редактируется; новое развитие —
+> `docs/PAPER-v2-closure-price.md` («цена замыкания»).
+
 **Status:** draft for internal review, 2026-11-17, cycle 75. Not submitted.
 **Target:** *Ecological Modelling* (fallback: *JASSS* for the methodological half,
 *Artificial Life* only if the structure question is ever answered).
