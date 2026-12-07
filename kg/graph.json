@@ -2482,6 +2482,37 @@
       }
     },
     {
+      "id": "X-EXP-2026-4114-bundle",
+      "kind": "experiment",
+      "text": "EXP-2026-4114 submission bundle: artifacts 42",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-2026-4114",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-2026-4114/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-bab5dcac54d4294a"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-2026-4114/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 42
+      }
+    },
+    {
       "id": "X-EXP-2026-4116-bundle",
       "kind": "experiment",
       "text": "EXP-2026-4116 submission bundle: artifacts 19",
@@ -2797,37 +2828,6 @@
       }
     },
     {
-      "id": "X-EXP-2026-4114-submission",
-      "kind": "experiment",
-      "text": "EXP-2026-4114 submission: files 7",
-      "context": {
-        "scope": "submission directory",
-        "parameters": "EXP-2026-4114",
-        "conditions": "каталог сдачи без run*.json и bundle.json"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [
-        {
-          "kind": "experiment",
-          "ref": "results/experiments/EXP-2026-4114/claim.json",
-          "strength": "strong"
-        }
-      ],
-      "relations": [
-        {
-          "type": "has_data",
-          "target": "DATA-4cbe4a2208a7fef6"
-        }
-      ],
-      "data": {
-        "source": "results/experiments/EXP-2026-4114/claim.json",
-        "license": "repo",
-        "accessed_at": "",
-        "artifacts": 7
-      }
-    },
-    {
       "id": "X-EXP-2026-4115-submission",
       "kind": "experiment",
       "text": "EXP-2026-4115 submission: files 7",
@@ -3011,7 +3011,7 @@
       "evidence": [
         {
           "kind": "experiment",
-          "ref": "EXP-2026-4204",
+          "ref": "results/experiments/EXP-2026-4204/FINDING-EXP-2026-4204.md",
           "strength": "strong"
         }
       ],
@@ -3284,7 +3284,7 @@
     {
       "id": "X-DQ7L-workcell",
       "kind": "experiment",
-      "text": "DQ7L experiment workcell: files 8",
+      "text": "DQ7L experiment workcell: files 9",
       "context": {
         "scope": "experiment workcell",
         "parameters": "DQ7L",
@@ -3309,7 +3309,38 @@
         "source": "lab/workcells/experiments/results/DQ7L/FINDING-DQ7l.md",
         "license": "repo",
         "accessed_at": "",
-        "artifacts": 8
+        "artifacts": 9
+      }
+    },
+    {
+      "id": "X-DQ7L4-workcell",
+      "kind": "experiment",
+      "text": "DQ7L4 experiment workcell: files 4",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7L4",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7L4/review.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-b9a0a537274ef7df"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7L4/review.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 4
       }
     },
     {
@@ -3682,6 +3713,37 @@
         "license": "repo",
         "accessed_at": "",
         "artifacts": 7
+      }
+    },
+    {
+      "id": "X-DQ7Y-workcell",
+      "kind": "experiment",
+      "text": "DQ7Y experiment workcell: files 1",
+      "context": {
+        "scope": "experiment workcell",
+        "parameters": "DQ7Y",
+        "conditions": "каталог сдачи в lab/workcells/experiments/results"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-9c0596e284ec0dbf"
+        }
+      ],
+      "data": {
+        "source": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 1
       }
     },
     {
@@ -19302,7 +19364,7 @@
           "doi": null,
           "arxiv": null,
           "arxiv_version": null,
-          "openalex": null,
+          "openalex": "https://openalex.org/W2325711645",
           "pmid": null,
           "url": "https://academic.oup.com/evolut/article/49/6/1055/6870614",
           "none": false
@@ -23661,7 +23723,7 @@
           "doi": null,
           "arxiv": null,
           "arxiv_version": null,
-          "openalex": null,
+          "openalex": "https://openalex.org/W127152159",
           "pmid": null,
           "url": "https://doi.org/10.13140/2.1.1871.8723",
           "none": false
@@ -23905,7 +23967,24 @@
           "sha256": "ba42782e4321e7f3a9d2dfda0282cbb533a7163e484620b8b2b6f04655c4027b"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "type": "derived_from",
+          "target": "L-065"
+        },
+        {
+          "type": "derived_from",
+          "target": "L-025"
+        },
+        {
+          "type": "derived_from",
+          "target": "L-086"
+        },
+        {
+          "type": "derived_from",
+          "target": "L-087"
+        }
+      ],
       "data": {
         "source": "docs/ELEPHANT-LITERATURE.md",
         "license": "see source",
@@ -26575,6 +26654,31 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-bab5dcac54d4294a",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-2026-4114/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-2026-4114/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-2026-4114/bundle.json",
+        "ref": "results/experiments/EXP-2026-4114/bundle.json",
+        "bytes": 9739,
+        "sha256": "31c17da737d273a171de54870fc2f39baea23fef8f658f1e3b2a7cbf91152aad",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-18eb5339f4f47c6d",
       "kind": "evidence",
       "text": "experiment result data results/experiments/EXP-2026-4116/bundle.json",
@@ -26818,31 +26922,6 @@
         "ref": "results/experiments/EXP-2026-4109/FINDING-EXP-2026-4109.md",
         "bytes": 6967,
         "sha256": "7933412ac9eaea4adcc1179419b55ca763c3db491958431f69956062420f4eb0",
-        "seed": null,
-        "rng_version": null
-      },
-      "created_at": "2026-11-27",
-      "updated_at": "2026-11-27"
-    },
-    {
-      "id": "DATA-4cbe4a2208a7fef6",
-      "kind": "evidence",
-      "text": "experiment result data results/experiments/EXP-2026-4114/claim.json",
-      "context": {
-        "scope": "immutable result JSON",
-        "parameters": "results/experiments/EXP-2026-4114/claim.json",
-        "conditions": "sha256-addressed file artifact"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [],
-      "relations": [],
-      "data": {
-        "artifact_type": "result_record",
-        "source": "results/experiments/EXP-2026-4114/claim.json",
-        "ref": "results/experiments/EXP-2026-4114/claim.json",
-        "bytes": 491,
-        "sha256": "4ca61fce9e0ce84f22395683e4c9e01d5e162ae947ac4e45d2b2b7efccd37297",
         "seed": null,
         "rng_version": null
       },
@@ -27225,6 +27304,31 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-b9a0a537274ef7df",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7L4/review.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7L4/review.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7L4/review.json",
+        "ref": "lab/workcells/experiments/results/DQ7L4/review.json",
+        "bytes": 11903,
+        "sha256": "da788416e61bd322d9dd7caac37d5ea6c7cf2c3de476f44ae62531d32316908a",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-975bfa9af039706c",
       "kind": "evidence",
       "text": "experiment result data lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
@@ -27518,6 +27622,31 @@
         "ref": "lab/workcells/experiments/results/DQ7X/verdicts_dq7x.json",
         "bytes": 799,
         "sha256": "1a5062a7929341604ea55a986a081486efacad382167332edea18d1f025765c6",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-9c0596e284ec0dbf",
+      "kind": "evidence",
+      "text": "experiment result data lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+        "ref": "lab/workcells/experiments/results/DQ7Y/predictions_dq7Y.json",
+        "bytes": 2604,
+        "sha256": "426357f42794e10bbf0a44b560045bfeaf8153a6906beeefaad4bebdac96e360",
         "seed": null,
         "rng_version": null
       },
@@ -44843,13 +44972,13 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -44948,13 +45077,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -44988,13 +45117,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -45063,13 +45192,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -45218,13 +45347,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -45317,6 +45446,11 @@
       "type": "has_data"
     },
     {
+      "from": "X-EXP-2026-4114-bundle",
+      "to": "DATA-bab5dcac54d4294a",
+      "type": "has_data"
+    },
+    {
       "from": "X-EXP-2026-4116-bundle",
       "to": "DATA-18eb5339f4f47c6d",
       "type": "has_data"
@@ -45372,11 +45506,6 @@
       "type": "has_data"
     },
     {
-      "from": "X-EXP-2026-4114-submission",
-      "to": "DATA-4cbe4a2208a7fef6",
-      "type": "has_data"
-    },
-    {
       "from": "X-EXP-2026-4115-submission",
       "to": "DATA-6f68a471e2d352a1",
       "type": "has_data"
@@ -45427,11 +45556,6 @@
       "type": "has_data"
     },
     {
-      "from": "X-EXP-2026-4204-submission",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
-    },
-    {
       "from": "X-CAPMEAS-workcell",
       "to": "DATA-da90a2ac392fd0b4",
       "type": "has_data"
@@ -45474,6 +45598,11 @@
     {
       "from": "X-DQ7L-workcell",
       "to": "DATA-14b7d276b448b5b2",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7L4-workcell",
+      "to": "DATA-b9a0a537274ef7df",
       "type": "has_data"
     },
     {
@@ -45534,6 +45663,11 @@
     {
       "from": "X-DQ7X-workcell",
       "to": "DATA-d136a200ec7ddc78",
+      "type": "has_data"
+    },
+    {
+      "from": "X-DQ7Y-workcell",
+      "to": "DATA-9c0596e284ec0dbf",
       "type": "has_data"
     },
     {
@@ -47677,6 +47811,26 @@
       "type": "has_data"
     },
     {
+      "from": "L-088",
+      "to": "L-065",
+      "type": "derived_from"
+    },
+    {
+      "from": "L-088",
+      "to": "L-025",
+      "type": "derived_from"
+    },
+    {
+      "from": "L-088",
+      "to": "L-086",
+      "type": "derived_from"
+    },
+    {
+      "from": "L-088",
+      "to": "L-087",
+      "type": "derived_from"
+    },
+    {
       "from": "GAP-01",
       "to": "C-003",
       "type": "stated_in"
@@ -47808,13 +47962,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
