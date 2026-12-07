@@ -18,7 +18,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRED = os.path.join(HERE, "predictions_dq7Y.json")
 FROZEN_PRED_SHA = "426357f42794e10bbf0a44b560045bfeaf8153a6906beeefaad4bebdac96e360"
-POINTS = "/root/exper-work/dq7Y-gpu/dq7Y_gpu_pilot.jsonl"
+# Точки берутся из репозитория (снимок рядом с вердиктом), чтобы числа
+# из FINDING-DQ7-CHAIN перепроверялись из клона без /root/exper-work.
+# Живой файл прогонов — /root/exper-work/dq7Y-gpu/dq7Y_gpu_pilot.jsonl;
+# переопределить можно первым аргументом или переменной DQ7Y_POINTS.
+POINTS = os.environ.get("DQ7Y_POINTS", os.path.join(HERE, "dq7Y_points.jsonl"))
 H1, H2, H3 = 6.25e-05, 3.125e-05, 1.5625e-05
 
 
