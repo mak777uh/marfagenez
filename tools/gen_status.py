@@ -5,15 +5,23 @@
 текущего HEAD; исторические баннеры в docs/VISION.md, laws/README.md, GOAL.md и
 docs/WHERE-WE-ARE.md указывают сюда. Руками STATUS.md не редактировать.
 
-Запуск из корня репозитория: python3 tools/gen_status.py
+Режимы:
+  python3 tools/gen_status.py            — записать docs/STATUS.md (пин к HEAD)
+  python3 tools/gen_status.py --check    — сверить docs/STATUS.md с ожидаемым
+                                           контентом; SHA-строка и штамп времени
+                                           сравниваются, волатильный timestamp —
+                                           нет (маскируется на обеих сторонах);
+                                           расхождение → rc=1 с именованной причиной
 """
 
 import datetime
 import pathlib
+import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "STATUS.md"
 
 MODELS = [
     ("geometric", "контрольный старый мир (Child/Cycle/Room); законы измерены, контроль сохраняется"),
@@ -26,11 +34,13 @@ MODELS = [
 ]
 
 
-def main() -> int:
-    sha = subprocess.run(
+def head_sha() -> str:
+    return subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.strip()
-    date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def build_lines(sha: str, date: str) -> list:
     lines = []
     lines.append("# STATUS.md — актуальный статус проекта (генерируется)")
     lines.append("")
@@ -58,9 +68,35 @@ def main() -> int:
         "и claims. Числа в паспортах — стабильные идентификаторы находок и вопросов, "
         "не живые счётчики; живой счётчик один — SHA этого файла."
     )
-    lines.append("")
-    out = ROOT / "docs" / "STATUS.md"
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return lines
+
+
+STAMP_RE = re.compile(r"^- \*\*Сгенерировано:\*\* .+$")
+
+
+def mask_stamp(lines: list) -> list:
+    return ["<stamp>" if STAMP_RE.match(ln) else ln for ln in lines]
+
+
+def main() -> int:
+    if "--check" in sys.argv[1:]:
+        sha = head_sha()
+        date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        expected = mask_stamp(build_lines(sha, date))
+        if not OUT.exists():
+            print(f"gen_status --check RED: {OUT} отсутствует")
+            return 1
+        actual = mask_stamp(OUT.read_text(encoding="utf-8").splitlines())
+        if actual != expected:
+            print(f"gen_status --check RED: {OUT} не совпадает с ожидаемым контентом (HEAD {sha[:12]})")
+            return 1
+        print(f"gen_status --check GREEN: {OUT} соответствует HEAD {sha[:12]}")
+        return 0
+
+    sha = head_sha()
+    date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines = build_lines(sha, date)
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"STATUS.md written, pinned to {sha}")
     return 0
 
