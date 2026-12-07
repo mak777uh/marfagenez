@@ -32,11 +32,13 @@ PROBLEMS = ROOT / "docs" / "PROBLEMS.md"
 
 #: Измерено 06.12.2026: открытых записей 45, из них названы коммитами 29 (после закрытия
 #: P-160 и P-170). Потолок опускается только вниз.
-NAMED_LIMIT = 9  # 06.12.2026: 19; цикл 878: 17; цикл 879: 15 — закрыты P-141 и P-200;
-                    # 07.12.2026 (циклы 957/960): 14; (цикл 964): 13 — прибор сам потребовал шаг вниз;
-                    # 07.12.2026 (RECEIPT-DRIFT): 12 -> 10 — окно HISTORY=600 сдвинулось моими
-                    # двумя коммитами (444c4f8d, 70747815), прибор потребовал оба шага
-#: Просрочка: открытая запись, у которой в истории уже есть коммит об исправлении.
+#: МЕРА СМЕНИЛАСЬ в цикле 970: считается по ВСЕЙ истории, а не по окну 600 коммитов.
+#: Причина: окно сдвигается само, и число падало от наших же коммитов, не от работы
+#: над очередью — прибор требовал опускать потолок через каждый коммит (циклы 969/970).
+#: Поэтому 22 — это ИЗМЕРЕНИЕ НОВОЙ меры на коммите цикла 970, а не подъём старого
+#: потолка 9 (9 было «названных в последних 600 коммитах», 22 — «названных когда-либо»).
+#: Дальше правило прежнее: только вниз, и вверх краснит.
+NAMED_LIMIT = 22
 #: Красным было бы «закрой всё», но закрытие требует ПРОВЕРКИ, что исправление держится, —
 #: это отдельная работа, а не переименование статуса. Поэтому просрочка ограничена числом,
 #: которое опускается только вниз: 10 измерено 06.12.2026, после закрытия P-160 и P-170 — 8.
@@ -67,8 +69,18 @@ def parse_problems(text: str) -> dict[str, dict]:
 
 
 def commit_subjects(root: pathlib.Path, history: int) -> list[tuple[str, str]]:
-    proc = subprocess.run(["git", "-C", str(root), "log", "--format=%h\t%s", f"-{history}"],
-                          capture_output=True, text=True)
+    """`history > 0` — окно последних коммитов, `history <= 0` — вся история.
+
+    Окно нужно там, где важно «что происходит сейчас» (просрочка: открытая
+    запись против недавнего коммита «fix»). Для СЧЁТА названных окно неверно:
+    оно сдвигается само, и число падает от наших же коммитов, а не от работы над
+    очередью. Ровно этот дефект прибор и показал в циклах 969/970: он требовал
+    опускать потолок через каждый коммит, хотя ни одна запись не закрывалась.
+    """
+    args = ["git", "-C", str(root), "log", "--format=%h\t%s"]
+    if history > 0:
+        args.append(f"-{history}")
+    proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         return []
     rows = []
@@ -84,7 +96,15 @@ def names(subject: str, problem_id: str) -> bool:
 
 
 def judge(problems: dict[str, dict], commits: list[tuple[str, str]],
-          limit: int = NAMED_LIMIT, stale_limit: int = STALE_LIMIT) -> tuple[list[str], dict]:
+          limit: int = NAMED_LIMIT, stale_limit: int = STALE_LIMIT,
+          named_commits: list[tuple[str, str]] | None = None) -> tuple[list[str], dict]:
+    """`commits` — окно для просрочки; `named_commits` — база для счёта названных.
+
+    По умолчанию обе роли играет один список (так работают selftest-кейсы).
+    """
+    if named_commits is None:
+        named_commits = commits
+    window_shas = {sha for sha, _subject in commits}
     errors: list[str] = []
     notes: list[str] = []
     stale = []
@@ -92,7 +112,7 @@ def judge(problems: dict[str, dict], commits: list[tuple[str, str]],
     for pid, record in sorted(problems.items()):
         if not record["open"]:
             continue
-        hits = [(sha, subject) for sha, subject in commits if names(subject, pid)]
+        hits = [(sha, subject) for sha, subject in named_commits if names(subject, pid)]
         # Коммит-создатель записи (назван в «Открыл: … коммит <sha8>») — это
         # регистрация дефекта, а не притязание на исправление: не считаем.
         opened = re.search(r"Открыл:[^\n]*коммит\w*\s+([0-9a-f]{8})", record.get("body", ""))
@@ -101,7 +121,10 @@ def judge(problems: dict[str, dict], commits: list[tuple[str, str]],
         if not hits:
             continue
         named.append(pid)
-        fixed_by = [(sha, subject) for sha, subject in hits if FIX_MARK.search(subject)]
+        # Просрочка — про НЕДАВНИЙ коммит об исправлении, поэтому она смотрится
+        # только в окне; счёт названных — по всей истории. Разные вопросы, разные базы.
+        recent_hits = [(sha, subject) for sha, subject in hits if sha in window_shas]
+        fixed_by = [(sha, subject) for sha, subject in recent_hits if FIX_MARK.search(subject)]
         if fixed_by:
             sha, subject = fixed_by[0]
             stale.append(f"{pid}: открыта, а коммит {sha} говорит об исправлении — «{subject[:80]}»")
@@ -131,7 +154,7 @@ def run() -> tuple[int, str]:
     if not commits:
         return 3, "problems_closure: проверять нечего — нет истории git"
     problems = parse_problems(PROBLEMS.read_text(encoding="utf-8"))
-    errors, notes, stats = judge(problems, commits)
+    errors, notes, stats = judge(problems, commits, named_commits=commit_subjects(ROOT, 0))
     lines = [f"записей {len(problems)}, открытых {stats['open']}, названы коммитами {stats['named']} "
              f"(потолок {stats['limit']}), из них с меткой исправления {stats['failed']} "
              f"(потолок просрочки {stats['stale_limit']})"]
@@ -178,6 +201,20 @@ def selftest() -> int:
         print(f"  {'ok' if ok else 'ПРОВАЛ':12s} {title}")
         if not ok:
             failures.append(f"{title}: named={stats['named']}, code={code}, errors={errors}")
+    # Счёт названных не зависит от окна просрочки: запись, названная только старым
+    # коммитом ВНЕ окна, всё равно считается названной. Иначе потолок «поедет» от
+    # наших же коммитов, а не от работы над очередью — дефект циклов 969/970.
+    # В окне — только «спокойный» коммит (слово «закрыт» в заголовке сделало бы
+    # запись просроченной: FIX_MARK ищет «закрыт» внутри «закрытия»).
+    window_only_p002 = [("eee555", "P-002: обсуждение очереди чтения")]
+    errors, _notes, stats = judge(
+        parse_problems(text), window_only_p002, 3, 0,
+        named_commits=commits + [("ddd444", "P-002: ещё одно обсуждение")])
+    ok = stats["named"] == 3 and not errors
+    print(f"  {'ok' if ok else 'ПРОВАЛ':12s} счёт названных не зависит от окна просрочки")
+    if not ok:
+        failures.append(f"окно: named={stats['named']}, errors={errors}")
+
     if failures:
         print(f"selftest: ПРОВАЛ {len(failures)} из {len(cases)}: {failures}")
         return 1
