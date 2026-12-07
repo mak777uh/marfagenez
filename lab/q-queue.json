@@ -1,0 +1,15 @@
+{
+  "policy": {
+    "aging_cycles": 10,
+    "veto_cycles": 3,
+    "decision": "Q-045 (владелец, 07.12): после 10 циклов без ответа вопрос принимается по дефолту с записанным допущением; окно вето владельца — 3 цикла"
+  },
+  "questions": [
+    {"id": "Q-041", "raised_cycle": 855, "default": "обратная связь в законе энергии (реализовано)", "decided_at_cycle": 861},
+    {"id": "Q-044", "raised_cycle": 900, "default": "пол science-доли 30% с 10 цикла", "decided_at_cycle": 915},
+    {"id": "Q-045", "raised_cycle": 900, "default": "aging очереди с авто-дефолтом", "decided_at_cycle": 915},
+    {"id": "Q-046", "raised_cycle": 900, "default": "v1 freeze + v2", "decided_at_cycle": 915},
+    {"id": "Q-047", "raised_cycle": 900, "default": "критерий успеха Q-018 как записан", "decided_at_cycle": 915},
+    {"id": "Q-048", "raised_cycle": 900, "default": "новые миры только с projection-планом", "decided_at_cycle": 915}
+  ]
+}
