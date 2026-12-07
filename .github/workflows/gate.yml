@@ -122,12 +122,19 @@ jobs:
           python3 --version
           which -a python3 | head -3
           bash run.sh all > "$RUNNER_TEMP/gate.log" 2>&1 || status=$?
-          fails=$(grep -oE 'PREFLIGHT_FAIL [a-z0-9_]+' "$RUNNER_TEMP/gate.log" | awk '{print $2}' | sort -u | paste -sd, -)
+          # Дефолтный shell шага на GitHub — `bash -e -o pipefail`: пустой grep
+          # (preflight зелёный, совпадений нет) даёт конвейеру rc=1, и `-e`
+          # убивал шаг ДО циклов аннотаций — секция-виновник оставалась
+          # безымянной (прогоны e40fc477/5cef7cc8/14cf83b0: ровно две
+          # аннотации, обе служебные). `|| true` снимает rc пустого grep.
+          fails=$(grep -oE 'PREFLIGHT_FAIL [a-z0-9_]+' "$RUNNER_TEMP/gate.log" | awk '{print $2}' | sort -u | paste -sd, - || true)
           if [ -n "$fails" ]; then
             echo "::error title=preflight::провалились проверки: $fails"
           fi
           while IFS= read -r line; do
-            [ -n "$line" ] && echo "::error title=gate::${line}"
+            # `|| true`: tail-лог может дать пустую строку, и AND-список с rc=1
+            # под `-e` оборвал бы цикл на середине.
+            [ -n "$line" ] && echo "::error title=gate::${line}" || true
           done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ|FAIL:|GATE_RED)' "$RUNNER_TEMP/gate.log" || true)
           # Провал может случиться РАНЬШЕ диспетчера разделов (pin, lock, ранний
           # `exit 1`) — тогда маркеров в логе нет, и прогон `7c0642c4` остался
@@ -135,7 +142,7 @@ jobs:
           # Поэтому в таком случае называем последние строки лога.
           if [ -z "$fails" ] && ! grep -qE '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ)' "$RUNNER_TEMP/gate.log"; then
             while IFS= read -r line; do
-              [ -n "$line" ] && echo "::error title=gate-tail::${line:0:900}"
+              [ -n "$line" ] && echo "::error title=gate-tail::${line:0:900}" || true
             done < <(tail -n 12 "$RUNNER_TEMP/gate.log")
           fi
           tail -40 "$RUNNER_TEMP/gate.log"
