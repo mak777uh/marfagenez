@@ -2,8 +2,8 @@
 
 **Не редактировать руками:** источник — `tools/gen_status.py`, паспорта моделей — `docs/models/`. Исторические срезы: `docs/WHERE-WE-ARE.md`, `docs/VISION.md`, `laws/README.md`, `GOAL.md` §1a.
 
-- **HEAD:** `4983ca3cfa5637a3ed2d641953530d368a7a773c`
-- **Сгенерировано:** 2026-12-07T11:00:58Z (UTC)
+- **HEAD:** `e40fc4779ee0243bfe62e6005ad305b1c6cbf56e`
+- **Сгенерировано:** 2026-12-07T17:46:22Z (UTC)
 
 ## Модели
 
@@ -15,7 +15,7 @@
 | [`organ`](models/organ.md) | две части со связью; порядок skin-до-core; A1/A2 закрыты |
 | [`form`](models/form.md) | геометрия и экономия формы; сознательно не подключена к Life |
 | [`dq`](models/dq.md) | расчётная линия: разделение и две величины; кода нет |
-| [`closure-world`](models/closure-world.md) | design spec организационного замыкания; не реализовано (CW0-CW5) |
+| [`closure-world`](models/closure-world.md) | CW1 статика + CW2 потоки, износ, восстановление; плечи A-F и рост не сделаны |
 
 ## Как читать
 
