@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-06, коммит `4ca22aa7`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-07, коммит `5a2a66c0`._
 
 | инструмент | что делает |
 |---|---|
@@ -83,12 +83,14 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/formula_records.py` | Полнота записей формул в карте знаний: единицы, проверка прогоном, литературная опора. |
 | `tools/front_quota.py` | Квота ready-доски по T-P1-4: чем публиковать knowledge-задачи. |
 | `tools/gate_coverage.py` | GC-1: агрегатор покрытия гейта — кто в гейте, кто легаси, кто сирота. |
+| `tools/gate_sections.py` | Дрейф секций гейта: do_* функции run.sh против списков all/gate_wait_all (AUD-T5). |
 | `tools/gen_status.py` | Генератор docs/STATUS.md — единый живой статус проекта (B1). |
 | `tools/gompertz_check.py` | F-020: Гомпертц, Макегам и пределы. Что проверяемо из записи. |
 | `tools/grain_bet_hedging.py` | `F-026`: зерно среды задаёт тип bet-hedging — проверка различимости. |
 | `tools/guard_lit.py` | Запретить широкий `git add` в общем чекауте /root/marfagenez. |
 | `tools/hazard_life.py` | `F-001`: кумулятивная опасность и жизнь — проверка на числах. |
 | `tools/identifiability.py` | Различимость параметров: если они входят только произведением, по данным различима лишь комбинация. |
+| `tools/impact_report.py` | Импакт против затраченного времени (новый прибор, ответ на вопрос владельца 07.12). |
 | `tools/inbox.py` | tools/inbox.py — что у меня есть? Список НЕпрочитанных сообщений (без знания id). |
 | `tools/inbox_gate.py` | tools/inbox_gate.py — почта, которую НЕЛЬЗЯ не прочитать, и её слив без потерь. |
 | `tools/inbox_sync.py` | tools/inbox_sync.py — автодоставка почты ВСЕХ агентов в файлы. |
@@ -114,6 +116,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/lean_context.py` | tools/lean_context.py — ВСЕ теоремы Lean перед дизайном эксперимента. |
 | `tools/lean_contract.py` | tools/lean_contract.py - validate lean-task/v2 and lean-result/v2 documents. |
 | `tools/lean_frontier.py` | tools/lean_frontier.py — где Lean может дать НОВОЕ (граница знания). |
+| `tools/lean_graph.py` | lean_graph — аудит композиции Lean-слоя (M-TOOL-02, периодический отчёт, НЕ гейт). |
 | `tools/lean_impact.py` | tools/lean_impact.py - dependency-aware incremental scope for laws/. |
 | `tools/lean_kg_bridge.py` | tools/lean_kg_bridge.py - build a KG-ready proposal from the pinned Lean index. |
 | `tools/lean_lab_handoff.py` | tools/lean_lab_handoff.py - turn accepted Lean links into testable lab candidates. |
@@ -156,6 +159,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/policy_closure.py` | tools/policy_closure.py - P-13: Capability Monotonicity для ролей. |
 | `tools/policy_render.py` | tools/policy_render.py - CODE-2026-0007 (optional). Write POLICY block from lab/policy/rights.json. |
 | `tools/predict_two_axes.py` | Предсказание критической скорости из измеренных порогов. |
+| `tools/preflight_pool.py` | Preflight-пул, шаг 1 БЕЗ кэша (BS-5.1) — tools/preflight_pool.py. CODE-2026-0022. |
 | `tools/prereg_check.py` | T-P2-3: предрегистрации линии D-Q4…D-Q9 и scoreboard §6.3. |
 | `tools/prereg_check_method.py` | tools/prereg_check_method.py — проверка предрегистрации по МЕТОДУ. |
 | `tools/prereg_new.py` | tools/prereg_new.py — предрегистрация по методу (docs/PREREG-METHOD.md). |
@@ -197,6 +201,8 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/units_rate.py` | Пересчёт единиц скорости и проверка применимости закона Medina к клеточным рампам. |
 | `tools/units_symbol_audit.py` | Полнота таблицы единиц: есть ли в записи формулы символ, для которого нет единицы. |
 | `tools/upstream_candidates.py` | tools/upstream_candidates.py — какие наши теоремы годятся для PR в Mathlib. |
+| `tools/uq_baselines.py` | UQ-03 + CODE-UQ-CW: счёт baseline-моделей на измеренных исходах. |
+| `tools/uq_intervals.py` | UQ: покрытие замороженных forecast-интервалов измеренными c3. |
 | `tools/v3_motivation_check.py` | Значима ли «инверсия», ради которой введена v3? |
 | `tools/v3_two_datasets.py` | Проверка v3 сразу на двух наборах: `R(D) = C0·exp(−D/a)·(1 + D/b)`. |
 | `tools/verify_rd_numbers.py` | Независимая проверка чисел `docs/RD-VS-V3.md` (агент `fast`): остаток DSB при 2400 Гр через 72 ч. |
@@ -221,6 +227,8 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/barkley_travel.py` | Get the Barkley pulse to travel, or find out why it does not. |
 | `checks/box_measure.py` | Проверка: сохраняет ли Box равномерное распределение? |
 | `checks/bridge.py` | Мост: сверка Rust и Lean на одном множестве входов. |
+| `checks/bridge_contract.py` | Контракт моста v3.1 (BS-1/BS-2) — checks/bridge_contract.py. |
+| `checks/bridge_copies_match.py` | Сверка копий watcher'а моста: живой экземпляр vs репозиторий. |
 | `checks/bridge_integrity.py` | Изолированные regression-тесты crash/recovery контрактов обоих мостов. |
 | `checks/bridge_price_derivative.py` | bridge_price_derivative.py -- F2: is the recorded price the envelope derivative? |
 | `checks/budget_analytic.py` | Аналитический слой budget-модели: три независимых пути к одному числу. |
@@ -459,6 +467,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/literature_contract.py` | The literature contract: a record may not claim more than its artifact supports. |
 | `checks/litsearch_contract.py` | A search snapshot is replayable: deduplication and RRF are recomputed from the stored ranks. |
 | `checks/log_check.py` | The numbers in the docs must match the numbers in the tree. |
+| `checks/log_tags.py` | Теги записей журнала: science|harness|debt (AUD-T6). |
 | `checks/main_board.py` | checks/main_board.py — доска main жива и говорит правду о своих сроках. |
 | `checks/make_figures.py` | Draws the three held-out tests as one figure, from the numbers the gate verifies. |
 | `checks/map_contract.py` | Контракт карты: ячейка без доказательства — не ячейка. |
@@ -498,6 +507,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/problems_owner.py` | Открытая запись `PROBLEMS.md` обязана иметь владельца, а id — быть уникальным. |
 | `checks/proposals_applied.py` | checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено». |
 | `checks/protocol_checks.py` | PROTOCOL.md and the gate must describe the same set of checks — in both directions. |
+| `checks/q_aging.py` | Старение очереди Q (AUD-T9, решение Q-045 07.12). |
 | `checks/reach.py` | Which .lean files does the build actually reach? |
 | `checks/readme_features.py` | Does the README still describe the model that exists? |
 | `checks/repair_polynomials.py` | checks/repair_polynomials.py — полиномы времени ремонта, точные дроби. |
