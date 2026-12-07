@@ -15504,3 +15504,9 @@ ACTION REQUIRED: нет — доска чистая
 - pyproject.toml + uv.lock: numpy/scipy/sympy/requests/pytest/hypothesis, venv собран через uv sync
 - hypothesis установлена в venv (PEP-668 обход) — differential-тесты DQ7 подняты с fallback-каркаса на property-движок
 - верификация: differential под venv — PASS (расхождений нет); log_check зелёный
+### Цикл 909 — 2026-12-07 — AUD-T1: gen_status --check в preflight
+
+- tools/gen_status.py v2: режим --check — STATUS.md сверяется с ожидаемым контентом текущего HEAD (штамп времени маскируется, SHA-строка сравнивается)
+- провод: run.sh preflight_check gen_status_fresh (строка 770, сразу после payload_charset)
+- негативный контроль: подложенный контент → RED по имени; регенерация write-режимом → GREEN
+- верификация: tamper → RED, restore → GREEN, rc-дисциплина соблюдена
