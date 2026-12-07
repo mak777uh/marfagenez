@@ -195,3 +195,4 @@ StatisticalMechanics, Thermodynamics, QFT, Cosmology, Relativity, Units, …
 | `checks/artifact_honesty.py` | `P-141`/`P-142`: согласованность полей артефакта (`provisional`, `review_matches_current_design`, `review_design_sha256`, `open_findings`, `not_applicable`) | `--selftest` 10 кейсов, `--root` для каталога, preflight + секция `honesty` |
 | `checks/gate_sec_nonflaky.py` | `P-137`: секция гейта обязана мочь провалиться (S1 путь провала при `rc=`, S2 `--selftest && echo` без `||`, S3 «ИНФОРМАЦИОННО» без потолка долга) | `--selftest` 4 кейса, `--file` для другого run.sh, preflight |
 | `tools/gen_status.py` | `--check`: STATUS.md не протух относительно HEAD (AUD-T1); write-режим пинннт к HEAD | preflight |
+| `tools/gate_sections.py` | `AUD-T5`: дрейф секций гейта — do_* против all/gate_wait_all, храповик EXCEPTIONS | `--selftest` (ghost_section ловится), preflight |

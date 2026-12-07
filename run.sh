@@ -768,6 +768,7 @@ run_preflight() {
   preflight_check doc_links python3 checks/doc_links.py
 preflight_check payload_charset python3 checks/payload_charset.py
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
+preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check apply_patch python3 tools/apply_patch.py --selftest
   preflight_check map_contract_selftest python3 checks/map_contract.py --selftest
   preflight_check access_levels python3 checks/access_levels.py --selftest
@@ -1291,7 +1292,7 @@ gate_wait() {
 
 gate_wait_all() {
   local n
-  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab; do
+  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab inbox maininbox; do
     [ -n "${GATE_PID[$n]:-}" ] && gate_wait "$n"
   done
 }
@@ -1309,7 +1310,7 @@ gate_report() {
   # поздний код его не затирает.
   gate_logs
   local n lane_fail
-  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab; do
+  for n in test lean reach dispatcher verus build exp kg claims audit export agents lab inbox maininbox; do
     [ -n "${GATE_RC[$n]:-}" ] || continue
     keep "${GATE_RC[$n]}" "$n"
     echo "    [секция $n: ${GATE_T[$n]}с]"
