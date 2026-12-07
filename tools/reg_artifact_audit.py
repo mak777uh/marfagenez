@@ -42,8 +42,10 @@
 
 ## Чего проверить нечем — и это сказано вслух, а не закрашено
 
-* `lab/state/control.db` — состояние, **не в git**. В чистом клоне его нет:
-  утверждения про MSG-* печатаются как «НЕ ПРОВЕРЕНО», а не «ok».
+* `lab/state/control.db` — состояние, **не в git**. В чистом клоне его нет,
+  а на hosted-раннере он пуст (seed схемы без данных): в обоих случаях
+  утверждения про MSG-* печатаются как «НЕ ПРОВЕРЕНО», а не «ok» — пустая
+  таблица не есть доказательство отсутствия.
 * git-статус бандла проверяется только внутри git-дерева.
 
 ## Что этот инструмент НЕ делает
@@ -164,6 +166,18 @@ def db_message_ids(db: pathlib.Path) -> set[str] | None:
     except sqlite3.Error:
         return None
     try:
+        # Пустая таблица messages (seed схемы без данных, hosted-раннер) — не
+        # доказательство отсутствия ссылок: сверять нечем, как и при
+        # отсутствующем файле. Иначе пустая БД объявляет все ссылки
+        # отсутствующими и легенда живого бокса «врёт» без данных.
+        try:
+            n_rows = con.execute("select count(*) from messages").fetchone()[0]
+        except sqlite3.Error:
+            con.close()
+            return None
+        if n_rows == 0:
+            con.close()
+            return None
         for table in ("messages",):
             try:
                 rows = con.execute(f"select id, body, ref from {table}").fetchall()
@@ -315,7 +329,7 @@ def report(root: pathlib.Path, db: pathlib.Path | None = None) -> dict:
               f"{total_missing}")
     else:
         print(f"ссылок MSG-* в реестре: {total_refs} "
-              f"(control.db нет: НЕ ПРОВЕРЕНО)")
+              f"(control.db нет или пуста: НЕ ПРОВЕРЕНО)")
     print(f"прогонов в results/experiments: {len(m['run_dirs'])}, "
           f"с analysis/summary.json: {len(m['with_summary'])} -> "
           f"{', '.join(m['with_summary']) if m['with_summary'] else '—'}")
@@ -373,7 +387,7 @@ def audit(root: pathlib.Path, db: pathlib.Path | None = None
             got_missing, got_total = m["msg"].get(rid, (0, 0))
             want_missing, want_total = int(nums.group(1)), int(nums.group(2))
             if got_missing < 0:
-                notes.append(f"{where}: MSG-* не проверены (control.db нет), "
+                notes.append(f"{where}: MSG-* не проверены (control.db нет или пуста), "
                              f"в легенде {want_missing} из {want_total}")
             elif (got_missing, got_total) != (want_missing, want_total):
                 problems.append(
@@ -548,6 +562,22 @@ def selftest() -> int:
         got, _, _ = audit(root)
         case("неверное число MSG-* краснеет",
              any("отсутствуют" in p for p in got))
+
+        # Пустая таблица messages (seed схемы без данных) — сверять нечем:
+        # число легенды не объявляется ложью, печатается НЕ ПРОВЕРЕНО.
+        con = sqlite3.connect(str(db_dir / "control.db"))
+        con.execute("delete from messages")
+        con.commit()
+        con.close()
+        reg.write_text(legend(missing_line="2 из 2"), encoding="utf-8")
+        got, notes_empty, _ = audit(root)
+        case("пустая БД — MSG-число не объявляется ложью",
+             not any("отсутствуют" in p for p in got)
+             and any("не проверены" in n for n in notes_empty))
+        con = sqlite3.connect(str(db_dir / "control.db"))
+        con.execute("insert into messages values ('MSG-1', 'body MSG-1', 'MSG-1')")
+        con.commit()
+        con.close()
 
         reg.write_text(legend(controls="0/2"), encoding="utf-8")
         got, _, _ = audit(root)

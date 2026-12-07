@@ -827,6 +827,13 @@
         "clean": 1.95,
         "defect": 1.97
       }
+    },
+    {
+      "check": "tools/gen_status.py",
+      "defect": "в сгенерированный docs/STATUS.md дописана посторонняя строка (правка руками мимо генератора)",
+      "expected": "red",
+      "clean_command": "python3 tools/gen_status.py --check",
+      "defect_command": "printf 'строка мимо генератора\\n' >> docs/STATUS.md && echo PROBE_PLANTED && python3 tools/gen_status.py --check"
     }
   ],
   "debt_limit": 0,

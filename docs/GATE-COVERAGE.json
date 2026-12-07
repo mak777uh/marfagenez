@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 166,
+    "gate": 170,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 199,
+  "gate_lines": 208,
   "inputs_sha256": {
     "checks/LEGACY.txt": "05563258b723eb4fb2e07280a946b0311680925037a1ba74e0132a55f8da97fd",
-    "checks_listing": "e221578bf2dcffd6b9153980cb9c14418a42dc7ab9511187b3d76ca9776c4bb6",
-    "run.sh": "f4f73fef55f94f80867ef2cdc7b7af433d6f51296d1d77b3bc9616660b6f36d6",
+    "checks_listing": "1c59a500d986eab7049139fecee6517aa528a4e9603762aeb625dda5a7e46938",
+    "run.sh": "1f1c0738ad3dd3fcda73bd6f5975dbd9ef574766506acf8be45929c6921af393",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 166,
+  "instruments": 170,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -34,6 +34,8 @@
     "checks/barkley_travel.py": "legacy",
     "checks/box_measure.py": "legacy",
     "checks/bridge.py": "imported",
+    "checks/bridge_contract.py": "gate",
+    "checks/bridge_copies_match.py": "gate",
     "checks/bridge_integrity.py": "gate",
     "checks/bridge_price_derivative.py": "gate",
     "checks/budget_analytic.py": "gate",
@@ -278,6 +280,7 @@
     "checks/literature_contract.py": "gate",
     "checks/litsearch_contract.py": "gate",
     "checks/log_check.py": "gate",
+    "checks/log_tags.py": "gate",
     "checks/m_probe.py": "legacy",
     "checks/main_board.py": "gate",
     "checks/make_figures.py": "legacy",
@@ -321,6 +324,7 @@
     "checks/problems_owner.py": "gate",
     "checks/proposals_applied.py": "gate",
     "checks/protocol_checks.py": "gate",
+    "checks/q_aging.py": "gate",
     "checks/reach.py": "gate",
     "checks/readme_features.py": "gate",
     "checks/repair_polynomials.py": "gate",

@@ -769,8 +769,11 @@ run_preflight() {
 preflight_check payload_charset python3 checks/payload_charset.py
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
 preflight_check gate_sections python3 tools/gate_sections.py
+preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest
 preflight_check log_tags python3 checks/log_tags.py
+preflight_check log_tags_selftest python3 checks/log_tags.py --selftest
 preflight_check q_aging python3 checks/q_aging.py
+preflight_check q_aging_selftest python3 checks/q_aging.py --selftest
 preflight_check apply_patch python3 tools/apply_patch.py --selftest
   preflight_check map_contract_selftest python3 checks/map_contract.py --selftest
   preflight_check access_levels python3 checks/access_levels.py --selftest
@@ -791,11 +794,17 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check gate_pin_clean python3 checks/gate_pin_clean.py --selftest
   preflight_check ci_workflow python3 checks/ci_workflow.py
   preflight_check trusted_reproducibility python3 tools/trusted_reproducibility.py --selftest
+  # P-169/PREFLIGHT-TAIL: сироты проверки gate_coverage_fresh подключены к гейту.
+  # Проба --selftest: у обоих приборов пара «дефект -> красное» своя, на временных
+  # базах (живой мост не трогается). Их скриптам мостов возвращён exec-бит в git —
+  # на чистом клоне selftest падал с PermissionError (bridge/watcher.sh 100644).
   preflight_check translation_notes_lint python3 tools/translation_notes_lint.py --selftest
   # P-170: обёртка спрашивала «не None», поэтому подменный модуль, возвращающий пустой
   # словарь, проходил её насквозь (пустой словарь — не None, значит rc=0). Теперь вызван
   # гейт, который СПРАШИВАЕТ метрику: пустой словарь, фронт без узлов, узел, которого нет
   # в kg/graph.json, подменённое pct — красное с названием.
+  preflight_check bridge_contract python3 checks/bridge_contract.py --selftest
+  preflight_check bridge_copies_match python3 checks/bridge_copies_match.py --selftest
   preflight_check strict_front python3 checks/front_metric_gate.py --metric strict_front
   preflight_check front_quota python3 checks/front_metric_gate.py --metric front_quota
   # T5 (план 2026-12-02): reach и accepted_tools_wired были красными и при этом
@@ -1775,6 +1784,17 @@ do_verify() {
       echo "    ok front_quota (импортируется)"
     else
       echo "    FAIL front_quota"; rc=1
+    fi
+  fi
+
+  # 5) Импакт против циклов (ответ на вопрос владельца 07.12): сводит закрытые
+  #    пункты доски с журналом. Подключение = вызов (P-009); отчёт печатается по
+  #    запросу: `python3 tools/impact_report.py`.
+  if [ -f tools/impact_report.py ]; then
+    if python3 tools/impact_report.py >/dev/null 2>&1; then
+      echo "    ok impact_report (импакт/цикл)"
+    else
+      echo "    FAIL impact_report"; rc=1
     fi
   fi
 

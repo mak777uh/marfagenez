@@ -206,7 +206,7 @@ cargo run --release --bin trace -- --policy stay --steps 500 --every 10
 wsl -e bash /root/marfagenez/run.sh all
 ```
 
-Гейт запускает <!-- live:python_checks -->99<!-- /live --> разных python-проверок `checks/*.py` плюс JS/SH, Rust и Lean. Их два разных рода, и путать
+Гейт запускает <!-- live:python_checks -->101<!-- /live --> разных python-проверок `checks/*.py` плюс JS/SH, Rust и Lean. Их два разных рода, и путать
 их нельзя: **судящие** проверки решают, зелёный ли прогон, а **экспериментальные** перепроверяют
 свои числа и падают, если модель сдвинулась.
 
@@ -252,10 +252,12 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/ingest_integrity.py` | долговременный приём карты: dry-run, backup/restore, откат только при доказанном отсутствии изменений, flock, multi-value `--edges`, два `--serve` не применяют партию дважды (29 сценариев) |
 | `checks/runtime_integrity.py` | рантайм координации и гейта: recover не забирает живую задачу, crash-window `take` закрыт, `status` read-only, первый провал не затирается (19 сценариев) |
 | `checks/kg_transaction_integrity.py` | kg-транзакции: committed-nonzero даёт unknown, recovery проекций один раз, backup хранится до retry (5 сценариев) |
+| `checks/bridge_contract.py` | контракт моста v3.1 (BS-1/BS-2): синглтон под flock, квитанция с sha256 после tr -d '\r', timeout -> outcome=timeout, отказ cd без `|| cd /`, коллизия номера -> SKIP-COLLISION, протокол .ready, bridge_put/bridge_seq v3; в preflight — `--selftest` на временных базах (живой мост не трогается): чистый watcher зелёный, мутант без flock красный по имени |
+| `checks/bridge_copies_match.py` | сверка копий watcher'а моста: живой экземпляр vs репозиторий, CRLF-нормализованная; в preflight — `--selftest` на временных файлах (green/live-drift/missing/repo-drift); живой файл в хостед-гейте не требуется |
 | `checks/bridge_integrity.py` | мосты win/probe: durable receipt до архива, unknown без утверждения rollback, попытка без pgid не повторяется (9 сценариев) |
 | `checks/candidates_quarantine.py` | кандидаты литературы живут в карантине: уникальные ключи, нет дублей реестра, допуск ссылается на claim + `L-NNN` + событие журнала, кандидаты не в графе |
 | `checks/budget_ledger.py` | леджер бюджета OpenAlex: формат, монотонность остатка, отсутствие секретов в коммитимом файле |
-| `checks/parallel.py` | параллельный раннер сеток (`M2a`): `ThreadPoolExecutor` с `map`, поэтому результат идёт В ПОРЯДКЕ ВХОДА, а не по завершению; у каждой ячейки своя директория и свой `--out`, две ячейки на одном пути отказывают ДО прогона, потолок 16 потоков; `MARFA_GRID_SERIAL=1` прогоняет тем же кодом без пула. Проверка в preflight — `--selftest`: 170 проверок плюс два подложенных дефекта (порядок и общий выходной путь), которые обязаны краснеть |
+| `checks/parallel.py` | параллельный раннер сеток (`M2a`): `ThreadPoolExecutor` с `map`, поэтому результат идёт В ПОРЯДКЕ ВХОДА, а не по завершению; у каждой ячейки своя директория и свой `--out`, две ячейки на одном пути отказывают ДО прогона, потолок 16 потоков; `MARFA_GRID_SERIAL=1` прогоняет тем же кодом без пула. Проверка в preflight — `--selftest`: 172 проверок плюс два подложенных дефекта (порядок и общий выходной путь), которые обязаны краснеть |
 | `checks/budget_analytic.py` | аналитический слой budget-модели: стационарное sd одной черты тремя независимыми слоями — формула непрерывного предела, перенос дискретной цепи (ядро из образов складывания, `M` точек, степенная итерация) и Монте-Карло по схеме `budget_model.py`; в preflight идёт `--selftest`, в секции models — `--gate` (одна фиксированная строка), полный скан всех строк таблиц — отдельная команда `--scan` |
 | `checks/litsearch_contract.py` | снимок поиска воспроизводим: дедуп и RRF пересчитываются из рангов; `degraded` и sha сырых ответов согласованы |
 | `checks/doc_links.py` | относительные ссылки в документации разрешаются (известные мёртвые — в allowlist) |
