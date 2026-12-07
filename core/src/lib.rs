@@ -826,6 +826,7 @@ pub mod skin;
 pub mod organ;
 pub mod compartment;
 pub mod closure;
+pub mod closure_dyn;
 pub mod trace;
 pub mod projection;
 
