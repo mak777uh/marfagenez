@@ -29,7 +29,12 @@ import subprocess
 import sys
 
 DOC = pathlib.Path(__file__).resolve().parents[1] / "docs/ENV-LOCK.md"
-PLATFORM = os.environ.get("GATE_ENV", "lab").strip() or "lab"
+#: Площадки, на которых снимок вообще может быть сверен. Значение вне списка
+#: в записи (`- площадка:`) делает снимок несверяемым НИГДЕ — с 07.12 это
+#: красное, а не названный пропуск (найдено аудитом AUDIT-ENVLOCK: правка
+#: одной строки документа выключала половину замка во всех средах).
+KNOWN_PLATFORMS = {"lab", "hosted"}
+PLATFORM = (os.environ.get("GATE_ENV", "lab").strip().lower()) or "lab"
 
 HEAD_PORTABLE = "## Портативная часть — сверяется на любой машине"
 HEAD_PLATFORM = "## Снимок площадки — сверяется только на записавшей машине"
@@ -126,11 +131,20 @@ def compare(live: str) -> int:
         print(f"    записано: {live_port}")
         print(f"    живёт:    {want_port}")
         return 1
+    plat_lines = [l for l in live_plat if l.startswith("- площадка:")]
+    if len(plat_lines) > 1:
+        print(f"  КРАСНОЕ: строк «- площадка:» {len(plat_lines)} — запись замка "
+              "неоднозначна, сверка снимка возможна лишь с одной площадкой")
+        return 1
     recorded = ""
-    for line in live_plat:
-        if line.startswith("- площадка:"):
-            recorded = line.split("`")[1] if "`" in line else ""
-    if recorded and recorded != PLATFORM:
+    for line in plat_lines:
+        recorded = line.split("`")[1] if "`" in line else ""
+    if recorded and recorded.lower() not in KNOWN_PLATFORMS:
+        print(f"  КРАСНОЕ: записанная площадка `{recorded}` не из известных "
+              f"{sorted(KNOWN_PLATFORMS)} — снимок площадки не может быть сверен "
+              "ни на одной машине; запусти --write на машине lab или hosted")
+        return 1
+    if recorded and recorded.lower() != PLATFORM:
         print(
             f"env_lock: площадка `{PLATFORM}` != записанной `{recorded}` — "
             "снимок площадки (ядро/uname/git) не сверяется (INFO, не красное)"
@@ -169,6 +183,13 @@ def selftest() -> int:
             ("дрейф снимка на чужой площадке → 0 (INFO)", bad_plat, "hosted", 0),
             ("чистое состояние на чужой площадке → 0", base, "hosted", 0),
             ("дрейф портативной части на чужой площадке → 1", bad_port, "hosted", 1),
+            ("записана неизвестная площадка → 1 ( AUDIT-ENVLOCK)", 
+             base.replace("- площадка: `lab`", "- площадка: `xyz`"), "lab", 1),
+            ("неизвестная площадка → 1 и на чужой", 
+             base.replace("- площадка: `lab`", "- площадка: `xyz`"), "hosted", 1),
+            ("дубль строки площадки → 1 (AUDIT-ENVLOCK)",
+             base.replace("- площадка: `lab`",
+                          "- площадка: `lab`\n- площадка: `hosted`"), "lab", 1),
         ]
         for name, doc, plat, want in cases:
             DOC.write_text(doc, encoding="utf-8")
