@@ -25,5 +25,8 @@
 | `_peek77.py` | просмотр прогона 77 |
 | `_peek_occ.py` | просмотр занятости по прогонам |
 | `_void_pre_fix.py` | проверка вердиктов `void` до правки |
+| `outside-window/outside_window.py` | Q-002: сетка income × dr против границы min(income,S) > maint (цикл 918) |
+| `outside-window/outside_window2.py` | Q-002 усиленная граница: три режима (FINDING-2027, цикл 919) |
+
 
 Новый зонд: положить сюда, добавить строку в таблицу, не трогать `run.sh`.
