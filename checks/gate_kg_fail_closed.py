@@ -17,11 +17,13 @@ CASES = [
     ("regress nonzero is preserved", {"REGRESS_RC": "1"}, 1, "regress=1"),
     ("edges nonzero is preserved", {"EDGES_RC": "3"}, 1, "edges=3"),
     ("price nonzero is preserved", {"PRICE_RC": "2"}, 1, "price=2"),
+    ("contradictions nonzero is preserved", {"CONTRA_RC": "1"}, 1, "KG_FAIL kg_contradictions_fresh.py"),
     ("KG check nonzero is preserved", {"CHECK_RC": "1"}, 1, "check=1"),
     ("FAIL transcript with rc=0 stays red", {"CHECK_FAIL": "1"}, 1, "check=1"),
     ("regress FAIL transcript with rc=0 stays red", {"REGRESS_FAIL": "1"}, 1, "regress=1"),
     ("edges FAIL transcript with rc=0 stays red", {"EDGES_FAIL": "1"}, 1, "edges=1"),
     ("price FAIL transcript with rc=0 stays red", {"PRICE_FAIL": "1"}, 1, "price=1"),
+    ("contradictions FAIL transcript with rc=0 stays red", {"CONTRA_FAIL": "1"}, 1, "KG_FAIL kg_contradictions_fresh.py"),
 ]
 
 
@@ -49,6 +51,9 @@ python3() {
     checks/bridge_price_derivative.py)
       [ "$PRICE_FAIL" = 0 ] || echo "FAIL: fake KG price invariant"
       return "$PRICE_RC" ;;
+    checks/kg_contradictions_fresh.py)
+      [ "$CONTRA_FAIL" = 0 ] || echo "RED: fake KG contradictions stale"
+      return "$CONTRA_RC" ;;
     *) echo "unexpected python command: $*" >&2; return 99 ;;
   esac
 }
@@ -61,7 +66,7 @@ export KG_GATE_SELFTEST=1
         path.write_text(script, encoding="utf-8")
         env = os.environ.copy()
         env.update(values)
-        for key in ("CHECK_FAIL", "REGRESS_FAIL", "EDGES_FAIL", "PRICE_FAIL", "CHECK_RC", "REGRESS_RC", "EDGES_RC", "PRICE_RC"):
+        for key in ("CHECK_FAIL", "REGRESS_FAIL", "EDGES_FAIL", "PRICE_FAIL", "CONTRA_FAIL", "CHECK_RC", "REGRESS_RC", "EDGES_RC", "PRICE_RC", "CONTRA_RC"):
             env.setdefault(key, "0")
         env["KG_GATE_SELFTEST"] = "1"
         proc = subprocess.run(
