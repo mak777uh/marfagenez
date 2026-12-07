@@ -15475,3 +15475,9 @@ ACTION REQUIRED: нет — доска чистая
 - 956716e8: UQ-02 контракт предсказания (lab/schemas/v1/prediction.schema.json: provenance commit_sha, forecast lo/point/hi, falsifiers)
 - worker: tools/preflight_pool.py (selftest 5/5, POOL=0), tests/differential/test_dq7_formulas.py (276 кейсов, 0 расхождений, негативный контроль краснеет)
 - fix: lean_graph.py CRLF→LF + владелец main (PC=0, ATW=0)
+
+### Цикл 903 — 2026-12-07 — UQ-03 работает на реальных данных
+
+- tools/uq_baselines.py: log score spectral 18.451 vs persistence 18.376 на замеренных c3 (n=3, out-of-sample) — теория бьёт инерцию данных
+- tools/uq_intervals.py: покрытие замороженных forecast-интервалов 2/3, промах gb=0.4 назван поимённо
+- оба прибора читают только verdicts/predictions, ничего не пишут; selftest'ы зелёные
