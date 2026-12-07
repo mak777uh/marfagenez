@@ -68,6 +68,13 @@ def main():
         if len(sel) < 2:
             print(f"  gb={gb:.1f}: точек {len(sel)} — разброс не оценивается")
             continue
+        if len(sel) < 3:
+            # на двух точках медиана лежит МЕЖДУ ними, и правило выброса объявило бы
+            # выбросом обе — это дефект правила, а не свойство данных
+            a, b = sorted(x["c"] for x in sel)
+            print(f"  gb={gb:.1f}: точек 2 — правило выброса не применяется "
+                  f"(медиана легла бы между ними); разброс {(b-a)/a*100:.3f}%")
+            continue
         vals = [x["c"] for x in sel]
         med = statistics.median(vals)
         cons = [x for x in sel if abs(x["c"] / med - 1) <= OUTLIER_REL]
