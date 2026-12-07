@@ -1,4 +1,5 @@
 {
  "legacy": 88,
- "note": "records written before the 2026-11-21 contract; the count may only go down"
+ "note": "records written before the 2026-11-21 contract; the count may only go down; unvetted_url_only — URL-only записи без retrieved_at/via, счётчик не должен расти (храповик AUD-T3)",
+ "unvetted_url_only": 0
 }

@@ -28,6 +28,12 @@ Rules (each message names the record):
       red: the locator must point at the paper the record claims, and the bibliographic entry
       must be canonical (triage + tools/doi_cache_update.py --sync-registry).
 
+    R13 sanity (AUD-T3): first_author — не подстрока заглавия; год в диапазоне
+        [1900, текущий+1]; URL-only запись (только url, без doi/arxiv/openalex/pmid)
+        обязана иметь retrieved_at и via (publisher_class/vetting в схеме реестра
+        не существуют — адаптация через существующие поля); счётчик unvetted
+        URL-only с храповиком в kg/lit/baseline.json: unvetted_url_only растёт — RED.
+
 Usage:
     python3 checks/literature_contract.py
     python3 checks/literature_contract.py --selftest
@@ -35,6 +41,7 @@ Usage:
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import pathlib
@@ -273,6 +280,38 @@ def check_doi_cache(records: dict, errs: list[str]) -> None:
           f"(порог title_match {threshold})")
 
 
+def check_sanity(records: dict, errs: list[str]) -> None:
+    """R13: библиографическая санитария и vetting URL-only записей (AUD-T3)."""
+    max_year = datetime.date.today().year + 1
+    unvetted = []
+    for lid, block in sorted(records.items()):
+        bib = block.get("bibliographic") or {}
+        title = (bib.get("title") or "").strip()
+        fa = bib.get("first_author")
+        if isinstance(fa, str) and fa.strip() and title and fa.strip().lower() in title.lower():
+            errs.append(f"{lid}: R13 first_author «{fa}» — подстрока заглавия (артефакт парсинга?)")
+        year = bib.get("year")
+        if year is not None and (isinstance(year, bool) or not isinstance(year, int)
+                                 or not 1900 <= year <= max_year):
+            errs.append(f"{lid}: R13 год {year} вне правдоподобного диапазона 1900-{max_year}")
+        loc = block.get("locator") or {}
+        if loc.get("url") and not any(loc.get(k) for k in ("doi", "arxiv", "openalex", "pmid")):
+            acc = block.get("access") or {}
+            if not acc.get("retrieved_at") or not acc.get("via") or acc.get("via") == "none":
+                unvetted.append(lid)
+    baseline_n = 0
+    if BASELINE.exists():
+        try:
+            baseline_n = int(json.loads(BASELINE.read_text(encoding="utf-8")).get("unvetted_url_only", 0))
+        except (json.JSONDecodeError, ValueError):
+            baseline_n = 0
+    print(f"R13: unvetted URL-only: {len(unvetted)} (baseline {baseline_n})")
+    if unvetted:
+        errs.append("R13 unvetted URL-only без retrieved_at/via: " + ", ".join(unvetted[:10]))
+    if len(unvetted) > baseline_n:
+        errs.append(f"R13 unvetted URL-only вырос сверх baseline: {len(unvetted)} > {baseline_n} (храповик)")
+
+
 def run(registry: pathlib.Path, papers: pathlib.Path, baseline: pathlib.Path,
         cache: pathlib.Path | None = None) -> list[str]:
     global REGISTRY, PAPERS, BASELINE, CACHE
@@ -311,6 +350,7 @@ def run(registry: pathlib.Path, papers: pathlib.Path, baseline: pathlib.Path,
     check_duplicate_doi(records, errs)
     check_reverse(records, errs)
     check_legacy(records, errs)
+    check_sanity(records, errs)
     check_doi_cache(records, errs)
     print(f"записей: {len(records)} из {len(sections)} секций")
     return errs
@@ -328,6 +368,8 @@ SELFTEST_CASES = [
     ("DOI не резолвится в кэше", "doi_unresolved", None, "R11"),
     ("кэш устарел: bibliographic изменился", "doi_stale", None, "R11"),
     ("title_match ниже порога (локатор не на ту работу)", "doi_lowmatch", None, "R11"),
+    ("first_author — подстрока заглавия", "author_in_title", None, "R13"),
+    ("URL-only без retrieved_at/via (unvetted)", "urlonly_unvetted", None, "R13"),
 ]
 
 
@@ -438,6 +480,16 @@ def selftest() -> int:
             cases_text = registry([(name, "**полный текст**", b, 1)])
         elif name == "title_match ниже порога (локатор не на ту работу)":
             b = block()
+            cases_text = registry([(name, "**полный текст**", b, 1)])
+        elif name == "first_author — подстрока заглавия":
+            b = block()
+            b["bibliographic"]["first_author"] = "t"
+            cases_text = registry([(name, "**полный текст**", b, 1)])
+        elif name == "URL-only без retrieved_at/via (unvetted)":
+            b = block(locator={"doi": None, "arxiv": None, "arxiv_version": None,
+                               "openalex": None, "pmid": None, "url": "https://example.org/x", "none": False})
+            b["access"]["retrieved_at"] = None
+            b["access"]["via"] = "none"
             cases_text = registry([(name, "**полный текст**", b, 1)])
         else:
             continue

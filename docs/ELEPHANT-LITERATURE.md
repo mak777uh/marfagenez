@@ -222,7 +222,7 @@ and DNA repair maintenance**».
   "doi": null,
   "arxiv": null,
   "arxiv_version": null,
-  "openalex": null,
+  "openalex": "https://openalex.org/W2325711645",
   "pmid": null,
   "url": "https://academic.oup.com/evolut/article/49/6/1055/6870614",
   "none": false
@@ -232,17 +232,17 @@ and DNA repair maintenance**».
   "artifact": null,
   "bytes": null,
   "sha256": null,
-  "retrieved_at": null,
-  "via": "publisher",
-  "via_detail": "https://academic.oup.com/evolut/article/49/6/1055/6870614"
+  "retrieved_at": "2026-12-07T11:15:08Z",
+  "via": "openalex",
+  "via_detail": "OpenAlex W2325711645: Abrams & Ludwig 1995, Evolution 49(6):1055-1066, doi:10.1111/j.1558-5646.1995.tb04433.x; заголовок/авторы верифицированы 2026-12-06, аннотация — abstract_inverted_index (sha256 в access); прежняя legacy-запись была URL-only без даты чтения"
  },
  "inspection": {
   "scope": "partial",
   "reviewed_ranges": []
  },
- "abstract_sha256": null,
+ "abstract_sha256": "2cac2b7805eaf728d6800fd38dc351bc704057ffbfa84fff5ab8120fbaa224c9",
  "bibliographic": {
-  "title": "Оптимальная доля и закон Гомпертца выводятся вместе",
+  "title": "Optimality theory, Gompertz’ law, and the disposable soma theory of senescence",
   "year": 1995,
   "first_author": "Abrams & Ludwig"
  },
@@ -915,7 +915,7 @@ mortality risk it poses is severe enough and its repair does not pose too large 
   "sha256": null,
   "retrieved_at": "2026-11-28T05:15:33Z",
   "via": "openalex",
-  "via_detail": "OpenAlex abstract_inverted_index, W2476679662 (Szathmáry 2003, глава в The Major Transitions in Evolution); оригинал Gánti 1975/2003 недоступен — уровень аннотации, не первоисточника"
+  "via_detail": "OpenAlex abstract_inverted_index, W2476679662 (Szathmáry 2003, глава в The Major Transitions in Evolution); оригинал Gánti 1975/2003 недоступен — уровень аннотации, не первоисточника; правка 2026-12-06: первый (и единственный) автор главы по OpenAlex W2476679662 — Eörs Szathmáry, глава О работе Gánti, им не написана; источник по OpenAlex — Oxford University Press eBooks, 2003"
  },
  "inspection": {
   "scope": "partial",
@@ -925,7 +925,7 @@ mortality risk it poses is severe enough and its repair does not pose too large 
  "bibliographic": {
   "title": "The biological significance of Gánti’s work in 1971 and today",
   "year": 2003,
-  "first_author": "Gánti"
+  "first_author": "Szathmáry"
  },
  "legacy": true,
  "legacy_reason": "запись написана до контракта 2026-11-21",
@@ -4751,7 +4751,7 @@ continuous bifurcations» (2024), arXiv:2405.19947.
   "doi": null,
   "arxiv": null,
   "arxiv_version": null,
-  "openalex": null,
+  "openalex": "https://openalex.org/W127152159",
   "pmid": null,
   "url": "https://doi.org/10.13140/2.1.1871.8723",
   "none": false
@@ -4761,19 +4761,19 @@ continuous bifurcations» (2024), arXiv:2405.19947.
   "artifact": null,
   "bytes": null,
   "sha256": null,
-  "retrieved_at": null,
-  "via": "publisher",
-  "via_detail": "https://doi.org/10.13140/2.1.1871.8723"
+  "retrieved_at": "2026-12-07T11:15:08Z",
+  "via": "openalex",
+  "via_detail": "OpenAlex W127152159: Pattee 1987, Simulations, Realizations, and Theories of Life; первый автор Howard Hunt Pattee верифицирован по authorships 2026-12-06; аннотация — abstract_inverted_index (sha256 в access); DOI 10.13140/2.1.1871.8723 — ResearchGate/DataCite, в Crossref нет, поэтому locator.doi остаётся null, резолв через openalex"
  },
  "inspection": {
   "scope": "partial",
   "reviewed_ranges": []
  },
- "abstract_sha256": null,
+ "abstract_sha256": "27103b3384866237f9511b11cd1d829164dbd16e8b54e7e3d58bfb5f22db9f6f",
  "bibliographic": {
   "title": "Simulations, Realizations, and Theories of Life",
   "year": 1987,
-  "first_author": null
+  "first_author": "Pattee"
  },
  "legacy": true,
  "legacy_reason": "запись написана до контракта 2026-11-21",
@@ -5074,8 +5074,8 @@ boundary».
  "abstract_sha256": null,
  "bibliographic": {
   "title": "Viability — The Organising Principle of Biological Persistence",
-  "year": 2010,
-  "first_author": "Constraint — How"
+  "year": null,
+  "first_author": null
  },
  "legacy": true,
  "legacy_reason": "запись написана до контракта 2026-11-21",
@@ -5097,6 +5097,8 @@ closure occurs when constraints form **networks of mutual dependence**».
 «выживание» в их смысле — **условия** (набор состояний). Это ровно `F-024` (ядро) против нашей метрики шагов.
 **Что меняет.** `POSITIVE.md`: развести «продолжительность» и «условия продолжения»; первое — измерено, второе —
 вычислимо.
+
+**Триаж AUD-T3 (2026-12-06): правка метаданных + перезаякоривание, уровень доступа не понижается.** «first_author» «Constraint — How» — артефакт парсинга (начало заголовка второй статьи, Constraint — How Organisation Becomes Persistence); автора на странице APS нет → null. Год 2010 ничем не подтверждается (дат на странице нет) → null. Источник — объясняющий сайт (APS Publishing Platform), не рецензируемое издание, поэтому различение выживание/жизнеспособность перезаякорено на первичные источники реестра: L-065 (Aubin 1990, SIAM J. Control Optim. 28:749-788 — ядро выживания, определение), L-025 (Montévil & Mossio 2015, JTB 372:179-191 — замыкание ограничений), L-086 (Beer, McShaffrey & Gaul 2024, ALIFE — intrinsic viability constraint из замкнутой сети конститутивных зависимостей), L-087 (McShaffrey, Agmon & Beer 2026, npj Syst Biol Appl — «moves the conditions for survival front-and-center», viability space decomposition). Уровень fragment_read остаётся: обе цитаты верифицированы дословно по артефактам, источник различения — вторые руки.
 
 ---
 
