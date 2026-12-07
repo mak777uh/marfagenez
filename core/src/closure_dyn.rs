@@ -173,6 +173,11 @@ pub struct Reaction {
     /// process stops when exchange is off, which is what makes the arms differ
     /// for a named reason rather than by accident.
     pub requires_exchange: bool,
+    /// True only for [`Reaction::sink`]: a process that pays and produces
+    /// nothing. It exists so a sham arm can cost exactly what the real arm
+    /// costs; `new` refuses to build one, and a sink never appears as a
+    /// producer of anything.
+    pub is_sink: bool,
 }
 
 impl Reaction {
@@ -226,6 +231,48 @@ impl Reaction {
             energy_cost,
             max_units,
             requires_exchange,
+            is_sink: false,
+        })
+    }
+
+    /// A sham arm: pays the same substrate and energy as a real process and
+    /// produces nothing, by construction.
+    ///
+    /// This is the control `DESIGN.md` `§6` demands and `DC-02` (H3) freezes:
+    /// the sham arm must differ from the active one in exactly one thing — the
+    /// component is reproduced or not — while the price is paid either way. The
+    /// substrate a sink consumes goes to waste, where the ledger sees it; a sink
+    /// is never a producer and must not be used as one.
+    pub fn sink(
+        id: impl Into<String>,
+        consumes: Vec<(usize, f64)>,
+        energy_cost: f64,
+        max_units: f64,
+        requires_exchange: bool,
+    ) -> Option<Self> {
+        if !energy_cost.is_finite() || energy_cost < 0.0 {
+            return None;
+        }
+        if !max_units.is_finite() || max_units <= 0.0 {
+            return None;
+        }
+        if consumes.is_empty() {
+            return None;
+        }
+        for &(_, coeff) in &consumes {
+            if !coeff.is_finite() || coeff <= 0.0 {
+                return None;
+            }
+        }
+        Some(Self {
+            id: id.into(),
+            consumes,
+            produces: Vec::new(),
+            needs_working: Vec::new(),
+            energy_cost,
+            max_units,
+            requires_exchange,
+            is_sink: true,
         })
     }
 }
@@ -692,8 +739,17 @@ impl World {
             if !units.is_finite() || units <= 0.0 {
                 continue;
             }
+            let mut consumed_mass = 0.0;
             for &(k, coeff) in &r.consumes {
                 self.held[k].take(coeff * units);
+                consumed_mass += coeff * units;
+            }
+            // A producer turns substrate into parts (mass moves, the ledger sees
+            // it on both sides). A sink pays and produces nothing: its substrate
+            // goes to waste, where the ledger also sees it. Dropping it silently
+            // was exactly the leak the ledger caught once.
+            if r.is_sink {
+                self.waste.add(consumed_mass);
             }
             for &(k, coeff) in &r.produces {
                 self.parts[k].add(coeff * units);
