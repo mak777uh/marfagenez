@@ -36,6 +36,20 @@
 `--check` зелёный и печатает число проверенных файлов, квитанций и сверок с
 базой.
 
+## Нормализация концов строк (Q-050, решение владельца наряда 2026-12-07)
+
+Файл считается совпавшим с квитанцией, если записанный sha256 равен хешу
+СЫРЫХ байтов, LF-нормы (`b'\r\n' -> b'\n'`) ИЛИ CRLF-нормы
+(`b'\n' -> b'\r\n'`). CRLF-норма нужна потому, что квитанции 04.12 выпущены
+против CRLF-байтов: у LF-файла LF-норма равна сырым байтам и записанного
+CRLF-хеша не достигает. Допуск НЕ поднимается: правка одного символа ломает
+все три варианта, красное печатает имя файла. Причина правила — циклы 895/948
+нормализовали корпус в LF, контент квитанций не менялся; образец —
+`checks/bridge_copies_match.py` («живой файл на 9p может прийти с CRLF — это
+не дрейф»). Размер краснит только вместе с хешем: при совпавшем сыром хеше
+размер равен по построению, при совпавшей норме отличается ровно на снятые
+концы строк (не дрейф). При несовпадении хеша печатаются и sha256, и размер.
+
 ## Использование
 
     python3 tools/receipt.py --submission SUB-EXP-2026-4111-1        # выписать
@@ -167,6 +181,19 @@ def sha256_file(path: pathlib.Path) -> str | None:
         return h.hexdigest()
     except OSError:
         return None
+
+
+def sha256_variants(path: pathlib.Path) -> tuple[str | None, str | None, str | None]:
+    """(сырой, LF-норма, CRLF-норма) sha256 одного файла (Q-050)."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None, None, None
+    return (
+        sha256_bytes(data),
+        sha256_bytes(data.replace(b"\r\n", b"\n")),
+        sha256_bytes(data.replace(b"\n", b"\r\n")),
+    )
 
 
 def canonical(obj) -> str:
@@ -473,16 +500,28 @@ def check_one(root: pathlib.Path, db: pathlib.Path | None, path: pathlib.Path
         if actual is None:
             problems.append(f"{rel}: файла нет в репозитории")
             continue
-        if actual != item.get("sha256"):
+        # Q-050: совпадение по сырым ИЛИ LF-норме ИЛИ CRLF-норме байтов.
+        _, lf_sha, crlf_sha = sha256_variants(target)
+
+        def _matches(recorded) -> bool:
+            return recorded is not None and recorded in (actual, lf_sha, crlf_sha)
+
+        rec = item.get("sha256")
+        sub_sha = item.get("submitted_sha256")
+        if not _matches(rec):
             problems.append(
                 f"{rel}: sha256 файла {actual[:12]} != записанного в квитанции "
-                f"{str(item.get('sha256'))[:12]}")
-        elif item.get("submitted_sha256") and actual != item["submitted_sha256"]:
+                f"{str(rec)[:12]}")
+        elif sub_sha and not _matches(sub_sha):
             problems.append(
                 f"{rel}: файл {actual[:12]} != заявленного при сдаче "
-                f"{str(item.get('submitted_sha256'))[:12]}")
+                f"{str(sub_sha)[:12]}")
         if item.get("bytes") is not None and target.is_file() \
-                and target.stat().st_size != item["bytes"]:
+                and target.stat().st_size != item["bytes"] \
+                and not _matches(rec):
+            # размер краснит только вместе с хешем: при совпавшем сыром хеше
+            # размер равен по построению, при совпавшей норме отличается ровно
+            # на снятые концы строк (не дрейф, Q-050).
             problems.append(f"{rel}: размер {target.stat().st_size} != {item['bytes']}")
 
     design = receipt.get("design") or {}
@@ -548,10 +587,31 @@ def check_one(root: pathlib.Path, db: pathlib.Path | None, path: pathlib.Path
     return problems, stats
 
 
+def _submissions_empty(db: pathlib.Path) -> bool:
+    """True, если сверять с базой нечем: таблицы submissions нет или она пуста.
+
+    Пустая база — seed схемы без данных (hosted-раннер, Q-049/Q-050): она не
+    доказывает утрату сдач. Частичная база (есть хоть одна сдача) сверяется
+    строго, как раньше.
+    """
+    try:
+        conn = connect_ro(db)
+    except sqlite3.Error:
+        return True
+    try:
+        n = conn.execute("select count(*) from submissions").fetchone()[0]
+        return n == 0
+    except sqlite3.Error:
+        return True
+    finally:
+        conn.close()
+
+
 def check_all(root: pathlib.Path, db: pathlib.Path | None,
               submission_id: str | None) -> tuple[list[str], dict]:
     problems: list[str] = []
-    stats = {"receipts": 0, "artifacts": 0, "db_compared": 0, "no_db": False}
+    stats = {"receipts": 0, "artifacts": 0, "db_compared": 0, "no_db": False,
+             "db_empty": False}
     if submission_id:
         paths = [receipt_path(root, submission_id)]
         if not paths[0].is_file():
@@ -563,6 +623,13 @@ def check_all(root: pathlib.Path, db: pathlib.Path | None,
             return [], stats
     if db is not None and not db.is_file():
         db = None
+    if db is not None and _submissions_empty(db):
+        # Q-049/Q-050: пустая таблица submissions (seed схемы без данных) не
+        # доказывает «нет сдачи SUB-…» — сверка с решениями не исполнена, как
+        # при отсутствующем файле базы. Хеши файлов при этом проверяются
+        # полностью. Частичная база сверяется строго.
+        db = None
+        stats["db_empty"] = True
     for path in paths:
         item_problems, item_stats = check_one(root, db, path)
         problems.extend(item_problems)
@@ -752,7 +819,124 @@ def selftest() -> int:
             finally:
                 write_receipt(root, build_receipt(db, root, "SUB-DEMO-1")[0])
 
+        import hashlib as _h
+
+        def _rec_variants(data: bytes) -> tuple[str, int, str, int]:
+            crlf = data.replace(b"\n", b"\r\n")
+            return _h.sha256(data).hexdigest(), len(data), _h.sha256(crlf).hexdigest(), len(crlf)
+
+        def check_accepts_lf_against_crlf_receipt():
+            # (а) LF-байты файла против CRLF-квитанции -> зелено (Q-050)
+            write_receipt(root, build_receipt(db, root, "SUB-DEMO-1")[0])
+            target = root / "results" / "demo" / "one.json"
+            original = target.read_bytes()
+            lf_sha, _, crlf_sha, crlf_len = _rec_variants(original)
+            path = receipt_path(root, "SUB-DEMO-1")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for it in data["artifacts"]:
+                if it["path"].endswith("one.json"):
+                    it["sha256"] = crlf_sha
+                    it["bytes"] = crlf_len
+            path.write_text(json.dumps(data), encoding="utf-8")
+            try:
+                problems, _ = check_all(root, db, None)
+                if problems:
+                    return False, f"LF против CRLF-квитанции красное: {problems}"
+                return True, "LF-файл совпал с CRLF-квитанцией через CRLF-норму"
+            finally:
+                target.write_bytes(original)
+
+        def check_detects_one_char_in_crlf():
+            # (б) один изменённый символ в CRLF-файле -> красное с именем
+            write_receipt(root, build_receipt(db, root, "SUB-DEMO-1")[0])
+            target = root / "results" / "demo" / "one.json"
+            original = target.read_bytes()
+            i = min(3, len(original) - 1)
+            broken = original[:i] + bytes([original[i] ^ 0x01]) + original[i + 1:]
+            crlf_sha, _, _, _ = _rec_variants(original)
+            path = receipt_path(root, "SUB-DEMO-1")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for it in data["artifacts"]:
+                if it["path"].endswith("one.json"):
+                    it["sha256"] = crlf_sha
+            path.write_text(json.dumps(data), encoding="utf-8")
+            target.write_bytes(broken)
+            try:
+                problems, _ = check_all(root, db, None)
+                if not any("results/demo/one.json" in x for x in problems):
+                    return False, f"красное без имени файла: {problems}"
+                return True, f"подмена в CRLF поймана: {problems[0][:50]}…"
+            finally:
+                target.write_bytes(original)
+
+        def check_detects_size_neither_raw_nor_norm():
+            # (в) размер не совпадает ни с raw, ни с нормой -> красное с именем
+            write_receipt(root, build_receipt(db, root, "SUB-DEMO-1")[0])
+            target = root / "results" / "demo" / "one.json"
+            original = target.read_bytes()
+            crlf_sha, crlf_len, _, _ = _rec_variants(original)
+            target.write_bytes(original + b"extra\n")
+            path = receipt_path(root, "SUB-DEMO-1")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for it in data["artifacts"]:
+                if it["path"].endswith("one.json"):
+                    it["sha256"] = crlf_sha
+                    it["bytes"] = crlf_len
+            path.write_text(json.dumps(data), encoding="utf-8")
+            try:
+                problems, _ = check_all(root, db, None)
+                if not any("results/demo/one.json" in x for x in problems):
+                    return False, f"красное без имени файла: {problems}"
+                return True, "хвост сверх CRLF-версии пойман по имени"
+            finally:
+                target.write_bytes(original)
+
+        def check_empty_db_degrades_honestly():
+            # (г) пустая база (seed без данных) — сверить нечего, хеши файлов
+            # проверяются; «нет сдачи» не объявляется
+            import shutil as _sh
+            empty_db = db.parent / "empty-seed.db"
+            _sh.copyfile(db, empty_db)
+            conn = sqlite3.connect(empty_db)
+            conn.execute("DELETE FROM submissions")
+            conn.execute("DELETE FROM validations")
+            conn.execute("DELETE FROM decisions")
+            conn.execute("DELETE FROM integrations")
+            conn.execute("DELETE FROM task_versions")
+            conn.commit()
+            conn.close()
+            write_receipt(root, build_receipt(db, root, "SUB-DEMO-1")[0])
+            problems, stats = check_all(root, empty_db, None)
+            if problems:
+                return False, f"пустая база объявила сдачу утраченной: {problems}"
+            if not stats.get("db_empty"):
+                return False, f"db_empty не проставлен: {stats}"
+            return True, "пустая база: сверка не исполнена, хеши файлов зелёные"
+
+        def check_partial_db_stays_strict():
+            # (д) частичная база (есть чужая сдача, нашей нет) — строго: «нет сдачи»
+            import shutil as _sh
+            partial_db = db.parent / "partial.db"
+            _sh.copyfile(db, partial_db)
+            conn = sqlite3.connect(partial_db)
+            conn.execute("DELETE FROM submissions WHERE id = 'SUB-DEMO-1'")
+            conn.execute("INSERT INTO submissions (id, status) VALUES ('SUB-OTHER-1', 'accepted')")
+            conn.commit()
+            conn.close()
+            write_receipt(root, build_receipt(db, root, "SUB-DEMO-1")[0])
+            problems, stats = check_all(root, partial_db, None)
+            if not any("нет сдачи SUB-DEMO-1" in x or "SUB-DEMO-1" in x for x in problems):
+                return False, f"частичная база не поймала утрату сдачи: {problems}"
+            if stats.get("db_empty"):
+                return False, "частичная база ошибочно помечена пустой"
+            return True, "частичная база сверяется строго: нет сдачи SUB-DEMO-1"
+
         case("receipt_for_accepted_submission", receipt_for_accepted_submission)
+        case("check_empty_db_degrades_honestly", check_empty_db_degrades_honestly)
+        case("check_partial_db_stays_strict", check_partial_db_stays_strict)
+        case("check_accepts_lf_against_crlf_receipt", check_accepts_lf_against_crlf_receipt)
+        case("check_detects_one_char_in_crlf", check_detects_one_char_in_crlf)
+        case("check_detects_size_neither_raw_nor_norm", check_detects_size_neither_raw_nor_norm)
         case("fields_named_in_doc", fields_named_in_doc)
         case("no_source_of_truth_duplication", no_source_of_truth_duplication)
         case("check_green_on_clean", check_green_on_clean)
@@ -840,7 +1024,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  РАСХОЖДЕНИЕ: {problem}")
             print(f"квитанций проверено: {stats['receipts']}, файлов: {stats['artifacts']}, "
                   f"сверок с базой: {stats['db_compared']}")
-            if stats["no_db"]:
+            if stats["no_db"] and stats.get("db_empty"):
+                print("  сверка с decisions не исполнена: база пуста "
+                      "(seed схемы без данных, Q-049) — хеши файлов проверены")
+            elif stats["no_db"]:
                 print("  сверка с decisions не исполнена: нет lab/state/control.db "
                       "(состояние лаборатории не версионируется)")
         if problems:
