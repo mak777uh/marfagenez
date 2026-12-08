@@ -16476,3 +16476,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-CSLIB-AUDIT.md, decision=Q-051
 
 Называет: `80710c5e`, `f590705d`, `0ab363af`. Пилот CSLib: сессия cslib-probe, ветка agent/cslib-probe, тулчейн v4.36.0 отдельно, laws/ не трогается; критерии P1-P4 заморожены до прогона.
+
+### Цикл 1023 — 08.12, §2.2 статьи: живость как поток (main) [science]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/PAPER-v2-closure-price.md, docs/FINDING-CW2-VITALITY.md, docs/PREREG-CW2-VITALITY.md
+- **predicted_delta:** none — консолидация: §2.2 пишется из уже замороженных чисел S1 (восемь прогнозов, prereg sha256 `1e9d68de…`), новых измерений не заявляет и ничего не перемеряет
+- **artifact:** docs/PAPER-v2-closure-price.md@§2.2 «Живость как поток»: два вердикта одного прогона (`alive` против `functional`), зомби-окно 400 шагов (S=1, P=500), плечо C (functional=false с шага 1 при alive-смерти 200), внешний плательщик (0.31 против 1.0 у близнеца), пойманный дефект носителя (шаг 51 вместо 1), проекция Q-048 20/20 побитово; NOT-CLAIMED продолжен (правило живости — выбор, не факт о мире)
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/PREREG-CW2-VITALITY.md, decision=Q-051
+
+Называет себя; бэклог пуст (1022 назвал `80710c5e`, `f590705d`, `0ab363af`). Прогресс §4: пункт «Полиномы closure/repair выписаны» закрыт — он закрыт ещё §2.1, теперь это отмечено в чекбоксе со ссылкой на артефакты.
