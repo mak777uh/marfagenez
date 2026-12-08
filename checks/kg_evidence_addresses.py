@@ -25,6 +25,12 @@
       ослабить, а понижать было нечего. Объявленный список называет виновника всегда и требует
       правки в диффе, то есть строже счётчика, а не мягче
   A4  `--selftest` держит обе стороны на синтетическом графе
+  A6  путь-адрес свидетельства обязан быть ЗАКОММИЧЕН (`git ls-files`): файл,
+      который есть в рабочем дереве, но не в git, на раннере/чистом клоне
+      отсутствует, и ссылка там «не ведёт никуда». Так падал hosted-гейт
+      (прогон 8f528f7d: мерж 0c990a9c принёс пересборку kg/nodes.jsonl с
+      memory-узлами, не закоммитив 10 run-файлов). A6 краснит это в живом
+      дереве ДО пуша и поимённо называет файлы для коммита
   A5  `--update` перезаписывает объявленный список текущим состоянием; запускается руками при
       осознанном росте корпуса, и диффа файла достаточно для ревью
 
@@ -40,6 +46,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -66,9 +73,25 @@ def lands_on_node(ref: str, by_id: set[str]) -> bool:
     return False
 
 
+def tracked_files(root: pathlib.Path) -> set[str] | None:
+    """Пути в git-индексе; None — git не отвечает (fail-closed: A6 не судят молча)."""
+    try:
+        proc = subprocess.run(["git", "-C", str(root), "ls-files", "-z"],
+                              capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode != 0:
+        return None
+    return {p.decode("utf-8", "replace") for p in proc.stdout.split(b"\0") if p}
+
+
 def judge(nodes: list[dict], root: pathlib.Path,
           declared: set[str] | None) -> tuple[list[str], dict]:
     errors: list[str] = []
+    tracked = tracked_files(root)
+    if tracked is None:
+        errors.append("git ls-files не отвечает — закоммиченность путей-адресов не проверить "
+                      "(A6 fail-closed): это не зелено, разберись со средой")
     by_id = {n["id"] for n in nodes}
     holes: list[str] = []
     current: set[str] = set()
@@ -85,6 +108,9 @@ def judge(nodes: list[dict], root: pathlib.Path,
                 holes.append(f"{node['id']} -> {ref}")
                 continue
             current.add(f"{node['id']}|{ref}")
+            if tracked is not None and ref not in tracked:
+                errors.append(f"путь не в git: {node['id']}|{ref} — файл есть в дереве, "
+                              f"но не закоммичен; раннер его не увидит: закоммить или не ссылайся")
             # Виды L-* и F-* в этом графе тоже записаны как kind=claim, поэтому
             # правило привязано к ИДЕНТИФИКАТОРУ утверждения, а не к виду: путь без
             # цитаты запрещён только нашему клейму C-NNN. Реестровая запись литературы
@@ -160,6 +186,13 @@ def selftest() -> int:
         root = pathlib.Path(tmp)
         (root / "docs").mkdir()
         (root / "docs" / "A.md").write_text("a\n", encoding="utf-8")
+        # A6 требует git-репозиторий: A.md закоммичен, B.md — нет
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.email", "selftest@example"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "selftest"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "docs/A.md"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "fixture"], cwd=root, check=True, capture_output=True)
+        (root / "docs" / "B.md").write_text("b\n", encoding="utf-8")
         lit = [{"id": "L-001", "kind": "literature",
                 "evidence": [{"kind": "literature", "ref": "docs/A.md"}]}]
         claim_ok = [{"id": "C-004", "kind": "claim",
@@ -185,6 +218,13 @@ def selftest() -> int:
              claim_ok, {"C-004|docs/A.md"}, 0),
             ("объявленного списка нет — fail-closed",
              lit, None, 1),
+            ("A6: путь на незакоммиченный файл — красное по имени",
+             [{"id": "L-003", "kind": "literature",
+               "evidence": [{"kind": "literature", "ref": "docs/B.md"}]}], set(), 1),
+            ("A6: объявление не спасает незакоммиченный файл",
+             [{"id": "L-004", "kind": "literature",
+               "evidence": [{"kind": "literature", "ref": "docs/B.md"}]}],
+             {"L-004|docs/B.md"}, 1),
         ]
         for title, nodes, declared, expected in cases:
             errors, _ = judge(nodes, root, declared)
