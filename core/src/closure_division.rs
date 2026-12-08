@@ -220,6 +220,8 @@ mod tests {
         let mut s = Setup::empty(1, 2);
         s.parts = vec![4.0, 4.0];
         s.capacity = vec![4.0, 4.0];
+        s.initial_energy = 1.0; // a world with an empty pool is not alive: it
+        // would refuse as ParentDead (the first conjunct), not as UnderMass.
         let w = World::new(s).expect("consistent setup");
         let rule = DivisionRule::new(80.0).expect("valid rule");
         match divide(&w, &rule) {

@@ -204,6 +204,19 @@ fn w1_inherited_damage_buys_the_line_nothing_reset_buys_steps() {
 
     let inherited = run_lineage(&DivisionRule::new(TRIGGER).expect("valid rule"));
     let reset = run_lineage(&DivisionRule::reset_control(TRIGGER).expect("valid rule"));
+    let (q0_step, q0) = inherited.births[1];
+    // Приёмка «прогноз/получено» — в выводе теста, не только в отчёте.
+    eprintln!(
+        "W1 прогноз/получено: часы границы — прогноз 406/537 (замороженные 406 q<1e-9, 537 fp), получено q<1e-9={}, fp={}; сброс повреждения — прогноз ≥{}+40=446, получено {}; d1 — прогноз [50,120], получено {} (q0={:.6}, t(q0)+3={:.1}, собственная жизнь ребёнка {})",
+        inherited.functional_extinction,
+        inherited.extinction,
+        q9_ref,
+        reset.functional_extinction,
+        q0_step,
+        q0,
+        frozen_life(q0) + 3.0,
+        inherited.deaths.iter().find(|(born, _)| *born == q0_step).map(|&(_, q9)| q9 - q0_step).unwrap_or(0)
+    );
 
     // The boundary clock is carried, not reset: bit-for-bit the same steps.
     assert_eq!(
