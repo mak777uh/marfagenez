@@ -16850,3 +16850,21 @@ watcher-файлы; run.sh/AGENTS-STATE не изменялись (наряд CW
 значило бы «прогноз подогнан». Проверки: paper_numbers, paper_prose, paper_claims,
 paper_long_sentences, paper_format, paper_unqualified_numbers, doc_numbers, doc_links,
 doc_absences — rc=0; `log_check --no-test-count` — rc=0.
+
+### Цикл 1047 — 08.12, FINDING-CW5: сводящий документ носителя G-006, W-ряд в таблице прогноз/получено (cw5) [science]
+- **target:** heredity
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/PREREG-CW5-DIVISION.md, docs/REVISION-CW5-W1-METRIC.md, docs/DESIGN-division.md, core/tests/closure_division.rs, docs/PAPER-v2-closure-price.md
+- **predicted_delta:** none — сводящий документ: числа уже измерены в тестах (9/9), ни одно не двигается; в FINDING сходятся прогноз (замороженный пре-рег) и полученное
+- **artifact:** docs/FINDING-CW5-DIVISION.md@FINDING-CW5-DIVISION: строка носителя дословно (по массе, M* = 80.0; наследуются части/ёмкость/целость/цена границы, баня общая, деление выключено по умолчанию), таблица W1-W8 прогноз/получено/вердикт (часы 406/537 = опорному миру, Δ = 132, d1 = 74, жизнь ребёнка 332 vs 332.2), отказы поимённые, обе стороны с живой цитатой красного W1, раздел пересмотра метрики (403 против 537 — не подгонка), NOT-CLAIMED
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/LITERATURE-GAPS.md, decision=Q-051
+
+Называет себя: коммиты 97d0bfac (пре-рег, до кода), bb5c1c60 (носитель), 5eab0621 (журнал 1041,
+прогон 9/9); этот коммит — FINDING + запись. Проверено на дереве, не по памяти: sha256 пре-рега
+3f572cc5, ревизии f7faa009; цитата красного W1 — живой прогон подложенного дефекта на итоговом
+дереве («division moved the functional clock: lineage 538 vs reference 406»), откат — 9/9 зелёные.
+Расхождений §2.4 статьи с деревом не найдено (числа 406/537/538/74/0.914081/332/332.2 сходятся);
+одна формулировка отмечена владельцу: «если бы деление сбрасывало износ, линия жила бы вечно» —
+W6 замораживает конечность сброса (ёмкость halves, extinction 669 < 800): сброс покупает 132
+шага, не вечность.
