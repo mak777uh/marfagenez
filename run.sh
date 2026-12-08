@@ -891,6 +891,11 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check agents_fresh python3 checks/agents_fresh.py
   preflight_check agents_fresh_selftest python3 checks/agents_fresh.py --selftest
   preflight_check cw2_minimal_world python3 checks/cw2_minimal_world.py
+  # VERDICT §6 п.14: независимая реплика арифметики CW2 — второй класс прибора.
+  # Опубликованные числа FINDING-CW2-ARMS обязаны сходиться с арифметикой,
+  # выведенной заново без движка; --plant 406=407 краснеет по имени случая.
+  preflight_check cw2_arithmetic_replica python3 checks/cw2_arithmetic_replica.py
+  preflight_check cw2_arithmetic_replica_selftest python3 checks/cw2_arithmetic_replica.py --selftest
   preflight_check cw3_repair_world python3 checks/cw3_repair_world.py
   preflight_check cw4_interventions python3 checks/cw4_interventions.py
   # T9 плана 02.12: очередь дизайнов обязана существовать в git, а ссылки в

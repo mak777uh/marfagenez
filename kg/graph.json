@@ -657,6 +657,213 @@
       "kind": "claim"
     },
     {
+      "id": "C-010",
+      "text": "Закон поддержания не зависит от размера мира: sustains() ⇔ income − maintenance ≥ damage_rate·repair_cost; граница income = 1.8211 (1.7911 + 0.02·1.5) и весь переход — включая времена жизни ниже границы (42 и 124 до шага) — одинаковы для N ∈ {12, 24, 48, 96}.",
+      "context": {
+        "scope": "held-out тест закона поддержания FINDING-149 на четырёх размерах мира",
+        "parameters": "maintenance 1.7911, dr 0.02, rc 1.5, regrow 0.99, T 20000, N {12,24,48,96}, плечи sighted/stay",
+        "conditions": "однородное поле, старт 0; закон — арифметика одной клетки"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "result",
+          "ref": "FINDING-176",
+          "strength": "полный",
+          "locator": "вердикт held-out прогона, п. 2 (N-независимость)",
+          "quote": "**2. Переключение не зависит от `N`.** Все четыре размера дают одинаковый исход в",
+          "quote_line": 47,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-176.md",
+          "source_sha256": "2489db4f38dd7a50e80e72e59a8aa9c7f4c2d2f0342fae5beb192c2872122c33"
+        },
+        {
+          "kind": "result",
+          "ref": "FINDING-176",
+          "strength": "полный",
+          "locator": "вердикт held-out прогона, п. 1 (граница ровно на 1.8211)",
+          "quote": "**1. Граница на месте.** Переключение происходит ровно на `income = 1.8211`,",
+          "quote_line": 43,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-176.md",
+          "source_sha256": "2489db4f38dd7a50e80e72e59a8aa9c7f4c2d2f0342fae5beb192c2872122c33"
+        }
+      ],
+      "relations": [
+        {
+          "type": "analogous_to",
+          "target": "L-013",
+          "note": "измеренная граница поддержания — аналог коэффициента поддержания Pirt"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-176",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "granica"
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-011",
+      "text": "Полная граница выживания edge = max(s/dr, min(K·s, capacity + s)), где s = income − maintenance и K = min{k : fl_sum_k(dr) ≥ 1.0}, подтверждена held-out: две конфигурации ёмкости переключаются в предсказанных разных краях (0.4 против 0.3333).",
+      "context": {
+        "scope": "held-out тест полной границы (FINDING-149) на двух ветвях",
+        "parameters": "dr 0.3, K 4, s 0.1 (income 1.8911), capacity {1.0, 0.2}, T 20000, плечо stay",
+        "conditions": "однородное поле; ветви max/min переключаются в разных местах — этим полная граница отличима от пошаговой"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "result",
+          "ref": "FINDING-177",
+          "strength": "полный",
+          "locator": "вердикт held-out прогона, п. 1 (край 0.4 при capacity 1.0)",
+          "quote": "**1. `capacity = 1.0`: край между 0.40 и 0.45, предсказано 0.4.** Выживание ровно",
+          "quote_line": 50,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-177.md",
+          "source_sha256": "c5e3cf9eaead4b9096373eb6dd857ac46286fc9cfb3808ad046f639e51600b63"
+        },
+        {
+          "kind": "result",
+          "ref": "FINDING-177",
+          "strength": "полный",
+          "locator": "вердикт: оба предсказания подтвердились",
+          "quote": "`passed`, оба предсказания подтвердились.",
+          "quote_line": 48,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-177.md",
+          "source_sha256": "c5e3cf9eaead4b9096373eb6dd857ac46286fc9cfb3808ad046f639e51600b63"
+        }
+      ],
+      "relations": [
+        {
+          "type": "extends",
+          "target": "C-010",
+          "note": "пошаговый закон поддержания расширен до полной границы с ёмкостью и K"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-177",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "granica"
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-012",
+      "text": "На поле с пиками закон поддержания применяется к реализованному избытку: poor ≥ (maintenance + dr·rc)/regrow; граница по номинальному избытку опровергнута (переключение на 1.8395/1.8496, а не 1.8211/1.8311).",
+      "context": {
+        "scope": "исправленный закон поддержания на бедной клетке решётки",
+        "parameters": "regrow 0.99, nominal income 3.0, rc {1.5, 2.0}, poor-сетка, T 20000",
+        "conditions": "клетка выедается до нуля каждый шаг и восстанавливается на долю r от потолка; реализованный забор ≈ regrow·poor"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "result",
+          "ref": "FINDING-178",
+          "strength": "полный",
+          "locator": "исправленное предсказание, подтверждено до знака",
+          "quote": "poor  ≥  (maintenance + dr·rc) / regrow",
+          "quote_line": 44,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-178.md",
+          "source_sha256": "05c8ff2f94e5d09eead600f4ddf5f4ef15e0cc07e0d08cf6b5e6230672caf3d0"
+        }
+      ],
+      "relations": [
+        {
+          "type": "extends",
+          "target": "C-010",
+          "note": "граница уточняется поправкой на реализованный избыток"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-178",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "granica"
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-013",
+      "text": "У постоянного расхода есть резкий порог вымирания: 11 — живой (24/24), 12 — мёртвый (0/24); порог объясняется долей достижимого запаса (f* = f0/14.679) и задаётся достижимой формой, а не средой.",
+      "context": {
+        "scope": "линия FINDING-219..229: порог вымирания по постоянному расходу",
+        "parameters": "f0 {11, 12}, 24 плеча на точку, пик g(s) = 14.679, f = stock/stock_max",
+        "conditions": "выживание ⟺ f·g(s) ≥ f0; порог — свойство пары (среда, достижимая форма)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "result",
+          "ref": "FINDING-226",
+          "strength": "полный",
+          "locator": "резкость порога: 24/24 при 11.0, 0/24 при 12.0",
+          "quote": "**Но порог найден, и он резкий:** 24/24 при 11.0 и **0/24 при 12.0** — переход **в пределах единицы**",
+          "quote_line": 46,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-226.md",
+          "source_sha256": "20d97339842449cc1f4028fcfde8f8540fcf2e32ce8666af3d172bef4f539744"
+        },
+        {
+          "kind": "result",
+          "ref": "FINDING-229",
+          "strength": "полный",
+          "locator": "открытая проверка закрыта: порог задаёт достижимая форма",
+          "quote": "> **Порог задаёт не среда, а достижимая форма: земля платит столько, сколько может заплатить самая",
+          "quote_line": 44,
+          "quote_kind": "verbatim",
+          "source": "docs/FINDING-229.md",
+          "source_sha256": "1d33abb53abd6790d4a0a0bf62b3b08150cbb3ada1f44571448a50706ed36c76"
+        }
+      ],
+      "relations": [
+        {
+          "type": "analogous_to",
+          "target": "L-066",
+          "note": "резкий порог вымирания — измеренная граница в духе viability space"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-226",
+          "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-229",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "porog",
+        "smert"
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -3346,7 +3553,7 @@
     {
       "id": "X-DQ7M-workcell",
       "kind": "experiment",
-      "text": "DQ7M experiment workcell: files 7",
+      "text": "DQ7M experiment workcell: files 8",
       "context": {
         "scope": "experiment workcell",
         "parameters": "DQ7M",
@@ -3371,7 +3578,7 @@
         "source": "lab/workcells/experiments/results/DQ7M/FINDING-DQ7m.md",
         "license": "repo",
         "accessed_at": "",
-        "artifacts": 7
+        "artifacts": 8
       }
     },
     {
@@ -26362,6 +26569,126 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "EV-FINDING-176",
+      "kind": "evidence",
+      "text": "находка FINDING-176",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "FINDING-176",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "FINDING-176",
+        "form": "finding",
+        "used_by": [
+          "C-010"
+        ],
+        "locator": "docs/FINDING-176.md"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "EV-FINDING-177",
+      "kind": "evidence",
+      "text": "находка FINDING-177",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "FINDING-177",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "FINDING-177",
+        "form": "finding",
+        "used_by": [
+          "C-011"
+        ],
+        "locator": "docs/FINDING-177.md"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "EV-FINDING-178",
+      "kind": "evidence",
+      "text": "находка FINDING-178",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "FINDING-178",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "FINDING-178",
+        "form": "finding",
+        "used_by": [
+          "C-012"
+        ],
+        "locator": "docs/FINDING-178.md"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "EV-FINDING-226",
+      "kind": "evidence",
+      "text": "находка FINDING-226",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "FINDING-226",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "FINDING-226",
+        "form": "finding",
+        "used_by": [
+          "C-013"
+        ],
+        "locator": "docs/FINDING-226.md"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "EV-FINDING-229",
+      "kind": "evidence",
+      "text": "находка FINDING-229",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "FINDING-229",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "FINDING-229",
+        "form": "finding",
+        "used_by": [
+          "C-013"
+        ],
+        "locator": "docs/FINDING-229.md"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-FINDING-247",
       "kind": "evidence",
       "text": "находка FINDING-247",
@@ -44972,8 +45299,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -44982,8 +45309,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -45022,11 +45349,6 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -45034,6 +45356,11 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -45077,13 +45404,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -45117,13 +45444,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -45192,13 +45519,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -45301,6 +45628,76 @@
       "type": "stated_in"
     },
     {
+      "from": "C-010",
+      "to": "L-013",
+      "type": "analogous_to"
+    },
+    {
+      "from": "C-010",
+      "to": "EV-FINDING-176",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-010",
+      "to": "EV-FINDING-176",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-011",
+      "to": "C-010",
+      "type": "extends"
+    },
+    {
+      "from": "C-011",
+      "to": "EV-FINDING-177",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-011",
+      "to": "EV-FINDING-177",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-012",
+      "to": "C-010",
+      "type": "extends"
+    },
+    {
+      "from": "C-012",
+      "to": "EV-FINDING-178",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-012",
+      "to": "EV-FINDING-178",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-013",
+      "to": "L-066",
+      "type": "analogous_to"
+    },
+    {
+      "from": "C-013",
+      "to": "EV-FINDING-226",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-013",
+      "to": "EV-FINDING-229",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-013",
+      "to": "EV-FINDING-226",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-013",
+      "to": "EV-FINDING-229",
+      "type": "stated_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -45347,18 +45744,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -45369,6 +45761,11 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -47962,8 +48359,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -47972,8 +48369,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -47997,17 +48394,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
