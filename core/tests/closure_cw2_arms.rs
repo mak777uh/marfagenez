@@ -333,3 +333,87 @@ fn overpay_storage_the_stock_buys_steps_linearly() {
         assert!(w.energy.get() <= 1e-9, "the pool was drained, not preserved: {}", w.energy.get());
     }
 }
+
+/// Arm A, the external-maintenance positive control (DESIGN §6 arm A,
+/// PREREG-CW2-ARMS addendum): the boundary is maintained by an **external
+/// payer** — the kinetics and the price are unchanged, but the payment comes
+/// from the environment store, and the internal pool and flow never pay.
+fn world_external_payer(price: f64) -> World {
+    let mut s = base_setup();
+    let mut rep = BoundaryRepair::new(RATE, price, 0, 1.0).expect("valid");
+    rep.pays_externally = true;
+    s.boundary_repair = Some(rep);
+    World::new(s).expect("consistent setup")
+}
+
+
+#[test]
+fn arm_a_subsidy_holds_but_degrades_to_the_inflow_fixed_point() {
+    // Arm A (PREREG-CW2-ARMS addendum), price 300, measured honestly. The
+    // environment buffer (200) covers the full price for a while; when it
+    // runs dry the repair lives on the uptake leftovers and the world settles
+    // toward the equilibrium q_eq = 1 - price/400 = 0.25, never dying.
+    // Survival matches
+    // the closed twin (also alive at the horizon); the boundary quality does
+    // not (twin holds q = 1.0): the measurement system can tell external
+    // sustenance from internal closure by the boundary level alone.
+    let mut w = world_external_payer(300.0);
+    for _ in 0..HORIZON {
+        w.step();
+        assert!(w.verify(1e-9).is_ok(), "ledger must close every step");
+        if !w.alive() {
+            break;
+        }
+    }
+    assert!(w.alive(), "an external payer at price 300 must hold, died at {}", w.step);
+    // The transient, not yet the equilibrium: below the threshold the subsidy
+    // holds an equilibrium q_eq = 1 - price/400 = 0.25 (from
+    // wear = (inflow - uptake)/price), approached with factor 1 - 2/price;
+    // at the horizon the frozen transient sits at 0.3145.
+    assert!(
+        (0.310..=0.320).contains(&w.integrity.get()),
+        "q at the horizon is {}, the frozen transient of q_eq = 0.25 says [0.310, 0.320]",
+        w.integrity.get()
+    );
+    assert!(w.energy.get() > 0.0, "the world keeps eating: pool {}", w.energy.get());
+
+    let mut twin = world_closed(300.0);
+    for _ in 0..HORIZON {
+        twin.step();
+    }
+    assert!(twin.alive());
+    assert!(twin.integrity.get() >= 0.999, "the twin holds the boundary at 1.0");
+    assert!(
+        twin.integrity.get() - w.integrity.get() > 0.6,
+        "the twin (q = 1.0) and the subsidised world (transient 0.3145) must differ: \
+         external sustenance is visible in the boundary level"
+    );
+}
+
+#[test]
+fn arm_a_above_threshold_the_threshold_vanishes_entirely() {
+    // The frozen P-A2 predicted death in [230, 320] when the external source
+    // ran dry. Measured: no death at all. Once the buffer is exhausted the
+    // wear clamps at zero and the fresh inflow pays for a minimal boundary
+    // every step: the fixed point q* = inflow/(price + inflow) = 2/602. The
+    // closed twin at the same price dies the cliff at step 1 -- the external
+    // payer does not move the threshold, it removes it.
+    let mut twin = world_closed(600.0);
+    let t = run_track(&mut twin, 10);
+    assert!(!t.alive && t.death == 1, "the closed twin must die the cliff at step 1");
+
+    let mut w = world_external_payer(600.0);
+    for _ in 0..HORIZON {
+        w.step();
+        assert!(w.verify(1e-9).is_ok());
+        assert!(w.alive(), "the subsidised world must not die: died at {}", w.step);
+    }
+    let qstar = INCOME / (600.0 + INCOME);
+    assert!(
+        (w.integrity.get() - qstar).abs() <= 1e-9,
+        "q at the horizon is {}, the inflow fixed point is {}",
+        w.integrity.get(),
+        qstar
+    );
+    assert!(w.env_energy.get() <= 1e-9, "the payer spends the whole fresh inflow");
+}

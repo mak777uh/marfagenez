@@ -322,6 +322,14 @@ pub struct BoundaryRepair {
     /// waste, the energy to `spent` — but the integrity is not restored. The
     /// arm names what the price alone does not buy: the closing link.
     pub restores: bool,
+    /// Is the repair paid by an **external payer** out of the environment
+    /// store? `true` is the external-maintenance arm (DESIGN §6 arm A,
+    /// PREREG-CW2-ARMS): the kinetics and the price are unchanged, but the
+    /// payment comes from the environment store — the internal pool and the
+    /// internal flow never pay. The dq budget is then bounded only by the
+    /// rate, the deficit and the held substrate; the external payer is
+    /// assumed unbounded.
+    pub pays_externally: bool,
 }
 
 impl BoundaryRepair {
@@ -343,6 +351,7 @@ impl BoundaryRepair {
             substrate_per_unit,
             pays_from_flow: false,
             restores: true,
+            pays_externally: false,
         })
     }
 }
@@ -874,7 +883,19 @@ impl World {
         if let Some(rep) = self.boundary_repair {
             if rep.rate > 0.0 && self.integrity.get() < 1.0 {
                 let mut dq = rep.rate.min(1.0 - self.integrity.get());
-                if rep.pays_from_flow {
+                if rep.pays_externally {
+                    // The external payer draws on the environment store: dq is
+                    // pre-bounded by what it can actually pay for, exactly as
+                    // the pool-paid arm is bounded by the pool. Without this
+                    // bound the restore would exceed what was paid and the
+                    // price contract would break (PREREG-CW2-ARMS, arm A).
+                    if rep.energy_per_unit > 0.0 {
+                        let afford = self.env_energy.get() / rep.energy_per_unit;
+                        if afford < dq {
+                            dq = afford;
+                        }
+                    }
+                } else if rep.pays_from_flow {
                     if rep.energy_per_unit > 0.0 && flow_left / rep.energy_per_unit < dq {
                         dq = flow_left / rep.energy_per_unit;
                     }
@@ -899,14 +920,23 @@ impl World {
                     }
                     if rep.energy_per_unit > 0.0 {
                         let cost = rep.energy_per_unit * dq;
-                        // The flow landed in the pool first, so the payment
-                        // leaves the pool; `flow_left` only bounds what this
-                        // step's flow can pay. Paying twice was the bug the
-                        // ledger would have caught.
-                        let paid = self.energy.take(cost);
-                        if rep.pays_from_flow {
-                            flow_left -= paid;
-                        }
+                        let paid = if rep.pays_externally {
+                            // The external payer draws on the environment
+                            // store; the internal pool and flow never pay
+                            // (PREREG-CW2-ARMS, arm A). The books close on
+                            // the environment side: env -= paid, spent += paid.
+                            self.env_energy.take(cost)
+                        } else {
+                            // The flow landed in the pool first, so the payment
+                            // leaves the pool; `flow_left` only bounds what this
+                            // step's flow can pay. Paying twice was the bug the
+                            // ledger would have caught.
+                            let paid = self.energy.take(cost);
+                            if rep.pays_from_flow {
+                                flow_left -= paid;
+                            }
+                            paid
+                        };
                         self.spent_energy += paid;
                         report.energy_spent += paid;
                     }
