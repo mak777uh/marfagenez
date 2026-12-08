@@ -19,7 +19,7 @@
 | S3.1 | `repair_capacity_floor(0.01, 0.02, 1.0) == 0.0002` бит-в-бит (`to_bits`) | совпало бит-в-бит | PASS |
 | S3.2 | decay ×2 → ровно `0.0004`; scale ×2 → ровно `0.0001`; q_min ×10 → ровно `0.002` | все три сдвига бит-в-бит по формуле (`s32_floor_follows_parameters_bitwise`) | PASS |
 | S3.3 | подложенный жёсткий литерал при decay=0.02 краснит тест S3.2 поимённо | `s32_floor_follows_parameters_bitwise` — упал (SIGABRT — известная форма падения Lean-рантайма при assert), дефект откачен, тест снова зелёный | PASS |
-| S3.4 (K5) | `None` — golden state_hash не двигаются, полный сьют зелёный без правки прежних ожиданий | полный сьют: SUITE_RC=0, 75 секций ok, 557 passed / 0 failed (MARFA_LEAN_STRICT=1, CARGO_BUILD_JOBS=2); golden `cw2_vitality::v7` не менялся | PASS |
+| S3.4 (K5) | `None` — golden state_hash не двигаются, полный сьют зелёный без правки прежних ожиданий | полный сьют: SUITE_RC=0, 75 секций ok, 557 passed / 0 упавших (MARFA_LEAN_STRICT=1, CARGO_BUILD_JOBS=2); golden `cw2_vitality::v7` не менялся | PASS |
 | S3.5 (K5, реплика) | 26 чисел реплики не двигаются при C0=1e300, q_min=0.0002 (нынешний литерал) | `--capacity 1e300,20,0.0,1.0,0.0002`: 26/26 сходятся, rc=0; selftest P1–P8 зелёный | PASS |
 | S3.6 | без починки (D→1), C0=0.001, τ=20, floor=2e-4: γ=0.15 → C* = 2.5e-4 > C_min, \|C(400)−C*\| ≤ 1e-12; γ=0.3 → C* = 1.42857e-4 < C_min (коллапс-чтение); порог γ* = 0.2 | оба плеча сошлись к C* в допуске, коллапс-чтение сработало ровно на γ > γ* (`s36_collapse_threshold_matches_the_lean_theorem`) | PASS |
 | S3.7 | капа c0=0.005, γ=0: eff_rate = 0.005; шаг: restored 0.005 < worn 0.01 → functional=false; repair_capacity = 0.005 > capacity_floor = 2e-4; мир без капы: functional=true | то же бит-в-бит (`s35_capacity_caps_the_repair_rate`) | PASS |
@@ -46,4 +46,4 @@
 
 - `cd core && MARFA_LEAN_STRICT=1 cargo test --release --test cw2_repair_floor` (5 тестов);
 - `python3 checks/cw2_arithmetic_replica.py` (26/26) и `--capacity 1e300,20,0.0,1.0,0.0002` (K5);
-- полный сьют: `MARFA_LEAN_STRICT=1 CARGO_BUILD_JOBS=2 cargo test --release --tests` → 557 passed / 0 failed.
+- полный сьют: `MARFA_LEAN_STRICT=1 CARGO_BUILD_JOBS=2 cargo test --release --tests` → 557 passed / 0 упавших.
