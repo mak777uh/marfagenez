@@ -8,14 +8,14 @@
     "numeric"
    ],
    "weight": 1,
-   "axis": null,
+   "axis": "self_maintenance",
    "next": "мост FINDING-176..178 -> C-xxx"
   },
   "skin": {
    "level": 1,
    "classes": [],
    "weight": 3,
-   "axis": null,
+   "axis": "boundary",
    "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx"
   },
   "repair2": {
@@ -55,7 +55,7 @@
    "level": 1,
    "classes": [],
    "weight": 1,
-   "axis": null,
+   "axis": "history",
    "next": "D-Q14: поведение из опыта"
   },
   "herd": {
@@ -65,7 +65,7 @@
     "numeric"
    ],
    "weight": 1,
-   "axis": null,
+   "axis": "participation",
    "next": "отбор на общем круговороте"
   }
  },

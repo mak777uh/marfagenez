@@ -1,25 +1,87 @@
 {
-
-  "schema": "goal-map/1",
-
-  "components": {
-
-    "stomach":    {"module": "core/src/organism.rs",    "claims": ["C-001"], "runs": [], "proof": "laws/Medium/Capacity.lean", "weight": 1, "axis": null, "next": "мост FINDING-176..178 -> C-xxx"},
-
-    "skin":       {"module": "core/src/closure_dyn.rs", "claims": [],        "runs": [], "weight": 3, "axis": null, "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx"},
-
-    "repair2":    {"module": "core/src/compartment.rs", "claims": ["C-009"], "runs": [], "proof": "laws/Medium/CompartmentDiscrete.lean", "weight": 3, "axis": null, "next": "PREREG-CW-CAPACITY:K1-K5"},
-
-    "production": {"module": "core/src/closure_dyn.rs", "claims": ["C-003"], "runs": [], "weight": 3, "axis": null, "next": "T(Delta): когорты, PLAN-v0.1 §10"},
-
-    "exchange":   {"module": "core/src/skin.rs",        "claims": [],        "runs": [], "weight": 2, "axis": null, "next": "две независимые величины, det != 0"},
-
-    "heredity":   {"module": "",                        "claims": [],        "runs": [], "weight": 2, "axis": null, "next": "PREREG-CW-DIVISION-DAMAGE"},
-
-    "memory":     {"module": "core/src/memory.rs",      "claims": [],        "runs": [], "weight": 1, "axis": null, "next": "D-Q14: поведение из опыта"},
-
-    "herd":       {"module": "core/src/shape_world.rs", "claims": ["C-008"], "runs": [], "weight": 1, "axis": null, "next": "отбор на общем круговороте"}
-
+ "schema": "goal-map/1",
+ "components": {
+  "stomach": {
+   "module": "core/src/organism.rs",
+   "claims": [
+    "C-001"
+   ],
+   "runs": [],
+   "proof": "laws/Medium/Capacity.lean",
+   "weight": 1,
+   "axis": "self_maintenance",
+   "next": "мост FINDING-176..178 -> C-xxx",
+   "axis_note": "ось self_maintenance: вопрос слона — «превращает взятое в поддержание себя» (GOAL.md §1a)"
+  },
+  "skin": {
+   "module": "core/src/closure_dyn.rs",
+   "claims": [],
+   "runs": [],
+   "weight": 3,
+   "axis": "boundary",
+   "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx",
+   "axis_note": "ось boundary: вопрос слона — «где граница и что её держит»"
+  },
+  "repair2": {
+   "module": "core/src/compartment.rs",
+   "claims": [
+    "C-009"
+   ],
+   "runs": [],
+   "proof": "laws/Medium/CompartmentDiscrete.lean",
+   "weight": 3,
+   "axis": null,
+   "next": "PREREG-CW-CAPACITY:K1-K5",
+   "axis_note": "axis null: по смыслу тоже self_maintenance (починка против распада), ось занята stomach (1:1)"
+  },
+  "production": {
+   "module": "core/src/closure_dyn.rs",
+   "claims": [
+    "C-003"
+   ],
+   "runs": [],
+   "weight": 3,
+   "axis": null,
+   "next": "T(Delta): когорты, PLAN-v0.1 §10",
+   "axis_note": "axis null: оси про воспроизводство частей в конфиге нет; self_maintenance/participation заняты"
+  },
+  "exchange": {
+   "module": "core/src/skin.rs",
+   "claims": [],
+   "runs": [],
+   "weight": 2,
+   "axis": null,
+   "next": "две независимые величины, det != 0",
+   "axis_note": "axis null: по смыслу тоже boundary (обмен через границу), но 1:1 запрещает многие-к-одному — ось занята skin"
+  },
+  "heredity": {
+   "module": "",
+   "claims": [],
+   "runs": [],
+   "weight": 2,
+   "axis": null,
+   "next": "PREREG-CW-DIVISION-DAMAGE",
+   "axis_note": "axis null: оси про наследственность/деление в конфиге нет — честный SKIP прибора"
+  },
+  "memory": {
+   "module": "core/src/memory.rs",
+   "claims": [],
+   "runs": [],
+   "weight": 1,
+   "axis": "history",
+   "next": "D-Q14: поведение из опыта",
+   "axis_note": "ось history: «изменять поведение на основании опыта» (GOAL.md §1) — память, D-Q14 поведение из опыта"
+  },
+  "herd": {
+   "module": "core/src/shape_world.rs",
+   "claims": [
+    "C-008"
+   ],
+   "runs": [],
+   "weight": 1,
+   "axis": "participation",
+   "next": "отбор на общем круговороте",
+   "axis_note": "ось participation: общий круговорот — стадо участвует в формировании условий общего существования (GOAL.md §3.4)"
   }
-
+ }
 }
