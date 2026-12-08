@@ -5627,6 +5627,40 @@ drift(S, P) = P*w - I
 в конкретной кинетике движка (`closure_dyn.rs`), и совпадение ℝ-арифметики с f64-арифметикой
 движка не доказано ни теоремой, ни прогоном.
 
+### F-035 · Организация как предикат: `Closed ∧ SelfMaintaining`
+
+```
+COT (Dittrich & Speroni di Fenizio, L-042):
+  Enabled(C, r)         := (∀ m ∈ r.inputs, m ∈ C) ∧ (∀ m ∈ r.catalysts, m ∈ C)
+  Closed(N, C)          := ∀ r ∈ N.rxn, r.Enabled C → ∀ m ∈ r.outputs, m ∈ C
+  UsedUp(N, C, m)       := ∃ r ∈ N.rxn, r.Enabled C ∧ m ∈ r.inputs
+  Produced(N, C, m)     := ∃ r ∈ N.rxn, r.Enabled C ∧ m ∈ r.outputs
+  SelfMaintaining(N, C) := ∀ m, m ∈ C → UsedUp N C m → Produced N C m
+  Organization(N, C)    := Closed N C ∧ SelfMaintaining N C
+```
+
+**Адреса объявления (Lean).** Определение — `Medium.COT.Organization`
+(`laws/Medium/Organization.lean:196`). Решатель — `Medium.organization_iff_organizationB`
+(`laws/Medium/Organization.lean:286`): через него зарегистрирован `Decidable`, поэтому `decide`
+решает **то же** `Organization`, а не его дубликат. Положительный пример — `Medium.raf_organization`
+(`laws/Medium/Organization.lean:585`): в RAF-сети `[food, a, b]` организация есть. Негативные
+контроли: `Medium.closed_not_selfmaintaining` (`laws/Medium/Organization.lean:617`) — та же сеть без
+притока замкнута, но не самоподдерживается; `Medium.raf_catalyst_dropped_rejects`
+(`laws/Medium/Organization.lean:603`) — снятый катализатор разрушает организацию;
+`Medium.union_not_organization` (`laws/Medium/Organization.lean:636`) — объединение двух организаций
+организацией не обязано быть. Связи с объявлениями — `lab/lean-formula-links.json` (семь записей,
+`review_status: main_accepted`, поле `file` стоит). Узел определения в графе — `DEF-11`.
+
+**Откуда.** `docs/FORMULA-COT-ORGANIZATION.md`; формальная сторона —
+`laws/Medium/Organization.lean` (43 `theorem`, 0 `sorry`, core Lean без Mathlib), sha256 файла
+`e03fcb6622da2fc2236e16f503460bfd94aba5f5e0dbd59e767cbffff7356021`. Это **определение и его
+свойства**, не закон о мире: ни одного измерения запись не заявляет, прогона у неё нет и быть не
+может (почему это не стало клеймом — `docs/PROBLEMS.md` P-207, дефект схемы опоры).
+Линия словаря v1 не назначена намеренно: `organizaciya` в `kg/lines.json` — это организация
+**с разделением** (`DEF-04`), а COT-организация — предикат химии; склеить два разных предмета под
+одним словом значило бы повторить дрейф определений. `MassMaintaining` (`Definition 6`) и решётка
+организаций (`Definition 12`) здесь не заявлены: первое требует LP, вторая числа не даёт.
+
 ## C. Соответствия: наше ↔ литература
 
 | наше | что это оказывается | записи |

@@ -23,6 +23,7 @@
 | фронт | состояние | число |
 |---|---|---|
 | **Цель имеет формальный предикат** | `laws/Medium/Organization.lean`: `Closed` (COT Def 2), `SelfMaintaining` (Def 4), `Organization := Closed ∧ SelfMaintaining` (Def 5), `decide` на конкретной сети, контрпример «замкнуто, но не самоподдерживается» | **43** штуки в этом файле (считает `checks/theorem_count.py`), 0 `sorry`, core Lean без Mathlib |
+| **Определение видно в графе** | `kg/definitions.jsonl` `DEF-11` (термины `Closed`, `SelfMaintaining`, `Organization`), формула `F-035` (`docs/FORMULA-COT-ORGANIZATION.md`), связи «формула ↔ Lean» с полем `file` в `lab/lean-formula-links.json` | `Medium.COT.Organization` (`laws/Medium/Organization.lean:196`) — `formalizes`, `main_accepted`; узел `established`, дословные фрагменты в `quotes` |
 | **Lean-элаборация** | `lake build Medium` зелёный, инкрементально | <!-- live:lean_theorems -->915<!-- /live --> теорем |
 | **Rust-мир** | полный сьют `MARFA_LEAN_STRICT=1 cargo test --release --tests` | <!-- live:tests -->614<!-- /live --> тестов, 0 упавших |
 | **Законы цены замыкания** | `docs/PAPER-v2-closure-price.md` §2.1–§2.4 | L1–L5 + живость-как-поток + деление с наследством |

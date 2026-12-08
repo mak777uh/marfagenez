@@ -18157,3 +18157,53 @@ agents/lab/inbox/maininbox — rc=0.
 заводим и нейтральных точек у `policy_mutation` не ищем — их нет; а число 0.27 снимается из
 `DESIGN-CAND-GENOME.md` и `DESIGN-QUEUE.md` отдельной правкой, чтобы заимствование не переехало в
 следующий документ.
+
+### Цикл 1094 — 09.12, `Organization` теперь и определение, и формула в графе: `F-035` зарегистрирована, семь связей перестали висеть в пустоте (agent/orgkg) [science]
+
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/FORMULA-COT-ORGANIZATION.md, docs/ELEPHANT-LITERATURE.md, kg/definitions.jsonl, kg/node-refs.json, lab/lean-formula-links.json, kg/migrate.py, checks/kg_edges.py, checks/lean_link_review.py
+- **predicted_delta:** none — ничего не прогоняется: узел формулы появляется там, где его читает сборщик, и связь `F-035` ↔ Lean перестаёт быть ссылкой на несуществующий узел
+- **artifact:** kg/nodes.jsonl@F-035 — узел формулы (kind formula, epistemic established, derived_from L-042), было 0 вхождений
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/FORMULA-COT-ORGANIZATION.md, decision=Q-051
+
+Называет себя. Доканчиваю наряд ORG-KG (находка B8 триажа
+`docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md`) в той части, которую нельзя было закрыть прозой:
+само определение в графе есть (`DEF-11`, цикл 1083), а **формулы не было**. Журнал цикла 1083 говорил
+«Формула `F-035`», связи `lab/lean-formula-links.json` ссылались на `formula_id: F-035` — но узла не
+существовало: формулы собираются только из `### F-NNN ·` в реестре, а записи не завели. Это и стало
+записью `P-208`: гейт был зелёным, потому что `lean_link_review` сверяет декларации `laws/**`, а не
+бытие формулы.
+
+Что сделано. `### F-035 · Организация как предикат: Closed ∧ SelfMaintaining` в
+`docs/ELEPHANT-LITERATURE.md` — с адресами `файл:строка` всех шести объявлений
+(`laws/Medium/Organization.lean:196/286/585/603/617/636`) и оговоркой, что это определение, а не закон.
+`UNITS["F-035"]` (единицы-категории: предикаты помечены `Prop`, а не «1») и
+`CHECKED["F-035"] = {kind: doc}` в `kg/migrate.py`. Ребро `derived_from → L-042` в `kg/node-refs.json` —
+словарь определения взят у первоисточника. `DEF-11` получил дословные фрагменты (`quotes`: три
+определения из аудита, четыре объявления из `.lean`) и `data.lean_theorems` — шесть адресов; эпистемика
+и провенанс не менялись. Счёт: узлов **1391**, рёбер **1102**, формул **35** (было 34), объявленных
+путей-адресов **748** (добавлен один: `F-035|docs/FORMULA-COT-ORGANIZATION.md`).
+
+Чего намеренно нет. `C-016` не заводился (номер занят ценой замыкания) и не заводится вообще: определение
+не утверждение о мире, а `checks/kg_claim_coverage.py` считает опорой только ребро к
+`experiment`/`archived_run` — долг неопёртых остаётся **2 = 2** и потолок не поднимается. Дефект схемы
+назван записью `P-207`. Линия словаря v1 формуле не назначена: `organizaciya` в `kg/lines.json` — это
+организация **с разделением** (`DEF-04`), а COT-организация — предикат химии; склейка двух разных
+предметов под одним словом была бы дрейфом определений.
+
+Гейт (все rc=0): `kg_graph_fresh`, `kg_edges`, `kg_node_quotes`, `claim_evidence_quote`,
+`claim_status_vs_evidence`, `kg_claim_coverage` (неопёртых 2=2, восстановлено 4=4), `kg_evidence_addresses`
+(748 объявлено, 0 без адреса), `lean_link_review`, `lean_refs`, `paper_claims`, `doc_numbers`, `doc_links`,
+`log_check --no-test-count`, `cycle_contract --last 1`, `eliminated_feed`, `protocol_checks`,
+`live_numbers --check`, `formula_units_ceiling`.
+
+**Strategic Review (кратко).** Главное неизвестное — не «есть ли определение», а **сколько графа оно
+держит**: узел и семь связей теперь настоящие, но ни одно утверждение о мире на них не опирается, и это
+намеренно (`P-207`). Различающих действий два: научить `kg_claim_coverage` считать `proof`-опору
+(класс «доказано теоремой» с явным списком и тем же правилом «только вниз») — тогда определение сможет
+стать клеймом честно, а не через потолок; и проверить, что `lean_link_review` краснеет на `formula_id`,
+у которого нет узла — дефект `P-208` был виден только человеку. правило остановки: новых формул без
+записи в реестре и новых связей на несуществующие `formula_id` не заводим, пока это ловится глазами, а
+не прибором.

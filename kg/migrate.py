@@ -26,6 +26,12 @@ UNITS = {
     "F-034": {"I": "энергия/шаг", "w": "1/шаг, доля целости за шаг", "P": "энергия/RU_q",
               "q_min": "RU_q", "surplus": "энергия/шаг", "decay": "1/шаг",
               "P_star": "энергия/RU_q", "S": "энергия", "t": "шаг"},
+    # F-035: организация (COT). Величины теоретико-множественные: размерностей нет, поэтому
+    # единицы объявлены категориями (как у F-010/F-031), чтобы checked-запись была честной,
+    # а не пустой. Предикаты помечены как Prop, а не как «1»: это не число.
+    "F-035": {"N": "сеть (список реакций)", "C": "множество молекул", "M": "молекула",
+              "r": "реакция, шт", "Organization": "предикат (Prop)", "Closed": "предикат (Prop)",
+              "SelfMaintaining": "предикат (Prop)"},
     # F-001: lambda и delta входят только произведением alpha = lambda*delta (1/с²);
     # по данным о смертности наблюдаемо только произведение, не множители.
     # F-032: стационарная ёмкость ремонта (EXP-2026-4108 v2, SUB-S3-formulas-v2-1).
@@ -127,6 +133,10 @@ UNITS = {
 CHECKED = {
     # F-034: doc-check по docs/FORMULA-PRICE-CEILING.md; прогон — EXP-CWPSTAR.
     "F-034": {"kind": "doc", "ref": "docs/FORMULA-PRICE-CEILING.md"},
+    # F-035: проверка — теоремы laws/Medium/Organization.lean (43 theorem, 0 sorry); адреса
+    # объявления и дословные цитаты — docs/FORMULA-COT-ORGANIZATION.md. Прогона нет и не нужно:
+    # это определение, а не закон о мире (ORG-KG, находка B8).
+    "F-035": {"kind": "doc", "ref": "docs/FORMULA-COT-ORGANIZATION.md"},
     "F-001": {"kind": "run", "ref": "FINDING-297"},
     "F-003": {"kind": "run", "ref": "FINDING-309"},
     "F-022": {"kind": "run", "ref": "EXP-CLOSURE-MEASURE"},
