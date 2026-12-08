@@ -91,12 +91,19 @@ jobs:
         # отдельное решение владельца, не эта правка.
         uses: leanprover/lean-action@v1
         with:
+          # Наш Lake-проект лежит в `laws/`, а не в корне репозитория. У lean-action
+          # этот путь задаётся входом `lake-package-directory` (по умолчанию "."):
+          # без него действие ищет lakefile в корне, не находит и падает rc=1 без
+          # деталей — ровно так краснели прогоны 48116233068, 48118776119,
+          # 48118178872, 48120234162. `working-directory` у действия НЕТ.
+          lake-package-directory: laws
           build: "true"
           build-args: "Medium Legacy"
           test: "false"
           lint: "false"
-          # Собственный кэш lean-action отключён: он сохранял бы .lake целиком
-          # (12 ГБ с Mathlib) — больше лимита GitHub; наш build кэширует шаг выше.
+          # Собственный кэш lean-action отключён: с `laws/` он кэшировал бы
+          # `laws/.lake` целиком (12 ГБ с Mathlib) — больше лимита GitHub;
+          # наш build (674 МБ) кэширует шаг выше.
           use-github-cache: "false"
           use-mathlib-cache: "true"
 

@@ -16682,3 +16682,17 @@ doc_links, runtime_integrity, ci_workflow, cslib_probe, gate_coverage_fresh (176
 Называет себя. Правило, которое здесь закреплено: ссылки внешнего плана, помеченные «по памяти»,
 в литературную карту не попадают без сверки (`P-185`), поэтому литературная часть идёт после L-ORG
 и после аудита Game-of-Life-работы.
+
+### Цикл 1038 — 08.12, CI: lean-action указывает на `laws/`, где лежит Lake-проект (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** .github/workflows/gate.yml, checks/ci_workflow.py, action.yml leanprover/lean-action@v1
+- **predicted_delta:** none — harness: шаг 8 перестаёт падать без сообщения; контракт теперь называет причину поимённо
+- **artifact:** none — конфигурация/прибор: `.github/workflows/gate.yml` — вход `lake-package-directory: laws` (нашего Lake-проекта нет в корне; `working-directory` у действия НЕТ, есть только этот вход, сверено по `action.yml` v1); `checks/ci_workflow.py` — новое утверждение «lean-action указывает на Lake-проект», иначе прогоны 48116233068, 48118776119, 48118178872, 48120234162 краснели rc=1 без деталей
+- **outcome:** passed
+- **override:** reason=prior-void, link: .github/workflows/gate.yml, decision=Q-051
+
+Называет себя. Обе стороны: с входом `ci_workflow` rc=0; вход убран — контракт краснеет
+поимённо строкой про `lake-package-directory` (показано в отчёте), затем восстановлен.
+Отдельно закреплено, что собственный кэш действия выключен: с `laws/` он кэшировал бы
+`laws/.lake` целиком (12 ГБ) — тот самый дедлок, что разорван в цикле 1020.
