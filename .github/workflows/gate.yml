@@ -177,7 +177,17 @@ jobs:
             # имя проверки есть, а виновник нет: лог без токена не читается.
             while IFS= read -r line; do
               [ -n "$line" ] && echo "::error title=preflight-detail::${line}" || true
-            done < <(grep -E '^  docs/|^РАСХОЖДЕНИЙ|^ЖУРНАЛ|^LOGCHECK_CRASH' "$RUNNER_TEMP/gate.log" | head -14 || true)
+            done < <(grep -E '^  docs/|^  [A-Za-z0-9_./-]+\.md:[0-9]+ |^РАСХОЖДЕНИЙ|^ЖУРНАЛ|^НО:|^LOGCHECK_CRASH' "$RUNNER_TEMP/gate.log" | head -14 || true)
+            # Режим отказа самой проверки терялся: `$fails` собирается через
+            # `grep -oE 'PREFLIGHT_FAIL [a-z0-9_]+'`, и хвост `(rc=N)` в него не
+            # попадает. Прогон 48152030996: аннотация назвала `log_check`, но ни
+            # rc, ни строку расхождения не назвала — лог без токена не читается,
+            # и красный гейт на мастере остался недиагностируемым. `rc` отличает
+            # провал проверки (1) от падения самого прибора (2) и от «проверять
+            # нечего» (3, это не провал).
+            while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=preflight-rc::${line}" || true
+            done < <(grep -E 'PREFLIGHT_FAIL [a-z0-9_]+ \(rc=[0-9]+\)' "$RUNNER_TEMP/gate.log" | head -10 || true)
           fi
           while IFS= read -r line; do
             # `|| true`: tail-лог может дать пустую строку, и AND-список с rc=1
