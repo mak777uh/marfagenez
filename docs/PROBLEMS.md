@@ -2427,6 +2427,7 @@
   (\`docs/FORMULA-Q-021-MU-Q.md\`, \`derived\`, \`literature/verify/mu_q_redundancy.py\`), а не из \`Σ J·X\`.
 - **Проверка:** \`grep -rn "entropy\\|dissipation\\|k_B" core/src core/examples | wc -l\` → 0;
   \`grep -n "floor" core/src/organ.rs | head\`.
+- **Статус:** fixed 08.12 (эксперименты, ветка `vibe/s3-coupling`). Что закрыло: пол ремонта в CW-архитектуре — ВЫВЕДЕННАЯ величина `C_min = decay·q_min/repair_scale` (`repair_capacity_floor_iff`, `laws/Medium/CompartmentDiscrete.lean:86`), а не литерал: `Setup.capacity_rules: Option<CapacityRules>` в `core/src/closure_dyn.rs` (ёмкость `I-018` капает ставку починки, `D = 1−q` — носитель объявлен), литерал `0.0002` остаётся дефолтом и равен формуле при дефолтных параметрах бит-в-бит (тест `cw2_repair_floor::s31`; подложенный литерал краснит поимённо — `s32`, проверено). PREREG/FINDING: `docs/PREREG-CW2-REPAIRFLOOR.md` (sha `46df882f…`), `docs/FINDING-CW2-REPAIRFLOOR.md`. Термодинамический перенос (`ΣJ·X`) по-прежнему не заявлен — как и измерено; organ-приборы (`aging_mortality`) не менялись.
 - **Открыл:** main, 04.12.2026 (агент \`ness-floor\`, \`docs/audit/2026-12-04-REPO-CONSISTENCY-NOTE.md\` §13).
 
 ### P-122. Числа 339/258/128 не имеют артефакта и различимы только как ансамбль плеч, а не как состояния

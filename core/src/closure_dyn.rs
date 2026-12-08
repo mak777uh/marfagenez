@@ -356,6 +356,60 @@ impl BoundaryRepair {
     }
 }
 
+/// Capacity dynamics of the repair system itself (`I-018`,
+/// `laws/Medium/RepairCapacity.lean`): the repair the world "just has" gets a
+/// carrier that is itself a state, relaxed toward `c0` and suppressed by the
+/// damage load it repairs. `None` in [`Setup`] keeps the old world bit-for-bit.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CapacityRules {
+    /// Capacity the repair system relaxes toward when unloaded.
+    pub c0: f64,
+    /// Relaxation time of capacity.
+    pub tau: f64,
+    /// Suppression of capacity by the damage load `D = 1 - q` (I-018). The
+    /// carrier is DECLARED here, not derived: the boundary's damage is what
+    /// suppresses the repair, and only `gamma = 0` (no suppression) is checked
+    /// against the old behaviour; why exactly `D` is a separate question.
+    pub gamma: f64,
+    /// Repair per step per unit of capacity.
+    pub repair_scale: f64,
+    /// The boundary floor the repair must be able to hold.
+    pub q_min: f64,
+}
+
+impl CapacityRules {
+    /// A valid set: positive `tau` and `repair_scale`, finite non-negative
+    /// `c0` and `gamma`, positive `q_min`.
+    pub fn valid(&self) -> bool {
+        self.tau.is_finite() && self.tau > 0.0
+            && self.repair_scale.is_finite() && self.repair_scale > 0.0
+            && self.c0.is_finite() && self.c0 >= 0.0
+            && self.gamma.is_finite() && self.gamma >= 0.0
+            && self.q_min.is_finite() && self.q_min > 0.0
+    }
+
+    /// The derived collapse floor of `repair_capacity_floor_iff`
+    /// (`laws/Medium/CompartmentDiscrete.lean`): the capacity below which the
+    /// repair system can no longer hold the boundary at `q_min`. `decay` is
+    /// the boundary loss per step of THIS world (`Setup::integrity_wear`).
+    ///
+    /// P-121: the floor of the aging instruments was a bare literal `0.0002`
+    /// (`exp_dq4/5/6`, `exp_wear_*`, `organ*`). The literal stays in those
+    /// exp instruments; the CW architecture takes the floor as a VALUE. With
+    /// the default parameters the formula evaluates to that literal
+    /// bit-for-bit — see `cw2_repair_floor::derived_floor_is_the_literal`.
+    pub fn repair_floor(&self, decay: f64) -> f64 {
+        repair_capacity_floor(decay, self.q_min, self.repair_scale)
+    }
+}
+
+/// The derived repair-capacity floor (`repair_capacity_floor_iff`,
+/// `laws/Medium/CompartmentDiscrete.lean`): the capacity below which the
+/// repair system can no longer hold the boundary at `q_min`.
+pub fn repair_capacity_floor(decay: f64, q_min: f64, repair_scale: f64) -> f64 {
+    decay * q_min / repair_scale
+}
+
 /// Everything the world needs before the first step.
 ///
 /// Split from [`World`] so two arms cannot differ in the setup by accident: both
@@ -396,6 +450,10 @@ pub struct Setup {
     /// PREREG-CW2-ARMS separates "pool empty at step end" from "pool was
     /// empty to begin with" — the choice the boundary finding named open.
     pub initial_energy: f64,
+    /// Capacity dynamics of the repair system itself, if this world carries
+    /// one (`None` is every world built before S3-COUPLING: the repair rate is
+    /// then the bare constant it always was, bit-for-bit).
+    pub capacity_rules: Option<CapacityRules>,
 }
 
 impl Setup {
@@ -419,6 +477,7 @@ impl Setup {
             reactions: Vec::new(),
             boundary_repair: None,
             initial_energy: 0.0,
+            capacity_rules: None,
         }
     }
 }
@@ -482,6 +541,16 @@ pub struct StepReport {
     /// The second vitality verdict (PREREG-CW2-VITALITY): [`World::alive`]
     /// AND the internal repair covered the actual wear this step.
     pub functional: bool,
+    /// Capacity of the repair system after this step (S3-COUPLING; 0.0 when
+    /// the world carries no `CapacityRules`). A readout, not a death: the
+    /// collapse verdict is `repair_capacity <= capacity_floor`, read, not
+    /// enforced (the S1b lesson: changing death breaks old expectations).
+    /// Not in `state_hash` (Q-048 projection) — the identity of a world with
+    /// active capacity is NOT covered by the hash (a recorded limitation).
+    pub repair_capacity: f64,
+    /// The derived collapse floor `decay*q_min/repair_scale` for this world's
+    /// parameters (0.0 when the world carries no `CapacityRules`).
+    pub capacity_floor: f64,
 }
 
 /// The world: an environment, a boundary, and the inside.
@@ -523,6 +592,16 @@ pub struct World {
     pub reactions: Vec<Reaction>,
     /// Boundary repair, if this world repairs its own constraint.
     pub boundary_repair: Option<BoundaryRepair>,
+    /// Capacity dynamics of the repair system itself, if this world carries
+    /// one. `None` is every world built before S3-COUPLING: the repair rate is
+    /// then the bare constant it always was, bit-for-bit.
+    pub capacity_rules: Option<CapacityRules>,
+    /// Current capacity of the repair system (`I-018` state). Only meaningful
+    /// with `capacity_rules: Some`. NOT in `state_hash` (PREREG-CW2-REPAIRFLOOR,
+    /// projection Q-048: hashes of existing runs must not move) — the identity
+    /// of a world with active capacity is therefore NOT covered by the hash;
+    /// that is a recorded limitation, not a claim.
+    pub repair_capacity: f64,
     /// Knockout: one process index that does not run. `None` is the intact arm.
     pub knockout: Option<usize>,
     /// Exchange off: uptake, energy uptake and leakage through the boundary stop.
@@ -558,6 +637,11 @@ impl World {
                 return None;
             }
             if s.parts[k] > s.capacity[k] + 1e-12 {
+                return None;
+            }
+        }
+        if let Some(cap) = s.capacity_rules {
+            if !cap.valid() {
                 return None;
             }
         }
@@ -606,6 +690,8 @@ impl World {
             critical: s.critical,
             reactions: s.reactions,
             boundary_repair: s.boundary_repair,
+            capacity_rules: s.capacity_rules,
+            repair_capacity: s.capacity_rules.map_or(0.0, |r| r.c0),
             knockout: None,
             exchange_off: false,
             restored_internal: vec![0.0; n_part],
@@ -770,6 +856,8 @@ impl World {
             internal_restored: 0.0,
             worn_boundary: 0.0,
             functional: false,
+            repair_capacity: 0.0,
+            capacity_floor: 0.0,
         };
 
         // 1. External inflow. The only place matter or energy enters the world
@@ -892,6 +980,32 @@ impl World {
             report.worn[k] = lost;
         }
 
+        // 4b. The capacity of the repair system itself (`I-018`,
+        //     PREREG-CW2-REPAIRFLOOR): relaxed toward `c0`, suppressed by the
+        //     damage load `D = 1 - q` — the carrier is DECLARED (the boundary's
+        //     damage is what suppresses the repair; only `gamma = 0` is checked
+        //     against the old behaviour, why exactly `D` is a separate
+        //     question). The capacity update runs after wear (step 4) and
+        //     before the repair (step 5), so the repair of THIS step sees the
+        //     capacity that reacted to THIS step's wear. The capacity update
+        //     is not a payment: no energy or matter moves (there is no c_R * C
+        //     upkeep term, `compartment.rs`), and the repair payment below
+        //     keeps its price and its book. `None` skips this step entirely:
+        //     the world is bit-for-bit the pre-coupling world (PREREG-CW2-
+        //     REPAIRFLOOR, projection K5). `repair_capacity` is not in
+        //     `state_hash` (Q-048 projection): hashes of existing runs must
+        //     not move — the identity of a world with active capacity is NOT
+        //     covered by the hash, a recorded limitation.
+        if let Some(cap) = self.capacity_rules {
+            let d = 1.0 - self.integrity.get();
+            let c = self.repair_capacity
+                + (cap.c0 - self.repair_capacity) / cap.tau
+                - cap.gamma * d * self.repair_capacity;
+            self.repair_capacity = if c.is_finite() && c > 0.0 { c } else { 0.0 };
+            report.repair_capacity = self.repair_capacity;
+            report.capacity_floor = cap.repair_floor(self.integrity_wear);
+        }
+
         // 5. Boundary repair, paid from the internal flow. Restoration is
         //    limited by the rate, by what is left of the boundary, by energy
         //    and by held substrate; the payment is booked, never free.
@@ -900,7 +1014,20 @@ impl World {
         //    back after a dry spell — the two worlds differ exactly there.
         if let Some(rep) = self.boundary_repair {
             if rep.rate > 0.0 && self.integrity.get() < 1.0 {
-                let mut dq = rep.rate.min(1.0 - self.integrity.get());
+                // The capacity caps the repair rate (S3-COUPLING): the rate is
+                // no longer the bare constant it always was — its carrier is a
+                // state that the damage load wears down. With `capacity_rules:
+                // None` the cap does not exist and the rate is the bare
+                // constant it always was, bit-for-bit (PREREG-CW2-REPAIRFLOOR,
+                // projection K5).
+                let mut rate = rep.rate;
+                if let Some(cap) = self.capacity_rules {
+                    let cap_rate = cap.repair_scale * self.repair_capacity;
+                    if cap_rate < rate {
+                        rate = cap_rate;
+                    }
+                }
+                let mut dq = rate.min(1.0 - self.integrity.get());
                 if rep.pays_externally {
                     // The external payer draws on the environment store: dq is
                     // pre-bounded by what it can actually pay for, exactly as

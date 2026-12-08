@@ -109,7 +109,8 @@ def _exchange(env: float, want: float) -> tuple[float, float]:
     return got, env - got
 
 
-def sim_no_overpay(price: float, stock: float = 1.0, limit: int = 100000) -> dict:
+def sim_no_overpay(price: float, stock: float = 1.0, limit: int = 100000,
+                   cap: dict | None = None) -> dict:
     """Мир без переплаты: починка платит из потока, запас S не тратится.
 
     Порядок операций зеркалит closure_dyn.rs: inflow -> exchange (uptake·q) ->
@@ -120,6 +121,7 @@ def sim_no_overpay(price: float, stock: float = 1.0, limit: int = 100000) -> dic
     pool = stock
     functional = 0
     formal = 0
+    c = cap["c0"] if cap else 0.0           # S3-COUPLING: ёмкость ремонта (I-018)
     for t in range(1, limit + 1):
         env += INCOME                       # шаг 1: inflow
         want = INCOME * q                   # шаг 2: uptake масштабирован q
@@ -129,7 +131,16 @@ def sim_no_overpay(price: float, stock: float = 1.0, limit: int = 100000) -> dic
         if q_post < 0.0:
             q_post = 0.0
         q = q_post                          # износ уже применён к состоянию
-        dq = RATE                           # шаг 5: починка из потока
+        if cap:
+            # шаг 4b: ёмкость релаксирует к C0 и подавляется повреждением
+            # границы D = 1 - q (носитель объявлен); upkeep не взимается.
+            c = c + (cap["c0"] - c) / cap["tau"] - cap["gamma"] * (1.0 - q) * c
+            if c < 0.0:
+                c = 0.0
+            rate_eff = min(RATE, cap["scale"] * c)   # ёмкость капает ставку
+        else:
+            rate_eff = RATE
+        dq = rate_eff                       # шаг 5: починка из потока
         deficit = 1.0 - q_post
         if deficit < dq:
             dq = deficit
@@ -182,11 +193,11 @@ def sim_arm_a(price: float, horizon: int = HORIZON) -> dict:
     return {"q": q, "drained": drained, "qstar": INCOME / (price + INCOME)}
 
 
-def replica_numbers() -> dict:
+def replica_numbers(cap: dict | None = None) -> dict:
     """Все числа, которые реплика выводит из замороженной арифметики."""
     out: dict[str, float] = {}
     for price in (500.0, 600.0, 800.0):
-        r = sim_no_overpay(price)
+        r = sim_no_overpay(price, cap=cap)
         out[f"frozen-{int(price)}"] = int(frozen_death(price))
         out[f"functional-{int(price)}"] = r["functional"]
         out[f"formal-{int(price)}"] = r["formal"]
@@ -306,10 +317,11 @@ def sha256(path: Path) -> str:
 
 # ----------------------------------------------------------------run---
 
-def run_check(consts: dict[str, float], doc_checks: bool = True) -> int:
+def run_check(consts: dict[str, float], doc_checks: bool = True,
+              cap: dict | None = None) -> int:
     """Сверка реплики с константами и (опционально) с документами. 0/1/2."""
     red: list[str] = []
-    replica = replica_numbers()
+    replica = replica_numbers(cap=cap)
     for name, (published, tol, source) in PUBLISHED.items():
         got = replica[name]
         want = consts[name]
@@ -449,6 +461,10 @@ def main() -> int:
     ap.add_argument("--plant", action="append", default=[],
                     metavar="NAME=VALUE",
                     help="подменить опубликованное число (имя или значение): негативный контроль")
+    ap.add_argument("--capacity", metavar="C0,TAU,GAMMA,SCALE,QMIN", default=None,
+                    help="опциональная ёмкость ремонта (S3-COUPLING): "
+                         "при C0 → ∞ ёмкость не ограничивает и все 26 чисел обязаны "
+                         "сойтись бит-в-бит с базовой репликой (K5-проекция)")
     ap.add_argument("--no-doc-check", action="store_true",
                     help="не сверять FINDING/VERDICT (только реплика против констант)")
     args = ap.parse_args()
@@ -458,9 +474,16 @@ def main() -> int:
             return 2
         return selftest()
     consts, log = apply_plant(args.plant)
+    cap = None
+    if args.capacity:
+        parts_ = [float(x) for x in args.capacity.split(",")]
+        if len(parts_) != 5:
+            raise SystemExit("--capacity: ожидается C0,TAU,GAMMA,SCALE,QMIN")
+        cap = dict(zip(("c0", "tau", "gamma", "scale", "qmin"), parts_))
+        print(f"  capacity: {cap}")
     for line in log:
         print(f"  plant: {line}")
-    return run_check(consts, doc_checks=not args.no_doc_check)
+    return run_check(consts, doc_checks=not args.no_doc_check, cap=cap)
 
 
 if __name__ == "__main__":
