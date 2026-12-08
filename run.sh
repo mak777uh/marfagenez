@@ -804,6 +804,9 @@ run_preflight() {
   preflight_check cot_organization_selftest python3 checks/organization.py --selftest
   preflight_check net_diff_preflight python3 checks/net_diff.py --preflight
   preflight_check net_diff_selftest python3 checks/net_diff.py --selftest
+  # net_export: экспорт мира в сеть — настоящий вызов (во /tmp, чтобы preflight не писал в results/)
+  rm -rf /tmp/marfagenez-nets-preflight && \
+    preflight_check net_export python3 tools/net_export.py --out /tmp/marfagenez-nets-preflight
 preflight_check payload_charset python3 checks/payload_charset.py
 # 07.12: свободное место на хосте — в preflight, а не только в секции disk.
 # Диск, кончившийся между прогонами, выглядел как сломанный репозиторий.

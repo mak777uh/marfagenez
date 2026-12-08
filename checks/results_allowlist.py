@@ -43,6 +43,7 @@ ALLOW = [
     (r"map\.png$", "рисунок"),
     (r"seeds\.json$", "сиды"),
     (r"(left|right|random)[^/]*\.json$", "артефакт сравнения"),
+    (r"nets/[^/]+\.json$", "сеть моста структура-динамика (tools/net_export.py, results/cot-bridge)"),
     (r"_archive/", "история (не проверяется)"),
 ]
 

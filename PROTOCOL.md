@@ -229,7 +229,7 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/readme_features.py` | README описывает **ту** модель, которая есть |
 | `checks/life_calibration.py` | калибровка на «Жизни»: что в этой модели вообще измеримо |
 | `checks/protocol_checks.py` | этот список совпадает с тем, что гейт запускает |
-| `checks/results_allowlist.py` | в `results/` только артефакты прогонов модели и бандлы принятых экспериментов lab (`results/experiments/EXP-*`; провенанс: цепочка submission + побайтовая идентичность в blob-store); поисковые снимки и леджер бюджета живут в `literature/` |
+| `checks/results_allowlist.py` | в `results/` только артефакты прогонов модели и бандлы принятых экспериментов lab (`results/experiments/EXP-*`; провенанс: цепочка submission + побайтовая идентичность в blob-store); сети моста структура-динамика — `results/cot-bridge/nets/*.json` (объявленный вид: структурная проекция мира, `tools/net_export.py`, носитель назван в его шапке); поисковые снимки и леджер бюджета живут в `literature/` |
 | `checks/embeddings_fresh.py` | индекс эмбеддингов собран из текущего графа: sha, число и порядок узлов, размер матрицы; после `kg/kg.py build` остаётся маркер `kg/.embeddings_dirty` — пока он есть, индекс считается устаревшим |
 | `checks/verus_copies_match.py` | Rust-копии Verus-функций не расходятся с оригиналами (ветка C аналитика; tree_contract T1) |
 | `checks/tree_contract.py` | `checks/` не растёт без вызова, импорта или записи в `LEGACY.txt`; `probes/` не запускается гейтом и перечислен в `probes/INDEX.md` |
