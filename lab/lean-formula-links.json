@@ -1157,6 +1157,47 @@
       "review_note": "Тот же закон в координате давления формализован в `Medium.TailLaw.quadSurv`; запись о том, что квадратичная форма F-033 в Lean есть, а не только в отчёте.",
       "no_lab_implication_reason": "Формализация той же теоремы в координате давления: новых предсказаний лабе не даёт, они уже перечислены в записи quadSurv_width."
     }
+,
+  {
+    "formula_id": "F-032",
+    "declaration": "Medium.collapse_threshold",
+    "relation": "formalizes",
+    "assumptions": [
+      "C0 tau gamma d Cmin γcrit : ℝ",
+      "0 < tau",
+      "0 ≤ gamma",
+      "0 < d",
+      "0 < Cmin",
+      "γcrit = (C0 - Cmin) / (tau * d * Cmin)"
+    ],
+    "review_status": "main_accepted",
+    "review_note": "Порог коллапса ремонтной способности. F-032 спрашивает, при каком подавлении способность падает ниже пола; `Medium.collapse_threshold` доказывает эквивалентность `C* <= Cmin <-> γcrit <= gamma` при объявленном `γcrit = (C0-Cmin)/(tau*d*Cmin)`, `collapse_threshold_pos` — положительность порога. Объявление названо самим документом F-032 (`docs/FORMULA-REPAIR-CAPACITY.md`, строка «Это `Medium.collapse_threshold`»). [цикл 1047, наряд CLAIMS-BRIDGE: связь заведена вместе с утверждением C-014; аудит 02.12 её не видел]",
+    "lab_implication": {
+      "prediction": "Ремонтная способность пересекает пол ровно на γ* = (C0 - Cmin)/(tau*d*Cmin): ниже порога стационар выше пола, выше порога — ниже, на самом пороге стационар равен полу. Для плеч EXP-2026-4108 (C0 = 1, tau = 10, d = 0.1, Cmin = 0.5) γ* = 1.0: 0.99 → Alive, 1.00 → BoundaryAsymptotic (C* = Cmin), 1.01 → Collapse.",
+      "observable": "исход и конечная способность по сетке подавления gamma, брекетящей gamma* на ±1%",
+      "falsifier": "пол пересечён при gamma < gamma* или не пересечён при gamma > gamma*, либо стационар на самом пороге не равен полу",
+      "conditions": [
+        "tau > 0",
+        "gamma >= 0",
+        "d > 0",
+        "0 < Cmin < C0",
+        "плечи: гамма-сетка вокруг gamma* с шагом 1%, плюс контроли «нагрузка выключена» и «подавление выключено»"
+      ],
+      "units": {
+        "C0": "RU_C",
+        "Cmin": "RU_C",
+        "tau": "с",
+        "gamma": "1/с",
+        "d": "1",
+        "gamma_crit": "1/с"
+      },
+      "range": "gamma в [0.8, 1.2] * gamma*",
+      "discriminating_against": [
+        "модель, где способность падает плавно и порога нет",
+        "порог по нагрузке d вместо порога по подавлению gamma"
+      ]
+    }
+  }
   ],
   "verdicts": {
     "F-011": {

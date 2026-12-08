@@ -16850,3 +16850,14 @@ watcher-файлы; run.sh/AGENTS-STATE не изменялись (наряд CW
 значило бы «прогноз подогнан». Проверки: paper_numbers, paper_prose, paper_claims,
 paper_long_sentences, paper_format, paper_unqualified_numbers, doc_numbers, doc_links,
 doc_absences — rc=0; `log_check --no-test-count` — rc=0.
+
+### Цикл 1047 — 08.12, мост «прогон → утверждение»: два закона цены замыкания в графе, третий заперт гейтом (agent/claims) [science]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** kg/claims.jsonl, kg/migrate.py, kg/kg.py, checks/kg_claim_coverage.py, checks/claim_evidence_quote.py, checks/kg_edges.py, lab/lean-formula-links.json, docs/ELEPHANT-LITERATURE.md, docs/FORMULA-REPAIR-CAPACITY.md, laws/Medium/CompartmentDiscrete.lean, laws/Medium/RepairCapacity.lean, results/experiments/EXP-2026-4108/analysis.json
+- **predicted_delta:** в графе знаний ожидалось: порог коллапса и пол ремонтной способности получают все три вида опоры (proof через принятую Lean-связь, run через EXP-2026-4108, дословную цитату с адресом); долг не растёт (2=2); порог цены P* = I/w упирается в потолок долга, потому что у линии CW нет записи прогона в results/
+- **artifact:** docs/FINDING-CLAIMS-WAVE.md@C-014 (порог коллапса `Medium.collapse_threshold`), C-015 (пол `repair_capacity_floor_iff`), принятая связь F-032 → `Medium.collapse_threshold`, запись F-032 получила адреса объявления; узлов 1372 → 1375, рёбер 1073 → 1088
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/FINDING-CLAIMS-WAVE.md, decision=Q-051
+
+Называет: `C-014`, `C-015` (у обоих опора трёх видов, `kg_claim_coverage` печатает ребро к X-EXP-2026-4108-submission), связь `Medium.collapse_threshold` в `lab/lean-formula-links.json` (`main_accepted`, assumptions дословно из теоремы, lab_implication с опровергающим). Порог цены `P* = I/w` **не заведён** и это названо числом: утверждение без прогона дало бы долг 3 > потолка 2 (поднимать нельзя), а формула без утверждения стала бы изолированным established-узлом (`kg_edges`); обе причины снимаются одной записью прогона в `results/`, которой у CW-линии нет — тест `closure_boundary.rs` и `FINDING-CW2-BOUNDARY-THRESHOLD` держат замер, но не машинный след. Пройдено: `uses` в `kg/kg.py` нет (сборка упала поимённо) → `derived_from`. Приборы rc=0: kg_graph_fresh, kg_edges, kg_node_quotes, claim_evidence_quote (15 утверждений, 24 цитаты), claim_status_vs_evidence, kg_claim_coverage (неопёртых 2=2, восстановлено 4=4 — потолок не двигался), paper_claims.
