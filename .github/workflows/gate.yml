@@ -161,7 +161,7 @@ jobs:
             # имя проверки есть, а виновник нет: лог без токена не читается.
             while IFS= read -r line; do
               [ -n "$line" ] && echo "::error title=preflight-detail::${line}" || true
-            done < <(grep -E '^  docs/|^РАСХОЖДЕНИЙ|^ЖУРНАЛ' "$RUNNER_TEMP/gate.log" | head -14 || true)
+            done < <(grep -E '^  docs/|^РАСХОЖДЕНИЙ|^ЖУРНАЛ|^LOGCHECK_CRASH' "$RUNNER_TEMP/gate.log" | head -14 || true)
           fi
           while IFS= read -r line; do
             # `|| true`: tail-лог может дать пустую строку, и AND-список с rc=1

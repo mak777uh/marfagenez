@@ -780,6 +780,20 @@ def selftest() -> int:
 
 
 def main() -> int:
+    try:
+        return _main()
+    except Exception as exc:
+        # LOGCHECK-PARADOX (прогон 48094624252): красный log_check на раннере,
+        # чей вывод не содержит ни одной строки, которую ловит аннотационный
+        # эммитер gate.yml (`^  docs/|^РАСХОЖДЕНИЙ|^ЖУРНАЛ`) -- падение без
+        # названной строки остаётся невидимым: лог job'а без токена не читается.
+        # fail-closed: называем причину строкой, которую эммитер ловит
+        # (`^LOGCHECK_CRASH`), и возвращаем 1.
+        print(f"LOGCHECK_CRASH: {type(exc).__name__}: {exc}")
+        return 1
+
+
+def _main() -> int:
     if "--selftest" in sys.argv:
         return selftest()
 
