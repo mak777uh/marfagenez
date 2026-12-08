@@ -16410,3 +16410,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `8f528f7d` (kg+legacy фикс). Остаток: kg_evidence_addresses на раннере красный при чистом RC=0 без сида — гипотеза «сид меняет состояние прибора» — диагностика lit-flags.
+
+### Цикл 1017 — 08.12, kg-хвост закрыт: все прогоны закоммичены, реестр объявлен, A6 встал (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/kg_evidence_addresses.py, kg/evidence_paths.json
+- **predicted_delta:** none — harness: устранение расщепления kg-состояния (узлы ссылались на незакоммиченные прогоны); раннер обязан сойтись с локальным
+- **artifact:** none — 10 run-записей memory-question/sampling в results/, реестр evidence_paths 711->729
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `3be35377` (SEED-DIFF lit-flags: сид опровергнут — прибор control.db не читает; точная причина — мерж 0c990a9c принёс +36 узлов без 10 run-файлов; правило A6 «путь свидетельства обязан быть в git» fail-closed, selftest 10/10, A6 в живом дереве называет ровно 10 файлов). Гипотезы лимита/реестра в lab/state не подтвердились.
