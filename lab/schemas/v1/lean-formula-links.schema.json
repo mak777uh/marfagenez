@@ -3,25 +3,189 @@
   "$id": "lab/schemas/v1/lean-formula-links.schema.json",
   "title": "Explicit KG formula to Lean declaration links",
   "type": "object",
-  "required": ["schema", "links"],
+  "required": [
+    "schema",
+    "links"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "lean-formula-links/v1" },
+    "schema": {
+      "const": "lean-formula-links/v1"
+    },
     "links": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["formula_id", "declaration", "relation"],
+        "required": [
+          "formula_id",
+          "declaration",
+          "relation",
+          "file"
+        ],
         "additionalProperties": false,
         "properties": {
-          "formula_id": { "type": "string", "pattern": "^F-[A-Za-z0-9._-]+$" },
-          "declaration": { "type": "string", "minLength": 1 },
-          "relation": { "enum": ["formalizes", "proves_under_assumptions", "implements"] },
-          "assumptions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-          "review_status": { "enum": ["unreviewed", "steward_reviewed", "main_accepted"] },
-          "review_note": { "type": "string" }
+          "formula_id": {
+            "type": "string",
+            "pattern": "^F-[A-Za-z0-9._-]+$"
+          },
+          "declaration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation": {
+            "enum": [
+              "formalizes",
+              "proves_under_assumptions",
+              "implements",
+              "derived"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "steward_reviewed",
+              "main_accepted",
+              "weaker",
+              "broken",
+              "revoked",
+              "rejected"
+            ]
+          },
+          "review_note": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^laws/[^/]+(/[^/]+)*\\.lean$",
+            "description": "Путь декларации. Имя не говорит, где искать: laws/Legacy/InsuranceBounds.lean объявлен внутри `namespace Medium`."
+          },
+          "no_lab_implication_reason": {
+            "type": "string",
+            "minLength": 20
+          }
         }
       }
+    },
+    "weaker": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "declaration",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "formula_id": {
+            "type": "string",
+            "pattern": "^F-[A-Za-z0-9._-]+$"
+          },
+          "declaration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation": {
+            "enum": [
+              "weaker_case"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "steward_reviewed",
+              "main_accepted",
+              "weaker",
+              "broken",
+              "revoked",
+              "rejected"
+            ]
+          },
+          "review_note": {
+            "type": "string"
+          },
+          "no_lab_implication_reason": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "adjacent": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "formula_id",
+          "declaration",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "formula_id": {
+            "type": "string",
+            "pattern": "^F-[A-Za-z0-9._-]+$"
+          },
+          "declaration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation": {
+            "enum": [
+              "adjacent_model"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "steward_reviewed",
+              "main_accepted",
+              "weaker",
+              "broken",
+              "revoked",
+              "rejected"
+            ]
+          },
+          "review_note": {
+            "type": "string"
+          },
+          "no_lab_implication_reason": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "verdicts": {
+      "type": "object"
+    },
+    "audit_2026_12_02": {
+      "type": "object"
+    },
+    "review": {
+      "type": "object",
+      "description": "Счётчик ревью (LINK-REVIEW, 08.12): reviewed/total основной секции и всей витрины числом."
     }
   }
 }
