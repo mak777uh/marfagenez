@@ -130,6 +130,11 @@ jobs:
           fails=$(grep -oE 'PREFLIGHT_FAIL [a-z0-9_]+' "$RUNNER_TEMP/gate.log" | awk '{print $2}' | sort -u | paste -sd, - || true)
           if [ -n "$fails" ]; then
             echo "::error title=preflight::провалились проверки: $fails"
+            # Детали провала (список расхождений log_check и соседи) — иначе
+            # имя проверки есть, а виновник нет: лог без токена не читается.
+            while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error title=preflight-detail::${line}" || true
+            done < <(grep -E '^  docs/|^РАСХОЖДЕНИЙ|^ЖУРНАЛ|WRONG ' "$RUNNER_TEMP/gate.log" | head -14 || true)
           fi
           while IFS= read -r line; do
             # `|| true`: tail-лог может дать пустую строку, и AND-список с rc=1
