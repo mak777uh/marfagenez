@@ -121,7 +121,8 @@ def main(argv: list[str]) -> int:
     roots = [a for a in argv[1:] if not a.startswith("--")] or [str(Path(__file__).resolve().parent.parent / "laws")]
     for r in roots:
         p = Path(r)
-        files = sorted(p.rglob("*.lean")) if p.is_dir() else [p]
+        files = (sorted(f for f in p.rglob("*.lean") if ".lake" not in f.parts)
+                 if p.is_dir() else [p])
         for f in files:
             for s in extract(f.read_text(encoding="utf-8", errors="replace")):
                 print(f"{f}: {json.dumps(s, ensure_ascii=False)}")

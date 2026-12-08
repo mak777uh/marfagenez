@@ -42,7 +42,10 @@ CLAIM_DOC_RE = re.compile(r"\b(C-\d{4})\b")
 
 
 def law_files(laws_dir: Path) -> list[Path]:
-    return sorted(p for p in laws_dir.rglob("*.lean") if p.is_file())
+    # Сборочный `.lake` — не наш код: на раннере это настоящий каталог с исходниками
+    # Mathlib (локально симлинк, поэтому расхождение видно только на CI).
+    return sorted(p for p in laws_dir.rglob("*.lean")
+                  if p.is_file() and ".lake" not in p.parts)
 
 
 def known_ids(insights: Path, claims_doc: Path, nodes: Path) -> set[str]:

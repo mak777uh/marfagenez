@@ -1372,7 +1372,24 @@
    ],
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:321; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: Organization влечёт Closed (первая половина определения).",
-   "file": "laws/Medium/Organization.lean"
+   "file": "laws/Medium/Organization.lean",
+   "lab_implication": {
+    "prediction": "Любое множество, объявленное организацией, замкнуто: активные реакции не выносят продукт наружу C.",
+    "observable": "проверка Closed N C при Organization N C на заданной сети и множестве",
+    "falsifier": "найдены сеть и множество, где Organization N C истинно, а Closed N C ложно",
+    "conditions": [
+     "конечная сеть",
+     "C — список молекул"
+    ],
+    "units": {
+     "C": "множество молекул",
+     "вердикт": "bool"
+    },
+    "range": "все конечные сети",
+    "discriminating_against": [
+     "определение организации без первой половины"
+    ]
+   }
   },
   {
    "formula_id": "F-035",
@@ -1383,7 +1400,24 @@
    ],
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:327; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: Organization влечёт SelfMaintaining (вторая половина определения).",
-   "file": "laws/Medium/Organization.lean"
+   "file": "laws/Medium/Organization.lean",
+   "lab_implication": {
+    "prediction": "Любое множество, объявленное организацией, самоподдерживается: каждый расходуемый вид производится внутри C.",
+    "observable": "проверка SelfMaintaining N C при Organization N C",
+    "falsifier": "найдены сеть и множество, где Organization истинно, а SelfMaintaining ложно",
+    "conditions": [
+     "конечная сеть",
+     "C — список молекул"
+    ],
+    "units": {
+     "C": "множество молекул",
+     "вердикт": "bool"
+    },
+    "range": "все конечные сети",
+    "discriminating_against": [
+     "определение организации без второй половины"
+    ]
+   }
   },
   {
    "formula_id": "F-035",
@@ -1394,7 +1428,24 @@
    ],
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:585; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: пример: сеть rafNet на [food,a,b] — организация (положительный случай).",
-   "file": "laws/Medium/Organization.lean"
+   "file": "laws/Medium/Organization.lean",
+   "lab_implication": {
+    "prediction": "Контрактная сеть rafNet на [food,a,b] объявляется организацией — положительный случай, на котором проверяется решатель.",
+    "observable": "Organization rafNet [food,a,b] и совпадение с булевой функцией",
+    "falsifier": "Lean или прибор говорят «не организация» на rafNet [food,a,b] — тогда контракт нарушен",
+    "conditions": [
+     "rafNet",
+     "C = [food, a, b]"
+    ],
+    "units": {
+     "C": "множество молекул",
+     "вердикт": "bool"
+    },
+    "range": "одна контрактная сеть",
+    "discriminating_against": [
+     "пустое определение: «организация» без примера"
+    ]
+   }
   },
   {
    "formula_id": "F-035",
@@ -1405,7 +1456,24 @@
    ],
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:617; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: замкнутость НЕ влечёт самоподдержание (rafNoInflow), свойства разделимы.",
-   "file": "laws/Medium/Organization.lean"
+   "file": "laws/Medium/Organization.lean",
+   "lab_implication": {
+    "prediction": "Замкнутость не влечёт самоподдержание: rafNoInflow на [food,a,b] замкнут и не самоподдерживается.",
+    "observable": "пара (Closed, SelfMaintaining) на rafNoInflow [food,a,b]",
+    "falsifier": "на rafNoInflow [food,a,b] SelfMaintaining истинно — тогда половины определения слиплись",
+    "conditions": [
+     "rafNoInflow",
+     "C = [food, a, b]"
+    ],
+    "units": {
+     "C": "множество молекул",
+     "вердикт": "bool"
+    },
+    "range": "одна контрактная сеть",
+    "discriminating_against": [
+     "определение, где Closed выдают за Organization"
+    ]
+   }
   },
   {
    "formula_id": "F-035",
@@ -1416,7 +1484,24 @@
    ],
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:603; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негативный контроль: снятый катализатор разрушает организацию.",
-   "file": "laws/Medium/Organization.lean"
+   "file": "laws/Medium/Organization.lean",
+   "lab_implication": {
+    "prediction": "Снятие катализатора разрушает организацию: rafNoCatalyst на [food,b] организацией не является.",
+    "observable": "Organization rafNoCatalyst [food, b]",
+    "falsifier": "Lean или прибор говорят «организация» на rafNoCatalyst [food,b] — снятый катализатор не замечен",
+    "conditions": [
+     "rafNoCatalyst",
+     "C = [food, b]"
+    ],
+    "units": {
+     "C": "множество молекул",
+     "вердикт": "bool"
+    },
+    "range": "одна контрактная сеть",
+    "discriminating_against": [
+     "предикат, нечувствительный к катализу"
+    ]
+   }
   },
   {
    "formula_id": "F-035",
@@ -1427,7 +1512,24 @@
    ],
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:636; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: объединение двух организаций не организация — замыкание не монотонно.",
-   "file": "laws/Medium/Organization.lean"
+   "file": "laws/Medium/Organization.lean",
+   "lab_implication": {
+    "prediction": "Замыкание не монотонно: объединение двух организаций организацией не является — unionNet на [a,b] отвергается.",
+    "observable": "Organization unionNet [a] против Organization unionNet [a, b]",
+    "falsifier": "Organization unionNet [a,b] истинно — тогда замыкание монотонно и контрпример ложен",
+    "conditions": [
+     "unionNet",
+     "C = [a] и C = [a, b]"
+    ],
+    "units": {
+     "C": "множество молекул",
+     "вердикт": "bool"
+    },
+    "range": "одна контрактная сеть",
+    "discriminating_against": [
+     "наивное «больше множество — тоже организация»"
+    ]
+   }
   },
   {
    "formula_id": "F-010",

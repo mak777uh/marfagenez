@@ -388,6 +388,12 @@ def live_sorry(directory: Path) -> list[str]:
     """
     hits = []
     for f in sorted(directory.rglob("*.lean")):
+        # 09.12: на раннере `laws/.lake/packages` — НАСТОЯЩИЙ каталог после сборки
+        # (локально это симлинк на общий кэш, и rglob в него не заходит). Без этой
+        # строки `sorry` из исходников Mathlib читается как наш живой `sorry`, и
+        # гейт краснеет только на CI (прогоны 48170360303: «НО: есть живые sorry»).
+        if ".lake" in f.parts:
+            continue
         in_doc = False
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             stripped = line.strip()
@@ -400,7 +406,14 @@ def live_sorry(directory: Path) -> list[str]:
             if stripped.startswith("--"):
                 continue
             if re.search(r"\bsorry\b", line):
-                hits.append(f"{f.relative_to(ROOT)}:{n}: {stripped}")
+                # Путь может быть вне репозитория (selftest собирает дерево во
+                # временном каталоге): `relative_to` там бросает исключение, и
+                # прибор падал вместо ответа.
+                try:
+                    shown = f.relative_to(ROOT)
+                except ValueError:
+                    shown = f
+                hits.append(f"{shown}:{n}: {stripped}")
     return hits
 
 
@@ -708,6 +721,26 @@ def selftest() -> int:
         if not ok:
             bad += 1
         print(f"  {'OK  ' if ok else 'FAIL'} {name}  (got={got}, want={want})")
+
+    # `sorry` в сборочном каталоге не наш. На раннере `laws/.lake/packages` —
+    # настоящий каталог с исходниками Mathlib (локально симлинк, и rglob в него
+    # не заходит), поэтому без исключения гейт краснел ТОЛЬКО на CI: прогон
+    # 48170360303 показал «НО: есть живые sorry», хотя в нашем коде их 0.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "laws"
+        (root / "Medium").mkdir(parents=True)
+        (root / "Medium" / "Real.lean").write_text(
+            "theorem a : True := by\n  sorry\n", encoding="utf-8")
+        vendored = root / ".lake" / "packages" / "mathlib" / "Mathlib"
+        vendored.mkdir(parents=True)
+        (vendored / "Foo.lean").write_text(
+            "theorem b : True := by\n  sorry\n", encoding="utf-8")
+        got = live_sorry(root)
+        ok = len(got) == 1 and "Real.lean" in got[0]
+        if not ok:
+            bad += 1
+        print(f"  {'OK  ' if ok else 'FAIL'} specific: sorry в .lake не наш, наш — найден  "
+              f"(hits={[str(x) for x in got]})")
 
     coverage = [
         # (name, journal text, backlog hashes, expected missing)
