@@ -16519,7 +16519,7 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 - **signature:** 03bf1aaa962fc141
 - **read:** tools/disk_guard.py, /proc/sys/kernel/core_pattern, tools/disk_guard.py --selftest
 - **predicted_delta:** none — harness: следующий перезапуск WSL не вернёт 16 ГБ дампов; `--check` каждые полчаса глушит ловушку сам
-- **artifact:** tools/disk_guard.py@функции `core_pattern_action`/`enforce_core_pattern`: если `/proc/sys/kernel/core_pattern` содержит `wsl-capture-crash`, прибор переписывает его в `|/bin/false` и печатает это; selftest 16 ok (три новых случая: ловушка гасится, `|/bin/false` не трогается, `core` не трогается). Инцидент: 5 дампов по ~2 ГБ (9.5 ГБ, `cargo test` в worktree cw4/cw5 падал -> WSL писал dmp) заполнили C: до 0.1 ГБ; три сабагента умерли на ENOSPC
+- **artifact:** none — прибор, не измерение: `tools/disk_guard.py` (`core_pattern_action`/`enforce_core_pattern`): если `/proc/sys/kernel/core_pattern` содержит `wsl-capture-crash`, прибор переписывает его в `|/bin/false` и печатает это; selftest 16 ok (три новых случая: ловушка гасится, `|/bin/false` не трогается, `core` не трогается). Инцидент: 5 дампов по ~2 ГБ (9.5 ГБ, `cargo test` в worktree cw4/cw5 падал -> WSL писал dmp) заполнили C: до 0.1 ГБ; три сабагента умерли на ENOSPC
 - **outcome:** passed
 - **override:** reason=prior-void, link=docs/PROBLEMS.md, decision=Q-051
 
@@ -16528,3 +16528,16 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 переписан; с `|/bin/false` — «дампы не пишутся», ничего не меняет. Свободно на C: после
 чистки 9.5 ГБ. Причина возврата ловушки — WSL сбрасывает `/proc` при перезапуске, а
 правка в `wsl-boot.sh` до прибора не доходит; теперь правило держит планировщик (30 мин).
+
+### Цикл 1027 — 08.12, журнал: запись приборного цикла обязана объявлять artifact none (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/cycle_contract.py, docs/agent/AGENT_LOG.md
+- **predicted_delta:** none — harness: contract зелёный на записи 1026 после правки (тег выводится из артефакта, а прибор — не измерение)
+- **artifact:** none — правка записи 1026 (`artifact: tools/disk_guard.py@...` -> `artifact: none — прибор, не измерение: ...`); причина: `cycle_contract` выводит `science` из существования пути артефакта, поэтому приборный цикл с путём красится («tag harness but derived science»), а ослаблять контракт нельзя
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/agent/AGENT_LOG.md, decision=Q-051
+
+Называет себя. Урок: у приборного цикла артефакт — `none — <что и почему>`, даже если
+прибор лежит файлом в дереве; путь в артефакте означает «измерение», и контракт это
+проверяет.
