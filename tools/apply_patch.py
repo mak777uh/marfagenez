@@ -16,6 +16,14 @@ import datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RECEIPT = ROOT / "lab" / "state" / "mutations.jsonl"
+# Файл-квитанция по каждому изменённому файлу (P-202): чекер
+# checks/patch_receipts.py читает её, не разбирая append-only журнал.
+PATCHES = ROOT / "lab" / "state" / "patches"
+
+
+def receipt_name(file):
+    """lab/state/patches/<путь-с-__-вместо-слэшей>.json"""
+    return file.replace("/", "__") + ".json"
 
 
 def sha(b):
@@ -41,35 +49,49 @@ def apply_patch(file, old, new, expect_count=1, actor="main"):
     tmp = p.with_suffix(p.suffix + f".tmp.{os.getpid()}")
     tmp.write_text(replaced, encoding="utf-8")
     os.replace(tmp, p)
+    record = {
+        "file": file, "sha256_before": before, "sha256_after": after,
+        "count": n, "actor": actor,
+        "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+    }
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
     with RECEIPT.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({
-            "file": file, "sha256_before": before, "sha256_after": after,
-            "count": n, "actor": actor,
-            "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-        }, ensure_ascii=False) + "\n")
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    # Файл-квитанция (P-202): последняя правка файла лежит отдельным файлом.
+    PATCHES.mkdir(parents=True, exist_ok=True)
+    (PATCHES / receipt_name(file)).write_text(
+        json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0, f"применено: {file} (count={n}, before={before[:12]}, after={after[:12]})"
 
 
 def selftest():
-    """Обе стороны на tmp-дереве: применение ровно один раз; отказы не пишут файл."""
+    """Обе стороны на tmp-дереве: применение ровно один раз; отказы не пишут файл;
+    файл-квитанция пишется применением и не пишется отказом (P-202)."""
     import tempfile
-    global ROOT, RECEIPT
-    old_root, old_receipt = ROOT, RECEIPT
+    global ROOT, RECEIPT, PATCHES
+    old_root, old_receipt, old_patches = ROOT, RECEIPT, PATCHES
     with tempfile.TemporaryDirectory() as td:
         root = pathlib.Path(td)
         ROOT = root
         RECEIPT = root / 'receipts.jsonl'
+        PATCHES = root / 'patches'
         f = root / 'code.py'
         f.write_text('alpha = 1\n', encoding='utf-8')
-        rc1, _ = apply_patch(str(f), 'alpha = 1', 'alpha = 2')
+        rc1, _ = apply_patch('code.py', 'alpha = 1', 'alpha = 2')
         same = f.read_text(encoding='utf-8') == 'alpha = 2\n'
-        rc2, _ = apply_patch(str(f), 'НЕТ ТАКОЙ СТРОКИ', 'x')
+        receipt = PATCHES / receipt_name('code.py')
+        import json as _json
+        receipt_ok = receipt.is_file() and _json.loads(
+            receipt.read_text(encoding='utf-8'))['sha256_after'] == __import__('hashlib').sha256(f.read_bytes()).hexdigest()
+        no_receipt_before_fail = not (PATCHES / receipt_name('absent.py')).exists()
+        rc2, _ = apply_patch('code.py', 'НЕТ ТАКОЙ СТРОКИ', 'x')
         untouched = f.read_text(encoding='utf-8') == 'alpha = 2\n'
-        rc3, _ = apply_patch(str(f), 'alpha', 'beta', expect_count=5)
+        rc3, _ = apply_patch('code.py', 'alpha', 'beta', expect_count=5)
         no_write = f.read_text(encoding='utf-8') == 'alpha = 2\n'
-    ROOT, RECEIPT = old_root, old_receipt
-    ok = rc1 == 0 and same and rc2 == 1 and untouched and rc3 == 1 and no_write
+        receipt_unchanged = _json.loads(receipt.read_text(encoding='utf-8'))['sha256_after'] == __import__('hashlib').sha256(f.read_bytes()).hexdigest()
+    ROOT, RECEIPT, PATCHES = old_root, old_receipt, old_patches
+    ok = (rc1 == 0 and same and receipt_ok and no_receipt_before_fail
+          and rc2 == 1 and untouched and rc3 == 1 and no_write and receipt_unchanged)
     print('SELFTEST', 'OK' if ok else 'FAIL')
     return 0 if ok else 1
 
