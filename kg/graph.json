@@ -688,6 +688,12 @@
           "quote_kind": "verbatim",
           "source": "docs/FINDING-176.md",
           "source_sha256": "2489db4f38dd7a50e80e72e59a8aa9c7f4c2d2f0342fae5beb192c2872122c33"
+        },
+        {
+          "kind": "archived_run",
+          "ref": "AR-FINDING-176",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона, транскрибированные в узел дословно"
         }
       ],
       "relations": [
@@ -700,6 +706,11 @@
           "type": "evidenced_by",
           "target": "EV-FINDING-176",
           "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "AR-FINDING-176",
+          "note": "объявлено в evidence клейма (archived_run)"
         }
       ],
       "created_at": "2026-12-08",
@@ -741,6 +752,12 @@
           "quote_kind": "verbatim",
           "source": "docs/FINDING-177.md",
           "source_sha256": "c5e3cf9eaead4b9096373eb6dd857ac46286fc9cfb3808ad046f639e51600b63"
+        },
+        {
+          "kind": "archived_run",
+          "ref": "AR-FINDING-177",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона, транскрибированные в узел дословно"
         }
       ],
       "relations": [
@@ -753,6 +770,11 @@
           "type": "evidenced_by",
           "target": "EV-FINDING-177",
           "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "AR-FINDING-177",
+          "note": "объявлено в evidence клейма (archived_run)"
         }
       ],
       "created_at": "2026-12-08",
@@ -783,6 +805,12 @@
           "quote_kind": "verbatim",
           "source": "docs/FINDING-178.md",
           "source_sha256": "05c8ff2f94e5d09eead600f4ddf5f4ef15e0cc07e0d08cf6b5e6230672caf3d0"
+        },
+        {
+          "kind": "archived_run",
+          "ref": "AR-FINDING-178",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона, транскрибированные в узел дословно"
         }
       ],
       "relations": [
@@ -795,6 +823,11 @@
           "type": "evidenced_by",
           "target": "EV-FINDING-178",
           "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "AR-FINDING-178",
+          "note": "объявлено в evidence клейма (archived_run)"
         }
       ],
       "created_at": "2026-12-08",
@@ -836,6 +869,18 @@
           "quote_kind": "verbatim",
           "source": "docs/FINDING-229.md",
           "source_sha256": "1d33abb53abd6790d4a0a0bf62b3b08150cbb3ada1f44571448a50706ed36c76"
+        },
+        {
+          "kind": "archived_run",
+          "ref": "AR-FINDING-226",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона, транскрибированные в узел дословно"
+        },
+        {
+          "kind": "archived_run",
+          "ref": "AR-FINDING-229",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона, транскрибированные в узел дословно"
         }
       ],
       "relations": [
@@ -853,6 +898,16 @@
           "type": "evidenced_by",
           "target": "EV-FINDING-229",
           "note": "объявлено в evidence клейма (result)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "AR-FINDING-226",
+          "note": "объявлено в evidence клейма (archived_run)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "AR-FINDING-229",
+          "note": "объявлено в evidence клейма (archived_run)"
         }
       ],
       "created_at": "2026-12-08",
@@ -26422,6 +26477,252 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "AR-FINDING-176",
+      "kind": "archived_run",
+      "text": "Прогон FINDING-176: held-out тест закона поддержания на N ∈ {12, 24, 48, 96} (цикл 72, 2026-11-16, passed). Машинной записи нет — эпоха до конвенции results/; узел — восстановленная опора: вердикт-числа транскрибированы дословно с quote_line.",
+      "source_finding": "docs/FINDING-176.md",
+      "source_sha256": "2489db4f38dd7a50e80e72e59a8aa9c7f4c2d2f0342fae5beb192c2872122c33",
+      "era": "pre-convention",
+      "trace": "none",
+      "verdicts": [
+        {
+          "quote_line": 10,
+          "quote": "`N ∈ {12, 24, 48, 96}`. Это и сделано.",
+          "numbers": [
+            "12",
+            "24",
+            "48",
+            "96"
+          ]
+        },
+        {
+          "quote_line": 18,
+          "quote": "При `maintenance = 1.7911`, `dr = 0.02`, `rc = 1.5` граница: **`income ≥ 1.8211`**.",
+          "numbers": [
+            "1.7911",
+            "0.02",
+            "1.5",
+            "1.8211"
+          ]
+        },
+        {
+          "quote_line": 51,
+          "quote": "границы тоже совпадают **до шага**: 42 и 124 при всех четырёх размерах. Это",
+          "numbers": [
+            "42",
+            "124"
+          ]
+        }
+      ],
+      "context": {
+        "scope": "восстановленная опора (конвенция archived-run, P-206): не машинный след, транскрипция из FINDING"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "FINDING-176",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона — поля verdicts этого узла (транскрипция дословно)",
+          "source": "docs/FINDING-176.md",
+          "source_sha256": "2489db4f38dd7a50e80e72e59a8aa9c7f4c2d2f0342fae5beb192c2872122c33",
+          "quote_status": "no_text",
+          "searched_where": "машинной записи прогона не существует (эпоха до конвенции results/); единственная запись — docs/FINDING-176.md, транскрибирована в verdicts"
+        }
+      ]
+    },
+    {
+      "id": "AR-FINDING-177",
+      "kind": "archived_run",
+      "text": "Прогон FINDING-177: held-out тест полной границы edge = max(s/dr, min(K·s, capacity+s)), dr = 0.3 (цикл 73, 2026-11-16, passed). Машинной записи нет; узел — восстановленная опора.",
+      "source_finding": "docs/FINDING-177.md",
+      "source_sha256": "c5e3cf9eaead4b9096373eb6dd857ac46286fc9cfb3808ad046f639e51600b63",
+      "era": "pre-convention",
+      "trace": "none",
+      "verdicts": [
+        {
+          "quote_line": 30,
+          "quote": "Предсказание: при `capacity = 1.0` край по `rc` — **0.4**, при `capacity = 0.2` —",
+          "numbers": [
+            "0.4"
+          ]
+        },
+        {
+          "quote_line": 31,
+          "quote": "**0.3333**. То есть две конфигурации должны переключаться в **разных местах**, и",
+          "numbers": [
+            "0.3333"
+          ]
+        },
+        {
+          "quote_line": 50,
+          "quote": "**1. `capacity = 1.0`: край между 0.40 и 0.45, предсказано 0.4.** Выживание ровно",
+          "numbers": [
+            "0.40",
+            "0.45",
+            "0.4"
+          ]
+        }
+      ],
+      "context": {
+        "scope": "восстановленная опора (конвенция archived-run, P-206): не машинный след, транскрипция из FINDING"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "FINDING-177",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона — поля verdicts этого узла (транскрипция дословно)",
+          "source": "docs/FINDING-177.md",
+          "source_sha256": "c5e3cf9eaead4b9096373eb6dd857ac46286fc9cfb3808ad046f639e51600b63",
+          "quote_status": "no_text",
+          "searched_where": "машинной записи прогона не существует (эпоха до конвенции results/); единственная запись — docs/FINDING-177.md, транскрибирована в verdicts"
+        }
+      ]
+    },
+    {
+      "id": "AR-FINDING-178",
+      "kind": "archived_run",
+      "text": "Прогон FINDING-178: граница по реализованному избытку poor ≥ (maintenance + dr·rc)/regrow на бедной клетке (цикл 74, 2026-11-17, failed → passed). Машинной записи нет; узел — восстановленная опора.",
+      "source_finding": "docs/FINDING-178.md",
+      "source_sha256": "05c8ff2f94e5d09eead600f4ddf5f4ef15e0cc07e0d08cf6b5e6230672caf3d0",
+      "era": "pre-convention",
+      "trace": "none",
+      "verdicts": [
+        {
+          "quote_line": 45,
+          "quote": "rc = 1.5  →  1.8211 / 0.99 = 1.8395",
+          "numbers": [
+            "1.5",
+            "1.8211",
+            "0.99",
+            "1.8395"
+          ]
+        },
+        {
+          "quote_line": 46,
+          "quote": "rc = 2.0  →  1.8311 / 0.99 = 1.8496",
+          "numbers": [
+            "2.0",
+            "1.8311",
+            "0.99",
+            "1.8496"
+          ]
+        }
+      ],
+      "context": {
+        "scope": "восстановленная опора (конвенция archived-run, P-206): не машинный след, транскрипция из FINDING"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "FINDING-178",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона — поля verdicts этого узла (транскрипция дословно)",
+          "source": "docs/FINDING-178.md",
+          "source_sha256": "05c8ff2f94e5d09eead600f4ddf5f4ef15e0cc07e0d08cf6b5e6230672caf3d0",
+          "quote_status": "no_text",
+          "searched_where": "машинной записи прогона не существует (эпоха до конвенции results/); единственная запись — docs/FINDING-178.md, транскрибирована в verdicts"
+        }
+      ]
+    },
+    {
+      "id": "AR-FINDING-226",
+      "kind": "archived_run",
+      "text": "Прогон FINDING-226: порог вымирания по постоянному расходу между 11 и 12, 24 плеча на точку (цикл 144, 2026-11-17, passed по порогу, failed по числу). Машинной записи нет; узел — восстановленная опора; эпистемический статус bounded (предсказание числа было неверным).",
+      "source_finding": "docs/FINDING-226.md",
+      "source_sha256": "20d97339842449cc1f4028fcfde8f8540fcf2e32ce8666af3d172bef4f539744",
+      "era": "pre-convention",
+      "trace": "none",
+      "verdicts": [
+        {
+          "quote_line": 46,
+          "quote": "**Но порог найден, и он резкий:** 24/24 при 11.0 и **0/24 при 12.0** — переход **в пределах единицы**",
+          "numbers": [
+            "24",
+            "11.0",
+            "12.0"
+          ]
+        },
+        {
+          "quote_line": 50,
+          "quote": "**11/14.679 = 0.749** и **12/14.679 = 0.817**. То есть мир вымирает, когда для самой платёжеспособной",
+          "numbers": [
+            "11",
+            "14.679",
+            "0.749",
+            "12",
+            "0.817"
+          ]
+        }
+      ],
+      "context": {
+        "scope": "восстановленная опора (конвенция archived-run, P-206): не машинный след, транскрипция из FINDING"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "FINDING-226",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона — поля verdicts этого узла (транскрипция дословно)",
+          "source": "docs/FINDING-226.md",
+          "source_sha256": "20d97339842449cc1f4028fcfde8f8540fcf2e32ce8666af3d172bef4f539744",
+          "quote_status": "no_text",
+          "searched_where": "машинной записи прогона не существует (эпоха до конвенции results/); единственная запись — docs/FINDING-226.md, транскрибирована в verdicts"
+        }
+      ]
+    },
+    {
+      "id": "AR-FINDING-229",
+      "kind": "archived_run",
+      "text": "Прогон FINDING-229: открытая проверка закрыта — порог задаёт достижимая форма, а не среда (линия 219-229). Машинной записи нет; узел — восстановленная опора.",
+      "source_finding": "docs/FINDING-229.md",
+      "source_sha256": "1d33abb53abd6790d4a0a0bf62b3b08150cbb3ada1f44571448a50706ed36c76",
+      "era": "pre-convention",
+      "trace": "none",
+      "verdicts": [
+        {
+          "quote_line": 44,
+          "quote": "> **Порог задаёт не среда, а достижимая форма: земля платит столько, сколько может заплатить самая",
+          "numbers": []
+        }
+      ],
+      "context": {
+        "scope": "восстановленная опора (конвенция archived-run, P-206): не машинный след, транскрипция из FINDING"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "FINDING-229",
+          "strength": "восстановлено",
+          "locator": "вердикт-числа прогона — поля verdicts этого узла (транскрипция дословно)",
+          "source": "docs/FINDING-229.md",
+          "source_sha256": "1d33abb53abd6790d4a0a0bf62b3b08150cbb3ada1f44571448a50706ed36c76",
+          "quote_status": "no_text",
+          "searched_where": "машинной записи прогона не существует (эпоха до конвенции results/); единственная запись — docs/FINDING-229.md, транскрибирована в verdicts"
+        }
+      ]
+    },
+    {
       "id": "EV-EXP-2026-4202",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4202",
@@ -26585,6 +26886,7 @@
         "ref": "FINDING-176",
         "form": "finding",
         "used_by": [
+          "AR-FINDING-176",
           "C-010"
         ],
         "locator": "docs/FINDING-176.md"
@@ -26609,6 +26911,7 @@
         "ref": "FINDING-177",
         "form": "finding",
         "used_by": [
+          "AR-FINDING-177",
           "C-011"
         ],
         "locator": "docs/FINDING-177.md"
@@ -26633,6 +26936,7 @@
         "ref": "FINDING-178",
         "form": "finding",
         "used_by": [
+          "AR-FINDING-178",
           "C-012"
         ],
         "locator": "docs/FINDING-178.md"
@@ -26657,6 +26961,7 @@
         "ref": "FINDING-226",
         "form": "finding",
         "used_by": [
+          "AR-FINDING-226",
           "C-013"
         ],
         "locator": "docs/FINDING-226.md"
@@ -26681,6 +26986,7 @@
         "ref": "FINDING-229",
         "form": "finding",
         "used_by": [
+          "AR-FINDING-229",
           "C-013"
         ],
         "locator": "docs/FINDING-229.md"
@@ -45349,7 +45655,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -45359,7 +45665,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -45399,12 +45705,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -45519,13 +45825,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -45594,13 +45900,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -45639,10 +45945,20 @@
     },
     {
       "from": "C-010",
+      "to": "AR-FINDING-176",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-010",
       "to": "EV-FINDING-176",
       "type": "stated_in"
     },
     {
+      "from": "C-010",
+      "to": "AR-FINDING-176",
+      "type": "stated_in"
+    },
+    {
       "from": "C-011",
       "to": "C-010",
       "type": "extends"
@@ -45654,7 +45970,17 @@
     },
     {
       "from": "C-011",
+      "to": "AR-FINDING-177",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-011",
       "to": "EV-FINDING-177",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-011",
+      "to": "AR-FINDING-177",
       "type": "stated_in"
     },
     {
@@ -45669,7 +45995,17 @@
     },
     {
       "from": "C-012",
+      "to": "AR-FINDING-178",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-012",
       "to": "EV-FINDING-178",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-012",
+      "to": "AR-FINDING-178",
       "type": "stated_in"
     },
     {
@@ -45689,12 +46025,32 @@
     },
     {
       "from": "C-013",
+      "to": "AR-FINDING-226",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-013",
+      "to": "AR-FINDING-229",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-013",
       "to": "EV-FINDING-226",
       "type": "stated_in"
     },
     {
       "from": "C-013",
       "to": "EV-FINDING-229",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-013",
+      "to": "AR-FINDING-226",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-013",
+      "to": "AR-FINDING-229",
       "type": "stated_in"
     },
     {
@@ -45739,12 +46095,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -45754,7 +46110,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -45764,7 +46120,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -48394,7 +48750,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -48404,7 +48760,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -48416,6 +48772,31 @@
       "from": "CORR-02",
       "to": "L-062",
       "type": "tested_in"
+    },
+    {
+      "from": "AR-FINDING-176",
+      "to": "EV-FINDING-176",
+      "type": "stated_in"
+    },
+    {
+      "from": "AR-FINDING-177",
+      "to": "EV-FINDING-177",
+      "type": "stated_in"
+    },
+    {
+      "from": "AR-FINDING-178",
+      "to": "EV-FINDING-178",
+      "type": "stated_in"
+    },
+    {
+      "from": "AR-FINDING-226",
+      "to": "EV-FINDING-226",
+      "type": "stated_in"
+    },
+    {
+      "from": "AR-FINDING-229",
+      "to": "EV-FINDING-229",
+      "type": "stated_in"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

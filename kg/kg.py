@@ -39,7 +39,8 @@ META = KG / "meta.json"
 GRAPH = KG / "graph.json"
 INDEX = KG / "INDEX.md"
 
-KINDS = {"claim", "formula", "experiment", "dataset", "definition", "question", "correspondence", "gap", "evidence"}
+KINDS = {"claim", "formula", "experiment", "dataset", "definition", "question", "correspondence", "gap", "evidence",
+         "archived_run"}
 EPISTEMIC = {"hypothesis", "established", "contested", "replicated", "refuted", "bounded"}
 PROVENANCE = {"extracted", "verified_agent", "human_confirmed"}
 MODES = {"formal", "literature", "experiment"}   # three kinds of research, not node kinds

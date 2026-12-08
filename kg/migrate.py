@@ -5,6 +5,8 @@ import hashlib
 Sources:
   kg/claims.jsonl                      hand-written claims (legacy, kept as input)
   docs/ELEPHANT-LITERATURE.md          formula records `### F-NNN · title`
+  kg/archived-runs.jsonl               archived-run nodes (P-206: restored support,
+                                       era pre-convention, trace: none)
   results/*/run-*.json                 experiment records
 
 Output: kg/nodes.jsonl  (one node per line, append-only by nature: rebuilt deterministically)
@@ -147,6 +149,28 @@ def claims():
         node = json.loads(line)
         node.setdefault("kind", "claim")
         node.setdefault("context", {"scope": "unspecified"})
+        out.append(node)
+    return out
+
+
+ARCHIVED_RUNS = KG / "archived-runs.jsonl"
+
+
+def archived_runs():
+    """Конвенция archived-run (P-206): восстановленная опора прогонов эпохи до
+    конвенции results/. Это НЕ машинный след: `trace: none`, вердикт-числа
+    транскрибированы из FINDING дословно с `quote_line`; сверяет транскрипцию
+    `checks/kg_claim_coverage.py` (K3), а не эта сборка."""
+    out = []
+    if not ARCHIVED_RUNS.is_file():
+        return out
+    for line in ARCHIVED_RUNS.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        node = json.loads(line)
+        node.setdefault("kind", "archived_run")
+        node.setdefault("context", {"scope": "восстановленная опора, эпоха до конвенции results/"})
         out.append(node)
     return out
 
@@ -866,7 +890,8 @@ def apply_bridge_links(nodes):
 def build_nodes():
     """Единый конвейер сборки: regress.py сверяет ровно этот список проходов,
     иначе «корпус -- источник истины» мерил бы другой пайплайн, а не реальную сборку."""
-    base = claims() + formulas() + experiments() + literature() + definitions() + bridges()
+    base = (claims() + formulas() + experiments() + literature() + definitions()
+            + bridges() + archived_runs())
     base = apply_lit_refs(base)
     base = apply_node_refs(base)
     base = apply_bridge_links(base)

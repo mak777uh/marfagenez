@@ -19,6 +19,17 @@
   K3  ребро, ведущее в несуществующий узел, называется отдельно и опорой не считается
   K4  `established`-клейм без опоры печатается отдельным списком: у «установленного»
       знания нет прогона, и это самый дорогой вид долга
+  K1' ребро в узел `archived_run` с ПОЛНЫМ провенансом (source_finding существует,
+      sha256 сходится, era=pre-convention, trace=none, verdicts транскрибированы
+      дословно с quote_line и числами, стоящими в этих строках) — опора класса
+      «восстановлено» (конвенция P-206 для прогонов эпохи до results/): такой
+      клейм НЕ попадает в «нет опоры НИ ОДНОГО вида», но остаётся в отдельном
+      списке «установленные без машинного следа прогона» с храповиком
+      `ARCHIVED_RUN_LIMIT` (только вниз)
+  K5  узел `archived_run` без полного провенанса (нет sha, битая sha, era/trace
+      не те, транскрипция не сходится со строкой source_finding) опорой НЕ
+      считается и называется поимённо — восстановленная опора с битым
+      провенансом хуже её отсутствия: она притворяется проверкой
 
     python3 checks/kg_claim_coverage.py
     python3 checks/kg_claim_coverage.py --json
@@ -28,6 +39,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import re
@@ -46,7 +58,14 @@ CLAIM_KINDS = ("supports", "refutes", "contradicts", "qualifies", "predicted_by"
 # 05.12.2026, цикл 582 (P-182): учтено объявленное свидетельство в поле evidence —
 # опора у C-001, C-002, C-003, C-009; долг 5, потолок опущен.
 # 06.12.2026 (C-004 получил прогон EXP-2026-4204): неопёртых 2 (C-005, C-007).
-CLAIM_DEBT_LIMIT = 6  # 08.12: +C-010..C-013 (мост S0, ce05b2b2..52ec8cb6): опора — FINDING-документы с дословными цитатами; прогоны эпохи до конвенции results/ машинных записей не имеют — долг поимённый (P-206), потолок вернётся вниз транскрипцией или снятием статуса
+# 08.12 (KG-ARCHIVED, P-206): C-010..C-013 перешли в класс «восстановлено» (K1') —
+# узлы archived-run с полным провенансом (kg/archived-runs.jsonl); потолок вернулся
+# вниз к факту 2 (C-005, C-007 — без прогона, с опорой литературой/доказательством).
+CLAIM_DEBT_LIMIT = 2
+# Храповик «восстановленной» опоры: установленные клейма, чья опора — archived_run
+# (транскрипция FINDING, не машинный след). Долг виден числом и только убывает:
+# закрытие — настоящая run-запись прогона в results/. Старт 4 (C-010..C-013).
+ARCHIVED_RUN_LIMIT = 4
 # Второй долг, названный отдельно: утверждения, у которых опора ТОЛЬКО литературная —
 # это перенос чужого результата, а не наше измерение. 05.12.2026: 4 (C-004, C-005, C-006, C-008).
 # 06.12.2026 (EXP-2026-4204): 1 (C-005).
@@ -134,6 +153,53 @@ def support_legs(root: pathlib.Path, nodes: list[dict]) -> dict[str, dict]:
     return legs
 
 
+def number_in_line(line: str, num: str) -> bool:
+    """Число стоит в строке дословно, не как подстрока другого числа/слова."""
+    return re.search(r"(?<![A-Za-z0-9_.])" + re.escape(num) + r"(?![A-Za-z0-9_])", line) is not None
+
+
+def archived_problems(node: dict, root: pathlib.Path) -> list[str]:
+    """K5: полный провенанс archived_run. Пусто = провенанс полон."""
+    nid = str(node.get("id") or "?")
+    problems: list[str] = []
+    for field in ("source_finding", "source_sha256", "era", "trace", "verdicts"):
+        if not node.get(field):
+            problems.append(f"{nid}: нет обязательного поля {field}")
+    src = str(node.get("source_finding") or "")
+    path = root / src if src else None
+    if src and path is not None and path.is_file():
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != str(node.get("source_sha256") or ""):
+            problems.append(f"{nid}: source_sha256 не сходится с {src}")
+    elif src and path is not None:
+        problems.append(f"{nid}: source_finding {src} не существует")
+    if node.get("era") != "pre-convention":
+        problems.append(f"{nid}: era обязан быть 'pre-convention' (сейчас {node.get('era')!r})")
+    if node.get("trace") != "none":
+        problems.append(f"{nid}: trace обязан быть 'none' — archived_run не машинный след "
+                        f"(сейчас {node.get('trace')!r})")
+    verdicts = node.get("verdicts") or []
+    if not verdicts:
+        problems.append(f"{nid}: verdicts пусты — транскрибировать нечего")
+    elif src and path is not None and path.is_file():
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, v in enumerate(verdicts, 1):
+            ql = v.get("quote_line")
+            quote = str(v.get("quote") or "").strip()
+            if not isinstance(ql, int) or not (1 <= ql <= len(lines)):
+                problems.append(f"{nid}: вердикт {i}: quote_line {ql!r} вне {src} ({len(lines)} строк)")
+                continue
+            actual_line = lines[ql - 1].strip()
+            if actual_line != quote:
+                problems.append(f"{nid}: вердикт {i}: строка {ql} {src} не совпадает дословно "
+                                f"с транскрипцией")
+            for num in v.get("numbers") or []:
+                if not number_in_line(actual_line, str(num)):
+                    problems.append(f"{nid}: вердикт {i}: числа {num} нет в строке {ql} {src} "
+                                    f"— транскрипция не сходится с источником")
+    return problems
+
+
 def measure(root: pathlib.Path) -> dict:
     nodes_path = root / NODES
     if not nodes_path.is_file():
@@ -150,7 +216,15 @@ def measure(root: pathlib.Path) -> dict:
             break
     all_edges, stale_edges = edges(nodes, graph_path)
 
+    # archived_run-узлы: полный провенанс обязателен (K5), битые называются
+    archived_nodes = {n["id"]: n for n in nodes if n.get("kind") == "archived_run"}
+    archived_problems_map = {aid: archived_problems(n, root) for aid, n in archived_nodes.items()}
+    archived_ok = {aid for aid, probs in archived_problems_map.items() if not probs}
+    archived_named = sorted(f"{aid}: {p}" for aid, probs in archived_problems_map.items()
+                            for p in probs)
+
     supported: dict[str, list[str]] = {c["id"]: [] for c in claims}
+    restored: dict[str, list[str]] = {c["id"]: [] for c in claims}
     dangling: list[str] = []
     for src, dst, kind in all_edges:
         if kind not in CLAIM_KINDS:
@@ -164,19 +238,31 @@ def measure(root: pathlib.Path) -> dict:
                 continue
             if other in experiment_ids and other not in supported[claim_id]:
                 supported[claim_id].append(other)
+            elif other in archived_ok and other not in restored[claim_id]:
+                restored[claim_id].append(other)
 
     legs = support_legs(root, nodes)
     for claim_id, exp in supported.items():
         if exp and claim_id in legs:
             legs[claim_id]["run"] = exp
-    without = sorted(c for c, exp in supported.items() if not exp)
+    for claim_id, r in restored.items():
+        if r and claim_id in legs:
+            legs[claim_id]["restored"] = r
+    # K1': «восстановлено» — опора вида, отдельного от прогона: из «неопёртых»
+    # клейм уходит, но остаётся в собственном списке с храповиком.
+    without = sorted(c for c, exp in supported.items() if not exp and not restored[c])
     established_without = sorted(c for c in without if by_id[c].get("epistemic") == "established")
+    restored_support = sorted(c for c, r in restored.items() if r)
     return {
         "available": True,
         "claims": len(claims),
         "supported": sorted(c for c, exp in supported.items() if exp),
         "without_support": without,
         "established_without_support": established_without,
+        "restored_support": restored_support,
+        "archived_limit": ARCHIVED_RUN_LIMIT,
+        "archived_nodes": len(archived_nodes),
+        "archived_problems": archived_named,
         "dangling": sorted(set(dangling)),
         "stale_showcase": stale_edges,
         "limit": CLAIM_DEBT_LIMIT,
@@ -201,7 +287,7 @@ def report(rep: dict) -> int:
         print(f"  ok   {c}: {', '.join(rep['detail'][c])}")
     for c in rep["without_support"]:
         legs = (rep.get("legs") or {}).get(c) or {}
-        kinds = [k for k in ("run", "proof", "literature") if legs.get(k)]
+        kinds = [k for k in ("run", "proof", "literature", "restored") if legs.get(k)]
         mark = "ok  " if kinds else "нет "
         shown = ("опора: " + "+".join(kinds)) if kinds else "опоры нет"
         print(f"  {mark} {c}: {shown}" + ("  ← established" if c in rep["established_without_support"] else ""))
@@ -219,6 +305,11 @@ def report(rep: dict) -> int:
     if rep["stale_showcase"]:
         print("kg_claim_coverage: КРАСНОЕ — витрина отстала от узлов, пересоберите `python3 kg/kg.py build`")
         return 1
+    if rep.get("archived_problems"):
+        print("kg_claim_coverage: КРАСНОЕ — archived_run без полного провенанса, опорой не считается:")
+        for p in rep["archived_problems"]:
+            print("  RED " + p)
+        return 1
     if rep["debt"] > rep["limit"]:
         print(f"kg_claim_coverage: КРАСНОЕ — неопёртых {rep['debt']} > потолка {rep['limit']}: стало хуже")
         return 1
@@ -226,6 +317,8 @@ def report(rep: dict) -> int:
         print("kg_claim_coverage: КРАСНОЕ — у утверждений нет опоры НИ ОДНОГО вида: "
               + ", ".join(rep["no_leg"]))
         return 1
+    if rep.get("restored_support"):
+        print("  восстановлено (archived_run, не машинный след): " + ", ".join(rep["restored_support"]))
     if len(rep.get("literature_only") or []) > LITERATURE_ONLY_LIMIT:
         print(f"kg_claim_coverage: КРАСНОЕ — утверждений на одной литературной опоре "
               f"{len(rep['literature_only'])} > потолка {LITERATURE_ONLY_LIMIT}: стало хуже")
@@ -239,7 +332,18 @@ def report(rep: dict) -> int:
         print(f"kg_claim_coverage: КРАСНОЕ — неопёртых {rep['debt']} < потолка {rep['limit']}: "
               f"потолок обязан опуститься до {rep['debt']} (только вниз)")
         return 1
-    print("kg_claim_coverage: зелено — потолок совпадает с фактом")
+    restored_n = len(rep.get("restored_support") or [])
+    if restored_n > rep["archived_limit"]:
+        print(f"kg_claim_coverage: КРАСНОЕ — установленных без машинного следа "
+              f"{restored_n} > храповика {rep['archived_limit']}: стало хуже (P-206)")
+        return 1
+    if restored_n < rep["archived_limit"]:
+        print(f"kg_claim_coverage: КРАСНОЕ — установленных без машинного следа "
+              f"{restored_n} < храповика {rep['archived_limit']}: "
+              f"храповик обязан опуститься до {restored_n} (только вниз)")
+        return 1
+    print(f"kg_claim_coverage: зелено — потолок совпадает с фактом "
+          f"(неопёртых {rep['debt']}={rep['limit']}, восстановлено {restored_n}={rep['archived_limit']})")
     return 0
 
 
@@ -282,12 +386,65 @@ def selftest() -> int:
         rep = measure(root)
         if rep["debt"] != 2:
             failures.append("ребро к клейму не даёт экспериментальной опоры: " + str(rep))
+        # ── archived_run (K1'/K5, конвенция P-206) ──────────────────────────
+        (root / "docs").mkdir()
+        finding = root / "docs" / "FINDING-900.md"
+        finding.write_text("# FINDING-900. Прогон эпохи до конвенции\n"
+                           "граница: **`income ≥ 1.8211`** при N 12.\n", encoding="utf-8")
+        import hashlib as _h
+        fsha = _h.sha256(finding.read_bytes()).hexdigest()
+        good_ar = {"id": "AR-FINDING-900", "kind": "archived_run", "epistemic": "established",
+                   "text": "восстановленная опора", "source_finding": "docs/FINDING-900.md",
+                   "source_sha256": fsha, "era": "pre-convention", "trace": "none",
+                   "verdicts": [{"quote_line": 2,
+                                 "quote": "граница: **`income ≥ 1.8211`** при N 12.",
+                                 "numbers": ["1.8211", "12"]}]}
+        # (а) полный провенанс: клейм уходит из неопёртых и стоит в списке
+        # «восстановлено»; долг = 1 (C-002 без опоры)
+        write([{**base[0], "relations": [{"type": "evidenced_by", "target": "AR-FINDING-900"}]},
+               base[1], base[2], good_ar])
+        rep = measure(root)
+        if rep["debt"] != 1 or "C-001" in rep["without_support"]:
+            failures.append("K1': полный провенанс убирает C-001 из неопёртых: " + str(rep["without_support"]))
+        if rep.get("restored_support") != ["C-001"]:
+            failures.append("K1': C-001 обязан стоять в restored_support: " + str(rep.get("restored_support")))
+        # (б) archived_run без sha — опорой не считается, K5 называет по имени
+        broken = {k: v for k, v in good_ar.items() if k != "source_sha256"}
+        write([{**base[0], "relations": [{"type": "evidenced_by", "target": "AR-FINDING-900"}]},
+               base[1], base[2], broken])
+        rep = measure(root)
+        if rep.get("archived_problems") == [] or rep.get("restored_support"):
+            failures.append("K5: archived_run без sha обязан потерять опору и быть названным: " + str(rep))
+        if "C-001" not in rep["without_support"]:
+            failures.append("K5: без провенанса клейм возвращается в неопёртые: " + str(rep))
+        # (в) подложная транскрипция: число в узле не стоит в строке FINDING
+        bad_tr = {**good_ar, "verdicts": [{"quote_line": 2,
+                                           "quote": "граница: **`income ≥ 1.8211`** при N 12.",
+                                           "numbers": ["1.9999", "12"]}]}
+        write([{**base[0], "relations": [{"type": "evidenced_by", "target": "AR-FINDING-900"}]},
+               base[1], base[2], bad_tr])
+        rep = measure(root)
+        bad_named = [p for p in rep.get("archived_problems") or [] if "1.9999" in p]
+        if not bad_named or rep.get("restored_support"):
+            failures.append("K5: подложная транскрипция 1.9999 обязана краснеть по имени: "
+                            + str(rep.get("archived_problems")))
+        # (г) подмена строки FINDING (quote_line указывает на другой текст)
+        bad_line = {**good_ar, "verdicts": [{"quote_line": 1,
+                                             "quote": "# FINDING-900. Другой заголовок",
+                                             "numbers": []}]}
+        write([{**base[0], "relations": [{"type": "evidenced_by", "target": "AR-FINDING-900"}]},
+               base[1], base[2], bad_line])
+        rep = measure(root)
+        line_named = [p for p in rep.get("archived_problems") or [] if "дословно" in p]
+        if not line_named:
+            failures.append("K5: несовпадение строки источника обязано краснеть по имени: "
+                            + str(rep.get("archived_problems")))
     if failures:
         print("kg_claim_coverage --selftest: КРАСНОЕ")
         for f in failures:
             print("  -", f)
         return 1
-    print("kg_claim_coverage --selftest: зелено (4 случая, обе стороны)")
+    print("kg_claim_coverage --selftest: зелено (8 случаев, обе стороны)")
     return 0
 
 
@@ -301,7 +458,10 @@ def main(argv: list[str]) -> int:
     rep = measure(root)
     if "--json" in argv:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
-        return 0 if rep.get("available") and rep["debt"] == rep["limit"] else 1
+        ok = (rep.get("available") and rep["debt"] == rep["limit"]
+              and len(rep.get("restored_support") or []) == rep.get("archived_limit")
+              and not rep.get("archived_problems"))
+        return 0 if ok else 1
     return report(rep)
 
 
