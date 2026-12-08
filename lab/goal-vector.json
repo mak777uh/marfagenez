@@ -24,7 +24,7 @@
     "formal"
    ],
    "weight": 3,
-   "axis": null,
+   "axis": "repair_capacity",
    "next": "PREREG-CW-CAPACITY:K1-K5"
   },
   "production": {
@@ -34,21 +34,21 @@
     "numeric"
    ],
    "weight": 3,
-   "axis": null,
+   "axis": "production",
    "next": "T(Delta): когорты, PLAN-v0.1 §10"
   },
   "exchange": {
    "level": 1,
    "classes": [],
    "weight": 2,
-   "axis": null,
+   "axis": "exchange",
    "next": "две независимые величины, det != 0"
   },
   "heredity": {
    "level": 0,
    "classes": [],
    "weight": 2,
-   "axis": null,
+   "axis": "heredity",
    "next": "PREREG-CW-DIVISION-DAMAGE"
   },
   "memory": {

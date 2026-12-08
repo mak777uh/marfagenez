@@ -30,7 +30,7 @@
    "runs": [],
    "proof": "laws/Medium/CompartmentDiscrete.lean",
    "weight": 3,
-   "axis": null,
+   "axis": "repair_capacity",
    "next": "PREREG-CW-CAPACITY:K1-K5",
    "axis_note": "axis null: по смыслу тоже self_maintenance (починка против распада), ось занята stomach (1:1)"
   },
@@ -41,7 +41,7 @@
    ],
    "runs": [],
    "weight": 3,
-   "axis": null,
+   "axis": "production",
    "next": "T(Delta): когорты, PLAN-v0.1 §10",
    "axis_note": "axis null: оси про воспроизводство частей в конфиге нет; self_maintenance/participation заняты"
   },
@@ -50,7 +50,7 @@
    "claims": [],
    "runs": [],
    "weight": 2,
-   "axis": null,
+   "axis": "exchange",
    "next": "две независимые величины, det != 0",
    "axis_note": "axis null: по смыслу тоже boundary (обмен через границу), но 1:1 запрещает многие-к-одному — ось занята skin"
   },
@@ -59,7 +59,7 @@
    "claims": [],
    "runs": [],
    "weight": 2,
-   "axis": null,
+   "axis": "heredity",
    "next": "PREREG-CW-DIVISION-DAMAGE",
    "axis_note": "axis null: оси про наследственность/деление в конфиге нет — честный SKIP прибора"
   },

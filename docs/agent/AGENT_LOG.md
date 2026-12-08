@@ -16388,3 +16388,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: efb70111 (CONTROLLER-1-3: goal-vector selftest 5/5, bless Q-051, distance=34; question_dedup 5/5 + сид 8 линий, негативы поимённо; cycle_contract 5/5, ретроактивность не тронута; run.sh +7 строк, PROTOCOL +3, TOOLS-REGISTRY +4, GATE-COVERAGE 175), 0c990a9c (мерж контроллера, конфликты живых счётчиков разрешены объединением).
+
+### Цикл 1015 — 08.12, контур замкнут: все 8 осей импакта вычисляются (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** lab/goal-map.json, docs/REVIEW-2026-12-08-VERDICT.md
+- **predicted_delta:** none — harness: оси из SKIP-режима переведены в вычисляемые; уровни компонент не менялись (distance=34)
+- **artifact:** none — приёмка конфигурации контура; goal_axes_generated rc=0 (8/8), до этого rc=3 (4 SKIP)
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `5682d83b` (AXES-MAP lit-flags: 4 оси stomach/skin/memory/herd -> значения уровня/3, цитаты дословные; негатив handset_red_named живьём), текущий коммит (+4 оси exchange/repair_capacity/production/heredity — решение координатора: половина слона была невидима скорингу; цитаты GOAL.md:29-33/103-110 дословные; map 8/8). Ось heredity value=0.0 — честный ноль уровня 0.
