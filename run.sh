@@ -831,6 +831,12 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   preflight_check eliminated_feed_selftest python3 checks/eliminated_feed.py --selftest
   preflight_check hash_version python3 checks/hash_version.py
   preflight_check lean_refs python3 checks/lean_refs.py
+  # LINK-REVIEW (B2-B6, B9 триажа 08.12): связь реестра «формула ↔ Lean» обязана
+  # ссылаться на СУЩЕСТВУЮЩУЮ декларацию laws/** и нести путь `file`; дубликат
+  # (formula_id, declaration) и broken без причины — красное. Ревью 103 связей
+  # показало класс «имя совпало — модель другая» (аудит 02.12: 187 случаев),
+  # поэтому прибор держит проверяемое машиной, а не судит о математике.
+  preflight_check lean_link_review python3 checks/lean_link_review.py
   preflight_check lean_quote python3 checks/lean_quote.py
   preflight_check candidates_quarantine python3 checks/candidates_quarantine.py
   preflight_check guard_self_test python3 checks/guard_self_test.py
@@ -963,6 +969,9 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check lean_lab_contract_selftest python3 checks/lean_lab_contract.py --selftest
   preflight_check lean_quote_selftest python3 checks/lean_quote.py --selftest
   preflight_check lean_refs_selftest python3 checks/lean_refs.py --selftest
+  # Обе стороны прибора: подложенный дефект (несуществующая декларация, дубликат,
+  # отсутствие file, broken без причины) краснеет поимённо, чистое состояние зелёное.
+  preflight_check lean_link_review_selftest python3 checks/lean_link_review.py --selftest
   preflight_check literature_contract_selftest python3 checks/literature_contract.py --selftest
   preflight_check litsearch_contract_selftest python3 checks/litsearch_contract.py --selftest
   preflight_check log_check_selftest python3 checks/log_check.py --selftest

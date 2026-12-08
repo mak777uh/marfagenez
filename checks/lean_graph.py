@@ -52,7 +52,8 @@ SECTION_RELATIONS = {
     "adjacent": {"adjacent_model"},
     "weaker": {"weaker_case"},
 }
-REVIEW_STATUSES = {"unreviewed", "main_accepted", "steward_reviewed", "accepted", "rejected"}
+REVIEW_STATUSES = {"unreviewed", "main_accepted", "steward_reviewed", "accepted", "rejected",
+                    "weaker", "broken", "revoked"}  # weaker/broken/revoked — вердикты LINK-REVIEW (08.12)
 AUTO_VALUES = {"auto", "automatic", "generated", "fuzzy", "heuristic"}
 
 
