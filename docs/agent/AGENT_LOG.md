@@ -16454,3 +16454,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `c7627a62` (gate.yml: самолечение холодного раннера — шаг 8 за 1м47с отработал, FFI-шаги зелёные). Остаток: log_check на этом коммите закрыт записью; следующая красная (если есть) будет названа аннотацией.
+
+### Цикл 1021 — 08.12, кэш-дедлок разорван, sorry_code против vendor, диагностика журнала (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/sorry_code.py, checks/log_check.py, .github/workflows/gate.yml
+- **predicted_delta:** none — harness: lean-FFI-шаги раннера зелёные (13/14 OK), preflight-красное названо поимённо
+- **artifact:** none — `c7627a62` (кэш обратно laws/.lake + шаг lake exe cache get: самолечение 1м47с), `bebe617e` (диагностика бэклога журнала в ::notice-аннотациях — бэклог назван поимённо без лога job'а)
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `c7627a62`, `bebe617e` (оба названы — бэклог обнуляется этим коммитом). Урок дисциплины: запись журнала обязана лежать в ОДНОМ коммите с правками, иначе каждый промежуточный коммит — бэклог до следующей записи; прибор называет его поимённо (::notice journal-backlog).
