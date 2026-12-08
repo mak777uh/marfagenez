@@ -7649,7 +7649,7 @@ CAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·
   "level": "full_text_examined",
   "artifact": "papers/beer15-artl-a-00143.pdf",
   "bytes": 1428459,
-  "sha256": "0251993b1ef6d652",
+  "sha256": "0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a",
   "retrieved_at": "2026-12-08T18:50:39Z",
   "via": "author-site-pdf",
   "via_detail": "финальная журнальная вёрстка с сайта первого автора (rdbeer.pages.iu.edu/Papers/Beer2015.pdf); полный разбор с дословными цитатами — docs/audit/AUTOPOIESIS-GOL-2026-12-08.md (цикл 1041); ResearchGate-страница не открывалась (403), не потребовалась"
@@ -7657,13 +7657,17 @@ CAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·
  "inspection": {
   "scope": "full",
   "reviewed_ranges": [
-   {"type": "page", "from": "1", "to": "19"}
+   {
+    "type": "page",
+    "from": "1",
+    "to": "19"
+   }
   ]
  },
  "abstract_sha256": "2d0bd667ed1a954536d587d1c39e3fb53cb9a5bcd6e4bca54721efd84420e609",
  "bibliographic": {
   "title": "Characterizing Autopoiesis in the Game of Life",
-  "year": 2014,
+  "year": 2015,
   "first_author": "Randall D. Beer"
  },
  "legacy": false,
@@ -7678,3 +7682,51 @@ CAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·
 **Утверждение (пересказ).** Устойчивые паттерны GoL (block/blinker/glider) — самопостроящиеся сети процессов, поддерживающие собственную границу; автопоэзис формализуем на дискретной решётке без сохранения; организации — инварианты «организационной динамики» (метастабильные аттракторы).
 **Что даёт нам.** Условие границы — недостающая половина COT-рамки Q-028 (COT границу явно исключает, Beer её операционализирует); родословная «структура vs организация» для §1 статьи; его §7-самоограничения — подтверждение пустой ниши G-006 из первых рук.
 **Что меняет.** G-006: формулировка сужается — «граница как таковая» операционализирована; пусто = тройное пересечение (повреждение + деление + цена). L1-L4 не затронуты (в GoL нет ресурса и нет экономики). 
+
+### L-128 · Beer 2015 — извлечённый текст (двойник L-127 для обратного индекса)
+
+```json
+{
+ "L": "L-128",
+ "locator": {
+  "doi": "10.1162/artl_a_00143",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W4407434061",
+  "pmid": "25148547",
+  "url": "https://doi.org/10.1162/artl_a_00143",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/beer15-artl-a-00143.txt",
+  "bytes": 65960,
+  "sha256": "6595e9b07dc52d46da358615293b154ea100a929bead59f9a165141a4672ab9b",
+  "retrieved_at": "2026-12-08T18:50:39Z",
+  "via": "author-site-pdf",
+  "via_detail": "извлечённый текст (pymupdf, постранично), ПРОИЗВОДНЫЙ от papers/beer15-artl-a-00143.pdf (sha256 0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a); запись-двойник L-127, где лежит привязка к первоисточнику; журнал цитат — docs/audit/AUTOPOIESIS-GOL-2026-12-08.md"
+ },
+ "inspection": {
+  "scope": "full",
+  "reviewed_ranges": [
+   {"type": "page", "from": "1", "to": "19"}
+  ]
+ },
+ "abstract_sha256": "2d0bd667ed1a",
+ "bibliographic": {
+  "title": "Characterizing Autopoiesis in the Game of Life",
+  "year": 2015,
+  "first_author": "Randall D. Beer"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null,
+ "duplicate_of": "L-127"
+}
+```
+
+**Кто.** Randall D. Beer, «Characterizing Autopoiesis in the Game of Life», Artificial Life 21(1):1-19, 2015 — та же работа, что L-127; эта запись существует потому, что прибор R9 привязывает файлы papers/ к записям, а поле `artifact` в записи одно: PDF (первоисточник) держит L-127, извлечённый текст — L-128.
+**Ссылка.** https://doi.org/10.1162/artl_a_00143
+**Проверено.** **фрагмент** papers/beer15-artl-a-00143.txt (pymupdf-извлечение из PDF с sha256 0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a, 2026-12-08); по этому тексту сняты все цитаты аудита (AUTOPOIESIS-GOL-2026-12-08.md) и числа вхождений (price 0, damage 0, offspring 0, heredit 0).
+**Утверждение.** См. L-127 (двойник; содержательных различий нет — артефакт производный).
+**Что даёт нам.** См. L-127.
