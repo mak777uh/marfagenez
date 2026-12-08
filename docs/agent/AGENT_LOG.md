@@ -16399,3 +16399,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `5682d83b` (AXES-MAP lit-flags: 4 оси stomach/skin/memory/herd -> значения уровня/3, цитаты дословные; негатив handset_red_named живьём), текущий коммит (+4 оси exchange/repair_capacity/production/heredity — решение координатора: половина слона была невидима скорингу; цитаты GOAL.md:29-33/103-110 дословные; map 8/8). Ось heredity value=0.0 — честный ноль уровня 0.
+
+### Цикл 1016 — 08.12, kg-хвосты прогонов закоммичены, legacy стабилизирован (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/legacy_evidence.py, kg/nodes.jsonl
+- **predicted_delta:** none — harness: устранение раннер-красного из-за расщепления состояния (узлы ссылались на незакоммиченные прогоны)
+- **artifact:** none — коммит 8f528f7d: 8 run-записей memory-cost/question в results/, volatile-число узлов убрано из сравнения LEGACY-EVIDENCE
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `8f528f7d` (kg+legacy фикс). Остаток: kg_evidence_addresses на раннере красный при чистом RC=0 без сида — гипотеза «сид меняет состояние прибора» — диагностика lit-flags.
