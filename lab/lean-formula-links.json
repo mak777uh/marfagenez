@@ -1428,6 +1428,19 @@
    "review_status": "main_accepted",
    "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:636; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: объединение двух организаций не организация — замыкание не монотонно.",
    "file": "laws/Medium/Organization.lean"
+  },
+  {
+   "formula_id": "F-010",
+   "declaration": "Medium.IsRAFStrong",
+   "relation": "formalizes",
+   "assumptions": [
+    "определение Hordijk-Steel, обе половины: F-generated и RA",
+    "пища F считается доступной (входит в замыкание на шаге 0)"
+   ],
+   "review_status": "main_accepted",
+   "review_note": "Проверено 2026-12-08 (RAF-STRICT): декларация есть в laws/Medium/RAFSets.lean; связь formalizes, потому что предикат держит ОБЕ половины записи docs/FORMULA-RAF.md:10-11,32: (а) замыкание по реагентам (`FGenerated` — у каждой реакции все реагенты либо в пище, либо порождены подмножеством; в приборе это `F_generated`) и (б) катализ каждой реакции (`Catalysed` — в приборе `RA`). Прежняя связь на `Medium.IsRAF` (секция weaker) была слабее и держала только (б): это расхождение A1 триажа, а не дефект записи. Строгость доказана, а не заявлена: `rafStrong_implies_raf` (сильный влечёт слабый) и `rafGhost_weak_not_strong` (сеть `rafGhost` — катализ есть, замыкания нет — слабо RAF и не сильно RAF); механизмы названы поимённо в `raf_catalysis_without_closure` и `rafNoCatalyst_closed_without_catalysis`. Сверка с прибором: на трёх сетях (`rafCore`, `rafGhost`, `rafNoCatalyst`) вердикт `IsRAFStrong` совпал с `python3 checks/organization.py --raf` 3 из 3, тогда как старый `IsRAF` расходился на `rafGhost` (см. docs/FINDING-458).",
+   "file": "laws/Medium/RAFSets.lean",
+   "no_lab_implication_reason": "Предикат — определение словаря RAF, а не предсказание о мире: миров не прогоняется. Различающий прибор у него есть, и он в дереве, а не в лабе — детектор checks/organization.py (RA ∧ F_generated); сверка с ним записана в docs/FINDING-458. Лабораторного наблюдения, которое отличало бы сильную форму от слабой, у записи F-010 нет."
   }
  ],
  "verdicts": {
@@ -4101,8 +4114,8 @@
   "date": "2026-12-08",
   "triage": "docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md (B2-B6, B9)",
   "links": {
-   "total": 103,
-   "reviewed": 99
+   "total": 104,
+   "reviewed": 100
   },
   "registry": {
    "total": 335,
