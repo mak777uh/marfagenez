@@ -17161,3 +17161,24 @@ ORG-KG и LINK-REVIEW (с прибором `lean_link_review`, fail-closed), п�
 доказанного в графе); правило остановки прежнее: если PROD-NET даёт «организация есть, мир гибнет при
 избытке» — линия закрывается публикацией, а не расширением модели. Долг витрины, который тянулся с 06.12,
 закрыт на нуле: `eliminated_feed` больше не производит долг из ничего.
+
+### Цикл 1063 — 08.12, третий пакет аудита: скрипт ревью принят как вход наряда, отзыв `quadSurv_width` отклонён повторно (main) [harness]
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md, laws/Medium/PriceIdentity.lean, laws/Medium/Dq7Chain.lean, laws/Legacy/InsuranceBounds.lean, kg/claims.jsonl, kg/definitions.jsonl
+- **predicted_delta:** none — триаж: миров не прогоняется, меняется только то, что считается работой, а что отклонённой находкой
+- **artifact:** none — консолидация, не измерение: `docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md` §3 (B10—B16 с адресами деклараций)
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md, decision=Q-051
+
+Называет себя. Пакет «в догонку» принёс скрипт ревью связей и предложение восстановить `quadSurv_width`.
+Проверка по дереву: три связи F-012 существуют (`laws/Medium/PriceIdentity.lean:120`, `:105`, `:113`) —
+принято; понижение `log_one_add_le_sub_sq_add_cube` в `weaker` и скоуп `x ≥ 0` у `insurance_error_bound`
+подтверждены адресами (`laws/Legacy/InsuranceBounds.lean:50`, `:98` против
+`laws/Medium/Insurance.lean:288`) — принято; номера `DEF-11`/`C-016` свободны — принято, но исполнитель
+ORG-KG, чтобы запись об определении была одна. Отклонено дважды одно и то же: отзыв связей на
+`Medium.quadSurv_width` — теорема лежит в `laws/Medium/Dq7Chain.lean:110`, оба пакета не открыли этот
+файл; вместе с ним отклонено и «восстановление» `TailWidth.lean` — восстанавливать нечего, а вторая
+декларация с тем же именем в другом модуле создала бы конфликт импорта и дрейф адресов у связей. Массовое
+повышение 94 связей принято как вход наряда LINK-REVIEW, а не как запуск скрипта: повышение без чтения
+записи формулы повторило бы класс «совпало имя, не модель» (187 случаев аудита 02.12).
