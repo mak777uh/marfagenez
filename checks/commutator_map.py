@@ -545,7 +545,7 @@ def make_sandbox() -> tuple[pathlib.Path, pathlib.Path]:
     return tmp, dst
 
 
-def sandbox_env(tmp: pathlib.Path) -> dict:
+def sandbox_env(tmp: pathlib.Path, cargo_dir: str) -> dict:
     """A build environment with no Lean on PATH: the bridge compiles to its stub.
 
     The stub is deliberate. This instrument measures `core/src`, not the Lean
@@ -561,7 +561,13 @@ def sandbox_env(tmp: pathlib.Path) -> dict:
     # (наблюдено цикл 973). CARGO_HOME остаётся изолированным: кеш реестра общий
     # через оффлайн-сборку не нужен, а мусор в живой ~/.cargo не попадает.
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME") or str(pathlib.Path.home() / ".rustup")
-    env["PATH"] = "/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    # PATH строится вокруг реального каталога cargo: жёсткий /root/.cargo/bin
+    # работал только там, где репозиторий живёт у root; на hosted-раннере
+    # (~runner) /root непроходим, и cargo не мог исполнить rustc:
+    # «could not execute process `rustc -vV` ... Permission denied (os error 13)»,
+    # FAIL INSTRUMENT rc=101 (аннотация прогона 47988798563, цикл 1000).
+    # Lean по-прежнему не в PATH: bridge собирается на стабе намеренно.
+    env["PATH"] = cargo_dir + ":/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
     env["RUSTFLAGS"] = ""
     return env
 
@@ -653,7 +659,7 @@ def diff_scenarios(base: dict, other: dict) -> dict:
 def measure(pairs: list[dict], verbose: bool = True) -> dict:
     """Builds the baseline, then one variant per pair, then the identity control."""
     tmp, core_dir = make_sandbox()
-    env = sandbox_env(tmp)
+    env = sandbox_env(tmp, str(pathlib.Path(cargo_path()).parent))
     pristine: dict[str, str] = {}
     for pair in pairs:
         rel = pair["file"]
