@@ -16609,3 +16609,16 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 Называет себя. Проверено: `accepted_tools_wired` rc=0 («исключено решением: 1»), `gate_wiring`
 rc=0. Заодно поймана моя же ошибка формата: исключение кладётся голым именем файла в корень
 файла и `_owners`, а не вложенным объектом `exempt` — прежняя попытка дала три красных строки.
+
+### Цикл 1033 — 08.12, диск: сборку в worktree прибор не удаляет без явного флага (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** tools/disk_guard.py, /root/wt, tools/disk_guard.py --selftest
+- **predicted_delta:** none — harness: планировщик (каждые 30 мин) больше не может снести инкрементальную сборку живого наряда
+- **artifact:** none — прибор, не измерение: `tools/disk_guard.py` — удаление `laws/.lake` в `/root/wt/*` только по `--clean-worktrees`; по умолчанию worktree показываются отчётом (`heavy_worktrees`). selftest 19 ok. Инцидент: `/root/wt/lorg/laws/.lake` попал в кандидаты через минуты после создания worktree
+- **outcome:** passed
+- **override:** reason=prior-void, link: tools/disk_guard.py, decision=Q-051
+
+Называет себя. Проверено обе стороны: `--check` без флага печатает «удалять нечего», с
+`--clean-worktrees` называет те же пути числом (0.67 ГБ `/tmp/leanact`, 0.04 ГБ `/root/wt/lorg`).
+Решение владельца лейна остаётся за владельцем: чужая сборка — не мусор по умолчанию.
