@@ -1,0 +1,66 @@
+{
+  "name": "cot-world",
+  "carrier": "Компоненты сети — это ВИДЫ, а не пулы: energy, substrate, integrity (кратности и величины не переносятся). Пулы среды становятся реакциями-истоками (∅ → energy, ∅ → substrate: внешний приток 2.0/шаг) и стоками (leak: substrate → ∅, wear: integrity → ∅). Транспорт среда→внутрь (uptake) реакцией НЕ является — вид один, транспорт между пулами одного вида в COT-сети невидим. repair — реакция {energy, substrate} → integrity со стехиометрией 1 энергия + 1 субстрат → 1 целость (единицы объявлены: price энергии и 1.0 субстрата за 1.0 целости). Катализаторов в сети НЕТ — в модели нет каталитических зависимостей, процессы оплачены, а не катализированы. Кинетика (ставки 0.02/шаг), цена (P), правило живости (энергия > 0) и pays_from_flow в сеть НЕ переносятся. Это объявление, а не вывод: без него прибор превращает модель в другую модель молча.",
+  "source": "core/tests/closure_boundary.rs world(price, from_flow=true), base_setup() из core/tests/closure_cw2_arms.rs",
+  "molecules": [
+    "energy",
+    "substrate",
+    "integrity"
+  ],
+  "food": [
+    "energy",
+    "substrate"
+  ],
+  "reactions": [
+    {
+      "name": "inflow_energy",
+      "inputs": [],
+      "outputs": [
+        "energy"
+      ],
+      "catalysts": []
+    },
+    {
+      "name": "inflow_substrate",
+      "inputs": [],
+      "outputs": [
+        "substrate"
+      ],
+      "catalysts": []
+    },
+    {
+      "name": "leak",
+      "inputs": [
+        "substrate"
+      ],
+      "outputs": [],
+      "catalysts": []
+    },
+    {
+      "name": "wear",
+      "inputs": [
+        "integrity"
+      ],
+      "outputs": [],
+      "catalysts": []
+    },
+    {
+      "name": "repair",
+      "inputs": [
+        "energy",
+        "substrate"
+      ],
+      "outputs": [
+        "integrity"
+      ],
+      "catalysts": []
+    }
+  ],
+  "kinetics_declared_not_exported": {
+    "wear_per_step": 0.005,
+    "leak_share": 0.02,
+    "inflow_per_step": 2.0,
+    "repair_rate_cap": 0.02,
+    "repair_price": "P (parameter, NOT in the net)"
+  }
+}

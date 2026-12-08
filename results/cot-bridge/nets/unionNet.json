@@ -1,0 +1,43 @@
+{
+  "name": "unionNet",
+  "lean": "laws/Medium/Organization.lean:134-143",
+  "molecules": [
+    "a",
+    "b",
+    "c"
+  ],
+  "food": [],
+  "reactions": [
+    {
+      "name": "uni1",
+      "inputs": [],
+      "outputs": [
+        "a"
+      ],
+      "catalysts": [
+        "a"
+      ]
+    },
+    {
+      "name": "uni2",
+      "inputs": [],
+      "outputs": [
+        "b"
+      ],
+      "catalysts": [
+        "b"
+      ]
+    },
+    {
+      "name": "uni3",
+      "inputs": [
+        "a",
+        "b"
+      ],
+      "outputs": [
+        "c"
+      ],
+      "catalysts": []
+    }
+  ]
+}

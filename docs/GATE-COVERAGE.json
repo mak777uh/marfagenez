@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 176,
+    "gate": 178,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 220,
+  "gate_lines": 223,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "8d4739278d69b81eca0b0963592cde3a8c67935950565e3ad2490ba9d802e422",
-    "run.sh": "6f18e70fdb0d1028120eeed00955a9fd6ae8369d775ce3470c0a2f6be1dc2076",
+    "checks_listing": "cd004f3a9e9bec4ee271f71c4bc57b27ceebcac7575bcce4b93ce8d5567fa999",
+    "run.sh": "8833ed92b0d7ed396a99a695a5ddc047d5588fbb76ab4d769d2daf1a39e43c1c",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 176,
+  "instruments": 178,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -295,6 +295,7 @@
     "checks/map_evidence_tests.py": "gate",
     "checks/mde.py": "gate",
     "checks/measure_rotation.py": "imported",
+    "checks/net_diff.py": "gate",
     "checks/no_conflict_markers.py": "gate",
     "checks/no_unseeded_random.py": "gate",
     "checks/numeric_env_pin.py": "gate",
@@ -304,6 +305,7 @@
     "checks/oracle_field_regrow.py": "gate",
     "checks/oracle_field_step.py": "gate",
     "checks/oracle_rng.py": "gate",
+    "checks/organization.py": "gate",
     "checks/p199_cancel_timeout.py": "gate",
     "checks/paper_claims.py": "gate",
     "checks/paper_format.py": "gate",

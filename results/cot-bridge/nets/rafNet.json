@@ -1,0 +1,58 @@
+{
+  "name": "rafNet",
+  "lean": "laws/Medium/Organization.lean:91-134",
+  "molecules": [
+    "food",
+    "a",
+    "b"
+  ],
+  "food": [
+    "food"
+  ],
+  "reactions": [
+    {
+      "name": "inflow",
+      "inputs": [],
+      "outputs": [
+        "food"
+      ],
+      "catalysts": []
+    },
+    {
+      "name": "raf1",
+      "inputs": [
+        "food"
+      ],
+      "outputs": [
+        "a"
+      ],
+      "catalysts": [
+        "a"
+      ]
+    },
+    {
+      "name": "raf2",
+      "inputs": [
+        "a"
+      ],
+      "outputs": [
+        "b"
+      ],
+      "catalysts": [
+        "b"
+      ]
+    },
+    {
+      "name": "raf3",
+      "inputs": [
+        "b"
+      ],
+      "outputs": [
+        "a"
+      ],
+      "catalysts": [
+        "a"
+      ]
+    }
+  ]
+}
