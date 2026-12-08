@@ -17098,3 +17098,27 @@ CSLib не зависимость `laws/` (пины 826 теорем не дви
 - **override:** none
 
 Называет себя. Приборы: `checks/organization.py` (COT Def 2/4/5 дословно + RAF, selftest с негативными поимённо: rafNoCatalyst, unionNet [a,b], rafNet [a,b]), `tools/net_export.py` (экспорт cot-world + контрактных сетей, СТРОКА НОСИТЕЛЯ обязательна: виды, не пулы; притоки/стоки; катализаторов нет; кинетика/цена/живость не переносятся — объявление, не вывод), `checks/net_diff.py` (три формализма на одной сети; `--preflight` генерирует сети во временный каталог), прогон движка в точках моста — `core/tests/cot_bridge.rs` (печатная запись, PROTOCOL). Подключены в preflight: `cot_organization_selftest`, `net_diff_preflight`, `net_diff_selftest`; храповик поднят прибором (gate 178, orphan 0, база поднята `--write-baseline`); TOOLS-REGISTRY §2 и PROTOCOL §9 — тем же коммитом. Полный сьют SUITE_RC=0, 575 passed / 0 failed. Что НЕ доказывает — в FINDING: носитель объявлен, не выведен; state_hash не покрывает мир с ёмкостью; SelfMaintaining Def 4 не видит износа во времени; RAF=false — следствие отсутствия катализа в модели, не химия.
+
+### Цикл 1060 — 08.12, триаж двух внешних аудитов Lean-слоя: 12 принято, 1 отклонено с адресом, 2 отложено; правило §1.1d и новый порядок (main) [harness]
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/audit/LEAN-ELEPHANT-SYNTHESIS-2026-12-08.md, laws/Medium/RAFSets.lean, laws/Medium/Dq7Chain.lean, laws/Legacy/InsuranceBounds.lean, docs/FORMULA-RAF.md, lab/lean-formula-links.json, kg/nodes.jsonl, kg/claims.jsonl, docs/plans/PLAN-RANKED-2026-12-08.md
+- **predicted_delta:** none — триаж: ни один мир не прогоняется, меняется то, что считается работой, а что отклонённой находкой
+- **artifact:** none — консолидация, не измерение: `docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md` (таблица вердиктов с адресами), `AUTONOMY.md` §1.1d (правило), `docs/plans/PLAN-RANKED-2026-12-08.md` §6 (новый порядок)
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md, decision=Q-051
+
+Называет себя. Владелец принёс два разбора и потребовал правила: «ничего без решения и обоснования
+не пропускаем, потом добавляем в план и пересматриваем порядок». Правило записано в `AUTONOMY.md` §1.1d
+(ПРИНЯТО — с действием; ОТКЛОНЕНО — только с адресом `файл:строка`; ОТЛОЖЕНО — с триггером; проверяй
+утверждение, а не авторитет; потом пересобирай план). Триаж: принято 12 находок, отклонена 1, отложено 2.
+Отклонена главная «находка» второго аудита: теорема `Medium.quadSurv_width` объявлена несуществующей и
+две принятые связи требовалось отозвать — теорема лежит в `laws/Medium/Dq7Chain.lean:110`, аудит
+перечислил 12 файлов и не открыл этот. Принято и подтверждено по дереву: `IsRAF` проверяет только
+катализатор, а запись формулы `docs/FORMULA-RAF.md:10-11,32` обещает обе половины (наряд RAF-STRICT);
+`Organization` — 43 теоремы и 0 вхождений в `kg` (наряд ORG-KG); в связях нет поля `file` — 103 из 103
+без него; `F-012` без единой связи; `insurance_error_bound` живёт только при `x ≥ 0` (скоуп обязан стоять
+в утверждении). Пересборка порядка: первыми идут не новые теоремы, а видимость уже доказанного —
+ORG-KG и LINK-REVIEW (с прибором `lean_link_review`, fail-closed), потому что 95 из 103 связей не
+ревьюены и граф держит Lean на семи. RAF-STRICT ждёт ORG-BRIDGE: два Lean-наряда в один `laws/.lake`
+одновременно не запускаем.
