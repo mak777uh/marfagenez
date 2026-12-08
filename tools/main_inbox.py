@@ -50,13 +50,43 @@ STATE = pathlib.Path.home() / ".main_inbox_state.json"
 ME = "main"
 
 
+# Фронтир прочтений, переносимый вместе с репозиторием.
+# Практика 08.12: ack-состояние жило только в $HOME/.main_inbox_state.json —
+# на свежей машине (раннер) его нет, db_last/coder_last пустые, все сообщения
+# «новые», секция maininbox вечный красный. Теперь --ack вписывает фронтир
+# и в закоммиченный MAIN-INBOX.md, а load_state при отсутствии HOME-файла
+# читает его оттуда. Правило «пропустить сообщение нельзя» не ослаблено:
+# всё новее фронтира по-прежнему непрочитанное.
+FRONTIER_RE = re.compile(
+    r'<!--\s*INBOX-FRONTIER\s+db_last="([^"]*)"\s+coder_last="([^"]*)"\s*-->')
+DEFAULT_STATE = {"db_last": "", "coder_last": "", "queue_hash": ""}
+
+
+def frontier_from_text(t: str):
+    """Разобрать строку фронтира; None — если нет или битая (не оба поля)."""
+    m = FRONTIER_RE.search(t)
+    if not m:
+        return None
+    return {"db_last": m.group(1), "coder_last": m.group(2), "queue_hash": ""}
+
+
+def frontier_line(st: dict) -> str:
+    return ('<!-- INBOX-FRONTIER db_last="%s" coder_last="%s" -->'
+            % (st.get("db_last", ""), st.get("coder_last", "")))
+
+
 def load_state() -> dict:
     if STATE.exists():
         try:
             return json.loads(STATE.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             pass
-    return {"db_last": "", "coder_last": "", "queue_hash": ""}
+    # Свежая машина (раннер): HOME-файла нет — фронтир из закоммиченного файла.
+    try:
+        st = frontier_from_text(OUT.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        st = None
+    return st if st else dict(DEFAULT_STATE)
 
 
 def save_state(st: dict) -> None:
@@ -64,6 +94,27 @@ def save_state(st: dict) -> None:
         STATE.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
     except OSError as e:
         print(f"  не сохранилось состояние: {e}")
+
+
+def write_frontier(st: dict) -> None:
+    """Вписать фронтир в MAIN-INBOX.md: заменить строку или вставить перед первым «## »."""
+    line = frontier_line(st)
+    try:
+        t = OUT.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    if FRONTIER_RE.search(t):
+        t = FRONTIER_RE.sub(lambda _m: line, t, count=1)
+    else:
+        m = re.search(r"(?m)^## ", t)
+        if m:
+            t = t[:m.start()] + line + "\n\n" + t[m.start():]
+        else:
+            t = t.rstrip() + "\n\n" + line + "\n"
+    try:
+        OUT.write_text(t, encoding="utf-8")
+    except OSError as e:
+        print(f"  фронтир не вписался в MAIN-INBOX.md: {e}")
 
 
 def db_messages(last: str) -> list[dict]:
@@ -190,6 +241,10 @@ def build() -> tuple[str, int]:
          "> ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:",
          "> гейт секции `inbox` краснеет, пока есть непрочитанное.",
          ""]
+    if st.get("db_last") or st.get("coder_last"):
+        # фронтир едет с файлом: на свежей машине HOME-состояния нет,
+        # и это единственный источник «до какой даты всё прочитано»
+        L += [frontier_line(st), ""]
 
     if fresh:
         L += [f"## 🔴 НОВОГО: {fresh}", ""]
@@ -240,6 +295,16 @@ def selftest() -> int:
     case("re не ловит обычный заголовок",
          bool(re.search(r"(?m)^## (ПРЕДЛОЖЕНИЕ \d+)", "## Очередь")), False)
 
+    case("фронтир разбирается",
+         frontier_from_text(
+             '<!-- INBOX-FRONTIER db_last="2026-12-06T14:15:37Z" '
+             'coder_last="2026-12-03 06:08:16 +0300" -->')
+         == {"db_last": "2026-12-06T14:15:37Z",
+             "coder_last": "2026-12-03 06:08:16 +0300", "queue_hash": ""})
+    case("нет фронтира", frontier_from_text("# MAIN-INBOX\n") is None)
+    case("битый фронтир (одно поле)",
+         frontier_from_text('<!-- INBOX-FRONTIER db_last="x" -->') is None)
+
     print(f"  SELFTEST: {ok} ok, {bad} bad")
     return 0 if bad == 0 else 1
 
@@ -282,6 +347,7 @@ def main() -> int:
             st["coder_last"] = max(b["at"] for b in br)
         st["acked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
         save_state(st)
+        write_frontier(st)
         print(f"  прочитано: db по {st['db_last'][:16]}, ветки по {st['coder_last'][:16]}")
         return 0
 

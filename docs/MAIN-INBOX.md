@@ -1,10 +1,12 @@
 # MAIN-INBOX — все сообщения от всех ролей
 
-Обновлено `2026-12-08 04:54` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
+Обновлено `2026-12-08 05:26` · `python3 tools/main_inbox.py --write` (watcher, каждые 60 с)
 
 > **Один файл вместо трёх.** Источники: `control.db` (exper/lit/devin),
 > ветки `coder/*`, `docs/CODER-QUEUE.md`. Пропустить нельзя:
 > гейт секции `inbox` краснеет, пока есть непрочитанное.
+
+<!-- INBOX-FRONTIER db_last="2026-12-06T14:15:37Z" coder_last="2026-12-03 06:08:16 +0300" -->
 
 ## ✅ Нового нет
 
