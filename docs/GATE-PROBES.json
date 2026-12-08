@@ -854,6 +854,25 @@
         "clean": 0.3,
         "defect": 0.3
       }
+    },
+    {
+      "check": "tools/net_export.py",
+      "defect": "из выгруженной сети вырезана строка носителя (`carrier`) — без неё прибор молча превращает модель в другую модель, поэтому артефакт без строки обязан считаться испорченным",
+      "expected": "red",
+      "clean_command": "rm -rf /tmp/probe-net-export-clean && python3 tools/net_export.py --out /tmp/probe-net-export-clean >/dev/null && grep -q '\"carrier\"' /tmp/probe-net-export-clean/cot-world.json",
+      "defect_command": "rm -rf /tmp/probe-net-export-bad && python3 tools/net_export.py --out /tmp/probe-net-export-bad >/dev/null && echo PROBE_PLANTED && sed -i 's/\"carrier\"/\"carrier_removed_by_probe\"/' /tmp/probe-net-export-bad/cot-world.json; grep -q '\"carrier\"' /tmp/probe-net-export-bad/cot-world.json",
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-08T20:03:17Z",
+        "copy": "git worktree",
+        "commit": "2f212954"
+      },
+      "observed_seconds": {
+        "clean": 0.09,
+        "defect": 0.09
+      }
     }
   ],
   "debt_limit": 0,
