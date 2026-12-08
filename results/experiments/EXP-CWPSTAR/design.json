@@ -1,0 +1,59 @@
+{
+  "schema": "cw4-pstar-design/v1",
+  "experiment_id": "EXP-CWPSTAR",
+  "prereg": {"path": "docs/PREREG-CLAIM-PSTAR.md",
+             "sha256": "83b9d3f6a0869d413727492d07263fe2f0d532acb60f1033c9ea957444f36acc",
+             "frozen_before_run": true},
+  "world": {
+    "model": "ClosureWorld CW2, core/src/closure_dyn.rs (deterministic, no RNG)",
+    "base": "base_setup() of core/tests/closure_cw2_arms.rs",
+    "base_sha256": "40c6eacb8044fe4e5603b06bb36def80490be64dd0b66e4b5dce200abf123771",
+    "fixed": {
+      "boundary_repair_rate": 0.02,
+      "boundary_repair_substrate_per_unit": 1.0,
+      "env_substrate": 200.0,
+      "env_inflow_substrate": 2.0,
+      "env_energy": 200.0,
+      "uptake_substrate": 2.0,
+      "leak": 0.02,
+      "parts": [4.0, 4.0],
+      "capacity": [4.0, 4.0],
+      "part_wear": [0.0, 0.0],
+      "critical": [true, true],
+      "reactions": "none",
+      "horizon_steps": 1200
+    },
+    "varied": {
+      "income_I": "Setup::energy_uptake, with Setup::energy_inflow = I so the income is a flow, not a stock",
+      "wear_w": "Setup::integrity_wear",
+      "price_P": "BoundaryRepair::energy_per_unit",
+      "stock_S": "Setup::initial_energy"
+    },
+    "worlds": [
+      {"name": "calibration", "income": 2.0, "wear": 0.005, "P_star": 400.0,
+       "why": "the world where the threshold 400 is already frozen (PREREG-CW2-ARMS, L1)"},
+      {"name": "held-out-w004", "income": 2.0, "wear": 0.004, "P_star": 500.0,
+       "why": "held out: lower wear, higher threshold"},
+      {"name": "held-out-I3", "income": 3.0, "wear": 0.005, "P_star": 600.0,
+       "why": "held out: higher income, higher threshold"}
+    ]
+  },
+  "law_under_test": "L1 of docs/PAPER-v2-closure-price.md: the boundary is held iff the wear of the step fits in the flow, w*P < I, that is P < P* = I/w.",
+  "readings": {
+    "curve": "stock S > 0: death at t(P) = S/(P*w - I) for P > P*, alive for P <= P*",
+    "cliff": "stock S = 0: death on step 1 for P >= P*",
+    "bisection": "least price at which the empty-pool arm dies on step 1, by 200 halvings on [0.5 P*, 2 P*]"
+  },
+  "arms": {
+    "preregistered": 18,
+    "extra": 2,
+    "extra_rows": ["held-out-w004 @750 (1.5 P*)", "held-out-I3 @900 (1.5 P*)"],
+    "note": "The extra rows are not preregistered; they were run for the curve only and are marked \"preregistered\": false in the record."
+  },
+  "instrument": {
+    "path": "core/src/bin/exp_pstar_cliff.rs",
+    "language": "Rust, release",
+    "command": "exp_pstar_cliff --out results/experiments/EXP-CWPSTAR --commit <sha> --prereg-sha <sha>",
+    "why_not_python": "the law is a property of the engine, so the measurement is taken from core/src/closure_dyn.rs itself; a hand-written replica would measure the replica (the repo has already paid for that once, checks/cw2_arithmetic_replica.py)"
+  }
+}

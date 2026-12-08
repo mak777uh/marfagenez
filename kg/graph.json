@@ -1072,6 +1072,96 @@
       "kind": "claim"
     },
     {
+      "id": "C-016",
+      "text": "Порог цены замыкания — отношение потока к износу, P* = I/w: ниже порога запас не тает, на пороге дрейф нулевой (ровно 0.0), выше порога мир умирает на шаге t = S/(P*w - I) от пустого запаса, а не от износа границы (q на смерти не ниже 0.9993 в плечах с запасом).",
+      "context": {
+        "scope": "детерминированный мир CW2 core/src/closure_dyn.rs, три размера из base_setup(); форма неравенства — Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff; соответствие R-арифметики теоремы и f64-арифметики движка не доказано",
+        "parameters": "I = 2.0 / 2.0 / 3.0; w = 0.005 / 0.004 / 0.005; P* = 400 / 500 / 600; S = 40 и 0; горизонт 1200 шагов; 18 замороженных плеч + 2 незамороженные точки кривой",
+        "conditions": "починка платит за фактически восстановленную целость; доход I — поток; capacity-upkeep не списывается; числа порога — арифметика I/w, теоремой НЕ даются; строка бисекции пре-рега дала void (предикат немонотонен у порога), поэтому порог держится кривой t(P) и контролем нулевого дрейфа при P = P*"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "formula",
+          "ref": "F-034",
+          "strength": "Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff + boundary_floor_iff_at_floor + energy_non_decreasing_when_repair_affordable (formalizes, main_accepted)"
+        },
+        {
+          "kind": "experiment",
+          "ref": "EXP-CWPSTAR",
+          "strength": "18 из 18 замороженных плеч: смерть по S/(P*w - I), дрейф при P = P* равен 0.0, остаток книги 4.64e-11; вердикт записи void по строке бисекции"
+        },
+        {
+          "quote": "{\"arm\": 2, \"preregistered\": true, \"world\": \"calibration\", \"income\": 2, \"wear\": 0.005, \"stock\": 40, \"price\": 440, \"P_star\": 400, \"price_over_P_star\": 1.100000, \"death_step\": 200, \"q_at_death\": 0.9999999999999988, \"pool_at_death\": 0, \"alive_at_horizon\": false, \"q_at_horizon\": 0.9999999999999988, \"pool_at_horizon\": 0, \"steps_run\": 200, \"predicted_death\": 199.99999999999983, \"agrees\": true, \"ledger_residual_max\": 1.933e-12}",
+          "quote_line": 36,
+          "quote_kind": "verbatim",
+          "source": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+          "source_sha256": "b22c04c60ed869f77dad0408299b9b43bc86db7c277bcdf285dc150a25475170",
+          "kind": "result",
+          "ref": "EXP-CWPSTAR",
+          "strength": "полный",
+          "locator": "arms, калибровка P = 440 (1.1·P*): смерть на 200-м шаге с целой границей и пустым запасом"
+        },
+        {
+          "quote": "\"ledger_residual_max\": 4.638e-11, \"bisection_rel_error_max\": 6.250e-2,",
+          "quote_line": 20,
+          "quote_kind": "verbatim",
+          "source": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+          "source_sha256": "b22c04c60ed869f77dad0408299b9b43bc86db7c277bcdf285dc150a25475170",
+          "kind": "result",
+          "ref": "EXP-CWPSTAR",
+          "strength": "вердикт записи: void по строке бисекции, причина названа (немонотонный предикат у порога)",
+          "locator": "verdict: расхождение бисекции 6.25e-2 при допуске 1e-9; первая строка failures"
+        },
+        {
+          "quote": "| калибровка | 400 | 440 | +0.2 | смерть 200 | смерть 200, `q = 1.0` |",
+          "quote_line": 55,
+          "quote_kind": "verbatim",
+          "source": "docs/FORMULA-PRICE-CEILING.md",
+          "source_sha256": "6d9248d6bb6fadf8041e286dcc0e7cb6abea0e5d8fa7ee4de3573f94e7fdebf8",
+          "kind": "doc",
+          "ref": "docs/FORMULA-PRICE-CEILING.md",
+          "strength": "адрес вывода и замера в документе формулы",
+          "locator": "§3 «Прогон», строка таблицы калибровки P = 440 (1.1·P*): прогноз и измеренная смерть"
+        }
+      ],
+      "relations": [
+        {
+          "type": "derived_from",
+          "target": "F-034",
+          "note": "формула-носитель порога цены"
+        },
+        {
+          "type": "extends",
+          "target": "C-015",
+          "note": "пол ремонта — уровень; порог цены — поток, при котором уровень держится"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-034",
+          "note": "объявлено в evidence клейма (formula)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-CWPSTAR-run-pstar",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-EXP-CWPSTAR",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "porog",
+        "granica"
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -2773,6 +2863,58 @@
       }
     },
     {
+      "id": "F-034",
+      "kind": "formula",
+      "text": "Порог цены замыкания: сколько может стоить единица целости",
+      "context": {
+        "scope": "formula record from ELEPHANT-LITERATURE",
+        "parameters": "see body",
+        "conditions": "see body"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-PRICE-CEILING.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [],
+      "math": {
+        "latex": "required(P) = P * (w * q_min)          поток, который требует износ при поле q_min\nrequired(P) <= I * q_min\n  <=>  P * (w * q_min) <= I * q_min\n  <=>  P <= P* = I / w                 при q_min = 1 это L1 статьи\ndrift(S, P) = P*w - I\n  t(P) = S/(P*w - I) при P > P*        смерть от пустого запаса, не от границы\n  t(P) = 1 при S = 0 и P >= P*         пустое плечо умирает в первом же шаге",
+        "structure": "",
+        "units": {
+          "I": "энергия/шаг",
+          "w": "1/шаг, доля целости за шаг",
+          "P": "энергия/RU_q",
+          "q_min": "RU_q",
+          "surplus": "энергия/шаг",
+          "decay": "1/шаг",
+          "P_star": "энергия/RU_q",
+          "S": "энергия",
+          "t": "шаг"
+        },
+        "checked": {
+          "kind": "doc",
+          "ref": "docs/FORMULA-PRICE-CEILING.md"
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21",
+      "lines": [
+        "granica",
+        "porog"
+      ],
+      "data": {
+        "lines_provenance": {
+          "method": "declared in formula record",
+          "source": "docs/ELEPHANT-LITERATURE.md",
+          "checked_by": null
+        }
+      }
+    },
+    {
       "id": "X-EXP-2026-4110-bundle",
       "kind": "experiment",
       "text": "EXP-2026-4110 submission bundle: artifacts 21",
@@ -3142,6 +3284,37 @@
         "license": "repo",
         "accessed_at": "",
         "artifacts": 11
+      }
+    },
+    {
+      "id": "X-EXP-CWPSTAR-bundle",
+      "kind": "experiment",
+      "text": "EXP-CWPSTAR submission bundle: artifacts 8",
+      "context": {
+        "scope": "submission bundle",
+        "parameters": "EXP-CWPSTAR",
+        "conditions": "манифест сдачи (bundle.json)"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-CWPSTAR/bundle.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-091da005632edb5e"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-CWPSTAR/bundle.json",
+        "license": "repo",
+        "accessed_at": "",
+        "artifacts": 8
       }
     },
     {
@@ -20218,6 +20391,42 @@
       "updated_at": "2026-11-20"
     },
     {
+      "id": "X-EXP-CWPSTAR-run-pstar",
+      "kind": "experiment",
+      "text": "EXP-CWPSTAR run run-pstar: verdict void",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{}",
+        "conditions": "commit af62aa39"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-9d48b5ab162e67f4"
+        }
+      ],
+      "data": {
+        "source": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "af62aa39",
+        "seed": null,
+        "command": "exp_pstar_cliff --out results/experiments/EXP-CWPSTAR --commit af62aa39 --prereg-sha 83b9d3f6a0869d413727492d07263fe2f0d532acb60f1033c9ea957444f36acc",
+        "rng_version": "none (deterministic world)"
+      },
+      "created_at": "2026-12-08",
+      "updated_at": "2026-11-20"
+    },
+    {
       "id": "L-001",
       "kind": "claim",
       "text": "Накопление повреждения даёт экспоненциальный рост смертности — В простой модели накопления повреждения с ограниченной починкой **экспоненциальный рост",
@@ -26712,6 +26921,270 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "L-123",
+      "kind": "claim",
+      "text": "Design for a Brain — Ультрастабильность — адаптация **двойным** контуром: непрерывные малые возмущения гасятся обычной обратной связью к равновесию, редкие изменения параметров среды — перестройкой (step-function) полей, возвращающей «существенные переменные» в пределы. Не цена и не граница: пределы заданы списком, выживание = возврат в них.",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент** papers/ashby60-design-for-a-brain.txt (OCR скана 2-го издания, arch"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/ashby60-design-for-a-brain.txt",
+          "strength": "moderate",
+          "sha256": "0006793bafba46794a6d3b7158ef172a560a190b17701b4ff6d5b9fb52d4fea9"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент** papers/ashby60-design-for-a-brain.txt (OCR скана 2-го издания, arch",
+        "level_kind": "fragment_read",
+        "artifact": "papers/ashby60-design-for-a-brain.txt",
+        "artifact_bytes": 684718,
+        "artifact_sha256": "0006793bafba46794a6d3b7158ef172a560a190b17701b4ff6d5b9fb52d4fea9",
+        "locator": {
+          "doi": "10.1007/978-94-015-1320-3",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": "W4230226650",
+          "pmid": null,
+          "url": "https://doi.org/10.1007/978-94-015-1320-3",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-124",
+      "kind": "claim",
+      "text": "The representation of biological systems from the standpoint of the theory of categories — (M,R)-системы: метаболические компоненты восстанавливают сами механизмы, которые их производят; «жизнь» = замыкание в категории. Для нас это COT-подобная рамка замыкания БЕЗ границы, цены и ресурса.",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**только метаданные** (quote_status: no_text, P-186): текст за paywall Springer,"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**только метаданные** (quote_status: no_text, P-186): текст за paywall Springer,",
+        "level_kind": "metadata_only",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.1007/bf02477890",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": "W1964465385",
+          "pmid": null,
+          "url": "https://doi.org/10.1007/BF02477890",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-125",
+      "kind": "claim",
+      "text": "The Principles of Life — Химотон: автокаталитический цикл + шаблонный цикл + мембранный цикл, каждый производится системой; «сущностные свойства жизни» следуют из организации без ДНК.",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**аннотация** OpenAlex (abstract_inverted_index, sha256 7b28ab7c…), 2026-12-08; "
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**аннотация** OpenAlex (abstract_inverted_index, sha256 7b28ab7c…), 2026-12-08; ",
+        "level_kind": "abstract_read",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.1093/acprof:oso/9780198507260.001.0001",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": "W1548526721",
+          "pmid": null,
+          "url": "https://doi.org/10.1093/acprof:oso/9780198507260.001.0001",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-126",
+      "kind": "claim",
+      "text": "Quantifying Robustness in a Spatial Model of Metabolism-Boundary Co-Construction — Пространственная модель автопоэзиса: граница и метаболизм строят друг друга (co-construction); выживание = продолжающееся поддержание, оно же robustness, квантифицировано; зависимости robustness — пространственность, идентичность, устойчивость, правильная спецификация возмущений.",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**аннотация** OpenAlex (abstract_inverted_index, sha256 13d47e89…), 2026-12-08; "
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "weak"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**аннотация** OpenAlex (abstract_inverted_index, sha256 13d47e89…), 2026-12-08; ",
+        "level_kind": "abstract_read",
+        "artifact": null,
+        "artifact_bytes": null,
+        "artifact_sha256": null,
+        "locator": {
+          "doi": "10.7551/978-0-262-32621-6-ch082",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": "W2334917176",
+          "pmid": null,
+          "url": "https://doi.org/10.7551/978-0-262-32621-6-ch082",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-127",
+      "kind": "claim",
+      "text": "Characterizing Autopoiesis in the Game of Life — Устойчивые паттерны GoL (block/blinker/glider) — самопостроящиеся сети процессов, поддерживающие собственную границу; автопоэзис формализуем на дискретной решётке без сохранения; организации — инварианты «организационной динамики» (метастабильные аттракторы).",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**полный текст** финальной вёрстки (papers/beer15-artl-a-00143.pdf, sha256 02519"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "strong"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/beer15-artl-a-00143.pdf",
+          "strength": "strong",
+          "sha256": "0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**полный текст** финальной вёрстки (papers/beer15-artl-a-00143.pdf, sha256 02519",
+        "level_kind": "full_text_examined",
+        "artifact": "papers/beer15-artl-a-00143.pdf",
+        "artifact_bytes": 1428459,
+        "artifact_sha256": "0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a",
+        "locator": {
+          "doi": "10.1162/artl_a_00143",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": "W2014805262",
+          "pmid": null,
+          "url": "https://doi.org/10.1162/artl_a_00143",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "L-128",
+      "kind": "claim",
+      "text": "Beer 2015 — извлечённый текст (двойник L-127 для обратного индекса) — См. L-127 (двойник; содержательных различий нет — артефакт производный).",
+      "context": {
+        "scope": "literature record from ELEPHANT-LITERATURE",
+        "parameters": "see registry",
+        "conditions": "**фрагмент** papers/beer15-artl-a-00143.txt (pymupdf-извлечение из PDF с sha256 "
+      },
+      "epistemic": "hypothesis",
+      "provenance": "extracted",
+      "evidence": [
+        {
+          "kind": "literature",
+          "ref": "docs/ELEPHANT-LITERATURE.md",
+          "strength": "moderate"
+        },
+        {
+          "kind": "artifact",
+          "ref": "papers/beer15-artl-a-00143.txt",
+          "strength": "moderate",
+          "sha256": "6595e9b07dc52d46da358615293b154ea100a929bead59f9a165141a4672ab9b"
+        }
+      ],
+      "relations": [],
+      "data": {
+        "source": "docs/ELEPHANT-LITERATURE.md",
+        "license": "see source",
+        "accessed_at": "2026-11-20",
+        "registry_level": "**фрагмент** papers/beer15-artl-a-00143.txt (pymupdf-извлечение из PDF с sha256 ",
+        "level_kind": "fragment_read",
+        "artifact": "papers/beer15-artl-a-00143.txt",
+        "artifact_bytes": 65960,
+        "artifact_sha256": "6595e9b07dc52d46da358615293b154ea100a929bead59f9a165141a4672ab9b",
+        "locator": {
+          "doi": "10.1162/artl_a_00143",
+          "arxiv": null,
+          "arxiv_version": null,
+          "openalex": "W4407434061",
+          "pmid": "25148547",
+          "url": "https://doi.org/10.1162/artl_a_00143",
+          "none": false
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "DEF-01",
       "kind": "definition",
       "text": "Граница — Поверхность, которую надо поддерживать, ценой вещества.",
@@ -27646,6 +28119,30 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "EV-EXP-CWPSTAR",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-CWPSTAR",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-CWPSTAR",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-CWPSTAR",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-016"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-EXP-PRICE-KINKS",
       "kind": "evidence",
       "text": "серия прогонов EXP-PRICE-KINKS",
@@ -28306,6 +28803,31 @@
         "ref": "results/experiments/EXP-2026-4123/bundle.json",
         "bytes": 2016,
         "sha256": "463f5cafa758278c87bfc579906a43d88bc8bad332aed95ac6dbceb5eb786f37",
+        "seed": null,
+        "rng_version": null
+      },
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-091da005632edb5e",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-CWPSTAR/bundle.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-CWPSTAR/bundle.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-CWPSTAR/bundle.json",
+        "ref": "results/experiments/EXP-CWPSTAR/bundle.json",
+        "bytes": 1625,
+        "sha256": "fc2fb30a15bbd75cf62e8609636a49afa7c7c386b5e50daa60e6f5cf0a436eec",
         "seed": null,
         "rng_version": null
       },
@@ -42323,6 +42845,36 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-9d48b5ab162e67f4",
+      "kind": "evidence",
+      "text": "experiment result data results/experiments/EXP-CWPSTAR/run-pstar.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-5c1f41b8e6374363"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+        "ref": "results/experiments/EXP-CWPSTAR/run-pstar.json",
+        "bytes": 10860,
+        "sha256": "b22c04c60ed869f77dad0408299b9b43bc86db7c277bcdf285dc150a25475170",
+        "seed": null,
+        "rng_version": "none (deterministic world)"
+      },
+      "created_at": "2026-12-08",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "CODE-d59c519095fe97d2",
       "kind": "evidence",
       "text": "recorded model source locator path:checks/exp22_k_max.py",
@@ -46946,6 +47498,31 @@
       },
       "created_at": "2026-11-11T18:03:07.971803+00:00",
       "updated_at": "2026-11-27"
+    },
+    {
+      "id": "CODE-5c1f41b8e6374363",
+      "kind": "evidence",
+      "text": "recorded model source locator git:af62aa39",
+      "context": {
+        "scope": "recorded model source locator, not copied source bytes",
+        "parameters": "git:af62aa39",
+        "conditions": "path comes from command; revision comes from model_commit"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "artifact_type": "code_locator",
+        "source": "git:af62aa39",
+        "ref": "git:af62aa39",
+        "model_commit": "af62aa39",
+        "command_path": null,
+        "command": "exp_pstar_cliff --out results/experiments/EXP-CWPSTAR --commit af62aa39 --prereg-sha 83b9d3f6a0869d413727492d07263fe2f0d532acb60f1033c9ea957444f36acc",
+        "version_pinned": true
+      },
+      "created_at": "2026-12-08",
+      "updated_at": "2026-11-27"
     }
   ],
   "edges": [
@@ -47021,8 +47598,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -47031,8 +47608,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -47116,13 +47693,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -47266,13 +47843,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -47446,13 +48023,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -47486,13 +48063,58 @@
     },
     {
       "from": "C-015",
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-015",
       "to": "X-EXP-2026-4108-submission",
       "type": "tested_in"
     },
     {
-      "from": "C-015",
-      "to": "EV-EXP-2026-4108",
+      "from": "C-016",
+      "to": "F-034",
+      "type": "derived_from"
+    },
+    {
+      "from": "C-016",
+      "to": "C-015",
+      "type": "extends"
+    },
+    {
+      "from": "C-016",
+      "to": "F-034",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-016",
+      "to": "F-034",
       "type": "stated_in"
+    },
+    {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "F-001",
@@ -47551,8 +48173,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -47561,8 +48183,8 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -47677,6 +48299,11 @@
     {
       "from": "X-EXP-2026-4123-bundle",
       "to": "DATA-fa8b6fecea1cb4dc",
+      "type": "has_data"
+    },
+    {
+      "from": "X-EXP-CWPSTAR-bundle",
+      "to": "DATA-091da005632edb5e",
       "type": "has_data"
     },
     {
@@ -50095,6 +50722,11 @@
       "type": "has_data"
     },
     {
+      "from": "X-EXP-CWPSTAR-run-pstar",
+      "to": "DATA-9d48b5ab162e67f4",
+      "type": "has_data"
+    },
+    {
       "from": "L-088",
       "to": "L-065",
       "type": "derived_from"
@@ -50281,7 +50913,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -50291,7 +50923,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -52387,6 +53019,11 @@
     {
       "from": "DATA-d7904f1dd343e6ce",
       "to": "CODE-214758556c3368f3",
+      "type": "generated_by"
+    },
+    {
+      "from": "DATA-9d48b5ab162e67f4",
+      "to": "CODE-5c1f41b8e6374363",
       "type": "generated_by"
     }
   ]

@@ -1,55 +1,55 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-08T18:49:52+00:00",
+  "built_at": "2026-12-08T19:49:12+00:00",
   "counts": {
-    "total": 1375,
+    "total": 1389,
     "by_kind": {
-      "claim": 137,
-      "formula": 33,
-      "experiment": 490,
+      "claim": 144,
+      "formula": 34,
+      "experiment": 492,
       "definition": 10,
       "gap": 3,
       "correspondence": 2,
       "archived_run": 5,
-      "evidence": 695
+      "evidence": 699
     },
     "by_epistemic": {
-      "established": 334,
-      "hypothesis": 964,
+      "established": 335,
+      "hypothesis": 976,
       "refuted": 75,
-      "bounded": 2
+      "bounded": 3
     },
     "by_provenance": {
-      "verified_agent": 1244,
-      "extracted": 131
+      "verified_agent": 1253,
+      "extracted": 136
     },
-    "edges": 1088,
+    "edges": 1100,
     "edges_by_type": {
       "qualifies": 3,
-      "evidenced_by": 40,
-      "tested_in": 33,
-      "stated_in": 57,
-      "extends": 5,
+      "evidenced_by": 43,
+      "tested_in": 35,
+      "stated_in": 59,
+      "extends": 6,
       "analogous_to": 5,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
       "supports": 6,
-      "derived_from": 24,
-      "has_data": 490,
+      "derived_from": 25,
+      "has_data": 492,
       "bridges": 6,
       "maps_to": 4,
-      "generated_by": 412
+      "generated_by": 413
     },
     "by_epistemic_statements": {
-      "established": 18,
-      "hypothesis": 160,
+      "established": 19,
+      "hypothesis": 166,
       "refuted": 1,
-      "bounded": 1
+      "bounded": 2
     },
     "by_epistemic_runs": {
-      "hypothesis": 104,
+      "hypothesis": 106,
       "established": 312,
       "refuted": 74
     }
@@ -120,7 +120,7 @@
     {
       "id": "granica",
       "label": "Граница",
-      "nodes": 14,
+      "nodes": 16,
       "hubs": [
         "C-001",
         "C-002",
@@ -186,7 +186,7 @@
     {
       "id": "porog",
       "label": "Порог и критичность",
-      "nodes": 23,
+      "nodes": 25,
       "hubs": [
         "C-002",
         "C-004",
@@ -385,7 +385,12 @@
       "L-119",
       "L-120",
       "L-121",
-      "L-122"
+      "L-122",
+      "L-123",
+      "L-124",
+      "L-125",
+      "L-126",
+      "L-128"
     ],
     "refuted_still_referenced": [],
     "contested": []
@@ -407,6 +412,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "73b22479493ec100"
+    "graph": "81b8b2134e607d82"
   }
 }
