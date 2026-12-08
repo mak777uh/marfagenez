@@ -220,13 +220,19 @@ fn books_close_on_every_step_of_every_arm() {
 /// equality, in the arm that dies of the price and in the arm that holds the boundary up.
 #[test]
 fn the_part_is_made_and_spent_by_repair() {
+    // This test is deliberately **not** routed through `run`: witnesses must be able to
+    // speak alone. If the mass book is broken too, the mass test says so by name and this
+    // one still fails on its own ledger — two instruments, two independent reds.
     for (name, net) in [("A", arm_a()), ("T3", arm_part_rate(0.02))] {
+        let mut net = net;
         let initial = net.initial_part();
         let horizon = if name == "A" { 109 } else { 200 };
-        let tr = run(net, horizon, name);
-        let produced = tr.net.produced_part();
-        let consumed = tr.net.consumed_part();
-        let stock = tr.net.held[PART].get();
+        for _ in 0..horizon {
+            let _ = net.step();
+        }
+        let produced = net.produced_part();
+        let consumed = net.consumed_part();
+        let stock = net.held[PART].get();
         println!(
             "arm {name}: produced={produced:.9} consumed={consumed:.9} stock={stock:.3e} initial={initial:.3}"
         );
