@@ -80,6 +80,10 @@ MANUAL = [
      "Def 2: uni3 включается ровно при расширении до [a,b] и выносит c (замыкание не монотонно)"),
 ]
 
+# Экспорт с ценой в структуре (PREREG-COT-PRICE-EXPORT): цена -> «организация» в
+# токенной кодировке. Кратностная обязана отвечать True везде (P1) — это и проверяется.
+PRICE_ENCODING = [(300, True), (400, True), (500, False), (600, False)]
+
 # Замороженные вердикты движка (FINDING-CW2-BOUNDARY-THRESHOLD; Rust: cot_bridge.rs).
 ENGINE = [
     (300, {"alive": True, "death_step": None}),
@@ -105,6 +109,15 @@ def structural_match(net: dict, lean_net: dict) -> list[str]:
     return bad
 
 
+def _net_export_module():
+    """tools/net_export.py как модуль: кодировки цены берутся из одного места."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("net_export", ROOT / "tools" / "net_export.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def export_nets_to(path: Path) -> None:
     """Сети для preflight: генерируем net_export во временный каталог (без results)."""
     import importlib.util
@@ -120,6 +133,7 @@ def export_nets_to(path: Path) -> None:
 
 def run_diff(preflight: bool, nets: Path | None = None) -> tuple[int, list[str]]:
     global NETS
+    mod_price = _net_export_module()
     if nets is not None:
         NETS = nets
     red: list[str] = []
@@ -158,6 +172,29 @@ def run_diff(preflight: bool, nets: Path | None = None) -> tuple[int, list[str]]
             red.append(f"СТРУКТУРА cot-world при P={price}: детектор говорит «не организация» — "
                        "цена в сеть не входит, детектор обязан говорить «организация» "
                        "при любой цене; если он различает цены — экспорт врёт, ищи в носителе")
+    # (6) Альтернативный экспорт: цена В СТРУКТУРЕ. Две кодировки одного и того же
+    # мира (docs/PREREG-COT-PRICE-EXPORT.md, прогнозы P1-P2):
+    #   кратность — вид повторён в `repair`; словарь видов её не видит, поэтому
+    #               вердикт обязан не зависеть от цены (P1);
+    #   токены    — платёж входит отдельными видами `pay01…`; нехватка видна, и
+    #               вердикт меняется ровно на `P* = I/w` (P2). Порог при этом
+    #               ВНЕСЁН в кодировку (`k = w·P/0.05`, `M = I/0.05`), поэтому
+    #               совпадение с динамикой — перевод арифметики, а не вывод.
+    # Провал P1 (кратностная кодировка различает цены) — находка против носителя.
+    price_verdicts = []
+    for price, want_tokens in PRICE_ENCODING:
+        mult = mod_price.cot_world_price_multiplicity(price)
+        tok = mod_price.cot_world_price_tokens(price)
+        got_mult = organization(mult, mult["molecules"])
+        got_tok = organization(tok, tok["molecules"])
+        price_verdicts.append((price, got_mult, got_tok))
+        if not got_mult:
+            red.append(f"НОСИТЕЛЬ P={price}: кратностная кодировка говорит «не организация» — "
+                       "словарь видов обязан не видеть кратность; если видит, цена всё же "
+                       "входит в структуру и часть FINDING-COT-BRIDGE неверна")
+        if got_tok != want_tokens:
+            red.append(f"КОДИРОВКА P={price}: токены {got_tok}, заморожено {want_tokens} — "
+                       "порог I/w разошёлся с кодировкой; искать в кодировке, не в прогнозе")
     if preflight:
         # Дешёвая часть закончена: вердикты движка приходят из Rust-теста (не preflight).
         return (1 if red else 0), red
@@ -180,6 +217,9 @@ def run_diff(preflight: bool, nets: Path | None = None) -> tuple[int, list[str]]
     print("net_diff: одна сеть, три формализма согласны — детектор «организация» при "
           "P=300/500/600; движок: 300 жива@500, 500/600 смерть@1 (порог 400). "
           "«Структурная замкнутость не есть жизнеспособность» — измерение, не риторика.")
+    print("  цена в структуре: кратность невидима словарю видов (организация везде), "
+          "токены различают ровно на P* = I/w — порог внесён кодировкой, а не выведен: "
+          + ", ".join(f"P={p}: mult={m}, tok={tk}" for p, m, tk in price_verdicts))
     print(f"  Lean-вердиктов сверено: {len(LEAN)}; ручных случаев: {len(MANUAL)}; "
           f"RAF на rafNet-ядре: {raf(LEAN_RAFNET, ['raf1', 'raf2', 'raf3'])['RAF']}, "
           f"на cot-world (без катализаторов): RAF=false — процессы мира оплачены, не катализированы.")
@@ -210,12 +250,35 @@ def selftest() -> int:
     prices = [p for p, _ in ENGINE]
     if prices != [300, 500, 600]:
         fail.append(f"P4: замороженные точки движка {prices} != [300, 500, 600]")
+    # P5 (обе стороны, поимённо): ЦЕНА В СТРУКТУРЕ (PREREG-COT-PRICE-EXPORT).
+    mod = _net_export_module()
+    # (а) токены: при P=500 платёж не покрыт притоком; если дать запас звеньев —
+    # тот же мир обязан стать организацией. Значит вердикт держится на замкнутости
+    # по платежу, а не на самой цене.
+    tok_poor = mod.cot_world_price_tokens(500)
+    if organization(tok_poor, tok_poor["molecules"]):
+        fail.append("P5a NEGATIVE (tokens, P=500): требуемых звеньев больше, чем даёт "
+                    "приток, а детектор говорит «организация» — нехватка платежа не видна")
+    tok_rich = mod.cot_world_price_tokens(500)
+    tok_rich["molecules"] = (["energy", "substrate", "integrity"]
+                             + [f"pay{i:02d}" for i in range(1, 61)])
+    for r in tok_rich["reactions"]:
+        if r["name"] == "inflow_energy":
+            r["outputs"] = [f"pay{i:02d}" for i in range(1, 61)]
+    if not organization(tok_rich, tok_rich["molecules"]):
+        fail.append("P5a POSITIVE (tokens, P=500 + запас звеньев): платёж покрыт, а "
+                    "детектор говорит «не организация» — вердикт держится не на замкнутости")
+    # (б) кратность: вердикт обязан не зависеть от того, сколько раз повторён реагент
+    cheap, dear = mod.cot_world_price_multiplicity(20), mod.cot_world_price_multiplicity(600)
+    if organization(cheap, cheap["molecules"]) != organization(dear, dear["molecules"]):
+        fail.append("P5b NEGATIVE (multiplicity): вердикт зависит от кратности реагента — "
+                    "словарь видов видит величину, носитель в FINDING-COT-BRIDGE неверен")
     if fail:
         print("net_diff --selftest: КРАСНОЕ:")
         for f in fail:
             print(f"  FAIL {f}")
         return 1
-    print("net_diff --selftest: зелено (P1-P4, обе стороны, негативные поимённо)")
+    print("net_diff --selftest: зелено (P1-P5, обе стороны, негативные поимённо)")
     return 0
 
 

@@ -86,6 +86,85 @@ def cot_world() -> dict:
     }
 
 
+#: Одно платёжное звено в единицах энергии. 0.05 выбрано так, чтобы при
+#: `w = 0.005` и `P = 400` платёж в шаг был ровно 2.0 = приток, и звеньев было
+#: целое число (40). Число ОБЪЯВЛЕНО, а не выведено: это разрешение кодировки.
+PAY_UNIT = 0.05
+
+
+def price_tokens_per_step(price: float, wear: float = 0.005) -> int:
+    """Сколько платёжных звеньев стоит шаг при цене `price` и износе `wear`."""
+    return max(1, round(wear * price / PAY_UNIT))
+
+
+def cot_world_price_multiplicity(price: float, wear: float = 0.005) -> dict:
+    """Мир с ценой, записанной КРАТНОСТЬЮ реагента `repair`.
+
+    Вход `repair` — `energy`, повторённый `k(P)` раз, плюс субстрат. Словарь COT
+    считает виды, поэтому кратность ему невидима: сеть обязана отвечать одинаково
+    при любой цене. Это не недосмотр кодировки, а проверяемое утверждение о
+    носителе (docs/FINDING-COT-PRICE-EXPORT.md, прогноз P1).
+    """
+    k = price_tokens_per_step(price, wear)
+    net = cot_world()
+    net["name"] = f"cot-world-price-mult-{int(round(price))}"
+    net["price_encoding"] = {
+        "kind": "multiplicity",
+        "price": price,
+        "wear": wear,
+        "pay_unit": PAY_UNIT,
+        "steps_of_energy_per_repair": k,
+        "declared_not_derived": (
+            "Кратность — перевод цены в список реагентов; детектор видов её не видит, "
+            "поэтому вердикт обязан не зависеть от цены."),
+    }
+    for r in net["reactions"]:
+        if r["name"] == "repair":
+            r["inputs"] = ["energy"] * k + ["substrate"]
+    return net
+
+
+def cot_world_price_tokens(price: float, wear: float = 0.005,
+                           inflow: float = 2.0) -> dict:
+    """Мир с ценой, записанной отдельными видами-токенами `pay01…payNN`.
+
+    Приток производит `pay01…payM`, где `M = inflow / PAY_UNIT` (при `I = 2.0` —
+    40 звеньев); `repair` расходует `pay01…pay{k(P)}`. Когда `k(P) > M`, у
+    требуемых звеньев нет производителя, и замкнутость по реагентам рушится —
+    это единственный способ, которым величина входит в словарь видов.
+
+    Порог при этом ВНЕСЁН, а не выведен: `k(P)` считается из `w`, а `M` — из `I`,
+    поэтому совпадение с `P* = I/w` обязательно (docs/FINDING-COT-PRICE-EXPORT.md,
+    прогноз P2).
+    """
+    k = price_tokens_per_step(price, wear)
+    m = max(1, round(inflow / PAY_UNIT))
+    pays = [f"pay{i:02d}" for i in range(1, max(k, m) + 1)]
+    need = [f"pay{i:02d}" for i in range(1, k + 1)]
+    got = [f"pay{i:02d}" for i in range(1, m + 1)]
+    net = cot_world()
+    net["name"] = f"cot-world-price-tok-{int(round(price))}"
+    net["molecules"] = ["energy", "substrate", "integrity"] + pays
+    net["price_encoding"] = {
+        "kind": "tokens",
+        "price": price,
+        "wear": wear,
+        "pay_unit": PAY_UNIT,
+        "tokens_required": k,
+        "tokens_supplied": m,
+        "declared_not_derived": (
+            "Порог стоит в кодировке: k(P) = w·P/0.05 и M = I/0.05, поэтому "
+            "k > M ⟺ w·P > I ⟺ P > I/w. Совпадение с динамикой — перевод "
+            "арифметики модели в виды, а не независимый вывод."),
+    }
+    for r in net["reactions"]:
+        if r["name"] == "inflow_energy":
+            r["outputs"] = got
+        if r["name"] == "repair":
+            r["inputs"] = need + ["substrate"]
+    return net
+
+
 def raf_net() -> dict:
     """rafNet — контрактная сеть `laws/Medium/Organization.lean:125`."""
     return {
