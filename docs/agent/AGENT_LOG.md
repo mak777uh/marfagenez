@@ -16596,3 +16596,29 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 (2) RAF/COT-детектор + net_diff — день-два, стык структурного и динамического; (3) S3-COUPLING
 в работе; (4) сеть реакций; (5) граница как продукт; (6) наследование — не вычёркивать
 (это носитель пустой ниши G-006), но после 4-5; (7) отходы — отложить; (8) пины — попутно.
+
+### Цикл 1032 — 08.12, организация как предикат: `Closed ∧ SelfMaintaining` в core Lean (agent/lorg) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/audit/COT-2026-12-08.md, docs/plans/PLAN-RANKED-2026-12-08.md, laws/Medium/RAFSets.lean, laws/Medium/ClosureGraph.lean, checks/theorem_count.py, tools/live_numbers.py, checks/cycle_contract.py, docs/agent/AGENT_LOG.md
+- **predicted_delta:** none — библиотека без прогона: у цели появляется мишень (предикат), числа движка не двигаются
+- **artifact:** none — Lean-библиотека без прогона: `laws/Medium/Organization.lean` (43 теоремы, 0 `sorry`, core Lean без Mathlib, `lake build Medium` зелёный); счётчик двинул прибор: Medium 791 → 834, всего 826 → 869
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/audit/COT-2026-12-08.md, decision=Q-051
+
+Называет себя. Словарь не переизобретён: `Closed` (Definition 2), `SelfMaintaining` (Definition 4),
+`Organization := Closed ∧ SelfMaintaining` (Definition 5) цитируются дословно из аудита COT
+(sha256 блока определений `39a10c519121e397467f6a192c6143358e39d8d1098bb71a85d9f3cb1252262e`),
+`decide` работает на самом предикате (Bool-зеркала + `Decidable`-инстансы), а не на дубликате.
+Что дороже всего далось и потому записано: `Closed` **не** монотонен по расширению множества —
+доказана его противоположность (`closed_not_monotone_in_set`, сеть `unionNet`: `[a]` и `[b]`
+замкнуты, `[a, b]` — нет), а истинная монотонность замыкания — по сети
+(`closed_antitone_reactions`, `closed_union_networks`); отсюда и контрпример «объединение двух
+организаций — не организация» с парой `union_join_is_closure`. Закрытость ≠ жизнеспособность
+стала теоремой о предикате (`closed_not_selfmaintaining`, сеть без притока), а не только числом
+плеча C. Подложенные дефекты краснеют поимённо: `Organization := Closed` → `organization_selfmaintaining`
+(и ещё 4 объявления), убранный катализатор у `raf3` → `raf_food_b_organization`, убранный
+`import Medium.Organization` → `reach --strict` печатает `NOT reached: 1, Medium.Organization`.
+Не вошло и названо: `MassMaintaining` (Definition 6) записан целиком (потоки `Int`, баланс), но
+LP не решается — их `Theorem 1` отложена; непрерывной динамики в COT нет вовсе (аудит §1);
+решётку как прибор аудит §5 отклонил, и она здесь не строится.

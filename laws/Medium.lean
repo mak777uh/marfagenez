@@ -75,6 +75,7 @@ import Medium.MonitorGap
 import Medium.Noise
 import Medium.Novelty
 import Medium.NoveltyEntropy
+import Medium.Organization
 import Medium.Others
 import Medium.Period
 import Medium.PeriodAlgebra
