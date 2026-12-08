@@ -1866,7 +1866,7 @@ do_verify() {
 }
 
 do_cslibprobe() {
-  section "CSLib probe: gate of the pilot (by request, NOT in `all`)"
+  section "CSLib probe: gate of the pilot (by request, not in the auto set)"
   # The pilot lives in its own Lake project `cslib-probe/`: toolchain v4.36.0,
   # cslib by tag v4.36.0. `laws/` is not touched, and the proof count of the
   # pilot is a separate number: checks/theorem_count.py reads only
