@@ -71,6 +71,10 @@ def main(argv: list[str]) -> int:
          and "github.event.pull_request.head.ref || github.ref_name" in text),
         ("it caches Rust and Lean build state",
          "Swatinem/rust-cache@v2" in text and "actions/cache@v4" in text),
+        ("lean build on the runner is lean-action with the Mathlib cache wired",
+         "leanprover/lean-action@v1" in text and 'use-mathlib-cache: "true"' in text),
+        ("lean-action's own cache is off: laws/.lake with Mathlib exceeds the 10 GB GitHub cache limit",
+         'use-github-cache: "false"' in text),
         ("it installs ShellCheck for the dispatcher gate", "apt-get install --yes shellcheck" in text),
         ("checkout keeps full history: preflight counts append-only journal over commits",
          any("actions/checkout" in (s.get("uses") or "") and (s.get("with") or {}).get("fetch-depth") == 0

@@ -61,35 +61,44 @@ jobs:
           # verifier reports this exact version when it is absent.
           rustup toolchain install 1.100.0-x86_64-unknown-linux-gnu --profile minimal
 
-      - name: Install Lean toolchain
-        run: |
-          set -euo pipefail
-          curl --proto '=https' --tlsv1.2 -sSf \
-            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
-          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
-
-      - name: Lean mathlib cache (self-heal for cold runners)
-        # 08.12: без этого шага холодный раннер падал на «Verify Lean FFI feature
-        # selection» (lean-ffi листинг требует oleans mathlib; кэш actions/cache
-        # ограничен 10 ГБ и наш ~12 ГБ не сохраняет). `lake exe cache get` тянет
-        # официальные oleans Mathlib; неудача — громкая, но не глушит гейт:
-        # причину назовёт следующая проверка.
-        run: |
-          cd laws
-          if ! timeout 900 lake exe cache get; then
-            echo "::warning title=lean-cache::lake exe cache get не удался — mathlib будет собран из исходников (долго)"
-          fi
-
-      - name: Cache Lean dependencies
+      - name: Cache Lean build (наши олеаны, 674 МБ; Mathlib — через lean-action)
+        # laws/.lake целиком ~12 ГБ (Mathlib) и НЕ влезает в лимит кэша GitHub
+        # 10 ГБ: save всегда проваливался, каждый прогон был холодным (дедлок,
+        # разорванный в цикле 1020 шагом lake exe cache get). Кэшируем только
+        # свой build; готовые олеаны Mathlib даёт use-mathlib-cache у
+        # lean-action (CDN Mathlib, не артефакт GitHub).
         uses: actions/cache@v4
         with:
           path: |
             ~/.elan/toolchains
-            laws/.lake
+            laws/.lake/build
           key: ${{ runner.os }}-lean-${{ hashFiles('laws/lean-toolchain', 'laws/lakefile.toml', 'laws/lake-manifest.json') }}
           restore-keys: |
             ${{ runner.os }}-lean-
+
+      - name: Lean toolchain + Mathlib cache + build (lean-action)
+        # Официальное действие leanprover/lean-action: ставит elan и тулчейн из
+        # laws/lean-toolchain, тянет готовые олеаны Mathlib (use-mathlib-cache)
+        # и собирает Medium+Legacy тем же lake, что и гейт. Сборка здесь —
+        # прогрев: проверки (аксиомы, tautology, sorry) остаются в run.sh
+        # с прежней строгостью. БЕЗ --wfail и --iofail (замер цикла 1023,
+        # последовательная пересборка 20 модулей: 96 предупреждений и 85
+        # info-строк) — каждый модуль с `import Mathlib` даёт warning
+        # «consider adding `module`» (x2), часть модулей — линтер-замечания
+        # (неиспользуемые переменные/ simp-аргументы), Legacy/Race.lean
+        # печатает info-вывод; с этими флагами шаг красил бы существующее
+        # дерево. Путь к --wfail: заголовки `module` и чистка линта —
+        # отдельное решение владельца, не эта правка.
+        uses: leanprover/lean-action@v1
+        with:
+          build: "true"
+          build-args: "Medium Legacy"
+          test: "false"
+          lint: "false"
+          # Собственный кэш lean-action отключён: он сохранял бы .lake целиком
+          # (12 ГБ с Mathlib) — больше лимита GitHub; наш build кэширует шаг выше.
+          use-github-cache: "false"
+          use-mathlib-cache: "true"
 
       - name: Install ShellCheck
         run: |
