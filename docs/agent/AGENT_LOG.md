@@ -16992,3 +16992,32 @@ W6 замораживает конечность сброса (ёмкость ha
 **Что ждёт владельца (два вопроса без ответа):** отправлять ли маленький внешний PR в CSLib (наш код там
 станет Apache-2.0 вместо MIT) и разбирать ли по пять за цикл 178 старых записей без якоря в
 `eliminated_feed` (потолок 176 не поднимаем) — до ответа они остаются названным долгом, а не тишиной.
+### Цикл 1053 — 08.12, мост «прогон → утверждение»: два закона цены замыкания в графе, третий заперт гейтом (agent/claims) [science]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** kg/claims.jsonl, kg/migrate.py, kg/kg.py, checks/kg_claim_coverage.py, checks/claim_evidence_quote.py, checks/kg_edges.py, lab/lean-formula-links.json, docs/ELEPHANT-LITERATURE.md, docs/FORMULA-REPAIR-CAPACITY.md, laws/Medium/CompartmentDiscrete.lean, laws/Medium/RepairCapacity.lean, results/experiments/EXP-2026-4108/analysis.json
+- **predicted_delta:** в графе знаний ожидалось: порог коллапса и пол ремонтной способности получают все три вида опоры (proof через принятую Lean-связь, run через EXP-2026-4108, дословную цитату с адресом); долг не растёт (2=2); порог цены P* = I/w упирается в потолок долга, потому что у линии CW нет записи прогона в results/
+- **artifact:** docs/FINDING-CLAIMS-WAVE.md@C-014 (порог коллапса `Medium.collapse_threshold`), C-015 (пол `repair_capacity_floor_iff`), принятая связь F-032 → `Medium.collapse_threshold`, запись F-032 получила адреса объявления; узлов 1372 → 1375, рёбер 1073 → 1088
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/FINDING-CLAIMS-WAVE.md, decision=Q-051
+
+Называет: `C-014`, `C-015` (у обоих опора трёх видов, `kg_claim_coverage` печатает ребро к X-EXP-2026-4108-submission), связь `Medium.collapse_threshold` в `lab/lean-formula-links.json` (`main_accepted`, assumptions дословно из теоремы, lab_implication с опровергающим). Порог цены `P* = I/w` **не заведён** и это названо числом: утверждение без прогона дало бы долг 3 > потолка 2 (поднимать нельзя), а формула без утверждения стала бы изолированным established-узлом (`kg_edges`); обе причины снимаются одной записью прогона в `results/`, которой у CW-линии нет — тест `closure_boundary.rs` и `FINDING-CW2-BOUNDARY-THRESHOLD` держат замер, но не машинный след. Пройдено: `uses` в `kg/kg.py` нет (сборка упала поимённо) → `derived_from`. Приборы rc=0: kg_graph_fresh, kg_edges, kg_node_quotes, claim_evidence_quote (15 утверждений, 24 цитаты), claim_status_vs_evidence, kg_claim_coverage (неопёртых 2=2, восстановлено 4=4 — потолок не двигался), paper_claims.
+
+### Цикл 1054 — 08.12, два вопроса владельца закрыты решением: CSLib-подарок не отправляем, 178 якорей остаются названным долгом (main) [harness]
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/QUESTIONS.md, docs/REVIEW-CSLIB-AUDIT.md, lab/deferred.jsonl, lab/policy/audit-append-only-allowlist.json
+- **predicted_delta:** none — решения, не измерения: ни один мир не прогоняется, меняется только то, что считается работой, а что названным долгом
+- **artifact:** none — консолидация, не измерение: `docs/QUESTIONS.md` (Q-052, Q-053 — ответ, основание, триггер возврата), `lab/policy/audit-append-only-allowlist.json` (правка строки «Называет: …» в записи про S1 разрешена по was/now sha256 — тот же класс, что цикл 584/589)
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/QUESTIONS.md, decision=Q-051
+
+Называет себя. Владелец ответил на первый вопрос словами «если это нам нужно» — значит решает main,
+и решает по записанному основанию, а не по настроению. Q-052: PR в CSLib не отправляем, потому что
+CSLib не зависимость `laws/` (пины 826 теорем не двигаем), научного вклада в «слона» фрагмент не несёт,
+а лицензионный след необратим при неизмеренной выгоде; материал (регрессия пары LTS и дрейф имени
+`bisim_tfae` → `traceEq_iff_simulationEquiv`) сохранён, пин в `lab/deferred.jsonl`, триггер возврата
+назван. Q-053: 178 якорей остаются долгом — чистка витрины не различает гипотезы, а каждый её цикл
+отнимает цикл у PROD-NET и RAF-моста. Приборный побочный эффект: `audit_append_only` краснел на
+правке одной строки записи про S1 (список коммитов приведён к полному) — снято записью в allowlist
+с was/now sha256, как требует сам прибор, а не ослаблением проверки.

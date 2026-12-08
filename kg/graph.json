@@ -919,6 +919,159 @@
       "kind": "claim"
     },
     {
+      "id": "C-014",
+      "text": "Ремонтная способность падает ниже пола ровно на пороге подавления: C* = C0/(1 + tau*gamma*d) <= Cmin <=> gamma* <= gamma, где gamma* = (C0 - Cmin)/(tau*d*Cmin); на самом пороге C* равен полу (равенство включено), и gamma* > 0 при 0 < Cmin < C0.",
+      "context": {
+        "scope": "стационарная алгебра ремонтной способности (модель I-018), формализована в laws/Medium/RepairCapacity.lean",
+        "parameters": "плечи EXP-2026-4108: C0 = 1, tau = 10, d = 0.1, Cmin = 0.5 -> gamma* = 1.0; прогон 0.99 / 1.00 / 1.01",
+        "conditions": "tau > 0, gamma >= 0, d > 0, 0 < Cmin < C0; порог по подавлению, а не по нагрузке"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "formula",
+          "ref": "F-032",
+          "strength": "Medium.collapse_threshold + Medium.collapse_threshold_pos (formalizes, main_accepted)"
+        },
+        {
+          "kind": "experiment",
+          "ref": "EXP-2026-4108",
+          "strength": "плечи bd-g0.99 / bd-g1.00 / bd-g1.01: Alive / BoundaryAsymptotic / Collapse вокруг gamma* = 1.0"
+        },
+        {
+          "kind": "result",
+          "ref": "EXP-2026-4108",
+          "strength": "полный",
+          "locator": "analysis.json, ячейка bd-g1.01: коллапс за порогом, t_cross измеренный (26.409293 против формулы 26.409292)",
+          "quote": "\"t_cross_measured\": 26.409293,",
+          "quote_line": 47,
+          "quote_kind": "verbatim",
+          "source": "results/experiments/EXP-2026-4108/analysis.json",
+          "source_sha256": "661571d28902b1e438a60436b4cd76f8e2268c875f7043c25ddce8c7055968a2"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "strength": "адрес объявления в документе формулы",
+          "locator": "§2, шаг 3 вывода (порог gamma*)",
+          "quote": "Это `Medium.collapse_threshold`; `Medium.collapse_threshold_pos` даёт",
+          "quote_line": 57,
+          "quote_kind": "verbatim",
+          "source": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "source_sha256": "9851164edf367af24f07311b7c08ea80beecd23a938b58541a1b6f5c73457fff"
+        }
+      ],
+      "relations": [
+        {
+          "type": "derived_from",
+          "target": "F-032",
+          "note": "формула-носитель порога коллапса"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-032",
+          "note": "объявлено в evidence клейма (formula)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-2026-4108-submission",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-EXP-2026-4108",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "porog",
+        "smert"
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-015",
+      "text": "Минимальная ремонтная способность выводится из износа границы, а не постулируется: C_min,derived = decay*q_min/repair_scale, и условие «износ при q_min покрыт» (decay*q_min <= repair_scale*C) эквивалентно C_min,derived <= C — эквивалентность, а не односторонняя оценка; вышедшая на пол способность стоит на нём, не проваливаясь.",
+      "context": {
+        "scope": "дискретный контракт Compartment (laws/Medium/CompartmentDiscrete.lean); соответствие текущему ядру — model-scoped, не доказано",
+        "parameters": "decay, q_min, repair_scale > 0; плечо bd-g1.00 прогона EXP-2026-4108: пол Cmin = 0.5, стационар сел на него точно (C* = 0.5)",
+        "conditions": "repair_scale > 0; целость в q_min не пересекает пол, если износ этого шага покрыт"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "formula",
+          "ref": "F-032",
+          "strength": "repair_capacity_floor_iff + stationary_capacity_meets_boundary_floor_iff (formalizes, main_accepted)"
+        },
+        {
+          "kind": "experiment",
+          "ref": "EXP-2026-4108",
+          "strength": "плечо bd-g1.00: стационар ровно на полу (BoundaryAsymptotic), не ниже и не выше"
+        },
+        {
+          "kind": "result",
+          "ref": "EXP-2026-4108",
+          "strength": "полный",
+          "locator": "analysis.json, ячейка bd-g1.00: конечная способность на полу",
+          "quote": "\"c_end\": 0.5,",
+          "quote_line": 52,
+          "quote_kind": "verbatim",
+          "source": "results/experiments/EXP-2026-4108/analysis.json",
+          "source_sha256": "661571d28902b1e438a60436b4cd76f8e2268c875f7043c25ddce8c7055968a2"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "strength": "вывод пола из износа",
+          "locator": "§6, выведенное граничное требование при q_min",
+          "quote": "`C_min,derived = q_decay*q_min/repair_scale`, при положительном `repair_scale`.",
+          "quote_line": 186,
+          "quote_kind": "verbatim",
+          "source": "docs/FORMULA-REPAIR-CAPACITY.md",
+          "source_sha256": "9851164edf367af24f07311b7c08ea80beecd23a938b58541a1b6f5c73457fff"
+        }
+      ],
+      "relations": [
+        {
+          "type": "derived_from",
+          "target": "F-032",
+          "note": "формула-носитель пола"
+        },
+        {
+          "type": "extends",
+          "target": "C-014",
+          "note": "пол — уровень той же способности; порог коллапса — подавление, при котором уровень пересекается"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "F-032",
+          "note": "объявлено в evidence клейма (formula)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "X-EXP-2026-4108-submission",
+          "note": "объявлено в evidence клейма (experiment)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-EXP-2026-4108",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "lines": [
+        "porog",
+        "granica"
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -27371,6 +27524,31 @@
       ]
     },
     {
+      "id": "EV-EXP-2026-4108",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-2026-4108",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-2026-4108",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-2026-4108",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-014",
+          "C-015"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-EXP-2026-4202",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4202",
@@ -46793,12 +46971,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -46893,8 +47071,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -46903,8 +47081,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -47088,13 +47266,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -47242,6 +47420,81 @@
       "type": "stated_in"
     },
     {
+      "from": "C-014",
+      "to": "F-032",
+      "type": "derived_from"
+    },
+    {
+      "from": "C-014",
+      "to": "F-032",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-014",
+      "to": "X-EXP-2026-4108-submission",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-014",
+      "to": "EV-EXP-2026-4108",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-014",
+      "to": "F-032",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-014",
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-014",
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-015",
+      "to": "F-032",
+      "type": "derived_from"
+    },
+    {
+      "from": "C-015",
+      "to": "C-014",
+      "type": "extends"
+    },
+    {
+      "from": "C-015",
+      "to": "F-032",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-015",
+      "to": "X-EXP-2026-4108-submission",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-015",
+      "to": "EV-EXP-2026-4108",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-015",
+      "to": "F-032",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-015",
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-015",
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -47283,8 +47536,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -47293,8 +47546,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -49993,12 +50246,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {

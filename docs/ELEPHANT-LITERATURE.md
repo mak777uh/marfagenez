@@ -5591,6 +5591,13 @@ CAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·
 выведенное граничное требование при q_min:
   C_min,derived = q_decay*q_min/repair_scale
 ```
+**Адреса объявления (Lean).** Порог коллапса — `Medium.collapse_threshold`
+(`laws/Medium/RepairCapacity.lean`): `C* <= Cmin <-> gamma* <= gamma`,
+`gamma* = (C0 - Cmin)/(tau*d*Cmin)`, равенство включено; `Medium.collapse_threshold_pos`
+даёт `gamma* > 0` при `0 < Cmin < C0`. Пол ремонта из износа границы —
+`Medium.CompartmentDiscrete.repair_capacity_floor_iff`:
+`decay*q_min <= repairScale*C <-> repairCapacityFloor decay q_min repairScale <= C`.
+Связи с объявлениями — `lab/lean-formula-links.json` (`review_status: main_accepted`).
 **Откуда.** `docs/FORMULA-REPAIR-CAPACITY.md`; формализация и Lean-воспроизведение — `SUB-S3-formulas-v2-1`.
 Стационарная цена `c_R*C*` относится только к optional capacity-upkeep модели и НЕ совпадает с реализованной Rust ценой `p_q*done`. Для текущего Rust физический порог мощности выводится из потока восстановления границы; `F-024` остаётся отдельным условием membership ядра выживания.
 

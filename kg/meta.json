@@ -1,49 +1,49 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-08T17:14:23+00:00",
+  "built_at": "2026-12-08T18:49:52+00:00",
   "counts": {
-    "total": 1372,
+    "total": 1375,
     "by_kind": {
-      "claim": 135,
+      "claim": 137,
       "formula": 33,
       "experiment": 490,
       "definition": 10,
       "gap": 3,
       "correspondence": 2,
       "archived_run": 5,
-      "evidence": 694
+      "evidence": 695
     },
     "by_epistemic": {
-      "established": 332,
-      "hypothesis": 963,
+      "established": 334,
+      "hypothesis": 964,
       "refuted": 75,
       "bounded": 2
     },
     "by_provenance": {
-      "verified_agent": 1241,
+      "verified_agent": 1244,
       "extracted": 131
     },
-    "edges": 1073,
+    "edges": 1088,
     "edges_by_type": {
       "qualifies": 3,
-      "evidenced_by": 34,
-      "tested_in": 31,
-      "stated_in": 53,
-      "extends": 4,
+      "evidenced_by": 40,
+      "tested_in": 33,
+      "stated_in": 57,
+      "extends": 5,
       "analogous_to": 5,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
       "supports": 6,
-      "derived_from": 22,
+      "derived_from": 24,
       "has_data": 490,
       "bridges": 6,
       "maps_to": 4,
       "generated_by": 412
     },
     "by_epistemic_statements": {
-      "established": 16,
+      "established": 18,
       "hypothesis": 160,
       "refuted": 1,
       "bounded": 1
@@ -120,7 +120,7 @@
     {
       "id": "granica",
       "label": "Граница",
-      "nodes": 13,
+      "nodes": 14,
       "hubs": [
         "C-001",
         "C-002",
@@ -175,18 +175,18 @@
     {
       "id": "smert",
       "label": "Смерть",
-      "nodes": 10,
+      "nodes": 11,
       "hubs": [
         "C-009",
         "C-013",
-        "F-001",
-        "F-020"
+        "C-014",
+        "F-001"
       ]
     },
     {
       "id": "porog",
       "label": "Порог и критичность",
-      "nodes": 21,
+      "nodes": 23,
       "hubs": [
         "C-002",
         "C-004",
@@ -407,6 +407,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "410489a207e5ee71"
+    "graph": "73b22479493ec100"
   }
 }
