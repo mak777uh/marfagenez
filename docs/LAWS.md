@@ -154,7 +154,7 @@ $$\text{время ответа} \approx \left(\frac{B}{\sigma}\right)^2$$
 
 | что | как | результат |
 |---|---|---|
-| Rust теста: 556 | `cargo test --release` | все проходят |
+| Rust теста: 574 | `cargo test --release` | все проходят |
 | <!-- live:lean_theorems -->869<!-- /live --> теорем Lean | `lake build` | собираются, 0 живых `sorry` |
 | 10 численных проверок | `checks/verify_all.js` | 10/10 |
 | 7 утверждений | `checks/audit.js` | 7/7 |
@@ -198,7 +198,7 @@ $$\text{время ответа} \approx \left(\frac{B}{\sigma}\right)^2$$
 
 ---
 
-*МАРФАГЕНЕЗ++ · 150 заметок · <!-- live:lean_theorems -->869<!-- /live --> теорем · 556 тестов · 178 проверок*
+*МАРФАГЕНЕЗ++ · 150 заметок · <!-- live:lean_theorems -->869<!-- /live --> теорем · 574 тестов · 178 проверок*
 
 Числа пересчитаны 2026-11-15, каждое — одной командой:
 `ls docs/FINDING-*.md docs/SYNTHESIS-*.md | wc -l`;
