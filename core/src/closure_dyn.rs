@@ -470,6 +470,18 @@ pub struct StepReport {
     pub worn: Vec<f64>,
     /// Integrity at the end of the step.
     pub integrity: f64,
+    /// Boundary integrity restored THIS step by the internal-budget repair
+    /// (the integrity repair itself). Excluded: external supply
+    /// ([`World::supplied_external`]) and the external payer's payment
+    /// (`pays_externally`) — neither is the world's own repair
+    /// (PREREG-CW2-VITALITY, the carrier line).
+    pub internal_restored: f64,
+    /// Boundary integrity actually lost this step, clamped by what was there
+    /// (`min(integrity_wear, integrity before wear)`) — wear never goes below zero.
+    pub worn_boundary: f64,
+    /// The second vitality verdict (PREREG-CW2-VITALITY): [`World::alive`]
+    /// AND the internal repair covered the actual wear this step.
+    pub functional: bool,
 }
 
 /// The world: an environment, a boundary, and the inside.
@@ -755,6 +767,9 @@ impl World {
             produced: vec![0.0; n_part],
             worn: vec![0.0; n_part],
             integrity: self.integrity.get(),
+            internal_restored: 0.0,
+            worn_boundary: 0.0,
+            functional: false,
         };
 
         // 1. External inflow. The only place matter or energy enters the world
@@ -862,6 +877,9 @@ impl World {
 
         // 4. Wear. Parts and the boundary degrade whether or not anything was
         //    restored, and worn matter is written to waste, not dropped.
+        //    The actual boundary wear is clamped by what was there: wear never
+        //    takes integrity below zero (PREREG-CW2-VITALITY, the carrier).
+        report.worn_boundary = self.integrity_wear.min(self.integrity.get());
         self.integrity.wear(self.integrity_wear);
         for k in 0..n_part {
             let rate = self.part_wear[k];
@@ -946,6 +964,15 @@ impl World {
                     if rep.restores {
                         self.integrity.restore(dq);
                     }
+                    // The carrier of the second vitality verdict: only the
+                    // internal-budget integrity repair counts — what was actually
+                    // RESTORED, not what was paid (the open chain pays and
+                    // restores nothing; PREREG-CW2-VITALITY). The external
+                    // payer's payment is excluded: living on someone else's
+                    // payment is not self-repair.
+                    if rep.restores && !rep.pays_externally {
+                        report.internal_restored = dq;
+                    }
                 }
             }
         }
@@ -954,7 +981,21 @@ impl World {
         report.integrity = self.integrity.get();
         self.step += 1;
         report.step = self.step;
+        // The second vitality verdict (PREREG-CW2-VITALITY), read on the
+        // post-step state: alive AND the internal repair covered the actual
+        // wear. `alive()` itself is unchanged.
+        report.functional = self.alive() && report.internal_restored >= report.worn_boundary;
         report
+    }
+
+    /// The second vitality verdict (PREREG-CW2-VITALITY): alive AND the last
+    /// step's internal repair covered the actual boundary wear. A world that is
+    /// alive but functionally dead is the zombie state
+    /// (`FINDING-CW2-ARMS`); a world alive on an external payer's money is
+    /// alive but not functionally so. This is a READOUT choice, not a fact
+    /// about the world (NOT-CLAIMED).
+    pub fn functionally_alive(&self, report: &StepReport) -> bool {
+        self.alive() && report.internal_restored >= report.worn_boundary
     }
 
     /// A pure reading of the state. Borrows, so it cannot move the world.
