@@ -33,7 +33,7 @@ def render(data: dict, nodes: list[str]) -> str:
         "# LEGACY EVIDENCE — ведомость изолированного леджаси (GC-3)",
         "",
         f"- базовый коммит: `{data.get('baseline_master_commit', '?')}`",
-        f"- узлов в графе: {len(nodes)}; id в списке: {len(ids)}; разрешено в графе: {present}",
+        f"- id в списке: {len(ids)}; разрешено в графе: {present}",
         f"- префиксы: " + ", ".join(f"`{k}` {v}" for k, v in sorted(by_prefix.items())),
         f"- переименований учтено: {len(renames)}",
         "",
