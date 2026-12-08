@@ -538,6 +538,19 @@
       "no_lab_implication_reason": "Замыкание начинается с пищи (F ⊆ closure F R 0) — базис определения RAF из записи F-010; вторая половина условия в Lean не выражена (наряд RAF-STRICT), поэтому предсказания лабе сверх записи нет"
     },
     {
+      "formula_id": "F-010",
+      "declaration": "Medium.IsRAFStrong",
+      "relation": "formalizes",
+      "assumptions": [
+        "определение Hordijk-Steel, обе половины: F-generated и RA",
+        "пища F считается доступной (входит в замыкание на шаге 0)"
+      ],
+      "review_status": "main_accepted",
+      "review_note": "Проверено 2026-12-08 (RAF-STRICT): декларация есть в laws/Medium/RAFSets.lean; связь formalizes, потому что предикат держит ОБЕ половины записи docs/FORMULA-RAF.md:10-11,32: (а) замыкание по реагентам (`FGenerated` — у каждой реакции все реагенты либо в пище, либо порождены подмножеством; в приборе это `F_generated`) и (б) катализ каждой реакции (`Catalysed` — в приборе `RA`). Прежняя связь на `Medium.IsRAF` (секция weaker) была слабее и держала только (б): это расхождение A1 триажа, а не дефект записи. Строгость доказана, а не заявлена: `rafStrong_implies_raf` (сильный влечёт слабый) и `rafGhost_weak_not_strong` (сеть `rafGhost` — катализ есть, замыкания нет — слабо RAF и не сильно RAF); механизмы названы поимённо в `raf_catalysis_without_closure` и `rafNoCatalyst_closed_without_catalysis`. Сверка с прибором: на трёх сетях (`rafCore`, `rafGhost`, `rafNoCatalyst`) вердикт `IsRAFStrong` совпал с `python3 checks/organization.py --raf` 3 из 3, тогда как старый `IsRAF` расходился на `rafGhost` (см. docs/FINDING-458).",
+      "file": "laws/Medium/RAFSets.lean",
+      "no_lab_implication_reason": "Предикат — определение словаря RAF, а не предсказание о мире: миров не прогоняется. Различающий прибор у него есть, и он в дереве, а не в лабе — детектор checks/organization.py (RA ∧ F_generated); сверка с ним записана в docs/FINDING-458. Лабораторного наблюдения, которое отличало бы сильную форму от слабой, у записи F-010 нет."
+    },
+    {
       "formula_id": "F-017",
       "declaration": "Medium.eigen_boundary_q",
       "relation": "formalizes",
@@ -3929,7 +3942,7 @@
         "определение Hordijk-Steel"
       ],
       "review_status": "weaker",
-      "review_note": "Проверено 2026-12-08 (LINK-REVIEW): декларация есть в laws/Medium/RAFSets.lean:115, но это НЕ запись формулы. Связь держит ТОЛЬКО катализаторное условие (`cat` в замыкании); запись `docs/FORMULA-RAF.md:10-11,32` обещает обе половины, вторая (все реагенты выводятся из пищи) в декларации отсутствует — расхождение A1 триажа, сильная форма — наряд RAF-STRICT. RAF-подмножество: катализатор каждой реакции доступен в замыкании этого подмножества. Ровно определение L-027. [аудит 02.12: СОВПАДАЕТ]",
+      "review_note": "Проверено 2026-12-08 (LINK-REVIEW): декларация есть в laws/Medium/RAFSets.lean:115, но это НЕ запись формулы. Связь держит ТОЛЬКО катализаторное условие (`cat` в замыкании); запись `docs/FORMULA-RAF.md:10-11,32` обещает обе половины, вторая (все реагенты выводятся из пищи) в декларации отсутствует — расхождение A1 триажа, сильная форма введена нарядом RAF-STRICT: `Medium.IsRAFStrong` (обе половины, строгость доказана теоремой `rafGhost_weak_not_strong`). RAF-подмножество: катализатор каждой реакции доступен в замыкании этого подмножества. Ровно определение L-027. [аудит 02.12: СОВПАДАЕТ]",
       "file": "laws/Medium/RAFSets.lean"
     },
     {
