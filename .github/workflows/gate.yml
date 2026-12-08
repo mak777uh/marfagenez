@@ -69,12 +69,24 @@ jobs:
             | sh -s -- -y --default-toolchain none
           echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
 
+      - name: Lean mathlib cache (self-heal for cold runners)
+        # 08.12: без этого шага холодный раннер падал на «Verify Lean FFI feature
+        # selection» (lean-ffi листинг требует oleans mathlib; кэш actions/cache
+        # ограничен 10 ГБ и наш ~12 ГБ не сохраняет). `lake exe cache get` тянет
+        # официальные oleans Mathlib; неудача — громкая, но не глушит гейт:
+        # причину назовёт следующая проверка.
+        run: |
+          cd laws
+          if ! timeout 900 lake exe cache get; then
+            echo "::warning title=lean-cache::lake exe cache get не удался — mathlib будет собран из исходников (долго)"
+          fi
+
       - name: Cache Lean dependencies
         uses: actions/cache@v4
         with:
           path: |
             ~/.elan/toolchains
-            laws/.lake/build
+            laws/.lake
           key: ${{ runner.os }}-lean-${{ hashFiles('laws/lean-toolchain', 'laws/lakefile.toml', 'laws/lake-manifest.json') }}
           restore-keys: |
             ${{ runner.os }}-lean-
