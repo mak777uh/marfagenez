@@ -16357,3 +16357,7 @@ ACTION REQUIRED: нет — доска чистая
 ### Цикл 1008 — 08.12, P-202 патч-квитанции в мастере (main) [science]
 
 Называет: `0e526000` (P-202-ADOPT: правило патч-квитанций docs/PATCH-RECEIPTS.md, checks/patch_receipts.py в preflight — fail-closed по имени файла, selftest 7/7, выключатель-активация), `63bf4b37` (мерж agent/patch-receipts, конфликт живых счётчиков разрешён: 543 теста, 173 проверки; pre-commit-хук подтвердил «числа совпадают с деревом»; patch_receipts/apply_patch selftest OK). P-202 -> fixed при влитии. Гейт должен зеленеть: известные красные (problems_closure по P-002, eliminated_feed 178>176, log_check отставание) закрыты в этой цепочке.
+
+### Цикл 1009 — 08.12, гейт-триада после мержа P-202: покрытие, протокол, якоря (main) [science]
+
+Называет: `617e895e` (перенумерация журнала 1008/1009 -> 1007/1008 — разрыв после дедупа), `3fc5f4c0` (ELIMINATED: якоря P-204 и P-202 — eliminated_feed 176==потолок). В этом же коммите: GATE-COVERAGE.json перезаписан (171 прибор, 357 юнитов), база храповика 170 -> 171, PROTOCOL.md дополнен строкой checks/patch_receipts.py (protocol_checks: «PROTOCOL описывает тот гейт, который есть»), gate_coverage_fresh: зелено.

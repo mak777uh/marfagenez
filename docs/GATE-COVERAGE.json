@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 170,
+    "gate": 171,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 209,
+  "gate_lines": 211,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "1c59a500d986eab7049139fecee6517aa528a4e9603762aeb625dda5a7e46938",
-    "run.sh": "dec22ee450b8907738ec9c8433a00bbc9a7af215f46e6e515201a2659d7099bd",
+    "checks_listing": "f5ed4743e1c213e93282a53722328f402f78053fb5ae48d74625b5de5510c7da",
+    "run.sh": "152452f515502a6a10fc9c92598d18005dc12a4d4d244a0df016ae76a9aee21f",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 170,
+  "instruments": 171,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -308,6 +308,7 @@
     "checks/paper_prose.py": "gate",
     "checks/paper_unqualified_numbers.py": "legacy",
     "checks/parallel.py": "gate",
+    "checks/patch_receipts.py": "gate",
     "checks/payload_charset.py": "gate",
     "checks/peek.py": "legacy",
     "checks/perception_signal.py": "legacy",
