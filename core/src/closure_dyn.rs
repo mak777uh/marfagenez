@@ -316,6 +316,12 @@ pub struct BoundaryRepair {
     /// eventually becomes affordable and the threshold disappears, so a world
     /// that claims a price threshold must say where its surplus goes.
     pub pays_from_flow: bool,
+    /// Does the payment actually restore the boundary? `false` is the **open
+    /// chain** arm (DESIGN §6, PREREG-CW2-ARMS): the repair keeps its kinetics
+    /// and its price — the deficit, the rate, the flow bound, the substrate to
+    /// waste, the energy to `spent` — but the integrity is not restored. The
+    /// arm names what the price alone does not buy: the closing link.
+    pub restores: bool,
 }
 
 impl BoundaryRepair {
@@ -336,6 +342,7 @@ impl BoundaryRepair {
             substrate_kind,
             substrate_per_unit,
             pays_from_flow: false,
+            restores: true,
         })
     }
 }
@@ -375,6 +382,11 @@ pub struct Setup {
     /// Boundary repair, if this world repairs its own constraint. `None` is the
     /// world whose boundary only wears — the H1-refuting baseline.
     pub boundary_repair: Option<BoundaryRepair>,
+    /// Initial stock of the internal energy pool. Zero everywhere the world
+    /// starts from nothing; a positive stock is how the no-overpay world of
+    /// PREREG-CW2-ARMS separates "pool empty at step end" from "pool was
+    /// empty to begin with" — the choice the boundary finding named open.
+    pub initial_energy: f64,
 }
 
 impl Setup {
@@ -397,6 +409,7 @@ impl Setup {
             critical: vec![false; part_kinds],
             reactions: Vec::new(),
             boundary_repair: None,
+            initial_energy: 0.0,
         }
     }
 }
@@ -559,7 +572,7 @@ impl World {
             env_energy: Amount::new(s.env_energy)?,
             energy_inflow: s.energy_inflow,
             held,
-            energy: Amount::zero(),
+            energy: Amount::new(s.initial_energy)?,
             waste: Amount::zero(),
             integrity: Fraction::full(),
             parts,
@@ -897,7 +910,12 @@ impl World {
                         self.spent_energy += paid;
                         report.energy_spent += paid;
                     }
-                    self.integrity.restore(dq);
+                    // The open-chain arm pays but does not restore
+                    // (PREREG-CW2-ARMS): the closing link, not the price,
+                    // is what the payment alone does not buy.
+                    if rep.restores {
+                        self.integrity.restore(dq);
+                    }
                 }
             }
         }

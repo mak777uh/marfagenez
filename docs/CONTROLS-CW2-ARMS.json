@@ -1,0 +1,55 @@
+{
+  "finding": "FINDING-CW2-ARMS",
+  "date": "2026-12-07",
+  "prereg": "docs/PREREG-CW2-ARMS.md",
+  "engine": "core/src/closure_dyn.rs (additive: BoundaryRepair.restores default true; Setup.initial_energy default 0.0)",
+  "tests": "core/tests/closure_cw2_arms.rs (6/6 pass)",
+  "gate_policy": "GATE 1/2/3/5 не объявляются контролями (docs/CONTROLS-FINDING.md); verify() — букгалтерия, не контроль механизма",
+  "controls": [
+    {
+      "name": "intact_closed_chain",
+      "role": "positive_control",
+      "arm": "restores=true, pays_from_flow=true, price=300, stock=0",
+      "frozen_prediction": "жив на горизонте 500, integrity >= 0.999, пул >= 240",
+      "measured": "жив 500 шагов, integrity = 1.0, пул = 250.0",
+      "status": "pass",
+      "reason": "согласуется с замороженным вердиктом FINDING-CW2-BOUNDARY-THRESHOLD"
+    },
+    {
+      "name": "baseline_unpaid",
+      "role": "negative_control",
+      "arm": "boundary_repair = None",
+      "frozen_prediction": "смерть на 200±2, баланс положительный",
+      "measured": "смерть на 200, платёж = 0",
+      "status": "pass",
+      "reason": "H1-арифметика износа границы воспроизведена"
+    },
+    {
+      "name": "arm_c_open_chain",
+      "role": "test_arm_price_sham",
+      "arm": "restores=false, pays_from_flow=true, price=300, stock=0",
+      "frozen_prediction": "смерть 200±2 по integrity, пул >= 0.5, платёж в [150, 260], шагов выигрыша <= 2",
+      "measured": "смерть на 200, min_pool = 0.5, spent = 200.5, выигрыш = 0 шагов против baseline, q_end = 0",
+      "status": "pass",
+      "reason": "платёж без замыкающей связи покупает ноль шагов — прогноз P-C1..P-C5 исполнен полностью"
+    },
+    {
+      "name": "no_overpay_stock",
+      "role": "test_arm_gradual",
+      "arm": "restores=true, pays_from_flow=true, price in {500,600,800}, stock in {1,40}",
+      "frozen_prediction": "смерть не на шаге 1; пул = S; шаг смерти не зависит от S",
+      "measured": "cliff отменён: функциональная смерть (q<1e-9) на 406/333/280 против замороженной кривой 403/330/278 (+хвост клампа износа); fp-смерть на 537/460/401 (артефакт точности); пул = S точно; шаг смерти не зависит от S (биты в бит)",
+      "status": "pass",
+      "reason": "P-N1/P-N3/P-N4/P-N5 исполнены; P-N2 частично fail: замороженный шаг смерти неточен — мир ниже масштаба износа зомбифицируется (q→0, обмен остановлен, формально жив до fp-исчерпания), что зафиксировано как результат, а не подогнано"
+    },
+    {
+      "name": "overpay_storage",
+      "role": "contrast_control",
+      "arm": "restores=true, pays_from_flow=false, price=600, stock in {40,20}",
+      "frozen_prediction": "смерть на t=S±1, integrity >= 0.999 всю дорогу, пул на смерти <= 1e-9",
+      "measured": "S=40: смерть на 40; S=20: смерть на 20; min integrity = 1.0; пул = 0",
+      "status": "pass",
+      "reason": "в мире переплаты запас покупает время линейно: контраст к S-независимости мира без переплаты измерен в одном файле"
+    }
+  ]
+}
