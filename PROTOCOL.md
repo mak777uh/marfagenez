@@ -215,7 +215,7 @@ wsl -e bash /root/marfagenez/run.sh all
 |---|---|
 | `cargo test --release` | 551 тестов Rust |
 | `tools/disk_guard.py --check` | свободное место на хосте (не `df` внутри WSL) и размер дампов падений `%TEMP%\wsl-crashes`; меньше 5 ГБ — красный, и вердикт не зависит от того, нашлось ли что чистить |
-| `lake build` | <!-- live:lean_theorems -->826<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
+| `lake build` | <!-- live:lean_theorems -->869<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_quote.py` | мост claims ↔ паспорта моделей и laws (B2): `model_id` обязан существовать в `docs/models/`, `lean_quote` обязан дословно находиться в `laws/**/*.lean` (кроме `.lake`); поля опциональны, корректность присутствующих fail-closed |
@@ -259,8 +259,8 @@ wsl -e bash /root/marfagenez/run.sh all
 | `checks/bridge_integrity.py` | мосты win/probe: durable receipt до архива, unknown без утверждения rollback, попытка без pgid не повторяется (9 сценариев) |
 | `checks/candidates_quarantine.py` | кандидаты литературы живут в карантине: уникальные ключи, нет дублей реестра, допуск ссылается на claim + `L-NNN` + событие журнала, кандидаты не в графе |
 | `checks/budget_ledger.py` | леджер бюджета OpenAlex: формат, монотонность остатка, отсутствие секретов в коммитимом файле |
-| `checks/parallel.py` | параллельный раннер сеток (`M2a`): `ThreadPoolExecutor` с `map`, поэтому результат идёт В ПОРЯДКЕ ВХОДА, а не по завершению; у каждой ячейки своя директория и свой `--out`, две ячейки на одном пути отказывают ДО прогона, потолок 16 потоков; `MARFA_GRID_SERIAL=1` прогоняет тем же кодом без пула. Проверка в preflight — `--selftest`: 177 проверок плюс два подложенных дефекта (порядок и общий выходной путь), которые обязаны краснеть |
-| `checks/parallel.py` | параллельный раннер сеток (`M2a`): `ThreadPoolExecutor` с `map`, поэтому результат идёт В ПОРЯДКЕ ВХОДА, а не по завершению; у каждой ячейки своя директория и свой `--out`, две ячейки на одном пути отказывают ДО прогона, потолок 16 потоков; `MARFA_GRID_SERIAL=1` прогоняет тем же кодом без пула. Проверка в preflight — `--selftest`: 177 проверок плюс два подложенных дефекта (порядок и общий выходной путь), которые обязаны краснеть |
+| `checks/parallel.py` | параллельный раннер сеток (`M2a`): `ThreadPoolExecutor` с `map`, поэтому результат идёт В ПОРЯДКЕ ВХОДА, а не по завершению; у каждой ячейки своя директория и свой `--out`, две ячейки на одном пути отказывают ДО прогона, потолок 16 потоков; `MARFA_GRID_SERIAL=1` прогоняет тем же кодом без пула. Проверка в preflight — `--selftest`: 178 проверок плюс два подложенных дефекта (порядок и общий выходной путь), которые обязаны краснеть |
+| `checks/parallel.py` | параллельный раннер сеток (`M2a`): `ThreadPoolExecutor` с `map`, поэтому результат идёт В ПОРЯДКЕ ВХОДА, а не по завершению; у каждой ячейки своя директория и свой `--out`, две ячейки на одном пути отказывают ДО прогона, потолок 16 потоков; `MARFA_GRID_SERIAL=1` прогоняет тем же кодом без пула. Проверка в preflight — `--selftest`: 178 проверок плюс два подложенных дефекта (порядок и общий выходной путь), которые обязаны краснеть |
 | `checks/budget_analytic.py` | аналитический слой budget-модели: стационарное sd одной черты тремя независимыми слоями — формула непрерывного предела, перенос дискретной цепи (ядро из образов складывания, `M` точек, степенная итерация) и Монте-Карло по схеме `budget_model.py`; в preflight идёт `--selftest`, в секции models — `--gate` (одна фиксированная строка), полный скан всех строк таблиц — отдельная команда `--scan` |
 | `checks/litsearch_contract.py` | снимок поиска воспроизводим: дедуп и RRF пересчитываются из рангов; `degraded` и sha сырых ответов согласованы |
 | `checks/doc_links.py` | относительные ссылки в документации разрешаются (известные мёртвые — в allowlist) |
@@ -444,9 +444,9 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | библиотека | файлов на диске | из них с теоремами | теорем |
 |---|---:|---:|---:|
-| `Medium` | <!-- live:medium_files -->121<!-- /live --> | <!-- live:medium_with_theorems -->119<!-- /live --> | <!-- live:medium_theorems -->791<!-- /live --> |
+| `Medium` | <!-- live:medium_files -->122<!-- /live --> | <!-- live:medium_with_theorems -->120<!-- /live --> | <!-- live:medium_theorems -->834<!-- /live --> |
 | `Legacy` | <!-- live:legacy_files -->10<!-- /live --> | <!-- live:legacy_with_theorems -->9<!-- /live --> | <!-- live:legacy_theorems -->35<!-- /live --> |
-| **всего** | <!-- live:lean_files -->131<!-- /live --> | <!-- live:lean_with_theorems -->128<!-- /live --> | <!-- live:lean_theorems -->826<!-- /live --> |
+| **всего** | <!-- live:lean_files -->132<!-- /live --> | <!-- live:lean_with_theorems -->129<!-- /live --> | <!-- live:lean_theorems -->869<!-- /live --> |
 | `PortProbe` (отдельно) | <!-- live:portprobe_files -->8<!-- /live --> | — | <!-- live:portprobe_theorems -->96<!-- /live --> |
 
 #### Откуда взялись 633, 613 и 595

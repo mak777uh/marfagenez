@@ -1,0 +1,14 @@
+name = "cslib-probe"
+version = "0.1.0"
+defaultTargets = ["CslibProbe"]
+
+# Пилот CSLIB-PROBE: разведка leanprover/cslib по стабильному тегу v4.36.0.
+# Тулчейн пакета — leanprover/lean4:v4.36.0 (stable-тег CSLib), не наш
+# v4.36.0-rc2: пакет живёт вне laws/ и на laws/ не влияет.
+[[require]]
+name = "cslib"
+scope = "leanprover"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CslibProbe"

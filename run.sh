@@ -1865,6 +1865,35 @@ do_verify() {
   return $rc
 }
 
+do_cslibprobe() {
+  section "CSLib probe: gate of the pilot (by request, not in the auto set)"
+  # The pilot lives in its own Lake project `cslib-probe/`: toolchain v4.36.0,
+  # cslib by tag v4.36.0. `laws/` is not touched, and the proof count of the
+  # pilot is a separate number: checks/theorem_count.py reads only
+  # laws/Medium + laws/Legacy, so the pilot cannot enter the live number.
+  #
+  # The lane is deliberately outside `all`: it needs a second toolchain and a
+  # materialised Mathlib cache (GBs), so it is requested explicitly:
+  #
+  #     bash run.sh cslibprobe
+  #
+  # Fail-closed: missing package, import in either direction (laws -> probe or
+  # probe -> laws), `sorry` in the pilot, or a PREREG.md edited after the run
+  # are red. `--build` adds `lake build` of the package; when the toolchain or
+  # `.lake` are absent the build prints N/A WITH THE REASON and does not turn
+  # green by itself -- "not measured" is not "passed".
+  if [ ! -f checks/cslib_probe.py ]; then
+    # FAIL-CLOSED: absence of the judging checker is a gate failure
+    echo "    FAIL: checks/cslib_probe.py is missing - fail-closed, the gate must see it"
+    return 1
+  fi
+  if ! python3 checks/cslib_probe.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest cslib_probe (both sides: fires / silent / specific)"
+    return 1
+  fi
+  python3 checks/cslib_probe.py --build
+}
+
 do_disk() {
   section "Диск (disk_guard)"
   # Индикатор — свободное место на C:, не df внутри WSL (P-023).
@@ -2504,6 +2533,7 @@ case "$WHAT" in
   commutator) do_commutator; keep $? commutator ;;
   gatewiring) do_gatewiring; keep $? gatewiring ;;
   disk) do_disk; keep $? disk ;;
+  cslibprobe) do_cslibprobe; keep $? cslibprobe ;;
   memory) do_memory; keep $? memory ;;
   maininbox) do_maininbox; keep $? maininbox ;;
   recall)  do_recall;  keep $? recall ;;
@@ -2539,7 +2569,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault|honesty]"
+    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault|honesty|cslibprobe]"
     exit 2
     ;;
 esac

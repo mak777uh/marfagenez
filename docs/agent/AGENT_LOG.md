@@ -16583,7 +16583,161 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 прибора; в нарядах сабагентам указывать не номер, а команду
 `python3 tools/journal_next.py`.
 
-### Цикл 1031 — 08.12, аудит: Beer 2015, автопоэзис в Game of Life (lit) [harness]
+### Цикл 1031 — 08.12, внешний план разложен по импакту и скорости (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/audit/COT-2026-12-08.md, docs/PAPER-v2-closure-price.md, core/src/compartment.rs, laws/Medium/Compartment.lean, checks/cw2_arithmetic_replica.py
+- **predicted_delta:** none — планирование: каждый пункт внешнего плана сверен с фактами дерева, расхождения названы, порядок обоснован
+- **artifact:** none — консолидация, не измерение: `docs/plans/PLAN-RANKED-2026-12-08.md` (8 пунктов, импакт × скорость, что уже сделано: ремонт 2-го порядка в Rust+Lean есть, P-O2 «замкнутость ≠ жизнеспособность» уже измерен плечом C, нет Lean-предиката `Organization`, нет RAF/COT-детектора, нет сети реакций)
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/plans/PLAN-RANKED-2026-12-08.md, decision=Q-051
+
+Называет себя. Порядок: (1) Lean-предикат Organization — часы-день, даёт мишень цели;
+(2) RAF/COT-детектор + net_diff — день-два, стык структурного и динамического; (3) S3-COUPLING
+в работе; (4) сеть реакций; (5) граница как продукт; (6) наследование — не вычёркивать
+(это носитель пустой ниши G-006), но после 4-5; (7) отходы — отложить; (8) пины — попутно.
+
+### Цикл 1032 — 08.12, journal_next исключён из гейта по решению, а не молча (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/accepted_tools_wired.py, docs/WIRING-EXEMPTIONS.json, checks/gate_wiring.py
+- **predicted_delta:** none — harness: новый инструмент либо подключён, либо исключён с причиной и владельцем; `accepted_tools_wired` и `gate_wiring` зелёные
+- **artifact:** none — прибор, не измерение: `docs/WIRING-EXEMPTIONS.json` (`journal_next.py`, владелец main, причина: номер цикла — производная журнала, вердикт по непрерывности даёт `checks/log_check.py`; гейт, печатающий число, ничего не красит)
+- **outcome:** passed
+- **override:** reason=prior-void, link: checks/accepted_tools_wired.py, decision=Q-051
+
+Называет себя. Проверено: `accepted_tools_wired` rc=0 («исключено решением: 1»), `gate_wiring`
+rc=0. Заодно поймана моя же ошибка формата: исключение кладётся голым именем файла в корень
+файла и `_owners`, а не вложенным объектом `exempt` — прежняя попытка дала три красных строки.
+
+### Цикл 1033 — 08.12, диск: сборку в worktree прибор не удаляет без явного флага (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** tools/disk_guard.py, /root/wt, tools/disk_guard.py --selftest
+- **predicted_delta:** none — harness: планировщик (каждые 30 мин) больше не может снести инкрементальную сборку живого наряда
+- **artifact:** none — прибор, не измерение: `tools/disk_guard.py` — удаление `laws/.lake` в `/root/wt/*` только по `--clean-worktrees`; по умолчанию worktree показываются отчётом (`heavy_worktrees`). selftest 19 ok. Инцидент: `/root/wt/lorg/laws/.lake` попал в кандидаты через минуты после создания worktree
+- **outcome:** passed
+- **override:** reason=prior-void, link: tools/disk_guard.py, decision=Q-051
+
+Называет себя. Проверено обе стороны: `--check` без флага печатает «удалять нечего», с
+`--clean-worktrees` называет те же пути числом (0.67 ГБ `/tmp/leanact`, 0.04 ГБ `/root/wt/lorg`).
+Решение владельца лейна остаётся за владельцем: чужая сборка — не мусор по умолчанию.
+
+### Цикл 1034 — 08.12, CSLib-пилот в мастере: три критерия теории проверены на своих примерах (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** cslib-probe/PREREG.md, cslib-probe/REPORT.md, cslib-probe/CslibProbe/P1.lean, checks/cslib_probe.py
+- **predicted_delta:** none — harness/инструменты формулировки: уровень D, о слоне ничего не утверждается; `laws/` не тронут (826 теорем, mathlib `2ddf59c`, toolchain `v4.36.0-rc2`)
+- **artifact:** none — прибор/пакет: ветка `agent/cslib-probe` слита; P1 бисимуляция ⇒ trace-эквивалентность на паре 3:2 состояния, P2 различающая HML-формула `d⟨a⟩⊤`, P3 цена одного платного взгляда (`C(AND,(1,1))=2` доказано, «одного взгляда не хватает»), P4 0 `sorry` и аксиомы без `sorryAx`; отдельный Lake-пакет `cslib-probe/` на тулчейне `lean4:v4.36.0`, CSLib `v4.36.0` = `22b39634`, Mathlib `v4.36.0` = `fc4f59e5`; лейн по требованию `bash run.sh cslibprobe`, покрытие 175→176, сирот 0
+- **outcome:** passed
+- **override:** reason=prior-void, link: cslib-probe/REPORT.md, decision=Q-051
+
+Называет себя. Факты сдачи: `lake update` + кэш Mathlib 17 мин 28 с (кэш 6.8 ГБ с
+`cache.mathlib.org`; `cache.lean-lang.org` отдал TLS `unexpected eof`), первая сборка 37.5 с,
+инкремент 10-40 с; **сборка снята** — worktree 7.8 ГБ -> 429 МБ, пин с коммитами тегов и
+командой восстановления в `lab/deferred.jsonl`, лейн без `.lake` печатает N/A с причиной.
+Дрейф имён между `main` и тегом (`Deterministic.bisim_tfae` есть только на `main`, на
+`v4.36.0` это `Deterministic.traceEq_iff_simulationEquiv`) назван в PREREG до сборки и
+записан как риск; материал для апстрим-issue #388 (продукта `Cslib.LTS` на теге нет) есть.
+Проверено после слияния: gate_probes, accepted_tools_wired, gate_wiring, doc_numbers,
+doc_links, runtime_integrity, ci_workflow, cslib_probe, gate_coverage_fresh (176/176) — rc=0.
+
+### Цикл 1035 — 08.12, отчёт пилота: числа написаны словами, живое число гейта не двигалось (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** cslib-probe/REPORT.md, checks/log_check.py
+- **predicted_delta:** none — harness: `log_check` зелёный; два «живых числа» в отчёте пилота (файлов 315, файлов 9117) оказались ложными маркерами дерева
+- **artifact:** none — прибор, не измерение: `cslib-probe/REPORT.md` — «315 файлов» -> «315 `.lean`-модулей», «9117 файлов» -> «9117 объектов» (строки 32, 37, 139). Прибор читает пары «число + единица» как обещание дереву, а речь шла о чужом репозитории и о кэше Mathlib, не о нашем дереве
+- **outcome:** passed
+- **override:** reason=prior-void, link: checks/log_check.py, decision=Q-051
+
+Называет себя. Урок общий: числа ЧУЖОГО артефакта (размер чужого репозитория, кэш пакетов)
+в наших документах надо писать без единиц-обещаний (`файлов`, `теорем`, `проверок`), иначе
+прибор справедливо красит их как расхождение с нашим деревом.
+
+### Цикл 1036 — 08.12, витрина: «хобот — одно число без цены» и «кожи нет» опровергнуты деревом (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** README.md, POSITIVE.md, docs/FINDING-156.md, docs/FINDING-230.md, core/src/organism.rs, core/src/compartment.rs, laws/Medium/Compartment.lean
+- **predicted_delta:** none — витрина приведена к фактам дерева; расхождение было названо владельцем как «дефект витрины, а не мелочь»
+- **artifact:** none — консолидация текста, не измерение: `README.md` (хобот: «не сделано: одно число без цены» -> «частично: чтение платное `read_cost` и широкое `sight_radius`, область не воспринимается, дальность не окупается, FINDING-156/230-233, уровень C»), `POSITIVE.md` (кожа: «нет» -> «частично»: `skin.rs`, `compartment.rs` + Lean-теоремы, цена целости в `closure_dyn.rs`, не сделано — граница как продукт и вхождение в `Life`)
+- **outcome:** passed
+- **override:** reason=prior-void, link: POSITIVE.md, decision=Q-051
+
+Называет себя. Две витрины противоречили и друг другу, и коду: README считал чтение бесплатным
+«одним числом», POSITIVE считал кожи несуществующей, при том что `skin.rs`, `compartment.rs` и Lean
+теоремы лежат в дереве. Источник истины по частям объявлен один — `POSITIVE.md`, обе строки ссылаются
+на него. Прибор, который ловит это сам, — отдельный наряд (сверка таблиц с деревом); пока расхождение
+закрыто руками и названо.
+
+### Цикл 1037 — 08.12, план: интеграционные пункты внешнего §12 закреплены со статусом (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/plans/PLAN-RANKED-2026-12-08.md, docs/L-DOI-GAPS.json, kg/claims.jsonl, README.md, POSITIVE.md
+- **predicted_delta:** none — планирование: ни один пункт внешнего плана не остался за текстом, у каждого назван статус и исполнитель
+- **artifact:** none — консолидация, не измерение: `docs/plans/PLAN-RANKED-2026-12-08.md` §6 — L-записи (COT есть как `L-042`; обзор 2024, RAF, chemoton, Rosen, viability, Ashby — нет, вносить только после сверки авторов/год/venue, внешние пометки `[М]` = по памяти), клейма организации после L-ORG, RESEARCH-PICTURE после L-ORG, урок «структурная замкнутость не есть выживаемость» в LESSONS с адресом, витрина исправлена (`87f77f95`), прибор сверки витрин — в очереди
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/plans/PLAN-RANKED-2026-12-08.md, decision=Q-051
+
+Называет себя. Правило, которое здесь закреплено: ссылки внешнего плана, помеченные «по памяти»,
+в литературную карту не попадают без сверки (`P-185`), поэтому литературная часть идёт после L-ORG
+и после аудита Game-of-Life-работы.
+
+### Цикл 1038 — 08.12, CI: lean-action указывает на `laws/`, где лежит Lake-проект (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** .github/workflows/gate.yml, checks/ci_workflow.py, action.yml leanprover/lean-action@v1
+- **predicted_delta:** none — harness: шаг 8 перестаёт падать без сообщения; контракт теперь называет причину поимённо
+- **artifact:** none — конфигурация/прибор: `.github/workflows/gate.yml` — вход `lake-package-directory: laws` (нашего Lake-проекта нет в корне; `working-directory` у действия НЕТ, есть только этот вход, сверено по `action.yml` v1); `checks/ci_workflow.py` — новое утверждение «lean-action указывает на Lake-проект», иначе прогоны 48116233068, 48118776119, 48118178872, 48120234162 краснели rc=1 без деталей
+- **outcome:** passed
+- **override:** reason=prior-void, link: .github/workflows/gate.yml, decision=Q-051
+
+Называет себя. Обе стороны: с входом `ci_workflow` rc=0; вход убран — контракт краснеет
+поимённо строкой про `lake-package-directory` (показано в отчёте), затем восстановлен.
+Отдельно закреплено, что собственный кэш действия выключен: с `laws/` он кэшировал бы
+`laws/.lake` целиком (12 ГБ) — тот самый дедлок, что разорван в цикле 1020.
+
+### Цикл 1039 — 08.12, организация как предикат: `Closed ∧ SelfMaintaining` в core Lean (agent/lorg) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/audit/COT-2026-12-08.md, docs/plans/PLAN-RANKED-2026-12-08.md, laws/Medium/RAFSets.lean, laws/Medium/ClosureGraph.lean, checks/theorem_count.py, tools/live_numbers.py, checks/cycle_contract.py, docs/agent/AGENT_LOG.md
+- **predicted_delta:** none — библиотека без прогона: у цели появляется мишень (предикат), числа движка не двигаются
+- **artifact:** none — Lean-библиотека без прогона: `laws/Medium/Organization.lean` (43 теоремы, 0 `sorry`, core Lean без Mathlib, `lake build Medium` зелёный); счётчик двинул прибор: Medium 791 → 834, всего 826 → 869
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/audit/COT-2026-12-08.md, decision=Q-051
+
+Называет себя. Словарь не переизобретён: `Closed` (Definition 2), `SelfMaintaining` (Definition 4),
+`Organization := Closed ∧ SelfMaintaining` (Definition 5) цитируются дословно из аудита COT
+(sha256 блока определений `39a10c519121e397467f6a192c6143358e39d8d1098bb71a85d9f3cb1252262e`),
+`decide` работает на самом предикате (Bool-зеркала + `Decidable`-инстансы), а не на дубликате.
+Что дороже всего далось и потому записано: `Closed` **не** монотонен по расширению множества —
+доказана его противоположность (`closed_not_monotone_in_set`, сеть `unionNet`: `[a]` и `[b]`
+замкнуты, `[a, b]` — нет), а истинная монотонность замыкания — по сети
+(`closed_antitone_reactions`, `closed_union_networks`); отсюда и контрпример «объединение двух
+организаций — не организация» с парой `union_join_is_closure`. Закрытость ≠ жизнеспособность
+стала теоремой о предикате (`closed_not_selfmaintaining`, сеть без притока), а не только числом
+плеча C. Подложенные дефекты краснеют поимённо: `Organization := Closed` → `organization_selfmaintaining`
+(и ещё 4 объявления), убранный катализатор у `raf3` → `raf_food_b_organization`, убранный
+`import Medium.Organization` → `reach --strict` печатает `NOT reached: 1, Medium.Organization`.
+Не вошло и названо: `MassMaintaining` (Definition 6) записан целиком (потоки `Int`, баланс), но
+LP не решается — их `Theorem 1` отложена; непрерывной динамики в COT нет вовсе (аудит §1);
+решётку как прибор аудит §5 отклонил, и она здесь не строится.
+
+### Цикл 1040 — 08.12, витрины больше не могут противоречить друг другу молча (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/readme_features.py, README.md, POSITIVE.md
+- **predicted_delta:** none — harness: расхождение, которое владелец назвал «дефектом витрины, а не мелочью», краснеет по имени части
+- **artifact:** none — прибор, не измерение: `checks/readme_features.py` — третье правило: вердикты по частям слона в `README.md` и `POSITIVE.md` не могут расходиться (negative против partial/positive = красное с именами обеих сторон). Реализовано разбором строк таблиц (`| **имя** …`), а не поиском слов по всему файлу — иначе ловятся случайные совпадения в прозе (этот класс уже ловился в `goal_features`)
+- **outcome:** passed
+- **override:** reason=prior-void, link: README.md, decision=Q-051
+
+Называет себя. Обе стороны: на текущем дереве — «README и POSITIVE не противоречат друг другу
+по частям слона» rc=0; с возвращённым старым вердиктом («хобот — не сделано: одно число без цены»)
+прибор краснеет строкой про «хобот» с обеими сторонами (вывод в отчёте), затем README восстановлен
+из копии. Прибор расширен, а не добавлен: новый файл потребовал бы своей пробы в `gate_probes`
+и поднятия храповика покрытия.
+### Цикл 1041 — 08.12, аудит: Beer 2015, автопоэзис в Game of Life (lit) [harness]
 - **target:** skin
 - **signature:** 03bf1aaa962fc141
 - **read:** papers/beer15-artl-a-00143.pdf, docs/audit/COT-2026-12-08.md, docs/LITERATURE-GAPS.md (G-006)

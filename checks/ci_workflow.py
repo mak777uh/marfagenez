@@ -73,6 +73,10 @@ def main(argv: list[str]) -> int:
          "Swatinem/rust-cache@v2" in text and "actions/cache@v4" in text),
         ("lean build on the runner is lean-action with the Mathlib cache wired",
          "leanprover/lean-action@v1" in text and 'use-mathlib-cache: "true"' in text),
+        ("lean-action points at the Lake package directory: the project lives in laws/, and without "
+         "lake-package-directory the action looks for lakefile in the repo root and fails with rc=1 "
+         "without a message (runs 48116233068, 48118776119, 48118178872)",
+         'lake-package-directory: laws' in text),
         ("lean-action's own cache is off: laws/.lake with Mathlib exceeds the 10 GB GitHub cache limit",
          'use-github-cache: "false"' in text),
         ("it installs ShellCheck for the dispatcher gate", "apt-get install --yes shellcheck" in text),

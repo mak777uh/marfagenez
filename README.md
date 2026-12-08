@@ -44,8 +44,8 @@ Verus, независимых численных проверок на Python и
 | **ноги** | перемещение и его цена | закон доказан |
 | **память** | что система знает о среде | измерено частично |
 | **стадо** | что происходит при многих | закон доказан частично |
-| **хобот** | как система достаёт вещество | **не сделано**: чтение — одно число, без цены и без выбора |
-| **кожа** | где граница и что её держит | **сделано, но вне `Life`**: граница как состояние есть в `core/src/skin.rs` (распад, платный ремонт, смерть; `docs/models/skin.md`), в `Life` она не входит — второй малый мир в том же crate; `structure` в `Life` удалён 2026-11-14 как тень урона (см. ниже) |
+| **хобот** | как система достаёт вещество | **частично**: чтение **платное** (`read_cost`, `core/src/organism.rs`, `docs/FINDING-156.md`) и **широкое** (`sight_radius`), но **область не воспринимается** — читается число, не картина; дальность не окупается (`docs/FINDING-230.md`–`docs/FINDING-233.md`). Уровень `C`; источник истины по частям — [`POSITIVE.md`](POSITIVE.md) |
+| **кожа** | где граница и что её держит | **сделано, но вне `Life`**: граница как состояние есть в `core/src/skin.rs` (распад, платный ремонт, смерть; `docs/models/skin.md`), ремонт второго порядка — в `core/src/compartment.rs` (с Lean-теоремами `laws/Medium/Compartment.lean`), а **цена** целости — в `core/src/closure_dyn.rs` (порог `P* = I/w`, `docs/PAPER-v2-closure-price.md` §2.1). В `Life` она не входит — второй малый мир в том же crate; `structure` в `Life` удалён 2026-11-14 как тень урона (см. ниже). Источник истины по частям — [`POSITIVE.md`](POSITIVE.md) |
 
 Критерием успеха **не** считаются рост сложности, продолжительность жизни,
 численность и разнообразие сами по себе. Это наблюдаемые величины, а не цели.
@@ -309,16 +309,16 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **<!-- live:lean_theorems -->826<!-- /live --> теорем, 0 живых `sorry`**.
+`laws/` — две библиотеки, **<!-- live:lean_theorems -->869<!-- /live --> теорем, 0 живых `sorry`**.
 
 Что именно считается (и почему не бывает «просто файлов»): `PROTOCOL.md` §12.
 Файлов у библиотеки два разных числа, и оба названы — на диске и «несут теоремы».
 
 | библиотека | файлов на диске | из них с теоремами | теорем | о чём |
 |---|---|---|---|---|
-| `Medium` | <!-- live:medium_files -->121<!-- /live --> | <!-- live:medium_with_theorems -->119<!-- /live --> | <!-- live:medium_theorems -->791<!-- /live --> | модель клетки, организма, среды |
+| `Medium` | <!-- live:medium_files -->122<!-- /live --> | <!-- live:medium_with_theorems -->120<!-- /live --> | <!-- live:medium_theorems -->834<!-- /live --> | модель клетки, организма, среды |
 | `Legacy` | <!-- live:legacy_files -->10<!-- /live --> | <!-- live:legacy_with_theorems -->9<!-- /live --> | <!-- live:legacy_theorems -->35<!-- /live --> | стена, гонка, наклон, насыщение |
-| *всего* | <!-- live:lean_files -->131<!-- /live --> | <!-- live:lean_with_theorems -->128<!-- /live --> | <!-- live:lean_theorems -->826<!-- /live --> | наши законы |
+| *всего* | <!-- live:lean_files -->132<!-- /live --> | <!-- live:lean_with_theorems -->129<!-- /live --> | <!-- live:lean_theorems -->869<!-- /live --> | наши законы |
 
 `laws/PortProbe` — порт внешней библиотеки (mcdoll/DynamicalSystems): он считается
 отдельно и в живое число не входит — **<!-- live:portprobe_theorems -->96<!-- /live -->
@@ -557,9 +557,9 @@ marfagenez/
 | Файлы Rust-тестов | <!-- live:test_files -->52<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->24<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->20<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->121<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->791<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->826<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->122<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->834<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->869<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->130<!-- /live --> |
 
 <!-- README:auto:start -->

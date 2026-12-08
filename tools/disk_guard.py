@@ -186,6 +186,8 @@ def enforce_core_pattern(pattern_path: str | pathlib.Path = CORE_PATTERN) -> tup
 
 
 WORKTREE_ROOT = "/root/wt"
+#: Удалять ли тяжёлые сборки в worktree. По умолчанию НЕТ: см. пояснение в candidates().
+WORKTREES_CLEANABLE = False
 #: Порог, с которого worktree показывается в отчёте: ниже — шум.
 WORKTREE_REPORT_MB = 800
 
@@ -301,9 +303,14 @@ def candidates(root_override: str | None = None) -> list[tuple[pathlib.Path, flo
         for p in pathlib.Path("/").glob(pat.lstrip("/")):
             if p.is_dir():
                 out.append((p, du_gb(p)))
-    # брошенные .lake в неактивных worktree
+    # `.lake` в worktree: ТОЛЬКО отчётом, пока не попросили флагом.
+    # 08.12.2026: планировщик зовёт `--clean` каждые полчаса, а worktree — это
+    # живая работа агента: его сборка удаляется лишь осознанным
+    # `--clean-worktrees`. Иначе получается «помощь», которая ломает
+    # инкрементальную сборку чужого наряда (`/root/wt/lorg/laws/.lake` попал в
+    # список через минуты после создания).
     wt = pathlib.Path("/root/wt")
-    if wt.exists():
+    if wt.exists() and WORKTREES_CLEANABLE:
         for d in wt.iterdir():
             if not d.is_dir() or d.name in KEEP_LAKE_IN:
                 continue
@@ -392,6 +399,7 @@ def selftest() -> int:
         (planted / "blob.bin").write_bytes(b"x" * (3 * 1024 * 1024))
         case("тяжёлый worktree виден", [d.name for d, _ in heavy_worktrees(wt, min_mb=1)] == ["heavy"])
         case("лёгкий worktree не шумит", heavy_worktrees(wt, min_mb=1000) == [])
+    case("сборка в worktree не удаляется без флага", WORKTREES_CLEANABLE is False)
     case("ловушка дампов гасится", core_pattern_action("|/wsl-capture-crash %t %E") == CORE_PATTERN_SAFE)
     case("без ловушки ничего не трогаем", core_pattern_action(CORE_PATTERN_SAFE) is None)
     case("обычная строка «core» не трогается", core_pattern_action("core") is None)
@@ -411,6 +419,8 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--clean", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--clean-worktrees", action="store_true",
+                    help="разрешить удаление laws/.lake в /root/wt (по умолчанию только отчёт)")
     ap.add_argument("--force-pins", action="store_true",
                     help="сносить даже ЖИВОЙ пин (осознанно; по умолчанию защищён)")
     ap.add_argument("--free-gb", type=float, default=None,
@@ -422,6 +432,8 @@ def main() -> int:
     a = ap.parse_args()
 
     force_pins = a.force_pins
+    global WORKTREES_CLEANABLE
+    WORKTREES_CLEANABLE = bool(a.clean_worktrees)
 
     if a.selftest:
         return selftest()
