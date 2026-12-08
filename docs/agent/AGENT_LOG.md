@@ -17021,3 +17021,27 @@ CSLib не зависимость `laws/` (пины 826 теорем не дви
 отнимает цикл у PROD-NET и RAF-моста. Приборный побочный эффект: `audit_append_only` краснел на
 правке одной строки записи про S1 (список коммитов приведён к полному) — снято записью в allowlist
 с was/now sha256, как требует сам прибор, а не ослаблением проверки.
+
+### Цикл 1055 — 08.12, литература: L-записи пяти линий и ниша G-006 после Beer (lit) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/ELEPHANT-LITERATURE.md, docs/LITERATURE-GAPS.md, papers/ashby60-design-for-a-brain.txt, docs/plans/PLAN-RANKED-2026-12-08.md
+- **predicted_delta:** none — harness: инвентаризация показала, что две линии из пяти уже в карте (RAF: L-027/L-043/L-095; viability: L-028), добавлены три genuinely отсутствующие с сверкой DOI
+- **artifact:** none — консолидация, не измерение: L-123 Ashby «Design for a Brain» 2-е изд. (DOI 10.1007/978-94-015-1320-3 по Crossref; уровень fragment_read — полный OCR-скан archive.org, papers/ashby60-design-for-a-brain.txt, sha256 0006793b…, цитаты дословные S.7/10-7/11, S.9/16); L-124 Rosen 1958 (DOI 10.1007/BF02477890 по Crossref; metadata_only, quote_status no_text — paywall); L-125 Gánti «The Principles of Life» (DOI 10.1093/acprof:oso/9780198507260.001.0001 по Crossref; abstract_read — OpenAlex, текст за paywall); L-126 Agmon-Gates-Churavy-Beer 2014 (DOI 10.7551/978-0-262-32621-6-ch082; abstract_read, цена/повреждение/деление по аннотации не названы); L-127 Beer 2015 (DOI 10.1162/artl_a_00143; full_text_examined, артефакт аудита цикла 1041). G-006 в LITERATURE-GAPS: формулировка ниши как проверяемых запросов + арбитр занятости + статус соседей после Beer/Agmon. L-042 сверен: DOI реален (Crossref: Dittrich & di Fenizio, Bull. Math. Biol. 69(4):1199-1231, 2007), локатор записи несёт DOI, полный текст прочитан ранее — GAP-файл честен: атома в карте нет, это очередь инжеста lit, не дефект.
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/LITERATURE-GAPS.md, decision=Q-051
+
+Называет себя. Поправка к плану §6: «RAF нет» и «viability нет» — не соответствуют карте (записи
+есть); genuinely отсутствовали Ashby, первичный Rosen, первичный Gánti — созданы только после
+сверки Crossref/OpenAlex; где текста нет — no_text, а не цитата по памяти (P-186).
+
+### Цикл 1056 — 08.12, литература: якоря beer15 для прибора R9/R11, тесты 562→574 (lit) [science]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/ELEPHANT-LITERATURE.md, checks/literature_contract.py, papers/beer15-artl-a-00143.pdf, papers/beer15-artl-a-00143.txt
+- **predicted_delta:** покрытие лит-контракта: R9 с двумя нарушениями -> 0; DOI-кэш 83/83 резолвится офлайн; предсказание проверки: literature_contract rc=0 и --selftest 13/13
+- **artifact:** docs/ELEPHANT-LITERATURE.md@L-127/L-128 — L-127: полный sha256 вместо обрезанного (0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a); L-128 (duplicate_of L-127): привязка papers/beer15-artl-a-00143.txt (65960 байт, sha256 6595e9b0…) — прибор допускает один artifact на запись, поэтому производный текст держится записью-двойником; doi-cache --write (83/83); BRIEF-LAB-AGENT.md:18,165 и PLAN-MASTER-2026-12.md:164: живое число тестов 562 -> 574 по измерению (574 passed, 0 failed, log_check measured)
+- **outcome:** passed
+- **override:** none
+
+Называет себя. literature_contract rc=0, --selftest 13/13; log_check rc=0; doc_numbers/doc_links/eliminated_feed rc=0.

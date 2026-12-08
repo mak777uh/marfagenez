@@ -7451,3 +7451,289 @@ CAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·
 **Что меняет.** Ничего: это книга, дословной цитаты нет; уровень metadata_only — проверены только метаданные главы.
 
 **Открытой копии нет (P-169, 2026-12-05T21:10:00Z).** Проверено шесть мест: OpenAlex (closed, локация только Wiley eBooks без pdf_url), Unpaywall (is_oa: false, 0 локаций), EuropePMC (hitCount 0), Crossref (лицензия только TDM, не открытая), прямой Wiley PDF (403), препринт-серверы (не применимо к главе учебника). Отказ подтверждён.
+
+### L-123 · Design for a Brain
+
+```json
+{
+ "L": "L-123",
+ "locator": {
+  "doi": "10.1007/978-94-015-1320-3",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W4230226650",
+  "pmid": null,
+  "url": "https://doi.org/10.1007/978-94-015-1320-3",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/ashby60-design-for-a-brain.txt",
+  "bytes": 684718,
+  "sha256": "0006793bafba46794a6d3b7158ef172a560a190b17701b4ff6d5b9fb52d4fea9",
+  "retrieved_at": "2026-12-08T18:45:49Z",
+  "via": "archive.org",
+  "via_detail": "OCR-текст скана 2-го издания (1960) с archive.org (identifier designforbrainor00ashb, файл designforbrainor00ashb_djvu.txt); прочитаны главы 7-9 частично: S.7/10-7/11, S.9/16, гл.8 введение"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": [
+   {"type": "section", "from": "7/10", "to": "7/11"},
+   {"type": "section", "from": "9/16", "to": "9/16"}
+  ]
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "Design for a Brain",
+  "year": 1960,
+  "first_author": "W. Ross Ashby"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** W. Ross Ashby, Design for a Brain: The Origin of Adaptive Behavior, 2-е изд. (Chapman & Hall, 1960); DOI 10.1007/978-94-015-1320-3 (Springer, переиздание). Атрибуция: Crossref (query + work-рекорд) и скан archive.org.
+**Ссылка.** https://doi.org/10.1007/978-94-015-1320-3 ; текст: https://archive.org/details/designforbrainor00ashb
+**Проверено.** **фрагмент** papers/ashby60-design-for-a-brain.txt (OCR скана 2-го издания, archive.org, sha256 0006793b…, 2026-12-08); главы 7-9 частично. Дословно: «Some variable, or several, called 'essential', is given to act on a system S so that if the variable (or all of them) is within given limits, S is unchanging; but if it is outside the limits, S changes always» (S.7/10); «all the possible equilibria of the whole have the essential variables within the given limits» (S.7/11, veto-теорема); «the system demonstrates, after the impulse, its power of returning to the state of equilibrium, it demonstrates, after the change of parameter-value, its power of returning the field (of its main variables) to a stable form» (S.9/16); два класса возмущений: «(1) Frequent (or even continuous) small impulsive disturbances to the main variables. (2) Occasional changes, of step-function form, to its parameters» (S.9/16).
+**Утверждение (пересказ).** Ультрастабильность — адаптация **двойным** контуром: непрерывные малые возмущения гасятся обычной обратной связью к равновесию, редкие изменения параметров среды — перестройкой (step-function) полей, возвращающей «существенные переменные» в пределы. Не цена и не граница: пределы заданы списком, выживание = возврат в них.
+**Что даёт нам.** Словарь для различения двух режимов возмущений: у нас это разница между непрерывным стоком и сменой режима границы (плечо C, L3). Ashby — родословная идеи «выживание = удержание названных переменных в пределах» без бюджета: у него пределы **заданы**, у нас они **покупаются** (P* = I/w).
+**Что меняет.** В тексте статьи: одна строка родословной «survival = named variables within limits (Ashby) vs survival = the limits are paid for (наша L1)». Q-028 не меняет.** Что НЕ доказывает: что ультрастабильность эквивалентна нашей целости — у Ashby нет ресурса, нет границы, нет наследования.
+
+### L-124 · The representation of biological systems from the standpoint of the theory of categories
+
+```json
+{
+ "L": "L-124",
+ "locator": {
+  "doi": "10.1007/bf02477890",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W1964465385",
+  "pmid": null,
+  "url": "https://doi.org/10.1007/BF02477890",
+  "none": false
+ },
+ "access": {
+  "level": "metadata_only",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": "2026-12-08T18:46:01Z",
+  "via": "openalex",
+  "via_detail": "api.openalex.org/works/https://doi.org/10.1007/BF02477890"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": []
+ },
+ "abstract_sha256": null,
+ "bibliographic": {
+  "title": "The representation of biological systems from the standpoint of the theory of categories",
+  "year": 1958,
+  "first_author": "Robert Rosén"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Robert Rosen, «The representation of biological systems from the standpoint of the theory of categories», Bulletin of Mathematical Biophysics 20(4):317-341 (декабрь 1958); атрибуция сверена по Crossref (`api.crossref.org/works/10.1007/BF02477890`: автор Robert Rosen, vol 20, iss 4, pp 317-341, issued 1958-12) и OpenAlex.
+**Ссылка.** https://doi.org/10.1007/BF02477890
+**Проверено.** **только метаданные** (quote_status: no_text, P-186): текст за paywall Springer, легального полного текста не найдено (archive.org не проверялся на скан — Springer-журнал 1958 в open library отсутствует по поиску; сканов не найдено). НЕ цитировать содержание: (M,R)-замыкание здесь пересказ со вторых рук (Piedrafita et al. 2010, L-021-линия).
+**Утверждение (пересказ со вторых рук, не по тексту).** (M,R)-системы: метаболические компоненты восстанавливают сами механизмы, которые их производят; «жизнь» = замыкание в категории. Для нас это COT-подобная рамка замыкания БЕЗ границы, цены и ресурса.
+**Что даёт нам.** Пока ничего сверх L-042: наша линия Q-028 уже стоит на COT, который моложе и вычислим. Rosen — историческая родословная замыкания; брать как ссылку одного уровня с Матураной-Варелой, не как прибор. Чтение первоисточника — отдельный наряд, если Q-028-линия захочет категориальную форму.
+
+### L-125 · The Principles of Life
+
+```json
+{
+ "L": "L-125",
+ "locator": {
+  "doi": "10.1093/acprof:oso/9780198507260.001.0001",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W1548526721",
+  "pmid": null,
+  "url": "https://doi.org/10.1093/acprof:oso/9780198507260.001.0001",
+  "none": false
+ },
+ "access": {
+  "level": "abstract_read",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": "2026-12-08T18:46:07Z",
+  "via": "openalex",
+  "via_detail": "api.openalex.org/works/https://doi.org/10.1093/acprof:oso/9780198507260.001.0001"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": []
+ },
+ "abstract_sha256": "7b28ab7c2ef7f30afb4d5c5cd0bba5ccc49509f25aed0353a74ae259e74c9899",
+ "bibliographic": {
+  "title": "The Principles of Life",
+  "year": 2003,
+  "first_author": "T. Gánti"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Tibor Gánti, The Principles of Life (Oxford University Press, 2003-09-18; перевод «The Principles of Life» из «Az élet elve» I-II, 1971/1987); атрибуция сверена по Crossref (`10.1093/acprof:oso/9780198507260.001.0001`, issued 2003-09-18, автор Ganti) и OpenAlex W1548526721.
+**Ссылка.** https://doi.org/10.1093/acprof:oso/9780198507260.001.0001
+**Проверено.** **аннотация** OpenAlex (abstract_inverted_index, sha256 7b28ab7c…), 2026-12-08; текст книги за paywall OUP — НЕ читан. Примат первоисточника: L-016 (химотон) стоит на главе Szathmáry О работе Gánti — это вторые руки; при конфликте слов первоисточник — здесь.
+**Утверждение (пересказ аннотации, P-186).** Химотон: автокаталитический цикл + шаблонный цикл + мембранный цикл, каждый производится системой; «сущностные свойства жизни» следуют из организации без ДНК.
+**Что даёт нам.** Наш потолок 3 («две независимые величины и обмен») имеет родословную из 1971 года; важное отличие: у химотона мембрана — производимый компонент, но **цены** её поддержания в явном виде нет (проверить при чтении текста — отдельный наряд; тогда же сверить «три цикла» с нашим «две величины и обмен»).
+**Что меняет.** Ничего в приборах; в тексте статьи — строка родословной потолка 3. G-006 не трогает: деления с наследованием повреждения в химотоне нет.
+
+### L-126 · Quantifying Robustness in a Spatial Model of Metabolism-Boundary Co-Construction
+
+```json
+{
+ "L": "L-126",
+ "locator": {
+  "doi": "10.7551/978-0-262-32621-6-ch082",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W2334917176",
+  "pmid": null,
+  "url": "https://doi.org/10.7551/978-0-262-32621-6-ch082",
+  "none": false
+ },
+ "access": {
+  "level": "abstract_read",
+  "artifact": null,
+  "bytes": null,
+  "sha256": null,
+  "retrieved_at": "2026-12-08T18:49:12Z",
+  "via": "openalex",
+  "via_detail": "api.openalex.org/works/https://doi.org/10.7551/978-0-262-32621-6-ch082"
+ },
+ "inspection": {
+  "scope": "partial",
+  "reviewed_ranges": []
+ },
+ "abstract_sha256": "13d47e89b1d8739b73f8fe4ac5dd94a0633129e3c1ed2bfc42a6b84781f76551",
+ "bibliographic": {
+  "title": "Quantifying Robustness in a Spatial Model of Metabolism-Boundary Co-Construction",
+  "year": 2014,
+  "first_author": "Eran Agmon"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Eran Agmon, Alexander J. Gates, Valentin Churavy, Randall D. Beer, «Quantifying Robustness in a Spatial Model of Metabolism-Boundary Co-Construction», Artificial Life 14: Proceedings of the Fourteenth International Conference on the Synthesis and Simulation of Living Systems, pp. 514-521, 2014-07-30; атрибуция по Crossref (`10.7551/978-0-262-32621-6-ch082`, в записи Crossref первый автор сломан (None) — канонический список по OpenAlex). Это работа [3] из Beer 2015 (см._audit/AUTOPOIESIS-GOL-2026-12-08.md).
+**Ссылка.** https://doi.org/10.7551/978-0-262-32621-6-ch082
+**Проверено.** **аннотация** OpenAlex (abstract_inverted_index, sha256 13d47e89…), 2026-12-08; полный текст за Cloudflare-стеной MIT Press (unpaywall: is_oa=true, но url_for_pdf=null; прямые ссылки не найдены) — НЕ читан. По наряду (цена/повреждение/деление) по аннотации: **цены нет, накопления повреждения нет, деления нет** — есть «disintegration following harsh perturbations, and self-repair in response to lighter perturbations»; «continued maintenance is equated with robustness and quantitatively investigated». Оговорка: это по аннотации; полный текст может уточнить.
+**Утверждение (пересказ аннотации, P-186).** Пространственная модель автопоэзиса: граница и метаболизм строят друг друга (co-construction); выживание = продолжающееся поддержание, оно же robustness, квантифицировано; зависимости robustness — пространственность, идентичность, устойчивость, правильная спецификация возмущений.
+**Что даёт нам.** Ближайший сосед CW4 (нокаут/спасение): у них уже есть словарь «лёгкое возмущение → саморемонт, жёсткое → распад» и квантификация выживания. Отличие от нас сохраняется: robustness у них — свойство динамики заданной физики, не **бюджет**; цена ремонта/границы не формулируется (по аннотации). Связать с COT-аудитом п.4 (забираем после CW4).
+**Что меняет.** Если CW4 покажет спасение/распад — сверить их таксономию возмущений с нашей; ожидание: у нас появится цена, у них её нет. G-006 остаётся пустой: ни накопления повреждения, ни наследования, ни деления.
+
+### L-127 · Characterizing Autopoiesis in the Game of Life
+
+```json
+{
+ "L": "L-127",
+ "locator": {
+  "doi": "10.1162/artl_a_00143",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W2014805262",
+  "pmid": null,
+  "url": "https://doi.org/10.1162/artl_a_00143",
+  "none": false
+ },
+ "access": {
+  "level": "full_text_examined",
+  "artifact": "papers/beer15-artl-a-00143.pdf",
+  "bytes": 1428459,
+  "sha256": "0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a",
+  "retrieved_at": "2026-12-08T18:50:39Z",
+  "via": "author-site-pdf",
+  "via_detail": "финальная журнальная вёрстка с сайта первого автора (rdbeer.pages.iu.edu/Papers/Beer2015.pdf); полный разбор с дословными цитатами — docs/audit/AUTOPOIESIS-GOL-2026-12-08.md (цикл 1041); ResearchGate-страница не открывалась (403), не потребовалась"
+ },
+ "inspection": {
+  "scope": "full",
+  "reviewed_ranges": [
+   {
+    "type": "page",
+    "from": "1",
+    "to": "19"
+   }
+  ]
+ },
+ "abstract_sha256": "2d0bd667ed1a954536d587d1c39e3fb53cb9a5bcd6e4bca54721efd84420e609",
+ "bibliographic": {
+  "title": "Characterizing Autopoiesis in the Game of Life",
+  "year": 2015,
+  "first_author": "Randall D. Beer"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null
+}
+```
+
+**Кто.** Randall D. Beer, «Characterizing Autopoiesis in the Game of Life», Artificial Life 21(1):1-19, 2015 (Epub 22.08.2014); DOI 10.1162/artl_a_00143; атрибуция по Crossref и PubMed (PMID 25148547).
+**Ссылка.** https://doi.org/10.1162/artl_a_00143
+**Проверено.** **полный текст** финальной вёрстки (papers/beer15-artl-a-00143.pdf, sha256 0251993b…, 2026-12-08, аудит docs/audit/AUTOPOIESIS-GOL-2026-12-08.md): операционализация = процессы (512 локальных реакций: 56 production / 84 1-maintenance / 172 destruction / 199 0-maintenance / 1 null), замыкание сети зависимостей (§3), граница из 0-компонентов как часть организации (§4: блок = 16 поддерживаемых процессов, 84 связи); «we do not claim that they are alive» и «GoL does not possess a realistic thermodynamics or anything like conservation of energy or mass» (§7); grep полного текста: price 0, damage 0, offspring 0, heredit 0.
+**Утверждение (пересказ).** Устойчивые паттерны GoL (block/blinker/glider) — самопостроящиеся сети процессов, поддерживающие собственную границу; автопоэзис формализуем на дискретной решётке без сохранения; организации — инварианты «организационной динамики» (метастабильные аттракторы).
+**Что даёт нам.** Условие границы — недостающая половина COT-рамки Q-028 (COT границу явно исключает, Beer её операционализирует); родословная «структура vs организация» для §1 статьи; его §7-самоограничения — подтверждение пустой ниши G-006 из первых рук.
+**Что меняет.** G-006: формулировка сужается — «граница как таковая» операционализирована; пусто = тройное пересечение (повреждение + деление + цена). L1-L4 не затронуты (в GoL нет ресурса и нет экономики). 
+
+### L-128 · Beer 2015 — извлечённый текст (двойник L-127 для обратного индекса)
+
+```json
+{
+ "L": "L-128",
+ "locator": {
+  "doi": "10.1162/artl_a_00143",
+  "arxiv": null,
+  "arxiv_version": null,
+  "openalex": "W4407434061",
+  "pmid": "25148547",
+  "url": "https://doi.org/10.1162/artl_a_00143",
+  "none": false
+ },
+ "access": {
+  "level": "fragment_read",
+  "artifact": "papers/beer15-artl-a-00143.txt",
+  "bytes": 65960,
+  "sha256": "6595e9b07dc52d46da358615293b154ea100a929bead59f9a165141a4672ab9b",
+  "retrieved_at": "2026-12-08T18:50:39Z",
+  "via": "author-site-pdf",
+  "via_detail": "извлечённый текст (pymupdf, постранично), ПРОИЗВОДНЫЙ от papers/beer15-artl-a-00143.pdf (sha256 0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a); запись-двойник L-127, где лежит привязка к первоисточнику; журнал цитат — docs/audit/AUTOPOIESIS-GOL-2026-12-08.md"
+ },
+ "inspection": {
+  "scope": "full",
+  "reviewed_ranges": [
+   {"type": "page", "from": "1", "to": "19"}
+  ]
+ },
+ "abstract_sha256": "2d0bd667ed1a",
+ "bibliographic": {
+  "title": "Characterizing Autopoiesis in the Game of Life",
+  "year": 2015,
+  "first_author": "Randall D. Beer"
+ },
+ "legacy": false,
+ "legacy_reason": null,
+ "downgrade_reason": null,
+ "duplicate_of": "L-127"
+}
+```
+
+**Кто.** Randall D. Beer, «Characterizing Autopoiesis in the Game of Life», Artificial Life 21(1):1-19, 2015 — та же работа, что L-127; эта запись существует потому, что прибор R9 привязывает файлы papers/ к записям, а поле `artifact` в записи одно: PDF (первоисточник) держит L-127, извлечённый текст — L-128.
+**Ссылка.** https://doi.org/10.1162/artl_a_00143
+**Проверено.** **фрагмент** papers/beer15-artl-a-00143.txt (pymupdf-извлечение из PDF с sha256 0251993b1ef6d65209e4a1f49b6b293103b52bf7f9056acf4924e0747b4f770a, 2026-12-08); по этому тексту сняты все цитаты аудита (AUTOPOIESIS-GOL-2026-12-08.md) и числа вхождений (price 0, damage 0, offspring 0, heredit 0).
+**Утверждение.** См. L-127 (двойник; содержательных различий нет — артефакт производный).
+**Что даёт нам.** См. L-127.
