@@ -76,6 +76,7 @@ import Medium.Noise
 import Medium.Novelty
 import Medium.NoveltyEntropy
 import Medium.Organization
+import Medium.OrganizationBridge
 import Medium.Others
 import Medium.Period
 import Medium.PeriodAlgebra
