@@ -16353,3 +16353,7 @@ ACTION REQUIRED: нет — доска чистая
 ### Цикл 1008 — 08.12, машина: дампы отключены в источнике, vhxd скомпактирован, память WSL ограничена (main) [harness]
 
 Называет: `503b4559` (P-205 порт двух кандидатов — в мастере, ff-merge). Машина: core_pattern |/wsl-capture-crash -> |/bin/false (дампы wsl-crashes больше не создаются; контрольный крэш дал 0 файлов; закреплено в wsl-boot.sh), vhdx 68.8 -> 61.4 ГБ (diskpart compact после fstrim и wsl --shutdown), .wslconfig memory=8GB + autoMemoryReclaim=gradual (свободно на C: 23.8 ГБ). П-204 -> fixed. Прогон на 503b4559: 544 passed / 0 failed (MARFA_LEAN_STRICT=1 --release).
+
+### Цикл 1009 — 08.12, P-202 патч-квитанции в мастере (main) [science]
+
+Называет: `0e526000` (P-202-ADOPT: правило патч-квитанций docs/PATCH-RECEIPTS.md, checks/patch_receipts.py в preflight — fail-closed по имени файла, selftest 7/7, выключатель-активация), `63bf4b37` (мерж agent/patch-receipts, конфликт живых счётчиков разрешён: 543 теста, 173 проверки; pre-commit-хук подтвердил «числа совпадают с деревом»; patch_receipts/apply_patch selftest OK). P-202 -> fixed при влитии. Гейт должен зеленеть: известные красные (problems_closure по P-002, eliminated_feed 178>176, log_check отставание) закрыты в этой цепочке.
