@@ -16421,3 +16421,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `3be35377` (SEED-DIFF lit-flags: сид опровергнут — прибор control.db не читает; точная причина — мерж 0c990a9c принёс +36 узлов без 10 run-файлов; правило A6 «путь свидетельства обязан быть в git» fail-closed, selftest 10/10, A6 в живом дереве называет ровно 10 файлов). Гипотезы лимита/реестра в lab/state не подтвердились.
+
+### Цикл 1018 — 08.12, раннер-красные трёх секций названы и закрыты (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/embeddings_fresh.py, checks/finding_elephant_line.py, docs/agent/AGENT_STATE.md
+- **predicted_delta:** none — harness: exp/lean/agents секции — exp: два FINDING без строки «Слону:» (добавлены), lean: embeddings отставали от +36 узлов (пересобраны, снимок kg 1372 узлов закоммичен), agents: AGENT_STATE отставал от правок run.sh/checks (обновлён)
+- **artifact:** none — приёмка состояния; первым прогоном с фиксом диагностики имена секций пришли в аннотации (gate-lane: «>>> ПРИЧИНА LANE3: finding_elephant_line … РАСХОЖДЕНИЙ: 2»)
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `3be35377` (A6), `0c990a9c` (мерж контроллера — источник +36 узлов), `86be6993` (10 прогонов + реестр 729), текущий коммит (снимок kg+embeddings, «Слону:» x2, AGENT_STATE).

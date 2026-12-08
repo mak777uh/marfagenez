@@ -155,3 +155,22 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 - Термины: [`TERMS.md`](TERMS.md)
 - История циклов и устаревшие инструкции: [`AGENT_STATE-ARCHIVE.md`](AGENT_STATE-ARCHIVE.md)
 - Правило: этот файл — состояние (≤250 строк), не дневник и не справочник.
+
+---
+
+## Обновление 08.12 (main, цикл 1018)
+
+- **Контур движения к цели внедрён и замкнут** (CONTROLLER-1-3, мерж `0c990a9c`): `tools/goal_vector.py`
+  (уровни 0-3 из свидетельств, храповик, blessed Q-051, distance=34), `checks/question_dedup.py`
+  (леджер 8 закрытых линий, повтор = отказ с адресом), `checks/cycle_contract.py` (target/signature/
+  read/predicted_delta/artifact/outcome обязательны с цикла 1014; тег science выводится из артефакта).
+- **Оси импакта вычисляются 8/8** (AXES-MAP `5682d83b` + 4 новые оси): `goal_axes_generated` rc=0 —
+  значения осей = уровень компоненты/3; ручная правка значения = RED по имени оси.
+- **run.sh:** preflight +7 строк (4 прибора контура + 3 selftest-пробы); правило A6 в
+  `kg_evidence_addresses`: путь-адрес свидетельства обязан быть закоммичен (fail-closed, `3be35377`).
+- **kg:** snapshot 1372 узлов; S0-мост: клейма C-010..C-013 опёрты archived_run-узлами (конвенция
+  `fadba525`, транскрипция сверяется с FINDING-источником); реплика CW2 — второй класс прибора
+  (`checks/cw2_arithmetic_replica.py`, 26 чисел).
+- Линия S-плана: S0 закрыт (PAPER-v2 §2.1 + реплика + мост), S1 закрыт (`116430cf`, V1-V8 PASS,
+  S1b — нет: смена основного alive() не проходит правило владельца «двигает к цели»), S2 — exper
+  в работе (PREREG-CW-CAPACITY).
