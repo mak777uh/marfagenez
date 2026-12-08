@@ -553,9 +553,9 @@ marfagenez/
 
 | Показатель | Значение |
 |---|---:|
-| Rust `#[test]`-атрибуты | <!-- live:tests -->575<!-- /live --> |
-| Файлы Rust-тестов | <!-- live:test_files -->57<!-- /live --> |
-| Файлы ядра `core/src/*.rs` | <!-- live:src_files -->25<!-- /live --> |
+| Rust `#[test]`-атрибуты | <!-- live:tests -->592<!-- /live --> |
+| Файлы Rust-тестов | <!-- live:test_files -->58<!-- /live --> |
+| Файлы ядра `core/src/*.rs` | <!-- live:src_files -->26<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->20<!-- /live --> |
 | Модули Lean `Medium` | <!-- live:medium_files -->122<!-- /live --> |
 | Теоремы/леммы `Medium` | <!-- live:medium_theorems -->834<!-- /live --> |
