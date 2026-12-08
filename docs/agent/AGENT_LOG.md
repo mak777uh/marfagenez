@@ -16865,3 +16865,16 @@ doc_absences — rc=0; `log_check --no-test-count` — rc=0.
 `live_numbers`, `docs/GATE-COVERAGE.json`, `kg/claims.jsonl`. Проверки: doc_numbers, doc_links,
 doc_absences, paper_numbers, paper_prose, paper_claims, paper_format, paper_long_sentences,
 paper_unqualified_numbers — rc=0.
+
+### Цикл 1048 — 08.12, число теорем Lean-файла не притворяется числом дерева (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/agent/RESEARCH-PICTURE.md, checks/log_check.py
+- **predicted_delta:** none — harness: `log_check` зелёный; запись «43 теоремы» больше не читается как обещание дереву на 869
+- **artifact:** none — прибор, не измерение: `docs/agent/RESEARCH-PICTURE.md` — «43 теоремы» -> «43 штуки в этом файле (считает `checks/theorem_count.py`)»; прибор справедливо красил пару «единица + число», потому что слово «теорем» обещает всё дерево, а речь шла об одном файле
+- **outcome:** passed
+- **override:** reason=prior-void, link: checks/log_check.py, decision=Q-051
+
+Называет себя. Тот же урок третий раз за смену (после «0 failed» и «9117 файлов»): единица-слово в
+документе — это обещание прибору, а не украшение фразы. Проверки: `log_check --no-test-count` rc=0,
+`cycle_contract --last 1` rc=0, `doc_numbers`/`doc_links` rc=0.
