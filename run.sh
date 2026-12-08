@@ -97,6 +97,16 @@ do_lean() {
   out=$(mktemp)
   # Fetch the prebuilt Mathlib oleans inside the pinned tree. Without this,
   # a cold CI runner may rebuild Mathlib from source before the actual gate.
+  # Стоит ДО любой сборки: и ветка lean_changed, и fallback делают lake build,
+  # который без олеанов пойдёт собирать Mathlib из исходников (прогон 4e977b71:
+  # гейт умер на 604-й секунде). Неудача не глушится: предупреждение называет
+  # причину, сборка ниже упадёт честно.
+  cache_out=$(mktemp)
+  if ! ( cd laws && lake exe cache get ) >"$cache_out" 2>&1; then
+    echo "    CACHE_GET_WARN: Mathlib-олеаны не скачались -- сборка пойдёт из исходников (на холодном раннере это часы, не минуты):"
+    tail -3 "$cache_out" | sed "s/^/      /"
+  fi
+  rm -f "$cache_out"
     # РАЗДЕЛЕНИЕ (01.12): дневной гейт собирает ТОЛЬКО изменённые модули
     # (обычно 0-3). Полная сборка 72 = `run.sh leanfull` (по 6 с чекпойнтом).
     # EXP-* Lean не трогают: их write_scope -- results/ и docs/.
@@ -104,7 +114,7 @@ do_lean() {
       ( cd "$ROOT" && bash tools/lean_changed.sh ) >"$out" 2>&1 || rc=$?
       grep -E "^  (✓|✗) |изменённых модулей нет" "$out" | head -8 | sed "s/^/    /"
     else
-      ( cd laws && lake exe cache get >/dev/null 2>&1; lake build ) >"$out" 2>&1 || rc=$?
+      ( cd laws && lake build ) >"$out" 2>&1 || rc=$?
       grep -E "Build completed|error" "$out" | head -5 | sed "s/^/    /"
     fi
   rm -f "$out"
@@ -140,7 +150,8 @@ PY
   # (далее lake кэширует), а проверка обязана видеть оба слоя теорем.
   local axioms_out
   axioms_out=$(mktemp)
-  ( cd laws && lake build Medium Legacy ) >"$axioms_out" 2>&1 || rc=1
+  # Олеаны Mathlib уже скачаны в начале секции (cache get до любой сборки).
+  ( cd laws && lake build Medium Legacy ) >>"$axioms_out" 2>&1 || rc=1
   grep -E "error" "$axioms_out" | head -3 | sed "s/^/    /"
   rm -f "$axioms_out"
   python3 checks/lean_tautology.py || rc=1

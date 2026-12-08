@@ -74,7 +74,7 @@ jobs:
         with:
           path: |
             ~/.elan/toolchains
-            laws/.lake
+            laws/.lake/build
           key: ${{ runner.os }}-lean-${{ hashFiles('laws/lean-toolchain', 'laws/lakefile.toml', 'laws/lake-manifest.json') }}
           restore-keys: |
             ${{ runner.os }}-lean-
