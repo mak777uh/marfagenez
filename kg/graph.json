@@ -27481,6 +27481,49 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "DEF-11",
+      "kind": "definition",
+      "text": "COT-организация — множество молекул, замкнутое и самоподдерживающееся: Organization := Closed ∧ SelfMaintaining (Dittrich & Speroni di Fenizio, Definition 2/4/5). Это определение и его свойства, не закон о мире.",
+      "mode": "formal",
+      "context": {
+        "scope": "формальный предикат на конечной сети реакций, core Lean без Mathlib"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "document",
+          "ref": "laws/Medium/Organization.lean",
+          "strength": "strong"
+        },
+        {
+          "kind": "document",
+          "ref": "docs/audit/COT-2026-12-08.md",
+          "strength": "strong"
+        },
+        {
+          "kind": "document",
+          "ref": "docs/FORMULA-COT-ORGANIZATION.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "analogous_to",
+          "target": "L-042",
+          "note": "первоисточник COT: слово и определение оттуда"
+        }
+      ],
+      "data": {
+        "defines": "cot-organization",
+        "version": 1,
+        "lean": "Medium.Organization",
+        "boundary_rules": []
+      },
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08"
+    },
+    {
       "id": "GAP-01",
       "kind": "gap",
       "text": "Разрыв: наша доля в наибольшей SCC и замыкание ограничений литературы — не одно и то же.",
@@ -47548,11 +47591,6 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -47560,6 +47598,11 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -47598,13 +47641,13 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -47653,13 +47696,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -47693,13 +47736,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -47843,13 +47886,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -48103,11 +48146,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -48115,6 +48153,11 @@
       "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
+    },
+    {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "F-001",
@@ -48163,23 +48206,23 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -50747,6 +50790,11 @@
       "type": "derived_from"
     },
     {
+      "from": "DEF-11",
+      "to": "L-042",
+      "type": "analogous_to"
+    },
+    {
       "from": "GAP-01",
       "to": "C-003",
       "type": "stated_in"
@@ -50878,11 +50926,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -50890,6 +50933,11 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -50913,12 +50961,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {

@@ -17747,3 +17747,39 @@ untracked, и прибор сказал «зелено», потому что с
 COT с Lean на паре миров (тогда «предикат слеп к тому, что решает жизнь» станет утверждением про Lean, а не
 про пересказ). правило остановки: новых параметров в production2 не добавляем, пока не назван признак,
 отличающий эту сеть от любой другой с тем же порогом.
+
+### Цикл 1083 — 08.12, `Organization` вошла в граф знаний: DEF-11, формула F-035, семь связей с Lean; долг `kg_claim_coverage` назван (main) [science]
+
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/audit/COT-2026-12-08.md, laws/Medium/Organization.lean, kg/definitions.jsonl, kg/claims.jsonl, lab/lean-formula-links.json, checks/kg_claim_coverage.py, checks/kg_edges.py
+- **predicted_delta:** в графе появляется определение `Organization` (ноль вхождений было: 43 теоремы и ни одного узла) — узел, ребро к L-042, формула и связи
+- **artifact:** kg/graph.json@витрина
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/audit/COT-2026-12-08.md, decision=Q-051
+
+Называет себя. Наряд ORG-KG стоял два часа без движения (его сессия не отвечала, в работе был только untracked файл) — докончил сам
+по решению, которое уже отдал ему: **вариант C**, без клейма.
+
+Что в дереве теперь есть. `DEF-11` — определение COT-организации (`Closed ∧ SelfMaintaining`, Definition 2/4/5,
+`L-042`), эпистемика `established`, опора — `laws/Medium/Organization.lean` и аудит словаря. Формула `F-035`
+(`docs/FORMULA-COT-ORGANIZATION.md`, из работы наряда; номер переименован с F-034, который занят ценой замыкания).
+Семь связей «формула ↔ Lean» с обязательным полем `file`: решатель `organization_iff_organizationB`, две
+половины определения, положительный пример `raf_organization` и три негативных контроля
+(`closed_not_selfmaintaining`, `raf_catalyst_dropped_rejects`, `union_not_organization`). Гейт связей:
+проверено 103 из 103, дубликатов нет, `file` на месте.
+
+Запись `P-207` в `PROBLEMS.md`: `kg_claim_coverage` считает опорой только ребро к `experiment`/`archived_run`,
+поэтому `proof` и `doc` не в счёт, и `C-007` (proof + literature) живёт в «без опоры». Следствие названо честно:
+определение уровня `Organization` прогона иметь не может, а потолок долга не поднимается — значит клейма нет, и
+это записано как дефект прибора, а не как обход.
+
+Счёт после пересборки: узлов **1390**, рёбер **1101**, определений **11**, долг неопёртых **2 = 2** (не вырос).
+Гейт: `kg_graph_fresh`, `kg_edges`, `kg_evidence_addresses` (747 путей объявлено, 0 без адреса),
+`kg_node_quotes`, `kg_claim_coverage`, `problems_owner`, `lean_link_review`, `doc_numbers`, `doc_links` — rc=0.
+
+**Strategic Review (кратко).** Главное неизвестное — хватит ли определения в графе, чтобы слово «организация» в
+статье опиралось на теорему, а не на прозу: теперь есть узел и семь связей, но нет ни одного утверждения
+(`claim`) о мире, и это намеренно. Различающих действий два: перевести `IsRAF` в строгий предикат (наряд идёт) и
+свести Rust-зеркало COT с Lean на паре миров. правило остановки: новых клеймов уровня «определение» не заводим,
+пока `kg_claim_coverage` не научится считать `proof`-опору — это записано в `P-207`, а не обходится потолком.
