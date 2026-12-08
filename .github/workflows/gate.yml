@@ -143,7 +143,7 @@ jobs:
             # (agents_fresh, hash_version), и они съедали лимит ~10 аннотаций на
             # шаг — итоговая строка с разделами обрезалась (прогон 0bb4a5a4).
             [ -n "$line" ] && echo "::error title=gate::${line}" || true
-          done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ|GATE_RED)' "$RUNNER_TEMP/gate.log" || true)
+          done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ|>>> ПРИЧИНА|GATE_RED)' "$RUNNER_TEMP/gate.log" || true)
           # Имена провалившихся проб внутри секций (LANE*_FAIL в exp) — иначе
           # секция названа, а виновник нет: лог без токена не читается.
           while IFS= read -r line; do

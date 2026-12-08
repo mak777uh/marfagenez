@@ -336,6 +336,19 @@ do_exp() {
   echo "== лана 1 =="; cat "$l1"
   echo "== лана 2 =="; cat "$l2"
   echo "== лана 3 =="; cat "$l3"
+  # Причина провала лана обязана дожить до аннотаций раннера: gate.log без
+  # токена нечитаем, а конкретный код провала проверки (например,
+  # `FAIL INSTRUMENT: сборка песочницы rc=...` из commutator_map.py) тонет в
+  # полном лан-логе -- красный раннер оставался без причины (цикл 996).
+  # Продуктовый маркер, не фикстурный шум: не более одной строки на лан.
+  if [ "$rc" -ne 0 ]; then
+    local i lf first_fail
+    for i in 1 2 3; do
+      eval "lf=\$l$i"
+      first_fail=$(grep -B6 -m1 "LANE${i}_FAIL" "$lf" 2>/dev/null | tr "\n" " " | cut -c1-400)
+      [ -n "$first_fail" ] && echo ">>> ПРИЧИНА LANE$i: $first_fail"
+    done
+  fi
   rm -f "$l1" "$l2" "$l3"
   return $rc
 }
