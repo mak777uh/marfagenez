@@ -139,6 +139,11 @@ jobs:
             # шаг — итоговая строка с разделами обрезалась (прогон 0bb4a5a4).
             [ -n "$line" ] && echo "::error title=gate::${line}" || true
           done < <(grep -E '^(>>> РАЗДЕЛ ПРОВАЛЕН|ЕСТЬ ПРОВАЛЫ|GATE_RED)' "$RUNNER_TEMP/gate.log" || true)
+          # Имена провалившихся проб внутри секций (LANE*_FAIL в exp) — иначе
+          # секция названа, а виновник нет: лог без токена не читается.
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::error title=gate-lane::${line}" || true
+          done < <(grep -E 'LANE[0-9]_FAIL' "$RUNNER_TEMP/gate.log" | head -10 || true)
           # Провал может случиться РАНЬШЕ диспетчера разделов (pin, lock, ранний
           # `exit 1`) — тогда маркеров в логе нет, и прогон `7c0642c4` остался
           # недиагностируемым: аннотаций ноль, лог без токена не читается.
