@@ -37,8 +37,8 @@
 
 #![forbid(unsafe_code)]
 
-use crate::field::Field;
-use crate::life::Life;
+use crate::field::{Field, FieldStateSnapshot};
+use crate::life::{Life, LifeExperimentSnapshot};
 use crate::organism::LookOrder;
 
 /// One organism, at one step.
@@ -144,6 +144,24 @@ pub struct Trace {
     /// underfoot could not pay the upkeep. `false` is the historical
     /// schedule; `true` is the rule declared in `docs/FINDING-161.md`.
     pub look_on_shortfall: bool,
+    /// Per-slot policy map. `policy` is `mixed` when these are not all equal.
+    pub policy_by_slot: Vec<&'static str>,
+    /// Configuration snapshot at the start of this recording, as canonical JSON.
+    pub configuration: String,
+    /// SHA-256 of `configuration`; separate from the historical dynamics hash.
+    pub config_sha256: String,
+    /// Requested maximum number of advances passed to `record`.
+    pub requested_steps: usize,
+    /// Number of successful advances actually executed by `record`.
+    pub executed_steps: usize,
+    /// Absolute step counter at the start of this recording.
+    pub start_step: usize,
+    /// Caller-provided sampling interval, before the zero-to-one normalization.
+    pub sample_every_requested: usize,
+    /// Effective sampling interval used by the recorder.
+    pub sample_every: usize,
+    /// Number of frames written; retained separately from legacy `steps`.
+    pub frames_written: usize,
 }
 
 /// The version of the dynamics hash.
@@ -168,6 +186,9 @@ pub struct Trace {
 /// reads this constant back with a regexp, so the Python side and the Rust side
 /// cannot drift apart silently.
 pub const HASH_VERSION: &str = "3-move-bounds";
+
+/// Version of the complete starting-configuration fingerprint.
+pub const CONFIG_HASH_VERSION: &str = "sha256-json-v1";
 
 /// **FNV-1a, режим WORD**: байты u64 вливаются разом, а не по одному.
 ///
@@ -398,6 +419,22 @@ impl Trace {
         ));
         out.push_str(&format!("  \"hash\": \"{:016x}\",\n", self.hash));
         out.push_str(&format!("  \"export_every\": {},\n", self.export_every));
+        out.push_str(&format!("  \"hash_version\": \"{}\",\n", HASH_VERSION));
+        out.push_str(&format!("  \"config_hash_version\": \"{}\",\n", CONFIG_HASH_VERSION));
+        out.push_str(&format!("  \"config_sha256\": \"{}\",\n", self.config_sha256));
+        out.push_str("  \"configuration\": ");
+        out.push_str(&self.configuration);
+        out.push_str(",\n");
+        out.push_str("  \"policy_by_slot\": ");
+        push_policy_array(&mut out, &self.policy_by_slot);
+        out.push_str(",\n");
+        out.push_str(&format!("  \"requested_steps\": {},\n", self.requested_steps));
+        out.push_str(&format!("  \"executed_steps\": {},\n", self.executed_steps));
+        out.push_str(&format!("  \"start_step\": {},\n", self.start_step));
+        out.push_str(&format!("  \"sample_every_requested\": {},\n", self.sample_every_requested));
+        out.push_str(&format!("  \"sample_every\": {},\n", self.sample_every));
+        out.push_str(&format!("  \"frames_written\": {},\n", self.frames_written));
+        // Legacy field: historically this has always meant frames.len(), not run steps.
         out.push_str(&format!("  \"steps\": {},\n", self.frames.len()));
         out.push_str("  \"frames\": [\n");
         for (i, f) in self.frames.iter().enumerate() {
@@ -444,26 +481,40 @@ impl Trace {
 /// and nothing the recorder does can change what the organisms do. That is the
 /// project's rule 9 — the readout is a camera, not a hand.
 pub fn record(life: &mut Life, steps: usize, every: usize) -> Trace {
-    let every = every.max(1);
-    let read_budget = life.world().read_budget;
+    // Capture the complete causal starting point before the first advance.
+    let start_step = life.step();
+    let life_start = life.experiment_snapshot();
+    let field_start = life.field().experiment_snapshot();
+    let world_start = *life.world();
+    let sample_every = every.max(1);
+    let policy_by_slot = life_start.policies_by_slot.clone();
+    let policy = match policy_by_slot.first() {
+        Some(first) if policy_by_slot.iter().all(|value| value == first) => *first,
+        Some(_) => "mixed",
+        None => "none",
+    };
+
     let mut frames = Vec::new();
     for _ in 0..steps {
         if life.advance().is_none() {
             break;
         }
-        if life.step() % every == 0 {
+        if life.step() % sample_every == 0 {
             frames.push(snapshot(life));
         }
     }
-    let share = life.world().share.name();
-    let tiebreak = life.world().tiebreak.name();
-    let look_order = life.world().look_order.name();
-    let birth_threshold = life.world().birth_threshold;
-    let birth_cost = life.world().birth_cost;
-    let max_population = life.world().max_population;
-    let read_cost = life.world().read_cost;
-    let read_period = life.world().read_period;
-    let look_on_shortfall = life.world().look_on_shortfall;
+
+    // Preserve the historical dynamics hash byte-for-byte. The new config SHA
+    // addresses all inputs and initial state that the old FNV frames hash omits.
+    let share = world_start.share.name();
+    let tiebreak = world_start.tiebreak.name();
+    let look_order = world_start.look_order.name();
+    let birth_threshold = world_start.birth_threshold;
+    let birth_cost = world_start.birth_cost;
+    let max_population = world_start.max_population;
+    let read_cost = world_start.read_cost;
+    let read_period = world_start.read_period;
+    let look_on_shortfall = world_start.look_on_shortfall;
     let base_hash = Trace::hash_with_births(
         &frames,
         share,
@@ -476,15 +527,28 @@ pub fn record(life: &mut Life, steps: usize, every: usize) -> Trace {
         read_period,
         look_on_shortfall,
     );
-    let rng_version = life.rng_version().as_str();
+    let rng_version = life_start.rng_version;
     let hash = Trace::hash_with_rng_version(base_hash, rng_version);
+
+    let executed_steps = life.step().saturating_sub(start_step);
+    let frames_written = frames.len();
+    let configuration = experiment_config_json(
+        &world_start,
+        &field_start,
+        &life_start,
+        steps,
+        every,
+        sample_every,
+    );
+    let config_sha256 = crate::sha256::digest_hex(configuration.as_bytes());
+
     Trace {
         frames,
         hash,
-        policy: life.policy_name(),
-        seed: life.seed(),
+        policy,
+        seed: life_start.seed,
         rng_version,
-        read_budget,
+        read_budget: world_start.read_budget,
         share,
         tiebreak,
         look_order,
@@ -494,6 +558,15 @@ pub fn record(life: &mut Life, steps: usize, every: usize) -> Trace {
         read_cost,
         read_period,
         look_on_shortfall,
+        policy_by_slot,
+        configuration,
+        config_sha256,
+        requested_steps: steps,
+        executed_steps,
+        start_step,
+        sample_every_requested: every,
+        sample_every,
+        frames_written,
         export_every: every,
     }
 }
@@ -514,6 +587,211 @@ fn json_number(v: f64) -> String {
     } else {
         "\"-infinity\"".to_string()
     }
+}
+
+
+fn push_f64_array(out: &mut String, values: &[f64]) {
+    out.push('[');
+    for (i, value) in values.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push_str(&json_number(*value));
+    }
+    out.push(']');
+}
+
+fn push_u64_array(out: &mut String, values: &[u64]) {
+    out.push('[');
+    for (i, value) in values.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push_str(&value.to_string());
+    }
+    out.push(']');
+}
+
+fn push_policy_array(out: &mut String, values: &[&str]) {
+    out.push('[');
+    for (i, value) in values.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push('"');
+        out.push_str(value);
+        out.push('"');
+    }
+    out.push(']');
+}
+
+fn push_opt_usize(out: &mut String, value: Option<usize>) {
+    match value {
+        Some(value) => out.push_str(&value.to_string()),
+        None => out.push_str("null"),
+    }
+}
+
+fn push_opt_i32(out: &mut String, value: Option<i32>) {
+    match value {
+        Some(value) => out.push_str(&value.to_string()),
+        None => out.push_str("null"),
+    }
+}
+
+fn push_opt_f64(out: &mut String, value: Option<f64>) {
+    match value {
+        Some(value) => out.push_str(&json_number(value)),
+        None => out.push_str("null"),
+    }
+}
+
+fn push_opt_bool(out: &mut String, value: Option<bool>) {
+    match value {
+        Some(value) => out.push_str(if value { "true" } else { "false" }),
+        None => out.push_str("null"),
+    }
+}
+
+/// Canonical, complete starting state. Field order is fixed by this function;
+/// no pretty-printer, locale or external JSON dependency participates.
+///
+/// Port note (P-205, 2026-12-08): the archived version (tag
+/// `archive/agent-trace-config-identity-2026-11-28`) did not know
+/// `World::energy_leak`; master's World carries it (Q-041), and it is a causal
+/// input, so it is serialized here — a config fingerprint that omits it would
+/// not address the full starting state.
+fn experiment_config_json(
+    world: &crate::organism::World,
+    field: &FieldStateSnapshot,
+    life: &LifeExperimentSnapshot,
+    requested_steps: usize,
+    requested_every: usize,
+    sample_every: usize,
+) -> String {
+    let mut out = String::with_capacity(4096);
+    out.push_str("{\"schema\":\"marfagenez.run-config.v1\"");
+    out.push_str(&format!(",\"requested_steps\":{requested_steps}"));
+    out.push_str(&format!(",\"sample_every_requested\":{requested_every}"));
+    out.push_str(&format!(",\"sample_every\":{sample_every}"));
+    out.push_str(",\"repair_policy\":\"all-or-nothing\"");
+
+    out.push_str(",\"world\":{");
+    out.push_str(&format!("\"income\":{}", json_number(world.income)));
+    out.push_str(&format!(",\"maintenance_cost\":{}", json_number(world.maintenance_cost)));
+    out.push_str(&format!(",\"energy_leak\":{}", json_number(world.energy_leak)));
+    out.push_str(&format!(",\"repair_cost\":{}", json_number(world.repair_cost)));
+    out.push_str(&format!(",\"damage_rate\":{}", json_number(world.damage_rate)));
+    out.push_str(&format!(",\"capacity\":{}", json_number(world.capacity)));
+    out.push_str(&format!(",\"share\":\"{}\"", world.share.name()));
+    out.push_str(&format!(",\"read_budget\":{}", world.read_budget));
+    out.push_str(&format!(",\"read_cost\":{}", json_number(world.read_cost)));
+    out.push_str(&format!(",\"read_period\":{}", world.read_period));
+    out.push_str(&format!(",\"look_on_shortfall\":{}", world.look_on_shortfall));
+    out.push_str(&format!(",\"tiebreak\":\"{}\"", world.tiebreak.name()));
+    out.push_str(&format!(",\"look_order\":\"{}\"", world.look_order.name()));
+    out.push_str(&format!(",\"birth_threshold\":{}", json_number(world.birth_threshold)));
+    out.push_str(&format!(",\"birth_cost\":{}", json_number(world.birth_cost)));
+    out.push_str(&format!(",\"max_population\":{}", world.max_population));
+    out.push('}');
+
+    out.push_str(",\"field\":{");
+    out.push_str("\"cells\":");
+    push_f64_array(&mut out, &field.cells);
+    out.push_str(",\"ceilings\":");
+    push_f64_array(&mut out, &field.ceilings);
+    out.push_str(&format!(",\"poor\":{}", json_number(field.poor)));
+    out.push_str(&format!(",\"max_resource\":{}", json_number(field.max_resource)));
+    out.push_str(&format!(",\"regrow\":{}", json_number(field.regrow)));
+    out.push_str(&format!(",\"period\":{}", field.period));
+    out.push_str(&format!(",\"shift\":{}", json_number(field.shift)));
+    out.push_str(&format!(",\"step\":{}", field.step));
+    out.push('}');
+
+    out.push_str(",\"life\":{");
+    out.push_str(&format!("\"seed\":{}", life.seed));
+    out.push_str(&format!(",\"step\":{}", life.step));
+    out.push_str(&format!(",\"memory_life\":{}", life.memory_life));
+    out.push_str(&format!(",\"rng_version\":\"{}\"", life.rng_version));
+    out.push_str(",\"rng_state\":");
+    push_u64_array(&mut out, &life.rng_state);
+    out.push_str(&format!(",\"order_protocol\":\"{}\"", life.order_protocol));
+    out.push_str(&format!(",\"policy_mutation\":{}", json_number(life.policy_mutation)));
+    out.push_str(&format!(",\"sight_radius\":{}", life.sight_radius));
+    out.push_str(&format!(",\"feed\":{}", life.feed));
+    out.push_str(",\"policies_by_slot\":");
+    push_policy_array(&mut out, &life.policies_by_slot);
+
+    out.push_str(",\"organisms\":[");
+    for (slot, organism) in life.organisms.iter().enumerate() {
+        if slot > 0 {
+            out.push(',');
+        }
+        out.push('{');
+        out.push_str(&format!("\"slot\":{slot}"));
+        out.push_str(&format!(",\"present\":{}", organism.present));
+        out.push_str(&format!(",\"policy\":\"{}\"", organism.policy));
+        out.push_str(",\"cell\":");
+        push_opt_usize(&mut out, organism.cell);
+        out.push_str(",\"energy\":");
+        push_opt_f64(&mut out, organism.energy);
+        out.push_str(",\"damage\":");
+        push_opt_f64(&mut out, organism.damage);
+        out.push_str(",\"alive\":");
+        push_opt_bool(&mut out, organism.alive);
+        out.push_str(",\"memory_cell\":");
+        push_opt_usize(&mut out, organism.memory_cell);
+        out.push_str(",\"memory_level\":");
+        push_opt_f64(&mut out, organism.memory_level);
+        out.push_str(",\"memory_age\":");
+        push_opt_usize(&mut out, organism.memory_age);
+        out.push_str(",\"move_cost\":");
+        push_opt_f64(&mut out, organism.move_cost);
+        out.push_str(",\"memory_life\":");
+        push_opt_usize(&mut out, organism.memory_life);
+        out.push_str(",\"last_direction\":");
+        push_opt_i32(&mut out, organism.last_direction);
+        out.push_str(",\"last_taken\":");
+        push_opt_f64(&mut out, organism.last_taken);
+        out.push_str(",\"last_cell\":");
+        push_opt_usize(&mut out, organism.last_cell);
+        out.push_str(",\"rng_state\":");
+        match organism.rng_state {
+            Some(words) => push_u64_array(&mut out, &words),
+            None => out.push_str("null"),
+        }
+        out.push('}');
+    }
+    out.push(']');
+
+    out.push_str(",\"claims\":");
+    if let Some(claims) = &life.claims {
+        out.push('{');
+        out.push_str("\"owner\":[");
+        for (i, owner) in claims.owner.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            match owner {
+                Some(owner) => out.push_str(&owner.to_string()),
+                None => out.push_str("null"),
+            }
+        }
+        out.push(']');
+        out.push_str(",\"health\":");
+        push_f64_array(&mut out, &claims.health);
+        out.push_str(&format!(",\"cost\":{}", json_number(claims.cost)));
+        out.push_str(&format!(",\"decay\":{}", json_number(claims.decay)));
+        out.push_str(&format!(",\"trespass\":{}", json_number(claims.trespass)));
+        out.push_str(&format!(",\"takes\":{}", claims.takes));
+        out.push_str(&format!(",\"losses\":{}", claims.losses));
+        out.push('}');
+    } else {
+        out.push_str("null");
+    }
+
+    out.push_str("}}");
+    out
 }
 
 /// One frame, taken from outside.
@@ -727,6 +1005,9 @@ mod tests {
         assert!(j.contains("\"policy\""));
         assert!(j.contains("\"hash\""));
         assert!(j.contains("\"frames\""));
-        assert_eq!(j.matches("\"step\"").count(), t.frames.len());
+        // Счётчик — только по кадрам: конфигурационный JSON легитимно несёт
+        // собственные ключи "step" (field.step, life.step).
+        let frames_at = j.find("\"frames\": [").expect("frames array in trace JSON");
+        assert_eq!(j[frames_at..].matches("\"step\"").count(), t.frames.len());
     }
 }

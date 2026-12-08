@@ -303,6 +303,43 @@ impl Json {
     }
 }
 
+/// `configuration` сериализуется в to_json как СЫРОЙ JSON-объект (без кавычек),
+/// поэтому Json-парсер, читающий только типизированное дерево, не может вернуть
+/// его байт-в-байт. Извлекаем подстроку сканом сбалансированных скобок.
+fn extract_raw_configuration(input: &str) -> String {
+    let key = "\"configuration\": ";
+    let at = input.find(key).expect("configuration key in trace JSON") + key.len();
+    let bytes = input.as_bytes();
+    assert_eq!(bytes[at], b'{', "configuration is a JSON object");
+    let mut depth = 0usize;
+    let mut in_string = false;
+    let mut escaped = false;
+    for (i, &b) in bytes[at..].iter().enumerate() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match b {
+            b'"' => in_string = true,
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return input[at..at + i + 1].to_owned();
+                }
+            }
+            _ => {}
+        }
+    }
+    panic!("unbalanced configuration object");
+}
+
 fn trace_from_json(input: &str) -> Trace {
     let root = Parser::new(input).parse();
     let frames = root.get("frames").array().iter().map(|frame| {
@@ -338,6 +375,15 @@ fn trace_from_json(input: &str) -> Trace {
         read_period: root.get("read_period").usize(),
         look_on_shortfall: root.get("look_on_shortfall").boolean(),
         export_every: root.get("export_every").usize(),
+        policy_by_slot: root.get("policy_by_slot").array().iter().map(|v| v.static_str()).collect(),
+        configuration: extract_raw_configuration(input),
+        config_sha256: root.get("config_sha256").string().to_owned(),
+        requested_steps: root.get("requested_steps").usize(),
+        executed_steps: root.get("executed_steps").usize(),
+        start_step: root.get("start_step").usize(),
+        sample_every_requested: root.get("sample_every_requested").usize(),
+        sample_every: root.get("sample_every").usize(),
+        frames_written: root.get("frames_written").usize(),
     }
 }
 
@@ -351,6 +397,9 @@ fn trace_json_preserves_every_serialized_float_bit() {
             read_budget: 0, share: "sequential", tiebreak: "left", look_order: "look_then_eat",
             birth_threshold: f64::INFINITY, birth_cost: 0.0, max_population: 0,
             read_cost: 0.0, read_period: 1, look_on_shortfall: false, export_every: 1,
+            policy_by_slot: vec!["stay"], configuration: "{}".to_owned(),
+            config_sha256: String::new(), requested_steps: 1, executed_steps: 1,
+            start_step: 0, sample_every_requested: 1, sample_every: 1, frames_written: 1,
         }
     }
     fn check_variant(base: &Frame, name: &str, mutate: impl FnOnce(&mut Frame)) {

@@ -109,6 +109,105 @@ impl Census {
     }
 }
 
+/// Iterator for the three visit-order protocols.
+///
+/// Historical and Rotate are arithmetic iterators and need no temporary Vec.
+/// Random owns a Fisher-Yates permutation because preserving its draw and swap
+/// order is part of the seeded trajectory contract.
+enum VisitOrder {
+    Direct { next: usize, end: usize },
+    Rotate { next: usize, len: usize, shift: usize },
+    Shuffled(std::vec::IntoIter<usize>),
+}
+
+impl Iterator for VisitOrder {
+    type Item = usize;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Direct { next, end } => {
+                if *next >= *end {
+                    None
+                } else {
+                    let value = *next;
+                    *next += 1;
+                    Some(value)
+                }
+            }
+            Self::Rotate { next, len, shift } => {
+                if *next >= *len {
+                    None
+                } else {
+                    let value = (*next + *shift) % *len;
+                    *next += 1;
+                    Some(value)
+                }
+            }
+            Self::Shuffled(order) => order.next(),
+        }
+    }
+}
+
+/// The recorded name of a policy (same mapping as `Life::policy_name`).
+fn policy_name_of(policy: Policy) -> &'static str {
+    match policy {
+        Policy::Stay => "stay",
+        Policy::Random => "random",
+        Policy::Remember => "remember",
+        Policy::Memory => "memory",
+        Policy::Sighted => "sighted",
+    }
+}
+
+/// One population slot at the exact start of a recorded run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrganismExperimentSnapshot {
+    pub present: bool,
+    pub policy: &'static str,
+    pub cell: Option<usize>,
+    pub energy: Option<f64>,
+    pub damage: Option<f64>,
+    pub alive: Option<bool>,
+    pub memory_cell: Option<usize>,
+    pub memory_level: Option<f64>,
+    pub memory_age: Option<usize>,
+    pub move_cost: Option<f64>,
+    pub memory_life: Option<usize>,
+    pub last_direction: Option<i32>,
+    pub last_taken: Option<f64>,
+    pub last_cell: Option<usize>,
+    pub rng_state: Option<[u64; 5]>,
+}
+
+/// Current ownership state, if the optional Claims mechanism is enabled.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClaimsExperimentSnapshot {
+    pub owner: Vec<Option<usize>>,
+    pub health: Vec<f64>,
+    pub cost: f64,
+    pub decay: f64,
+    pub trespass: f64,
+    pub takes: u64,
+    pub losses: u64,
+}
+
+/// Exact causal state of Life at the start of a recorded run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LifeExperimentSnapshot {
+    pub seed: u64,
+    pub step: usize,
+    pub memory_life: usize,
+    pub rng_version: &'static str,
+    pub rng_state: [u64; 5],
+    pub order_protocol: &'static str,
+    pub policy_mutation: f64,
+    pub sight_radius: usize,
+    pub feed: bool,
+    pub policies_by_slot: Vec<&'static str>,
+    pub organisms: Vec<OrganismExperimentSnapshot>,
+    pub claims: Option<ClaimsExperimentSnapshot>,
+}
+
 /// A population of organisms in a field.
 #[derive(Debug)]
 pub struct Life {
@@ -187,6 +286,83 @@ impl Life {
     /// Version of the random source driving this cycle.
     pub fn rng_version(&self) -> crate::RngVersion {
         self.rng.version()
+    }
+
+    /// Capture every Life-owned causal input and the complete starting population.
+    pub fn experiment_snapshot(&self) -> LifeExperimentSnapshot {
+        let policies_by_slot: Vec<&'static str> = (0..self.organisms.len())
+            .map(|slot| {
+                policy_name_of(self.policies.get(slot).copied().unwrap_or(Policy::Stay))
+            })
+            .collect();
+        let organisms = self.organisms.iter().enumerate().map(|(slot, item)| {
+            let policy = policies_by_slot[slot];
+            match item {
+                Some(r) => OrganismExperimentSnapshot {
+                    present: true,
+                    policy,
+                    cell: Some(r.cell),
+                    energy: Some(r.organism.energy()),
+                    damage: Some(r.organism.damage()),
+                    alive: Some(r.organism.is_alive()),
+                    memory_cell: Some(r.memory.best_cell),
+                    memory_level: Some(r.memory.best_level),
+                    memory_age: Some(r.memory.age),
+                    move_cost: Some(r.move_cost),
+                    memory_life: Some(r.memory_life),
+                    last_direction: Some(r.last_direction),
+                    last_taken: Some(r.last_taken),
+                    last_cell: Some(r.last_cell),
+                    rng_state: Some(r.rng.state_words()),
+                },
+                None => OrganismExperimentSnapshot {
+                    present: false,
+                    policy,
+                    cell: None,
+                    energy: None,
+                    damage: None,
+                    alive: None,
+                    memory_cell: None,
+                    memory_level: None,
+                    memory_age: None,
+                    move_cost: None,
+                    memory_life: None,
+                    last_direction: None,
+                    last_taken: None,
+                    last_cell: None,
+                    rng_state: None,
+                },
+            }
+        }).collect();
+
+        let claims = self.claims.as_ref().map(|c| ClaimsExperimentSnapshot {
+            owner: c.owner.clone(),
+            health: c.health.clone(),
+            cost: c.cost,
+            decay: c.decay,
+            trespass: c.trespass,
+            takes: c.takes,
+            losses: c.losses,
+        });
+        let order_protocol = match self.order {
+            crate::organism::OrderProtocol::Historical => "historical",
+            crate::organism::OrderProtocol::Random => "random",
+            crate::organism::OrderProtocol::Rotate => "rotate",
+        };
+        LifeExperimentSnapshot {
+            seed: self.seed,
+            step: self.step,
+            memory_life: self.memory_life,
+            rng_version: self.rng.version().as_str(),
+            rng_state: self.rng.state_words(),
+            order_protocol,
+            policy_mutation: self.policy_mutation,
+            sight_radius: self.sight_radius,
+            feed: self.feed,
+            policies_by_slot,
+            organisms,
+            claims,
+        }
     }
 
     /// Builds a cycle. Returns `None` for an empty population or a field with no cells.
@@ -523,9 +699,16 @@ impl Life {
         // eating is not enough: an organism that eats before the crowd grows
         // takes `income / 1`, and the newcomer then takes `income / 2`, for
         // `1.5 * income` from one cell. See `tests/proportional_share.rs`.
-        let mut share_counts = vec![0usize; cells];
-        let mut share_left = vec![self.world.income; cells];
-        if self.world.share == ShareProtocol::Proportional {
+        let proportional = self.world.share == ShareProtocol::Proportional;
+        // The sequential protocol never consults either scratch array. Avoid
+        // allocating O(cells) memory twice on every step in the default path.
+        let mut share_counts = if proportional { vec![0usize; cells] } else { Vec::new() };
+        let mut share_left = if proportional {
+            vec![self.world.income; cells]
+        } else {
+            Vec::new()
+        };
+        if proportional {
             for slot in self.organisms.iter() {
                 if let Some(r) = slot.as_ref() {
                     if r.organism.is_alive() && r.cell < cells {
@@ -535,22 +718,14 @@ impl Life {
             }
         }
 
-        // Per-organism policies: `policies[i]` belongs to organism `i`. The clone
-        // is cheap (a `Copy` enum per organism) and it is what keeps the borrow
-        // checker out of the way, since the loop holds `self.organisms` mutably.
-        // A newborn takes the policy of the form it came from. The vector is
-        // padded to the current length of the population with the last policy
-        // stored, which for the single-policy constructor is that same policy -
-        // so a run with one policy for everybody keeps its bits exactly.
-        let mut policies = self.policies.clone();
-        if policies.len() < self.organisms.len() {
-            let inherited = policies.last().copied().unwrap_or(Policy::Stay);
-            policies.resize(self.organisms.len(), inherited);
-        }
-
+        // The canonical policy vector was already padded above. Read one Copy
+        // value before borrowing the corresponding organism mutably; cloning
+        // the complete vector here created O(population) allocation/copy work
+        // on every step for no semantic reason.
         let order = self.visit_order();
+        let debug_memory = self.step < 4 && std::env::var("DBG_MEMORY").is_ok();
         for oi in order {
-            let pol = policies.get(oi).copied().unwrap_or(Policy::Stay);
+            let pol = self.policies.get(oi).copied().unwrap_or(Policy::Stay);
             let Some(r) = self.organisms.get_mut(oi).and_then(|slot| slot.as_mut()) else { continue };
             if !r.organism.is_alive() {
                 continue;
@@ -775,7 +950,7 @@ impl Life {
                 }
             }
             // Debug: DBG_MEMORY=1 prints the memory decision each step.
-            if std::env::var("DBG_MEMORY").is_ok() && self.step < 4 {
+            if debug_memory {
                 eprintln!(
                     "step {} org cell {} here {:.3} mem {} level {:.3} dir {}",
                     self.step,
@@ -1129,16 +1304,15 @@ impl Life {
         // Ownership ticks after everyone has acted, so a step is: what each form
         // did, then what that did to who holds what. Off unless claims exist.
         if let Some(claims) = self.claims.as_mut() {
-            let present: Vec<Option<usize>> = self
-                .organisms
-                .iter()
-                .map(|slot| slot.as_ref().filter(|r| r.organism.is_alive()).map(|r| r.cell))
-                .collect();
-            // A form takes a cell by standing on it and paying for it. Another form
-            // takes it away only by overwriting, which is the same act: there is no
-            // separate stealing, because presence is the only claim the model has.
-            for (i, slot) in present.iter().enumerate() {
-                let Some(cell) = *slot else { continue };
+            // Claim processing changes ownership and energy, not organism
+            // presence/cell/death state. Reading each slot just before its own
+            // update is equivalent to the old full presence snapshot, without
+            // allocating one Option<usize> per organism each step.
+            for i in 0..self.organisms.len() {
+                let cell = self.organisms[i].as_ref()
+                    .filter(|r| r.organism.is_alive())
+                    .map(|r| r.cell);
+                let Some(cell) = cell else { continue };
                 if claims.owner[cell] == Some(i) {
                     claims.health[cell] = 1.0;
                     continue;
@@ -1262,6 +1436,21 @@ impl Life {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn direct_and_rotated_visit_orders_match_the_legacy_sequences() {
+        let direct = VisitOrder::Direct { next: 0, end: 5 }.collect::<Vec<_>>();
+        assert_eq!(direct, vec![0, 1, 2, 3, 4]);
+
+        let rotated = VisitOrder::Rotate { next: 0, len: 5, shift: 2 }
+            .collect::<Vec<_>>();
+        assert_eq!(rotated, vec![2, 3, 4, 0, 1]);
+
+        let empty = VisitOrder::Rotate { next: 0, len: 0, shift: 0 }
+            .collect::<Vec<_>>();
+        assert!(empty.is_empty());
+    }
+
     use super::*;
     use crate::organism::TieBreak;
 
@@ -2060,24 +2249,27 @@ impl Life {
     ///
     /// `Historical` returns `0..n`, which is what the loop did before the protocol existed. `Rotate`
     /// shifts by `step % n`; `Random` is one Fisher-Yates shuffle of `0..n` from the run's own rng.
-    fn visit_order(&mut self) -> Vec<usize> {
+    fn visit_order(&mut self) -> VisitOrder {
         let n = self.organisms.len();
         match self.order {
-            crate::organism::OrderProtocol::Historical => (0..n).collect(),
-            crate::organism::OrderProtocol::Rotate => {
-                if n == 0 {
-                    return Vec::new();
-                }
-                let shift = self.step % n;
-                (0..n).map(|i| (i + shift) % n).collect()
-            }
+            crate::organism::OrderProtocol::Historical => VisitOrder::Direct {
+                next: 0,
+                end: n,
+            },
+            crate::organism::OrderProtocol::Rotate => VisitOrder::Rotate {
+                next: 0,
+                len: n,
+                shift: if n == 0 { 0 } else { self.step % n },
+            },
             crate::organism::OrderProtocol::Random => {
                 let mut order: Vec<usize> = (0..n).collect();
+                // Preserve the exact Fisher-Yates draws and swap order of the
+                // previous implementation; only deterministic protocols bypass a Vec.
                 for i in (1..n).rev() {
                     let j = (self.rng.uniform() * (i + 1) as f64) as usize % (i + 1);
                     order.swap(i, j);
                 }
-                order
+                VisitOrder::Shuffled(order.into_iter())
             }
         }
     }
