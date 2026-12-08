@@ -212,6 +212,56 @@ def parse_print_output(text: str) -> tuple[dict[str, list[str]], list[str]]:
     return seen, unknown
 
 
+LEAN = pathlib.Path("/root/.elan/bin/lean")
+SHARED = pathlib.Path("/root/lean/medium/.lake")
+
+
+def _lean_env(root: Path) -> dict:
+    """LEAN_PATH: собранные oleans worktree + общий Mathlib.
+
+    Сначала build/lib самого worktree (там Medium.olean, Legacy, бандлы),
+    затем packages общего Mathlib. Порядок важен: своё раньше чужого.
+    """
+    parts = [str(root / "laws/.lake/build/lib/lean")]
+    parts.append(str(SHARED / "build/lib/lean"))
+    pkgs = SHARED / "packages"
+    if pkgs.exists():
+        for d in sorted(pkgs.glob("*/.lake/build/lib/lean")):
+            parts.append(str(d))
+    return {**__import__("os").environ, "LEAN_PATH": ":".join(parts)}
+
+
+def _law_root_modules(names: list[str]) -> list[str]:
+    """Модули `laws/*.lean` (не в подкаталогах), нужные для имён.
+
+    Бандл exper лежит как `laws/Viability.lean` с `namespace Medium`.
+    Чтобы `#print axioms Medium.markNext_permanent` нашёл константу,
+    нужен `import Viability`. Определяем по файлу, где объявлено имя.
+    """
+    laws_dir = ROOT / "laws"
+    if not laws_dir.exists():
+        return []
+    # какие имена мы спрашиваем (последний сегмент)
+    want = {n.split(".")[-1] for n in names}
+    found: set[str] = set()
+    for f in sorted(laws_dir.glob("*.lean")):
+        if f.stem in ("Medium", "Legacy"):
+            continue
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        decl = re.findall(r"^\s*(?:theorem|lemma)\s+([A-Za-z_][\w']*)", text, re.M)
+        if want & set(decl):
+            # Служебные файлы с точкой в имени (ShockShape.integration) НЕ
+            # импортируем: имя с точкой невалидно как модуль и роняет ВЕСЬ
+            # probe — отсюда были 438 ложных расхождений (02.12).
+            if "." in f.stem:
+                continue
+            found.add(f.stem)
+    return sorted(found)
+
+
 def axiom_problems(root: Path, names: list[str]) -> list[str]:
     if not names:
         return ["no theorems found under laws/ - the axiom layer has nothing to check"]
@@ -219,7 +269,13 @@ def axiom_problems(root: Path, names: list[str]) -> list[str]:
     with tempfile.NamedTemporaryFile(
         "w", suffix=".lean", delete=False, encoding="utf-8"
     ) as tf:
+        # Бандлы в laws/ (Viability, ShockShape, DriftRace, MonitorGap, ...) НЕ
+        # входят в Medium: они сами его импортируют. Без отдельного import их
+        # декларации невидимы, и #print axioms пишет unknown constant —
+        # отсюда 438 ложных «расхождений» (02.12).
         tf.write("import Medium\nimport Legacy\n")
+        for extra in _law_root_modules(names):
+            tf.write(f"import {extra}\n")
         for name in names:
             tf.write(f"#print axioms {name}\n")
         probe = Path(tf.name)
@@ -227,8 +283,13 @@ def axiom_problems(root: Path, names: list[str]) -> list[str]:
         proc = subprocess.run(
             # str(probe), NOT probe.name: Path.name is the bare file name, and
             # lean resolves it against cwd (laws/), where the probe is not.
-            [_find_lake(), "env", "lean", str(probe)],
+            # НЕ `lake env lean`: lake при каждом вызове пересоздаёт и
+            # ОЧИЩАЕТ .lake/build (проверено 02.12: 0 oleans после вызова),
+            # поэтому probe не видел ни Medium, ни бандлы — отсюда 438 ложных
+            # «расхождений». Зовём lean напрямую с LEAN_PATH на собранные oleans.
+            [str(LEAN), str(probe)],
             cwd=root / "laws",
+            env=_lean_env(root),
             capture_output=True,
             text=True,
             timeout=900,

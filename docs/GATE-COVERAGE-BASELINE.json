@@ -1,7 +1,6 @@
 {
   "note": "храповик покрытия: в гейте не меньше, сирот не больше; правится только вперёд, с причиной в самой записи",
-  "measured_at_commit": "ce05b2b2",
-  "gate": 172,
-  "orphan": 0,
-  "reason": "cw2_arithmetic_replica подключён в preflight (VERDICT п.14, наряд S0-PAPER-AND-REPLICA)"
+  "measured_at_commit": "8f94d1b6",
+  "gate": 174,
+  "orphan": 0
 }

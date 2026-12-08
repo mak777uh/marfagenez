@@ -1,0 +1,45 @@
+{
+
+  "schema": "controller/1",
+
+  "adoption_cycle": 1010,
+
+  "window_cycles": 10,
+
+  "min_delta_cycles": 3,
+
+  "on_deficit": "publish_top_gap_task",
+
+  "harness_cap_when_deficit": 0.5,
+
+  "wip_per_department_without_executor": 2,
+
+  "claim_edges_ratchet": "non_decreasing",
+
+  "finding_claim_debt_after_cycles": 15,
+
+  "owner_question_default_after_cycles": 10,
+
+  "veto_window_cycles": 3,
+
+  "paths": {
+
+    "goal_map": "lab/goal-map.json",
+
+    "goal_vector": "lab/goal-vector.json",
+
+    "goal_baseline": "lab/goal-vector-baseline.json",
+
+    "goal_history": "lab/goal-vector-history.jsonl",
+
+    "questions": "lab/questions.jsonl",
+
+    "agent_log": "docs/agent/AGENT_LOG.md",
+
+    "priority_config": "lab/research-priority.json"
+
+  },
+
+  "why": "Distance to goal must be computed from evidence, repetition must be refused by an instrument, and the science tag must be derived rather than typed."
+
+}
