@@ -16622,3 +16622,22 @@ rc=0. Заодно поймана моя же ошибка формата: ис�
 Называет себя. Проверено обе стороны: `--check` без флага печатает «удалять нечего», с
 `--clean-worktrees` называет те же пути числом (0.67 ГБ `/tmp/leanact`, 0.04 ГБ `/root/wt/lorg`).
 Решение владельца лейна остаётся за владельцем: чужая сборка — не мусор по умолчанию.
+
+### Цикл 1034 — 08.12, CSLib-пилот в мастере: три критерия теории проверены на своих примерах (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** cslib-probe/PREREG.md, cslib-probe/REPORT.md, cslib-probe/CslibProbe/P1.lean, checks/cslib_probe.py
+- **predicted_delta:** none — harness/инструменты формулировки: уровень D, о слоне ничего не утверждается; `laws/` не тронут (826 теорем, mathlib `2ddf59c`, toolchain `v4.36.0-rc2`)
+- **artifact:** none — прибор/пакет: ветка `agent/cslib-probe` слита; P1 бисимуляция ⇒ trace-эквивалентность на паре 3:2 состояния, P2 различающая HML-формула `d⟨a⟩⊤`, P3 цена одного платного взгляда (`C(AND,(1,1))=2` доказано, «одного взгляда не хватает»), P4 0 `sorry` и аксиомы без `sorryAx`; отдельный Lake-пакет `cslib-probe/` на тулчейне `lean4:v4.36.0`, CSLib `v4.36.0` = `22b39634`, Mathlib `v4.36.0` = `fc4f59e5`; лейн по требованию `bash run.sh cslibprobe`, покрытие 175→176, сирот 0
+- **outcome:** passed
+- **override:** reason=prior-void, link: cslib-probe/REPORT.md, decision=Q-051
+
+Называет себя. Факты сдачи: `lake update` + кэш Mathlib 17 мин 28 с (кэш 6.8 ГБ с
+`cache.mathlib.org`; `cache.lean-lang.org` отдал TLS `unexpected eof`), первая сборка 37.5 с,
+инкремент 10-40 с; **сборка снята** — worktree 7.8 ГБ -> 429 МБ, пин с коммитами тегов и
+командой восстановления в `lab/deferred.jsonl`, лейн без `.lake` печатает N/A с причиной.
+Дрейф имён между `main` и тегом (`Deterministic.bisim_tfae` есть только на `main`, на
+`v4.36.0` это `Deterministic.traceEq_iff_simulationEquiv`) назван в PREREG до сборки и
+записан как риск; материал для апстрим-issue #388 (продукта `Cslib.LTS` на теге нет) есть.
+Проверено после слияния: gate_probes, accepted_tools_wired, gate_wiring, doc_numbers,
+doc_links, runtime_integrity, ci_workflow, cslib_probe, gate_coverage_fresh (176/176) — rc=0.
