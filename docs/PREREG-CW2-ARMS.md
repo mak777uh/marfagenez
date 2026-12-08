@@ -71,7 +71,7 @@ control («измерительная система способна показ
 не из внутреннего пула и не из внутреннего потока. Внутренние процессы
 не платят ничего: internal support fraction = 0 по построению.
 
-Канон-правка №3 (additive): 
+Канон-правка №3 (additive): `BoundaryRepair.pays_externally: bool`
 (default false); при true платёж берётся из env-хранилища
 (env_energy.take(cost), spent += paid), внутренний пул и поток не платят;
 бюджет dq ограничен только rate/deficit/субстратом (внешний плательщик
