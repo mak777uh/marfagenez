@@ -276,6 +276,25 @@ fn arm(label: &str, runs: &[Run]) {
         deaths as f64 / runs.len() as f64,
         crowd
     );
+    // The drift the naryad asks for: the mean share of each policy at every checkpoint,
+    // in `NAMES` order (Stay, Random, Remember, Memory, Sighted). A composition that never moves and one that saturates look the
+    // same at the last step only, so the trajectory is printed, not just the end.
+    for (c, step) in CHECKPOINTS.iter().enumerate() {
+        let mut row = [0.0f64; 5];
+        let mut n = 0.0;
+        for r in runs.iter() {
+            if let Some(s) = r.shares.get(c) {
+                for (k, v) in s.iter().enumerate() {
+                    row[k] += v;
+                }
+                n += 1.0;
+            }
+        }
+        if n > 0.0 {
+            let cells: Vec<String> = row.iter().map(|v| format!("{:.3}", v / n)).collect();
+            println!("[{label}] step {step:<3} {}", cells.join(" "));
+        }
+    }
     for k in 0..5 {
         let (m, lo, hi, se) = final_share(runs, k);
         let (bm, _, _, bse) = breeder_share(runs, k);
