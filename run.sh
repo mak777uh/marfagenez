@@ -899,6 +899,8 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check design_queue python3 checks/design_queue.py
   preflight_check design_queue_selftest python3 checks/design_queue.py --selftest
   preflight_check reg_artifact_audit python3 tools/reg_artifact_audit.py --check
+  preflight_check patch_receipts python3 checks/patch_receipts.py
+  preflight_check patch_receipts_selftest python3 checks/patch_receipts.py --selftest
   preflight_check review_integrity python3 checks/review_integrity.py
   preflight_check review_integrity_selftest python3 checks/review_integrity.py --selftest
   # Почта: полный гейт (все непрочитанные) — в секции `inbox`, а здесь только
