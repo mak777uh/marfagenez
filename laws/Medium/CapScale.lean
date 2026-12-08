@@ -2,13 +2,21 @@ import Mathlib
 set_option autoImplicit false
 namespace Medium
 
-/-! ## CapScale: CAP-скейлинг закона хвоста D-Q7m -/
+/-! ## CapScale: CAP-скейлинг закона хвоста D-Q7m
+
+ИЗМЕРЕННАЯ ОБЛАСТЬ ПРИМЕНИМОСТИ асимптоты I(CAP,g) = κ·CAP — CAP ≥ 400:
+дрейф оси CAP гейта на паре {400,800} = 0.178% < MDE 0.4781%, на CAP=200 —
+переходный режим (LAW_FAILS_ALONG_CAP, drift 0.9371%; held-out κ смещён +0.96%).
+Плотный скан C(CAP) по CAP=100..1600: γ(CAP) = C/CAP монотонно сходится к
+γ_∞ ≈ 0.5632, κ_∞ ≈ 1.0726–1.0728 — FINDING-MATH-TC-CAP-dense, prereg sha256
+de8770c0. -/
 /-- Гибель на шаг: `hd beta gamma p = beta*p + gamma*p^2` — p-часть
 лог-показателя, масштабируемая горизонтом CAP (D-Q7m: lnP = a0 − CAP·hd(p),
 коэффициенты закона B = CAP·beta, C = CAP·gamma). Замороженные (gb=0.4,
 d=0.001): beta = B/CAP = 0.0148/0.0153/0.0152, gamma = C/CAP =
 0.5691/0.5648/0.5638 на CAP = 200/400/800 — жёсткость ∝ CAP, поправки
-0.2-0.6% (MqQ1 9/9, MqQ2 5/5). -/
+0.2-0.6% на CAP ≥ 400 (MqQ1 9/9, MqQ2 5/5); на CAP=200 поправка +0.96% —
+переходный режим, асимптотика держится с CAP ≥ 400 (FINDING-MATH-TC-CAP-dense). -/
 def hd (beta gamma p : ℝ) : ℝ := beta * p + gamma * p ^ 2
 
 /-- Закон хвоста с CAP-структурой: `horSurv a0 beta gamma CAP p =
@@ -31,9 +39,11 @@ theorem horSurv_pos (a0 beta gamma CAP p : ℝ) : 0 < horSurv a0 beta gamma CAP 
   unfold horSurv
   exact Real.exp_pos _
 
-/-- ГЛАВНЫЙ (D-Q7m): при положительной гибели на шаг выживание СТРОГО
+/-- Монотонность анзаца (D-Q7m): при положительной гибели на шаг выживание СТРОГО
 убывает с горизонтом: длинная жизнь — меньше шансов дожить, при той же
-кривой по p. Форма закона не зависит от CAP, вертикаль сжимается. -/
+кривой по p. Это следствие формы horSurv (exp с отрицательным CAP-множителем),
+а не отдельное измерение; форма закона по p на разных горизонтах — эмпирика
+D-Q7m/DQ-CAP20. -/
 theorem horSurv_mono_CAP (a0 beta gamma CAP1 CAP2 p : ℝ)
     (hpos : 0 < hd beta gamma p) (hCAP : CAP1 < CAP2) :
     horSurv a0 beta gamma CAP2 p < horSurv a0 beta gamma CAP1 p := by
@@ -44,9 +54,11 @@ theorem horSurv_mono_CAP (a0 beta gamma CAP1 CAP2 p : ℝ)
     mul_lt_mul_of_pos_right hCAP hpos
   linarith
 
-/-- СКЕЙЛИНГ-ТЕОРЕМА: закон с CAP-структурой = квадратичный закон хвоста
-(TailLaw) с коэффициентами B = CAP·beta, C = CAP·gamma. Коэффициенты
-линейны по CAP — горизонт множит жёсткость. -/
+/-- Следствие анзаца (ring-раскрытие скобок, P-050): horSurv с CAP-структурой =
+квадратичный закон хвоста (TailLaw) с коэффициентами B = CAP·beta,
+C = CAP·gamma. Линейность коэффициентов по CAP — тождество формы анзаца,
+а не теорема о мире; эмпирически B,C ∝ CAP держится асимптотически
+(CAP ≥ 400, FINDING-MATH-TC-CAP-dense). -/
 theorem scale_split (a0 beta gamma CAP p : ℝ) :
     horSurv a0 beta gamma CAP p
       = Real.exp (a0 - (CAP * beta) * p - (CAP * gamma) * p ^ 2) := by
