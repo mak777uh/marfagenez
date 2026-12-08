@@ -801,6 +801,9 @@ run_preflight() {
   preflight_check lean_lab_contract python3 checks/lean_lab_contract.py
   preflight_check protocol_checks python3 checks/protocol_checks.py
   preflight_check doc_links python3 checks/doc_links.py
+  preflight_check cot_organization_selftest python3 checks/organization.py --selftest
+  preflight_check net_diff_preflight python3 checks/net_diff.py --preflight
+  preflight_check net_diff_selftest python3 checks/net_diff.py --selftest
 preflight_check payload_charset python3 checks/payload_charset.py
 # 07.12: свободное место на хосте — в preflight, а не только в секции disk.
 # Диск, кончившийся между прогонами, выглядел как сломанный репозиторий.

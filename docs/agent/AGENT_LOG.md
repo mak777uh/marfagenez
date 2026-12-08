@@ -16850,3 +16850,14 @@ watcher-файлы; run.sh/AGENTS-STATE не изменялись (наряд CW
 значило бы «прогноз подогнан». Проверки: paper_numbers, paper_prose, paper_claims,
 paper_long_sentences, paper_format, paper_unqualified_numbers, doc_numbers, doc_links,
 doc_absences — rc=0; `log_check --no-test-count` — rc=0.
+
+### Цикл 1047 — 08.12, RAF-DET: мост «структура ↔ динамика» на одной сети (exper-3) [science]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/plans/PLAN-RANKED-2026-12-08.md (п.2), docs/audit/COT-2026-12-08.md (Def 2/4/5 дословно), laws/Medium/Organization.lean (43 теоремы), docs/FINDING-CW2-BOUNDARY-THRESHOLD.md, literature FAST-S7ZG-01 (Hordijk & Steel 2003, JTB 227(4):451–461, доступ partial — названо)
+- **predicted_delta:** детектор COT обязан говорить «организация» при P = 300/500/600 (цена в экспорт-сеть не входит — носитель объявлен в JSON), движок в тех же точках: 300 жива@500, 500/600 смерть@1 (заморожено FINDING-CW2-BOUNDARY-THRESHOLD); расхождение структурного и динамического — заморожено ДО прогона
+- **artifact:** docs/FINDING-COT-BRIDGE.md@«Таблица моста» — детектор «организация» на всех трёх ценах (P=300/500/600), движок убивает мир при P ≥ 400; сверка формализмов на контрактных сетях 6/6 (rafNet [food,a,b] / [a,b], [food,b], rafNoCatalyst, unionNet [a] / [a,b]) + 4 ручных случая; RAF (Hordijk–Steel) на rafNet-ядре true, на cot-world false — наш мир организация, но не RAF: процессы оплачены, не катализированы; Lean-сторона — явная таблица вердиктов (кодогенерация = lake build в preflight — дорого, выбор назван)
+- **outcome:** passed
+- **override:** none
+
+Называет себя. Приборы: `checks/organization.py` (COT Def 2/4/5 дословно + RAF, selftest с негативными поимённо: rafNoCatalyst, unionNet [a,b], rafNet [a,b]), `tools/net_export.py` (экспорт cot-world + контрактных сетей, СТРОКА НОСИТЕЛЯ обязательна: виды, не пулы; притоки/стоки; катализаторов нет; кинетика/цена/живость не переносятся — объявление, не вывод), `checks/net_diff.py` (три формализма на одной сети; `--preflight` генерирует сети во временный каталог), прогон движка в точках моста — `core/tests/cot_bridge.rs` (печатная запись, PROTOCOL). Подключены в preflight: `cot_organization_selftest`, `net_diff_preflight`, `net_diff_selftest`; храповик поднят прибором (gate 178, orphan 0, база поднята `--write-baseline`); TOOLS-REGISTRY §2 и PROTOCOL §9 — тем же коммитом. Полный сьют SUITE_RC=0, 575 passed / 0 failed. Что НЕ доказывает — в FINDING: носитель объявлен, не выведен; state_hash не покрывает мир с ёмкостью; SelfMaintaining Def 4 не видит износа во времени; RAF=false — следствие отсутствия катализа в модели, не химия.
