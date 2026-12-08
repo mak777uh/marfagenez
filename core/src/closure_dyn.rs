@@ -708,6 +708,27 @@ impl World {
         Some(w)
     }
 
+    /// CW5 division support: a world whose organisation already holds substrate
+    /// and whose bath already holds waste (`closure_division::divide` builds
+    /// each child this way: half of the parent's stock behind the boundary, a
+    /// full copy of the parent's waste pool in the shared bath). The ledgers
+    /// open on the actual state, so the books close from the first step.
+    /// `World::new` cannot express this because the frozen setup starts every
+    /// organisation with empty hands — held substrate is runtime state.
+    pub fn new_with_organisation(s: Setup, held: Vec<f64>, waste: f64) -> Option<Self> {
+        let mut w = Self::new(s)?;
+        if held.len() != w.held.len() {
+            return None;
+        }
+        for k in 0..held.len() {
+            w.held[k] = Amount::new(held[k])?;
+        }
+        w.waste = Amount::new(waste)?;
+        w.start_mass = w.mass_now();
+        w.start_energy = w.energy_now();
+        Some(w)
+    }
+
     /// Total matter in the world: environment, held, waste, and parts.
     pub fn mass_now(&self) -> f64 {
         let mut m = 0.0;

@@ -16788,3 +16788,25 @@ LP не решается — их `Theorem 1` отложена; непрерыв
 Урок тот же, что с живыми числами: слово-обещание в документе (`failed`, `файлов`, `теорем`) прибор
 читает буквально, поэтому про чужие результаты и про упавшие тесты надо писать словами, которые
 не притворяются обещанием дереву.
+
+### Цикл 1043 — 08.12, CW5: деление по массе с наследуемым повреждением, W-ряд 9/9 (cw5) [science]
+- **target:** heredity
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/PREREG-CW2-ARMS.md, docs/LITERATURE-GAPS.md, core/src/closure_dyn.rs, core/tests/cw2_vitality.rs, research/closure-world/DESIGN.md, checks/cw2_arithmetic_replica.py, laws/Medium/DamagePlateau.lean, laws/Medium/DeathLaw.lean
+- **predicted_delta:** none — реализация носителя: механизм G-006 в дереве, уровни вектора не двигаются (нет resolved run + claim edge); предсказанное и полученное рядом: часы смерти наследующей линии 406/537 = опорному миру без делений (побитово по шагу), сброс повреждения 538 (Δ=132 ≥ 40)
+- **artifact:** docs/PREREG-CW5-DIVISION.md@пре-рег заморожен до кода: правило деления (по массе, C/D в долях, бесписьвенно, баня общая), 8 прогнозов W1-W8 с числами и порогами; docs/REVISION-CW5-W1-METRIC.md@ревизия метрики смерти (q<1e-9 — замороженные 406/537 CW2, не линейная 403; раскрытие первого прогона); core/src/closure_division.rs@оператор divide, отказы поимённые (UnderMass/ParentDead/ChildNotViable), аддитивный конструктор new_with_organisation в closure_dyn (запас и waste — runtime-состояние, Setup не выражает; поймано W4: residual 39.6)
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/LITERATURE-GAPS.md, decision=Q-051
+
+Называет себя: коммиты 97d0bfac (пре-рег, до кода), bb5c1c60 (носитель), daa279bd (числа live_numbers).
+Обе стороны: подложенный дефект «ребёнок рождается здоровым» краснит W1 поимённо (lineage 538
+vs reference 406 — часы сдвинуты, руки совпали, наследование невидимо); без дефекта W-ряд 9/9
+зелёные (9 интеграционных + 2 юнит-теста, побитово: массы пары = родителю, дробь parts/capacity
+и integrity наследуются бит-в-бит, отказ двигает hash — нет). Числа: d1=74 (окно [50,120]),
+q0=0.914081, собственная жизнь ребёнка 332 против t(q0)+3=332.2 (±3), T_ext(reset)=538≥446,
+T_ext(inh)=406=опора, fp(inh)=537=опора. K5: 26 чисел реплики CW2 и 20 golden state_hash на месте
+(cargo test --release --tests: 74 наборов ok, 0 упавших, CARGO_BUILD_JOBS=2). Прогнан весь
+замороженный W-ряд; не прогнано: другие цены и пороги M*, стохастика, цена события деления
+(Rasmussen −116 kBT) — вне модели. Не тронуто: checks/lean_axioms.py, core/tests/_dbg3.rs,
+watcher-файлы; run.sh/AGENTS-STATE не изменялись (наряд CW5 без wiring). Приёмке видны
+прогноз/получено: печать в тесте W1 (--nocapture).
