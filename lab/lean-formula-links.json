@@ -1197,6 +1197,40 @@
         "порог по нагрузке d вместо порога по подавлению gamma"
       ]
     }
+  },
+  {
+    "formula_id": "F-034",
+    "declaration": "Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff",
+    "relation": "formalizes",
+    "assumptions": [
+      "price surplus decay qmin : ℝ",
+      "0 < decay",
+      "0 < qmin"
+    ],
+    "review_status": "main_accepted",
+    "review_note": "F-034 спрашивает «по какому порогу цены замыкание перестаёт держаться», то есть «какой поток требует износ при поле q_min и сколько может стоить единица целости». Теорема доказывает ровно потолок цены: price*(decay*qmin) <= surplus <-> price <= surplus/(decay*qmin) при 0 < decay, 0 < qmin. Формула F-034 воспроизводит её с surplus = I*q_min и decay = w, то есть P* = I/w при q_min = 1. Числа порога (400/500/600) теоремой НЕ даются — они арифметика I/w в кинетике closure_dyn.rs; соответствие ℝ-арифметики и f64-арифметики движка не доказано (см. NOT-CLAIMED в docs/FINDING-CLAIM-PSTAR.md).",
+    "lab_implication": {
+      "prediction": "The boundary is held exactly while the price of one unit of integrity times the wear of the step fits in the flow, P*w <= I; above that price the pool drains at P*w - I per step and the world dies at t = S/(P*w - I), at the threshold the drift is zero.",
+      "observable": "death step and pool drift as a function of the repair price P at fixed income I and wear w",
+      "falsifier": "the death step does not follow S/(P*w - I) above the threshold, or the pool drifts at P = I/w, or a world below I/w dies",
+      "conditions": [
+        "repair pays for the integrity actually restored, at price P per unit",
+        "income I is a flow (Setup::energy_inflow = I), wear w per step, stock S",
+        "arm: price grid 0.9/1.0/1.1 P* plus a curve out to 2 P* in three worlds"
+      ],
+      "units": {
+        "P": "energy per integrity unit",
+        "I": "energy/step",
+        "w": "1/step",
+        "S": "energy",
+        "t": "step"
+      },
+      "range": "P in (0.9 P*, 2.0 P*), w in {0.005, 0.004}, I in {2.0, 3.0}",
+      "discriminating_against": [
+        "a smooth decay with no threshold (no price at which the drift changes sign)",
+        "a threshold set by the stock S rather than by I/w"
+      ]
+    }
   }
   ],
   "verdicts": {

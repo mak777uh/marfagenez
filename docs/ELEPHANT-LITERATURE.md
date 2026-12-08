@@ -5601,6 +5601,32 @@ CAP-структура (D-Q7m):  lnP = a0 − CAP·(β·p + γ·p²),  B = CAP·
 **Откуда.** `docs/FORMULA-REPAIR-CAPACITY.md`; формализация и Lean-воспроизведение — `SUB-S3-formulas-v2-1`.
 Стационарная цена `c_R*C*` относится только к optional capacity-upkeep модели и НЕ совпадает с реализованной Rust ценой `p_q*done`. Для текущего Rust физический порог мощности выводится из потока восстановления границы; `F-024` остаётся отдельным условием membership ядра выживания.
 
+### F-034 · Порог цены замыкания: сколько может стоить единица целости
+**Линии.** porog, granica
+
+```
+required(P) = P * (w * q_min)          поток, который требует износ при поле q_min
+required(P) <= I * q_min
+  <=>  P * (w * q_min) <= I * q_min
+  <=>  P <= P* = I / w                 при q_min = 1 это L1 статьи
+drift(S, P) = P*w - I
+  t(P) = S/(P*w - I) при P > P*        смерть от пустого запаса, не от границы
+  t(P) = 1 при S = 0 и P >= P*         пустое плечо умирает в первом же шаге
+```
+
+**Адреса объявления (Lean).** Форма неравенства — `Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff`
+(`laws/Medium/CompartmentDiscrete.lean:150`): из `0 < decay`, `0 < qmin` следует
+`price*(decay*qmin) <= surplus <-> price <= surplus/(decay*qmin)`. Минимальный поток, который не
+даёт целости провалиться, — `Medium.CompartmentDiscrete.boundary_floor_iff_at_floor`; оплата из
+потока не уменьшает запас — `Medium.CompartmentDiscrete.energy_non_decreasing_when_repair_affordable`.
+Связи с объявлениями — `lab/lean-formula-links.json` (`review_status: main_accepted`).
+
+**Откуда.** `docs/FORMULA-PRICE-CEILING.md`; прогон `results/experiments/EXP-CWPSTAR`
+(`core/src/bin/exp_pstar_cliff.rs`), прогноз заморожен в `docs/PREREG-CLAIM-PSTAR.md`.
+Теорема даёт ФОРМУ неравенства над `ℝ`, а не числа: пороги 400/500/600 — арифметика `I/w`
+в конкретной кинетике движка (`closure_dyn.rs`), и совпадение ℝ-арифметики с f64-арифметикой
+движка не доказано ни теоремой, ни прогоном.
+
 ## C. Соответствия: наше ↔ литература
 
 | наше | что это оказывается | записи |

@@ -21,6 +21,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 KG = ROOT / "kg"
 
 UNITS = {
+    # F-034: порог цены замыкания P* = I/w (EXP-CWPSTAR). P* — отношение потока к износу,
+    # поэтому его размерность — энергия на единицу целости; w и I входят только отношением.
+    "F-034": {"I": "энергия/шаг", "w": "1/шаг, доля целости за шаг", "P": "энергия/RU_q",
+              "q_min": "RU_q", "surplus": "энергия/шаг", "decay": "1/шаг",
+              "P_star": "энергия/RU_q", "S": "энергия", "t": "шаг"},
     # F-001: lambda и delta входят только произведением alpha = lambda*delta (1/с²);
     # по данным о смертности наблюдаемо только произведение, не множители.
     # F-032: стационарная ёмкость ремонта (EXP-2026-4108 v2, SUB-S3-formulas-v2-1).
@@ -120,6 +125,8 @@ UNITS = {
               "q_min": "единицы состояния", "w": "единицы состояния"},
 }
 CHECKED = {
+    # F-034: doc-check по docs/FORMULA-PRICE-CEILING.md; прогон — EXP-CWPSTAR.
+    "F-034": {"kind": "doc", "ref": "docs/FORMULA-PRICE-CEILING.md"},
     "F-001": {"kind": "run", "ref": "FINDING-297"},
     "F-003": {"kind": "run", "ref": "FINDING-309"},
     "F-022": {"kind": "run", "ref": "EXP-CLOSURE-MEASURE"},

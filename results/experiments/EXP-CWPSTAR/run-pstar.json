@@ -1,0 +1,72 @@
+{
+  "schema": "marfagenez.experiment-result.v3",
+  "experiment_id": "EXP-CWPSTAR",
+  "model_commit": "af62aa39",
+  "prereg": {"path": "docs/PREREG-CLAIM-PSTAR.md", "sha256": "83b9d3f6a0869d413727492d07263fe2f0d532acb60f1033c9ea957444f36acc"},
+  "measured": {"model": "ClosureWorld CW2 (core/src/closure_dyn.rs)", "not_model": "organism/cell models of results/EXP-2xx; not the Rust compartment ledger", "quantity": "death step as a function of the repair price P", "quantity_kind": "threshold of closure price P* = I/w"},
+  "what_varies": {"varied": ["price", "income I", "wear w", "initial stock S"], "fixed": ["repair rate 0.02/step", "substrate per unit 1.0", "uptake 2.0 substrate", "leak 0.02", "parts 4/4 no part wear", "no reactions", "horizon 1200"]},
+  "instrument": {"path": "core/src/bin/exp_pstar_cliff.rs", "binary": "core/target/release/exp_pstar_cliff", "command": "exp_pstar_cliff --out results/experiments/EXP-CWPSTAR --commit <sha> --prereg-sha <sha>"},
+  "arms_total": 20,
+  "arms_preregistered": 18,
+  "arms_preregistered_agreeing": 18,
+  "arms_extra": 2,
+  "arms_agreeing_with_frozen_curve": 20,
+  "created_at": "2026-12-08",
+  "seed": null,
+  "rng_version": "none (deterministic world)",
+  "command": "exp_pstar_cliff --out results/experiments/EXP-CWPSTAR --commit af62aa39 --prereg-sha 83b9d3f6a0869d413727492d07263fe2f0d532acb60f1033c9ea957444f36acc",
+  "verdict": {"kind": "void", "rows_as_predicted": 18, "rows_total": 18, 
+         "control_drift_max": 0.000e0, "q_at_death_min": 0.9993333333333332, 
+         "ledger_residual_max": 4.638e-11, "bisection_rel_error_max": 6.250e-2, 
+         "failures": ["step-1 bisection rel error 6.250e-2 above 1e-9 (the predicate is not monotone at the threshold)"]},
+  "bisections": [
+  {"world": "calibration", "income": 2, "wear": 0.005, "P_star": 400, "bisected_threshold": 425.00003688911363, "rel_error": 6.250e-2},
+  {"world": "held-out-w004", "income": 2, "wear": 0.004, "P_star": 500, "bisected_threshold": 502.34938034572576, "rel_error": 4.699e-3},
+  {"world": "held-out-I3", "income": 3, "wear": 0.005, "P_star": 600, "bisected_threshold": 637.5, "rel_error": 6.250e-2}  ],
+  "post_hoc": {"label": "после прогона, НЕ предсказано пре-регом: почему бисекция не сошлась", 
+         "flicker_empty_pool": [
+  {"world": "calibration", "prices_swept": 25, "died_at_step_1": 22, "died_at_step_2": 3},
+  {"world": "held-out-w004", "prices_swept": 25, "died_at_step_1": 22, "died_at_step_2": 2},
+  {"world": "held-out-I3", "prices_swept": 25, "died_at_step_1": 24, "died_at_step_2": 0}  ]},
+  "arms": [
+  {"arm": 0, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 360, "P_star": 400, "price_over_P_star": 0.900000, "death_step": 0, "q_at_death": null, "pool_at_death": null, "alive_at_horizon": true, "q_at_horizon": 1, "pool_at_horizon": 279.9999999999916, "steps_run": 1200, "predicted_death": null, "agrees": true, "ledger_residual_max": 4.411e-11}
+,
+  {"arm": 1, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 400, "P_star": 400, "price_over_P_star": 1.000000, "death_step": 0, "q_at_death": null, "pool_at_death": null, "alive_at_horizon": true, "q_at_horizon": 1, "pool_at_horizon": 40, "steps_run": 1200, "predicted_death": null, "agrees": true, "ledger_residual_max": 8.640e-12}
+,
+  {"arm": 2, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 440, "P_star": 400, "price_over_P_star": 1.100000, "death_step": 200, "q_at_death": 0.9999999999999988, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9999999999999988, "pool_at_horizon": 0, "steps_run": 200, "predicted_death": 199.99999999999983, "agrees": true, "ledger_residual_max": 1.933e-12}
+,
+  {"arm": 3, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 480, "P_star": 400, "price_over_P_star": 1.200000, "death_step": 100, "q_at_death": 0.9999999999999993, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9999999999999993, "pool_at_horizon": 0, "steps_run": 100, "predicted_death": 100.00000000000003, "agrees": true, "ledger_residual_max": 2.274e-13}
+,
+  {"arm": 4, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 520, "P_star": 400, "price_over_P_star": 1.300000, "death_step": 67, "q_at_death": 0.9996153846153845, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9996153846153845, "pool_at_horizon": 0, "steps_run": 67, "predicted_death": 66.66666666666666, "agrees": true, "ledger_residual_max": 2.274e-13}
+,
+  {"arm": 5, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 600, "P_star": 400, "price_over_P_star": 1.500000, "death_step": 40, "q_at_death": 0.9999999999999998, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9999999999999998, "pool_at_horizon": 0, "steps_run": 40, "predicted_death": 40, "agrees": true, "ledger_residual_max": 5.684e-14}
+,
+  {"arm": 6, "preregistered": true, "world": "calibration", "income": 2, "wear": 0.005, "stock": 40, "price": 800, "P_star": 400, "price_over_P_star": 2.000000, "death_step": 20, "q_at_death": 0.9999999999999999, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9999999999999999, "pool_at_horizon": 0, "steps_run": 20, "predicted_death": 20, "agrees": true, "ledger_residual_max": 5.684e-14}
+,
+  {"arm": 7, "preregistered": true, "world": "calibration-stock0", "income": 2, "wear": 0.005, "stock": 0, "price": 400, "P_star": 400, "price_over_P_star": 1.000000, "death_step": 1, "q_at_death": 1, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 1, "pool_at_horizon": 0, "steps_run": 1, "predicted_death": 1, "agrees": true, "ledger_residual_max": 0.000e0}
+,
+  {"arm": 8, "preregistered": true, "world": "calibration-stock0", "income": 2, "wear": 0.005, "stock": 0, "price": 440, "P_star": 400, "price_over_P_star": 1.100000, "death_step": 1, "q_at_death": 0.9995454545454545, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9995454545454545, "pool_at_horizon": 0, "steps_run": 1, "predicted_death": 1, "agrees": true, "ledger_residual_max": 0.000e0}
+,
+  {"arm": 9, "preregistered": true, "world": "calibration-stock0", "income": 2, "wear": 0.005, "stock": 0, "price": 600, "P_star": 400, "price_over_P_star": 1.500000, "death_step": 1, "q_at_death": 0.9983333333333333, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9983333333333333, "pool_at_horizon": 0, "steps_run": 1, "predicted_death": 1, "agrees": true, "ledger_residual_max": 0.000e0}
+,
+  {"arm": 10, "preregistered": true, "world": "held-out-w004", "income": 2, "wear": 0.004, "stock": 40, "price": 450, "P_star": 500, "price_over_P_star": 0.900000, "death_step": 0, "q_at_death": null, "pool_at_death": null, "alive_at_horizon": true, "q_at_horizon": 1, "pool_at_horizon": 279.9999999999916, "steps_run": 1200, "predicted_death": null, "agrees": true, "ledger_residual_max": 4.411e-11}
+,
+  {"arm": 11, "preregistered": true, "world": "held-out-w004", "income": 2, "wear": 0.004, "stock": 40, "price": 500, "P_star": 500, "price_over_P_star": 1.000000, "death_step": 0, "q_at_death": null, "pool_at_death": null, "alive_at_horizon": true, "q_at_horizon": 1, "pool_at_horizon": 40, "steps_run": 1200, "predicted_death": null, "agrees": true, "ledger_residual_max": 9.550e-12}
+,
+  {"arm": 12, "preregistered": true, "world": "held-out-w004", "income": 2, "wear": 0.004, "stock": 40, "price": 550, "P_star": 500, "price_over_P_star": 1.100000, "death_step": 200, "q_at_death": 0.999999999999999, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.999999999999999, "pool_at_horizon": 0, "steps_run": 200, "predicted_death": 199.99999999999983, "agrees": true, "ledger_residual_max": 1.933e-12}
+,
+  {"arm": 13, "preregistered": true, "world": "held-out-w004", "income": 2, "wear": 0.004, "stock": 40, "price": 600, "P_star": 500, "price_over_P_star": 1.200000, "death_step": 100, "q_at_death": 0.9999999999999996, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9999999999999996, "pool_at_horizon": 0, "steps_run": 100, "predicted_death": 100.00000000000003, "agrees": true, "ledger_residual_max": 2.274e-13}
+,
+  {"arm": 14, "preregistered": true, "world": "held-out-I3", "income": 3, "wear": 0.005, "stock": 40, "price": 540, "P_star": 600, "price_over_P_star": 0.900000, "death_step": 0, "q_at_death": null, "pool_at_death": null, "alive_at_horizon": true, "q_at_horizon": 1, "pool_at_horizon": 400.0000000000096, "steps_run": 1200, "predicted_death": null, "agrees": true, "ledger_residual_max": 4.638e-11}
+,
+  {"arm": 15, "preregistered": true, "world": "held-out-I3", "income": 3, "wear": 0.005, "stock": 40, "price": 600, "P_star": 600, "price_over_P_star": 1.000000, "death_step": 0, "q_at_death": null, "pool_at_death": null, "alive_at_horizon": true, "q_at_horizon": 1, "pool_at_horizon": 40, "steps_run": 1200, "predicted_death": null, "agrees": true, "ledger_residual_max": 8.640e-12}
+,
+  {"arm": 16, "preregistered": true, "world": "held-out-I3", "income": 3, "wear": 0.005, "stock": 40, "price": 660, "P_star": 600, "price_over_P_star": 1.100000, "death_step": 134, "q_at_death": 0.999696969696969, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.999696969696969, "pool_at_horizon": 0, "steps_run": 134, "predicted_death": 133.33333333333323, "agrees": true, "ledger_residual_max": 5.684e-13}
+,
+  {"arm": 17, "preregistered": true, "world": "held-out-I3", "income": 3, "wear": 0.005, "stock": 40, "price": 750, "P_star": 600, "price_over_P_star": 1.250000, "death_step": 54, "q_at_death": 0.9993333333333332, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9993333333333332, "pool_at_horizon": 0, "steps_run": 54, "predicted_death": 53.333333333333336, "agrees": true, "ledger_residual_max": 1.137e-13}
+,
+  {"arm": 18, "preregistered": false, "world": "held-out-w004@extra", "income": 2, "wear": 0.004, "stock": 40, "price": 750, "P_star": 500, "price_over_P_star": 1.500000, "death_step": 40, "q_at_death": 0.9999999999999999, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9999999999999999, "pool_at_horizon": 0, "steps_run": 40, "predicted_death": 40, "agrees": true, "ledger_residual_max": 5.684e-14}
+,
+  {"arm": 19, "preregistered": false, "world": "held-out-I3@extra", "income": 3, "wear": 0.005, "stock": 40, "price": 900, "P_star": 600, "price_over_P_star": 1.500000, "death_step": 27, "q_at_death": 0.9994444444444444, "pool_at_death": 0, "alive_at_horizon": false, "q_at_horizon": 0.9994444444444444, "pool_at_horizon": 0, "steps_run": 27, "predicted_death": 26.666666666666668, "agrees": true, "ledger_residual_max": 5.684e-14}
+  ]
+}

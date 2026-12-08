@@ -17067,3 +17067,33 @@ CSLib не зависимость `laws/` (пины 826 теорем не дви
 а карта тупиков (`FINDING-two-dead-crowding-laws`, `FINDING-third-threshold-failed` и др.), их доводим
 до нуля нарядом ANCHOR-33 и запираем потолок на 0. Попутно `kg_evidence_addresses` краснел на двух
 новых путях утверждений C-014/C-015 после мержа CLAIMS-BRIDGE — объявлены приборным `--update`, не рукой.
+
+### Цикл 1058 — 08.12, порог цены замыкания P* = I/w получил машинный след прогона: формула F-034 и утверждение C-016 с тремя видами опоры [science]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/PAPER-v2-closure-price.md, core/src/closure_dyn.rs, core/tests/closure_cw2_arms.rs, laws/Medium/CompartmentDiscrete.lean, kg/migrate.py, kg/claims.jsonl, checks/kg_claim_coverage.py, checks/kg_edges.py, checks/claim_evidence_quote.py, checks/results_allowlist.py, checks/cycle_contract.py, docs/FORMULA-REPAIR-CAPACITY.md, docs/ELEPHANT-LITERATURE.md, lab/lean-formula-links.json, results/experiments/EXP-2026-4123
+- **predicted_delta:** опора закона L1 в графе: C-016 получает три вида (proof F-034 / run EXP-CWPSTAR / result+doc), долг утверждений не растёт и остаётся 2 (C-005, C-007), потолок `CLAIM_DEBT_LIMIT` не двигается; в узлах +2 (C-016, F-034) и +1 прогон; закон — порог `P* = I/w` = 400 / 500 / 600 в трёх мирах, смерть на шаге `S/(P*w - I)`, дрейф при `P = P*` нулевой
+- **artifact:** results/experiments/EXP-CWPSTAR/run-pstar.json@b22c04c60ed869f77dad0408299b9b43bc86db7c277bcdf285dc150a25475170
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/PREREG-CLAIM-PSTAR.md, decision=Q-051
+
+Называет себя. Прогноз заморожен в `docs/PREREG-CLAIM-PSTAR.md` (sha256 `83b9d3f6…f36acc`) **до** первого
+прогона прибора `core/src/bin/exp_pstar_cliff.rs` — движок `closure_dyn.rs` не правился. Получено: 18 из 18
+замороженных плеч сбылись (смерть 200 / 100 / 67 / 40 / 20 на калибровке, 200 / 100 при `w = 0.004`,
+134 / 54 при `I = 3.0`, пустое плечо умирает на шаге 1), дрейф при `P = P*` равен 0.0 ровно в трёх мирах,
+`q` на смерти не ниже 0.999333, книга закрывается с остатком 4.64e-11. Не сбылась одна строка — бисекция:
+425 вместо 400 (6.25 %) на калибровке и 637.5 вместо 600 при `I = 3.0`; причина измерена, а не названа
+словами: предикат «умирает на шаге 1» немонотонен у порога — запас встаёт либо в точный нуль, либо на один
+ULP выше, и во втором случае смерть приходит на шаге 2 (постфактум-перепись: 3 / 2 / 0 таких цен на 25 у
+порога). Вердикт записи поэтому `void` по этой строке, и порог держится кривой `t(P)` и контролем нулевого
+дрейфа, а не бисекцией. Две поправки прибора названы в FINDING: первый прогон пропустил две замороженные
+строки сетки (доведён вторым запуском, 16 общих плеч дали те же шаги), а помощник `predicted_death()` не
+кодировал замороженную строку `S = 0, P = P*` (счёт 17/18 -> 18/18, измеренное число не менялось).
+Формула `F-034` (`docs/FORMULA-PRICE-CEILING.md`) связана с
+`Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff` (`formalizes`, `main_accepted`), утверждение
+`C-016` — `bounded`, а не `established`: закон держится в одном движке и трёх размерах одного мира, а
+соответствие ℝ-арифметики теоремы и f64-арифметики движка не доказано ни теоремой, ни прогоном.
+Попутно: `kg_evidence_addresses` после пересборки графа потребовал объявить 12 путей — 9 из них не мои, а
+L-123…L-127 из цикла 1055 (запись литературы ушла в мастер без пересборки узлов); объявлены приборным
+`--update`, не рукой. `checks/lean_graph.py` красный до этой работы (нет `lab/state/lean-index`) — назван,
+не чинился.
