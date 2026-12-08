@@ -149,6 +149,42 @@ def verdict(free_gb: float | None, n_candidates: int) -> int:
     return 1 if free_gb < MIN_FREE_GB else 0
 
 
+CORE_PATTERN = "/proc/sys/kernel/core_pattern"
+#: Строка, которую пишем вместо ловушки дампов.
+CORE_PATTERN_SAFE = "|/bin/false"
+
+
+def core_pattern_action(current: str) -> str | None:
+    """Что делать с `core_pattern`: вернуть новую строку или `None` (трогать нечего).
+
+    Источник 16 ГБ дампов на C: (08.12.2026) — WSL ставит `|/wsl-capture-crash`,
+    и каждый падающий `cargo test` пишет dmp по 2.1 ГБ в `%TEMP%/wsl-crashes`.
+    `/proc` не переживает перезапуск WSL: правка в `wsl-boot.sh` уже откатилась
+    один раз, поэтому правило держит ЭТОТ прибор, который планировщик запускает
+    каждые полчаса. Чистка дампов без глушения источника — лечение симптома.
+    """
+    if "wsl-capture-crash" in (current or ""):
+        return CORE_PATTERN_SAFE
+    return None
+
+
+def enforce_core_pattern(pattern_path: str | pathlib.Path = CORE_PATTERN) -> tuple[bool, str]:
+    """Погасить ловушку дампов. Возвращает (изменили, что напечатать)."""
+    p = pathlib.Path(pattern_path)
+    try:
+        current = p.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError as e:
+        return False, f"CORE_PATTERN: не прочитать ({e}) — дампы не погашены"
+    want = core_pattern_action(current)
+    if want is None:
+        return False, f"CORE_PATTERN: {current} — дампы не пишутся"
+    try:
+        p.write_text(want + "\n", encoding="utf-8")
+    except OSError as e:
+        return False, f"CORE_PATTERN: {current} — НЕ ПЕРЕПИСАН ({e}); жди дампов"
+    return True, f"CORE_PATTERN: {current} -> {want} (источник дампов погашен)"
+
+
 def du_mb(p: pathlib.Path) -> float:
     """Размер каталога в МБ (0, если не читается)."""
     try:
@@ -321,6 +357,9 @@ def selftest() -> int:
     case("ровно порог -> зелёный", verdict(MIN_FREE_GB, 0) == 0)
     case("хост не виден -> не красный", verdict(None, 0) == 0)
     case("шаблон дампов ведёт в wsl-crashes", "wsl-crashes" in DUMP_ROOT_GLOB)
+    case("ловушка дампов гасится", core_pattern_action("|/wsl-capture-crash %t %E") == CORE_PATTERN_SAFE)
+    case("без ловушки ничего не трогаем", core_pattern_action(CORE_PATTERN_SAFE) is None)
+    case("обычная строка «core» не трогается", core_pattern_action("core") is None)
     with tempfile.TemporaryDirectory() as tmp:
         planted = pathlib.Path(tmp) / "wsl-crash-planted.dmp"
         planted.write_bytes(b"x" * 2048)
@@ -352,6 +391,11 @@ def main() -> int:
     if a.selftest:
         return selftest()
 
+    # Источник дампов глушится на каждом запуске: правка /proc не переживает
+    # перезапуск WSL, а планировщик зовёт этот прибор каждые полчаса.
+    changed_pattern, pattern_msg = enforce_core_pattern()
+    if changed_pattern or not a.quiet:
+        print(f"  {pattern_msg}")
     free = a.free_gb if a.free_gb is not None else host_free_gb()
     cands = candidates(a.dump_root)
     total = sum(sz for _, sz in cands)
