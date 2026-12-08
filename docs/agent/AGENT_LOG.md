@@ -16432,3 +16432,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `3be35377` (A6), `0c990a9c` (мерж контроллера — источник +36 узлов), `86be6993` (10 прогонов + реестр 729), текущий коммит (снимок kg+embeddings, «Слону:» x2, AGENT_STATE).
+
+### Цикл 1019 — 08.12, lean-красный раннера закрыт: exec-бит и кэш (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** tools/lean_changed.sh, .github/workflows/gate.yml, checks/ci_workflow.py
+- **predicted_delta:** none — harness: локально-зелёное/раннер-красное по lean устранено; проверки не ослаблены
+- **artifact:** none — afd696da: chmod +x lean_changed.sh (100644->100755 в git — на раннере [-x] был ложно, гейт шёл полной сборкой), кэш laws/.lake -> laws/.lake/build (674 МБ вместо 12 ГБ, влезает в лимит 10 ГБ), lake exe cache get в начале lean-секции
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `afd696da` (CI-LEAN-CACHE lit-flags: причина поимённо — exec-бит; кэш не сохранялся из-за 12 ГБ > 10 ГБ лимита; смерть на 604-й секунде полного build 121 модуля; обе стороны воспроизведены, ci_workflow 12 ok). Проверено в живом клоне: рун-секция lean — ВСЁ ЗЕЛЁНОЕ (build 18483 jobs, 803 теоремы, аксиомы чистые).
