@@ -16596,3 +16596,16 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 (2) RAF/COT-детектор + net_diff — день-два, стык структурного и динамического; (3) S3-COUPLING
 в работе; (4) сеть реакций; (5) граница как продукт; (6) наследование — не вычёркивать
 (это носитель пустой ниши G-006), но после 4-5; (7) отходы — отложить; (8) пины — попутно.
+
+### Цикл 1032 — 08.12, journal_next исключён из гейта по решению, а не молча (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/accepted_tools_wired.py, docs/WIRING-EXEMPTIONS.json, checks/gate_wiring.py
+- **predicted_delta:** none — harness: новый инструмент либо подключён, либо исключён с причиной и владельцем; `accepted_tools_wired` и `gate_wiring` зелёные
+- **artifact:** none — прибор, не измерение: `docs/WIRING-EXEMPTIONS.json` (`journal_next.py`, владелец main, причина: номер цикла — производная журнала, вердикт по непрерывности даёт `checks/log_check.py`; гейт, печатающий число, ничего не красит)
+- **outcome:** passed
+- **override:** reason=prior-void, link: checks/accepted_tools_wired.py, decision=Q-051
+
+Называет себя. Проверено: `accepted_tools_wired` rc=0 («исключено решением: 1»), `gate_wiring`
+rc=0. Заодно поймана моя же ошибка формата: исключение кладётся голым именем файла в корень
+файла и `_owners`, а не вложенным объектом `exempt` — прежняя попытка дала три красных строки.
