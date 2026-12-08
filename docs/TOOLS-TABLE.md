@@ -8,7 +8,7 @@
 
 <!-- TOOLS-TABLE:auto:start -->
 
-_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-07, коммит `92b4db5e`._
+_Этот блок генерируется `tools/readme_regen.py` раз в сутки. Обновлён 2026-12-08, коммит `af62aa39`._
 
 | инструмент | что делает |
 |---|---|
@@ -86,6 +86,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/gate_coverage.py` | GC-1: агрегатор покрытия гейта — кто в гейте, кто легаси, кто сирота. |
 | `tools/gate_sections.py` | Дрейф секций гейта: do_* функции run.sh против списков all/gate_wait_all (AUD-T5). |
 | `tools/gen_status.py` | Генератор docs/STATUS.md — единый живой статус проекта (B1). |
+| `tools/goal_vector.py` | Compute distance to the goal from evidence; ratchet forbids silent regression. |
 | `tools/gompertz_check.py` | F-020: Гомпертц, Макегам и пределы. Что проверяемо из записи. |
 | `tools/grain_bet_hedging.py` | `F-026`: зерно среды задаёт тип bet-hedging — проверка различимости. |
 | `tools/guard_lit.py` | Запретить широкий `git add` в общем чекауте /root/marfagenez. |
@@ -100,6 +101,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `tools/instruction_lint.py` | instruction_lint.py -- the instruction core is read by agents; count it, then dedupe it. |
 | `tools/insurance_limit.py` | F-016 «цена страховки»: где работает приближение `log λ_s ≈ log λ̄ − σ²/(2λ̄²)`. |
 | `tools/iti_decomposition.py` | `F-025`: ITI — разложение временной информации. Аддитивность не выполняется сама собой. |
+| `tools/journal_next.py` | Следующий свободный номер цикла в журнале — выводом, а не памятью. |
 | `tools/kappa_compare.py` | Анализ 1.3: различает ли κ-схема и абсолютную поддержку постановка на бумаге? |
 | `tools/kappa_limit.py` | `F-005` (правило κ): предел при `PAL → 1` и что стоит за «остатком». |
 | `tools/kappa_pal.py` | κ из PAL: `κ ≈ 1/PAL` — проверяемое числовое соответствие, а не совпадение слов. |
@@ -255,10 +257,13 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/coord_cutover.py` | Fail-closed test for the archived `.coord` CLI. |
 | `checks/corrected_model.py` | Reproduce the two tables in `laws/Medium/Corrected.lean` (clamp vs reflect). |
 | `checks/counts.py` | Integer bounds that do not lose one at exact multiples. |
+| `checks/cslib_probe.py` | checks/cslib_probe.py — гейт пилота CSLib (наряд CSLIB-PROBE). |
+| `checks/cw2_arithmetic_replica.py` | checks/cw2_arithmetic_replica.py — независимая реплика арифметики CW2 (VERDICT §6 п.14). |
 | `checks/cw2_minimal_world.py` | CW2 минимальный мир: конечные потоки и энергетика (лестница DESIGN §CW2). |
 | `checks/cw3_repair_world.py` | CW3 мир: износ и внутреннее восстановление поверх CW2 (лестница DESIGN §CW3). |
 | `checks/cw4_interventions.py` | CW4 мир: причинные интервенции (knockout / sham / rescue) поверх CW3. |
 | `checks/cycle_close.py` | checks/cycle_close.py — цикл main не закрыт без доклада и резолюций брифинга (T1.4 PLAN-MAIN-LOOP). |
+| `checks/cycle_contract.py` | Cycle contract: target, signature, prior reading, predicted delta, artifact, outcome. |
 | `checks/damage_clock.py` | `K`, the damage clock, against `ceil(1/dr)`. |
 | `checks/declared_source_addresses.py` | checks/declared_source_addresses.py — адрес в объявлении обязан разрешаться в дерево. |
 | `checks/design_queue.py` | checks/design_queue.py — очередь дизайнов существует в git (T9 плана 02.12). |
@@ -435,6 +440,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/gate_recall_exam.py` | GATE RECALL EXAM (B9): does the gate still catch the defects it was paid for? |
 | `checks/gate_sec_nonflaky.py` | checks/gate_sec_nonflaky.py — секция гейта не имеет права не мочь провалиться. |
 | `checks/gate_wiring.py` | checks/gate_wiring.py — гейт не должен зеленеть от удалённого чекера (fail-closed). |
+| `checks/goal_axes_generated.py` | Impact axis values in the priority config must equal the computed goal vector. |
 | `checks/goal_features.py` | Does GOAL.md name symbols the model does not have? |
 | `checks/grid_branch_coverage.py` | checks/grid_branch_coverage.py — покрытие валидационной сетки считается по ВЕТВЯМ, а не по точкам. |
 | `checks/growing.py` | Почему gradual комната хуже jump? |
@@ -496,6 +502,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/paper_prose.py` | Mechanical prose checks on the paper: doubled words and mixed spelling. |
 | `checks/paper_unqualified_numbers.py` | List sentences that state a number without saying how sure the number is. |
 | `checks/parallel.py` | M2a: a parallel grid runner that changes no number it carries. |
+| `checks/patch_receipts.py` | checks/patch_receipts.py — каждое незакоммиченное изменение трекаемого файла |
 | `checks/payload_charset.py` | Tracked-файлы по git; вне репо (тесты) — rglob по диску. |
 | `checks/perception_signal.py` | A calculation before any code: what signal does a sensory rule actually have? |
 | `checks/perf_ledger_tests.py` | checks/perf_ledger_tests.py — контракт леджера M0, проверенный запуском. |
@@ -510,6 +517,7 @@ _Этот блок генерируется `tools/readme_regen.py` раз в с
 | `checks/proposals_applied.py` | checks/proposals_applied.py — не осталось ли ПРЕДЛОЖЕНИЙ в статусе «не применено». |
 | `checks/protocol_checks.py` | PROTOCOL.md and the gate must describe the same set of checks — in both directions. |
 | `checks/q_aging.py` | Старение очереди Q (AUD-T9, решение Q-045 07.12). |
+| `checks/question_dedup.py` | Question ledger: refuse to re-ask what is answered or eliminated. |
 | `checks/reach.py` | Which .lean files does the build actually reach? |
 | `checks/readme_features.py` | Does the README still describe the model that exists? |
 | `checks/repair_polynomials.py` | checks/repair_polynomials.py — полиномы времени ремонта, точные дроби. |
