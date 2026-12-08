@@ -179,6 +179,52 @@ def test_orphan_failure_preserves_bytes() -> None:
         require(not report.exists(), 'orphan failure записал отчёт')
 
 
+def test_empty_input_writes_nothing() -> None:
+    with Fixture() as fx:
+        # P-128: пустой вход атомов не пишет ничего — ни рёбер, ни отчёта —
+        # и не притворяется приёмом: rc=3, карта байт в байт прежняя.
+        empty = fx.root / 'empty.atoms.jsonl'
+        edges = fx.root / 'empty.edges.jsonl'
+        report = fx.root / 'reports/empty.md'
+        write_jsonl(empty, [])
+        write_jsonl(edges, [{'from': 'BASE-1', 'to': 'BASE-1', 'type': 'requires'}])
+        before = fx.snapshot()
+        proc = fx.run('tools/map_ingest.py', empty, '--edges', edges, '--report', report)
+        require(proc.returncode == 3,
+                f'ожидали rc=3 (пустой вход), получили rc={proc.returncode}\n{output(proc)[-2000:]}')
+        require('status: empty' in output(proc), output(proc))
+        require('приём не выполнен' in output(proc), output(proc))
+        require(fx.snapshot() == before, 'пустой вход изменил файлы (включая отчёт)')
+        require(not report.exists(), 'пустой вход записал отчёт')
+
+
+def test_mirror_edge_dedup() -> None:
+    with Fixture() as fx:
+        # P-129: зеркальное ребро (BASE-1 -> WIN-MIRROR при добавленном
+        # WIN-MIRROR -> BASE-1) не проходит как новое: отбрасывается со
+        # счётчиком в отчёте; явное решение — --allow-mirror.
+        incoming = fx.root / 'mirror.atoms.jsonl'
+        edges = fx.root / 'mirror.edges.jsonl'
+        write_jsonl(incoming, [win_atom('WIN-MIRROR')])
+        write_jsonl(edges, [
+            {'from': 'WIN-MIRROR', 'to': 'BASE-1', 'type': 'refines'},
+            {'from': 'BASE-1', 'to': 'WIN-MIRROR', 'type': 'refines'},
+        ])
+        report = fx.root / 'reports/mirror.md'
+        proc = fx.run('tools/map_ingest.py', incoming, '--edges', edges, '--report', report)
+        require_rc(proc)
+        require('зеркал' in output(proc), output(proc))
+        _, edges_after = map_bytes(fx)
+        require(edges_after.count(b'WIN-MIRROR') == 1, 'зеркальное ребро записано как новое')
+        require('зеркал' in report.read_text(encoding='utf-8'), 'в отчёте нет счётчика зеркал')
+        # явное решение: --allow-mirror добавляет зеркало, счётчик остаётся
+        proc = fx.run('tools/map_ingest.py', incoming, '--edges', edges, '--report', report, '--allow-mirror')
+        require_rc(proc)
+        _, edges_after = map_bytes(fx)
+        require(edges_after.count(b'WIN-MIRROR') == 2, 'зеркальное ребро не добавлено явным решением')
+        require('добавлены (--allow-mirror)' in output(proc), output(proc))
+
+
 def test_dry_run_writes_nothing() -> None:
     with Fixture() as fx:
         incoming = fx.root / 'dry.atoms.jsonl'
@@ -884,6 +930,8 @@ def main() -> int:
     tests = [
         ('orphan failure сохраняет байты таблиц', test_orphan_failure_preserves_bytes),
         ('dry-run ничего не пишет', test_dry_run_writes_nothing),
+        ('пустой вход не пишет ничего и даёт rc=3', test_empty_input_writes_nothing),
+        ('зеркальное ребро не новое: отброшено со счётчиком', test_mirror_edge_dedup),
         ('claim принимается', test_claim_is_accepted),
         ('JSON-массив/не-object дают контролируемый отказ', test_non_object_json_is_controlled),
         ('--report/--edges без значений дают контролируемый отказ', test_missing_flag_values_are_controlled),

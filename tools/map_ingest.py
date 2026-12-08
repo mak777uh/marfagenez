@@ -260,19 +260,22 @@ def parse_args(argv: list[str]) -> tuple[list[str], list[str], pathlib.Path | No
                     help="проверить без записи таблиц и отчёта")
     ap.add_argument("--allow-orphans", action=FlagOnce, nargs=0, default=False,
                     help="разрешить новые атомы без связей")
+    ap.add_argument("--allow-mirror", action=FlagOnce, nargs=0, default=False,
+                    help="добавить зеркальное ребро (B→A при существующем A→B) как явное решение")
     try:
         a = ap.parse_args(normalize_cli(argv))
     except SystemExit as exc:
         if exc.code == 0:  # --help
             raise
         return None
-    return a.atoms, [edge for group in a.edges for edge in group], a.report, a.dry_run, a.allow_orphans
+    return (a.atoms, [edge for group in a.edges for edge in group], a.report,
+           a.dry_run, a.allow_orphans, a.allow_mirror)
 
 
 def normalize_cli(argv: list[str]) -> list[str]:
     """Переносит ATOMS перед первым --edges, сохраняя повторы и multi-value edges."""
     value_options = {'--edges', '--report'}
-    flags = {'--dry-run', '--allow-orphans'}
+    flags = {'--dry-run', '--allow-orphans', '--allow-mirror'}
     normalized: list[str] = []
     positional: list[str] = []
     edge_groups: list[tuple[int, list[str]]] = []
@@ -805,7 +808,7 @@ def main(argv: list[str]) -> int:
     parsed = parse_args(argv)
     if parsed is None:
         return 2
-    patterns, edge_patterns, report_path, dry, allow_orphans = parsed
+    patterns, edge_patterns, report_path, dry, allow_orphans, allow_mirror = parsed
     if report_path is not None:
         path = pathlib.Path(os.path.abspath(report_path))
         try:
@@ -823,6 +826,17 @@ def main(argv: list[str]) -> int:
         detect_conflicts(incoming)
         existing = load_jsonl(ATOMS)
         known = {a.get("atom") for a in existing if isinstance(a.get("atom"), str)}
+
+        if not incoming:
+            # P-128: пустой вход не пишет ничего — ни рёбер, ни отчёта. Прежнее
+            # поведение записывало рёбра (+214 в одном прогоне) и печатало
+            # «приём не выполнен» с rc=0: отчёт и данные расходились (класс
+            # P-121/P-127). Счётчик записанного печатаем рядом с принятым.
+            print("принято 0 из 0; рёбер +0")
+            print("записано: атомов 0, рёбер 0")
+            print("вход пуст: новых ячеек нет, приём не выполнен")
+            print("status: empty")
+            return 3
 
         resolved: dict[str, dict | None] = {}
         dios = set()
@@ -901,9 +915,11 @@ def main(argv: list[str]) -> int:
 
         edges_new = []
         edges_data = None
+        mirror_edges = 0
         if edge_patterns:
             have = load_jsonl(EDGES)
             seen = {(e.get("from"), e.get("to"), e.get("type")) for e in have}
+            mirrored = {(e.get("to"), e.get("from"), e.get("type")) for e in have}
             incoming_edges = load_lines(edge_patterns)
             ids = {a.get("atom") for a in existing}
             for edge in incoming_edges:
@@ -913,6 +929,22 @@ def main(argv: list[str]) -> int:
                     continue
                 point = (edge.get("from"), edge.get("to"), edge.get("type"))
                 if point in seen:
+                    continue
+                # P-129: зеркальное ребро (B→A при существующем A→B) — не новое.
+                # Молча пропустить нельзя (счётчики atoms/works перестают быть
+                # независимыми от порядка ingest), молча добавить тоже: по
+                # умолчанию зеркало отбрасывается со счётчиком, явное решение —
+                # --allow-mirror.
+                mirror_point = (edge.get("to"), edge.get("from"), edge.get("type"))
+                if mirror_point in mirrored or mirror_point in seen:
+                    # Счётчик зеркал считается в обоих режимах: отчёт обязан
+                    # называть зеркала и когда они отброшены, и когда добавлены
+                    # явным решением (--allow-mirror).
+                    mirror_edges += 1
+                    if allow_mirror:
+                        have.append(edge)
+                        seen.add(point)
+                        edges_new.append(edge)
                     continue
                 have.append(edge)
                 seen.add(point)
@@ -952,7 +984,10 @@ def main(argv: list[str]) -> int:
                 "# Приём партий в карту",
                 "",
                 f"Входных ячеек: {len(incoming)}; принято: **{len(accepted)}**; отклонено: **{len(rejected)}**; "
-                f"рёбер добавлено: {len(edges_new)}.",
+                f"рёбер добавлено: {len(edges_new)}." + (
+                    f" Зеркальных рёбер отброшено: {mirror_edges} (зеркало уже есть; добавить: --allow-mirror)."
+                    if mirror_edges and not allow_mirror else
+                    f" Зеркальных рёбер добавлено: {mirror_edges} (--allow-mirror)." if mirror_edges else ""),
                 "",
                 f"DOI проверено через OpenAlex: **{verified_dois} из {len(resolved)}** "
                 "(`identifier_resolved`). Разрешившийся DOI НЕ значит подтверждённую цитату: "
@@ -985,6 +1020,12 @@ def main(argv: list[str]) -> int:
                 print(f"recovered: {name}")
 
         print(f"принято {len(accepted)} из {len(incoming)}; рёбер +{len(edges_new)}")
+        if mirror_edges:
+            print(f"зеркальных рёбер: {mirror_edges} — "
+                  + ("добавлены (--allow-mirror)" if allow_mirror
+                     else "отброшены (зеркало уже есть; добавить: --allow-mirror)"))
+        # P-128: счётчик записанного — числом, рядом со счётчиком принятого.
+        print(f"записано: атомов {0 if dry else len(accepted)}, рёбер {0 if dry else len(edges_new)}")
         print(f"DOI проверено {verified_dois} из {len(resolved)}; в карте всего {len(existing)} ячеек")
         if not incoming:
             print("вход пуст: новых ячеек нет, приём не выполнен")
