@@ -16834,3 +16834,19 @@ watcher-файлы; run.sh/AGENTS-STATE не изменялись (наряд CW
 Называет себя. Литературный атом L-xxx и строка родословной в PAPER-v2 — отдельный наряд lit
 (PDF уже в `papers/`); Agmon, Gates, Churavy, Beer 2014 (metabolism-boundary co-construction,
 его [3]) — проверить до следующего заявления о пустой нише.
+
+### Цикл 1046 — 08.12, PAPER-v2: цена спасения (L5) и деление с наследством написаны из готовых чисел (main) [science]
+- **target:** heredity
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/PAPER-v2-closure-price.md, docs/FINDING-CW4-KNOCKOUT.md, docs/PREREG-CW4-KNOCKOUT.md, docs/PREREG-CW5-DIVISION.md, docs/REVISION-CW5-W1-METRIC.md
+- **predicted_delta:** none — консолидация: §2.3 и §2.4 строятся из уже замороженных и уже проверенных чисел CW4 и CW5, ни одного нового прогона
+- **artifact:** docs/PAPER-v2-closure-price.md@§2.3 «Цена спасения: капитал, а не уровень (L5)» и §2.4 «Деление и наследство»: L5 — валовая цена `P·Δq·r/(r−w)`, наклон 400, окно с краем ≈ 250, уровневый закон `q_min = 0.75` опровергнут движком (спасение с `q = 0.74` выживает); нокаут починки = `T0+1/w`, выключение обмена = `T0+⌈50/(P·w)⌉`, разница 166 шагов; CW5 — деление по массе `M*=80`, целость и цена наследуются, часы смерти 406/537 = опоре, сброс повреждения 538 (Δ=132), первое деление 74, жизнь ребёнка 332 против 332.2; дефект «ребёнок рождён здоровым» краснит W1 поимённо
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/PAPER-v2-closure-price.md, decision=Q-051
+
+Называет себя. Прогресс §4 закрыт по двум пунктам (прогноз CW4 заморожен до прогона; held-out
+проверка пройдена на `core/tests/cw4_knockout_rescue.rs` и `core/src/closure_division.rs`).
+Два несбывшихся числа CW4 записаны в §2.3 как ошибка индексации автора — иначе «прогноз сбылся»
+значило бы «прогноз подогнан». Проверки: paper_numbers, paper_prose, paper_claims,
+paper_long_sentences, paper_format, paper_unqualified_numbers, doc_numbers, doc_links,
+doc_absences — rc=0; `log_check --no-test-count` — rc=0.
