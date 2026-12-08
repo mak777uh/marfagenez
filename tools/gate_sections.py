@@ -31,6 +31,7 @@ EXCEPTIONS = {
     "leanfull", "leangraph", "litstatus", "mapdrift", "mapedges", "mapevidence",
     "memory", "migrations", "models", "oracles", "policy", "priority",
     "proposals", "readme", "sorrycode", "statementlint", "taskschema", "units",
+    "cslibprobe",
     "verify",
 }
 
