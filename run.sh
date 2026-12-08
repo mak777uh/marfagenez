@@ -1115,7 +1115,13 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
     echo "  значит часть preflight_check недостижима (return до них) — это дефект гейта, не проверки"
     return 1
   fi
-  echo "PREFLIGHT_GREEN: $PREFLIGHT_RUN проверок"
+  # P-051: зелёный итог обязан называть, чего он НЕ проверил: SKIP — это
+  # «состояния нет» (lab/state не в git), а не зелёный вердикт.
+  if [ -n "$PREFLIGHT_SKIPPED" ]; then
+    echo "PREFLIGHT_GREEN: $PREFLIGHT_RUN проверок (SKIP:$PREFLIGHT_SKIPPED — состояния нет; создать: python3 tools/seed_control_db.py)"
+  else
+    echo "PREFLIGHT_GREEN: $PREFLIGHT_RUN проверок"
+  fi
   return 0
 
 }
