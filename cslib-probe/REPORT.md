@@ -29,12 +29,12 @@
 | **P1** | на игрушечной паре LTS доказать «бисимуляция ⇒ trace equivalence» через их леммы; плюс «tfae»-направление их теоремой | `CslibProbe/P1.lean`: `p1_rel_isBisim` (пара 3 состояния против 2, `r` = равенство чисел), `p1_bisim_imp_traceeq` (через `IsSimulation.traces_subset` в обе стороны), `p1_tfae_on_pair` (`Deterministic.traceEq_iff_simulationEquiv` **их** теоремой) | **passed** |
 | **P2** | для не-бисимулярной пары построить различающую HML-формулу | `CslibProbe/P2.lean`: `p2_formula := d⟨a⟩⊤` (явно, не гипотеза), `p2_sat`, `p2_not_sat`, `p2_not_bisim` (разбор `a`-перехода, не через их мета-теорему) | **passed** |
 | **P3** | на игрушечной query-модели сформулировать «цену одного платного взгляда» и доказать один нижний предел | `CslibProbe/P3.lean`: `lookPrice` (взгляд стоит 1 независимо от размера блока), `p3_price_atomic` (`C(AND,(1,1)) = 2` — доказано, не вписано), `p3_lower_bound` (их `blockSensitivityAt_le_certificateComplexityAt`, инстанс), `p3_one_look_not_enough` (`1 < C`), `p3_one_block_one_look` (блок `{0,1}` — один взгляд), `p3_price_of_one_look` (2 атомарных против 1 блочного) | **passed** (см. оговорку §2) |
-| **P4** | 0 `sorry`, время первой сборки и размер кэша замерены | 0 `sorry`; время: см. §3; кэш Mathlib: 9117 файлов, **6,8 ГБ** (`packages/mathlib/.lake`) | **passed** |
+| **P4** | 0 `sorry`, время первой сборки и размер кэша замерены | 0 `sorry`; время: см. §3; кэш Mathlib: 9117 объектов, **6,8 ГБ** (`packages/mathlib/.lake`) | **passed** |
 
 **Подмена имён, зафиксированная ДО прогона (не подгонка).** Аудит называет
 `Cslib/Foundations/Semantics/LTS/Deterministic.bisim_tfae` — это путь на `main`
 (4.37.0-rc2). На теге `v4.36.0` файла `LTS/Deterministic.lean` **нет** (дерево
-тега: 315 файлов под `Cslib/`, среди `LTS/` — `Basic, Bisimulation, Simulation,
+тега: 315 `.lean`-модулей под `Cslib/`, среди `LTS/` — `Basic, Bisimulation, Simulation,
 TraceEq, …`, `Deterministic` отсутствует). На теге то же утверждение —
 `Deterministic.traceEq_iff_simulationEquiv` в `LTS/TraceEq.lean`. P1 требует
 именно его, и это записано в `PREREG.md` **до** сборки.
@@ -136,7 +136,7 @@ cd cslib-probe && printf '%s\n' 'import CslibProbe' \
 
 - `cache.lean-lang.org` / `olympus.lean-lang.org`: TLS обрывается (§3). Рабочий
   хост — `cache.mathlib.org`.
-- Сеть медленная и рваная: 9117 файлов кэша шли ~17 минут; отдельные вызовы
+- Сеть медленная и рваная: 9117 объектов кэша шли ~17 минут; отдельные вызовы
   `wsl` падали («WSL 服务未安装» / rc=127) и успевали при повторе — это среда, не
   доказательства; в отчёте такие падения названы отдельно от ошибок Lean.
 - Диск: на C: было тесно (по сообщению владельца — до 0,1 ГБ; источник погашен
