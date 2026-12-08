@@ -1,36 +1,36 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-07T14:38:49+00:00",
+  "built_at": "2026-12-08T10:27:54+00:00",
   "counts": {
-    "total": 1322,
+    "total": 1331,
     "by_kind": {
-      "claim": 131,
+      "claim": 135,
       "formula": 33,
       "experiment": 472,
       "definition": 10,
       "gap": 3,
       "correspondence": 2,
-      "evidence": 671
+      "evidence": 676
     },
     "by_epistemic": {
-      "established": 324,
-      "hypothesis": 928,
+      "established": 328,
+      "hypothesis": 933,
       "refuted": 69,
       "bounded": 1
     },
     "by_provenance": {
-      "verified_agent": 1191,
+      "verified_agent": 1200,
       "extracted": 131
     },
-    "edges": 1008,
+    "edges": 1022,
     "edges_by_type": {
       "qualifies": 3,
-      "evidenced_by": 24,
+      "evidenced_by": 29,
+      "stated_in": 43,
       "tested_in": 31,
-      "stated_in": 38,
-      "extends": 2,
-      "analogous_to": 3,
+      "extends": 4,
+      "analogous_to": 5,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
@@ -42,7 +42,7 @@
       "generated_by": 394
     },
     "by_epistemic_statements": {
-      "established": 12,
+      "established": 16,
       "hypothesis": 160,
       "refuted": 1,
       "bounded": 1
@@ -119,12 +119,12 @@
     {
       "id": "granica",
       "label": "Граница",
-      "nodes": 10,
+      "nodes": 13,
       "hubs": [
         "C-001",
         "C-002",
-        "F-023",
-        "F-031"
+        "C-010",
+        "C-011"
       ]
     },
     {
@@ -174,18 +174,18 @@
     {
       "id": "smert",
       "label": "Смерть",
-      "nodes": 9,
+      "nodes": 10,
       "hubs": [
         "C-009",
+        "C-013",
         "F-001",
-        "F-020",
-        "F-032"
+        "F-020"
       ]
     },
     {
       "id": "porog",
       "label": "Порог и критичность",
-      "nodes": 20,
+      "nodes": 21,
       "hubs": [
         "C-002",
         "C-004",
@@ -406,6 +406,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "d98c0e6af19cfb6e"
+    "graph": "98abbcd62df611cc"
   }
 }
