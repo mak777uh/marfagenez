@@ -16541,3 +16541,17 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 Называет себя. Урок: у приборного цикла артефакт — `none — <что и почему>`, даже если
 прибор лежит файлом в дереве; путь в артефакте означает «измерение», и контракт это
 проверяет.
+
+### Цикл 1028 — 08.12, CI-LEAN-ACTION в мастере: lean-action вместо ручных шагов (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** .github/workflows/gate.yml, checks/ci_workflow.py, docs/TOOLS-REGISTRY.md
+- **predicted_delta:** none — harness: lean-секция раннера перестаёт платить за полную сборку Mathlib; проверки не ослаблены (аксиомная сборка, lean_changed, FFI остались)
+- **artifact:** none — прибор/конфигурация: `f345b84b` (ветка agent/ci-lean-action: шаги 7-9 -> `leanprover/lean-action@v1` с Mathlib-кэшем, кэш `laws/.lake/build` 674 МБ вместо 12 ГБ, `--wfail` не включён по замеру: на первых 20 модулях 96 предупреждений и 85 info, 0 ошибок), `0a69672d` (merge в master, ci_workflow rc=0)
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/PROBLEMS.md, decision=Q-051
+
+Называет `f345b84b`, `0a69672d` (бэклог чист). Проверено: `checks/ci_workflow.py` rc=0 на
+слитом дереве, обе стороны у сабагента (подложенный `use-mathlib-cache: "false"` краснит
+поимённо). Открыто и записано в комментарий шага: путь к `--wfail` — заголовки `module` +
+чистка линта, решение владельца.
