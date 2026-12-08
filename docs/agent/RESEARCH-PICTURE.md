@@ -24,7 +24,7 @@
 |---|---|---|
 | **Цель имеет формальный предикат** | `laws/Medium/Organization.lean`: `Closed` (COT Def 2), `SelfMaintaining` (Def 4), `Organization := Closed ∧ SelfMaintaining` (Def 5), `decide` на конкретной сети, контрпример «замкнуто, но не самоподдерживается» | **43** штуки в этом файле (считает `checks/theorem_count.py`), 0 `sorry`, core Lean без Mathlib |
 | **Lean-элаборация** | `lake build Medium` зелёный, инкрементально | <!-- live:lean_theorems -->915<!-- /live --> теорем |
-| **Rust-мир** | полный сьют `MARFA_LEAN_STRICT=1 cargo test --release --tests` | <!-- live:tests -->608<!-- /live --> тестов, 0 упавших |
+| **Rust-мир** | полный сьют `MARFA_LEAN_STRICT=1 cargo test --release --tests` | <!-- live:tests -->614<!-- /live --> тестов, 0 упавших |
 | **Законы цены замыкания** | `docs/PAPER-v2-closure-price.md` §2.1–§2.4 | L1–L5 + живость-как-поток + деление с наследством |
 | **Утверждения графа знаний** | `kg/claims.jsonl` | **13** записей; мост «закон статьи → утверждение» — в работе |
 | **Инструменты гейта** | `docs/GATE-COVERAGE.json` | **176** приборов, сирот **0** |

@@ -72,12 +72,17 @@ def apply_patch(file, old, new, expect_count=1, actor="main"):
 
 
 def head_sha(file):
-    """sha256 файла в HEAD; None -- файла в HEAD нет (неотслеживаемый)."""
-    proc = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{file}"],
-                          capture_output=True)
-    if proc.returncode != 0:
-        return None
-    return sha(proc.stdout)
+    """sha256 версии файла в HEAD; для нового (staged) файла -- из индекса.
+
+    None только если файла нет ни в HEAD, ни в индексе: тогда это untracked-файл,
+    и квитанция ему не нужна (правило гейта про трекаемые правки).
+    """
+    for spec in (f"HEAD:{file}", f":{file}"):
+        proc = subprocess.run(["git", "-C", str(ROOT), "show", spec],
+                              capture_output=True)
+        if proc.returncode == 0:
+            return sha(proc.stdout)
+    return None
 
 
 def adopt(file, reason="", actor="main"):
@@ -93,13 +98,16 @@ def adopt(file, reason="", actor="main"):
         return 1, "причина короче 20 знаков — adopt без причины не принимается"
     before = head_sha(file)
     if before is None:
-        return 1, f"{file} нет в HEAD — неотслеживаемый файл квитанции не требует"
+        return 1, f"{file} нет ни в HEAD, ни в индексе — неотслеживаемый файл квитанции не требует"
     after = sha(p.read_bytes())
-    if before == after:
+    in_head = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"HEAD:{file}"],
+                             capture_output=True).returncode == 0
+    if in_head and before == after:
         return 1, f"{file} не изменён относительно HEAD — принимать нечего"
     record = {
         "file": file, "sha256_before": before, "sha256_after": after,
-        "count": None, "actor": actor, "adopted": True, "reason": reason.strip(),
+        "count": None, "actor": actor, "adopted": True, "new_file": not in_head,
+        "reason": reason.strip(),
         "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
     }
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
