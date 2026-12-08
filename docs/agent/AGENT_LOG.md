@@ -17342,3 +17342,23 @@ B1 (отклонённая находка аудита) выполнена ка�
 Прибор `checks/lean_link_review.py` — read-only в preflight, четыре красноты: принятая связь на несуществующую декларацию, дубликат пары, связь секции `links` без поля `file`, статус `broken` без причины. Обход `laws/**` не скопирован, а взят из `checks/lean_refs.py` (`law_files`) — два прибора не имеют права расходиться в том, что считается файлом `laws/`. `--selftest` держит обе стороны: несуществующая декларация, дубликат, отсутствие `file`, `broken` без причины и `file` не туда краснеют ПОИМЁННО, чистое состояние и `broken` с причиной зелёные, нечитаемый реестр даёт rc=2. Метрика печатается числом и записана в самый реестр (`review`: links 95/95, registry 109/334) — прогресс видно без приборов.
 
 Гейт: `lean_link_review` (+selftest), `lean_refs` (+selftest), `statement_lint`, `paper_claims`, `kg_graph_fresh`, `kg_edges`, `claim_evidence_quote`, `doc_numbers`, `doc_links`, `cycle_contract --last 1`, `protocol_checks`, `live_numbers --check` — зелено. `accepted_tools_wired` на базе 15ce4976 красный не из-за этого наряда: `tools/net_export.py` был принят в `e400b496`, а настоящий вызов в `run.sh` появился только в `b5514646` уже после базы (проверено на чистом worktree: там зелено) — иначе не приписываю себе чужую красноту. Лейн не собирался.
+
+### Цикл 1071 — 08.12, LINK-REVIEW в мастере: 96 из 96 связей проверены, поле `file`, прибор `lean_link_review`; проба для `net_export` закрыла долг гейта (main) [harness]
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** lab/lean-formula-links.json, checks/lean_link_review.py, checks/gate_probes.py, docs/GATE-PROBES.json, docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md
+- **predicted_delta:** none — консолидация графа: связей «формула ↔ Lean» проверено 96 из 96, миров не прогоняется
+- **artifact:** none — консолидация, не измерение: `lab/lean-formula-links.json` (92 принято, 10 понижено в `weaker`, 4 `broken` с причиной, поле `file` у каждой), `checks/lean_link_review.py` (fail-closed прибор), `docs/GATE-PROBES.json` (проба `tools/net_export.py`: clean rc=0, дефект rc=1 — исполнена)
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/audit/AUDIT-TRIAGE-2026-12-08-LEAN-ELEPHANT.md, decision=Q-051
+
+Называет себя и оба «немых» коммита этого цикла: `b46024c0` (мерж LINK-REVIEW) и `c9e60fb1` (проба
+`net_export`) — второй был сделан без записи, и `log_check` честно покраснел «журнал отстал на 2 коммита»;
+исправлено здесь, а не ослаблением проверки. Содержание: 96 связей «формула ↔ Lean» впервые проверены все —
+92 принято, 10 понижено в `weaker` (среди них `IsRAF` F-010 — держит только катализатор, и
+`insurance_error_bound` — область `x ≥ 0`), 4 `broken` с причиной (F-023 стоял на «растворении» — другой
+записи), три связи F-012 заведены по адресам `PriceIdentity.lean:105/113/120`, три связи двойственности
+перевешены с F-029 на F-023 по модели, дубликат `quadSurv_width` слит в одну запись (сама теорема есть —
+`Dq7Chain.lean:110`, отзыв отклонён дважды). Плюс закрыт долг, который я сам создал часом раньше: `net_export`
+был принят без пробы, теперь проба объявлена и **исполнена** (чистое состояние rc=0, подложенный дефект —
+вырезанная строка носителя — rc=1), долг гейта 0 при `DEBT_LIMIT` 0.
