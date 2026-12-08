@@ -760,3 +760,7 @@ do not, at first, include these details».
 
 - P-204: исправлено — дампы отключены в источнике (core_pattern |/wsl-capture-crash -> |/bin/false, закреплено в wsl-boot.sh; контрольный крэш дал 0 файлов), vhdx скомпактирован 68.8 -> 61.4 ГБ, .wslconfig: memory=8GB + autoMemoryReclaim=gradual; C: 0.3 -> 23.8 ГБ свободно.
 - P-202: исправлено внедрением прибора патч-квитанций (0e526000): tools/apply_patch.py пишет файл-квитанцию lab/state/patches/, checks/patch_receipts.py в preflight краснеет по имени файла при правке без квитанции и сверяет sha256 при её наличии; активация — по квитанциям или MARFA_PATCH_RECEIPTS=1.
+
+## Сводные вердикты приборов и приёмок (цикл 1012, 08.12)
+
+- P-206: закрыто конвенцией archived_run (fadba525) — четыре established-клейма C-010..C-013, оставшихся без машинного следа прогонов эпохи до конвенции results/, получили восстановленную опору: узлы AR-FINDING-176/177/178/226/229 с полным провенансом (source_finding, source_sha256, trace:none), транскрипция машинно сверяется с FINDING-источником; долг остался видимым храповиком ARCHIVED_RUN_LIMIT=4.
