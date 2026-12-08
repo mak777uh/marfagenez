@@ -114,6 +114,10 @@ FROZEN_PREFIX = (
     # control.db и веток coder/*. Они ЦИТИРУЮТ сообщения агентов с их числами
     # на момент записи — переписывать их значило бы подделывать переписку.
     "docs/MAIN-INBOX.md", "docs/agent/MAIL-INBOX.md",
+    # PROBE-TRIAGE генерируется tools/probe_bridge.py (маркер GENERATED_MARKER
+    # в шапке): его числа — снимок очереди probe на момент генерации, не
+    # притязания о дереве. Тот же принцип, что MAIN-INBOX/MAIL-INBOX.
+    "docs/PROBE-TRIAGE.md",
     # AGENT_STATE и AUDIT-VERIFY — датированные снимки состояния:
     # их числа описывают момент записи, переписывать = подделывать.
     "docs/agent/AGENT_STATE.md", "docs/agent/AUDIT-VERIFY-2026-11-30.md",
