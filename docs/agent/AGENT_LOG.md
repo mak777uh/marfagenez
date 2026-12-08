@@ -16582,3 +16582,16 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 дважды переименованы), и `log_check` краснел на непрерывности. Теперь номер — вывод
 прибора; в нарядах сабагентам указывать не номер, а команду
 `python3 tools/journal_next.py`.
+
+### Цикл 1031 — 08.12, аудит: Beer 2015, автопоэзис в Game of Life (lit) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** papers/beer15-artl-a-00143.pdf, docs/audit/COT-2026-12-08.md, docs/LITERATURE-GAPS.md (G-006)
+- **predicted_delta:** none — harness: литературный аудит; измерений мир не получает, вердикт по G-006 подтверждается числами вхождений, а не мнением
+- **artifact:** none — консолидация, не измерение: `docs/audit/AUTOPOIESIS-GOL-2026-12-08.md` — атрибуция сверена по Crossref (DOI 10.1162/artl_a_00143, Artificial Life 21(1):1-19, 2015) и PubMed (PMID 25148547), полный текст финальной вёрстки взят с сайта первого автора (sha256 0251993b…), цитаты дословные; по существу: граница у Бира операционализирована (0-компоненты как поддерживаемая мембрана, §4), но damage/offspring/heredit/price = 0 — тройное пересечение G-006 пусто остаётся пустым, формулировка ниши сужается на «повреждение + деление + цена границы»
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/audit/AUTOPOIESIS-GOL-2026-12-08.md, decision=Q-051
+
+Называет себя. Литературный атом L-xxx и строка родословной в PAPER-v2 — отдельный наряд lit
+(PDF уже в `papers/`); Agmon, Gates, Churavy, Beer 2014 (metabolism-boundary co-construction,
+его [3]) — проверить до следующего заявления о пустой нише.
