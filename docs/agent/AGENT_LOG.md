@@ -16850,3 +16850,18 @@ watcher-файлы; run.sh/AGENTS-STATE не изменялись (наряд CW
 значило бы «прогноз подогнан». Проверки: paper_numbers, paper_prose, paper_claims,
 paper_long_sentences, paper_format, paper_unqualified_numbers, doc_numbers, doc_links,
 doc_absences — rc=0; `log_check --no-test-count` — rc=0.
+
+### Цикл 1047 — 08.12, статья получила аннотацию, картина исследования — ревизию (main) [science]
+- **target:** heredity
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/PAPER-v2-closure-price.md, docs/agent/RESEARCH-PICTURE.md, docs/GATE-COVERAGE.json, kg/claims.jsonl
+- **predicted_delta:** none — консолидация: аннотация собрана из уже проверенных законов, картина обновлена числами приборов
+- **artifact:** docs/PAPER-v2-closure-price.md@§0 Аннотация — пять законов цены замыкания (порог `P* = I/w`, кривая исчерпания, плечо C = ноль купленных шагов, внешний плательщик, цена спасения как капитал) + живость-как-поток и деление с наследством, с разделом «чего здесь нет» (один мир, «жизнь» не определяется, COT — соседний язык без границы и сохранения); docs/agent/RESEARCH-PICTURE.md@ревизия 08.12: строка «цель имеет формальный предикат» (43 теоремы `laws/Medium/Organization.lean`), факты приборов (869 теорем, 574 теста, 176 приборов гейта, 13 клеймов, 396 находок, 201 запись дефектов из них 33 открытых) и §2а «сдвиг: у цели появился предикат, у ниши — точная граница»
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/agent/RESEARCH-PICTURE.md, decision=Q-051
+
+Называет себя. Картина исследования была ревизией 01.12 и врала числами (430 с Lean, 3 формулы,
+24 дефекта, доля координации) — теперь числа взяты приборами, а не памятью: `theorem_count`,
+`live_numbers`, `docs/GATE-COVERAGE.json`, `kg/claims.jsonl`. Проверки: doc_numbers, doc_links,
+doc_absences, paper_numbers, paper_prose, paper_claims, paper_format, paper_long_sentences,
+paper_unqualified_numbers — rc=0.
