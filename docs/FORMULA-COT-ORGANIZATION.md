@@ -5,7 +5,7 @@
 **Статус:** `definition / proved in core Lean` — это **определение и его свойства**, не закон о мире.
 Ни одно измерение этим не заявляется: запись говорит, что значит слово «организация» у нас, и что из
 этого определения выводится машиной.
-**Формальная сторона:** `laws/Medium/Organization.lean` — 43 теоремы, 0 `sorry`, core Lean без Mathlib,
+**Формальная сторона:** `laws/Medium/Organization.lean` — core Lean без Mathlib; объявлений `theorem` в файле — 43, `sorry` — 0,
 sha256 файла `e03fcb6622da2fc2236e16f503460bfd94aba5f5e0dbd59e767cbffff7356021`.
 **Литературная родословная:** `L-042` (Dittrich & Speroni di Fenizio, Bull. Math. Biol.
 69(4):1199–1231, 2007, DOI `10.1007/s11538-006-9130-8`); дословные определения — в
