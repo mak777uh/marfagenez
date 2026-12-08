@@ -16465,3 +16465,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `c7627a62`, `bebe617e` (оба названы — бэклог обнуляется этим коммитом). Урок дисциплины: запись журнала обязана лежать в ОДНОМ коммите с правками, иначе каждый промежуточный коммит — бэклог до следующей записи; прибор называет его поимённо (::notice journal-backlog).
+
+### Цикл 1022 — 08.12, CSLib изучен и запущен, log_check называет свои падения (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** docs/REVIEW-CSLIB.md, docs/REVIEW-CSLIB-AUDIT.md, checks/log_check.py
+- **predicted_delta:** none — harness: разбор+аудит CSLib в мастере, пилот запущен отдельной сессией; log_check fail-closed
+- **artifact:** none — `80710c5e` (REVIEW-CSLIB: 8 пунктов, 6 забираем), `f590705d` (REVIEW-CSLIB-AUDIT: 12 фактов проверены, 4 расхождения — 241 issue вместо 38, stable v4.36.0 вместо только-RC, laws уже на Mathlib, proofs/ в нашем репо нет), `0ab363af` (LOGCHECK-PARADOX: парадокс был смешением улик двух прогонов; LOGCHECK_CRASH-обёртка + эммитер — падение прибора называет себя)
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-CSLIB-AUDIT.md, decision=Q-051
+
+Называет: `80710c5e`, `f590705d`, `0ab363af`. Пилот CSLib: сессия cslib-probe, ветка agent/cslib-probe, тулчейн v4.36.0 отдельно, laws/ не трогается; критерии P1-P4 заморожены до прогона.
