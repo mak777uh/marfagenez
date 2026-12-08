@@ -7,6 +7,7 @@
 #   wsl -e bash /root/marfagenez/run.sh exp      # только эксперименты
 #   wsl -e bash /root/marfagenez/run.sh lean     # только Lean
 #   wsl -e bash /root/marfagenez/run.sh reach    # только достижимость файлов
+#   wsl -e bash /root/marfagenez/run.sh quick    # всё без компиляторов — пре-пуш (PROTOCOL §12.5)
 #
 # `all` — ровно 13 разделов, в этом порядке:
 #   1 test, 2 lean, 3 reach, 4 dispatcher, 5 verus, 6 build, 7 exp,
@@ -2501,6 +2502,26 @@ do_experiments() {
 }
 
 case "$WHAT" in
+  quick)
+    # Пре-пуш: тот же preflight и те же проверки, что в `all`, кроме компиляторов
+    # (test, lean, verus, build) и тяжёлых симуляций exp. Повод (цикл 1092, прогон
+    # 48177690200): `all` идёт 30+ минут, поэтому перед пушем его не гоняли, и три
+    # детерминированные проверки (units_symbol_audit, finding_elephant_line,
+    # embeddings_fresh) краснели только на CI.
+    run_preflight
+    if [ $? -ne 0 ]; then
+      echo "ЕСТЬ ПРОВАЛЫ (код 1): провалились разделы: preflight"
+      exit 1
+    fi
+    make_pin || {
+      echo "ЕСТЬ ПРОВАЛЫ (код 1): провалился pin"
+      exit 1
+    }
+    trap 'drop_pin' EXIT
+    gate_start reach dispatcher claims audit kg export agents lab inbox maininbox
+    gate_wait_all
+    gate_report
+    ;;
   test)   do_test;   keep $? test ;;
   lean)   do_lean;   keep $? lean ;;
   reach)  do_reach;  keep $? reach ;;
@@ -2584,7 +2605,7 @@ case "$WHAT" in
     gate_report
     ;;
   *)
-    echo "usage: run.sh [all|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault|honesty|cslibprobe]"
+    echo "usage: run.sh [all|quick|preflight|build|test|lean|reach|dispatcher|verus|exp|models|kg|claims|audit|export|agents|lab|recall|priority|accepted|instructionlint|gatefault|honesty|cslibprobe]"
     exit 2
     ;;
 esac

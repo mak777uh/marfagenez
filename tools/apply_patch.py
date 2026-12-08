@@ -6,11 +6,18 @@
 Отказ rc=1 с именованной причиной: old встречается != expect_count раз;
 old/new не-ASCII или CRLF; файл не существует. Запись атомарная (tmp + os.replace),
 квитанция в lab/state/mutations.jsonl (append-only).
+
+`--adopt FILE --reason "..."`: квитанция на правку, которая уже сделана (RU-текст и
+любая не-ASCII полезная нагрузка через этот прибор не проходят по устройству).
+sha256_before берётся из `git show HEAD:FILE`, sha256_after — из рабочего файла,
+`adopted: true` и причина пишутся в квитанцию. Прибор не прячет разницу: квитанция
+adopt честно называет, что правка пришла не через apply_patch, а причина обязательна.
 """
 import hashlib
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import datetime
 
@@ -64,6 +71,46 @@ def apply_patch(file, old, new, expect_count=1, actor="main"):
     return 0, f"применено: {file} (count={n}, before={before[:12]}, after={after[:12]})"
 
 
+def head_sha(file):
+    """sha256 файла в HEAD; None -- файла в HEAD нет (неотслеживаемый)."""
+    proc = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{file}"],
+                          capture_output=True)
+    if proc.returncode != 0:
+        return None
+    return sha(proc.stdout)
+
+
+def adopt(file, reason="", actor="main"):
+    """Квитанция на правку, уже сделанную в рабочем файле (не-ASCII payload).
+
+    Границы названы, а не спрятаны: до/после сверяются с git и с файлом, причина
+    обязательна (>= 20 знаков), неотслеживаемый и неизменённый файл отвергаются.
+    """
+    p = ROOT / file
+    if not p.is_file():
+        return 1, f"нет файла: {file}"
+    if len((reason or "").strip()) < 20:
+        return 1, "причина короче 20 знаков — adopt без причины не принимается"
+    before = head_sha(file)
+    if before is None:
+        return 1, f"{file} нет в HEAD — неотслеживаемый файл квитанции не требует"
+    after = sha(p.read_bytes())
+    if before == after:
+        return 1, f"{file} не изменён относительно HEAD — принимать нечего"
+    record = {
+        "file": file, "sha256_before": before, "sha256_after": after,
+        "count": None, "actor": actor, "adopted": True, "reason": reason.strip(),
+        "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+    }
+    RECEIPT.parent.mkdir(parents=True, exist_ok=True)
+    with RECEIPT.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    PATCHES.mkdir(parents=True, exist_ok=True)
+    (PATCHES / receipt_name(file)).write_text(
+        json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0, f"принято (adopt): {file} (before={before[:12]}, after={after[:12]})"
+
+
 def selftest():
     """Обе стороны на tmp-дереве: применение ровно один раз; отказы не пишут файл;
     файл-квитанция пишется применением и не пишется отказом (P-202)."""
@@ -89,9 +136,31 @@ def selftest():
         rc3, _ = apply_patch('code.py', 'alpha', 'beta', expect_count=5)
         no_write = f.read_text(encoding='utf-8') == 'alpha = 2\n'
         receipt_unchanged = _json.loads(receipt.read_text(encoding='utf-8'))['sha256_after'] == __import__('hashlib').sha256(f.read_bytes()).hexdigest()
+
+        # adopt: правка уже в файле. Три стороны -- нет изменения, нет причины,
+        # настоящая RU-правка.
+        import subprocess as _sp
+        _sp.run(['git', 'init', '-q'], cwd=str(root), capture_output=True)
+        _sp.run(['git', 'config', 'user.email', 'fixture@example.com'], cwd=str(root), capture_output=True)
+        _sp.run(['git', 'config', 'user.name', 'fixture'], cwd=str(root), capture_output=True)
+        doc = root / 'doc.md'
+        doc.write_text('alpha\n', encoding='utf-8')
+        _sp.run(['git', 'add', 'doc.md'], cwd=str(root), capture_output=True)
+        _sp.run(['git', 'commit', '-qm', 'base'], cwd=str(root), capture_output=True)
+        rc4, m4 = adopt('doc.md', reason='нет изменения -- принять нечего')
+        no_receipt_for_unchanged = rc4 == 1 and not (PATCHES / receipt_name('doc.md')).exists()
+        doc.write_text('alpha\n\u041f\u0440\u0430\u0432\u043a\u0430\n', encoding='utf-8')
+        rc5, m5 = adopt('doc.md', reason='коротко')
+        short_reason_blocked = rc5 == 1 and not (PATCHES / receipt_name('doc.md')).exists()
+        rc6, m6 = adopt('doc.md', reason='RU-правка вне apply_patch: не-ASCII payload, квитанция adopt')
+        adopted = (rc6 == 0 and (PATCHES / receipt_name('doc.md')).is_file()
+                   and _json.loads((PATCHES / receipt_name('doc.md')).read_text(encoding='utf-8'))['sha256_after']
+                   == __import__('hashlib').sha256(doc.read_bytes()).hexdigest()
+                   and _json.loads((PATCHES / receipt_name('doc.md')).read_text(encoding='utf-8'))['adopted'] is True)
     ROOT, RECEIPT, PATCHES = old_root, old_receipt, old_patches
     ok = (rc1 == 0 and same and receipt_ok and no_receipt_before_fail
-          and rc2 == 1 and untouched and rc3 == 1 and no_write and receipt_unchanged)
+          and rc2 == 1 and untouched and rc3 == 1 and no_write and receipt_unchanged
+          and no_receipt_for_unchanged and short_reason_blocked and adopted)
     print('SELFTEST', 'OK' if ok else 'FAIL')
     return 0 if ok else 1
 
@@ -101,9 +170,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", help="JSON-задание; нет --file -> читаем stdin")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--adopt", help="файл, чья правка уже сделана: только квитанция")
+    ap.add_argument("--reason", default="", help="причина adopt (>= 20 знаков)")
+    ap.add_argument("--actor", default="main")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.adopt:
+        rc, msg = adopt(a.adopt, a.reason, a.actor)
+        print(("APPLY_PATCH_OK: " if rc == 0 else "APPLY_PATCH_RED: ") + msg)
+        return rc
     try:
         task = json.loads(pathlib.Path(a.file).read_text(encoding="utf-8")
                           if a.file else sys.stdin.read())
