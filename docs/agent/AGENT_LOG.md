@@ -16555,3 +16555,16 @@ Systems 2024 в литературу — наряд lit-flags, у них кон�
 слитом дереве, обе стороны у сабагента (подложенный `use-mathlib-cache: "false"` краснит
 поимённо). Открыто и записано в комментарий шага: путь к `--wfail` — заголовки `module` +
 чистка линта, решение владельца.
+
+### Цикл 1030 — 08.12, диск: прибор показывает тяжёлые worktree (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** tools/disk_guard.py, /root/wt (du), tools/disk_guard.py --selftest
+- **predicted_delta:** none — harness: место объясняется числом, а не ищется вручную; прибор по-прежнему ничего в чужих worktree не удаляет
+- **artifact:** none — прибор, не измерение: `tools/disk_guard.py` (`heavy_worktrees`, порог 800 МБ) печатает тяжёлые worktree в `--check`; selftest 18 ok (два новых случая: подложенный каталог виден, лёгкий не шумит). Повод: `/root/wt/cslib-probe` занял 7.8 ГБ (сборка Mathlib+CSLib) и это не было видно ни в `--check`, ни в `df` внутри WSL
+- **outcome:** passed
+- **override:** reason=prior-void, link=docs/PROBLEMS.md, decision=Q-051
+
+Называет себя. Удаление чужой сборки — решение владельца лейна, поэтому прибор только
+сообщает; сабагенту cslib-probe послан наряд: после сдачи пилота снести `.lake`, пин
+записать в `lab/deferred.jsonl`.

@@ -185,6 +185,35 @@ def enforce_core_pattern(pattern_path: str | pathlib.Path = CORE_PATTERN) -> tup
     return True, f"CORE_PATTERN: {current} -> {want} (источник дампов погашен)"
 
 
+WORKTREE_ROOT = "/root/wt"
+#: Порог, с которого worktree показывается в отчёте: ниже — шум.
+WORKTREE_REPORT_MB = 800
+
+
+def heavy_worktrees(root: str | pathlib.Path = WORKTREE_ROOT,
+                    min_mb: float = WORKTREE_REPORT_MB) -> list[tuple[pathlib.Path, float]]:
+    """Самые тяжёлые worktree — только для отчёта, ничего не удаляет.
+
+    08.12.2026: рабочая копия чужого агента (`/root/wt/cslib-probe`, сборка
+    Mathlib+CSLib) заняла 7.8 ГБ и никто этого не видел: `--check` печатал только
+    шаблоны из `SAFE_PATTERNS`, да и те лишь в `/tmp`. Удалять чужие worktree прибор
+    не имеет права (там может идти прогон), но обязан показывать число — тогда
+    место объясняется, а не ищется вручную.
+    """
+    base = pathlib.Path(root)
+    if not base.is_dir():
+        return []
+    out: list[tuple[pathlib.Path, float]] = []
+    for d in sorted(base.iterdir()):
+        if not d.is_dir():
+            continue
+        mb = du_mb(d)
+        if mb >= min_mb:
+            out.append((d, mb))
+    out.sort(key=lambda x: -x[1])
+    return out
+
+
 def du_mb(p: pathlib.Path) -> float:
     """Размер каталога в МБ (0, если не читается)."""
     try:
@@ -357,6 +386,12 @@ def selftest() -> int:
     case("ровно порог -> зелёный", verdict(MIN_FREE_GB, 0) == 0)
     case("хост не виден -> не красный", verdict(None, 0) == 0)
     case("шаблон дампов ведёт в wsl-crashes", "wsl-crashes" in DUMP_ROOT_GLOB)
+    with tempfile.TemporaryDirectory() as wt:
+        planted = pathlib.Path(wt) / "heavy"
+        planted.mkdir()
+        (planted / "blob.bin").write_bytes(b"x" * (3 * 1024 * 1024))
+        case("тяжёлый worktree виден", [d.name for d, _ in heavy_worktrees(wt, min_mb=1)] == ["heavy"])
+        case("лёгкий worktree не шумит", heavy_worktrees(wt, min_mb=1000) == [])
     case("ловушка дампов гасится", core_pattern_action("|/wsl-capture-crash %t %E") == CORE_PATTERN_SAFE)
     case("без ловушки ничего не трогаем", core_pattern_action(CORE_PATTERN_SAFE) is None)
     case("обычная строка «core» не трогается", core_pattern_action("core") is None)
@@ -415,6 +450,13 @@ def main() -> int:
             print(f"    … и ещё {len(cands) - 12}")
     elif not a.quiet:
         print("  безопасно удалить: нечего — причина занятого места вне известных шаблонов")
+
+    if not a.quiet:
+        heavy = heavy_worktrees()
+        if heavy:
+            print("  тяжёлые worktree (только отчёт; прибор их не удаляет):")
+            for d, mb in heavy[:6]:
+                print(f"    {mb / 1024:5.1f} ГБ  {d}")
 
     if a.clean:
         removed = 0.0
