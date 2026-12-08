@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import datetime
+import pathlib
 import sqlite3
 import sys
 
@@ -19,7 +20,27 @@ NEVER_REVIVE = {"fast", "lit", "probe", "ver", "exper"}  # легаси: реа�
 
 
 def main() -> int:
-    c = sqlite3.connect(DB)
+    # P-051/P-091: состояние лаборатории не версионируется, в чистом клоне базы
+    # нет — это «проверять нечего» (код 3, preflight читает как SKIP), а не
+    # мёртвый реестр. Соединение только на чтение: прежний
+    # `sqlite3.connect(DB)` СОЗДАВАЛ пустой файл в чистом клоне, и три
+    # следующие проверки (design_queue, review_integrity, inbox_gate — у них
+    # семантика «файл есть, но не читается = поломка» уже была) классифицировали
+    # «состояния нет» как «поломку». База есть, а схемы/таблиц нет — поломка
+    # (код 2); мёртвые active-агенты — по-прежнему код 1.
+    db_path = pathlib.Path(DB)
+    if not db_path.is_file():
+        print(f"AGENTS_FRESH_SKIP: базы нет ({DB}) — проверять нечего")
+        return 3
+    try:
+        return _audit(db_path)
+    except sqlite3.Error as exc:
+        print(f"AGENTS_FRESH_BROKEN: база недоступна: {exc}")
+        return 2
+
+
+def _audit(db_path: pathlib.Path) -> int:
+    c = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
     c.row_factory = sqlite3.Row
     now = datetime.datetime.now(datetime.timezone.utc)
     failures = []
@@ -48,6 +69,7 @@ def main() -> int:
             print(f"ok: {aid} active, leases: {lease}")
 
     print()
+    c.close()
     if failures:
         print(f"ИТОГ: FAIL ({', '.join(failures)}) — мёртвые active-агенты в реестре")
         return 1
@@ -61,6 +83,20 @@ def selftest() -> int:
     global DB
     old_db = DB
     with tempfile.TemporaryDirectory() as tmp:
+        # P-051, обе стороны отсутствия состояния: файла нет -> SKIP (код 3),
+        # файл-пустышка без таблиц -> ПОЛОМКА (код 2), а не зелень и не SKIP.
+        DB = str(pathlib.Path(tmp) / "absent.db")
+        if main() != 3:
+            DB = old_db
+            print("selftest: absent DB did not skip with rc=3", file=sys.stderr)
+            return 1
+        placeholder = pathlib.Path(tmp) / "placeholder.db"
+        placeholder.write_bytes(b"")
+        DB = str(placeholder)
+        if main() != 2:
+            DB = old_db
+            print("selftest: tableless DB did not redden with rc=2", file=sys.stderr)
+            return 1
         DB = str(pathlib.Path(tmp) / "c.db")
         c = sqlite3.connect(DB)
         c.execute("CREATE TABLE agents (agent_id TEXT, status TEXT, created_at TEXT)")
@@ -83,7 +119,7 @@ def selftest() -> int:
             print("selftest: stale agent stayed green", file=sys.stderr)
             return 1
     DB = old_db
-    print("selftest: OK (fresh green, stale red)")
+    print("selftest: OK (absent skip 3, tableless broken 2, fresh green, stale red)")
     return 0
 
 
