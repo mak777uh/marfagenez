@@ -16443,3 +16443,14 @@ ACTION REQUIRED: нет — доска чистая
 - **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
 
 Называет: `afd696da` (CI-LEAN-CACHE lit-flags: причина поимённо — exec-бит; кэш не сохранялся из-за 12 ГБ > 10 ГБ лимита; смерть на 604-й секунде полного build 121 модуля; обе стороны воспроизведены, ci_workflow 12 ok). Проверено в живом клоне: рун-секция lean — ВСЁ ЗЕЛЁНОЕ (build 18483 jobs, 803 теоремы, аксиомы чистые).
+
+### Цикл 1020 — 08.12, кэш-дедлок раннера разорван, sorry_code починен (main) [harness]
+- **target:** skin
+- **signature:** 03bf1aaa962fc141
+- **read:** .github/workflows/gate.yml, checks/sorry_code.py, checks/gate_coverage_fresh.py
+- **predicted_delta:** none — harness: шаг 13 «Verify Lean FFI» зелёный на раннере (24 с), гейт падал дальше только на preflight
+- **artifact:** none — c7627a62: путь кэша обратно laws/.lake + шаг «lake exe cache get» до FFI (кэш 10 ГБ не держит 12 ГБ -> save не выполнялся, дедлок); текущий коммит: sorry_code исключает laws/.lake/packages (vendor-mathlib — чужой sorry красил гейт), артефакт покрытия перегенерирован
+- **outcome:** not_applicable
+- **override:** reason=prior-void, link=docs/REVIEW-2026-12-08-SHORTEST-PATH.md, decision=Q-051
+
+Называет: `c7627a62` (gate.yml: самолечение холодного раннера — шаг 8 за 1м47с отработал, FFI-шаги зелёные). Остаток: log_check на этом коммите закрыт записью; следующая красная (если есть) будет названа аннотацией.

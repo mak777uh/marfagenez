@@ -98,7 +98,10 @@ def collect_lean_files(roots):
             if p.suffix == ".lean":
                 files.append(p)
         elif p.is_dir():
-            files.extend(sorted(p.rglob("*.lean")))
+            files.extend(sorted(f for f in p.rglob("*.lean")
+                                 # 08.12: vendor-код пакетов (mathlib в laws/.lake/packages)
+                                 # — не наши доказательства: его sorry не красит гейт.
+                                 if ".lake" not in f.parts and "packages" not in f.parts))
     return files
 
 
