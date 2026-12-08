@@ -115,6 +115,23 @@ def _tag_stripped(lines: list[bytes]) -> set[bytes]:
     return {_TAG_SUFFIX.sub(b"", line) for line in lines}
 
 
+_NUM_PREFIX = re.compile(r"^(###\s*Цикл\s+)(\d+b?)(\s+—)".encode("utf-8"))
+
+
+def _num_strip(line: bytes) -> bytes:
+    """Строка с номером цикла, заменённым на '#': «перенумеровали» — не «потеряли».
+
+    Зачем: номер цикла в заголовке — учётная метка, а не содержимое записи. Когда
+    две линии дописывают журнал конкурентно, `tools/journal_next.py` выдаёт один и
+    тот же номер, и законная развязка — перенумеровать запись (так уже было с
+    911 -> 910). Построчное сравнение видит в этом исчезновение строки и краснит
+    гейт, хотя текст записи цел. Убрав номер, мы проверяем ровно то, что обещает
+    «immutable audit trail»: содержимое записи на месте. Обратная сторона
+    закреплена в --selftest: смена номера ВМЕСТЕ с текстом по-прежнему красная.
+    """
+    return _NUM_PREFIX.sub(rb"\1#\3", line)
+
+
 def _lines(b: bytes) -> list[bytes]:
     return [x for x in _norm(b).split(b"\n") if x.strip()]
 
@@ -209,8 +226,19 @@ def audit_range(root: Path, rel: str, commits: int) -> dict:
             tag_only[ln] = n
     if tag_only:
         print(f"  INFO: правок «только тег» (их требует checks/log_tags.py): {sum(tag_only.values())} — не потеря")
+    renumbered = collections.Counter()
+    head_nums = {_num_strip(x) for x in stripped_head}
+    for ln, n in (ca - cb).items():
+        if _is_conflict_marker(ln) or ln in cb or ln in tag_only:
+            continue
+        if _num_strip(_TAG_SUFFIX.sub(b"", ln)) in head_nums:
+            renumbered[ln] = n
+    if renumbered:
+        print(f"  INFO: перенумерованы заголовки записей: {sum(renumbered.values())} "
+              f"(номер цикла изменён, текст записи в HEAD есть) — не потеря")
     missing = collections.Counter({ln: n for ln, n in (ca - cb).items()
-                                  if not _is_conflict_marker(ln) and ln not in tag_only})
+                                  if not _is_conflict_marker(ln) and ln not in tag_only
+                                  and ln not in renumbered})
     violations = []
     if missing:
         total = sum(missing.values())
@@ -413,7 +441,29 @@ def selftest() -> int:
         if not r_txt["violations"]:
             print("selftest FAIL: правка ТЕКСТА рядом с тегом не поймана — правило стало дырой")
             return 1
+        # --- перенумерация заголовка разрешена, переименование записи — нет ------
+        f3 = repo / "log3.md"
+        f3.write_text("### Цикл 1 — a\n### Цикл 2 — b\n", encoding="utf-8")
+        _commit(repo, "num init")
+        for i in range(12):
+            f3.write_text(f3.read_text(encoding="utf-8") + "y%d\n" % i, encoding="utf-8")
+            _commit(repo, "num fill %d" % i)
+        f3.write_text(f3.read_text(encoding="utf-8").replace(
+            "### Цикл 2 — b", "### Цикл 3 — b"), encoding="utf-8")
+        _commit(repo, "renumber")
+        r_num = audit_range(repo, "log3.md", 12)
+        if r_num["violations"]:
+            print("selftest FAIL: перенумерация заголовка принята за потерю", r_num["violations"])
+            return 1
+        f3.write_text(f3.read_text(encoding="utf-8").replace(
+            "### Цикл 3 — b", "### Цикл 4 — ИЗМЕНЕНО"), encoding="utf-8")
+        _commit(repo, "renumber and rename")
+        r_num2 = audit_range(repo, "log3.md", 12)
+        if not r_num2["violations"]:
+            print("selftest FAIL: смена номера ВМЕСТЕ с текстом не поймана — правило стало дырой")
+            return 1
         print(f"selftest OK: range и per-commit ловят перезапись {c3[:8]}; "
+              f"перенумерация заголовка — не потеря, а переименование записи — потеря; "
               f"allowlist перестановок и allowlist правок работают, "
               f"и каждая снимает нарушение только в свою сторону")
         return 0
