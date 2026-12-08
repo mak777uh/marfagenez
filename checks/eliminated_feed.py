@@ -9,11 +9,25 @@ FINDING с вердиктом ``failed`` жили без якоря в «Отб�
 
 Правило (закрытый список, обе стороны):
 
-    R1  запись-источник — запись docs/PROBLEMS.md со статусом ``fixed`` или
-        файл FINDING-*.md где угодно в дереве с ``failed`` в тексте — обязана
-        иметь якорь в docs/ELIMINATED.md: упоминание своего id (``P-NNN`` или
-        ``FINDING-NNN``) в тексте «Отброшенного», ЛИБО непустую причину в
-        списке исключений EXCEPTIONS ниже.
+    R1  запись-источник — файл FINDING-*.md, у которого ПЕРВЫЙ вердикт в тексте
+        (поле «Статус»/«Вердикт»/«outcome») — ``failed``. Такой файл обязан иметь
+        якорь в docs/ELIMINATED.md: упоминание своего id (``FINDING-NNN``) или
+        полного имени файла без .md в тексте «Отброшенного», ЛИБО непустую
+        причину в списке исключений EXCEPTIONS ниже.
+
+        Почему правило узкое (замер 08.12.2026, 412 файлов FINDING). Подсчёт по
+        любому слову ``failed`` давал 87 источников, из них с вердиктом failed —
+        23, а остальные: цитаты чужой ошибки («… — failed, and each failed with a
+        different error message»), находки с вердиктом ``passed`` и частичным
+        ``failed`` (это ответ, а не отброшенная линия) и просто слово в прозе.
+        Узкое правило даёт 51 источник — отброшенные линии, а не совпадения слов.
+
+        Записи docs/PROBLEMS.md со статусом ``fixed`` в источники НЕ входят.
+        Исправленный дефект — не отброшенная линия: «91 ``except → pass`` глушат
+        ошибки» в «Отброшенном» значило бы, что мы отказались от этого как от
+        линии исследования. Замер: таких записей 99, заякорено 10 — требование
+        якоря для остальных 89 производило долг из ничего (176 «без якоря» было
+        89 + 87, честных из них 33).
     R2  число записей без якоря заморожено константой MISSING_LIMIT:
         больше потолка — красное «стало хуже»; меньше — красное «потолок
         обязан опуститься» (потолок только вниз, как DEBT_LIMIT в
@@ -42,7 +56,9 @@ PROBLEMS = ROOT / "docs" / "PROBLEMS.md"
 #: Заморожено при внедрении прибора: столько записей-источников живут без
 #: якоря в docs/ELIMINATED.md. Потолок только вниз: накормил записи —
 #: опусти и число, иначе прибор краснеет «потолок обязан опуститься».
-MISSING_LIMIT = 176  # 06.12.2026: четыре сабагента feed-* якорили FINDING, долг опущен
+#: 08.12.2026: правило сужено до вердикта файла (см. R1 в шапке) — потолок опущен
+#: 176 -> 33 по замеру, а не по желанию. Дальше только вниз.
+MISSING_LIMIT = 33
 
 #: Исключения: id записи -> непустая причина (запись сознательно не кормится
 #: в «Отброшенное»). Пустая причина — красное.
@@ -70,13 +86,34 @@ def parse_problems_fixed(text: str) -> dict[str, str]:
     return out
 
 
+#: Поля, где находка объявляет вердикт; берётся ПЕРВОЕ встреченное.
+VERDICT_LABEL_RE = re.compile(r"(?i)\b(статус|вердикт|outcome)\b")
+VERDICT_WORDS = ("failed", "passed", "void", "partial")
+
+
+def first_verdict(text: str) -> str | None:
+    """Первый вердикт находки (слово сразу после метки вердикта) или None.
+
+    Именно первый: вердикт файла — одно слово. `failed` в цитате чужой ошибки или
+    в разборе частного случая не делает находку отброшенной линией, иначе долг
+    «Отброшенного» считался бы по совпадению слов (64 файла из 87 — ровно это).
+    """
+    for match in VERDICT_LABEL_RE.finditer(text):
+        window = text[match.end():match.end() + 120].lower()
+        hits = [(window.find(word), word) for word in VERDICT_WORDS if word in window]
+        if hits:
+            return min(hits)[1]
+    return None
+
+
 def collect_finding_failed(root: pathlib.Path) -> dict[str, str]:
-    """`FINDING-*` (stem) -> путь, для файлов с `failed` в тексте."""
+    """`FINDING-*` (stem) -> путь, для файлов с первым вердиктом `failed`."""
     out: dict[str, str] = {}
     for path in sorted(root.rglob("FINDING-*.md")):
         if ".git" in path.parts:
             continue
-        if FAILED_RE.search(path.read_text(encoding="utf-8", errors="replace")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if first_verdict(text) == "failed":
             out[path.stem] = str(path.relative_to(root))
     return out
 
@@ -116,11 +153,12 @@ def judge(required: dict[str, str], p_nums: set[int], f_nums: set[int],
 
 
 def collect_required(root: pathlib.Path) -> dict[str, str]:
-    required: dict[str, str] = {}
-    if PROBLEMS.is_file():
-        required.update(parse_problems_fixed(PROBLEMS.read_text(encoding="utf-8")))
-    required.update(collect_finding_failed(root))
-    return required
+    """Источники «Отброшенного»: находки с вердиктом failed (см. R1 в шапке).
+
+    `parse_problems_fixed` остаётся в файле как чтение для справки и селфтеста, но
+    в источники не входит: исправленный дефект — не отброшенная линия (R1).
+    """
+    return collect_finding_failed(root)
 
 
 def validate_exceptions() -> list[str]:
@@ -198,6 +236,20 @@ def selftest() -> int:
     check("FINDING-слаг: якорь именем файла — зелено", not errors, f"errors={errors}")
     errors, _ = judge({"FINDING-085-a-fed": "f"}, set(), {85}, "", 0)
     check("FINDING-085: якорь FINDING-85 (без ведущего нуля) — зелено", not errors, f"errors={errors}")
+
+    # --- R1 узкое правило: вердикт файла, а не слово в тексте --------------
+    quoted = "## Итог\n\n`rw; norm_num; linarith` — failed, and each failed with a different error.\n"
+    check("узкое правило: цитата чужой ошибки — не источник", first_verdict(quoted) is None,
+          str(first_verdict(quoted)))
+    partial = "**Статус:** `passed` (механизм), `failed` (структура не выжила)."
+    check("узкое правило: passed с частным failed — не источник (первый вердикт passed)",
+          first_verdict(partial) == "passed", str(first_verdict(partial)))
+    real = "**Дата:** 2026-11-17. **Статус:** `failed` (предсказание не подтвердилось)."
+    check("узкое правило: первый вердикт failed — источник", first_verdict(real) == "failed",
+          str(first_verdict(real)))
+    errs, miss = judge({"FINDING-900-x": "f"}, set(), set(), "", 0)
+    check("узкое правило: источник без якоря при потолке 0 — красное",
+          len(errs) == 1 and len(miss) == 1, f"errors={errs}")
 
     # --- R2: потолок только вниз ---
     errors, _ = judge({"P-001": "a", "P-002": "b"}, set(), set(), "", 1)

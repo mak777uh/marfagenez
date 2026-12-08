@@ -17045,3 +17045,25 @@ CSLib не зависимость `laws/` (пины 826 теорем не дви
 - **override:** none
 
 Называет себя. literature_contract rc=0, --selftest 13/13; log_check rc=0; doc_numbers/doc_links/eliminated_feed rc=0.
+
+### Цикл 1057 — 08.12, eliminated_feed: долг 176 был раздут прибором — честных 33, правило сужено до вердикта файла (main) [harness]
+- **target:** memory
+- **signature:** 03bf1aaa962fc141
+- **read:** checks/eliminated_feed.py, docs/PROBLEMS.md, docs/ELIMINATED.md, docs/QUESTIONS.md (Q-053), 412 файлов FINDING-*.md
+- **predicted_delta:** none — harness: прибор «Отброшенного»; миров и прогонов не касается, меняется только то, что считается отброшенной линией
+- **artifact:** none — консолидация, не измерение: `checks/eliminated_feed.py` (источник = первый вердикт файла `failed`; P-записи со статусом fixed из источников убраны; потолок 176 -> 33 по замеру) и `kg/evidence_paths.json` (два новых пути C-014/C-015 объявлены прибором `--update`, 729 -> 731)
+- **outcome:** passed
+- **override:** reason=prior-void, link: docs/QUESTIONS.md, decision=Q-051
+
+Называет себя. Владелец спросил «а что там конкретно?» про 178 записей без якоря — и разбор показал,
+что число было раздуто прибором, а не работой. Состав: 89 записей `docs/PROBLEMS.md` со статусом
+`fixed` (исправленный дефект — не отброшенная линия; «91 `except → pass` глушат ошибки» в «Отброшенном»
+значило бы отказ от линии исследования) и 87 файлов `FINDING-*.md`, где слово `failed` встречалось
+где угодно: в цитате чужой ошибки («… — failed, and each failed with a different error message»),
+в разборе частного случая при вердикте `passed`, в прозе. Правило сужено до вердикта самого файла
+(первое `Статус`/`Вердикт`/`outcome` = `failed`): источников 51, без якоря 33, потолок опущен 176 -> 33.
+Селфтест держит обе стороны: цитата чужой ошибки источником не считается, `passed` с частным `failed` —
+не считается, вердикт `failed` без якоря при потолке 0 — красное (16 случаев). Честные 33 — не мусор,
+а карта тупиков (`FINDING-two-dead-crowding-laws`, `FINDING-third-threshold-failed` и др.), их доводим
+до нуля нарядом ANCHOR-33 и запираем потолок на 0. Попутно `kg_evidence_addresses` краснел на двух
+новых путях утверждений C-014/C-015 после мержа CLAIMS-BRIDGE — объявлены приборным `--update`, не рукой.

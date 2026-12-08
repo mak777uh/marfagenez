@@ -2,6 +2,8 @@
  "note": "объявленные пути-адреса свидетельств (узел|путь); новый путь объявляется правкой этого файла, см. checks/kg_evidence_addresses.py A3",
  "refs": [
   "C-009|docs/FORMULA-REPAIR-CAPACITY.md",
+  "C-014|docs/FORMULA-REPAIR-CAPACITY.md",
+  "C-015|docs/FORMULA-REPAIR-CAPACITY.md",
   "DEF-01|docs/ELEPHANT-MAP.md",
   "DEF-02|docs/ELEPHANT-MAP.md",
   "DEF-03|docs/ELEPHANT-MAP.md",

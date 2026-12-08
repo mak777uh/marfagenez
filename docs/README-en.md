@@ -33,6 +33,7 @@ and a named reproduction team.
 ## Status snapshot (2026-12-06)
 
 - Gate: 155 checks, all green; 0 sorry in the Lean tree.
-- FINDINGs: 387; unfed-into-ELIMINATED: 0 (ceiling 176).
+- FINDINGs: 398 (08.12); unfed-into-ELIMINATED: 33 of 51 sources (ceiling 33, only down —
+  the rule is the file's own verdict, not the word `failed` anywhere in the text).
 - Closure World: CW1 (structural) implemented as a design spec; CW2–CW5 — the
   causal ladder, next scientific step.
