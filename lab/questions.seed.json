@@ -1,0 +1,19 @@
+[
+
+ {"qid":"QL-perception","world":"life","mechanisms":["paid-read","sight-window","memory"],"observable":"policy-share","intervention":"price-sweep","cell":"*","status":"eliminated","answer_address":"docs/WHERE-WE-ARE.md"},
+
+ {"qid":"QL-structures","world":"shape-world","mechanisms":["form","shared-pool","birth-cost"],"observable":"extinction-threshold","intervention":"fixed-cost-sweep","cell":"*","status":"answered","answer_address":"docs/STRUCTURES-LINE-CLOSED.md"},
+
+ {"qid":"QL-heredity","world":"shape-world","mechanisms":["cell-count-regulator"],"observable":"target-size","intervention":"setpoint-sweep","cell":"*","status":"answered","answer_address":"docs/REVISION-heredity.md"},
+
+ {"qid":"QL-skin","world":"skin","mechanisms":["boundary-state","paid-repair"],"observable":"lifetime-vs-income","intervention":"income-sweep","cell":"*","status":"answered","answer_address":"docs/SKIN-LINE-CLOSED.md"},
+
+ {"qid":"QL-exchange","world":"skin","mechanisms":["closed-cycle","pocket"],"observable":"payer-share","intervention":"cycle-cost-sweep","cell":"*","status":"answered","answer_address":"docs/EXCHANGE-LINE-CLOSED.md"},
+
+ {"qid":"QL-organisation","world":"organ","mechanisms":["two-parts","link"],"observable":"death-order","intervention":"link-strength","cell":"*","status":"answered","answer_address":"docs/ORGANISATION-LINE-CLOSED.md"},
+
+ {"qid":"QL-history","world":"organ","mechanisms":["damage","inheritance-h"],"observable":"plateau-divergence","intervention":"h-sweep","cell":"*","status":"answered","answer_address":"docs/HISTORY-LINE-CLOSED.md"},
+
+ {"qid":"QL-choice","world":"organ","mechanisms":["reserve","drought"],"observable":"optimum-band","intervention":"drought-rate","cell":"*","status":"answered","answer_address":"docs/CHOICE-LINE-CLOSED.md"}
+
+]

@@ -1108,6 +1108,16 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check closure_certificate_independent python3 checks/closure_certificate.py --check-imports
   preflight_check spectral_boundary python3 checks/spectral_boundary.py
   preflight_check spectral_boundary_selftest python3 checks/spectral_boundary.py --selftest
+  # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
+  # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
+  # трактует как PREFLIGHT_SKIP по P-091.
+  preflight_check goal_vector python3 tools/goal_vector.py --check
+  preflight_check goal_vector_selftest python3 tools/goal_vector.py --selftest
+  preflight_check goal_axes python3 checks/goal_axes_generated.py
+  preflight_check goal_axes_selftest python3 checks/goal_axes_generated.py --selftest
+  preflight_check question_dedup python3 checks/question_dedup.py --selftest
+  preflight_check cycle_contract python3 checks/cycle_contract.py --last 1
+  preflight_check cycle_contract_selftest python3 checks/cycle_contract.py --selftest
   if [ -n "$PREFLIGHT_FAILED" ]; then
     echo "PREFLIGHT_RED: провалились:$PREFLIGHT_FAILED"
     return 1

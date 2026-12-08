@@ -1,0 +1,12 @@
+{
+ "levels": {
+  "stomach": 1,
+  "skin": 1,
+  "repair2": 1,
+  "production": 1,
+  "exchange": 1,
+  "heredity": 0,
+  "memory": 1,
+  "herd": 1
+ }
+}

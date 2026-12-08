@@ -1,0 +1,73 @@
+{
+ "schema": "goal-vector/1",
+ "components": {
+  "stomach": {
+   "level": 1,
+   "classes": [
+    "formal",
+    "numeric"
+   ],
+   "weight": 1,
+   "axis": null,
+   "next": "мост FINDING-176..178 -> C-xxx"
+  },
+  "skin": {
+   "level": 1,
+   "classes": [],
+   "weight": 3,
+   "axis": null,
+   "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx"
+  },
+  "repair2": {
+   "level": 1,
+   "classes": [
+    "formal"
+   ],
+   "weight": 3,
+   "axis": null,
+   "next": "PREREG-CW-CAPACITY:K1-K5"
+  },
+  "production": {
+   "level": 1,
+   "classes": [
+    "formal",
+    "numeric"
+   ],
+   "weight": 3,
+   "axis": null,
+   "next": "T(Delta): когорты, PLAN-v0.1 §10"
+  },
+  "exchange": {
+   "level": 1,
+   "classes": [],
+   "weight": 2,
+   "axis": null,
+   "next": "две независимые величины, det != 0"
+  },
+  "heredity": {
+   "level": 0,
+   "classes": [],
+   "weight": 2,
+   "axis": null,
+   "next": "PREREG-CW-DIVISION-DAMAGE"
+  },
+  "memory": {
+   "level": 1,
+   "classes": [],
+   "weight": 1,
+   "axis": null,
+   "next": "D-Q14: поведение из опыта"
+  },
+  "herd": {
+   "level": 1,
+   "classes": [
+    "literature",
+    "numeric"
+   ],
+   "weight": 1,
+   "axis": null,
+   "next": "отбор на общем круговороте"
+  }
+ },
+ "distance": 34
+}
