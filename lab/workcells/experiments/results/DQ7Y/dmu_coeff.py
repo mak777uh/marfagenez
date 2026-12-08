@@ -53,6 +53,8 @@ def main():
         (0.8, 3.125e-5, LAM + '/ckgpu_gb080_L1.0_h3.125e-05_lam0.0.npz'),
         (0.6, 6.25e-5, None),
         (0.6, 1.5625e-5, PLA + '/ckgpu_gb060_L1.0_h1.563e-05_mipl.npz'),
+        (0.4, 6.25e-5, LAM + '/ckgpu_gb040_L1.0_h6.250e-05_lam0.0.npz'),
+        (0.8, 6.25e-5, LAM + '/ckgpu_gb080_L1.0_h6.250e-05_lam0.0.npz'),
     ]
     res = []
     for gb, h, ck in cfgs:
