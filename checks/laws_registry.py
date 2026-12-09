@@ -15,6 +15,10 @@
 2. **запись полна:** статус из списка, у измеренного статуса есть измеримая формулировка и существующий
    прибор, все пути (приборы, артефакт, источник) существуют на диске.
 
+3. **сшивка с журналом:** каждый номер цикла в записи существует в `docs/agent/AGENT_LOG.md`, а
+   `updated_in_cycle` равен самому свежему циклу из записей и тоже существует. Так реестр не может
+   ссылаться на несуществующую работу и не может молча отстать от журнала.
+
 Чего чек НЕ проверяет: правдивость чисел. Это дело приборов и инвариантов (`T1`…`T8`); здесь только форма.
 
 ## Использование
@@ -51,7 +55,20 @@ def doc_headings(text: str) -> list[str]:
     return out
 
 
-def check(data: dict, doc_text: str, repo: pathlib.Path) -> list[str]:
+def journal_cycles(text: str) -> list[int]:
+    """Номера циклов из `docs/agent/AGENT_LOG.md` (`### Цикл N — ...`)."""
+    out = []
+    for line in text.splitlines():
+        if line.startswith("### Цикл "):
+            head = line[len("### Цикл "):].strip()
+            num = head.split(" ")[0].split("—")[0].strip()
+            if num.isdigit():
+                out.append(int(num))
+    return out
+
+
+def check(data: dict, doc_text: str, repo: pathlib.Path,
+          cycles_in_journal: list[int] | None = None) -> list[str]:
     bad: list[str] = []
     statuses = data.get("statuses") or []
     if not statuses:
@@ -95,6 +112,29 @@ def check(data: dict, doc_text: str, repo: pathlib.Path) -> list[str]:
     if dupes:
         bad.append(f"повторяющиеся id: {dupes}")
 
+    # Сшивка с журналом: реестр не ссылается на несуществующий цикл и не отстаёт от журнала.
+    if cycles_in_journal is not None:
+        known = set(cycles_in_journal)
+        top = max(known) if known else 0
+        claimed = []
+        for law in laws:
+            tag = law.get("id", "<без id>")
+            for n in law.get("cycles") or []:
+                claimed.append(n)
+                if n not in known:
+                    bad.append(f"{tag}: цикл {n} отсутствует в журнале")
+        if claimed and max(claimed) > top:
+            bad.append(f"закон ссылается на цикл {max(claimed)}, а журнал кончается на {top}")
+        upd = data.get("updated_in_cycle")
+        if upd is None:
+            bad.append("в реестре нет updated_in_cycle — нельзя отличить свежий от забытого")
+        else:
+            if upd not in known:
+                bad.append(f"updated_in_cycle={upd} отсутствует в журнале")
+            if claimed and upd < max(claimed):
+                bad.append(f"updated_in_cycle={upd} старше самого свежего закона ({max(claimed)}) "
+                           f"— реестр отстал от своих же записей")
+
     in_doc = doc_headings(doc_text)
     for i in ids:
         if i not in in_doc:
@@ -111,14 +151,17 @@ def selftest() -> list[str]:
     doc = (REPO / data["source_doc"]).read_text(encoding="utf-8")
 
     # Положительная сторона: настоящий реестр обязан быть зелёным.
-    if check(data, doc, REPO):
+    journal = journal_cycles((REPO / "docs/agent/AGENT_LOG.md").read_text(encoding="utf-8"))
+    if not journal:
+        problems.append("журнал не разобран: ни одного цикла — сшивка была бы мёртвой")
+    if check(data, doc, REPO, journal):
         problems.append("настоящий реестр не проходит собственную проверку: %s"
-                        % "; ".join(check(data, doc, REPO)[:3]))
+                        % "; ".join(check(data, doc, REPO, journal)[:3]))
 
     def mutated(fn) -> list[str]:
         clone = json.loads(json.dumps(data))
         fn(clone)
-        return check(clone, doc, REPO)
+        return check(clone, doc, REPO, journal)
 
     # Отрицательные контроли — по одному на правило.
     if not mutated(lambda d: d["laws"][0].update(status="почти замерено")):
@@ -135,6 +178,13 @@ def selftest() -> list[str]:
         problems.append("дубликат id не краснеет")
     if not mutated(lambda d: d["laws"][0]["source"].pop("locator")):
         problems.append("источник без места (страницы/раздела) не краснеет")
+    # Сшивка с журналом — три стороны.
+    if not mutated(lambda d: d["laws"][0]["cycles"].append(999999)):
+        problems.append("ссылка на несуществующий цикл не краснеет")
+    if not mutated(lambda d: d.update(updated_in_cycle=999999)):
+        problems.append("updated_in_cycle без такого цикла в журнале не краснеет")
+    if not mutated(lambda d: d.update(updated_in_cycle=1000)):
+        problems.append("отставший updated_in_cycle не краснеет")
     return problems
 
 
@@ -156,10 +206,11 @@ def main(argv: list[str]) -> int:
         print(f"РЕЕСТР ЗАКОНОВ: не читается {JSON_PATH}: {e}")
         return 1
     doc_text = (REPO / data["source_doc"]).read_text(encoding="utf-8")
-    bad = check(data, doc_text, REPO)
+    journal = journal_cycles((REPO / "docs/agent/AGENT_LOG.md").read_text(encoding="utf-8"))
+    bad = check(data, doc_text, REPO, journal)
     if not bad:
-        print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте"
-              % len(data["laws"]))
+        print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте, "
+              "сшивка с журналом (последний цикл %d)" % (len(data["laws"]), max(journal) if journal else 0))
         return 0
     print(f"РЕЕСТР ЗАКОНОВ: {len(bad)} проблем")
     for b in bad[:20]:
