@@ -2,7 +2,7 @@
   "version": 1,
   "source_doc": "docs/LAWS-FROM-LITERATURE.md",
   "note": "Машинный реестр законов. Человеческая версия — docs/LAWS-FROM-LITERATURE.md; чек checks/laws_registry.py требует, чтобы состав совпадал: ни записи без раздела в документе, ни раздела без записи.",
-  "updated_in_cycle": 1168,
+  "updated_in_cycle": 1169,
   "statuses": [
     "замерено",
     "не воспроизведено",
@@ -74,7 +74,8 @@
       },
       "formalism": [
         "RAF (RA ∧ F-generated)"
-      ]
+      ],
+      "formalism_divergence": "Имя RA в дереве означает две вещи: `checks/raf_kauffman.py` берёт катализатор из `supp(R')` (входы ∪ выходы набора), `checks/organization.py` — из `F(R)` (замыкание еды). Измерено `checks/ra_readings.py`: на пяти наших сетях прочтения совпадают, расхождение ровно одно — минимальная сеть «∅ → a, катализатор food» (`supp` → не RAF, `F(R)` → RAF). Какое прочтение верно, не решено: текст Hordijk–Steel не прочитан целиком."
     },
     {
       "id": "L-RAF-2",

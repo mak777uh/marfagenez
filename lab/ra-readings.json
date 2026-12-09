@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "note": "храповик: расхождения прочтений RA считаются, а не терпятся",
+  "divergences_total": 1,
+  "divergences": {
+    "base": [],
+    "minimal-food-catalyst": [
+      "r1: supp=False, F(R)=True"
+    ],
+    "rafNet": [],
+    "rafNoCatalyst": [],
+    "redundant": [],
+    "unionNet": []
+  }
+}

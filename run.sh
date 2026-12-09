@@ -833,6 +833,10 @@ preflight_check delay_threshold_selftest python3 checks/delay_threshold.py --sel
 # наших сетях; выяснилось, что вердикт зависит от прочтения замкнутости (см. вывод).
 preflight_check closed_raf_organization python3 checks/closed_raf_organization.py
 preflight_check closed_raf_organization_selftest python3 checks/closed_raf_organization.py --selftest
+# 1169: долг «два прочтения RA под одним именем» стал числом под храповиком: расхождений
+# ровно одно, и оно минимальное (еда как катализатор, не участвующая в реакциях).
+preflight_check ra_readings python3 checks/ra_readings.py
+preflight_check ra_readings_selftest python3 checks/ra_readings.py --selftest
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
 preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest
