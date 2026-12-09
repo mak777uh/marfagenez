@@ -1443,7 +1443,10 @@ gate_report() {
       if [ -z "$why" ]; then
         why="шаблоны не совпали"
       fi
-      tail4=$(tail -n 4 "$GATE_LOG_DIR/$n.log" 2>/dev/null | tr '\n' ' ' | tr -s ' ' | cut -c1-240)
+      # Конец строки, а не начало: в traceback виновник в конце
+      # (`PermissionError: [Errno 13] ... '/path'`), а начало -- кадры стека.
+      # Прогон 48209127948: аннотация обрезалась ровно на слове «Permission».
+      tail4=$(tail -n 4 "$GATE_LOG_DIR/$n.log" 2>/dev/null | tr '\n' ' ' | tr -s ' ' | rev | cut -c1-260 | rev)
       echo ">>> ПРИЧИНА СЕКЦИИ $n: $why | хвост: $tail4"
     fi
   done
