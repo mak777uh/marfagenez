@@ -425,4 +425,58 @@ mod tests {
             }
         }
     }
+
+    /// The four tilt laws against the production code, not against a mirror.
+    ///
+    /// The other differential tests compare Lean against a restatement written here in
+    /// `bridge.rs`. Their weakness is known: two mirrors written from one spec agree
+    /// even when both are wrong the same way. This test takes the value from the code
+    /// that really uses it — `Model::tilt()` drives the stationary density — so it
+    /// disagrees as soon as the law and the model part company.
+    #[test]
+    fn tilt_agrees_with_the_model() {
+        require_bridge!();
+        use crate::{HalfWidth, Model};
+
+        let room = HalfWidth::new(10.0).expect("half-width 10 is valid");
+        for (mu, sigma) in [(0u64, 1u64), (1, 1), (5, 3), (10, 5), (100, 7)] {
+            let model =
+                Model::new(room, sigma as f64, mu as f64).expect("finite noise and drift");
+            let production = model.tilt().expect("noise > 0 gives a tilt");
+            let num = lean_tilt_num(mu) as f64;
+            let den = lean_tilt_den(sigma) as f64;
+            assert!(den > 0.0, "Lean denominator at sigma={} is {}", sigma, den);
+            let from_lean = num / den;
+            assert!(
+                (from_lean - production).abs() <= 1e-12 * production.abs().max(1.0),
+                "tilt disagrees at mu={}, sigma={}: Lean {} against model {}",
+                mu,
+                sigma,
+                from_lean,
+                production
+            );
+            // The sign and the zero test must speak about the same value the model holds.
+            assert_eq!(
+                lean_tilt_sign(mu) == 1,
+                production > 0.0,
+                "tilt sign disagrees at mu={}",
+                mu
+            );
+            assert_eq!(
+                lean_tilt_zero_iff(mu),
+                production == 0.0,
+                "tilt zero test disagrees at mu={}",
+                mu
+            );
+        }
+
+        // Sigma = 0 is the degenerate case: Lean's denominator is zero and the model
+        // refuses to name a tilt. Both sides must point at the same hole.
+        assert_eq!(lean_tilt_den(0), 0);
+        let still = Model::new(room, 0.0, 1.0).expect("zero noise is a valid model");
+        assert!(
+            still.tilt().is_none(),
+            "a model without noise must have no tilt"
+        );
+    }
 }

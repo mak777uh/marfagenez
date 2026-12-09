@@ -2,7 +2,7 @@
   "version": 1,
   "source": "verus/integer_laws.rs",
   "twin_file": "core/src/bridge.rs",
-  "differential_baseline": 5,
+  "differential_baseline": 9,
   "note": "Вердикты §3 T7: у каждой функции Verus либо двойник в core (с тестом и его силой), либо пометка «об абстрактной модели» с причиной. strength=differential значит тест сравнивает значения (имя содержит *agrees*), reachability — только то, что символ достижим. differential_baseline — храповик: число дифференциальных проверок не должно уменьшаться.",
   "laws": [
     {
@@ -142,58 +142,58 @@
     {
       "function": "rust_tilt_den",
       "verdict": "twin",
-      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "reason": "двойник есть, и значение сверено с производственным `Model::tilt()`, а не с зеркалом в bridge.rs",
       "twin": [
         "core/src/bridge.rs",
         "pub fn lean_tilt_den"
       ],
       "test": [
         "core/src/bridge.rs",
-        "tilt_law_is_exported"
+        "tilt_agrees_with_the_model"
       ],
-      "strength": "reachability"
+      "strength": "differential"
     },
     {
       "function": "rust_tilt_num",
       "verdict": "twin",
-      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "reason": "двойник есть, и значение сверено с производственным `Model::tilt()`, а не с зеркалом в bridge.rs",
       "twin": [
         "core/src/bridge.rs",
         "pub fn lean_tilt_num"
       ],
       "test": [
         "core/src/bridge.rs",
-        "all_five_laws_are_reachable"
+        "tilt_agrees_with_the_model"
       ],
-      "strength": "reachability"
+      "strength": "differential"
     },
     {
       "function": "rust_tilt_sign",
       "verdict": "twin",
-      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "reason": "двойник есть, и значение сверено с производственным `Model::tilt()`, а не с зеркалом в bridge.rs",
       "twin": [
         "core/src/bridge.rs",
         "pub fn lean_tilt_sign"
       ],
       "test": [
         "core/src/bridge.rs",
-        "tilt_law_is_exported"
+        "tilt_agrees_with_the_model"
       ],
-      "strength": "reachability"
+      "strength": "differential"
     },
     {
       "function": "rust_tilt_zero_iff",
       "verdict": "twin",
-      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "reason": "двойник есть, и значение сверено с производственным `Model::tilt()`, а не с зеркалом в bridge.rs",
       "twin": [
         "core/src/bridge.rs",
         "pub fn lean_tilt_zero_iff"
       ],
       "test": [
         "core/src/bridge.rs",
-        "tilt_law_is_exported"
+        "tilt_agrees_with_the_model"
       ],
-      "strength": "reachability"
+      "strength": "differential"
     },
     {
       "function": "rust_time_to_narrow",
