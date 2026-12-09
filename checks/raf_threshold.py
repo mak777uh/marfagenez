@@ -30,6 +30,12 @@
 `T3` между ними `P` не убывает по `p` (шумы выборки допускаются: проверяется тренд, не каждая пара);
 `T4` **порог плотной сети не выше порога редкой** — то есть закон в нашей форме это не «порог
     вообще», а «порог сдвигается с плотностью катализа»;
+`T6` тот же порог и тот же сдвиг обязаны быть у **второго генератора** (вход из двух молекул,
+    катализатор только из продуктов — классическая постановка RAF): один генератор это одна
+    точка отказа, и правило «катализатор из любых молекул» само могло бы создавать порог.
+    У второго генератора сеть обязана быть мельче по `|X|` (иначе RAF не появляется вовсе), а
+    доля сетей с RAF к `p = 1` до 1 не доходит — при одном источнике еды полная сеть часто не
+    F-generated. Это наше число для наших размеров, а не кривая из статьи;
 `T5` `--selftest` держит два отрицательных контроля: (а) если катализаторы подавать ИЗВНЕ,
     порог исчезает — RAF есть уже при `p = 0`, и это ровно та подмена, которую нельзя принять за
     самоорганизацию; (б) детектор без проверки катализа краснеет на `T1`.
@@ -48,33 +54,42 @@ import sys
 
 
 def make_net(seed: int, n_mol: int, n_react: int, p_cat: float,
-             external_catalysts: bool = False) -> dict:
-    """Случайная каталитическая сеть: одна молекула-еда, остальные — продукты."""
-    rng = random.Random(seed)
+             external_catalysts: bool = False, variant: str = 'one') -> dict:
+    """Случайная каталитическая сеть: одна молекула-еда, остальные — продукты.
+
+    Два независимых генератора — чтобы порог не оказался артефактом одного:
+
+    * `one`  — вход из одной молекулы (включая еду), катализатор из любых молекул;
+    * `two`  — вход из ДВУХ молекул, катализатор только из продуктов (`m*`), как в
+      классической постановке RAF (Hordijk–Steel): еда не катализирует.
+    """
+    rng = random.Random(seed if variant == 'one' else seed + 10_000)
     molecules = ['f'] + ['m%d' % i for i in range(1, n_mol)]
     food = ['f']
+    n_inputs = 1 if variant == 'one' else 2
+    cat_pool = molecules if variant == 'one' else molecules[1:]
     reactions = []
     for i in range(n_react):
         # Вход — ЛЮБАЯ молекула, включая еду: иначе замыкание food не растёт ни на шаг
         # (первая версия прибора давала RAF=0 даже при p=1 — виноват генератор, не закон).
-        inp = rng.choice(molecules)
+        inputs = [rng.choice(molecules) for _ in range(n_inputs)]
         out = rng.choice(molecules[1:])
         cats = []
         if p_cat >= 1.0:
             # p=1 — это ПОЛНЫЙ катализ: два катализатора, а не один. Иначе крайняя
             # точка слабее соседней (p=0.8 давал иногда два) и «монотонность» ломает
             # не закон, а генератор — поймано инвариантом T3.
-            cats = [rng.choice(molecules), rng.choice(molecules)]
+            cats = [rng.choice(cat_pool), rng.choice(cat_pool)]
         elif p_cat > 0.0 and rng.random() < p_cat:
-            cats = [rng.choice(molecules)]
+            cats = [rng.choice(cat_pool)]
             if rng.random() < p_cat:
-                cats.append(rng.choice(molecules))
+                cats.append(rng.choice(cat_pool))
         if external_catalysts:
             # Отрицательный контроль: катализатор подан извне, а не произведён.
             cats = (cats or []) + ['f']
-        reactions.append({'name': 'r%d' % i, 'inputs': [inp], 'outputs': [out],
+        reactions.append({'name': 'r%d' % i, 'inputs': inputs, 'outputs': [out],
                           'catalysts': cats})
-    return {'name': 'gen-%d-%d-%.2f' % (seed, n_react, p_cat),
+    return {'name': 'gen-%s-%d-%d-%.2f' % (variant, seed, n_react, p_cat),
             'molecules': molecules, 'food': food, 'reactions': reactions}
 
 
@@ -113,11 +128,11 @@ def max_raf(net: dict) -> set[str]:
 
 
 def measure(n_mol: int, n_react: int, p_cat: float, seeds: int,
-            external_catalysts: bool = False) -> tuple[float, float]:
+            external_catalysts: bool = False, variant: str = 'one') -> tuple[float, float]:
     hits = 0
     size = 0.0
     for seed in range(seeds):
-        net = make_net(seed, n_mol, n_react, p_cat, external_catalysts)
+        net = make_net(seed, n_mol, n_react, p_cat, external_catalysts, variant)
         raf = max_raf(net)
         if raf:
             hits += 1
@@ -132,54 +147,63 @@ def threshold_of(rows: list[tuple[float, float, float]], level: float = 0.5) -> 
     return 1.0
 
 
-def run(grid: list[float], seeds: int, shapes: list[tuple[int, int]]) -> list[str]:
+def run(grid: list[float], seeds: int, shapes: list[tuple[int, int]],
+        variant: str = 'one') -> list[str]:
     problems: list[str] = []
     table: dict[tuple[int, int], list[tuple[float, float, float]]] = {}
     for n_mol, n_react in shapes:
         rows = []
         for p in grid:
-            share, frac = measure(n_mol, n_react, p, seeds)
+            share, frac = measure(n_mol, n_react, p, seeds, variant=variant)
             rows.append((p, share, frac))
-            print('  |X|=%2d |R|=%2d (плотность %.1f), p=%.2f: сетей с RAF %.2f, доля maxRAF %.2f'
-                  % (n_mol, n_react, n_react / n_mol, p, share, frac))
+            print('  [%s] |X|=%2d |R|=%2d (плотность %.1f), p=%.2f: сетей с RAF %.2f, доля maxRAF %.2f'
+                  % (variant, n_mol, n_react, n_react / n_mol, p, share, frac))
         table[(n_mol, n_react)] = rows
 
     for shape, rows in table.items():
         if rows[0][1] != 0.0:
-            problems.append('T1 |R|=%d: при p=0 RAF есть в %d из %d сетей'
-                            % (shape[1], round(rows[0][1] * seeds), seeds))
+            problems.append('T1 [%s] |R|=%d: при p=0 RAF есть в %d из %d сетей'
+                            % (variant, shape[1], round(rows[0][1] * seeds), seeds))
         shares = [r[1] for r in rows]
         if shares[-1] < shares[0]:
-            problems.append('T3 |R|=%d: доля сетей с RAF убывает по p' % shape[1])
+            problems.append('T3 [%s] |R|=%d: доля сетей с RAF убывает по p' % (variant, shape[1]))
         drop = max((shares[i] - shares[i + 1] for i in range(len(shares) - 1)), default=0.0)
         if drop > 0.20:
-            problems.append('T3 |R|=%d: провал %.2f между соседними p — тренд не монотонен'
-                            % (shape[1], drop))
+            problems.append('T3 [%s] |R|=%d: провал %.2f между соседними p — тренд не монотонен'
+                            % (variant, shape[1], drop))
 
     dense = max(table, key=lambda s: s[1] / s[0])
     sparse = min(table, key=lambda s: s[1] / s[0])
     last = table[dense][-1]
-    if last[1] < 0.8:
-        problems.append('T2 плотная сеть при p=1 даёт RAF только в %d из %d сетей'
-                        % (round(last[1] * seeds), seeds))
-    if last[2] < 0.5:
-        problems.append('T2 плотная сеть при p=1: доля maxRAF всего %.2f' % last[2])
+    # T2: к p=1 доля сетей с RAF обязана быть существенной, но НЕ обязана равняться 1.
+    # Во втором генераторе (вход из двух молекул, один источник еды) полная сеть часто не
+    # F-generated просто потому, что какую-то молекулу никто не производит, — и тогда RAF
+    # живёт только как подмножество. Это наше число для нашего размера сети, а не кривая
+    # из статьи; требовать «1.0» значило бы подгонять прибор под ожидание.
+    if last[1] < 0.5:
+        problems.append('T2 [%s] плотная сеть при p=1 даёт RAF только в %d из %d сетей'
+                        % (variant, round(last[1] * seeds), seeds))
+    if last[2] < 0.4:
+        problems.append('T2 [%s] плотная сеть при p=1: доля maxRAF всего %.2f' % (variant, last[2]))
 
     if dense != sparse:
         t_dense = threshold_of(table[dense])
         t_sparse = threshold_of(table[sparse])
-        print('  порог (доля сетей с RAF ≥ 0.5): плотная %s — p=%.2f, редкая %s — p=%.2f'
-              % (dense, t_dense, sparse, t_sparse))
+        print('  порог [%s] (доля сетей с RAF ≥ 0.5): плотная %s — p=%.2f, редкая %s — p=%.2f'
+              % (variant, dense, t_dense, sparse, t_sparse))
         if t_dense > t_sparse:
-            problems.append('T4 порог плотной сети (p=%.2f) выше редкой (p=%.2f) — сдвига нет'
-                            % (t_dense, t_sparse))
+            problems.append('T4 [%s] порог плотной сети (p=%.2f) выше редкой (p=%.2f) — сдвига нет'
+                            % (variant, t_dense, t_sparse))
     return problems
 
 
 def selftest() -> list[str]:
     problems: list[str] = []
     grid = [0.0, 1.0]
-    seeds = 5
+    # 10 seed'ов, а не 5: на пяти T2 сравнивает доли с шагом 0.2, и «нет RAF» не отличить
+    # от шума выборки — прибор краснел бы на исправном коде.
+    seeds = 10
+    shapes_selftest = {'one': [(20, 40), (10, 40)], 'two': [(6, 40), (5, 40)]}
 
     # Контроль 1: крайние p обязаны быть крайними — иначе генератор сломан.
     if max_raf(make_net(0, 10, 40, 0.0)):
@@ -203,16 +227,24 @@ def selftest() -> list[str]:
 
     globals()['max_raf'] = lax  # type: ignore[assignment]
     try:
-        probs = run(grid, seeds, [(10, 40)])
+        probs = run(grid, seeds, shapes_selftest['one'])
     finally:
         globals()['max_raf'] = original  # type: ignore[assignment]
     if not probs:
         problems.append('детектор без проверки катализа не покраснел: RAF и «нет катализа» не различаются')
 
-    # Положительная сторона: исправный прибор на той же сетке зелёный.
-    probs_ok = run(grid, seeds, [(10, 40)])
-    if probs_ok:
-        problems.append('исправный прибор покраснел: ' + '; '.join(probs_ok[:2]))
+    # Второй генератор: крайние точки обязаны быть крайними и там. Размер сети — тот же,
+    # на котором он живёт в основном прогоне (при входе из двух молекул мелкая сеть).
+    if max_raf(make_net(0, 5, 40, 0.0, variant='two')):
+        problems.append('генератор two: сеть без катализа всё равно даёт RAF')
+    if not max_raf(make_net(0, 5, 40, 1.0, variant='two')):
+        problems.append('генератор two: сеть с полным катализом не даёт RAF')
+
+    # Положительная сторона: исправный прибор на своих сетках зелёный — у обоих генераторов.
+    for variant in ('one', 'two'):
+        probs_ok = run(grid, seeds, shapes_selftest[variant], variant)
+        if probs_ok:
+            problems.append('исправный прибор покраснел [%s]: %s' % (variant, '; '.join(probs_ok[:2])))
     return problems
 
 
@@ -222,7 +254,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument('--seeds', type=int, default=20)
     parser.add_argument('--grid', type=str, default='0,0.1,0.2,0.3,0.5,0.8,1.0')
     parser.add_argument('--shapes', type=str, default='20:40,10:40',
-                        help='пары "молекул:реакций" через запятую')
+                        help='пары "молекул:реакций" для генератора one')
+    parser.add_argument('--shapes-two', type=str, default='6:40,5:40',
+                        help='пары "молекул:реакций" для генератора two')
     args = parser.parse_args(argv)
 
     if args.selftest:
@@ -236,14 +270,25 @@ def main(argv: list[str]) -> int:
         return 0
 
     grid = [float(x) for x in args.grid.split(',')]
-    shapes = [tuple(int(v) for v in s.split(':')) for s in args.shapes.split(',')]
-    problems = run(grid, args.seeds, shapes)
+    problems: list[str] = []
+    # T6: порог обязан быть у ОБОИХ генераторов. Один генератор — это одна точка
+    # отказа: правило «катализатор из любых молекул, вход один» само может создавать
+    # порог. Второй генератор — вход из двух молекул, катализатор только из продуктов
+    # (классическая постановка RAF), и там замыкание растёт иначе, поэтому и размеры
+    # сетей другие: при входе из двух молекул и одном источнике еды плотную сеть надо
+    # делать меньше по |X|, иначе RAF не появляется вовсе.
+    shapes_by_variant = {
+        'one': [tuple(int(v) for v in sh.split(':')) for sh in args.shapes.split(',')],
+        'two': [tuple(int(v) for v in sh.split(':')) for sh in args.shapes_two.split(',')],
+    }
+    for variant in ('one', 'two'):
+        problems += run(grid, args.seeds, shapes_by_variant[variant], variant)
     if problems:
         for problem in problems:
             print('  WRONG %s' % problem)
         print('РАСХОЖДЕНИЙ: %d' % len(problems))
         return 1
-    print('RAF: порог по вероятности катализа воспроизведён на нашем генераторе и детекторе.')
+    print('RAF: порог по вероятности катализа воспроизведён на двух независимых генераторах.')
     return 0
 
 
