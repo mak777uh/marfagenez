@@ -1163,6 +1163,10 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # с parity-тестом либо честная пометка "abstract". Храповик: дифференциальных проверок не меньше 5.
   preflight_check verus_core_parity python3 checks/verus_core_parity.py
   preflight_check verus_core_parity_selftest python3 checks/verus_core_parity.py --selftest
+  # Целостность бандлов прогонов: объявленные sha256/bytes в results/experiments/*/bundle.json
+  # обязаны совпадать с файлами; дрейф разрешён только поимённо (lab/bundle-integrity-known.json).
+  preflight_check bundle_integrity python3 checks/bundle_integrity.py
+  preflight_check bundle_integrity_selftest python3 checks/bundle_integrity.py --selftest
   # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.

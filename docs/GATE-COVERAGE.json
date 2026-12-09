@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 184,
+    "gate": 185,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 236,
+  "gate_lines": 238,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "2b326ef48aa5b7e9fa3b54a373633f0b4a09452b3ddb11311007cfd8e23b4207",
-    "run.sh": "925404d95b663a657efb1a5191eb154f32a98f8a25d5b2ac7997c1dd78138c8d",
+    "checks_listing": "600755cad8da2f740633471e5ce75b9490adf4e0a18ed35324bad810f5ea1807",
+    "run.sh": "c6a7e193d657c6475f2e244dd6e72ec87c676c0f6a337e7d4cf5db3d8bbc3a75",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 184,
+  "instruments": 185,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -41,6 +41,7 @@
     "checks/budget_analytic.py": "gate",
     "checks/budget_ledger.py": "gate",
     "checks/budget_model.py": "gate",
+    "checks/bundle_integrity.py": "gate",
     "checks/bypass_flags.py": "gate",
     "checks/campaign_schema.py": "gate",
     "checks/candidates_quarantine.py": "gate",
