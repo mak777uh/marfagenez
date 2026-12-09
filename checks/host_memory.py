@@ -40,8 +40,18 @@ import pathlib
 import sys
 
 MEMINFO = pathlib.Path("/proc/meminfo")
+VERSION = pathlib.Path("/proc/version")
 AVAILABLE_FLOOR_MIB = 1024
 TOTAL_CEILING_MIB = 8704
+
+
+def is_wsl(version_text: str) -> bool:
+    """Предел из `.wslconfig` относится к WSL на ноутбуке, а не к любому Linux.
+
+    На раннере CI памяти больше, и потолок `MemTotal` там срабатывал бы красным всегда (так и вышло
+    в цикле 1158). Признак WSL — строка `microsoft` в `/proc/version`.
+    """
+    return "microsoft" in version_text.lower()
 
 
 def parse_meminfo(text: str) -> dict[str, int]:
@@ -107,6 +117,11 @@ def selftest() -> list[str]:
         problems.append(f"S4: своп не должен краснить, получено red={red}")
     if not any("swap" in w for w in warn):
         problems.append("S4 NEGATIVE: своп не назван предупреждением")
+    # S4b: различение WSL — иначе на CI потолок краснел бы всегда.
+    if not is_wsl("Linux version 5.15.90.1-microsoft-standard-WSL2 (root@x)"):
+        problems.append("S4b: строка WSL не распознана")
+    if is_wsl("Linux version 6.8.0-45-generic (buildd@x)"):
+        problems.append("S4b NEGATIVE: обычный Linux принят за WSL — потолок сработает на CI")
     # S5: нечитаемая память — красное, а не тихий ноль.
     red, _ = verdict({"MemTotal": 0, "MemAvailable": 0, "SwapTotal": 0})
     if not any("не читается" in m for m in red):
@@ -126,6 +141,9 @@ def main(argv: list[str]) -> int:
         print("host_memory selftest %s" % ("passed" if not problems else "FAILED (%d)" % len(problems)))
         return 0 if not problems else 1
 
+    if not is_wsl(VERSION.read_text(encoding="utf-8", errors="replace")):
+        print("HOST_MEMORY_SKIP: это не WSL — предел `.wslconfig` к этой машине не относится")
+        return 3
     try:
         text = MEMINFO.read_text(encoding="utf-8")
     except OSError as exc:
