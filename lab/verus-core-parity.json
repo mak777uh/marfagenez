@@ -17,7 +17,8 @@
         "core/src/bridge.rs",
         "time_law_is_exported"
       ],
-      "strength": "reachability"
+      "strength": "reachability",
+      "why_not_differential": "арифметика промежутка `b − σ`; в `core` эта величина не отдельная — стена работает как складка `Reflect::apply` с периодом `4B`, а не как вычитание"
     },
     {
       "function": "rust_fill_time",
@@ -73,7 +74,8 @@
         "core/src/bridge.rs",
         "time_law_is_exported"
       ],
-      "strength": "reachability"
+      "strength": "reachability",
+      "why_not_differential": "«наивное» число шагов как нормировка для предыдущего закона; в `core` такой величины нет"
     },
     {
       "function": "rust_race_lost",
@@ -101,7 +103,8 @@
         "core/src/bridge.rs",
         "all_five_laws_are_reachable"
       ],
-      "strength": "reachability"
+      "strength": "reachability",
+      "why_not_differential": "в `core` нет величины «gain»: закон говорит, меняется ли шаг (дихотомия), а не сколько; сверять можно только с зеркалом той же формулы"
     },
     {
       "function": "rust_reaction_time",
@@ -137,7 +140,8 @@
         "core/src/bridge.rs",
         "time_law_is_exported"
       ],
-      "strength": "reachability"
+      "strength": "reachability",
+      "why_not_differential": "сравнение двух закрытых форм; без симуляции, которой в `core` нет, сверка была бы сравнением зеркала с зеркалом"
     },
     {
       "function": "rust_tilt_den",
@@ -207,7 +211,8 @@
         "core/src/bridge.rs",
         "all_five_laws_are_reachable"
       ],
-      "strength": "reachability"
+      "strength": "reachability",
+      "why_not_differential": "закрытая форма числа шагов; в `core` шаги не считаются, а `Reflect::apply` — складка `4B`, поэтому «время» не равно времени достижения стены: нужен отдельный опыт с семантикой, которой в коде нет"
     },
     {
       "function": "rust_zero_gain_keeps",
@@ -221,7 +226,8 @@
         "core/src/bridge.rs",
         "reaction_law_is_exported"
       ],
-      "strength": "reachability"
+      "strength": "reachability",
+      "why_not_differential": "обратная сторона той же дихотомии шага: числа в `core` нет, есть только ветвление"
     }
   ]
 }

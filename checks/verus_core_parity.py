@@ -18,7 +18,9 @@
 3. **пометка:** `abstract` требует непустую причину;
 4. **сила проверки:** `differential` значит, что тест сравнивает значения (имя содержит `agrees`);
    `reachability` — только достижимость символа. Храповик `differential_baseline`: число
-   дифференциальных проверок не должно уменьшаться — иначе «упрочнение» тихо откатывается.
+   дифференциальных проверок не должно уменьшаться — иначе «упрочнение» тихо откатывается;
+5. **долг назван словами:** у каждой `reachability` есть `why_not_differential` — почему сверки
+   значений нет. Без этого «только достижимость» — просто слово, и долг исчезает из памяти.
 
 Чего чек НЕ проверяет: правильность самих формул и совпадение значений — это дело differential-тестов,
 которые запускает `cargo test`, а не этот чек.
@@ -92,6 +94,8 @@ def parse(reg: dict, verus_text: str, bridge_text: str) -> list[str]:
                 bad.append(f"{tag}: заявлена дифференциальная проверка, а тест не про сравнение")
             else:
                 diff += 1
+        if strength == "reachability" and not (law.get("why_not_differential") or "").strip():
+            bad.append(f"{tag}: только достижимость, и не сказано, почему дифференциальной сверки нет")
     base = reg.get("differential_baseline")
     if base is None:
         bad.append("в реестре нет differential_baseline — храповик не работает")
@@ -143,6 +147,11 @@ def selftest() -> list[str]:
         problems.append("abstract без причины не краснеет")
     if not mutated(lambda d: d.update(differential_baseline=99)):
         problems.append("храповик: занижённое число differential не краснеет")
+    reach = [l for l in reg["laws"] if l.get("strength") == "reachability"]
+    if not reach:
+        problems.append("в реестре нет ни одной reachability-записи — контроль ниже не проверен")
+    elif not mutated(lambda d: d["laws"][reg["laws"].index(reach[0])].update(why_not_differential="")):
+        problems.append("reachability без причины не краснеет")
     return problems
 
 
