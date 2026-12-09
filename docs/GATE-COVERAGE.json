@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 190,
+    "gate": 191,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 249,
+  "gate_lines": 251,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "2cc3198030c1e5f192f4f99fe2e7b9f1d6ac7f5e00472b6178ec0b66065857d8",
-    "run.sh": "e883a51c76df807324da1099d1fd64f663f295d6384a1d32608bbfb1918e587d",
+    "checks_listing": "347f2daed24329e0e55cf48063ef0d4861cbe9dfeff19dadac5cc30a6ebfbf4e",
+    "run.sh": "3652585b1f6f5d566e79970a0ef218474bff4e9dd63b665b6b64f4215512d35e",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 190,
+  "instruments": 191,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -55,6 +55,7 @@
     "checks/claim_evidence_quote.py": "gate",
     "checks/claim_status_vs_evidence.py": "gate",
     "checks/cli_refuses.py": "gate",
+    "checks/closed_raf_organization.py": "gate",
     "checks/closure_algebra.py": "imported",
     "checks/closure_certificate.py": "gate",
     "checks/commutator_map.py": "gate",

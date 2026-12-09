@@ -829,6 +829,10 @@ preflight_check machine_agnostic_selftest python3 checks/machine_agnostic.py --s
 # границей: она судит ЛИНЕАРИЗАЦИЮ контура починки, а не жизнь организма.
 preflight_check delay_threshold python3 checks/delay_threshold.py
 preflight_check delay_threshold_selftest python3 checks/delay_threshold.py --selftest
+# 1168: привезённое утверждение «замкнутая RAF есть организация» проверено перебором на
+# наших сетях; выяснилось, что вердикт зависит от прочтения замкнутости (см. вывод).
+preflight_check closed_raf_organization python3 checks/closed_raf_organization.py
+preflight_check closed_raf_organization_selftest python3 checks/closed_raf_organization.py --selftest
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
 preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest
