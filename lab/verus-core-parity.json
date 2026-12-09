@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "source": "verus/integer_laws.rs",
+  "twin_file": "core/src/bridge.rs",
+  "differential_baseline": 5,
+  "note": "Вердикты §3 T7: у каждой функции Verus либо двойник в core (с тестом и его силой), либо пометка «об абстрактной модели» с причиной. strength=differential значит тест сравнивает значения (имя содержит *agrees*), reachability — только то, что символ достижим. differential_baseline — храповик: число дифференциальных проверок не должно уменьшаться.",
+  "laws": [
+    {
+      "function": "rust_distance_to_wall",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_distance_to_wall"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "time_law_is_exported"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_fill_time",
+      "verdict": "twin",
+      "reason": "двойник есть и проверен дифференциально",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_fill_time"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "fill_time_agrees"
+      ],
+      "strength": "differential"
+    },
+    {
+      "function": "rust_fold_shifted",
+      "verdict": "twin",
+      "reason": "двойник есть и проверен дифференциально",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_fold_shifted"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "fold_agrees"
+      ],
+      "strength": "differential"
+    },
+    {
+      "function": "rust_fraction_pct",
+      "verdict": "twin",
+      "reason": "двойник есть и проверен дифференциально",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_fraction_pct"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "fraction_pct_agrees"
+      ],
+      "strength": "differential"
+    },
+    {
+      "function": "rust_naive_time",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_naive_time"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "time_law_is_exported"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_race_lost",
+      "verdict": "twin",
+      "reason": "двойник есть и проверен дифференциально",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_race_lost"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "race_lost_agrees_with_the_lean_law"
+      ],
+      "strength": "differential"
+    },
+    {
+      "function": "rust_reaction_changes",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_reaction_changes"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "all_five_laws_are_reachable"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_reaction_time",
+      "verdict": "abstract",
+      "reason": "константа 1: времени реакции не нужен двойник в core, а в bridge она не экспортируется. Закон тривиален, поэтому помечен как «об абстрактной модели», а не как долг",
+      "twin": null,
+      "test": null,
+      "strength": null
+    },
+    {
+      "function": "rust_saturation",
+      "verdict": "twin",
+      "reason": "двойник есть и проверен дифференциально",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_saturation"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "saturation_agrees"
+      ],
+      "strength": "differential"
+    },
+    {
+      "function": "rust_sooner_than_naive",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_sooner_than_naive"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "time_law_is_exported"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_tilt_den",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_tilt_den"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "tilt_law_is_exported"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_tilt_num",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_tilt_num"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "all_five_laws_are_reachable"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_tilt_sign",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_tilt_sign"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "tilt_law_is_exported"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_tilt_zero_iff",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_tilt_zero_iff"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "tilt_law_is_exported"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_time_to_narrow",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_time_to_narrow"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "all_five_laws_are_reachable"
+      ],
+      "strength": "reachability"
+    },
+    {
+      "function": "rust_zero_gain_keeps",
+      "verdict": "twin",
+      "reason": "двойник есть, но проверен только на достижимость — дифференциального теста нет",
+      "twin": [
+        "core/src/bridge.rs",
+        "pub fn lean_zero_gain_keeps"
+      ],
+      "test": [
+        "core/src/bridge.rs",
+        "reaction_law_is_exported"
+      ],
+      "strength": "reachability"
+    }
+  ]
+}

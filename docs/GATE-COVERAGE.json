@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 183,
+    "gate": 184,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 234,
+  "gate_lines": 236,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "0149668dfc04b6b6e7021414442f83db905d9cf850253a2ac56338409cfe8a2c",
-    "run.sh": "4af957f9dc681b3f8747707a69ffe85ee7050a49d9bfc72d4113105ac874921d",
+    "checks_listing": "2b326ef48aa5b7e9fa3b54a373633f0b4a09452b3ddb11311007cfd8e23b4207",
+    "run.sh": "925404d95b663a657efb1a5191eb154f32a98f8a25d5b2ac7997c1dd78138c8d",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 183,
+  "instruments": 184,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -382,6 +382,7 @@
     "checks/turnover_cohorts.py": "gate",
     "checks/units_typed.py": "gate",
     "checks/verus_copies_match.py": "gate",
+    "checks/verus_core_parity.py": "gate",
     "checks/viability.py": "imported",
     "checks/width.py": "imported"
   }

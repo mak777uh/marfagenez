@@ -1159,6 +1159,10 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # Реестр законов из литературы: машинная часть (lab/laws-from-literature.json) совпадает с документом
   preflight_check laws_registry python3 checks/laws_registry.py
   preflight_check laws_registry_selftest python3 checks/laws_registry.py --selftest
+  # Паритет «закон Verus ↔ код core» (§3 T7): у каждой из 16 функций Verus есть вердикт — двойник
+  # с parity-тестом либо честная пометка "abstract". Храповик: дифференциальных проверок не меньше 5.
+  preflight_check verus_core_parity python3 checks/verus_core_parity.py
+  preflight_check verus_core_parity_selftest python3 checks/verus_core_parity.py --selftest
   # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.
