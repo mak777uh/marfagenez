@@ -211,6 +211,15 @@ def _git_state() -> tuple[str, bool]:
             capture_output=True, text=True, timeout=5, cwd=root, check=True,
         ).stdout
     except Exception as exc:
+        # P-209: «здесь нет репозитория» и «результат не удалось закрепить» — разные вещи.
+        # Копия гейта (`/var/tmp/marfagenez-gatepin-*`, см. tools/disk_guard.py) делается без `.git`
+        # по построению; fail-closed остаётся, но причина называется честно, иначе дамп врёт про
+        # unpinned-результат, которого не было.
+        if "marfagenez-gatepin" in str(root):
+            raise RuntimeError(
+                "cannot pin experiment result: это копия гейта без .git (gatepin) — закрепление здесь "
+                "неприменимо, а не провалено"
+            ) from exc
         raise RuntimeError(
             "cannot pin experiment result: git HEAD/status is unavailable"
         ) from exc
