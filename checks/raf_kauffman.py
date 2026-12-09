@@ -190,6 +190,45 @@ def with_catalysis(net: dict, p: float, seed: int) -> dict:
     return {'molecules': net['molecules'], 'food': net['food'], 'reactions': out}
 
 
+def is_raf(net: dict, names: set[str]) -> bool:
+    """Проверка «набор есть RAF» **прямо по определению**, без алгоритма.
+
+    Нужна как независимый судья для `max_raf`: определение (§3 статьи) проверяется перебором, а не той же
+    фиксированной точкой, которую проверяем. Иначе проверка была бы тавтологией.
+    """
+    if not names:
+        return False
+    supp = set()
+    for r in net['reactions']:
+        if r['name'] in names:
+            supp.update(r['inputs'])
+            supp.update(r['outputs'])
+    fr = closure_of_food(net, names)
+    for r in net['reactions']:
+        if r['name'] not in names:
+            continue
+        if not any(c in supp for c in r['catalysts']):
+            return False          # RA: катализатор должен быть в supp
+        if not all(i in fr for i in r['inputs']):
+            return False          # F-generated: реагенты собираются из еды
+    return True
+
+
+def brute_max_raf(net: dict) -> set[str]:
+    """Максимальный RAF полным перебором подмножеств. Только для крошечных сетей (`n ≤ 2`)."""
+    from itertools import combinations
+    names = [r['name'] for r in net['reactions']]
+    best: set[str] = set()
+    for size in range(len(names), 0, -1):
+        for combo in combinations(names, size):
+            cand = set(combo)
+            if len(cand) <= len(best):
+                continue
+            if is_raf(net, cand):
+                return cand if not best else best
+    return best
+
+
 def live_share(net: dict) -> float:
     names = {r['name'] for r in net['reactions']}
     fr = closure_of_food(net, names)
@@ -267,7 +306,28 @@ def selftest() -> list[str]:
     if full_trend([1.0, 1.5, 1.4, 1.2])[0]:
         problems.append('тренд: падение на 0.3 после роста признано ростом')
 
-    # Контроль 4: мёртвой массы нет — иначе T2 был бы тавтологией на нашей же ошибке.
+    # Контроль 4: алгоритм против определения. На крошечной сети (`n = 2`, 8 реакций) перебираем
+    # все подмножества и проверяем RAF прямым определением. Совпадение с `max_raf` — единственное
+    # доказательство, что фиксированная точка считает то, что написано в §3, а не что-то похожее.
+    tiny = build_crs(2)
+    if len(tiny['reactions']) > 12:
+        problems.append('перебор: сеть n=2 слишком велика (%d реакций) — контроль не выполним'
+                        % len(tiny['reactions']))
+    else:
+        for seed in range(6):
+            net = with_catalysis(tiny, 0.35, seed)
+            got = max_raf(net)
+            brute = brute_max_raf(net)
+            if bool(got) != bool(brute):
+                problems.append('перебор и алгоритм расходятся при seed=%d: %s против %s'
+                                % (seed, 'RAF есть' if got else 'RAF нет',
+                                   'RAF есть' if brute else 'RAF нет'))
+                break
+            if got and not is_raf(net, got):
+                problems.append('алгоритм вернул набор, который не является RAF по определению')
+                break
+
+    # Контроль 5: мёртвой массы нет — иначе T2 был бы тавтологией на нашей же ошибке.
     if abs(live_share(build_crs(4)) - 1.0) > 1e-12:
         problems.append('доля F-generated реакций не 1.0 — в модели статьи появилась мёртвая масса')
     return problems

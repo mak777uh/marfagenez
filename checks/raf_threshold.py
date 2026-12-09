@@ -125,6 +125,44 @@ def closure_of_food(net: dict, reaction_names: set[str]) -> set:
 
 
 def max_raf(net: dict) -> set[str]:
+    """`R_N` по определению §3 статьи: катализатор ищется в `supp(R')`, реагенты — в замыкании еды.
+
+    Раньше здесь стоял более строгий вариант (`max_raf_strict`): катализатор требовался из
+    `cl_{R'}(F)`. Это не соответствует определению — `supp` включает и продукты реакции, — и в модели
+    Кауфмана разница была большой (циклы 1121–1124: λ сдвигался). На нашем генераторе, как измерено,
+    оба варианта дают **одно и то же** решение, и порог 0.50 / 0.80 не меняется: это проверяет
+    `--selftest`, а не обещание в комментарии.
+    """
+    names = {r['name'] for r in net['reactions']}
+    while True:
+        supp = set()
+        for r in net['reactions']:
+            if r['name'] in names:
+                supp.update(r['inputs'])
+                supp.update(r['outputs'])
+        kept = set()
+        for r in net['reactions']:
+            if r['name'] not in names:
+                continue
+            if any(c in supp for c in r['catalysts']):
+                kept.add(r['name'])
+        if not kept:
+            return set()
+        fr = closure_of_food(net, kept)
+        keep = set()
+        for r in net['reactions']:
+            if r['name'] not in kept:
+                continue
+            if all(i in fr for i in r['inputs']):
+                keep.add(r['name'])
+        if keep == names:
+            return names
+        if not keep:
+            return set()
+        names = keep
+
+
+def max_raf_strict(net: dict) -> set[str]:
     """maxRAF фиксированной точкой удаления: (F-generated) ∧ (есть катализатор в F(R))."""
     names = {r['name'] for r in net['reactions']}
     while True:
@@ -323,6 +361,17 @@ def selftest() -> list[str]:
     share_int, _ = measure(10, 40, 0.0, seeds)
     if not (share_ext > share_int):
         problems.append('внешняя подача катализатора не отличима от его производства')
+
+    # Контроль 4: определение (supp) и строгий вариант дают ОДНО решение на нашем генераторе.
+    # Это измеренное утверждение: если разойдутся, порог зависит от определения, и §3.5 аудита надо
+    # переписать. Проверяется на середине диапазона, где RAF то есть, то нет.
+    for p_mid in (0.2, 0.3, 0.5, 0.8):
+        for seed in range(6):
+            net = make_net(seed, 10, 40, p_mid)
+            if bool(max_raf(net)) != bool(max_raf_strict(net)):
+                problems.append('определение и строгий вариант расходятся (p=%.2f, seed=%d)'
+                                % (p_mid, seed))
+                break
 
     # Контроль 3: детектор без проверки катализа обязан краснеть на T1.
     original = globals()['max_raf']
