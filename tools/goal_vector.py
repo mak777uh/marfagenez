@@ -342,6 +342,8 @@ def main():
         return selftest()
 
     vec, errs = compute(ROOT)
+    if vec:
+        vec["tool_sha256"] = sha_of_tool()
 
     if vec is None:
 
