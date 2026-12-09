@@ -138,6 +138,32 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
         for rel in paths:
             if not (repo / rel).exists():
                 bad.append(f"{tag}: путь не существует — {rel}")
+        # Связь закона с теоремой Lean: адрес обязан существовать, и строка — содержать объявление.
+        # Правило читает файл, а не индекс (`checks/lean_graph.py` отстал и вне гейта — находка scout).
+        lean = law.get("lean")
+        if lean:
+            decl = str(lean.get("declaration") or "")
+            rel_lean = str(lean.get("file") or "")
+            line = lean.get("line")
+            if not decl or not rel_lean or not isinstance(line, int):
+                bad.append(f"{tag}: lean требует declaration, file и line (целое)")
+            elif not (repo / rel_lean).is_file():
+                bad.append(f"{tag}: файл Lean не существует — {rel_lean}")
+            else:
+                src = (repo / rel_lean).read_text(encoding="utf-8", errors="replace").splitlines()
+                short = decl.rsplit(".", 1)[-1]
+                if not (1 <= line <= len(src)) or short not in src[line - 1]:
+                    bad.append(f"{tag}: в {rel_lean}:{line} нет объявления {short}")
+                for extra in lean.get("supporting") or []:
+                    e_rel = str(extra.get("file") or "")
+                    e_line = extra.get("line")
+                    e_short = str(extra.get("declaration") or "").rsplit(".", 1)[-1]
+                    e_src = ((repo / e_rel).read_text(encoding="utf-8", errors="replace").splitlines()
+                             if (repo / e_rel).is_file() else [])
+                    if not (isinstance(e_line, int) and 1 <= e_line <= len(e_src)
+                            and e_short in e_src[e_line - 1]):
+                        bad.append(f"{tag}: supporting {e_short} нет по адресу {e_rel}:{e_line}")
+
         if status != "не проверено":
             if not (law.get("verify") or {}).get("cmd"):
                 bad.append(f"{tag}: статус {status!r}, но нет verify (перепрогона)")
@@ -300,6 +326,15 @@ def selftest() -> list[str]:
         problems.append("в очереди нет пункта plan — контроль плана не проверен")
     elif not mutated(lambda d: d["queue"][plan_idx].update(plan_ref="docs/plans/PLAN-MASTER-2026-12.md")):
         problems.append("plan без § не краснеет")
+
+    if not mutated(lambda d: d["laws"][0]["lean"].pop("declaration")):
+        problems.append("lean без declaration не краснеет")
+    if not mutated(lambda d: d["laws"][0]["lean"].update(file="laws/Medium/НЕТ.lean")):
+        problems.append("lean с несуществующим файлом не краснеет")
+    if not mutated(lambda d: d["laws"][0]["lean"].update(line=1)):
+        problems.append("lean со строкой, где нет объявления, не краснеет")
+    if not mutated(lambda d: d["laws"][0]["lean"]["supporting"][0].update(line=1)):
+        problems.append("supporting с неверной строкой не краснеет")
 
     # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
     ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)

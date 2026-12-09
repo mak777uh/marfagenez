@@ -2,7 +2,7 @@
   "version": 1,
   "source_doc": "docs/LAWS-FROM-LITERATURE.md",
   "note": "Машинный реестр законов. Человеческая версия — docs/LAWS-FROM-LITERATURE.md; чек checks/laws_registry.py требует, чтобы состав совпадал: ни записи без раздела в документе, ни раздела без записи.",
-  "updated_in_cycle": 1131,
+  "updated_in_cycle": 1144,
   "statuses": [
     "замерено",
     "не воспроизведено",
@@ -32,13 +32,44 @@
       "cycles": [
         1120,
         1121,
-        1125
+        1125,
+        1144
       ],
       "verify": {
         "cmd": "python3 checks/raf_kauffman.py",
         "expect": [
           "T1/T2",
           "мёртвой массы нет"
+        ]
+      },
+      "lean": {
+        "declaration": "Medium.IsRAFStrong",
+        "file": "laws/Medium/RAFSets.lean",
+        "line": 236,
+        "formula": "F-010",
+        "instrument": "checks/organization.py",
+        "agreement": "замер 09.12 (scout): на трёх сетях, собранных 1:1 из RAFSets.lean, прибор `organization.py --raf` совпал с теоремой 3/3 (rafCore — генерация ∧ катализ, rafGhost — катализ без генерации, rafNoCatalyst — генерация без катализа). Это замер, а не прибор: сети в фикстуры чека НЕ внесены",
+        "supporting": [
+          {
+            "declaration": "Medium.rafStrong_implies_raf",
+            "file": "laws/Medium/RAFSets.lean",
+            "line": 242
+          },
+          {
+            "declaration": "Medium.rafCore_isStrong",
+            "file": "laws/Medium/RAFSets.lean",
+            "line": 372
+          },
+          {
+            "declaration": "Medium.rafGhost_weak_not_strong",
+            "file": "laws/Medium/RAFSets.lean",
+            "line": 445
+          },
+          {
+            "declaration": "Medium.nochat_ghost_not_produced",
+            "file": "laws/Medium/RAFSets.lean",
+            "line": 480
+          }
         ]
       }
     },
