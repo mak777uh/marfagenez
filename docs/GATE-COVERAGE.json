@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 189,
+    "gate": 190,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 247,
+  "gate_lines": 249,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "539169f0b48040edf9ab8e450bf06c418a14ac99b2a206064531705a70172309",
-    "run.sh": "b81937d1983e427f9aa263643a39f84b926a1d61dd5295daa0a3fa2e542327c7",
+    "checks_listing": "2cc3198030c1e5f192f4f99fe2e7b9f1d6ac7f5e00472b6178ec0b66065857d8",
+    "run.sh": "e883a51c76df807324da1099d1fd64f663f295d6384a1d32608bbfb1918e587d",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 189,
+  "instruments": 190,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -74,6 +74,7 @@
     "checks/cycle_contract.py": "gate",
     "checks/damage_clock.py": "gate",
     "checks/declared_source_addresses.py": "gate",
+    "checks/delay_threshold.py": "gate",
     "checks/design_queue.py": "gate",
     "checks/dip_reports.py": "gate",
     "checks/dispatcher.py": "gate",

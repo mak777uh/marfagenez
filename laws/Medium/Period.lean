@@ -1,12 +1,26 @@
 import Std
 
 /-!
-  The period law, proved without Mathlib.
+  Multiplication, not a law of breathing (relabelled 09.12, cycle 1161).
 
-  The period of the breathing is proportional to the lag: `period = k · tau`.
+  This file used to call itself "the period law": the period of the breathing is
+  proportional to the lag, `period = k · tau`. That is what it PROVES, but only because
+  `periodOf` is DEFINED as `k * tau` (line below). The theorems here are therefore the
+  monotonicity of natural multiplication: `period_ratio` is `rfl`, and
+  `zero_lag_zero_period` is `Nat.mul_zero`. Nothing in this file says that a delayed
+  repair loop actually oscillates with period `k · tau` — the lag never enters as a
+  delay, and no dynamics is modelled.
 
-  What this file proves: the period is monotone in the lag, and strictly monotone when
-  the constant is positive.
+  What is genuinely proved: `periodOf` is monotone in the lag, strictly monotone for a
+  positive constant, zero at zero lag, and equal to its defining product.
+
+  What is NOT proved, and must not be cited as a law: any statement of the form
+  "breathing with lag `tau` has period `k · tau`". A real theorem of that shape has to
+  mention the loop (gain, delay, threshold); for a pure integrator with delay `tau` and
+  gain `k` the closed loop is stable iff `k · tau < pi / 2` (Bellman & Cooke, 1963) —
+  and that is a different claim, still untested here.
+
+  Boundary: inside the definition. Outside it, this file says nothing.
 -/
 
 namespace Medium
