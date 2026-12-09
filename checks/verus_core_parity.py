@@ -73,8 +73,9 @@ def parse(reg: dict, verus_text: str, bridge_text: str) -> list[str]:
         if not law.get("reason"):
             bad.append(f"{tag}: причина не названа")
         if verdict == "abstract":
-            if not law.get("reason"):
-                bad.append(f"{tag}: abstract без причины")
+            # Причину abstract проверяет общее правило выше: пустая причина уже названа строкой
+            # «причина не названа». Второй `bad.append` на то же условие недостижим отдельно и
+            # удалён (цикл 1152) — правило, которое нельзя включить по одному, не правило.
             continue
         name = tag[len("rust_"):]
         if f"pub fn lean_{name}" not in bridge_text:
@@ -125,6 +126,13 @@ def selftest() -> list[str]:
         fn(clone)
         return parse(clone, verus, bridge)
 
+    def mutated_with(fn, needle: str, verus_text: str = verus) -> list[str]:
+        """Контроль обязан краснеть СВОЕЙ причиной, а не соседним правилом (урок цикла 1145)."""
+        clone = json.loads(json.dumps(reg))
+        fn(clone)
+        got = parse(clone, verus_text, bridge)
+        return got if any(needle in msg for msg in got) else []
+
     def drop_last(d):
         d["laws"].pop()
 
@@ -162,6 +170,40 @@ def selftest() -> list[str]:
         problems.append("в реестре нет ни одной reachability-записи — контроль ниже не проверен")
     elif not mutated(lambda d: d["laws"][reg["laws"].index(reach[0])].update(why_not_differential="")):
         problems.append("reachability без причины не краснеет")
+
+    # Семь правил, которые до цикла 1152 выключались без единого красного (список sceptic).
+    if not mutated_with(
+            lambda d: d["laws"].append({"function": "rust_НЕТ-ТАКОЙ", "verdict": "abstract",
+                                        "reason": "функции нет в Verus"}),
+            "а функции в Verus нет"):
+        problems.append("запись на несуществующую функцию не краснеет")
+    diff_idx = next((i for i, l in enumerate(reg["laws"])
+                     if l.get("strength") == "differential" and l.get("test")), None)
+    if diff_idx is None:
+        problems.append("в реестре нет differential-записи с тестом — контроли теста не проверены")
+    else:
+        if not mutated_with(lambda d: d["laws"][diff_idx]["test"].__setitem__(
+                0, "core/src/НЕТ-ТАКОГО.rs"), "файл теста не существует"):
+            problems.append("тест в несуществующем файле не краснеет")
+        if not mutated_with(lambda d: d["laws"][diff_idx]["test"].__setitem__(
+                1, "gone_agrees_by_selftest"), "не найден"):
+            problems.append("названный тест, которого нет в bridge.rs, не краснеет")
+    if reach:
+        r_idx = reg["laws"].index(reach[0])
+        if not mutated_with(lambda d: d["laws"][r_idx].update(strength="почти"),
+                            "сила проверки"):
+            problems.append("сила проверки вне списка не краснеет")
+        if not mutated_with(lambda d: d["laws"][r_idx].update(strength="differential"),
+                            "не про сравнение"):
+            problems.append("differential без сравнения значений не краснеет")
+    if not mutated_with(lambda d: d.pop("differential_baseline", None),
+                        "нет differential_baseline"):
+        problems.append("отсутствие храповика не краснеет")
+    # Причина abstract: после снятия дубля контроль обязан целиться в правило «причина не названа».
+    abstract_idx = next((i for i, l in enumerate(reg["laws"]) if l.get("verdict") == "abstract"), None)
+    if abstract_idx is not None and not mutated_with(
+            lambda d: d["laws"][abstract_idx].update(reason=""), "причина не названа"):
+        problems.append("abstract без причины не краснеет правилом «причина не названа»")
     return problems
 
 

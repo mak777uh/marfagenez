@@ -197,8 +197,12 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
         if status != "не проверено":
             if not (law.get("verify") or {}).get("cmd"):
                 bad.append(f"{tag}: статус {status!r}, но нет verify (перепрогона)")
-            if not law.get("measurement"):
-                bad.append(f"{tag}: статус {status!r}, но замера нет")
+            # Раньше здесь стояло «нет замера» — недостижимое правило: пустой `measurement`
+            # ловится общим REQUIREа-правилом выше, и включить это отдельно было нельзя. Теперь
+            # правило проверяемое: замер из одного слова — не замер (цикл 1152).
+            if len(str(law.get("measurement") or "").strip()) < 40:
+                bad.append(f"{tag}: статус {status!r}, но замер короче 40 символов — "
+                           f"это ссылка, а не измерение")
             if not law.get("instruments"):
                 bad.append(f"{tag}: статус {status!r}, но прибора нет")
 
@@ -217,8 +221,9 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
                 claimed.append(n)
                 if n not in known:
                     bad.append(f"{tag}: цикл {n} отсутствует в журнале")
-        if claimed and max(claimed) > top:
-            bad.append(f"закон ссылается на цикл {max(claimed)}, а журнал кончается на {top}")
+        # Правило «закон ссылается на цикл N, а журнал кончается на top» удалено (цикл 1152):
+        # N > top влечёт N ∉ known, поэтому соседнее правило срабатывает всегда, и это нельзя
+        # включить по одному. Условие `claimed` ниже остаётся нужным для `upd`.
         upd = data.get("updated_in_cycle")
         if upd is None:
             bad.append("в реестре нет updated_in_cycle — нельзя отличить свежий от забытого")
@@ -321,6 +326,12 @@ def selftest() -> list[str]:
     # Отрицательные контроли — по одному на правило.
     if not mutated(lambda d: d["laws"][0].update(status="почти замерено")):
         problems.append("неизвестный статус не краснеет")
+    if not mutated_with(lambda d: d["laws"][0]["source"].pop("doi"),
+                        "у источника нет doi"):
+        problems.append("источник без doi не краснеет")
+    if not mutated_with(lambda d: d["laws"][0].update(measurement="мало"),
+                        "замер короче 40 символов"):
+        problems.append("замер из одного слова не краснеет")
     if not mutated(lambda d: d["laws"][0].pop("boundary")):
         problems.append("запись без границы применимости не краснеет")
     if not mutated(lambda d: d["laws"][0].update(artifact="docs/НЕТ-ТАКОГО.md")):
