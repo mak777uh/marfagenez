@@ -55,6 +55,30 @@ def _sha_eol():
 SHA = _sha_eol()
 
 
+def normalised_sha(path: pathlib.Path, fields: set[str]) -> str:
+    """sha256 канонического JSON, в котором названные поля заменены на `VOLATILE`.
+
+    Это проверяемое утверждение, а не проза: запись о дрейфе говорит «отличается только
+    `wall_seconds`», и чек может это подтвердить. Иначе причина в реестре была бы честным словом.
+    """
+    import hashlib
+
+    try:
+        obj = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return ""
+
+    def scrub(node):
+        if isinstance(node, dict):
+            return {k: ("VOLATILE" if k in fields else scrub(v)) for k, v in node.items()}
+        if isinstance(node, list):
+            return [scrub(v) for v in node]
+        return node
+
+    canon = json.dumps(scrub(obj), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
 def git(*args: str, root: pathlib.Path = REPO) -> str:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True).stdout.strip()
 
@@ -111,11 +135,22 @@ def check(root: pathlib.Path, ledger: dict, use_git: bool = True) -> list[str]:
                 bad.append(f"{tag}: дрейф назван, но причина пустая")
             if entry.get("declared_sha256") != a.get("sha256"):
                 bad.append(f"{tag}: в записи объявлен другой sha — манифест переписан, запись устарела")
-            observed = SHA.digests(target).get("raw")
-            if entry.get("observed_sha256") != observed:
-                bad.append(f"{tag}: артефакт правили ещё раз — запись описывает прежнюю редакцию")
-            if entry.get("observed_bytes") != target.stat().st_size:
-                bad.append(f"{tag}: размер снова другой — запись устарела")
+            fields = entry.get("volatile_fields")
+            if fields:
+                # названное вольное поле (например, `wall_seconds`) — единственное, что может
+                # меняться; всё остальное обязано совпасть в нормализованном виде
+                claimed = entry.get("normalised_sha256") or ""
+                if not claimed:
+                    bad.append(f"{tag}: названы вольные поля, а нормализованный sha не записан")
+                elif normalised_sha(target, set(fields)) != claimed:
+                    bad.append(f"{tag}: изменилось не только {sorted(fields)} — "
+                               f"нормализованный sha не совпал")
+            else:
+                observed = SHA.digests(target).get("raw")
+                if entry.get("observed_sha256") != observed:
+                    bad.append(f"{tag}: артефакт правили ещё раз — запись описывает прежнюю редакцию")
+                if entry.get("observed_bytes") != target.stat().st_size:
+                    bad.append(f"{tag}: размер снова другой — запись устарела")
             touched = entry.get("touched_commit") or ""
             if not touched or touched == entry.get("manifest_commit"):
                 bad.append(f"{tag}: не назван коммит, который переписал артефакт после манифеста")
@@ -200,7 +235,31 @@ def selftest() -> list[str]:
         if not check(root, load_ledger(root), use_git=False):
             problems.append("просроченное исключение не краснеет")
 
-        # 7. нет коммита, который переписал артефакт — красный
+        # 7a. запись с нормализацией: поле названо верно — проходит
+        data = root / "data.json"
+        data.write_text(json.dumps({"wall_seconds": 1.0, "verdict": "ok"}), encoding="utf-8")
+        (root / "results/experiments/E1/bundle.json").write_text(json.dumps({
+            "task": "E1", "artifacts": [{"path": "data.json", "sha256": "0" * 64,
+                                          "bytes": data.stat().st_size}]}), encoding="utf-8")
+        norm = normalised_sha(data, {"wall_seconds"})
+        ledger([{"bundle": "results/experiments/E1/bundle.json", "path": "data.json",
+                 "declared_sha256": "0" * 64, "observed_sha256": SHA.digests(data)["raw"],
+                 "declared_bytes": data.stat().st_size, "observed_bytes": data.stat().st_size,
+                 "manifest_commit": "aaaa", "touched_commit": "bbbb", "reason": "только время",
+                 "volatile_fields": ["wall_seconds"], "normalised_sha256": norm}])
+        if check(root, load_ledger(root), use_git=False):
+            problems.append("названный volatile-дрейф с верным нормализованным sha не проходит")
+        # 7b. поле вне названных изменилось — красный
+        data.write_text(json.dumps({"wall_seconds": 1.0, "verdict": "changed"}), encoding="utf-8")
+        ledger([{"bundle": "results/experiments/E1/bundle.json", "path": "data.json",
+                 "declared_sha256": "0" * 64, "observed_sha256": SHA.digests(data)["raw"],
+                 "declared_bytes": data.stat().st_size, "observed_bytes": data.stat().st_size,
+                 "manifest_commit": "aaaa", "touched_commit": "bbbb", "reason": "только время",
+                 "volatile_fields": ["wall_seconds"], "normalised_sha256": norm}])
+        if not check(root, load_ledger(root), use_git=False):
+            problems.append("правка поля вне названных volatile_fields не краснеет")
+
+        # 8. нет коммита, который переписал артефакт — красный
         bundle("0" * 64, art.stat().st_size)
         ledger([dict(entry, observed_sha256=SHA.digests(art)["raw"],
                      observed_bytes=art.stat().st_size,

@@ -12,7 +12,7 @@
       "observed_bytes": 304,
       "manifest_commit": "a61910be83bc",
       "touched_commit": "9d859a22bb5b",
-      "reason": "артефакт среды переписан коммитом 9d859a22 (P-147: драйвер с numpy/scipy обязывает пинить потоки BLAS) уже после манифеста a61910be; 185 → 304 байта. Менялась редакция среды, а не результат прогона"
+      "reason": "артефакт среды переписан коммитом 9d859a22 (P-147: драйвер с numpy/scipy обязывает пинить потоки BLAS) после манифеста a61910be; 185 → 304 байта. Добавлены ровно `MKL_NUM_THREADS`, `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `numpy`, `scipy` — менялась редакция среды, а не результат прогона"
     },
     {
       "bundle": "results/experiments/EXP-2026-4121/bundle.json",
@@ -23,7 +23,11 @@
       "observed_bytes": 26354,
       "manifest_commit": "2dbd42048cf1",
       "touched_commit": "3df5d4213aa5",
-      "reason": "перегенерировано коммитом 3df5d4213aa5 после манифеста 2dbd42048cf1: длина та же (26354 байт), содержимое другое — перегенерация отчёта, а не правка одного символа"
+      "reason": "отчёт перезаписан коммитом 3df5d421 после манифеста: отличается только `wall_seconds` (время прогона, а не результат). Нормализованный sha совпадает и проверяется чеком",
+      "volatile_fields": [
+        "wall_seconds"
+      ],
+      "normalised_sha256": "c96b1c74526a9d644a37ed0ff51f54dc4a70fdf6cf30639fdcba3a31f8ffa147"
     },
     {
       "bundle": "results/experiments/EXP-2026-4121/bundle.json",
@@ -34,7 +38,11 @@
       "observed_bytes": 12293,
       "manifest_commit": "2dbd42048cf1",
       "touched_commit": "3df5d4213aa5",
-      "reason": "перегенерировано коммитом 3df5d4213aa5 после манифеста 2dbd42048cf1: длина та же (12293 байт), содержимое другое — перегенерация отчёта, а не правка одного символа"
+      "reason": "отчёт перезаписан коммитом 3df5d421 после манифеста: отличается только `wall_seconds` (время прогона, а не результат). Нормализованный sha совпадает и проверяется чеком",
+      "volatile_fields": [
+        "wall_seconds"
+      ],
+      "normalised_sha256": "7690a410bf72c7da818d79d61dbc389aa8286ab02d6f7d77a38e0873b547a8ed"
     },
     {
       "bundle": "results/experiments/EXP-2026-4122/bundle.json",
@@ -45,7 +53,11 @@
       "observed_bytes": 25137,
       "manifest_commit": "2dbd42048cf1",
       "touched_commit": "3df5d4213aa5",
-      "reason": "перегенерировано коммитом 3df5d4213aa5 после манифеста 2dbd42048cf1: длина та же (25137 байт), содержимое другое — перегенерация отчёта, а не правка одного символа"
+      "reason": "отчёт перезаписан коммитом 3df5d421 после манифеста: отличается только `wall_seconds` (время прогона, а не результат). Нормализованный sha совпадает и проверяется чеком",
+      "volatile_fields": [
+        "wall_seconds"
+      ],
+      "normalised_sha256": "34a0866d1391ab0dea20eb6434dfc66677ae048de2191847183320c8cb0ef6f5"
     },
     {
       "bundle": "results/experiments/EXP-2026-4122/bundle.json",
@@ -56,7 +68,11 @@
       "observed_bytes": 17993,
       "manifest_commit": "2dbd42048cf1",
       "touched_commit": "3df5d4213aa5",
-      "reason": "перегенерировано коммитом 3df5d4213aa5 после манифеста 2dbd42048cf1: длина та же (17993 байт), содержимое другое — перегенерация отчёта, а не правка одного символа"
+      "reason": "отчёт перезаписан коммитом 3df5d421 после манифеста: отличается только `wall_seconds` (время прогона, а не результат). Нормализованный sha совпадает и проверяется чеком",
+      "volatile_fields": [
+        "wall_seconds"
+      ],
+      "normalised_sha256": "b753a62bf5f040840d41c364ab8742b0c19a2dda6208a064c095adaaf40e46ee"
     },
     {
       "bundle": "results/experiments/EXP-2026-4123/bundle.json",
