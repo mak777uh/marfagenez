@@ -28,6 +28,12 @@
    пункта — утверждение, источник, зачем он нам и что мешает. В очереди статус только «не проверено»:
    проверенный пункт обязан переехать в `laws` вместе с замером и перепрогоном.
 
+6. **формализм назван:** у каждой записи и у каждого пункта очереди есть `formalism` — список названий
+   определений, внутри которых утверждение судится. Если формализмов два и больше, обязано быть
+   `formalism_divergence`: место, где они расходятся, и чем это проверено. Правило появилось из замера
+   `L-CHEMOTON-1` (цикл 1146): одна и та же сеть под COT и под RAF дала РАЗНЫЕ вердикты о необходимости
+   подсистемы, и до этого «необходимо» писалось без указания, кто судит.
+
 Чего чек НЕ проверяет: правдивость чисел за пределами перепрогона (доказательство — дело приборов). Это дело приборов и инвариантов (`T1`…`T8`); здесь только форма.
 
 ## Использование
@@ -47,6 +53,16 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 JSON_PATH = "lab/laws-from-literature.json"
 REQUIRED = ("id", "title", "statement", "source", "measurement", "status", "boundary",
             "instruments", "artifact", "cycles")
+
+
+def formalism_names(value) -> list[str] | None:
+    """Названия формализмов записи; None — поле не годится (нет его, пусто или не строки)."""
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list) or not value:
+        return None
+    names = [v.strip() for v in value if isinstance(v, str) and v.strip()]
+    return names if len(names) == len(value) else None
 
 
 def load(rel: str) -> dict:
@@ -164,6 +180,20 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
                             and e_short in e_src[e_line - 1]):
                         bad.append(f"{tag}: supporting {e_short} нет по адресу {e_rel}:{e_line}")
 
+        names = formalism_names(law.get("formalism"))
+        if names is None:
+            bad.append(f"{tag}: формализм не назван (formalism — список названий, например "
+                       f"«RAF (RA ∧ F-generated)»); без него «необходимо» пишется без того, "
+                       f"кто судит")
+        else:
+            div = str(law.get("formalism_divergence") or "").strip()
+            if len(names) >= 2 and len(div) < 20:
+                bad.append(f"{tag}: два формализма, а расхождение не названо — нужен "
+                           f"formalism_divergence с местом, где они расходятся, и чем это проверено")
+            elif div and len(div) < 20:
+                bad.append(f"{tag}: расхождение названо одной фразой — нужно место и проверка, "
+                           f"иначе это слово, а не замер")
+
         if status != "не проверено":
             if not (law.get("verify") or {}).get("cmd"):
                 bad.append(f"{tag}: статус {status!r}, но нет verify (перепрогона)")
@@ -214,6 +244,10 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
             bad.append(f"{tag}: в очереди статус {item.get('status')!r}; проверенное переносится в laws")
         if tag not in doc_text:
             bad.append(f"{tag}: есть в очереди, но не упомянут в документе")
+
+        if formalism_names(item.get("formalism")) is None:
+            bad.append(f"{tag}: у пункта очереди не назван формализм будущего суда — при взятии "
+                       f"в закон это станет догадкой")
 
         # Блокер обязан быть назван по классу, а не словами «ждёт мира». Класс решает, можно ли
         # проверить пункт без прогонов, и требует своего доказательства (sceptic/scout, цикл 1143).
@@ -362,6 +396,36 @@ def selftest() -> list[str]:
     if not mutated_with(lambda d: d["laws"].append(dict(d["laws"][0], id="L-НОВЫЙ-БЕЗ-РАЗДЕЛА")),
                         "нет раздела в документе"):
         problems.append("запись реестра без раздела в документе не краснеет")
+
+    # Формализм: без него «необходимо» — не привязано к определению (урок цикла 1146).
+    if not mutated_with(lambda d: d["laws"][0].pop("formalism"), "формализм не назван"):
+        problems.append("запись без названного формализма не краснеет")
+    if not mutated_with(lambda d: d["laws"][0].update(formalism=[]), "формализм не назван"):
+        problems.append("пустой список формализмов не краснеет")
+    if not mutated_with(lambda d: d["laws"][0].update(formalism=123), "формализм не назван"):
+        problems.append("формализм не строкой и не списком строк не краснеет")
+    two_idx = next((i for i, l in enumerate(data["laws"])
+                    if len(formalism_names(l.get("formalism")) or []) >= 2), None)
+    if two_idx is None:
+        problems.append("в реестре нет записи с двумя формализмами — контроль расхождения не проверен")
+    else:
+        if not mutated_with(lambda d: d["laws"][two_idx].pop("formalism_divergence"),
+                            "два формализма, а расхождение не названо"):
+            problems.append("два формализма без названного расхождения не краснеют")
+        # Короткая фраза проверяется на записи с ОДНИМ формализмом: у двух формализмов то же
+        # значение уже краснеет правилом «расхождение не названо», и контроль краснел бы чужой
+        # причиной (тот же класс ошибки, что нашёл sceptic в цикле 1145).
+        one_idx = next((i for i, l in enumerate(data["laws"])
+                        if len(formalism_names(l.get("formalism")) or []) == 1), None)
+        if one_idx is None:
+            problems.append("в реестре нет записи с одним формализмом — контроль короткой фразы "
+                            "не проверен")
+        elif not mutated_with(lambda d: d["laws"][one_idx].update(formalism_divergence="есть"),
+                              "одной фразой"):
+            problems.append("расхождение, названное одной фразой, не краснеет")
+    if not mutated_with(lambda d: d["queue"][0].pop("formalism"),
+                        "не назван формализм будущего суда"):
+        problems.append("пункт очереди без формализма не краснеет")
 
     # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
     ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)
