@@ -19,7 +19,12 @@
    `updated_in_cycle` равен самому свежему циклу из записей и тоже существует. Так реестр не может
    ссылаться на несуществующую работу и не может молча отстать от журнала.
 
-Чего чек НЕ проверяет: правдивость чисел. Это дело приборов и инвариантов (`T1`…`T8`); здесь только форма.
+4. **статус подтверждается перепрогоном:** у каждой записи со статусом, отличным от «не проверено»,
+   есть `verify` — команда, которая запускает прибор, и строки, которые обязаны быть в её выводе. Чек
+   выполняет команду и требует `rc = 0` и все строки. Так `замерено` перестаёт быть декларацией: если
+   прибор сломался или его числа уехали, статус краснеет сам.
+
+Чего чек НЕ проверяет: правдивость чисел за пределами перепрогона (доказательство — дело приборов). Это дело приборов и инвариантов (`T1`…`T8`); здесь только форма.
 
 ## Использование
 
@@ -31,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import subprocess
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -53,6 +59,32 @@ def doc_headings(text: str) -> list[str]:
             if code.startswith("L-") or code.startswith("M-"):
                 out.append(code)
     return out
+
+
+def run_verify(verify: dict, repo: pathlib.Path, timeout: int = 240) -> list[str]:
+    """Перепрогон: выполнить команду записи и проверить, что её вывод содержит обещанные строки.
+
+    Зачем: статус `замерено` иначе остаётся декларацией. Если прибор сломался или его числа уехали,
+    статус должен покраснеть сам, а не ждать, пока кто-то перечитает документ.
+    """
+    bad: list[str] = []
+    cmd = verify.get("cmd") or ""
+    expect = verify.get("expect") or []
+    if not cmd:
+        return ["у verify нет команды"]
+    if not expect:
+        return ["у verify нет ожидаемых строк — тогда перепрогон ничего не проверяет"]
+    try:
+        r = subprocess.run(cmd, cwd=str(repo), shell=True, capture_output=True,
+                           text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError) as e:
+        return [f"команда не выполнилась: {e}"]
+    if r.returncode != 0:
+        bad.append(f"команда вернула rc={r.returncode}: {cmd}")
+    for needle in expect:
+        if needle not in r.stdout:
+            bad.append(f"в выводе нет {needle!r}: {cmd}")
+    return bad
 
 
 def journal_cycles(text: str) -> list[int]:
@@ -103,6 +135,8 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
             if not (repo / rel).exists():
                 bad.append(f"{tag}: путь не существует — {rel}")
         if status != "не проверено":
+            if not (law.get("verify") or {}).get("cmd"):
+                bad.append(f"{tag}: статус {status!r}, но нет verify (перепрогона)")
             if not law.get("measurement"):
                 bad.append(f"{tag}: статус {status!r}, но замера нет")
             if not law.get("instruments"):
@@ -178,6 +212,19 @@ def selftest() -> list[str]:
         problems.append("дубликат id не краснеет")
     if not mutated(lambda d: d["laws"][0]["source"].pop("locator")):
         problems.append("источник без места (страницы/раздела) не краснеет")
+    # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
+    ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)
+    if ok_verify:
+        problems.append(f"перепрогон краснеет на исправной команде: {ok_verify[:2]}")
+    bad_verify = run_verify({"cmd": "printf 'другое\\n'", "expect": ["зелено"]}, REPO)
+    if not bad_verify:
+        problems.append("перепрогон не краснеет, когда ожидаемой строки нет")
+    rc_verify = run_verify({"cmd": "exit 3", "expect": ["что угодно"]}, REPO)
+    if not rc_verify:
+        problems.append("перепрогон не краснеет на ненулевом коде возврата")
+    if not mutated(lambda d: d["laws"][0].pop("verify")):
+        problems.append("запись без verify (перепрогона) не краснеет")
+
     # Сшивка с журналом — три стороны.
     if not mutated(lambda d: d["laws"][0]["cycles"].append(999999)):
         problems.append("ссылка на несуществующий цикл не краснеет")
@@ -208,9 +255,20 @@ def main(argv: list[str]) -> int:
     doc_text = (REPO / data["source_doc"]).read_text(encoding="utf-8")
     journal = journal_cycles((REPO / "docs/agent/AGENT_LOG.md").read_text(encoding="utf-8"))
     bad = check(data, doc_text, REPO, journal)
+    ran = 0
+    for law in data["laws"]:
+        if law.get("status") == "не проверено":
+            continue
+        v = law.get("verify") or {}
+        if not v:
+            continue
+        ran += 1
+        for msg in run_verify(v, REPO):
+            bad.append(f"{law['id']} (перепрогон): {msg}")
     if not bad:
         print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте, "
-              "сшивка с журналом (последний цикл %d)" % (len(data["laws"]), max(journal) if journal else 0))
+              "сшивка с журналом (последний цикл %d), перепрогнано приборов: %d"
+              % (len(data["laws"]), max(journal) if journal else 0, ran))
         return 0
     print(f"РЕЕСТР ЗАКОНОВ: {len(bad)} проблем")
     for b in bad[:20]:
