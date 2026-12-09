@@ -24,6 +24,10 @@
    выполняет команду и требует `rc = 0` и все строки. Так `замерено` перестаёт быть декларацией: если
    прибор сломался или его числа уехали, статус краснеет сам.
 
+5. **очередь тоже с адресом:** «взято, но не проверено» лежит в `queue` того же файла, у каждого
+   пункта — утверждение, источник, зачем он нам и что мешает. В очереди статус только «не проверено»:
+   проверенный пункт обязан переехать в `laws` вместе с замером и перепрогоном.
+
 Чего чек НЕ проверяет: правдивость чисел за пределами перепрогона (доказательство — дело приборов). Это дело приборов и инвариантов (`T1`…`T8`); здесь только форма.
 
 ## Использование
@@ -169,6 +173,25 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
                 bad.append(f"updated_in_cycle={upd} старше самого свежего закона ({max(claimed)}) "
                            f"— реестр отстал от своих же записей")
 
+    # Очередь: «взято, но не проверено» тоже имеет адрес. Правила легче, чем у законов: статус
+    # обязан быть «не проверено» (иначе это уже закон и ему нужны замер и перепрогон), а id обязан
+    # упоминаться в документе — очередь живёт таблицей, а не отдельными разделами.
+    queue = data.get("queue") or []
+    queue_ids = []
+    for item in queue:
+        tag = item.get("id", "<без id>")
+        queue_ids.append(tag)
+        for field in ("title", "statement", "source", "why", "blocker"):
+            if not item.get(field):
+                bad.append(f"{tag}: пустое поле {field}")
+        if item.get("status") not in (None, "не проверено"):
+            bad.append(f"{tag}: в очереди статус {item.get('status')!r}; проверенное переносится в laws")
+        if tag not in doc_text:
+            bad.append(f"{tag}: есть в очереди, но не упомянут в документе")
+    dup = sorted({i for i in queue_ids if queue_ids.count(i) > 1})
+    if dup:
+        bad.append(f"повторяющиеся id в очереди: {dup}")
+
     in_doc = doc_headings(doc_text)
     for i in ids:
         if i not in in_doc:
@@ -212,6 +235,14 @@ def selftest() -> list[str]:
         problems.append("дубликат id не краснеет")
     if not mutated(lambda d: d["laws"][0]["source"].pop("locator")):
         problems.append("источник без места (страницы/раздела) не краснеет")
+    # Очередь — две стороны.
+    if not mutated(lambda d: d["queue"][0].update(status="замерено")):
+        problems.append("пункт очереди со статусом «замерено» не краснеет (должен переехать в laws)")
+    if not mutated(lambda d: d["queue"][0].update(id="Q-НЕТ-В-ДОКЕ")):
+        problems.append("пункт очереди, которого нет в документе, не краснеет")
+    if not mutated(lambda d: d["queue"][0].pop("blocker")):
+        problems.append("пункт очереди без названного блокера не краснеет")
+
     # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
     ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)
     if ok_verify:
@@ -267,8 +298,9 @@ def main(argv: list[str]) -> int:
             bad.append(f"{law['id']} (перепрогон): {msg}")
     if not bad:
         print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте, "
-              "сшивка с журналом (последний цикл %d), перепрогнано приборов: %d"
-              % (len(data["laws"]), max(journal) if journal else 0, ran))
+              "сшивка с журналом (последний цикл %d), перепрогнано приборов: %d, в очереди %d"
+              % (len(data["laws"]), max(journal) if journal else 0, ran,
+                 len(data.get("queue") or [])))
         return 0
     print(f"РЕЕСТР ЗАКОНОВ: {len(bad)} проблем")
     for b in bad[:20]:
