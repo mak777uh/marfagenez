@@ -1156,6 +1156,9 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # Модель Кауфмана (статья дословно): размеры двумя счётами, мёртвой массы нет, λ(n) измерен и сверен
   preflight_check raf_kauffman python3 checks/raf_kauffman.py
   preflight_check raf_kauffman_selftest python3 checks/raf_kauffman.py --selftest
+  # Реестр законов из литературы: машинная часть (lab/laws-from-literature.json) совпадает с документом
+  preflight_check laws_registry python3 checks/laws_registry.py
+  preflight_check laws_registry_selftest python3 checks/laws_registry.py --selftest
   # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.
