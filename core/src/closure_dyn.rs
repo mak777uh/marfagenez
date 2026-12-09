@@ -861,6 +861,37 @@ impl World {
         }
     }
 
+    /// Доля восстановленной массы, пришедшая **извне**, а не изнутри (`G002` п.7).
+    ///
+    /// `None` — делить нечего: ни внутреннего ремонта, ни внешней подпитки. Это разные вещи, и
+    /// 0.0 здесь была бы ложью, неотличимой от «всё восстановлено изнутри»; поэтому возвращается
+    /// `Option`, а отчёт обязан печатать `null`, а не ноль.
+    pub fn external_rescue_fraction(&self) -> Option<f64> {
+        let internal: f64 = self.restored_internal.iter().sum();
+        let external: f64 = self.supplied_external.iter().sum();
+        let total = internal + external;
+        if !(total > 0.0) || !total.is_finite() {
+            return None;
+        }
+        Some((external / total).clamp(0.0, 1.0))
+    }
+
+    /// То же по каждому виду частей: `None` там, где по этому виду не восстановлено ничего.
+    pub fn external_rescue_fraction_per_part(&self) -> Vec<Option<f64>> {
+        self.restored_internal
+            .iter()
+            .zip(self.supplied_external.iter())
+            .map(|(inside, outside)| {
+                let total = inside + outside;
+                if !(total > 0.0) || !total.is_finite() {
+                    None
+                } else {
+                    Some((outside / total).clamp(0.0, 1.0))
+                }
+            })
+            .collect()
+    }
+
     /// One step, in the order of `DESIGN.md` `§4`.
     pub fn step(&mut self) -> StepReport {
         let n_sub = self.env.len();

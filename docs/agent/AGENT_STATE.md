@@ -27,8 +27,15 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 
 ## §2 Статус задачи
 
-### §2.0 Короткое состояние (цикл 1149, 2026-12-09)
+### §2.0 Короткое состояние (цикл 1150, 2026-12-09)
 
+- **п.7 приёмки, цикл 1150 (09.12):** `World::external_rescue_fraction` +
+  `external_rescue_fraction_per_part` (`core/src/closure_dyn.rs`) отделяют внешнюю подпитку от
+  внутреннего ремонта; обе возвращают `Option`, потому что `0.0` при пустом итоге неотличима от «всё
+  восстановлено изнутри». Тест `external_rescue_fraction_separates_supply_from_production`
+  (`core/tests/closure_dyn.rs`), файл — 14 тестов, `cargo test --test closure_dyn` зелёный. Пункт 7
+  приёмки переведён из «нет» в «частично» датированной добавкой в `ACCEPTANCE-v0.1.md`; в отчёт прогона
+  поле пока не печатается — отчёта не было.
 - **Lean-половина, цикл 1149 (09.12):** у `L-CHEMOTON-1` появился адрес в Lean. `organization_remove_unused`
   (`laws/Medium/Organization.lean:691`) доказывает структурно: если убрать реакцию, все продукты которой
   внутри `C` никем не расходуются, организация сохраняется — то есть необходимость подсистемы есть

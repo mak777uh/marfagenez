@@ -393,3 +393,47 @@ fn integrity_gates_uptake() {
     assert!(Fraction::new(-0.1).is_none());
     assert!(matches!(w.verify(1e-9), Ok(_) | Err(Violation::Mass { .. })));
 }
+
+#[test]
+fn external_rescue_fraction_separates_supply_from_production() {
+    // 7b (`G002` п.7). Доля внешнего в восстановленной массе. Ноль на пустом итоге был бы
+    // неотличим от «всё восстановлено изнутри», поэтому пустой итог даёт None, а не 0.0.
+    let mut w = world(live_arm());
+    assert_eq!(
+        w.external_rescue_fraction(),
+        None,
+        "до шагов делить нечего — это не измерено, а не ноль"
+    );
+
+    run(&mut w, 60);
+    let internal: f64 = w.restored_internal.iter().sum();
+    assert!(internal > 0.0, "живое плечо обязано чинить себя изнутри");
+    assert_eq!(
+        w.external_rescue_fraction(),
+        Some(0.0),
+        "без подпитки всё восстановленное — внутреннее"
+    );
+    assert_eq!(
+        w.external_rescue_fraction_per_part()[SKIN],
+        Some(0.0),
+        "по коже внешнего не было"
+    );
+
+    w.rescue_parts(SKIN, 2.0);
+    let f = w
+        .external_rescue_fraction()
+        .expect("после подпитки есть что делить");
+    assert!(
+        f > 0.0 && f < 1.0,
+        "смесь внешнего и внутреннего обязана дать долю строго между 0 и 1, получено {f}"
+    );
+    let per = w.external_rescue_fraction_per_part();
+    assert!(
+        per[SKIN].map(|x| x > 0.0).unwrap_or(false),
+        "внешнее по коже обязано быть видно в разрезе по видам"
+    );
+    assert!(
+        per[CORE].map(|x| x == 0.0).unwrap_or(false),
+        "ядро чинилось только изнутри — его доля внешнего ноль"
+    );
+}
