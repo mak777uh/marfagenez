@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 186,
+    "gate": 187,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 240,
+  "gate_lines": 242,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "6fc807ee214d7b40a8c1a156ae5153d01a5290ba077a15e730b300c3291a9113",
-    "run.sh": "3879776baf96cfb7ac50dbe318a87aea3a19ca69cf620de304dea0fe66325278",
+    "checks_listing": "dc10663471c93dc1cdc093e55f2e024ee13935fa6cad5e49484b8ce69824d498",
+    "run.sh": "2181db0acede3a3def1ebc4ad32e8f403dd2e0d2457d9b542a516750294d98ec",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 186,
+  "instruments": 187,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -257,6 +257,7 @@
     "checks/growing.py": "imported",
     "checks/guard_self_test.py": "gate",
     "checks/hash_version.py": "gate",
+    "checks/host_memory.py": "gate",
     "checks/ingest_integrity.py": "gate",
     "checks/insights_contract.py": "gate",
     "checks/instruction_consistency.py": "gate",

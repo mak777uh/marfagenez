@@ -16,11 +16,14 @@ rc=0 ok, rc=1 red (named), rc=2 config error, rc=3 nothing to check.
 
 """
 
-import argparse, json, pathlib, sys, tempfile
+import argparse, hashlib, json, pathlib, sys, tempfile
 
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+def sha_of_tool():
+    return hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 
 VECTOR_JSON = ROOT / "lab/goal-vector.json"
 
@@ -356,7 +359,8 @@ def main():
 
         BASELINE_JSON.write_text(
 
-            json.dumps({"levels": {k: v["level"] for k, v in vec["components"].items()}},
+            json.dumps({"levels": {k: v["level"] for k, v in vec["components"].items()},
+                        "tool_sha256": sha_of_tool()},
 
                        ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -370,7 +374,7 @@ def main():
 
     if a.write:
 
-        VECTOR_JSON.write_text(json.dumps(vec, ensure_ascii=False, indent=1),
+        VECTOR_JSON.write_text(json.dumps({**vec, "tool_sha256": sha_of_tool()}, ensure_ascii=False, indent=1),
 
                                                   encoding="utf-8")
 
