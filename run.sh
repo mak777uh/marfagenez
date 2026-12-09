@@ -1425,8 +1425,17 @@ gate_report() {
     # аннотации строки `>>> ПРИЧИНА ...`, поэтому секция обязана их оставлять.
     if [ "${GATE_RC[$n]}" -ne 0 ]; then
       local why
-      why=$(grep -m1 -E 'FAIL[: ]|КРАСН|РАСХОЖДЕНИЙ: [1-9]|WRONG |PREFLIGHT_FAIL|^error|error:|GATE_RED|no such table|lake.*failed' \
+      why=$(grep -m1 -E 'FAIL[: ]|КРАСН|РАСХОЖДЕНИЙ: [1-9]|WRONG |PREFLIGHT_FAIL|^error|error:|GATE_RED|no such table|lake.*failed|CACHE_GET_WARN|sorry:|ошибк|uncaught|Exception' \
               "$GATE_LOG_DIR/$n.log" 2>/dev/null | tr -s ' ' | cut -c1-300)
+      # Резерв: красная секция обязана назвать хоть что-то.
+      #
+      # Прогон 48202865179: раздел `lean` упал, а строки-причины в логе не нашлось ни по
+      # одному шаблону -- аннотация снова сказала только «провалился lean», и виновник опять
+      # остался в логе, который без токена не читается (403). Немолчащий прибор важнее
+      # аккуратного: если шаблоны не совпали, печатаются последние строки лога секции.
+      if [ -z "$why" ]; then
+        why="шаблоны не совпали, хвост лога: $(tail -n 4 "$GATE_LOG_DIR/$n.log" 2>/dev/null | tr '\n' ' ' | tr -s ' ' | cut -c1-300)"
+      fi
       [ -n "$why" ] && echo ">>> ПРИЧИНА СЕКЦИИ $n: $why"
     fi
   done
