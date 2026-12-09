@@ -1140,6 +1140,13 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   preflight_check closure_certificate_independent python3 checks/closure_certificate.py --check-imports
   preflight_check spectral_boundary python3 checks/spectral_boundary.py
   preflight_check spectral_boundary_selftest python3 checks/spectral_boundary.py --selftest
+  # T(Δ) — оборот вещества при неизменной организации (PLAN-v0.1 §10, DESIGN §7).
+  # Прибор ДО правки core, а не после: он держит инвариант «сумма когорт равна
+  # скалярной книге» и замкнутые формы (камень: T=0; одна утечка: (1−ℓ)^Δ;
+  # оборот: 1−exp(−Δ/τ)), то есть проверяет арифметику разметки, которую иначе
+  # пришлось бы ловить на живом мире без CW v0.1 (прогон запрещён G002).
+  preflight_check turnover_cohorts python3 checks/turnover_cohorts.py
+  preflight_check turnover_cohorts_selftest python3 checks/turnover_cohorts.py --selftest
   # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.
