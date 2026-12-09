@@ -33,6 +33,14 @@ RAF или пустое множество — это дословно `L-095`, 
 `T3` между ними `P` не убывает по `p` (шумы выборки допускаются: проверяется тренд, не каждая пара);
 `T4` **порог плотной сети не выше порога редкой** — то есть закон в нашей форме это не «порог
     вообще», а «порог сдвигается с плотностью катализа»;
+`T7` **сверка с опубликованным числом.** Hordijk & Steel (2004, §8, `papers/hordijk04-raf-sets.pdf`,
+    sha256 `013fda2a…`, сверено нами) меряют не `p`, а `f(n) = p(n)·|R(n)|` — ожидаемое число
+    реакций, которые катализирует одна молекула, — и сообщают: «there is a sharp transition,
+    roughly between 1.25 ≥ f(n) ≥ 1.5, after which Pr[RAF] converges to 1»; ниже `f < 1`
+    вероятность ничтожна (Theorem 8.2(ii), Steel 2000). Значит их закон — про `f`, и наш порог
+    обязан схлопнуться в `f`, хотя `p` у плотной и редкой сетей разные. Требование: расхождение
+    `f` на пороге ≤ 25%. **Это сверка формы, а не равенства:** наш `f` выходит около 3 против их
+    1.25–1.5, и величину расхождения прибор печатает, а не прячет;
 `T6` тот же порог и тот же сдвиг обязаны быть у **второго генератора** (вход из двух молекул,
     катализатор только из продуктов — классическая постановка RAF): один генератор это одна
     точка отказа, и правило «катализатор из любых молекул» само могло бы создавать порог.
@@ -143,6 +151,30 @@ def measure(n_mol: int, n_react: int, p_cat: float, seeds: int,
     return hits / seeds, (size / hits if hits else 0.0)
 
 
+def f_units(n_mol: int, n_react: int, p_cat: float) -> float:
+    """`f = p·|R|` из статьи, в наших единицах.
+
+    Hordijk & Steel (2004, §8) меряют не вероятность катализа, а **ожидаемое число
+    реакций, которые катализирует одна молекула**: `f(n) = p(n)·|R(n)|`. У нас катализа
+    задаётся иначе — реакция получает катализатор с вероятностью `p_cat` и второй с
+    вероятностью `p_cat²`, поэтому ожидаемое число каталитических рёбер
+    `|R|·(p_cat + p_cat²)`, а на молекулу — делим на `|X|`. Без этого пересчёта наши `p`
+    и их `p` — разные величины, и сравнивать числа нельзя (цикл 1117).
+    """
+    return n_react * (p_cat + p_cat * p_cat) / n_mol
+
+
+def f_collapse(f_a: float, f_b: float) -> float | None:
+    """Относительное расхождение `f` на пороге; `None`, если сравнивать нечего.
+
+    Вынесено отдельной функцией, чтобы `--selftest` мог проверить САМУ проверку в обе
+    стороны: числа, на которых схлопывание обязано быть, и числа, на которых его нет.
+    """
+    if f_a <= 0.0 or f_b <= 0.0:
+        return None
+    return abs(f_a - f_b) / min(f_a, f_b)
+
+
 def threshold_of(rows: list[tuple[float, float, float]], level: float = 0.5) -> float:
     for p, share, _ in rows:
         if share >= level:
@@ -159,8 +191,9 @@ def run(grid: list[float], seeds: int, shapes: list[tuple[int, int]],
         for p in grid:
             share, frac = measure(n_mol, n_react, p, seeds, variant=variant)
             rows.append((p, share, frac))
-            print('  [%s] |X|=%2d |R|=%2d (плотность %.1f), p=%.2f: сетей с RAF %.2f, доля maxRAF %.2f'
-                  % (variant, n_mol, n_react, n_react / n_mol, p, share, frac))
+            print('  [%s] |X|=%2d |R|=%2d (плотность %.1f), p=%.2f (f=%.2f): сетей с RAF %.2f, доля maxRAF %.2f'
+                  % (variant, n_mol, n_react, n_react / n_mol, p,
+                     f_units(n_mol, n_react, p), share, frac))
         table[(n_mol, n_react)] = rows
 
     for shape, rows in table.items():
@@ -192,8 +225,30 @@ def run(grid: list[float], seeds: int, shapes: list[tuple[int, int]],
     if dense != sparse:
         t_dense = threshold_of(table[dense])
         t_sparse = threshold_of(table[sparse])
-        print('  порог [%s] (доля сетей с RAF ≥ 0.5): плотная %s — p=%.2f, редкая %s — p=%.2f'
-              % (variant, dense, t_dense, sparse, t_sparse))
+        f_dense = f_units(dense[0], dense[1], t_dense)
+        f_sparse = f_units(sparse[0], sparse[1], t_sparse)
+        print('  порог [%s] (доля сетей с RAF ≥ 0.5): плотная %s — p=%.2f (f=%.2f), '
+              'редкая %s — p=%.2f (f=%.2f)'
+              % (variant, dense, t_dense, f_dense, sparse, t_sparse, f_sparse))
+        # T7: в генераторе `one` порог обязан схлопнуться в единицах статьи: разные p
+        # (0.5 против 0.8) — это ОДНО и то же f, если закон про катализ, а не про наше p.
+        # В генераторе `two` схлопывания нет и быть не должно: там предел ставит
+        # F-generated (два входа, один источник еды), а не катализ — это и печатается.
+        if variant == 'one':
+            # Порог на краю сетки (в упор в p=1.0 или в p=0.0) — это «не нашли переход»,
+            # а не «переход при данном f»: там f ничего не меряет. Такой порог печатается,
+            # но T7 к нему не применяется (иначе прибор краснел бы на исправном коде).
+            at_edge = (min(t_dense, t_sparse) <= min(grid) or max(t_dense, t_sparse) >= max(grid))
+            gap = f_collapse(f_dense, f_sparse)
+            if at_edge or gap is None:
+                print('  (T7 не применим: порог на краю сетки — переход не найден)')
+            elif gap > 0.25:
+                problems.append(
+                    'T7 [one]: пороги в единицах статьи не схлопнулись (f=%.2f и f=%.2f, '
+                    'расхождение %.0f%%)' % (f_dense, f_sparse, 100 * gap))
+        else:
+            print('  (для [two] схлопывания не ждём: там предел ставит F-generated, а не катализ;'
+                  ' f=%.2f против f=%.2f)' % (f_dense, f_sparse))
         if t_dense > t_sparse:
             problems.append('T4 [%s] порог плотной сети (p=%.2f) выше редкой (p=%.2f) — сдвига нет'
                             % (variant, t_dense, t_sparse))
@@ -242,6 +297,19 @@ def selftest() -> list[str]:
         problems.append('генератор two: сеть без катализа всё равно даёт RAF')
     if not max_raf(make_net(0, 5, 40, 1.0, variant='two')):
         problems.append('генератор two: сеть с полным катализом не даёт RAF')
+
+    # T7 в обе стороны. (а) На настоящей сетке порог внутренний, и в единицах статьи
+    # он обязан схлопнуться — иначе сверка с Hordijk & Steel молча не выполнялась бы.
+    real_grid = [0.0, 0.1, 0.2, 0.3, 0.5, 0.8, 1.0]
+    probs_t7 = run(real_grid, seeds, shapes_selftest['one'], 'one')
+    if probs_t7:
+        problems.append('T7 не выполняется на настоящей сетке: %s' % '; '.join(probs_t7[:2]))
+    # (б) Сама проверка обязана уметь краснеть: на заведомо несхлопнутых числах — красное.
+    if f_collapse(3.0, 6.0) is None or f_collapse(3.0, 6.0) <= 0.25:
+        problems.append('проверка T7 не различает схлопывание и его отсутствие')
+    # (в) И не краснеть там, где схлопывание есть (3.00 против 2.88 — наш замер).
+    if f_collapse(3.00, 2.88) is None or f_collapse(3.00, 2.88) > 0.25:
+        problems.append('проверка T7 краснеет на схлопнутых числах')
 
     # Положительная сторона: исправный прибор на своих сетках зелёный — у обоих генераторов.
     for variant in ('one', 'two'):
