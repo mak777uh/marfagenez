@@ -869,6 +869,9 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   # в kg/graph.json, подменённое pct — красное с названием.
   preflight_check bridge_contract python3 checks/bridge_contract.py --selftest
   preflight_check bridge_copies_match python3 checks/bridge_copies_match.py --selftest
+  # 1160: selftest проверяет сам прибор, а не копии. Живая сверка была написана и не
+  # вызывалась — дрейф моста не поймал бы никто. Нет живого watcher'а — SKIP (rc=3).
+  preflight_check bridge_copies_live python3 checks/bridge_copies_match.py
   preflight_check strict_front python3 checks/front_metric_gate.py --metric strict_front
   preflight_check front_quota python3 checks/front_metric_gate.py --metric front_quota
   # T5 (план 2026-12-02): reach и accepted_tools_wired были красными и при этом

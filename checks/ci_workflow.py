@@ -34,8 +34,12 @@ def main(argv: list[str]) -> int:
 
     text = path.read_text(encoding="utf-8")
     if yaml is None:
-        print("  SKIP pyyaml is not installed; the workflow cannot be parsed here")
-        return 0
+        # «Проверять нечего» в этом репозитории — код 3 (preflight_check печатает
+        # PREFLIGHT_SKIP). rc=0 означал «разобрал и всё сошлось», хотя не разбиралось
+        # ничего: молчаливое зелёное (sceptic, цикл 1160).
+        print("CI_WORKFLOW_SKIP: pyyaml не установлен — workflow не разобрать, "
+              "судить нечем")
+        return 3
 
     try:
         doc = yaml.safe_load(text)

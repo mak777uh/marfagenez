@@ -98,6 +98,13 @@ def main() -> int:
     if "--selftest" in args:
         return selftest()
     status, detail = compare()
+    # «Живого экземпляра нет» — это не провал сверки, а её невозможность: мост живёт на стороне
+    # Windows, которой на хостед-раннере не существует. Раньше это красное было спрятано за
+    # selftest (в preflight шёл только `--selftest`), то есть копии не сверялись никогда
+    # (sceptic, цикл 1160). Теперь сверка в гейте есть, а её отсутствие названо кодом 3.
+    if status == "missing":
+        print(f"BRIDGE_COPIES_SKIP: {detail} — сверять не с чем")
+        return 3
     print(f"{'GREEN' if status == 'green' else 'RED'}  bridge_copies_match [{status}]: {detail}")
     record_check(status, detail)
     return 0 if status == "green" else 1

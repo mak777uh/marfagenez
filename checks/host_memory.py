@@ -141,7 +141,15 @@ def main(argv: list[str]) -> int:
         print("host_memory selftest %s" % ("passed" if not problems else "FAILED (%d)" % len(problems)))
         return 0 if not problems else 1
 
-    if not is_wsl(VERSION.read_text(encoding="utf-8", errors="replace")):
+    # /proc/version читается ДО вердикта, поэтому его отсутствие обязано давать тот же SKIP,
+    # а не трейсбек: иначе на хосте без /proc (macOS, Windows, песочница) машина разработчика
+    # подменяет вердикт падением прибора (нашёл sceptic, цикл 1160).
+    try:
+        version = VERSION.read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        print(f"HOST_MEMORY_SKIP: /proc/version не читается ({exc}) — признак WSL не проверить")
+        return 3
+    if not is_wsl(version):
         print("HOST_MEMORY_SKIP: это не WSL — предел `.wslconfig` к этой машине не относится")
         return 3
     try:

@@ -6,8 +6,8 @@
     {
       "file": "bridge_copies_match.py",
       "literal": "/mnt/c/111/wsl-bridge/watcher.sh",
-      "mitigation": "env",
-      "reason": "Живой watcher лежит на стороне Windows; путь перекрывается BRIDGE_LIVE_PATH, и на раннере моста нет — сравнение вырождается в «сравнивать нечего»."
+      "mitigation": "skip",
+      "reason": "Живой watcher лежит на стороне Windows; сверка в гейте есть, а если живого файла нет (раннер), прибор печатает BRIDGE_COPIES_SKIP и выходит с кодом 3. Путь перекрывается BRIDGE_LIVE_PATH."
     },
     {
       "file": "lean_axioms.py",
