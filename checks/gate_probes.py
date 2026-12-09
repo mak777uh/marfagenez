@@ -799,8 +799,13 @@ def selftest() -> int:
 
             restored, deleted, refused = sync_restore(src, copy, taken)
             problems = []
-            if stat.S_IMODE((copy / "mode.txt").stat().st_mode) != 0o644:
-                problems.append("права не восстановлены (chmod 000 остался)")
+            # Права сравниваются с ИСТОЧНИКОМ, а не с 0o644: umask раннера другой, и жёсткое
+            # 0o644 краснело на CI при зелёном локальном прогоне (поймал прогон 48390311232).
+            want_mode = stat.S_IMODE((src / "mode.txt").stat().st_mode)
+            got_mode = stat.S_IMODE((copy / "mode.txt").stat().st_mode)
+            if got_mode != want_mode:
+                problems.append(f"права не восстановлены: в источнике {oct(want_mode)}, "
+                                f"в копии {oct(got_mode)} (chmod 000 остался)")
             if (copy / "swap.txt").is_symlink():
                 problems.append("файл остался симлинком")
             if outside.read_text(encoding="utf-8") != "чужой файл\n":
