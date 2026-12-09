@@ -215,7 +215,7 @@ wsl -e bash /root/marfagenez/run.sh all
 |---|---|
 | `cargo test --release` | 614 тестов Rust |
 | `tools/disk_guard.py --check` | свободное место на хосте (не `df` внутри WSL) и размер дампов падений `%TEMP%\wsl-crashes`; меньше 5 ГБ — красный, и вердикт не зависит от того, нашлось ли что чистить |
-| `lake build` | <!-- live:lean_theorems -->915<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
+| `lake build` | <!-- live:lean_theorems -->919<!-- /live --> теорем; что считается и какие два числа у файлов — §12.2 (`checks/theorem_count.py`) |
 | `checks/contract.py` | каждый результат по контракту: `fires`, `silent`, `specific`, `hashes`; бандлы принятых экспериментов lab (`results/experiments/EXP-*`) вне контракта записей прогонов (провенанс: цепочка submission + побайтовая идентичность) |
 | `checks/lean_refs.py` | мост laws ↔ реестры: `I-NNN` в `laws/*.lean` существуют в `docs/INSIGHTS.md`, `C-NNN` — в `kg/nodes.jsonl` (kind=claim) или `docs/CLAIMS.md`; висячая ссылка — дефект |
 | `checks/lean_link_review.py` | реестр связей «формула ↔ Lean» (LINK-REVIEW, B2–B6/B9 триажа 08.12): у связи секции `links` обязан быть путь декларации `file`, и сама декларация обязана существовать в `laws/**` (обход файлов берётся из `lean_refs`, а не повторяется); дубликат пары `(formula_id, declaration)` и статус `broken` без причины — красное; секции `adjacent`/`weaker` — история «та же тема, другая модель», `file` там не требуется. Печатает `reviewed/total` основной секции числом |
@@ -448,9 +448,9 @@ wsl -e bash /root/marfagenez/run.sh all
 
 | библиотека | файлов на диске | из них с теоремами | теорем |
 |---|---:|---:|---:|
-| `Medium` | <!-- live:medium_files -->123<!-- /live --> | <!-- live:medium_with_theorems -->121<!-- /live --> | <!-- live:medium_theorems -->880<!-- /live --> |
+| `Medium` | <!-- live:medium_files -->123<!-- /live --> | <!-- live:medium_with_theorems -->121<!-- /live --> | <!-- live:medium_theorems -->884<!-- /live --> |
 | `Legacy` | <!-- live:legacy_files -->10<!-- /live --> | <!-- live:legacy_with_theorems -->9<!-- /live --> | <!-- live:legacy_theorems -->35<!-- /live --> |
-| **всего** | <!-- live:lean_files -->133<!-- /live --> | <!-- live:lean_with_theorems -->130<!-- /live --> | <!-- live:lean_theorems -->915<!-- /live --> |
+| **всего** | <!-- live:lean_files -->133<!-- /live --> | <!-- live:lean_with_theorems -->130<!-- /live --> | <!-- live:lean_theorems -->919<!-- /live --> |
 | `PortProbe` (отдельно) | <!-- live:portprobe_files -->8<!-- /live --> | — | <!-- live:portprobe_theorems -->96<!-- /live --> |
 
 #### Откуда взялись 633, 613 и 595

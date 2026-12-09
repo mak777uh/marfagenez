@@ -641,5 +641,73 @@ theorem union_not_organization : ¬ Organization unionNet [Mol.a, Mol.b] := by
 theorem union_join_is_closure : Organization unionNet [Mol.a, Mol.b, Mol.c] := by
   decide
 
+/-! ## Chemoton: отказ подсистемы, чей продукт не расходуется (`L-CHEMOTON-1`, цикл 1149)
+
+Сеть Chemoton-типа из четырёх реакций: метаболит `a`, предшественник мембраны `b`, липид `c`,
+шаблон `d` (роль шаблона — катализатор без потребителей). Здесь доказывается **общая** причина, по
+которой статическая COT не может служить доводом за необходимость такой подсистемы: `Definition 4`
+требует производства только для того, что внутри `C` расходуется. Тот же отказ под RAF рушит RA
+(катализатор больше не производится) — эта половина измерена прибором `checks/chemoton_knockout.py`,
+а не здесь; связка названа, а не выдана за доказанную. -/
+
+/-- Метаболит: `food → a`, катализатор — шаблон `d`. -/
+def ctMet : Rxn := { inputs := [Mol.food], outputs := [Mol.a], catalysts := [Mol.d] }
+
+/-- Предшественник мембраны: `a + food → b`, катализатор — липид `c`. -/
+def ctPrec : Rxn := { inputs := [Mol.a, Mol.food], outputs := [Mol.b], catalysts := [Mol.c] }
+
+/-- Липид: `b → c`, катализатор — метаболит `a`. -/
+def ctLip : Rxn := { inputs := [Mol.b], outputs := [Mol.c], catalysts := [Mol.a] }
+
+/-- Шаблон: `a + c → d`, катализатор — предшественник `b`. Потребителей у `d` нет. -/
+def ctTpl : Rxn := { inputs := [Mol.a, Mol.c], outputs := [Mol.d], catalysts := [Mol.b] }
+
+/-- Полная сеть Chemoton: приток + четыре подсистемы. -/
+def ctNet : Net := { rxn := [inflow, ctMet, ctPrec, ctLip, ctTpl] }
+
+/-- Та же сеть без шаблонной подсистемы (отказ `ctTpl`). -/
+def ctNetNoTemplate : Net := { rxn := [inflow, ctMet, ctPrec, ctLip] }
+
+/-- Мир примера: `food, a, b, c, d`. -/
+def ctAll : List Mol := [Mol.food, Mol.a, Mol.b, Mol.c, Mol.d]
+
+/-- **`chemoton_organization`**: полная сеть — организация на всём мире (перебор, не постулат). -/
+theorem chemoton_organization : Organization ctNet ctAll := by decide
+
+/-- **`chemoton_no_template_organization`**: под COT организация **выживает** без шаблонной
+подсистемы — у `d` нет потребителей, а `Definition 4` требует производства только для расходуемого. -/
+theorem chemoton_no_template_organization : Organization ctNetNoTemplate ctAll := by decide
+
+/-- **`usedUp_mono`**: расход не появляется от сужения сети реакций. -/
+theorem usedUp_mono {rs₁ rs₂ : List Rxn} (hsub : ∀ s, s ∈ rs₁ → s ∈ rs₂) {C : List Mol} {m : Mol}
+    (h : UsedUp { rxn := rs₁ } C m) : UsedUp { rxn := rs₂ } C m := by
+  rcases h with ⟨s, hs, hen, hin⟩
+  exact ⟨s, hsub s hs, hen, hin⟩
+
+/-- **`organization_remove_unused`** (COT-половина `L-CHEMOTON-1`): если из сети убирается реакция `r`
+и все её продукты внутри `C` никем не расходуются, то `C` остаётся организацией. Это и есть причина,
+по которой статическая COT не доказывает необходимость подсистемы: необходимость — свойство
+потребителей её продукта, а не её роли в описании. -/
+theorem organization_remove_unused (N : Net) (r : Rxn) (rest : List Rxn) (C : List Mol)
+    (hN : N.rxn = r :: rest)
+    (huse : ∀ m, m ∈ r.outputs → ¬ UsedUp { rxn := rest } C m)
+    (horg : Organization N C) : Organization { rxn := rest } C := by
+  constructor
+  · intro s hs hen m hm
+    exact horg.1 s (by rw [hN]; exact List.mem_cons_of_mem r hs) hen m hm
+  · intro m hm hused
+    have husedN : UsedUp N C m := by
+      have hs : ∀ s, s ∈ rest → s ∈ N.rxn := by
+        intro s hsr
+        rw [hN]
+        exact List.mem_cons_of_mem r hsr
+      exact usedUp_mono hs hused
+    rcases horg.2 m hm husedN with ⟨s, hsN, hen, hout⟩
+    rw [hN] at hsN
+    rcases List.mem_cons.mp hsN with hsr | hsr
+    · subst hsr
+      exact absurd hused (huse m hout)
+    · exact ⟨s, hsr, hen, hout⟩
+
 end COT
 end Medium
