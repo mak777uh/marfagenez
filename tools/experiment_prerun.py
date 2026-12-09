@@ -161,10 +161,11 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
     # G007 driver is present and hashed
     rep = doc.get("reproducibility", {})
     driver = repo / rep.get("driver", "")
-    actual = esc.sha256_file(driver)
     declared = rep.get("driver_sha256")
-    checks.append(result("G007", PASS if actual is not None and actual == declared else BLOCKED,
-                         f"driver_exists={driver.is_file()}, sha_match={actual is not None and actual == declared}",
+    digests = esc.sha256_file_digests(driver)
+    how = next((k for k, v in digests.items() if v == declared), "mismatch")
+    checks.append(result("G007", PASS if how != "mismatch" else BLOCKED,
+                         f"driver_exists={driver.is_file()}, sha_match={how != 'mismatch'} [{how}]",
                          str(driver)))
 
     # G008 numerical convergence plan present

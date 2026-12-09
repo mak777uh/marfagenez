@@ -158,6 +158,31 @@ def sha256_file(path: pathlib.Path) -> str | None:
         return None
 
 
+def sha256_file_digests(path: pathlib.Path) -> dict[str, str]:
+    """Три sha256 одних и тех же байтов: как есть, с LF и с CRLF.
+
+    Зачем три вида, а не поблажка. `.gitattributes` требует LF для `*.py`/`*.sh`, и цикл
+    895 нормализовал корпус (CRLF->LF). Хеш, замороженный ДО нормализации, описывает ровно
+    те же байты с точностью до переводов строк — для Python это один и тот же файл
+    (09.12, EXP-CWREP-F1: `3c41fb50…` — те же байты с CRLF, `59567cf8…` — они же с LF).
+    Без этого R013 красит артефакт политики переводов строк, а не подмену драйвера, и
+    замороженный дизайн нельзя перепроверить.
+
+    Граница: прощаются ТОЛЬКО переводы строк. Любая другая правка байта меняет все три
+    хеша — это держит отрицательный контроль в `selftest`.
+    """
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return {}
+    lf = data.replace(b"\r\n", b"\n")
+    return {
+        "raw": hashlib.sha256(data).hexdigest(),
+        "lf": hashlib.sha256(lf).hexdigest(),
+        "crlf": hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest(),
+    }
+
+
 def collect_lean_declarations(root: pathlib.Path) -> set[str]:
     """Full names from namespace blocks; comments stripped conservatively."""
     names: set[str] = set()
@@ -382,9 +407,11 @@ def semantic_check(doc: dict, root: pathlib.Path = REPO) -> list[dict]:
     driver = root / rep.get("driver", "")
     declared = rep.get("driver_sha256")
     if declared:
-        actual = sha256_file(driver)
-        out.append(result("R013", PASS if actual == declared else FAIL,
-                          f"driver exists={driver.is_file()}, sha_match={actual == declared}", str(driver)))
+        digests = sha256_file_digests(driver)
+        how = next((k for k, v in digests.items() if v == declared), "mismatch")
+        out.append(result("R013", PASS if how != "mismatch" else FAIL,
+                          f"driver exists={driver.is_file()}, sha_match={how != 'mismatch'} "
+                          f"[{how}]", str(driver)))
     else:
         out.append(result("R013", BLOCKED, "driver_sha256 is null; reproducibility cannot be checked"))
 
@@ -546,7 +573,22 @@ def selftest() -> int:
         if failed:
             print("selftest mutations not caught:", failed, file=sys.stderr)
             return 1
-    print("selftest: OK (16 semantic rules, 13 mutations caught)")
+
+        # R013: нормализация переводов строк — не слепота. Оба направления проверяются.
+        driver = root / doc["reproducibility"]["driver"]
+        original = driver.read_bytes()
+        driver.write_bytes(original.replace(b"\n", b"\r\n"))
+        got = {c["code"]: c["status"] for c in semantic_check(json.loads(json.dumps(doc)), root)}
+        if got.get("R013") != PASS:
+            print("selftest: CRLF-only driver must still match the declared sha", file=sys.stderr)
+            return 1
+        driver.write_bytes(original.replace(b"\n", b"\r\n").replace(b"main", b"mian", 1))
+        got = {c["code"]: c["status"] for c in semantic_check(json.loads(json.dumps(doc)), root)}
+        if got.get("R013") != FAIL:
+            print("selftest: a real byte change must fail even with CRLF normalisation", file=sys.stderr)
+            return 1
+        driver.write_bytes(original)
+    print("selftest: OK (16 semantic rules, 13 mutations caught, R013 normalisation held both ways)")
     return 0
 
 
