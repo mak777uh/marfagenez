@@ -249,8 +249,29 @@ def report(stats: dict, measured_at: str, measured_commit: str) -> None:
 
 # ---------------------------------------------------------------- исполнение проб
 
-def make_copy(root: pathlib.Path, tmp: pathlib.Path) -> tuple[pathlib.Path, str]:
-    """Одноразовая копия дерева. git-репозиторий — worktree, иначе copytree."""
+IGNORED = shutil.ignore_patterns(".git", "__pycache__")
+
+
+def snapshot(root: pathlib.Path) -> dict:
+    """Снимок дерева: путь -> (размер, mtime в нс). По нему видно, что проба испортила.
+
+    Содержимое не хешируется: дерево — 9 ГБ и 59 тысяч файлов, а проба меняет единицы. Пары
+    (размер, mtime) достаточно, потому что `shutil.copy2` сохраняет mtime источника: у
+    нетронутого файла обе величины совпадают, у записанного — нет.
+    """
+    out = {}
+    for path in root.rglob("*"):
+        rel = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            out[rel] = (-1, 0)
+        elif path.is_file():
+            st = path.stat()
+            out[rel] = (st.st_size, st.st_mtime_ns)
+    return out
+
+
+def make_copy(root: pathlib.Path, tmp: pathlib.Path):
+    """Одноразовая копия дерева: (путь, способ, снимок). worktree — git, иначе copytree."""
     target = tmp / "tree"
     if (root / ".git").exists():
         proc = subprocess.run(
@@ -258,18 +279,72 @@ def make_copy(root: pathlib.Path, tmp: pathlib.Path) -> tuple[pathlib.Path, str]
             capture_output=True, text=True, timeout=600)
         if proc.returncode != 0:
             raise RuntimeError(f"git worktree add не удался: {proc.stderr[-300:]}")
-        return target, "git worktree"
-    shutil.copytree(root, target, symlinks=True,
-                    ignore=shutil.ignore_patterns(".git", "__pycache__"))
-    return target, "copytree"
+        return target, "git worktree", {}
+    shutil.copytree(root, target, symlinks=True, ignore=IGNORED)
+    return target, "copytree", snapshot(target)
 
 
-def reset_copy(copy: pathlib.Path) -> None:
+def sync_restore(source: pathlib.Path, copy: pathlib.Path, taken: dict):
+    """Вернуть копию к снимку без git: восстановить испорченное и убрать лишнее.
+
+    Возвращает (восстановлено, удалено). Это замена `git checkout -f` + `git clean -fdq` там,
+    где репозитория нет. Раньше такая копия молча не сбрасывалась: дефект пробы N оставался в
+    копии для пробы N+1, и та получала «чистое состояние rc≠0» — ложный вердикт вместо честного
+    «копии нет» (нашёл sceptic, цикл 1160; исправлено 1162).
+    """
+    restored = deleted = 0
+    for rel, stamp in taken.items():
+        src = source / rel
+        dst = copy / rel
+        try:
+            if stamp[0] == -1:                      # симлинк
+                if dst.is_symlink():
+                    continue
+                if dst.exists():
+                    shutil.rmtree(dst) if dst.is_dir() else dst.unlink()
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.symlink_to(src.readlink())
+                restored += 1
+                continue
+            if dst.is_file() and not dst.is_symlink():
+                st = dst.stat()
+                if (st.st_size, st.st_mtime_ns) == stamp:
+                    continue
+            elif dst.is_dir():
+                shutil.rmtree(dst)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            restored += 1
+        except OSError:
+            continue
+    for path in sorted(copy.rglob("*"), key=lambda x: len(x.parts), reverse=True):
+        rel = path.relative_to(copy).as_posix()
+        if rel in taken:
+            continue
+        if path.is_symlink() or path.is_file():
+            path.unlink()
+            deleted += 1
+        elif path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    return restored, deleted
+
+
+def reset_copy(copy: pathlib.Path, source=None, taken=None) -> str:
+    """Сбросить копию. Возвращает способ: 'git' | 'sync' | 'noop'.
+
+    'noop' возможен только если копия без `.git` и без снимка — и это уже названный отказ, а
+    не тишина: вызывающий обязан такой случай напечатать.
+    """
     if (copy / ".git").exists():
         subprocess.run(["git", "-C", str(copy), "checkout", "-f", "-q", "HEAD"],
                        capture_output=True, text=True, timeout=600)
         subprocess.run(["git", "-C", str(copy), "clean", "-fdq"],
                        capture_output=True, text=True, timeout=600)
+        return "git"
+    if source is not None and taken is not None:
+        sync_restore(source, copy, taken)
+        return "sync"
+    return "noop"
 
 
 def run_command(copy: pathlib.Path, command: str) -> tuple[int, str]:
@@ -285,8 +360,27 @@ def run_command(copy: pathlib.Path, command: str) -> tuple[int, str]:
     return rc, out, elapsed
 
 
-def run_probes(root: pathlib.Path, registry: pathlib.Path, only: str | None,
-               dry_run: bool) -> tuple[list[str], list[dict], dict]:
+def git_needing(root: pathlib.Path) -> set:
+    """Проверки, которые зовут git: список ведёт `lab/machine-assumptions.json`.
+
+    Один реестр на два прибора: `checks/machine_agnostic.py` требует, чтобы такие проверки были
+    названы, а здесь тот же список решает, что на копии без `.git` проба невозможна. Двух
+    источников правды нет нарочно.
+    """
+    path = root / "lab/machine-assumptions.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    out = set()
+    for name in (data.get("git") or {}).get("files") or []:
+        text = str(name)
+        out.add(text if text.startswith(("checks/", "tools/")) else "checks/" + text)
+    return out
+
+
+def run_probes(root: pathlib.Path, registry: pathlib.Path, only, dry_run: bool):
+
     probes, problems = load_registry(registry)
     if only:
         probes = [p for p in probes if p["check"] == only]
@@ -294,15 +388,32 @@ def run_probes(root: pathlib.Path, registry: pathlib.Path, only: str | None,
             return [f"нет пробы для {only}"], [], {"run": 0, "ok": 0}
     results: list[dict] = []
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="gate-probes-"))
-    worked, kind = "", ""
+    worked, kind, taken = None, "", {}
+    needs_git = git_needing(root)
+    skipped = 0
+
+    def skip(check: str, why: str, probe: dict) -> dict:
+        return {"check": check, "clean_rc": None, "defect_rc": None, "planted": False,
+                "clean_seconds": 0.0, "defect_seconds": 0.0, "ok": False,
+                "skipped": why, "defect": probe.get("defect", "")}
+
     try:
         for probe in probes:
             check = probe["check"]
-            if not worked:
-                worked, kind = make_copy(root, tmp)
-            reset_copy(worked)
+            if worked is None:
+                worked, kind, taken = make_copy(root, tmp)
+            if kind != "git worktree" and check in needs_git:
+                # Копия без репозитория: проверка, которая зовёт git, даст красное по машинной
+                # причине. Это не провал пробы, а её невозможность — и она называется.
+                skipped += 1
+                results.append(skip(check, f"копия без .git ({kind}): проверка зовёт git", probe))
+                continue
+            if reset_copy(worked, root, taken) == "noop":
+                skipped += 1
+                results.append(skip(check, "копию нечем сбросить: нет .git и нет снимка", probe))
+                continue
             clean_rc, clean_out, clean_sec = run_command(worked, probe["clean_command"])
-            reset_copy(worked)
+            reset_copy(worked, root, taken)
             defect_rc, defect_out, defect_sec = run_command(worked, probe["defect_command"])
             planted = PLANTED in defect_out
             ok = clean_rc == 0 and defect_rc != 0 and planted
@@ -335,7 +446,8 @@ def run_probes(root: pathlib.Path, registry: pathlib.Path, only: str | None,
                             str(worked)], capture_output=True, text=True, timeout=600)
         shutil.rmtree(tmp, ignore_errors=True)
     executed = sum(1 for r in results if r["ok"])
-    return problems, results, {"run": len(results), "ok": executed, "copy": kind}
+    return problems, results, {"run": len(results) - skipped, "ok": executed, "copy": kind,
+                               "skipped": skipped}
 
 
 def git_head(root: pathlib.Path) -> str:
@@ -556,7 +668,52 @@ def selftest() -> int:
             finally:
                 tmp_registry.unlink(missing_ok=True)
 
+        def sync_restore_returns_copy_to_source():
+            base = pathlib.Path(tempfile.mkdtemp(prefix="sync-", dir=str(tmp)))
+            src = base / "src"
+            _write(src / "a.txt", "clean\n")
+            _write(src / "sub" / "b.txt", "b\n")
+            copy = base / "copy"
+            shutil.copytree(src, copy)
+            taken = snapshot(copy)
+            _write(copy / "a.txt", "defect\n")
+            _write(copy / "new.txt", "лишний\n")
+            (copy / "sub" / "b.txt").unlink()
+            restored, deleted = sync_restore(src, copy, taken)
+            if (copy / "a.txt").read_text(encoding="utf-8") != "clean\n":
+                return False, "испорченный файл не восстановлен — дефект поедет в следующую пробу"
+            if (copy / "new.txt").exists():
+                return False, "лишний файл остался — копия не равна источнику"
+            if not (copy / "sub" / "b.txt").is_file():
+                return False, "удалённый файл не восстановлен"
+            return True, f"восстановлено {restored}, удалено {deleted}: копия равна источнику"
+
+        def reset_copy_without_repo_is_named_not_silent():
+            base = pathlib.Path(tempfile.mkdtemp(prefix="noop-", dir=str(tmp)))
+            plain = base / "plain"
+            _write(plain / "x.txt", "x\n")
+            if reset_copy(plain) != "noop":
+                return False, "копия без .git и без снимка сброшена молча"
+            taken = snapshot(plain)
+            if reset_copy(plain, plain, taken) != "sync":
+                return False, "снимок не включил sync-сброс"
+            return True, "без .git и без снимка — названный noop, со снимком — sync"
+
+        def git_needing_normalises_registry_names():
+            base = pathlib.Path(tempfile.mkdtemp(prefix="gitneed-", dir=str(tmp)))
+            _write(base / "lab" / "machine-assumptions.json",
+                   json.dumps({"schema": 1, "paths": [],
+                               "git": {"reason": "дерево — git-репозиторий",
+                                       "files": ["doc_numbers.py"]}}))
+            got = git_needing(base)
+            if got != {"checks/doc_numbers.py"}:
+                return False, f"имя из реестра не приведено к пути проверки: {sorted(got)}"
+            return True, "запись реестра `doc_numbers.py` стала `checks/doc_numbers.py`"
+
         case("clean_fixture_green", clean_fixture_green)
+        case("sync_restore_returns_copy_to_source", sync_restore_returns_copy_to_source)
+        case("reset_copy_without_repo_is_named_not_silent", reset_copy_without_repo_is_named_not_silent)
+        case("git_needing_normalises_registry_names", git_needing_normalises_registry_names)
         case("planted_check_without_probe_red", planted_check_without_probe_red)
         case("selftest_only_check_declared", selftest_only_check_declared)
         case("registry_entry_removed_red", registry_entry_removed_red)
@@ -608,6 +765,9 @@ def main(argv: list[str] | None = None) -> int:
                               "problems": problems}, ensure_ascii=False, indent=2))
         else:
             for item in results:
+                if item.get("skipped"):
+                    print(f"  SKIP {item['check']}: {item['skipped']}")
+                    continue
                 mark = "ok  " if item["ok"] else "FAIL"
                 print(f"  {mark} {item['check']}: clean rc={item['clean_rc']} "
                       f"({item['clean_seconds']}с), дефект rc={item['defect_rc']} "
@@ -616,7 +776,8 @@ def main(argv: list[str] | None = None) -> int:
             for problem in problems:
                 print(f"  FAIL: {problem}")
             print(f"исполнено проб: {summary['ok']} из {summary['run']} "
-                  f"(копия: {summary.get('copy') or 'нет'})")
+                  f"(копия: {summary.get('copy') or 'нет'}, "
+                  f"пропущено по машине: {summary.get('skipped', 0)})")
             if not args.dry_run and results:
                 print(f"наблюдения записаны в {REGISTRY_REL}")
         return 0 if not problems else 1

@@ -363,6 +363,14 @@ def main(argv):
     args = parser.parse_args(argv)
     if args.selftest:
         return selftest()
+    # Дерево без .git: `target_clean` и `instrumentation_clean` спрашивают git diff, и на копии
+    # без репозитория оба отвечают «грязно» — то есть экзамен доложил бы «ТАРГЕТ DIRTY» и «не
+    # закоммичено» там, где репозитория просто нет, а прогон дал бы recall 0/N с ложным
+    # диагнозом (нашёл sceptic, цикл 1160; исправлено 1162). Нет репозитория — нечего судить.
+    if not (ROOT / ".git").exists():
+        print("GATE_RECALL_SKIP: дерево без .git — чистота таргета и инструментации здесь не "
+              "проверяемы, поэтому экзамен не выдаёт 0/N за провал покрытия")
+        return 3
     if not instrumentation_clean(ROOT):
         print("ЭКЗАМЕН КРАСНЫЙ: инструментация не закоммичена")
         print("  (run.sh/PROTOCOL.md/AGENTS.md/checks/core/laws/tools).")
