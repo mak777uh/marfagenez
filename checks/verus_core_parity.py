@@ -132,7 +132,13 @@ def selftest() -> list[str]:
         problems.append("функция, удалённая из реестра, не краснеет")
     if not mutated(lambda d: d["laws"].append(dict(d["laws"][0]))):
         problems.append("дубликат записи не краснеет")
-    if not mutated(lambda d: d["laws"][1].update(verdict="почти")):
+    # Вердикт мутируем у reachability-записи: у differential подмена вердикта уменьшает счёт
+    # храповика, и красное приходило бы от храповика, а не от правила (находка sceptic).
+    reach_idx = next((i for i, l in enumerate(reg["laws"])
+                      if l.get("strength") == "reachability"), None)
+    if reach_idx is None:
+        problems.append("в реестре нет reachability-записи — контроль вердикта не проверен")
+    elif not mutated(lambda d: d["laws"][reach_idx].update(verdict="почти")):
         problems.append("неизвестный вердикт не краснеет")
     victim = next(l["function"] for l in reg["laws"]
                   if l["verdict"] == "twin" and l.get("strength") == "differential")
@@ -143,7 +149,11 @@ def selftest() -> list[str]:
         problems.append("twin без обёртки в bridge.rs не краснеет")
     if not mutated(lambda d: d["laws"][1].update(reason="")):
         problems.append("запись без причины не краснеет")
-    if not mutated(lambda d: d["laws"][-1].update(reason="")):
+    abstract_idx = next((i for i, l in enumerate(reg["laws"])
+                         if l.get("verdict") == "abstract"), None)
+    if abstract_idx is None:
+        problems.append("в реестре нет abstract-записи — контроль причины не проверен")
+    elif not mutated(lambda d: d["laws"][abstract_idx].update(reason="")):
         problems.append("abstract без причины не краснеет")
     if not mutated(lambda d: d.update(differential_baseline=99)):
         problems.append("храповик: занижённое число differential не краснеет")

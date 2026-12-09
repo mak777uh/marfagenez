@@ -275,6 +275,15 @@ def selftest() -> list[str]:
         fn(clone)
         return check(clone, doc, REPO, journal)
 
+    def mutated_with(fn, needle: str) -> list[str]:
+        """Контроль, который краснеет ПО СВОЕЙ причине, а не по соседнему правилу.
+
+        Находка sceptic (цикл 1145): контроль «краснеет вообще» пропускает случай, когда
+        красное даёт другое правило — тогда проверяемое правило удаляют, и ничего не меняется.
+        """
+        got = mutated(fn)
+        return got if any(needle in msg for msg in got) else []
+
     # Отрицательные контроли — по одному на правило.
     if not mutated(lambda d: d["laws"][0].update(status="почти замерено")):
         problems.append("неизвестный статус не краснеет")
@@ -335,6 +344,24 @@ def selftest() -> list[str]:
         problems.append("lean со строкой, где нет объявления, не краснеет")
     if not mutated(lambda d: d["laws"][0]["lean"]["supporting"][0].update(line=1)):
         problems.append("supporting с неверной строкой не краснеет")
+
+    # Правила, которые до цикла 1145 можно было удалить без единого красного (находка sceptic):
+    # каждое теперь имеет контроль, краснеющий по СВОЕЙ причине.
+    if not mutated_with(lambda d: d["laws"][0].pop("instruments"),
+                        "но прибора нет"):
+        problems.append("статус «замерено» без прибора не краснеет")
+    if not mutated_with(lambda d: d["laws"][0]["cycles"].append(999999),
+                        "отсутствует в журнале"):
+        problems.append("цикл закона, которого нет в журнале, не краснеет")
+    if not mutated_with(lambda d: d.pop("updated_in_cycle", None),
+                        "нет updated_in_cycle"):
+        problems.append("отсутствие updated_in_cycle не краснеет")
+    if not mutated_with(lambda d: d["queue"].append(dict(d["queue"][0])),
+                        "повторяющиеся id в очереди"):
+        problems.append("дубликат id в очереди не краснеет")
+    if not mutated_with(lambda d: d["laws"].append(dict(d["laws"][0], id="L-НОВЫЙ-БЕЗ-РАЗДЕЛА")),
+                        "нет раздела в документе"):
+        problems.append("запись реестра без раздела в документе не краснеет")
 
     # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
     ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)
