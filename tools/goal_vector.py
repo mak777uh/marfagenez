@@ -252,6 +252,58 @@ def selftest():
 
         cases.append(("fake_claim_named", any("C-FAKE" in s for s in e4)))
 
+        # Уровень 0: компонент без модуля — не «ошибка адреса», а честный ноль (цикл 1153).
+        m0 = {"components": {"y": {"claims": [], "weight": 1}}}
+        (root / "lab/goal-map.json").write_text(json.dumps(m0), encoding="utf-8")
+        v0, e0 = compute(root)
+        cases.append(("level0_no_module", v0["components"]["y"]["level"] == 0 and not e0))
+
+        # Несуществующий модуль обязан быть назван и даёт уровень 0.
+        m["components"]["x"]["module"] = "core/src/НЕТ.rs"
+        (root / "lab/goal-map.json").write_text(json.dumps(m), encoding="utf-8")
+        v1, e1 = compute(root)
+        cases.append(("module_missing_named",
+                      v1["components"]["x"]["level"] == 0
+                      and any("module" in s and "НЕТ" in s for s in e1)))
+
+        # Модуль и прогон возвращены; несуществующий proof обязан быть назван и не давать formal.
+        m["components"]["x"]["module"] = "core/src/x.rs"
+        m["components"]["x"]["proof"] = "laws/НЕТ.lean"
+        (root / "lab/goal-map.json").write_text(json.dumps(m), encoding="utf-8")
+        v2b, e2b = compute(root)
+        cases.append(("proof_missing_named",
+                      any("proof" in s for s in e2b)
+                      and "formal" not in v2b["components"]["x"]["classes"]))
+
+        # Критерий «два класса»: один класс при маркере не поднимает на уровень 3.
+        m["components"]["x"].pop("proof", None)
+        m["components"]["x"]["claims"] = ["C-ONE"]
+        (root / "kg/claims.jsonl").write_text(
+            json.dumps({"id": "C-ONE", "evidence": [{"kind": "experiment"}]}) + "\n",
+            encoding="utf-8")
+        (root / "docs/prereg/T.md").write_text("heldout\n", encoding="utf-8")
+        m["components"]["x"]["heldout"] = "docs/prereg/T.md"
+        m["components"]["x"]["runs"] = ["results/experiments/EXP-T"]
+        (root / "results/experiments/EXP-T").mkdir(parents=True, exist_ok=True)
+        (root / "lab/goal-map.json").write_text(json.dumps(m), encoding="utf-8")
+        v2c, _ = compute(root)
+        cases.append(("one_class_stays_2", v2c["components"]["x"]["level"] == 2))
+
+        # Ветка маркера `projection`: тот же смысл под другим именем ключа.
+        m["components"]["x"].pop("heldout", None)
+        m["components"]["x"]["projection"] = "docs/prereg/T.md"
+        m["components"]["x"]["claims"] = ["C-T"]
+        # В фикстуре остались оба клейма: C-ONE писался на предыдущем шаге, и без C-T появилась бы
+        # ошибка адреса клейма, то есть контроль краснел бы не из-за маркера.
+        (root / "kg/claims.jsonl").write_text(
+            json.dumps({"id": "C-T", "evidence": [{"kind": "experiment"}, {"kind": "formula"}]}) + "\n"
+            + json.dumps({"id": "C-ONE", "evidence": [{"kind": "experiment"}]}) + "\n",
+            encoding="utf-8")
+        (root / "lab/goal-map.json").write_text(json.dumps(m), encoding="utf-8")
+        v2d, e2d = compute(root)
+        cases.append(("projection_marker_works",
+                      v2d["components"]["x"]["level"] == 3 and not e2d))
+
     for name, ok in cases:
 
         print(("OK   " if ok else "FAIL ") + name)
