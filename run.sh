@@ -1416,6 +1416,19 @@ gate_report() {
         FIRST_FAIL_STEP=$(first_failed_step "$GATE_LOG_DIR/$n.trace")
       fi
     fi
+    # Причина провала секции -- в аннотации, а не только в логе.
+    #
+    # Повод (цикл 1095, прогоны 48190030288 и 48187543760): хостед-гейт краснел
+    # на `lean` и `agents`, а аннотации называли только эти два имени. Лог шага
+    # без токена GitHub не читается (403), поэтому виновник оставался неизвестен,
+    # и каждый раз это стоило прогона вслепую. Эмиттер в gate.yml печатает в
+    # аннотации строки `>>> ПРИЧИНА ...`, поэтому секция обязана их оставлять.
+    if [ "${GATE_RC[$n]}" -ne 0 ]; then
+      local why
+      why=$(grep -m1 -E 'FAIL[: ]|КРАСН|РАСХОЖДЕНИЙ: [1-9]|WRONG |PREFLIGHT_FAIL|^error|error:|GATE_RED|no such table|lake.*failed' \
+              "$GATE_LOG_DIR/$n.log" 2>/dev/null | tr -s ' ' | cut -c1-300)
+      [ -n "$why" ] && echo ">>> ПРИЧИНА СЕКЦИИ $n: $why"
+    fi
   done
   rm -rf "$GATE_LOG_DIR"
 }
