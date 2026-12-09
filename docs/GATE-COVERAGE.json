@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 188,
+    "gate": 189,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 244,
+  "gate_lines": 246,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "c0e9d5a84230279ca7463c1d26e10b2ac43d26ae0a33b2d7d96409471e968ad2",
-    "run.sh": "3666c5f08a6b119ea44cb09f4a3413b65d1dfbab03867ecace8098f53cf21423",
+    "checks_listing": "539169f0b48040edf9ab8e450bf06c418a14ac99b2a206064531705a70172309",
+    "run.sh": "236a3483ea595d57004c0221286333bad9b5cc292230292500c99fac9c51d85f",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 188,
+  "instruments": 189,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -292,6 +292,7 @@
     "checks/log_check.py": "gate",
     "checks/log_tags.py": "gate",
     "checks/m_probe.py": "legacy",
+    "checks/machine_agnostic.py": "gate",
     "checks/main_board.py": "gate",
     "checks/make_figures.py": "legacy",
     "checks/map_contract.py": "gate",

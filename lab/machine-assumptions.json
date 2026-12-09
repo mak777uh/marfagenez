@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "updated": "2026-12-09",
+  "why": "Гейт живёт и в WSL на ноутбуке, и на хостед-раннере без /root-склада, /mnt/c и иногда без .git. Здесь записано каждое место, где проверка трогает машину, а не дерево, — вместе с тем, что произойдёт там, где этого места нет. Прибор: checks/machine_agnostic.py.",
+  "paths": [
+    {
+      "file": "bridge_copies_match.py",
+      "literal": "/mnt/c/111/wsl-bridge/watcher.sh",
+      "mitigation": "env",
+      "reason": "Живой watcher лежит на стороне Windows; путь перекрывается BRIDGE_LIVE_PATH, и на раннере моста нет — сравнение вырождается в «сравнивать нечего»."
+    },
+    {
+      "file": "lean_axioms.py",
+      "literal": "/root/.elan/bin/lake",
+      "mitigation": "fallback",
+      "reason": "Первый кандидат списка: PATH, затем стандартные места elan. На хостед-раннере /root закрыт, поэтому кандидат проверяется через exists() до вызова, а не вызывается вслепую."
+    },
+    {
+      "file": "lean_axioms.py",
+      "literal": "/root/.elan/bin/lean",
+      "mitigation": "fallback",
+      "reason": "Тот же список, что и для lake: PermissionError на /root/.elan/bin/lean в прогоне 48202865179 — ровно тот случай, ради которого сделан перебор кандидатов."
+    },
+    {
+      "file": "lean_axioms.py",
+      "literal": "/root/marfagenez/laws/.elan/bin/lake",
+      "mitigation": "fallback",
+      "reason": "Место elan внутри дерева: на раннере elan ставится в $HOME, а этот кандидат просто не существует и отбрасывается."
+    },
+    {
+      "file": "lean_axioms.py",
+      "literal": "/root/marfagenez/laws/.elan/bin/lean",
+      "mitigation": "fallback",
+      "reason": "То же для lean: перебор кандидатов, отсутствие пути — не ошибка прибора, а отсутствие кандидата."
+    },
+    {
+      "file": "lean_axioms.py",
+      "literal": "/root/lean/medium/.lake",
+      "mitigation": "store",
+      "reason": "Общий склад собранного Mathlib. Читается как данные в LEAN_PATH; там, где склада нет, путь просто не добавляется, а oleans берутся из laws/.lake/build."
+    },
+    {
+      "file": "lean_cleanroom.py",
+      "literal": "/root/lean/medium/.lake/packages",
+      "mitigation": "flag",
+      "reason": "Склад пакетов по умолчанию; перекрывается --packages. На раннере lake exe cache get кладёт настоящие каталоги в laws/.lake/packages, и склад не нужен."
+    },
+    {
+      "file": "reproduction_hashes.py",
+      "literal": "/root/repro-probe",
+      "mitigation": "fixture",
+      "reason": "Литерал внутри выдуманного reproduction.json в selftest: поле clone — данные проверяемого документа, а не путь, который кто-то открывает."
+    },
+    {
+      "file": "host_memory.py",
+      "literal": "/proc/meminfo",
+      "mitigation": "skip",
+      "reason": "Память читается только у WSL: на раннере потолок MemTotal из .wslconfig не действует, и проверка честно возвращает 3 (HOST_MEMORY_SKIP) вместо ложного красного."
+    },
+    {
+      "file": "host_memory.py",
+      "literal": "/proc/version",
+      "mitigation": "skip",
+      "reason": "Признак WSL — строка microsoft в /proc/version. Файл читается до вердикта, и на не-WSL дальше не идёт: тот же SKIP, что и у памяти."
+    },
+    {
+      "file": "perf_ledger_tests.py",
+      "literal": "/proc/perf-ledger-tests/unwritable.jsonl",
+      "mitigation": "fixture",
+      "reason": "Фикстура: путь заведомо недоступен на запись, чтобы проверить, что леджер не падает. Он никогда не читается и не создаётся."
+    },
+    {
+      "file": "runtime_integrity.py",
+      "literal": "/proc/sys/kernel/random/boot_id",
+      "mitigation": "fixture",
+      "reason": "Нужен selftest-фикстуре, чтобы собрать заявку с текущим boot_id. Чтение обёрнуто в try/except OSError: без /proc остаётся строка unknown."
+    }
+  ],
+  "git": {
+    "reason": "Дерево — git-репозиторий, и это часть контракта: история, ls-files, pin. Но копия дерева без .git существует (gate_probes, lean_cleanroom, gate_recall_exam делают её сами), и P-209 был именно про это. Список ведётся целиком, чтобы новая проверка не сделала .git невидимым допущением.",
+    "files": [
+      "accepted_tools_wired.py",
+      "audit_append_only.py",
+      "bundle_integrity.py",
+      "commutator_map.py",
+      "declared_source_addresses.py",
+      "design_queue.py",
+      "doc_numbers.py",
+      "gate_coverage_fresh.py",
+      "gate_files_exist.py",
+      "gate_pin_clean.py",
+      "gate_probes.py",
+      "gate_recall_exam.py",
+      "kg_evidence_addresses.py",
+      "lean_cleanroom.py",
+      "lean_graph.py",
+      "lean_tcb.py",
+      "log_check.py",
+      "patch_receipts.py",
+      "payload_charset.py",
+      "policy_check.py",
+      "problems_closure.py",
+      "proposals_applied.py",
+      "reproduce_pin.py",
+      "result.py",
+      "theorem_count.py",
+      "tool_artifacts.py"
+    ]
+  }
+}
