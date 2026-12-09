@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 181,
+    "gate": 182,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 230,
+  "gate_lines": 232,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "06a5dcd7be6bdfe5ab738e7fd73d63f445863cae5eeba13792edc8144789a09a",
-    "run.sh": "d97194ebed519fb8074b766e75e8779d0f19e7b0d9688efaf490fd31a5feee76",
+    "checks_listing": "5fcddc327dfea54df14a201cb1f70a50507a1a02068f86ab7b6f3972b8f4354d",
+    "run.sh": "e90be67d2577557dc5ba424f0d62020899f4a54012895417e9c11f42adf8a805",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 181,
+  "instruments": 182,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -334,6 +334,7 @@
     "checks/protocol_checks.py": "gate",
     "checks/q_aging.py": "gate",
     "checks/question_dedup.py": "gate",
+    "checks/raf_kauffman.py": "gate",
     "checks/raf_threshold.py": "gate",
     "checks/reach.py": "gate",
     "checks/readme_features.py": "gate",

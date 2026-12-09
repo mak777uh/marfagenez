@@ -1153,6 +1153,9 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # и без обучения — то есть «кусочек» чужой теории, который можно опровергнуть своими числами.
   preflight_check raf_threshold python3 checks/raf_threshold.py
   preflight_check raf_threshold_selftest python3 checks/raf_threshold.py --selftest
+  # Модель Кауфмана (статья дословно): размеры двумя счётами, мёртвой массы нет, λ(n) измерен и сверен
+  preflight_check raf_kauffman python3 checks/raf_kauffman.py
+  preflight_check raf_kauffman_selftest python3 checks/raf_kauffman.py --selftest
   # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.
