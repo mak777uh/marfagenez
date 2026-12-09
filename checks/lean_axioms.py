@@ -53,6 +53,27 @@ def _find_lake() -> str:
             return cand
     return "lake"  # пусть падает как раньше, но с явным сообщением
 
+def _find_lean() -> pathlib.Path:
+    """Найти lean так же, как lake (P-003): PATH, затем стандартные места elan.
+
+    Зачем не жёсткий путь (прогоны 48202865179, 48206028264, 48209127948):
+    секция `lean` краснела на `PermissionError: [Errno 13] Permission denied:
+    '/root/.elan/bin/lean'`. Хостед-раннер работает не под root: elan там
+    ставится в `$HOME/.elan`, а `/root` закрыт на обход, и `subprocess` получает
+    EACCES вместо внятного «пути нет». Падение прибора не должно выглядеть как
+    падение науки.
+    """
+    import shutil as _sh
+    found = _sh.which("lean")
+    if found:
+        return pathlib.Path(found)
+    for cand in ("/root/.elan/bin/lean",
+                 str(pathlib.Path.home() / ".elan/bin/lean"),
+                 "/root/marfagenez/laws/.elan/bin/lean"):
+        if pathlib.Path(cand).exists():
+            return pathlib.Path(cand)
+    return pathlib.Path("lean")  # пусть падает как раньше, но с явным сообщением
+
 LAWS = ROOT / "laws"
 BASELINE = ROOT / "checks" / "lean_axioms_baseline.json"
 
@@ -212,7 +233,7 @@ def parse_print_output(text: str) -> tuple[dict[str, list[str]], list[str]]:
     return seen, unknown
 
 
-LEAN = pathlib.Path("/root/.elan/bin/lean")
+LEAN = _find_lean()
 SHARED = pathlib.Path("/root/lean/medium/.lake")
 
 
@@ -224,10 +245,18 @@ def _lean_env(root: Path) -> dict:
     """
     parts = [str(root / "laws/.lake/build/lib/lean")]
     parts.append(str(SHARED / "build/lib/lean"))
-    pkgs = SHARED / "packages"
-    if pkgs.exists():
-        for d in sorted(pkgs.glob("*/.lake/build/lib/lean")):
-            parts.append(str(d))
+    # Пакеты ищутся в двух местах: общий магазин (локальная машина, где
+    # `laws/.lake/packages` — симлинк в него) и сам worktree (хостед-раннер:
+    # там `lake exe cache get` кладёт настоящие каталоги в `laws/.lake/packages`).
+    # Без второго пути LEAN_PATH на раннере не видел Mathlib, и аксиомы падали
+    # бы «unknown module prefix» уже после починки пути к lean
+    # (прогон 48214223594: EACCES; следующий класс ошибки был бы этот).
+    for base in (SHARED / "packages", root / "laws/.lake/packages"):
+        if not base.exists():
+            continue
+        for d in sorted(base.glob("*/.lake/build/lib/lean")):
+            if str(d) not in parts:
+                parts.append(str(d))
     return {**__import__("os").environ, "LEAN_PATH": ":".join(parts)}
 
 
@@ -280,20 +309,28 @@ def axiom_problems(root: Path, names: list[str]) -> list[str]:
             tf.write(f"#print axioms {name}\n")
         probe = Path(tf.name)
     try:
-        proc = subprocess.run(
-            # str(probe), NOT probe.name: Path.name is the bare file name, and
-            # lean resolves it against cwd (laws/), where the probe is not.
-            # НЕ `lake env lean`: lake при каждом вызове пересоздаёт и
-            # ОЧИЩАЕТ .lake/build (проверено 02.12: 0 oleans после вызова),
-            # поэтому probe не видел ни Medium, ни бандлы — отсюда 438 ложных
-            # «расхождений». Зовём lean напрямую с LEAN_PATH на собранные oleans.
-            [str(LEAN), str(probe)],
-            cwd=root / "laws",
-            env=_lean_env(root),
-            capture_output=True,
-            text=True,
-            timeout=900,
-        )
+        try:
+            proc = subprocess.run(
+                # str(probe), NOT probe.name: Path.name is the bare file name, and
+                # lean resolves it against cwd (laws/), where the probe is not.
+                # НЕ `lake env lean`: lake при каждом вызове пересоздаёт и
+                # ОЧИЩАЕТ .lake/build (проверено 02.12: 0 oleans после вызова),
+                # поэтому probe не видел ни Medium, ни бандлы — отсюда 438 ложных
+                # «расхождений». Зовём lean напрямую с LEAN_PATH на собранные oleans.
+                [str(LEAN), str(probe)],
+                cwd=root / "laws",
+                env=_lean_env(root),
+                capture_output=True,
+                text=True,
+                timeout=900,
+            )
+        except OSError as exc:
+            # Прибор обязан назвать причину, а не отдать traceback: прогон
+            # 48214223594 показал в аннотации только EACCES и путь.
+            problems.append(
+                f"не смог запустить lean ({LEAN}): {exc.strerror or exc}"
+            )
+            return problems
         text = proc.stdout + "\n" + proc.stderr
         if proc.returncode != 0:
             problems.append(f"lake env lean exited {proc.returncode}")
@@ -407,6 +444,37 @@ def selftest() -> list[str]:
             problems.append("parser did not read the prime-name no-axioms line")
         if unknown != ["nope"]:
             problems.append("parser did not read the unknown-constant line")
+
+        # runner layout (прогон 48214223594): `laws/.lake/packages` — настоящие
+        # каталоги, общего магазина `/root/lean/medium` нет. Без них LEAN_PATH
+        # не видит Mathlib, и любая теорема падает «unknown module prefix».
+        pkg = root / "laws" / ".lake" / "packages" / "mathlib" / ".lake" / \
+            "build" / "lib" / "lean"
+        pkg.mkdir(parents=True)
+        env = _lean_env(root).get("LEAN_PATH", "")
+        parts = env.split(":")
+        if parts[0] != str(root / "laws/.lake/build/lib/lean"):
+            problems.append("LEAN_PATH did not put the worktree build first")
+        if str(pkg) not in parts:
+            problems.append("LEAN_PATH did not see packages inside the worktree")
+
+        # Прибор обязан назвать причину, а не отдать traceback: прогон
+        # 48214223594 дал в аннотации голый EACCES без строки-объяснения.
+        global LEAN
+        saved = LEAN
+        try:
+            bogus = root / "not-executable-lean"
+            bogus.write_text("#!/bin/sh\n", encoding="utf-8")
+            bogus.chmod(0o644)
+            LEAN = bogus
+            probs = axiom_problems(root, ["Medium.t"])
+        finally:
+            LEAN = saved
+        joined = "\n".join(probs)
+        if "не смог запустить lean" not in joined:
+            problems.append("a non-executable lean did not yield a named problem")
+        if str(bogus) not in joined:
+            problems.append("the named problem lost the path it failed on")
     return problems
 
 
