@@ -188,6 +188,35 @@ def check(data: dict, doc_text: str, repo: pathlib.Path,
             bad.append(f"{tag}: в очереди статус {item.get('status')!r}; проверенное переносится в laws")
         if tag not in doc_text:
             bad.append(f"{tag}: есть в очереди, но не упомянут в документе")
+
+        # Блокер обязан быть назван по классу, а не словами «ждёт мира». Класс решает, можно ли
+        # проверить пункт без прогонов, и требует своего доказательства (sceptic/scout, цикл 1143).
+        kind = item.get("blocker_kind")
+        if kind not in ("arithmetic", "world", "licence", "plan"):
+            bad.append(f"{tag}: blocker_kind {kind!r} не из списка (arithmetic|world|licence|plan)")
+            continue
+        if kind == "arithmetic":
+            inst = item.get("instrument") or ""
+            if not inst:
+                bad.append(f"{tag}: arithmetic без прибора — проверять нечем")
+            elif not (REPO / inst).is_file():
+                bad.append(f"{tag}: прибор arithmetic не существует — {inst}")
+            if item.get("waiting_for"):
+                bad.append(f"{tag}: arithmetic не ждёт мира, а waiting_for заполнен")
+        elif kind == "world":
+            if not item.get("waiting_for"):
+                bad.append(f"{tag}: world без waiting_for — непонятно, чего ждём")
+            if item.get("instrument"):
+                bad.append(f"{tag}: world с прибором — противоречие: либо арифметика, либо мир")
+        elif kind == "licence":
+            why = (item.get("why_licence") or "").strip()
+            if len(why) < 20:
+                bad.append(f"{tag}: licence без названной причины лицензии")
+        elif kind == "plan":
+            ref = item.get("plan_ref") or ""
+            head = ref.split(" §")[0].strip()
+            if "§" not in ref or not head or not (REPO / head).is_file():
+                bad.append(f"{tag}: plan без ссылки на существующий план и § — {ref!r}")
     dup = sorted({i for i in queue_ids if queue_ids.count(i) > 1})
     if dup:
         bad.append(f"повторяющиеся id в очереди: {dup}")
@@ -242,6 +271,35 @@ def selftest() -> list[str]:
         problems.append("пункт очереди, которого нет в документе, не краснеет")
     if not mutated(lambda d: d["queue"][0].pop("blocker")):
         problems.append("пункт очереди без названного блокера не краснеет")
+    # Класс блокера: каждый вид требует своего доказательства, и обе стороны проверяются.
+    if not mutated(lambda d: d["queue"][0].pop("blocker_kind")):
+        problems.append("пункт очереди без класса блокера не краснеет")
+    if not mutated(lambda d: d["queue"][0].update(blocker_kind="почти")):
+        problems.append("класс блокера вне списка не краснеет")
+    if not mutated(lambda d: d["queue"][0].pop("instrument")):
+        problems.append("arithmetic без прибора не краснеет")
+    if not mutated(lambda d: d["queue"][0].update(instrument="checks/нет-такого-прибора.py")):
+        problems.append("arithmetic с несуществующим прибором не краснеет")
+    if not mutated(lambda d: d["queue"][0].update(waiting_for="CAMP-CW-2026-12")):
+        problems.append("arithmetic с ожиданием мира не краснеет")
+    world_idx = next((i for i, q in enumerate(data["queue"]) if q.get("blocker_kind") == "world"), None)
+    if world_idx is None:
+        problems.append("в очереди нет пункта world — контроли мира не проверены")
+    else:
+        if not mutated(lambda d: d["queue"][world_idx].pop("waiting_for")):
+            problems.append("world без waiting_for не краснеет")
+        if not mutated(lambda d: d["queue"][world_idx].update(instrument="checks/organization.py")):
+            problems.append("world с прибором не краснеет")
+    lic_idx = next((i for i, q in enumerate(data["queue"]) if q.get("blocker_kind") == "licence"), None)
+    if lic_idx is None:
+        problems.append("в очереди нет пункта licence — контроль лицензии не проверен")
+    elif not mutated(lambda d: d["queue"][lic_idx].update(why_licence="мало")):
+        problems.append("licence с короткой причиной не краснеет")
+    plan_idx = next((i for i, q in enumerate(data["queue"]) if q.get("blocker_kind") == "plan"), None)
+    if plan_idx is None:
+        problems.append("в очереди нет пункта plan — контроль плана не проверен")
+    elif not mutated(lambda d: d["queue"][plan_idx].update(plan_ref="docs/plans/PLAN-MASTER-2026-12.md")):
+        problems.append("plan без § не краснеет")
 
     # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
     ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)
