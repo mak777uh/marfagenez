@@ -803,6 +803,8 @@ run_preflight() {
   preflight_check protocol_checks python3 checks/protocol_checks.py
   preflight_check doc_links python3 checks/doc_links.py
   preflight_check cot_organization_selftest python3 checks/organization.py --selftest
+  preflight_check chemoton_knockout python3 checks/chemoton_knockout.py
+  preflight_check chemoton_knockout_selftest python3 checks/chemoton_knockout.py --selftest
   preflight_check net_diff_preflight python3 checks/net_diff.py --preflight
   preflight_check net_diff_selftest python3 checks/net_diff.py --selftest
   # net_export: экспорт мира в сеть — настоящий вызов (во /tmp, чтобы preflight не писал в results/)

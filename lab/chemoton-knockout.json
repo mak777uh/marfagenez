@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "cycle": 1146,
+  "note": "Статический knockout подсистем в сети Chemoton-типа: один и тот же отказ судится двумя формализмами сразу — chemical organization theory (Closed/SelfMaintaining, Definition 4) и RAF (RA ∧ F-generated). Прогонов мира нет: сеть задана списком реакций, вердикт считается перебором, поэтому клетка таблицы — арифметика, а не наблюдение.",
+  "source": {
+    "work": "Dittrich & Speroni di Fenizio 2007 (COT, Definition 2/4/5) + Hordijk & Steel 2004 (RA/RAF)",
+    "locator": "COT: Definition 2 (closed), Definition 4 (self-maintaining), Definition 5 (organization); HS: §3 (RA, F-generated)",
+    "doi": "10.1007/s11538-006-9130-8",
+    "artifact": "papers/dittrich07-bmb-arxiv-qbio0501016.pdf",
+    "sha256": "729aafad73a495e7dbd8f9b3ef7a18e55b103d80cce60abd44e7f0fcfb629391"
+  },
+  "raf_exclude": [
+    "inflow"
+  ],
+  "vocabulary": {
+    "a": "метаболит: производится M1, потребляется M2",
+    "b": "предшественник мембраны: производится M2, потребляется L1",
+    "l": "липид мембраны: производится L1, потребляется T1",
+    "t": "шаблон: катализатор M1 и T1, потребителей нет"
+  },
+  "networks": {
+    "base": {
+      "molecules": ["a", "b", "food", "l", "t"],
+      "food": ["food"],
+      "reactions": [
+        {"name": "inflow", "inputs": [], "outputs": ["food"], "catalysts": []},
+        {"name": "M1", "inputs": ["food"], "outputs": ["a"], "catalysts": ["t"]},
+        {"name": "M2", "inputs": ["a", "food"], "outputs": ["b"], "catalysts": ["l"]},
+        {"name": "L1", "inputs": ["b"], "outputs": ["l"], "catalysts": ["a"]},
+        {"name": "T1", "inputs": ["a", "l"], "outputs": ["t"], "catalysts": ["b"]}
+      ]
+    },
+    "redundant": {
+      "molecules": ["a", "b", "food", "l", "t"],
+      "food": ["food"],
+      "reactions": [
+        {"name": "inflow", "inputs": [], "outputs": ["food"], "catalysts": []},
+        {"name": "M1", "inputs": ["food"], "outputs": ["a"], "catalysts": ["t"]},
+        {"name": "M1b", "inputs": ["food"], "outputs": ["a"], "catalysts": ["t"]},
+        {"name": "M2", "inputs": ["a", "food"], "outputs": ["b"], "catalysts": ["l"]},
+        {"name": "L1", "inputs": ["b"], "outputs": ["l"], "catalysts": ["a"]},
+        {"name": "T1", "inputs": ["a", "l"], "outputs": ["t"], "catalysts": ["b"]}
+      ]
+    }
+  },
+  "cells": [
+    {
+      "id": "K1",
+      "network": "base",
+      "knockout": {"by": "reaction", "names": ["M1"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Метаболизм снят: a больше не производится, но потребляется в M2 — оба формализма обязаны назвать гибель."
+    },
+    {
+      "id": "K2",
+      "network": "base",
+      "knockout": {"by": "reaction", "names": ["M2"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Мембранный предшественник снят: b не производится при живом потребителе L1 — гибель под обоими формализмами."
+    },
+    {
+      "id": "K3",
+      "network": "base",
+      "knockout": {"by": "reaction", "names": ["L1"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Мембрана снята: l не производится, а T1 его расходует — гибель под обоими формализмами."
+    },
+    {
+      "id": "K4",
+      "network": "base",
+      "knockout": {"by": "reaction", "names": ["T1"]},
+      "expect": {"cot": true, "raf": false},
+      "meaning": "Шаблон снят, потребителей у t нет: под COT организация выживает (Definition 4 не требует производства того, что не расходуется), под RAF гибнет (M1 остаётся без катализатора, RA снимается). Расхождение формализмов — суть замера."
+    },
+    {
+      "id": "K5",
+      "network": "redundant",
+      "knockout": {"by": "reaction", "names": ["M1"]},
+      "expect": {"cot": true, "raf": true},
+      "meaning": "Резервный производитель a: снятие одного из двух не рушит ничего — прибор обязан видеть не только гибель."
+    },
+    {
+      "id": "K6",
+      "network": "redundant",
+      "knockout": {"by": "reaction", "names": ["M1", "M1b"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Резерв снят целиком: тот же отказ, что K5, но гибель — проверка, что выживание K5 не артефакт резерва."
+    },
+    {
+      "id": "K7",
+      "network": "base",
+      "knockout": {"by": "producer_of", "names": ["a"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Уровень подсистемы: убрано всё производство a (потребители оставлены) — гибель."
+    },
+    {
+      "id": "K8",
+      "network": "base",
+      "knockout": {"by": "producer_of", "names": ["b"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Уровень подсистемы: убрано всё производство b — гибель."
+    },
+    {
+      "id": "K9",
+      "network": "base",
+      "knockout": {"by": "producer_of", "names": ["l"]},
+      "expect": {"cot": false, "raf": false},
+      "meaning": "Уровень подсистемы: убрано всё производство l — гибель."
+    },
+    {
+      "id": "K10",
+      "network": "base",
+      "knockout": {"by": "producer_of", "names": ["t"]},
+      "expect": {"cot": true, "raf": false},
+      "meaning": "Уровень подсистемы для шаблона повторяет K4: расхождение формализмов не зависит от того, режется реакция или молекула."
+    }
+  ],
+  "finding": "Утверждение Chemoton «разрушение одной подсистемы обнуляет остальные» верно для метаболизма и мембраны под обоими формализмами (K1-K3, K7-K9), но для каталитической подсистемы верно только под RAF (K4, K10). Под COT шаблон не обязан производиться, потому что у него нет потребителей (Definition 4), поэтому статическая COT не может служить доказательством необходимости шаблона: это свойство определения, а не наблюдение о жизни. Необходимость подсистемы — функция пары (формализм, наличие потребителей у её продукта), а не её роли в описании."
+}

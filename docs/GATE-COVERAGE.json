@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 185,
+    "gate": 186,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 238,
+  "gate_lines": 240,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "600755cad8da2f740633471e5ce75b9490adf4e0a18ed35324bad810f5ea1807",
-    "run.sh": "c6a7e193d657c6475f2e244dd6e72ec87c676c0f6a337e7d4cf5db3d8bbc3a75",
+    "checks_listing": "6fc807ee214d7b40a8c1a156ae5153d01a5290ba077a15e730b300c3291a9113",
+    "run.sh": "3879776baf96cfb7ac50dbe318a87aea3a19ca69cf620de304dea0fe66325278",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 185,
+  "instruments": 186,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -50,6 +50,7 @@
     "checks/capacity_check.py": "legacy",
     "checks/capacity_law.py": "imported",
     "checks/capacity_two_answers.py": "gate",
+    "checks/chemoton_knockout.py": "gate",
     "checks/ci_workflow.py": "gate",
     "checks/claim_evidence_quote.py": "gate",
     "checks/claim_status_vs_evidence.py": "gate",
