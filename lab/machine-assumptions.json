@@ -4,107 +4,205 @@
   "why": "Гейт живёт и в WSL на ноутбуке, и на хостед-раннере без /root-склада, /mnt/c и иногда без .git. Здесь записано каждое место, где проверка трогает машину, а не дерево, — вместе с тем, что произойдёт там, где этого места нет. Прибор: checks/machine_agnostic.py.",
   "paths": [
     {
-      "file": "bridge_copies_match.py",
+      "file": "checks/bridge_copies_match.py",
       "literal": "/mnt/c/111/wsl-bridge/watcher.sh",
       "mitigation": "skip",
       "reason": "Живой watcher лежит на стороне Windows; сверка в гейте есть, а если живого файла нет (раннер), прибор печатает BRIDGE_COPIES_SKIP и выходит с кодом 3. Путь перекрывается BRIDGE_LIVE_PATH."
     },
     {
-      "file": "lean_axioms.py",
+      "file": "checks/lean_axioms.py",
       "literal": "/root/.elan/bin/lake",
       "mitigation": "fallback",
       "reason": "Первый кандидат списка: PATH, затем стандартные места elan. На хостед-раннере /root закрыт, поэтому кандидат проверяется через exists() до вызова, а не вызывается вслепую."
     },
     {
-      "file": "lean_axioms.py",
+      "file": "checks/lean_axioms.py",
       "literal": "/root/.elan/bin/lean",
       "mitigation": "fallback",
       "reason": "Тот же список, что и для lake: PermissionError на /root/.elan/bin/lean в прогоне 48202865179 — ровно тот случай, ради которого сделан перебор кандидатов."
     },
     {
-      "file": "lean_axioms.py",
+      "file": "checks/lean_axioms.py",
       "literal": "/root/marfagenez/laws/.elan/bin/lake",
       "mitigation": "fallback",
       "reason": "Место elan внутри дерева: на раннере elan ставится в $HOME, а этот кандидат просто не существует и отбрасывается."
     },
     {
-      "file": "lean_axioms.py",
+      "file": "checks/lean_axioms.py",
       "literal": "/root/marfagenez/laws/.elan/bin/lean",
       "mitigation": "fallback",
       "reason": "То же для lean: перебор кандидатов, отсутствие пути — не ошибка прибора, а отсутствие кандидата."
     },
     {
-      "file": "lean_axioms.py",
+      "file": "checks/lean_axioms.py",
       "literal": "/root/lean/medium/.lake",
       "mitigation": "store",
       "reason": "Общий склад собранного Mathlib. Читается как данные в LEAN_PATH; там, где склада нет, путь просто не добавляется, а oleans берутся из laws/.lake/build."
     },
     {
-      "file": "lean_cleanroom.py",
+      "file": "checks/lean_cleanroom.py",
       "literal": "/root/lean/medium/.lake/packages",
       "mitigation": "flag",
       "reason": "Склад пакетов по умолчанию; перекрывается --packages. На раннере lake exe cache get кладёт настоящие каталоги в laws/.lake/packages, и склад не нужен."
     },
     {
-      "file": "reproduction_hashes.py",
+      "file": "checks/reproduction_hashes.py",
       "literal": "/root/repro-probe",
       "mitigation": "fixture",
       "reason": "Литерал внутри выдуманного reproduction.json в selftest: поле clone — данные проверяемого документа, а не путь, который кто-то открывает."
     },
     {
-      "file": "host_memory.py",
+      "file": "checks/host_memory.py",
       "literal": "/proc/meminfo",
       "mitigation": "skip",
       "reason": "Память читается только у WSL: на раннере потолок MemTotal из .wslconfig не действует, и проверка честно возвращает 3 (HOST_MEMORY_SKIP) вместо ложного красного."
     },
     {
-      "file": "host_memory.py",
+      "file": "checks/host_memory.py",
       "literal": "/proc/version",
       "mitigation": "skip",
       "reason": "Признак WSL — строка microsoft в /proc/version. Файл читается до вердикта, и на не-WSL дальше не идёт: тот же SKIP, что и у памяти."
     },
     {
-      "file": "perf_ledger_tests.py",
+      "file": "checks/perf_ledger_tests.py",
       "literal": "/proc/perf-ledger-tests/unwritable.jsonl",
       "mitigation": "fixture",
       "reason": "Фикстура: путь заведомо недоступен на запись, чтобы проверить, что леджер не падает. Он никогда не читается и не создаётся."
     },
     {
-      "file": "runtime_integrity.py",
+      "file": "checks/runtime_integrity.py",
       "literal": "/proc/sys/kernel/random/boot_id",
       "mitigation": "fixture",
       "reason": "Нужен selftest-фикстуре, чтобы собрать заявку с текущим boot_id. Чтение обёрнуто в try/except OSError: без /proc остаётся строка unknown."
+    },
+    {
+      "file": "tools/disk_guard.py",
+      "literal": "/mnt/c/Users/*/AppData/Local/Temp/wsl-crashes",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/disk_guard.py",
+      "literal": "/proc/sys/kernel/core_pattern",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/disk_guard.py",
+      "literal": "/root/wt",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/inbox.py",
+      "literal": "/root/marfagenez/lab/state/control.db",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/lean_baseline.py",
+      "literal": "/root/.elan/bin/lean",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/lean_batch.py",
+      "literal": "/root/.elan/bin/lean",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/lean_batch.py",
+      "literal": "/root/lean/medium/.lake",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/lean_impact.py",
+      "literal": "/root/.elan/bin/lean",
+      "mitigation": "env",
+      "reason": "Подстраховка названа по факту текста: в файле есть перекрытие окружением; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/memory_guard.py",
+      "literal": "/proc/sys/vm/drop_caches",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/perf_baseline.py",
+      "literal": "/proc/cpuinfo",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/perf_baseline.py",
+      "literal": "/proc/meminfo",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/perf_ledger.py",
+      "literal": "/proc/perf-ledger-selftest/x.jsonl",
+      "mitigation": "env",
+      "reason": "Подстраховка названа по факту текста: в файле есть перекрытие окружением; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/prereg_new.py",
+      "literal": "/root/marfagenez",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "tools/run_cache.py",
+      "literal": "/root/marfagenez/core/target/release/trace",
+      "mitigation": "flag",
+      "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
     }
   ],
   "git": {
-    "reason": "Дерево — git-репозиторий, и это часть контракта: история, ls-files, pin. Но копия дерева без .git существует (gate_probes, lean_cleanroom, gate_recall_exam делают её сами), и P-209 был именно про это. Список ведётся целиком, чтобы новая проверка не сделала .git невидимым допущением.",
+    "reason": "Дерево — git-репозиторий, и это часть контракта: история, ls-files, pin. Но копия дерева без .git существует (gate_probes, lean_cleanroom, gate_recall_exam делают её сами), и P-209 был именно про это. Список ведётся целиком по ОБОИМ каталогам (checks/ и tools/): tools/gen_status.py зовёт git без защиты и падает на копии без репозитория, tools/disk_guard.py справляется сам.",
     "files": [
-      "accepted_tools_wired.py",
-      "audit_append_only.py",
-      "bundle_integrity.py",
-      "commutator_map.py",
-      "declared_source_addresses.py",
-      "design_queue.py",
-      "doc_numbers.py",
-      "gate_coverage_fresh.py",
-      "gate_files_exist.py",
-      "gate_pin_clean.py",
-      "gate_probes.py",
-      "gate_recall_exam.py",
-      "kg_evidence_addresses.py",
-      "lean_cleanroom.py",
-      "lean_graph.py",
-      "lean_tcb.py",
-      "log_check.py",
-      "patch_receipts.py",
-      "payload_charset.py",
-      "policy_check.py",
-      "problems_closure.py",
-      "proposals_applied.py",
-      "reproduce_pin.py",
-      "result.py",
-      "theorem_count.py",
-      "tool_artifacts.py"
+      "checks/accepted_tools_wired.py",
+      "checks/audit_append_only.py",
+      "checks/bundle_integrity.py",
+      "checks/commutator_map.py",
+      "checks/declared_source_addresses.py",
+      "checks/design_queue.py",
+      "checks/doc_numbers.py",
+      "checks/gate_coverage_fresh.py",
+      "checks/gate_files_exist.py",
+      "checks/gate_pin_clean.py",
+      "checks/gate_probes.py",
+      "checks/gate_recall_exam.py",
+      "checks/kg_evidence_addresses.py",
+      "checks/lean_cleanroom.py",
+      "checks/lean_graph.py",
+      "checks/lean_tcb.py",
+      "checks/log_check.py",
+      "checks/patch_receipts.py",
+      "checks/payload_charset.py",
+      "checks/policy_check.py",
+      "checks/problems_closure.py",
+      "checks/proposals_applied.py",
+      "checks/reproduce_pin.py",
+      "checks/result.py",
+      "checks/theorem_count.py",
+      "checks/tool_artifacts.py",
+      "tools/apply_patch.py",
+      "tools/disk_guard.py",
+      "tools/experiment_metrics.py",
+      "tools/experiment_opportunity.py",
+      "tools/gen_status.py",
+      "tools/lab_metrics.py",
+      "tools/lean_baseline.py",
+      "tools/lean_impact.py",
+      "tools/lean_kg_bridge.py",
+      "tools/live_numbers.py",
+      "tools/main_inbox.py",
+      "tools/perf_ledger.py",
+      "tools/readme_regen.py",
+      "tools/reg_artifact_audit.py"
     ]
   }
 }

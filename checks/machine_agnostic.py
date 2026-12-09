@@ -66,7 +66,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "lab/machine-assumptions.json"
 SCHEMA = 1
 
-WIRED_RE = re.compile(r"checks/([A-Za-z0-9_\-]+\.py)")
+#: Проверки гейта живут в двух каталогах: `checks/` и `tools/`. Раньше сканировался только
+#: первый, поэтому `tools/gen_status.py` — которая зовёт git без защиты — в реестр не попадала
+#: (sceptic, цикл 1163).
+WIRED_RE = re.compile(r"((?:checks|tools)/[A-Za-z0-9_\-]+\.py)")
 MACHINE_PATH = re.compile(r"""["'](/(?:root|mnt/[a-z]|home/[^/"']+)/[^"'\n]*)["']""")
 HOST_PROC = re.compile(r"""["'](/proc/[^"'\n]*)["']""")
 GIT_CALL = re.compile(r"""["']git["']\s*,""")
@@ -193,9 +196,9 @@ def collect(root: pathlib.Path = ROOT) -> tuple[dict, dict[str, str], list[str]]
     wired = wired_checks(root)
     files: dict[str, str] = {}
     for name in wired:
-        if name == self_name:
+        if name.rsplit("/", 1)[-1] == self_name:
             continue
-        path = root / "checks" / name
+        path = root / name
         if path.is_file():
             files[name] = path.read_text(encoding="utf-8", errors="replace")
     return detect(files), files, wired

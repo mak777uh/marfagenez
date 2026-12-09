@@ -67,6 +67,7 @@ import os
 import pathlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -252,24 +253,6 @@ def report(stats: dict, measured_at: str, measured_commit: str) -> None:
 IGNORED = shutil.ignore_patterns(".git", "__pycache__")
 
 
-def snapshot(root: pathlib.Path) -> dict:
-    """Снимок дерева: путь -> (размер, mtime в нс). По нему видно, что проба испортила.
-
-    Содержимое не хешируется: дерево — 9 ГБ и 59 тысяч файлов, а проба меняет единицы. Пары
-    (размер, mtime) достаточно, потому что `shutil.copy2` сохраняет mtime источника: у
-    нетронутого файла обе величины совпадают, у записанного — нет.
-    """
-    out = {}
-    for path in root.rglob("*"):
-        rel = path.relative_to(root).as_posix()
-        if path.is_symlink():
-            out[rel] = (-1, 0)
-        elif path.is_file():
-            st = path.stat()
-            out[rel] = (st.st_size, st.st_mtime_ns)
-    return out
-
-
 def make_copy(root: pathlib.Path, tmp: pathlib.Path):
     """Одноразовая копия дерева: (путь, способ, снимок). worktree — git, иначе copytree."""
     target = tmp / "tree"
@@ -279,61 +262,148 @@ def make_copy(root: pathlib.Path, tmp: pathlib.Path):
             capture_output=True, text=True, timeout=600)
         if proc.returncode != 0:
             raise RuntimeError(f"git worktree add не удался: {proc.stderr[-300:]}")
-        return target, "git worktree", {}
+        return target, "git worktree", {"entries": {}, "outside": []}
     shutil.copytree(root, target, symlinks=True, ignore=IGNORED)
     return target, "copytree", snapshot(target)
 
 
-def sync_restore(source: pathlib.Path, copy: pathlib.Path, taken: dict):
-    """Вернуть копию к снимку без git: восстановить испорченное и убрать лишнее.
+def snapshot(root: pathlib.Path) -> dict:
+    """Снимок дерева: путь -> описание. Каталоги и права тоже, не только файлы и mtime.
 
-    Возвращает (восстановлено, удалено). Это замена `git checkout -f` + `git clean -fdq` там,
-    где репозитория нет. Раньше такая копия молча не сбрасывалась: дефект пробы N оставался в
-    копии для пробы N+1, и та получала «чистое состояние rc≠0» — ложный вердикт вместо честного
-    «копии нет» (нашёл sceptic, цикл 1160; исправлено 1162).
+    Почему не «размер + mtime»: parsec-проверка может сменить права (`chmod 000`), заменить файл
+    симлинком, перенацелить симлинк или превратить каталог в файл. Каждый такой случай — порча,
+    которую следующий `sync_restore` обязан уметь отменить, а «размер + mtime» их не видит (нашёл
+    sceptic, цикл 1163).
+
+    Симлинк-каталоги НЕ обходятся (`rglob` в них не заходит): их содержимое лежит вне дерева, и
+    восстанавливать его нечем. Такие каталоги называются отдельно, в `outside`.
     """
-    restored = deleted = 0
-    for rel, stamp in taken.items():
-        src = source / rel
-        dst = copy / rel
+    out: dict = {}
+    outside: list = []
+    for path in root.rglob("*"):
+        rel = path.relative_to(root).as_posix()
         try:
-            if stamp[0] == -1:                      # симлинк
-                if dst.is_symlink():
-                    continue
-                if dst.exists():
-                    shutil.rmtree(dst) if dst.is_dir() else dst.unlink()
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.symlink_to(src.readlink())
-                restored += 1
-                continue
-            if dst.is_file() and not dst.is_symlink():
-                st = dst.stat()
-                if (st.st_size, st.st_mtime_ns) == stamp:
-                    continue
-            elif dst.is_dir():
-                shutil.rmtree(dst)
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            restored += 1
+            if path.is_symlink():
+                target = os.readlink(path)
+                out[rel] = ("link", target)
+                real = (path.parent / target).resolve() if not os.path.isabs(target) else                     pathlib.Path(target).resolve()
+                try:
+                    real.relative_to(root.resolve())
+                except ValueError:
+                    outside.append(rel)
+            elif path.is_dir():
+                out[rel] = ("dir", stat.S_IMODE(path.stat().st_mode))
+            elif path.is_file():
+                st = path.stat()
+                out[rel] = ("file", st.st_size, st.st_mtime_ns, stat.S_IMODE(st.st_mode))
         except OSError:
             continue
+    return {"entries": out, "outside": sorted(outside)}
+
+
+def _clear(path: pathlib.Path) -> None:
+    """Убрать что угодно: симлинк, файл, каталог. Симлинк снимается, не разыменовываясь."""
+    if path.is_symlink() or path.is_file():
+        path.unlink()
+    elif path.is_dir():
+        shutil.rmtree(path)
+
+
+def _real_dirs(copy: pathlib.Path, rel: str) -> bool:
+    """Сделать всех родителей настоящими каталогами.
+
+    Симлинк на пути — не «дырка в дереве», а выход НАРУЖУ: запись через него испортит чужой файл
+    (так `copy2` сквозь ссылку испортил файл вне копии в пробе sceptic'а). Поэтому родитель-симлинк
+    не разыменовывается, а заменяется каталогом; если это не удалось — отказ, а не тихая запись.
+    """
+    cur = copy
+    for part in pathlib.PurePosixPath(rel).parts[:-1]:
+        cur = cur / part
+        try:
+            if cur.is_symlink() or cur.is_file():
+                _clear(cur)
+                cur.mkdir(parents=True)
+            elif not cur.exists():
+                cur.mkdir(parents=True)
+        except OSError:
+            return False
+    return True
+
+
+def sync_restore(source: pathlib.Path, copy: pathlib.Path, taken: dict):
+    """Вернуть копию к снимку без git: (восстановлено, удалено, названные отказы).
+
+    Замена `git checkout -f` + `git clean -fdq` там, где репозитория нет. Правила:
+    права и типы файлов восстанавливаются вместе с содержимым; под симлинк-каталог запись
+    запрещена (иначе порча уходит за пределы копии); неудача называется, а не глотается.
+    """
+    entries = taken.get("entries", {})
+    restored = deleted = 0
+    refused: list = []
+    for rel, stamp in sorted(entries.items()):
+        src = source / rel
+        dst = copy / rel
+        kind = stamp[0]
+        try:
+            if kind == "dir":
+                if dst.is_symlink() or dst.is_file():
+                    _clear(dst)
+                    restored += 1
+                if not dst.exists():
+                    dst.mkdir(parents=True)
+                    restored += 1
+                if stat.S_IMODE(dst.stat().st_mode) != stamp[1]:
+                    os.chmod(dst, stamp[1])
+                    restored += 1
+                continue
+            if kind == "link":
+                if dst.is_symlink() and os.readlink(dst) == stamp[1]:
+                    continue
+                if not _real_dirs(copy, rel):
+                    refused.append(rel)
+                    continue
+                if dst.exists() or dst.is_symlink():
+                    _clear(dst)
+                os.symlink(stamp[1], dst)
+                restored += 1
+                continue
+            # обычный файл
+            if dst.is_file() and not dst.is_symlink():
+                st = dst.stat()
+                if (st.st_size, st.st_mtime_ns, stat.S_IMODE(st.st_mode)) == stamp[1:]:
+                    continue
+            if not _real_dirs(copy, rel):
+                refused.append(rel)
+                continue
+            if dst.is_symlink() or dst.is_dir():
+                _clear(dst)
+            shutil.copy2(src, dst)
+            os.chmod(dst, stamp[3])
+            restored += 1
+        except OSError as exc:
+            refused.append(f"{rel}: {exc.__class__.__name__}")
+    # фаза 2: убрать то, чего в источнике нет
     for path in sorted(copy.rglob("*"), key=lambda x: len(x.parts), reverse=True):
         rel = path.relative_to(copy).as_posix()
-        if rel in taken:
+        if rel in entries:
             continue
-        if path.is_symlink() or path.is_file():
-            path.unlink()
-            deleted += 1
-        elif path.is_dir() and not any(path.iterdir()):
-            path.rmdir()
-    return restored, deleted
+        try:
+            if path.is_symlink() or path.is_file():
+                path.unlink()
+                deleted += 1
+            elif path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
+                deleted += 1
+        except OSError:
+            continue
+    return restored, deleted, refused
 
 
 def reset_copy(copy: pathlib.Path, source=None, taken=None) -> str:
     """Сбросить копию. Возвращает способ: 'git' | 'sync' | 'noop'.
 
-    'noop' возможен только если копия без `.git` и без снимка — и это уже названный отказ, а
-    не тишина: вызывающий обязан такой случай напечатать.
+    'noop' — только если копия без `.git` и без снимка: это названный отказ, а не тишина,
+    вызывающий обязан такой случай напечатать.
     """
     if (copy / ".git").exists():
         subprocess.run(["git", "-C", str(copy), "checkout", "-f", "-q", "HEAD"],
@@ -342,7 +412,10 @@ def reset_copy(copy: pathlib.Path, source=None, taken=None) -> str:
                        capture_output=True, text=True, timeout=600)
         return "git"
     if source is not None and taken is not None:
-        sync_restore(source, copy, taken)
+        restored, deleted, refused = sync_restore(source, copy, taken)
+        if refused:
+            print(f"  ПРЕДУПРЕЖДЕНИЕ reset_copy: не восстановлено {len(refused)}: "
+                  f"{', '.join(refused[:4])}")
         return "sync"
     return "noop"
 
@@ -375,7 +448,7 @@ def git_needing(root: pathlib.Path) -> set:
     out = set()
     for name in (data.get("git") or {}).get("files") or []:
         text = str(name)
-        out.add(text if text.startswith(("checks/", "tools/")) else "checks/" + text)
+        out.add(text if "/" in text else "checks/" + text)
     return out
 
 
@@ -402,6 +475,9 @@ def run_probes(root: pathlib.Path, registry: pathlib.Path, only, dry_run: bool):
             check = probe["check"]
             if worked is None:
                 worked, kind, taken = make_copy(root, tmp)
+                for rel in taken.get("outside", [])[:6]:
+                    print(f"  ВНИМАНИЕ: {rel} — симлинк за пределы копии, его содержимое "
+                          f"вне снимка и не восстанавливается")
             if kind != "git worktree" and check in needs_git:
                 # Копия без репозитория: проверка, которая зовёт git, даст красное по машинной
                 # причине. Это не провал пробы, а её невозможность — и она называется.
@@ -673,20 +749,70 @@ def selftest() -> int:
             src = base / "src"
             _write(src / "a.txt", "clean\n")
             _write(src / "sub" / "b.txt", "b\n")
+            _write(src / "sub" / "deep" / "d.txt", "d\n")
+            (src / "emptydir").mkdir()
             copy = base / "copy"
-            shutil.copytree(src, copy)
+            shutil.copytree(src, copy, symlinks=True)
             taken = snapshot(copy)
             _write(copy / "a.txt", "defect\n")
             _write(copy / "new.txt", "лишний\n")
             (copy / "sub" / "b.txt").unlink()
-            restored, deleted = sync_restore(src, copy, taken)
+            restored, deleted, refused = sync_restore(src, copy, taken)
+            if refused:
+                return False, f"сброс отказал на простом случае: {refused}"
             if (copy / "a.txt").read_text(encoding="utf-8") != "clean\n":
                 return False, "испорченный файл не восстановлен — дефект поедет в следующую пробу"
             if (copy / "new.txt").exists():
                 return False, "лишний файл остался — копия не равна источнику"
             if not (copy / "sub" / "b.txt").is_file():
                 return False, "удалённый файл не восстановлен"
+            if not (copy / "emptydir").is_dir():
+                return False, "пустой каталог источника удалён — копия перестала быть копией"
             return True, f"восстановлено {restored}, удалено {deleted}: копия равна источнику"
+
+        def sync_restore_covers_sceptic_cases():
+            """Четыре порчи, которые первый сброс не отменял (нашёл sceptic, цикл 1163)."""
+            base = pathlib.Path(tempfile.mkdtemp(prefix="sceptic-", dir=str(tmp)))
+            src = base / "src"
+            _write(src / "mode.txt", "m\n")
+            _write(src / "swap.txt", "s\n")
+            _write(src / "linkme.txt", "l\n")
+            _write(src / "sub" / "keep.txt", "k\n")
+            outside = base / "outside.txt"
+            _write(outside, "чужой файл\n")
+            copy = base / "copy"
+            shutil.copytree(src, copy, symlinks=True)
+            taken = snapshot(copy)
+
+            # 1. права сняты
+            os.chmod(copy / "mode.txt", 0o000)
+            # 2. файл заменён симлинком НАРУЖУ
+            (copy / "swap.txt").unlink()
+            os.symlink(str(outside), copy / "swap.txt")
+            # 3. симлинк перенацелен
+            os.symlink("first", copy / "linkme.txt.tmp")
+            (copy / "linkme.txt").unlink()
+            os.symlink("sub/keep.txt", copy / "linkme.txt")
+            # 4. каталог заменён файлом — вместе с поддеревом
+            shutil.rmtree(copy / "sub")
+            _write(copy / "sub", "я теперь файл\n")
+
+            restored, deleted, refused = sync_restore(src, copy, taken)
+            problems = []
+            if stat.S_IMODE((copy / "mode.txt").stat().st_mode) != 0o644:
+                problems.append("права не восстановлены (chmod 000 остался)")
+            if (copy / "swap.txt").is_symlink():
+                problems.append("файл остался симлинком")
+            if outside.read_text(encoding="utf-8") != "чужой файл\n":
+                problems.append("ИСПОРЧЕН ФАЙЛ ВНЕ КОПИИ — запись прошла сквозь симлинк")
+            if (copy / "linkme.txt").is_symlink():
+                problems.append("перенацеленный симлинк не восстановлен")
+            if not (copy / "sub").is_dir() or not (copy / "sub" / "keep.txt").is_file():
+                problems.append("поддерево, заменённое файлом, не восстановлено")
+            if problems:
+                return False, "; ".join(problems)
+            return True, ("права, симлинк наружу, перенацеленный симлинк и каталог-в-файл отменены "
+                          f"(restored {restored}, deleted {deleted}, refused {len(refused)})")
 
         def reset_copy_without_repo_is_named_not_silent():
             base = pathlib.Path(tempfile.mkdtemp(prefix="noop-", dir=str(tmp)))
@@ -712,6 +838,7 @@ def selftest() -> int:
 
         case("clean_fixture_green", clean_fixture_green)
         case("sync_restore_returns_copy_to_source", sync_restore_returns_copy_to_source)
+        case("sync_restore_covers_sceptic_cases", sync_restore_covers_sceptic_cases)
         case("reset_copy_without_repo_is_named_not_silent", reset_copy_without_repo_is_named_not_silent)
         case("git_needing_normalises_registry_names", git_needing_normalises_registry_names)
         case("planted_check_without_probe_red", planted_check_without_probe_red)
