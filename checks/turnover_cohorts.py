@@ -33,8 +33,14 @@
 `I4` мир с приходом/утечкой при равновесии даёт `T(Δ) → 1` и совпадает с `1 − exp(−Δ/τ)` в
     пределах дискретизации (0.02 на Δ = τ), где `τ = S/u`;
 `I5` продукт получает разметку потреблённого субстрата (мир с реакцией), а не метку «новое»;
-`I6` `--selftest` ловит подложенную ошибку: удаление «сначала самые старые» вместо
-    пропорционального обязано нарушить `I1` и/или `I3`, и прибор это называет.
+`I6` падающая целостность: в `World::step` приход масштабируется `q` (`uptake * q`), а утечка
+    нет, поэтому близнецы с износом границы и без обязаны разойтись по `T(Δ)`: у повреждённого
+    приток прекращается и `T(100) = 0` ровно, у целого — около `0.632`. Здесь же названа граница:
+    `T = 0` даёт и камень, значит `T(Δ)` — необходимое чтение, а критерий §10 требует ещё и
+    `O(t) = O(t − Δ)`;
+`I7` `--selftest` ловит подложенные ошибки в обе стороны: удаление «сначала самые старые»
+    вместо пропорционального (обязано нарушить `I4`), и приход без множителя `q` (обязано
+    нарушить `I6`).
 
 ## Чем это не является
 
@@ -130,6 +136,7 @@ class World:
         consume: float = 0.0,
         produce: float = 1.0,
         wear: float = 0.0,
+        integrity_wear: float = 0.0,
     ) -> None:
         self.held = held
         self.parts = parts
@@ -139,16 +146,37 @@ class World:
         self.consume = consume
         self.produce = produce
         self.wear = wear
+        # Целостность границы и её износ — как в `World`: приход через границу
+        # масштабируется `q` (в `World::step` это `uptake * q`), утечка — нет.
+        self.integrity = 1.0
+        self.integrity_wear = integrity_wear
         self.held_c = Cohorts()
         self.parts_c = Cohorts()
         self.held_c.add(held)
         self.parts_c.add(parts)
 
+    def _inflow(self) -> float:
+        """Сколько вещества пройдёт через границу за шаг: `uptake * q`.
+
+        Отдельным методом, а не строкой в `step`, ровно по одной причине: отрицательный
+        контроль обязан подменить ПРАВИЛО (приход без множителя `q`), а не подсунуть
+        прибору другой сценарий. Так подмена видна на том же мире и тех же числах.
+        """
+        return self.uptake * self.integrity
+
     def step(self) -> None:
-        # 1. Приход: новая когорта, возраст 0.
-        if self.uptake > 0.0:
-            self.held += self.uptake
-            self.held_c.add(self.uptake, 0)
+        # 1. Приход: новая когорта, возраст 0. Через повреждённую границу проходит
+        #    только доля `q` — ровно как `uptake * q` в `World::step`.
+        inflow = self._inflow()
+        if inflow > 0.0:
+            self.held += inflow
+            self.held_c.add(inflow, 0)
+
+        # 1b. Износ границы после прихода: `q` не может уйти ниже нуля
+        #     (`report.worn_boundary = min(wear, q)`), иначе мир «переплатил» бы
+        #     целостность, которой у него нет.
+        if self.integrity_wear > 0.0:
+            self.integrity = max(0.0, self.integrity - self.integrity_wear)
 
         # 2. Утечка: доля резервуара, пропорционально когортам.
         if self.leak > 0.0:
@@ -310,6 +338,63 @@ def scenario_production() -> tuple[list[str], dict[str, float]]:
     return problems, readings
 
 
+def scenario_falling_q(
+    uptake: float = 1.0, leak: float = 0.01, integrity_wear: float = 0.01, steps: int = 1500
+) -> tuple[list[str], dict[str, float]]:
+    """I6: приход через повреждённую границу — `T(Δ)` отделяет «покупает» от «перестал».
+
+    В `World::step` приход масштабируется целостностью (`uptake * q`), а утечка — нет.
+    Значит один и тот же мир с износом границы и без него обязан РАЗОЙТИСЬ по `T(Δ)`:
+    у повреждённого приток вещества прекращается, вещество внутри только стареет, и
+    `T(Δ)` падает до нуля; у целого — держится на `1 − exp(−Δ/τ)`. Если прибор этого не
+    видит, он меряет не оборот, а своё же допущение «приток постоянен».
+    """
+    problems: list[str] = []
+    # Близнецы: одни и те же параметры, разница только в износе границы.
+    torn = World(held=100.0, uptake=uptake, leak=leak, integrity_wear=integrity_wear)
+    problems += check_scalar_agreement(torn, steps)
+    whole = World(held=100.0, uptake=uptake, leak=leak)
+    problems += check_scalar_agreement(whole, steps)
+
+    delta = 100
+    torn_t = torn.t(delta)
+    whole_t = whole.t(delta)
+    readings = {
+        "T(100) при q=1": whole_t,
+        "T(100) при износе": torn_t,
+        "q в конце": torn.integrity,
+        "held при q=1": whole.held,
+        "held при износе": torn.held,
+    }
+
+    if torn.integrity > 0.0:
+        problems.append(
+            f"I6 граница не износилась до нуля: q = {torn.integrity!r} "
+            f"при износе {integrity_wear} за {steps} шагов"
+        )
+    # Вещество, вошедшее позже t−Δ, обязано исчезнуть: приток остановлен.
+    if torn_t != 0.0:
+        problems.append(f"I6 при остановленном притоке T(100) = {torn_t!r}, ожидалось ровно 0")
+    # …а у целого близнеца то же чтение остаётся высоким: разница не в параметрах мира,
+    # а ровно в множителе `q`.
+    if abs(whole_t - (1.0 - 0.36787944117144233)) > 0.02:
+        problems.append(
+            f"I6 у целого близнеца T(100) = {whole_t:.6f}, ожидалось около 0.632"
+        )
+    if not (torn.held < whole.held):
+        problems.append(
+            f"I6 повреждённый мир не голодает: held {torn.held!r} против {whole.held!r}"
+        )
+    # Названная граница: `T = 0` даёт и камень, поэтому `T(Δ)` — необходимое чтение,
+    # а не критерий. Критерий §10 требует ЕЩЁ и `O(t) = O(t − Δ)`.
+    stone = World(held=100.0)
+    run(stone, steps)
+    readings["T(100) у камня"] = stone.t(delta)
+    if stone.t(delta) != 0.0:
+        problems.append("I6 камень перестал давать T=0: сценарий больше не различает смерть и покой")
+    return problems, readings
+
+
 def broken_take(self: Cohorts, amount: float) -> list[tuple[int, float]]:
     """Подложенная ошибка: удаление «сначала самое старое» вместо пропорционального."""
     total = self.total()
@@ -328,6 +413,15 @@ def broken_take(self: Cohorts, amount: float) -> list[tuple[int, float]]:
     return taken
 
 
+def broken_inflow(self: World) -> float:
+    """Подложенная ошибка: приход через границу не масштабируется целостностью.
+
+    Ровно то, чего в `World::step` нет (`uptake * q`) — и что поэтому обязано быть
+    поймано сценарием I6, а не остаться незамеченным.
+    """
+    return self.uptake
+
+
 def selftest() -> list[str]:
     problems: list[str] = []
 
@@ -337,6 +431,7 @@ def selftest() -> list[str]:
         ("утечка", scenario_leak),
         ("оборот", scenario_turnover),
         ("производство", scenario_production),
+        ("падающая q", scenario_falling_q),
     ):
         probs, _ = fn()
         problems += [f"{name}: {p}" for p in probs]
@@ -361,6 +456,17 @@ def selftest() -> list[str]:
             "исправная арифметика покраснела в том же сценарии: "
             + "; ".join(probs_ok[:2])
         )
+
+    # Второй отрицательный контроль: приход без множителя целостности. Подменяется
+    # правило, а не сценарий — мир тот же, числа те же.
+    original_inflow = World._inflow
+    World._inflow = broken_inflow  # type: ignore[method-assign]
+    try:
+        probs_q, _ = scenario_falling_q()
+    finally:
+        World._inflow = original_inflow  # type: ignore[method-assign]
+    if not probs_q:
+        problems.append("подложенный приход без множителя q остался незамеченным")
 
     # Обратная сторона того же: исправный прибор обязан быть зелёным (проверено
     # выше) — то есть красное выше не всегда красное.
@@ -387,6 +493,7 @@ def main(argv: list[str]) -> int:
         ("камень", scenario_stone),
         ("утечка ℓ=0.2", scenario_leak),
         ("оборот u=1, ℓ=0.01", scenario_turnover),
+        ("падающая q", scenario_falling_q),
         ("производство", scenario_production),
     ):
         probs, readings = fn()
