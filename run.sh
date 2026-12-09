@@ -1147,6 +1147,12 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # пришлось бы ловить на живом мире без CW v0.1 (прогон запрещён G002).
   preflight_check turnover_cohorts python3 checks/turnover_cohorts.py
   preflight_check turnover_cohorts_selftest python3 checks/turnover_cohorts.py --selftest
+  # Порог катализа (закон из литературы об абиогенезе, Hordijk–Steel, L-095): у случайной
+  # каталитической сети RAF появляется порогом по вероятности катализа, и порог СДВИГАЕТСЯ с
+  # плотностью |R|/|X|. Считается на нашем генераторе и нашем детекторе, секунды, без данных
+  # и без обучения — то есть «кусочек» чужой теории, который можно опровергнуть своими числами.
+  preflight_check raf_threshold python3 checks/raf_threshold.py
+  preflight_check raf_threshold_selftest python3 checks/raf_threshold.py --selftest
   # Контур движения к цели (REVIEW-2026-12-08, циклы 1-3): сигнал ошибки, ось
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.
