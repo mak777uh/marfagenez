@@ -268,6 +268,35 @@ def problems(rows: list[dict]) -> tuple[list[str], list[str]]:
     return red, info
 
 
+def staged_tools_without_artifacts() -> list[str]:
+    """Инструмент добавлен в индекс, а его артефакт — нет (урок цикла 1153).
+
+    `problems()` сравнивает даты КОММИТОВ, поэтому до коммита инструмента правило молчит, а после —
+    краснеет. Здесь смотрим на индекс: если инструмент с `--write` застейджен, а его артефакт нет,
+    разрыв виден до пуша, а не в CI.
+    """
+    out: list[str] = []
+    staged = [p for p in git("diff", "--cached", "--name-only").splitlines() if p]
+    staged_set = set(staged)
+    tools = [p for p in staged if p.startswith("tools/") and p.endswith(".py")]
+    for rel in tools:
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        try:
+            src = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if not has_write_mode(src):
+            continue
+        for art in resolve_paths(src).values():
+            if art in staged_set or not (ROOT / art).is_file():
+                continue
+            out.append(f"{rel.rsplit('/', 1)[-1]}: инструмент в индексе, а артефакт {art} — нет; "
+                       f"пересчитай и добавь его в тот же коммит")
+    return out
+
+
 def selftest() -> int:
     ok = bad = 0
 
@@ -343,6 +372,7 @@ def main() -> int:
 
     rows = survey()
     red, info = problems(rows)
+    red = red + staged_tools_without_artifacts()
     print(f"инструментов с --write: {len(rows)}, подключено в run.sh: {sum(1 for r in rows if r['wired'])}")
     if red:
         print(f"КРАСНОЕ ({len(red)}):")

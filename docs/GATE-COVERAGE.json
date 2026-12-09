@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 187,
+    "gate": 188,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 242,
+  "gate_lines": 244,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "dc10663471c93dc1cdc093e55f2e024ee13935fa6cad5e49484b8ce69824d498",
-    "run.sh": "2181db0acede3a3def1ebc4ad32e8f403dd2e0d2457d9b542a516750294d98ec",
+    "checks_listing": "c0e9d5a84230279ca7463c1d26e10b2ac43d26ae0a33b2d7d96409471e968ad2",
+    "run.sh": "3666c5f08a6b119ea44cb09f4a3413b65d1dfbab03867ecace8098f53cf21423",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 187,
+  "instruments": 188,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -64,6 +64,7 @@
     "checks/coord_cutover.py": "gate",
     "checks/corrected_model.py": "gate",
     "checks/counts.py": "imported",
+    "checks/crash_dumps.py": "gate",
     "checks/cslib_probe.py": "gate",
     "checks/cw2_arithmetic_replica.py": "gate",
     "checks/cw2_minimal_world.py": "gate",

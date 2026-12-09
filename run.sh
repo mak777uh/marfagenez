@@ -818,6 +818,8 @@ preflight_check disk_free python3 tools/disk_guard.py --check
 # напоминается владельцем. Владелец жаловался 08.12 на >10 ГБ; лимит .wslconfig = 8 ГБ.
 preflight_check host_memory python3 checks/host_memory.py
 preflight_check host_memory_selftest python3 checks/host_memory.py --selftest
+preflight_check crash_dumps python3 checks/crash_dumps.py
+preflight_check crash_dumps_selftest python3 checks/crash_dumps.py --selftest
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
 preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest

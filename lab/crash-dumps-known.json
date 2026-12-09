@@ -1,0 +1,11 @@
+{
+ "known": [
+  "_usr_bin_python3.14.0.crash",
+  "_var_tmp_marfagenez-gatepin-eFvgXw_checks_exp_division_threshold.py.0.crash",
+  "_var_tmp_marfagenez-gatepin-eFvgXw_checks_exp_memory_sampling.py.0.crash",
+  "_var_tmp_marfagenez-gatepin-eFvgXw_checks_exp_shape_regulator.py.0.crash",
+  "_var_tmp_marfagenez-gatepin-eFvgXw_tools_wiring_audit.py.0.crash",
+  "_var_tmp_marfagenez-gatepin-kuK3pB_tools_wiring_audit.py.0.crash"
+ ],
+ "note": "дампы, о которых известно; новый дамп обязан быть назван"
+}
