@@ -125,19 +125,40 @@ def closure_of_food(net: dict, names: set[str]) -> set[str]:
 
 
 def max_raf(net: dict) -> set[str]:
-    """Стандартный алгоритм maxRAF: фиксированная точка «входы собираемы и есть катализатор»."""
+    """`R_N` из статьи дословно: `R_{i+1} = δ(γ(R_i))`, фиксированная точка (Theorem 6.1).
+
+    Здесь важна деталь, которую я сначала сделал неправильно (цикл 1121): катализатор ищется в
+    `supp(R')` — во всех молекулах, участвующих в реакциях набора (реагенты И продукты), — а **не** в
+    замыкании еды. Их определение RA: «for all r ∈ R' there exists x ∈ supp(R') : (x,r) ∈ C», и
+    алгоритм γ удаляет реакции без катализатора именно в `supp`.
+
+    Моя первая версия требовала катализатор из `cl_{R'}(F)` — это строже, наборов RAF меньше, и
+    поэтому мой `λ` выходил завышенным. Сверка это и показала.
+    """
     names = {r['name'] for r in net['reactions']}
     while True:
-        fr = closure_of_food(net, names)
-        keep = set()
+        # γ (ReduceToRA): катализатор обязан быть в supp текущего набора
+        supp = set()
+        for r in net['reactions']:
+            if r['name'] in names:
+                supp.update(r['inputs'])
+                supp.update(r['outputs'])
+        kept = set()
         for r in net['reactions']:
             if r['name'] not in names:
                 continue
-            if not all(i in fr for i in r['inputs']):
+            if any(c in supp for c in r['catalysts']):
+                kept.add(r['name'])
+        if not kept:
+            return set()
+        # δ (ReduceToF-generated): реагенты обязаны собираться из еды реакциями набора
+        fr = closure_of_food(net, kept)
+        keep = set()
+        for r in net['reactions']:
+            if r['name'] not in kept:
                 continue
-            if not any(c in fr for c in r['catalysts']):
-                continue
-            keep.add(r['name'])
+            if all(i in fr for i in r['inputs']):
+                keep.add(r['name'])
         if keep == names:
             return names
         if not keep:
