@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import pathlib
 import re
@@ -147,40 +148,32 @@ def validate(instance, schema, root, path="$"):
 
 
 # ---------------------------------------------------------------- helpers
+def _sha_eol():
+    """Общее правило сверки sha256 с файлом — `lab/validators/sha_eol.py`, один на все проверки.
+
+    Второй копии правила быть не должно: 09.12 (цикл 1137) две проверки, `R013` здесь и `G007` в
+    pre-run gate, краснели на одном и том же артефакте политики переводов строк, и каждая копия
+    правила нашла бы это заново.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "sha_eol", pathlib.Path(__file__).resolve().parent / "sha_eol.py")
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+SHA_EOL = _sha_eol()
+
+
 def sha256_file(path: pathlib.Path) -> str | None:
-    try:
-        h = hashlib.sha256()
-        with path.open("rb") as f:
-            for chunk in iter(lambda: f.read(1 << 20), b""):
-                h.update(chunk)
-        return h.hexdigest()
-    except OSError:
-        return None
+    """sha256 сырых байтов файла; `None`, если файла нет."""
+    return SHA_EOL.digests(path).get("raw")
 
 
 def sha256_file_digests(path: pathlib.Path) -> dict[str, str]:
-    """Три sha256 одних и тех же байтов: как есть, с LF и с CRLF.
-
-    Зачем три вида, а не поблажка. `.gitattributes` требует LF для `*.py`/`*.sh`, и цикл
-    895 нормализовал корпус (CRLF->LF). Хеш, замороженный ДО нормализации, описывает ровно
-    те же байты с точностью до переводов строк — для Python это один и тот же файл
-    (09.12, EXP-CWREP-F1: `3c41fb50…` — те же байты с CRLF, `59567cf8…` — они же с LF).
-    Без этого R013 красит артефакт политики переводов строк, а не подмену драйвера, и
-    замороженный дизайн нельзя перепроверить.
-
-    Граница: прощаются ТОЛЬКО переводы строк. Любая другая правка байта меняет все три
-    хеша — это держит отрицательный контроль в `selftest`.
-    """
-    try:
-        data = path.read_bytes()
-    except OSError:
-        return {}
-    lf = data.replace(b"\r\n", b"\n")
-    return {
-        "raw": hashlib.sha256(data).hexdigest(),
-        "lf": hashlib.sha256(lf).hexdigest(),
-        "crlf": hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest(),
-    }
+    """Три sha256 одних и тех же байтов: `raw`, `lf`, `crlf` — правило живёт в `sha_eol.py`."""
+    return SHA_EOL.digests(path)
 
 
 def collect_lean_declarations(root: pathlib.Path) -> set[str]:

@@ -162,8 +162,9 @@ def gate(design_path: pathlib.Path, campaigns_path: pathlib.Path | None,
     rep = doc.get("reproducibility", {})
     driver = repo / rep.get("driver", "")
     declared = rep.get("driver_sha256")
-    digests = esc.sha256_file_digests(driver)
-    how = next((k for k, v in digests.items() if v == declared), "mismatch")
+    how = esc.SHA_EOL.match(driver, declared)
+    if how == "missing" and declared:
+        how = "mismatch"
     checks.append(result("G007", PASS if how != "mismatch" else BLOCKED,
                          f"driver_exists={driver.is_file()}, sha_match={how != 'mismatch'} [{how}]",
                          str(driver)))
@@ -224,6 +225,10 @@ def selftest() -> int:
         (root / "lab/validators").mkdir(parents=True, exist_ok=True)
         (root / "lab/validators/experiment_spec_check.py").write_text(
             (REPO / "lab/validators/experiment_spec_check.py").read_text(encoding="utf-8"), encoding="utf-8")
+        # правило сверки sha256 живёт рядом с валидатором и грузится от `__file__`, поэтому в
+        # мини-репозитории оно должно быть своей копией, а не ссылкой на настоящий путь
+        (root / "lab/validators/sha_eol.py").write_text(
+            (REPO / "lab/validators/sha_eol.py").read_text(encoding="utf-8"), encoding="utf-8")
         (root / "lab/schemas/v2").mkdir(parents=True, exist_ok=True)
         (root / "lab/schemas/v2/experiment-spec.schema.json").write_text(
             (REPO / "lab/schemas/v2/experiment-spec.schema.json").read_text(encoding="utf-8"), encoding="utf-8")
