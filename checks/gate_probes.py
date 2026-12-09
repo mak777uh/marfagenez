@@ -375,7 +375,10 @@ def sync_restore(source: pathlib.Path, copy: pathlib.Path, taken: dict):
             if not _real_dirs(copy, rel):
                 refused.append(rel)
                 continue
-            if dst.is_symlink() or dst.is_dir():
+            # Назначение убирается ВСЕГДА, а не только когда это каталог или симлинк: файл с
+            # правами 0o000 нельзя открыть на запись, если прогон идёт не от root, и `copy2`
+            # молча падал бы отказом (нашёл CI 48396380538 на раннере, локально root это скрывал).
+            if dst.is_symlink() or dst.exists():
                 _clear(dst)
             shutil.copy2(src, dst)
             os.chmod(dst, stamp[3])
