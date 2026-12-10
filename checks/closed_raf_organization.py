@@ -120,6 +120,49 @@ def closed_raf(net: dict, names) -> bool:
     return True
 
 
+def o_catalysed(net: dict, molecules) -> set:
+    """`o(M)` по §3 статьи 2018: реакции, у которых все реагенты и ХОТЯ БЫ ОДИН катализатор в `M`.
+
+    Авторы называют это «can happen in a catalyzed manner» — именно поэтому реакция без
+    катализатора сюда не попадает (пустой квантор существования).
+    """
+    mol = set(molecules)
+    return {r["name"] for r in net["reactions"]
+            if all(m in mol for m in r["inputs"]) and any(c in mol for c in r["catalysts"])}
+
+
+def O_of(net: dict, names) -> frozenset:
+    """`O(R') = F ∪ π(R')` — еда плюс все молекулы, произведённые реакциями набора (§3)."""
+    prod: set = set(net["food"])
+    chosen = set(names)
+    for r in net["reactions"]:
+        if r["name"] in chosen:
+            prod.update(r["outputs"])
+    return frozenset(prod)
+
+
+def closed_raf_cp(net: dict, names) -> bool:
+    """Замкнутая RAF дословно по CP (§2.2): RAF и `R' ⊇ o(O(R'))`.
+
+    Это третье прочтение, отличное от наших двух: CP требует «хотя бы один катализатор», поэтому
+    реакция без катализатора в набор не обязана входить, а реакция, у которой реагент вне `O(R')`,
+    не обязана — её «нельзя применить».
+    """
+    names = set(names)
+    if not names:
+        return False
+    if not org.raf_source(net, sorted(names))["RAF"]:
+        return False
+    required = o_catalysed(net, O_of(net, names))
+    return required <= names
+
+
+def all_catalysed(net: dict) -> bool:
+    """У каждой реакции есть хотя бы один катализатор? Без этого поля вердикт не говорит, попадает
+    ли сеть в область Theorem 2 (её доказательство начинается с «at least one catalyst»)."""
+    return all(bool(r["catalysts"]) for r in net["reactions"])
+
+
 def closed_raf_strict(net: dict, names) -> bool:
     """Второе прочтение замкнутости: смотреть на ВСЕ реакции, способные идти в `supp`.
 
@@ -198,6 +241,16 @@ def survey(net: dict) -> dict:
         part = participants(net, subset)
         if not org.organization(net, sorted(part)):
             source_violations.append({"raf": list(subset), "supp": sorted(part)})
+    closed_cp = []
+    for k in range(1, len(names) + 1):
+        for subset in itertools.combinations(names, k):
+            if closed_raf_cp(net, subset):
+                closed_cp.append(tuple(sorted(subset)))
+    cp_violations = []
+    for subset in closed_cp:
+        produced = O_of(net, subset)
+        if not org.organization(net, sorted(produced)):
+            cp_violations.append({"raf": list(subset), "O": sorted(produced)})
     converse = []
     for o in orgs:
         enabled = enabled_in(net, o)
@@ -205,6 +258,8 @@ def survey(net: dict) -> dict:
             converse.append({"organization": sorted(o), "enabled": sorted(enabled)})
     return {"closed_rafs": closed, "closed_strict": closed_strict,
             "closed_source": closed_source, "source_violations": source_violations,
+            "closed_cp": closed_cp, "cp_violations": cp_violations,
+            "catalysed_all": all_catalysed(net),
             "organisations": [sorted(o) for o in orgs],
             "violations": violations, "strict_violations": strict_violations,
             "converse": converse,
@@ -259,6 +314,7 @@ def counts(net: dict) -> dict:
     if "skipped" in res:
         return {"skipped": res["skipped"]}
     return {"closed_raf": len(res["closed_rafs"]), "closed_strict": len(res["closed_strict"]),
+            "closed_cp": len(res["closed_cp"]), "cp_violations": len(res["cp_violations"]),
             "closed_source": len(res["closed_source"]),
             "violations": len(res["violations"]),
             "source_violations": len(res["source_violations"])}
@@ -349,6 +405,41 @@ def selftest() -> list[str]:
         problems.append("S7e: participants и closure_supp совпали на фикстуре — переименование "
                         "ненаблюдаемо, старое имя можно вернуть молча")
 
+    # S8: CP — третье прочтение, и оно обязано отличаться от обоих наших.
+    # (а) На DISCRIMINATOR CP и наше каталитическое прочтение СОВПАДАЮТ — обе отвергают {r1},
+    #     потому что r2 (∅→z, катализатор f) применима в O={f,a}. Это тоже контроль: если они
+    #     разойдутся здесь, менять надо не CP, а наше прочтение.
+    if closed_raf_cp(DISCRIMINATOR, ["r1"]):
+        problems.append("S8: по CP {r1} обязан НЕ быть замкнутой: r2 (∅→z, катализатор f) "
+                        "применима в O={f,a}, значит обязана входить в набор")
+    if closed_raf(DISCRIMINATOR, ["r1"]):
+        problems.append("S8b: наше каталитическое прочтение тоже обязано отвергать {r1} — "
+                        "на различающей фикстуре оно с CP совпадает")
+
+    # (б) Где CP и наше прочтение РАСХОДЯТСЯ: реакция с реагентом вне O(R'), но катализатором внутри.
+    #     CP её не требует (её «нельзя применить»), наше прочтение считает опасной.
+    outside_input = {"molecules": ["f", "a", "x", "y"], "food": ["f"], "reactions": [
+        {"name": "r1", "inputs": [], "outputs": ["a"], "catalysts": ["a"]},
+        {"name": "r5", "inputs": ["x"], "outputs": ["y"], "catalysts": ["a"]},
+    ]}
+    if not closed_raf_cp(outside_input, ["r1"]):
+        problems.append("S8c: CP обязана считать {r1} замкнутой: r5 не применима (реагент x вне "
+                        "O={f,a}), значит не требуется в набор")
+    if closed_raf(outside_input, ["r1"]):
+        problems.append("S8d: наше каталитическое прочтение обязано считать {r1} НЕзамкнутой "
+                        "(r5 опасна) — иначе CP и наше прочтение не различаются этой фикстурой")
+
+    # (в) Реакция без катализатора: CP её не требует, и флаг области это называет.
+    no_cat = {"molecules": ["a", "b"], "food": [], "reactions": [
+        {"name": "r1", "inputs": [], "outputs": ["a"], "catalysts": ["a"]},
+        {"name": "r4", "inputs": [], "outputs": ["b"], "catalysts": []},
+    ]}
+    if not closed_raf_cp(no_cat, ["r1"]):
+        problems.append("S8e: CP обязана НЕ требовать реакцию без катализатора (r4) — иначе "
+                        "она читается как наше прочтение, а не как текст")
+    if not all_catalysed(DISCRIMINATOR) or all_catalysed(no_cat):
+        problems.append("S8f: флаг «все реакции катализируются» не различает DISCRIMINATOR и сеть с r4")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -399,6 +490,8 @@ def main(argv: list[str]) -> int:
         total_closed_source += len(res["closed_source"])
         found[name] = {"closed_raf": len(res["closed_rafs"]),
                        "closed_strict": len(res["closed_strict"]),
+                       "closed_cp": len(res["closed_cp"]),
+                       "cp_violations": len(res["cp_violations"]),
                        "closed_source": len(res["closed_source"]),
                        "violations": len(res["violations"]),
                        "source_violations": len(res["source_violations"])}
@@ -408,7 +501,9 @@ def main(argv: list[str]) -> int:
               f"{len(res['organisations'])}, нарушений включения {len(res['violations'])}, "
               f"свидетелей обратного {len(res['converse'])}, "
               f"под §3 замкнутых {len(res['closed_source'])} и нарушений "
-              f"{len(res['source_violations'])}"
+              f"{len(res['source_violations'])}, по CP замкнутых {len(res['closed_cp'])} и нарушений "
+              f"{len(res['cp_violations'])}, все реакции катализируются: "
+              f"{'да' if res['catalysed_all'] else 'НЕТ'}"
               + (f", приток: {', '.join(res['flow_reactions'])}" if res["flow_reactions"] else ""))
         for v in res["violations"][:3]:
             print(f"    НАРУШЕНИЕ: RAF {v['raf']} → носитель {v['supp']} не организация")
