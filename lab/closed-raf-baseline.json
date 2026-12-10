@@ -178,12 +178,25 @@
    "raf_losses": 0,
    "not_cross": 0
   },
+  "closureUnionStratified": {
+   "uniform_losses": 25,
+   "uniform_pairs": 650,
+   "chem_losses": 20,
+   "chem_pairs": 557,
+   "targeted_losses": 2,
+   "targeted_pairs": 304,
+   "matched_uniform_losses": 10,
+   "matched_uniform_pairs": 413,
+   "raf_pairs": 165574,
+   "raf_losses": 0,
+   "not_cross": 0
+  },
   "closureUnionSearchTargeted": {
-   "nets": 2400,
-   "with_closed": 743,
-   "pairs": 216,
-   "losses": 1,
-   "raf_pairs": 16502,
+   "nets": 800,
+   "with_closed": 259,
+   "pairs": 77,
+   "losses": 0,
+   "raf_pairs": 5523,
    "raf_losses": 0,
    "not_cross": 0
   },

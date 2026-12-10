@@ -698,6 +698,8 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
     rng = random.Random(seed)
     if targeted:
         maker = targeted_crs
+        sizes = ((0, 0, 0),)   # контур строится сам, sizes здесь не при чём: иначе один и тот же
+                               # генератор прогонялся бы по разу на каждый размер и раздувал счёт
     else:
         maker = random_crs_chem if chem else random_crs
     out = {"trials": trials, "seed": seed, "chem": chem, "targeted": targeted,
@@ -821,6 +823,47 @@ def cycle_search(trials: int = 300, seed: int = 20261213) -> dict:
         out["rprime_bad"] += len(res["t2_rprime"])
         out["witness_sets"] += len(res["witness_sets"])
         out["witness_bad"] += len(res["witness_bad"])
+    return out
+
+
+def closure_union_stratified(trials: int = 1500, seed: int = 20261216,
+                             sizes=((4, 5, 1), (5, 5, 2), (5, 6, 1))) -> dict:
+    """Сравнение классов при ОДИНАКОВЫХ размерах: сначала стратификация, потом пул.
+
+    Цикл 1189 сравнивал частоты на разных наборах размеров (4×5, 5×6, 5×7 против 5 реакций с контуром) —
+    такое сравнение не отличает «класс сетей» от «размер сети». Здесь оба класса идут по одному и тому же
+    списку размеров и одному seed, поэтому различие можно приписать классу.
+
+    Пул считается по парам, а не по сетям: доля потерь — это losses / pairs, и складывать надо числители и
+    знаменатели. Пул честен только как взвешивание по объёму: если бы эффект класса менял знак между
+    размерами, его нельзя было бы складывать — поэтому печатается и разбивка по размерам.
+    """
+    out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
+           "per_size": [], "uniform": {"losses": 0, "pairs": 0, "raf_pairs": 0, "raf_losses": 0},
+           "chem": {"losses": 0, "pairs": 0, "raf_pairs": 0, "raf_losses": 0},
+           "targeted": None, "not_cross": 0}
+    for size in sizes:
+        row = {"size": f"{size[0]}x{size[1]}/f{size[2]}"}
+        for tag, kw in (("uniform", {}), ("chem", {"chem": True})):
+            r = closure_union_search(trials=trials, seed=seed, sizes=(size,), **kw)
+            row[tag] = {"losses": r["losses"], "pairs": r["pairs"],
+                        "rate": rate_with_interval(r["losses"], r["pairs"])}
+            out[tag]["losses"] += r["losses"]
+            out[tag]["pairs"] += r["pairs"]
+            out[tag]["raf_pairs"] += r["raf_pairs"]
+            out[tag]["raf_losses"] += r["raf_losses"]
+            out["not_cross"] += len(r["cause_not_cross"])
+        out["per_size"].append(row)
+    mt = max(trials, 3000)
+    match = closure_union_search(trials=mt, seed=seed, sizes=((5, 5, 1),))
+    out["uniform_at_targeted_size"] = {"size": "5x5/f1", "trials": mt, "losses": match["losses"],
+                                       "pairs": match["pairs"],
+                                       "rate": rate_with_interval(match["losses"], match["pairs"])}
+    tgt = closure_union_search(trials=mt, seed=seed, targeted=True)
+    out["targeted"] = {"trials": mt, "losses": tgt["losses"], "pairs": tgt["pairs"],
+                       "rate": rate_with_interval(tgt["losses"], tgt["pairs"]),
+                       "raf_pairs": tgt["raf_pairs"], "raf_losses": tgt["raf_losses"]}
+    out["not_cross"] += len(tgt["cause_not_cross"])
     return out
 
 
@@ -1475,6 +1518,12 @@ def selftest() -> list[str]:
     if tg["raf_losses"]:
         problems.append(f"S22j: на целевом материале объединение RAF перестало быть RAF "
                         f"{tg['raf_losses']} раз")
+    st = closure_union_stratified(trials=300)
+    if not (st["uniform"]["pairs"] and st["chem"]["pairs"] and st["targeted"]["pairs"]):
+        problems.append("S22l: в стратифицированном сравнении у класса нет пар — сравнивать нечего")
+    if st["not_cross"]:
+        problems.append(f"S22m: в стратифицированном сравнении {st['not_cross']} потерь без молекулы "
+                        f"из «чужой» половины")
     lo, hi = wilson_interval(4, 10)
     if not (0.0 < lo < 0.4 < hi < 1.0):
         problems.append(f"S22k: интервал Уилсона для 4 из 10 посчитан неверно: [{lo}, {hi}]")
@@ -1688,6 +1737,34 @@ def main(argv: list[str]) -> int:
           + (f"; пример: {tgt_search['witnesses'][0]['a']} ∪ {tgt_search['witnesses'][0]['b']} = "
              f"{tgt_search['witnesses'][0]['union']}"
              if tgt_search['witnesses'] else "; свидетелей нет"))
+    strat = closure_union_stratified()
+    print(f"CLOSURE_UNION_STRATIFIED: один и тот же список размеров "
+          f"{' и '.join(strat['sizes'])} и один seed {strat['seed']}, по {strat['trials']} сетей на размер: "
+          f"равномерный класс {rate_with_interval(strat['uniform']['losses'], strat['uniform']['pairs'])}, "
+          f"«как в химии» {rate_with_interval(strat['chem']['losses'], strat['chem']['pairs'])} — "
+          f"интервалы совпадают: КЛАСС СЕТЕЙ (один катализатор против 0–2) частоту не двигает; "
+          f"целевой материал с контуром по построению "
+          f"({strat['targeted']['trials']} сетей) {strat['targeted']['rate']} против равномерного того же "
+          f"размера ({strat['uniform_at_targeted_size']['size']}, "
+          f"{strat['uniform_at_targeted_size']['rate']}) — направление на СТРУКТУРУ, но и здесь интервалы "
+          f"касаются: для значимости нужен объём больше; "
+          f"пар RAF {strat['uniform']['raf_pairs']} + {strat['chem']['raf_pairs']} + "
+          f"{strat['targeted']['raf_pairs']}, перестали быть RAF "
+          f"{strat['uniform']['raf_losses'] + strat['chem']['raf_losses'] + strat['targeted']['raf_losses']}; "
+          f"потерь без причины на границе половин {strat['not_cross']}")
+    found["closureUnionStratified"] = {"uniform_losses": strat["uniform"]["losses"],
+                                      "uniform_pairs": strat["uniform"]["pairs"],
+                                      "chem_losses": strat["chem"]["losses"],
+                                      "chem_pairs": strat["chem"]["pairs"],
+                                      "targeted_losses": strat["targeted"]["losses"],
+                                      "targeted_pairs": strat["targeted"]["pairs"],
+                                      "matched_uniform_losses": strat["uniform_at_targeted_size"]["losses"],
+                                      "matched_uniform_pairs": strat["uniform_at_targeted_size"]["pairs"],
+                                      "raf_pairs": (strat["uniform"]["raf_pairs"] + strat["chem"]["raf_pairs"]
+                                                    + strat["targeted"]["raf_pairs"]),
+                                      "raf_losses": (strat["uniform"]["raf_losses"] + strat["chem"]["raf_losses"]
+                                                     + strat["targeted"]["raf_losses"]),
+                                      "not_cross": strat["not_cross"]}
     found["closureUnionSearchTargeted"] = {"nets": tgt_search["nets"],
                                            "with_closed": tgt_search["with_closed"],
                                            "pairs": tgt_search["pairs"],
