@@ -229,6 +229,60 @@ def inflow_only() -> dict:
     return with_inflow({"food": ["f"], "molecules": ["f"], "reactions": []})
 
 
+def dumb_share(seeds: int, trials: int, k: int) -> dict:
+    """Доля добавок, не сработавших ни разу, по двум плечам (цикл 1201)."""
+    out = {}
+    for label, inh_flag in (("A", False), ("B", True)):
+        dumb = total = 0
+        for si in range(seeds):
+            rng = random.Random(SEED + 9001 * si + 17 * k + (0 if not inh_flag else 3))
+            for _ in range(trials):
+                net = two_lines(k, rng, inhibitors=inh_flag)
+                fired = fired_reactions(net)
+                for r in net["reactions"]:
+                    if r["name"].startswith("add"):
+                        total += 1
+                        if r["name"] not in fired:
+                            dumb += 1
+        out[label] = {"dumb": dumb, "total": total,
+                      "share": 100 * dumb / total if total else 0.0}
+    return out
+
+def split_by_dumb(seeds: int, trials: int, ks: tuple = (1, 2, 3)) -> list[dict]:
+    """Решающий контроль к гипотезе «разница плеч — от немых добавок» (цикл 1201).
+
+    Гипотеза предсказывает два числа, и оба проверяемы. На сетях, где НИ ОДНА добавка не сработала ни
+    разу, динамика тождественна скелету, поэтому доля с двумя исходами обязана быть ровно 100 % — если
+    не 100 %, прибор расходится сам с собой (обход в `fired_reactions` и в `attractors_of` — разные).
+    На сетях, где сработали ВСЕ добавки, предсказание другой стороны: свобода падает. Вся разница между
+    плечами A и B объясняется первым подмножеством, если только немота — причина.
+    """
+    rows = []
+    for k in ks:
+        for label, inh_flag in (("A", False), ("B", True)):
+            buckets = {"dumb": [0, 0], "live": [0, 0]}
+            for si in range(seeds):
+                rng = random.Random(SEED + 9001 * si + 17 * k + (0 if not inh_flag else 3))
+                for _ in range(trials):
+                    net = two_lines(k, rng, inhibitors=inh_flag)
+                    fired = fired_reactions(net)
+                    adds = [r["name"] for r in net["reactions"] if r["name"].startswith("add")]
+                    dumb = [a for a in adds if a not in fired]
+                    if len(dumb) == len(adds):
+                        bucket = "dumb"
+                    elif not dumb:
+                        bucket = "live"
+                    else:
+                        continue
+                    buckets[bucket][0] += 1
+                    if attractors_of(net, consume=True)["attractors"] == 2:
+                        buckets[bucket][1] += 1
+            for bucket, (clean, two) in buckets.items():
+                lo, hi = wilson(two, clean)
+                rows.append({"k": k, "arm": label, "bucket": bucket, "clean": clean, "two": two,
+                             "lo": lo, "hi": hi})
+    return rows
+
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
                     inhibitors: bool = False) -> list[dict]:
     """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
@@ -254,6 +308,51 @@ def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
         rows.append({"k": k, "n": n, "two": two, "one": one, "many": many,
                      "lo": lo, "hi": hi})
     return rows
+
+def three_lines(k: int, rng: random.Random) -> dict:
+    """Тот же опыт, но линий три и ингибирование попарное (цикл 1201, проверка «чья это свобода»).
+
+    Если доля сетей с числом исходов, равным числу линий, падает с `k` так же, как у двух линий, то дело
+    в числе линий, а не в ингибировании. Добавки те же: одна молекула на вход, одна на выход.
+    """
+    mols = ["f", "a", "b", "c"] + [f"x{i}" for i in range(k)]
+    reactions = [
+        {"name": "rA", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": ["b", "c"]},
+        {"name": "rB", "inputs": ["f"], "outputs": ["b"], "catalysts": ["f"], "inhibitors": ["a", "c"]},
+        {"name": "rC", "inputs": ["f"], "outputs": ["c"], "catalysts": ["f"], "inhibitors": ["a", "b"]},
+    ]
+    for i in range(k):
+        extra = {"name": f"add{i}", "inputs": [rng.choice(mols)], "outputs": [rng.choice(mols)],
+                 "catalysts": [], "inhibitors": []}
+        if rng.random() < 0.5:
+            extra["catalysts"] = [rng.choice(mols)]
+        reactions.append(extra)
+    return with_inflow({"food": ["f"], "molecules": mols, "reactions": reactions})
+
+
+def fired_reactions(net: dict, consume: bool = True, cap: int = 20000) -> set:
+    """Какие реакции срабатывают хотя бы раз за полный обход достижимых состояний.
+
+    Нужен для проверки гипотезы «немая добавка не участвует в гонке линий»: добавка, которая не сработала
+    ни разу, физически не могла ни съесть еду, ни обойти запрет, — и её вклад в исход равен нулю по
+    построению, а не по статистике.
+    """
+    start = {m: 1 for m in net["food"]}
+    seen = {skey(start)}
+    queue = [start]
+    fired = set()
+    while queue and len(seen) < cap:
+        st = queue.pop()
+        for r in net["reactions"]:
+            nxt = fire(st, r, consume)
+            if nxt is None:
+                continue
+            fired.add(r["name"])
+            k = skey(nxt)
+            if k not in seen:
+                seen.add(k)
+                queue.append(nxt)
+    return fired
 
 FIXTURE = {
     "food": ["f"],
@@ -333,6 +432,34 @@ def main(argv: list[str]) -> int:
                 print(f"  {label} k={row['k']}: сетей {row['n']}, два исхода {row['two']} = "
                       f"{share:.1f} % [{100 * row['lo']:.1f}-{100 * row['hi']:.1f}], один исход "
                       f"{row['one']}, больше двух {row['many']}")
+        print("  C три линии: сколько сетей дают ровно три исхода")
+        for k in (0, 1, 2, 3):
+            n = two = one = many = 0
+            for si in range(seeds):
+                rng = random.Random(SEED + 3301 * si + 53 * k)
+                for _ in range(trials):
+                    got = attractors_of(three_lines(k, rng), consume=True)
+                    n += 1
+                    if got["attractors"] == 3:
+                        two += 1
+                    elif got["attractors"] == 1:
+                        one += 1
+                    elif got["attractors"] > 3:
+                        many += 1
+            lo, hi = wilson(two, n)
+            print(f"  C три линии k={k}: сетей {n}, три исхода {two} = {100 * two / n:.1f} % "
+                  f"[{100 * lo:.1f}-{100 * hi:.1f}], один исход {one}, больше трёх {many}")
+        print("  D доля немых добавок (не сработали ни разу)")
+        for k in (1, 2, 3):
+            got = dumb_share(seeds, trials, k)
+            print(f"  D k={k}: A немых {got['A']['dumb']}/{got['A']['total']} = {got['A']['share']:.1f} %, "
+                  f"B немых {got['B']['dumb']}/{got['B']['total']} = {got['B']['share']:.1f} %")
+        print("  E контроль: сети, где все добавки немые (обязано быть 100 %) и где сработали все")
+        for row in split_by_dumb(seeds, trials):
+            share = 100 * row["two"] / row["clean"] if row["clean"] else 0.0
+            name = "все немые" if row["bucket"] == "dumb" else "все сработали"
+            print(f"  E {row['arm']} k={row['k']} {name}: сетей {row['clean']}, два исхода "
+                  f"{row['two']} = {share:.1f} % [{100 * row['lo']:.1f}-{100 * row['hi']:.1f}]")
         print("TWO_LINES: один исход — это и есть смерть свободы исхода; контроль с вырезанной линией", 
               "обязан давать один исход (S7/S8/S9 в --selftest)")
         return 0
