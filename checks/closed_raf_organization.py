@@ -55,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import math
 import json
 import pathlib
 import random
@@ -657,9 +658,30 @@ def random_crs_chem(rng, n_mol: int = 4, n_rx: int = 5, food: int = 1) -> dict:
     return {"molecules": mols, "food": mols[:food], "reactions": rx}
 
 
+def wilson_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Доля с интервалом Уилсона (95 %): 14 из 357 — это не «3.9 %», а «3.9 % с вилкой».
+
+    Числа без вилки читаются как точные, а на 357 наблюдениях вилка широкая; считать её кодом дешевле, чем
+    спорить словами. Интервал Уилсона, а не нормальный: при малых долях нормальный вылезает за [0, 1].
+    """
+    if n <= 0:
+        return 0.0, 1.0
+    p = k / n
+    d = 1.0 + z * z / n
+    centre = (p + z * z / (2.0 * n)) / d
+    half = (z * math.sqrt(p * (1.0 - p) / n + z * z / (4.0 * n * n))) / d
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def rate_with_interval(k: int, n: int) -> str:
+    """Строка для печати: «3.9 % [2.3–6.5] из 357 пар»."""
+    lo, hi = wilson_interval(k, n)
+    return f"{100.0 * k / n if n else 0:.1f} % [{100 * lo:.1f}–{100 * hi:.1f}] из {n} пар"
+
+
 def closure_union_search(trials: int = 800, seed: int = 20261214,
                          sizes=((4, 5, 1), (5, 6, 1), (5, 7, 2)),
-                         chem: bool = False) -> dict:
+                         chem: bool = False, targeted: bool = False) -> dict:
     """Естественный свидетель замечания §2.2: ищем потерю замкнутости на сетях с 5–7 реакциями.
 
     Цикл 1186 мерил только пять готовых сетей: пар CP-замкнутых 5, потерь 0, поэтому отрицательная
@@ -674,14 +696,17 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
     на границе — это проверяется кодом (`outside`, `uses_a`, `uses_b`), а не заявляется.
     """
     rng = random.Random(seed)
-    maker = random_crs_chem if chem else random_crs
-    out = {"trials": trials, "seed": seed, "chem": chem,
+    if targeted:
+        maker = targeted_crs
+    else:
+        maker = random_crs_chem if chem else random_crs
+    out = {"trials": trials, "seed": seed, "chem": chem, "targeted": targeted,
            "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
            "nets": 0, "with_closed": 0, "pairs": 0, "losses": 0,
            "raf_pairs": 0, "raf_losses": 0, "cause_not_cross": [], "witnesses": []}
     for n_mol, n_rx, n_food in sizes:
         for _ in range(trials):
-            net = maker(rng, n_mol, n_rx, n_food)
+            net = targeted_crs(rng) if targeted else maker(rng, n_mol, n_rx, n_food)
             names = [r["name"] for r in net["reactions"]]
             subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
                        for c in itertools.combinations(names, k)]
@@ -1440,6 +1465,19 @@ def selftest() -> list[str]:
     if ch["raf_losses"]:
         problems.append(f"S22g: на химическом классе объединение RAF перестало быть RAF "
                         f"{ch['raf_losses']} раз")
+    tg = closure_union_search(targeted=True)
+    if not tg["pairs"]:
+        problems.append("S22h: на целевом материале нет ни одной пары CP-замкнутых наборов — "
+                        "проверять нечего")
+    if tg["cause_not_cross"]:
+        problems.append(f"S22i: на целевом материале {len(tg['cause_not_cross'])} потерь без молекулы "
+                        f"из «чужой» половины — причина названа неверно")
+    if tg["raf_losses"]:
+        problems.append(f"S22j: на целевом материале объединение RAF перестало быть RAF "
+                        f"{tg['raf_losses']} раз")
+    lo, hi = wilson_interval(4, 10)
+    if not (0.0 < lo < 0.4 < hi < 1.0):
+        problems.append(f"S22k: интервал Уилсона для 4 из 10 посчитан неверно: [{lo}, {hi}]")
 
     # S19: Theorem 2(i) 2018 — носитель RAF самоподдерживается в `RN` из `R'`. Проверка обязана быть
     # непустой: RAF-наборы есть, и предикат самоподдержания умеет краснеть (убираем произведённую молекулу).
@@ -1624,10 +1662,10 @@ def main(argv: list[str]) -> int:
     chem_search = closure_union_search(chem=True)
     print(f"CLOSURE_UNION_SEARCH_CHEM: тот же перебор на классе «ровно один катализатор и хотя бы один вход "
           f"у каждой реакции» (2400 сетей, seed {chem_search['seed']}): с CP-замкнутыми наборами "
-          f"{chem_search['with_closed']}, пар {chem_search['pairs']}, ПОТЕРЯЛИ замкнутость "
-          f"{chem_search['losses']} ({100.0 * chem_search['losses'] / chem_search['pairs'] if chem_search['pairs'] else 0:.1f} % "
-          f"против {100.0 * union_search['losses'] / union_search['pairs'] if union_search['pairs'] else 0:.1f} % "
-          f"в равномерном классе); пар RAF {chem_search['raf_pairs']}, перестали быть RAF "
+          f"{chem_search['with_closed']}, ПОТЕРЯЛИ замкнутость "
+          f"{rate_with_interval(chem_search['losses'], chem_search['pairs'])} "
+          f"против {rate_with_interval(union_search['losses'], union_search['pairs'])} в равномерном классе; "
+          f"пар RAF {chem_search['raf_pairs']}, перестали быть RAF "
           f"{chem_search['raf_losses']}; потерь без причины на границе половин "
           f"{len(chem_search['cause_not_cross'])}"
           + (f"; пример: {chem_search['witnesses'][0]['a']} ∪ {chem_search['witnesses'][0]['b']} = "
@@ -1641,6 +1679,22 @@ def main(argv: list[str]) -> int:
                                        "raf_pairs": chem_search["raf_pairs"],
                                        "raf_losses": chem_search["raf_losses"],
                                        "not_cross": len(chem_search["cause_not_cross"])}
+    tgt_search = closure_union_search(targeted=True)
+    print(f"CLOSURE_UNION_SEARCH_TARGETED: на целевом материале с контуром m1→m2→m3→m1 по построению "
+          f"(2400 сетей, seed {tgt_search['seed']}): с CP-замкнутыми наборами {tgt_search['with_closed']}, "
+          f"потеряли замкнутость {rate_with_interval(tgt_search['losses'], tgt_search['pairs'])}; "
+          f"пар RAF {tgt_search['raf_pairs']}, перестали быть RAF {tgt_search['raf_losses']}; "
+          f"потерь без причины на границе половин {len(tgt_search['cause_not_cross'])}"
+          + (f"; пример: {tgt_search['witnesses'][0]['a']} ∪ {tgt_search['witnesses'][0]['b']} = "
+             f"{tgt_search['witnesses'][0]['union']}"
+             if tgt_search['witnesses'] else "; свидетелей нет"))
+    found["closureUnionSearchTargeted"] = {"nets": tgt_search["nets"],
+                                           "with_closed": tgt_search["with_closed"],
+                                           "pairs": tgt_search["pairs"],
+                                           "losses": tgt_search["losses"],
+                                           "raf_pairs": tgt_search["raf_pairs"],
+                                           "raf_losses": tgt_search["raf_losses"],
+                                           "not_cross": len(tgt_search["cause_not_cross"])}
     found["closureUnionSearch"] = {"nets": union_search["nets"],
                                     "with_closed": union_search["with_closed"],
                                     "pairs": union_search["pairs"],

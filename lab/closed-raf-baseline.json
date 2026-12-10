@@ -178,6 +178,15 @@
    "raf_losses": 0,
    "not_cross": 0
   },
+  "closureUnionSearchTargeted": {
+   "nets": 2400,
+   "with_closed": 743,
+   "pairs": 216,
+   "losses": 1,
+   "raf_pairs": 16502,
+   "raf_losses": 0,
+   "not_cross": 0
+  },
   "closureUnionSearch": {
    "nets": 2400,
    "with_closed": 1506,
