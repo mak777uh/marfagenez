@@ -57,6 +57,7 @@ import argparse
 import itertools
 import json
 import pathlib
+import random
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -166,6 +167,31 @@ def uncatalysed_with_inputs(net: dict) -> list[str]:
     return [r["name"] for r in net["reactions"] if not r["catalysts"] and r["inputs"]]
 
 
+def spontaneous_nonfood(net: dict) -> list[str]:
+    """Реакции без катализа и без входов, чей продукт ВНЕ еды.
+
+    Это не `ρ_F` авторов: их приток добавляет только еду. Такая реакция — самопроизвольный источник
+    внутри системы, и она уводит молекулу наружу из любого набора, где её нет. Именно она, а не
+    «реакция без катализа со входами», ломает Theorem 2(ii) в 9 случаях из 9 на случайных сетях
+    (цикл 1178, `docs/FINDING-2034.md`).
+    """
+    food = set(net["food"])
+    return [r["name"] for r in net["reactions"]
+            if not r["catalysts"] and not r["inputs"] and not set(r["outputs"]) <= food]
+
+
+def theorem_class(net: dict) -> bool:
+    """Область Theorem 2(ii) в исправленном виде: каждая реакция либо катализируется, либо приток еды.
+
+    В цикле 1176 область называлась «катализируется ЛИБО пуста по входам» — этого мало: спонтанная
+    реакция `∅ → x` с `x ∉ F` проходит по входам, но уводит молекулу из `O`, и CP-замкнутая RAF
+    перестаёт давать организацию. Проверено случайным перебором (`random_class_search`).
+    """
+    food = set(net["food"])
+    return all(bool(r["catalysts"]) or (not r["inputs"] and set(r["outputs"]) <= food)
+               for r in net["reactions"])
+
+
 def expand_to_rn(net: dict) -> dict:
     """`RN = (X, R̃±)` дословно по §3: `A + x → B + x` для каждого катализатора, плюс `ρ_F` и `ρ_X`.
 
@@ -187,30 +213,46 @@ def expand_to_rn(net: dict) -> dict:
     return {"molecules": list(net["molecules"]), "food": list(net["food"]), "reactions": rx}
 
 
-def flux_self_maintaining(net: dict, molecules):
-    """`∃ v: v_r > 0 для r ∈ R_O, v_r = 0 иначе, S·v ≥ 0` — дословно §2.3 (Dittrich–Speroni di Fenizio).
+def stoich_matrix(net: dict, molecules):
+    """`S` (молекулы × реакции) и реакции, способные идти внутри `O`. `None` — нет numpy/scipy.
 
-    Возвращает `None`, если scipy нет: тогда это пропуск, а не «самоподдерживается». Наш комбинаторный
-    `organization.self_maintaining` (у каждой расходуемой молекулы есть производящая реакция) слабее:
-    он не требует согласованных скоростей `S·v ≥ 0` сразу для всех реакций набора.
+    Реакция «способна идти» здесь по входам, без катализа: в `RN` катализаторов уже нет (он стал
+    стехиометрией), а в сырой CRS катализ — не расход молекул, поэтому на баланс он не влияет.
     """
     try:
-        import numpy as np
-        from scipy.optimize import linprog
+        import numpy as np  # noqa: F401
     except ImportError:
         return None
     O = set(molecules)
     mol = list(net["molecules"])
     idx = {m: i for i, m in enumerate(mol)}
     firing = [r for r in net["reactions"] if all(m in O for m in r["inputs"])]
-    if not firing:
-        return True
     S = np.zeros((len(mol), len(firing)))
     for j, r in enumerate(firing):
         for m in r["inputs"]:
             S[idx[m], j] -= 1.0
         for m in r["outputs"]:
             S[idx[m], j] += 1.0
+    return S, firing
+
+
+def flux_margin(net: dict, molecules):
+    """Максимум `t` при `v_r ≥ t`, `S·v ≥ 0`, `v_r ≤ 1` — вердикт и его ЗАПАС в одной величине.
+
+    Запас нужен потому, что задача однородна по `λ`: если есть `v > 0` с `S·v ≥ 0`, то `λv` тоже
+    решение при любом `λ > 0`, значит оптимум равен ровно 1. Любое промежуточное значение — не
+    свойство системы, а шум решателя, и именно его старый код принимал за вердикт при пороге 1e-9.
+    `None` — нет scipy (пропуск, а не «нет самоподдержания»).
+    """
+    try:
+        import numpy as np
+        from scipy.optimize import linprog
+    except ImportError:
+        return None
+    got = stoich_matrix(net, molecules)
+    if got is None:
+        return None
+    S, firing = got
     n = len(firing)
     c = np.zeros(n + 1)
     c[-1] = -1.0
@@ -221,16 +263,78 @@ def flux_self_maintaining(net: dict, molecules):
         row[-1] = 1.0
         A_ub.append(row)
         b_ub.append(0.0)
-    for i in range(len(mol)):               # -S·v ≤ 0
+    for i in range(S.shape[0]):              # -S·v ≤ 0
         row = np.zeros(n + 1)
         row[:n] = -S[i, :]
         A_ub.append(row)
         b_ub.append(0.0)
-    res = linprog(c, A_ub=np.array(A_ub), b_ub=np.array(b_ub),
+    res = linprog(c, A_ub=np.array(A_ub).reshape(-1, n + 1), b_ub=np.array(b_ub),
                   bounds=[(0, None)] * n + [(0, 1)], method="highs")
     if not res.success:
-        return False
-    return bool(res.x[-1] > 1e-9)
+        return 0.0
+    return float(res.x[-1])
+
+
+def flux_self_maintaining(net: dict, molecules):
+    """`∃ v: v_r > 0 для r ∈ R_O, v_r = 0 иначе, S·v ≥ 0` — дословно §2.3 (Dittrich–Speroni di Fenizio).
+
+    Возвращает `None`, если scipy нет: тогда это пропуск, а не «самоподдерживается». Наш комбинаторный
+    `organization.self_maintaining` (у каждой расходуемой молекулы есть производящая реакция) слабее:
+    он не требует согласованных скоростей `S·v ≥ 0` сразу для всех реакций набора. Порог `1e-9` здесь
+    исторический; свободный от параметра предикат — `flux_self_maintaining_exact`.
+    """
+    margin = flux_margin(net, molecules)
+    return None if margin is None else bool(margin > 1e-9)
+
+
+def flux_self_maintaining_exact(net: dict, molecules):
+    """Тот же предикат БЕЗ свободного параметра: совместность `v_r ≥ 1`, `S·v ≥ 0`.
+
+    Эквивалентность дословному `v_r > 0` — из однородности конуса: из `v > 0` получается `λv ≥ 1`.
+    Поэтому «нет самоподдержания» здесь — это несовместность, а не «оптимум ниже допуска», и числа
+    допуска в вердикте больше нет. `None` — нет scipy.
+    """
+    try:
+        import numpy as np
+        from scipy.optimize import linprog
+    except ImportError:
+        return None
+    got = stoich_matrix(net, molecules)
+    if got is None:
+        return None
+    S, firing = got
+    n = len(firing)
+    if n == 0:
+        return True
+    res = linprog(np.zeros(n), A_ub=-S, b_ub=np.zeros(S.shape[0]),
+                  bounds=[(1.0, None)] * n, method="highs")
+    return bool(res.success)
+
+
+def flux_margin_census(net: dict, limit: int = 7) -> dict:
+    """Запас `t` по ВСЕМ подмножествам молекул (в `RN`): сколько раз 0, сколько 1, сколько в серой зоне.
+
+    Без счёта с ОБЕИХ сторон заявление «вердикт не зависит от допуска» пустое: если все замеры дают 1,
+    расхождений не бывает тривиально, и контроль ничего не держит. Ноль здесь — это несовместность
+    (молекула расходуется и не производится внутри), единица — совместность.
+    """
+    mol = list(net["molecules"])
+    if len(mol) > limit:
+        return {"zero": 0, "one": 0, "gray": 0, "skipped": f"{len(mol)} молекул > {limit}"}
+    rn = expand_to_rn(net)
+    zero = one = gray = 0
+    for k in range(1, len(mol) + 1):
+        for sub in itertools.combinations(mol, k):
+            m = flux_margin(rn, sorted(sub))
+            if m is None:
+                return {"zero": 0, "one": 0, "gray": 0, "skipped": "scipy нет"}
+            if m > 1.0 - 1e-9:
+                one += 1
+            elif m > 1e-9:
+                gray += 1
+            else:
+                zero += 1
+    return {"zero": zero, "one": one, "gray": gray, "skipped": ""}
 
 
 def flux_organization(net: dict, molecules):
@@ -311,6 +415,49 @@ def organisations(net: dict) -> list:
     return out
 
 
+def theorem_class_1176(net: dict) -> bool:
+    """Область, названная в цикле 1176: «катализируется ИЛИ пуста по входам». Оказалась ШИРЕ настоящей."""
+    return all(bool(r["catalysts"]) or not r["inputs"] for r in net["reactions"])
+
+
+def random_crs(rng, n_mol: int = 4, n_rx: int = 3, food: int = 1) -> dict:
+    """Случайная CRS: маленькая, чтобы перебор подмножеств был полным, а не выборочным."""
+    mols = [f"m{i}" for i in range(n_mol)]
+    rx = []
+    for j in range(n_rx):
+        ins = rng.sample(mols, rng.choice([0, 1, 1, 2]))
+        outs = rng.sample(mols, rng.choice([1, 1, 2]))
+        cats = rng.sample(mols, rng.choice([0, 1, 1, 2]))
+        rx.append({"name": f"r{j}", "inputs": ins, "outputs": outs, "catalysts": cats})
+    return {"molecules": mols, "food": mols[:food], "reactions": rx}
+
+
+def random_class_search(trials: int = 400, seed: int = 20261210) -> dict:
+    """Попытка СЛОМАТЬ область теоремы перебором случайных CRS: ищем нарушение ВНУТРИ класса.
+
+    Считаются две области сразу: названная в цикле 1176 («пусто по входам») и исправленная («приток
+    только еды»). Число нарушений внутри исправленной — это и есть заявка; число внутри старой — это
+    доказательство, что старое название было неверным, а не просто неаккуратным.
+    """
+    rng = random.Random(seed)
+    out = {"trials": trials, "seed": seed, "inside_a": 0, "viol_a": 0,
+           "inside_b": 0, "viol_b": 0, "witness_a": [], "witness_b": []}
+    for _ in range(trials):
+        net = random_crs(rng)
+        res = survey(net)
+        if "skipped" in res:
+            continue
+        for tag, pred in (("a", theorem_class_1176), ("b", theorem_class)):
+            if not pred(net):
+                continue
+            out[f"inside_{tag}"] += 1
+            if res["t2_violations"]:
+                out[f"viol_{tag}"] += 1
+                if len(out[f"witness_{tag}"]) < 3:
+                    out[f"witness_{tag}"].append({"net": net, "t2": res["t2_violations"]})
+    return out
+
+
 def survey(net: dict) -> dict:
     """Перебор: все замкнутые RAF, все организации, нарушения F1 и свидетели F2."""
     names = [r["name"] for r in net["reactions"]]
@@ -356,17 +503,35 @@ def survey(net: dict) -> dict:
     t2_violations = []
     flux_violations = []
     flux_skip = False
+    flux_margins: list[float] = []
+    flux_disagreements: list[dict] = []
+    rn = expand_to_rn(net)
     for subset in closed_cp:
         produced = O_of(net, subset)
         if not org.organization(net, sorted(produced)):
             cp_violations.append({"raf": list(subset), "O": sorted(produced)})
         if not organisation_in_rn(net, produced):
             t2_violations.append({"raf": list(subset), "O": sorted(produced)})
-        flux_verdict = flux_organization(expand_to_rn(net), produced)
-        if flux_verdict is None:
+        flux_verdict = flux_organization(rn, produced)
+        margin = flux_margin(rn, produced)
+        exact = flux_self_maintaining_exact(rn, produced)
+        if flux_verdict is None or margin is None or exact is None:
             flux_skip = True
-        elif not flux_verdict:
+            continue
+        flux_margins.append(margin)
+        if not flux_verdict:
             flux_violations.append({"raf": list(subset), "O": sorted(produced)})
+        # Порог не должен решать: сравниваем три исторических допуска с предикатом без параметра.
+        by_threshold = {f"{thr:g}": bool(margin > thr) for thr in (1e-6, 1e-9, 1e-12)}
+        if len(set(by_threshold.values()) | {exact}) > 1:
+            flux_disagreements.append({"raf": list(subset), "O": sorted(produced),
+                                       "margin": margin, "exact": exact,
+                                       "by_threshold": by_threshold})
+    # Серая зона: запас строго между 0 и 1. Математически невозможен (конус однороден), поэтому любое
+    # такое значение — шум решателя, и держать его в базе надо числом, а не словами «примерно ноль».
+    flux_gray = [m for m in flux_margins if 1e-9 < m < 1.0 - 1e-9]
+    census = flux_margin_census(net)
+    in_class = theorem_class(net)
     converse = []
     for o in orgs:
         enabled = enabled_in(net, o)
@@ -376,8 +541,16 @@ def survey(net: dict) -> dict:
             "closed_source": closed_source, "source_violations": source_violations,
             "closed_cp": closed_cp, "cp_violations": cp_violations,
             "t2_violations": t2_violations,
+            "theorem_class": in_class,
+            "t2_inside_class": (t2_violations if in_class else []),
+            "t2_outside_class": ([] if in_class else t2_violations),
+            "spontaneous_nonfood": spontaneous_nonfood(net),
             "flux_violations": flux_violations,
             "flux_skip": flux_skip,
+            "flux_gray": flux_gray,
+            "flux_disagreements": flux_disagreements,
+            "flux_census": census,
+            "flux_margin_range": ([min(flux_margins), max(flux_margins)] if flux_margins else []),
             "self_flux_divergences": self_flux_divergences(net),
             "uncatalysed_with_inputs": uncatalysed_with_inputs(net),
             "catalysed_all": all_catalysed(net),
@@ -428,6 +601,34 @@ DISCRIMINATOR = {
 
 BASELINE = ROOT / "lab/closed-raf-baseline.json"
 
+#: Пример САМИХ АВТОРОВ (Hordijk & Steel 2004, PDF стр. 2–3, `papers/hordijk04-raf-sets.pdf`):
+#: `X = {a..g}`, `R = {r1..r4}`, `C = {(d,r1), (a,r2), (f,r4)}`, `F = {a,b}`; в тексте сказано, что
+#: `R0 = {r1,r2}` — RAF. Материал независимый: он не наш и не подогнан под наш предикат. На нём видно,
+#: что носитель RAF-набора {a,b,c,d} НЕ организация, и причина ровно та, что на `unionNet`: реакция без
+#: катализатора со входами (`r3: c+d → e+f`) — то есть граница области Theorem 2 проходит по примеру
+#: из статьи, а не по нашему углу.
+PAPER_S3 = {
+    "molecules": ["a", "b", "c", "d", "e", "f", "g"],
+    "food": ["a", "b"],
+    "reactions": [
+        {"name": "r1", "inputs": ["a", "b"], "outputs": ["d", "c"], "catalysts": ["d"]},
+        {"name": "r2", "inputs": ["b", "c"], "outputs": ["a", "d"], "catalysts": ["a"]},
+        {"name": "r3", "inputs": ["c", "d"], "outputs": ["e", "f"], "catalysts": []},
+        {"name": "r4", "inputs": ["a", "e"], "outputs": ["f", "g"], "catalysts": ["f"]},
+    ],
+}
+
+#: Сеть, где потоки сходятся (приток `∅→f` покрывает расход): запас `t` обязан быть 1, а не «< допуска».
+GROWTH = {
+    "molecules": ["f", "a"],
+    "food": ["f"],
+    "reactions": [
+        {"name": "s1", "inputs": [], "outputs": ["f"], "catalysts": []},
+        {"name": "s2", "inputs": ["f"], "outputs": ["a"], "catalysts": []},
+        {"name": "s3", "inputs": ["a"], "outputs": ["f"], "catalysts": []},
+    ],
+}
+
 
 def counts(net: dict) -> dict:
     """Числа, которые прибор печатает: их держит база, иначе мутация меняет их молча."""
@@ -438,6 +639,12 @@ def counts(net: dict) -> dict:
             "closed_cp": len(res["closed_cp"]), "cp_violations": len(res["cp_violations"]),
             "t2_violations": len(res["t2_violations"]),
             "flux_violations": len(res["flux_violations"]),
+            "flux_gray": len(res["flux_gray"]),
+            "flux_disagreements": len(res["flux_disagreements"]),
+            "t2_inside_class": len(res["t2_inside_class"]),
+            "spontaneous_nonfood": len(res["spontaneous_nonfood"]),
+            "flux_zero": res["flux_census"]["zero"],
+            "flux_one": res["flux_census"]["one"],
             "self_flux_divergences": len(res["self_flux_divergences"]),
             "closed_source": len(res["closed_source"]),
             "violations": len(res["violations"]),
@@ -612,6 +819,85 @@ def selftest() -> list[str]:
         problems.append("S11b: потоковая проверка признала {f,a} самоподдерживающимся (2f → a, a → f) "
                         "— стехиометрии не сходятся, значит Sv ≥ 0 не проверяется")
 
+    # S12: пример САМИХ АВТОРОВ (2004, стр. 2–3). {r1,r2} — RAF по тексту; его носитель {a,b,c,d}
+    # организацией не является, и причина та же, что на unionNet: реакция без катализа со входами (r3).
+    # Это независимый материал: если теорема ломается на нём, ломается не на нашем углу.
+    if not org.raf_source(PAPER_S3, ["r1", "r2"])["RAF"]:
+        problems.append("S12: пример авторов ({r1,r2}) не признан RAF — либо фикстура искажена, "
+                        "либо raf_source читает §3 не так, как текст")
+    supp_paper = closure_supp(PAPER_S3, ["r1", "r2"])
+    if supp_paper != frozenset({"a", "b", "c", "d"}):
+        problems.append(f"S12b: носитель примера авторов посчитан как {sorted(supp_paper)}, "
+                        f"а по тексту cl(F) = [a, b, c, d]")
+    if org.organization(PAPER_S3, sorted(supp_paper)):
+        problems.append("S12c: носитель примера авторов признан организацией — тогда разрыв "
+                        "«RAF ⊋ организация» на этом материале не воспроизводится")
+    if uncatalysed_with_inputs(PAPER_S3) != ["r3"]:
+        problems.append(f"S12d: причина разрыва на примере авторов названа неверно: "
+                        f"{uncatalysed_with_inputs(PAPER_S3)} — ожидалась r3 (без катализа, со входами); "
+                        f"если список пуст, разрыв объясняется чем-то другим")
+    if not closed_raf_cp(PAPER_S3, ["r1", "r2"]):
+        problems.append("S12e: по CP {r1,r2} обязан быть замкнутым: r3 без катализатора CP не требует, "
+                        "r4 не применима (e ∉ O)")
+    if organisation_in_rn(PAPER_S3, O_of(PAPER_S3, ["r1", "r2"])):
+        problems.append("S12f: на примере авторов Theorem 2(ii) не нарушена — тогда эта сеть ВНУТРИ "
+                        "класса, и наш рассказ про границу относится не к ней")
+    if all_catalysed(PAPER_S3):
+        problems.append("S12g: пример авторов признан полностью катализируемым — флаг области врёт")
+
+    # S13: вердикт по потокам не должен зависеть от допуска. Задача однородна по λ, значит оптимум
+    # запаса равен ровно 1 (сходится) или 0 (не сходится): промежуточное значение — шум решателя.
+    grad = flux_margin(GROWTH, ["f", "a"])
+    if grad is None:
+        pass                                   # scipy нет: пропуск, не зелёное
+    else:
+        if grad < 1.0 - 1e-9:
+            problems.append(f"S13: на сходящейся сети запас потоков {grad}, а обязан быть 1 — "
+                            f"значит шкала запаса не та и порог снова решает за математику")
+        if not flux_self_maintaining_exact(GROWTH, ["f", "a"]):
+            problems.append("S13b: предикат без параметра отверг сходящуюся сеть — эквивалентность "
+                            "«v > 0» и «v ≥ 1» нарушена")
+        dead = flux_margin(stoichiometry, ["f", "a"])
+        if dead is not None and dead > 1e-9:
+            problems.append(f"S13c: на 2f → a, a → f запас {dead}, а обязан быть 0")
+        if flux_self_maintaining_exact(stoichiometry, ["f", "a"]):
+            problems.append("S13d: предикат без параметра признал 2f → a, a → f самоподдерживающимся")
+        # Двусторонность: ноль (несовместность) и единица (совместность) обязаны встречаться ОБА, иначе
+        # «не зависит от допуска» проверено только там, где и так всё сходится.
+        cen = flux_margin_census(PAPER_S3)
+        if cen["gray"]:
+            problems.append(f"S13e: серая зона запаса не пуста ({cen}) — вердикт снова висит на допуске")
+        if not (cen["zero"] > 0 and cen["one"] > 0):
+            problems.append(f"S13f: на примере авторов запас односторонен ({cen}) — расхождений по "
+                            f"допуску не бывает тривиально, контроль пуст")
+
+    # S14: ОБЛАСТЬ теоремы. Названная в 1176 («катализируется ИЛИ пуста по входам») шире настоящей:
+    # спонтанная реакция `∅→x` с `x ∉ F` проходит по входам, но уводит молекулу из O, и CP-замкнутая
+    # RAF перестаёт давать организацию. Сеть ниже — свидетель из случайного перебора (trial 51).
+    leaky = {"molecules": ["m0", "m1", "m2", "m3"], "food": ["m0"], "reactions": [
+        {"name": "r0", "inputs": [], "outputs": ["m2"], "catalysts": []},
+        {"name": "r1", "inputs": ["m1"], "outputs": ["m3", "m1"], "catalysts": ["m3", "m0"]},
+        {"name": "r2", "inputs": [], "outputs": ["m0", "m1"], "catalysts": ["m0"]}]}
+    if theorem_class_1176(leaky) == theorem_class(leaky):
+        problems.append("S14: две области не различаются на сети со спонтанным источником — "
+                        "тогда исправление не про них")
+    if spontaneous_nonfood(leaky) != ["r0"]:
+        problems.append(f"S14b: спонтанный источник назван неверно: {spontaneous_nonfood(leaky)}")
+    res_leaky = survey(leaky)
+    if not res_leaky["t2_violations"]:
+        problems.append("S14c: на сети со спонтанным источником Theorem 2(ii) не нарушена — "
+                        "контроль пуст")
+    if res_leaky["t2_inside_class"]:
+        problems.append("S14d: нарушение записано как ВНУТРИ исправленной области — "
+                        "классификация нарушений не та")
+    search = random_class_search(trials=200)
+    if search["viol_b"]:
+        problems.append(f"S14e: перебор нашёл нарушение ВНУТРИ исправленной области: "
+                        f"{search['witness_b'][:1]}")
+    if not search["viol_a"]:
+        problems.append("S14f: внутри области 1176 нарушений нет — старое и новое название области "
+                        "неотличимы на переборе, критерий пуст")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -645,6 +931,7 @@ def main(argv: list[str]) -> int:
     nets["rafNet"] = org.RAFNET
     nets["rafNoCatalyst"] = org.RAFNO_CATALYST
     nets["unionNet"] = org.UNIONNET
+    nets["paperS3"] = PAPER_S3          # материал самих авторов (2004, стр. 2–3), не наш
 
     found: dict = {}
     total_closed = total_viol = total_strict_viol = total_converse = 0
@@ -666,6 +953,12 @@ def main(argv: list[str]) -> int:
                        "cp_violations": len(res["cp_violations"]),
                        "t2_violations": len(res["t2_violations"]),
                        "flux_violations": len(res["flux_violations"]),
+                       "flux_gray": len(res["flux_gray"]),
+                       "flux_disagreements": len(res["flux_disagreements"]),
+                       "t2_inside_class": len(res["t2_inside_class"]),
+                       "spontaneous_nonfood": len(res["spontaneous_nonfood"]),
+                       "flux_zero": res["flux_census"]["zero"],
+                       "flux_one": res["flux_census"]["one"],
                        "self_flux_divergences": len(res["self_flux_divergences"]),
                        "closed_source": len(res["closed_source"]),
                        "violations": len(res["violations"]),
@@ -681,13 +974,29 @@ def main(argv: list[str]) -> int:
               f"{len(res['t2_violations'])}, без катализа с входами: "
               f"{len(res['uncatalysed_with_inputs'])}, через потоки нарушений "
               f"{'ПРОПУСК' if res['flux_skip'] else len(res['flux_violations'])}, "
-              f"расхождений самоподдержания {len(res['self_flux_divergences'])}"
-              + (f", приток: {', '.join(res['flow_reactions'])}" if res["flow_reactions"] else ""))
+              f"расхождений самоподдержания {len(res['self_flux_divergences'])}, "
+              f"запас потоков {res['flux_margin_range']}, серых допусков "
+              f"{len(res['flux_gray'])}, расхождений по допуску "
+              f"{len(res['flux_disagreements'])}, запас по всем подмножествам "
+              f"0/1/серых {res['flux_census']['zero']}/{res['flux_census']['one']}/"
+              f"{res['flux_census']['gray']}"
+              + (f", приток: {', '.join(res['flow_reactions'])}" if res["flow_reactions"] else "")
+              + ("" if res["theorem_class"] else
+                 f", ВНЕ класса: спонтанные без еды {res['spontaneous_nonfood'] or '—'}, "
+                 f"без катализа с входами {res['uncatalysed_with_inputs'] or '—'}"))
         for v in res["violations"][:3]:
             print(f"    НАРУШЕНИЕ: RAF {v['raf']} → носитель {v['supp']} не организация")
         for c in res["converse"][:3]:
             print(f"    обратное неверно: организация {c['organization']}, включённые "
                   f"реакции {c['enabled']} — не замкнутая RAF")
+
+    search = random_class_search()
+    found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
+                                  "inside_b": search["inside_b"], "viol_b": search["viol_b"]}
+    print(f"CLOSED_RAF_CLASS: случайных CRS {search['trials']} (seed {search['seed']}), перебор полный: "
+          f"внутри области 1176 («пусто по входам») сетей {search['inside_a']}, нарушений "
+          f"Theorem 2(ii) {search['viol_a']}; внутри исправленной («приток только еды») сетей "
+          f"{search['inside_b']}, нарушений {search['viol_b']}")
 
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
           f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
@@ -710,6 +1019,15 @@ def main(argv: list[str]) -> int:
             print(f"  {d}")
         return 1
 
+    if search["viol_b"]:
+        print(f"CLOSED_RAF_RED: теорема нарушена ВНУТРИ исправленной области — {search['viol_b']} из "
+              f"{search['inside_b']}; тогда область названа неверно снова")
+        return 1
+    if not search["inside_b"] or not search["viol_a"]:
+        print(f"CLOSED_RAF_RED: перебор потерял зубы (внутри исправленной {search['inside_b']}, "
+              f"нарушений старой области {search['viol_a']}) — «ноль внутри» тогда ничего не значит")
+        return 1
+
     if total_strict_viol:
         print(f"CLOSED_RAF_RED: {total_strict_viol} нарушений при СТРОГОМ прочтении — "
               f"расходятся уже наши формализмы, это чинится, а не обсуждается")
@@ -722,6 +1040,9 @@ def main(argv: list[str]) -> int:
               "(docs/FINDING-2030.md): CP требует «at least one catalyst», поэтому на unionNet "
               "замкнутость CP даёт {uni1,uni2}, а {a,b} организацией не является — то есть "
               "контрпример очерчивает область теоремы, а не опровергает её.")
+        print("  Свидетели вне класса: unionNet (`uni3` — без катализа, со входами) и paperS3 "
+              "(пример самих авторов 2004, `r3`), плюс случайный перебор показал вторую дыру в "
+              "названии области — спонтанные `∅→x` с `x ∉ F` (docs/FINDING-2034.md).")
         return 0
     verdict = ("свидетель найден" if total_converse else
                "свидетеля нет: обратное на этом материале не опровергнуто")
