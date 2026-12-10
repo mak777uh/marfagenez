@@ -139,6 +139,13 @@
    "spont_only": 112,
    "spont_viol": 38,
    "cured": 38
+  },
+  "cycleSearch": {
+   "cp": 118,
+   "cyclic": 66,
+   "rprime_bad": 0,
+   "witness_sets": 118,
+   "witness_bad": 0
   }
  }
 }

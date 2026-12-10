@@ -16,4 +16,4 @@
 - python (полный): `Python 3.14.4`
 - платформа: `Linux x86_64`
 - git: `git version 2.53.0`
-- ядро: `6.6.114.1-microsoft-standard-WSL2`
+- ядро: `6.18.58.1-microsoft-standard-WSL2`

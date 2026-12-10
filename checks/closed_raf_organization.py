@@ -639,6 +639,80 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     return out
 
 
+def molecule_cycle(net: dict, names) -> bool:
+    """Есть ли в наборе `R'` цикл по молекулам: `m → m'`, если реакция набора тратит `m` и производит `m'`.
+
+    Нужен как мера того, что материал НЕ вырожден: на случайных малых сетях цикл встречается редко, а спор
+    идёт как раз о контурах (`docs/FINDING-2036.md` §5).
+    """
+    chosen = set(names)
+    edges: dict = {}
+    for r in net["reactions"]:
+        if r["name"] not in chosen:
+            continue
+        for a in r["inputs"]:
+            for b in r["outputs"]:
+                if a != b:
+                    edges.setdefault(a, set()).add(b)
+    mols = set(edges) | {b for row in edges.values() for b in row}
+    colour: dict = {}
+
+    def dfs(u) -> bool:
+        colour[u] = 1
+        for v in edges.get(u, ()):
+            if colour.get(v, 0) == 1:
+                return True
+            if colour.get(v, 0) == 0 and dfs(v):
+                return True
+        colour[u] = 2
+        return False
+
+    return any(colour.get(m, 0) == 0 and dfs(m) for m in mols)
+
+
+def targeted_crs(rng) -> dict:
+    """Целевая сеть: СНАЧАЛА контур `m1 → m2 → m3 → m1`, потом катализаторы и две лишние реакции.
+
+    Случайный генератор контуры почти не даёт, поэтому «свидетель сверен» проверялся на вырожденном
+    материале (`docs/FINDING-2036.md` §4). Здесь контур есть по построению, и вопрос — выдержит ли на нём
+    конструкция из доказательства.
+    """
+    mols = ["m0", "m1", "m2", "m3", "m4"]
+    rx = []
+    for i in range(3):
+        a, b = mols[1 + i], mols[1 + (i + 1) % 3]
+        rx.append({"name": "c%d" % i, "inputs": [a], "outputs": [b],
+                   "catalysts": rng.sample(mols, rng.choice([1, 1, 2]))})
+    for j in range(2):
+        rx.append({"name": "r%d" % j,
+                   "inputs": rng.sample(mols, rng.choice([0, 1, 2])),
+                   "outputs": rng.sample(mols, rng.choice([1, 2])),
+                   "catalysts": rng.sample(mols, rng.choice([0, 1, 1, 2]))})
+    return {"molecules": mols, "food": ["m0"], "reactions": rx}
+
+
+def cycle_search(trials: int = 300, seed: int = 20261213) -> dict:
+    """Тот же вопрос, что в `random_class_search`, но на материале с контуром ПО ПОСТРОЕНИЮ.
+
+    Считается главное: сколько CP-замкнутых наборов содержат цикл по молекулам и держится ли на них
+    свидетель из доказательства. `cyclic == 0` — красное: значит проверка снова вырождена.
+    """
+    rng = random.Random(seed)
+    out = {"trials": trials, "seed": seed, "cp": 0, "cyclic": 0,
+           "rprime_bad": 0, "witness_sets": 0, "witness_bad": 0}
+    for _ in range(trials):
+        net = targeted_crs(rng)
+        res = survey(net)
+        if "skipped" in res:
+            continue
+        out["cp"] += len(res["closed_cp"])
+        out["cyclic"] += sum(1 for sub in res["closed_cp"] if molecule_cycle(net, sub))
+        out["rprime_bad"] += len(res["t2_rprime"])
+        out["witness_sets"] += len(res["witness_sets"])
+        out["witness_bad"] += len(res["witness_bad"])
+    return out
+
+
 def survey(net: dict) -> dict:
     """Перебор: все замкнутые RAF, все организации, нарушения F1 и свидетели F2."""
     names = [r["name"] for r in net["reactions"]]
@@ -805,6 +879,15 @@ DISCRIMINATOR = {
 }
 
 BASELINE = ROOT / "lab/closed-raf-baseline.json"
+
+
+def cro_self_cycle_net() -> dict:
+    """Фикстура S18: чистый контур `m1 → m2 → m3 → m1` без катализа и без лишнего."""
+    return {"molecules": ["m0", "m1", "m2", "m3"], "food": ["m0"], "reactions": [
+        {"name": "c0", "inputs": ["m1"], "outputs": ["m2"], "catalysts": []},
+        {"name": "c1", "inputs": ["m2"], "outputs": ["m3"], "catalysts": []},
+        {"name": "c2", "inputs": ["m3"], "outputs": ["m1"], "catalysts": []},
+    ]}
 
 #: Пример САМИХ АВТОРОВ (Hordijk & Steel 2004, PDF стр. 2–3, `papers/hordijk04-raf-sets.pdf`):
 #: `X = {a..g}`, `R = {r1..r4}`, `C = {(d,r1), (a,r2), (f,r4)}`, `F = {a,b}`; в тексте сказано, что
@@ -1141,6 +1224,17 @@ def selftest() -> list[str]:
         if not uniform_fails(net_fix, subset_fix):
             problems.append(f"S17b: на {tag} равномерный вектор тоже проходит — проверка пуста")
 
+    # S18: материал с КОНТУРОМ. `molecule_cycle` обязан его видеть, и на нём свидетель §3 не должен
+    # расходиться с LP. Пустой счётчик циклов — красное: значит проверка снова вырождена.
+    if not molecule_cycle(cro_self_cycle_net(), ["c0", "c1", "c2"]):
+        problems.append("S18: контур m1→m2→m3→m1 не распознан — мера вырожденности сломана")
+    cyc = cycle_search(trials=60)
+    if not cyc["cyclic"]:
+        problems.append("S18b: на целевых сетях не нашлось ни одного набора с циклом — материал вырожден")
+    if cyc["rprime_bad"] or cyc["witness_bad"]:
+        problems.append(f"S18c: на материале с контуром расхождение: нарушений в RN из R' "
+                        f"{cyc['rprime_bad']}, свидетеля {cyc['witness_bad']}")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -1276,6 +1370,22 @@ def main(argv: list[str]) -> int:
               f"половина держится на решателе, а не на доказательстве")
         return 1
 
+    cyc = cycle_search()
+    found["cycleSearch"] = {k: cyc[k] for k in ("cp", "cyclic", "rprime_bad",
+                                                "witness_sets", "witness_bad")}
+    print(f"CLOSED_RAF_CYCLE: целевые сети с контуром m1→m2→m3→m1 ({cyc['trials']} сетей, "
+          f"seed {cyc['seed']}): CP-замкнутых наборов {cyc['cp']}, из них СОДЕРЖАТ цикл по молекулам "
+          f"{cyc['cyclic']}; нарушений Theorem 2(ii) в RN из R' {cyc['rprime_bad']}; свидетель из §3 "
+          f"сверен на {cyc['witness_sets']} наборах, расхождений {cyc['witness_bad']}")
+    if cyc["rprime_bad"] or cyc["witness_bad"]:
+        print(f"CLOSED_RAF_RED: на материале с контуром конструкция разошлась — нарушений в RN из R' "
+              f"{cyc['rprime_bad']}, расхождений свидетеля {cyc['witness_bad']}")
+        return 1
+    if not cyc["cyclic"]:
+        print(f"CLOSED_RAF_RED: ни один CP-замкнутый набор не содержит цикла — проверка на контурах "
+              f"вырождена, о ней нельзя говорить как о проверке")
+        return 1
+
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
           f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
           f"нарушений включения {total_source_viol}")
@@ -1302,6 +1412,7 @@ def main(argv: list[str]) -> int:
               f"В этом прочтении теорема держится без условий на класс сетей (доказательство §3 не "
               f"опирается ни на что, кроме F-generated и CP), значит сломан прибор, а не теорема.")
         return 1
+
     if search["witness_bad"] or search["witness_sets"] < 200:
         print(f"CLOSED_RAF_RED: конструкция из доказательства §3 не сверена как следует — наборов "
               f"{search['witness_sets']} (нужно ≥ 200), расхождений {search['witness_bad']}")
