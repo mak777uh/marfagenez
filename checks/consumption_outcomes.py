@@ -195,6 +195,66 @@ def attractors_of(net: dict, consume: bool, limit: int = 20000) -> dict:
             "supports": sorted(sorted(u) for u in unions)}
 
 
+def two_lines(k: int, rng: random.Random, inhibitors: bool = False) -> dict:
+    """Скелет с гарантированной живостью плюс `k` добавок (цикл 1200, `Q-CONSUME`).
+
+    Скелет: приток еды, две линии от одной еды, взаимное ингибирование. Живость гарантирована
+    конструкцией (еда приходит всегда, линии производятся из неё), поэтому «сколько исходов» здесь
+    вопрос о структуре, а не о мощности генератора. `k = 0` — это фикстура 1198 с притоком: два исхода.
+    """
+    mols = ["f", "a", "b"] + [f"x{i}" for i in range(k)]
+    reactions = [
+        {"name": "rA", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": ["b"]},
+        {"name": "rB", "inputs": ["f"], "outputs": ["b"], "catalysts": ["f"], "inhibitors": ["a"]},
+    ]
+    for i in range(k):
+        extra = {"name": f"add{i}", "inputs": [rng.choice(mols)], "outputs": [rng.choice(mols)],
+                 "catalysts": [], "inhibitors": []}
+        if rng.random() < 0.5:
+            extra["catalysts"] = [rng.choice(mols)]
+        if inhibitors:
+            extra["inhibitors"] = [rng.choice(mols)]
+        reactions.append(extra)
+    return with_inflow({"food": ["f"], "molecules": mols, "reactions": reactions})
+
+
+def one_line() -> dict:
+    """Парный контроль: вторая линия вырезана, ингибитор с первой снят. Обязан дать ОДИН исход."""
+    return with_inflow({"food": ["f"], "molecules": ["f", "a"], "reactions": [
+        {"name": "rA", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": []}]})
+
+
+def inflow_only() -> dict:
+    """Второй контроль: линий нет вовсе, остаётся один приток. Обязан дать ОДИН исход."""
+    return with_inflow({"food": ["f"], "molecules": ["f"], "reactions": []})
+
+
+def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
+                    inhibitors: bool = False) -> list[dict]:
+    """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
+
+    `inhibitors=True` — плечо B: каждая добавка получает случайный ингибитор. Разница между плечами
+    и есть ответ на вопрос, чья это свобода — структуры линий или того, что добавки молчат.
+    """
+    rows = []
+    for k in ks:
+        two = one = many = 0
+        for si in range(seeds):
+            rng = random.Random(SEED + 7001 * si + 31 * k + (0 if not inhibitors else 5))
+            for _ in range(trials):
+                got = attractors_of(two_lines(k, rng, inhibitors=inhibitors), consume=True)
+                if got["attractors"] == 2:
+                    two += 1
+                elif got["attractors"] == 1:
+                    one += 1
+                else:
+                    many += 1
+        n = two + one + many
+        lo, hi = wilson(two, n)
+        rows.append({"k": k, "n": n, "two": two, "one": one, "many": many,
+                     "lo": lo, "hi": hi})
+    return rows
+
 FIXTURE = {
     "food": ["f"],
     "molecules": ["f", "a", "b"],
@@ -232,6 +292,17 @@ def selftest() -> int:
                    f"{inf['attractors']} ({inf['supports']})")
     if inf["union_not_set"] < 0:
         bad.append("S6: счётчик «объединение не набор молекул» обязан считаться")
+    # S7/S8 — парные контроли семьи two_lines(k) (цикл 1200): без вырезанной линии свобода обязана
+    # исчезнуть, иначе прибор мерит не ингибирование, а что-то ещё.
+    solo = attractors_of(one_line(), consume=True)
+    if solo["attractors"] != 1:
+        bad.append(f"S7: контроль с вырезанной линией обязан дать 1 аттрактор, есть {solo['attractors']}")
+    bare = attractors_of(inflow_only(), consume=True)
+    if bare["attractors"] != 1:
+        bad.append(f"S8: контроль без линий обязан дать 1 аттрактор, есть {bare['attractors']}")
+    base = attractors_of(two_lines(0, random.Random(SEED)), consume=True)
+    if base["attractors"] != 2:
+        bad.append(f"S9: скелет two_lines(0) обязан дать 2 аттрактора, есть {base['attractors']}")
     if bad:
         print("CONSUMPTION_SELFTEST_FAILED")
         for b in bad:
@@ -250,6 +321,21 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--two-lines" in argv:
+        seeds = SEEDS if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = TRIALS if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        print("TWO_LINES: выживает ли свобода исхода при добавлении реакций")
+        print(f"  скелет: приток f, две линии от одной еды, взаимное ингибирование; добавок k, "
+              f"счётчик ≤ {K}, сетей {trials} на точку, seed-ов {seeds}")
+        for label, inh_flag in (("A добавки молчат", False), ("B добавки ингибируют", True)):
+            for row in two_lines_sweep(seeds, trials, inhibitors=inh_flag):
+                share = 100 * row["two"] / row["n"] if row["n"] else 0.0
+                print(f"  {label} k={row['k']}: сетей {row['n']}, два исхода {row['two']} = "
+                      f"{share:.1f} % [{100 * row['lo']:.1f}-{100 * row['hi']:.1f}], один исход "
+                      f"{row['one']}, больше двух {row['many']}")
+        print("TWO_LINES: один исход — это и есть смерть свободы исхода; контроль с вырезанной линией", 
+              "обязан давать один исход (S7/S8/S9 в --selftest)")
+        return 0
     print("CONSUMPTION_OUTCOMES: свобода исхода при расходе молекул")
     print(f"  молекул {inh.MOLECULES}, реакций {inh.REACTIONS}, food 1, катализатор 1, счётчик ≤ {K}, "
           f"сетей {trials} на точку, seed-ов {seeds}; доля считается по ЖИВЫМ сетям")
