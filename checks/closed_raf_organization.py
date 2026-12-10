@@ -245,6 +245,108 @@ def stoich_matrix(net: dict, molecules):
     return S, firing
 
 
+def f_generated_order(net: dict, names):
+    """Линейный порядок `r_1 … r_k` из доказательства `Theorem 2(i)`: каждый реагент из `F` или продукт
+    более ранней реакции. `None` — порядок не строится, то есть набор не F-generated (для CP-замкнутого
+    этого быть не может, и тогда это находка, а не пропуск).
+    """
+    chosen = set(names)
+    cur = set(net["food"])
+    left = [r for r in net["reactions"] if r["name"] in chosen]
+    order: list[str] = []
+    while left:
+        progressed = False
+        for r in list(left):
+            if all(m in cur for m in r["inputs"]):
+                order.append(r["name"])
+                cur.update(r["outputs"])
+                left.remove(r)
+                progressed = True
+        if not progressed:
+            return None
+    return order
+
+
+def explicit_flux(net: dict, names):
+    """Явный свидетель из доказательства §3, БЕЗ решателя: `v_i = (b+1)^(c−i)`.
+
+    Порядок столбцов — как в тексте: сначала `ρ_F`, затем расширения `r_1 … r_k`, затем `ρ_X`. Тогда
+    первый ненулевой элемент в каждой строке `S` равен `+1`, и при `b` = наибольший модуль отрицательного
+    элемента вектор `v_i = (b+1)^(c−i)` даёт `S·v > 0` строго. Всё целочисленно: `S` из целых, `v` из
+    целых, поэтому проверка не зависит ни от решателя, ни от допуска — в отличие от линейной программы.
+
+    Возвращает `None`, если порядок не строится; иначе `{"ok", "slack", "min_slack", "columns", "v"}`.
+    """
+    order = f_generated_order(net, names)
+    if order is None:
+        return None
+    by = {r["name"]: r for r in net["reactions"]}
+    O = set(net["food"])
+    for n in order:
+        O.update(by[n]["outputs"])
+    cols: list = []
+    for f in net["food"]:
+        cols.append({"name": f"in_{f}", "inputs": [], "outputs": [f]})
+    for n in order:
+        r = by[n]
+        for i, c in enumerate(r["catalysts"] or [None]):
+            cols.append({"name": n if not c else f"{n}#{i}",
+                         "inputs": list(r["inputs"]) + ([c] if c else []),
+                         "outputs": list(r["outputs"]) + ([c] if c else [])})
+    for m in sorted(O):
+        cols.append({"name": f"out_{m}", "inputs": [m], "outputs": []})
+    S: dict = {m: [0] * len(cols) for m in O}
+    for j, c in enumerate(cols):
+        for m in c["inputs"]:
+            if m in S:
+                S[m][j] -= 1
+        for m in c["outputs"]:
+            if m in S:
+                S[m][j] += 1
+    b = max((abs(x) for row in S.values() for x in row if x < 0), default=0)
+    cn = len(cols)
+    v = [(b + 1) ** (cn - i) for i in range(cn)]
+    slack = {m: sum(S[m][j] * v[j] for j in range(cn)) for m in O}
+    return {"order": order, "columns": [c["name"] for c in cols], "v": v, "slack": slack,
+            "min_slack": min(slack.values()) if slack else 0,
+            "ok": bool(slack) and all(x > 0 for x in slack.values())}
+
+
+def uniform_fails(net: dict, names) -> bool:
+    """Контроль пустоты: равномерный вектор `v = 1` обязан НЕ давать `S·v > 0` хотя бы на части наборов.
+
+    Без этого «свидетель работает» ничего не значит: если бы проходил любой вектор, проверка не держала
+    бы ни упорядочения, ни геометрического веса.
+    """
+    got = explicit_flux(net, names)
+    if got is None:
+        return False
+    by = {r["name"]: r for r in net["reactions"]}
+    O = set(net["food"])
+    for n in got["order"]:
+        O.update(by[n]["outputs"])
+    cols = []
+    for f in net["food"]:
+        cols.append({"inputs": [], "outputs": [f]})
+    for n in got["order"]:
+        r = by[n]
+        for i, c in enumerate(r["catalysts"] or [None]):
+            cols.append({"inputs": list(r["inputs"]) + ([c] if c else []),
+                         "outputs": list(r["outputs"]) + ([c] if c else [])})
+    for m in sorted(O):
+        cols.append({"inputs": [m], "outputs": []})
+    for m in O:
+        total = 0
+        for c in cols:
+            if m in c["inputs"]:
+                total -= 1
+            if m in c["outputs"]:
+                total += 1
+        if total <= 0:
+            return True
+    return False
+
+
 def flux_margin(net: dict, molecules):
     """Максимум `t` при `v_r ≥ t`, `S·v ≥ 0`, `v_r ≤ 1` — вердикт и его ЗАПАС в одной величине.
 
@@ -476,6 +578,7 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}" for a, b in sizes],
            "inside_a": 0, "viol_a": 0, "inside_b": 0, "viol_b": 0,
            "spont_only": 0, "spont_viol": 0, "cured": 0, "rprime_bad": 0,
+           "witness_sets": 0, "witness_bad": 0,
            "witness_b": [], "witness_rprime": []}
     for n_mol, n_rx in sizes:
         for _ in range(trials):
@@ -483,6 +586,8 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
             res = survey(net)
             if "skipped" in res:
                 continue
+            out["witness_sets"] += len(res["witness_sets"])
+            out["witness_bad"] += len(res["witness_bad"])
             if res["t2_rprime"]:
                 out["rprime_bad"] += 1
                 if len(out["witness_rprime"]) < 3:
@@ -552,6 +657,8 @@ def survey(net: dict) -> dict:
     cp_violations = []
     t2_violations = []
     t2_rprime: list = []
+    witness_sets: list = []
+    witness_bad: list = []
     flux_violations = []
     flux_skip = False
     flux_margins: list[float] = []
@@ -565,6 +672,18 @@ def survey(net: dict) -> dict:
             t2_violations.append({"raf": list(subset), "O": sorted(produced)})
         if not organisation_in_rn(net, produced, only=subset):
             t2_rprime.append({"raf": list(subset), "O": sorted(produced)})
+        # Свидетель из доказательства §3 против решателя: v_i = (b+1)^(c−i) при S·v > 0.
+        wit = explicit_flux(net, subset)
+        lp = flux_self_maintaining(expand_to_rn(net, subset), sorted(produced))
+        if wit is None:
+            witness_bad.append({"raf": list(subset), "why": "порядок r_1…r_k не строится"})
+        else:
+            witness_sets.append(list(subset))
+            if not wit["ok"]:
+                witness_bad.append({"raf": list(subset),
+                                    "why": f"свидетель не даёт S·v>0: min_slack={wit['min_slack']}"})
+            elif lp is False:
+                witness_bad.append({"raf": list(subset), "why": "свидетель есть, LP говорит нет"})
         flux_verdict = flux_organization(rn, produced)
         margin = flux_margin(rn, produced)
         exact = flux_self_maintaining_exact(rn, produced)
@@ -595,6 +714,8 @@ def survey(net: dict) -> dict:
             "closed_cp": closed_cp, "cp_violations": cp_violations,
             "t2_violations": t2_violations,
             "t2_rprime": t2_rprime,
+            "witness_sets": witness_sets,
+            "witness_bad": witness_bad,
             "theorem_class": in_class,
             "t2_inside_class": (t2_violations if in_class else []),
             "t2_outside_class": ([] if in_class else t2_violations),
@@ -693,6 +814,8 @@ def counts(net: dict) -> dict:
             "closed_cp": len(res["closed_cp"]), "cp_violations": len(res["cp_violations"]),
             "t2_violations": len(res["t2_violations"]),
             "t2_rprime": len(res["t2_rprime"]),
+            "witness_sets": len(res["witness_sets"]),
+            "witness_bad": len(res["witness_bad"]),
             "flux_violations": len(res["flux_violations"]),
             "flux_gray": len(res["flux_gray"]),
             "flux_disagreements": len(res["flux_disagreements"]),
@@ -976,6 +1099,18 @@ def selftest() -> list[str]:
     if organisation_in_rn(org.UNIONNET, ["a", "b"]):
         problems.append("S16d: в RN всей сети {a,b} организация — тогда разница прочтений не в этом")
 
+    # S17: свидетель из доказательства §3 БЕЗ решателя. На примере авторов и на unionNet конструкция
+    # v_i = (b+1)^(c−i) обязана давать S·v > 0, а равномерный вектор — НЕ давать: иначе проверка не держит
+    # ни упорядочения столбцов, ни геометрического веса, и «свидетель работает» — тавтология.
+    for net_fix, tag in ((PAPER_S3, "paperS3"), (org.UNIONNET, "unionNet")):
+        subset_fix = survey(net_fix)["closed_cp"][0]
+        got = explicit_flux(net_fix, subset_fix)
+        if got is None or not got["ok"]:
+            problems.append(f"S17: на {tag} конструкция из §3 не даёт S·v>0 "
+                            f"({got and got.get('min_slack')})")
+        if not uniform_fails(net_fix, subset_fix):
+            problems.append(f"S17b: на {tag} равномерный вектор тоже проходит — проверка пуста")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -1014,6 +1149,7 @@ def main(argv: list[str]) -> int:
     found: dict = {}
     total_closed = total_viol = total_strict_viol = total_converse = 0
     total_rprime = 0
+    total_witness = total_witness_bad = 0
     total_source_viol = 0
     total_closed_source = 0
     for name in sorted(nets):
@@ -1026,6 +1162,8 @@ def main(argv: list[str]) -> int:
         total_strict_viol += len(res["strict_violations"])
         total_source_viol += len(res["source_violations"])
         total_rprime += len(res["t2_rprime"])
+        total_witness += len(res["witness_sets"])
+        total_witness_bad += len(res["witness_bad"])
         total_closed_source += len(res["closed_source"])
         found[name] = {"closed_raf": len(res["closed_rafs"]),
                        "closed_strict": len(res["closed_strict"]),
@@ -1033,6 +1171,8 @@ def main(argv: list[str]) -> int:
                        "cp_violations": len(res["cp_violations"]),
                        "t2_violations": len(res["t2_violations"]),
                        "t2_rprime": len(res["t2_rprime"]),
+                       "witness_sets": len(res["witness_sets"]),
+                       "witness_bad": len(res["witness_bad"]),
                        "flux_violations": len(res["flux_violations"]),
                        "flux_gray": len(res["flux_gray"]),
                        "flux_disagreements": len(res["flux_disagreements"]),
@@ -1053,7 +1193,8 @@ def main(argv: list[str]) -> int:
               f"{len(res['source_violations'])}, по CP замкнутых {len(res['closed_cp'])} и нарушений "
               f"{len(res['cp_violations'])}, на RN нарушений Theorem 2(ii) "
               f"{len(res['t2_violations'])}, в RN из R' нарушений "
-              f"{len(res['t2_rprime'])}, без катализа с входами: "
+              f"{len(res['t2_rprime'])}, свидетель из §3 даёт S·v>0 "
+              f"{len(res['witness_sets']) - len(res['witness_bad'])}, без катализа с входами: "
               f"{len(res['uncatalysed_with_inputs'])}, через потоки нарушений "
               f"{'ПРОПУСК' if res['flux_skip'] else len(res['flux_violations'])}, "
               f"расхождений самоподдержания {len(res['self_flux_divergences'])}, "
@@ -1072,10 +1213,20 @@ def main(argv: list[str]) -> int:
             print(f"    обратное неверно: организация {c['organization']}, включённые "
                   f"реакции {c['enabled']} — не замкнутая RAF")
 
+    print(f"CLOSED_RAF_WITNESS: доказательство §3 даёт явный вектор v_i = (b+1)^(c-i) при S·v > 0 — "
+          f"проверено на {total_witness} CP-замкнутых наборах, расхождений с линейной программой "
+          f"{total_witness_bad}")
+    if total_witness_bad or not total_witness:
+        print(f"CLOSED_RAF_RED: конструкция из доказательства не сходится с LP ({total_witness_bad} из "
+              f"{total_witness}) — значит потоковая половина держится на решателе, а не на доказательстве")
+        return 1
+
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
                                   "inside_b": search["inside_b"], "viol_b": search["viol_b"],
                                   "rprime_bad": search["rprime_bad"],
+                                  "witness_sets": search["witness_sets"],
+                                  "witness_bad": search["witness_bad"],
                                   "spont_only": search["spont_only"],
                                   "spont_viol": search["spont_viol"], "cured": search["cured"]}
     print(f"CLOSED_RAF_CLASS: случайных CRS по {search['trials']} на размер "
@@ -1084,7 +1235,9 @@ def main(argv: list[str]) -> int:
           f"внутри исправленной («приток только еды») сетей {search['inside_b']}, нарушений "
           f"{search['viol_b']}; причина проверена на {search['spont_only']} сетях, которые выходят из "
           f"класса ТОЛЬКО спонтанным источником: нарушают {search['spont_viol']}, снимается переносом "
-          f"продукта в еду {search['cured']}; в RN из R' нарушений {search['rprime_bad']}"
+          f"продукта в еду {search['cured']}; в RN из R' нарушений {search['rprime_bad']}; "
+          f"свидетель из §3 сверен с LP на {search['witness_sets']} наборах, расхождений "
+          f"{search['witness_bad']}"
           + (f" — первая: {search['witness_rprime'][0]['t2']}" if search['witness_rprime'] else ""))
 
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
@@ -1112,6 +1265,10 @@ def main(argv: list[str]) -> int:
         print(f"CLOSED_RAF_RED: Theorem 2(ii) нарушена в RN, построенной из R' — {total_rprime} раз. "
               f"В этом прочтении теорема держится без условий на класс сетей (доказательство §3 не "
               f"опирается ни на что, кроме F-generated и CP), значит сломан прибор, а не теорема.")
+        return 1
+    if search["witness_bad"] or search["witness_sets"] < 200:
+        print(f"CLOSED_RAF_RED: конструкция из доказательства §3 не сверена как следует — наборов "
+              f"{search['witness_sets']} (нужно ≥ 200), расхождений {search['witness_bad']}")
         return 1
     if search["rprime_bad"]:
         print(f"CLOSED_RAF_RED: то же на случайных сетях — {search['rprime_bad']} наборов: "
