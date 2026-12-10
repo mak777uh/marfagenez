@@ -120,6 +120,11 @@ def main(argv: list[str]) -> int:
         print(f"  {name}: given={sorted(g)} | RAF({list(comb)})={sorted(clo)} | сверх given: {shown}")
     print(f"F3-CHECK: сетей, где supp замкнутого RAF строго шире предела одноуровневой "
           f"итерации: {strict} из {len(all_nets)}")
+    # Инвариант, а не украшение: выигрыш обязан быть на КАЖДОЙ фикстуре. Если одна перестала его
+    # показывать — сломана фикстура или оператор, и молчаливое «3 из 4» это скрыло бы.
+    if strict != len(all_nets):
+        print(f"TWO_LEVEL_RED: выигрыш не на всех сетях: {strict} из {len(all_nets)}")
+        return 1
     return 0
 
 

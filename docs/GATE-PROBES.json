@@ -1,899 +1,906 @@
 {
-  "schema": "gate-probes/v1",
-  "note": "Реестр проб: у каждой записи есть подложенный дефект, команда на чистом состоянии (обязана дать rc=0) и команда с дефектом (обязана дать rc≠0 И напечатать PROBE_PLANTED — иначе сломанная команда выдала бы себя за покрасневшую проверку). Наблюдения пишет только `python3 checks/gate_probes.py --run` на одноразовой копии дерева; руками поле observed не заполняется.",
-  "probes": [
-    {
-      "check": "checks/doc_links.py",
-      "defect": "в конец README.md дописана ссылка на несуществующий docs/NO-SUCH-DOC.md",
-      "expected": "red",
-      "clean_command": "python3 checks/doc_links.py",
-      "defect_command": "printf '\\n[сломанная ссылка](docs/NO-SUCH-DOC.md)\\n' >> README.md && echo PROBE_PLANTED && python3 checks/doc_links.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:44:54Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.2,
-        "defect": 0.2
-      }
-    },
-    {
-      "check": "checks/sorry_code.py",
-      "defect": "в laws/Medium/ProbeTmp.lean положено `theorem probe_tmp : True := by sorry` (код, не комментарий)",
-      "expected": "red",
-      "clean_command": "python3 checks/sorry_code.py",
-      "defect_command": "printf 'theorem probe_tmp : True := by sorry\\n' > laws/Medium/ProbeTmp.lean && echo PROBE_PLANTED && python3 checks/sorry_code.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:44:55Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.22,
-        "defect": 0.26
-      }
-    },
-    {
-      "check": "checks/gate_files_exist.py",
-      "defect": "удалён файл, на который ссылается run.sh: checks/policy_check.py",
-      "expected": "red",
-      "clean_command": "python3 checks/gate_files_exist.py",
-      "defect_command": "rm checks/policy_check.py && echo PROBE_PLANTED && python3 checks/gate_files_exist.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:44:55Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.09,
-        "defect": 0.1
-      }
-    },
-    {
-      "check": "checks/main_board.py",
-      "defect": "в docs/agent/MAIN-BOARD.md вставлена строка M-99 с пустой колонкой «проверка»",
-      "expected": "red",
-      "clean_command": "python3 checks/main_board.py",
-      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/agent/MAIN-BOARD.md'); t=p.read_text(encoding='utf-8').splitlines(); i=[k for k,l in enumerate(t) if l.startswith('| M-03 |')][0]; t.insert(i,'| M-99 | проба | сейчас | main | main |  | 2026-12-04 |'); p.write_text(chr(10).join(t)+chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/main_board.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:44:55Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.09,
-        "defect": 0.11
-      }
-    },
-    {
-      "check": "tools/receipt.py",
-      "defect": "в tools/receipt.py в check_one отключены все три сверки артефакта (хеш против квитанции, хеш против заявленного при сдаче, размер) — подмена файла перестаёт ловиться, selftest краснеет",
-      "expected": "red",
-      "clean_command": "python3 tools/receipt.py --selftest",
-      "defect_command": "sed -i -e 's/if actual != item.get(\"sha256\"):/if False:/' -e 's/elif item.get(\"submitted_sha256\") and actual != item\\[\"submitted_sha256\"\\]:/elif False:/' -e 's/and target.stat().st_size != item\\[\"bytes\"\\]:/and False:/' tools/receipt.py && echo PROBE_PLANTED && python3 tools/receipt.py --selftest",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:02:58Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.15,
-        "defect": 0.16
-      }
-    },
-    {
-      "check": "checks/finding_lint.py",
-      "defect": "в первый по алфавиту docs/FINDING-*.md дописана запрещённая фраза «продлевает жизнь; позднее — нет» (подмена контраста, класс A6)",
-      "expected": "red",
-      "clean_command": "python3 checks/finding_lint.py",
-      "defect_command": "f=$(ls docs/FINDING-*.md | head -1) && printf '\nПроверка: продлевает жизнь; позднее — нет.\n' >> \"$f\" && echo PROBE_PLANTED && python3 checks/finding_lint.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:44:56Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.12,
-        "defect": 0.13
-      }
-    },
-    {
-      "check": "anchor_quotes",
-      "defect": "во ВТОРОМ файле якорей (DQ7-anchors.json) у A-DQ7L-01 quote_status=verified заменён на misattributed без claim_supported_by: нарушение C6 и расхождение счётчиков C9. Дефект положен именно во второй файл, потому что P-157 был про то, что чекер читал один файл из двух — если он снова перестанет читать DQ7-anchors.json, этот дефект останется незамеченным и проба покраснеет.",
-      "expected": "red",
-      "clean_command": "python3 literature/anchors/check_anchors.py",
-      "defect_command": "sed -i '0,/\"quote_status\": \"verified\"/s//\"quote_status\": \"misattributed\"/' literature/anchors/DQ7-anchors.json && echo PROBE_PLANTED && python3 literature/anchors/check_anchors.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:44:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 1.04,
-        "defect": 1.06
-      }
-    },
-    {
-      "check": "tools/fix_prose_numbers.py",
-      "unit": "prose_numbers",
-      "defect": "в docs/UNREPRODUCIBLE.md дописана строка с числом `.lean`, которого в дереве нет",
-      "expected": "red",
-      "clean_command": "python3 tools/fix_prose_numbers.py --check",
-      "defect_command": "sed -i 's/\\*\\*387 находки\\*\\*/**999 находки**/' docs/BRIEF-for-models.md && echo PROBE_PLANTED && python3 tools/fix_prose_numbers.py --check",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:00Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 1.01,
-        "defect": 1.0
-      }
-    },
-    {
-      "check": "tools/map.py",
-      "unit": "map_coverage",
-      "defect": "в literature/map/atoms.jsonl дописан атом, а coverage.json не пересчитан",
-      "expected": "red",
-      "clean_command": "python3 tools/map.py coverage --check",
-      "defect_command": "printf '{\"id\": \"PROBE-ATOM\", \"domain\": \"probe\"}\\n' >> literature/map/atoms.jsonl && echo PROBE_PLANTED && python3 tools/map.py coverage --check",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:01Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.26,
-        "defect": 0.34
-      }
-    },
-    {
-      "check": "checks/map_coverage_fresh.py",
-      "unit": "map_coverage_fresh",
-      "defect": "в literature/map/atoms.jsonl дописан атом — сводка coverage.json отстала от источника",
-      "expected": "red",
-      "clean_command": "python3 checks/map_coverage_fresh.py",
-      "defect_command": "printf '{\"id\": \"PROBE-ATOM\", \"domain\": \"probe\"}\\n' >> literature/map/atoms.jsonl && echo PROBE_PLANTED && python3 checks/map_coverage_fresh.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:01Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.2,
-        "defect": 0.19
-      }
-    },
-    {
-      "check": "checks/policy_check.py",
-      "unit": "policy_check",
-      "defect": "в lab/policy/rights.json роли coder разрешён push в master",
-      "expected": "red",
-      "clean_command": "python3 checks/policy_check.py",
-      "defect_command": "sed -i '0,/\"may_push_master\": false/s//\"may_push_master\": true/' lab/policy/rights.json && echo PROBE_PLANTED && python3 checks/policy_check.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:01Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.07,
-        "defect": 0.08
-      }
-    },
-    {
-      "check": "checks/coord_cutover.py",
-      "unit": "legacy_coord",
-      "defect": "в allow-list архива .coord добавлен пишущий подкоманд note — legacy-мутатор перестал отказывать",
-      "expected": "red",
-      "clean_command": "python3 checks/coord_cutover.py",
-      "defect_command": "sed -i 's/legacy_read_only = {\"list\", \"stale\", \"status\", \"inbox\", \"unread\"}/legacy_read_only = {\"list\", \"stale\", \"status\", \"inbox\", \"unread\", \"note\"}/' tools/coord.py && echo PROBE_PLANTED && python3 checks/coord_cutover.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:02Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.19,
-        "defect": 0.18
-      }
-    },
-    {
-      "check": "checks/front_metric_gate.py",
-      "unit": "strict_front",
-      "defect": "метрика M-03 возвращает пустой словарь — ровно тот случай, на котором зеленела старая обёртка",
-      "expected": "red",
-      "clean_command": "python3 checks/front_metric_gate.py --metric strict_front",
-      "defect_command": "python3 -c \"import pathlib; p = pathlib.Path('tools/strict_front.py'); t = p.read_text(encoding='utf-8'); i = t.index('def strict_front(repo'); j = t.index(':', t.index(')', i)) + 1; p.write_text(t[:j] + chr(10) + '    return {}' + t[j:], encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/front_metric_gate.py --metric strict_front",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:03Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.88,
-        "defect": 0.13
-      }
-    },
-    {
-      "check": "tools/lit_coverage.py",
-      "unit": "lit_coverage",
-      "defect": "число записей в literature/coverage.json подправлено руками — сводка разошлась с реестром",
-      "expected": "red",
-      "clean_command": "python3 tools/lit_coverage.py --check",
-      "defect_command": "python3 -c \"import json, pathlib; p = pathlib.Path('literature/coverage.json'); d = json.loads(p.read_text(encoding='utf-8')); k = next(k for k in d if isinstance(d[k], int)); d[k] = d[k] + 7; p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 tools/lit_coverage.py --check",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:03Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.06,
-        "defect": 0.09
-      }
-    },
-    {
-      "check": "checks/finding_artifacts.py",
-      "unit": "finding_artifacts",
-      "defect": "новая находка ссылается на несуществующий каталог `results/EXP-2026-PROBE-DEFECT/` и не объявляет `artifact: none — причина`",
-      "expected": "red",
-      "clean_command": "python3 checks/finding_artifacts.py",
-      "defect_command": "printf '# FINDING probe\\n\\nСсылка на прогон: results/EXP-2026-PROBE-DEFECT/summary.json\\n' > docs/FINDING-PROBE-DEFECT.md && echo PROBE_PLANTED && python3 checks/finding_artifacts.py --strict",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:04Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.24,
-        "defect": 0.24
-      }
-    },
-    {
-      "check": "exp4201_prereg_match",
-      "unit": "exp4201_prereg_match",
-      "defect": "в summary.json подставлено 0.8 вместо замороженного 0.75 — прогон разошёлся с предрегистрацией",
-      "expected": "red",
-      "clean_command": "python3 results/experiments/EXP-2026-4201/verify.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4201/summary.json'); d=json.loads(p.read_text(encoding='utf-8')); d['graphs']['partial_cycle']['closure_measure']=0.8; p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4201/verify.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:04Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.06,
-        "defect": 0.1
-      }
-    },
-    {
-      "check": "checks/claim_status_vs_evidence.py",
-      "defect": "подложено нарушение E1: синтетическая запись C-PROBE со статусом established и снятой заявкой в свидетельстве без пояснения (после понижения C-005 до hypothesis старый дефект на ней не краснеет)",
-      "expected": "red",
-      "clean_command": "python3 checks/claim_status_vs_evidence.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rec={'id':'C-PROBE','epistemic':'established','evidence':[{'kind':'result','ref':'FINDING-PROBE','strength':'заявка снята'}]}; p.open('a',encoding='utf-8').write(json.dumps(rec,ensure_ascii=False)+chr(10))\" && echo PROBE_PLANTED && python3 checks/claim_status_vs_evidence.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:01Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.08
-      }
-    },
-    {
-      "check": "checks/claim_evidence_quote.py",
-      "defect": "у C-004 литературная опора L-051 переписана пересказом («damage rate is below the threshold»), у C-003 сдача FINDING-319 процитирована своим же ЗАГОЛОВКОМ вместо строки из таблицы результатов",
-      "expected": "red",
-      "clean_command": "python3 checks/claim_evidence_quote.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.update({'quote':'damage rate is below the threshold'}) for r in rows if r['id']=='C-004' for e in r.get('evidence') or [] if e.get('ref')=='L-051']; [e.update({'quote':'# FINDING-319. Мера замыкания различает структуры: 0.25 у цепочки, 0.75 у частичного цикла, 1.0 у замкнутого','quote_line':1}) for r in rows if r['id']=='C-003' for e in r.get('evidence') or [] if e.get('ref')=='FINDING-319']; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_evidence_quote.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:05Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.45,
-        "defect": 0.39
-      }
-    },
-    {
-      "check": "exp4202_prereg_match",
-      "defect": "в summary.json нижняя граница полосы сдвинута на шаг сетки назад (0.38 -> 0.37) — подложено бывшее округление 3/8, исправленное корректировкой prereg; допуск 0.005 его ловит",
-      "expected": "red",
-      "clean_command": "python3 results/experiments/EXP-2026-4202/verify.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4202/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['band_lo']=0.37; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4202/verify.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:04Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.07
-      }
-    },
-    {
-      "check": "checks/kg_graph_fresh.py",
-      "defect": "из витрины kg/graph.json вычеркнут узел C-006 вместе со своими рёбрами — ровно то, что случилось бы, если бы сборку снова никто не запустил",
-      "expected": "red",
-      "clean_command": "python3 checks/kg_graph_fresh.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/graph.json'); g=json.loads(p.read_text(encoding='utf-8')); g['nodes']=[n for n in g['nodes'] if n['id']!='C-006']; g['edges']=[e for e in g['edges'] if e['from']!='C-006' and e['to']!='C-006']; p.write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_graph_fresh.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:06Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.14,
-        "defect": 0.2
-      }
-    },
-    {
-      "check": "exp4203_prereg_match",
-      "defect": "в summary.json наклон разброса без наследственности подменён на 0.0 — подложено предсказание «разброс не копится без матрицы», опровергнутое прогоном 06.12 (заморожено 0.45); против C-008",
-      "expected": "red",
-      "clean_command": "python3 results/experiments/EXP-2026-4203/verify.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4203/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['slope_without_matrix']=0.0; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4203/verify.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:06Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.06,
-        "defect": 0.09
-      }
-    },
-    {
-      "check": "checks/kg_evidence_addresses.py",
-      "defect": "в узел C-001 подложена ссылка свидетельства на несуществующий файл docs/PROBE-NO-SUCH-DOC.md — ровно та дыра, которую прибор обязан назвать",
-      "expected": "red",
-      "clean_command": "python3 checks/kg_evidence_addresses.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/nodes.jsonl'); lines=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; lines[0]['evidence'].append({'kind': 'doc', 'ref': 'docs/PROBE-NO-SUCH-DOC.md'}); p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in lines),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_evidence_addresses.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:07Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.42,
-        "defect": 0.63
-      }
-    },
-    {
-      "check": "checks/problems_closure.py",
-      "defect": "в очередь дописана ОТКРЫТАЯ запись `P-160`, у которой в истории уже есть коммит «P-160 fixed: …» — просрочка становится 10 при потолке 9",
-      "expected": "red",
-      "clean_command": "python3 checks/problems_closure.py",
-      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/PROBLEMS.md'); p.write_text(p.read_text(encoding='utf-8') + chr(10) + '### P-160. подложенная открытая запись уже исправленного' + chr(10) + chr(10) + '- **Статус:** open.' + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/problems_closure.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:07Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.16,
-        "defect": 0.2
-      }
-    },
-    {
-      "check": "checks/gate_coverage_fresh.py",
-      "defect": "в базе храповика подменено число приборов гейта (77 → 999) — подложен «из гейта исчез 921 прибор», и свежесть обязана это назвать",
-      "expected": "red",
-      "clean_command": "python3 checks/gate_coverage_fresh.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('docs/GATE-COVERAGE-BASELINE.json'); b=json.loads(p.read_text(encoding='utf-8')); b['gate']=999; p.write_text(json.dumps(b,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_coverage_fresh.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:55Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 23.99,
-        "defect": 23.43
-      }
-    },
-    {
-      "check": "tools/gate_coverage.py",
-      "defect": "в run.sh дописана строка гейта с уже существующей КОМАНДОЙ (checks/doc_links.py) под новой меткой — дубликат, который --dups обязан назвать",
-      "expected": "red",
-      "clean_command": "python3 tools/gate_coverage.py --dups",
-      "defect_command": "printf '\\n  preflight_check dup_probe python3 checks/doc_links.py\\n' >> run.sh && echo PROBE_PLANTED && python3 tools/gate_coverage.py --dups",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:55Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.09,
-        "defect": 0.09
-      }
-    },
-    {
-      "check": "exp4204_prereg_match",
-      "defect": "в summary.json граница персистентности сдвинута за допуск (0.167 -> 0.17): |Δ| 0.0033 против допуска 0.001 — подложено «порог не 1/6», что ловит сверка прогона C-004 с prereg",
-      "expected": "red",
-      "clean_command": "python3 results/experiments/EXP-2026-4204/verify.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4204/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['critical_product_bisection']=0.17; p.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4204/verify.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:10Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.06,
-        "defect": 0.08
-      }
-    },
-    {
-      "check": "checks/eliminated_feed.py",
-      "defect": "в docs/PROBLEMS.md дописана закрытая запись P-9999 со статусом fixed без якоря в docs/ELIMINATED.md",
-      "expected": "red",
-      "clean_command": "python3 checks/eliminated_feed.py",
-      "defect_command": "printf '\\n### P-9999. подложенная закрытая запись\\n\\n- **Статус:** fixed `deadbeef` — проба eliminated_feed.\\n' >> docs/PROBLEMS.md && echo PROBE_PLANTED && python3 checks/eliminated_feed.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:56Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.15,
-        "defect": 0.16
-      }
-    },
-    {
-      "check": "checks/example_spec_valid.py",
-      "defect": "в копии примера удалено обязательное поле decision_delta.void — образец разошёлся со схемой (после P-200 required — passed/failed/inconclusive/void), что и ловит прибор (P-197)",
-      "expected": "red",
-      "clean_command": "python3 checks/example_spec_valid.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('lab/policy/spec-v2-example.json'); doc=json.loads(p.read_text(encoding='utf-8')); del doc['decision_delta']['void']; p.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/example_spec_valid.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:13Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.08,
-        "defect": 0.1
-      }
-    },
-    {
-      "check": "checks/legacy_evidence.py",
-      "defect": "в копии kg/legacy-isolated.json дописан id FAKE-01, которого нет в графе — ведомость обязана краснеть",
-      "expected": "red",
-      "clean_command": "python3 checks/legacy_evidence.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"kg/legacy-isolated.json\\\"); d=json.loads(p.read_text(encoding=\\\"utf-8\\\")); d[\\\"ids\\\"].append(\\\"FAKE-01\\\"); p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/legacy_evidence.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:56Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.07,
-        "defect": 0.12
-      }
-    },
-    {
-      "check": "checks/silent_excepts.py",
-      "defect": "в копии kg/legacy-isolated.json дописан id FAKE-01, которого нет в графе — прибор обязан краснеть",
-      "expected": "red",
-      "clean_command": "python3 checks/silent_excepts.py",
-      "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"kg/legacy-isolated.json\\\"); d=json.loads(p.read_text(encoding=\\\"utf-8\\\")); d[\\\"ids\\\"].append(\\\"FAKE-01\\\"); p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && echo PROBE_PLANTED && python3 checks/legacy_evidence.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:57Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.15,
-        "defect": 0.1
-      }
-    },
-    {
-      "check": "checks/env_lock.py",
-      "defect": "в копии docs/ENV-LOCK.md подменена версия python — портативная часть сверки краснеет; дрейф снимка площадки краснеет только на своей площадке, на чужой печатает INFO (см. python3 checks/env_lock.py --selftest: 6 случаев)",
-      "expected": "red",
-      "clean_command": "python3 checks/env_lock.py",
-      "defect_command": "python3 -c \"import pathlib; p=pathlib.Path(\\\"docs/ENV-LOCK.md\\\"); t=p.read_text(encoding=\\\"utf-8\\\").replace(\\\"python: \\\", \\\"python(drifted): \\\", 1); p.write_text(t, encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/env_lock.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:57Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.08,
-        "defect": 0.11
-      },
-      "note": "INFO-путь проверяется --selftest приборa (случаи `дрейф снимка на чужой площадке → 0` и `дрейф портативной части на чужой площадке → 1`)"
-    },
-    {
-      "check": "checks/research_state_fresh.py",
-      "defect": "в docs/agent/RESEARCH-STATE.md удалена обязательная секция 5 («Как main выбирает работу») — R1 краснеет: документ отстал от контракта",
-      "expected": "red",
-      "clean_command": "python3 checks/research_state_fresh.py --selftest",
-      "defect_command": "sed -i 's/^## 5\\. Как main выбирает работу/## 5. УДАЛЕНО/' docs/agent/RESEARCH-STATE.md && echo PROBE_PLANTED && python3 checks/research_state_fresh.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:15Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.06
-      }
-    },
-    {
-      "check": "checks/strategic_review.py",
-      "defect": "из docs/agent/AGENT_LOG.md вырезаны все шесть признаков §26.1 (главное неизвестное, различающие действия, stopping rule, Стратегический обзор…) — R2 краснеет: в журнале нет следов Strategic Review",
-      "expected": "red",
-      "clean_command": "python3 checks/strategic_review.py --selftest",
-      "defect_command": "sed -i -e 's/Strategic Review//g' -e 's/Стратегический обзор//g' -e 's/главное неизвестное//g' -e 's/различающих действий//g' -e 's/stopping rule//g' -e 's/правило остановки//g' docs/agent/AGENT_LOG.md && echo PROBE_PLANTED && python3 checks/strategic_review.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T13:03:18Z",
-        "copy": "git worktree",
-        "commit": "aa47503d"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.09
-      }
-    },
-    {
-      "check": "checks/dq9_koutofm_unit.py",
-      "defect": "цель F_GOAL завышена до недостижимой (0.95 → 1.5): prereg-прогнозы k-out-of-m не сходятся",
-      "expected": "red",
-      "clean_command": "python3 checks/dq9_koutofm_unit.py",
-      "defect_command": "sed -i 's/^F_GOAL = 0.95$/F_GOAL = 1.5/' checks/dq9_koutofm_unit.py && echo PROBE_PLANTED && python3 checks/dq9_koutofm_unit.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.06
-      }
-    },
-    {
-      "check": "checks/dq9_stochastic_pilot.py",
-      "defect": "вероятность отказа искажена (P_FAIL 0.02 → 0.5): пилот мерит не ту систему, знак не единогласен",
-      "expected": "red",
-      "clean_command": "python3 checks/dq9_stochastic_pilot.py",
-      "defect_command": "sed -i 's/^P_FAIL = 0.02/P_FAIL = 0.5/' checks/dq9_stochastic_pilot.py && echo PROBE_PLANTED && python3 checks/dq9_stochastic_pilot.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.05
-      }
-    },
-    {
-      "check": "checks/dq9_confirmatory.py",
-      "defect": "гейт подтверждения отключён: условие всегда истинно — проверка молчит о неподтверждённом контрасте",
-      "expected": "red",
-      "clean_command": "python3 checks/dq9_confirmatory.py",
-      "defect_command": "sed -i 's/if not (ok12 and sign23 == 8):/if True:/' checks/dq9_confirmatory.py && echo PROBE_PLANTED && python3 checks/dq9_confirmatory.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.04,
-        "defect": 0.05
-      }
-    },
-    {
-      "check": "checks/dq9_mde.py",
-      "defect": "z-квантиль мощности искажён (z_.90 1.281552 → 3.000000): требуемое N confirmatory превышает бюджет 8 seed",
-      "expected": "red",
-      "clean_command": "python3 checks/dq9_mde.py",
-      "defect_command": "sed -i 's/z_a, z_b = 1.959964, 1.281552/z_a, z_b = 1.959964, 3.000000/' checks/dq9_mde.py && echo PROBE_PLANTED && python3 checks/dq9_mde.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.05
-      }
-    },
-    {
-      "check": "checks/dq9a_saturation.py",
-      "defect": "проверка монотонности инвертирована: красит всегда (prev_f > -0.5)",
-      "expected": "red",
-      "clean_command": "python3 checks/dq9a_saturation.py",
-      "defect_command": "sed -i 's/if f_final < prev_f - 1e-12:/if prev_f > -0.5:/' checks/dq9a_saturation.py && echo PROBE_PLANTED && python3 checks/dq9a_saturation.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.04,
-        "defect": 0.04
-      }
-    },
-    {
-      "check": "checks/cw2_minimal_world.py",
-      "defect": "допуск на дрейф сделан недостижимым (drift < 0): консервация массы/энергии всегда красная",
-      "expected": "red",
-      "clean_command": "python3 checks/cw2_minimal_world.py",
-      "defect_command": "sed -i 's/if drift < 1e-9:/if drift < 0:/' checks/cw2_minimal_world.py && echo PROBE_PLANTED && python3 checks/cw2_minimal_world.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:58Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.05
-      }
-    },
-    {
-      "check": "checks/cw3_repair_world.py",
-      "defect": "проверка порога перепутана: C_MIN сравнивается не с той стороной неравенства",
-      "expected": "red",
-      "clean_command": "python3 checks/cw3_repair_world.py",
-      "defect_command": "sed -i 's/if c_below > C_MIN > c_above:/if C_MIN > c_below:/' checks/cw3_repair_world.py && echo PROBE_PLANTED && python3 checks/cw3_repair_world.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:59Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.05,
-        "defect": 0.05
-      }
-    },
-    {
-      "check": "checks/cw4_interventions.py",
-      "defect": "направление интервенции перепутано: ko обязан быть больше intact — прогноз P3 перевёрнут",
-      "expected": "red",
-      "clean_command": "python3 checks/cw4_interventions.py",
-      "defect_command": "sed -i 's/if intact\\[\"x\"\\] > ko\\[\"x\"\\]:/if ko[\"x\"] > intact[\"x\"]:/' checks/cw4_interventions.py && echo PROBE_PLANTED && python3 checks/cw4_interventions.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:45:59Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.07,
-        "defect": 0.08
-      }
-    },
-    {
-      "check": "checks/p199_cancel_timeout.py",
-      "defect": "lease исполнителя продлён до 3600 c - reap не наступает в окне сценария, задача остаётся cancellation_requested",
-      "expected": "red",
-      "clean_command": "python3 checks/p199_cancel_timeout.py",
-      "defect_command": "sed -i 'sX\"ttl_seconds\": 60,X\"ttl_seconds\": 3600,X' checks/p199_cancel_timeout.py && echo PROBE_PLANTED && python3 checks/p199_cancel_timeout.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T12:46:00Z",
-        "copy": "git worktree",
-        "commit": "6541dab9"
-      },
-      "observed_seconds": {
-        "clean": 0.39,
-        "defect": 0.34
-      }
-    },
-    {
-      "check": "checks/payload_charset.py",
-      "defect": "в кодовый файл дописана строка с CJK-глифом в идентификаторе — сигнатура порчи полезной нагрузки, которую прибор обязан ловить",
-      "expected": "red",
-      "clean_command": "python3 checks/payload_charset.py",
-      "defect_command": "printf 'x\\u4e2d = 1\\n' >> checks/doc_links.py && echo PROBE_PLANTED && python3 checks/payload_charset.py",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-06T20:01:14Z",
-        "copy": "git worktree",
-        "commit": "6e91682d"
-      },
-      "observed_seconds": {
-        "clean": 1.95,
-        "defect": 1.97
-      }
-    },
-    {
-      "check": "tools/gen_status.py",
-      "defect": "в сгенерированный docs/STATUS.md дописана посторонняя строка (правка руками мимо генератора)",
-      "expected": "red",
-      "clean_command": "python3 tools/gen_status.py --check",
-      "defect_command": "printf 'строка мимо генератора\\n' >> docs/STATUS.md && echo PROBE_PLANTED && python3 tools/gen_status.py --check"
-    },
-    {
-      "check": "tools/disk_guard.py",
-      "defect": "подставлено свободное место 0.5 ГБ при пороге 5 ГБ (--free-gb): вердикт обязан быть красным",
-      "expected": "red",
-      "clean_command": "python3 tools/disk_guard.py --check --free-gb 50",
-      "defect_command": "python3 tools/disk_guard.py --check --free-gb 0.5",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": false,
-        "at": "2026-12-07T21:40:00Z",
-        "copy": "working tree",
-        "commit": "PENDING"
-      },
-      "observed_seconds": {
-        "clean": 0.3,
-        "defect": 0.3
-      }
-    },
-    {
-      "check": "tools/net_export.py",
-      "defect": "из выгруженной сети вырезана строка носителя (`carrier`) — без неё прибор молча превращает модель в другую модель, поэтому артефакт без строки обязан считаться испорченным",
-      "expected": "red",
-      "clean_command": "rm -rf /tmp/probe-net-export-clean && python3 tools/net_export.py --out /tmp/probe-net-export-clean >/dev/null && grep -q '\"carrier\"' /tmp/probe-net-export-clean/cot-world.json",
-      "defect_command": "rm -rf /tmp/probe-net-export-bad && python3 tools/net_export.py --out /tmp/probe-net-export-bad >/dev/null && echo PROBE_PLANTED && sed -i 's/\"carrier\"/\"carrier_removed_by_probe\"/' /tmp/probe-net-export-bad/cot-world.json; grep -q '\"carrier\"' /tmp/probe-net-export-bad/cot-world.json",
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-08T20:03:17Z",
-        "copy": "git worktree",
-        "commit": "2f212954"
-      },
-      "observed_seconds": {
-        "clean": 0.09,
-        "defect": 0.09
-      }
-    },
-    {
-      "check": "tools/gen_witness_lean.py",
-      "defect": "в Lean-файле свидетеля подменено число вектора (256 → 257): файл перестал совпадать с замером, `--check` обязан покраснеть, иначе гейт держит не замер, а память о нём",
-      "expected": "red",
-      "clean_command": "python3 tools/gen_witness_lean.py --check",
-      "defect_command": "grep -q 256 laws/Medium/WitnessFlux.lean && echo PROBE_PLANTED && sed -i 's/256/257/' laws/Medium/WitnessFlux.lean; python3 tools/gen_witness_lean.py --check",
-      "observed_seconds": {
-        "clean": 0.09,
-        "defect": 0.08
-      },
-      "observed": {
-        "clean_rc": 0,
-        "defect_rc": 1,
-        "planted": true,
-        "at": "2026-12-10T13:59:24Z",
-        "copy": "git worktree",
-        "commit": "6026cec9"
-      }
-    }
-  ],
-  "debt_limit": 0,
-  "debt_limit_date": "2026-12-06"
+ "schema": "gate-probes/v1",
+ "note": "Реестр проб: у каждой записи есть подложенный дефект, команда на чистом состоянии (обязана дать rc=0) и команда с дефектом (обязана дать rc≠0 И напечатать PROBE_PLANTED — иначе сломанная команда выдала бы себя за покрасневшую проверку). Наблюдения пишет только `python3 checks/gate_probes.py --run` на одноразовой копии дерева; руками поле observed не заполняется.",
+ "probes": [
+  {
+   "check": "checks/doc_links.py",
+   "defect": "в конец README.md дописана ссылка на несуществующий docs/NO-SUCH-DOC.md",
+   "expected": "red",
+   "clean_command": "python3 checks/doc_links.py",
+   "defect_command": "printf '\\n[сломанная ссылка](docs/NO-SUCH-DOC.md)\\n' >> README.md && echo PROBE_PLANTED && python3 checks/doc_links.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:44:54Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.2,
+    "defect": 0.2
+   }
+  },
+  {
+   "check": "checks/sorry_code.py",
+   "defect": "в laws/Medium/ProbeTmp.lean положено `theorem probe_tmp : True := by sorry` (код, не комментарий)",
+   "expected": "red",
+   "clean_command": "python3 checks/sorry_code.py",
+   "defect_command": "printf 'theorem probe_tmp : True := by sorry\\n' > laws/Medium/ProbeTmp.lean && echo PROBE_PLANTED && python3 checks/sorry_code.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:44:55Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.22,
+    "defect": 0.26
+   }
+  },
+  {
+   "check": "checks/gate_files_exist.py",
+   "defect": "удалён файл, на который ссылается run.sh: checks/policy_check.py",
+   "expected": "red",
+   "clean_command": "python3 checks/gate_files_exist.py",
+   "defect_command": "rm checks/policy_check.py && echo PROBE_PLANTED && python3 checks/gate_files_exist.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:44:55Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.09,
+    "defect": 0.1
+   }
+  },
+  {
+   "check": "checks/main_board.py",
+   "defect": "в docs/agent/MAIN-BOARD.md вставлена строка M-99 с пустой колонкой «проверка»",
+   "expected": "red",
+   "clean_command": "python3 checks/main_board.py",
+   "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/agent/MAIN-BOARD.md'); t=p.read_text(encoding='utf-8').splitlines(); i=[k for k,l in enumerate(t) if l.startswith('| M-03 |')][0]; t.insert(i,'| M-99 | проба | сейчас | main | main |  | 2026-12-04 |'); p.write_text(chr(10).join(t)+chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/main_board.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:44:55Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.09,
+    "defect": 0.11
+   }
+  },
+  {
+   "check": "tools/receipt.py",
+   "defect": "в tools/receipt.py в check_one отключены все три сверки артефакта (хеш против квитанции, хеш против заявленного при сдаче, размер) — подмена файла перестаёт ловиться, selftest краснеет",
+   "expected": "red",
+   "clean_command": "python3 tools/receipt.py --selftest",
+   "defect_command": "sed -i -e 's/if actual != item.get(\"sha256\"):/if False:/' -e 's/elif item.get(\"submitted_sha256\") and actual != item\\[\"submitted_sha256\"\\]:/elif False:/' -e 's/and target.stat().st_size != item\\[\"bytes\"\\]:/and False:/' tools/receipt.py && echo PROBE_PLANTED && python3 tools/receipt.py --selftest",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:02:58Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.15,
+    "defect": 0.16
+   }
+  },
+  {
+   "check": "checks/finding_lint.py",
+   "defect": "в первый по алфавиту docs/FINDING-*.md дописана запрещённая фраза «продлевает жизнь; позднее — нет» (подмена контраста, класс A6)",
+   "expected": "red",
+   "clean_command": "python3 checks/finding_lint.py",
+   "defect_command": "f=$(ls docs/FINDING-*.md | head -1) && printf '\nПроверка: продлевает жизнь; позднее — нет.\n' >> \"$f\" && echo PROBE_PLANTED && python3 checks/finding_lint.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:44:56Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.12,
+    "defect": 0.13
+   }
+  },
+  {
+   "check": "anchor_quotes",
+   "defect": "во ВТОРОМ файле якорей (DQ7-anchors.json) у A-DQ7L-01 quote_status=verified заменён на misattributed без claim_supported_by: нарушение C6 и расхождение счётчиков C9. Дефект положен именно во второй файл, потому что P-157 был про то, что чекер читал один файл из двух — если он снова перестанет читать DQ7-anchors.json, этот дефект останется незамеченным и проба покраснеет.",
+   "expected": "red",
+   "clean_command": "python3 literature/anchors/check_anchors.py",
+   "defect_command": "sed -i '0,/\"quote_status\": \"verified\"/s//\"quote_status\": \"misattributed\"/' literature/anchors/DQ7-anchors.json && echo PROBE_PLANTED && python3 literature/anchors/check_anchors.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:44:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 1.04,
+    "defect": 1.06
+   }
+  },
+  {
+   "check": "tools/fix_prose_numbers.py",
+   "unit": "prose_numbers",
+   "defect": "в docs/UNREPRODUCIBLE.md дописана строка с числом `.lean`, которого в дереве нет",
+   "expected": "red",
+   "clean_command": "python3 tools/fix_prose_numbers.py --check",
+   "defect_command": "sed -i 's/\\*\\*387 находки\\*\\*/**999 находки**/' docs/BRIEF-for-models.md && echo PROBE_PLANTED && python3 tools/fix_prose_numbers.py --check",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:00Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 1.01,
+    "defect": 1.0
+   }
+  },
+  {
+   "check": "tools/map.py",
+   "unit": "map_coverage",
+   "defect": "в literature/map/atoms.jsonl дописан атом, а coverage.json не пересчитан",
+   "expected": "red",
+   "clean_command": "python3 tools/map.py coverage --check",
+   "defect_command": "printf '{\"id\": \"PROBE-ATOM\", \"domain\": \"probe\"}\\n' >> literature/map/atoms.jsonl && echo PROBE_PLANTED && python3 tools/map.py coverage --check",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:01Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.26,
+    "defect": 0.34
+   }
+  },
+  {
+   "check": "checks/map_coverage_fresh.py",
+   "unit": "map_coverage_fresh",
+   "defect": "в literature/map/atoms.jsonl дописан атом — сводка coverage.json отстала от источника",
+   "expected": "red",
+   "clean_command": "python3 checks/map_coverage_fresh.py",
+   "defect_command": "printf '{\"id\": \"PROBE-ATOM\", \"domain\": \"probe\"}\\n' >> literature/map/atoms.jsonl && echo PROBE_PLANTED && python3 checks/map_coverage_fresh.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:01Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.2,
+    "defect": 0.19
+   }
+  },
+  {
+   "check": "checks/policy_check.py",
+   "unit": "policy_check",
+   "defect": "в lab/policy/rights.json роли coder разрешён push в master",
+   "expected": "red",
+   "clean_command": "python3 checks/policy_check.py",
+   "defect_command": "sed -i '0,/\"may_push_master\": false/s//\"may_push_master\": true/' lab/policy/rights.json && echo PROBE_PLANTED && python3 checks/policy_check.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:01Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.07,
+    "defect": 0.08
+   }
+  },
+  {
+   "check": "checks/coord_cutover.py",
+   "unit": "legacy_coord",
+   "defect": "в allow-list архива .coord добавлен пишущий подкоманд note — legacy-мутатор перестал отказывать",
+   "expected": "red",
+   "clean_command": "python3 checks/coord_cutover.py",
+   "defect_command": "sed -i 's/legacy_read_only = {\"list\", \"stale\", \"status\", \"inbox\", \"unread\"}/legacy_read_only = {\"list\", \"stale\", \"status\", \"inbox\", \"unread\", \"note\"}/' tools/coord.py && echo PROBE_PLANTED && python3 checks/coord_cutover.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:02Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.19,
+    "defect": 0.18
+   }
+  },
+  {
+   "check": "checks/front_metric_gate.py",
+   "unit": "strict_front",
+   "defect": "метрика M-03 возвращает пустой словарь — ровно тот случай, на котором зеленела старая обёртка",
+   "expected": "red",
+   "clean_command": "python3 checks/front_metric_gate.py --metric strict_front",
+   "defect_command": "python3 -c \"import pathlib; p = pathlib.Path('tools/strict_front.py'); t = p.read_text(encoding='utf-8'); i = t.index('def strict_front(repo'); j = t.index(':', t.index(')', i)) + 1; p.write_text(t[:j] + chr(10) + '    return {}' + t[j:], encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/front_metric_gate.py --metric strict_front",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:03Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.88,
+    "defect": 0.13
+   }
+  },
+  {
+   "check": "tools/lit_coverage.py",
+   "unit": "lit_coverage",
+   "defect": "число записей в literature/coverage.json подправлено руками — сводка разошлась с реестром",
+   "expected": "red",
+   "clean_command": "python3 tools/lit_coverage.py --check",
+   "defect_command": "python3 -c \"import json, pathlib; p = pathlib.Path('literature/coverage.json'); d = json.loads(p.read_text(encoding='utf-8')); k = next(k for k in d if isinstance(d[k], int)); d[k] = d[k] + 7; p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 tools/lit_coverage.py --check",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:03Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.06,
+    "defect": 0.09
+   }
+  },
+  {
+   "check": "checks/finding_artifacts.py",
+   "unit": "finding_artifacts",
+   "defect": "новая находка ссылается на несуществующий каталог `results/EXP-2026-PROBE-DEFECT/` и не объявляет `artifact: none — причина`",
+   "expected": "red",
+   "clean_command": "python3 checks/finding_artifacts.py",
+   "defect_command": "printf '# FINDING probe\\n\\nСсылка на прогон: results/EXP-2026-PROBE-DEFECT/summary.json\\n' > docs/FINDING-PROBE-DEFECT.md && echo PROBE_PLANTED && python3 checks/finding_artifacts.py --strict",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:04Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.24,
+    "defect": 0.24
+   }
+  },
+  {
+   "check": "exp4201_prereg_match",
+   "unit": "exp4201_prereg_match",
+   "defect": "в summary.json подставлено 0.8 вместо замороженного 0.75 — прогон разошёлся с предрегистрацией",
+   "expected": "red",
+   "clean_command": "python3 results/experiments/EXP-2026-4201/verify.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4201/summary.json'); d=json.loads(p.read_text(encoding='utf-8')); d['graphs']['partial_cycle']['closure_measure']=0.8; p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4201/verify.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:04Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.06,
+    "defect": 0.1
+   }
+  },
+  {
+   "check": "checks/claim_status_vs_evidence.py",
+   "defect": "подложено нарушение E1: синтетическая запись C-PROBE со статусом established и снятой заявкой в свидетельстве без пояснения (после понижения C-005 до hypothesis старый дефект на ней не краснеет)",
+   "expected": "red",
+   "clean_command": "python3 checks/claim_status_vs_evidence.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rec={'id':'C-PROBE','epistemic':'established','evidence':[{'kind':'result','ref':'FINDING-PROBE','strength':'заявка снята'}]}; p.open('a',encoding='utf-8').write(json.dumps(rec,ensure_ascii=False)+chr(10))\" && echo PROBE_PLANTED && python3 checks/claim_status_vs_evidence.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:01Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.08
+   }
+  },
+  {
+   "check": "checks/claim_evidence_quote.py",
+   "defect": "у C-004 литературная опора L-051 переписана пересказом («damage rate is below the threshold»), у C-003 сдача FINDING-319 процитирована своим же ЗАГОЛОВКОМ вместо строки из таблицы результатов",
+   "expected": "red",
+   "clean_command": "python3 checks/claim_evidence_quote.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/claims.jsonl'); rows=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; [e.update({'quote':'damage rate is below the threshold'}) for r in rows if r['id']=='C-004' for e in r.get('evidence') or [] if e.get('ref')=='L-051']; [e.update({'quote':'# FINDING-319. Мера замыкания различает структуры: 0.25 у цепочки, 0.75 у частичного цикла, 1.0 у замкнутого','quote_line':1}) for r in rows if r['id']=='C-003' for e in r.get('evidence') or [] if e.get('ref')=='FINDING-319']; p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in rows),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/claim_evidence_quote.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:05Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.45,
+    "defect": 0.39
+   }
+  },
+  {
+   "check": "exp4202_prereg_match",
+   "defect": "в summary.json нижняя граница полосы сдвинута на шаг сетки назад (0.38 -> 0.37) — подложено бывшее округление 3/8, исправленное корректировкой prereg; допуск 0.005 его ловит",
+   "expected": "red",
+   "clean_command": "python3 results/experiments/EXP-2026-4202/verify.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4202/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['band_lo']=0.37; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4202/verify.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:04Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.07
+   }
+  },
+  {
+   "check": "checks/kg_graph_fresh.py",
+   "defect": "из витрины kg/graph.json вычеркнут узел C-006 вместе со своими рёбрами — ровно то, что случилось бы, если бы сборку снова никто не запустил",
+   "expected": "red",
+   "clean_command": "python3 checks/kg_graph_fresh.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/graph.json'); g=json.loads(p.read_text(encoding='utf-8')); g['nodes']=[n for n in g['nodes'] if n['id']!='C-006']; g['edges']=[e for e in g['edges'] if e['from']!='C-006' and e['to']!='C-006']; p.write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_graph_fresh.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:06Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.14,
+    "defect": 0.2
+   }
+  },
+  {
+   "check": "exp4203_prereg_match",
+   "defect": "в summary.json наклон разброса без наследственности подменён на 0.0 — подложено предсказание «разброс не копится без матрицы», опровергнутое прогоном 06.12 (заморожено 0.45); против C-008",
+   "expected": "red",
+   "clean_command": "python3 results/experiments/EXP-2026-4203/verify.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4203/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['slope_without_matrix']=0.0; p.write_text(json.dumps(s,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4203/verify.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:06Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.06,
+    "defect": 0.09
+   }
+  },
+  {
+   "check": "checks/kg_evidence_addresses.py",
+   "defect": "в узел C-001 подложена ссылка свидетельства на несуществующий файл docs/PROBE-NO-SUCH-DOC.md — ровно та дыра, которую прибор обязан назвать",
+   "expected": "red",
+   "clean_command": "python3 checks/kg_evidence_addresses.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('kg/nodes.jsonl'); lines=[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]; lines[0]['evidence'].append({'kind': 'doc', 'ref': 'docs/PROBE-NO-SUCH-DOC.md'}); p.write_text(''.join(json.dumps(r,ensure_ascii=False)+chr(10) for r in lines),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/kg_evidence_addresses.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:07Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.42,
+    "defect": 0.63
+   }
+  },
+  {
+   "check": "checks/problems_closure.py",
+   "defect": "в очередь дописана ОТКРЫТАЯ запись `P-160`, у которой в истории уже есть коммит «P-160 fixed: …» — просрочка становится 10 при потолке 9",
+   "expected": "red",
+   "clean_command": "python3 checks/problems_closure.py",
+   "defect_command": "python3 -c \"import pathlib; p=pathlib.Path('docs/PROBLEMS.md'); p.write_text(p.read_text(encoding='utf-8') + chr(10) + '### P-160. подложенная открытая запись уже исправленного' + chr(10) + chr(10) + '- **Статус:** open.' + chr(10), encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/problems_closure.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:07Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.16,
+    "defect": 0.2
+   }
+  },
+  {
+   "check": "checks/gate_coverage_fresh.py",
+   "defect": "в базе храповика подменено число приборов гейта (77 → 999) — подложен «из гейта исчез 921 прибор», и свежесть обязана это назвать",
+   "expected": "red",
+   "clean_command": "python3 checks/gate_coverage_fresh.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('docs/GATE-COVERAGE-BASELINE.json'); b=json.loads(p.read_text(encoding='utf-8')); b['gate']=999; p.write_text(json.dumps(b,ensure_ascii=False),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/gate_coverage_fresh.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:55Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 23.99,
+    "defect": 23.43
+   }
+  },
+  {
+   "check": "tools/gate_coverage.py",
+   "defect": "в run.sh дописана строка гейта с уже существующей КОМАНДОЙ (checks/doc_links.py) под новой меткой — дубликат, который --dups обязан назвать",
+   "expected": "red",
+   "clean_command": "python3 tools/gate_coverage.py --dups",
+   "defect_command": "printf '\\n  preflight_check dup_probe python3 checks/doc_links.py\\n' >> run.sh && echo PROBE_PLANTED && python3 tools/gate_coverage.py --dups",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:55Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.09,
+    "defect": 0.09
+   }
+  },
+  {
+   "check": "exp4204_prereg_match",
+   "defect": "в summary.json граница персистентности сдвинута за допуск (0.167 -> 0.17): |Δ| 0.0033 против допуска 0.001 — подложено «порог не 1/6», что ловит сверка прогона C-004 с prereg",
+   "expected": "red",
+   "clean_command": "python3 results/experiments/EXP-2026-4204/verify.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('results/experiments/EXP-2026-4204/summary.json'); s=json.loads(p.read_text(encoding='utf-8')); s['critical_product_bisection']=0.17; p.write_text(json.dumps(s,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 results/experiments/EXP-2026-4204/verify.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:10Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.06,
+    "defect": 0.08
+   }
+  },
+  {
+   "check": "checks/eliminated_feed.py",
+   "defect": "в docs/PROBLEMS.md дописана закрытая запись P-9999 со статусом fixed без якоря в docs/ELIMINATED.md",
+   "expected": "red",
+   "clean_command": "python3 checks/eliminated_feed.py",
+   "defect_command": "printf '\\n### P-9999. подложенная закрытая запись\\n\\n- **Статус:** fixed `deadbeef` — проба eliminated_feed.\\n' >> docs/PROBLEMS.md && echo PROBE_PLANTED && python3 checks/eliminated_feed.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:56Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.15,
+    "defect": 0.16
+   }
+  },
+  {
+   "check": "checks/example_spec_valid.py",
+   "defect": "в копии примера удалено обязательное поле decision_delta.void — образец разошёлся со схемой (после P-200 required — passed/failed/inconclusive/void), что и ловит прибор (P-197)",
+   "expected": "red",
+   "clean_command": "python3 checks/example_spec_valid.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path('lab/policy/spec-v2-example.json'); doc=json.loads(p.read_text(encoding='utf-8')); del doc['decision_delta']['void']; p.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')\" && echo PROBE_PLANTED && python3 checks/example_spec_valid.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:13Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.08,
+    "defect": 0.1
+   }
+  },
+  {
+   "check": "checks/legacy_evidence.py",
+   "defect": "в копии kg/legacy-isolated.json дописан id FAKE-01, которого нет в графе — ведомость обязана краснеть",
+   "expected": "red",
+   "clean_command": "python3 checks/legacy_evidence.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"kg/legacy-isolated.json\\\"); d=json.loads(p.read_text(encoding=\\\"utf-8\\\")); d[\\\"ids\\\"].append(\\\"FAKE-01\\\"); p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/legacy_evidence.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:56Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.07,
+    "defect": 0.12
+   }
+  },
+  {
+   "check": "checks/silent_excepts.py",
+   "defect": "в копии kg/legacy-isolated.json дописан id FAKE-01, которого нет в графе — прибор обязан краснеть",
+   "expected": "red",
+   "clean_command": "python3 checks/silent_excepts.py",
+   "defect_command": "python3 -c \"import json,pathlib; p=pathlib.Path(\\\"kg/legacy-isolated.json\\\"); d=json.loads(p.read_text(encoding=\\\"utf-8\\\")); d[\\\"ids\\\"].append(\\\"FAKE-01\\\"); p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && echo PROBE_PLANTED && python3 checks/legacy_evidence.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:57Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.15,
+    "defect": 0.1
+   }
+  },
+  {
+   "check": "checks/env_lock.py",
+   "defect": "в копии docs/ENV-LOCK.md подменена версия python — портативная часть сверки краснеет; дрейф снимка площадки краснеет только на своей площадке, на чужой печатает INFO (см. python3 checks/env_lock.py --selftest: 6 случаев)",
+   "expected": "red",
+   "clean_command": "python3 checks/env_lock.py",
+   "defect_command": "python3 -c \"import pathlib; p=pathlib.Path(\\\"docs/ENV-LOCK.md\\\"); t=p.read_text(encoding=\\\"utf-8\\\").replace(\\\"python: \\\", \\\"python(drifted): \\\", 1); p.write_text(t, encoding=\\\"utf-8\\\")\" && echo PROBE_PLANTED && python3 checks/env_lock.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:57Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.08,
+    "defect": 0.11
+   },
+   "note": "INFO-путь проверяется --selftest приборa (случаи `дрейф снимка на чужой площадке → 0` и `дрейф портативной части на чужой площадке → 1`)"
+  },
+  {
+   "check": "checks/research_state_fresh.py",
+   "defect": "в docs/agent/RESEARCH-STATE.md удалена обязательная секция 5 («Как main выбирает работу») — R1 краснеет: документ отстал от контракта",
+   "expected": "red",
+   "clean_command": "python3 checks/research_state_fresh.py --selftest",
+   "defect_command": "sed -i 's/^## 5\\. Как main выбирает работу/## 5. УДАЛЕНО/' docs/agent/RESEARCH-STATE.md && echo PROBE_PLANTED && python3 checks/research_state_fresh.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:15Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.06
+   }
+  },
+  {
+   "check": "checks/strategic_review.py",
+   "defect": "из docs/agent/AGENT_LOG.md вырезаны все шесть признаков §26.1 (главное неизвестное, различающие действия, stopping rule, Стратегический обзор…) — R2 краснеет: в журнале нет следов Strategic Review",
+   "expected": "red",
+   "clean_command": "python3 checks/strategic_review.py --selftest",
+   "defect_command": "sed -i -e 's/Strategic Review//g' -e 's/Стратегический обзор//g' -e 's/главное неизвестное//g' -e 's/различающих действий//g' -e 's/stopping rule//g' -e 's/правило остановки//g' docs/agent/AGENT_LOG.md && echo PROBE_PLANTED && python3 checks/strategic_review.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T13:03:18Z",
+    "copy": "git worktree",
+    "commit": "aa47503d"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.09
+   }
+  },
+  {
+   "check": "checks/dq9_koutofm_unit.py",
+   "defect": "цель F_GOAL завышена до недостижимой (0.95 → 1.5): prereg-прогнозы k-out-of-m не сходятся",
+   "expected": "red",
+   "clean_command": "python3 checks/dq9_koutofm_unit.py",
+   "defect_command": "sed -i 's/^F_GOAL = 0.95$/F_GOAL = 1.5/' checks/dq9_koutofm_unit.py && echo PROBE_PLANTED && python3 checks/dq9_koutofm_unit.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.06
+   }
+  },
+  {
+   "check": "checks/dq9_stochastic_pilot.py",
+   "defect": "вероятность отказа искажена (P_FAIL 0.02 → 0.5): пилот мерит не ту систему, знак не единогласен",
+   "expected": "red",
+   "clean_command": "python3 checks/dq9_stochastic_pilot.py",
+   "defect_command": "sed -i 's/^P_FAIL = 0.02/P_FAIL = 0.5/' checks/dq9_stochastic_pilot.py && echo PROBE_PLANTED && python3 checks/dq9_stochastic_pilot.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.05
+   }
+  },
+  {
+   "check": "checks/dq9_confirmatory.py",
+   "defect": "гейт подтверждения отключён: условие всегда истинно — проверка молчит о неподтверждённом контрасте",
+   "expected": "red",
+   "clean_command": "python3 checks/dq9_confirmatory.py",
+   "defect_command": "sed -i 's/if not (ok12 and sign23 == 8):/if True:/' checks/dq9_confirmatory.py && echo PROBE_PLANTED && python3 checks/dq9_confirmatory.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.04,
+    "defect": 0.05
+   }
+  },
+  {
+   "check": "checks/dq9_mde.py",
+   "defect": "z-квантиль мощности искажён (z_.90 1.281552 → 3.000000): требуемое N confirmatory превышает бюджет 8 seed",
+   "expected": "red",
+   "clean_command": "python3 checks/dq9_mde.py",
+   "defect_command": "sed -i 's/z_a, z_b = 1.959964, 1.281552/z_a, z_b = 1.959964, 3.000000/' checks/dq9_mde.py && echo PROBE_PLANTED && python3 checks/dq9_mde.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.05
+   }
+  },
+  {
+   "check": "checks/dq9a_saturation.py",
+   "defect": "проверка монотонности инвертирована: красит всегда (prev_f > -0.5)",
+   "expected": "red",
+   "clean_command": "python3 checks/dq9a_saturation.py",
+   "defect_command": "sed -i 's/if f_final < prev_f - 1e-12:/if prev_f > -0.5:/' checks/dq9a_saturation.py && echo PROBE_PLANTED && python3 checks/dq9a_saturation.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.04,
+    "defect": 0.04
+   }
+  },
+  {
+   "check": "checks/cw2_minimal_world.py",
+   "defect": "допуск на дрейф сделан недостижимым (drift < 0): консервация массы/энергии всегда красная",
+   "expected": "red",
+   "clean_command": "python3 checks/cw2_minimal_world.py",
+   "defect_command": "sed -i 's/if drift < 1e-9:/if drift < 0:/' checks/cw2_minimal_world.py && echo PROBE_PLANTED && python3 checks/cw2_minimal_world.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:58Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.05
+   }
+  },
+  {
+   "check": "checks/cw3_repair_world.py",
+   "defect": "проверка порога перепутана: C_MIN сравнивается не с той стороной неравенства",
+   "expected": "red",
+   "clean_command": "python3 checks/cw3_repair_world.py",
+   "defect_command": "sed -i 's/if c_below > C_MIN > c_above:/if C_MIN > c_below:/' checks/cw3_repair_world.py && echo PROBE_PLANTED && python3 checks/cw3_repair_world.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:59Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.05,
+    "defect": 0.05
+   }
+  },
+  {
+   "check": "checks/cw4_interventions.py",
+   "defect": "направление интервенции перепутано: ko обязан быть больше intact — прогноз P3 перевёрнут",
+   "expected": "red",
+   "clean_command": "python3 checks/cw4_interventions.py",
+   "defect_command": "sed -i 's/if intact\\[\"x\"\\] > ko\\[\"x\"\\]:/if ko[\"x\"] > intact[\"x\"]:/' checks/cw4_interventions.py && echo PROBE_PLANTED && python3 checks/cw4_interventions.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:45:59Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.07,
+    "defect": 0.08
+   }
+  },
+  {
+   "check": "checks/p199_cancel_timeout.py",
+   "defect": "lease исполнителя продлён до 3600 c - reap не наступает в окне сценария, задача остаётся cancellation_requested",
+   "expected": "red",
+   "clean_command": "python3 checks/p199_cancel_timeout.py",
+   "defect_command": "sed -i 'sX\"ttl_seconds\": 60,X\"ttl_seconds\": 3600,X' checks/p199_cancel_timeout.py && echo PROBE_PLANTED && python3 checks/p199_cancel_timeout.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T12:46:00Z",
+    "copy": "git worktree",
+    "commit": "6541dab9"
+   },
+   "observed_seconds": {
+    "clean": 0.39,
+    "defect": 0.34
+   }
+  },
+  {
+   "check": "checks/payload_charset.py",
+   "defect": "в кодовый файл дописана строка с CJK-глифом в идентификаторе — сигнатура порчи полезной нагрузки, которую прибор обязан ловить",
+   "expected": "red",
+   "clean_command": "python3 checks/payload_charset.py",
+   "defect_command": "printf 'x\\u4e2d = 1\\n' >> checks/doc_links.py && echo PROBE_PLANTED && python3 checks/payload_charset.py",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-06T20:01:14Z",
+    "copy": "git worktree",
+    "commit": "6e91682d"
+   },
+   "observed_seconds": {
+    "clean": 1.95,
+    "defect": 1.97
+   }
+  },
+  {
+   "check": "tools/gen_status.py",
+   "defect": "в сгенерированный docs/STATUS.md дописана посторонняя строка (правка руками мимо генератора)",
+   "expected": "red",
+   "clean_command": "python3 tools/gen_status.py --check",
+   "defect_command": "printf 'строка мимо генератора\\n' >> docs/STATUS.md && echo PROBE_PLANTED && python3 tools/gen_status.py --check"
+  },
+  {
+   "check": "tools/disk_guard.py",
+   "defect": "подставлено свободное место 0.5 ГБ при пороге 5 ГБ (--free-gb): вердикт обязан быть красным",
+   "expected": "red",
+   "clean_command": "python3 tools/disk_guard.py --check --free-gb 50",
+   "defect_command": "python3 tools/disk_guard.py --check --free-gb 0.5",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": false,
+    "at": "2026-12-07T21:40:00Z",
+    "copy": "working tree",
+    "commit": "PENDING"
+   },
+   "observed_seconds": {
+    "clean": 0.3,
+    "defect": 0.3
+   }
+  },
+  {
+   "check": "tools/net_export.py",
+   "defect": "из выгруженной сети вырезана строка носителя (`carrier`) — без неё прибор молча превращает модель в другую модель, поэтому артефакт без строки обязан считаться испорченным",
+   "expected": "red",
+   "clean_command": "rm -rf /tmp/probe-net-export-clean && python3 tools/net_export.py --out /tmp/probe-net-export-clean >/dev/null && grep -q '\"carrier\"' /tmp/probe-net-export-clean/cot-world.json",
+   "defect_command": "rm -rf /tmp/probe-net-export-bad && python3 tools/net_export.py --out /tmp/probe-net-export-bad >/dev/null && echo PROBE_PLANTED && sed -i 's/\"carrier\"/\"carrier_removed_by_probe\"/' /tmp/probe-net-export-bad/cot-world.json; grep -q '\"carrier\"' /tmp/probe-net-export-bad/cot-world.json",
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-08T20:03:17Z",
+    "copy": "git worktree",
+    "commit": "2f212954"
+   },
+   "observed_seconds": {
+    "clean": 0.09,
+    "defect": 0.09
+   }
+  },
+  {
+   "check": "tools/gen_witness_lean.py",
+   "defect": "в Lean-файле свидетеля подменено число вектора (256 → 257): файл перестал совпадать с замером, `--check` обязан покраснеть, иначе гейт держит не замер, а память о нём",
+   "expected": "red",
+   "clean_command": "python3 tools/gen_witness_lean.py --check",
+   "defect_command": "grep -q 256 laws/Medium/WitnessFlux.lean && echo PROBE_PLANTED && sed -i 's/256/257/' laws/Medium/WitnessFlux.lean; python3 tools/gen_witness_lean.py --check",
+   "observed_seconds": {
+    "clean": 0.09,
+    "defect": 0.08
+   },
+   "observed": {
+    "clean_rc": 0,
+    "defect_rc": 1,
+    "planted": true,
+    "at": "2026-12-10T13:59:24Z",
+    "copy": "git worktree",
+    "commit": "6026cec9"
+   }
+  },
+  {
+   "check": "tools/two_level_check.py",
+   "defect": "у фикстуры rafNet снят катализатор у raf1 — бутстрап катализа пропадает, и сеть перестаёт показывать выигрыш над пределом одноуровневой итерации",
+   "expected": "red",
+   "clean_command": "python3 tools/two_level_check.py",
+   "defect_command": "sed -i 's|{\"name\": \"raf1\", \"inputs\": [\"food\"], \"outputs\": [\"a\"], \"catalysts\": [\"a\"]}|{\"name\": \"raf1\", \"inputs\": [\"food\"], \"outputs\": [\"a\"], \"catalysts\": []}|' checks/organization.py && echo PROBE_PLANTED && python3 tools/two_level_check.py"
+  }
+ ],
+ "debt_limit": 0,
+ "debt_limit_date": "2026-12-06"
 }

@@ -481,6 +481,11 @@ def main(argv: list[str]) -> int:
     doc_text = (REPO / data["source_doc"]).read_text(encoding="utf-8")
     journal = journal_cycles((REPO / "docs/agent/AGENT_LOG.md").read_text(encoding="utf-8"))
     bad = check(data, doc_text, REPO, journal)
+    # Одинаковая команда не перепрогоняется дважды. Цикл 1196: пять законов делят три прибора, и без
+    # этого кэша `checks/closed_raf_organization.py` запускался дважды подряд — второй прогон упирался в
+    # 240-секундный предел и краснел «команда не выполнилась», хотя прибор жив. Это дефект гейта, а не
+    # прибора: перепрогон должен мерить прибор, а не терпение.
+    cache: dict[tuple[str, tuple[str, ...]], list[str]] = {}
     ran = 0
     for law in data["laws"]:
         if law.get("status") == "не проверено":
@@ -488,8 +493,11 @@ def main(argv: list[str]) -> int:
         v = law.get("verify") or {}
         if not v:
             continue
-        ran += 1
-        for msg in run_verify(v, REPO):
+        key = (str(v.get("cmd") or ""), tuple(v.get("expect") or []))
+        if key not in cache:
+            cache[key] = run_verify(v, REPO)
+            ran += 1
+        for msg in cache[key]:
             bad.append(f"{law['id']} (перепрогон): {msg}")
     if not bad:
         print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте, "

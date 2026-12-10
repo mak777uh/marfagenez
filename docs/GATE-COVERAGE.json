@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 193,
+    "gate": 194,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 256,
+  "gate_lines": 258,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "8908a4e129c8e27dbdb5533e73cf645dbc71994161a3dcea1372ca03aec74e87",
-    "run.sh": "f5940dff10c7d3e532958aca244ded621a9425840cf9f7628ca9d90960af0420",
+    "checks_listing": "168a394fb4111604b67297490b71ca0de2eb1392e57cff69d3afa59be549c498",
+    "run.sh": "3c999bd8eb11f40c5145f592481973178c09aae6b767682387bbb15c12800de1",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 193,
+  "instruments": 194,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -262,6 +262,7 @@
     "checks/hash_version.py": "gate",
     "checks/host_memory.py": "gate",
     "checks/ingest_integrity.py": "gate",
+    "checks/inhibition_fixpoints.py": "gate",
     "checks/insights_contract.py": "gate",
     "checks/instruction_consistency.py": "gate",
     "checks/instruction_structure.py": "gate",
