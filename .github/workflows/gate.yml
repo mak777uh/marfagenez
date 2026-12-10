@@ -11,6 +11,15 @@ on:
 
 # One authoritative run per branch. A PR run and its preceding push run
 # share the same group; newer commits cancel obsolete full-gate attempts.
+#
+# Замер 10.12 (циклы 1170-1171): шаг «Full repository gate» идёт `bash run.sh all`
+# с выводом в файл, поэтому наверху лога десятки минут тишины — это НЕ зависание.
+# Длительность одного прогона >62 мин, а рабочий цикл короче, поэтому
+# `cancel-in-progress: true` отменяет предыдущий прогон на каждом пуше, и вердикта
+# у коммита не остаётся. Отмена (conclusion `cancelled`) — не провал: смотреть
+# статусы шагов, а не статус прогона. Нужен настоящий вердикт на master — не пушить,
+# пока прогон идёт (либо выключить отмену для master: это решение владельца,
+# прогоны начнут копиться в очереди).
 concurrency:
   group: gate-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
