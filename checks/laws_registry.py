@@ -47,6 +47,7 @@ import argparse
 import json
 import pathlib
 import subprocess
+import time
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -81,7 +82,28 @@ def doc_headings(text: str) -> list[str]:
     return out
 
 
-def run_verify(verify: dict, repo: pathlib.Path, timeout: int = 240) -> list[str]:
+def run_cmd(cmd: str, repo: pathlib.Path, timeout: int = 600) -> tuple[list[str], str, float]:
+    """Выполнить команду перепрогона один раз и вернуть (ошибки исполнения, stdout, секунды).
+
+    Предел времени поднят с 240 до 600 секунд в цикле 1199: `checks/closed_raf_organization.py`
+    перестал укладываться в 240 с на этой машине (замер печатается ниже), и гейт краснел по терпению,
+    а не по прибору. Ожидаемые строки проверяются снаружи, поэтому одна команда может обслуживать
+    несколько законов без второго прогона.
+    """
+    t0 = time.monotonic()
+    try:
+        r = subprocess.run(cmd, cwd=str(repo), shell=True, capture_output=True,
+                           text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError) as e:
+        return [f"команда не выполнилась: {e}"], "", time.monotonic() - t0
+    secs = time.monotonic() - t0
+    bad: list[str] = []
+    if r.returncode != 0:
+        bad.append(f"команда вернула rc={r.returncode}: {cmd}")
+    return bad, r.stdout, secs
+
+
+def run_verify(verify: dict, repo: pathlib.Path, timeout: int = 600) -> list[str]:
     """Перепрогон: выполнить команду записи и проверить, что её вывод содержит обещанные строки.
 
     Зачем: статус `замерено` иначе остаётся декларацией. Если прибор сломался или его числа уехали,
@@ -94,15 +116,9 @@ def run_verify(verify: dict, repo: pathlib.Path, timeout: int = 240) -> list[str
         return ["у verify нет команды"]
     if not expect:
         return ["у verify нет ожидаемых строк — тогда перепрогон ничего не проверяет"]
-    try:
-        r = subprocess.run(cmd, cwd=str(repo), shell=True, capture_output=True,
-                           text=True, timeout=timeout)
-    except (OSError, subprocess.SubprocessError) as e:
-        return [f"команда не выполнилась: {e}"]
-    if r.returncode != 0:
-        bad.append(f"команда вернула rc={r.returncode}: {cmd}")
+    bad, out, _ = run_cmd(cmd, repo, timeout)
     for needle in expect:
-        if needle not in r.stdout:
+        if needle not in out:
             bad.append(f"в выводе нет {needle!r}: {cmd}")
     return bad
 
@@ -485,7 +501,10 @@ def main(argv: list[str]) -> int:
     # этого кэша `checks/closed_raf_organization.py` запускался дважды подряд — второй прогон упирался в
     # 240-секундный предел и краснел «команда не выполнилась», хотя прибор жив. Это дефект гейта, а не
     # прибора: перепрогон должен мерить прибор, а не терпение.
-    cache: dict[tuple[str, tuple[str, ...]], list[str]] = {}
+    # Ключ — ТОЛЬКО команда: ожидаемые строки проверяются отдельно для каждого закона. Раньше ключ
+    # включал ожидаемые строки, поэтому два закона с одной командой и разными ожиданиями запускали
+    # прибор дважды (цикл 1199: `L-RAF-5` и `L-RAF-6`).
+    cache: dict[str, tuple[list[str], str, float]] = {}
     ran = 0
     for law in data["laws"]:
         if law.get("status") == "не проверено":
@@ -493,12 +512,20 @@ def main(argv: list[str]) -> int:
         v = law.get("verify") or {}
         if not v:
             continue
-        key = (str(v.get("cmd") or ""), tuple(v.get("expect") or []))
-        if key not in cache:
-            cache[key] = run_verify(v, REPO)
+        cmd = str(v.get("cmd") or "")
+        if not cmd:
+            bad.append(f"{law['id']} (перепрогон): у verify нет команды")
+            continue
+        if cmd not in cache:
+            cache[cmd] = run_cmd(cmd, REPO)
             ran += 1
-        for msg in cache[key]:
+            print("  перепрогон %.1f с: %s" % (cache[cmd][2], cmd))
+        errs, out, _ = cache[cmd]
+        for msg in errs:
             bad.append(f"{law['id']} (перепрогон): {msg}")
+        for needle in v.get("expect") or []:
+            if needle not in out:
+                bad.append(f"{law['id']} (перепрогон): в выводе нет {needle!r}: {cmd}")
     if not bad:
         print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте, "
               "сшивка с журналом (последний цикл %d), перепрогнано приборов: %d, в очереди %d"

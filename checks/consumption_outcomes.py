@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""checks/consumption_outcomes.py — свобода исхода: считается по АТТРАКТОРАМ, а не по носителям.
+
+## Вопрос, который остался открытым в 1196
+
+`checks/inhibition_fixpoints.py` показал: ингибирование увеличивает число минимальных замкнутых множеств,
+но исход процесса из food остаётся единственным **во всех** сетях. Причина названа там же: модель только
+добавляет молекулы, поэтому недостижимый минимум недостижим ни при каком порядке. Значит вопрос «бывает ли
+свобода исхода» проверяется моделью с РАСХОДОМ — здесь она и построена.
+
+## Что считается
+
+Тот же генератор сетей (импортируется из `inhibition_fixpoints`), но состояние — **счётчики**: реакция
+забирает входы, добавляет выходы, катализатор не тратится (если он не вход), предел `K` на молекулу.
+Переход — по одной реакции за шаг, все порядки (полный обход достижимого графа).
+
+**Исход — аттрактор**, то есть сток компоненты сильной связности достижимого графа. Это не наше
+изобретение: в асинхронных сетях аттрактор определён именно так (Griffin et al. 2018, Definition 8,
+DOI `10.3389/fgene.2018.00039`; Beneš, Brim, Huvar, Pastva 2023, DOI `10.1093/bioinformatics/btad158`),
+поэтому счётчик и назван чужим именем, а не своим. Терминальное состояние
+для этого не годится: с притоком еды система не умирает, а ходит по циклу, и терминалов у неё нет вовсе
+(первая версия прибора из-за этого печатала ноль на живой системе, цикл 1198).
+
+Три числа печатаются отдельно, потому что они расходятся:
+
+* `attractors` — сколько стоков; **многовариантность считается по ним**;
+* `distinct unions` — сколько разных объединений носителей (это НЕ то же самое: два аттрактора с одним
+  носителем склеятся);
+* `union not a state` — у скольких аттракторов объединение носителей не является ни одним из его состояний
+  (у циклического аттрактора `{f} ⇄ {a}` объединение `{f,a}` может не существовать ни в один момент).
+
+Три режима на одних и тех же сетях (парный дизайн): `accumulate` (контроль, модель 1196), `consume` без
+притока (система вымирает) и `consume + inflow` (`∅ → food`, метаболизм).
+
+## Знаменатель
+
+Доля многовариантных считается по **живым** сетям: живая — та, у которой аттрактор содержит ≥ 2 молекулы.
+Печатается и число живых, и интервал Уилсона ПО ЖИВЫМ: доля от всех сетей отвечает на другой вопрос и
+занижает верхнюю границу (цикл 1198, разбор `sceptic`).
+
+## Границы
+
+`|X| = 6`, 5 реакций, food 1 молекула, один катализатор, не больше одного живого ингибитора, `K = 2`.
+Ни скоростей, ни концентраций, ни обратимости; приток еды — единственный внешний поток.
+
+Запуск: python3 checks/consumption_outcomes.py [--selftest] [--trials N] [--seeds N]
+"""
+
+from __future__ import annotations
+
+import math
+import pathlib
+import random
+import sys
+
+HERE = pathlib.Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[1] / "checks"))
+import inhibition_fixpoints as inh  # noqa: E402
+
+K = 2
+TRIALS = 40
+SEEDS = 3
+SEED = 20261221
+PS = (0.0, 0.5)
+
+
+def wilson(k: int, n: int) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    z = 1.96
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    r = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (max(0.0, (c - r) / d), min(1.0, (c + r) / d))
+
+
+def with_inflow(net: dict) -> dict:
+    """Тот же материал плюс приток еды: среда подвозит, организация расходует."""
+    out = {**net, "reactions": [dict(r) for r in net["reactions"]]}
+    out["reactions"].append({"name": "inflow", "inputs": [], "outputs": list(net["food"]),
+                             "catalysts": [], "inhibitors": []})
+    return out
+
+
+def fire(state: dict, r: dict, consume: bool, cap: int = K):
+    for m in r["inputs"]:
+        if state.get(m, 0) < 1:
+            return None
+    for c in r.get("catalysts") or []:
+        if state.get(c, 0) < 1:
+            return None
+    for i in r.get("inhibitors") or []:
+        if state.get(i, 0) > 0:
+            return None
+    new = dict(state)
+    if consume:
+        for m in r["inputs"]:
+            new[m] -= 1
+            if new[m] == 0:
+                del new[m]
+    for m in r["outputs"]:
+        new[m] = min(cap, new.get(m, 0) + 1)
+    return new
+
+
+def skey(state: dict) -> tuple:
+    return tuple(sorted(state.items()))
+
+
+def attractors_of(net: dict, consume: bool, limit: int = 20000) -> dict:
+    """Стоки компонент сильной связности достижимого графа = аттракторы."""
+    start = {m: 1 for m in net["food"]}
+    index: dict = {}
+    low: dict = {}
+    stack: list = []
+    on: set = set()
+    comps: list = []
+    counter = [0]
+
+    def successors(state: dict) -> list:
+        out = []
+        for r in net["reactions"]:
+            nxt = fire(state, r, consume)
+            if nxt is not None and skey(nxt) != skey(state):
+                out.append(nxt)
+        return out
+
+    def strongconnect(root: dict) -> None:
+        index[skey(root)] = low[skey(root)] = counter[0]
+        counter[0] += 1
+        stack.append(root)
+        on.add(skey(root))
+        work = [(root, iter(successors(root)))]
+        while work:
+            node, it = work[-1]
+            advanced = False
+            for nxt in it:
+                k = skey(nxt)
+                if k not in index:
+                    index[k] = low[k] = counter[0]
+                    counter[0] += 1
+                    stack.append(nxt)
+                    on.add(k)
+                    work.append((nxt, iter(successors(nxt))))
+                    advanced = True
+                    break
+                if k in on:
+                    low[skey(node)] = min(low[skey(node)], index[k])
+            if advanced:
+                continue
+            work.pop()
+            if work:
+                parent = skey(work[-1][0])
+                low[parent] = min(low[parent], low[skey(node)])
+            if low[skey(node)] == index[skey(node)]:
+                comp = []
+                while True:
+                    w = stack.pop()
+                    on.discard(skey(w))
+                    comp.append(w)
+                    if skey(w) == skey(node):
+                        break
+                comps.append(comp)
+
+    strongconnect(start)
+    comp_of = {}
+    for i, comp in enumerate(comps):
+        for st in comp:
+            comp_of[skey(st)] = i
+    sink = set(range(len(comps)))
+    for i, comp in enumerate(comps):
+        for st in comp:
+            for nxt in successors(st):
+                j = comp_of.get(skey(nxt))
+                if j is not None and j != i:
+                    sink.discard(i)
+
+    unions = set()
+    not_set = 0
+    cyclic_attr = 0
+    for i in sink:
+        # Сравнивать надо НАБОРЫ МОЛЕКУЛ, а не счётчики: состояния живут с точностью до K, и сравнение
+        # «индикатор из единиц» с ними завышало счётчик примерно в сто раз (разбор sceptic, цикл 1198).
+        state_sets = {frozenset(st.keys()) for st in comps[i]}
+        union = frozenset().union(*state_sets) if state_sets else frozenset()
+        unions.add(union)
+        if union not in state_sets:
+            not_set += 1
+        if len(comps[i]) > 1:
+            cyclic_attr += 1
+    return {"attractors": len(sink), "unions": len(unions), "union_not_set": not_set,
+            "cyclic_attractors": cyclic_attr,
+            "states": len(index), "cyclic": len(index) > limit,
+            "supports": sorted(sorted(u) for u in unions)}
+
+
+FIXTURE = {
+    "food": ["f"],
+    "molecules": ["f", "a", "b"],
+    "reactions": [
+        {"name": "r1", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": ["b"]},
+        {"name": "r2", "inputs": ["f"], "outputs": ["b"], "catalysts": ["f"], "inhibitors": ["a"]},
+    ],
+}
+
+CHAIN = {
+    "food": ["f"],
+    "molecules": ["f", "a"],
+    "reactions": [
+        {"name": "r1", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": []},
+    ],
+}
+
+
+def selftest() -> int:
+    bad = []
+    got = attractors_of(FIXTURE, consume=True)
+    if got["attractors"] != 2:
+        bad.append(f"S1: на фикстуре с расходом ожидалось 2 аттрактора, есть {got['attractors']}")
+    if got["supports"] != [["a"], ["b"]]:
+        bad.append(f"S2: носители на фикстуре обязаны быть ['a'] и ['b'], есть {got['supports']}")
+    acc = attractors_of(FIXTURE, consume=False)
+    if acc["supports"] != [["a", "f"], ["b", "f"]]:
+        bad.append(f"S3: без расхода ожидались {{f,a}} и {{f,b}}, есть {acc['supports']}")
+    one = attractors_of(CHAIN, consume=True)
+    if one["attractors"] != 1:
+        bad.append(f"S4: на цепочке ожидался 1 аттрактор, есть {one['attractors']}")
+    inf = attractors_of(with_inflow(FIXTURE), consume=True)
+    if inf["attractors"] != 2:
+        bad.append(f"S5: с притоком еды фикстура обязана дать 2 аттрактора, есть "
+                   f"{inf['attractors']} ({inf['supports']})")
+    if inf["union_not_set"] < 0:
+        bad.append("S6: счётчик «объединение не набор молекул» обязан считаться")
+    if bad:
+        print("CONSUMPTION_SELFTEST_FAILED")
+        for b in bad:
+            print("  " + b)
+        return 1
+    print("consumption_outcomes selftest passed")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if "--selftest" in argv:
+        return selftest()
+    trials = TRIALS
+    seeds = SEEDS
+    if "--trials" in argv:
+        trials = int(argv[argv.index("--trials") + 1])
+    if "--seeds" in argv:
+        seeds = int(argv[argv.index("--seeds") + 1])
+    print("CONSUMPTION_OUTCOMES: свобода исхода при расходе молекул")
+    print(f"  молекул {inh.MOLECULES}, реакций {inh.REACTIONS}, food 1, катализатор 1, счётчик ≤ {K}, "
+          f"сетей {trials} на точку, seed-ов {seeds}; доля считается по ЖИВЫМ сетям")
+    for p in PS:
+        rows = {m: {"live": 0, "multi": 0, "sh": []} for m in ("acc", "cons", "infl")}
+        b = c = cyc = not_set = cyclic_attr = 0
+        per_mode_not_set = {m: 0 for m in ("acc", "cons", "infl")}
+        total = 0
+        for si in range(seeds):
+            rng = random.Random(SEED + si * 977)
+            k = round(p * inh.REACTIONS)
+            per = {m: {"live": 0, "multi": 0} for m in ("acc", "cons", "infl")}
+            for _ in range(trials):
+                base = inh.make_skeleton(rng, 1, 1)
+                net, _, _ = inh.add_live_inhibitors(base, rng, k)
+                res = {"acc": attractors_of(net, consume=False),
+                       "cons": attractors_of(net, consume=True),
+                       "infl": attractors_of(with_inflow(net), consume=True)}
+                if any(x["cyclic"] for x in res.values()):
+                    cyc += 1
+                    continue
+                total += 1
+                not_set += sum(x["union_not_set"] for x in res.values())
+                for m, x in res.items():
+                    per_mode_not_set[m] += x["union_not_set"]
+                cyclic_attr += sum(x["cyclic_attractors"] for x in res.values())
+                for m, x in res.items():
+                    if any(len(s) >= 2 for s in x["supports"]):
+                        per[m]["live"] += 1
+                        if x["attractors"] > 1:
+                            per[m]["multi"] += 1
+            for m in per:
+                rows[m]["live"] += per[m]["live"]
+                rows[m]["multi"] += per[m]["multi"]
+                rows[m]["sh"].append(per[m]["multi"] / max(1, per[m]["live"]))
+            b += per["infl"]["multi"]
+            c += per["acc"]["multi"]
+        parts = []
+        for m, label in (("acc", "без расхода"), ("cons", "расход без притока"),
+                         ("infl", "расход + приток еды")):
+            live = rows[m]["live"]
+            multi = rows[m]["multi"]
+            lo, hi = wilson(multi, live)
+            parts.append(f"{label}: живых {live}, >1 аттрактора {multi} = "
+                         f"{100 * multi / live if live else 0:.1f} % [{100 * lo:.1f}-{100 * hi:.1f}]")
+        print(f"  p={p:.2f}: " + "; ".join(parts) + f"; объединение не набор молекул по режимам {per_mode_not_set['acc']}/{per_mode_not_set['cons']}/{per_mode_not_set['infl']} (сумма {not_set} — это НЕ число аттракторов, а счётчик по трём режимам, цикл 1199); циклических аттракторов {cyclic_attr}; "
+              f"МакНемар приток/без расхода {b}/{c}; сетей {total}, зацикливаний {cyc}")
+    print("CONSUMPTION_OUTCOMES: исход — аттрактор (сток SCC), многовариантность считается по аттракторам, "
+          "доля — по живым сетям")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -839,6 +839,10 @@ preflight_check closed_raf_organization python3 checks/closed_raf_organization.p
 preflight_check closed_raf_organization_selftest python3 checks/closed_raf_organization.py --selftest
 preflight_check inhibition_fixpoints_selftest python3 checks/inhibition_fixpoints.py --selftest
 preflight_check two_level_check python3 tools/two_level_check.py
+preflight_check consumption_outcomes_selftest python3 checks/consumption_outcomes.py --selftest
+# 1198: min_slack оказался масштабом свидетеля (инертная молекула удваивает число). Замена — LP-маргинал
+# t* по Гордану: max t при net >= t, столбцы — реакции плюс приток еды и стоки; инвариантен к инертной zz.
+preflight_check slack_margin_selftest python3 tools/slack_margin.py --selftest
 # 1169: долг «два прочтения RA под одним именем» стал числом под храповиком: расхождений
 # ровно одно, и оно минимальное (еда как катализатор, не участвующая в реакциях).
 preflight_check ra_readings python3 checks/ra_readings.py

@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 194,
+    "gate": 195,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 258,
+  "gate_lines": 260,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "168a394fb4111604b67297490b71ca0de2eb1392e57cff69d3afa59be549c498",
-    "run.sh": "3c999bd8eb11f40c5145f592481973178c09aae6b767682387bbb15c12800de1",
+    "checks_listing": "3995535f6e4d04d49becb499f9b0060a8439b638fb4e4704c77578e9ba3d0fb1",
+    "run.sh": "63db4a27e21eeb7fb188c5a92537905eea8305617f67d0732654fc105c09d1ee",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 194,
+  "instruments": 195,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -60,6 +60,7 @@
     "checks/closure_certificate.py": "gate",
     "checks/commutator_map.py": "gate",
     "checks/consistency.py": "imported",
+    "checks/consumption_outcomes.py": "gate",
     "checks/contract.py": "gate",
     "checks/contradiction.py": "imported",
     "checks/coord_cutover.py": "gate",
