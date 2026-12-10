@@ -192,14 +192,23 @@ def theorem_class(net: dict) -> bool:
                for r in net["reactions"])
 
 
-def expand_to_rn(net: dict) -> dict:
+def expand_to_rn(net: dict, only=None) -> dict:
     """`RN = (X, R̃±)` дословно по §3: `A + x → B + x` для каждого катализатора, плюс `ρ_F` и `ρ_X`.
 
     Катализатор добавляется в ОБЕ стороны (мультимножества), затем добавляются приток еды `∅ → f` и
     отток `x → ∅`. Катализа в полученной сети нет вовсе — он стал стехиометрией, как у авторов.
+
+    `only` — набор имён реакций, из которых строится `R̃`. Это НЕ украшение: §3 говорит «let R be any
+    subset of R_0», и `RN` строится из **R'**, а не из всей сети. Разница измерена в цикле 1180
+    (`docs/FINDING-2035.md`): при `RN` из всей сети `Theorem 2(ii)` нарушается 27 раз на 400 сетях, при
+    `RN` из `R'` — ни разу на том же материале. Прежние циклы 1176–1179 мерили эту разницу, принимая её
+    за область теоремы.
     """
+    chosen = None if only is None else set(only)
     rx: list = []
     for r in net["reactions"]:
+        if chosen is not None and r["name"] not in chosen:
+            continue
         cats = r["catalysts"] or [None]
         for i, c in enumerate(cats):
             ins = list(r["inputs"]) + ([c] if c else [])
@@ -362,9 +371,13 @@ def self_flux_divergences(net: dict) -> list[list[str]]:
     return out
 
 
-def organisation_in_rn(net: dict, molecules) -> bool:
-    """Организация ли `O` в сети `RN` (а не в сырой CRS): закрытость и самоподдержание с притоком/оттоком."""
-    return org.organization(expand_to_rn(net), sorted(molecules))
+def organisation_in_rn(net: dict, molecules, only=None) -> bool:
+    """Организация ли `O` в `RN` (а не в сырой CRS): закрытость и самоподдержание с притоком/оттоком.
+
+    `only` передаётся в `expand_to_rn`: `RN` из набора `R'` — то, что нужно теореме, — против `RN` из
+    всей сети, на котором стояли наши замеры до 1180.
+    """
+    return org.organization(expand_to_rn(net, only), sorted(molecules))
 
 
 def all_catalysed(net: dict) -> bool:
@@ -462,13 +475,18 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     rng = random.Random(seed)
     out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}" for a, b in sizes],
            "inside_a": 0, "viol_a": 0, "inside_b": 0, "viol_b": 0,
-           "spont_only": 0, "spont_viol": 0, "cured": 0, "witness_b": []}
+           "spont_only": 0, "spont_viol": 0, "cured": 0, "rprime_bad": 0,
+           "witness_b": [], "witness_rprime": []}
     for n_mol, n_rx in sizes:
         for _ in range(trials):
             net = random_crs(rng, n_mol, n_rx)
             res = survey(net)
             if "skipped" in res:
                 continue
+            if res["t2_rprime"]:
+                out["rprime_bad"] += 1
+                if len(out["witness_rprime"]) < 3:
+                    out["witness_rprime"].append({"net": net, "t2": res["t2_rprime"]})
             in_a = theorem_class_1176(net)
             in_b = theorem_class(net)
             if in_a:
@@ -533,6 +551,7 @@ def survey(net: dict) -> dict:
                 closed_cp.append(tuple(sorted(subset)))
     cp_violations = []
     t2_violations = []
+    t2_rprime: list = []
     flux_violations = []
     flux_skip = False
     flux_margins: list[float] = []
@@ -544,6 +563,8 @@ def survey(net: dict) -> dict:
             cp_violations.append({"raf": list(subset), "O": sorted(produced)})
         if not organisation_in_rn(net, produced):
             t2_violations.append({"raf": list(subset), "O": sorted(produced)})
+        if not organisation_in_rn(net, produced, only=subset):
+            t2_rprime.append({"raf": list(subset), "O": sorted(produced)})
         flux_verdict = flux_organization(rn, produced)
         margin = flux_margin(rn, produced)
         exact = flux_self_maintaining_exact(rn, produced)
@@ -573,6 +594,7 @@ def survey(net: dict) -> dict:
             "closed_source": closed_source, "source_violations": source_violations,
             "closed_cp": closed_cp, "cp_violations": cp_violations,
             "t2_violations": t2_violations,
+            "t2_rprime": t2_rprime,
             "theorem_class": in_class,
             "t2_inside_class": (t2_violations if in_class else []),
             "t2_outside_class": ([] if in_class else t2_violations),
@@ -670,6 +692,7 @@ def counts(net: dict) -> dict:
     return {"closed_raf": len(res["closed_rafs"]), "closed_strict": len(res["closed_strict"]),
             "closed_cp": len(res["closed_cp"]), "cp_violations": len(res["cp_violations"]),
             "t2_violations": len(res["t2_violations"]),
+            "t2_rprime": len(res["t2_rprime"]),
             "flux_violations": len(res["flux_violations"]),
             "flux_gray": len(res["flux_gray"]),
             "flux_disagreements": len(res["flux_disagreements"]),
@@ -937,6 +960,22 @@ def selftest() -> list[str]:
         problems.append(f"S15b: причина названа неверно: из {search['spont_viol']} нарушений в классе A "
                         f"снимается переносом продукта в еду {search['cured']}")
 
+    # S16: RN теоремы строится из R', а не из всей сети — «let R be any subset of R_0» (§3). На unionNet
+    # разница видна глазами: O = {a,b} не организация в RN всей сети (uni3 выводит c наружу) и организация
+    # в RN, построенной из {uni1,uni2}. Если эти два вердикта сойдутся, значит прочтение RN ни при чём и
+    # вывод 1180 неверен.
+    res_uni = survey(org.UNIONNET)
+    if not res_uni["t2_violations"]:
+        problems.append("S16: на unionNet нет нарушения в RN всей сети — тогда разница прочтений не видна")
+    if res_uni["t2_rprime"]:
+        problems.append(f"S16b: в RN из R' на unionNet теорема нарушена: {res_uni['t2_rprime']} — "
+                        f"значит дело не в прочтении RN, а в приборе")
+    if not organisation_in_rn(org.UNIONNET, ["a", "b"], only=["uni1", "uni2"]):
+        problems.append("S16c: в RN из {uni1,uni2} множество {a,b} не организация — тогда вывод "
+                        "«дело в прочтении RN» неверен")
+    if organisation_in_rn(org.UNIONNET, ["a", "b"]):
+        problems.append("S16d: в RN всей сети {a,b} организация — тогда разница прочтений не в этом")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -974,6 +1013,7 @@ def main(argv: list[str]) -> int:
 
     found: dict = {}
     total_closed = total_viol = total_strict_viol = total_converse = 0
+    total_rprime = 0
     total_source_viol = 0
     total_closed_source = 0
     for name in sorted(nets):
@@ -985,12 +1025,14 @@ def main(argv: list[str]) -> int:
         total_viol += len(res["violations"])
         total_strict_viol += len(res["strict_violations"])
         total_source_viol += len(res["source_violations"])
+        total_rprime += len(res["t2_rprime"])
         total_closed_source += len(res["closed_source"])
         found[name] = {"closed_raf": len(res["closed_rafs"]),
                        "closed_strict": len(res["closed_strict"]),
                        "closed_cp": len(res["closed_cp"]),
                        "cp_violations": len(res["cp_violations"]),
                        "t2_violations": len(res["t2_violations"]),
+                       "t2_rprime": len(res["t2_rprime"]),
                        "flux_violations": len(res["flux_violations"]),
                        "flux_gray": len(res["flux_gray"]),
                        "flux_disagreements": len(res["flux_disagreements"]),
@@ -1010,7 +1052,8 @@ def main(argv: list[str]) -> int:
               f"под §3 замкнутых {len(res['closed_source'])} и нарушений "
               f"{len(res['source_violations'])}, по CP замкнутых {len(res['closed_cp'])} и нарушений "
               f"{len(res['cp_violations'])}, на RN нарушений Theorem 2(ii) "
-              f"{len(res['t2_violations'])}, без катализа с входами: "
+              f"{len(res['t2_violations'])}, в RN из R' нарушений "
+              f"{len(res['t2_rprime'])}, без катализа с входами: "
               f"{len(res['uncatalysed_with_inputs'])}, через потоки нарушений "
               f"{'ПРОПУСК' if res['flux_skip'] else len(res['flux_violations'])}, "
               f"расхождений самоподдержания {len(res['self_flux_divergences'])}, "
@@ -1032,6 +1075,7 @@ def main(argv: list[str]) -> int:
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
                                   "inside_b": search["inside_b"], "viol_b": search["viol_b"],
+                                  "rprime_bad": search["rprime_bad"],
                                   "spont_only": search["spont_only"],
                                   "spont_viol": search["spont_viol"], "cured": search["cured"]}
     print(f"CLOSED_RAF_CLASS: случайных CRS по {search['trials']} на размер "
@@ -1040,7 +1084,8 @@ def main(argv: list[str]) -> int:
           f"внутри исправленной («приток только еды») сетей {search['inside_b']}, нарушений "
           f"{search['viol_b']}; причина проверена на {search['spont_only']} сетях, которые выходят из "
           f"класса ТОЛЬКО спонтанным источником: нарушают {search['spont_viol']}, снимается переносом "
-          f"продукта в еду {search['cured']}")
+          f"продукта в еду {search['cured']}; в RN из R' нарушений {search['rprime_bad']}"
+          + (f" — первая: {search['witness_rprime'][0]['t2']}" if search['witness_rprime'] else ""))
 
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
           f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
@@ -1063,6 +1108,15 @@ def main(argv: list[str]) -> int:
             print(f"  {d}")
         return 1
 
+    if total_rprime:
+        print(f"CLOSED_RAF_RED: Theorem 2(ii) нарушена в RN, построенной из R' — {total_rprime} раз. "
+              f"В этом прочтении теорема держится без условий на класс сетей (доказательство §3 не "
+              f"опирается ни на что, кроме F-generated и CP), значит сломан прибор, а не теорема.")
+        return 1
+    if search["rprime_bad"]:
+        print(f"CLOSED_RAF_RED: то же на случайных сетях — {search['rprime_bad']} наборов: "
+              f"{search['witness_rprime'][0]['t2']}")
+        return 1
     if search["viol_b"]:
         print(f"CLOSED_RAF_RED: теорема нарушена ВНУТРИ исправленной области — {search['viol_b']} из "
               f"{search['inside_b']}; тогда область названа неверно снова")
