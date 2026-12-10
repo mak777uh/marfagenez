@@ -337,6 +337,39 @@ def k3_artifact_check(seeds: int, trials: int, ks: tuple = (1, 2)) -> list[dict]
                              "two3": two3, "revived": revived, "adds": adds, "truncated": truncated})
     return rows
 
+def ceiling_check(seeds: int, trials: int, caps: tuple = (2, 3, 4), k: int = 1) -> list[dict]:
+    """Плато или параметр: как доля сетей с двумя исходами меняется с потолком счётчика (цикл 1203).
+
+    Если доля выходит на плато, потолок — предел метрики и числа при `K = 2` можно цитировать как «сколько
+    свободы есть». Если растёт линейно, потолок — параметр, и любая доля без указания `K` бессмысленна.
+    Рядом печатается медиана числа достижимых состояний: рост доли может объясняться просто размером
+    фазового пространства, и тогда его надо нормировать, а не толковать.
+    """
+    rows = []
+    for label, inh_flag in (("A", False), ("B", True)):
+        for variant, dup in (("one", False), ("dup", True)):
+            cells = {c: {"two": 0, "n": 0, "states": [], "trunc": 0} for c in caps}
+            for si in range(seeds):
+                rng = random.Random(SEED + 6113 * si + 29 * k + (0 if not inh_flag else 11))
+                for _ in range(trials):
+                    net = two_lines(k, rng, inhibitors=inh_flag, dup=dup)
+                    for c in caps:
+                        got = attractors_of(net, consume=True, kcap=c, limit=600000)
+                        if got["cyclic"]:
+                            cells[c]["trunc"] += 1
+                            continue
+                        cells[c]["n"] += 1
+                        cells[c]["states"].append(got["states"])
+                        if got["attractors"] == 2:
+                            cells[c]["two"] += 1
+            for c in caps:
+                cell = cells[c]
+                st = sorted(cell["states"])
+                med = st[len(st) // 2] if st else 0
+                rows.append({"arm": label, "variant": variant, "cap": c, "n": cell["n"],
+                             "two": cell["two"], "median_states": med, "trunc": cell["trunc"]})
+    return rows
+
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
                     inhibitors: bool = False) -> list[dict]:
     """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
@@ -474,6 +507,18 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--ceiling" in argv:
+        seeds = 5 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 10 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        print("CEILING: плато или параметр — доля сетей с двумя исходами против потолка счётчика")
+        print(f"  скелет two_lines(k = 1), сетей {trials} на точку, seed-ов {seeds}; рядом — медиана достижимых"
+              f" состояний")
+        for row in ceiling_check(seeds, trials):
+            share = 100 * row["two"] / row["n"] if row["n"] else 0.0
+            print(f"  {row['arm']} {row['variant']} K={row['cap']}: сетей {row['n']}, два исхода "
+                  f"{row['two']} = {share:.1f} %, медиана состояний {row['median_states']}, усечено {row['trunc']}")
+        print("CEILING: если доля не выходит на плато к K = 4, числа линии цитируются только вместе с K")
+        return 0
     if "--k3" in argv:
         seeds = 10 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = 20 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
