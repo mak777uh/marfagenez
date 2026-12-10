@@ -21,6 +21,7 @@ import Medium.Child
 import Medium.Choice
 import Medium.Circle
 import Medium.ClosureGraph
+import Medium.ClosureTwoLevel
 import Medium.CompartmentDiscrete
 import Medium.Compression
 import Medium.Convergence
