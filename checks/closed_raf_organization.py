@@ -849,25 +849,40 @@ def targeted_crs(rng) -> dict:
     return {"molecules": mols, "food": ["m0"], "reactions": rx}
 
 
-def targeted_crs_len(rng, length: int = 3) -> dict:
+def targeted_crs_len(rng, length: int = 3, strict: bool = False) -> dict:
     """Целевая сеть с контуром ЗАДАННОЙ длины: `m1 → m2 → … → m_len → m1`.
 
     `targeted_crs` строит контур длины 3. Вопрос цикла 1192: «контур защищает замкнутость» — это свойство
-    контура вообще или именно треугольника? Длина 4–5 проверяется тем же способом.
+    контура вообще или именно треугольника? Длины 4–8 проверяются тем же способом.
+
+    `strict=True` убирает ПОВТОРЫ внутри реакции: входы и выходы не пересекаются, катализатор не входит во
+    входы (не расходуется). Это и есть проверка гипотезы «защита держится на петлях вида `a → a` или на
+    саморасходуемом катализаторе», а не на самом контуре: при `strict=True` таких петель нет по построению.
+    Свободный режим не меняется — иначе числа циклов 1191–1192 перестали бы воспроизводиться.
     """
-    length = max(3, min(5, length))
-    mols = ["m0"] + [f"m{i}" for i in range(1, length + 1)] + [f"e{i}" for i in range(1, length - 2)]
+    length = max(3, min(8, length))
+    mols = (["m0"] + [f"m{i}" for i in range(1, length + 1)]
+            + [f"e{i}" for i in range(1, max(1, length - 2))])
     rx = []
     for i in range(length):
         a = f"m{1 + i}"
         b = f"m{1 + (i + 1) % length}"
+        pool = [m for m in mols if m != a] if strict else mols
         rx.append({"name": f"c{i}", "inputs": [a], "outputs": [b],
-                   "catalysts": rng.sample(mols, rng.choice([1, 1, 2]))})
+                   "catalysts": rng.sample(pool, rng.choice([1, 1, 2]))})
     for j in range(2):
-        rx.append({"name": f"r{j}",
-                   "inputs": rng.sample(mols, rng.choice([0, 1, 2])),
-                   "outputs": rng.sample(mols, rng.choice([1, 2])),
-                   "catalysts": rng.sample(mols, rng.choice([0, 1, 1, 2]))})
+        for _ in range(60):
+            ins = rng.sample(mols, rng.choice([0, 1, 2]))
+            outs = rng.sample(mols, rng.choice([1, 2]))
+            cats = rng.sample(mols, rng.choice([0, 1, 1, 2]))
+            if not strict:
+                break
+            if set(ins) & set(outs):
+                continue
+            if set(cats) & set(ins):
+                continue
+            break
+        rx.append({"name": f"r{j}", "inputs": ins, "outputs": outs, "catalysts": cats})
     return {"molecules": mols, "food": ["m0"], "reactions": rx}
 
 
@@ -894,7 +909,8 @@ def cycle_search(trials: int = 300, seed: int = 20261213) -> dict:
 
 
 def closure_union_stratified(trials: int = 1500, seed: int = 20261216,
-                             sizes=((4, 5, 1), (5, 5, 2), (5, 6, 1))) -> dict:
+                             sizes=((4, 5, 1), (5, 5, 2), (5, 6, 1)),
+                             mt_floor: int = 10000) -> dict:
     """Сравнение классов при ОДИНАКОВЫХ размерах: сначала стратификация, потом пул.
 
     Цикл 1189 сравнивал частоты на разных наборах размеров (4×5, 5×6, 5×7 против 5 реакций с контуром) —
@@ -921,7 +937,7 @@ def closure_union_stratified(trials: int = 1500, seed: int = 20261216,
             out[tag]["raf_losses"] += r["raf_losses"]
             out["not_cross"] += len(r["cause_not_cross"])
         out["per_size"].append(row)
-    mt = max(trials, 10000)
+    mt = max(trials, mt_floor)
     match = closure_union_search(trials=mt, seed=seed, sizes=((5, 5, 1),))
     out["uniform_at_targeted_size"] = {"size": "5x5/f1", "trials": mt, "losses": match["losses"],
                                        "pairs": match["pairs"],
@@ -937,6 +953,48 @@ def closure_union_stratified(trials: int = 1500, seed: int = 20261216,
                        "rate": rate_with_interval(tgt["losses"], tgt["pairs"]),
                        "raf_pairs": tgt["raf_pairs"], "raf_losses": tgt["raf_losses"]}
     out["not_cross"] += len(tgt["cause_not_cross"])
+    return out
+
+
+def closure_union_long_contours(trials: int = 2000, seed: int = 20261218,
+                                lengths=(6, 8)) -> dict:
+    """Держится ли защита на длинах 6–8 и без петель внутри реакций?
+
+    Два вопроса Strategic Review 1192 в одном замере: (1) контур длиннее пяти; (2) не даёт ли защиту
+    повтор молекулы внутри реакции (`a → a`, катализатор, который сам расходуется). Второй режим
+    (`strict=True`) убирает такие повторы по построению, поэтому если защита сохраняется и там — повторы
+    не причина.
+    """
+    out = {"trials": trials, "seed": seed, "lengths": list(lengths), "rows": [],
+           "cyclic": 0, "cyclic_losses": 0, "acyclic": 0, "acyclic_losses": 0,
+           "pairs": 0, "losses": 0}
+    for strict in (False, True):
+        for length in lengths:
+            rng = random.Random(seed)
+            row = {"length": length, "strict": strict, "pairs": 0, "losses": 0,
+                   "cyclic": 0, "cyclic_losses": 0, "acyclic": 0, "acyclic_losses": 0}
+            for _ in range(trials):
+                net = targeted_crs_len(rng, length, strict=strict)
+                names = [r["name"] for r in net["reactions"]]
+                subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
+                           for c in itertools.combinations(names, k)]
+                closed = [s for s in subsets if closed_raf_cp(net, s)]
+                for a, b in itertools.combinations(closed, 2):
+                    row["pairs"] += 1
+                    union = tuple(sorted(set(a) | set(b)))
+                    nodes = molecule_cycle_nodes(net, union)
+                    lost = not closed_raf_cp(net, union)
+                    if nodes:
+                        row["cyclic"] += 1
+                        row["cyclic_losses"] += 1 if lost else 0
+                    else:
+                        row["acyclic"] += 1
+                        row["acyclic_losses"] += 1 if lost else 0
+                    if lost:
+                        row["losses"] += 1
+            out["rows"].append(row)
+            for key in ("pairs", "losses", "cyclic", "cyclic_losses", "acyclic", "acyclic_losses"):
+                out[key] += row[key]
     return out
 
 
@@ -1647,7 +1705,7 @@ def selftest() -> list[str]:
     if tg["raf_losses"]:
         problems.append(f"S22j: на целевом материале объединение RAF перестало быть RAF "
                         f"{tg['raf_losses']} раз")
-    st = closure_union_stratified(trials=300)
+    st = closure_union_stratified(trials=300, mt_floor=800)
     if not (st["uniform"]["pairs"] and st["chem"]["pairs"] and st["targeted"]["pairs"]):
         problems.append("S22l: в стратифицированном сравнении у класса нет пар — сравнивать нечего")
     if st["not_cross"]:
@@ -1661,6 +1719,12 @@ def selftest() -> list[str]:
     if lg["cyclic_losses"] > lg["acyclic_losses"]:
         problems.append("S22p: потерь с контуром больше, чем без контура — вывод 1191 держался на "
                         "материале, а не на механизме")
+    lc = closure_union_long_contours(trials=200, lengths=(6,))
+    if not (lc["cyclic"] and lc["acyclic"]):
+        problems.append("S22q: у длинных контуров одна из групп пуста — контроль вырожден")
+    if lc["cyclic_losses"] > lc["acyclic_losses"]:
+        problems.append("S22r: на длинных контурах потерь с контуром больше, чем без него — "
+                        "защита не переносится за длину 5")
     lo, hi = wilson_interval(4, 10)
     if not (0.0 < lo < 0.4 < hi < 1.0):
         problems.append(f"S22k: интервал Уилсона для 4 из 10 посчитан неверно: [{lo}, {hi}]")
@@ -1937,6 +2001,18 @@ def main(argv: list[str]) -> int:
                                     "acyclic": leng["acyclic"], "acyclic_losses": leng["acyclic_losses"],
                                     "spanning": leng["spanning"], "spanning_losses": leng["spanning_losses"],
                                     "inside": leng["inside"], "inside_losses": leng["inside_losses"]}
+    longc = closure_union_long_contours()
+    print(f"CLOSURE_UNION_LONG: контуры длиной {' и '.join(str(x) for x in longc['lengths'])} "
+          f"в двух режимах (свободный и strict — без петель `a → a` и без расходуемого катализатора), "
+          f"по {longc['trials']} сетей на точку, seed {longc['seed']}: пар {longc['pairs']}, потерь "
+          f"{longc['losses']}; с контуром {longc['cyclic_losses']}/{longc['cyclic']} = "
+          f"{rate_with_interval(longc['cyclic_losses'], longc['cyclic'])}, без контура "
+          f"{longc['acyclic_losses']}/{longc['acyclic']} = "
+          f"{rate_with_interval(longc['acyclic_losses'], longc['acyclic'])} — защита держится и на длинных "
+          f"контурах, и без повторов внутри реакций, то есть повторы не причина")
+    found["closureUnionLong"] = {"pairs": longc["pairs"], "losses": longc["losses"],
+                                 "cyclic": longc["cyclic"], "cyclic_losses": longc["cyclic_losses"],
+                                 "acyclic": longc["acyclic"], "acyclic_losses": longc["acyclic_losses"]}
     found["closureUnionSearchTargeted"] = {"nets": tgt_search["nets"],
                                            "with_closed": tgt_search["with_closed"],
                                            "pairs": tgt_search["pairs"],

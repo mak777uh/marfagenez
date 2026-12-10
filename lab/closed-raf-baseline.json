@@ -207,6 +207,14 @@
    "inside": 43,
    "inside_losses": 0
   },
+  "closureUnionLong": {
+   "pairs": 526,
+   "losses": 10,
+   "cyclic": 199,
+   "cyclic_losses": 0,
+   "acyclic": 327,
+   "acyclic_losses": 10
+  },
   "closureUnionSearchTargeted": {
    "nets": 800,
    "with_closed": 259,
