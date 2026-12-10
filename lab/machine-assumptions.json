@@ -158,6 +158,12 @@
       "literal": "/root/marfagenez/core/target/release/trace",
       "mitigation": "flag",
       "reason": "Подстраховка названа по факту текста: в файле есть аргумент командной строки; на машине без этого места ветка не выполняется или кандидат отбрасывается."
+    },
+    {
+      "file": "checks/witness_lean.py",
+      "literal": "/root/.elan/bin/lake",
+      "mitigation": "fallback",
+      "reason": "Второй кандидат после shutil.which('lake'): на машине без elan ни одного кандидата нет, и режим --build печатает SKIP с кодом 3 вместо FAIL."
     }
   ],
   "git": {

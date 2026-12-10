@@ -796,6 +796,10 @@ run_preflight() {
   preflight_check lean_cleanroom_selftest python3 checks/lean_cleanroom.py --selftest
   preflight_check lean_tcb python3 checks/lean_tcb.py
   preflight_check lean_tcb_selftest python3 checks/lean_tcb.py --selftest
+  # FINDING-2036: замер witness-флюкса (1181) и Lean-модуль не разъезжаются.
+  preflight_check witness_gen python3 tools/gen_witness_lean.py --check
+  preflight_check witness_lean python3 checks/witness_lean.py
+  preflight_check witness_lean_selftest python3 checks/witness_lean.py --selftest
   preflight_check tool_artifacts python3 checks/tool_artifacts.py
   preflight_check instruction_consistency python3 checks/instruction_consistency.py
   preflight_check instruction_consistency_selftest python3 checks/instruction_consistency.py --selftest

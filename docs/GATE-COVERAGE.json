@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 192,
+    "gate": 193,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 253,
+  "gate_lines": 256,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "6558b9ebb9798217855f5b6d51606d23b24b60d8c901f9fafd0254b2a24da91b",
-    "run.sh": "5dd2866d6bd74825553d8c445647c5447aa616772b2d72771f8c800d0f156bb9",
+    "checks_listing": "8908a4e129c8e27dbdb5533e73cf645dbc71994161a3dcea1372ca03aec74e87",
+    "run.sh": "f5940dff10c7d3e532958aca244ded621a9425840cf9f7628ca9d90960af0420",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 192,
+  "instruments": 193,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -392,6 +392,7 @@
     "checks/verus_copies_match.py": "gate",
     "checks/verus_core_parity.py": "gate",
     "checks/viability.py": "imported",
-    "checks/width.py": "imported"
+    "checks/width.py": "imported",
+    "checks/witness_lean.py": "gate"
   }
 }

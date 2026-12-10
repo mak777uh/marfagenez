@@ -45,7 +45,19 @@ remote `https://github.com/mak777uh/marfagenez.git`, ветка `master`.
 
 ## §2 Статус задачи
 
-### §2.0 Короткое состояние (цикл 1184, 2026-12-10)
+### §2.0 Короткое состояние (цикл 1185, 2026-12-10)
+- **Lean-модуль свидетеля загейчен, цикл 1185 (10.12):** дыра 1184 («сборка не гейтится») закрыта без
+  лишних минут в дневном гейте. `tools/gen_witness_lean.py` стал единственным источником текста
+  (`render()`, `--check`), `checks/witness_lean.py` в preflight сверяет `laws/Medium/WitnessFlux.lean`
+  с замером, требует обязательные имена, запрещает `sorry`/`admit` и проверяет импорт из
+  `laws/Medium.lean`; сама сборка идёт шагом `run.sh lean` (`tools/lean_changed.sh` собирает изменённые
+  модули). Путь `/root/.elan/bin/lake` объявлен в `lab/machine-assumptions.json` (`fallback`, `SKIP`
+  rc=3 без `lake`). Аудит sceptic снял первую версию (подкрученный
+  генератор, закомментированная теорема, `allPos := true`, усечённые строки) — поэтому вектор теперь
+  сверяется с живым замером `explicit_flux`, объявления ищутся с начала строки, длина строки равна
+  длине `v`, `--selftest` 8 контролей. Проверено: `WITNESS_LEAN_GREEN`, S1–S8 ok, `--build` собирает,
+  `machine_agnostic` 27 допущений, `gate_probes` 157 из 157, `PREFLIGHT_GREEN: 256 проверок`.
+  `docs/FINDING-2036.md` §7.
 - **Свидетель из §3 переехал в Lean (частично), цикл 1184 (10.12):** `laws/Medium/WitnessFlux.lean` —
   `dot`, `geoVec` (`v_i = (b+1)^(c-i)`), `allPos` и две теоремы `= true := by decide`:
   `paperS3_witness_pos` и `unionNet_witness_pos`, плюс `paperS3V_is_geoVec` / `unionNetV_is_geoVec` —

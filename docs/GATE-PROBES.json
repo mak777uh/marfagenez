@@ -873,6 +873,17 @@
         "clean": 0.09,
         "defect": 0.09
       }
+    },
+    {
+      "check": "tools/gen_witness_lean.py",
+      "defect": "в Lean-файле свидетеля подменено число вектора (256 → 257): файл перестал совпадать с замером, `--check` обязан покраснеть, иначе гейт держит не замер, а память о нём",
+      "expected": "red",
+      "clean_command": "python3 tools/gen_witness_lean.py --check",
+      "defect_command": "grep -q 256 laws/Medium/WitnessFlux.lean && echo PROBE_PLANTED && sed -i 's/256/257/' laws/Medium/WitnessFlux.lean; python3 tools/gen_witness_lean.py --check",
+      "observed_seconds": {
+        "clean": 1.05,
+        "defect": 0.19
+      }
     }
   ],
   "debt_limit": 0,
