@@ -61,6 +61,7 @@ import argparse
 import itertools
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -120,49 +121,149 @@ def raf_source(net: dict, names) -> bool:
     return bool(org.raf_source(net, names)["RAF"])
 
 
-def source_pin(record: dict, nets: dict) -> list[str]:
-    """Первоисточник под замком: файл тот, цитата цела, две реализации §3 сходятся.
+def _norm(text: str) -> str:
+    """Нормализация для сверки с извлечением из PDF: лигатуры раскрыты, остальное — буквы и цифры.
 
-    Три требования:
-    1. `artifact` на диске имеет записанный `sha256` — иначе цитата относится к другой статье;
-    2. в цитате есть `supp(R0)` и слова «involved in a reaction in R0» — именно они отделяют
-       участников от замыкания, и именно их пересказ атома `L-095` потерял;
-    3. на записанном свидетеле прочтение §3 говорит «не RAF», а замыкание — «RAF»; и `raf_source`
-       (`organization.py`) совпадает с `raf_supp` (этот прибор) на всех сетях.
+    В PDF математика набрана кодами шрифта (∈ → `A`, скобки → `ð Þ`), а «fl»/«fi» — лигатурами,
+    поэтому сверять надо буквы, а не символы.
+    """
+    for fancy, plain in (("\ufb02", "fl"), ("\ufb01", "fi"), ("\ufb00", "ff"),
+                         ("\ufb03", "ffi"), ("\ufb04", "ffl")):
+        text = text.replace(fancy, plain)
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _pdf_text(path: pathlib.Path) -> str | None:
+    """Текст PDF. `None` — библиотеки нет: тогда пин не смеет говорить «держится»."""
+    opener = None
+    for module in ("pymupdf", "fitz"):
+        try:
+            opener = __import__(module).open
+            break
+        except (ImportError, AttributeError):
+            continue
+    if opener is None:
+        return None
+    try:
+        return "".join(page.get_text() for page in opener(str(path)))
+    except Exception:  # noqa: BLE001 — файл может быть не PDF; это пропуск, а не провал
+        return None
+
+
+def _registry_sha(law_id: str) -> str:
+    """sha256 источника по независимой записи — реестру законов."""
+    try:
+        data = json.loads((ROOT / "lab/laws-from-literature.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    for rec in data.get("laws", []):
+        if rec.get("id") == law_id:
+            return str((rec.get("source") or {}).get("sha256", ""))
+    return ""
+
+
+def source_pin(record: dict, nets: dict, registry_sha: str | None = None) -> tuple[list[str], list[str]]:
+    """Первоисточник под замком: цитата сверяется с ТЕКСТОМ PDF, а не с самой собой.
+
+    Урок sceptic (цикл 1172). Первая версия склеивала цитаты в одну строку и искала в склейке два
+    слова: цитату можно было перевернуть на противоположную («supp(R0) здесь означает замыкание
+    еды»), подпись поставить на `/etc/hostname`, а свидетеля выключить удалением `reaction_name` —
+    и пин печатал «держится». Поэтому требований пять, и каждое ломает свой способ подделки:
+
+    1. `artifact` лежит внутри `papers/` (относительный путь, без `..`), его `sha256` совпадает с
+       записанным — иначе цитата относится к другому файлу;
+    2. тот же `sha256` стоит у статьи в реестре законов (`L-RAF-1`) — вторая, независимая запись:
+       чтобы подменить источник, надо править два файла, оба под квитанциями;
+    3. в цитате `RA` есть `supp(R0)` и нет слов замыкания — перевёрнутый пересказ краснеет по
+       запрещённым словам, а не по отсутствию слова;
+    4. те же фразы находятся в ТЕКСТЕ PDF вокруг заголовка §3: пин читает источник, а не цитату
+       (нет PDF-библиотеки — честный `RA_PIN_SKIP`, а не зелёное);
+    5. свидетель назван полностью (`net` + `reaction_name`), прочтения расходятся там, где
+       записано, и `raf_source` совпадает с `raf_supp` на всех сетях.
+
+    Возвращает пару (ошибки, пропуски).
     """
     import hashlib
     errors: list[str] = []
-    if not record.get("quotes"):
-        errors.append("в записи нет цитат — пину нечего держать")
-        return errors
-    joined = " ".join(record["quotes"].values())
-    if "supp(R0)" not in joined:
-        errors.append("в цитате нет `supp(R0)` — прочтение §3 не зафиксировано")
-    if "involved in a reaction in R0" not in joined:
+    skips: list[str] = []
+    quotes = record.get("quotes") or {}
+    if not quotes:
+        return ["в записи нет цитат — пину нечего держать"], skips
+    for key in ("RA", "informal", "F_generated"):
+        if key not in quotes:
+            errors.append(f"в записи нет цитаты `{key}` — пину не с чем сверять §3")
+    ra = str(quotes.get("RA", ""))
+    if "supp(R0)" not in ra:
+        errors.append("в цитате RA нет `supp(R0)` — прочтение §3 не зафиксировано")
+    for banned in ("замыкан", "closure", "cl(r", "f(r)"):
+        if banned in ra.lower():
+            errors.append(f"цитата RA содержит «{banned}»: это перевёрнутый пересказ — §3 берёт "
+                          f"катализатор из supp(R0), участников реакций набора, а не из замыкания")
+    if "involved in a reaction in R0" not in str(quotes.get("informal", "")):
         errors.append("в цитате нет «involved in a reaction in R0» — потеряно слово, которое "
                       "отличает участников от замыкания (так и разошёлся атом L-095)")
-    artifact = ROOT / record.get("artifact", "")
-    want = record.get("sha256", "")
-    if not want:
+
+    rel = str(record.get("artifact", ""))
+    artifact = ROOT / rel
+    parts = pathlib.PurePosixPath(rel).parts if rel else ()
+    if not rel or rel.startswith("/") or ".." in parts:
+        errors.append(f"artifact {rel!r} — не относительный путь внутри репозитория: пин не может "
+                      f"ссылаться на файл вне дерева")
+    elif parts[0] != "papers":
+        errors.append(f"artifact {rel!r} лежит вне papers/ — источники живут только там")
+    confined = bool(rel) and not rel.startswith("/") and ".." not in parts and parts[:1] == ("papers",)
+    want = str(record.get("sha256", ""))
+    if not confined:
+        pass
+    elif not want:
         errors.append("в записи нет sha256 статьи — цитату нечем привязать к файлу")
     elif not artifact.is_file():
-        errors.append(f"файл статьи не найден: {record.get('artifact')}")
+        errors.append(f"файл статьи не найден: {rel}")
     else:
         got = hashlib.sha256(artifact.read_bytes()).hexdigest()
         if got != want:
             errors.append(f"sha256 статьи не сходится: записан {want[:12]}…, на диске {got[:12]}…")
+        second = _registry_sha("L-RAF-1") if registry_sha is None else registry_sha
+        if not second:
+            errors.append("в реестре законов у L-RAF-1 нет sha256 источника — второй записи нет, "
+                          "подпись не с чем сверить")
+        elif second != want:
+            errors.append(f"sha256 источника расходится с реестром: в записи {want[:12]}…, в реестре "
+                          f"{second[:12]}… — две записи об одном файле разошлись")
+        text = _pdf_text(artifact)
+        if text is None:
+            skips.append("нет библиотеки для чтения PDF (pymupdf/fitz) — цитата с текстом "
+                         "источника не сверена")
+        else:
+            norm = _norm(text)
+            if _norm("Autocatalytic sets generated by a food source") not in norm:
+                errors.append("в тексте PDF нет заголовка §3 — либо это не та статья, либо "
+                              "извлечение сломано")
+            for needle, why in ((_norm("reflexively autocatalytic (RA) for Q if for all r"),
+                                 "определение RA «reflexively autocatalytic (RA)…»"),
+                                (_norm("supp R0"), "`supp(R0)` в определении RA"),
+                                (_norm("involved in a reaction in R0"),
+                                 "пересказ «at least one molecule involved in a reaction in R0»")):
+                if needle not in norm:
+                    errors.append(f"в тексте PDF не найдено: {why} — цитата в записи не из этого "
+                                  f"файла или извлечение сломано")
+
     witness = record.get("witness") or {}
-    net = nets.get(witness.get("net", ""))
-    reaction = witness.get("reaction_name", "")
-    if net is None:
-        errors.append(f"свидетеля {witness.get('net')!r} нет среди сетей — пин не на что наложить")
-    elif reaction:
+    net_name = str(witness.get("net", ""))
+    reaction = str(witness.get("reaction_name", ""))
+    net = nets.get(net_name)
+    if not net_name or net is None:
+        errors.append(f"свидетеля {net_name!r} нет среди сетей — пин не на что наложить")
+    elif not reaction:
+        errors.append(f"у свидетеля {net_name!r} не названа reaction_name: блок свидетеля "
+                      f"выключался удалением поля (урок sceptic, цикл 1172)")
+    else:
         src = raf_source(net, [reaction])
         clo = raf_foodclosure(net, [reaction])
         if src or not clo:
-            errors.append(f"свидетель {witness.get('net')}: ожидалось §3=не RAF и замыкание=RAF, "
-                          f"получено §3={src}, замыкание={clo} — прочтения перестали расходиться "
-                          f"там, где записано, значит свидетель или детектор изменился")
+            errors.append(f"свидетель {net_name}: ожидалось §3=не RAF и замыкание=RAF, получено "
+                          f"§3={src}, замыкание={clo} — прочтения перестали расходиться там, где "
+                          f"записано, значит свидетель или детектор изменился")
     for name, n in nets.items():
         names = [r["name"] for r in n["reactions"]]
         if len(names) > MAX_REACTIONS:
@@ -170,7 +271,7 @@ def source_pin(record: dict, nets: dict) -> list[str]:
         if raf_source(n, names) != raf_supp(n, names):
             errors.append(f"{name}: прочтение §3 в `organization.py` и в этом приборе разошлись "
                           f"на всём наборе реакций — две реализации одного определения")
-    return errors
+    return errors, skips
 
 
 def divergences(net: dict) -> list[str]:
@@ -259,8 +360,8 @@ def selftest() -> list[str]:
     if raf_source(MINIMAL, ["r1"]) and not raf_supp(MINIMAL, ["r1"]):
         problems.append("S5b: raf_supp и raf_source разошлись на минимальном свидетеле")
 
-    # S6 NEGATIVE: пин обязан краснеть, если цитата потеряла слово «участвует в реакции R0» —
-    # ровно это и случилось с пересказом атома L-095.
+    # S6 NEGATIVE: пин обязан краснеть на каждой подделке, которую нашёл sceptic (цикл 1172):
+    # перевёрнутая цитата, чужой файл вместо статьи, выключенный свидетель, чужой sha256.
     try:
         record = json.loads(SOURCE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -268,17 +369,41 @@ def selftest() -> list[str]:
         record = None
     if record:
         witness_nets = {"minimal-food-catalyst": MINIMAL}
-        serious = source_pin(record, witness_nets)
+        serious, skips = source_pin(record, witness_nets)
+        if skips:
+            problems.append(f"S6 SKIP: пин не проверен — {skips}")
         if serious:
             problems.append(f"S6b NEGATIVE: пин краснеет на настоящей записи: {serious}")
-        loose = json.loads(json.dumps(record))
-        loose["quotes"]["informal"] = "every reaction is catalysed by some molecule"
-        if not any("involved in a reaction in R0" in e for e in source_pin(loose, witness_nets)):
-            problems.append("S6c NEGATIVE: потеря слова «involved in a reaction in R0» не покраснела")
+
+        flipped = json.loads(json.dumps(record))
+        flipped["quotes"]["RA"] = ("reflexively autocatalytic (RA) for Q if for all r ∈ R0 there "
+                                  "exists an x ∈ supp(R0) — причём supp(R0) здесь означает "
+                                  "замыкание еды F")
+        if not any("перевёрнутый пересказ" in e for e in source_pin(flipped, witness_nets)[0]):
+            problems.append("S6c NEGATIVE: перевёрнутая цитата («supp — это замыкание») не покраснела")
+
+        foreign = json.loads(json.dumps(record))
+        foreign["artifact"] = "/etc/hostname"
+        if not any("вне дерева" in e or "вне papers/" in e for e in source_pin(foreign, witness_nets)[0]):
+            problems.append("S6d NEGATIVE: artifact вне papers/ не покраснел — подпись можно "
+                            "поставить на посторонний файл")
+
+        mute = json.loads(json.dumps(record))
+        mute["witness"].pop("reaction_name", None)
+        if not any("не названа reaction_name" in e for e in source_pin(mute, witness_nets)[0]):
+            problems.append("S6e NEGATIVE: свидетель без reaction_name не покраснел — блок "
+                            "свидетеля выключается удалением поля")
+
         wrong = json.loads(json.dumps(record))
         wrong["sha256"] = "0" * 64
-        if not any("sha256" in e for e in source_pin(wrong, witness_nets)):
-            problems.append("S6d NEGATIVE: чужой sha256 не покраснел — цитата не привязана к файлу")
+        if not any("sha256" in e for e in source_pin(wrong, witness_nets)[0]):
+            problems.append("S6f NEGATIVE: чужой sha256 не покраснел — цитата не привязана к файлу")
+
+        split = source_pin(record, witness_nets, registry_sha="0" * 64)[0]
+        if not any("расходится с реестром" in e for e in split):
+            problems.append("S6g NEGATIVE: расхождение с реестром законов не покраснело — подпись "
+                            "можно подменить в одном файле")
+    return problems
     return problems
 
 
@@ -319,9 +444,9 @@ def main(argv: list[str]) -> int:
         pass
     try:
         record = json.loads(SOURCE.read_text(encoding="utf-8"))
-        pin_errors = source_pin(record, nets)
+        pin_errors, pin_skips = source_pin(record, nets)
     except (OSError, json.JSONDecodeError) as exc:
-        record, pin_errors = {}, [f"запись первоисточника не читается: {exc}"]
+        record, pin_errors, pin_skips = {}, [f"запись первоисточника не читается: {exc}"], []
 
     for name, items in found.items():
         print(f"  {name}: расхождений {len(items)}" + (f" — {items[0]}" if items else ""))
@@ -329,8 +454,11 @@ def main(argv: list[str]) -> int:
     errors = errors + pin_errors
     print(f"RA_READINGS: расхождений прочтений {total}, в базе "
           f"{baseline.get('divergences_total')}")
+    for skip in pin_skips:
+        print(f"RA_PIN_SKIP: {skip}")
     print("  первоисточник: §3 (PDF стр. 3) — катализатор из supp(R0), участников реакций набора; "
-          "пин " + ("держится" if not pin_errors else "НЕ держится")
+          + ("пин НЕ проверен (см. RA_PIN_SKIP выше)" if pin_skips and not pin_errors else
+             ("пин держится" if not pin_errors else "пин НЕ держится"))
           + (f" — {record.get('locator')}" if record.get("locator") else ""))
     if errors:
         print(f"RA_READINGS_RED: {len(errors)}")

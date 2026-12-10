@@ -231,6 +231,56 @@ CONVERSE = {
 }
 
 
+#: Различающая фикстура: катализатор-еда, не участвующая в реакциях набора.
+#: Нужна потому, что на нашем материале (5 сетей) вердикты §3 и замыкания совпадают, и подмена
+#: `raf_source` на `raf` проходит незаметно (нашёл sceptic, цикл 1172).
+#:   r1: ∅ → a, катализатор a  — участники {a}, замыкание {f, a}
+#:   r2: ∅ → z, катализатор f  — «опасная» только для замыкания: f ∈ F(R), но f ∉ участников
+#:   r3: ∅ → b, катализатор f  — RAF только в прочтении замыкания (§3 его отвергает: f ∉ {b})
+DISCRIMINATOR = {
+    "molecules": ["f", "a", "b", "z"],
+    "food": ["f"],
+    "reactions": [
+        {"name": "r1", "inputs": [], "outputs": ["a"], "catalysts": ["a"]},
+        {"name": "r2", "inputs": [], "outputs": ["z"], "catalysts": ["f"]},
+        {"name": "r3", "inputs": [], "outputs": ["b"], "catalysts": ["f"]},
+    ],
+}
+
+BASELINE = ROOT / "lab/closed-raf-baseline.json"
+
+
+def counts(net: dict) -> dict:
+    """Числа, которые прибор печатает: их держит база, иначе мутация меняет их молча."""
+    res = survey(net)
+    if "skipped" in res:
+        return {"skipped": res["skipped"]}
+    return {"closed_raf": len(res["closed_rafs"]), "closed_strict": len(res["closed_strict"]),
+            "closed_source": len(res["closed_source"]),
+            "violations": len(res["violations"]),
+            "source_violations": len(res["source_violations"])}
+
+
+def judge_baseline(found: dict, base: dict) -> list[str]:
+    """Храповик в обе стороны: меньше базы — база врёт, больше — появилось новое место."""
+    errors: list[str] = []
+    if not base:
+        return ["база чисел пуста — сравнивать не с чем (запусти --write-baseline)"]
+    for name, got in found.items():
+        want = base.get(name)
+        if want is None:
+            errors.append(f"{name}: сети нет в базе чисел — обнови базу осознанно")
+            continue
+        if want == got:
+            continue
+        diff = {k: (want.get(k), got.get(k)) for k in set(want) | set(got) if want.get(k) != got.get(k)}
+        errors.append(f"{name}: числа разошлись с базой {diff}")
+    for name in base:
+        if name not in found:
+            errors.append(f"{name}: база знает сеть, которой больше нет — база отстала")
+    return errors
+
+
 def selftest() -> list[str]:
     problems: list[str] = []
 
@@ -279,6 +329,23 @@ def selftest() -> list[str]:
         problems.append("S6b: под прочтением §3 включение нарушено уже на rafNet — "
                         "тогда F1 не о unionNet, а об определении")
 
+    # S7: §3-ветка обязана отличаться от прочтения с замыканием. Без этой фикстуры подмена
+    # `raf_source` на `raf` не меняла ни строки вывода (урок sceptic, цикл 1172).
+    if not closed_raf_source(DISCRIMINATOR, ["r1"]):
+        problems.append("S7: на различающей фикстуре {r1} не признан замкнутой RAF по §3")
+    if closed_raf(DISCRIMINATOR, ["r1"]):
+        problems.append("S7b: на различающей фикстуре прочтения замкнутости совпали — "
+                        "прибор не различает §3 и замыкание")
+    if closed_raf_source(DISCRIMINATOR, ["r3"]):
+        problems.append("S7c: §3 принял {r3}, хотя его катализатор-еда не участвует в реакциях "
+                        "набора — это прочтение замыкания, а не §3")
+    if not org.raf(DISCRIMINATOR, ["r3"])["RAF"]:
+        problems.append("S7d: на {r3} прочтение замыкания не даёт RAF — тогда фикстура не "
+                        "различает детекторы, а совпадение выдаётся за согласие")
+    if participants(DISCRIMINATOR, {"r1"}) == closure_supp(DISCRIMINATOR, {"r1"}):
+        problems.append("S7e: participants и closure_supp совпали на фикстуре — переименование "
+                        "ненаблюдаемо, старое имя можно вернуть молча")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -291,6 +358,7 @@ def selftest() -> list[str]:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Замкнутая RAF и химическая организация: включение")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--write-baseline", action="store_true")
     args = ap.parse_args(argv)
 
     if args.selftest:
@@ -312,6 +380,7 @@ def main(argv: list[str]) -> int:
     nets["rafNoCatalyst"] = org.RAFNO_CATALYST
     nets["unionNet"] = org.UNIONNET
 
+    found: dict = {}
     total_closed = total_viol = total_strict_viol = total_converse = 0
     total_source_viol = 0
     total_closed_source = 0
@@ -325,6 +394,11 @@ def main(argv: list[str]) -> int:
         total_strict_viol += len(res["strict_violations"])
         total_source_viol += len(res["source_violations"])
         total_closed_source += len(res["closed_source"])
+        found[name] = {"closed_raf": len(res["closed_rafs"]),
+                       "closed_strict": len(res["closed_strict"]),
+                       "closed_source": len(res["closed_source"]),
+                       "violations": len(res["violations"]),
+                       "source_violations": len(res["source_violations"])}
         total_converse += len(res["converse"])
         print(f"  {name}: замкнутых RAF {len(res['closed_rafs'])} "
               f"(строгое прочтение {len(res['closed_strict'])}), организаций "
@@ -342,6 +416,24 @@ def main(argv: list[str]) -> int:
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
           f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
           f"нарушений включения {total_source_viol}")
+    if args.write_baseline:
+        BASELINE.write_text(json.dumps({"schema": 1, "networks": found}, ensure_ascii=False,
+                                       indent=1) + "\n", encoding="utf-8")
+        print(f"CLOSED_RAF_BASELINE: записано сетей {len(found)}")
+        return 0
+
+    try:
+        base = json.loads(BASELINE.read_text(encoding="utf-8")).get("networks") or {}
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"CLOSED_RAF_RED: база чисел не читается ({exc}) — числа без храповика это проза")
+        return 2
+    drift = judge_baseline(found, base)
+    if drift:
+        print(f"CLOSED_RAF_RED: числа разошлись с базой — {len(drift)}")
+        for d in drift:
+            print(f"  {d}")
+        return 1
+
     if total_strict_viol:
         print(f"CLOSED_RAF_RED: {total_strict_viol} нарушений при СТРОГОМ прочтении — "
               f"расходятся уже наши формализмы, это чинится, а не обсуждается")
