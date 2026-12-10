@@ -110,10 +110,13 @@
    "source_violations": 1
   },
   "randomClassSearch": {
-   "inside_a": 218,
-   "viol_a": 9,
-   "inside_b": 184,
-   "viol_b": 0
+   "inside_a": 402,
+   "viol_a": 26,
+   "inside_b": 317,
+   "viol_b": 0,
+   "spont_only": 85,
+   "spont_viol": 26,
+   "cured": 26
   }
  }
 }

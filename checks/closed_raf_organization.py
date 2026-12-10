@@ -432,29 +432,61 @@ def random_crs(rng, n_mol: int = 4, n_rx: int = 3, food: int = 1) -> dict:
     return {"molecules": mols, "food": mols[:food], "reactions": rx}
 
 
-def random_class_search(trials: int = 400, seed: int = 20261210) -> dict:
-    """Попытка СЛОМАТЬ область теоремы перебором случайных CRS: ищем нарушение ВНУТРИ класса.
+def to_food(net: dict) -> dict:
+    """Переносит продукты спонтанных реакций в еду — ровно то, чем класс B отличается от класса A.
+
+    Нужен для причинной проверки: если нарушения внутри A исчезают от одного этого переноса, то причина
+    названа верно (состав еды), а не просто «коррелирует с классом».
+    """
+    fixed = json.loads(json.dumps(net))
+    extra = []
+    for r in fixed["reactions"]:
+        if not r["catalysts"] and not r["inputs"]:
+            for m in r["outputs"]:
+                if m not in fixed["food"]:
+                    extra.append(m)
+    fixed["food"] = sorted(set(fixed["food"]) | set(extra))
+    return fixed
+
+
+def random_class_search(trials: int = 400, seed: int = 20261210,
+                        sizes=((4, 3), (5, 4))) -> dict:
+    """Попытка СЛОМАТЬ область теоремы перебором случайных CRS — на двух размерах сети.
 
     Считаются две области сразу: названная в цикле 1176 («пусто по входам») и исправленная («приток
-    только еды»). Число нарушений внутри исправленной — это и есть заявка; число внутри старой — это
-    доказательство, что старое название было неверным, а не просто неаккуратным.
+    только еды»). Нарушения внутри исправленной — это заявка; нарушения внутри старой — доказательство,
+    что старое название было неверным. Плюс причинная проверка: у сетей, которые выходят из B ТОЛЬКО
+    из-за спонтанного источника, продукт переносится в еду (`to_food`); если нарушение от этого не
+    исчезает, значит причина названа неверно, и это красное.
     """
     rng = random.Random(seed)
-    out = {"trials": trials, "seed": seed, "inside_a": 0, "viol_a": 0,
-           "inside_b": 0, "viol_b": 0, "witness_a": [], "witness_b": []}
-    for _ in range(trials):
-        net = random_crs(rng)
-        res = survey(net)
-        if "skipped" in res:
-            continue
-        for tag, pred in (("a", theorem_class_1176), ("b", theorem_class)):
-            if not pred(net):
+    out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}" for a, b in sizes],
+           "inside_a": 0, "viol_a": 0, "inside_b": 0, "viol_b": 0,
+           "spont_only": 0, "spont_viol": 0, "cured": 0, "witness_b": []}
+    for n_mol, n_rx in sizes:
+        for _ in range(trials):
+            net = random_crs(rng, n_mol, n_rx)
+            res = survey(net)
+            if "skipped" in res:
                 continue
-            out[f"inside_{tag}"] += 1
-            if res["t2_violations"]:
-                out[f"viol_{tag}"] += 1
-                if len(out[f"witness_{tag}"]) < 3:
-                    out[f"witness_{tag}"].append({"net": net, "t2": res["t2_violations"]})
+            in_a = theorem_class_1176(net)
+            in_b = theorem_class(net)
+            if in_a:
+                out["inside_a"] += 1
+                if res["t2_violations"]:
+                    out["viol_a"] += 1
+            if in_b:
+                out["inside_b"] += 1
+                if res["t2_violations"]:
+                    out["viol_b"] += 1
+                    if len(out["witness_b"]) < 3:
+                        out["witness_b"].append({"net": net, "t2": res["t2_violations"]})
+            elif in_a:
+                out["spont_only"] += 1
+                if res["t2_violations"]:
+                    out["spont_viol"] += 1
+                    if not survey(to_food(net))["t2_violations"]:
+                        out["cured"] += 1
     return out
 
 
@@ -890,13 +922,20 @@ def selftest() -> list[str]:
     if res_leaky["t2_inside_class"]:
         problems.append("S14d: нарушение записано как ВНУТРИ исправленной области — "
                         "классификация нарушений не та")
-    search = random_class_search(trials=200)
+    search = random_class_search(trials=120)
     if search["viol_b"]:
         problems.append(f"S14e: перебор нашёл нарушение ВНУТРИ исправленной области: "
                         f"{search['witness_b'][:1]}")
     if not search["viol_a"]:
         problems.append("S14f: внутри области 1176 нарушений нет — старое и новое название области "
                         "неотличимы на переборе, критерий пуст")
+    # S15: причина, а не корреляция. Сети, которые выходят из класса ТОЛЬКО спонтанным источником, обязаны
+    # лечиться переносом его продукта в еду — это единственное отличие B от A.
+    if not search["spont_only"]:
+        problems.append("S15: сетей «только спонтанный источник» не нашлось — причинная проверка пуста")
+    if search["spont_viol"] != search["cured"]:
+        problems.append(f"S15b: причина названа неверно: из {search['spont_viol']} нарушений в классе A "
+                        f"снимается переносом продукта в еду {search['cured']}")
 
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
@@ -992,11 +1031,16 @@ def main(argv: list[str]) -> int:
 
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
-                                  "inside_b": search["inside_b"], "viol_b": search["viol_b"]}
-    print(f"CLOSED_RAF_CLASS: случайных CRS {search['trials']} (seed {search['seed']}), перебор полный: "
-          f"внутри области 1176 («пусто по входам») сетей {search['inside_a']}, нарушений "
-          f"Theorem 2(ii) {search['viol_a']}; внутри исправленной («приток только еды») сетей "
-          f"{search['inside_b']}, нарушений {search['viol_b']}")
+                                  "inside_b": search["inside_b"], "viol_b": search["viol_b"],
+                                  "spont_only": search["spont_only"],
+                                  "spont_viol": search["spont_viol"], "cured": search["cured"]}
+    print(f"CLOSED_RAF_CLASS: случайных CRS по {search['trials']} на размер "
+          f"{' и '.join(search['sizes'])} (seed {search['seed']}), перебор полный: внутри области 1176 "
+          f"(«пусто по входам») сетей {search['inside_a']}, нарушений Theorem 2(ii) {search['viol_a']}; "
+          f"внутри исправленной («приток только еды») сетей {search['inside_b']}, нарушений "
+          f"{search['viol_b']}; причина проверена на {search['spont_only']} сетях, которые выходят из "
+          f"класса ТОЛЬКО спонтанным источником: нарушают {search['spont_viol']}, снимается переносом "
+          f"продукта в еду {search['cured']}")
 
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
           f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
@@ -1023,7 +1067,11 @@ def main(argv: list[str]) -> int:
         print(f"CLOSED_RAF_RED: теорема нарушена ВНУТРИ исправленной области — {search['viol_b']} из "
               f"{search['inside_b']}; тогда область названа неверно снова")
         return 1
-    if not search["inside_b"] or not search["viol_a"]:
+    if search["spont_viol"] != search["cured"]:
+        print(f"CLOSED_RAF_RED: причина названа неверно — из {search['spont_viol']} нарушений в классе A "
+              f"переносом спонтанного продукта в еду снимается {search['cured']}")
+        return 1
+    if not search["inside_b"] or not search["viol_a"] or not search["spont_only"]:
         print(f"CLOSED_RAF_RED: перебор потерял зубы (внутри исправленной {search['inside_b']}, "
               f"нарушений старой области {search['viol_a']}) — «ноль внутри» тогда ничего не значит")
         return 1
