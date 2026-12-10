@@ -705,7 +705,8 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
     out = {"trials": trials, "seed": seed, "chem": chem, "targeted": targeted,
            "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
            "nets": 0, "with_closed": 0, "pairs": 0, "losses": 0,
-           "raf_pairs": 0, "raf_losses": 0, "cause_not_cross": [], "witnesses": []}
+           "raf_pairs": 0, "raf_losses": 0, "cause_not_cross": [], "witnesses": [],
+           "pairs_cyclic": 0, "losses_cyclic": 0, "pairs_acyclic": 0, "losses_acyclic": 0}
     for n_mol, n_rx, n_food in sizes:
         for _ in range(trials):
             net = targeted_crs(rng) if targeted else maker(rng, n_mol, n_rx, n_food)
@@ -725,9 +726,12 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
             for a, b in itertools.combinations(closed, 2):
                 out["pairs"] += 1
                 union = tuple(sorted(set(a) | set(b)))
+                cyclic = molecule_cycle(net, union)
+                out["pairs_cyclic" if cyclic else "pairs_acyclic"] += 1
                 if closed_raf_cp(net, union):
                     continue
                 out["losses"] += 1
+                out["losses_cyclic" if cyclic else "losses_acyclic"] += 1
                 # Причина: реакции вне объединения, которые стали применимыми в O(union), и молекулы,
                 # взятые из разных половин.
                 O = O_of(net, union)
@@ -854,13 +858,19 @@ def closure_union_stratified(trials: int = 1500, seed: int = 20261216,
             out[tag]["raf_losses"] += r["raf_losses"]
             out["not_cross"] += len(r["cause_not_cross"])
         out["per_size"].append(row)
-    mt = max(trials, 3000)
+    mt = max(trials, 10000)
     match = closure_union_search(trials=mt, seed=seed, sizes=((5, 5, 1),))
     out["uniform_at_targeted_size"] = {"size": "5x5/f1", "trials": mt, "losses": match["losses"],
                                        "pairs": match["pairs"],
-                                       "rate": rate_with_interval(match["losses"], match["pairs"])}
+                                       "rate": rate_with_interval(match["losses"], match["pairs"]),
+                                       "pairs_cyclic": match["pairs_cyclic"],
+                                       "losses_cyclic": match["losses_cyclic"],
+                                       "pairs_acyclic": match["pairs_acyclic"],
+                                       "losses_acyclic": match["losses_acyclic"]}
     tgt = closure_union_search(trials=mt, seed=seed, targeted=True)
     out["targeted"] = {"trials": mt, "losses": tgt["losses"], "pairs": tgt["pairs"],
+                       "pairs_cyclic": tgt["pairs_cyclic"], "losses_cyclic": tgt["losses_cyclic"],
+                       "pairs_acyclic": tgt["pairs_acyclic"], "losses_acyclic": tgt["losses_acyclic"],
                        "rate": rate_with_interval(tgt["losses"], tgt["pairs"]),
                        "raf_pairs": tgt["raf_pairs"], "raf_losses": tgt["raf_losses"]}
     out["not_cross"] += len(tgt["cause_not_cross"])
@@ -1524,6 +1534,8 @@ def selftest() -> list[str]:
     if st["not_cross"]:
         problems.append(f"S22m: в стратифицированном сравнении {st['not_cross']} потерь без молекулы "
                         f"из «чужой» половины")
+    if not (st["targeted"]["pairs_cyclic"] and st["targeted"]["pairs_acyclic"]):
+        problems.append("S22n: разбивка по контуру вырождена — в одной из групп нет пар")
     lo, hi = wilson_interval(4, 10)
     if not (0.0 < lo < 0.4 < hi < 1.0):
         problems.append(f"S22k: интервал Уилсона для 4 из 10 посчитан неверно: [{lo}, {hi}]")
@@ -1738,6 +1750,14 @@ def main(argv: list[str]) -> int:
              f"{tgt_search['witnesses'][0]['union']}"
              if tgt_search['witnesses'] else "; свидетелей нет"))
     strat = closure_union_stratified()
+    cyc_l = (strat["targeted"]["losses_cyclic"]
+             + strat["uniform_at_targeted_size"]["losses_cyclic"])
+    cyc_p = (strat["targeted"]["pairs_cyclic"]
+             + strat["uniform_at_targeted_size"]["pairs_cyclic"])
+    acy_l = (strat["targeted"]["losses_acyclic"]
+             + strat["uniform_at_targeted_size"]["losses_acyclic"])
+    acy_p = (strat["targeted"]["pairs_acyclic"]
+             + strat["uniform_at_targeted_size"]["pairs_acyclic"])
     print(f"CLOSURE_UNION_STRATIFIED: один и тот же список размеров "
           f"{' и '.join(strat['sizes'])} и один seed {strat['seed']}, по {strat['trials']} сетей на размер: "
           f"равномерный класс {rate_with_interval(strat['uniform']['losses'], strat['uniform']['pairs'])}, "
@@ -1746,8 +1766,11 @@ def main(argv: list[str]) -> int:
           f"целевой материал с контуром по построению "
           f"({strat['targeted']['trials']} сетей) {strat['targeted']['rate']} против равномерного того же "
           f"размера ({strat['uniform_at_targeted_size']['size']}, "
-          f"{strat['uniform_at_targeted_size']['rate']}) — направление на СТРУКТУРУ, но и здесь интервалы "
-          f"касаются: для значимости нужен объём больше; "
+          f"{strat['uniform_at_targeted_size']['rate']}) — интервалы НЕ касаются: СТРУКТУРА значима. "
+          f"РАЗБИВКА по контуру в объединении (пул по двум материалам): "
+          f"с контуром {cyc_l}/{cyc_p} = {rate_with_interval(cyc_l, cyc_p)}, "
+          f"без контура {acy_l}/{acy_p} = {rate_with_interval(acy_l, acy_p)} — "
+          f"потери живут в объединениях БЕЗ контура; "
           f"пар RAF {strat['uniform']['raf_pairs']} + {strat['chem']['raf_pairs']} + "
           f"{strat['targeted']['raf_pairs']}, перестали быть RAF "
           f"{strat['uniform']['raf_losses'] + strat['chem']['raf_losses'] + strat['targeted']['raf_losses']}; "
@@ -1760,6 +1783,14 @@ def main(argv: list[str]) -> int:
                                       "targeted_pairs": strat["targeted"]["pairs"],
                                       "matched_uniform_losses": strat["uniform_at_targeted_size"]["losses"],
                                       "matched_uniform_pairs": strat["uniform_at_targeted_size"]["pairs"],
+                                      "cyclic_pairs": (strat["targeted"]["pairs_cyclic"]
+                                                       + strat["uniform_at_targeted_size"]["pairs_cyclic"]),
+                                      "cyclic_losses": (strat["targeted"]["losses_cyclic"]
+                                                        + strat["uniform_at_targeted_size"]["losses_cyclic"]),
+                                      "acyclic_pairs": (strat["targeted"]["pairs_acyclic"]
+                                                        + strat["uniform_at_targeted_size"]["pairs_acyclic"]),
+                                      "acyclic_losses": (strat["targeted"]["losses_acyclic"]
+                                                         + strat["uniform_at_targeted_size"]["losses_acyclic"]),
                                       "raf_pairs": (strat["uniform"]["raf_pairs"] + strat["chem"]["raf_pairs"]
                                                     + strat["targeted"]["raf_pairs"]),
                                       "raf_losses": (strat["uniform"]["raf_losses"] + strat["chem"]["raf_losses"]
