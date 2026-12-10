@@ -84,8 +84,13 @@ def with_inflow(net: dict) -> dict:
 
 
 def fire(state: dict, r: dict, consume: bool, cap: int = K):
+    # Стехиометрия по кратности: добавка вида `[x, x]` требует ДВЕ молекулы, и проверка «каждого входа по
+    # одной» пропускала состояние с одной молекулой, после чего вычитание падало (KeyError, цикл 1202).
+    need: dict = {}
     for m in r["inputs"]:
-        if state.get(m, 0) < 1:
+        need[m] = need.get(m, 0) + 1
+    for m, cnt in need.items():
+        if state.get(m, 0) < cnt:
             return None
     for c in r.get("catalysts") or []:
         if state.get(c, 0) < 1:
@@ -95,9 +100,9 @@ def fire(state: dict, r: dict, consume: bool, cap: int = K):
             return None
     new = dict(state)
     if consume:
-        for m in r["inputs"]:
-            new[m] -= 1
-            if new[m] == 0:
+        for m, cnt in need.items():
+            new[m] -= cnt
+            if new[m] <= 0:
                 del new[m]
     for m in r["outputs"]:
         new[m] = min(cap, new.get(m, 0) + 1)
@@ -108,7 +113,7 @@ def skey(state: dict) -> tuple:
     return tuple(sorted(state.items()))
 
 
-def attractors_of(net: dict, consume: bool, limit: int = 20000) -> dict:
+def attractors_of(net: dict, consume: bool, limit: int = 20000, kcap: int = K) -> dict:
     """Стоки компонент сильной связности достижимого графа = аттракторы."""
     start = {m: 1 for m in net["food"]}
     index: dict = {}
@@ -121,7 +126,7 @@ def attractors_of(net: dict, consume: bool, limit: int = 20000) -> dict:
     def successors(state: dict) -> list:
         out = []
         for r in net["reactions"]:
-            nxt = fire(state, r, consume)
+            nxt = fire(state, r, consume, kcap)
             if nxt is not None and skey(nxt) != skey(state):
                 out.append(nxt)
         return out
@@ -195,7 +200,7 @@ def attractors_of(net: dict, consume: bool, limit: int = 20000) -> dict:
             "supports": sorted(sorted(u) for u in unions)}
 
 
-def two_lines(k: int, rng: random.Random, inhibitors: bool = False) -> dict:
+def two_lines(k: int, rng: random.Random, inhibitors: bool = False, dup: bool = False) -> dict:
     """Скелет с гарантированной живостью плюс `k` добавок (цикл 1200, `Q-CONSUME`).
 
     Скелет: приток еды, две линии от одной еды, взаимное ингибирование. Живость гарантирована
@@ -208,7 +213,11 @@ def two_lines(k: int, rng: random.Random, inhibitors: bool = False) -> dict:
         {"name": "rB", "inputs": ["f"], "outputs": ["b"], "catalysts": ["f"], "inhibitors": ["a"]},
     ]
     for i in range(k):
-        extra = {"name": f"add{i}", "inputs": [rng.choice(mols)], "outputs": [rng.choice(mols)],
+        pick = rng.choice(mols)
+        # dup=True — добавка требует ДВЕ молекулы одного вида (цикл 1202): только такая реакция может
+        # быть немой при потолке 2 и ожить при 3, то есть проверить, не свойство ли это потолка.
+        inputs = [pick, pick] if dup else [pick]
+        extra = {"name": f"add{i}", "inputs": inputs, "outputs": [rng.choice(mols)],
                  "catalysts": [], "inhibitors": []}
         if rng.random() < 0.5:
             extra["catalysts"] = [rng.choice(mols)]
@@ -260,7 +269,7 @@ def split_by_dumb(seeds: int, trials: int, ks: tuple = (1, 2, 3)) -> list[dict]:
     rows = []
     for k in ks:
         for label, inh_flag in (("A", False), ("B", True)):
-            buckets = {"dumb": [0, 0], "live": [0, 0]}
+            buckets = {"dumb": [0, 0], "live": [0, 0], "mixed": [0, 0]}
             for si in range(seeds):
                 rng = random.Random(SEED + 9001 * si + 17 * k + (0 if not inh_flag else 3))
                 for _ in range(trials):
@@ -273,7 +282,7 @@ def split_by_dumb(seeds: int, trials: int, ks: tuple = (1, 2, 3)) -> list[dict]:
                     elif not dumb:
                         bucket = "live"
                     else:
-                        continue
+                        bucket = "mixed"
                     buckets[bucket][0] += 1
                     if attractors_of(net, consume=True)["attractors"] == 2:
                         buckets[bucket][1] += 1
@@ -281,6 +290,51 @@ def split_by_dumb(seeds: int, trials: int, ks: tuple = (1, 2, 3)) -> list[dict]:
                 lo, hi = wilson(two, clean)
                 rows.append({"k": k, "arm": label, "bucket": bucket, "clean": clean, "two": two,
                              "lo": lo, "hi": hi})
+    return rows
+def k3_artifact_check(seeds: int, trials: int, ks: tuple = (1, 2)) -> list[dict]:
+    """Оживают ли «немые» добавки при потолке счётчика 3 (цикл 1202).
+
+    Немота определена при `K = 2`: реакция, не сработавшая ни разу, не меняет динамику. Но при `K = 3` та же
+    реакция может получить вход, которого при `K = 2` не хватало, — и тогда вывод 1201 («половина добавок —
+    балласт») окажется свойством потолка, а не сети. Проверка идёт по двум ВИДАМ добавок, потому что только
+    второй может ожить:
+
+    * `one` — добавка с одним входом; ожить не может по построению (нехватка одной молекулы при `K = 2`
+      невозможна: `K = 2 >= 1`), поэтому 0 оживших здесь — структурный факт, а не измерение;
+    * `dup` — добавка требует ДВЕ молекулы одного вида; при `K = 2` она срабатывает, при `K = 1` нет, а
+      вопрос «немота при `K = 2`» для неё осмыслен.
+
+    Меряется парно, на одних и тех же сетях: доля с двумя исходами при `K = 2` и при `K = 3`, число добавок
+    «немая при 2, срабатывает при 3» и число сетей, где обход при `K = 3` усечён (такие не считаются, а
+    печатаются отдельно).
+    """
+    rows = []
+    for k in ks:
+        for label, inh_flag in (("A", False), ("B", True)):
+            for variant, dup in (("one", False), ("dup", True)):
+                n = two2 = two3 = revived = adds = truncated = 0
+                for si in range(seeds):
+                    rng = random.Random(SEED + 4409 * si + 23 * k + (0 if not inh_flag else 7))
+                    for _ in range(trials):
+                        net = two_lines(k, rng, inhibitors=inh_flag, dup=dup)
+                        hi = attractors_of(net, consume=True, kcap=3, limit=400000)
+                        if hi["cyclic"]:
+                            truncated += 1
+                            continue
+                        lo = attractors_of(net, consume=True, kcap=2)
+                        n += 1
+                        two2 += 1 if lo["attractors"] == 2 else 0
+                        two3 += 1 if hi["attractors"] == 2 else 0
+                        f2 = fired_reactions(net, kcap=2, limit=100000)
+                        f3 = fired_reactions(net, kcap=3, limit=400000)
+                        for r in net["reactions"]:
+                            if not r["name"].startswith("add"):
+                                continue
+                            adds += 1
+                            if r["name"] not in f2 and r["name"] in f3:
+                                revived += 1
+                rows.append({"k": k, "arm": label, "variant": variant, "n": n, "two2": two2,
+                             "two3": two3, "revived": revived, "adds": adds, "truncated": truncated})
     return rows
 
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
@@ -330,7 +384,7 @@ def three_lines(k: int, rng: random.Random) -> dict:
     return with_inflow({"food": ["f"], "molecules": mols, "reactions": reactions})
 
 
-def fired_reactions(net: dict, consume: bool = True, cap: int = 20000) -> set:
+def fired_reactions(net: dict, consume: bool = True, limit: int = 20000, kcap: int = K) -> set:
     """Какие реакции срабатывают хотя бы раз за полный обход достижимых состояний.
 
     Нужен для проверки гипотезы «немая добавка не участвует в гонке линий»: добавка, которая не сработала
@@ -341,10 +395,10 @@ def fired_reactions(net: dict, consume: bool = True, cap: int = 20000) -> set:
     seen = {skey(start)}
     queue = [start]
     fired = set()
-    while queue and len(seen) < cap:
+    while queue and len(seen) < limit:
         st = queue.pop()
         for r in net["reactions"]:
-            nxt = fire(st, r, consume)
+            nxt = fire(st, r, consume, kcap)
             if nxt is None:
                 continue
             fired.add(r["name"])
@@ -420,6 +474,22 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--k3" in argv:
+        seeds = 10 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 20 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        print("K3_ARTIFACT: оживают ли немые добавки при потолке счётчика 3")
+        print(f"  парно на одних сетях: доля с двумя исходами при K = 2 и при K = 3; сетей {trials} на точку,"
+              f" seed-ов {seeds}; one — добавка с одним входом, dup — требует двух молекул одного вида")
+        for row in k3_artifact_check(seeds, trials):
+            s2 = 100 * row["two2"] / row["n"] if row["n"] else 0.0
+            s3 = 100 * row["two3"] / row["n"] if row["n"] else 0.0
+            share = 100 * row["revived"] / row["adds"] if row["adds"] else 0.0
+            print(f"  {row['arm']} k={row['k']} {row['variant']}: сетей {row['n']}, два исхода при K=2"
+                  f" {s2:.1f} %, при K=3 {s3:.1f} %; добавок {row['adds']}, немых при 2 и сработавших при 3"
+                  f" {row['revived']} = {share:.1f} %; усечён обход у {row['truncated']} сетей")
+        print("K3_ARTIFACT: «оживание» возможно только у dup; доля двух исходов при K = 3 и есть ответ,"
+              " является ли вывод 1201 свойством потолка")
+        return 0
     if "--two-lines" in argv:
         seeds = SEEDS if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = TRIALS if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
@@ -457,7 +527,8 @@ def main(argv: list[str]) -> int:
         print("  E контроль: сети, где все добавки немые (обязано быть 100 %) и где сработали все")
         for row in split_by_dumb(seeds, trials):
             share = 100 * row["two"] / row["clean"] if row["clean"] else 0.0
-            name = "все немые" if row["bucket"] == "dumb" else "все сработали"
+            name = {"dumb": "все немые", "live": "все сработали",
+                    "mixed": "смешанные"}[row["bucket"]]
             print(f"  E {row['arm']} k={row['k']} {name}: сетей {row['clean']}, два исхода "
                   f"{row['two']} = {share:.1f} % [{100 * row['lo']:.1f}-{100 * row['hi']:.1f}]")
         print("TWO_LINES: один исход — это и есть смерть свободы исхода; контроль с вырезанной линией", 
