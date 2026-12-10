@@ -20,7 +20,14 @@
    "self_flux_divergences": 1,
    "closed_source": 1,
    "violations": 0,
-   "source_violations": 0
+   "source_violations": 0,
+   "closure_raf": 1,
+   "closure_t1": 0,
+   "closure_t2_pairs": 0,
+   "closure_t2_bad": 0,
+   "closure_cp": 1,
+   "closure_t3_pairs": 0,
+   "closure_t3_bad": 0
   },
   "paperS3": {
    "closed_raf": 2,
@@ -41,7 +48,14 @@
    "self_flux_divergences": 0,
    "closed_source": 2,
    "violations": 2,
-   "source_violations": 2
+   "source_violations": 2,
+   "closure_raf": 2,
+   "closure_t1": 0,
+   "closure_t2_pairs": 1,
+   "closure_t2_bad": 0,
+   "closure_cp": 1,
+   "closure_t3_pairs": 0,
+   "closure_t3_bad": 0
   },
   "rafNet": {
    "closed_raf": 3,
@@ -62,7 +76,14 @@
    "self_flux_divergences": 0,
    "closed_source": 3,
    "violations": 0,
-   "source_violations": 0
+   "source_violations": 0,
+   "closure_raf": 3,
+   "closure_t1": 0,
+   "closure_t2_pairs": 3,
+   "closure_t2_bad": 0,
+   "closure_cp": 2,
+   "closure_t3_pairs": 1,
+   "closure_t3_bad": 0
   },
   "rafNoCatalyst": {
    "closed_raf": 2,
@@ -83,7 +104,14 @@
    "self_flux_divergences": 0,
    "closed_source": 2,
    "violations": 0,
-   "source_violations": 0
+   "source_violations": 0,
+   "closure_raf": 2,
+   "closure_t1": 0,
+   "closure_t2_pairs": 1,
+   "closure_t2_bad": 0,
+   "closure_cp": 2,
+   "closure_t3_pairs": 1,
+   "closure_t3_bad": 0
   },
   "redundant": {
    "closed_raf": 3,
@@ -104,7 +132,14 @@
    "self_flux_divergences": 1,
    "closed_source": 3,
    "violations": 0,
-   "source_violations": 0
+   "source_violations": 0,
+   "closure_raf": 3,
+   "closure_t1": 0,
+   "closure_t2_pairs": 3,
+   "closure_t2_bad": 0,
+   "closure_cp": 1,
+   "closure_t3_pairs": 0,
+   "closure_t3_bad": 0
   },
   "unionNet": {
    "closed_raf": 3,
@@ -125,7 +160,14 @@
    "self_flux_divergences": 0,
    "closed_source": 3,
    "violations": 1,
-   "source_violations": 1
+   "source_violations": 1,
+   "closure_raf": 3,
+   "closure_t1": 0,
+   "closure_t2_pairs": 3,
+   "closure_t2_bad": 0,
+   "closure_cp": 3,
+   "closure_t3_pairs": 3,
+   "closure_t3_bad": 0
   },
   "randomClassSearch": {
    "inside_a": 540,

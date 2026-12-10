@@ -713,6 +713,61 @@ def cycle_search(trials: int = 300, seed: int = 20261213) -> dict:
     return out
 
 
+def closure_properties(net: dict) -> dict:
+    """Три утверждения статьи, которые меряются тем же перебором подмножеств.
+
+    `1` — Theorem 2(i), 2018: если `R'` — RAF, то его носитель `O(R')` самоподдерживается в `RN(R')`.
+    `2` — Lemma 4.1(ii), 2004: объединение двух RAF снова RAF.
+    `3` — замечание §2.2, 2018: объединение двух ЗАМКНУТЫХ RAF замкнутым быть не обязано.
+
+    Нового инструмента не нужно: RAF-предикат, CP-замкнутость и самоподдержание уже написаны.
+    Разделены они нарочно: (2) — положительное утверждение, (3) — отрицательное. Мерить только (2)
+    значит объявить «замкнутость сохраняется объединением» там, где её теряют.
+
+    Вырожденность названа числами: `raf` и `closed_cp` показывают, было ли что объединять, а
+    `t2_pairs`/`t3_pairs` — сколько пар реально проверено. Ноль пар — не «подтверждено».
+    """
+    names = [r["name"] for r in net["reactions"]]
+    if len(names) > MAX_REACTIONS:
+        return {"skipped": f"{len(names)} реакций > {MAX_REACTIONS}: перебор не идёт"}
+    subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
+               for c in itertools.combinations(names, k)]
+    rafs = [s for s in subsets if org.raf(net, list(s))["RAF"]]
+    closed_cp = [s for s in subsets if closed_raf_cp(net, s)]
+
+    # (1) носитель RAF самоподдерживается в RN, построенном ИЗ ЭТОГО R' (§3).
+    t1_bad = []
+    for s in rafs:
+        produced = O_of(net, s)
+        rn = expand_to_rn(net, only=list(s))
+        if not org.self_maintaining(rn, produced):
+            t1_bad.append({"raf": list(s), "O": sorted(produced)})
+
+    # (2) объединение двух RAF — RAF.
+    t2_pairs = 0
+    t2_bad = []
+    for a, b in itertools.combinations(rafs, 2):
+        t2_pairs += 1
+        union = tuple(sorted(set(a) | set(b)))
+        if not org.raf(net, list(union))["RAF"]:
+            t2_bad.append({"a": list(a), "b": list(b), "union": list(union)})
+
+    # (3) объединение двух CP-замкнутых RAF — не обязано быть CP-замкнутым.
+    t3_pairs = 0
+    t3_bad = []
+    for a, b in itertools.combinations(closed_cp, 2):
+        t3_pairs += 1
+        union = tuple(sorted(set(a) | set(b)))
+        if not closed_raf_cp(net, union):
+            t3_bad.append({"a": list(a), "b": list(b), "union": list(union)})
+
+    return {"raf": len(rafs), "closed_cp": len(closed_cp),
+            "t1_violations": t1_bad,
+            "t2_pairs": t2_pairs, "t2_violations": t2_bad,
+            "t3_pairs": t3_pairs, "t3_violations": t3_bad,
+            "t3_witness": (t3_bad[0] if t3_bad else None)}
+
+
 def survey(net: dict) -> dict:
     """Перебор: все замкнутые RAF, все организации, нарушения F1 и свидетели F2."""
     names = [r["name"] for r in net["reactions"]]
@@ -836,7 +891,8 @@ def survey(net: dict) -> dict:
             "organisations": [sorted(o) for o in orgs],
             "violations": violations, "strict_violations": strict_violations,
             "converse": converse,
-            "flow_reactions": [r["name"] for r in net["reactions"] if not r["inputs"]]}
+            "flow_reactions": [r["name"] for r in net["reactions"] if not r["inputs"]],
+            "closure": closure_properties(net)}
 
 
 # ------------------------------------------------------------------ selftest ---
@@ -877,6 +933,24 @@ DISCRIMINATOR = {
         {"name": "r3", "inputs": [], "outputs": ["b"], "catalysts": ["f"]},
     ],
 }
+
+#: Различающая фикстура для замечания §2.2 (2018): объединение двух ЗАМКНУТЫХ RAF замкнутым быть не
+#: обязано. `r1: f → a` (катализатор `a`) и `r2: f → b` (катализатор `b`) замкнуты по CP КАЖДАЯ:
+#: `O = {f, a}` и `O = {f, b}`, и никакая реакция вне набора в них не включается. В объединении
+#: `O = {f, a, b}`, и `r3: a + b → c` (катализатор `a`) становится применимой — она в набор не входит,
+#: значит объединение уже не замкнуто. Это ровно то различение, которого на пяти измеренных сетях НЕТ
+#: (пар 5, теряют замкнутость 0), поэтому держится оно фикстурой, а не материалом: иначе проверка (3)
+#: была бы украшением отрицательного утверждения.
+CP_UNION = {
+    "molecules": ["f", "a", "b", "c"],
+    "food": ["f"],
+    "reactions": [
+        {"name": "r1", "inputs": ["f"], "outputs": ["a"], "catalysts": ["a"]},
+        {"name": "r2", "inputs": ["f"], "outputs": ["b"], "catalysts": ["b"]},
+        {"name": "r3", "inputs": ["a", "b"], "outputs": ["c"], "catalysts": ["a"]},
+    ],
+}
+
 
 BASELINE = ROOT / "lab/closed-raf-baseline.json"
 
@@ -939,7 +1013,14 @@ def counts(net: dict) -> dict:
             "self_flux_divergences": len(res["self_flux_divergences"]),
             "closed_source": len(res["closed_source"]),
             "violations": len(res["violations"]),
-            "source_violations": len(res["source_violations"])}
+            "source_violations": len(res["source_violations"]),
+            "closure_raf": res["closure"]["raf"],
+            "closure_t1": len(res["closure"]["t1_violations"]),
+            "closure_t2_pairs": res["closure"]["t2_pairs"],
+            "closure_t2_bad": len(res["closure"]["t2_violations"]),
+            "closure_cp": res["closure"]["closed_cp"],
+            "closure_t3_pairs": res["closure"]["t3_pairs"],
+            "closure_t3_bad": len(res["closure"]["t3_violations"])}
 
 
 def judge_baseline(found: dict, base: dict) -> list[str]:
@@ -1239,6 +1320,44 @@ def selftest() -> list[str]:
     res = survey(CONVERSE)
     if not res["converse"]:
         problems.append("S4 NEGATIVE: свидетель обратного не найден на сети, где он заложен")
+
+    # S19: Theorem 2(i) 2018 — носитель RAF самоподдерживается в `RN` из `R'`. Проверка обязана быть
+    # непустой: RAF-наборы есть, и предикат самоподдержания умеет краснеть (убираем произведённую молекулу).
+    for fixt, tag in ((org.RAFNET, "rafNet"), (PAPER_S3, "paperS3")):
+        cl = closure_properties(fixt)
+        if cl["raf"] == 0:
+            problems.append(f"S19: на {tag} нет ни одного RAF — проверка Theorem 2(i) пустая")
+        if cl["t1_violations"]:
+            problems.append(f"S19b: на {tag} носитель RAF не самоподдерживается: {cl['t1_violations']}")
+    rn_raf = expand_to_rn(org.RAFNET, only=rafset)
+    O_raf = O_of(org.RAFNET, rafset)
+    produced = sorted(m for m in O_raf if m not in org.RAFNET["food"])
+    kills = [m for m in produced if not org.self_maintaining(rn_raf, O_raf - {m})]
+    if not kills:
+        problems.append("S19c NEGATIVE: ни одна произведённая молекула носителя не нужна для "
+                        "самоподдержания — предикат не различает, и Theorem 2(i) на нём «выполняется» даром")
+
+    # S20: Lemma 4.1(ii) 2004 — объединение двух RAF снова RAF. Пара должна существовать, иначе «нет
+    # нарушений» означает «нет пар», а не «утверждение держится».
+    for fixt, tag in ((org.RAFNET, "rafNet"), (org.UNIONNET, "unionNet")):
+        cl = closure_properties(fixt)
+        if cl["t2_pairs"] == 0:
+            problems.append(f"S20: на {tag} нет ни одной пары RAF — объединение проверять не на чем")
+        if cl["t2_violations"]:
+            problems.append(f"S20b: на {tag} объединение двух RAF не RAF: {cl['t2_violations']}")
+
+    # S21: замечание §2.2 — положительное и отрицательное утверждения рядом, на ОДНОЙ фикстуре:
+    # объединение замкнутых остаётся RAF (Lemma 4.1(ii)) и при этом теряет замкнутость (замечание).
+    cp = closure_properties(CP_UNION)
+    if not cp["t3_witness"]:
+        problems.append("S21: на фикстуре CP_UNION объединение двух замкнутых RAF не потеряло "
+                        "замкнутость — проверка замечания §2.2 ничего не различает")
+    if cp["t2_violations"]:
+        problems.append(f"S21b: на фикстуре CP_UNION объединение перестало быть RAF: "
+                        f"{cp['t2_violations']} — замечание про замкнутость, а не про RAF")
+    if cp["closed_cp"] < 2:
+        problems.append("S21c: на фикстуре CP_UNION меньше двух CP-замкнутых наборов — объединять нечего")
+
     return problems
 
 
@@ -1276,6 +1395,8 @@ def main(argv: list[str]) -> int:
     total_witness = total_witness_bad = total_multi = 0
     total_source_viol = 0
     total_closed_source = 0
+    total_t1 = total_t2_pairs = total_t2_bad = 0
+    total_t3_pairs = total_t3_bad = total_t3_wit = 0
     for name in sorted(nets):
         res = survey(nets[name])
         if "skipped" in res:
@@ -1308,8 +1429,21 @@ def main(argv: list[str]) -> int:
                        "self_flux_divergences": len(res["self_flux_divergences"]),
                        "closed_source": len(res["closed_source"]),
                        "violations": len(res["violations"]),
-                       "source_violations": len(res["source_violations"])}
+                       "source_violations": len(res["source_violations"]),
+                       "closure_raf": res["closure"]["raf"],
+                       "closure_t1": len(res["closure"]["t1_violations"]),
+                       "closure_t2_pairs": res["closure"]["t2_pairs"],
+                       "closure_t2_bad": len(res["closure"]["t2_violations"]),
+                       "closure_cp": res["closure"]["closed_cp"],
+                       "closure_t3_pairs": res["closure"]["t3_pairs"],
+                       "closure_t3_bad": len(res["closure"]["t3_violations"])}
         total_converse += len(res["converse"])
+        total_t1 += len(res["closure"]["t1_violations"])
+        total_t2_pairs += res["closure"]["t2_pairs"]
+        total_t2_bad += len(res["closure"]["t2_violations"])
+        total_t3_pairs += res["closure"]["t3_pairs"]
+        total_t3_bad += len(res["closure"]["t3_violations"])
+        total_t3_wit += 1 if res["closure"]["t3_witness"] else 0
         print(f"  {name}: замкнутых RAF {len(res['closed_rafs'])} "
               f"(строгое прочтение {len(res['closed_strict'])}), организаций "
               f"{len(res['organisations'])}, нарушений включения {len(res['violations'])}, "
@@ -1332,12 +1466,27 @@ def main(argv: list[str]) -> int:
               + ("" if res["theorem_class"] else
                  f", ВНЕ класса: спонтанные без еды {res['spontaneous_nonfood'] or '—'}, "
                  f"без катализа с входами {res['uncatalysed_with_inputs'] or '—'}"))
+        cl = res["closure"]
+        print(f"    утверждения о замкнутых: RAF-наборов {cl['raf']}, нарушений Theorem 2(i) "
+              f"{len(cl['t1_violations'])}, пар RAF {cl['t2_pairs']} (объединение не RAF: "
+              f"{len(cl['t2_violations'])}), CP-замкнутых {cl['closed_cp']}, пар {cl['t3_pairs']} "
+              f"(объединение не замкнуто: {len(cl['t3_violations'])})"
+              + ("" if cl["t3_witness"] else ", свидетель §2.2 на этом материале НЕ найден"))
+        if cl["t3_witness"]:
+            w = cl["t3_witness"]
+            print(f"      свидетель §2.2: {w['a']} ∪ {w['b']} = {w['union']} — RAF, но не CP-замкнут")
         for v in res["violations"][:3]:
             print(f"    НАРУШЕНИЕ: RAF {v['raf']} → носитель {v['supp']} не организация")
         for c in res["converse"][:3]:
             print(f"    обратное неверно: организация {c['organization']}, включённые "
                   f"реакции {c['enabled']} — не замкнутая RAF")
 
+    print(f"CLOSURE_PROPERTIES: Theorem 2(i) — нарушений {total_t1}; объединение двух RAF — пар "
+          f"{total_t2_pairs}, не-RAF {total_t2_bad}; объединение двух CP-замкнутых — пар "
+          f"{total_t3_pairs}, не замкнуто {total_t3_bad} (свидетелей на сетях {total_t3_wit})"
+          + ("" if total_t3_bad else
+             ": на этом материале вторая половина замечания §2.2 НЕ подтверждена — "
+             "ноль пар, где замкнутость теряется, это не «подтверждено»"))
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
                                   "inside_b": search["inside_b"], "viol_b": search["viol_b"],

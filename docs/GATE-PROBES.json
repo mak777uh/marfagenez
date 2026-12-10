@@ -881,8 +881,16 @@
       "clean_command": "python3 tools/gen_witness_lean.py --check",
       "defect_command": "grep -q 256 laws/Medium/WitnessFlux.lean && echo PROBE_PLANTED && sed -i 's/256/257/' laws/Medium/WitnessFlux.lean; python3 tools/gen_witness_lean.py --check",
       "observed_seconds": {
-        "clean": 1.05,
-        "defect": 0.19
+        "clean": 0.09,
+        "defect": 0.08
+      },
+      "observed": {
+        "clean_rc": 0,
+        "defect_rc": 1,
+        "planted": true,
+        "at": "2026-12-10T13:59:24Z",
+        "copy": "git worktree",
+        "commit": "6026cec9"
       }
     }
   ],
