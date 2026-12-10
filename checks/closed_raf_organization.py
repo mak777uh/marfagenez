@@ -157,6 +157,41 @@ def closed_raf_cp(net: dict, names) -> bool:
     return required <= names
 
 
+def uncatalysed_with_inputs(net: dict) -> list[str]:
+    """Реакции без катализатора, у которых есть входы. Именно они — настоящая граница теоремы.
+
+    Приток еды `∅→f` без катализатора авторы добавляют сами (`ρ_F`), поэтому он из класса не выводит;
+    выводит реакция, которая может идти **без катализа** и при этом расходует молекулы набора.
+    """
+    return [r["name"] for r in net["reactions"] if not r["catalysts"] and r["inputs"]]
+
+
+def expand_to_rn(net: dict) -> dict:
+    """`RN = (X, R̃±)` дословно по §3: `A + x → B + x` для каждого катализатора, плюс `ρ_F` и `ρ_X`.
+
+    Катализатор добавляется в ОБЕ стороны (мультимножества), затем добавляются приток еды `∅ → f` и
+    отток `x → ∅`. Катализа в полученной сети нет вовсе — он стал стехиометрией, как у авторов.
+    """
+    rx: list = []
+    for r in net["reactions"]:
+        cats = r["catalysts"] or [None]
+        for i, c in enumerate(cats):
+            ins = list(r["inputs"]) + ([c] if c else [])
+            outs = list(r["outputs"]) + ([c] if c else [])
+            name = r["name"] if not c else f'{r["name"]}#{i}'
+            rx.append({"name": name, "inputs": ins, "outputs": outs, "catalysts": []})
+    for f in net["food"]:
+        rx.append({"name": f"in_{f}", "inputs": [], "outputs": [f], "catalysts": []})
+    for x in net["molecules"]:
+        rx.append({"name": f"out_{x}", "inputs": [x], "outputs": [], "catalysts": []})
+    return {"molecules": list(net["molecules"]), "food": list(net["food"]), "reactions": rx}
+
+
+def organisation_in_rn(net: dict, molecules) -> bool:
+    """Организация ли `O` в сети `RN` (а не в сырой CRS): закрытость и самоподдержание с притоком/оттоком."""
+    return org.organization(expand_to_rn(net), sorted(molecules))
+
+
 def all_catalysed(net: dict) -> bool:
     """У каждой реакции есть хотя бы один катализатор? Без этого поля вердикт не говорит, попадает
     ли сеть в область Theorem 2 (её доказательство начинается с «at least one catalyst»)."""
@@ -247,10 +282,13 @@ def survey(net: dict) -> dict:
             if closed_raf_cp(net, subset):
                 closed_cp.append(tuple(sorted(subset)))
     cp_violations = []
+    t2_violations = []
     for subset in closed_cp:
         produced = O_of(net, subset)
         if not org.organization(net, sorted(produced)):
             cp_violations.append({"raf": list(subset), "O": sorted(produced)})
+        if not organisation_in_rn(net, produced):
+            t2_violations.append({"raf": list(subset), "O": sorted(produced)})
     converse = []
     for o in orgs:
         enabled = enabled_in(net, o)
@@ -259,6 +297,8 @@ def survey(net: dict) -> dict:
     return {"closed_rafs": closed, "closed_strict": closed_strict,
             "closed_source": closed_source, "source_violations": source_violations,
             "closed_cp": closed_cp, "cp_violations": cp_violations,
+            "t2_violations": t2_violations,
+            "uncatalysed_with_inputs": uncatalysed_with_inputs(net),
             "catalysed_all": all_catalysed(net),
             "organisations": [sorted(o) for o in orgs],
             "violations": violations, "strict_violations": strict_violations,
@@ -315,6 +355,7 @@ def counts(net: dict) -> dict:
         return {"skipped": res["skipped"]}
     return {"closed_raf": len(res["closed_rafs"]), "closed_strict": len(res["closed_strict"]),
             "closed_cp": len(res["closed_cp"]), "cp_violations": len(res["cp_violations"]),
+            "t2_violations": len(res["t2_violations"]),
             "closed_source": len(res["closed_source"]),
             "violations": len(res["violations"]),
             "source_violations": len(res["source_violations"])}
@@ -440,6 +481,37 @@ def selftest() -> list[str]:
     if not all_catalysed(DISCRIMINATOR) or all_catalysed(no_cat):
         problems.append("S8f: флаг «все реакции катализируются» не различает DISCRIMINATOR и сеть с r4")
 
+    # S9: RN по §3 — расширение и приток/отток. Без них «организация» считается на другой сети.
+    rn = expand_to_rn(org.RAFNET)
+    if len([r for r in rn["reactions"] if r["name"].startswith("in_")]) != len(org.RAFNET["food"]):
+        problems.append("S9: в RN не столько притоков, сколько еды — ρ_F не построена")
+    if len([r for r in rn["reactions"] if r["name"].startswith("out_")]) != len(org.RAFNET["molecules"]):
+        problems.append("S9b: в RN не столько оттоков, сколько молекул — ρ_X не построена")
+    if any(r["catalysts"] for r in rn["reactions"]):
+        problems.append("S9c: в RN остались катализаторы — их место в стехиометрии (A + x → B + x)")
+    expanded = [r for r in rn["reactions"] if r["name"].startswith("raf1#")]
+    if not expanded:
+        problems.append("S9d: катализируемые реакции не размножены по катализаторам")
+    elif not all(expanded[0]["inputs"] == ["food", "a"] or expanded[0]["inputs"] == ["food"] + ["a"]
+                 for _ in expanded):
+        problems.append(f"S9e: катализатор не добавлен в обе стороны: {expanded[0]}")
+
+    # S10: теорема проверяется на RN, и на сети ВНУТРИ класса она обязана держаться.
+    inside = {"molecules": ["f1", "f2", "a", "b"], "food": ["f1", "f2"], "reactions": [
+        {"name": "r1", "inputs": ["f1"], "outputs": ["a"], "catalysts": ["a"]},
+        {"name": "r2", "inputs": ["a"], "outputs": ["b"], "catalysts": ["b"]},
+        {"name": "r3", "inputs": ["b"], "outputs": ["a"], "catalysts": ["a"]},
+        {"name": "r4", "inputs": ["f2"], "outputs": ["b"], "catalysts": ["a"]},
+    ]}
+    res_inside = survey(inside)
+    if res_inside["t2_violations"]:
+        problems.append(f"S10: внутри класса теорема нарушена — {res_inside['t2_violations']}")
+    if not res_inside["closed_cp"]:
+        problems.append("S10b: внутри класса не нашлось ни одной замкнутой RAF — замер пуст")
+    if uncatalysed_with_inputs(org.UNIONNET) != ["uni3"]:
+        problems.append(f"S10c: граница теоремы названа неверно: "
+                        f"{uncatalysed_with_inputs(org.UNIONNET)}")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -492,6 +564,7 @@ def main(argv: list[str]) -> int:
                        "closed_strict": len(res["closed_strict"]),
                        "closed_cp": len(res["closed_cp"]),
                        "cp_violations": len(res["cp_violations"]),
+                       "t2_violations": len(res["t2_violations"]),
                        "closed_source": len(res["closed_source"]),
                        "violations": len(res["violations"]),
                        "source_violations": len(res["source_violations"])}
@@ -502,8 +575,9 @@ def main(argv: list[str]) -> int:
               f"свидетелей обратного {len(res['converse'])}, "
               f"под §3 замкнутых {len(res['closed_source'])} и нарушений "
               f"{len(res['source_violations'])}, по CP замкнутых {len(res['closed_cp'])} и нарушений "
-              f"{len(res['cp_violations'])}, все реакции катализируются: "
-              f"{'да' if res['catalysed_all'] else 'НЕТ'}"
+              f"{len(res['cp_violations'])}, на RN нарушений Theorem 2(ii) "
+              f"{len(res['t2_violations'])}, без катализа с входами: "
+              f"{len(res['uncatalysed_with_inputs'])}"
               + (f", приток: {', '.join(res['flow_reactions'])}" if res["flow_reactions"] else ""))
         for v in res["violations"][:3]:
             print(f"    НАРУШЕНИЕ: RAF {v['raf']} → носитель {v['supp']} не организация")

@@ -6,6 +6,7 @@
    "closed_strict": 1,
    "closed_cp": 1,
    "cp_violations": 0,
+   "t2_violations": 0,
    "closed_source": 1,
    "violations": 0,
    "source_violations": 0
@@ -15,6 +16,7 @@
    "closed_strict": 2,
    "closed_cp": 2,
    "cp_violations": 0,
+   "t2_violations": 0,
    "closed_source": 3,
    "violations": 0,
    "source_violations": 0
@@ -24,6 +26,7 @@
    "closed_strict": 1,
    "closed_cp": 2,
    "cp_violations": 0,
+   "t2_violations": 0,
    "closed_source": 2,
    "violations": 0,
    "source_violations": 0
@@ -33,6 +36,7 @@
    "closed_strict": 3,
    "closed_cp": 1,
    "cp_violations": 0,
+   "t2_violations": 0,
    "closed_source": 3,
    "violations": 0,
    "source_violations": 0
@@ -42,6 +46,7 @@
    "closed_strict": 0,
    "closed_cp": 3,
    "cp_violations": 1,
+   "t2_violations": 1,
    "closed_source": 3,
    "violations": 1,
    "source_violations": 1
