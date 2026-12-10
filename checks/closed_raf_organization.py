@@ -187,6 +187,77 @@ def expand_to_rn(net: dict) -> dict:
     return {"molecules": list(net["molecules"]), "food": list(net["food"]), "reactions": rx}
 
 
+def flux_self_maintaining(net: dict, molecules):
+    """`∃ v: v_r > 0 для r ∈ R_O, v_r = 0 иначе, S·v ≥ 0` — дословно §2.3 (Dittrich–Speroni di Fenizio).
+
+    Возвращает `None`, если scipy нет: тогда это пропуск, а не «самоподдерживается». Наш комбинаторный
+    `organization.self_maintaining` (у каждой расходуемой молекулы есть производящая реакция) слабее:
+    он не требует согласованных скоростей `S·v ≥ 0` сразу для всех реакций набора.
+    """
+    try:
+        import numpy as np
+        from scipy.optimize import linprog
+    except ImportError:
+        return None
+    O = set(molecules)
+    mol = list(net["molecules"])
+    idx = {m: i for i, m in enumerate(mol)}
+    firing = [r for r in net["reactions"] if all(m in O for m in r["inputs"])]
+    if not firing:
+        return True
+    S = np.zeros((len(mol), len(firing)))
+    for j, r in enumerate(firing):
+        for m in r["inputs"]:
+            S[idx[m], j] -= 1.0
+        for m in r["outputs"]:
+            S[idx[m], j] += 1.0
+    n = len(firing)
+    c = np.zeros(n + 1)
+    c[-1] = -1.0
+    A_ub, b_ub = [], []
+    for j in range(n):                      # t - v_j ≤ 0
+        row = np.zeros(n + 1)
+        row[j] = -1.0
+        row[-1] = 1.0
+        A_ub.append(row)
+        b_ub.append(0.0)
+    for i in range(len(mol)):               # -S·v ≤ 0
+        row = np.zeros(n + 1)
+        row[:n] = -S[i, :]
+        A_ub.append(row)
+        b_ub.append(0.0)
+    res = linprog(c, A_ub=np.array(A_ub), b_ub=np.array(b_ub),
+                  bounds=[(0, None)] * n + [(0, 1)], method="highs")
+    if not res.success:
+        return False
+    return bool(res.x[-1] > 1e-9)
+
+
+def flux_organization(net: dict, molecules):
+    """Организация по Диттриху: закрытость в RN и самоподдержание через потоки. `None` — нет scipy."""
+    O = set(molecules)
+    for r in net["reactions"]:
+        if all(m in O for m in r["inputs"]) and not all(m in O for m in r["outputs"]):
+            return False
+    return flux_self_maintaining(net, O)
+
+
+def self_flux_divergences(net: dict) -> list[list[str]]:
+    """Множества молекул, где комбинаторное самоподдержание и потоковое расходятся (в сети RN)."""
+    out: list[list[str]] = []
+    rn = expand_to_rn(net)
+    mol = list(net["molecules"])
+    if len(mol) > 6:
+        return out
+    for k in range(1, len(mol) + 1):
+        for sub in itertools.combinations(mol, k):
+            comb = org.organization(rn, sorted(sub))
+            flux = flux_organization(rn, sorted(sub))
+            if flux is not None and comb != flux:
+                out.append(sorted(sub))
+    return out
+
+
 def organisation_in_rn(net: dict, molecules) -> bool:
     """Организация ли `O` в сети `RN` (а не в сырой CRS): закрытость и самоподдержание с притоком/оттоком."""
     return org.organization(expand_to_rn(net), sorted(molecules))
@@ -283,12 +354,19 @@ def survey(net: dict) -> dict:
                 closed_cp.append(tuple(sorted(subset)))
     cp_violations = []
     t2_violations = []
+    flux_violations = []
+    flux_skip = False
     for subset in closed_cp:
         produced = O_of(net, subset)
         if not org.organization(net, sorted(produced)):
             cp_violations.append({"raf": list(subset), "O": sorted(produced)})
         if not organisation_in_rn(net, produced):
             t2_violations.append({"raf": list(subset), "O": sorted(produced)})
+        flux_verdict = flux_organization(expand_to_rn(net), produced)
+        if flux_verdict is None:
+            flux_skip = True
+        elif not flux_verdict:
+            flux_violations.append({"raf": list(subset), "O": sorted(produced)})
     converse = []
     for o in orgs:
         enabled = enabled_in(net, o)
@@ -298,6 +376,9 @@ def survey(net: dict) -> dict:
             "closed_source": closed_source, "source_violations": source_violations,
             "closed_cp": closed_cp, "cp_violations": cp_violations,
             "t2_violations": t2_violations,
+            "flux_violations": flux_violations,
+            "flux_skip": flux_skip,
+            "self_flux_divergences": self_flux_divergences(net),
             "uncatalysed_with_inputs": uncatalysed_with_inputs(net),
             "catalysed_all": all_catalysed(net),
             "organisations": [sorted(o) for o in orgs],
@@ -356,6 +437,8 @@ def counts(net: dict) -> dict:
     return {"closed_raf": len(res["closed_rafs"]), "closed_strict": len(res["closed_strict"]),
             "closed_cp": len(res["closed_cp"]), "cp_violations": len(res["cp_violations"]),
             "t2_violations": len(res["t2_violations"]),
+            "flux_violations": len(res["flux_violations"]),
+            "self_flux_divergences": len(res["self_flux_divergences"]),
             "closed_source": len(res["closed_source"]),
             "violations": len(res["violations"]),
             "source_violations": len(res["source_violations"])}
@@ -512,6 +595,23 @@ def selftest() -> list[str]:
         problems.append(f"S10c: граница теоремы названа неверно: "
                         f"{uncatalysed_with_inputs(org.UNIONNET)}")
 
+    # S11: потоковое самоподдержание обязано отличаться от комбинаторного. Фикстура: 2f → a, a → f.
+    # Комбинаторно каждая расходуемая молекула производится (f — второй реакцией, a — первой), но
+    # согласованных скоростей нет: f требует v2 ≥ 2v1, a требует v2 ≤ v1.
+    stoichiometry = {"molecules": ["f", "a"], "food": ["f"], "reactions": [
+        {"name": "s1", "inputs": ["f", "f"], "outputs": ["a"], "catalysts": []},
+        {"name": "s2", "inputs": ["a"], "outputs": ["f"], "catalysts": []},
+    ]}
+    comb = org.organization(stoichiometry, ["f", "a"])
+    flux = flux_organization(stoichiometry, ["f", "a"])
+    if flux is None:
+        pass                                    # scipy нет: пропуск, не зелёное
+    elif not comb:
+        problems.append("S11: комбинаторное самоподдержание не признало {f,a} — фикстура не та")
+    elif flux:
+        problems.append("S11b: потоковая проверка признала {f,a} самоподдерживающимся (2f → a, a → f) "
+                        "— стехиометрии не сходятся, значит Sv ≥ 0 не проверяется")
+
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
     if not res["converse"]:
@@ -565,6 +665,8 @@ def main(argv: list[str]) -> int:
                        "closed_cp": len(res["closed_cp"]),
                        "cp_violations": len(res["cp_violations"]),
                        "t2_violations": len(res["t2_violations"]),
+                       "flux_violations": len(res["flux_violations"]),
+                       "self_flux_divergences": len(res["self_flux_divergences"]),
                        "closed_source": len(res["closed_source"]),
                        "violations": len(res["violations"]),
                        "source_violations": len(res["source_violations"])}
@@ -577,7 +679,9 @@ def main(argv: list[str]) -> int:
               f"{len(res['source_violations'])}, по CP замкнутых {len(res['closed_cp'])} и нарушений "
               f"{len(res['cp_violations'])}, на RN нарушений Theorem 2(ii) "
               f"{len(res['t2_violations'])}, без катализа с входами: "
-              f"{len(res['uncatalysed_with_inputs'])}"
+              f"{len(res['uncatalysed_with_inputs'])}, через потоки нарушений "
+              f"{'ПРОПУСК' if res['flux_skip'] else len(res['flux_violations'])}, "
+              f"расхождений самоподдержания {len(res['self_flux_divergences'])}"
               + (f", приток: {', '.join(res['flow_reactions'])}" if res["flow_reactions"] else ""))
         for v in res["violations"][:3]:
             print(f"    НАРУШЕНИЕ: RAF {v['raf']} → носитель {v['supp']} не организация")
