@@ -169,6 +169,15 @@
    "closure_t3_pairs": 3,
    "closure_t3_bad": 0
   },
+  "closureUnionSearchChem": {
+   "nets": 2400,
+   "with_closed": 1281,
+   "pairs": 357,
+   "losses": 14,
+   "raf_pairs": 357119,
+   "raf_losses": 0,
+   "not_cross": 0
+  },
   "closureUnionSearch": {
    "nets": 2400,
    "with_closed": 1506,
@@ -176,7 +185,8 @@
    "losses": 9,
    "raf_pairs": 201631,
    "raf_losses": 0,
-   "not_cross": 0
+   "not_cross": 0,
+   "chem": false
   },
   "randomClassSearch": {
    "inside_a": 540,

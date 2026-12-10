@@ -608,7 +608,7 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     for n_mol, n_rx, n_food in sizes:
         for _ in range(trials):
             net = random_crs(rng, n_mol, n_rx, n_food)
-            res = survey(net)
+            res = survey(net, with_closure=False)
             if "skipped" in res:
                 continue
             out["witness_sets"] += len(res["witness_sets"])
@@ -639,8 +639,27 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     return out
 
 
+def random_crs_chem(rng, n_mol: int = 4, n_rx: int = 5, food: int = 1) -> dict:
+    """Случайная CRS, ближе к химии: у КАЖДОЙ реакции ровно один катализатор и хотя бы один вход.
+
+    `random_crs` бросает катализаторы как попало (0–2, и реакции без входов), поэтому потери замкнутости
+    в нём редки: доля сетей, где вообще есть пара CP-замкнутых наборов, мала. Здесь класс уже: реакция
+    оплачивается молекулой и катализируется одной молекулой — так устроены сети статей 2004/2018, и
+    вопрос Strategic Review 1187 ставится прямо: частота 2.3 % — свойство явления или нашего генератора.
+    """
+    mols = [f"m{i}" for i in range(n_mol)]
+    rx = []
+    for j in range(n_rx):
+        ins = rng.sample(mols, rng.choice([1, 1, 2]))
+        outs = rng.sample(mols, rng.choice([1, 1, 2]))
+        cats = rng.sample(mols, 1)
+        rx.append({"name": f"r{j}", "inputs": ins, "outputs": outs, "catalysts": cats})
+    return {"molecules": mols, "food": mols[:food], "reactions": rx}
+
+
 def closure_union_search(trials: int = 800, seed: int = 20261214,
-                         sizes=((4, 5, 1), (5, 6, 1), (5, 7, 2))) -> dict:
+                         sizes=((4, 5, 1), (5, 6, 1), (5, 7, 2)),
+                         chem: bool = False) -> dict:
     """Естественный свидетель замечания §2.2: ищем потерю замкнутости на сетях с 5–7 реакциями.
 
     Цикл 1186 мерил только пять готовых сетей: пар CP-замкнутых 5, потерь 0, поэтому отрицательная
@@ -655,12 +674,14 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
     на границе — это проверяется кодом (`outside`, `uses_a`, `uses_b`), а не заявляется.
     """
     rng = random.Random(seed)
-    out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
+    maker = random_crs_chem if chem else random_crs
+    out = {"trials": trials, "seed": seed, "chem": chem,
+           "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
            "nets": 0, "with_closed": 0, "pairs": 0, "losses": 0,
            "raf_pairs": 0, "raf_losses": 0, "cause_not_cross": [], "witnesses": []}
     for n_mol, n_rx, n_food in sizes:
         for _ in range(trials):
-            net = random_crs(rng, n_mol, n_rx, n_food)
+            net = maker(rng, n_mol, n_rx, n_food)
             names = [r["name"] for r in net["reactions"]]
             subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
                        for c in itertools.combinations(names, k)]
@@ -778,7 +799,7 @@ def cycle_search(trials: int = 300, seed: int = 20261213) -> dict:
     return out
 
 
-def closure_properties(net: dict) -> dict:
+def closure_properties(net: dict, subsets=None, rafs=None, closed_cp=None) -> dict:
     """Три утверждения статьи, которые меряются тем же перебором подмножеств.
 
     `1` — Theorem 2(i), 2018: если `R'` — RAF, то его носитель `O(R')` самоподдерживается в `RN(R')`.
@@ -795,10 +816,13 @@ def closure_properties(net: dict) -> dict:
     names = [r["name"] for r in net["reactions"]]
     if len(names) > MAX_REACTIONS:
         return {"skipped": f"{len(names)} реакций > {MAX_REACTIONS}: перебор не идёт"}
-    subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
-               for c in itertools.combinations(names, k)]
-    rafs = [s for s in subsets if org.raf(net, list(s))["RAF"]]
-    closed_cp = [s for s in subsets if closed_raf_cp(net, s)]
+    if subsets is None:
+        subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
+                   for c in itertools.combinations(names, k)]
+    if rafs is None:
+        rafs = [s for s in subsets if org.raf(net, list(s))["RAF"]]
+    if closed_cp is None:
+        closed_cp = [s for s in subsets if closed_raf_cp(net, s)]
 
     # (1) носитель RAF самоподдерживается в RN, построенном ИЗ ЭТОГО R' (§3).
     t1_bad = []
@@ -833,8 +857,12 @@ def closure_properties(net: dict) -> dict:
             "t3_witness": (t3_bad[0] if t3_bad else None)}
 
 
-def survey(net: dict) -> dict:
-    """Перебор: все замкнутые RAF, все организации, нарушения F1 и свидетели F2."""
+def survey(net: dict, with_closure: bool = True) -> dict:
+    """Перебор: все замкнутые RAF, все организации, нарушения F1 и свидетели F2.
+
+    `with_closure=False` выключает `closure_properties`: перебору случайных классов (1200 сетей на размер)
+    он не нужен, а стоит столько же, сколько весь перебор подмножеств, — то есть удваивал время гейта.
+    """
     names = [r["name"] for r in net["reactions"]]
     if len(names) > MAX_REACTIONS:
         return {"skipped": f"{len(names)} реакций > {MAX_REACTIONS}: перебор не идёт"}
@@ -957,7 +985,7 @@ def survey(net: dict) -> dict:
             "violations": violations, "strict_violations": strict_violations,
             "converse": converse,
             "flow_reactions": [r["name"] for r in net["reactions"] if not r["inputs"]],
-            "closure": closure_properties(net)}
+            "closure": (closure_properties(net, closed_cp=closed_cp) if with_closure else None)}
 
 
 # ------------------------------------------------------------------ selftest ---
@@ -1402,6 +1430,16 @@ def selftest() -> list[str]:
     if us["raf_losses"]:
         problems.append(f"S22d: объединение RAF перестало быть RAF в {us['raf_losses']} случаях — "
                         f"Lemma 4.1(ii) сломана на переборе")
+    ch = closure_union_search(chem=True)
+    if not ch["losses"]:
+        problems.append("S22e: на классе «один катализатор, есть входы» потерь замкнутости нет — "
+                        "либо класс задан неверно, либо вывод 1187 держится на равномерном генераторе")
+    if ch["cause_not_cross"]:
+        problems.append(f"S22f: на химическом классе {len(ch['cause_not_cross'])} потерь без молекулы "
+                        f"из «чужой» половины — причина названа неверно")
+    if ch["raf_losses"]:
+        problems.append(f"S22g: на химическом классе объединение RAF перестало быть RAF "
+                        f"{ch['raf_losses']} раз")
 
     # S19: Theorem 2(i) 2018 — носитель RAF самоподдерживается в `RN` из `R'`. Проверка обязана быть
     # непустой: RAF-наборы есть, и предикат самоподдержания умеет краснеть (убираем произведённую молекулу).
@@ -1583,13 +1621,34 @@ def main(argv: list[str]) -> int:
              f"(из первой половины {union_search['witnesses'][0]['outside'][-1]['from_a_only'] or '—'}, "
              f"из второй {union_search['witnesses'][0]['outside'][-1]['from_b_only'] or '—'})"
              if union_search['witnesses'] else "; свидетелей нет"))
+    chem_search = closure_union_search(chem=True)
+    print(f"CLOSURE_UNION_SEARCH_CHEM: тот же перебор на классе «ровно один катализатор и хотя бы один вход "
+          f"у каждой реакции» (2400 сетей, seed {chem_search['seed']}): с CP-замкнутыми наборами "
+          f"{chem_search['with_closed']}, пар {chem_search['pairs']}, ПОТЕРЯЛИ замкнутость "
+          f"{chem_search['losses']} ({100.0 * chem_search['losses'] / chem_search['pairs'] if chem_search['pairs'] else 0:.1f} % "
+          f"против {100.0 * union_search['losses'] / union_search['pairs'] if union_search['pairs'] else 0:.1f} % "
+          f"в равномерном классе); пар RAF {chem_search['raf_pairs']}, перестали быть RAF "
+          f"{chem_search['raf_losses']}; потерь без причины на границе половин "
+          f"{len(chem_search['cause_not_cross'])}"
+          + (f"; пример: {chem_search['witnesses'][0]['a']} ∪ {chem_search['witnesses'][0]['b']} = "
+             f"{chem_search['witnesses'][0]['union']} — применимыми стали "
+             f"{[o['reaction'] for o in chem_search['witnesses'][0]['outside']]}"
+             if chem_search['witnesses'] else "; свидетелей нет"))
+    found["closureUnionSearchChem"] = {"nets": chem_search["nets"],
+                                       "with_closed": chem_search["with_closed"],
+                                       "pairs": chem_search["pairs"],
+                                       "losses": chem_search["losses"],
+                                       "raf_pairs": chem_search["raf_pairs"],
+                                       "raf_losses": chem_search["raf_losses"],
+                                       "not_cross": len(chem_search["cause_not_cross"])}
     found["closureUnionSearch"] = {"nets": union_search["nets"],
                                     "with_closed": union_search["with_closed"],
                                     "pairs": union_search["pairs"],
                                     "losses": union_search["losses"],
                                     "raf_pairs": union_search["raf_pairs"],
                                     "raf_losses": union_search["raf_losses"],
-                                    "not_cross": len(union_search["cause_not_cross"])}
+                                    "not_cross": len(union_search["cause_not_cross"]),
+                                    "chem": False}
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
                                   "inside_b": search["inside_b"], "viol_b": search["viol_b"],
