@@ -195,6 +195,18 @@
    "raf_losses": 0,
    "not_cross": 0
   },
+  "closureUnionLengths": {
+   "pairs": 1355,
+   "losses": 8,
+   "cyclic_pairs": 1048,
+   "cyclic_losses": 1,
+   "acyclic": 307,
+   "acyclic_losses": 7,
+   "spanning": 1005,
+   "spanning_losses": 1,
+   "inside": 43,
+   "inside_losses": 0
+  },
   "closureUnionSearchTargeted": {
    "nets": 800,
    "with_closed": 259,

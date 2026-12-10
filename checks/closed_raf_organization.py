@@ -706,7 +706,9 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
            "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
            "nets": 0, "with_closed": 0, "pairs": 0, "losses": 0,
            "raf_pairs": 0, "raf_losses": 0, "cause_not_cross": [], "witnesses": [],
-           "pairs_cyclic": 0, "losses_cyclic": 0, "pairs_acyclic": 0, "losses_acyclic": 0}
+           "pairs_cyclic": 0, "losses_cyclic": 0, "pairs_acyclic": 0, "losses_acyclic": 0,
+           "cyclic_inside": 0, "losses_inside": 0,
+           "cyclic_spanning": 0, "losses_spanning": 0}
     for n_mol, n_rx, n_food in sizes:
         for _ in range(trials):
             net = targeted_crs(rng) if targeted else maker(rng, n_mol, n_rx, n_food)
@@ -726,12 +728,19 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
             for a, b in itertools.combinations(closed, 2):
                 out["pairs"] += 1
                 union = tuple(sorted(set(a) | set(b)))
-                cyclic = molecule_cycle(net, union)
-                out["pairs_cyclic" if cyclic else "pairs_acyclic"] += 1
+                nodes = molecule_cycle_nodes(net, union)
+                Oa_c, Ob_c = O_of(net, a), O_of(net, b)
+                inside = bool(nodes) and (nodes <= (Oa_c - Ob_c) or nodes <= (Ob_c - Oa_c))
+                kind = "cyclic_inside" if inside else ("cyclic_spanning" if nodes else "acyclic")
+                out["pairs_cyclic" if nodes else "pairs_acyclic"] += 1
+                if nodes:
+                    out["cyclic_inside" if inside else "cyclic_spanning"] += 1
                 if closed_raf_cp(net, union):
                     continue
                 out["losses"] += 1
-                out["losses_cyclic" if cyclic else "losses_acyclic"] += 1
+                out["losses_cyclic" if nodes else "losses_acyclic"] += 1
+                if nodes:
+                    out["losses_inside" if inside else "losses_spanning"] += 1
                 # Причина: реакции вне объединения, которые стали применимыми в O(union), и молекулы,
                 # взятые из разных половин.
                 O = O_of(net, union)
@@ -754,6 +763,38 @@ def closure_union_search(trials: int = 800, seed: int = 20261214,
                     out["witnesses"].append({"a": list(a), "b": list(b), "union": list(union),
                                              "O": sorted(O), "outside": cross})
     return out
+
+
+def molecule_cycle_nodes(net: dict, names) -> frozenset | None:
+    """Молекулы, лежащие НА цикле в наборе реакций, или `None`, если цикла нет.
+
+    `molecule_cycle` отвечает «да/нет», а для вопроса «где именно проходит контур» нужен состав:
+    цикл может лежать целиком в одной половине объединения или пересекать границу. Это разные вещи,
+    и мерить их одним словом — значит потерять различие.
+    """
+    chosen = set(names)
+    edges: dict = {}
+    for r in net["reactions"]:
+        if r["name"] not in chosen:
+            continue
+        for a in r["inputs"]:
+            for b in r["outputs"]:
+                if a != b:
+                    edges.setdefault(a, set()).add(b)
+    best: set = set()
+
+    def walk(start, node, seen):
+        nonlocal best
+        for nxt in edges.get(node, ()):
+            if nxt == start:
+                best |= set(seen)
+                return
+            if nxt not in seen:
+                walk(start, nxt, seen + [nxt])
+
+    for m in edges:
+        walk(m, m, [m])
+    return frozenset(best) if best else None
 
 
 def molecule_cycle(net: dict, names) -> bool:
@@ -802,6 +843,28 @@ def targeted_crs(rng) -> dict:
                    "catalysts": rng.sample(mols, rng.choice([1, 1, 2]))})
     for j in range(2):
         rx.append({"name": "r%d" % j,
+                   "inputs": rng.sample(mols, rng.choice([0, 1, 2])),
+                   "outputs": rng.sample(mols, rng.choice([1, 2])),
+                   "catalysts": rng.sample(mols, rng.choice([0, 1, 1, 2]))})
+    return {"molecules": mols, "food": ["m0"], "reactions": rx}
+
+
+def targeted_crs_len(rng, length: int = 3) -> dict:
+    """Целевая сеть с контуром ЗАДАННОЙ длины: `m1 → m2 → … → m_len → m1`.
+
+    `targeted_crs` строит контур длины 3. Вопрос цикла 1192: «контур защищает замкнутость» — это свойство
+    контура вообще или именно треугольника? Длина 4–5 проверяется тем же способом.
+    """
+    length = max(3, min(5, length))
+    mols = ["m0"] + [f"m{i}" for i in range(1, length + 1)] + [f"e{i}" for i in range(1, length - 2)]
+    rx = []
+    for i in range(length):
+        a = f"m{1 + i}"
+        b = f"m{1 + (i + 1) % length}"
+        rx.append({"name": f"c{i}", "inputs": [a], "outputs": [b],
+                   "catalysts": rng.sample(mols, rng.choice([1, 1, 2]))})
+    for j in range(2):
+        rx.append({"name": f"r{j}",
                    "inputs": rng.sample(mols, rng.choice([0, 1, 2])),
                    "outputs": rng.sample(mols, rng.choice([1, 2])),
                    "catalysts": rng.sample(mols, rng.choice([0, 1, 1, 2]))})
@@ -874,6 +937,62 @@ def closure_union_stratified(trials: int = 1500, seed: int = 20261216,
                        "rate": rate_with_interval(tgt["losses"], tgt["pairs"]),
                        "raf_pairs": tgt["raf_pairs"], "raf_losses": tgt["raf_losses"]}
     out["not_cross"] += len(tgt["cause_not_cross"])
+    return out
+
+
+def closure_union_cycle_lengths(trials: int = 4000, seed: int = 20261217,
+                                lengths=(3, 4, 5)) -> dict:
+    """«Контур защищает замкнутость» — свойство контура вообще или именно треугольника?
+
+    Цикл 1191 показал, что потери замкнутости живут в объединениях БЕЗ молекулярного контура, но контур там
+    был длины 3 (так строит `targeted_crs`). Здесь `targeted_crs_len` строит контуры длиной 3, 4 и 5, и тот же
+    счёт делит пары на три класса: цикл внутри одной половины, цикл через границу половин, цикла нет.
+
+    Различать «внутри» и «через границу» нужно потому, что защита может объясняться замкнутостью каждой
+    половины по отдельности: если цикл лежит внутри, он ничего нового не открывает. Если же защита держится и
+    для циклов через границу, объяснение другое — сам круговорот молекул.
+    """
+    out = {"trials": trials, "seed": seed, "lengths": list(lengths), "per_length": [],
+           "pairs": 0, "losses": 0,
+           "cyclic_pairs": 0, "cyclic_losses": 0,
+           "inside": 0, "inside_losses": 0,
+           "spanning": 0, "spanning_losses": 0,
+           "acyclic": 0, "acyclic_losses": 0}
+    for length in lengths:
+        rng = random.Random(seed)
+        row = {"length": length, "nets": trials, "pairs": 0, "losses": 0,
+               "cyclic": 0, "cyclic_losses": 0, "acyclic": 0, "acyclic_losses": 0,
+               "inside": 0, "inside_losses": 0, "spanning": 0, "spanning_losses": 0}
+        for _ in range(trials):
+            net = targeted_crs_len(rng, length)
+            names = [r["name"] for r in net["reactions"]]
+            subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
+                       for c in itertools.combinations(names, k)]
+            closed = [s for s in subsets if closed_raf_cp(net, s)]
+            for a, b in itertools.combinations(closed, 2):
+                row["pairs"] += 1
+                union = tuple(sorted(set(a) | set(b)))
+                nodes = molecule_cycle_nodes(net, union)
+                Oa, Ob = O_of(net, a), O_of(net, b)
+                inside = bool(nodes) and (nodes <= (Oa - Ob) or nodes <= (Ob - Oa))
+                lost = not closed_raf_cp(net, union)
+                if nodes:
+                    row["cyclic"] += 1
+                    row["inside" if inside else "spanning"] += 1
+                else:
+                    row["acyclic"] += 1
+                if lost:
+                    row["losses"] += 1
+                    if nodes:
+                        row["cyclic_losses"] += 1
+                        row["inside_losses" if inside else "spanning_losses"] += 1
+                    else:
+                        row["acyclic_losses"] += 1
+        out["per_length"].append(row)
+        for key in ("pairs", "losses", "cyclic_pairs", "cyclic_losses", "inside", "inside_losses",
+                    "spanning", "spanning_losses", "acyclic", "acyclic_losses"):
+            src = {"cyclic_pairs": "cyclic"}.get(key, key)
+            out[key] += row[src]
     return out
 
 
@@ -1536,6 +1655,12 @@ def selftest() -> list[str]:
                         f"из «чужой» половины")
     if not (st["targeted"]["pairs_cyclic"] and st["targeted"]["pairs_acyclic"]):
         problems.append("S22n: разбивка по контуру вырождена — в одной из групп нет пар")
+    lg = closure_union_cycle_lengths(trials=300, lengths=(3, 5))
+    if not (lg["cyclic_pairs"] and lg["acyclic"]):
+        problems.append("S22o: в разбивке по длине контура одна из групп пуста — контроль вырожден")
+    if lg["cyclic_losses"] > lg["acyclic_losses"]:
+        problems.append("S22p: потерь с контуром больше, чем без контура — вывод 1191 держался на "
+                        "материале, а не на механизме")
     lo, hi = wilson_interval(4, 10)
     if not (0.0 < lo < 0.4 < hi < 1.0):
         problems.append(f"S22k: интервал Уилсона для 4 из 10 посчитан неверно: [{lo}, {hi}]")
@@ -1796,6 +1921,22 @@ def main(argv: list[str]) -> int:
                                       "raf_losses": (strat["uniform"]["raf_losses"] + strat["chem"]["raf_losses"]
                                                      + strat["targeted"]["raf_losses"]),
                                       "not_cross": strat["not_cross"]}
+    leng = closure_union_cycle_lengths()
+    print(f"CLOSURE_UNION_LENGTHS: контуры длиной {' и '.join(str(x) for x in leng['lengths'])} "
+          f"(`targeted_crs_len`, по {leng['trials']} сетей на длину, seed {leng['seed']}): пар "
+          f"{leng['pairs']}, потерь {leng['losses']}; с контуром "
+          f"{leng['cyclic_losses']}/{leng['cyclic_pairs']} = "
+          f"{rate_with_interval(leng['cyclic_losses'], leng['cyclic_pairs'])}, без контура "
+          f"{leng['acyclic_losses']}/{leng['acyclic']} = "
+          f"{rate_with_interval(leng['acyclic_losses'], leng['acyclic'])} — защита не только у треугольника; "
+          f"цикл через границу половин {leng['spanning_losses']}/{leng['spanning']}, внутри половины "
+          f"{leng['inside_losses']}/{leng['inside']} (внутри мало событий — граница названа)")
+    found["closureUnionLengths"] = {"pairs": leng["pairs"], "losses": leng["losses"],
+                                    "cyclic_pairs": leng["cyclic_pairs"],
+                                    "cyclic_losses": leng["cyclic_losses"],
+                                    "acyclic": leng["acyclic"], "acyclic_losses": leng["acyclic_losses"],
+                                    "spanning": leng["spanning"], "spanning_losses": leng["spanning_losses"],
+                                    "inside": leng["inside"], "inside_losses": leng["inside_losses"]}
     found["closureUnionSearchTargeted"] = {"nets": tgt_search["nets"],
                                            "with_closed": tgt_search["with_closed"],
                                            "pairs": tgt_search["pairs"],
