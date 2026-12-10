@@ -248,7 +248,23 @@ def source_pin(record: dict, nets: dict, registry_sha: str | None = None) -> tup
                     errors.append(f"в тексте PDF не найдено: {why} — цитата в записи не из этого "
                                   f"файла или извлечение сломано")
 
+    verdict = str(record.get("verdict", ""))
+    if "участв" not in verdict:
+        errors.append("в `verdict` записи нет слова об участниках («участв…»): запись перестала утверждать, что §3 "
+                      "берёт катализатор из участников реакций набора — это поле читается прибором, "
+                      "а не для красоты")
+    notes = str(record.get("note", "")).strip()
+    if len(notes) < 20:
+        errors.append("`note` записи пуст или короче 20 знаков — запись без объяснения, зачем она")
+
     witness = record.get("witness") or {}
+    claimed_source = str(witness.get("source", ""))
+    claimed_closure = str(witness.get("closure", ""))
+    if "не raf" not in claimed_source.lower():
+        errors.append(f"witness.source={claimed_source!r}: свидетель обязан утверждать «не RAF» по §3")
+    if "raf" not in claimed_closure.lower() or "не raf" in claimed_closure.lower():
+        errors.append(f"witness.closure={claimed_closure!r}: свидетель обязан утверждать «RAF» по "
+                      f"прочтению с замыканием")
     net_name = str(witness.get("net", ""))
     reaction = str(witness.get("reaction_name", ""))
     net = nets.get(net_name)
@@ -398,6 +414,17 @@ def selftest() -> list[str]:
         wrong["sha256"] = "0" * 64
         if not any("sha256" in e for e in source_pin(wrong, witness_nets)[0]):
             problems.append("S6f NEGATIVE: чужой sha256 не покраснел — цитата не привязана к файлу")
+
+        flipped_witness = json.loads(json.dumps(record))
+        flipped_witness["witness"]["source"] = "RAF (катализатор-еда годится)"
+        if not any("witness.source" in e for e in source_pin(flipped_witness, witness_nets)[0]):
+            problems.append("S6h NEGATIVE: перевёрнутый witness.source не покраснел — проза свидетеля "
+                            "не читается прибором")
+
+        no_verdict = json.loads(json.dumps(record))
+        no_verdict["verdict"] = "утверждение не названо"
+        if not any("`verdict`" in e for e in source_pin(no_verdict, witness_nets)[0]):
+            problems.append("S6i NEGATIVE: verdict без слова «участник» не покраснел")
 
         split = source_pin(record, witness_nets, registry_sha="0" * 64)[0]
         if not any("расходится с реестром" in e for e in split):
