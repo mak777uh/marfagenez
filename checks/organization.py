@@ -42,6 +42,15 @@ R, где на каждом шаге применяем реакцию из R, �
 проверяется отдельно в RA). R — RAF ⇔ RA ∧ F-generated:
 RA = ∀r ∈ R: catalysts(r) ∩ F(R) ≠ ∅; F-generated = ∀r ∈ R: inputs(r) ⊆ F(R).
 
+**Внимание (цикл 1170, `docs/FINDING-2029.md`).** Это **прочтение с замыканием**, а не §3
+первоисточника. Первоисточник прочитан (PDF стр. 3): «reflexively autocatalytic (RA) for Q if
+for all r ∈ R0 there exists an x ∈ supp(R0) : (x, r) ∈ C», и в пересказе самих авторов — «every
+reaction is catalysed by at least one molecule **involved in a reaction in R0**». `supp(R0)` —
+участники реакций набора, а не замыкание еды. Поэтому `raf()` ниже берёт катализатор из `F(R)`
+(на этом прочтении стоят замеры циклов 1120–1169), а §3 реализует отдельная функция
+`raf_source()`. Расходятся они ровно там, где катализатор даёт еда, но в реакциях набора он не
+участвует: `∅ → a` с катализатором `food` — `raf()` говорит RAF, `raf_source()` — нет.
+
 ## Сеть (формат JSON)
 
     {"molecules": ["food", "a", ...],
@@ -113,7 +122,13 @@ def closure_of_food(net: dict, reactions: list[dict], food: list[str]) -> set:
 
 
 def raf(net: dict, reaction_names: list[str] | None = None) -> dict:
-    """RAF по Hordijk–Steel (см. шапку): (RA) ∧ (F-generated)."""
+    """RAF в прочтении с замыканием: RA берёт катализатор из `F(R)`.
+
+    Это **не** §3 первоисточника (там `x ∈ supp(R0)`, участники реакций набора) — см.
+    `docs/FINDING-2029.md`. Имя оставлено прежним, потому что на нём стоят замеры циклов
+    1120–1169 и база `lab/ra-readings.json`; ровно эту разницу считает `checks/ra_readings.py`.
+    Прочтение первоисточника — `raf_source()`.
+    """
     food = list(net["food"])
     reactions = net["reactions"] if reaction_names is None else \
         [r for r in net["reactions"] if r["name"] in set(reaction_names)]
@@ -121,6 +136,28 @@ def raf(net: dict, reaction_names: list[str] | None = None) -> dict:
     ra = all(any(k in fr for k in r["catalysts"]) for r in reactions)
     fgen = all(all(m in fr for m in r["inputs"]) for r in reactions)
     return {"RA": ra, "F_generated": fgen, "RAF": ra and fgen, "F(R)": sorted(fr)}
+
+
+def raf_source(net: dict, reaction_names: list[str] | None = None) -> dict:
+    """RAF дословно по §3 первоисточника: катализатор из `supp(R')` — участников реакций набора.
+
+    Отличие от `raf()` ровно одно: RA проверяется по `supp(R')` (входы ∪ выходы реакций набора),
+    а не по `F(R)` (замыканию еды). Условие F-generated у обоих одинаковое — оно про генерацию,
+    не про катализ, и в §3 записано отдельно: `ρ(R0) ⊆ cl_{R0}(F)`.
+    """
+    food = list(net["food"])
+    reactions = net["reactions"] if reaction_names is None else         [r for r in net["reactions"] if r["name"] in set(reaction_names)]
+    if not reactions:
+        return {"RA": False, "F_generated": False, "RAF": False, "F(R)": [], "supp": []}
+    fr = closure_of_food(net, reactions, food)
+    part: set = set()
+    for r in reactions:
+        part.update(r["inputs"])
+        part.update(r["outputs"])
+    ra = all(any(k in part for k in r["catalysts"]) for r in reactions)
+    fgen = all(all(m in fr for m in r["inputs"]) for r in reactions)
+    return {"RA": ra, "F_generated": fgen, "RAF": ra and fgen,
+            "F(R)": sorted(fr), "supp": sorted(part)}
 
 
 # --------------------------------------------------------------------selftest---

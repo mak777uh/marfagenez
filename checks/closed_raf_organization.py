@@ -16,12 +16,18 @@ DOI `10.1088/1367-2630/aa9fcd`, запись `L-113`). **Текст статьи
 предикат:
 
 * **замкнутая RAF** — набор реакций `R'` есть RAF, и **никакая** реакция вне `R'`, у которой
-  катализатор лежит в `supp(R')`, не производит молекулу вне `supp(R')`. `supp(R')` — замыкание
-  food под реакциями `R'` (`closure_of_food`), то же, что детектор уже считает как `F(R)`.
+  катализатор лежит в `closure_supp(R')`, не производит молекулу вне `closure_supp(R')`.
+  `closure_supp(R')` — замыкание food под реакциями `R'` (`closure_of_food`), то же, что детектор
+  уже считает как `F(R)`.
+
+Имя уточнено в цикле 1170 (`docs/FINDING-2029.md`): в §3 первоисточника `supp(R0)` — **участники**
+реакций набора (входы ∪ выходы), а не замыкание еды. Здесь исторически стояло `supp`, и на этом
+прочтении посчитаны циклы 1168–1169; поэтому функция переименована, а не переосмыслена. Рядом
+появилось прочтение первоисточника — `closed_raf_source` через `participants(R')`.
 
 Проверяются два утверждения, оба перебором подмножеств:
 
-* **F1 (включение).** Для каждого `R'`: замкнутая RAF ⇒ `supp(R')` есть организация
+* **F1 (включение).** Для каждого `R'`: замкнутая RAF ⇒ `closure_supp(R')` есть организация
   (Closed ∧ SelfMaintaining). Нарушение — красное: значит два наших детектора расходятся, и это
   важнее любой литературы.
 * **F2 (обратное неверно).** Найти организацию `O`, у которой набор **включённых** в `O` реакций
@@ -58,10 +64,39 @@ NETWORKS = ROOT / "lab/chemoton-knockout.json"
 MAX_REACTIONS = 8
 
 
-def supp(net: dict, names) -> frozenset:
-    """`supp(R')` — замыкание food под реакциями `R'`."""
+def closure_supp(net: dict, names) -> frozenset:
+    """`closure_supp(R')` — замыкание food под реакциями `R'`."""
     chosen = [r for r in net["reactions"] if r["name"] in set(names)]
     return frozenset(org.closure_of_food(net, chosen, list(net["food"])))
+
+
+def participants(net: dict, names) -> frozenset:
+    """`supp(R')` в смысле §3 первоисточника — молекулы, участвующие в реакциях набора."""
+    out: set = set()
+    chosen = set(names)
+    for r in net["reactions"]:
+        if r["name"] in chosen:
+            out.update(r["inputs"])
+            out.update(r["outputs"])
+    return frozenset(out)
+
+
+def closed_raf_source(net: dict, names) -> bool:
+    """Замкнутая RAF в прочтении §3: RAF по `supp(R')`, закрытость — по участникам набора."""
+    names = set(names)
+    if not names:
+        return False
+    if not org.raf_source(net, sorted(names))["RAF"]:
+        return False
+    support = participants(net, names)
+    for r in net["reactions"]:
+        if r["name"] in names:
+            continue
+        if not (set(r["catalysts"]) & support):
+            continue
+        if not all(m in support for m in r["outputs"]):
+            return False
+    return True
 
 
 def closed_raf(net: dict, names) -> bool:
@@ -71,7 +106,7 @@ def closed_raf(net: dict, names) -> bool:
         return False
     if not org.raf(net, sorted(names))["RAF"]:
         return False
-    support = supp(net, names)
+    support = closure_supp(net, names)
     for r in net["reactions"]:
         if r["name"] in names:
             continue
@@ -97,7 +132,7 @@ def closed_raf_strict(net: dict, names) -> bool:
         return False
     if not org.raf(net, sorted(names))["RAF"]:
         return False
-    support = supp(net, names)
+    support = closure_supp(net, names)
     for r in net["reactions"]:
         if r["name"] in names:
             continue
@@ -137,7 +172,7 @@ def survey(net: dict) -> dict:
     orgs = organisations(net)
     violations = []
     for subset in closed:
-        support = supp(net, subset)
+        support = closure_supp(net, subset)
         if not org.organization(net, sorted(support)):
             violations.append({"raf": list(subset), "supp": sorted(support)})
     closed_strict = []
@@ -147,15 +182,26 @@ def survey(net: dict) -> dict:
                 closed_strict.append(tuple(sorted(subset)))
     strict_violations = []
     for subset in closed_strict:
-        support = supp(net, subset)
+        support = closure_supp(net, subset)
         if not org.organization(net, sorted(support)):
             strict_violations.append({"raf": list(subset), "supp": sorted(support)})
+    closed_source = []
+    for k in range(1, len(names) + 1):
+        for subset in itertools.combinations(names, k):
+            if closed_raf_source(net, subset):
+                closed_source.append(tuple(sorted(subset)))
+    source_violations = []
+    for subset in closed_source:
+        part = participants(net, subset)
+        if not org.organization(net, sorted(part)):
+            source_violations.append({"raf": list(subset), "supp": sorted(part)})
     converse = []
     for o in orgs:
         enabled = enabled_in(net, o)
         if not closed_raf(net, enabled):
             converse.append({"organization": sorted(o), "enabled": sorted(enabled)})
     return {"closed_rafs": closed, "closed_strict": closed_strict,
+            "closed_source": closed_source, "source_violations": source_violations,
             "organisations": [sorted(o) for o in orgs],
             "violations": violations, "strict_violations": strict_violations,
             "converse": converse,
@@ -192,7 +238,7 @@ def selftest() -> list[str]:
     rafset = ["raf1", "raf2", "raf3"]
     if not closed_raf(org.RAFNET, rafset):
         problems.append("S1: {raf1,raf2,raf3} на RAFNET не признан замкнутой RAF")
-    support = supp(org.RAFNET, rafset)
+    support = closure_supp(org.RAFNET, rafset)
     if not org.organization(org.RAFNET, sorted(support)):
         problems.append(f"S1b: носитель {sorted(support)} не организация — формализмы разошлись")
     # S1c NEGATIVE: пустой набор — не замкнутая RAF (иначе предикат тривиально истинен).
@@ -223,6 +269,15 @@ def selftest() -> list[str]:
     if uni["strict_violations"]:
         problems.append(f"S5b: второе прочтение нарушило включение на unionNet: "
                         f"{uni['strict_violations']} — тут расходятся уже наши формализмы")
+
+    # S6: под прочтением первоисточника (участники, а не замыкание) контрпример обязан выжить:
+    # если он пропал, значит спор шёл не о §3, а о нашем имени `supp` — это надо знать.
+    if not uni.get("source_violations"):
+        problems.append("S6: под прочтением §3 на unionNet контрпример пропал — "
+                        "вывод цикла 1168 держится не на том, на чём думали")
+    if survey(org.RAFNET).get("source_violations"):
+        problems.append("S6b: под прочтением §3 включение нарушено уже на rafNet — "
+                        "тогда F1 не о unionNet, а об определении")
 
     # S4: свидетель «обратное неверно» обязан находиться там, где он есть по построению.
     res = survey(CONVERSE)
@@ -258,6 +313,8 @@ def main(argv: list[str]) -> int:
     nets["unionNet"] = org.UNIONNET
 
     total_closed = total_viol = total_strict_viol = total_converse = 0
+    total_source_viol = 0
+    total_closed_source = 0
     for name in sorted(nets):
         res = survey(nets[name])
         if "skipped" in res:
@@ -266,11 +323,15 @@ def main(argv: list[str]) -> int:
         total_closed += len(res["closed_rafs"])
         total_viol += len(res["violations"])
         total_strict_viol += len(res["strict_violations"])
+        total_source_viol += len(res["source_violations"])
+        total_closed_source += len(res["closed_source"])
         total_converse += len(res["converse"])
         print(f"  {name}: замкнутых RAF {len(res['closed_rafs'])} "
               f"(строгое прочтение {len(res['closed_strict'])}), организаций "
               f"{len(res['organisations'])}, нарушений включения {len(res['violations'])}, "
-              f"свидетелей обратного {len(res['converse'])}"
+              f"свидетелей обратного {len(res['converse'])}, "
+              f"под §3 замкнутых {len(res['closed_source'])} и нарушений "
+              f"{len(res['source_violations'])}"
               + (f", приток: {', '.join(res['flow_reactions'])}" if res["flow_reactions"] else ""))
         for v in res["violations"][:3]:
             print(f"    НАРУШЕНИЕ: RAF {v['raf']} → носитель {v['supp']} не организация")
@@ -278,6 +339,9 @@ def main(argv: list[str]) -> int:
             print(f"    обратное неверно: организация {c['organization']}, включённые "
                   f"реакции {c['enabled']} — не замкнутая RAF")
 
+    print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
+          f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
+          f"нарушений включения {total_source_viol}")
     if total_strict_viol:
         print(f"CLOSED_RAF_RED: {total_strict_viol} нарушений при СТРОГОМ прочтении — "
               f"расходятся уже наши формализмы, это чинится, а не обсуждается")
@@ -286,8 +350,9 @@ def main(argv: list[str]) -> int:
         print(f"CLOSED_RAF_SPLIT: при каталитическом прочтении замкнутости включение нарушено "
               f"{total_viol} раз (см. нарушение выше), при строгом — ни разу")
         print("  Это и есть результат: утверждение «замкнутая RAF есть организация» зависит от "
-              "того, считать ли реакцию без катализатора опасной. Пока текст источника не "
-              "прочитан (docs/FINDING-2028.md), переносить его в законы нельзя.")
+              "того, считать ли реакцию без катализатора опасной. Текст статьи 2018 года не "
+              "прочитан (docs/FINDING-2028.md), а §3 Hordijk–Steel прочитан (docs/FINDING-2029.md), "
+              "и под его прочтением контрпример выжил — см. строку CLOSED_RAF_SOURCE выше.")
         return 0
     verdict = ("свидетель найден" if total_converse else
                "свидетеля нет: обратное на этом материале не опровергнуто")

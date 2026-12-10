@@ -17,10 +17,21 @@
 и второе говорит «RAF». Два вердикта об одном и том же наборе — и оба уже используются в Lean,
 реестре и отчётах.
 
-Решать, какое прочтение «настоящее», по пересказу нельзя: в цитате атома `L-095` стоит «либо в food
-set F, либо произведена другой реакцией из R'», а в определении RA того же алгоритма — `supp(R')`.
-Пока текст не прочитан, единственный честный шаг — **измерить**, где именно прочтения расходятся, и
-держать это число под храповиком.
+Решать, какое прочтение «настоящее», по пересказу было нельзя — и **текст прочитан** (цикл 1170,
+§3, PDF стр. 3, `docs/FINDING-2029.md`). Дословно: «reflexively autocatalytic (RA) for Q if for all
+r ∈ R0 there exists an x ∈ supp(R0) : (x, r) ∈ C», и пересказ самих авторов: «every reaction is
+catalysed by at least one molecule **involved in a reaction in R0**». `supp(R0)` — участники реакций
+набора, а не замыкание еды. Значит судит прочтение `raf_kauffman` (`supp`), а прочтение
+`organization.py` (катализатор из `F(R)`) — **другой формализм под тем же именем RA**, а не второе
+равноправное чтение. Пересказ атома `L-095` («либо в food set F, либо произведена другой реакцией из
+R'») с §3 расходится: он шире, он и породил расхождение.
+
+Поэтому прибор делает две вещи: считает расхождения (храповик ниже остаётся — прочтение с замыканием
+продолжает жить в `checks/organization.py::raf` и в замерах 1120–1169) и **прибивает первоисточник**:
+`lab/ra-source.json` хранит цитату, место и sha256 файла статьи, а `source_pin()` проверяет, что файл
+на диске — та самая статья, что цитата цела и что прочтение §3 в `organization.py::raf_source`
+совпадает с прочтением `raf_supp` этого прибора. Пока пина нет, «верно прочтение X» — утверждение о
+нашем коде; с пином — утверждение о §3.
 
 ## Что считается
 
@@ -57,6 +68,7 @@ sys.path.insert(0, str(ROOT / "checks"))
 import organization as org  # noqa: E402
 
 BASELINE = ROOT / "lab/ra-readings.json"
+SOURCE = ROOT / "lab/ra-source.json"
 NETWORKS = ROOT / "lab/chemoton-knockout.json"
 MAX_REACTIONS = 8
 
@@ -98,6 +110,67 @@ def raf_foodclosure(net: dict, names) -> bool:
     if not names:
         return False
     return bool(org.raf(net, names)["RAF"])
+
+
+def raf_source(net: dict, names) -> bool:
+    """Прочтение §3 первоисточника: катализатор из `supp(R')` — участников реакций набора."""
+    names = list(names)
+    if not names:
+        return False
+    return bool(org.raf_source(net, names)["RAF"])
+
+
+def source_pin(record: dict, nets: dict) -> list[str]:
+    """Первоисточник под замком: файл тот, цитата цела, две реализации §3 сходятся.
+
+    Три требования:
+    1. `artifact` на диске имеет записанный `sha256` — иначе цитата относится к другой статье;
+    2. в цитате есть `supp(R0)` и слова «involved in a reaction in R0» — именно они отделяют
+       участников от замыкания, и именно их пересказ атома `L-095` потерял;
+    3. на записанном свидетеле прочтение §3 говорит «не RAF», а замыкание — «RAF»; и `raf_source`
+       (`organization.py`) совпадает с `raf_supp` (этот прибор) на всех сетях.
+    """
+    import hashlib
+    errors: list[str] = []
+    if not record.get("quotes"):
+        errors.append("в записи нет цитат — пину нечего держать")
+        return errors
+    joined = " ".join(record["quotes"].values())
+    if "supp(R0)" not in joined:
+        errors.append("в цитате нет `supp(R0)` — прочтение §3 не зафиксировано")
+    if "involved in a reaction in R0" not in joined:
+        errors.append("в цитате нет «involved in a reaction in R0» — потеряно слово, которое "
+                      "отличает участников от замыкания (так и разошёлся атом L-095)")
+    artifact = ROOT / record.get("artifact", "")
+    want = record.get("sha256", "")
+    if not want:
+        errors.append("в записи нет sha256 статьи — цитату нечем привязать к файлу")
+    elif not artifact.is_file():
+        errors.append(f"файл статьи не найден: {record.get('artifact')}")
+    else:
+        got = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        if got != want:
+            errors.append(f"sha256 статьи не сходится: записан {want[:12]}…, на диске {got[:12]}…")
+    witness = record.get("witness") or {}
+    net = nets.get(witness.get("net", ""))
+    reaction = witness.get("reaction_name", "")
+    if net is None:
+        errors.append(f"свидетеля {witness.get('net')!r} нет среди сетей — пин не на что наложить")
+    elif reaction:
+        src = raf_source(net, [reaction])
+        clo = raf_foodclosure(net, [reaction])
+        if src or not clo:
+            errors.append(f"свидетель {witness.get('net')}: ожидалось §3=не RAF и замыкание=RAF, "
+                          f"получено §3={src}, замыкание={clo} — прочтения перестали расходиться "
+                          f"там, где записано, значит свидетель или детектор изменился")
+    for name, n in nets.items():
+        names = [r["name"] for r in n["reactions"]]
+        if len(names) > MAX_REACTIONS:
+            continue
+        if raf_source(n, names) != raf_supp(n, names):
+            errors.append(f"{name}: прочтение §3 в `organization.py` и в этом приборе разошлись "
+                          f"на всём наборе реакций — две реализации одного определения")
+    return errors
 
 
 def divergences(net: dict) -> list[str]:
@@ -179,6 +252,33 @@ def selftest() -> list[str]:
     errs, _ = judge(found, {"divergences_total": 0, "divergences": {"x": []}})
     if not any("появилось новое" in e for e in errs):
         problems.append("S4b NEGATIVE: факт больше базы не краснеет")
+
+    # S5: прочтение §3 обязано отвергать катализатор, которого нет среди участников реакций набора.
+    if raf_source(MINIMAL, ["r1"]):
+        problems.append("S5: прочтение §3 приняло катализатор-еду, не участвующую в реакциях набора")
+    if raf_source(MINIMAL, ["r1"]) and not raf_supp(MINIMAL, ["r1"]):
+        problems.append("S5b: raf_supp и raf_source разошлись на минимальном свидетеле")
+
+    # S6 NEGATIVE: пин обязан краснеть, если цитата потеряла слово «участвует в реакции R0» —
+    # ровно это и случилось с пересказом атома L-095.
+    try:
+        record = json.loads(SOURCE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        problems.append(f"S6: запись первоисточника не читается: {exc}")
+        record = None
+    if record:
+        witness_nets = {"minimal-food-catalyst": MINIMAL}
+        serious = source_pin(record, witness_nets)
+        if serious:
+            problems.append(f"S6b NEGATIVE: пин краснеет на настоящей записи: {serious}")
+        loose = json.loads(json.dumps(record))
+        loose["quotes"]["informal"] = "every reaction is catalysed by some molecule"
+        if not any("involved in a reaction in R0" in e for e in source_pin(loose, witness_nets)):
+            problems.append("S6c NEGATIVE: потеря слова «involved in a reaction in R0» не покраснела")
+        wrong = json.loads(json.dumps(record))
+        wrong["sha256"] = "0" * 64
+        if not any("sha256" in e for e in source_pin(wrong, witness_nets)):
+            problems.append("S6d NEGATIVE: чужой sha256 не покраснел — цитата не привязана к файлу")
     return problems
 
 
@@ -211,12 +311,27 @@ def main(argv: list[str]) -> int:
         print(f"RA_READINGS_RED: база не читается: {exc}")
         return 2
 
+    nets = {"minimal-food-catalyst": MINIMAL, "rafNet": org.RAFNET,
+            "rafNoCatalyst": org.RAFNO_CATALYST, "unionNet": org.UNIONNET}
+    try:
+        nets.update(json.loads(NETWORKS.read_text(encoding="utf-8"))["networks"])
+    except (OSError, KeyError, json.JSONDecodeError):
+        pass
+    try:
+        record = json.loads(SOURCE.read_text(encoding="utf-8"))
+        pin_errors = source_pin(record, nets)
+    except (OSError, json.JSONDecodeError) as exc:
+        record, pin_errors = {}, [f"запись первоисточника не читается: {exc}"]
+
     for name, items in found.items():
         print(f"  {name}: расхождений {len(items)}" + (f" — {items[0]}" if items else ""))
     errors, total = judge(found, baseline)
+    errors = errors + pin_errors
     print(f"RA_READINGS: расхождений прочтений {total}, в базе "
           f"{baseline.get('divergences_total')}")
-    print("  граница: какое прочтение верно, прибор не решает — текст Hordijk–Steel не прочитан")
+    print("  первоисточник: §3 (PDF стр. 3) — катализатор из supp(R0), участников реакций набора; "
+          "пин " + ("держится" if not pin_errors else "НЕ держится")
+          + (f" — {record.get('locator')}" if record.get("locator") else ""))
     if errors:
         print(f"RA_READINGS_RED: {len(errors)}")
         for e in errors:
