@@ -128,16 +128,17 @@
    "source_violations": 1
   },
   "randomClassSearch": {
-   "inside_a": 402,
-   "viol_a": 26,
-   "inside_b": 317,
+   "inside_a": 540,
+   "viol_a": 38,
+   "inside_b": 428,
    "viol_b": 0,
    "rprime_bad": 0,
-   "witness_sets": 341,
+   "witness_sets": 619,
    "witness_bad": 0,
-   "spont_only": 85,
-   "spont_viol": 26,
-   "cured": 26
+   "multi_pass": 137,
+   "spont_only": 112,
+   "spont_viol": 38,
+   "cured": 38
   }
  }
 }

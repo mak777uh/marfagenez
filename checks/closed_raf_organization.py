@@ -267,6 +267,30 @@ def f_generated_order(net: dict, names):
     return order
 
 
+def order_passes(net: dict, names):
+    """Сколько проходов жадного порядка понадобилось: 1 — тривиальный порядок, ≥ 2 — настоящая
+    последовательная зависимость, `None` — порядок не строится.
+
+    Нужен как мера СЛОЖНОСТИ материала: на 4 × 3 порядок почти всегда укладывается в один проход, и
+    «свидетель сверен» звучит громче, чем есть (цикл 1182).
+    """
+    chosen = set(names)
+    cur = set(net["food"])
+    left = [r for r in net["reactions"] if r["name"] in chosen]
+    passes = 0
+    while left:
+        passes += 1
+        progressed = False
+        for r in list(left):
+            if all(m in cur for m in r["inputs"]):
+                cur.update(r["outputs"])
+                left.remove(r)
+                progressed = True
+        if not progressed:
+            return None
+    return passes
+
+
 def explicit_flux(net: dict, names):
     """Явный свидетель из доказательства §3, БЕЗ решателя: `v_i = (b+1)^(c−i)`.
 
@@ -565,7 +589,7 @@ def to_food(net: dict) -> dict:
 
 
 def random_class_search(trials: int = 400, seed: int = 20261210,
-                        sizes=((4, 3), (5, 4))) -> dict:
+                        sizes=((4, 3, 1), (5, 4, 1), (5, 5, 2))) -> dict:
     """Попытка СЛОМАТЬ область теоремы перебором случайных CRS — на двух размерах сети.
 
     Считаются две области сразу: названная в цикле 1176 («пусто по входам») и исправленная («приток
@@ -575,19 +599,21 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     исчезает, значит причина названа неверно, и это красное.
     """
     rng = random.Random(seed)
-    out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}" for a, b in sizes],
+    out = {"trials": trials, "seed": seed,
+           "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
            "inside_a": 0, "viol_a": 0, "inside_b": 0, "viol_b": 0,
            "spont_only": 0, "spont_viol": 0, "cured": 0, "rprime_bad": 0,
-           "witness_sets": 0, "witness_bad": 0,
+           "witness_sets": 0, "witness_bad": 0, "multi_pass": 0,
            "witness_b": [], "witness_rprime": []}
-    for n_mol, n_rx in sizes:
+    for n_mol, n_rx, n_food in sizes:
         for _ in range(trials):
-            net = random_crs(rng, n_mol, n_rx)
+            net = random_crs(rng, n_mol, n_rx, n_food)
             res = survey(net)
             if "skipped" in res:
                 continue
             out["witness_sets"] += len(res["witness_sets"])
             out["witness_bad"] += len(res["witness_bad"])
+            out["multi_pass"] += res["multi_pass"]
             if res["t2_rprime"]:
                 out["rprime_bad"] += 1
                 if len(out["witness_rprime"]) < 3:
@@ -659,6 +685,7 @@ def survey(net: dict) -> dict:
     t2_rprime: list = []
     witness_sets: list = []
     witness_bad: list = []
+    multi_pass = 0
     flux_violations = []
     flux_skip = False
     flux_margins: list[float] = []
@@ -672,6 +699,8 @@ def survey(net: dict) -> dict:
             t2_violations.append({"raf": list(subset), "O": sorted(produced)})
         if not organisation_in_rn(net, produced, only=subset):
             t2_rprime.append({"raf": list(subset), "O": sorted(produced)})
+        if (order_passes(net, subset) or 0) > 1:
+            multi_pass += 1
         # Свидетель из доказательства §3 против решателя: v_i = (b+1)^(c−i) при S·v > 0.
         wit = explicit_flux(net, subset)
         lp = flux_self_maintaining(expand_to_rn(net, subset), sorted(produced))
@@ -716,6 +745,7 @@ def survey(net: dict) -> dict:
             "t2_rprime": t2_rprime,
             "witness_sets": witness_sets,
             "witness_bad": witness_bad,
+            "multi_pass": multi_pass,
             "theorem_class": in_class,
             "t2_inside_class": (t2_violations if in_class else []),
             "t2_outside_class": ([] if in_class else t2_violations),
@@ -1149,7 +1179,7 @@ def main(argv: list[str]) -> int:
     found: dict = {}
     total_closed = total_viol = total_strict_viol = total_converse = 0
     total_rprime = 0
-    total_witness = total_witness_bad = 0
+    total_witness = total_witness_bad = total_multi = 0
     total_source_viol = 0
     total_closed_source = 0
     for name in sorted(nets):
@@ -1164,6 +1194,7 @@ def main(argv: list[str]) -> int:
         total_rprime += len(res["t2_rprime"])
         total_witness += len(res["witness_sets"])
         total_witness_bad += len(res["witness_bad"])
+        total_multi += res["multi_pass"]
         total_closed_source += len(res["closed_source"])
         found[name] = {"closed_raf": len(res["closed_rafs"]),
                        "closed_strict": len(res["closed_strict"]),
@@ -1213,20 +1244,13 @@ def main(argv: list[str]) -> int:
             print(f"    обратное неверно: организация {c['organization']}, включённые "
                   f"реакции {c['enabled']} — не замкнутая RAF")
 
-    print(f"CLOSED_RAF_WITNESS: доказательство §3 даёт явный вектор v_i = (b+1)^(c-i) при S·v > 0 — "
-          f"проверено на {total_witness} CP-замкнутых наборах, расхождений с линейной программой "
-          f"{total_witness_bad}")
-    if total_witness_bad or not total_witness:
-        print(f"CLOSED_RAF_RED: конструкция из доказательства не сходится с LP ({total_witness_bad} из "
-              f"{total_witness}) — значит потоковая половина держится на решателе, а не на доказательстве")
-        return 1
-
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
                                   "inside_b": search["inside_b"], "viol_b": search["viol_b"],
                                   "rprime_bad": search["rprime_bad"],
                                   "witness_sets": search["witness_sets"],
                                   "witness_bad": search["witness_bad"],
+                                  "multi_pass": search["multi_pass"],
                                   "spont_only": search["spont_only"],
                                   "spont_viol": search["spont_viol"], "cured": search["cured"]}
     print(f"CLOSED_RAF_CLASS: случайных CRS по {search['trials']} на размер "
@@ -1239,6 +1263,18 @@ def main(argv: list[str]) -> int:
           f"свидетель из §3 сверен с LP на {search['witness_sets']} наборах, расхождений "
           f"{search['witness_bad']}"
           + (f" — первая: {search['witness_rprime'][0]['t2']}" if search['witness_rprime'] else ""))
+
+    print(f"CLOSED_RAF_WITNESS: доказательство §3 даёт явный вектор v_i = (b+1)^(c-i) при S·v > 0 — "
+          f"сверено на {total_witness + search['witness_sets']} CP-замкнутых наборах "
+          f"({total_witness} у сетей прибора, {search['witness_sets']} на переборе), расхождений с "
+          f"линейной программой {total_witness_bad + search['witness_bad']}; порядок r_1…r_k требовал "
+          f"≥ 2 проходов на {total_multi + search['multi_pass']} наборах — на остальных он тривиален")
+    if total_witness_bad + search["witness_bad"] or total_witness + search["witness_sets"] < 200:
+        print(f"CLOSED_RAF_RED: конструкция из доказательства не сходится с LP "
+              f"({total_witness_bad + search['witness_bad']} из "
+              f"{total_witness + search['witness_sets']}) или наборов меньше 200 — значит потоковая "
+              f"половина держится на решателе, а не на доказательстве")
+        return 1
 
     print(f"CLOSED_RAF_SOURCE: первоисточник прочитан (§3, PDF стр. 3, docs/FINDING-2029.md) — "
           f"под прочтением §3 (участники, а не замыкание) замкнутых RAF {total_closed_source}, "
