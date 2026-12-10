@@ -639,6 +639,71 @@ def random_class_search(trials: int = 400, seed: int = 20261210,
     return out
 
 
+def closure_union_search(trials: int = 800, seed: int = 20261214,
+                         sizes=((4, 5, 1), (5, 6, 1), (5, 7, 2))) -> dict:
+    """Естественный свидетель замечания §2.2: ищем потерю замкнутости на сетях с 5–7 реакциями.
+
+    Цикл 1186 мерил только пять готовых сетей: пар CP-замкнутых 5, потерь 0, поэтому отрицательная
+    половина держалась фикстурой. Здесь вопрос ставится шире и прямо: перебор случайных CRS, где наборов
+    много и применимая реакция вне набора встречается чаще. Считаются ДВЕ вещи сразу — потери
+    замкнутости (замечание §2.2) и сохранение RAF при объединении (Lemma 4.1(ii)), чтобы материал говорил
+    и за положительную половину.
+
+    Для каждой потери названа ПРИЧИНА, а не только факт: какая реакция вне объединения стала применимой и
+    какие именно молекулы из «чужой» половины ей это позволили. Замкнутость каждой половины по CP
+    означает, что такая реакция внутри одной половины применимой не была, поэтому причина обязана лежать
+    на границе — это проверяется кодом (`outside`, `uses_a`, `uses_b`), а не заявляется.
+    """
+    rng = random.Random(seed)
+    out = {"trials": trials, "seed": seed, "sizes": [f"{a}x{b}/f{c}" for a, b, c in sizes],
+           "nets": 0, "with_closed": 0, "pairs": 0, "losses": 0,
+           "raf_pairs": 0, "raf_losses": 0, "cause_not_cross": [], "witnesses": []}
+    for n_mol, n_rx, n_food in sizes:
+        for _ in range(trials):
+            net = random_crs(rng, n_mol, n_rx, n_food)
+            names = [r["name"] for r in net["reactions"]]
+            subsets = [tuple(sorted(c)) for k in range(1, len(names) + 1)
+                       for c in itertools.combinations(names, k)]
+            closed = [s for s in subsets if closed_raf_cp(net, s)]
+            rafs = [s for s in subsets if org.raf(net, list(s))["RAF"]]
+            out["nets"] += 1
+            if closed:
+                out["with_closed"] += 1
+            for a, b in itertools.combinations(rafs, 2):
+                out["raf_pairs"] += 1
+                union = tuple(sorted(set(a) | set(b)))
+                if not org.raf(net, list(union))["RAF"]:
+                    out["raf_losses"] += 1
+            for a, b in itertools.combinations(closed, 2):
+                out["pairs"] += 1
+                union = tuple(sorted(set(a) | set(b)))
+                if closed_raf_cp(net, union):
+                    continue
+                out["losses"] += 1
+                # Причина: реакции вне объединения, которые стали применимыми в O(union), и молекулы,
+                # взятые из разных половин.
+                O = O_of(net, union)
+                Oa, Ob = O_of(net, a), O_of(net, b)
+                outside = [r for r in net["reactions"]
+                           if r["name"] not in union
+                           and all(m in O for m in r["inputs"])
+                           and (not r["catalysts"] or any(c in O for c in r["catalysts"]))]
+                cross = []
+                for r in outside:
+                    used = set(r["inputs"]) | set(r["catalysts"])
+                    uses_a = sorted(used & (Oa - Ob))
+                    uses_b = sorted(used & (Ob - Oa))
+                    cross.append({"reaction": r["name"], "inputs": r["inputs"],
+                                  "catalysts": r["catalysts"],
+                                  "from_a_only": uses_a, "from_b_only": uses_b})
+                if not any(c["from_a_only"] and c["from_b_only"] for c in cross):
+                    out["cause_not_cross"].append({"a": list(a), "b": list(b), "outside": cross})
+                if len(out["witnesses"]) < 3:
+                    out["witnesses"].append({"a": list(a), "b": list(b), "union": list(union),
+                                             "O": sorted(O), "outside": cross})
+    return out
+
+
 def molecule_cycle(net: dict, names) -> bool:
     """Есть ли в наборе `R'` цикл по молекулам: `m → m'`, если реакция набора тратит `m` и производит `m'`.
 
@@ -1321,6 +1386,23 @@ def selftest() -> list[str]:
     if not res["converse"]:
         problems.append("S4 NEGATIVE: свидетель обратного не найден на сети, где он заложен")
 
+
+    # S22: естественный свидетель замечания §2.2 (цикл 1187). Контроль в обе стороны: поиск ОБЯЗАН найти
+    # потери (иначе он вырожден и «9 потерь» — про другое), потери ОБЯЗАНЫ иметь причину на границе
+    # половин (замкнутость каждой половины по CP это и означает), а объединение RAF обязано её НЕ терять.
+    us = closure_union_search()
+    if not us["pairs"]:
+        problems.append("S22: перебор не нашёл ни одной пары CP-замкнутых наборов — проверять нечего")
+    if not us["losses"]:
+        problems.append("S22b: перебор не нашёл ни одной потери замкнутости — тогда замечание §2.2 "
+                        "на естественном материале не подтверждено, и статус закона должен это сказать")
+    if us["cause_not_cross"]:
+        problems.append(f"S22c: {len(us['cause_not_cross'])} потерь без молекулы из «чужой» половины — "
+                        f"значит половины не были замкнуты по CP, и причина названа неверно")
+    if us["raf_losses"]:
+        problems.append(f"S22d: объединение RAF перестало быть RAF в {us['raf_losses']} случаях — "
+                        f"Lemma 4.1(ii) сломана на переборе")
+
     # S19: Theorem 2(i) 2018 — носитель RAF самоподдерживается в `RN` из `R'`. Проверка обязана быть
     # непустой: RAF-наборы есть, и предикат самоподдержания умеет краснеть (убираем произведённую молекулу).
     for fixt, tag in ((org.RAFNET, "rafNet"), (PAPER_S3, "paperS3")):
@@ -1487,6 +1569,27 @@ def main(argv: list[str]) -> int:
           + ("" if total_t3_bad else
              ": на этом материале вторая половина замечания §2.2 НЕ подтверждена — "
              "ноль пар, где замкнутость теряется, это не «подтверждено»"))
+    union_search = closure_union_search()
+    print(f"CLOSURE_UNION_SEARCH: случайных CRS по {union_search['trials']} на размер "
+          f"{' и '.join(union_search['sizes'])} (seed {union_search['seed']}): сетей "
+          f"{union_search['nets']}, с CP-замкнутыми наборами {union_search['with_closed']}, пар "
+          f"CP-замкнутых {union_search['pairs']}, ПОТЕРЯЛИ замкнутость при объединении "
+          f"{union_search['losses']}; пар RAF {union_search['raf_pairs']}, перестали быть RAF "
+          f"{union_search['raf_losses']}; потерь без причины «молекулы из обеих половин» "
+          f"{len(union_search['cause_not_cross'])}"
+          + (f"; пример: {union_search['witnesses'][0]['a']} ∪ {union_search['witnesses'][0]['b']} "
+             f"= {union_search['witnesses'][0]['union']} — применимой стала реакция "
+             f"{union_search['witnesses'][0]['outside'][-1]['reaction']} "
+             f"(из первой половины {union_search['witnesses'][0]['outside'][-1]['from_a_only'] or '—'}, "
+             f"из второй {union_search['witnesses'][0]['outside'][-1]['from_b_only'] or '—'})"
+             if union_search['witnesses'] else "; свидетелей нет"))
+    found["closureUnionSearch"] = {"nets": union_search["nets"],
+                                    "with_closed": union_search["with_closed"],
+                                    "pairs": union_search["pairs"],
+                                    "losses": union_search["losses"],
+                                    "raf_pairs": union_search["raf_pairs"],
+                                    "raf_losses": union_search["raf_losses"],
+                                    "not_cross": len(union_search["cause_not_cross"])}
     search = random_class_search()
     found["randomClassSearch"] = {"inside_a": search["inside_a"], "viol_a": search["viol_a"],
                                   "inside_b": search["inside_b"], "viol_b": search["viol_b"],
