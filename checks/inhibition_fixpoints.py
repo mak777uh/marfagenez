@@ -257,21 +257,25 @@ BYPASS_KINDS = (
     ("E: новый продукт, входы f, ЖИВОЙ ингибитор другой линии", "live", False),
     ("F: новый продукт, входы = продукт r0 (ниже по маршруту)", "down", False),
 )
-LINES = ("rA", "rB", "rC")
+LINE_LETTERS = "abcdegh"  # без "f": f — еда, и линия с буквой f молча съедала себе запрет
 
 
-def lines_skeleton(k: int, rng: random.Random) -> dict:
-    """Три линии от одной еды с ПОПАРНЫМ запретом плюс `k` добавок — семейство, где исходов больше одного.
+def line_names(n: int) -> list[str]:
+    return [f"r{ch.upper()}" for ch in LINE_LETTERS[:n]]
 
-    Случайные скелеты `make_skeleton` для этого не годятся: у них ровно один терминал почти всегда (проверено:
-    200 сетей на точку, 199-200 с `N = 1`), и сдвигу числа исходов неоткуда взяться.
+
+def lines_skeleton(n: int, k: int, rng: random.Random) -> dict:
+    """`n` линий от одной еды с ПОПАРНЫМ запретом плюс `k` добавок.
+
+    Случайные скелеты `make_skeleton` для вопроса о сдвиге числа исходов не годятся: у них `N = 1` почти
+    всегда (199-200 сетей из 200), и сдвигу неоткуда взяться. Здесь `N = n` по построению.
     """
-    mols = ["f", "a", "b", "c"] + [f"x{i}" for i in range(k)]
-    reactions = [
-        {"name": "rA", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": ["b", "c"]},
-        {"name": "rB", "inputs": ["f"], "outputs": ["b"], "catalysts": ["f"], "inhibitors": ["a", "c"]},
-        {"name": "rC", "inputs": ["f"], "outputs": ["c"], "catalysts": ["f"], "inhibitors": ["a", "b"]},
-    ]
+    letters = LINE_LETTERS[:n]
+    mols = ["f"] + list(letters) + [f"x{i}" for i in range(k)]
+    reactions = []
+    for ch in letters:
+        reactions.append({"name": f"r{ch.upper()}", "inputs": ["f"], "outputs": [ch],
+                          "catalysts": ["f"], "inhibitors": [o for o in letters if o != ch]})
     for i in range(k):
         extra = {"name": f"add{i}", "inputs": [rng.choice(mols)], "outputs": [rng.choice(mols)],
                  "catalysts": [], "inhibitors": []}
@@ -279,7 +283,6 @@ def lines_skeleton(k: int, rng: random.Random) -> dict:
             extra["catalysts"] = [rng.choice(mols)]
         reactions.append(extra)
     return {"food": ["f"], "molecules": mols, "reactions": reactions}
-
 
 def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool) -> dict:
     """Та же сеть плюс ОДНА обходная реакция вокруг реакции `r0_name`; `arm` задаёт её строение.
@@ -294,7 +297,7 @@ def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool) -> dict:
     out = {**net, "molecules": list(net["molecules"]) + [m for m in ("y", "z") if m not in net["molecules"]],
            "reactions": [dict(r) for r in net["reactions"]]}
     r0 = next(r for r in net["reactions"] if r["name"] == r0_name)
-    others = [r for r in net["reactions"] if r["name"] in LINES and r["name"] != r0_name]
+    others = [r for r in net["reactions"] if r["name"].startswith("r") and r["name"] != r0_name and len(r["name"]) == 2]
     inputs = [r0["outputs"][0]] if arm == "down" else list(r0["inputs"])
     target = r0["outputs"][0] if arm == "dup" else "y"
     inhibitors = ["z"] if own_inhibitor else []
@@ -304,7 +307,7 @@ def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool) -> dict:
                               "catalysts": list(r0["catalysts"]), "inhibitors": inhibitors})
     return out
 
-def bypass_sweep(seeds: int, trials: int, k: int = 2) -> dict:
+def bypass_sweep(seeds: int, trials: int, k: int = 2, n: int = 3) -> dict:
     """Сдвиг числа терминалов при добавлении ОДНОЙ обходной реакции (цикл 1219, `Q-BYPASS-DELTA`).
 
     Предсказания: (i) `dN <= +1` всегда (Levin 1970 — не больше одного нового класса на одно новое ограничение);
@@ -317,7 +320,7 @@ def bypass_sweep(seeds: int, trials: int, k: int = 2) -> dict:
     for si in range(seeds):
         rng = random.Random(SEED + 611 * si + 13 * k)
         for _ in range(trials):
-            net = lines_skeleton(k, rng)
+            net = lines_skeleton(n, k, rng)
             n0 = len(terminals(net))
             base["n"] += 1
             if n0 == 1:
@@ -328,7 +331,7 @@ def bypass_sweep(seeds: int, trials: int, k: int = 2) -> dict:
                 base["n3"] += 1
             else:
                 base["ngt"] += 1
-            r0 = rng.choice([r["name"] for r in net["reactions"] if r["name"] in LINES])
+            r0 = rng.choice(line_names(n))
             for label, product, own in BYPASS_KINDS:
                 n1 = len(terminals(with_bypass(net, r0, product, own)))
                 d = n1 - n0
@@ -359,23 +362,24 @@ def main(argv: list[str]) -> int:
         if "--trials" in argv:
             trials = int(argv[argv.index("--trials") + 1])
         k = 2 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        ns = (3,) if "--ns" not in argv else tuple(
+            int(x) for x in argv[argv.index("--ns") + 1].split(","))
         print("BYPASS: сдвиг числа терминалов при добавлении одной обходной реакции")
-        print(f"  трёхлинейный скелет с попарным запретом, добавок k = {k}; сетей {trials} на точку, seed-ов {seeds}")
-        got = bypass_sweep(seeds, trials, k)
-        rows = got["rows"]
-        base = got["base"]
-        print(f"  база: сетей {base['n']}; N = 1 у {base['n1']}, N = 2 у {base['n2']}, N = 3 у {base['n3']}, N > 3 у {base['ngt']}")
-        for label, _, _ in BYPASS_KINDS:
-            row = rows[label]
-            n = row["n"]
-            mean = row["delta"] / n if n else 0.0
-            print(f"  {label}: сетей {n}; dN +2 и выше {row['plus2']}, +1 {row['plus']}, 0 {row['zero']}, <0 {row['minus']}; среднее {mean:+.2f}, min {row['min']}, max {row['max']}")
-        p2 = sum(rows[label]["plus2"] for label, _, _ in BYPASS_KINDS)
-        own = sum(rows[label]["plus"] + rows[label]["plus2"] for label, _, o in BYPASS_KINDS if o)
-        self_ = sum(rows[label]["plus"] + rows[label]["plus2"] for label, _, o in BYPASS_KINDS if not o)
-        print(f"  проверка i: dN >= +2 встретилось {p2} раз (предсказание: 0)")
-        print(f"  проверка ii: рост у добавки со своим ограничением {own}, без своего {self_}")
-        print("  проверка iii: обход того же продукта без своего ингибитора (плечо A) роста не даёт, если +1 в A = 0")
+        print(f"  скелет из n линий с попарным запретом, добавок k = {k}; сетей {trials} на точку, seed-ов {seeds}")
+        for n in ns:
+            got = bypass_sweep(seeds, trials, k, n)
+            rows = got["rows"]
+            base = got["base"]
+            print(f"  --- линий {n}: сетей {base['n']}; N = 1 у {base['n1']}, N = 2 у {base['n2']}, N = 3 у {base['n3']}, N > 3 у {base['ngt']}")
+            for label, _, _ in BYPASS_KINDS:
+                row = rows[label]
+                cnt = row["n"]
+                mean = row["delta"] / cnt if cnt else 0.0
+                print(f"    {label}: dN +2 и выше {row['plus2']}, +1 {row['plus']}, 0 {row['zero']}, <0 {row['minus']}; среднее {mean:+.2f}, min {row['min']}, max {row['max']}")
+            p2 = sum(rows[label]["plus2"] for label, _, _ in BYPASS_KINDS)
+            own = sum(rows[label]["plus"] + rows[label]["plus2"] for label, _, o in BYPASS_KINDS if o)
+            free = sum(rows[label]["plus"] + rows[label]["plus2"] for label, _, o in BYPASS_KINDS if not o)
+            print(f"    проверка i: dN >= +2 встретилось {p2} раз; проверка ii: рост со своим объявленным ограничением {own}, без него {free}")
         return 0
     trials = TRIALS
     seeds = SEEDS
