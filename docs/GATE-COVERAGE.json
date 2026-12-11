@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 197,
+    "gate": 198,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 263,
+  "gate_lines": 265,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "3e6aa9b5242edf1adaa5a5b025c82d174c98fd904842b984d14e743a299068a6",
-    "run.sh": "990078af96d6f5c56bda8d1e9ca77e1475412b0be595b87552671e5034c7a73f",
+    "checks_listing": "52d6e8b25f6bd6058b84698cccdc27ae5892ede8db5841dc665ce9935a6fe48a",
+    "run.sh": "115ff2c5ea9b33a6f6346cc7ab2f101eb868ec28dbca68ff5f8e0c05fdfcb946",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 197,
+  "instruments": 198,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -95,6 +95,7 @@
     "checks/env_lock.py": "gate",
     "checks/env_prior_tails.py": "gate",
     "checks/eval_verdict.py": "legacy",
+    "checks/evidence_log.py": "gate",
     "checks/example_spec_valid.py": "gate",
     "checks/exp02_action.py": "legacy",
     "checks/exp03_memory.py": "legacy",
