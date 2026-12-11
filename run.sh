@@ -933,6 +933,9 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   # поставлен потолок, который ходит только вниз (механизм как у MISSING_LIMIT).
   preflight_check finding_predicate python3 checks/finding_predicate.py
   preflight_check finding_predicate_selftest python3 checks/finding_predicate.py --selftest
+  # Цикл 1237: запас организации как мера, инвариантная к инертной молекуле и лишней реакции.
+  preflight_check slack_invariant python3 checks/slack_invariant.py
+  preflight_check slack_invariant_selftest python3 checks/slack_invariant.py --selftest
   preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
   preflight_check policy_check python3 checks/policy_check.py
   preflight_check sorry_code python3 checks/sorry_code.py
