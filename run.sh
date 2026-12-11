@@ -929,6 +929,10 @@ preflight_check map_coverage python3 tools/map.py coverage --check
   # гейт сверяет журнал с реестром: свежесть, совпадение cmd/expect, отсутствие провалов.
   preflight_check evidence_log python3 checks/evidence_log.py
   preflight_check evidence_log_selftest python3 checks/evidence_log.py --selftest
+  # Цикл 1232: третье условие правила остановки — предикат у находки. Свежие обязаны, старым
+  # поставлен потолок, который ходит только вниз (механизм как у MISSING_LIMIT).
+  preflight_check finding_predicate python3 checks/finding_predicate.py
+  preflight_check finding_predicate_selftest python3 checks/finding_predicate.py --selftest
   preflight_check map_coverage_fresh python3 checks/map_coverage_fresh.py
   preflight_check policy_check python3 checks/policy_check.py
   preflight_check sorry_code python3 checks/sorry_code.py

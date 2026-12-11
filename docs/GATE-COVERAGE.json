@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 198,
+    "gate": 199,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 265,
+  "gate_lines": 267,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "52d6e8b25f6bd6058b84698cccdc27ae5892ede8db5841dc665ce9935a6fe48a",
-    "run.sh": "115ff2c5ea9b33a6f6346cc7ab2f101eb868ec28dbca68ff5f8e0c05fdfcb946",
+    "checks_listing": "ab583666aecde08a2bdf034a48e7683c0bc4d32a9aecc8e2d938828cebc6383d",
+    "run.sh": "5cd38299d726f71e291cfac3cf2195bcaaf9dad2bc5a7243b0ce9c5fd5ad2a89",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 198,
+  "instruments": 199,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -241,6 +241,7 @@
     "checks/finding_elephant_line.py": "gate",
     "checks/finding_features.py": "gate",
     "checks/finding_lint.py": "gate",
+    "checks/finding_predicate.py": "gate",
     "checks/flow_mass_ledger.py": "gate",
     "checks/flux_membership.py": "gate",
     "checks/fnv_parity.py": "gate",
