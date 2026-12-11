@@ -525,8 +525,16 @@ def alive_set(got: dict, lines: str = "abc") -> frozenset:
     return frozenset(alive)
 
 
+def work_set(got: dict, lines: str = "abc") -> frozenset:
+    """Какие линии РАБОТАЮТ: их реакция срабатывает внутри аттрактора (цикл 1217).
+
+    Пара к `alive_set`: та читает присутствие молекулы, эта — срабатывание реакции на ребре внутри сильной
+    компоненты связности. Нужна, чтобы проверить выводы 1206 (полнота метки «сколько») без присутственной метки.
+    """
+    names = {f"r{ch.upper()}": ch for ch in lines}
+    return frozenset({names[r] for flux in got["sink_flux"] for r in flux if r in names})
 def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3,
-               three: bool = True) -> dict:
+               three: bool = True, label: str = "presence") -> dict:
     """Какие именно линии уцелевают на трёхлинейном скелете (цикл 1206).
 
     Метка «сколько» из 1205 не различает, КАКИЕ две линии выжили. Если пары `ab`/`ac`/`bc` распределены
@@ -542,7 +550,8 @@ def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3,
                 got = attractors_of(net, consume=True, kcap=kcap, limit=600000)
                 if got["cyclic"]:
                     continue
-                key = "".join(sorted(alive_set(got))) or "none"
+                alive = work_set(got) if label == "work" else alive_set(got)
+                key = "".join(sorted(alive)) or "none"
                 cells[key] = cells.get(key, 0) + 1
         out[k] = cells
     return out
@@ -833,6 +842,27 @@ def main(argv: list[str]) -> int:
                 share = 100 * solo / total if total else 0.0
                 print(f"  k={k}: сетей {total}; {parts}{detail} | одиночных {solo} = {share:.1f} %")
         print("PAIRS: неравномерность пар означает сторону скелета, скрытую меткой «сколько»")
+        return 0
+    if "--pflux" in argv:
+        seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        ks = (1, 2, 3) if "--ks" not in argv else tuple(
+            int(x) for x in argv[argv.index("--ks") + 1].split(","))
+        print("PFLUX: какие линии работают, а какие только присутствуют (трёхлинейный скелет, K = 3)")
+        print(f"  сетей {trials} на точку, seed-ов {seeds}; класс — набор линий")
+        pres = pair_sweep(seeds, trials, ks, three=True, label="presence")
+        work = pair_sweep(seeds, trials, ks, three=True, label="work")
+        for k in ks:
+            for label, cells in (("присутствие", pres[k]), ("работа", work[k])):
+                total = sum(cells.values())
+                pairs = {key: cells.get(key, 0) for key in ("ab", "ac", "bc")}
+                psum = sum(pairs.values())
+                share = ", ".join(f"{key} {100 * v / psum:.1f} %" for key, v in pairs.items()) if psum else "пар нет"
+                solo = sum(v for key, v in cells.items() if len(key) == 1)
+                trio = cells.get("abc", 0)
+                none = cells.get("none", 0)
+                print(f"  k={k} {label}: сетей {total}; abc {trio}, пары {psum} ({share}), одиночных {solo}, none {none}")
+        print("PFLUX: если под меткой работы пар меньше, вывод 1206 о полноте метки опирался на присутствие")
         return 0
     if "--labels3" in argv:
         seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
