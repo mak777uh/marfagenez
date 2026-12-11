@@ -1710,4 +1710,113 @@ mod probes {
             );
         }
     }
+
+    /// Псевдослучайный поток для сетки: детерминированный, чтобы числа были храповиком.
+    fn next_unit(state: &mut u64) -> f64 {
+        *state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((*state >> 11) as f64) / ((1u64 << 53) as f64)
+    }
+
+    fn pick<T: Copy>(state: &mut u64, xs: &[T]) -> T {
+        let i = (next_unit(state) * xs.len() as f64) as usize;
+        xs[i.min(xs.len() - 1)]
+    }
+
+    /// Классов исхода в мире ДВА, а не три: мёртвых линий не бывает (цикл 1229).
+    ///
+    /// Абстрактный замер обещал, что при запрете по присутствию исход замыкания
+    /// перестаёт быть единственным и полный коллапс на двух линиях занимает ~40 %
+    /// (`docs/audit/2026-12-10-OUTCOME-FREEDOM.md` §1). В мире ни в одном из 400
+    /// прогонов коллапса нет: пулы не расходуются, сток возвращает пищу, поэтому
+    /// линия, которой не хватило места или пищи, просто стоит — она не умирает, и
+    /// «оба мертвы» недостижимо без механизма смерти.
+    ///
+    /// Что вместо этого меряется: сколько линий РАБОТАЕТ в хвосте. Без взаимного
+    /// запрета — обе всегда (57 миров из 200 при любом пороге). Со взаимным запретом
+    /// (143 мира) при `theta = EPS` работает ровно одна и сожительства нет (143 из
+    /// 143), при `theta = 1.5` — обе в 101 из 143. То есть замена «выживания» на
+    /// «работу» меняет не только числа, но и число классов исхода.
+    #[test]
+    fn the_world_has_two_outcome_classes_because_nothing_dies() {
+        let mut rows: Vec<(f64, [usize; 3], [usize; 3])> = Vec::new();
+        for theta in [EPS, 1.5] {
+            let mut state: u64 = 20261211;
+            let mut by_mutual = [[0usize; 3]; 2];
+            for _ in 0..200 {
+                let mutual = next_unit(&mut state) < 0.7;
+                let cap_c = pick(&mut state, &[2.0, 4.0]);
+                let cap_f = pick(&mut state, &[4.0, 8.0]);
+                let uptake = pick(&mut state, &[2.0, 6.0, 10.0]);
+                let rate = pick(&mut state, &[0.25, 1.0, 4.0]);
+                let start = pick(&mut state, &[0usize, 1usize, 2usize]);
+                let mut rules = ProductionRules::base();
+                rules.enabled = true;
+                rules.decay = 1e-9;
+                rules.maintenance = 0.0;
+                rules.repair_from_parts = false;
+                rules.skin_supply = 0.0;
+                rules.part_production = false;
+                rules.initial = [0.0; SPECIES];
+                rules.initial_energy = 50.0;
+                rules.uptake_max = uptake;
+                rules.caps = [cap_f, cap_c, cap_c, 0.1, SKIN_FULL];
+                let mk = |id: &'static str, need: f64, prod: usize, inh: Option<usize>| {
+                    let r = Reaction::new(id, vec![(FOOD, need)], vec![(prod, 1.0)], Vec::new(), 0.0, 1.0)
+                        .expect("линия сходится по массе")
+                        .with_inhibitor_threshold(theta)
+                        .expect("порог допустим");
+                    match inh {
+                        Some(k) => r.with_inhibitors(vec![k]).expect("запрет допустим"),
+                        None => r,
+                    }
+                };
+                let (inh_a, inh_b) = if mutual { (Some(COMP2), Some(COMP1)) } else { (None, None) };
+                let procs = vec![
+                    mk("a", 2.0, COMP1, inh_a),
+                    mk("b", 4.0, COMP2, inh_b),
+                    Reaction::new("drainA", vec![(COMP1, 1.0)], vec![(FOOD, 2.0)], Vec::new(), 0.0, rate)
+                        .expect("сток a"),
+                    Reaction::new("drainB", vec![(COMP2, 1.0)], vec![(FOOD, 4.0)], Vec::new(), 0.0, rate)
+                        .expect("сток b"),
+                ];
+                let mut net = Net::new(rules).expect("мир").with_processes(procs);
+                if start == 1 {
+                    net.held[COMP1] = Amount::new(0.5).expect("капля");
+                } else if start == 2 {
+                    net.held[COMP2] = Amount::new(0.5).expect("капля");
+                }
+                let mut tail: std::collections::BTreeMap<&'static str, f64> =
+                    std::collections::BTreeMap::new();
+                for i in 0..600 {
+                    let rep = net.step();
+                    if i >= 400 {
+                        for (id, units) in &rep.ran {
+                            *tail.entry(*id).or_insert(0.0) += *units;
+                        }
+                    }
+                }
+                let alive = |id: &'static str| tail.get(id).copied().unwrap_or(0.0) > 1.0;
+                let idx = [alive("a"), alive("b")].iter().filter(|x| **x).count();
+                by_mutual[usize::from(mutual)][idx] += 1;
+            }
+            println!(
+                "OUT theta={theta:.3}: без запрета dead={} one={} both={}; со взаимным запретом dead={} one={} both={}",
+                by_mutual[0][0], by_mutual[0][1], by_mutual[0][2],
+                by_mutual[1][0], by_mutual[1][1], by_mutual[1][2]
+            );
+            rows.push((theta, by_mutual[0], by_mutual[1]));
+        }
+        let at = |t: f64| rows.iter().find(|r| (r.0 - t).abs() < 1e-9).expect("порог в таблице").clone();
+        let presence = at(EPS);
+        assert_eq!(presence.1, [0, 0, 57], "миры без запрета перестали сосуществовать");
+        assert_eq!(presence.2, [0, 143, 0], "при presence-запрете появилось сожительство или смерть");
+        let threshold = at(1.5);
+        assert_eq!(threshold.1, [0, 0, 57], "миры без запрета сдвинулись");
+        assert_eq!(threshold.2, [0, 42, 101], "сожительство при пороге сдвинулось");
+        assert_eq!(
+            presence.1[0] + presence.2[0] + threshold.1[0] + threshold.2[0],
+            0,
+            "в мире появился мёртвый класс исхода — значит механика смерти уже есть"
+        );
+    }
 }
