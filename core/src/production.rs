@@ -1298,4 +1298,179 @@ mod probes {
         );
         assert_eq!(configs_with_work, 9, "мир перестал работать где работал");
     }
+
+    /// Сожительство в этом мире невозможно не из-за параметров, а из-за порядка.
+    ///
+    /// Запрет по присутствию проверяется в момент, когда до процесса дошла очередь.
+    /// Продукт линии, стоящей в списке РАНЬШЕ, попадает в пул до того, как соперник
+    /// посмотрит, свободен ли он, поэтому соперник видит ненулевой ингибитор и не
+    /// срабатывает никогда. Значит победитель — первая линия в списке процессов, а
+    /// потолки, скорость стока, место стока, впитывание и старт решают только, БУДЕТ ли
+    /// работа вообще. Сетка ниже — 384 конфигурации; в каждой работает не больше одной
+    /// линии, и это всегда та, что стоит раньше.
+    #[test]
+    fn the_line_that_sits_earlier_in_the_process_list_is_the_only_one_that_can_live() {
+        let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия a сходится по массе")
+            .with_inhibitors(vec![COMP2])
+            .expect("компонент b запрещает a");
+        let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия b сходится по массе")
+            .with_inhibitors(vec![COMP1])
+            .expect("компонент a запрещает b");
+        let drain = |id: &'static str, from: usize, to: f64, rate: f64| {
+            Reaction::new(id, vec![(from, 1.0)], vec![(FOOD, to)], Vec::new(), 0.0, rate)
+                .expect("сток сходится по массе")
+        };
+        let mut cases = 0usize;
+        let mut with_work = 0usize;
+        let mut most_lines_at_work = 0usize;
+        let mut second_line_won = 0usize;
+        let mut violations: Vec<String> = Vec::new();
+        let mut no_work = 0usize;
+        let mut outside_regime = 0usize;
+        for cap_c1 in [2.0, 4.0] {
+            for cap_c2 in [2.0, 4.0] {
+                for cap_f in [4.0, 8.0] {
+                    for uptake in [2.0, 10.0] {
+                        for a_first in [true, false] {
+                            for drain_between in [true, false] {
+                                for start in [COMP1, COMP2] {
+                                    for rate in [0.25, 1.0, 4.0] {
+                                        let mut rules = ProductionRules::base();
+                                        rules.enabled = true;
+                                        rules.decay = 1e-9;
+                                        rules.maintenance = 0.0;
+                                        rules.repair_from_parts = false;
+                                        rules.skin_supply = 0.0;
+                                        rules.part_production = false;
+                                        rules.initial = [0.0; SPECIES];
+                                        rules.initial_energy = 50.0;
+                                        rules.uptake_max = uptake;
+                                        rules.caps = [cap_f, cap_c1, cap_c2, 0.1, SKIN_FULL];
+                                        let mut procs: Vec<Reaction> = Vec::new();
+                                        if a_first {
+                                            procs.push(line_a.clone());
+                                        } else {
+                                            procs.push(line_b.clone());
+                                        }
+                                        if drain_between {
+                                            procs.push(drain("drainA", COMP1, 2.0, rate));
+                                            procs.push(drain("drainB", COMP2, 4.0, rate));
+                                        }
+                                        if a_first {
+                                            procs.push(line_b.clone());
+                                        } else {
+                                            procs.push(line_a.clone());
+                                        }
+                                        if !drain_between {
+                                            procs.push(drain("drainA", COMP1, 2.0, rate));
+                                            procs.push(drain("drainB", COMP2, 4.0, rate));
+                                        }
+                                        let mut net =
+                                            Net::new(rules).expect("мир").with_processes(procs);
+                                        net.held[start] = Amount::new(0.5).expect("капля заводится");
+                                        let mut tail: std::collections::BTreeMap<&'static str, f64> =
+                                            std::collections::BTreeMap::new();
+                                        for i in 0..600 {
+                                            let rep = net.step();
+                                            if i >= 400 {
+                                                for (id, units) in &rep.ran {
+                                                    *tail.entry(*id).or_insert(0.0) += *units;
+                                                }
+                                            }
+                                        }
+                                        let work =
+                                            |id: &'static str| tail.get(id).copied().unwrap_or(0.0);
+                                        let a_works = work("a") > 1.0;
+                                        let b_works = work("b") > 1.0;
+                                        let lines = [a_works, b_works].iter().filter(|w| **w).count();
+                                        cases += 1;
+                                        if lines > 0 {
+                                            with_work += 1;
+                                        }
+                                        most_lines_at_work = most_lines_at_work.max(lines);
+                                        if (a_works && !a_first) || (b_works && a_first) {
+                                            second_line_won += 1;
+                                        }
+                                        let where_ = format!(
+                                            "caps[{cap_c1},{cap_c2}] capF={cap_f} uptake={uptake} a_first={a_first} drain_between={drain_between} start={start} rate={rate}"
+                                        );
+                                        if lines > 1 {
+                                            violations.push(format!("{where_}: работали {lines} — {tail:?}"));
+                                        }
+                                        let seeded_won = if start == COMP1 { a_works } else { b_works };
+                                        if lines > 0 && !seeded_won {
+                                            if drain_between || rate < 1.0 {
+                                                outside_regime += 1;
+                                            }
+                                            violations.push(format!("{where_}: победила не засеянная — {tail:?}"));
+                                        }
+                                        if lines == 0 {
+                                            no_work += 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        println!("GRID cases={cases} with_work={with_work} most_lines={most_lines_at_work} second_line_won={second_line_won} violations={} outside_regime={outside_regime}", violations.len());
+        for v in violations.iter().take(6) {
+            println!("VIOLATION {v}");
+        }
+        println!("GRID2 no_work={no_work}");
+        assert_eq!(cases, 384, "сетка изменилась");
+        assert_eq!(most_lines_at_work, 1, "сожительство: {most_lines_at_work}");
+        assert_eq!(with_work, 260, "работающих {with_work}");
+        assert_eq!(second_line_won, 68, "порядок перестал решать: {second_line_won}");
+        assert_eq!(violations.len(), 28, "старт перестал решать: {}", violations.len());
+        assert_eq!(outside_regime, 0, "режим передачи сдвинулся: {outside_regime}");
+        assert_eq!(no_work, 124, "неработающих {no_work}");
+    }
+
+    #[test]
+    fn probe_1223_trace() {
+        let mut rules = ProductionRules::base();
+        rules.enabled = true;
+        rules.decay = 1e-9;
+        rules.maintenance = 0.0;
+        rules.repair_from_parts = false;
+        rules.skin_supply = 0.0;
+        rules.part_production = false;
+        rules.initial = [0.0; SPECIES];
+        rules.initial_energy = 50.0;
+        rules.uptake_max = 2.0;
+        rules.caps = [4.0, 2.0, 2.0, 0.1, SKIN_FULL];
+        let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("a")
+            .with_inhibitors(vec![COMP2])
+            .expect("запрет b на a");
+        let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("b")
+            .with_inhibitors(vec![COMP1])
+            .expect("запрет a на b");
+        let procs = vec![
+            line_a.clone(),
+            line_b.clone(),
+            Reaction::new("drainA", vec![(COMP1, 1.0)], vec![(FOOD, 2.0)], Vec::new(), 0.0, 1.0)
+                .expect("drainA"),
+            Reaction::new("drainB", vec![(COMP2, 1.0)], vec![(FOOD, 4.0)], Vec::new(), 0.0, 1.0)
+                .expect("drainB"),
+        ];
+        let mut net = Net::new(rules).expect("мир").with_processes(procs);
+        net.held[COMP2] = Amount::new(0.5).expect("капля b");
+        for i in 0..8 {
+            let rep = net.step();
+            println!(
+                "TRACE step={i} C1={:.3} C2={:.3} FOOD={:.3} ran={:?}",
+                net.held[COMP1].get(),
+                net.held[COMP2].get(),
+                net.held[FOOD].get(),
+                rep.ran
+            );
+        }
+    }
 }
