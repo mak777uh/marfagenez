@@ -182,6 +182,9 @@ def attractors_of(net: dict, consume: bool, limit: int = 20000, kcap: int = K) -
                     sink.discard(i)
 
     unions = set()
+    sats: list[list] = []
+    sink_pairs: list[list] = []
+    sink_flux: list[list] = []
     not_set = 0
     cyclic_attr = 0
     for i in sink:
@@ -190,12 +193,31 @@ def attractors_of(net: dict, consume: bool, limit: int = 20000, kcap: int = K) -
         state_sets = {frozenset(st.keys()) for st in comps[i]}
         union = frozenset().union(*state_sets) if state_sets else frozenset()
         unions.add(union)
+        # Цикл 1216: присутствие и работа — разные метки. Продукты линий не расходуются никем, поэтому
+        # счётчик молекулы равен числу её производств (до потолка): достигнутый потолок значит, что линия
+        # отработала не меньше K раз, а счётчик 1 — что она сработала один раз и была закрыта запретом.
+        sat_set = set()
+        for st in comps[i]:
+            for mol, cnt in st.items():
+                if cnt >= kcap:
+                    sat_set.add(mol)
+        sats.append(sorted(sat_set))
+        sink_pairs.append([sorted(union), sorted(sat_set)])
+        # Цикл 1216 (разбор sceptic): счётчик молекулы НЕ приписывается линии — добавки качают его сами.
+        # Работа линии — её реакция срабатывает ВНУТРИ аттрактора, то есть на ребре цикла внутри СК.
+        fired = set()
+        for st in comps[i]:
+            for rr in net["reactions"]:
+                nxt = fire(st, rr, consume, kcap)
+                if nxt is not None and comp_of.get(skey(nxt)) == i:
+                    fired.add(rr["name"])
+        sink_flux.append(sorted(fired))
         if union not in state_sets:
             not_set += 1
         if len(comps[i]) > 1:
             cyclic_attr += 1
     return {"attractors": len(sink), "unions": len(unions), "union_not_set": not_set,
-            "cyclic_attractors": cyclic_attr,
+            "cyclic_attractors": cyclic_attr, "saturated": sats, "sink_pairs": sink_pairs, "sink_flux": sink_flux,
             "states": len(index), "cyclic": len(index) > limit,
             "supports": sorted(sorted(u) for u in unions)}
 
@@ -525,6 +547,45 @@ def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3,
         out[k] = cells
     return out
 
+def flux_compare(seeds: int, trials: int, k: int = 3, ns: tuple = (3,), kcap: int = 3) -> list[dict]:
+    """Присутствие против работы: класс исхода под двумя метками на одних и тех же аттракторах (цикл 1216).
+
+    Присутствие — молекула линии входит в объединение носителей аттрактора (`alive_set`).
+    Работа — реакция линии срабатывает ВНУТРИ аттрактора, то есть стоит на ребре цикла внутри сильной
+    компоненты связности. Счётчик молекулы для этого не годится: разбор `sceptic` показал, что добавки
+    качают его сами, и 23-34 % «насыщенных» молекул насыщены без единого срабатывания своей реакции.
+    """
+    rows = []
+    for n in ns:
+        lines = "abcd"[:n]
+        names = {f"r{ch.upper()}": ch for ch in lines}
+        cells = {name: {"all": 0, "partial": 0, "single": 0, "none": 0} for name in ("presence", "work")}
+        move = {"down": 0, "same": 0, "up": 0}
+        nets = sinks = 0
+        for si in range(seeds):
+            rng = random.Random(SEED + 1201 * si + 37 * n + 5)
+            for _ in range(trials):
+                got = attractors_of(n_lines(n, k, rng), consume=True, kcap=kcap, limit=900000)
+                if got["cyclic"]:
+                    continue
+                nets += 1
+                for (union, _), flux in zip(got["sink_pairs"], got["sink_flux"]):
+                    sinks += 1
+                    pres = {x for x in union if x in lines}
+                    work = {names[r] for r in flux if r in names}
+                    for name, alive in (("presence", pres), ("work", work)):
+                        if not alive:
+                            cells[name]["none"] += 1
+                        elif len(alive) == n:
+                            cells[name]["all"] += 1
+                        elif len(alive) == 1:
+                            cells[name]["single"] += 1
+                        else:
+                            cells[name]["partial"] += 1
+                    d = len(work) - len(pres)
+                    move["down" if d < 0 else ("same" if d == 0 else "up")] += 1
+        rows.append({"n": n, "nets": nets, "sinks": sinks, "cells": cells, "move": move})
+    return rows
 def n_lines(n: int, k: int, rng: random.Random) -> dict:
     """Скелет с `n` линиями от одной еды и ПОПАРНЫМ ингибированием (цикл 1208).
 
@@ -706,6 +767,36 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--flux" in argv:
+        seeds = 20
+        trials = 25
+        if "--seeds" in argv:
+            seeds = int(argv[argv.index("--seeds") + 1])
+        if "--trials" in argv:
+            trials = int(argv[argv.index("--trials") + 1])
+        k = 3
+        if "--k" in argv:
+            k = int(argv[argv.index("--k") + 1])
+        ns = (2, 3, 4)
+        if "--ns" in argv:
+            ns = tuple(int(x) for x in argv[argv.index("--ns") + 1].split(","))
+        print("FLUX: класс исхода под меткой присутствия и под меткой работы (K = 3)")
+        print(f"  добавок k = {k}, сетей {trials} на точку, seed-ов {seeds}; классы: все / частично / одна / ноль")
+        for row in flux_compare(seeds, trials, k, ns):
+            n = row["n"]
+            sinks = row["sinks"]
+            nets = row["nets"]
+            print(f"  линий {n}: сетей {nets}, аттракторов {sinks}")
+            for name, title in (("presence", "присутствие"), ("work", "работа      ")):
+                c = row["cells"][name]
+                parts = ", ".join(f"{key} {c[key]}" for key in ("all", "partial", "single", "none"))
+                single = 100 * c["single"] / sinks if sinks else 0.0
+                alive = 100 * c["all"] / sinks if sinks else 0.0
+                print(f"    {title}: {parts} | все живы {alive:.1f} %, одиночных {single:.1f} %")
+            m = row["move"]
+            print(f"    сдвиг вниз {m['down']}, без сдвига {m['same']}, вверх {m['up']}")
+        print("FLUX: если метка работы даёт другой класс, присутствие считало след")
+        return 0
     if "--lines" in argv:
         seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
