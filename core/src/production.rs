@@ -1,5 +1,13 @@
 //! # PROD-NET: the network that makes what the boundary is made of
 //!
+//! ## Инварианты (проверяются `checks/header_invariant.py`)
+//!
+//! Инвариант: L-STOCK-FLUX-1 — пул на потолке равносилен нулевой работе линии: место под продукт в `units_possible` равно нулю.
+//! Инвариант: L-LINE-RACE-1 — в хвосте работает не больше одной линии; победителя решает гонка за пищу, а не порядок или старт.
+//! Инвариант: L-INHIBIT-THRESHOLD-1 — сожительство появляется только когда порог запрета выше пула победителя (между 0.9 и 1.0).
+//! Инвариант: L-COEX-SHARE-1 — доля сожителя равна `50·min(4, capF − 2)` единиц за хвост 200 шагов.
+//! Инвариант: L-OUTCOME-WORLD-1 — класса «оба мертвы» нет: исходов два, сожительство или ровно одна линия.
+//!
 //! Every world before this one had repair as something the organism simply *had*:
 //! `closure_dyn` restores parts from substrate at a price, `compartment` lets the
 //! repair capacity itself wear down. Neither produces **the thing repair is made
