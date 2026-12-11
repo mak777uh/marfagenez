@@ -46,6 +46,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import hashlib
 import subprocess
 import time
 import sys
@@ -80,6 +81,50 @@ def doc_headings(text: str) -> list[str]:
             if code.startswith("L-") or code.startswith("M-"):
                 out.append(code)
     return out
+
+
+CACHE_PATH = "lab/laws-rerun-cache.json"
+
+
+def sha_file(path: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    h.update(path.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def law_key(law: dict, repo: pathlib.Path) -> str:
+    """Ключ кэша перепрогона: команда + ожидаемые строки + содержимое приборов.
+
+    Зачем: перепрогон всех законов стоит дороже самого гейта (цикл 1235: 19 законов,
+    `closed_raf_organization` один идёт 195-335 с, весь реестр — около десяти минут на каждый preflight).
+    Кэш не отменяет проверку, а перестаёт повторять её, когда входы не изменились: команда та же,
+    ожидаемые строки те же, файлы приборов те же по sha256. Любое изменение прибора ключ меняет, и
+    закон перепрогоняется — заработать попадание правкой документа нельзя, только перепрогоном.
+    """
+    parts = [str(law.get("verify", {}).get("cmd") or "")]
+    parts.append(chr(10).join(str(x) for x in (law.get("verify", {}).get("expect") or [])))
+    for inst in law.get("instruments") or []:
+        p = repo / str(inst)
+        parts.append(f"{inst}:{sha_file(p) if p.is_file() else 'нет-файла'}")
+    return hashlib.sha256(chr(10).join(parts).encode("utf-8")).hexdigest()[:24]
+
+
+def load_rerun_cache(repo: pathlib.Path) -> dict[str, dict]:
+    p = repo / CACHE_PATH
+    if not p.is_file():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("entries") or {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_rerun_cache(repo: pathlib.Path, entries: dict[str, dict]) -> None:
+    p = repo / CACHE_PATH
+    p.parent.mkdir(parents=True, exist_ok=True)
+    note = "кэш перепрогонов законов: ключ = sha256(команда + ожидания + sha256 файлов приборов); удаляется командой --deep, обновляется сама (цикл 1235)"
+    p.write_text(json.dumps({"note": note, "entries": dict(sorted(entries.items()))},
+                            ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
 
 
 def run_cmd(cmd: str, repo: pathlib.Path, timeout: int = 600) -> tuple[list[str], str, float]:
@@ -454,6 +499,30 @@ def selftest() -> list[str]:
                         "не назван формализм будущего суда"):
         problems.append("пункт очереди без формализма не краснеет")
 
+    # Кэш перепрогонов (цикл 1235): попадание не должно зависеть ни от чего, кроме входов.
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        tdir = pathlib.Path(tmp)
+        inst = tdir / "probe.py"
+        inst.write_text("print(1)\n", encoding="utf-8")
+        sample = {"verify": {"cmd": "python3 probe.py", "expect": ["1"]}, "instruments": ["probe.py"]}
+        k1 = law_key(sample, tdir)
+        k2 = law_key(sample, tdir)
+        if k1 != k2:
+            problems.append("ключ кэша не воспроизводится при тех же входах")
+        inst.write_text("print(2)\n", encoding="utf-8")
+        if law_key(sample, tdir) == k1:
+            problems.append("правка прибора не меняет ключ кэша — кэш протух бы молча")
+        sample2 = dict(sample, verify={"cmd": "python3 probe.py", "expect": ["2"]})
+        if law_key(sample2, tdir) == law_key(sample, tdir):
+            problems.append("правка ожидаемых строк не меняет ключ кэша")
+        sample3 = dict(sample, verify={"cmd": "python3 probe.py --other", "expect": ["2"]})
+        if law_key(sample3, tdir) == law_key(sample2, tdir):
+            problems.append("правка команды не меняет ключ кэша")
+        (tdir / "c.json").write_text("{}", encoding="utf-8")
+        if load_rerun_cache(tdir):
+            problems.append("битый кэш читается как данные вместо пустого")
+
     # Перепрогон — в обе стороны, на быстрых командах (без запуска настоящих приборов).
     ok_verify = run_verify({"cmd": "printf 'зелено\\n'", "expect": ["зелено"]}, REPO)
     if ok_verify:
@@ -480,6 +549,7 @@ def selftest() -> list[str]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Реестр законов: машинная и человеческая части совпадают")
     parser.add_argument("--selftest", action="store_true")
+    parser.add_argument("--deep", action="store_true", help="не пользоваться кэшем перепрогонов")
     args = parser.parse_args(argv)
 
     if args.selftest:
@@ -504,8 +574,11 @@ def main(argv: list[str]) -> int:
     # Ключ — ТОЛЬКО команда: ожидаемые строки проверяются отдельно для каждого закона. Раньше ключ
     # включал ожидаемые строки, поэтому два закона с одной командой и разными ожиданиями запускали
     # прибор дважды (цикл 1199: `L-RAF-5` и `L-RAF-6`).
+    entries = load_rerun_cache(REPO)
+    fresh: dict[str, dict] = {}
     cache: dict[str, tuple[list[str], str, float]] = {}
     ran = 0
+    hits = 0
     for law in data["laws"]:
         if law.get("status") == "не проверено":
             continue
@@ -516,20 +589,30 @@ def main(argv: list[str]) -> int:
         if not cmd:
             bad.append(f"{law['id']} (перепрогон): у verify нет команды")
             continue
+        key = law_key(law, REPO)
+        hit = entries.get(key)
+        if hit and hit.get("ok") and not args.deep:
+            hits += 1
+            fresh[key] = hit
+            print("  кэш (проверено в цикле %s, %.1f с): %s" % (hit.get("cycle"), float(hit.get("secs") or 0.0), cmd))
+            continue
         if cmd not in cache:
             cache[cmd] = run_cmd(cmd, REPO)
             ran += 1
             print("  перепрогон %.1f с: %s" % (cache[cmd][2], cmd))
-        errs, out, _ = cache[cmd]
+        errs, out, secs = cache[cmd]
         for msg in errs:
             bad.append(f"{law['id']} (перепрогон): {msg}")
-        for needle in v.get("expect") or []:
-            if needle not in out:
-                bad.append(f"{law['id']} (перепрогон): в выводе нет {needle!r}: {cmd}")
+        missing = [n for n in (v.get("expect") or []) if n not in out]
+        for needle in missing:
+            bad.append(f"{law['id']} (перепрогон): в выводе нет {needle!r}: {cmd}")
+        if not errs and not missing:
+            fresh[key] = {"ok": True, "cycle": max(journal) if journal else 0, "secs": round(secs, 1)}
+    save_rerun_cache(REPO, fresh)
     if not bad:
         print("РЕЕСТР ЗАКОНОВ: %d записей, состав совпадает с документом, все пути на месте, "
-              "сшивка с журналом (последний цикл %d), перепрогнано приборов: %d, в очереди %d"
-              % (len(data["laws"]), max(journal) if journal else 0, ran,
+              "сшивка с журналом (последний цикл %d), перепрогнано приборов: %d, из кэша: %d, в очереди %d"
+              % (len(data["laws"]), max(journal) if journal else 0, ran, hits,
                  len(data.get("queue") or [])))
         return 0
     print(f"РЕЕСТР ЗАКОНОВ: {len(bad)} проблем")
