@@ -1162,4 +1162,140 @@ mod probes {
                     "без запретов обе линии обязаны насытить стоки и работать: {c1} {c2} {wa} {wb}");
         }
     }
+
+    /// Сток и работа — разные вещи, и в этом мире они исключают друг друга.
+    ///
+    /// Три исхода одного и того же мира, отличающегося одной добавкой:
+    ///
+    /// * без стока продукты упираются в потолок, и работа прекращается совсем —
+    ///   вещество есть (COMP1 = 2.0, ровно потолок), работы нет (хвост 0);
+    /// * масс-балансный сток `COMP1 → 2 FOOD` возвращает пищу в оборот, и работа
+    ///   идёт непрерывно — но COMP1 при этом равен нулю: работа без стока;
+    /// * сток, поставленный в списке процессов ПЕРЕД линиями, гасит работу
+    ///   целиком: он выбирает вещество раньше, чем линия успевает его набрать.
+    ///
+    /// На всём кресте «четыре порядка × три скорости × два старта» в хвосте
+    /// работает не больше ОДНОЙ линии: сток оживляет работу, но не сожительство.
+    /// Сток и работа — разные вещи, и в этом мире они исключают друг друга.
+    ///
+    /// Мир: две линии `2 FOOD → COMP1` и `4 FOOD → COMP2`, взаимно запрещающие
+    /// друг друга, и масс-балансный сток `COMP1 → 2 FOOD` / `COMP2 → 4 FOOD`.
+    /// Один и тот же мир, отличающийся только местом стока в списке процессов:
+    ///
+    /// * без стока продукты упираются в потолок, и работа прекращается совсем:
+    ///   вещество есть (`COMP1 = 2.0`, ровно потолок), работы нет (хвост 0);
+    /// * сток, стоящий ПЕРЕД линиями, гасит работу целиком: он выбирает
+    ///   вещество раньше, чем линия успевает его накопить;
+    /// * сток за линиями возвращает пищу в оборот, и работа идёт непрерывно,
+    ///   но вещества при этом почти нет: работа без стока.
+    ///
+    /// На всём кресте «4 порядка × 3 скорости × 2 старта» в хвосте работает не
+    /// больше ОДНОЙ линии, то есть сток оживляет работу, но не сожительство;
+    /// в порядке «сток позади» он ещё и переключает работающую линию с `b` на `a`.
+    #[test]
+    fn a_mass_balancing_drain_turns_the_stock_into_work_and_never_into_a_second_line() {
+        let mut rules = ProductionRules::base();
+        rules.enabled = true;
+        rules.decay = 1e-9;
+        rules.maintenance = 0.0;
+        rules.repair_from_parts = false;
+        rules.skin_supply = 0.0;
+        rules.part_production = false;
+        rules.initial = [0.0; SPECIES];
+        rules.initial_energy = 50.0;
+        rules.caps = [4.0, 2.0, 2.0, 0.1, SKIN_FULL];
+        let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия a сходится по массе")
+            .with_inhibitors(vec![COMP2])
+            .expect("компонент b запрещает a");
+        let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия b сходится по массе")
+            .with_inhibitors(vec![COMP1])
+            .expect("компонент a запрещает b");
+        let drain = |id: &'static str, from: usize, to: f64, rate: f64| {
+            Reaction::new(id, vec![(from, 1.0)], vec![(FOOD, to)], Vec::new(), 0.0, rate)
+                .expect("сток сходится по массе")
+        };
+        let mut most_lines_at_work = 0usize;
+        let mut configs_with_work = 0usize;
+        for order in ["нет стока", "сток впереди", "сток между линиями", "сток позади"] {
+            for rate in [1.0, 2.0, 4.0] {
+                for start in [COMP1, COMP2] {
+                    let mut procs: Vec<Reaction> = Vec::new();
+                    let drains = vec![drain("drainA", COMP1, 2.0, rate), drain("drainB", COMP2, 4.0, rate)];
+                    match order {
+                        "нет стока" => {
+                            procs.push(line_a.clone());
+                            procs.push(line_b.clone());
+                        }
+                        "сток впереди" => {
+                            procs.extend(drains);
+                            procs.push(line_a.clone());
+                            procs.push(line_b.clone());
+                        }
+                        "сток между линиями" => {
+                            procs.push(line_a.clone());
+                            procs.extend(drains);
+                            procs.push(line_b.clone());
+                        }
+                        _ => {
+                            procs.push(line_a.clone());
+                            procs.push(line_b.clone());
+                            procs.extend(drains);
+                        }
+                    }
+                    let mut net = Net::new(rules.clone()).expect("мир").with_processes(procs);
+                    net.held[start] = Amount::new(0.5).expect("капля заводится");
+                    let mut tail: std::collections::BTreeMap<&'static str, f64> =
+                        std::collections::BTreeMap::new();
+                    for i in 0..600 {
+                        let rep = net.step();
+                        if i >= 400 {
+                            for (id, units) in &rep.ran {
+                                *tail.entry(*id).or_insert(0.0) += *units;
+                            }
+                        }
+                    }
+                    let work = |id: &'static str| tail.get(id).copied().unwrap_or(0.0);
+                    let stock = net.held[COMP1].get().max(net.held[COMP2].get());
+                    let lines = [work("a") > 1.0, work("b") > 1.0];
+                    let lines_at_work = lines.iter().filter(|w| **w).count();
+                    most_lines_at_work = most_lines_at_work.max(lines_at_work);
+                    if lines_at_work > 0 {
+                        configs_with_work += 1;
+                    }
+                    println!(
+                        "CASE {order} rate={rate} start={start}: COMP1={:.3} COMP2={:.3} heldFOOD={:.3} envFOOD={:.3} lines={lines_at_work} tail={tail:?}",
+                        net.held[COMP1].get(),
+                        net.held[COMP2].get(),
+                        net.held[FOOD].get(),
+                        net.env_food.get()
+                    );
+                    let where_ = format!("{order} rate={rate} start={start}");
+                    if order == "нет стока" || order == "сток впереди" {
+                        assert_eq!(lines_at_work, 0, "{where_}: работа при стоке — {tail:?}");
+                        assert!(
+                            (stock - 2.0).abs() < 1e-9,
+                            "{where_}: продукт не встал на потолок, stock={stock}"
+                        );
+                    } else if start == COMP1 {
+                        assert!(work("a") > 100.0, "{where_}: работа не пошла — {tail:?}");
+                        assert!(stock < 1.0, "{where_}: работа копится в стоке, stock={stock}");
+                    }
+                    if order == "сток позади" && start == COMP2 {
+                        assert!(
+                            work("a") > 100.0 && lines_at_work == 1,
+                            "{where_}: сток не переключил линию — {tail:?}"
+                        );
+                        assert!(stock < 1e-9, "{where_}: переключение оставило сток {stock}");
+                    }
+                }
+            }
+        }
+        assert_eq!(
+            most_lines_at_work, 1,
+            "сток оживил сожительство: работали {most_lines_at_work} линий"
+        );
+        assert_eq!(configs_with_work, 9, "мир перестал работать где работал");
+    }
 }
