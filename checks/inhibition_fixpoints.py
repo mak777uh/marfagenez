@@ -249,9 +249,134 @@ def selftest() -> int:
     return 0
 
 
+BYPASS_KINDS = (
+    ("A: дубль продукта, входы f, без своего ингибитора", "dup", False),
+    ("B: дубль продукта, входы f, свой мёртвый ингибитор", "dup", True),
+    ("C: новый продукт, входы f, без своего ингибитора", "new", False),
+    ("D: новый продукт, входы f, свой мёртвый ингибитор", "new", True),
+    ("E: новый продукт, входы f, ЖИВОЙ ингибитор другой линии", "live", False),
+    ("F: новый продукт, входы = продукт r0 (ниже по маршруту)", "down", False),
+)
+LINES = ("rA", "rB", "rC")
+
+
+def lines_skeleton(k: int, rng: random.Random) -> dict:
+    """Три линии от одной еды с ПОПАРНЫМ запретом плюс `k` добавок — семейство, где исходов больше одного.
+
+    Случайные скелеты `make_skeleton` для этого не годятся: у них ровно один терминал почти всегда (проверено:
+    200 сетей на точку, 199-200 с `N = 1`), и сдвигу числа исходов неоткуда взяться.
+    """
+    mols = ["f", "a", "b", "c"] + [f"x{i}" for i in range(k)]
+    reactions = [
+        {"name": "rA", "inputs": ["f"], "outputs": ["a"], "catalysts": ["f"], "inhibitors": ["b", "c"]},
+        {"name": "rB", "inputs": ["f"], "outputs": ["b"], "catalysts": ["f"], "inhibitors": ["a", "c"]},
+        {"name": "rC", "inputs": ["f"], "outputs": ["c"], "catalysts": ["f"], "inhibitors": ["a", "b"]},
+    ]
+    for i in range(k):
+        extra = {"name": f"add{i}", "inputs": [rng.choice(mols)], "outputs": [rng.choice(mols)],
+                 "catalysts": [], "inhibitors": []}
+        if rng.random() < 0.5:
+            extra["catalysts"] = [rng.choice(mols)]
+        reactions.append(extra)
+    return {"food": ["f"], "molecules": mols, "reactions": reactions}
+
+
+def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool) -> dict:
+    """Та же сеть плюс ОДНА обходная реакция вокруг реакции `r0_name`; `arm` задаёт её строение.
+
+    `dup` — тот же продукт и те же входы, что у `r0_name` (дубль маршрута); `new` — новый продукт `y`;
+    `live` — новый продукт с ЖИВЫМ ингибитором (продукт другой линии): он срабатывает только там, где этой
+    линии нет, и потому может развести уже существующие терминалы; `down` — новый продукт из продукта `r0_name`
+    (реакция ниже по маршруту, вход появляется не сразу).
+    `own_inhibitor` — добавить служебную молекулу `z`, которой нет в food и которую никто не производит:
+    собственное ограничение объявлено, но не срабатывает.
+    """
+    out = {**net, "molecules": list(net["molecules"]) + [m for m in ("y", "z") if m not in net["molecules"]],
+           "reactions": [dict(r) for r in net["reactions"]]}
+    r0 = next(r for r in net["reactions"] if r["name"] == r0_name)
+    others = [r for r in net["reactions"] if r["name"] in LINES and r["name"] != r0_name]
+    inputs = [r0["outputs"][0]] if arm == "down" else list(r0["inputs"])
+    target = r0["outputs"][0] if arm == "dup" else "y"
+    inhibitors = ["z"] if own_inhibitor else []
+    if arm == "live" and others:
+        inhibitors = [others[0]["outputs"][0]]
+    out["reactions"].append({"name": "bp", "inputs": inputs, "outputs": [target],
+                              "catalysts": list(r0["catalysts"]), "inhibitors": inhibitors})
+    return out
+
+def bypass_sweep(seeds: int, trials: int, k: int = 2) -> dict:
+    """Сдвиг числа терминалов при добавлении ОДНОЙ обходной реакции (цикл 1219, `Q-BYPASS-DELTA`).
+
+    Предсказания: (i) `dN <= +1` всегда (Levin 1970 — не больше одного нового класса на одно новое ограничение);
+    (ii) рост на единицу только у добавки со СВОИМ ограничением; (iii) обход того же продукта без своего
+    ингибитора число исходов не увеличивает (Pfeiffer & Bonhoeffer 2004).
+    """
+    rows = {label: {"n": 0, "delta": 0, "plus": 0, "plus2": 0, "minus": 0, "zero": 0, "max": -99, "min": 99}
+            for label, _, _ in BYPASS_KINDS}
+    base = {"n": 0, "n1": 0, "n2": 0, "n3": 0, "ngt": 0}
+    for si in range(seeds):
+        rng = random.Random(SEED + 611 * si + 13 * k)
+        for _ in range(trials):
+            net = lines_skeleton(k, rng)
+            n0 = len(terminals(net))
+            base["n"] += 1
+            if n0 == 1:
+                base["n1"] += 1
+            elif n0 == 2:
+                base["n2"] += 1
+            elif n0 == 3:
+                base["n3"] += 1
+            else:
+                base["ngt"] += 1
+            r0 = rng.choice([r["name"] for r in net["reactions"] if r["name"] in LINES])
+            for label, product, own in BYPASS_KINDS:
+                n1 = len(terminals(with_bypass(net, r0, product, own)))
+                d = n1 - n0
+                row = rows[label]
+                row["n"] += 1
+                row["delta"] += d
+                row["max"] = max(row["max"], d)
+                row["min"] = min(row["min"], d)
+                if d >= 2:
+                    row["plus2"] += 1
+                if d == 1:
+                    row["plus"] += 1
+                elif d == 0:
+                    row["zero"] += 1
+                else:
+                    row["minus"] += 1
+    return {"rows": rows, "base": base}
+
+
 def main(argv: list[str]) -> int:
     if "--selftest" in argv:
         return selftest()
+    if "--bypass" in argv:
+        seeds = 10
+        trials = 20
+        if "--seeds" in argv:
+            seeds = int(argv[argv.index("--seeds") + 1])
+        if "--trials" in argv:
+            trials = int(argv[argv.index("--trials") + 1])
+        k = 2 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        print("BYPASS: сдвиг числа терминалов при добавлении одной обходной реакции")
+        print(f"  трёхлинейный скелет с попарным запретом, добавок k = {k}; сетей {trials} на точку, seed-ов {seeds}")
+        got = bypass_sweep(seeds, trials, k)
+        rows = got["rows"]
+        base = got["base"]
+        print(f"  база: сетей {base['n']}; N = 1 у {base['n1']}, N = 2 у {base['n2']}, N = 3 у {base['n3']}, N > 3 у {base['ngt']}")
+        for label, _, _ in BYPASS_KINDS:
+            row = rows[label]
+            n = row["n"]
+            mean = row["delta"] / n if n else 0.0
+            print(f"  {label}: сетей {n}; dN +2 и выше {row['plus2']}, +1 {row['plus']}, 0 {row['zero']}, <0 {row['minus']}; среднее {mean:+.2f}, min {row['min']}, max {row['max']}")
+        p2 = sum(rows[label]["plus2"] for label, _, _ in BYPASS_KINDS)
+        own = sum(rows[label]["plus"] + rows[label]["plus2"] for label, _, o in BYPASS_KINDS if o)
+        self_ = sum(rows[label]["plus"] + rows[label]["plus2"] for label, _, o in BYPASS_KINDS if not o)
+        print(f"  проверка i: dN >= +2 встретилось {p2} раз (предсказание: 0)")
+        print(f"  проверка ii: рост у добавки со своим ограничением {own}, без своего {self_}")
+        print("  проверка iii: обход того же продукта без своего ингибитора (плечо A) роста не даёт, если +1 в A = 0")
+        return 0
     trials = TRIALS
     seeds = SEEDS
     if "--trials" in argv:
