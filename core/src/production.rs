@@ -1022,4 +1022,55 @@ mod probes {
         }
         assert!(both.held[COMP1].get() > EPS && both.held[COMP2].get() > EPS,
                 "без запрета линии обязаны сосуществовать");
-    }}
+    }
+
+    #[test]
+    fn three_lines_in_the_world_are_winner_take_all() {
+        // Цикл 1212: три линии с ПОПАРНЫМ запретом. Абстрактная модель при k = 0 давала 100 % «три исхода»
+        // и 0 % «частично» — здесь проверяется, что мир ведёт себя так же: кто первый, тот и запретил обоих,
+        // и ни одно начальное состояние не даёт двух живых линий одновременно.
+        let mut rules = ProductionRules::base();
+        rules.enabled = true;
+        rules.decay = 1e-9;
+        rules.maintenance = 0.0;
+        rules.repair_from_parts = false;
+        rules.skin_supply = 0.0;
+        rules.part_production = false;
+        rules.initial = [0.0; SPECIES];
+        rules.initial_energy = 50.0;
+        // Три вида под линии — COMP1, COMP2 и PART: свои продукты, чтобы запрет был различим.
+        rules.caps = [8.0, 2.0, 2.0, 2.0, SKIN_FULL];
+        let lines = [
+            ("a", COMP1, vec![COMP2, PART]),
+            ("b", COMP2, vec![COMP1, PART]),
+            ("c", PART, vec![COMP1, COMP2]),
+        ];
+        let build = || {
+            let mut procs = Vec::new();
+            for (id, product, blocked_by) in lines.clone() {
+                // Стехиометрия по массе: еда весит 1, COMP1 — 2, COMP2 и PART — 4,
+                // поэтому линия берёт столько еды, сколько весит её продукт.
+                let need_food = MASS[product];
+                let r = Reaction::new(id, vec![(FOOD, need_food)], vec![(product, 1.0)], Vec::new(), 0.0, 1.0)
+                    .expect("линия сходится по массе");
+                procs.push(r.with_inhibitors(blocked_by).expect("законный запрет"));
+            }
+            Net::new(rules.clone())
+                .expect("мир собирается")
+                .with_processes(procs)
+        };
+        for (id, product, _) in lines.clone() {
+            let mut net = build();
+            net.held[product] = Amount::new(0.5).expect("капля в пределах потолка");
+            for _ in 0..40 {
+                net.step();
+            }
+            let alive: Vec<usize> = [COMP1, COMP2, PART]
+                .into_iter()
+                .filter(|&k| net.held[k].get() > EPS)
+                .collect();
+            assert_eq!(alive, vec![product],
+                       "старт с линии {id} должен оставить ровно её, а остались {alive:?}");
+        }
+    }
+}
