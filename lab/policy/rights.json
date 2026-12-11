@@ -312,8 +312,8 @@
         "set_up_tasks": true,
         "run_fully": true,
         "validation_required": false,
-        "authority": "owner-campaign-2026-12-01; docs/DECISION-exper-experiment-autonomy.md; lab/policy/experiment-campaigns.json; main оформляет записи кампаний с 2026-12-11 (решение владельца: «всегда сам, не надо спрашивать»)",
-        "scope": "department=experiments: дизайн, драйвер, сетка, контроли, прогон, фиксация результата; прогон только внутри активной owner-campaign после Pre-run Gate",
+        "authority": "owner-campaign-2026-12-01; docs/DECISION-exper-experiment-autonomy.md; lab/policy/experiment-campaigns.json; main оформляет записи кампаний с 2026-12-11 (решение владельца: «всегда сам, не надо спрашивать»); main ведёт очередь и рамки кампаний, поле экспериментов целиком (решение владельца 2026-12-11, docs/DECISION-exper-experiment-autonomy.md §9)",
+        "scope": "department=experiments: дизайн, драйвер, сетка, контроли, прогон, фиксация результата; прогон только внутри активной owner-campaign после Pre-run Gate; с 11.12 main пишет записи кампаний и ведёт очередь исследований (queue в lab/laws-from-literature.json)",
         "excludes": "сдачи, меняющие канон/мастер (формулы в мастер, integrations, protected-зоны): валидация и Decision main сохраняются",
         "report": "журнал прогона + краткий отчёт main по факту (информирование, не запрос разрешения)"
       },

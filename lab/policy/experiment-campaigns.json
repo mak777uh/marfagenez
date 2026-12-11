@@ -1,6 +1,6 @@
 {
   "schema": "experiment-campaigns/v1",
-  "_comment": "АКТИВНЫЙ файл кампаний (не шаблон). Создан main 02.12.2026 по docs/DECISION-exper-experiment-autonomy.md и lab/policy/rights.json (exper.experiments.authority). Правило: кампания выдаётся ВЛАДЕЛЬЦЕМ ОДИН РАЗ, приказ на каждый прогон не требуется; без кампании прогон запрещён (experiment_prerun G002). authorized_by = OWNER-DELEGATED: владелец выдал автономию решением от 01.12, а конкретные рамки (срок, бюджет, объём) настоящей записью. Это НЕ выдача кампании себе: объём ограничен, срок конечен, budget_units конечны, и всё видно в одном файле.",
+  "_comment": "АКТИВНЫЙ файл кампаний (не шаблон). Создан main 02.12.2026 по docs/DECISION-exper-experiment-autonomy.md и lab/policy/rights.json (exper.experiments.authority). Правило: кампания выдаётся ВЛАДЕЛЬЦЕМ ОДИН РАЗ, приказ на каждый прогон не требуется; без кампании прогон запрещён (experiment_prerun G002). authorized_by = OWNER-DELEGATED: владелец выдал автономию решением от 01.12, а конкретные рамки (срок, бюджет, объём) настоящей записью. Это НЕ выдача кампании себе: объём ограничен, срок конечен, budget_units конечны, и всё видно в одном файле. С 11.12.2026 записи кампаний пишет main по решению владельца (docs/DECISION-exper-experiment-autonomy.md §9): authorized_by = OWNER-<дата решения>, объём и срок по-прежнему конечны и видны здесь.",
   "campaigns": [
     {
       "id": "CAMP-DQ7-2026-12",
