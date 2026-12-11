@@ -284,7 +284,8 @@ def lines_skeleton(n: int, k: int, rng: random.Random) -> dict:
         reactions.append(extra)
     return {"food": ["f"], "molecules": mols, "reactions": reactions}
 
-def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool) -> dict:
+def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool,
+                live_inhibitor: str | None = None) -> dict:
     """Та же сеть плюс ОДНА обходная реакция вокруг реакции `r0_name`; `arm` задаёт её строение.
 
     `dup` — тот же продукт и те же входы, что у `r0_name` (дубль маршрута); `new` — новый продукт `y`;
@@ -302,7 +303,7 @@ def with_bypass(net: dict, r0_name: str, arm: str, own_inhibitor: bool) -> dict:
     target = r0["outputs"][0] if arm == "dup" else "y"
     inhibitors = ["z"] if own_inhibitor else []
     if arm == "live" and others:
-        inhibitors = [others[0]["outputs"][0]]
+        inhibitors = [live_inhibitor or others[0]["outputs"][0]]
     out["reactions"].append({"name": "bp", "inputs": inputs, "outputs": [target],
                               "catalysts": list(r0["catalysts"]), "inhibitors": inhibitors})
     return out
@@ -332,8 +333,10 @@ def bypass_sweep(seeds: int, trials: int, k: int = 2, n: int = 3) -> dict:
             else:
                 base["ngt"] += 1
             r0 = rng.choice(line_names(n))
+            other_pool = [ch for ch in LINE_LETTERS[:n] if f"r{ch.upper()}" != r0]
+            live_inh = rng.choice(other_pool)
             for label, product, own in BYPASS_KINDS:
-                n1 = len(terminals(with_bypass(net, r0, product, own)))
+                n1 = len(terminals(with_bypass(net, r0, product, own, live_inh)))
                 d = n1 - n0
                 row = rows[label]
                 row["n"] += 1
