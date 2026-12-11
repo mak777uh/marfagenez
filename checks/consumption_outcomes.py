@@ -503,7 +503,8 @@ def alive_set(got: dict, lines: str = "abc") -> frozenset:
     return frozenset(alive)
 
 
-def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3) -> dict:
+def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3,
+               three: bool = True) -> dict:
     """Какие именно линии уцелевают на трёхлинейном скелете (цикл 1206).
 
     Метка «сколько» из 1205 не различает, КАКИЕ две линии выжили. Если пары `ab`/`ac`/`bc` распределены
@@ -515,7 +516,7 @@ def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3) ->
         for si in range(seeds):
             rng = random.Random(SEED + 3301 * si + 53 * k)
             for _ in range(trials):
-                net = three_lines(k, rng)
+                net = three_lines(k, rng) if three else two_lines(k, rng)
                 got = attractors_of(net, consume=True, kcap=kcap, limit=600000)
                 if got["cyclic"]:
                     continue
@@ -666,15 +667,21 @@ def main(argv: list[str]) -> int:
         trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
         print("PAIRS: какие именно линии уцелевают на трёхлинейном скелете (K = 3)")
         print(f"  сетей {trials} на точку, seed-ов {seeds}; класс — набор живых линий из a, b, c")
-        for k, cells in pair_sweep(seeds, trials).items():
-            total = sum(cells.values())
-            parts = ", ".join(f"{key} {cells[key]}" for key in sorted(cells))
-            pairs = {key: cells.get(key, 0) for key in ("ab", "ac", "bc")}
-            psum = sum(pairs.values())
-            detail = ""
-            if psum:
-                detail = " | пары: " + ", ".join(f"{key} {100 * v / psum:.1f} %" for key, v in pairs.items())
-            print(f"  k={k}: сетей {total}; {parts}{detail}")
+        ks = (1, 2, 3) if "--ks" not in argv else tuple(
+            int(x) for x in argv[argv.index("--ks") + 1].split(","))
+        for name, three in (("трёхлинейный", True), ("двухлинейный", False)):
+            print(f"  --- {name} скелет ---")
+            for k, cells in pair_sweep(seeds, trials, ks, three=three).items():
+                total = sum(cells.values())
+                parts = ", ".join(f"{key} {cells[key]}" for key in sorted(cells))
+                pairs = {key: cells.get(key, 0) for key in ("ab", "ac", "bc")}
+                psum = sum(pairs.values())
+                solo = sum(v for key, v in cells.items() if len(key) == 1)
+                detail = ""
+                if psum:
+                    detail = " | пары: " + ", ".join(f"{key} {100 * v / psum:.1f} %" for key, v in pairs.items())
+                share = 100 * solo / total if total else 0.0
+                print(f"  k={k}: сетей {total}; {parts}{detail} | одиночных {solo} = {share:.1f} %")
         print("PAIRS: неравномерность пар означает сторону скелета, скрытую меткой «сколько»")
         return 0
     if "--labels3" in argv:
