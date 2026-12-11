@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 195,
+    "gate": 196,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 260,
+  "gate_lines": 261,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "3995535f6e4d04d49becb499f9b0060a8439b638fb4e4704c77578e9ba3d0fb1",
-    "run.sh": "63db4a27e21eeb7fb188c5a92537905eea8305617f67d0732654fc105c09d1ee",
+    "checks_listing": "aa6d640dddbc4996ddbbe0f2659d9223b9c831ff91a2015dcefeed521d48d5e8",
+    "run.sh": "ad5cec4589b98f740f61fc34b2d7fcecec1490d98bf28416296fdd74377b296c",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 195,
+  "instruments": 196,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -241,6 +241,7 @@
     "checks/finding_features.py": "gate",
     "checks/finding_lint.py": "gate",
     "checks/flow_mass_ledger.py": "gate",
+    "checks/flux_membership.py": "gate",
     "checks/fnv_parity.py": "gate",
     "checks/formula_units_ceiling.py": "gate",
     "checks/front_gradient.py": "legacy",
