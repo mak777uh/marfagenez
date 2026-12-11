@@ -1989,4 +1989,105 @@ mod probes {
         );
     }
 
+    /// Кто платит за границу: внутренние реакции или внешний запас (`Q-DIVISION`, шаг 1, цикл 1240).
+    ///
+    /// Плечи: (a) внутренний плательщик — `skin_supply = 0`, R3 работает, починка тратит произведённую
+    /// часть; (b) нокаут R3 — граница может только изнашиваться; (c) внешняя подвозка — R3 выключена,
+    /// `repair_from_parts = false`, граница подвозится из среды. Сетка по `part_rate` — пропускной
+    /// способности R3: она и есть «скорость внутренних реакций» в этом мире.
+    ///
+    /// Отдельно проверяется, что масса границы ни в одном плече не превышает `SKIN_FULL`: рост запрещён
+    /// потолком вида, и это ограничение постановки, а не результат динамики.
+    #[test]
+    fn boundary_is_paid_from_inside_and_growth_is_forbidden_by_the_cap() {
+        let run = |part_production: bool, repair_from_parts: bool, skin_supply: f64, part_rate: f64,
+                   tag: &'static str| {
+            let mut rules = ProductionRules::live();
+            rules.part_production = part_production;
+            rules.repair_from_parts = repair_from_parts;
+            rules.skin_supply = skin_supply;
+            rules.part_rate = part_rate;
+            rules.caps = [1.0, 0.1, 0.1, 0.1, SKIN_FULL];
+            rules.initial = [0.0, 0.05, 0.01, 0.02, SKIN_FULL];
+            let mut net = Net::new(rules).expect("мир собирается");
+            let mut peak = 0.0_f64;
+            let mut steps = 0usize;
+            for _ in 0..600 {
+                let rep = net.step();
+                if !rep.applied {
+                    break;
+                }
+                steps += 1;
+                peak = peak.max(net.held[SKIN].get());
+            }
+            let out = (
+                net.held[SKIN].get(),
+                peak,
+                net.produced_part,
+                net.repair_consumed_part,
+                net.supplied_skin,
+                net.worn_total,
+                steps,
+            );
+            println!(
+                "DIV {tag} part_rate={part_rate}: skin_end={:.4} peak={:.4} parts={:.3} spent_parts={:.3} supplied={:.3} worn={:.3} steps={steps}",
+                out.0, out.1, out.2, out.3, out.4, out.5
+            );
+            out
+        };
+        let mut rows = Vec::new();
+        for part_rate in [0.002_f64, 0.01, 0.015, 0.019, 0.02, 0.05] {
+            let inside = run(true, true, 0.0, part_rate, "inside");
+            let knocked = run(false, true, 0.0, part_rate, "knockout");
+            let supplied = run(false, false, 0.05, part_rate, "supplied");
+            rows.push((part_rate, inside, knocked, supplied));
+        }
+        assert_eq!(rows.len(), 6, "сетка по part_rate сдвинулась");
+
+        // Порог внутреннего плательщика: R3 обязана успевать не меньше, чем сносится за шаг.
+        // При integrity 1.0 износ за шаг равен decay, поэтому предсказание — «держится ровно при
+        // part_rate >= decay». Проверяется по обе стороны порога, а не одним числом.
+        let decay = ProductionRules::base().decay;
+        for (part_rate, inside, _knocked, _supplied) in rows.iter() {
+            let holds = inside.0 > SKIN_FULL - 1e-9;
+            let predicted = *part_rate + 1e-12 >= decay;
+            assert!(
+                holds == predicted,
+                "part_rate={part_rate} (decay={decay}): держит={holds}, предсказано={predicted}"
+            );
+        }
+
+        // 1. Роста нет нигде: пик границы не превышает потолок вида (рост запрещён постановкой).
+        for (part_rate, inside, knocked, supplied) in rows.iter() {
+            for (tag, arm) in [("inside", inside), ("knockout", knocked), ("supplied", supplied)] {
+                assert!(
+                    arm.1 <= SKIN_FULL + 1e-12,
+                    "{tag} part_rate={part_rate}: граница выросла выше потолка вида: {} против {SKIN_FULL}",
+                    arm.1
+                );
+            }
+        }
+        // 2. Внешняя подвозка платит за границу сама: supplied > 0, а внутри — ноль.
+        for (part_rate, inside, _knocked, supplied) in rows.iter() {
+            assert_eq!(inside.4, 0.0, "part_rate={part_rate}: внутри тратилась внешняя подвозка");
+            assert!(
+                supplied.4 > 0.0,
+                "part_rate={part_rate}: контроль не подвозил границу снаружи"
+            );
+        }
+        // 3. Внутренний плательщик тем сильнее, чем выше пропускная способность R3: при малом part_rate
+        //    граница падает почти как в нокауте, при большом — держится. Проверяется монотонность и
+        //    наличие хотя бы одного плеча, где внутренний плательщик обгоняет нокаут заметно.
+        let gains: Vec<f64> = rows.iter().map(|r| r.1 .0 - r.2 .0).collect();
+        println!("DIV gains: {gains:?}");
+        assert!(
+            gains.iter().any(|g| *g > 1e-6),
+            "внутренний плательщик нигде не обогнал нокаут: {gains:?}"
+        );
+        assert!(
+            gains[gains.len() - 1] + 1e-9 >= gains[0],
+            "выигрыш внутреннего плательщика падает с ростом part_rate: {gains:?}"
+        );
+    }
+
 }

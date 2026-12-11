@@ -417,12 +417,20 @@ def selftest() -> list[str]:
         problems.append("пункт очереди без класса блокера не краснеет")
     if not mutated(lambda d: d["queue"][0].update(blocker_kind="почти")):
         problems.append("класс блокера вне списка не краснеет")
-    if not mutated(lambda d: d["queue"][0].pop("instrument")):
+    # Цикл 1240: очередь перестала быть однородной — часть пунктов прибора не имеет (`instrument` нет).
+    # Контроль обязан брать пункт, у которого прибор ЕСТЬ, иначе он краснеет по форме очереди, а не по правилу.
+    with_inst = next((i for i, it in enumerate(data["queue"]) if "instrument" in it), None)
+    if with_inst is None:
+        problems.append("в очереди нет ни одного пункта с прибором — контроль прибора не проверен")
+    elif not mutated(lambda d: d["queue"][with_inst].pop("instrument")):
         problems.append("arithmetic без прибора не краснеет")
-    if not mutated(lambda d: d["queue"][0].update(instrument="checks/нет-такого-прибора.py")):
-        problems.append("arithmetic с несуществующим прибором не краснеет")
-    if not mutated(lambda d: d["queue"][0].update(waiting_for="CAMP-CW-2026-12")):
-        problems.append("arithmetic с ожиданием мира не краснеет")
+    # Те же два контроля — на пункте С прибором: иначе проверяется форма очереди, а не правило (цикл 1240).
+    if with_inst is not None:
+        if not mutated(lambda d: d["queue"][with_inst].update(
+                instrument="checks/нет-такого-прибора.py")):
+            problems.append("arithmetic с несуществующим прибором не краснеет")
+        if not mutated(lambda d: d["queue"][with_inst].update(waiting_for="CAMP-CW-2026-12")):
+            problems.append("arithmetic с ожиданием мира не краснеет")
     world_idx = next((i for i, q in enumerate(data["queue"]) if q.get("blocker_kind") == "world"), None)
     if world_idx is None:
         problems.append("в очереди нет пункта world — контроли мира не проверены")
