@@ -13346,6 +13346,42 @@
       "updated_at": "2026-11-20"
     },
     {
+      "id": "X-memory-cost-run-2026-12-09T21-20-29-2ca00ab2e661",
+      "kind": "experiment",
+      "text": "memory-cost run run-2026-12-09T21-20-29-2ca00ab2e661: verdict failed",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"poor\": 0.2, \"start_cell\": 3, \"read_budgets\": [1, 3], \"read_costs\": [0.0, 0.02, 0.05], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.7911}, \"fields\": [\"uniform\", \"pe",
+        "conditions": "commit 11150bc3bb46"
+      },
+      "epistemic": "refuted",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/memory-cost/run-2026-12-09T21-20-29-2ca00ab2e661.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-288fd481378d1589"
+        }
+      ],
+      "data": {
+        "source": "results/memory-cost/run-2026-12-09T21-20-29-2ca00ab2e661.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "11150bc3bb468f5a67598bc8faea01fae3aa0bac+dirty",
+        "seed": 3,
+        "command": "python3 checks/exp_memory_cost.py",
+        "rng_version": null
+      },
+      "created_at": "2026-12-09T21:20:29.260803+00:00",
+      "updated_at": "2026-11-20"
+    },
+    {
       "id": "X-memory-question-run-2026-11-16T08-32-15",
       "kind": "experiment",
       "text": "memory-question run run-2026-11-16T08-32-15: verdict not applicable",
@@ -13742,6 +13778,42 @@
       "updated_at": "2026-11-20"
     },
     {
+      "id": "X-memory-question-run-2026-12-09T21-20-35-f5a957800262",
+      "kind": "experiment",
+      "text": "memory-question run run-2026-12-09T21-20-35-f5a957800262: verdict not applicable",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"read_budgets\": [0, 1, 2, 3], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.7911}, \"arms\": [\"oracle\", \"sighted\", \"intact\", \"sham\", \"erased\", \"stay\", \"random\"]}",
+        "conditions": "commit 11150bc3bb46"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/memory-question/run-2026-12-09T21-20-35-f5a957800262.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-6bb998e42b953fc5"
+        }
+      ],
+      "data": {
+        "source": "results/memory-question/run-2026-12-09T21-20-35-f5a957800262.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "11150bc3bb468f5a67598bc8faea01fae3aa0bac+dirty",
+        "seed": 3,
+        "command": "python3 checks/exp_memory_question.py",
+        "rng_version": null
+      },
+      "created_at": "2026-12-09T21:20:35.592531+00:00",
+      "updated_at": "2026-11-20"
+    },
+    {
       "id": "X-memory-sampling-run-2026-11-16T11-11-09",
       "kind": "experiment",
       "text": "memory-sampling run run-2026-11-16T11-11-09: verdict void",
@@ -14135,6 +14207,42 @@
         "rng_version": null
       },
       "created_at": "2026-12-08T00:38:14.866952+00:00",
+      "updated_at": "2026-11-20"
+    },
+    {
+      "id": "X-memory-sampling-run-2026-12-09T21-20-41-03d488dc3cde",
+      "kind": "experiment",
+      "text": "memory-sampling run run-2026-12-09T21-20-41-03d488dc3cde: verdict void",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"poor\": 0.2, \"start_cell\": 3, \"read_budgets\": [1, 3], \"read_costs\": [0.0, 0.02, 0.05], \"read_periods\": [1, 2, 4, 8], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.79",
+        "conditions": "commit 11150bc3bb46"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/memory-sampling/run-2026-12-09T21-20-41-03d488dc3cde.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-0bf3564a9101ed53"
+        }
+      ],
+      "data": {
+        "source": "results/memory-sampling/run-2026-12-09T21-20-41-03d488dc3cde.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "11150bc3bb468f5a67598bc8faea01fae3aa0bac+dirty",
+        "seed": 3,
+        "command": "python3 checks/exp_memory_sampling.py",
+        "rng_version": null
+      },
+      "created_at": "2026-12-09T21:20:41.214648+00:00",
       "updated_at": "2026-11-20"
     },
     {
@@ -21897,7 +22005,7 @@
     {
       "id": "L-026",
       "kind": "claim",
-      "text": "Химические организации: формальное замыкание множеств — Формальное определение **самоподдерживающегося множества** видов в реакционной сети",
+      "text": "Химические организации: формальное замыкание множеств — Два уровня членства: **self-maintaining** — множество замкнуто по реакциям и не имеет «внешней» подпитки видов, и **mass-maintaining** — существует вектор потока `v`, дающий `M v ≥ 0` по каждой молекуле (Definition 6); организация есть замкнутое И mass-maintaining (Definition 7). Формальное определение **самоподдерживающегося множества** видо",
       "context": {
         "scope": "literature record from ELEPHANT-LITERATURE",
         "parameters": "see registry",
@@ -37124,6 +37232,36 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-288fd481378d1589",
+      "kind": "evidence",
+      "text": "experiment result data results/memory-cost/run-2026-12-09T21-20-29-2ca00ab2e661.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/memory-cost/run-2026-12-09T21-20-29-2ca00ab2e661.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-e55e7659827eb561"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/memory-cost/run-2026-12-09T21-20-29-2ca00ab2e661.json",
+        "ref": "results/memory-cost/run-2026-12-09T21-20-29-2ca00ab2e661.json",
+        "bytes": 134637,
+        "sha256": "61abb8da181b986568032dc2840f8979c0cf516ba646a4050b1c315d0bd0b91b",
+        "seed": 3,
+        "rng_version": null
+      },
+      "created_at": "2026-12-09T21:20:29.260803+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-9ee99de67341e0d6",
       "kind": "evidence",
       "text": "experiment result data results/memory-question/run-2026-11-16T08-32-15.json",
@@ -37454,6 +37592,36 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-6bb998e42b953fc5",
+      "kind": "evidence",
+      "text": "experiment result data results/memory-question/run-2026-12-09T21-20-35-f5a957800262.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/memory-question/run-2026-12-09T21-20-35-f5a957800262.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-4435618e6aa24d48"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/memory-question/run-2026-12-09T21-20-35-f5a957800262.json",
+        "ref": "results/memory-question/run-2026-12-09T21-20-35-f5a957800262.json",
+        "bytes": 34986,
+        "sha256": "d1234cc449a54390d186bcaae150e2747399e86fcbd0ce1a871fb0ece1eaf480",
+        "seed": 3,
+        "rng_version": null
+      },
+      "created_at": "2026-12-09T21:20:35.592531+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-cd2a6173d9b2bd72",
       "kind": "evidence",
       "text": "experiment result data results/memory-sampling/run-2026-11-16T11-11-09.json",
@@ -37781,6 +37949,36 @@
         "rng_version": null
       },
       "created_at": "2026-12-08T00:38:14.866952+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-0bf3564a9101ed53",
+      "kind": "evidence",
+      "text": "experiment result data results/memory-sampling/run-2026-12-09T21-20-41-03d488dc3cde.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/memory-sampling/run-2026-12-09T21-20-41-03d488dc3cde.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-5c939868bb456913"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/memory-sampling/run-2026-12-09T21-20-41-03d488dc3cde.json",
+        "ref": "results/memory-sampling/run-2026-12-09T21-20-41-03d488dc3cde.json",
+        "bytes": 243159,
+        "sha256": "6853bcf4f5bbaf5a41a79d425dc2b51571f7118d417f44aa5b637b4f7bfc3cae",
+        "seed": 3,
+        "rng_version": null
+      },
+      "created_at": "2026-12-09T21:20:41.214648+00:00",
       "updated_at": "2026-11-27"
     },
     {
@@ -47682,6 +47880,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -47689,11 +47892,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -47732,17 +47930,17 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -47902,13 +48100,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -48237,8 +48435,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -48247,8 +48445,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "F-001",
@@ -48307,17 +48505,17 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -49876,6 +50074,11 @@
       "type": "has_data"
     },
     {
+      "from": "X-memory-cost-run-2026-12-09T21-20-29-2ca00ab2e661",
+      "to": "DATA-288fd481378d1589",
+      "type": "has_data"
+    },
+    {
       "from": "X-memory-question-run-2026-11-16T08-32-15",
       "to": "DATA-9ee99de67341e0d6",
       "type": "has_data"
@@ -49931,6 +50134,11 @@
       "type": "has_data"
     },
     {
+      "from": "X-memory-question-run-2026-12-09T21-20-35-f5a957800262",
+      "to": "DATA-6bb998e42b953fc5",
+      "type": "has_data"
+    },
+    {
       "from": "X-memory-sampling-run-2026-11-16T11-11-09",
       "to": "DATA-cd2a6173d9b2bd72",
       "type": "has_data"
@@ -49983,6 +50191,11 @@
     {
       "from": "X-memory-sampling-run-2026-12-08T00-38-14-5c1c3ff01bfe",
       "to": "DATA-c507219ad84ce871",
+      "type": "has_data"
+    },
+    {
+      "from": "X-memory-sampling-run-2026-12-09T21-20-41-03d488dc3cde",
+      "to": "DATA-0bf3564a9101ed53",
       "type": "has_data"
     },
     {
@@ -51022,6 +51235,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -51029,11 +51247,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -51057,17 +51270,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52236,6 +52449,11 @@
       "type": "generated_by"
     },
     {
+      "from": "DATA-288fd481378d1589",
+      "to": "CODE-e55e7659827eb561",
+      "type": "generated_by"
+    },
+    {
       "from": "DATA-9ee99de67341e0d6",
       "to": "CODE-98c838be18f863d5",
       "type": "generated_by"
@@ -52291,6 +52509,11 @@
       "type": "generated_by"
     },
     {
+      "from": "DATA-6bb998e42b953fc5",
+      "to": "CODE-4435618e6aa24d48",
+      "type": "generated_by"
+    },
+    {
       "from": "DATA-cd2a6173d9b2bd72",
       "to": "CODE-52a4d79255554fec",
       "type": "generated_by"
@@ -52342,6 +52565,11 @@
     },
     {
       "from": "DATA-c507219ad84ce871",
+      "to": "CODE-5c939868bb456913",
+      "type": "generated_by"
+    },
+    {
+      "from": "DATA-0bf3564a9101ed53",
       "to": "CODE-5c939868bb456913",
       "type": "generated_by"
     },
