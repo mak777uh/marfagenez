@@ -495,6 +495,35 @@ def winner_split(seeds: int, trials: int, k: int = 1, kcap: int = 3) -> dict:
             cells[winner_label(got)] += 1
     return cells
 
+def alive_set(got: dict, lines: str = "abc") -> frozenset:
+    """Какие линии живы — по носителям, без счётчиков (цикл 1206)."""
+    alive = set()
+    for s in got["supports"]:
+        alive |= {x for x in s if x in lines}
+    return frozenset(alive)
+
+
+def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3) -> dict:
+    """Какие именно линии уцелевают на трёхлинейном скелете (цикл 1206).
+
+    Метка «сколько» из 1205 не различает, КАКИЕ две линии выжили. Если пары `ab`/`ac`/`bc` распределены
+    неравномерно, у скелета есть сторона, скрытая меткой; если равномерно — метка полна.
+    """
+    out = {}
+    for k in ks:
+        cells: dict = {}
+        for si in range(seeds):
+            rng = random.Random(SEED + 3301 * si + 53 * k)
+            for _ in range(trials):
+                net = three_lines(k, rng)
+                got = attractors_of(net, consume=True, kcap=kcap, limit=600000)
+                if got["cyclic"]:
+                    continue
+                key = "".join(sorted(alive_set(got))) or "none"
+                cells[key] = cells.get(key, 0) + 1
+        out[k] = cells
+    return out
+
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
                     inhibitors: bool = False) -> list[dict]:
     """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
@@ -632,6 +661,22 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--pairs" in argv:
+        seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        print("PAIRS: какие именно линии уцелевают на трёхлинейном скелете (K = 3)")
+        print(f"  сетей {trials} на точку, seed-ов {seeds}; класс — набор живых линий из a, b, c")
+        for k, cells in pair_sweep(seeds, trials).items():
+            total = sum(cells.values())
+            parts = ", ".join(f"{key} {cells[key]}" for key in sorted(cells))
+            pairs = {key: cells.get(key, 0) for key in ("ab", "ac", "bc")}
+            psum = sum(pairs.values())
+            detail = ""
+            if psum:
+                detail = " | пары: " + ", ".join(f"{key} {100 * v / psum:.1f} %" for key, v in pairs.items())
+            print(f"  k={k}: сетей {total}; {parts}{detail}")
+        print("PAIRS: неравномерность пар означает сторону скелета, скрытую меткой «сколько»")
+        return 0
     if "--labels3" in argv:
         seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
