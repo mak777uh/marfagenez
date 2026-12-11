@@ -108,6 +108,10 @@ pub struct Reaction {
     /// the process it blocks. Empty by default, so every existing process and every
     /// frozen probe keeps its exact behaviour (cycle 1210).
     pub inhibits: Vec<usize>,
+    /// Порог, выше которого ингибитор считается присутствующим (цикл 1224).
+    /// По умолчанию [`EPS`]: прежнее «присутствие» — это «выше шума», поэтому все
+    /// замороженные пробы сохраняют поведение, пока порог не задан явно.
+    pub inhibit_above: f64,
     /// Energy spent per reaction unit.
     pub energy_cost: f64,
     /// Upper bound on reaction units per step.
@@ -165,6 +169,7 @@ impl Reaction {
             produces,
             needs,
             inhibits: Vec::new(),
+            inhibit_above: EPS,
             energy_cost,
             max_units,
         })
@@ -186,6 +191,18 @@ impl Reaction {
             }
         }
         self.inhibits = kinds;
+        Some(self)
+    }
+
+    /// Тот же процесс, но запрет срабатывает только ВЫШЕ порога (цикл 1224).
+    ///
+    /// `None`, если порог не конечен или отрицателен: порог — это утверждение о
+    /// том, что считать присутствием, и мусорное значение здесь недопустимо.
+    pub fn with_inhibitor_threshold(mut self, above: f64) -> Option<Self> {
+        if !above.is_finite() || above < 0.0 {
+            return None;
+        }
+        self.inhibit_above = above;
         Some(self)
     }
 }
@@ -599,7 +616,7 @@ impl Net {
         // производится этой реакцией, поэтому проверка стоит ДО расчёта единиц — она
         // отвечает «можно ли вообще», а не «сколько».
         for &k in &r.inhibits {
-            if self.held[k].get() > EPS {
+            if self.held[k].get() > r.inhibit_above {
                 return 0.0;
             }
         }
@@ -1472,5 +1489,137 @@ mod probes {
                 rep.ran
             );
         }
+    }
+
+    /// Сожительство появляется не от параметров, а от порога у запрета (цикл 1224).
+    ///
+    /// В 1223 сетка из 384 конфигураций не дала ни одной с двумя работающими линиями:
+    /// запрет по присутствию срабатывал на любом ненулевом пуле соперника. Здесь тот же
+    /// мир, но присутствие определено порогом `held[k] > theta`:
+    ///
+    /// * `theta` до 0.9 включительно — две линии НЕ появляются ни в одной конфигурации,
+    ///   и при `theta = EPS` счёт в точности повторяет 1223 (260 работ, 124 без);
+    /// * `theta = 1.0` — впервые 40 конфигураций с двумя работающими линиями;
+    /// * `theta = 1.5` — 92 конфигурации.
+    ///
+    /// Деление неравное: `a` работает 200 единиц за хвост, `b` — 100, то есть половину:
+    /// линия, стоящая раньше, берёт свои 2 FOOD из 4, а сопернику остаётся ровно столько,
+    /// чтобы срабатывать через шаг. Сожительство возможно, но не на равных.
+    #[test]
+    fn a_threshold_above_the_winner_pool_is_what_coexistence_needs() {
+        let drain = |id: &'static str, from: usize, to: f64, rate: f64| {
+            Reaction::new(id, vec![(from, 1.0)], vec![(FOOD, to)], Vec::new(), 0.0, rate)
+                .expect("сток сходится по массе")
+        };
+        let mut table: Vec<(f64, usize, usize, usize, usize)> = Vec::new();
+        for theta in [EPS, 0.1, 0.3, 0.5, 0.9, 1.0, 1.5] {
+            let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+                .expect("a")
+                .with_inhibitors(vec![COMP2])
+                .expect("запрет b на a")
+                .with_inhibitor_threshold(theta)
+                .expect("порог допустим");
+            let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+                .expect("b")
+                .with_inhibitors(vec![COMP1])
+                .expect("запрет a на b")
+                .with_inhibitor_threshold(theta)
+                .expect("порог допустим");
+            let mut two = 0usize;
+            let mut one = 0usize;
+            let mut none = 0usize;
+            let mut lopsided = 0usize;
+            for cap_c1 in [2.0, 4.0] {
+                for cap_c2 in [2.0, 4.0] {
+                    for cap_f in [4.0, 8.0] {
+                        for uptake in [2.0, 10.0] {
+                            for a_first in [true, false] {
+                                for drain_between in [true, false] {
+                                    for start in [COMP1, COMP2] {
+                                        for rate in [0.25, 1.0, 4.0] {
+                                            let mut rules = ProductionRules::base();
+                                            rules.enabled = true;
+                                            rules.decay = 1e-9;
+                                            rules.maintenance = 0.0;
+                                            rules.repair_from_parts = false;
+                                            rules.skin_supply = 0.0;
+                                            rules.part_production = false;
+                                            rules.initial = [0.0; SPECIES];
+                                            rules.initial_energy = 50.0;
+                                            rules.uptake_max = uptake;
+                                            rules.caps = [cap_f, cap_c1, cap_c2, 0.1, SKIN_FULL];
+                                            let mut procs: Vec<Reaction> = Vec::new();
+                                            if a_first {
+                                                procs.push(line_a.clone());
+                                            } else {
+                                                procs.push(line_b.clone());
+                                            }
+                                            if drain_between {
+                                                procs.push(drain("drainA", COMP1, 2.0, rate));
+                                                procs.push(drain("drainB", COMP2, 4.0, rate));
+                                            }
+                                            if a_first {
+                                                procs.push(line_b.clone());
+                                            } else {
+                                                procs.push(line_a.clone());
+                                            }
+                                            if !drain_between {
+                                                procs.push(drain("drainA", COMP1, 2.0, rate));
+                                                procs.push(drain("drainB", COMP2, 4.0, rate));
+                                            }
+                                            let mut net =
+                                                Net::new(rules).expect("мир").with_processes(procs);
+                                            net.held[start] =
+                                                Amount::new(0.5).expect("капля заводится");
+                                            let mut tail: std::collections::BTreeMap<
+                                                &'static str,
+                                                f64,
+                                            > = std::collections::BTreeMap::new();
+                                            for i in 0..600 {
+                                                let rep = net.step();
+                                                if i >= 400 {
+                                                    for (id, units) in &rep.ran {
+                                                        *tail.entry(*id).or_insert(0.0) += *units;
+                                                    }
+                                                }
+                                            }
+                                            let w = |id: &'static str| {
+                                                tail.get(id).copied().unwrap_or(0.0)
+                                            };
+                                            let both = [w("a") > 1.0, w("b") > 1.0]
+                                                .iter()
+                                                .filter(|x| **x)
+                                                .count();
+                                            match both {
+                                                2 => {
+                                                    two += 1;
+                                                    if w("b") < w("a") {
+                                                        lopsided += 1;
+                                                    }
+                                                }
+                                                1 => one += 1,
+                                                _ => none += 1,
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            println!("THETA {theta:.3}: two={two} one={one} none={none} lopsided={lopsided}");
+            table.push((theta, two, one, none, lopsided));
+        }
+        let at = |t: f64| table.iter().find(|r| (r.0 - t).abs() < 1e-12).expect("порог в таблице").clone();
+        let control = at(EPS);
+        assert_eq!((control.2, control.3), (260, 124), "контроль 1223 не воспроизвёлся");
+        assert_eq!(control.1, 0, "при theta = EPS появилось сожительство");
+        for t in [0.1, 0.3, 0.5, 0.9] {
+            assert_eq!(at(t).1, 0, "сожительство до границы: theta = {t}");
+        }
+        assert_eq!(at(1.0).1, 40, "граница сожительства сдвинулась: {}", at(1.0).1);
+        assert_eq!(at(1.5).1, 92, "потолок сожительства сдвинулся: {}", at(1.5).1);
+        assert_eq!((at(1.0).4, at(1.5).4), (16, 32), "неравное деление сдвинулось: {} {}", at(1.0).4, at(1.5).4);
     }
 }
