@@ -1073,4 +1073,65 @@ mod probes {
                        "старт с линии {id} должен оставить ровно её, а остались {alive:?}");
         }
     }
+
+    #[test]
+    fn an_uninhibited_bypass_adds_a_coexisting_outcome_in_the_world() {
+        // Цикл 1213: мирровой аналог «сработавшей добавки». Абстрактная модель говорила: свободу убивают
+        // только добавки, которые реально работают. Здесь добавка — реакция-обход, производящая COMP1 без
+        // запрета: она обязана сделать исход ОДНИМ при любом старте, то есть убрать свободу.
+        let mut rules = ProductionRules::base();
+        rules.enabled = true;
+        rules.decay = 1e-9;
+        rules.maintenance = 0.0;
+        rules.repair_from_parts = false;
+        rules.skin_supply = 0.0;
+        rules.part_production = false;
+        rules.initial = [0.0; SPECIES];
+        rules.initial_energy = 50.0;
+        rules.caps = [4.0, 2.0, 2.0, 0.1, SKIN_FULL];
+        let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия a сходится по массе")
+            .with_inhibitors(vec![COMP2])
+            .expect("COMP2 — законный ингибитор для a");
+        let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия b сходится по массе")
+            .with_inhibitors(vec![COMP1])
+            .expect("COMP1 — законный ингибитор для b");
+        // Обход: тот же продукт, что у линии a, но без запрета — «сработавшая добавка».
+        let bypass = Reaction::new("bypass", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("обход сходится по массе");
+        let run = |with_bypass: bool, seed_comp1: bool| {
+            let mut procs = vec![line_a.clone(), line_b.clone()];
+            if with_bypass {
+                procs.push(bypass.clone());
+            }
+            let mut net = Net::new(rules.clone())
+                .expect("мир собирается")
+                .with_processes(procs);
+            if seed_comp1 {
+                net.held[COMP1] = Amount::new(0.5).expect("капля a");
+            } else {
+                net.held[COMP2] = Amount::new(0.5).expect("капля b");
+            }
+            for _ in 0..40 {
+                net.step();
+            }
+            (net.held[COMP1].get() > EPS, net.held[COMP2].get() > EPS)
+        };
+        // Без обхода исходы разные: свобода есть.
+        let (a_left, b_left) = run(false, true);
+        let (a_right, b_right) = run(false, false);
+        assert!(a_left && !b_left, "без обхода старт с a обязан оставить только a");
+        assert!(!a_right && b_right, "без обхода старт с b обязан оставить только b");
+        // С обходом исходы РАЗНЫЕ, но не те, что без него: добавка не убила свободу, а добавила класс,
+        // в котором обе линии живы одновременно. Это мирровой аналог того, что в абстрактной модели росла
+        // доля сетей с БОЛЬШЕ двух исходов (FINDING-2040 §3, FINDING-2048).
+        let with_bypass_left = run(true, true);
+        let with_bypass_right = run(true, false);
+        assert!(with_bypass_left.0 && !with_bypass_left.1,
+                "старт с a при обходе обязан оставить только a: {with_bypass_left:?}");
+        assert!(with_bypass_right.0 && with_bypass_right.1,
+                "старт с b при обходе обязан дать сосуществование: {with_bypass_right:?}");
+        assert_ne!(with_bypass_left, with_bypass_right,
+                   "свобода обязана сохраниться: исходы не должны совпасть");    }
 }
