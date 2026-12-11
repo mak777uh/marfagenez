@@ -370,6 +370,60 @@ def ceiling_check(seeds: int, trials: int, caps: tuple = (2, 3, 4), k: int = 1) 
                              "two": cell["two"], "median_states": med, "trunc": cell["trunc"]})
     return rows
 
+def outcome_label(got: dict) -> str:
+    """Категориальный исход, не зависящий от счётчиков: кто победил.
+
+    Число аттракторов зависит от потолка `K` (цикл 1204: у `dup`-добавок доля при `K = 5` возвращается к
+    значению при `K = 2`), поэтому наблюдать надо НЕ число, а метку: обе линии живы (`two_lines`), одна
+    (`one_line`), или исход один и линии не разошлись (`other`). Метка читается по НОСИТЕЛЯМ, а счётчики в
+    неё не входят по построению.
+    """
+    supports = [set(s) for s in got["supports"]]
+    has_a = any("a" in s for s in supports)
+    has_b = any("b" in s for s in supports)
+    solo = [s for s in supports if not ({"a", "b"} & s)]
+    if len(supports) >= 2 and has_a and has_b:
+        return "both"
+    if len(supports) == 1 and (has_a or has_b) and not solo:
+        return "one"
+    return "other"
+
+
+def label_stability(seeds: int, trials: int, caps: tuple = (2, 3, 4, 5), k: int = 1) -> list[dict]:
+    """Держится ли КАТЕГОРИАЛЬНЫЙ исход, когда потолок меняется (цикл 1204).
+
+    Вопрос не «сколько аттракторов», а «устойчива ли метка». Сеть считается устойчивой, если метка одна и та же
+    на всех потолках; печатается доля устойчивых и распределение меток по потолкам.
+    """
+    rows = []
+    for label, inh_flag in (("A", False), ("B", True)):
+        for variant, dup in (("one", False), ("dup", True)):
+            stable = 0
+            n = 0
+            per_cap = {c: {"both": 0, "one": 0, "other": 0} for c in caps}
+            for si in range(seeds):
+                rng = random.Random(SEED + 6113 * si + 29 * k + (0 if not inh_flag else 11))
+                for _ in range(trials):
+                    net = two_lines(k, rng, inhibitors=inh_flag, dup=dup)
+                    labels = []
+                    ok = True
+                    for c in caps:
+                        got = attractors_of(net, consume=True, kcap=c, limit=600000)
+                        if got["cyclic"]:
+                            ok = False
+                            break
+                        lab = outcome_label(got)
+                        labels.append(lab)
+                        per_cap[c][lab] += 1
+                    if not ok:
+                        continue
+                    n += 1
+                    if len(set(labels)) == 1:
+                        stable += 1
+            rows.append({"k": k, "arm": label, "variant": variant, "n": n, "stable": stable,
+                         "per_cap": per_cap})
+    return rows
+
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
                     inhibitors: bool = False) -> list[dict]:
     """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
@@ -507,13 +561,30 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--labels" in argv:
+        seeds = 5 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 10 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        k = 1 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        print("LABELS: держится ли исход как МЕТКА (обе линии / одна / прочее) при смене потолка")
+        print(f"  скелет two_lines(k = {k}), потолки 2..5, сетей {trials} на точку, seed-ов {seeds}")
+        for row in label_stability(seeds, trials, k=k):
+            share = 100 * row["stable"] / row["n"] if row["n"] else 0.0
+            dist = ", ".join(f"K={c}: обе {row['per_cap'][c]['both']} / одна {row['per_cap'][c]['one']} /"
+                              f" прочее {row['per_cap'][c]['other']}" for c in sorted(row["per_cap"]))
+            print(f"  {row['arm']} {row['variant']} k={row['k']}: сетей {row['n']}, метка устойчива "
+                  f"{row['stable']} = {share:.1f} %; {dist}")
+        print("LABELS: устойчивость метки — это и есть проверка, что наблюдается исход, а не потолок")
+        return 0
     if "--ceiling" in argv:
         seeds = 5 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = 10 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        k = 1 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        caps = (2, 3, 4) if "--caps" not in argv else tuple(
+            int(x) for x in argv[argv.index("--caps") + 1].split(","))
         print("CEILING: плато или параметр — доля сетей с двумя исходами против потолка счётчика")
-        print(f"  скелет two_lines(k = 1), сетей {trials} на точку, seed-ов {seeds}; рядом — медиана достижимых"
-              f" состояний")
-        for row in ceiling_check(seeds, trials):
+        print(f"  скелет two_lines(k = {k}), потолки {caps}, сетей {trials} на точку, seed-ов {seeds}; рядом —"
+              f" медиана достижимых состояний")
+        for row in ceiling_check(seeds, trials, caps, k):
             share = 100 * row["two"] / row["n"] if row["n"] else 0.0
             print(f"  {row['arm']} {row['variant']} K={row['cap']}: сетей {row['n']}, два исхода "
                   f"{row['two']} = {share:.1f} %, медиана состояний {row['median_states']}, усечено {row['trunc']}")
