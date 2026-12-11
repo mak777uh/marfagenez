@@ -525,6 +525,50 @@ def pair_sweep(seeds: int, trials: int, ks: tuple = (1, 2, 3), kcap: int = 3,
         out[k] = cells
     return out
 
+def n_lines(n: int, k: int, rng: random.Random) -> dict:
+    """Скелет с `n` линиями от одной еды и ПОПАРНЫМ ингибированием (цикл 1208).
+
+    Нужен, чтобы проверить, что число линий — параметр устойчивости, а не совпадение двух скелетов:
+    предсказание — доля полного коллапса падает с ростом `n`.
+    """
+    lines = ["abcd"[i] for i in range(n)]
+    mols = ["f"] + lines + [f"x{i}" for i in range(k)]
+    reactions = []
+    for name in lines:
+        reactions.append({"name": f"r{name.upper()}", "inputs": ["f"], "outputs": [name],
+                          "catalysts": ["f"], "inhibitors": [x for x in lines if x != name]})
+    for i in range(k):
+        extra = {"name": f"add{i}", "inputs": [rng.choice(mols)], "outputs": [rng.choice(mols)],
+                 "catalysts": [], "inhibitors": []}
+        if rng.random() < 0.5:
+            extra["catalysts"] = [rng.choice(mols)]
+        reactions.append(extra)
+    return with_inflow({"food": ["f"], "molecules": mols, "reactions": reactions})
+
+
+def lines_sweep(seeds: int, trials: int, k: int = 3, ns: tuple = (2, 3, 4), kcap: int = 3) -> dict:
+    """Доля полного коллапса (одна линия жива или ноль) против числа линий (цикл 1208)."""
+    out = {}
+    for n in ns:
+        cells = {"all": 0, "partial": 0, "single": 0, "none": 0}
+        for si in range(seeds):
+            rng = random.Random(SEED + 1201 * si + 37 * n)
+            for _ in range(trials):
+                got = attractors_of(n_lines(n, k, rng), consume=True, kcap=kcap, limit=900000)
+                if got["cyclic"]:
+                    continue
+                alive = alive_set(got, "abcd"[:n])
+                if not alive:
+                    cells["none"] += 1
+                elif len(alive) == n:
+                    cells["all"] += 1
+                elif len(alive) == 1:
+                    cells["single"] += 1
+                else:
+                    cells["partial"] += 1
+        out[n] = cells
+    return out
+
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
                     inhibitors: bool = False) -> list[dict]:
     """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
@@ -662,6 +706,19 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--lines" in argv:
+        seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        k = 3 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        print("LINES: число линий как параметр устойчивости (K = 3)")
+        print(f"  добавок k = {k}, сетей {trials} на точку, seed-ов {seeds}; классы: все живы / частично / одна / ноль")
+        for n, cells in lines_sweep(seeds, trials, k=k).items():
+            total = sum(cells.values())
+            parts = ", ".join(f"{key} {cells[key]}" for key in ("all", "partial", "single", "none"))
+            single = 100 * cells["single"] / total if total else 0.0
+            print(f"  линий {n}: сетей {total}; {parts} | полный коллапс в одну {single:.1f} %")
+        print("LINES: если доля «одна» падает с числом линий, устойчивость — свойство числа линий, а не скелета")
+        return 0
     if "--pairs" in argv:
         seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
