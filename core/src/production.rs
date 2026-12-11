@@ -103,6 +103,11 @@ pub struct Reaction {
     /// Kinds that must be present for the process to run at all. Catalytic: needed,
     /// not consumed.
     pub needs: Vec<usize>,
+    /// Kinds that must be ABSENT for the process to run: presence above [`EPS`]
+    /// forbids it. Also catalytic: an inhibitor is neither consumed nor produced by
+    /// the process it blocks. Empty by default, so every existing process and every
+    /// frozen probe keeps its exact behaviour (cycle 1210).
+    pub inhibits: Vec<usize>,
     /// Energy spent per reaction unit.
     pub energy_cost: f64,
     /// Upper bound on reaction units per step.
@@ -159,9 +164,29 @@ impl Reaction {
             consumes,
             produces,
             needs,
+            inhibits: Vec::new(),
             energy_cost,
             max_units,
         })
+    }
+}
+
+impl Reaction {
+    /// Тот же процесс с ингибиторами по присутствию (цикл 1210). Отдельный
+    /// конструктор, а не параметр `new`: сигнатура `new` заморожена пробами, и её
+    /// изменение сдвинуло бы замороженные числа, ничего не добавив по существу.
+    ///
+    /// `None`, если вид вне алфавита или ингибитор совпадает с катализатором того же
+    /// процесса: процесс, который требует вид и одновременно его запрещает, не может
+    /// сработать никогда, и это ошибка описания, а не модели.
+    pub fn with_inhibitors(mut self, kinds: Vec<usize>) -> Option<Self> {
+        for &k in &kinds {
+            if k >= SPECIES || self.needs.contains(&k) {
+                return None;
+            }
+        }
+        self.inhibits = kinds;
+        Some(self)
     }
 }
 
@@ -561,6 +586,14 @@ impl Net {
                 return 0.0;
             }
         }
+        // Запрет по присутствию (цикл 1210): ингибитор не тратится движком и не
+        // производится этой реакцией, поэтому проверка стоит ДО расчёта единиц — она
+        // отвечает «можно ли вообще», а не «сколько».
+        for &k in &r.inhibits {
+            if self.held[k].get() > EPS {
+                return 0.0;
+            }
+        }
         let mut u = r.max_units;
         for &(k, coeff) in &r.consumes {
             let have = self.held[k].get() / coeff;
@@ -884,4 +917,38 @@ mod probes {
         assert!(!rep.applied);
         assert_eq!(net.state_hash(), before, "a disabled step moved the world");
     }
-}
+
+    #[test]
+    fn an_inhibitor_that_is_present_forbids_the_process_and_an_absent_one_does_not() {
+        // Цикл 1210: запрет по присутствию. Состояние задаётся руками (тест живёт в модуле и
+        // видит `held`), поэтому вопрос именно об ингибиторе, а не о том, чем богат мир.
+        let mut net = Net::new(ProductionRules::base()).expect("base world builds");
+        for k in 0..SPECIES {
+            net.held[k] = Amount::zero();
+        }
+        let r = Reaction::new("t", vec![(COMP1, 1.0), (FOOD, 2.0)], vec![(COMP2, 1.0)],
+                              Vec::new(), 0.0, 1.0).expect("процесс сходится по массе");
+        net.held[COMP1] = Amount::new(1.0).expect("целое по массе");
+        net.held[FOOD] = Amount::new(2.0).expect("пища в пределах потолка");
+        let base = net.units_possible(&r);
+        assert!(base > 0.0, "без ингибитора процесс обязан быть способен идти: {base}");
+        // Ингибитор присутствует — процесс запрещён полностью, а не замедлен.
+        let mut blocked = r.clone();
+        blocked.inhibits = vec![COMP1];
+        assert_eq!(net.units_possible(&blocked), 0.0, "присутствующий ингибитор не запретил процесс");
+        // Ингибитор отсутствует — ответ не меняется: запрет срабатывает по наличию, а не по имени.
+        let mut silent = r.clone();
+        silent.inhibits = vec![PART];
+        assert_eq!(net.units_possible(&silent), base, "отсутствующий ингибитор изменил ответ");
+    }
+    #[test]
+    fn an_inhibitor_cannot_be_the_same_kind_as_the_catalyst() {
+        // Процесс, который требует вид и одновременно его запрещает, не сработает никогда:
+        // это ошибка описания, и конструктор обязан её отвергнуть, а не молча дать ноль.
+        let ok = Reaction::new("ok", vec![(COMP1, 1.0), (FOOD, 2.0)], vec![(COMP2, 1.0)],
+                               vec![FOOD], 0.0, 1.0).expect("процесс сходится по массе");
+        assert!(ok.clone().with_inhibitors(vec![SPECIES]).is_none(), "вид вне алфавита принят");
+        assert!(ok.clone().with_inhibitors(vec![FOOD]).is_none(), "катализатор принят за ингибитор");
+        let with = ok.with_inhibitors(vec![COMP1]).expect("законный ингибитор отвергнут");
+        assert_eq!(with.inhibits, vec![COMP1]);
+    }}
