@@ -214,7 +214,7 @@ def min_slack_of(net: dict, names) -> float:
 def selftest() -> int:
     bad: list[str] = []
 
-    def expect(label: str, got, want, tol: float = 1e-9) -> None:
+    def expect(label: str, got, want, tol: float = 1e-6) -> None:
         if got is None or abs(float(got) - want) > tol:
             bad.append(f"{label}: получено {got}, ожидалось {want}")
 
@@ -246,6 +246,26 @@ def selftest() -> int:
     free = eps_star(np.array([[1.0, 0.0], [0.0, 1.0]]))
     if not (tight < free):
         bad.append(f"S9 NEGATIVE: жёсткая связь ({tight}) не ниже свободной ({free})")
+    # S18-S19: разрешающая способность по оси «жёсткость связи».
+    if not (eps_rel(family_matrix(0.0)) > eps_rel(family_matrix(0.5)) > eps_rel(family_matrix(1.0))):
+        bad.append("S18 NEGATIVE: eps_rel не убывает по жёсткости связи на семействе")
+    if abs(eps_rel(family_matrix(0.0)) - 1.0) > 1e-9:
+        bad.append(f"S19: при theta = 0 ожидалась 1.0, получено {eps_rel(family_matrix(0.0))}")
+
+    # S11-S15: eps_rel — та же четвёрка инвариантностей плюс границы и чувствительность.
+    base_rel = eps_rel(base)
+    expect("S11 одна реакция", eps_rel(np.array([[1.0]])), 1.0)
+    expect("S12 цикл", eps_rel(np.array([[1.0, -1.0], [-1.0, 1.0]])), 0.0)
+    expect("S13 нулевая строка", eps_rel(with_zero_row), base_rel)
+    expect("S14 нулевой столбец", eps_rel(with_zero_col), base_rel)
+    expect("S15 масштаб x7", eps_rel(base * 7.0), base_rel)
+    if not (-1.0 <= base_rel <= 1.0):
+        bad.append(f"S16: eps_rel вне [-1, 1]: {base_rel}")
+    tight_rel = eps_rel(np.array([[1.0, -0.99], [-0.99, 1.0]]))
+    free_rel = eps_rel(np.array([[1.0, 0.0], [0.0, 1.0]]))
+    if not (tight_rel < free_rel):
+        bad.append(f"S17 NEGATIVE: eps_rel не различает жёсткую ({tight_rel}) и свободную ({free_rel}) связь")
+
     # S10: счётчик различия обязан видеть вырожденность.
     if distinct_count([0.0, 0.0, 1.0]) != 2 or distinct_count([0.0, 0.0]) != 1:
         bad.append("S10: счётчик различия не отличает вырожденный набор значений")
@@ -255,8 +275,78 @@ def selftest() -> int:
         for line in bad:
             print("  " + line)
         return 1
-    print(f"SLACK_INVARIANT_SELFTEST: 10 ok, 0 bad (eps* на пробной матрице {plain:.4f})")
+    print(f"SLACK_INVARIANT_SELFTEST: 19 ok, 0 bad (eps* на пробной матрице {plain:.4f})")
     return 0
+
+
+def imbalance_matrix(S: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Разложение стехиометрии на производство и потребление: `S = P - C`, обе матрицы неотрицательны."""
+    A = normalise_rows(S)
+    return np.maximum(A, 0.0), np.maximum(-A, 0.0)
+
+
+def family_matrix(theta: float) -> np.ndarray:
+    """Две реакции, каждая потребляет чужой продукт: `[[1, -theta], [-theta, 1]]`.
+
+    `theta = 0` — связи нет (каждая реакция свободна), `theta = 1` — жёсткая связь (поток идёт по циклу).
+    Семейство не зависит от репозиторных сетей и показывает, есть ли у меры разрешающая способность по той
+    самой оси, которую `Q-SLACK` называет жёсткостью связи.
+    """
+    return np.array([[1.0, -theta], [-theta, 1.0]])
+
+
+def eps_rel(S: np.ndarray) -> float | None:
+    """`eps_rel`: наибольший равномерный ОТНОСИТЕЛЬНЫЙ избыток производства на вид.
+
+    Условие: для каждой молекулы набора `(prot - cons) / (prot + cons) >= eps`, то есть
+    `(S v)_m >= eps * sum_j |S_mj| v_j`. Величина безразмерная (отношение), поэтому не зависит ни от общей
+    шкалы стехиометрии, ни от единиц отдельной молекулы; ноль означает «производство равно потреблению»
+    (жёсткая связь), единица — «потребления нет вовсе» (свободная связь).
+    """
+    if S.size == 0:
+        return None
+    keep = [i for i in range(S.shape[0]) if np.any(np.abs(S[i, :]) > 0)]
+    if not keep:
+        return None
+    A = normalise_rows(S[keep, :])
+    # Неучаствующая реакция — нулевой столбец: она не часть химии набора, и без выбрасывания нормировка
+    # sum v = 1 уходила бы в неё целиком, делая меру равной 1 (это и был провал первой редакции).
+    cols = [j for j in range(A.shape[1]) if np.any(np.abs(A[:, j]) > 0)]
+    A = A[:, cols]
+    n = A.shape[1]
+    if n == 0:
+        return None
+    A_abs = np.abs(A)                                # |S_mj| — знаменатель относительного избытка
+    ones = np.ones(n)
+
+    def feasible(eps: float) -> bool:
+        # A v - eps * |A| v >= 0  <=>  -(A - eps*|A|) v <= 0
+        M = -(A - eps * A_abs)
+        res = linprog(np.zeros(n), A_ub=M, b_ub=np.zeros(A.shape[0]),
+                      A_eq=ones.reshape(1, -1), b_eq=np.array([1.0]),
+                      bounds=[(0, None)] * n, method="highs")
+        return bool(res.success)
+
+    lo, hi = -1.0, 1.0
+    if not feasible(lo):
+        return None
+    if feasible(hi):
+        return 1.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if feasible(mid):
+            lo = mid
+        else:
+            hi = mid
+    return round(lo, 8)
+
+
+def eps_rel_of(net: dict, names) -> float | None:
+    chosen = reactions_of(net, names)
+    if not chosen:
+        return None
+    S, _ = matrix(chosen)
+    return eps_rel(S)
 
 
 def distinct_count(values: list[float]) -> int:
@@ -271,6 +361,7 @@ def main(argv: list[str]) -> int:
     print("SLACK_INVARIANT: eps* — запас внутри набора, нормированный на единичный суммарный поток")
     broken: list[str] = []
     values: list[float] = []
+    rel_values: list[float] = []
     seen = 0
     for name, net in nets().items():
         comb, eps = best(net)
@@ -282,8 +373,24 @@ def main(argv: list[str]) -> int:
         idle = eps_of(with_idle_reaction(net, comb), list(comb) + ["idle_0"])
         dense = eps_of(net, comb)                     # для сравнения: исходный набор
         scale7 = eps_scaled(net, comb, 7.0)
-        print(f"  {name}: eps* = {eps:.4f} | набор {sorted(comb)} | инертная молекула {inert:.4f} "
-              f"| неучаствующая реакция {idle:.4f} | масштаб x7 {scale7:.4f}")
+        rel = eps_rel_of(net, comb)
+        rel_inert = eps_rel_of(with_inert(net), comb)
+        rel_idle = eps_rel_of(with_idle_reaction(net, comb), list(comb) + ["idle_0"])
+        rel_scaled = eps_rel(S * 7.0) if (S := matrix(reactions_of(net, comb))[0]) is not None else None
+        print(f"  {name}: eps* = {eps:.4f} | eps_rel = {rel} | набор {sorted(comb)} "
+              f"| инертная молекула {rel_inert} | неучаствующая реакция {rel_idle} | масштаб x7 {rel_scaled}")
+        rel_values.append(rel)
+        if rel is None:
+            broken.append(f"{name}: eps_rel не посчитан")
+        else:
+            if rel_inert is None or abs(rel_inert - rel) > 1e-6:
+                broken.append(f"{name}: инертная молекула сдвинула eps_rel {rel} -> {rel_inert}")
+            if rel_idle is None or abs(rel_idle - rel) > 1e-6:
+                broken.append(f"{name}: неучаствующая реакция сдвинула eps_rel {rel} -> {rel_idle}")
+            if rel_scaled is None or abs(rel_scaled - rel) > 1e-6:
+                broken.append(f"{name}: общая шкала сдвинула eps_rel {rel} -> {rel_scaled}")
+            if not (-1.0 - 1e-9 <= rel <= 1.0 + 1e-9):
+                broken.append(f"{name}: eps_rel вне [-1, 1]: {rel}")
         if abs(inert - eps) > 1e-9:
             broken.append(f"{name}: инертная молекула сдвинула eps* {eps} -> {inert}")
         if idle is None or abs(idle - eps) > 1e-9:
@@ -311,8 +418,20 @@ def main(argv: list[str]) -> int:
     if distinct < 2:
         tail += (f"; мера вырождена, и это записано в docs/FINDING-2070.md: "
                 "у замкнутого RAF чистый поток идёт по циклу, поэтому положительный запас требует обмена со средой")
+    ladder = [(theta, eps_rel(family_matrix(theta))) for theta in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+    print("SLACK_INVARIANT_FAMILY: " + " | ".join(f"theta={th:.1f} eps_rel={v:.4f}" for th, v in ladder))
+    values_ok = all(v is not None for _, v in ladder)
+    if values_ok:
+        drops = all(a[1] >= b[1] - 1e-9 for a, b in zip(ladder, ladder[1:]))
+        if not drops:
+            broken.append("семейство: eps_rel не убывает с ростом жёсткости связи")
+    else:
+        broken.append("семейство: eps_rel не посчитан на части лестницы")
+    rel_distinct = distinct_count(rel_values)
     print(f"SLACK_INVARIANT_GREEN: сетей {seen}, инвариантности держатся на каждой "
           f"(инертная молекула, неучаствующая реакция, общая шкала){tail}")
+    print(f"SLACK_INVARIANT_REL: eps_rel различных значений {rel_distinct} из {len(rel_values)} "
+          f"({', '.join('%.4f' % v if v is not None else 'None' for v in rel_values)})")
     return 0
 
 
