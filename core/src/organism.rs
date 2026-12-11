@@ -1224,4 +1224,110 @@ mod repair_policy_tests {
         assert!((settle_in(&no_leak, 0.0, 2000) - 500.0).abs() < 1e-9, "без стока потолок связывает");
     }
 
+    /// Порог «усиление × задержка» в самом движке (`Q-DELAY-THRESHOLD`, вторая половина, цикл 1236).
+    ///
+    /// Линейное приближение (`checks/delay_threshold.py`, Bellman & Cooke 1963) говорит: контур починки —
+    /// интегратор с `k = 1` и задержкой `tau = ceil(1/dr)`, поэтому при `dr < 1.0` устойчивой точки покоя у
+    /// урона нет и он обязан ходить по циклу с периодом около `tau`. Здесь тот же вопрос задан движку:
+    /// `World` с доходом 1.0, без содержания, с ценой починки `rc` и уроном `dr`, правило починки —
+    /// историческое `AllOrNothing`. Печатается исход (жив/мёртв), число шагов, период возврата урона к нулю
+    /// и максимум урона; пороги и утверждения ставятся после замера.
+    #[test]
+    fn damage_cycle_period_in_the_engine_against_the_linear_threshold() {
+        let run = |dr: f64, rc: f64, cap_e: f64| -> (bool, usize, usize, f64) {
+            let world = World {
+                income: 1.0,
+                maintenance_cost: 0.0,
+                repair_cost: rc,
+                damage_rate: dr,
+                capacity: cap_e,
+                ..Default::default()
+            };
+            let mut o = Organism::healthy(0.0).expect("организм без урона");
+            let mut series: Vec<f64> = Vec::new();
+            let mut steps = 0usize;
+            for _ in 0..200 {
+                if !o.is_alive() {
+                    break;
+                }
+                o.step(&world, 1.0);
+                steps += 1;
+                series.push(o.damage());
+            }
+            let zeros: Vec<usize> = series
+                .iter()
+                .enumerate()
+                .filter(|(_, d)| **d <= 1e-12)
+                .map(|(i, _)| i)
+                .collect();
+            let period = if zeros.len() >= 2 {
+                zeros[zeros.len() - 1] - zeros[zeros.len() - 2]
+            } else {
+                0
+            };
+            let peak = series.iter().cloned().fold(0.0_f64, f64::max);
+            println!(
+                "DELAY dr={dr:.2} rc={rc:.2} cap={cap_e:.1}: alive={} steps={steps} period={period} peak={peak:.3}",
+                o.is_alive()
+            );
+            (o.is_alive(), steps, period, peak)
+        };
+        let mut rows = Vec::new();
+        for cap_e in [1.0_f64, 2.0, 10.0] {
+            for dr in [0.1_f64, 0.2, 0.3, 0.5, 0.9, 1.0] {
+                for rc in [1.0_f64, 1.5, 2.0] {
+                    rows.push((dr, rc, cap_e, run(dr, rc, cap_e)));
+                }
+            }
+        }
+        assert_eq!(rows.len(), 54, "сетка параметров сдвинулась");
+
+        // 1. Правило, а не таблица: там, где шага хватает на оплату урона (`World::sustains()`),
+        //    урон не накапливается вовсе — починка срабатывает на каждом шаге.
+        for (dr, rc, cap_e, (alive, _steps, _period, peak)) in rows.iter() {
+            let sustains = 1.0 - 0.0 > dr * rc;
+            if sustains {
+                assert!(*alive, "dr={dr} rc={rc} cap={cap_e}: шага хватает на починку, а организм мёртв");
+                assert!(
+                    *peak == 0.0,
+                    "dr={dr} rc={rc} cap={cap_e}: урон {peak} при sustains — цикл линейного приближения"
+                );
+            } else {
+                assert!(*peak > 0.0, "dr={dr} rc={rc} cap={cap_e}: починка не оплачена, а урон не вырос");
+            }
+        }
+
+        // 2. Запас энергии на исход не влияет: при доходе 1.0 запас доливается раньше, чем срабатывает
+        //    починка, поэтому потолок запаса ничего не решает. Это замер, а не рассуждение.
+        for (i, (dr, rc, cap_e, got)) in rows.iter().enumerate() {
+            let same_at_two = rows.iter().find(|r| (r.0 - dr).abs() < 1e-12 && (r.1 - rc).abs() < 1e-12 && (r.2 - 2.0).abs() < 1e-12);
+            let same_at_ten = rows.iter().find(|r| (r.0 - dr).abs() < 1e-12 && (r.1 - rc).abs() < 1e-12 && (r.2 - 10.0).abs() < 1e-12);
+            let _ = i;
+            if let (Some(two), Some(ten)) = (same_at_two, same_at_ten) {
+                assert_eq!(
+                    (got.0, got.1, got.2, got.3),
+                    (two.3.0, two.3.1, two.3.2, two.3.3),
+                    "dr={dr} rc={rc} cap={cap_e}: потолок запаса 2.0 изменил исход"
+                );
+                assert_eq!(
+                    (got.0, got.1, got.2, got.3),
+                    (ten.3.0, ten.3.1, ten.3.2, ten.3.3),
+                    "dr={dr} rc={rc} cap={cap_e}: потолок запаса 10.0 изменил исход"
+                );
+            }
+        }
+
+        // 3. Записанная точка (`checks/delay_threshold.py`, RECORDED: dr=0.3, rc=1.5, income=1.0,
+        //    период 6) в движке цикла НЕ даёт: урон равен нулю на каждом из 200 шагов.
+        let recorded = rows
+            .iter()
+            .find(|r| (r.0 - 0.3).abs() < 1e-12 && (r.1 - 1.5).abs() < 1e-12 && (r.2 - 10.0).abs() < 1e-12)
+            .expect("записанная точка в сетке");
+        assert!(
+            recorded.3.0 && recorded.3.3 == 0.0,
+            "записанная точка дала урон {} — линейное предсказание цикла подтвердилось в движке",
+            recorded.3.3
+        );
+    }
+
 }

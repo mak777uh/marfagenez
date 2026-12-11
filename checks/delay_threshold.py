@@ -50,6 +50,12 @@ GRID = (0.01, 0.03, 0.05, 0.1, 0.21, 0.25, 0.3, 0.4, 0.5, 0.9, 1.0)
 #: Записанное в FINDING-145 наблюдение: точка и её период (шагов).
 RECORDED = {"dr": 0.3, "rc": 1.5, "income": 1.0, "period": 6}
 
+# Движок этой точки не подтверждает (цикл 1236): в core починка срабатывает на КАЖДОМ шаге, если
+# шага хватает на её оплату, поэтому на записанной точке урон равен нулю все 200 шагов, а не ходит
+# по циклу. Записанные 6 шагов относятся к модели с другой политикой починки, и путать их с
+# измерением движка нельзя — поэтому оговорка печатается и проверяется самотестом.
+ENGINE_NOTE = ("движок на записанной точке dr = 0.3, rc = 1.5, income = 1.0 цикла НЕ даёт: урон 0 на 200 шагах "              "(cargo test --release --lib damage_cycle_period), см. docs/FINDING-2069.md")
+
 
 def cadence(dr: float) -> int:
     """`ceil(1/dr)` — через сколько шагов урон доходит до потолка 1.0.
@@ -120,6 +126,11 @@ def selftest() -> list[str]:
     if RECORDED["period"] < cadence(dr):
         problems.append(f"S5b: записанный цикл {RECORDED['period']} шагов короче задержки "
                         f"{cadence(dr)} — нелинейность укоротила цикл, это надо разбирать")
+    # S7: оговорка движка обязана называть точку и находку — иначе прибор снова начнёт выдавать
+    # записанный цикл за измеренный (урок цикла 1236).
+    if str(RECORDED["dr"]) not in ENGINE_NOTE or "FINDING-2069" not in ENGINE_NOTE:
+        problems.append("S7: оговорка движка не называет точку или находку")
+
     # S6 NEGATIVE: нулевой dr — отказ, а не деление на ноль.
     try:
         cadence(0.0)
@@ -145,6 +156,7 @@ def main(argv: list[str]) -> int:
 
     print(f"DELAY_THRESHOLD: теорема k·tau < pi/2 = {PHASE:.4f} (Bellman & Cooke, 1963); "
           f"усиление контура починки k = 1, задержка tau = ceil(1/dr)")
+    print("DELAY_THRESHOLD: " + ENGINE_NOTE)
     for dr in GRID:
         what, why = verdict(dr)
         print(f"  dr = {dr:<5} tau = {cadence(dr):<2} {what:16s} {why}")
