@@ -246,6 +246,20 @@ def selftest() -> int:
     free = eps_star(np.array([[1.0, 0.0], [0.0, 1.0]]))
     if not (tight < free):
         bad.append(f"S9 NEGATIVE: жёсткая связь ({tight}) не ниже свободной ({free})")
+    # S20-S21: стенд `Q-SLACK-BED` — сеть действительно замкнута, и жёсткость монотонна.
+    gen_net = generated_net(3, 3, 1)
+    gen_names = [r["name"] for r in gen_net["reactions"]]
+    if not cra.closed_raf(gen_net, gen_names):
+        bad.append("S20: сгенерированная кольцевая сеть не замкнута — стенд пуст")
+    cells = [(n, pr, co) for n in (3, 4) for pr, co in ((1, 1), (2, 1), (3, 1), (3, 2), (4, 1), (1, 2))]
+    empty = [(n, pr, co) for n, pr, co in cells if bed_row(n, pr, co)[1] is None]
+    if empty:
+        bad.append(f"S21: на стенде есть сети без замкнутого RAF: {empty}")
+    # S22 NEGATIVE: стенд обязан печатать вердикт о переносе, а не молчать о нём.
+    verdict = bed([])  # печатает строку вердикта
+    if verdict != 0:
+        bad.append("S22: стенд не собрался (rc != 0)")
+
     # S18-S19: разрешающая способность по оси «жёсткость связи».
     if not (eps_rel(family_matrix(0.0)) > eps_rel(family_matrix(0.5)) > eps_rel(family_matrix(1.0))):
         bad.append("S18 NEGATIVE: eps_rel не убывает по жёсткости связи на семействе")
@@ -275,7 +289,7 @@ def selftest() -> int:
         for line in bad:
             print("  " + line)
         return 1
-    print(f"SLACK_INVARIANT_SELFTEST: 19 ok, 0 bad (eps* на пробной матрице {plain:.4f})")
+    print(f"SLACK_INVARIANT_SELFTEST: 22 ok, 0 bad (eps* на пробной матрице {plain:.4f})")
     return 0
 
 
@@ -305,7 +319,9 @@ def eps_rel(S: np.ndarray) -> float | None:
     """
     if S.size == 0:
         return None
-    keep = [i for i in range(S.shape[0]) if np.any(np.abs(S[i, :]) > 0)]
+    # Молекулы набора — те, что набор ПРОИЗВОДИТ: строка без единого положительного коэффициента это
+    # ресурс из среды (еда), и включать её в меру значит мерить запас еды, а не связность набора.
+    keep = [i for i in range(S.shape[0]) if np.any(S[i, :] > 0)]
     if not keep:
         return None
     A = normalise_rows(S[keep, :])
@@ -319,12 +335,17 @@ def eps_rel(S: np.ndarray) -> float | None:
     A_abs = np.abs(A)                                # |S_mj| — знаменатель относительного избытка
     ones = np.ones(n)
 
+    # Поток обязан быть положительным на КАЖДОЙ реакции: иначе оптимизатор сгоняет всё на одну реакцию,
+    # виды без потока выпадают из минимума (их знаменатель равен нулю), и мера даёт 1 на любой сети.
+    # Это нашёл стенд цикла 1239; семейство 2x2 дефект скрывало — там каждый вид задет обеими реакциями.
+    floor = 1.0 / (100.0 * n)
+
     def feasible(eps: float) -> bool:
         # A v - eps * |A| v >= 0  <=>  -(A - eps*|A|) v <= 0
         M = -(A - eps * A_abs)
         res = linprog(np.zeros(n), A_ub=M, b_ub=np.zeros(A.shape[0]),
                       A_eq=ones.reshape(1, -1), b_eq=np.array([1.0]),
-                      bounds=[(0, None)] * n, method="highs")
+                      bounds=[(floor, None)] * n, method="highs")
         return bool(res.success)
 
     lo, hi = -1.0, 1.0
@@ -349,12 +370,89 @@ def eps_rel_of(net: dict, names) -> float | None:
     return eps_rel(S)
 
 
+def generated_net(n: int, producers: int, consumers: int) -> dict:
+    """Кольцевая сеть с ЗАМКНУТЫМ RAF и управляемой жёсткостью (цикл 1239, `Q-SLACK-BED`).
+
+    Виды: еда `f` и кольцо `a1..an`. На каждый вид `a_i` приходится `producers` реакций `f -> a_i`
+    (катализатор — следующий вид кольца) и `consumers` реакций `a_i -> a_{i+1}`. Все коэффициенты
+    единичные: язык сетей репозитория не умеет дробную стехиометрию, поэтому жёсткость задаётся ОТНОШЕНИЕМ
+    `theta = consumers / producers`, а не дробным коэффициентом. При равномерном потоке относительный
+    избыток каждого вида равен `(producers - consumers) / (producers + consumers)`, то есть ровно
+    `(1 - theta)/(1 + theta)` при `theta = consumers/producers` — это и проверяется прогоном.
+    """
+    if n < 2 or producers < 1 or consumers < 1:
+        raise ValueError("нужно n >= 2, producers >= 1, consumers >= 1")
+    mols = ["f"] + [f"a{i}" for i in range(1, n + 1)]
+    reactions = []
+    for i in range(1, n + 1):
+        nxt = f"a{i % n + 1}"
+        cur = f"a{i}"
+        for k in range(producers):
+            reactions.append({"name": f"p{i}_{k}", "inputs": ["f"], "outputs": [cur],
+                              "catalysts": [nxt], "inhibitors": []})
+        for k in range(consumers):
+            reactions.append({"name": f"c{i}_{k}", "inputs": [cur], "outputs": [nxt],
+                              "catalysts": [nxt], "inhibitors": []})
+    return {"food": ["f"], "molecules": mols, "reactions": reactions}
+
+
+def bed_row(n: int, producers: int, consumers: int) -> tuple[float, float | None]:
+    """`(theta, eps_rel)` для сгенерированной кольцевой сети."""
+    net = generated_net(n, producers, consumers)
+    names = [r["name"] for r in net["reactions"]]
+    theta = consumers / producers
+    if cra.closed_raf(net, names):
+        return theta, eps_rel_of(net, names)
+    return theta, None
+
+
 def distinct_count(values: list[float]) -> int:
     # Сколько разных значений выдала мера: вырожденность — свойство меры, а не регресс гейта.
     return len({round(v, 6) for v in values})
 
 
+def bed(argv: list[str]) -> int:
+    """Стенд `Q-SLACK-BED`: кольцевые сети с замкнутым RAF, лестница по жёсткости.
+
+    Вердикт стенда не «формула верна», а «стенд собран и мера измерена»: цикл 1239 показал, что перенос
+    `(1-theta)/(1+theta)` с семейства 2x2 на кольцо НЕ происходит, и это результат, а не поломка прибора.
+    Поэтому стенд печатает обе величины и прямо говорит, подтвердился перенос или нет.
+    """
+    print("SLACK_BED: кольцевые сети с замкнутым RAF; theta = consumers/producers; "
+          "кандидат (1-theta)/(1+theta)")
+    bad: list[str] = []
+    rows: list[tuple[int, int, int, float, float | None, float]] = []
+    for n in (3, 4):
+        for producers, consumers in ((1, 1), (2, 1), (3, 1), (3, 2), (4, 1), (1, 2)):
+            theta, got = bed_row(n, producers, consumers)
+            want = (1.0 - theta) / (1.0 + theta)
+            rows.append((n, producers, consumers, theta, got, want))
+            print(f"  n={n} p={producers} c={consumers}: theta={theta:.4f} eps_rel={got} "
+                  f"| кандидат {want:.4f}")
+            if got is None:
+                bad.append(f"n={n} p={producers} c={consumers}: eps_rel не посчитан")
+    if bad:
+        print("SLACK_BED_RED:")
+        for line in bad:
+            print("  " + line)
+        return 1
+    hits = [r for r in rows if r[4] is not None and abs(r[4] - r[5]) <= 1e-6]
+    thetas = sorted({round(r[3], 6) for r in rows})
+    spread = max(r[4] for r in rows if r[4] is not None) - min(r[4] for r in rows if r[4] is not None)
+    print(f"SLACK_BED_VERDICT: сетей {len(rows)}, точек по theta {len(thetas)}, "
+          f"совпало с кандидатом {len(hits)} из {len(rows)}, разброс значений {spread:.4f}")
+    if len(hits) * 2 < len(rows):
+        print("SLACK_BED_TRANSFER: не подтверждён — формула (1-theta)/(1+theta) остаётся свойством семейства 2x2 "
+              "(docs/FINDING-2072.md)")
+    else:
+        print("SLACK_BED_TRANSFER: подтверждён")
+    print("SLACK_BED_GREEN: стенд собран, замкнутый RAF у каждой сети, мера измерена")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if "--bed" in argv:
+        return bed(argv)
     if "--selftest" in argv:
         return selftest()
     sweep = "--sweep" in argv
