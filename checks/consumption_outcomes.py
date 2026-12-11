@@ -712,7 +712,9 @@ def main(argv: list[str]) -> int:
         k = 3 if "--k" not in argv else int(argv[argv.index("--k") + 1])
         print("LINES: число линий как параметр устойчивости (K = 3)")
         print(f"  добавок k = {k}, сетей {trials} на точку, seed-ов {seeds}; классы: все живы / частично / одна / ноль")
-        for n, cells in lines_sweep(seeds, trials, k=k).items():
+        ns = (2, 3, 4) if "--ns" not in argv else tuple(
+            int(x) for x in argv[argv.index("--ns") + 1].split(","))
+        for n, cells in lines_sweep(seeds, trials, k=k, ns=ns).items():
             total = sum(cells.values())
             parts = ", ".join(f"{key} {cells[key]}" for key in ("all", "partial", "single", "none"))
             single = 100 * cells["single"] / total if total else 0.0

@@ -1075,10 +1075,14 @@ mod probes {
     }
 
     #[test]
-    fn an_uninhibited_bypass_adds_a_coexisting_outcome_in_the_world() {
-        // Цикл 1213: мирровой аналог «сработавшей добавки». Абстрактная модель говорила: свободу убивают
-        // только добавки, которые реально работают. Здесь добавка — реакция-обход, производящая COMP1 без
-        // запрета: она обязана сделать исход ОДНИМ при любом старте, то есть убрать свободу.
+    fn an_uninhibited_bypass_leaves_a_trace_and_no_second_living_line_in_the_world() {
+        // Цикл 1214: проверка 1213 заново и другим прибором. В 1213 «сосуществование» читалось по
+        // ЗАПАСУ пула (held > EPS). Здесь видно, почему это неверно: продукты линий в этом мире никто
+        // не потребляет, поэтому любой разовый запуск оставляет вечный след в пуле. Метка «пул непуст»
+        // мерит след, а не работу. Вторая метка — НАСЫЩЕН ЛИ СТОК: дошла ли линия до потолка своего
+        // продукта, то есть отработала ли до конца. Две метки дают РАЗНЫЕ ответы на одной и той же
+        // истории, и этот тест меряет обе: по запасу исходов два (1213), по насыщенности — один.
+        // Метка обязана быть названа, иначе спор о «классе сосуществования» — спор о слове.
         let mut rules = ProductionRules::base();
         rules.enabled = true;
         rules.decay = 1e-9;
@@ -1097,41 +1101,65 @@ mod probes {
             .expect("линия b сходится по массе")
             .with_inhibitors(vec![COMP1])
             .expect("COMP1 — законный ингибитор для b");
-        // Обход: тот же продукт, что у линии a, но без запрета — «сработавшая добавка».
         let bypass = Reaction::new("bypass", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
             .expect("обход сходится по массе");
-        let run = |with_bypass: bool, seed_comp1: bool| {
-            let mut procs = vec![line_a.clone(), line_b.clone()];
+        // Возвращает (запас COMP1, запас COMP2, работа a, работа b, работа обхода) за горизонт.
+        let run = |lines: (&Reaction, &Reaction), with_bypass: bool, seed: usize| {
+            let mut procs = vec![lines.0.clone(), lines.1.clone()];
             if with_bypass {
                 procs.push(bypass.clone());
             }
-            let mut net = Net::new(rules.clone())
-                .expect("мир собирается")
-                .with_processes(procs);
-            if seed_comp1 {
-                net.held[COMP1] = Amount::new(0.5).expect("капля a");
-            } else {
-                net.held[COMP2] = Amount::new(0.5).expect("капля b");
+            let mut net = Net::new(rules.clone()).expect("мир собирается").with_processes(procs);
+            net.held[seed] = Amount::new(0.5).expect("капля в пределах потолка");
+            let (mut wa, mut wb, mut wby) = (0.0, 0.0, 0.0);
+            for _ in 0..400 {
+                for (id, units) in net.step().ran {
+                    match id {
+                        "a" => wa += units,
+                        "b" => wb += units,
+                        "bypass" => wby += units,
+                        _ => {}
+                    }
+                }
             }
-            for _ in 0..40 {
-                net.step();
-            }
-            (net.held[COMP1].get() > EPS, net.held[COMP2].get() > EPS)
+            (net.held[COMP1].get(), net.held[COMP2].get(), wa, wb, wby)
         };
-        // Без обхода исходы разные: свобода есть.
-        let (a_left, b_left) = run(false, true);
-        let (a_right, b_right) = run(false, false);
-        assert!(a_left && !b_left, "без обхода старт с a обязан оставить только a");
-        assert!(!a_right && b_right, "без обхода старт с b обязан оставить только b");
-        // С обходом исходы РАЗНЫЕ, но не те, что без него: добавка не убила свободу, а добавила класс,
-        // в котором обе линии живы одновременно. Это мирровой аналог того, что в абстрактной модели росла
-        // доля сетей с БОЛЬШЕ двух исходов (FINDING-2040 §3, FINDING-2048).
-        let with_bypass_left = run(true, true);
-        let with_bypass_right = run(true, false);
-        assert!(with_bypass_left.0 && !with_bypass_left.1,
-                "старт с a при обходе обязан оставить только a: {with_bypass_left:?}");
-        assert!(with_bypass_right.0 && with_bypass_right.1,
-                "старт с b при обходе обязан дать сосуществование: {with_bypass_right:?}");
-        assert_ne!(with_bypass_left, with_bypass_right,
-                   "свобода обязана сохраниться: исходы не должны совпасть");    }
+        let cap1 = rules.caps[COMP1];
+        let cap2 = rules.caps[COMP2];
+        // Без обхода: две линии, два исхода. Каждая доходит до потолка своего продукта, вторая молчит.
+        let (c1_a, c2_a, wa_a, wb_a, _) = run((&line_a, &line_b), false, COMP1);
+        let (c1_b, c2_b, wa_b, wb_b, _) = run((&line_a, &line_b), false, COMP2);
+        assert!(c1_a > cap1 - EPS && c2_a < EPS && wb_a < EPS,
+                "старт с a обязан насытить свой сток и не пустить b: {c1_a} {c2_a} {wa_a} {wb_a}");
+        assert!(c2_b > cap2 - EPS && c1_b < EPS && wa_b < EPS,
+                "старт с b обязан насытить свой сток и не пустить a: {c1_b} {c2_b} {wa_b} {wb_b}");
+        // С обходом: старт с a не меняется, старт с b даёт ДРУГОЙ исход, но не новый класс.
+        let (c1_ba, c2_ba, _, _, _) = run((&line_a, &line_b), true, COMP1);
+        assert!(c1_ba > cap1 - EPS && c2_ba < EPS,
+                "старт с a при обходе обязан остаться тем же: {c1_ba} {c2_ba}");
+        let (c1_bb, c2_bb, wa_bb, wb_bb, wby_bb) = run((&line_a, &line_b), true, COMP2);
+        // Обход занимает сток COMP1 — роль линии a исполняет он, а сама a так и не срабатывает.
+        assert!(c1_bb > cap1 - EPS && wa_bb < EPS && wby_bb > cap1 - EPS,
+                "обход обязан занять сток COMP1 вместо линии a: {c1_bb} {wa_bb} {wby_bb}");
+        // Пул b непуст — вот тут метка 1213 и увидела «сосуществование». Но он НЕ насыщен:
+        // линия b отработала меньше, чем без обхода, и остановлена запретом навсегда.
+        assert!(c2_bb > EPS, "пул b непуст — это и есть ложная метка «сосуществование»");
+        assert!(c2_bb < cap2 - EPS && wb_bb < wb_b * 0.75,
+                "линия b при обходе обязана недосчитать: сток {c2_bb} против {cap2}, работа {wb_bb} против {wb_b}");
+        // Итог: у обоих стартов один и тот же работающий исполнитель роли a — исход один, свободы нет.
+        assert_eq!(c1_ba > cap1 - EPS, c1_bb > cap1 - EPS,
+                   "у обоих стартов роль a исполнена — добавка отобрала исход, а не добавила класс");
+        // Тот же прибор на другой фикстуре: две линии без запретов. Здесь сосуществование настоящее —
+        // обе доходят до потолка своего продукта, и метка «насыщен сток» это видит. Значит метка
+        // различает случаи, а не всегда говорит «нет».
+        let plain_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия a без запрета");
+        let plain_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия b без запрета");
+        for seed in [COMP1, COMP2] {
+            let (c1, c2, wa, wb, _) = run((&plain_a, &plain_b), false, seed);
+            assert!(c1 > cap1 - EPS && c2 > cap2 - EPS && wa > EPS && wb > EPS,
+                    "без запретов обе линии обязаны насытить стоки и работать: {c1} {c2} {wa} {wb}");
+        }
+    }
 }
