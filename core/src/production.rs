@@ -6,6 +6,7 @@
 //! Инвариант: L-LINE-RACE-1 — в хвосте работает не больше одной линии; победителя решает гонка за пищу, а не порядок или старт.
 //! Инвариант: L-INHIBIT-THRESHOLD-1 — сожительство появляется только когда порог запрета выше пула победителя (между 0.9 и 1.0).
 //! Инвариант: L-COEX-SHARE-1 — доля сожителя равна `50·min(4, capF − 2)` единиц за хвост 200 шагов.
+//! Инвариант: L-COEX-SHARE-2 — доля линии равна min(200, (capF − сумма потребностей предыдущих) · 200 / потребность); перевёрнутый список едоков даёт другие доли.
 //! Инвариант: L-OUTCOME-WORLD-1 — класса «оба мертвы» нет: исходов два, сожительство или ровно одна линия.
 //!
 //! Every world before this one had repair as something the organism simply *had*:
@@ -1827,4 +1828,165 @@ mod probes {
             "в мире появился мёртвый класс исхода — значит механика смерти уже есть"
         );
     }
+
+    /// Три линии: куда уходит остаток потолка, и от чего это зависит (`Q-COEX-THREE`, цикл 1234).
+    ///
+    /// Линии с потребностями 2, 4 и 8 FOOD; третья — `f(8) -> 2 PART` (масса 8 = 4 + 4), то есть
+    /// алфавит видов не расширяется. Предсказание прежней формулы: граница равенства сдвигается на
+    /// сумму потребностей (2 + 4 + 8 = 14). Обобщение, которое здесь и проверяется:
+    ///
+    /// ```text
+    /// доля_i = min(200, (capF - сумма потребностей предыдущих) * 200 / потребность_i)
+    /// ```
+    ///
+    /// Второй прогон идёт с перевёрнутым списком едоков: если доли те же, дележ — функция суммы
+    /// потребностей, если другие — функция порядка.
+    #[test]
+    fn three_lines_share_by_the_remainder_arithmetic_and_the_order_decides() {
+        let line = |id: &'static str, need: f64, to: usize, units: f64, blocked: Vec<usize>| {
+            Reaction::new(id, vec![(FOOD, need)], vec![(to, units)], Vec::new(), 0.0, 1.0)
+                .expect("линия сходится по массе")
+                .with_inhibitors(blocked)
+                .expect("запрет допустим")
+                .with_inhibitor_threshold(1.5)
+                .expect("порог допустим")
+        };
+        let drain = |id: &'static str, from: usize, units: f64, to: f64| {
+            Reaction::new(id, vec![(from, units)], vec![(FOOD, to)], Vec::new(), 0.0, 1.0)
+                .expect("сток сходится по массе")
+        };
+        let a = line("a", 2.0, COMP1, 1.0, vec![COMP2]);
+        let b = line("b", 4.0, COMP2, 1.0, vec![COMP1]);
+        let c = line("c", 8.0, PART, 2.0, vec![COMP1]);
+        let sinks = vec![
+            drain("drainA", COMP1, 1.0, 2.0),
+            drain("drainB", COMP2, 1.0, 4.0),
+            drain("drainC", PART, 2.0, 8.0),
+        ];
+        let measure = |order: &[Reaction], tag: &'static str, cap: f64| -> (f64, f64, f64) {
+            let mut rules = ProductionRules::base();
+            rules.enabled = true;
+            rules.decay = 1e-9;
+            rules.maintenance = 0.0;
+            rules.repair_from_parts = false;
+            rules.skin_supply = 0.0;
+            rules.part_production = false;
+            rules.initial = [0.0; SPECIES];
+            rules.initial_energy = 50.0;
+            rules.uptake_max = 10.0;
+            rules.caps = [cap, 2.0, 2.0, 4.0, SKIN_FULL];
+            let mut procs: Vec<Reaction> = order.to_vec();
+            procs.extend(sinks.iter().cloned());
+            let mut net = Net::new(rules).expect("мир").with_processes(procs);
+            net.held[COMP1] = Amount::new(0.5).expect("капля заводится");
+            let mut tail: std::collections::BTreeMap<&'static str, f64> = std::collections::BTreeMap::new();
+            for i in 0..600 {
+                let rep = net.step();
+                if i >= 400 {
+                    for (id, units) in &rep.ran {
+                        *tail.entry(*id).or_insert(0.0) += *units;
+                    }
+                }
+            }
+            let w = |id: &'static str| tail.get(id).copied().unwrap_or(0.0);
+            let got = (w("a"), w("b"), w("c"));
+            println!("THREE {tag} capF={cap:.1}: a={:.1} b={:.1} c={:.1}", got.0, got.1, got.2);
+            got
+        };
+        // Прямой порядок: a, b, c. Таблица — храповик чисел (цикл 1234).
+        let mut fwd: Vec<(f64, (f64, f64, f64))> = Vec::new();
+        let mut cap = 3.0;
+        while cap <= 18.0 + 1e-9 {
+            let got = measure(&[a.clone(), b.clone(), c.clone()], "fwd", cap);
+            fwd.push((cap, got));
+            cap += 1.0;
+        }
+        // Перевёрнутый порядок: c, b, a. Тот же мир, другая очередь едоков.
+        let mut rev: Vec<(f64, (f64, f64, f64))> = Vec::new();
+        for cap in [7.0, 9.0, 12.0] {
+            let got = measure(&[c.clone(), b.clone(), a.clone()], "rev", cap);
+            rev.push((cap, got));
+        }
+
+        // 1. Храповик: числа прямого порядка.
+        let want_fwd = [
+            (3.0, 200.0, 50.0, 0.0),
+            (4.0, 200.0, 100.0, 0.0),
+            (5.0, 200.0, 150.0, 0.0),
+            (6.0, 200.0, 200.0, 0.0),
+            (7.0, 200.0, 200.0, 25.0),
+            (8.0, 200.0, 200.0, 50.0),
+            (9.0, 200.0, 200.0, 75.0),
+            (10.0, 200.0, 200.0, 100.0),
+            (11.0, 200.0, 200.0, 125.0),
+            (12.0, 200.0, 200.0, 150.0),
+            (13.0, 200.0, 200.0, 175.0),
+            (14.0, 200.0, 200.0, 200.0),
+            (15.0, 200.0, 200.0, 200.0),
+            (16.0, 200.0, 200.0, 200.0),
+            (17.0, 200.0, 200.0, 200.0),
+            (18.0, 200.0, 200.0, 200.0),
+        ];
+        assert_eq!(fwd.len(), want_fwd.len(), "сетка потолков сдвинулась");
+        for ((cap, got), (want_cap, wa, wb, wc)) in fwd.iter().zip(want_fwd.iter()) {
+            assert_eq!(cap, want_cap, "порядок потолков сдвинулся");
+            assert!(
+                (got.0 - wa).abs() < 1e-6 && (got.1 - wb).abs() < 1e-6 && (got.2 - wc).abs() < 1e-6,
+                "capF={cap}: a={} b={} c={} вместо {wa}/{wb}/{wc}",
+                got.0,
+                got.1,
+                got.2
+            );
+        }
+
+        // 2. Формула, а не шесть заученных чисел: доля линии — остаток потолка после предыдущих,
+        //    делённый на её собственную потребность и умноженный на предел 200 единиц.
+        let needs = [2.0_f64, 4.0, 8.0];
+        let share = |cap: f64, need: f64, spent_before: f64| -> f64 {
+            (200.0 * (cap - spent_before) / need).clamp(0.0, 200.0)
+        };
+        let mut spent = 0.0;
+        for (i, need) in needs.iter().enumerate() {
+            for (cap, got) in fwd.iter() {
+                let predicted = share(*cap, *need, spent);
+                let actual = match i {
+                    0 => got.0,
+                    1 => got.1,
+                    _ => got.2,
+                };
+                assert!(
+                    (actual - predicted).abs() < 1e-6,
+                    "capF={cap}, линия {i}: {actual} против предсказания {predicted} — остаток не переносится",
+                );
+            }
+            spent += *need;
+        }
+
+        // 3. Граница равенства — сумма потребностей: на 13 третья линия ещё не догнала, на 14 догнала.
+        let at = |cap: f64| fwd.iter().find(|r| (r.0 - cap).abs() < 1e-9).expect("ступень в таблице").1;
+        assert!(at(13.0).2 < 200.0, "на 13 третья линия уже насытилась — граница ниже суммы");
+        assert!((at(14.0).2 - 200.0).abs() < 1e-6, "на 14 третья линия не насытилась — граница выше суммы");
+
+        // 4. Порядок решает, а не сумма потребностей: те же три линии, перевёрнутый список.
+        let want_rev = [(7.0, 0.0, 0.0, 175.0), (9.0, 0.0, 50.0, 200.0), (12.0, 0.0, 200.0, 200.0)];
+        assert_eq!(rev.len(), want_rev.len());
+        for ((cap, got), (want_cap, wa, wb, wc)) in rev.iter().zip(want_rev.iter()) {
+            assert_eq!(cap, want_cap);
+            assert!(
+                (got.0 - wa).abs() < 1e-6 && (got.1 - wb).abs() < 1e-6 && (got.2 - wc).abs() < 1e-6,
+                "rev capF={cap}: a={} b={} c={} вместо {wa}/{wb}/{wc}",
+                got.0,
+                got.1,
+                got.2
+            );
+        }
+        let fwd9 = at(9.0);
+        let rev9 = rev.iter().find(|r| (r.0 - 9.0).abs() < 1e-9).expect("ступень").1;
+        assert_ne!(
+            (fwd9.0, fwd9.1, fwd9.2),
+            (rev9.0, rev9.1, rev9.2),
+            "перевёрнутый порядок дал те же доли — значит дележ не функция порядка"
+        );
+    }
+
 }
