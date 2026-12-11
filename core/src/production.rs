@@ -1622,4 +1622,92 @@ mod probes {
         assert_eq!(at(1.5).1, 92, "потолок сожительства сдвинулся: {}", at(1.5).1);
         assert_eq!((at(1.0).4, at(1.5).4), (16, 32), "неравное деление сдвинулось: {} {}", at(1.0).4, at(1.5).4);
     }
+
+    /// Доли сожителей задаёт потолок пищи, и задаёт арифметикой (цикл 1226).
+    ///
+    /// В 1224 при `theta >= 1.0` линии впервые сосуществуют, но в 32 из 92 случаев
+    /// делят неравно. Здесь видно, от чего это зависит: линия `a` берёт 2 FOOD за шаг,
+    /// `b` требуется 4, и остаток `capF − 2` решает, сколько раз за хвост сработает
+    /// `b`:
+    ///
+    /// ```text
+    /// capF = 3 → a = 200, b = 50;  4 → 100;  5 → 150;  6, 7, 8 → 200
+    /// ```
+    ///
+    /// То есть `b = 50 * min(4, capF − 2)` — равенство наступает ровно тогда, когда
+    /// потолок покрывает потребность обоих (2 + 4 = 6), и насыщается по собственному
+    /// пределу `b` (200 единиц за хвост). Ни порядок, ни старт, ни место стока, ни
+    /// впитывание на доли не влияют: они решают, БУДЕТ ли сожительство, а не как оно
+    /// поделится.
+    #[test]
+    fn the_share_of_coexistence_is_set_by_the_food_ceiling_arithmetically() {
+        let drain = |id: &'static str, from: usize, to: f64, rate: f64| {
+            Reaction::new(id, vec![(from, 1.0)], vec![(FOOD, to)], Vec::new(), 0.0, rate)
+                .expect("сток сходится по массе")
+        };
+        let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("a")
+            .with_inhibitors(vec![COMP2])
+            .expect("запрет b на a")
+            .with_inhibitor_threshold(1.5)
+            .expect("порог допустим");
+        let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("b")
+            .with_inhibitors(vec![COMP1])
+            .expect("запрет a на b")
+            .with_inhibitor_threshold(1.5)
+            .expect("порог допустим");
+        let mut seen: Vec<(f64, f64, f64)> = Vec::new();
+        for cap_f in [3.0, 4.0, 5.0, 6.0, 7.0, 8.0] {
+            let mut rules = ProductionRules::base();
+            rules.enabled = true;
+            rules.decay = 1e-9;
+            rules.maintenance = 0.0;
+            rules.repair_from_parts = false;
+            rules.skin_supply = 0.0;
+            rules.part_production = false;
+            rules.initial = [0.0; SPECIES];
+            rules.initial_energy = 50.0;
+            rules.uptake_max = 10.0;
+            rules.caps = [cap_f, 2.0, 2.0, 0.1, SKIN_FULL];
+            let procs = vec![
+                line_a.clone(),
+                line_b.clone(),
+                drain("drainA", COMP1, 2.0, 1.0),
+                drain("drainB", COMP2, 4.0, 1.0),
+            ];
+            let mut net = Net::new(rules).expect("мир").with_processes(procs);
+            net.held[COMP1] = Amount::new(0.5).expect("капля заводится");
+            let mut tail: std::collections::BTreeMap<&'static str, f64> =
+                std::collections::BTreeMap::new();
+            for i in 0..600 {
+                let rep = net.step();
+                if i >= 400 {
+                    for (id, units) in &rep.ran {
+                        *tail.entry(*id).or_insert(0.0) += *units;
+                    }
+                }
+            }
+            let w = |id: &'static str| tail.get(id).copied().unwrap_or(0.0);
+            println!("CEIL capF={cap_f:.1}: a={:.1} b={:.1}", w("a"), w("b"));
+            seen.push((cap_f, w("a"), w("b")));
+        }
+        let expect = [(3.0, 200.0, 50.0), (4.0, 200.0, 100.0), (5.0, 200.0, 150.0),
+                      (6.0, 200.0, 200.0), (7.0, 200.0, 200.0), (8.0, 200.0, 200.0)];
+        for ((cap_f, a, b), (want_f, want_a, want_b)) in seen.iter().zip(expect.iter()) {
+            assert_eq!(cap_f, want_f, "порядок потолков сдвинулся");
+            assert!(
+                (a - want_a).abs() < 1e-6 && (b - want_b).abs() < 1e-6,
+                "capF={cap_f}: a={a}, b={b} вместо {want_a}/{want_b}"
+            );
+        }
+        // арифметика, а не совпадение: остаток потолка делится на потребность b
+        for &(cap_f, _, b) in &seen {
+            let predicted = 50.0 * (cap_f - 2.0).min(4.0);
+            assert!(
+                (b - predicted).abs() < 1e-6,
+                "capF={cap_f}: b={b} против предсказания 50·min(4, capF−2)={predicted}"
+            );
+        }
+    }
 }
