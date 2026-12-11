@@ -456,6 +456,15 @@ impl Net {
         &self.rules
     }
 
+    /// Тестовая подмена сети (цикл 1211): нужна, чтобы собрать НЕ ту сеть, что даёт
+    /// `ProductionRules::reactions()`. Публичного API не добавляет: канон замороженных
+    /// чисел проверяется на штатной сети, а здесь проверяется сам механизм запрета.
+    #[cfg(test)]
+    fn with_processes(mut self, processes: Vec<Reaction>) -> Self {
+        self.processes = processes;
+        self
+    }
+
     /// The built network, in execution order.
     pub fn processes(&self) -> &[Reaction] {
         &self.processes
@@ -941,6 +950,7 @@ mod probes {
         silent.inhibits = vec![PART];
         assert_eq!(net.units_possible(&silent), base, "отсутствующий ингибитор изменил ответ");
     }
+
     #[test]
     fn an_inhibitor_cannot_be_the_same_kind_as_the_catalyst() {
         // Процесс, который требует вид и одновременно его запрещает, не сработает никогда:
@@ -951,4 +961,65 @@ mod probes {
         assert!(ok.clone().with_inhibitors(vec![FOOD]).is_none(), "катализатор принят за ингибитор");
         let with = ok.with_inhibitors(vec![COMP1]).expect("законный ингибитор отвергнут");
         assert_eq!(with.inhibits, vec![COMP1]);
+    }
+
+    #[test]
+    fn two_mutually_inhibiting_lines_give_two_outcomes_in_the_world() {
+        // Цикл 1211: свобода исхода в МИРЕ, а не только в абстрактной сети. Сеть одна и та же,
+        // различается лишь начальное состояние: кто успел первым, тот и запретил другого.
+        let mut rules = ProductionRules::base();
+        rules.enabled = true;
+        // `sane()` требует decay > 0, поэтому износ не выключается нулём, а делается ничтожным.
+        rules.decay = 1e-9;
+        rules.maintenance = 0.0;
+        rules.repair_from_parts = false;
+        rules.skin_supply = 0.0;
+        rules.part_production = false;
+        rules.initial = [0.0; SPECIES];
+        rules.initial_energy = 50.0;
+        rules.caps = [4.0, 2.0, 2.0, 0.1, SKIN_FULL];
+        // Две линии от одной еды: 2 еды → COMP1 (масса 2), 4 еды → COMP2 (масса 4).
+        let line_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия a сходится по массе")
+            .with_inhibitors(vec![COMP2])
+            .expect("COMP2 — законный ингибитор для a");
+        let line_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия b сходится по массе")
+            .with_inhibitors(vec![COMP1])
+            .expect("COMP1 — законный ингибитор для b");
+        let build = || {
+            Net::new(rules.clone())
+                .expect("мир собирается")
+                .with_processes(vec![line_a.clone(), line_b.clone()])
+        };
+        // Исход 1: старт с каплей линии a.
+        let mut left = build();
+        left.held[COMP1] = Amount::new(0.5).expect("капля a в пределах потолка");
+        for _ in 0..30 {
+            left.step();
+        }
+        // Исход 2: тот же мир, старт с каплей линии b.
+        let mut right = build();
+        right.held[COMP2] = Amount::new(0.5).expect("капля b в пределах потолка");
+        for _ in 0..30 {
+            right.step();
+        }
+        assert!(left.held[COMP1].get() > EPS, "линия a вымерла вместо победы");
+        assert!(left.held[COMP2].get() <= EPS, "в исходе 1 выжила запрещённая линия b");
+        assert!(right.held[COMP2].get() > EPS, "линия b вымерла вместо победы");
+        assert!(right.held[COMP1].get() <= EPS, "в исходе 2 выжила запрещённая линия a");
+        // Контроль: те же линии без ингибиторов сосуществуют — значит исходы различает запрет,
+        // а не порядок шага.
+        let plain_a = Reaction::new("a", vec![(FOOD, 2.0)], vec![(COMP1, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия a без ингибиторов");
+        let plain_b = Reaction::new("b", vec![(FOOD, 4.0)], vec![(COMP2, 1.0)], Vec::new(), 0.0, 1.0)
+            .expect("линия b без ингибиторов");
+        let mut both = Net::new(rules.clone())
+            .expect("мир собирается")
+            .with_processes(vec![plain_a, plain_b]);
+        for _ in 0..30 {
+            both.step();
+        }
+        assert!(both.held[COMP1].get() > EPS && both.held[COMP2].get() > EPS,
+                "без запрета линии обязаны сосуществовать");
     }}
