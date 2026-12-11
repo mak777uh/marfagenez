@@ -424,6 +424,77 @@ def label_stability(seeds: int, trials: int, caps: tuple = (2, 3, 4, 5), k: int 
                          "per_cap": per_cap})
     return rows
 
+def three_lines_label(got: dict) -> int:
+    """Сколько линий живо, по носителям (цикл 1205): 3, 2, 1 или 0 — счётчики не входят.
+
+    Нужно, чтобы проверить ту же устойчивость к потолку, что в 1204 у двух линий: число аттракторов ходит с
+    `K`, а вот «сколько линий уцелело» может и не ходить.
+    """
+    alive = set()
+    for s in got["supports"]:
+        alive |= {x for x in s if x in ("a", "b", "c")}
+    return len(alive)
+
+
+def winner_label(got: dict) -> str:
+    """Кто победил, если уцелела одна линия: `a`, `b` или `mixed` (цикл 1205).
+
+    Вопрос об асимметрии скелета: линии `a` и `b` построены симметрично, и если победитель распределён
+    неравномерно, значит асимметрия приходит из порядка молекул в списке или из перебора, а не из химии.
+    """
+    alive = set()
+    for s in got["supports"]:
+        alive |= {x for x in s if x in ("a", "b")}
+    if alive == {"a"}:
+        return "a"
+    if alive == {"b"}:
+        return "b"
+    return "mixed"
+
+
+def labels3_stability(seeds: int, trials: int, caps: tuple = (2, 3, 4, 5), k: int = 1) -> list[dict]:
+    """Устойчивость метки «сколько линий живо» у трёхлинейного скелета (цикл 1205)."""
+    rows = []
+    for c in caps:
+        rows.append({"cap": c, "n": 0, "labels": {0: 0, 1: 0, 2: 0, 3: 0}})
+    stable = 0
+    n = 0
+    for si in range(seeds):
+        rng = random.Random(SEED + 3301 * si + 53 * k)
+        for _ in range(trials):
+            net = three_lines(k, rng)
+            got_labels = []
+            ok = True
+            for i, c in enumerate(caps):
+                got = attractors_of(net, consume=True, kcap=c, limit=600000)
+                if got["cyclic"]:
+                    ok = False
+                    break
+                lab = three_lines_label(got)
+                got_labels.append(lab)
+                rows[i]["n"] += 1
+                rows[i]["labels"][lab] += 1
+            if not ok:
+                continue
+            n += 1
+            if len(set(got_labels)) == 1:
+                stable += 1
+    return [{"cap": r["cap"], "n": r["n"], "labels": r["labels"], "stable": stable, "nets": n}
+            for r in rows]
+
+
+def winner_split(seeds: int, trials: int, k: int = 1, kcap: int = 3) -> dict:
+    """Асимметрия победителя у двух линий при фиксированном потолке (цикл 1205)."""
+    cells = {"a": 0, "b": 0, "mixed": 0}
+    for si in range(seeds):
+        rng = random.Random(SEED + 7001 * si + 31 * k)
+        for _ in range(trials):
+            got = attractors_of(two_lines(k, rng), consume=True, kcap=kcap)
+            if got["cyclic"]:
+                continue
+            cells[winner_label(got)] += 1
+    return cells
+
 def two_lines_sweep(seeds: int, trials: int, ks: tuple = (0, 1, 2, 3),
                     inhibitors: bool = False) -> list[dict]:
     """Опыт: выживает ли свобода исхода при добавлении `k` реакций. Возвращает строки по `k`.
@@ -561,6 +632,33 @@ def main(argv: list[str]) -> int:
         trials = int(argv[argv.index("--trials") + 1])
     if "--seeds" in argv:
         seeds = int(argv[argv.index("--seeds") + 1])
+    if "--labels3" in argv:
+        seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        k = 1 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        print("LABELS3: сколько линий живо у трёхлинейного скелета и держится ли это при смене потолка")
+        print(f"  скелет three_lines(k = {k}), потолки 2..5, сетей {trials} на точку, seed-ов {seeds}")
+        for row in labels3_stability(seeds, trials, k=k):
+            share = 100 * row["stable"] / row["nets"] if row["nets"] else 0.0
+            lab = row["labels"]
+            print(f"  K={row['cap']}: сетей {row['n']}, три линии {lab[3]}, две {lab[2]}, одна {lab[1]}, ноль {lab[0]};"
+                  f" метка устойчива {row['stable']} = {share:.1f} % от {row['nets']}")
+        print("LABELS3: устойчивость считается по всем потолкам сразу; расхождение — свойство потолка")
+        return 0
+    if "--winner" in argv:
+        seeds = 20 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
+        trials = 25 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
+        k = 1 if "--k" not in argv else int(argv[argv.index("--k") + 1])
+        print("WINNER: асимметрия скелета — кто уцелевает, когда линия остаётся одна")
+        cells = winner_split(seeds, trials, k=k)
+        total = sum(cells.values())
+        print(f"  двухлинейный скелет, k = {k}, K = 3, сетей {total}: победил a {cells['a']}, победил b "
+              f"{cells['b']}, обе живы или иначе {cells['mixed']}")
+        if cells["a"] + cells["b"]:
+            share = 100 * cells["a"] / (cells["a"] + cells["b"])
+            print(f"  доля a среди решённых: {share:.1f} % — при симметричном скелете ожидается около 50 %")
+        print("WINNER: расхождение с 50 % означает асимметрию порядка перебора, а не химии")
+        return 0
     if "--labels" in argv:
         seeds = 5 if "--seeds" not in argv else int(argv[argv.index("--seeds") + 1])
         trials = 10 if "--trials" not in argv else int(argv[argv.index("--trials") + 1])
