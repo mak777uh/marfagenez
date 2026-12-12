@@ -2660,4 +2660,131 @@ mod probes {
         assert!(e8 > c8 - 1e-9, "две клетки при масштабе 8 не удержались");
     }
 
+    /// Масштабируется ли починка (`Q-REPAIR-CEILING`, цикл 1245).
+    ///
+    /// Цикл 1244 нашёл второе условие роста — `capacity·decay <= repair_rate` — в одной точке
+    /// (`repair_rate = 0.05`). Здесь починка двигается: 0.02 / 0.05 / 0.10, клетки 1–6 и два
+    /// потолка пула части, 0.1 и 0.4, при длинной цепи (`chain_scale = 16`), чтобы цепь не
+    /// была связывающим звеном.
+    ///
+    /// Три вещи проверяются числом: предельное число полных клеток равно `repair_rate/decay`;
+    /// недобор устаивается ровно на `repair_rate/decay`, а не падает в ноль; и потолок пула
+    /// части — **строгая** стена: когда цена шага равна ему, организация обрывается, хотя при
+    /// равенстве с `repair_rate` держится.
+    #[test]
+    fn repair_rate_sets_the_growth_ceiling() {
+        const CHAIN: f64 = 0.02;
+        let rules0 = ProductionRules::base();
+        let decay = rules0.decay;
+
+        let run = |cells: usize, repair_rate: f64, mid: f64| -> (f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.caps = [1.0, mid, mid, mid, SKIN_FULL];
+            rules.initial = [0.0, 0.05, 0.01, 0.02, cells as f64 * SKIN_FULL];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = match Net::new(rules) {
+                Some(n) => n,
+                None => panic!("мир не собирается: cells={cells} repair={repair_rate} pool={mid}"),
+            };
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), cap)
+        };
+
+        let mut rows = Vec::new();
+        for repair_rate in [0.02_f64, 0.05, 0.10] {
+            for cells in [1usize, 2, 3, 4, 5, 6] {
+                for mid in [0.1_f64, 0.4] {
+                    let (end, cap) = run(cells, repair_rate, mid);
+                    let holds = end > cap - 1e-9;
+                    println!(
+                        "REP repair={repair_rate} cells={cells} pool={mid}: end={end:.4} cap={cap:.2} price={:.3} limit={:.3} holds={holds}",
+                        cap * decay,
+                        repair_rate / decay
+                    );
+                    rows.push((repair_rate, cells, mid, cap, end, holds));
+                }
+            }
+        }
+        assert_eq!(rows.len(), 36, "сетка починки сдвинулась");
+
+        let supply = (0.02_f64 * 16.0).min(CHAIN * 16.0);
+        let mut held_high = 0usize;
+        for (repair_rate, cells, mid, cap, end, holds) in rows.iter().copied() {
+            let price = cap * decay;
+            // Три условия: цепи хватает, починка успевает (с равенством), и починка за шаг не
+            // выбирает пул части до дна — иначе цепь гаснет без катализатора и граница обрывается.
+            let wall = repair_rate.min(price) + 1e-12 >= mid;
+            let predicted = supply + 1e-6 >= price && price <= repair_rate + 1e-12 && !wall;
+            assert!(
+                holds == predicted,
+                "repair={repair_rate} cells={cells} pool={mid}: цена {price:.3}, починка {repair_rate:.3}, пул {mid}, держится={holds}"
+            );
+            if !holds {
+                // Недобор устаивается на repair_rate/decay, если пул не выбран до дна; иначе обрыв.
+                if !wall {
+                    let expected = cap.min(repair_rate / decay);
+                    assert!(
+                        (end - expected).abs() < 5e-3,
+                        "repair={repair_rate} cells={cells} pool={mid}: устоялось {end:.4} вместо {expected:.4}"
+                    );
+                } else {
+                    assert!(
+                        end < 1e-4,
+                        "repair={repair_rate} cells={cells} pool={mid}: пул-стена не обнулила границу, end={end:.4}"
+                    );
+                }
+            }
+            if holds && cells >= 3 {
+                held_high += 1;
+            }
+        }
+        assert!(
+            held_high > 0,
+            "ни одна граница из трёх и более клеток не удержалась — потолок починки не проверен"
+        );
+
+        // Равенство с починкой переживается, равенство с пулом — нет: две разные стены.
+        let (e_pool_wall, cap_wall) = run(5, 0.10, 0.1);
+        let (e_repair_equal, cap_eq) = run(5, 0.10, 0.4);
+        println!(
+            "REP wall: pool=0.1 end={e_pool_wall:.4} из {cap_wall:.2}; pool=0.4 end={e_repair_equal:.4} из {cap_eq:.2}"
+        );
+        assert!(
+            e_pool_wall < 1e-4,
+            "починка, выбирающая пул части до дна, перестала обрывать границу: {e_pool_wall:.4}"
+        );
+        assert!(
+            e_repair_equal > cap_eq - 1e-9,
+            "равенство цены и починки перестало держаться: {e_repair_equal:.4} из {cap_eq:.2}"
+        );
+
+        // Предельное число полных клеток — это repair_rate/decay, и оно растёт линейно.
+        for (repair_rate, expect) in [(0.02_f64, 1usize), (0.05, 2), (0.10, 5)] {
+            let max_cells = (1..=6usize)
+                .filter(|&c| {
+                    let (end, cap) = run(c, repair_rate, 0.4);
+                    end > cap - 1e-9
+                })
+                .max()
+                .unwrap_or(0);
+            println!("REP repair={repair_rate}: полных клеток до {max_cells}, предсказано {expect}");
+            assert_eq!(
+                max_cells, expect,
+                "при починке {repair_rate} предельное число полных клеток {max_cells}, предсказано {expect}"
+            );
+        }
+    }
+
 }
