@@ -2787,4 +2787,126 @@ mod probes {
         }
     }
 
+
+    /// Вилка роста одной формулой (`Q-GROWTH-ENVELOPE`, цикл 1246).
+    ///
+    /// Три стены роста проверены по отдельности: цепь (1242–1243), починка (1244–1245) и пул
+    /// части как стена обрыва (1245). Здесь они ставятся рядом: починка, потолок пула и потолок
+    /// цепи по очереди оказываются наименьшими, и предельное число полных клеток обязано
+    /// следовать за наименьшей, то есть `max_cells = floor(min(repair_rate, caps[PART],
+    /// min(part_rate, CHAIN)·scale)/decay)`. Составная формула (произведение) давала бы другие
+    /// числа — потому замер и различает минимум и произведение.
+    #[test]
+    fn growth_envelope_is_the_minimum_of_three_walls() {
+        const CHAIN: f64 = 0.02;
+        let decay = ProductionRules::base().decay;
+        let part_rate = 0.02_f64;
+
+        let holds = |cells: usize, repair_rate: f64, mid: f64, scale: f64| -> bool {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = part_rate;
+            rules.chain_scale = scale;
+            rules.caps = [1.0, mid, mid, mid, SKIN_FULL];
+            rules.initial = [
+                0.0,
+                (mid * 0.7).min(0.05),
+                (mid * 0.2).min(0.01),
+                (mid * 0.4).min(0.02),
+                cells as f64 * SKIN_FULL,
+            ];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир вилки собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            net.held[SKIN].get() > cap - 1e-9
+        };
+
+        let mut measured_rows = Vec::new();
+        let mut walls_seen = [0usize; 3];
+        for repair_rate in [0.035_f64, 0.065, 0.125] {
+            for mid in [0.035_f64, 0.065, 0.125] {
+                for scale in [1.75_f64, 3.25, 6.25] {
+                    let supply = part_rate.min(CHAIN) * scale;
+                    let mut max_cells = 0usize;
+                    for cells in 1..=6usize {
+                        if holds(cells, repair_rate, mid, scale) {
+                            max_cells = cells;
+                        }
+                    }
+                    let budget = repair_rate.min(mid).min(supply);
+                    let predicted = if budget / decay >= 6.0 {
+                        6
+                    } else {
+                        (budget / decay) as usize
+                    };
+                    // Какая стена связала: 0 — починка, 1 — пул, 2 — цепь.
+                    let wall = if repair_rate <= mid && repair_rate <= supply {
+                        0
+                    } else if mid <= supply {
+                        1
+                    } else {
+                        2
+                    };
+                    println!(
+                        "ENV repair={repair_rate} pool={mid} scale={scale}: supply={supply:.4} budget={budget:.4} max={max_cells} predicted={predicted} wall={wall}"
+                    );
+                    walls_seen[wall] += 1;
+                    measured_rows.push((repair_rate, mid, scale, max_cells, predicted));
+                }
+            }
+        }
+        assert_eq!(measured_rows.len(), 27, "сетка вилки сдвинулась");
+
+        for (repair_rate, mid, scale, max_cells, predicted) in measured_rows.iter().copied() {
+            assert_eq!(
+                max_cells, predicted,
+                "repair={repair_rate} pool={mid} scale={scale}: полных клеток {max_cells}, предсказано {predicted}"
+            );
+        }
+
+        // Формула именно минимум, а не произведение: все три стены по очереди связывают.
+        for (i, name) in ["починка", "пул", "цепь"].iter().enumerate() {
+            assert!(
+                walls_seen[i] > 0,
+                "стена «{name}» ни разу не оказалась связывающей — состав формулы не проверен"
+            );
+        }
+        println!("ENV walls: починка {} / пул {} / цепь {}", walls_seen[0], walls_seen[1], walls_seen[2]);
+
+        // Одностеночные формулы промахиваются там, где связала другая стена: именно поэтому
+        // вилка нужна, а не каждая стена по отдельности.
+        let mut single_wall_misses = 0usize;
+        for (repair_rate, mid, scale, max_cells, _predicted) in measured_rows.iter().copied() {
+            let supply = part_rate.min(CHAIN) * scale;
+            let by_repair_alone = if repair_rate / decay >= 6.0 {
+                6
+            } else {
+                (repair_rate / decay) as usize
+            };
+            let by_chain_alone = if supply / decay >= 6.0 {
+                6
+            } else {
+                (supply / decay) as usize
+            };
+            if by_repair_alone != max_cells || by_chain_alone != max_cells {
+                single_wall_misses += 1;
+            }
+            let _ = mid;
+        }
+        println!("ENV одностеночные формулы промахиваются в {single_wall_misses} из 27 клеток");
+        assert!(
+            single_wall_misses >= 13,
+            "одностеночные формулы почти всюду совпали с вилкой — замер их не различает: {single_wall_misses}"
+        );
+    }
+
 }
