@@ -1,7 +1,9 @@
 """Build the local embedding index of the knowledge graph.
 
-Why this runs on Windows: the model and fastembed live in the Windows venv (`/mnt/c/.../sci-venv`); WSL has
-no network and no model. The output is two files that the gate can read offline:
+The model and fastembed live in WSL too (fastembed 0.9.1, model cache in `.cache/fastembed`, 241 MiB), so the
+index is rebuilt offline in WSL — no network, no Windows venv: `HF_HUB_OFFLINE=1 python3 tools/build_embeddings.py
+--out kg` (cycle 1250). A Windows venv (`/mnt/c/.../sci-venv`) is still a fallback when that cache is missing.
+The output is two files that the gate can read offline:
 
     kg/embeddings.bin         float32 matrix, rows in the order of `ids`
     kg/embeddings.meta.json   model, dim, count, ids, sha256(nodes.jsonl), built_at

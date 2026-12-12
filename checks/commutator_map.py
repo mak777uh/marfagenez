@@ -554,12 +554,17 @@ def sandbox_env(tmp: pathlib.Path, cargo_dir: str) -> dict:
     """
     env = {k: v for k, v in os.environ.items() if not k.startswith("MARFA_LEAN")}
     env["HOME"] = str(tmp)
-    env["CARGO_HOME"] = str(tmp / "cargo-home")
+    # CARGO_HOME остаётся НАСТОЯЩИМ: сборка идёт офлайн (см. `build_and_run`), а офлайн-резолв
+    # графа зависимостей без кеша реестра невозможен. Пустой CARGO_HOME заставлял cargo
+    # идти в сеть, и в WSL без сети прибор падал на `failed to get criterion` (rc=101,
+    # прогон 12.12) — то есть вопрос окружения выдавался за провал измерения. Мусор в
+    # живой ~/.cargo при `--offline` не появляется: кеш только читается.
+    env["CARGO_HOME"] = os.environ.get("CARGO_HOME") or str(pathlib.Path.home() / ".cargo")
     # RUSTUP_HOME обязан остаться НАСТОЯЩИМ: `rustup` ищет выбранный тулчейн в
     # своём домашнем каталоге, а подменённый HOME уводит его в пустоту — сборка
     # падала с «no default is configured», и прибор объявлял FAIL INSTRUMENT
-    # (наблюдено цикл 973). CARGO_HOME остаётся изолированным: кеш реестра общий
-    # через оффлайн-сборку не нужен, а мусор в живой ~/.cargo не попадает.
+    # (наблюдено цикл 973). Изоляция CARGO_HOME (цикл 1000) снята в цикле 1250: она
+    # годилась, пока сборка ходила в сеть за зависимостями, и мешала офлайну.
     env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME") or str(pathlib.Path.home() / ".rustup")
     # PATH строится вокруг реального каталога cargo: жёсткий /root/.cargo/bin
     # работал только там, где репозиторий живёт у root; на hosted-раннере
@@ -572,13 +577,35 @@ def sandbox_env(tmp: pathlib.Path, cargo_dir: str) -> dict:
     return env
 
 
+OFFLINE_GAP = (
+    "no matching package",
+    "failed to load source for dependency",
+    "attempting to make an HTTP request",
+    "perhaps a crate was updated",
+)
+
+
+def _offline_gap(stderr: str) -> bool:
+    """Признак того, что офлайн-сборка упёрлась именно в отсутствие крейта в кеше."""
+    low = stderr.lower()
+    return any(marker in low for marker in OFFLINE_GAP)
+
+
 def build_and_run(core_dir: pathlib.Path, env: dict) -> tuple[dict | None, str | None]:
     cargo = cargo_path()
     try:
         proc = subprocess.run(
-            [cargo, "build", "--quiet", "--bin", BIN],
+            [cargo, "build", "--quiet", "--offline", "--bin", BIN],
             cwd=str(core_dir), env=env, capture_output=True, text=True, timeout=900,
         )
+        # Офлайн — правило, а не предпочтение: прибор обязан мерить код, а не доступность
+        # сети. Только явная нехватка крейта в локальном кеше даёт право сходить в сеть,
+        # и тогда это названо отдельной попыткой.
+        if proc.returncode != 0 and _offline_gap(proc.stderr or proc.stdout or ""):
+            proc = subprocess.run(
+                [cargo, "build", "--quiet", "--bin", BIN],
+                cwd=str(core_dir), env=env, capture_output=True, text=True, timeout=900,
+            )
     except subprocess.TimeoutExpired:
         return None, "сборка песочницы не уложилась в 900 с"
     if proc.returncode != 0:
