@@ -2566,4 +2566,98 @@ mod probes {
         );
     }
 
+    /// Где кончается `units·decay/scale` (`Q-CHAIN-SCALE-EDGE`, цикл 1244).
+    ///
+    /// Сетка «масштаб × клетки × `part_rate`» 3 × 4 × 5 = 60 прогонов, масштабы 1 / 8 / 16 и
+    /// клетки 1–4. Предсказание здесь состоит из двух условий, и второе нашлось именно на
+    /// этом краю: цепи может хватать, а починка за шаг — нет. Починка ограничена
+    /// `repair_rate`, поэтому полная граница возможна только при
+    /// `capacity·decay <= repair_rate`, то есть не больше `repair_rate/decay = 2.5` клеток.
+    #[test]
+    fn chain_scale_edge_is_the_repair_rate() {
+        const CHAIN: f64 = 0.02;
+        let rules0 = ProductionRules::base();
+        let decay = rules0.decay;
+        let repair_rate = rules0.repair_rate;
+
+        let run = |units: usize, part_rate: f64, scale: f64| -> (f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = part_rate;
+            rules.chain_scale = scale;
+            rules.caps = [1.0, 0.1, 0.1, 0.1, SKIN_FULL];
+            rules.initial = [0.0, 0.05, 0.01, 0.02, units as f64 * SKIN_FULL];
+            rules.units_at_birth = units;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир на краю формулы собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), cap)
+        };
+
+        let mut rows = Vec::new();
+        for scale in [1.0_f64, 8.0, 16.0] {
+            for units in [1usize, 2, 3, 4] {
+                for part_rate in [0.00125_f64, 0.0025, 0.005, 0.010, 0.020] {
+                    let (end, cap) = run(units, part_rate, scale);
+                    let holds = end > cap - 1e-9;
+                    println!(
+                        "EDGE scale={scale} cells={units} rate={part_rate}: end={end:.4} cap={cap:.2} holds={holds}"
+                    );
+                    rows.push((scale, units, part_rate, cap, holds, end));
+                }
+            }
+        }
+        assert_eq!(rows.len(), 60, "сетка края сдвинулась");
+
+        let mut held_far = 0usize;
+        for (scale, units, part_rate, cap, holds, _end) in rows.iter().copied() {
+            let price = cap * decay;
+            let supply = (part_rate * scale).min(CHAIN * scale);
+            let predicted = supply + 1e-6 >= price && price <= repair_rate + 1e-12;
+            assert!(
+                holds == predicted,
+                "scale={scale} cells={units} rate={part_rate}: цена {price:.4}, платит {supply:.4}, починка {repair_rate:.3}, держится={holds}"
+            );
+            if holds && scale > 1.0 {
+                held_far += 1;
+            }
+        }
+        assert!(
+            held_far > 0,
+            "на масштабах 8 и 16 ни одна граница не удержалась — край не проверен"
+        );
+
+        // Край назван числом: три клетки не держатся ни при какой подаче, и не потому, что
+        // цепь бедна, а потому, что починка за шаг не покрывает износ. Граница упирается
+        // ровно в repair_rate/decay.
+        let ceiling_cells = repair_rate / decay;
+        println!("EDGE ceiling_cells = {ceiling_cells:.4} (repair_rate {repair_rate} / decay {decay})");
+        assert!(
+            (ceiling_cells - 2.5).abs() < 1e-12,
+            "предел по починке перестал быть 2.5 клетки: {ceiling_cells}"
+        );
+        for scale in [8.0_f64, 16.0] {
+            let (end, cap) = run(3, 0.020, scale);
+            println!("EDGE three cells scale={scale}: end={end:.4} из {cap:.2}");
+            assert!(
+                (end - ceiling_cells).abs() < 5e-3,
+                "три клетки на масштабе {scale} устоялись не на repair_rate/decay: {end:.4} против {ceiling_cells}"
+            );
+        }
+
+        // Положительная сторона: то, что не оплачивалось при масштабе 1, оплачивается при 8.
+        let (e1, c1) = run(2, 0.020, 1.0);
+        let (e8, c8) = run(2, 0.020, 8.0);
+        println!("EDGE two cells: scale=1 end={e1:.4} из {c1:.2}, scale=8 end={e8:.4} из {c8:.2}");
+        assert!(e1 < c1 - 1e-6, "две клетки при масштабе 1 вдруг удержались");
+        assert!(e8 > c8 - 1e-9, "две клетки при масштабе 8 не удержались");
+    }
+
 }
