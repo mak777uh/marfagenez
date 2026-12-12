@@ -3149,4 +3149,126 @@ mod probes {
         assert_eq!(unpaid_off, 0.0, "без флага долг не должен считаться");
     }
 
+
+    /// Перепрогон прежних сеток с обязательным upkeep (`Q-ENVELOPE-STRICT`, цикл 1249).
+    ///
+    /// Циклы 1244–1246 мерили починку, пул и цепь в мире, где за существование можно было не
+    /// платить. Здесь те же сетки прогоняются с `strict_energy`, и проверяется не «похоже», а
+    /// равенство: числа обязаны либо совпасть, либо сдвинуться вниз.
+    ///
+    /// Предсказание: при цене починки 0.5 энергетический бюджет равен
+    /// `(1.0 − 0.6)/(0.5 + 0.2) = 0.571`, то есть 28 клеток на decay 0.02, — втрое выше самой
+    /// большой измеренной стены (0.125). Значит долг ничего не сдвигает. И обратный контроль:
+    /// при цене починки 8.0 бюджет падает до 0.0488 (2 клетки) и стена обязана сработать.
+    #[test]
+    fn strict_upkeep_leaves_the_three_walls_alone() {
+        const CHAIN: f64 = 0.02;
+        let rules0 = ProductionRules::base();
+        let decay = rules0.decay;
+        let net_energy = rules0.energy_inflow - rules0.maintenance;
+        let chain_per_part = 0.20_f64;
+
+        let run = |cells: usize, repair_rate: f64, mid: f64, scale: f64, repair_energy: f64| -> (f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = repair_energy;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = scale;
+            rules.strict_energy = true;
+            rules.caps = [1.0, mid, mid, mid, SKIN_FULL];
+            rules.initial = [
+                0.0,
+                (mid * 0.7).min(0.05),
+                (mid * 0.2).min(0.01),
+                (mid * 0.4).min(0.02),
+                cells as f64 * SKIN_FULL,
+            ];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир с долгом собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), cap, net.unpaid_energy)
+        };
+
+        let budget_cells = net_energy / (0.5 + chain_per_part) / decay;
+        println!("STRICT энергетический бюджет при цене починки 0.5 = {budget_cells:.2} клеток");
+        assert!(
+            budget_cells > 8.0,
+            "энергия не заведомо свободна в этом плече: {budget_cells:.2} клеток"
+        );
+
+        // 1. Сетка починки из 1245: 0.02 / 0.05 / 0.10 давали 1 / 2 / 5 клеток.
+        for (repair_rate, expect) in [(0.02_f64, 1usize), (0.05, 2), (0.10, 5)] {
+            let mut max_cells = 0usize;
+            for cells in 1..=6usize {
+                let (end, cap, _) = run(cells, repair_rate, 0.4, 16.0, 0.5);
+                if end > cap - 1e-9 {
+                    max_cells = cells;
+                }
+            }
+            println!("STRICT починка {repair_rate}: полных клеток {max_cells}, в 1245 было {expect}");
+            assert_eq!(
+                max_cells, expect,
+                "с долгом сетка починки сдвинулась: {max_cells} против {expect} при {repair_rate}"
+            );
+        }
+
+        // 2. Вилка из 1246: 27 конфигураций, бюджеты 0.035 / 0.065 / 0.125.
+        let mut shifted = 0usize;
+        for repair_rate in [0.035_f64, 0.065, 0.125] {
+            for mid in [0.035_f64, 0.065, 0.125] {
+                for scale in [1.75_f64, 3.25, 6.25] {
+                    let supply = CHAIN.min(0.02) * scale;
+                    let budget = repair_rate.min(mid).min(supply);
+                    let predicted = ((budget / decay) as usize).min(6);
+                    let mut max_cells = 0usize;
+                    for cells in 1..=6usize {
+                        let (end, cap, _) = run(cells, repair_rate, mid, scale, 0.5);
+                        if end > cap - 1e-9 {
+                            max_cells = cells;
+                        }
+                    }
+                    if max_cells != predicted {
+                        shifted += 1;
+                        println!(
+                            "STRICT сдвиг: repair={repair_rate} pool={mid} scale={scale}: {max_cells} против {predicted}"
+                        );
+                    }
+                }
+            }
+        }
+        println!("STRICT вилка 1246: сдвинулось {shifted} клеток из 27");
+        assert_eq!(shifted, 0, "с долгом вилка 1246 сдвинулась в {shifted} клетках");
+
+        // 3. Обратный контроль: энергия становится стеной, когда её бюджет ниже других.
+        let tight = net_energy / (8.0 + chain_per_part);
+        let tight_cells = (tight / decay) as usize;
+        let mut max_cells = 0usize;
+        for cells in 1..=6usize {
+            let (end, cap, _) = run(cells, 0.125, 0.4, 6.25, 8.0);
+            if end > cap - 1e-9 {
+                max_cells = cells;
+            }
+        }
+        println!(
+            "STRICT тесная энергия: бюджет {tight:.4} ({tight_cells} клеток), полных {max_cells}, без долга было бы 6"
+        );
+        assert_eq!(
+            max_cells, tight_cells,
+            "тесная энергия не стала стеной: {max_cells} против {tight_cells}"
+        );
+        assert!(
+            max_cells < 6,
+            "тесная энергия ничего не срезала: {max_cells}"
+        );
+    }
+
 }
