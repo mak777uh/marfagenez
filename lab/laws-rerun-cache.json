@@ -1,7 +1,7 @@
 {
   "note": "кэш перепрогонов законов: ключ = sha256(команда + ожидания + sha256 файлов приборов); удаляется командой --deep, обновляется сама (цикл 1235)",
   "entries": {
-    "03d495495dbeaddb39550fda": {
+    "0596cf50c9a7cc581f5f4e66": {
       "ok": true,
       "cycle": 1242,
       "secs": 0.1
@@ -20,6 +20,11 @@
       "ok": true,
       "cycle": 1234,
       "secs": 0.1
+    },
+    "16bd308422bb0027a1ffa10b": {
+      "ok": true,
+      "cycle": 1242,
+      "secs": 24.2
     },
     "246a435ab981a15de65bdda4": {
       "ok": true,
@@ -46,24 +51,14 @@
       "cycle": 1234,
       "secs": 5.9
     },
-    "7d11391b8ad89d3a23563f9c": {
+    "6c196e892f8d903fd919b0db": {
       "ok": true,
       "cycle": 1242,
-      "secs": 0.2
+      "secs": 0.7
     },
     "842f485a5e7f535fc60cffa4": {
       "ok": true,
       "cycle": 1234,
-      "secs": 0.1
-    },
-    "8fa0392db147c714f270998c": {
-      "ok": true,
-      "cycle": 1242,
-      "secs": 0.1
-    },
-    "958708e221af09f477a8103b": {
-      "ok": true,
-      "cycle": 1242,
       "secs": 0.1
     },
     "9b4f9e355514e096d6d41d30": {
@@ -71,10 +66,15 @@
       "cycle": 1234,
       "secs": 65.1
     },
-    "b29b493054b95d431f8804a2": {
+    "a46e701ac2d221bc8dba305e": {
       "ok": true,
       "cycle": 1242,
       "secs": 0.2
+    },
+    "a97b328f8decc167fd68926a": {
+      "ok": true,
+      "cycle": 1242,
+      "secs": 0.1
     },
     "b8dc5c6df48bbfebbba6de8e": {
       "ok": true,
@@ -91,20 +91,20 @@
       "cycle": 1234,
       "secs": 0.2
     },
-    "d548f1f0d02885a20e1c1b28": {
+    "ccf6eb5df62b8b8fe7cd6b72": {
       "ok": true,
       "cycle": 1242,
-      "secs": 0.1
+      "secs": 0.2
     },
     "dffe304775a9850d4bbe4caa": {
       "ok": true,
       "cycle": 1234,
       "secs": 215.2
     },
-    "e09f2d2616ea471bc33de921": {
+    "e3be102dcbcfe2ad1d44736d": {
       "ok": true,
       "cycle": 1242,
-      "secs": 0.5
+      "secs": 0.1
     }
   }
 }

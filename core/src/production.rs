@@ -2456,4 +2456,114 @@ mod probes {
         }
     }
 
+    /// Что делает потолок цепи: ставка промежуточной реакции или потолки пулов
+    /// (`Q-CHAIN-LIMIT`, цикл 1243).
+    ///
+    /// Потолок цепи из циклов 1241–1242 равен 0.02 и брался из аргумента конструктора
+    /// (`max_units` у `assemble_comp2`). Здесь два кандидата различаются замером, и мера
+    /// взята с другой стороны: не «сколько цепь даёт», а «какую цену она ещё оплачивает».
+    /// Цена шага одной полной клетки равна `decay`, поэтому наибольший `decay`, при котором
+    /// граница стоит, и есть потолок цепи. Так замер не кружит вокруг одного и того же:
+    /// в циклах 1241–1242 цену держали постоянной и двигали ставку, здесь двигают цену.
+    ///
+    /// Потолки пулов промежуточных продуктов меняются в восемь раз (0.05 / 0.1 / 0.4), и
+    /// если предел задаёт пул, он поедет за ними. Масштаб ставок оставлен контролем
+    /// разрешающей способности: он обязан сдвинуть предел ровно вдвое.
+    #[test]
+    fn chain_ceiling_is_the_rate_and_not_the_pool() {
+        let max_decay = |scale: f64, mid: f64| -> f64 {
+            let mut best = 0.0_f64;
+            for decay in [0.010_f64, 0.015, 0.019, 0.020, 0.021, 0.030, 0.040] {
+                let mut rules = ProductionRules::live();
+                rules.decay = decay;
+                rules.part_production = true;
+                rules.repair_from_parts = true;
+                rules.skin_supply = 0.0;
+                rules.part_rate = 0.10;
+                rules.chain_scale = scale;
+                rules.caps = [1.0, mid, mid, mid, SKIN_FULL];
+                rules.initial = [0.0, 0.05, 0.01, 0.02, SKIN_FULL];
+                rules.units_at_birth = 1;
+                rules.divide_above = None;
+                let mut net = Net::new(rules).expect("мир для замера цены собирается");
+                let cap = net.capacity();
+                for _ in 0..600 {
+                    if !net.step().applied {
+                        break;
+                    }
+                }
+                if net.held[SKIN].get() > cap - 1e-9 {
+                    best = best.max(decay);
+                }
+            }
+            best
+        };
+
+        let mut by_pool = Vec::new();
+        for mid in [0.05_f64, 0.1, 0.4] {
+            let ceiling = max_decay(1.0, mid);
+            println!("LIMIT pool={mid} scale=1: потолок цепи {ceiling:.4} (наибольший оплаченный decay)");
+            by_pool.push((mid, ceiling));
+            assert!(
+                ceiling > 0.0,
+                "при потолке пула {mid} ни одна цена не оплачена — замер ничего не мерит"
+            );
+        }
+        let first = by_pool[1].1;
+        for (mid, ceiling) in by_pool.iter().copied() {
+            assert!(
+                (ceiling - first).abs() < 1e-12,
+                "потолок пула {mid} сдвинул предел цепи: {ceiling:.4} против {first:.4}"
+            );
+        }
+
+        // Контроль разрешающей способности: масштаб ставок обязан сдвинуть предел вдвое.
+        let doubled = max_decay(2.0, 0.1);
+        println!("LIMIT pool=0.1 scale=2: потолок цепи {doubled:.4}");
+        assert!(
+            (doubled - 2.0 * first).abs() < 1e-12,
+            "масштаб ставок не удвоил предел цепи: {doubled:.4} против {first:.4}"
+        );
+
+        // Второй путь к тому же числу — со стороны ставки: порог двух клеток при масштабе 2
+        // не зависит от потолка пула и равен units·decay/scale.
+        let threshold = |mid: f64| -> Option<f64> {
+            let mut best: Option<f64> = None;
+            for part_rate in [0.010_f64, 0.015, 0.019, 0.020, 0.030] {
+                let mut rules = ProductionRules::live();
+                rules.part_production = true;
+                rules.repair_from_parts = true;
+                rules.skin_supply = 0.0;
+                rules.part_rate = part_rate;
+                rules.chain_scale = 2.0;
+                rules.caps = [1.0, mid, mid, mid, SKIN_FULL];
+                rules.initial = [0.0, 0.05, 0.01, 0.02, 2.0 * SKIN_FULL];
+                rules.units_at_birth = 2;
+                rules.divide_above = None;
+                let mut net = Net::new(rules).expect("мир для порога собирается");
+                let cap = net.capacity();
+                for _ in 0..600 {
+                    if !net.step().applied {
+                        break;
+                    }
+                }
+                if net.held[SKIN].get() > cap - 1e-9 {
+                    best = Some(best.map_or(part_rate, |b: f64| b.min(part_rate)));
+                }
+            }
+            best
+        };
+        let t_low = threshold(0.1).expect("при масштабе 2 порог двух клеток не найден");
+        let t_high = threshold(0.4).expect("при потолке пула 0.4 порог двух клеток не найден");
+        println!("LIMIT threshold scale=2: pool=0.1 -> {t_low:.4}, pool=0.4 -> {t_high:.4}");
+        assert!(
+            (t_low - t_high).abs() < 1e-12,
+            "потолок пула сдвинул порог двух клеток: {t_low} против {t_high}"
+        );
+        assert!(
+            (t_low - 2.0 * ProductionRules::base().decay / 2.0).abs() < 1e-12,
+            "порог двух клеток при масштабе 2 не равен units·decay/scale: {t_low}"
+        );
+    }
+
 }
