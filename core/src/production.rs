@@ -2909,4 +2909,102 @@ mod probes {
         );
     }
 
+
+    /// Энергия: четвёртая стена или молчаливая дыра (`Q-ENERGY-WALL`, цикл 1247).
+    ///
+    /// Пункт спрашивал, входит ли энергия в вилку роста тем же минимумом, что починка, пул и
+    /// цепь. Ответ отрицательный, и причина названа механизмом, а не свойством чисел: цена
+    /// починки списывается из того, что осталось, а поддержание, которого не хватило, просто
+    /// не платится — `Amount::take` возвращает сколько есть, и никто этого не считает долгом.
+    ///
+    /// Проверяется тремя числами: при цене починки 4.0 восемь клеток держатся, хотя требуют
+    /// больше, чем приходит; потрачено ровно столько, сколько пришло (недостача не учтена);
+    /// и стена всё-таки появляется, но как голод — при цене 25 починка не может собрать даже
+    /// износ.
+    #[test]
+    fn energy_is_not_a_wall_but_a_trap() {
+        let rules0 = ProductionRules::base();
+        let decay = rules0.decay;
+        let net_energy = rules0.energy_inflow - rules0.maintenance;
+
+        let run = |cells: usize, repair_energy: f64| -> (f64, f64, f64, usize) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.20;
+            rules.repair_energy_per_unit = repair_energy;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 10.0;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, cells as f64 * SKIN_FULL];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир с энергией собирается");
+            let cap = net.capacity();
+            let mut steps = 0usize;
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+                steps += 1;
+            }
+            (net.held[SKIN].get(), cap, net.spent_energy, steps)
+        };
+
+        // Цена цепи за часть измеряется отдельным плечом с бесплатной починкой: вся энергия,
+        // кроме поддержания, уходит на реакции.
+        let (_, _, spent_free, free_steps) = run(2, 0.0);
+        let upkeep = rules0.maintenance * free_steps as f64;
+        let chain_per_part = (spent_free - upkeep).max(0.0) / (2.0 * decay * free_steps as f64);
+        println!("ENERGY цена цепи за часть = {chain_per_part:.4} (за вычетом поддержания)");
+        assert!(
+            chain_per_part > 0.05 && chain_per_part < 0.5,
+            "цена цепи за часть не измерена: {chain_per_part}"
+        );
+
+        let (end8, cap8, spent8, steps8) = run(8, 4.0);
+        let price = 8.0 * decay;
+        let demand = price * 4.0 + price * chain_per_part + rules0.maintenance;
+        println!(
+            "ENERGY 8 клеток при цене починки 4.0: skin={end8:.4} из {cap8:.2}, потрачено {spent8:.2} за {steps8} шагов = {:.4}/шаг, требует {demand:.4}/шаг",
+            spent8 / steps8 as f64
+        );
+        assert!(
+            end8 > cap8 - 1e-9,
+            "восемь клеток не удержались: {end8:.4} из {cap8:.2}"
+        );
+        assert!(
+            (spent8 / steps8 as f64 - rules0.energy_inflow).abs() < 1e-6,
+            "потрачено не всё, что пришло: {:.4}/шаг против {:.3}",
+            spent8 / steps8 as f64,
+            rules0.energy_inflow
+        );
+        assert!(
+            demand > rules0.energy_inflow + 0.1,
+            "недостачи нет, энергия просто обильна: требует {demand:.4}, приходит {:.3}",
+            rules0.energy_inflow
+        );
+
+        // Стена всё-таки есть — но это голод: при цене 25 починка не собирает даже износ.
+        let (end25, cap25, _, _) = run(8, 25.0);
+        println!("ENERGY 8 клеток при цене починки 25.0: skin={end25:.4} из {cap25:.2}");
+        assert!(
+            end25 < cap25 - 1e-6,
+            "при цене починки 25 восемь клеток всё ещё держатся: {end25:.4}"
+        );
+        // И она не входит в вилку: бюджет по энергии (net_energy/(цена починки + цена цепи))
+        // предсказывал бы 4 клетки, а держится 8.
+        let budget = net_energy / (4.0 + chain_per_part);
+        println!(
+            "ENERGY бюджет по формуле = {budget:.4} ({:.2} клеток), а держится 8 — в вилку энергия не входит",
+            budget / decay
+        );
+        assert!(
+            budget / decay < 8.0,
+            "формула бюджета случайно совпала с замером: {:.2} клеток",
+            budget / decay
+        );
+    }
+
 }
