@@ -270,6 +270,10 @@ pub struct ProductionRules {
     /// Share of the mother's boundary each daughter keeps. `0.5` divides the mass that
     /// exists; above that the division creates matter, and that mass is booked as inflow.
     pub divide_keep: f64,
+    /// Common multiplier of the chain's rates `R1`, `R2`, `R3` (`Q-DIVISION-CHAIN`).
+    /// One number, not three: the question is whether the chain as a whole can pay for
+    /// more than one cell, not whether a single reaction is fast.
+    pub chain_scale: f64,
 }
 
 impl ProductionRules {
@@ -296,6 +300,7 @@ impl ProductionRules {
             units_at_birth: 1,
             divide_above: None,
             divide_keep: 0.5,
+            chain_scale: 1.0,
         }
     }
 
@@ -320,7 +325,7 @@ impl ProductionRules {
             vec![(COMP1, 1.0)],
             vec![COMP1],
             0.05,
-            0.02,
+            0.02 * self.chain_scale,
         )?);
         v.push(Reaction::new(
             "assemble_comp2",
@@ -328,7 +333,7 @@ impl ProductionRules {
             vec![(COMP2, 1.0)],
             vec![COMP1],
             0.05,
-            0.02,
+            0.02 * self.chain_scale,
         )?);
         if self.part_production {
             v.push(Reaction::new(
@@ -337,7 +342,7 @@ impl ProductionRules {
                 vec![(PART, 1.0)],
                 vec![PART],
                 0.10,
-                self.part_rate,
+                self.part_rate * self.chain_scale,
             )?);
         }
         Some(v)
@@ -357,12 +362,14 @@ impl ProductionRules {
             self.env_food,
             self.initial_energy,
             self.skin_supply,
+            self.chain_scale,
         ] {
             ok &= x.is_finite() && x >= 0.0;
         }
         ok &= self.q_min.is_finite() && self.q_min > 0.0 && self.q_min < SKIN_FULL;
         ok &= self.decay > 0.0 && self.decay < 1.0;
         ok &= self.units_at_birth >= 1 && self.units_at_birth <= MAX_UNITS;
+        ok &= self.chain_scale > 0.0;
         ok &= self.divide_keep.is_finite() && self.divide_keep > 0.0 && self.divide_keep <= 1.0;
         if let Some(above) = self.divide_above {
             ok &= above.is_finite() && above > 0.0 && above <= self.caps[SKIN] + 1e-12;
@@ -2352,6 +2359,101 @@ mod probes {
             growing.held[SKIN].get(),
             growing.held[SKIN].get() * growing.rules().decay
         );
+    }
+
+    /// Мир с масштабом цепи: тот же `cells_world`, но потолки ставок `R1/R2/R3` умножены.
+    fn scaled_world(units: usize, part_rate: f64, scale: f64, divide: Option<f64>, keep: f64) -> Net {
+        let mut rules = ProductionRules::live();
+        rules.part_production = true;
+        rules.repair_from_parts = true;
+        rules.skin_supply = 0.0;
+        rules.part_rate = part_rate;
+        rules.chain_scale = scale;
+        rules.caps = [1.0, 0.1, 0.1, 0.1, SKIN_FULL];
+        rules.initial = [0.0, 0.05, 0.01, 0.02, units as f64 * SKIN_FULL];
+        rules.units_at_birth = units;
+        rules.divide_above = divide;
+        rules.divide_keep = keep;
+        Net::new(rules).expect("мир с масштабом цепи собирается")
+    }
+
+    /// Масштаб цепи: порог ставки падает как `1/scale`, то есть цена клетки делится на
+    /// масштаб (`Q-DIVISION-CHAIN`, продолжение `L-BOUNDARY-PRICE-1`, цикл 1242).
+    ///
+    /// Цикл 1241 показал, что двухклеточная граница не оплачивается ни при какой ставке
+    /// `R3`, потому что сверху стоит цепь. Здесь цепь получает общий множитель потолков, и
+    /// проверяется формула: полная граница держится ровно при
+    /// `min(part_rate, CHAIN) · scale >= capacity · decay`, где `CHAIN = 0.02` — потолок
+    /// ставки промежуточной реакции (значение проверяется сеткой с обеих сторон, а не
+    /// берётся из головы). Отсюда порог по ставке: `part_rate = units · decay / scale`.
+    ///
+    /// Второе — положительная сторона закона: точка, где две клетки держатся, обязана
+    /// появиться, а порог — сдвинуться ровно в `scale` раз.
+    #[test]
+    fn chain_scale_lowers_the_price_of_a_cell() {
+        const CHAIN: f64 = 0.02;
+        let decay = ProductionRules::base().decay;
+        let run = |units: usize, part_rate: f64, scale: f64| -> (f64, f64) {
+            let mut net = scaled_world(units, part_rate, scale, None, 0.5);
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), cap)
+        };
+
+        let mut rows = Vec::new();
+        for scale in [1.0_f64, 2.0, 4.0] {
+            for units in [1usize, 2] {
+                for part_rate in [0.005_f64, 0.010, 0.015, 0.019, 0.020, 0.030, 0.040] {
+                    let (end, cap) = run(units, part_rate, scale);
+                    let holds = end > cap - 1e-9;
+                    println!(
+                        "SCALE scale={scale} cells={units} part_rate={part_rate}: end={end:.4} cap={cap:.3} holds={holds}"
+                    );
+                    rows.push((scale, units, part_rate, cap, holds));
+                }
+            }
+        }
+        assert_eq!(rows.len(), 42, "сетка масштаба сдвинулась");
+
+        let mut held_two = 0usize;
+        for (scale, units, part_rate, cap, holds) in rows.iter().copied() {
+            let price = cap * decay;
+            let supply = (part_rate * scale).min(CHAIN * scale);
+            let predicted = supply + 1e-6 >= price;
+            assert!(
+                holds == predicted,
+                "scale={scale} cells={units} part_rate={part_rate}: цена {price:.4}, платит {supply:.4}, держится={holds}"
+            );
+            if holds && units == 2 {
+                held_two += 1;
+            }
+        }
+        assert!(
+            held_two > 0,
+            "с масштабом цепи двухклеточная граница так и не оплатилась — обобщение повисает"
+        );
+
+        // Порог по ставке предсказывается формулой, а не пересказывается таблицей.
+        for (scale, units) in [(1.0_f64, 1usize), (2.0, 1), (4.0, 1), (2.0, 2), (4.0, 2)] {
+            let predicted = units as f64 * decay / scale;
+            let mut measured: Option<f64> = None;
+            for part_rate in [0.005_f64, 0.010, 0.015, 0.019, 0.020, 0.030, 0.040] {
+                let (end, cap) = run(units, part_rate, scale);
+                if end > cap - 1e-9 {
+                    measured = Some(measured.map_or(part_rate, |m: f64| m.min(part_rate)));
+                }
+            }
+            let measured = measured.unwrap_or_else(|| panic!("scale={scale} cells={units}: полной границы нет ни в одной точке сетки"));
+            println!("SCALE threshold scale={scale} cells={units}: предсказано {predicted:.4}, замерено {measured:.4}");
+            assert!(
+                (measured - predicted).abs() < 1e-9,
+                "scale={scale} cells={units}: порог {measured} против предсказанного {predicted}"
+            );
+        }
     }
 
 }
