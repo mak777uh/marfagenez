@@ -308,6 +308,11 @@ def axiom_problems(root: Path, names: list[str]) -> list[str]:
         for name in names:
             tf.write(f"#print axioms {name}\n")
         probe = Path(tf.name)
+    # Потолок времени считается от числа теорем, а не берётся числом. Прогон 12.12 упал
+    # трейсбеком TimeoutExpired на 905 теоремах при общем гейте: прибор мерил аксиомы, а
+    # упирался в календарь. 900 с хватало, пока теорем было меньше; теперь база 300 с плюс
+    # 2 с на теорему, и это названо в сообщении, если не уложились.
+    timeout_s = max(900, 300 + 2 * len(names))
     try:
         try:
             proc = subprocess.run(
@@ -322,8 +327,14 @@ def axiom_problems(root: Path, names: list[str]) -> list[str]:
                 env=_lean_env(root),
                 capture_output=True,
                 text=True,
-                timeout=900,
+                timeout=timeout_s,
             )
+        except subprocess.TimeoutExpired:
+            problems.append(
+                "аудит аксиом не уложился в %d с (%d теорем): это не расхождение аксиом, "
+                "а нехватка времени" % (timeout_s, len(names))
+            )
+            return problems
         except OSError as exc:
             # Прибор обязан назвать причину, а не отдать traceback: прогон
             # 48214223594 показал в аннотации только EACCES и путь.
