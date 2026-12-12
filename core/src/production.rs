@@ -274,6 +274,10 @@ pub struct ProductionRules {
     /// One number, not three: the question is whether the chain as a whole can pay for
     /// more than one cell, not whether a single reaction is fast.
     pub chain_scale: f64,
+    /// Is upkeep a debt (`Q-ENERGY-ENFORCED`)? With `false` the world takes what energy it
+    /// finds and forgets the rest; with `true` the unpaid share is burned out of the
+    /// boundary, so a shortfall costs matter instead of vanishing.
+    pub strict_energy: bool,
 }
 
 impl ProductionRules {
@@ -301,6 +305,7 @@ impl ProductionRules {
             divide_above: None,
             divide_keep: 0.5,
             chain_scale: 1.0,
+            strict_energy: false,
         }
     }
 
@@ -467,6 +472,9 @@ pub struct Net {
     pub units: usize,
     /// Divisions taken over the run.
     pub divides: usize,
+    /// Energy that upkeep demanded and did not get. With `strict_energy` this is what was
+    /// burned out of the boundary instead; with the flag off it is a hole, not a debt.
+    pub unpaid_energy: f64,
     /// Lowest energy seen, birth included: it opens at the starting stock and only
     /// then tracks steps. A run that never dips below its start has `energy_min`
     /// equal to that start.
@@ -504,6 +512,7 @@ impl Net {
             worn_total: 0.0,
             units: rules.units_at_birth,
             divides: 0,
+            unpaid_energy: 0.0,
             energy_min: f64::INFINITY,
             rules,
             start_mass: 0.0,
@@ -665,6 +674,10 @@ impl Net {
             // остаются тем же числом, а мир с делением не может совпасть с собой другим.
             mix(self.units as u64);
             mix(self.divides as u64);
+        }
+        if self.rules.strict_energy {
+            // Так же и с долгом за поддержание: без флага его не существует.
+            mix(self.unpaid_energy.to_bits());
         }
         h
     }
@@ -851,6 +864,19 @@ impl Net {
         let paid = self.energy.take(self.rules.maintenance);
         self.spent_energy += paid;
         rep.energy_spent += paid;
+        if self.rules.strict_energy {
+            // Недоплаченное поддержание не исчезает (`Q-ENERGY-ENFORCED`): оно берётся из
+            // границы по цене починки, то есть организация платит за существование собой.
+            let short = self.rules.maintenance - paid;
+            if short > 0.0 {
+                let want = short / self.rules.repair_energy_per_unit.max(EPS);
+                let burned = self.held[SKIN].take(want);
+                self.waste.add(burned * MASS[SKIN]);
+                self.worn_total += burned;
+                self.unpaid_energy += short;
+                rep.worn += burned;
+            }
+        }
 
         self.step += 1;
         rep.step = self.step;
@@ -3005,6 +3031,122 @@ mod probes {
             "формула бюджета случайно совпала с замером: {:.2} клеток",
             budget / decay
         );
+    }
+
+
+    /// Поддержание как долг: становится ли энергия четвёртой стеной вилки
+    /// (`Q-ENERGY-ENFORCED`, цикл 1248).
+    ///
+    /// Цикл 1247 показал, что энергия не ограничивает рост, потому что недоплаченное
+    /// поддержание нигде не записывается. Здесь у мира появляется флаг `strict_energy`: при
+    /// нём недостача берётся из границы по цене починки, то есть организация платит за
+    /// существование собой. Проверяется, встаёт ли энергия на своё место в вилке — четвёртым
+    /// бюджетом `(приход − поддержание)/(цена починки + цена цепи за часть)`.
+    #[test]
+    fn upkeep_as_debt_puts_energy_into_the_envelope() {
+        let rules0 = ProductionRules::base();
+        let decay = rules0.decay;
+        let net_energy = rules0.energy_inflow - rules0.maintenance;
+
+        let run = |cells: usize, repair_energy: f64, strict: bool| -> (f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.20;
+            rules.repair_energy_per_unit = repair_energy;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 10.0;
+            rules.strict_energy = strict;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, cells as f64 * SKIN_FULL];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир с долгом собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), cap, net.unpaid_energy)
+        };
+
+        // Плечо калибровки: починка бесплатна, вся энергия кроме поддержания — на реакции цепи.
+        let (_, _, _) = run(2, 0.0, false);
+        let mut cal = ProductionRules::live();
+        cal.repair_rate = 0.20;
+        cal.repair_energy_per_unit = 0.0;
+        cal.part_production = true;
+        cal.repair_from_parts = true;
+        cal.skin_supply = 0.0;
+        cal.part_rate = 0.02;
+        cal.chain_scale = 10.0;
+        cal.strict_energy = false;
+        cal.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+        cal.initial = [0.0, 0.20, 0.05, 0.10, 2.0 * SKIN_FULL];
+        cal.units_at_birth = 2;
+        cal.divide_above = None;
+        let mut calnet = Net::new(cal).expect("калибровка собирается");
+        let mut cal_steps = 0usize;
+        for _ in 0..600 {
+            if !calnet.step().applied {
+                break;
+            }
+            cal_steps += 1;
+        }
+        let chain_per_part = (calnet.spent_energy - rules0.maintenance * cal_steps as f64).max(0.0)
+            / (2.0 * decay * cal_steps as f64);
+        println!("DEBT цена цепи за часть = {chain_per_part:.4}");
+        assert!(
+            chain_per_part > 0.05 && chain_per_part < 0.5,
+            "цена цепи за часть не измерена: {chain_per_part}"
+        );
+
+        let mut debt_seen = false;
+        for repair_energy in [2.0_f64, 4.0, 8.0] {
+            let budget = net_energy / (repair_energy + chain_per_part);
+            let predicted = ((budget / decay) as usize).min(8);
+            let mut max_cells = 0usize;
+            for cells in 1..=8usize {
+                let (end, cap, unpaid) = run(cells, repair_energy, true);
+                if end > cap - 1e-9 {
+                    max_cells = cells;
+                }
+                if unpaid > 0.0 {
+                    debt_seen = true;
+                }
+            }
+            println!(
+                "DEBT repair_energy={repair_energy}: бюджет {budget:.4} ({:.2} клеток), полных {max_cells}, предсказано {predicted}",
+                budget / decay
+            );
+            assert_eq!(
+                max_cells, predicted,
+                "при цене починки {repair_energy} полных клеток {max_cells}, предсказано {predicted}"
+            );
+        }
+        assert!(debt_seen, "долг ни разу не возник — долг не проверен");
+
+        // Контроль: без долга те же восемь клеток держатся, то есть разницу даёт именно флаг.
+        let (end_off, cap_off, unpaid_off) = run(8, 4.0, false);
+        let (end_on, cap_on, unpaid_on) = run(8, 4.0, true);
+        println!(
+            "DEBT восемь клеток: без долга skin={end_off:.4} из {cap_off:.2} (недоплачено {unpaid_off:.1}), с долгом skin={end_on:.4} из {cap_on:.2} (сожжено {unpaid_on:.1})"
+        );
+        assert!(
+            end_off > cap_off - 1e-9,
+            "без долга восемь клеток перестали держаться: {end_off:.4}"
+        );
+        assert!(
+            end_on < cap_on - 1e-6,
+            "с долгом восемь клеток всё ещё держатся: {end_on:.4} из {cap_on:.2}"
+        );
+        assert!(
+            unpaid_on > 0.0,
+            "с долгом недоплата не записана: {unpaid_on}"
+        );
+        assert_eq!(unpaid_off, 0.0, "без флага долг не должен считаться");
     }
 
 }
