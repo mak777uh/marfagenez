@@ -3271,4 +3271,127 @@ mod probes {
         );
     }
 
+    /// Цена цепи за часть и энергобюджет при разных масштабах цепи (цикл 1251).
+    ///
+    /// Пункт спрашивал, не станет ли минимум бюджетов немонотонным по масштабу: масштаб
+    /// поднимает потолок цепи (`max_units` реакций), но цена реакции за часть фиксирована,
+    /// поэтому расход энергии на часть от масштаба не зависит. Тест мерит цену цепи в
+    /// каждом плече, а не берёт одну на все, и сравнивает предел с бюджетом.
+    #[test]
+    fn energy_budget_does_not_shrink_with_chain_scale() {
+        let rules0 = ProductionRules::base();
+        let decay = rules0.decay;
+        let net_energy = rules0.energy_inflow - rules0.maintenance;
+
+        // Плечо калибровки: починка бесплатна, вся энергия сверх поддержания уходит на цепь.
+        let chain_price = |scale: f64| -> f64 {
+            let mut cal = ProductionRules::live();
+            cal.repair_rate = 0.20;
+            cal.repair_energy_per_unit = 0.0;
+            cal.part_production = true;
+            cal.repair_from_parts = true;
+            cal.skin_supply = 0.0;
+            cal.part_rate = 0.02;
+            cal.chain_scale = scale;
+            cal.strict_energy = false;
+            cal.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+            cal.initial = [0.0, 0.20, 0.05, 0.10, 2.0 * SKIN_FULL];
+            cal.units_at_birth = 2;
+            cal.divide_above = None;
+            let mut net = Net::new(cal).expect("калибровка собирается");
+            let mut steps = 0usize;
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+                steps += 1;
+            }
+            assert!(steps > 0, "калибровка не сделала ни шага");
+            (net.spent_energy - rules0.maintenance * steps as f64).max(0.0)
+                / (2.0 * decay * steps as f64)
+        };
+
+        let run = |cells: usize, scale: f64, repair_energy: f64| -> f64 {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.125;
+            rules.repair_energy_per_unit = repair_energy;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = scale;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, cells as f64 * SKIN_FULL];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир с долгом собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            if net.held[SKIN].get() > cap - 1e-9 { 1.0 } else { 0.0 }
+        };
+
+        let mut limits: Vec<(f64, usize, usize, f64)> = Vec::new();
+        for scale in [1.0_f64, 5.0, 10.0, 50.0] {
+            let price = chain_price(scale);
+            let budget = net_energy / (8.0 + price) / decay;
+            // Предел — минимум четырёх бюджетов (цикл 1246 плюс энергия цикла 1248):
+            // починки, потолка пула части, плательщика цепи и энергетического.
+            let cells_repair = 0.125 / decay;
+            let cells_pool = 0.4 / decay;
+            let cells_chain = 0.02_f64.min(0.02) * scale / decay;
+            let limiting = cells_repair.min(cells_pool).min(cells_chain).min(budget);
+            let predicted = (limiting as usize).min(6);
+            let mut max_cells = 0usize;
+            for cells in 1..=6usize {
+                if run(cells, scale, 8.0) > 0.5 {
+                    max_cells = cells;
+                }
+            }
+            println!(
+                "CEILING scale {scale}: цена цепи за часть {price:.4}, бюджет {budget:.2} клеток, цепь {cells_chain:.2}, полных {max_cells}, предсказано {predicted}"
+            );
+            assert_eq!(
+                max_cells, predicted,
+                "при масштабе {scale} предел {max_cells} против бюджета {predicted}"
+            );
+            limits.push((scale, max_cells, predicted, price));
+        }
+
+        // Монотонность: предел не должен падать с ростом масштаба, пока цена цепи за часть
+        // не растёт быстрее прихода. Это и есть проверка «больше цепи не хуже».
+        let first = limits.first().expect("сетка не пуста").1;
+        let last = limits.last().expect("сетка не пуста").1;
+        println!("CEILING монотонность: при масштабе 1 предел {first}, при масштабе 50 — {last}");
+        assert!(
+            limits.windows(2).all(|w| w[1].1 >= w[0].1),
+            "предел упал с ростом масштаба цепи: {:?}",
+            limits.iter().map(|x| (x.0, x.1)).collect::<Vec<_>>()
+        );
+
+        // Цена цепи за часть: при широкой цепи она постоянна, а при узкой занижена — и это
+        // надо назвать, а не спрятать. Причина: при масштабе 1 цепь производит 0.02 части за
+        // шаг, поддержание съедает почти весь приход, и энергия на реакции просто не тратится.
+        // Поэтому калибровка при узкой цепи не измеряет цену цепи, а измеряет её отсутствие.
+        let p_first = limits.first().expect("сетка не пуста").3;
+        let p_wide = limits.iter().filter(|x| x.0 >= 5.0).map(|x| x.3).collect::<Vec<_>>();
+        println!(
+            "CEILING цена цепи за часть: при масштабе 1 {p_first:.4} (цепь не связывает), при масштабах 5..50 {p_wide:?}"
+        );
+        let lo = p_wide.iter().cloned().fold(f64::INFINITY, f64::min);
+        let hi = p_wide.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+        assert!(
+            hi - lo < 1e-6,
+            "цена цепи за часть зависит от масштаба при широкой цепи: {lo:.4} .. {hi:.4}"
+        );
+        assert!(
+            p_first < hi,
+            "узкая цепь не занизила калибровку: {p_first:.4} против {hi:.4}"
+        );
+    }
+
 }
