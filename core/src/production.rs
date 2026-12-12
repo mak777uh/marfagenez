@@ -8,6 +8,7 @@
 //! Инвариант: L-COEX-SHARE-1 — доля сожителя равна `50·min(4, capF − 2)` единиц за хвост 200 шагов.
 //! Инвариант: L-COEX-SHARE-2 — доля линии равна min(200, (capF − сумма потребностей предыдущих) · 200 / потребность); перевёрнутый список едоков даёт другие доли.
 //! Инвариант: L-OUTCOME-WORLD-1 — класса «оба мертвы» нет: исходов два, сожительство или ровно одна линия.
+//! Инвариант: L-BOUNDARY-PRICE-1 — полная граница держится тогда и только тогда, когда min(part_rate, потолок цепи) не меньше capacity·decay; деление удваивает цену шага.
 //!
 //! Every world before this one had repair as something the organism simply *had*:
 //! `closure_dyn` restores parts from substrate at a price, `compartment` lets the
@@ -87,6 +88,9 @@ pub const NAMES: [&str; SPECIES] = ["food", "comp1", "comp2", "part", "skin"];
 
 /// Skin units that make a fully intact boundary.
 pub const SKIN_FULL: f64 = 1.0;
+
+/// Most cells one organisation may divide into. A bound for a run, not a claim.
+pub const MAX_UNITS: usize = 8;
 
 /// Below this the boundary has fallen apart.
 pub const Q_MIN: f64 = 0.2;
@@ -258,6 +262,14 @@ pub struct ProductionRules {
     /// Boundary units supplied from outside per step. Counted as inflow; only used
     /// when `repair_from_parts` is `false`.
     pub skin_supply: f64,
+    /// Cells at birth. One cell carries up to `caps[SKIN]`, so the organisation's
+    /// boundary capacity is `units_at_birth * caps[SKIN]`.
+    pub units_at_birth: usize,
+    /// Boundary contents of one cell at which it divides, `None` = division forbidden.
+    pub divide_above: Option<f64>,
+    /// Share of the mother's boundary each daughter keeps. `0.5` divides the mass that
+    /// exists; above that the division creates matter, and that mass is booked as inflow.
+    pub divide_keep: f64,
 }
 
 impl ProductionRules {
@@ -281,6 +293,9 @@ impl ProductionRules {
             part_production: true,
             repair_from_parts: true,
             skin_supply: 0.05,
+            units_at_birth: 1,
+            divide_above: None,
+            divide_keep: 0.5,
         }
     }
 
@@ -347,12 +362,27 @@ impl ProductionRules {
         }
         ok &= self.q_min.is_finite() && self.q_min > 0.0 && self.q_min < SKIN_FULL;
         ok &= self.decay > 0.0 && self.decay < 1.0;
+        ok &= self.units_at_birth >= 1 && self.units_at_birth <= MAX_UNITS;
+        ok &= self.divide_keep.is_finite() && self.divide_keep > 0.0 && self.divide_keep <= 1.0;
+        if let Some(above) = self.divide_above {
+            ok &= above.is_finite() && above > 0.0 && above <= self.caps[SKIN] + 1e-12;
+        }
         for k in 0..SPECIES {
             ok &= self.caps[k].is_finite() && self.caps[k] >= 0.0;
             ok &= self.initial[k].is_finite() && self.initial[k] >= 0.0;
-            ok &= self.initial[k] <= self.caps[k] + 1e-12;
+            ok &= self.initial[k] <= self.capacity_of(k) + 1e-12;
         }
         ok
+    }
+
+    /// Room for one kind in the organisation as a whole. The boundary kind is counted
+    /// per cell, every other pool is one pool.
+    pub fn capacity_of(&self, k: usize) -> f64 {
+        if k == SKIN {
+            self.units_at_birth as f64 * self.caps[SKIN]
+        } else {
+            self.caps[k]
+        }
     }
 }
 
@@ -373,6 +403,8 @@ pub struct NetStep {
     pub restored: f64,
     /// Boundary matter supplied from outside this step.
     pub supplied: f64,
+    /// Did the organisation divide this step?
+    pub divided: bool,
     /// Energy spent this step, all purposes.
     pub energy_spent: f64,
     /// Integrity at the end of the step.
@@ -424,6 +456,10 @@ pub struct Net {
     pub restored_total: f64,
     /// Boundary units worn over the run.
     pub worn_total: f64,
+    /// Cells the organisation is made of. Division raises it.
+    pub units: usize,
+    /// Divisions taken over the run.
+    pub divides: usize,
     /// Lowest energy seen, birth included: it opens at the starting stock and only
     /// then tracks steps. A run that never dips below its start has `energy_min`
     /// equal to that start.
@@ -459,6 +495,8 @@ impl Net {
             supplied_skin: 0.0,
             restored_total: 0.0,
             worn_total: 0.0,
+            units: rules.units_at_birth,
+            divides: 0,
             energy_min: f64::INFINITY,
             rules,
             start_mass: 0.0,
@@ -497,9 +535,15 @@ impl Net {
     }
 
     /// Boundary integrity: the boundary is the accumulated produced matter, so this
-    /// is a *reading* of `held[SKIN]`, not a second state variable.
+    /// is a *reading* of `held[SKIN]`, not a second state variable. With more than one
+    /// cell it is the mean fullness of a cell, so division never makes a cell look full.
+    pub fn capacity(&self) -> f64 {
+        self.units as f64 * self.rules.caps[SKIN]
+    }
+
+    /// Integrity is the share of one cell's room that is filled.
     pub fn integrity(&self) -> f64 {
-        let q = self.held[SKIN].get() / SKIN_FULL;
+        let q = self.held[SKIN].get() / self.capacity();
         if q > 1.0 {
             1.0
         } else {
@@ -609,6 +653,12 @@ impl Net {
         mix(self.spent_energy.to_bits());
         mix(self.supplied_skin.to_bits());
         mix(self.repair_consumed_part.to_bits());
+        if self.rules.divide_above.is_some() {
+            // Только там, где деление включено: закреплённые хеши одноклеточного мира
+            // остаются тем же числом, а мир с делением не может совпасть с собой другим.
+            mix(self.units as u64);
+            mix(self.divides as u64);
+        }
         h
     }
 
@@ -637,7 +687,12 @@ impl Net {
             }
         }
         for &(k, coeff) in &r.produces {
-            let room = (self.rules.caps[k] - self.held[k].get()).max(0.0) / coeff;
+            let cap = if k == SKIN {
+                self.capacity()
+            } else {
+                self.rules.caps[k]
+            };
+            let room = (cap - self.held[k].get()).max(0.0) / coeff;
             if room < u {
                 u = room;
             }
@@ -703,6 +758,7 @@ impl Net {
             worn: 0.0,
             restored: 0.0,
             supplied: 0.0,
+            divided: false,
             energy_spent: 0.0,
             integrity: self.integrity(),
             parts: self.held[PART].get(),
@@ -740,7 +796,7 @@ impl Net {
         rep.worn = worn;
 
         // 5. Repair: a produced part becomes boundary, or an outside supplier does.
-        let deficit = (SKIN_FULL - self.held[SKIN].get()).max(0.0);
+        let deficit = (self.capacity() - self.held[SKIN].get()).max(0.0);
         if self.rules.repair_from_parts {
             let mut units = self.rules.repair_rate.min(deficit).min(self.held[PART].get());
             if self.rules.repair_energy_per_unit > 0.0 {
@@ -765,6 +821,22 @@ impl Net {
                 self.restored_total += units;
                 rep.restored = units;
                 rep.supplied = units;
+            }
+        }
+
+        // 5b. Division: a cell full enough splits in two. What each daughter keeps decides
+        //     whether the division is paid out of the mass that exists or creates new mass.
+        if let Some(above) = self.rules.divide_above {
+            if self.held[SKIN].get() + 1e-12 >= above && self.units < MAX_UNITS {
+                let mother = self.held[SKIN].get();
+                let kept = (mother * self.rules.divide_keep).min(self.rules.caps[SKIN]);
+                // `held[SKIN]` — вся граница, а клеток после деления две.
+                let born = (2.0 * kept - mother).max(0.0);
+                self.held[SKIN] = Amount::new(2.0 * kept).expect("две дочери в границах вида");
+                self.units += 1;
+                self.divides += 1;
+                self.inflow_mass += born * MASS[SKIN];
+                rep.divided = true;
             }
         }
 
@@ -2087,6 +2159,198 @@ mod probes {
         assert!(
             gains[gains.len() - 1] + 1e-9 >= gains[0],
             "выигрыш внутреннего плательщика падает с ростом part_rate: {gains:?}"
+        );
+    }
+
+    /// Мир с заданным числом клеток и пропускной способностью R3 (`Q-DIVISION-GROWTH`).
+    fn cells_world(units: usize, part_rate: f64, divide: Option<f64>, keep: f64) -> Net {
+        let mut rules = ProductionRules::live();
+        rules.part_production = true;
+        rules.repair_from_parts = true;
+        rules.skin_supply = 0.0;
+        rules.part_rate = part_rate;
+        rules.caps = [1.0, 0.1, 0.1, 0.1, SKIN_FULL];
+        rules.initial = [0.0, 0.05, 0.01, 0.02, units as f64 * SKIN_FULL];
+        rules.units_at_birth = units;
+        rules.divide_above = divide;
+        rules.divide_keep = keep;
+        Net::new(rules).expect("мир с клетками собирается")
+    }
+
+    /// Цена клетки на растущей границе (`Q-DIVISION-GROWTH`, цикл 1241).
+    ///
+    /// Цена шага — `capacity * decay`: износ берётся от всей границы, а платит его
+    /// пропускная способность R3, у которой сверху стоит цепь R1 -> R2. Потолок цепи
+    /// измеряется здесь же: `min(part_rate, потолок)` и есть плательщик. Полная граница
+    /// держится ровно тогда, когда плательщик не меньше цены.
+    ///
+    /// Второе — чем платит неудача. Починка тратит ровно столько, сколько R3 даёт за шаг,
+    /// поэтому запас частей стоит на своём начальном значении и не растёт. Как только
+    /// износ за шаг становится больше потолка цепи, запас выедается за один шаг, R3
+    /// остаётся без своего катализатора (его продукт — он же катализатор) и гаснет
+    /// целиком: COMP1, COMP2 и FOOD упираются в свои потолки, а граница изнашивается в
+    /// ноль за 600 шагов. Это не спуск к равновесию, а обрыв, и он же — цена деления.
+    #[test]
+    fn divisions_raise_the_price_of_the_boundary() {
+        // Потолок цепи: сколько частей за шаг даёт R1 -> R2 -> R3 при R3 на максимуме.
+        let mut probe = cells_world(1, 0.10, None, 0.5);
+        let mut probe_steps = 0usize;
+        for _ in 0..600 {
+            if !probe.step().applied {
+                break;
+            }
+            probe_steps += 1;
+        }
+        let chain = probe.produced_part / probe_steps as f64;
+        println!("DIV ceiling: {chain:.6} части/шаг за {probe_steps} шагов");
+        assert!(chain > 0.0 && chain < 0.10, "потолок цепи не измерен: {chain}");
+
+        let decay = ProductionRules::base().decay;
+        let mut rows = Vec::new();
+        for units in [1usize, 2] {
+            for part_rate in [0.010_f64, 0.015, 0.019, 0.020, 0.039, 0.040] {
+                let mut net = cells_world(units, part_rate, None, 0.5);
+                let cap = net.capacity();
+                for _ in 0..600 {
+                    if !net.step().applied {
+                        break;
+                    }
+                }
+                let holds = net.held[SKIN].get() > cap - 1e-9;
+                println!(
+                    "DIV cells={units} part_rate={part_rate}: end={:.4} cap={cap:.3} holds={holds}",
+                    net.held[SKIN].get()
+                );
+                rows.push((units, part_rate, cap, holds));
+            }
+        }
+        assert_eq!(rows.len(), 12, "сетка по клеткам и part_rate сдвинулась");
+        let mut held_somewhere = false;
+        for (units, part_rate, cap, holds) in rows {
+            let price = cap * decay;
+            let supply = part_rate.min(chain);
+            let predicted = supply + 1e-6 >= price;
+            assert!(
+                holds == predicted,
+                "cells={units} part_rate={part_rate}: цена {price:.4}, платит {supply:.4}, держится={holds}"
+            );
+            held_somewhere |= holds;
+        }
+        assert!(
+            held_somewhere,
+            "полной границы не получилось ни в одном плече: сетка ничего не различает"
+        );
+
+        // Почему вторая клетка не оплачивается: цепь гаснет на выеденном катализаторе.
+        let mut starved = cells_world(2, 0.020, None, 0.5);
+        for _ in 0..600 {
+            starved.step();
+        }
+        let last = starved.step();
+        println!(
+            "DIV starved: skin={:.6} facet={:.4}/{:.1} comp1={:.4}/{:.1} comp2={:.4}/{:.1} parts={:.4} ran={:?}",
+            starved.held[SKIN].get(),
+            starved.held[FOOD].get(),
+            starved.rules().caps[FOOD],
+            starved.held[COMP1].get(),
+            starved.rules().caps[COMP1],
+            starved.held[COMP2].get(),
+            starved.rules().caps[COMP2],
+            starved.held[PART].get(),
+            last.ran
+        );
+        assert!(
+            starved.held[SKIN].get() <= 1e-4,
+            "двухклеточная граница не обнулилась: {:.4}",
+            starved.held[SKIN].get()
+        );
+        assert!(
+            last.ran.iter().all(|(_, units)| *units == 0.0),
+            "цепь не встала: {:?}",
+            last.ran
+        );
+        assert!(
+            starved.held[COMP1].get() > 0.0 && starved.held[COMP2].get() > 0.0,
+            "промежуточные не упёрлись в потолки: comp1={:.4} comp2={:.4}",
+            starved.held[COMP1].get(),
+            starved.held[COMP2].get()
+        );
+
+        // Деление, которое делит массу: масса та же, клеток больше, цена клетки вдвое выше.
+        let mut diluting = cells_world(1, 0.020, Some(SKIN_FULL), 0.5);
+        let start_skin = diluting.held[SKIN].get();
+        for _ in 0..600 {
+            diluting.step();
+        }
+        println!(
+            "DIV dilute: units={} divides={} skin={:.4} cap={:.3} dead={} residual={:.3e}",
+            diluting.units,
+            diluting.divides,
+            diluting.held[SKIN].get(),
+            diluting.capacity(),
+            diluting.dead(),
+            diluting.mass_residual()
+        );
+        assert_eq!(
+            diluting.divides,
+            diluting.units - 1,
+            "каждое деление добавляет ровно одну клетку"
+        );
+        assert!(diluting.divides >= 1, "деление не состоялось");
+        assert!(
+            diluting.held[SKIN].get() <= start_skin + 1e-6,
+            "деление при доле 0.5 создало массу: {start_skin:.4} -> {:.4}",
+            diluting.held[SKIN].get()
+        );
+        assert!(
+            diluting.verify(1e-9).is_ok(),
+            "книги не сошлись на делении без создания массы: residual={:.3e}",
+            diluting.mass_residual()
+        );
+        // Деление делит массу, но цена следующего шага считается от `capacity`: дефицит
+        // 0.04 при починке 0.05 съедает запас частей, R3 гаснет, и граница обнажается.
+        assert!(
+            diluting.dead(),
+            "деление при доле 0.5 не убило организацию: integrity={:.4}",
+            diluting.integrity()
+        );
+        assert!(
+            diluting.held[SKIN].get() <= 1e-4,
+            "граница после деления не обнажилась: {:.6}",
+            diluting.held[SKIN].get()
+        );
+
+        // Деление, которое создаёт массу: она обязана пройти по книгам как приход.
+        let mut growing = cells_world(1, 0.020, Some(SKIN_FULL), 0.8);
+        for _ in 0..600 {
+            growing.step();
+        }
+        println!(
+            "DIV grow: units={} divides={} skin={:.4} cap={:.3} residual={:.3e}",
+            growing.units,
+            growing.divides,
+            growing.held[SKIN].get(),
+            growing.capacity(),
+            growing.mass_residual()
+        );
+        assert!(growing.divides >= 1, "деление с долей 0.8 не состоялось");
+        assert!(
+            growing.verify(1e-9).is_ok(),
+            "созданная делением масса не проведена по книгам: residual={:.3e}",
+            growing.mass_residual()
+        );
+        // Каждая дочь забирает 0.8 материнской массы, поэтому порог деления остаётся
+        // позади: деление повторяется каждый шаг, пока не упрётся в `MAX_UNITS`.
+        assert!(
+            growing.units == MAX_UNITS,
+            "деление с долей 0.8 не дошло до потолка клеток: units={}",
+            growing.units
+        );
+        assert!(
+            growing.dead(),
+            "созданная делением масса оказалась оплаченной: skin={:.4} при цене шага {:.4}",
+            growing.held[SKIN].get(),
+            growing.held[SKIN].get() * growing.rules().decay
         );
     }
 
