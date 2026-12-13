@@ -4898,4 +4898,59 @@ mod probes {
         // Мир обязан стартовать живым, иначе проверка бессмысленна.
         assert!(!run(0.03, false).2, "мир с caps 2.0 обязан стартовать живым");
     }
+
+    /// Стартовые условия линии 1240–1267: целость и `dead()` до первого шага (цикл 1270).
+    ///
+    /// Правило из FINDING-2100: вывод о жизни требует `alive()` на старте. Плечо 1260 стартует
+    /// с `initial[SKIN] = caps[SKIN]`, плечи 1261–1266 — с `SKIN_FULL`; тест проверяет оба старта
+    /// и отдельно то, что старт `SKIN_FULL` при малом потолке вообще не собирается (`sane()`).
+    #[test]
+    fn start_conditions_of_the_line_1240_1267() {
+        let build = |caps_skin: f64, skin0: f64, repair: f64| {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, caps_skin];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, skin0];
+            rules.units_at_birth = 1;
+            rules.divide_above = if skin0 >= caps_skin - 1e-12 { Some(caps_skin) } else { None };
+            Net::new(rules)
+        };
+
+        // Плечо 1260 (FINDING-2092): старт на потолке вида, целость 1.0.
+        for caps_skin in [0.25_f64, 0.5, 8.0] {
+            let net = build(caps_skin, caps_skin, 0.20).expect("плечо 1260 собирается");
+            let integrity = net.held[SKIN].get() / net.capacity();
+            println!("START 1260 caps {}: целость {:.4} мёртв {}", caps_skin, integrity, net.dead());
+            assert!(!net.dead(), "плечо 1260 при caps {} стартует живым", caps_skin);
+        }
+
+        // Плечи 1261–1266 (FINDING-2094, 2095, 2096–2098): старт с полной границей при caps 8.0.
+        for (name, repair) in [("1261 1263", 0.04_f64), ("1264 1266", 0.20)] {
+            let net = build(8.0, SKIN_FULL, repair).expect("плечо собирается");
+            let integrity = net.held[SKIN].get() / net.capacity();
+            println!("START {} caps 8.0: целость {:.4} мёртв {}", name, integrity, net.dead());
+            assert!(net.dead(), "плечо {} стартует мёртвым: целость {:.4}", name, integrity);
+        }
+
+        // Тот же старт `SKIN_FULL` при малом потолке не проходит `sane()`: масса сверх ёмкости.
+        for caps_skin in [0.25_f64, 0.5] {
+            assert!(
+                build(caps_skin, SKIN_FULL, 0.20).is_none(),
+                "старт SKIN_FULL при caps {} не собирается", caps_skin
+            );
+            println!("START SKIN_FULL caps {}: не собирается (масса больше ёмкости)", caps_skin);
+        }
+
+        // Живой старт из FINDING-2100 (caps 2.0) — контроль: целость 0.5.
+        let live = build(2.0, SKIN_FULL, 0.16).expect("живой мир 2100 собирается");
+        println!("START 2100 caps 2.0: целость {:.4} мёртв {}", live.held[SKIN].get() / live.capacity(), live.dead());
+        assert!(!live.dead(), "мир 2100 стартует живым");
+    }
 }
