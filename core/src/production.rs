@@ -4808,4 +4808,94 @@ mod probes {
             );
         }
     }
+
+    /// Семантика собственного порога: линия 1264–1266 мерила мир, который по `dead()` уже мёртв.
+    ///
+    /// `integrity = held[SKIN]/capacity`, `capacity = units·caps[SKIN]`, `dead = integrity <= q_min`
+    /// при `q_min = 0.2`. При `caps[SKIN] = 8.0` и стартовой массе `SKIN_FULL = 1.0` целость на старте
+    /// `0.125`, то есть мир мёртв до первого шага. Здесь это измеряется, а не обсуждается: тест
+    /// печатает целость и вердикт для невалидного и жизнеспособного старта и повторяет сравнение
+    /// «разное прошлое — разный итог» в мире, который стартует живым.
+    #[test]
+    fn the_memory_line_starts_below_its_own_death_threshold() {
+        let build = |caps_skin: f64, slow_start: f64| -> Net {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.16;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, caps_skin];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.memory_rate = Some(0.5);
+            rules.slow_start = Some(slow_start);
+            Net::new(rules).expect("мир собирается")
+        };
+
+        for caps_skin in [8.0_f64, 2.0] {
+            let net = build(caps_skin, 0.05);
+            println!("THRESHOLD caps {caps_skin:.1}: целость {:.4} q_min {Q_MIN:.2} мёртв {} целость от старта", net.integrity(), net.dead());
+        }
+        assert!(build(8.0, 0.05).dead(), "при caps 8.0 старт обязан быть ниже q_min");
+        assert!(build(2.0, 0.05).alive(), "жизнеспособный старт обязан быть живым");
+
+        for caps_skin in [8.0_f64, 2.0] {
+            for slow_start in [0.05_f64, 1.0] {
+                let mut net = build(caps_skin, slow_start);
+                let dead_at_start = net.dead();
+                for _ in 0..3000 {
+                    if !net.step().applied {
+                        break;
+                    }
+                }
+                println!("THRESHOLD caps {caps_skin:.1} прошлое {slow_start:.2}: масса {:.4} целость {:.4} мёртв_на_старте {dead_at_start}", net.held[SKIN].get(), net.integrity());
+            }
+        }
+    }
+
+    /// Порог из FINDING-2096 в мире, который стартует живым: `caps[SKIN] = 2.0`, порог `decay·capacity = 0.04`.
+    ///
+    /// Нужно понять, переживает ли вывод «бюджет становится порогом» перенос из мира, где целость на старте
+    /// `0.125` (мёртв по `q_min = 0.2`), в мир с целостью `0.5`.
+    #[test]
+    fn the_threshold_survives_in_a_world_that_starts_alive() {
+        let run = |repair: f64, feedback: bool| -> (f64, f64, bool) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.self_influence = feedback;
+            let mut net = Net::new(rules).expect("мир собирается");
+            let dead_at_start = net.dead();
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.integrity(), dead_at_start)
+        };
+
+        for feedback in [false, true] {
+            for repair in [0.03_f64, 0.05] {
+                let (mass, integrity, dead_at_start) = run(repair, feedback);
+                println!("THRESHOLD2 связь {feedback} починка {repair:.2}: масса {mass:.4} целость {integrity:.4} мёртв_на_старте {dead_at_start}");
+            }
+        }
+        // Мир обязан стартовать живым, иначе проверка бессмысленна.
+        assert!(!run(0.03, false).2, "мир с caps 2.0 обязан стартовать живым");
+    }
 }
