@@ -310,6 +310,13 @@ pub struct ProductionRules {
     /// Бюджет в этом мире — это `repair_rate/decay`, поэтому «ухудшение условий» есть именно
     /// эта пара, а не отдельная ручка. `None` — ставка постоянна, как в мире до 1263.
     pub repair_drop_at: Option<(usize, f64)>,
+
+    /// Своё состояние меняет будущий бюджет починки (цикл 1264)?
+    ///
+    /// При `true` ставка починки умножается на сохранность границы (`integrity`), то есть
+    /// организация влияет на собственные условия: бюджет перестаёт быть свойством правил и
+    /// становится функцией состояния. При `false` — прежний мир, где бюджет задан правилами.
+    pub self_influence: bool,
 }
 
 impl ProductionRules {
@@ -343,6 +350,7 @@ impl ProductionRules {
             creation_energy_per_unit: None,
             divide_per_cell: false,
             repair_drop_at: None,
+            self_influence: false,
         }
     }
 
@@ -744,6 +752,7 @@ impl Net {
         mix(self.rules.pay_creation as u64);
         mix(self.rules.creation_energy_per_unit.unwrap_or(-1.0).to_bits());
         mix(self.rules.divide_per_cell as u64);
+        mix(self.rules.self_influence as u64);
         // Смена режима — часть мира, а не приёма: она смешана явно.
         mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
         mix(self.rules.repair_drop_at.map(|(_, r)| r.to_bits()).unwrap_or(0));
@@ -899,7 +908,13 @@ impl Net {
         // 5. Repair: a produced part becomes boundary, or an outside supplier does.
         let deficit = (self.capacity() - self.held[SKIN].get()).max(0.0);
         if self.rules.repair_from_parts {
-            let mut units = self.rules.repair_rate.min(deficit).min(self.held[PART].get());
+            // Ставка починки — либо свойство правил, либо функция состояния (цикл 1264).
+            let rate = if self.rules.self_influence {
+                self.rules.repair_rate * self.integrity()
+            } else {
+                self.rules.repair_rate
+            };
+            let mut units = rate.min(deficit).min(self.held[PART].get());
             if self.rules.repair_energy_per_unit > 0.0 {
                 units = units.min(self.energy.get() / self.rules.repair_energy_per_unit);
             }
@@ -4407,6 +4422,100 @@ mod probes {
             (mass_after / units_after as f64) < 1.0,
             "доля на клетку не упала ниже порога: {:.4}",
             mass_after / units_after as f64
+        );
+    }
+
+    /// Влияет ли организация на собственные условия (цикл 1264, пункт `Q-SELF-INFLUENCE`)?
+    ///
+    /// При `self_influence` ставка починки умножается на сохранность границы, то есть бюджет
+    /// становится функцией состояния. Предсказание: тогда масса перестаёт быть `бюджет`, и мир
+    /// получает порог по ставке — `repair = decay·capacity`, выше которого граница заполняется до
+    /// потолка, а ниже гаснет до нуля, без промежуточных масс.
+    #[test]
+    fn own_state_turns_the_budget_into_a_threshold() {
+        let run = |repair: f64, feedback: bool, initial_skin: f64, steps: usize| -> (f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, initial_skin];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.self_influence = feedback;
+            let mut net = Net::new(rules).expect("мир с обратной связью собирается");
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.capacity())
+        };
+
+        let mut rows = Vec::new();
+        for feedback in [false, true] {
+            for repair in [0.10, 0.15, 0.17, 0.20] {
+                let (mass, cap) = run(repair, feedback, SKIN_FULL, 5000);
+                println!(
+                    "SELFINF связь={} починка {repair:.2}: масса {mass:.4}, потолок {cap:.2}, бюджет {:.2}",
+                    if feedback { "да" } else { "нет" },
+                    repair / 0.02
+                );
+                rows.push((feedback, repair, mass, cap));
+            }
+        }
+
+        for &(feedback, repair, mass, cap) in &rows {
+            if feedback {
+                // Порог по ставке: граница либо заполняется до потолка, либо гаснет.
+                let threshold = 0.02 * cap;
+                if repair > threshold * 1.05 {
+                    assert!(
+                        (mass - cap).abs() < 5e-2,
+                        "выше порога ({repair:.2} > {threshold:.3}) масса {mass:.4} не дошла до потолка {cap:.2}"
+                    );
+                } else if repair < threshold * 0.95 {
+                    assert!(
+                        mass < 5e-2,
+                        "ниже порога ({repair:.2} < {threshold:.3}) масса {mass:.4} не погасла"
+                    );
+                }
+            } else {
+                let budget = repair / 0.02;
+                assert!(
+                    (mass - budget.min(cap)).abs() < 5e-2,
+                    "без связи масса {mass:.4} не равна min(бюджет {budget:.2}, потолок {cap:.2})"
+                );
+            }
+        }
+
+        // Критическое замедление у порога: те же две точки на 800 шагах ещё не на своих пределах.
+        // Значит порог есть, но подход к нему замедляется — это свойство мира, а не ошибка счёта.
+        for repair in [0.15_f64, 0.17] {
+            let (mass_short, _) = run(repair, true, SKIN_FULL, 800);
+            let (mass_long, _) = run(repair, true, SKIN_FULL, 5000);
+            println!(
+                "SELFINF замедление: починка {repair:.2} — 800 шагов {mass_short:.4}, 5000 шагов {mass_long:.4}"
+            );
+            assert!(
+                (mass_short - mass_long).abs() > 1e-2,
+                "у порога нет замедления: 800 и 5000 шагов дают одно и то же ({mass_short:.4})"
+            );
+        }
+
+        // Память: две разные истории при одинаковых правилах. Если итог один и тот же —
+        // обратная связь есть, а памяти нет, и это тоже измерение.
+        let (from_full, _) = run(0.20, true, SKIN_FULL, 5000);
+        let (from_half, _) = run(0.20, true, 0.5, 5000);
+        println!("SELFINF память: со старта 1.00 масса {from_full:.4}, со старта 0.50 масса {from_half:.4}");
+        assert!(
+            (from_full - from_half).abs() < 5e-2,
+            "разные истории дали разные итоги: {from_full:.4} против {from_half:.4}"
         );
     }
 }
