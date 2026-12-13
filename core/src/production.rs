@@ -297,6 +297,13 @@ pub struct ProductionRules {
     /// `None` — как цена починки (поведение цикла 1256). Число нужно, чтобы отделить
     /// свойство механики от выбранной цены: при дешёвом создании предел задаёт цена, а не вилка.
     pub creation_energy_per_unit: Option<f64>,
+    /// Сравнивать порог деления с содержимым ОДНОЙ клетки, а не с суммой (цикл 1261)?
+    ///
+    /// Комментарий к [`Self::divide_above`] обещает «boundary contents of one cell», а сравнение
+    /// идёт с `held[SKIN]`, то есть с суммой по всем клеткам. При `false` остаётся прежнее
+    /// поведение (сумма); при `true` порог делится на число клеток, и деление прекращается,
+    /// когда клетки становятся мельче порога.
+    pub divide_per_cell: bool,
 }
 
 impl ProductionRules {
@@ -328,6 +335,7 @@ impl ProductionRules {
             strict_creation: false,
             pay_creation: false,
             creation_energy_per_unit: None,
+            divide_per_cell: false,
         }
     }
 
@@ -728,6 +736,7 @@ impl Net {
         mix(self.rules.strict_creation as u64);
         mix(self.rules.pay_creation as u64);
         mix(self.rules.creation_energy_per_unit.unwrap_or(-1.0).to_bits());
+        mix(self.rules.divide_per_cell as u64);
         if self.rules.strict_energy {
             // Так же и с долгом за поддержание: без флага его не существует.
             mix(self.unpaid_energy.to_bits());
@@ -900,7 +909,15 @@ impl Net {
         // 5b. Division: a cell full enough splits in two. What each daughter keeps decides
         //     whether the division is paid out of the mass that exists or creates new mass.
         if let Some(above) = self.rules.divide_above {
-            if self.held[SKIN].get() + 1e-12 >= above && self.units < MAX_UNITS {
+            // Порог сравнивается либо с суммой (прежнее поведение), либо с долей на клетку:
+            // `divide_above` документирован как «содержимое одной клетки», и при делении сумма
+            // обгоняет порог на число клеток — клетки дробятся мельче порога (цикл 1261).
+            let measured = if self.rules.divide_per_cell {
+                self.held[SKIN].get() / self.units as f64
+            } else {
+                self.held[SKIN].get()
+            };
+            if measured + 1e-12 >= above && self.units < MAX_UNITS {
                 let mother = self.held[SKIN].get();
                 let kept = (mother * self.rules.divide_keep).min(self.rules.caps[SKIN]);
                 // `held[SKIN]` — вся граница, а клеток после деления две.
@@ -4175,6 +4192,70 @@ mod probes {
         assert!(
             mass_edge <= cap_edge + 1e-4,
             "на краю масса вышла за потолок: {mass_edge:.4} против {cap_edge:.4}"
+        );
+    }
+
+    /// Что такое «полная клетка»: сумма против доли (цикл 1261, пункт Q-CELL-DEFINITION).
+    ///
+    /// `divide_above` документирован как содержимое ОДНОЙ клетки, а сравнение в шаге идёт с
+    /// суммой по всем клеткам. Тест мерит, во что это превращается: при пороге 1.0 и массе 5.00
+    /// организация доходит до восьми клеток, то есть до доли 0.625 — клетки мельче порога.
+    /// Флаг `divide_per_cell` переводит критерий на долю, и тогда деление обязано прекратиться.
+    #[test]
+    fn the_threshold_measures_one_cell_or_the_sum() {
+        let run = |per_cell: bool| -> (usize, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.10;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = 0.5;
+            rules.divide_per_cell = per_cell;
+            let mut net = Net::new(rules).expect("мир с делением собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            let per = net.held[SKIN].get() / net.units as f64;
+            (net.units, net.held[SKIN].get(), per)
+        };
+
+        let (units_sum, mass_sum, per_sum) = run(false);
+        println!(
+            "CELLDEF порог по сумме: клеток {units_sum}, масса {mass_sum:.4}, на клетку {per_sum:.9} при пороге 1.0"
+        );
+        assert!(
+            per_sum < 1.0 - 1e-9,
+            "порог по сумме не раздробил клетки ниже порога: {per_sum:.4}"
+        );
+
+        let (units_cell, mass_cell, per_cell) = run(true);
+        println!(
+            "CELLDEF порог по клетке: клеток {units_cell}, масса {mass_cell:.4}, на клетку {per_cell:.9} при пороге 1.0"
+        );
+        // Допуск 1e-4 — заведомо уже эффекта: за 600 шагов доля уходит ниже порога на 4.4e-6
+        // (измерено 0.999995648), тогда как критерий по сумме даёт 0.624997280, то есть провал
+        // на 0.375. Допуск должен быть на три порядка меньше разрыва, который тест различает.
+        assert!(
+            per_cell >= 1.0 - 1e-4,
+            "порог по клетке не удержал долю на уровне порога: {per_cell:.9}"
+        );
+        assert!(
+            units_cell < units_sum,
+            "порог по клетке не уменьшил число клеток: {units_cell} против {units_sum}"
+        );
+        assert!(
+            (mass_cell - mass_sum).abs() < 5e-2,
+            "смена критерия сдвинула удержанную массу: {mass_cell:.4} против {mass_sum:.4}"
         );
     }
 
