@@ -3479,4 +3479,90 @@ mod probes {
         );
     }
 
+    /// Вилка при делении (цикл 1253, пункт Q-ENVELOPE-DIVISION).
+    ///
+    /// Предсказание пункта было: организация останавливается ровно на пределе вилки и не
+    /// переходит его делением. Прогон показал другое различение, и оно важнее:
+    /// **вилка ограничивает суммарную массу границы, а не число клеток**. Масса в конце
+    /// равна `min(бюджет, capacity)` при любой доле дочери, а число клеток уходит к потолку
+    /// вида `MAX_UNITS`, потому что деление срабатывает по массе одной границы, а не по
+    /// способности прокормить новую клетку.
+    #[test]
+    fn division_stops_at_the_envelope_limit() {
+        let base = ProductionRules::base();
+        let decay = base.decay;
+
+        let run = |repair_rate: f64, keep: f64, divide: Option<f64>| -> (usize, f64, f64, usize) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = divide;
+            rules.divide_keep = keep;
+            let mut net = Net::new(rules).expect("мир с делением собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.units, net.held[SKIN].get(), net.capacity(), net.divides)
+        };
+
+        for repair_rate in [0.01_f64, 0.02, 0.05, 0.10, 0.20] {
+            for keep in [0.5_f64, 0.8] {
+                let (units, skin, cap, divides) = run(repair_rate, keep, Some(SKIN_FULL));
+                let budget = repair_rate / decay;
+                let predicted = budget.min(cap);
+                println!(
+                    "DIVISION починка {repair_rate} доля {keep}: клеток {units}, граница {skin:.4} из {cap:.4}, делений {divides}, бюджет {budget:.2} клеток, масса предсказана {predicted:.4}"
+                );
+                // Допуск 1e-4 (относительно 5.0 это 2e-5): за 600 шагов накопленная
+                // арифметика сдвигает массу на десятки единиц последнего разряда
+                // (измерено: 4.99997779 при бюджете 5.00). Это шум счёта, а не расхождение,
+                // и потолок допуска назван числом, а не «примерно».
+                assert!(
+                    (skin - predicted).abs() < 1e-4,
+                    "масса не равна минимуму бюджета и потолка вида: {skin:.4} против {predicted:.4} при починке {repair_rate}"
+                );
+                // Число клеток различает два режима, и границей служит порог деления, а не
+                // бюджет: если масса не дотягивает до `divide_above`, деления не начинаются
+                // вовсе; если дотягивает, оно идёт до потолка вида, потому что при доле
+                // дочери 0.5 масса после деления не меньше массы до него.
+                let expected_units = if predicted + 1e-9 >= SKIN_FULL { MAX_UNITS } else { 1 };
+                assert_eq!(
+                    units, expected_units,
+                    "число клеток не совпало с режимом: {units} против {expected_units} при починке {repair_rate}"
+                );
+                assert_eq!(
+                    divides,
+                    expected_units - 1,
+                    "число делений не совпало с числом клеток при починке {repair_rate}"
+                );
+            }
+        }
+
+        // Контроль: без деления число клеток остаётся заданным, и масса упирается в потолок
+        // вида (одна клетка), а не в бюджет 5.00. Это и значит, что различие «клетки против
+        // массы» вносит деление, а не что-то ещё: масса растёт до бюджета только там, где
+        // есть куда делить.
+        let (units, skin, cap, divides) = run(0.10, 0.8, None);
+        println!(
+            "DIVISION контроль без деления (починка 0.10): клеток {units}, граница {skin:.4} из {cap:.4}, делений {divides}"
+        );
+        assert_eq!(units, 1, "без деления клетка обязана остаться одной");
+        assert_eq!(divides, 0, "без деления делений быть не может");
+        assert!(
+            (skin - 1.0).abs() < 1e-4,
+            "масса без деления не равна потолку вида 1.00: {skin:.4}"
+        );
+    }
+
 }
