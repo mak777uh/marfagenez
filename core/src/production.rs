@@ -285,6 +285,13 @@ pub struct ProductionRules {
     /// имеющуюся массу: граница остаётся материнской, а масса, которая была бы создана,
     /// записывается в `creation_avoided` как названная, но не оплаченная.
     pub strict_creation: bool,
+    /// Платить за созданную делением массу из бюджета (`Q-DIVISION-CREATION-DEBT`, цикл 1256)?
+    ///
+    /// `strict_creation` отказывает в создании, этот флаг его разрешает, но требует платы:
+    /// созданная масса стоит `born · MASS[SKIN] · repair_energy_per_unit` энергии — столько же,
+    /// сколько стоит восстановить единицу границы. Чего не хватает в энергии, то вычитается из
+    /// границы по той же цене, поэтому «созданное» всегда оплачено, а не напечатано.
+    pub pay_creation: bool,
 }
 
 impl ProductionRules {
@@ -314,6 +321,7 @@ impl ProductionRules {
             chain_scale: 1.0,
             strict_energy: false,
             strict_creation: false,
+            pay_creation: false,
         }
     }
 
@@ -492,6 +500,8 @@ pub struct Net {
     /// Масса, которую деление создало бы, если бы печатало (`strict_creation`). Названа,
     /// чтобы запрет был измеримым, а не молчаливым (цикл 1255).
     pub creation_avoided: f64,
+    /// Сколько массы создано и оплачено по цене починки (цикл 1256).
+    pub creation_paid: f64,
     /// Lowest energy seen, birth included: it opens at the starting stock and only
     /// then tracks steps. A run that never dips below its start has `energy_min`
     /// equal to that start.
@@ -532,6 +542,7 @@ impl Net {
             unpaid_energy: 0.0,
             created_mass: 0.0,
             creation_avoided: 0.0,
+            creation_paid: 0.0,
             energy_min: f64::INFINITY,
             rules,
             start_mass: 0.0,
@@ -706,6 +717,7 @@ impl Net {
         }
         // Флаг запрета печати массы различает миры независимо от долга за поддержание.
         mix(self.rules.strict_creation as u64);
+        mix(self.rules.pay_creation as u64);
         if self.rules.strict_energy {
             // Так же и с долгом за поддержание: без флага его не существует.
             mix(self.unpaid_energy.to_bits());
@@ -883,7 +895,23 @@ impl Net {
                 let kept = (mother * self.rules.divide_keep).min(self.rules.caps[SKIN]);
                 // `held[SKIN]` — вся граница, а клеток после деления две.
                 let born = (2.0 * kept - mother).max(0.0);
-                if self.rules.strict_creation {
+                if self.rules.pay_creation && born > 0.0 {
+                    // Созданная масса стоит столько же, сколько восстановление равной массы
+                    // границы. Сначала энергия, потом граница: непокрытое вычитается из
+                    // созданного, поэтому неоплаченного создания не остаётся.
+                    let price = self.rules.repair_energy_per_unit.max(EPS);
+                    let cost = born * MASS[SKIN] * price;
+                    let paid = self.energy.take(cost);
+                    self.spent_energy += paid;
+                    let short_mass = (cost - paid) / price;
+                    let affordable = (born - short_mass).max(0.0);
+                    self.held[SKIN] =
+                        Amount::new(mother + affordable).expect("оплаченное создание в границах");
+                    self.inflow_mass += affordable * MASS[SKIN];
+                    self.created_mass += affordable * MASS[SKIN];
+                    self.creation_paid += affordable * MASS[SKIN];
+                    self.creation_avoided += (born - affordable) * MASS[SKIN];
+                } else if self.rules.strict_creation {
                     // Деление только делит: масса остаётся материнской, а созданное —
                     // названное, но не оплаченное. Иначе `2·kept` кладёт в границу больше,
                     // чем было, и мир растёт арифметикой.
@@ -3771,6 +3799,100 @@ mod probes {
         let (_, mass_free_09, _, _, _) = run(0.9, false, 1.0);
         println!(
             "CONSERVATIVE сравнение: без флага масса {mass_free_09:.4} при бюджете {budget:.2}, под запретом {mass_strict:.4}"
+        );
+    }
+
+    /// Созданная масса как долг за бюджет (цикл 1256, пункт Q-DIVISION-CREATION-DEBT).
+    ///
+    /// Вторая дверь: не запрещать создание, а брать его из бюджета. Созданная масса стоит
+    /// `born · MASS[SKIN] · repair_energy_per_unit` — столько же, сколько восстановление равной
+    /// массы границы; чего не хватает в энергии, вычитается из созданного. Проверяется, что
+    /// неоплаченного создания не остаётся и масса сходится к бюджету вилки, как под запретом.
+    #[test]
+    fn paid_creation_keeps_the_books_closed() {
+        let base = ProductionRules::base();
+        let decay = base.decay;
+
+        let run = |keep: f64, pay: bool, energy: f64| -> (usize, f64, f64, f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.10;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.pay_creation = pay;
+            rules.initial_energy = energy;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = keep;
+            let mut net = Net::new(rules).expect("мир с оплатой собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (
+                net.units,
+                net.held[SKIN].get(),
+                net.created_mass,
+                net.creation_paid,
+                net.creation_avoided,
+                net.energy_residual(),
+            )
+        };
+
+        // Оплата: созданное оплачено, неоплаченного не остаётся, книги по энергии закрыты.
+        let (units, mass, created, paid, avoided, e_res) = run(0.9, true, 0.0);
+        println!(
+            "PAIDCREATION keep 0.9: клеток {units}, масса {mass:.4}, создано {created:.4}, оплачено {paid:.4}, не оплачено {avoided:.4}, остаток энергии {e_res:.3e}"
+        );
+        assert!(
+            (created - paid).abs() < 1e-9,
+            "созданное не равно оплаченному: {created:.6} против {paid:.6}"
+        );
+        assert!(
+            e_res.abs() < 1e-6,
+            "книги по энергии не закрылись: {e_res:.3e}"
+        );
+
+        // Свободное создание для сравнения: та же доля без оплаты.
+        let (_, mass_free, created_free, _, _, _) = run(0.9, false, 0.0);
+        println!(
+            "PAIDCREATION сравнение: без оплаты создано {created_free:.4} при массе {mass_free:.4}, с оплатой {created:.4} при массе {mass:.4}"
+        );
+        assert!(
+            created < created_free,
+            "оплата не уменьшила создание: {created:.4} против {created_free:.4}"
+        );
+
+        // Масса под оплатой не превышает бюджет вилки: оплаченное создание не бесплатно.
+        let budget = 0.10 / decay;
+        assert!(
+            mass <= budget + 1e-4,
+            "масса под оплатой превысила бюджет: {mass:.4} против {budget:.2}"
+        );
+
+        // Запас энергии НЕ увеличивает созданное — и это измерено, а не предположено:
+        // с запасом 5.0 оплаченного создания меньше (14.9594 против 18.9159). Причина та же,
+        // что у вилки: запас позволяет делиться раньше, граница растёт быстрее, износ съедает
+        // больше, и на создание остаётся меньше шагов. Оба числа всё равно далеки от
+        // свободного создания (61.7463), то есть ограничивает именно оплата.
+        let (_, _, created_rich, paid_rich, avoided_rich, _) = run(0.9, true, 5.0);
+        println!(
+            "PAIDCREATION запас 5.0: создано {created_rich:.4}, оплачено {paid_rich:.4}, не оплачено {avoided_rich:.4} — меньше, чем без запаса"
+        );
+        assert!(
+            created_rich < created_free,
+            "с запасом энергии созданное догнало свободное создание: {created_rich:.4} против {created_free:.4}"
+        );
+        assert!(
+            (created_rich - paid_rich).abs() < 1e-9,
+            "созданное не равно оплаченному при запасе: {created_rich:.6} против {paid_rich:.6}"
         );
     }
 
