@@ -4097,4 +4097,85 @@ mod probes {
         );
     }
 
+    /// Мир, где связывает потолок вида, а не бюджет (цикл 1260, пункт Q-ENVELOPE-CAP-UNITS).
+    ///
+    /// Потолок вида равен `units · caps[SKIN]` и до сих пор ни разу не связывал: бюджет вилки
+    /// всегда был ниже. Здесь `caps[SKIN]` опускается ниже полной клетки, и проверяется, что
+    /// масса упирается именно в потолок — числом, а не рассуждением.
+    #[test]
+    fn species_cap_can_be_the_binding_wall() {
+        let base = ProductionRules::base();
+        let decay = base.decay;
+
+        let run = |repair_rate: f64, skin_cap: f64| -> (usize, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, skin_cap];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, skin_cap];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(skin_cap);
+            rules.divide_keep = 0.5;
+            let mut net = Net::new(rules).expect("мир с малым потолком собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.units, net.held[SKIN].get(), net.capacity())
+        };
+
+        let mut cap_bound = 0usize;
+        for repair_rate in [0.10_f64, 0.20] {
+            for skin_cap in [0.25_f64, 0.5, 8.0] {
+                let (units, mass, cap) = run(repair_rate, skin_cap);
+                let budget = repair_rate / decay;
+                let limiting = budget.min(cap);
+                let who = if cap < budget - 1e-9 {
+                    cap_bound += 1;
+                    "потолок вида"
+                } else {
+                    "бюджет"
+                };
+                println!(
+                    "CAPWALL починка {repair_rate} caps {skin_cap}: клеток {units}, масса {mass:.4}, потолок {cap:.4}, бюджет {budget:.2}, связал {who}, предсказано {limiting:.4}"
+                );
+                assert!(
+                    (mass - limiting).abs() < 1e-4,
+                    "масса не равна минимуму бюджета и потолка: {mass:.4} против {limiting:.4}"
+                );
+                assert!(
+                    mass <= cap + 1e-4,
+                    "масса превысила потолок вида: {mass:.4} против {cap:.4}"
+                );
+            }
+        }
+
+        // Потолок обязан связать хотя бы в одной точке сетки — иначе он остаётся словом без
+        // замера, и всё утверждение про min(бюджет, потолок) тавтологично.
+        println!("CAPWALL точек, где связал потолок вида: {cap_bound} из 6");
+        assert!(
+            cap_bound > 0,
+            "потолок вида не связал ни в одной точке: min(бюджет, потолок) неотличим от бюджета"
+        );
+
+        // Крайний случай назван числом: при caps 0.25 и починке 0.20 бюджет вдвое больше потолка,
+        // и масса должна стоять на потолке, а не на бюджете.
+        let (units_edge, mass_edge, cap_edge) = run(0.20, 0.25);
+        println!(
+            "CAPWALL край: клеток {units_edge}, масса {mass_edge:.4}, потолок {cap_edge:.4}, бюджет {:.2}",
+            0.20 / decay
+        );
+        assert!(
+            mass_edge <= cap_edge + 1e-4,
+            "на краю масса вышла за потолок: {mass_edge:.4} против {cap_edge:.4}"
+        );
+    }
+
 }

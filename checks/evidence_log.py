@@ -67,6 +67,18 @@ def record(registry: dict, path: pathlib.Path) -> int:
     cycle = registry.get("updated_in_cycle")
     failed = 0
     fresh: list[str] = []
+    # Потолок времени — свойство ПРИБОРА, а не записи закона: closed_raf_organization упомянут
+    # в двух законах (L-RAF-5 и L-RAF-6), и точечный таймаут у одного из них не спасал второй —
+    # запись 484 цикла 1260 упала по 600 с, хотя строки-свидетели прибор печатает (проверено
+    # прогоном: CLOSURE_UNION_STRATIFIED, CLOSURE_UNION_LONG и «с контуром» на месте).
+    # Поэтому берётся максимум по всем законам, ссылающимся на ту же команду.
+    timeout_by_cmd: dict[str, int] = {}
+    for law in laws_with_verify(registry):
+        v = law.get("verify") or {}
+        cmd_key = (v.get("cmd") or "").strip()
+        timeout_by_cmd[cmd_key] = max(
+            timeout_by_cmd.get(cmd_key, 0), int(v.get("timeout") or 600)
+        )
     for law in laws_with_verify(registry):
         verify = law["verify"]
         cmd = verify.get("cmd") or ""
@@ -75,7 +87,7 @@ def record(registry: dict, path: pathlib.Path) -> int:
         # идёт ~19 минут, и жёсткие 600 с превращали «прибор медленный» в «закон не
         # подтверждён» (запись 294 цикла 1252: все три ожидаемые строки на месте, а запись
         # провалена). Теперь закон может задать `verify.timeout`, по умолчанию 600.
-        timeout_s = int(verify.get("timeout") or 600)
+        timeout_s = timeout_by_cmd.get(cmd.strip(), int(verify.get("timeout") or 600))
         try:
             proc = subprocess.run(cmd, cwd=str(REPO), shell=True, capture_output=True,
                                   text=True, timeout=timeout_s)
