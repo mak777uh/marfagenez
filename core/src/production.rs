@@ -4259,4 +4259,68 @@ mod probes {
         );
     }
 
+    /// Сколько клеток получается, когда критерий читает клетку (цикл 1262, пункт
+    /// `Q-CELL-COUNT-FROM-BUDGET`).
+    ///
+    /// При `divide_per_cell` клетка держится на пороге, поэтому число клеток перестаёт быть
+    /// свободным: оно либо `floor(бюджет/порог)`, либо, поскольку деление удваивает клетки,
+    /// ближайшая снизу степень двойки. Сетка «бюджет × порог» различает эти два чтения.
+    #[test]
+    fn the_cell_count_is_quantized_by_doubling() {
+        let run = |repair_rate: f64, threshold: f64| -> (usize, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(threshold);
+            rules.divide_keep = 0.5;
+            rules.divide_per_cell = true;
+            let mut net = Net::new(rules).expect("мир с делением собирается");
+            for _ in 0..800 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            let per = net.held[SKIN].get() / net.units as f64;
+            (net.units, net.held[SKIN].get(), per)
+        };
+
+        // Отношения «бюджет/порог» ниже взяты не только степенями двойки: при 2.0/0.5 = 4 и
+        // 4.0/2.0 = 2 чтения «floor(бюджет/порог)» и «степень двойки» совпадают, а при 3.0/1.0 = 3
+        // они расходятся (3 против 2), и точка 5.0/1.0 = 5 — тоже (5 против 4).
+        for (rr, budget) in [(0.04, 2.0), (0.06, 3.0), (0.08, 4.0), (0.10, 5.0)] {
+            for threshold in [0.5, 1.0, 2.0] {
+                let (units, mass, per) = run(rr, threshold);
+                println!(
+                    "CELLCOUNT бюджет {budget:.2} порог {threshold:.2}: клеток {units}, масса {mass:.4}, на клетку {per:.4}"
+                );
+                // Правило, а не запомненные числа: деление идёт, пока доля на клетку не меньше
+                // порога, поэтому клетка делится до тех пор, пока бюджет/клеток ещё не ниже
+                // порога, — то есть клеток ceil(бюджет/порог), но не больше MAX_UNITS.
+                let expected = ((budget / threshold).ceil() as usize).min(MAX_UNITS);
+                assert_eq!(
+                    units, expected,
+                    "клеток {units} при бюджете {budget:.2} и пороге {threshold:.2}: правило ceil(бюджет/порог) даёт {expected}"
+                );
+                assert!(
+                    (mass - budget).abs() < 1e-3,
+                    "масса {mass:.4} ушла с бюджета {budget:.2} при пороге {threshold:.2}"
+                );
+                // Доля на клетку не может провалиться больше, чем вдвое: одно деление делит
+                // массу пополам, поэтому ниже порога доля уходит не дальше чем в два раза.
+                assert!(
+                    per >= threshold / 2.0 - 1e-6,
+                    "доля на клетку {per:.4} ниже половины порога {threshold:.2} при клеток {units}"
+                );
+            }
+        }
+    }
 }
