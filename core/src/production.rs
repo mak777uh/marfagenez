@@ -317,6 +317,13 @@ pub struct ProductionRules {
     /// организация влияет на собственные условия: бюджет перестаёт быть свойством правил и
     /// становится функцией состояния. При `false` — прежний мир, где бюджет задан правилами.
     pub self_influence: bool,
+
+    /// Второе время: порог починки видит не текущую сохранность, а медленную (цикл 1265).
+    ///
+    /// При `Some(m)` рядом с массой живёт медленная переменная — средняя сохранность границы
+    /// с темпом `m`; она умножает ставку починки, поэтому итог зависит от истории, а не только
+    /// от текущего состояния. `None` — одно время, как в мире до 1265.
+    pub memory_rate: Option<f64>,
 }
 
 impl ProductionRules {
@@ -351,6 +358,7 @@ impl ProductionRules {
             divide_per_cell: false,
             repair_drop_at: None,
             self_influence: false,
+            memory_rate: None,
         }
     }
 
@@ -502,6 +510,9 @@ pub struct Net {
     pub waste: Amount,
     /// Energy inside.
     pub energy: Amount,
+    /// Медленная переменная второго времени: средняя сохранность границы (цикл 1265).
+    /// Живёт рядом с массой, меняется с темпом `memory_rate`, если он задан.
+    pub slow_fullness: f64,
     /// Energy spent over the run, all purposes.
     pub spent_energy: f64,
     /// Steps taken.
@@ -556,6 +567,9 @@ impl Net {
         for k in 0..SPECIES {
             held[k] = Amount::new(rules.initial[k])?;
         }
+        // Сохранность на старте считается здесь же: внутри литерала `w` ещё нет.
+        let slow0 = (rules.initial[SKIN] / (rules.units_at_birth as f64 * rules.caps[SKIN]))
+            .clamp(0.0, 1.0);
         let mut w = Self {
             processes,
             env_food: Amount::new(rules.env_food)?,
@@ -581,6 +595,9 @@ impl Net {
             inflow_mass: 0.0,
             start_energy: 0.0,
             inflow_energy: 0.0,
+            // Второе время стартует с текущей сохранности: мир без истории начинается
+            // с «сегодняшнего» значения, а не с догадки.
+            slow_fullness: slow0,
         };
         w.start_mass = w.mass_now();
         w.start_energy = w.energy_now();
@@ -753,6 +770,8 @@ impl Net {
         mix(self.rules.creation_energy_per_unit.unwrap_or(-1.0).to_bits());
         mix(self.rules.divide_per_cell as u64);
         mix(self.rules.self_influence as u64);
+        mix(self.rules.memory_rate.map(|m| m.to_bits()).unwrap_or(0));
+        mix(self.slow_fullness.to_bits());
         // Смена режима — часть мира, а не приёма: она смешана явно.
         mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
         mix(self.rules.repair_drop_at.map(|(_, r)| r.to_bits()).unwrap_or(0));
@@ -909,7 +928,11 @@ impl Net {
         let deficit = (self.capacity() - self.held[SKIN].get()).max(0.0);
         if self.rules.repair_from_parts {
             // Ставка починки — либо свойство правил, либо функция состояния (цикл 1264).
-            let rate = if self.rules.self_influence {
+            let rate = if let Some(m) = self.rules.memory_rate {
+                // Второе время: ставку умножает медленная сохранность, а не текущая (цикл 1265).
+                self.slow_fullness += m * (self.integrity() - self.slow_fullness);
+                self.rules.repair_rate * self.slow_fullness
+            } else if self.rules.self_influence {
                 self.rules.repair_rate * self.integrity()
             } else {
                 self.rules.repair_rate
@@ -4516,6 +4539,83 @@ mod probes {
         assert!(
             (from_full - from_half).abs() < 5e-2,
             "разные истории дали разные итоги: {from_full:.4} против {from_half:.4}"
+        );
+    }
+
+    /// Остаётся ли прошлое в мире (цикл 1265, пункт `Q-SELF-MEMORY`)?
+    ///
+    /// При `memory_rate` рядом с массой живёт медленная переменная — средняя сохранность границы,
+    /// и она умножает ставку починки. Предсказание: две разные истории при одинаковых правилах дают
+    /// разные итоги (у мира появляется память), а без второго времени — один итог (цикл 1264).
+    #[test]
+    fn a_slow_variable_makes_the_history_matter() {
+        let run = |repair: f64, memory: Option<f64>, initial_skin: f64, steps: usize| -> (f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, initial_skin];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.memory_rate = memory;
+            let mut net = Net::new(rules).expect("мир со вторым временем собирается");
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.slow_fullness)
+        };
+
+        for memory in [None, Some(0.5_f64), Some(0.02_f64)] {
+            for repair in [0.15_f64, 0.17, 0.20] {
+                for initial_skin in [1.0_f64, 0.5] {
+                    let (mass, slow) = run(repair, memory, initial_skin, 3000);
+                    println!(
+                        "SELFMEM память={} починка {repair:.2} старт {initial_skin:.2}: масса {mass:.4}, медленная {slow:.4}",
+                        match memory { Some(m) => format!("{m:.2}"), None => "нет".to_string() }
+                    );
+                }
+            }
+        }
+
+        // 1. Без второго времени история не значит ничего: разные старты, один итог (цикл 1264).
+        let (a, _) = run(0.17, None, 1.0, 3000);
+        let (b, _) = run(0.17, None, 0.5, 3000);
+        assert!(
+            (a - b).abs() < 1e-2,
+            "без памяти разные старты дали разные итоги: {a:.4} против {b:.4}"
+        );
+
+        // 2. С памятью — значит: те же правила, другой старт, другой итог.
+        let (full, _) = run(0.17, Some(0.5), 1.0, 3000);
+        let (half, _) = run(0.17, Some(0.5), 0.5, 3000);
+        assert!(
+            full - half > 1.0,
+            "память не сделала историю значимой: {full:.4} против {half:.4}"
+        );
+
+        // 3. Ниже порога память не спасает: обе истории гаснут.
+        for start in [1.0_f64, 0.5] {
+            let (mass, _) = run(0.15, Some(0.5), start, 3000);
+            assert!(
+                mass < 5e-2,
+                "память удержала массу ниже порога: старт {start:.2}, масса {mass:.4}"
+            );
+        }
+
+        // 4. Медленная память на коротком прогоне держит пропорцию стартов — это транзиент, а не предел.
+        let (slow_full, _) = run(0.17, Some(0.02), 1.0, 3000);
+        let (slow_half, _) = run(0.17, Some(0.02), 0.5, 3000);
+        assert!(
+            (slow_full - 2.0 * slow_half).abs() < 5e-2,
+            "медленная память не держит пропорцию стартов: {slow_full:.4} против {slow_half:.4}"
         );
     }
 }
