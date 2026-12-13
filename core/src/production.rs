@@ -304,6 +304,12 @@ pub struct ProductionRules {
     /// поведение (сумма); при `true` порог делится на число клеток, и деление прекращается,
     /// когда клетки становятся мельче порога.
     pub divide_per_cell: bool,
+
+    /// Смена режима починки на названном шаге (цикл 1263): `(шаг, новая ставка)`.
+    ///
+    /// Бюджет в этом мире — это `repair_rate/decay`, поэтому «ухудшение условий» есть именно
+    /// эта пара, а не отдельная ручка. `None` — ставка постоянна, как в мире до 1263.
+    pub repair_drop_at: Option<(usize, f64)>,
 }
 
 impl ProductionRules {
@@ -336,6 +342,7 @@ impl ProductionRules {
             pay_creation: false,
             creation_energy_per_unit: None,
             divide_per_cell: false,
+            repair_drop_at: None,
         }
     }
 
@@ -737,6 +744,9 @@ impl Net {
         mix(self.rules.pay_creation as u64);
         mix(self.rules.creation_energy_per_unit.unwrap_or(-1.0).to_bits());
         mix(self.rules.divide_per_cell as u64);
+        // Смена режима — часть мира, а не приёма: она смешана явно.
+        mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
+        mix(self.rules.repair_drop_at.map(|(_, r)| r.to_bits()).unwrap_or(0));
         if self.rules.strict_energy {
             // Так же и с долгом за поддержание: без флага его не существует.
             mix(self.unpaid_energy.to_bits());
@@ -851,6 +861,15 @@ impl Net {
             return rep;
         }
         rep.applied = true;
+
+        // Смена режима, записанная в правилах: бюджет починки падает на названном шаге
+        // (цикл 1263). Условие `>=`, а не `==`, чтобы мир не зависел от того, в каком порядке
+        // шаг считается и печатается.
+        if let Some((at, rate)) = self.rules.repair_drop_at {
+            if self.step >= at {
+                self.rules.repair_rate = rate;
+            }
+        }
 
         // 1. Inflow: food into the environment, energy into the inside.
         self.env_food.add(self.rules.food_inflow);
@@ -4322,5 +4341,72 @@ mod probes {
                 );
             }
         }
+    }
+
+    /// Умеет ли организация вычитать (цикл 1263, пункт `Q-CELL-DEATH`)?
+    ///
+    /// Число клеток задаётся ступенькой `ceil(бюджет/порог)`, но ступенька измерена только
+    /// вверх. Здесь бюджет падает вдвое на 400-м шаге, и предсказание «клеток станет
+    /// `ceil(новый бюджет/порог)`» проверяется на мире, в котором механизма уменьшения нет.
+    #[test]
+    fn a_falling_budget_does_not_remove_cells() {
+        let mut rules = ProductionRules::live();
+        rules.repair_rate = 0.04;
+        rules.repair_energy_per_unit = 0.5;
+        rules.part_production = true;
+        rules.repair_from_parts = true;
+        rules.skin_supply = 0.0;
+        rules.part_rate = 0.02;
+        rules.chain_scale = 16.0;
+        rules.strict_energy = true;
+        rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+        rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+        rules.units_at_birth = 1;
+        rules.divide_above = Some(1.0);
+        rules.divide_keep = 0.5;
+        rules.divide_per_cell = true;
+        rules.repair_drop_at = Some((400, 0.02));
+        let mut net = Net::new(rules).expect("мир со сменой режима собирается");
+
+        for _ in 0..400 {
+            if !net.step().applied {
+                break;
+            }
+        }
+        let units_before = net.units;
+        let mass_before = net.held[SKIN].get();
+        println!(
+            "CELLDEATH до падения (бюджет 2.00): клеток {units_before}, масса {mass_before:.4}, на клетку {:.4}",
+            mass_before / units_before as f64
+        );
+
+        for _ in 0..400 {
+            if !net.step().applied {
+                break;
+            }
+        }
+        let units_after = net.units;
+        let mass_after = net.held[SKIN].get();
+        println!(
+            "CELLDEATH после падения (бюджет 1.00): клеток {units_after}, масса {mass_after:.4}, на клетку {:.4}",
+            mass_after / units_after as f64
+        );
+
+        // Масса обязана пойти за бюджетом: это вилка, она уже измерена.
+        assert!(
+            mass_after < mass_before - 0.3,
+            "масса не пошла за бюджетом: {mass_after:.4} против {mass_before:.4}"
+        );
+        // А число клеток уменьшаться не может — механизма нет, и предсказание
+        // ceil(1.00/1.0) = 1 не выполняется. Это и есть измерение того, чего в мире нет.
+        assert_eq!(
+            units_after, units_before,
+            "число клеток изменилось при падении бюджета: {units_after} против {units_before}"
+        );
+        assert!(
+            (mass_after / units_after as f64) < 1.0,
+            "доля на клетку не упала ниже порога: {:.4}",
+            mass_after / units_after as f64
+        );
     }
 }
