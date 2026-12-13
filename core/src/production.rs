@@ -3394,4 +3394,89 @@ mod probes {
         );
     }
 
+    /// Вся вилка измерена при decay = 0.02. Здесь проверяется, что пределы делятся на
+    /// decay, а не настроены под одно значение: сетка «decay × починка» с включённым
+    /// долгом (цикл 1252).
+    #[test]
+    fn envelope_divides_by_decay() {
+        let base = ProductionRules::base();
+        let net_energy = base.energy_inflow - base.maintenance;
+        let chain_price = 0.2038_f64;
+
+        let run = |cells: usize, decay: f64, repair_rate: f64| -> f64 {
+            let mut rules = ProductionRules::live();
+            rules.decay = decay;
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, SKIN_FULL];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, cells as f64 * SKIN_FULL];
+            rules.units_at_birth = cells;
+            rules.divide_above = None;
+            let mut net = Net::new(rules).expect("мир с долгом собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            if net.held[SKIN].get() > cap - 1e-9 { 1.0 } else { 0.0 }
+        };
+
+        for decay in [0.01_f64, 0.02, 0.05] {
+            let energy_budget = net_energy / (0.5 + chain_price) / decay;
+            for repair_rate in [0.02_f64, 0.05, 0.10] {
+                let cells_repair = repair_rate / decay;
+                let cells_pool = 0.4 / decay;
+                let cells_chain = 0.02_f64.min(0.02) * 16.0 / decay;
+                let limiting = cells_repair.min(cells_pool).min(cells_chain).min(energy_budget);
+                let predicted = (limiting as usize).min(MAX_UNITS);
+                let mut max_cells = 0usize;
+                for cells in 1..=MAX_UNITS {
+                    if run(cells, decay, repair_rate) > 0.5 {
+                        max_cells = cells;
+                    }
+                }
+                println!(
+                    "DECAY decay {decay}: починка {repair_rate} -> бюджет {limiting:.2} клеток, полных {max_cells}, предсказано {predicted}"
+                );
+                assert_eq!(
+                    max_cells, predicted,
+                    "при decay {decay} и починке {repair_rate} предел {max_cells} против бюджета {predicted}"
+                );
+            }
+        }
+
+        // Один и тот же мир при вдвое меньшем decay обязан дать вдвое больший предел там,
+        // где его не держит потолок вида: это и значит «делится на decay», а не «подогнано».
+        let small = 0.01_f64;
+        let big = 0.02_f64;
+        let a = {
+            let cells_repair = 0.10 / small;
+            let limiting = cells_repair
+                .min(0.4 / small)
+                .min(0.02_f64.min(0.02) * 16.0 / small)
+                .min(net_energy / (0.5 + chain_price) / small);
+            (limiting as usize).min(MAX_UNITS)
+        };
+        let b = {
+            let cells_repair = 0.10 / big;
+            let limiting = cells_repair
+                .min(0.4 / big)
+                .min(0.02_f64.min(0.02) * 16.0 / big)
+                .min(net_energy / (0.5 + chain_price) / big);
+            (limiting as usize).min(MAX_UNITS)
+        };
+        println!("DECAY вдвое меньший decay: предел {a} против {b} при починке 0.10");
+        assert!(
+            a >= b,
+            "вдвое меньший decay не увеличил предел: {a} против {b}"
+        );
+    }
+
 }

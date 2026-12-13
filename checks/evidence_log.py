@@ -71,10 +71,17 @@ def record(registry: dict, path: pathlib.Path) -> int:
         verify = law["verify"]
         cmd = verify.get("cmd") or ""
         expect = verify.get("expect") or []
+        # Потолок времени — свойство прибора, а не общая константа: closed_raf_organization
+        # идёт ~19 минут, и жёсткие 600 с превращали «прибор медленный» в «закон не
+        # подтверждён» (запись 294 цикла 1252: все три ожидаемые строки на месте, а запись
+        # провалена). Теперь закон может задать `verify.timeout`, по умолчанию 600.
+        timeout_s = int(verify.get("timeout") or 600)
         try:
             proc = subprocess.run(cmd, cwd=str(REPO), shell=True, capture_output=True,
-                                  text=True, timeout=600)
+                                  text=True, timeout=timeout_s)
             out, rc = proc.stdout, proc.returncode
+        except subprocess.TimeoutExpired:
+            out, rc = f"команда не уложилась в {timeout_s} с", 1
         except (OSError, subprocess.SubprocessError) as exc:
             out, rc = f"команда не выполнилась: {exc}", 1
         missing = [needle for needle in expect if needle not in out]

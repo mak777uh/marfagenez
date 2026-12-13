@@ -1,11 +1,6 @@
 {
   "note": "кэш перепрогонов законов: ключ = sha256(команда + ожидания + sha256 файлов приборов); удаляется командой --deep, обновляется сама (цикл 1235)",
   "entries": {
-    "0afc9d2aea75db159a5c163c": {
-      "ok": true,
-      "cycle": 1251,
-      "secs": 0.4
-    },
     "0dcb45d3579c895fa9e521b2": {
       "ok": true,
       "cycle": 1234,
@@ -16,15 +11,15 @@
       "cycle": 1234,
       "secs": 0.2
     },
-    "10379889ae06f08fbcc11e2f": {
-      "ok": true,
-      "cycle": 1251,
-      "secs": 0.6
-    },
     "155eda3425b678d3e89cc1d6": {
       "ok": true,
       "cycle": 1234,
       "secs": 0.1
+    },
+    "1afbca98c31cef085c0cb6ee": {
+      "ok": true,
+      "cycle": 1252,
+      "secs": 0.7
     },
     "246a435ab981a15de65bdda4": {
       "ok": true,
@@ -41,6 +36,11 @@
       "cycle": 1234,
       "secs": 3.4
     },
+    "36373e46a8f53f2ba9a44a25": {
+      "ok": true,
+      "cycle": 1252,
+      "secs": 1.2
+    },
     "4f827bbca0a2a44f56cc6889": {
       "ok": true,
       "cycle": 1239,
@@ -56,35 +56,35 @@
       "cycle": 1234,
       "secs": 0.1
     },
-    "8671211a21662361ec69ec12": {
+    "847c3b228b5fcd23b9b712c3": {
       "ok": true,
-      "cycle": 1251,
-      "secs": 0.3
+      "cycle": 1252,
+      "secs": 0.8
     },
-    "96376e49476ee5f6c29131a4": {
+    "9262ca7a9888c2abd7d58591": {
       "ok": true,
-      "cycle": 1251,
-      "secs": 0.2
+      "cycle": 1252,
+      "secs": 0.6
+    },
+    "9960602f76a3ba008b3a3e1c": {
+      "ok": true,
+      "cycle": 1252,
+      "secs": 1.8
     },
     "9b4f9e355514e096d6d41d30": {
       "ok": true,
       "cycle": 1234,
       "secs": 65.1
     },
-    "a2a1123c9010f7999d778515": {
-      "ok": true,
-      "cycle": 1251,
-      "secs": 58.3
-    },
     "b8dc5c6df48bbfebbba6de8e": {
       "ok": true,
       "cycle": 1234,
       "secs": 3.7
     },
-    "bd3e4848d1c9cba3c733a5fe": {
+    "be78c6fafe9397b19d7a729e": {
       "ok": true,
-      "cycle": 1251,
-      "secs": 0.5
+      "cycle": 1252,
+      "secs": 74.5
     },
     "cc6631be82cda0b68607ae7c": {
       "ok": true,
@@ -96,10 +96,10 @@
       "cycle": 1234,
       "secs": 0.2
     },
-    "cdd64738e0b4220d7bbbcbdb": {
+    "d5e7dc68f2fcefdf9b4edb70": {
       "ok": true,
-      "cycle": 1251,
-      "secs": 2.1
+      "cycle": 1252,
+      "secs": 1.1
     },
     "dffe304775a9850d4bbe4caa": {
       "ok": true,
