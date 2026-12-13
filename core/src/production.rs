@@ -324,6 +324,12 @@ pub struct ProductionRules {
     /// с темпом `m`; она умножает ставку починки, поэтому итог зависит от истории, а не только
     /// от текущего состояния. `None` — одно время, как в мире до 1265.
     pub memory_rate: Option<f64>,
+
+    /// Начальное значение медленной переменной (цикл 1266).
+    ///
+    /// Без него второе время стартует с текущей сохранности, и поставить одинаковую массу при
+    /// разной памяти нельзя. С ним сравниваются два мира: одинаковая масса, разное прошлое.
+    pub slow_start: Option<f64>,
 }
 
 impl ProductionRules {
@@ -359,6 +365,7 @@ impl ProductionRules {
             repair_drop_at: None,
             self_influence: false,
             memory_rate: None,
+            slow_start: None,
         }
     }
 
@@ -568,8 +575,10 @@ impl Net {
             held[k] = Amount::new(rules.initial[k])?;
         }
         // Сохранность на старте считается здесь же: внутри литерала `w` ещё нет.
-        let slow0 = (rules.initial[SKIN] / (rules.units_at_birth as f64 * rules.caps[SKIN]))
-            .clamp(0.0, 1.0);
+        let slow0 = match rules.slow_start {
+            Some(v) => v.clamp(0.0, 1.0),
+            None => (rules.initial[SKIN] / (rules.units_at_birth as f64 * rules.caps[SKIN])).clamp(0.0, 1.0),
+        };
         let mut w = Self {
             processes,
             env_food: Amount::new(rules.env_food)?,
@@ -771,6 +780,7 @@ impl Net {
         mix(self.rules.divide_per_cell as u64);
         mix(self.rules.self_influence as u64);
         mix(self.rules.memory_rate.map(|m| m.to_bits()).unwrap_or(0));
+        mix(self.rules.slow_start.map(|v| v.to_bits()).unwrap_or(0));
         mix(self.slow_fullness.to_bits());
         // Смена режима — часть мира, а не приёма: она смешана явно.
         mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
@@ -4616,6 +4626,85 @@ mod probes {
         assert!(
             (slow_full - 2.0 * slow_half).abs() < 5e-2,
             "медленная память не держит пропорцию стартов: {slow_full:.4} против {slow_half:.4}"
+        );
+    }
+
+    /// Даёт ли опыт выигрыш (цикл 1266, пункт `Q-EXPERIENCE-GAIN`)?
+    ///
+    /// Одинаковая масса, одинаковые правила, разное прошлое (`slow_start`). Если итог тем лучше, чем
+    /// выше память, то опыт — только след: он сдвигает рабочую точку, но не даёт навыка.
+    #[test]
+    fn experience_shifts_the_work_point_but_gives_no_skill() {
+        let run = |repair: f64, memory: Option<f64>, slow_start: Option<f64>, steps: usize| -> f64 {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.memory_rate = memory;
+            rules.slow_start = slow_start;
+            let mut net = Net::new(rules).expect("мир с прошлым собирается");
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            net.held[SKIN].get()
+        };
+
+        // Порог в этом мире — repair·integrity = decay·held, то есть около 0.16 при held = 1.0:
+        // именно у самого порога история должна решать, поэтому сетка идёт шагом 0.005.
+        for repair in [0.150_f64, 0.155, 0.160, 0.165, 0.170] {
+            for memory in [None, Some(0.5_f64)] {
+                for slow in [0.05_f64, 0.5, 1.0] {
+                    let mass = run(repair, memory, Some(slow), 3000);
+                    println!(
+                        "EXPGAIN починка {repair:.2} память={} прошлое {slow:.2}: масса {mass:.4}",
+                        match memory { Some(m) => format!("{m:.2}"), None => "нет".to_string() }
+                    );
+                }
+            }
+        }
+
+        // Долгий прогон у самого порога: решает ли прошлое жизнь и смерть или только рабочую точку.
+        for slow in [0.05_f64, 0.5, 1.0] {
+            let mass = run(0.16, Some(0.5), Some(slow), 20000);
+            println!("EXPGAIN долго 0.160 прошлое {slow:.2}: масса {mass:.4}");
+        }
+
+        // 1. Контроль: без второго времени прошлое не значит ничего.
+        let c1 = run(0.16, None, Some(0.05), 3000);
+        let c2 = run(0.16, None, Some(1.0), 3000);
+        assert!((c1 - c2).abs() < 1e-9, "без памяти прошлое повлияло: {c1:.4} против {c2:.4}");
+
+        // 2. С памятью чем лучше прошлое, тем больше массы — но это сдвиг, а не выигрыш.
+        let bad = run(0.16, Some(0.5), Some(0.05), 3000);
+        let mid = run(0.16, Some(0.5), Some(0.5), 3000);
+        let good = run(0.16, Some(0.5), Some(1.0), 3000);
+        assert!(
+            bad < mid && mid < good,
+            "прошлое не упорядочило массу: {bad:.4} / {mid:.4} / {good:.4}"
+        );
+        let gain = (good - bad) / bad;
+        assert!(
+            gain < 0.5,
+            "лучшее прошлое дало выигрыш {gain:.3} — это уже навык, а не рабочая точка"
+        );
+
+        // 3. Предел от прошлого не зависит: у порога все истории приходят в одно и то же.
+        let d1 = run(0.16, Some(0.5), Some(0.05), 20000);
+        let d2 = run(0.16, Some(0.5), Some(1.0), 20000);
+        assert!(
+            (d1 - d2).abs() < 1e-3 && d1 < 5e-3,
+            "прошлое сдвинуло предел: {d1:.4} против {d2:.4}"
         );
     }
 }
