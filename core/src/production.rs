@@ -4019,7 +4019,6 @@ mod probes {
             rules.divide_above = Some(SKIN_FULL);
             rules.divide_keep = 0.9;
             let mut net = Net::new(rules).expect("мир с профицитом собирается");
-            let cap = net.capacity();
             for _ in 0..600 {
                 if !net.step().applied {
                     break;
@@ -4028,7 +4027,7 @@ mod probes {
             (
                 net.units,
                 net.held[SKIN].get(),
-                cap,
+                net.capacity(),
                 net.created_mass,
                 net.creation_avoided,
             )
@@ -4062,32 +4061,35 @@ mod probes {
         );
 
         // Два утверждения, которые прогон подтверждает числом.
-        // 1. Под бесплатным созданием масса равна бюджету, а не потолку вида: при починке 0.20
-        //    это 10.0000 против cap 8.00, то есть потолок вида обойдён на четверть.
-        let (_, mass_over, cap_over, _, _) = run(0.20, Some(0.0));
+        // 1. Масса равна минимуму бюджета и НАСТОЯЩЕГО потолка вида: eight клеток по восемь единиц
+        //    дают 64.00, и при бюджете 10.00 связывает бюджет. Раньше здесь стояло сравнение с
+        //    потолком ОДНОЙ клетки (8.00), и оно дало ложную «дыру» — вторая редакция FINDING-2090.
+        let (units_over, mass_over, cap_over, _, _) = run(0.20, Some(0.0));
         println!(
-            "PROFIT потолок вида обойдён: масса {mass_over:.4} при потолке {cap_over:.2} и бюджете {:.2}",
+            "PROFIT потолок вида в конце: клеток {units_over}, cap {cap_over:.2}, масса {mass_over:.4}, бюджет {:.2}",
             0.20 / decay
         );
         assert!(
-            mass_over > cap_over + 1e-3,
-            "бесплатное создание не обошло потолок вида: {mass_over:.4} против {cap_over:.2}"
+            (cap_over - units_over as f64 * 8.0).abs() < 1e-6,
+            "потолок вида не равен числу клеток на единицу: {cap_over:.2} при {units_over} клетках"
+        );
+        assert!(
+            mass_over <= cap_over + 1e-3,
+            "масса превысила потолок вида: {mass_over:.4} против {cap_over:.2}"
         );
         assert!(
             (mass_over - 0.20 / decay).abs() < 1e-3,
             "масса под бесплатным созданием не равна бюджету: {mass_over:.4}"
         );
 
-        // 2. Потолок вида обходится делением и под оплатой: при той же починке масса тоже
-        //    10.00 против cap 8.00. Значит caps[SKIN] ограничивает прирост починки, а не
-        //    границу, как только в мире есть деление, — и цена создания этого не меняет.
+        // 2. Под оплатой то же самое: масса равна бюджету и не превышает настоящего потолка.
         let (_, mass_paid, cap_paid, created_paid, _) = run(0.20, Some(0.5));
         println!(
             "PROFIT под оплатой: масса {mass_paid:.4} при потолке {cap_paid:.2}, создано {created_paid:.4}"
         );
         assert!(
-            mass_paid > cap_paid + 1e-3,
-            "под оплатой потолок вида не обойдён: {mass_paid:.4} против {cap_paid:.2}"
+            mass_paid <= cap_paid + 1e-3,
+            "под оплатой масса превысила потолок вида: {mass_paid:.4} против {cap_paid:.2}"
         );
         assert!(
             (mass_paid - 0.20 / decay).abs() < 1e-3,
