@@ -292,6 +292,11 @@ pub struct ProductionRules {
     /// сколько стоит восстановить единицу границы. Чего не хватает в энергии, то вычитается из
     /// границы по той же цене, поэтому «созданное» всегда оплачено, а не напечатано.
     pub pay_creation: bool,
+    /// Цена создания в энергии за единицу массы (`Q-DIVISION-PRICE`, цикл 1257).
+    ///
+    /// `None` — как цена починки (поведение цикла 1256). Число нужно, чтобы отделить
+    /// свойство механики от выбранной цены: при дешёвом создании предел задаёт цена, а не вилка.
+    pub creation_energy_per_unit: Option<f64>,
 }
 
 impl ProductionRules {
@@ -322,6 +327,7 @@ impl ProductionRules {
             strict_energy: false,
             strict_creation: false,
             pay_creation: false,
+            creation_energy_per_unit: None,
         }
     }
 
@@ -391,6 +397,9 @@ impl ProductionRules {
         ok &= self.decay > 0.0 && self.decay < 1.0;
         ok &= self.units_at_birth >= 1 && self.units_at_birth <= MAX_UNITS;
         ok &= self.chain_scale > 0.0;
+        if let Some(price) = self.creation_energy_per_unit {
+            ok &= price.is_finite() && price >= 0.0;
+        }
         ok &= self.divide_keep.is_finite() && self.divide_keep > 0.0 && self.divide_keep <= 1.0;
         if let Some(above) = self.divide_above {
             ok &= above.is_finite() && above > 0.0 && above <= self.caps[SKIN] + 1e-12;
@@ -718,6 +727,7 @@ impl Net {
         // Флаг запрета печати массы различает миры независимо от долга за поддержание.
         mix(self.rules.strict_creation as u64);
         mix(self.rules.pay_creation as u64);
+        mix(self.rules.creation_energy_per_unit.unwrap_or(-1.0).to_bits());
         if self.rules.strict_energy {
             // Так же и с долгом за поддержание: без флага его не существует.
             mix(self.unpaid_energy.to_bits());
@@ -899,7 +909,11 @@ impl Net {
                     // Созданная масса стоит столько же, сколько восстановление равной массы
                     // границы. Сначала энергия, потом граница: непокрытое вычитается из
                     // созданного, поэтому неоплаченного создания не остаётся.
-                    let price = self.rules.repair_energy_per_unit.max(EPS);
+                    let price = self
+                        .rules
+                        .creation_energy_per_unit
+                        .unwrap_or(self.rules.repair_energy_per_unit)
+                        .max(EPS);
                     let cost = born * MASS[SKIN] * price;
                     let paid = self.energy.take(cost);
                     self.spent_energy += paid;
@@ -3893,6 +3907,86 @@ mod probes {
         assert!(
             (created_rich - paid_rich).abs() < 1e-9,
             "созданное не равно оплаченному при запасе: {created_rich:.6} против {paid_rich:.6}"
+        );
+    }
+
+    /// Цена создания: где оплата перестаёт ограничивать рост (цикл 1257, пункт Q-DIVISION-PRICE).
+    ///
+    /// В цикле 1256 цена создания была взята равной цене починки — это допущение, а не
+    /// измерение. Здесь цена задаётся числом и ищется точка, в которой масса уходит выше
+    /// бюджета вилки: если такая точка есть, предел задаёт цена, а не механика.
+    #[test]
+    fn creation_price_is_what_limits_the_growth() {
+        let base = ProductionRules::base();
+        let decay = base.decay;
+        let budget = 0.10 / decay;
+
+        let run = |keep: f64, price: Option<f64>| -> (usize, f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.10;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.pay_creation = true;
+            rules.creation_energy_per_unit = price;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = keep;
+            let mut net = Net::new(rules).expect("мир с ценой создания собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.units, net.held[SKIN].get(), net.created_mass, net.creation_avoided)
+        };
+
+        let mut created_curve: Vec<(f64, f64)> = Vec::new();
+        for price in [0.0_f64, 0.05, 0.5, 5.0] {
+            let (units, mass, created, avoided) = run(0.9, Some(price));
+            println!(
+                "CREATIONPRICE цена {price}: клеток {units}, масса {mass:.4}, создано {created:.4}, не создано {avoided:.4}, бюджет {budget:.2}"
+            );
+            created_curve.push((price, created));
+            assert!(
+                mass.is_finite() && mass >= 0.0,
+                "масса обязана быть конечной и неотрицательной при цене {price}: {mass}"
+            );
+        }
+
+        // Созданное обязано падать с ростом цены: это и есть «цена ограничивает».
+        let cheapest = created_curve.first().expect("сетка не пуста").1;
+        let dearest = created_curve.last().expect("сетка не пуста").1;
+        println!("CREATIONPRICE крайние точки: при цене 0.0 создано {cheapest:.4}, при 5.0 — {dearest:.4}");
+        assert!(
+            cheapest > dearest,
+            "создание не падает с ценой: {cheapest:.4} против {dearest:.4}"
+        );
+
+        // Бесплатное создание обязано уводить массу выше бюджета вилки, иначе цена ничего не
+        // решает и утверждение «оплата ограничивает рост» было бы пустым.
+        let (_, mass_free, created_free, _) = run(0.9, Some(0.0));
+        let (_, mass_pricey, _, _) = run(0.9, Some(5.0));
+        println!(
+            "CREATIONPRICE бесплатно: масса {mass_free:.4} при бюджете {budget:.2}, дорого: масса {mass_pricey:.4}, создано {created_free:.4}"
+        );
+        // Ожидание «бесплатное создание уводит массу выше бюджета» НЕ подтвердилось, и это
+        // результат: цена создания двигает произведённое, но не удержанное. Удержание задаёт
+        // вилка — при цене шага capacity·decay = 0.16 против починки 0.10 созданное
+        // немедленно съедается износом, сколько бы его ни напечатали.
+        assert!(
+            mass_free <= budget + 1e-3,
+            "бесплатное создание вывело массу выше бюджета: {mass_free:.4} против {budget:.2}"
+        );
+        assert!(
+            mass_pricey <= budget + 1e-4,
+            "дорогое создание не вернуло массу под бюджет: {mass_pricey:.4} против {budget:.2}"
         );
     }
 
