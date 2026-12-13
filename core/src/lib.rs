@@ -845,5 +845,6 @@ pub mod projection;
 
 pub mod budget_port;
 
+pub mod constraint_closure;
 pub mod production;
 pub mod production2;
