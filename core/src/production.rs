@@ -330,6 +330,13 @@ pub struct ProductionRules {
     /// Без него второе время стартует с текущей сохранности, и поставить одинаковую массу при
     /// разной памяти нельзя. С ним сравниваются два мира: одинаковая масса, разное прошлое.
     pub slow_start: Option<f64>,
+
+    /// Опыт входит в правую часть уравнения (цикл 1267): медленная переменная меняет износ.
+    ///
+    /// `decay_eff = decay · (0.5 + 0.5·slow)`: после тяжёлого периода (малая `slow`) износ падает, и мир
+    /// становится прочнее. Это отличие «навыка» от «следа»: предел может зависеть от истории, а не только
+    /// время до него. Требует `memory_rate`; без второго времени `slow` постоянна и ничего не меняется.
+    pub plasticity: bool,
 }
 
 impl ProductionRules {
@@ -366,6 +373,7 @@ impl ProductionRules {
             self_influence: false,
             memory_rate: None,
             slow_start: None,
+            plasticity: false,
         }
     }
 
@@ -781,6 +789,7 @@ impl Net {
         mix(self.rules.self_influence as u64);
         mix(self.rules.memory_rate.map(|m| m.to_bits()).unwrap_or(0));
         mix(self.rules.slow_start.map(|v| v.to_bits()).unwrap_or(0));
+        mix(self.rules.plasticity as u64);
         mix(self.slow_fullness.to_bits());
         // Смена режима — часть мира, а не приёма: она смешана явно.
         mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
@@ -928,7 +937,13 @@ impl Net {
         }
 
         // 4. Wear: boundary matter leaves for waste. Counted, not excused.
-        let want = self.held[SKIN].get() * self.rules.decay;
+        // Износ — либо свойство мира, либо функция истории (цикл 1267).
+        let decay_eff = if self.rules.plasticity {
+            self.rules.decay * (0.5 + 0.5 * self.slow_fullness)
+        } else {
+            self.rules.decay
+        };
+        let want = self.held[SKIN].get() * decay_eff;
         let worn = self.held[SKIN].take(want);
         self.waste.add(worn * MASS[SKIN]);
         self.worn_total += worn;
@@ -938,9 +953,19 @@ impl Net {
         let deficit = (self.capacity() - self.held[SKIN].get()).max(0.0);
         if self.rules.repair_from_parts {
             // Ставка починки — либо свойство правил, либо функция состояния (цикл 1264).
-            let rate = if let Some(m) = self.rules.memory_rate {
-                // Второе время: ставку умножает медленная сохранность, а не текущая (цикл 1265).
+            // Медленная переменная обновляется всегда, когда второе время задано (цикл 1265).
+            if let Some(m) = self.rules.memory_rate {
                 self.slow_fullness += m * (self.integrity() - self.slow_fullness);
+            }
+            // Куда входит память — решает мир (цикл 1267): при `plasticity` она идёт в износ, а ставку
+            // множит текущая сохранность; без него — наоборот, как в цикле 1265.
+            let rate = if self.rules.plasticity {
+                if self.rules.self_influence {
+                    self.rules.repair_rate * self.integrity()
+                } else {
+                    self.rules.repair_rate
+                }
+            } else if self.rules.memory_rate.is_some() {
                 self.rules.repair_rate * self.slow_fullness
             } else if self.rules.self_influence {
                 self.rules.repair_rate * self.integrity()
@@ -4706,5 +4731,81 @@ mod probes {
             (d1 - d2).abs() < 1e-3 && d1 < 5e-3,
             "прошлое сдвинуло предел: {d1:.4} против {d2:.4}"
         );
+    }
+
+    /// Даёт ли опыт прочность, то есть разные пределы (цикл 1267, пункт `Q-PLASTICITY`)?
+    ///
+    /// При `plasticity` медленная переменная входит в износ: `decay_eff = decay·(0.5 + 0.5·slow)`. Если
+    /// у мира два предела, различимых по прошлому, то опыт — навык; если предел один, то даже в правой
+    /// части уравнения память даёт только время.
+    #[test]
+    fn plasticity_makes_the_limit_depend_on_the_past() {
+        let run =
+            |repair: f64, memory: Option<f64>, plasticity: bool, slow_start: f64, steps: usize| -> f64 {
+                let mut rules = ProductionRules::live();
+                rules.repair_rate = repair;
+                rules.repair_energy_per_unit = 0.5;
+                rules.part_production = true;
+                rules.repair_from_parts = true;
+                rules.skin_supply = 0.0;
+                rules.part_rate = 0.02;
+                rules.chain_scale = 16.0;
+                rules.strict_energy = true;
+                rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+                rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+                rules.units_at_birth = 1;
+                rules.divide_above = None;
+                rules.memory_rate = memory;
+                rules.slow_start = Some(slow_start);
+                rules.plasticity = plasticity;
+                let mut net = Net::new(rules).expect("мир с закалкой собирается");
+                for _ in 0..steps {
+                    if !net.step().applied {
+                        break;
+                    }
+                }
+                net.held[SKIN].get()
+            };
+
+        for repair in [0.05_f64, 0.06, 0.07, 0.08] {
+            for slow in [0.05_f64, 1.0] {
+                let mass = run(repair, Some(0.02), true, slow, 20000);
+                println!("PLAST починка {repair:.2} прошлое {slow:.2}: масса {mass:.4}");
+            }
+        }
+        for repair in [0.05_f64, 0.10] {
+            let a = run(repair, None, true, 1.0, 20000);
+            let b = run(repair, Some(0.02), false, 1.0, 20000);
+            println!("PLAST контроль починка {repair:.2}: без памяти {a:.4}, без закалки {b:.4}");
+        }
+
+        // Правило, а не запомненные числа. При закалке предел решает уравнение
+        //   repair = decay·(0.5 + 0.5·h/cap)·h,  то есть  h² + cap·h − 2·cap·repair/decay = 0,
+        // откуда h = (sqrt(cap² + 8·cap·repair/decay) − cap)/2.
+        let cap = 8.0_f64;
+        let decay = 0.02_f64;
+        for repair in [0.05_f64, 0.06, 0.07, 0.08] {
+            let predicted = ((cap * cap + 8.0 * cap * repair / decay).sqrt() - cap) / 2.0;
+            let measured = run(repair, Some(0.02), true, 1.0, 20000);
+            assert!(
+                (measured - predicted).abs() < 5e-2,
+                "закалка: починка {repair:.2} дала {measured:.4}, уравнение — {predicted:.4}"
+            );
+            let plain = run(repair, Some(0.02), false, 1.0, 20000);
+            assert!(
+                measured > plain + 5e-2,
+                "закалка не подняла предел: {measured:.4} против {plain:.4}"
+            );
+        }
+
+        // Прошлое при закалке не выбирает предел: оба старта сходятся в одно и то же.
+        for repair in [0.05_f64, 0.08] {
+            let from_bad = run(repair, Some(0.02), true, 0.05, 20000);
+            let from_good = run(repair, Some(0.02), true, 1.0, 20000);
+            assert!(
+                (from_bad - from_good).abs() < 1e-2,
+                "закалка сделала предел зависимым от прошлого: {from_bad:.4} против {from_good:.4}"
+            );
+        }
     }
 }
