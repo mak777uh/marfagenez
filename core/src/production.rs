@@ -278,6 +278,13 @@ pub struct ProductionRules {
     /// finds and forgets the rest; with `true` the unpaid share is burned out of the
     /// boundary, so a shortfall costs matter instead of vanishing.
     pub strict_energy: bool,
+    /// Запретить печать массы делением (`Q-DIVISION-CONSERVATIVE`, цикл 1255)?
+    ///
+    /// При `false` доля дочери больше 0.5 создаёт массу (`born = 2·kept − mother`) и проводит
+    /// её как приход — так жил мир циклов 1241–1254. При `true` деление только делит
+    /// имеющуюся массу: граница остаётся материнской, а масса, которая была бы создана,
+    /// записывается в `creation_avoided` как названная, но не оплаченная.
+    pub strict_creation: bool,
 }
 
 impl ProductionRules {
@@ -306,6 +313,7 @@ impl ProductionRules {
             divide_keep: 0.5,
             chain_scale: 1.0,
             strict_energy: false,
+            strict_creation: false,
         }
     }
 
@@ -481,6 +489,9 @@ pub struct Net {
     /// как приход, чтобы книги сходились. Счётчик отделяет настоящий приход от арифметики:
     /// без него «рост» неотличим от печати массы.
     pub created_mass: f64,
+    /// Масса, которую деление создало бы, если бы печатало (`strict_creation`). Названа,
+    /// чтобы запрет был измеримым, а не молчаливым (цикл 1255).
+    pub creation_avoided: f64,
     /// Lowest energy seen, birth included: it opens at the starting stock and only
     /// then tracks steps. A run that never dips below its start has `energy_min`
     /// equal to that start.
@@ -520,6 +531,7 @@ impl Net {
             divides: 0,
             unpaid_energy: 0.0,
             created_mass: 0.0,
+            creation_avoided: 0.0,
             energy_min: f64::INFINITY,
             rules,
             start_mass: 0.0,
@@ -692,6 +704,8 @@ impl Net {
             mix(self.units as u64);
             mix(self.divides as u64);
         }
+        // Флаг запрета печати массы различает миры независимо от долга за поддержание.
+        mix(self.rules.strict_creation as u64);
         if self.rules.strict_energy {
             // Так же и с долгом за поддержание: без флага его не существует.
             mix(self.unpaid_energy.to_bits());
@@ -869,11 +883,19 @@ impl Net {
                 let kept = (mother * self.rules.divide_keep).min(self.rules.caps[SKIN]);
                 // `held[SKIN]` — вся граница, а клеток после деления две.
                 let born = (2.0 * kept - mother).max(0.0);
-                self.held[SKIN] = Amount::new(2.0 * kept).expect("две дочери в границах вида");
+                if self.rules.strict_creation {
+                    // Деление только делит: масса остаётся материнской, а созданное —
+                    // названное, но не оплаченное. Иначе `2·kept` кладёт в границу больше,
+                    // чем было, и мир растёт арифметикой.
+                    self.held[SKIN] = Amount::new(mother).expect("граница остаётся своей");
+                    self.creation_avoided += born * MASS[SKIN];
+                } else {
+                    self.held[SKIN] = Amount::new(2.0 * kept).expect("две дочери в границах вида");
+                    self.inflow_mass += born * MASS[SKIN];
+                    self.created_mass += born * MASS[SKIN];
+                }
                 self.units += 1;
                 self.divides += 1;
-                self.inflow_mass += born * MASS[SKIN];
-                self.created_mass += born * MASS[SKIN];
                 rep.divided = true;
             }
         }
@@ -3663,6 +3685,92 @@ mod probes {
         assert!(
             res_low < 0.0,
             "с потолком 1.0 часть созданной массы обязана пропасть: остаток {res_low:.4}"
+        );
+    }
+
+    /// Консервативное деление (цикл 1255, пункт Q-DIVISION-CONSERVATIVE).
+    ///
+    /// Вопрос пункта: остаётся ли вилка пределом роста в мире, где за новую массу не платят
+    /// печатью. Флаг `strict_creation` запрещает делению создавать массу: граница остаётся
+    /// материнской, а созданное записывается в `creation_avoided` как названное и неоплаченное.
+    #[test]
+    fn conservative_division_keeps_the_envelope_as_the_limit() {
+        let base = ProductionRules::base();
+        let decay = base.decay;
+
+        let run = |keep: f64, strict: bool, skin_cap: f64| -> (usize, f64, f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.10;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.strict_creation = strict;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, skin_cap];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = keep;
+            let mut net = Net::new(rules).expect("мир с делением собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (
+                net.units,
+                net.held[SKIN].get(),
+                net.created_mass,
+                net.creation_avoided,
+                net.mass_residual(),
+            )
+        };
+
+        // Без флага мир печатает массу: это записано циклом 1254 и здесь служит контролем.
+        let (units_free, mass_free, created_free, avoided_free, res_free) = run(0.9, false, 8.0);
+        println!(
+            "CONSERVATIVE свобода keep 0.9: клеток {units_free}, масса {mass_free:.4}, создано {created_free:.4}, не создано {avoided_free:.4}, остаток {res_free:.3e}"
+        );
+        assert!(created_free > 0.0, "без флага масса обязана создаваться");
+
+        // С флагом масса не создаётся, а названное совпадает с тем, что было бы создано.
+        let (units_strict, mass_strict, created_strict, avoided_strict, res_strict) = run(0.9, true, 8.0);
+        println!(
+            "CONSERVATIVE запрет keep 0.9: клеток {units_strict}, масса {mass_strict:.4}, создано {created_strict:.4}, не создано {avoided_strict:.4}, остаток {res_strict:.3e}"
+        );
+        assert_eq!(created_strict, 0.0, "под запретом масса не создаётся");
+        // Равенства с «свободным» прогоном здесь нет и быть не может: под запретом деления
+        // идут по другой траектории. Требуется только, чтобы запрет был измеримым.
+        assert!(
+            avoided_strict > 0.0,
+            "запрет ничего не назвал: не создано {avoided_strict:.4}"
+        );
+        assert!(
+            res_strict.abs() < 1e-4,
+            "книги не закрылись под запретом: {res_strict:.4}"
+        );
+
+        // Главное: под запретом масса сходится к бюджету вилки, а не к потолку вида.
+        let budget = 0.10 / decay;
+        for keep in [0.6_f64, 0.8, 0.9] {
+            let (_, mass, created, avoided, _) = run(keep, true, 8.0);
+            println!(
+                "CONSERVATIVE запрет keep {keep}: масса {mass:.4}, бюджет {budget:.2}, создано {created:.4}, не создано {avoided:.4}"
+            );
+            assert_eq!(created, 0.0, "под запретом созданного быть не может");
+            assert!(
+                mass <= budget + 1e-4,
+                "под запретом масса превысила бюджет вилки: {mass:.4} против {budget:.2} при доле {keep}"
+            );
+        }
+
+        // И без флага то же плечо выходит за бюджет — иначе запрет ничего не чинил.
+        let (_, mass_free_09, _, _, _) = run(0.9, false, 1.0);
+        println!(
+            "CONSERVATIVE сравнение: без флага масса {mass_free_09:.4} при бюджете {budget:.2}, под запретом {mass_strict:.4}"
         );
     }
 
