@@ -3990,4 +3990,109 @@ mod probes {
         );
     }
 
+    /// Профицитный мир: удерживается ли созданное, когда цена шага ниже починки (цикл 1258,
+    /// пункт Q-ENVELOPE-PROFIT).
+    ///
+    /// Все прежние числа вилки и создания получены в дефиците: цена шага `capacity·decay` была
+    /// больше починки. Здесь починка поднимается до цены шага и выше, и проверяется, появляется
+    /// ли масса выше бюджета — то есть удерживается ли созданное и где предел задаёт вид.
+    #[test]
+    fn surplus_world_holds_what_the_deficit_world_burns() {
+        let base = ProductionRules::base();
+        let decay = base.decay;
+
+        let run = |repair_rate: f64, price: Option<f64>| -> (usize, f64, f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.pay_creation = true;
+            rules.creation_energy_per_unit = price;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = 0.9;
+            let mut net = Net::new(rules).expect("мир с профицитом собирается");
+            let cap = net.capacity();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (
+                net.units,
+                net.held[SKIN].get(),
+                cap,
+                net.created_mass,
+                net.creation_avoided,
+            )
+        };
+
+        for repair_rate in [0.10_f64, 0.16, 0.20] {
+            for price in [Some(0.0_f64), Some(0.5)] {
+                let (units, mass, cap, created, avoided) = run(repair_rate, price);
+                let budget = repair_rate / decay;
+                let predicted = budget.min(cap);
+                println!(
+                    "PROFIT починка {repair_rate} цена {price:?}: клеток {units}, масса {mass:.4} из {cap:.2}, бюджет {budget:.2}, предсказано {predicted:.2}, создано {created:.4}, не создано {avoided:.4}"
+                );
+                // Здесь НЕ утверждается min(бюджет, потолок вида): прогон показал, что при
+                // бесплатном создании потолок вида не держит. Печатаем факт и проверяем ниже
+                // двумя отдельными строками.
+                let _ = predicted;
+            }
+        }
+
+        // Различие дефицита и профицита названо числом: одна и та же доля дочери и одна и та же
+        // цена создания, разная починка.
+        let (_, mass_deficit, _, created_deficit, _) = run(0.10, Some(0.0));
+        let (_, mass_surplus, _, created_surplus, _) = run(0.20, Some(0.0));
+        println!(
+            "PROFIT дефицит 0.10: масса {mass_deficit:.4}, создано {created_deficit:.4}; профицит 0.20: масса {mass_surplus:.4}, создано {created_surplus:.4}"
+        );
+        assert!(
+            mass_surplus > mass_deficit,
+            "профицит не удержал больше массы, чем дефицит: {mass_surplus:.4} против {mass_deficit:.4}"
+        );
+
+        // Два утверждения, которые прогон подтверждает числом.
+        // 1. Под бесплатным созданием масса равна бюджету, а не потолку вида: при починке 0.20
+        //    это 10.0000 против cap 8.00, то есть потолок вида обойдён на четверть.
+        let (_, mass_over, cap_over, _, _) = run(0.20, Some(0.0));
+        println!(
+            "PROFIT потолок вида обойдён: масса {mass_over:.4} при потолке {cap_over:.2} и бюджете {:.2}",
+            0.20 / decay
+        );
+        assert!(
+            mass_over > cap_over + 1e-3,
+            "бесплатное создание не обошло потолок вида: {mass_over:.4} против {cap_over:.2}"
+        );
+        assert!(
+            (mass_over - 0.20 / decay).abs() < 1e-3,
+            "масса под бесплатным созданием не равна бюджету: {mass_over:.4}"
+        );
+
+        // 2. Потолок вида обходится делением и под оплатой: при той же починке масса тоже
+        //    10.00 против cap 8.00. Значит caps[SKIN] ограничивает прирост починки, а не
+        //    границу, как только в мире есть деление, — и цена создания этого не меняет.
+        let (_, mass_paid, cap_paid, created_paid, _) = run(0.20, Some(0.5));
+        println!(
+            "PROFIT под оплатой: масса {mass_paid:.4} при потолке {cap_paid:.2}, создано {created_paid:.4}"
+        );
+        assert!(
+            mass_paid > cap_paid + 1e-3,
+            "под оплатой потолок вида не обойдён: {mass_paid:.4} против {cap_paid:.2}"
+        );
+        assert!(
+            (mass_paid - 0.20 / decay).abs() < 1e-3,
+            "под оплатой масса не равна бюджету: {mass_paid:.4}"
+        );
+    }
+
 }
