@@ -475,6 +475,12 @@ pub struct Net {
     /// Energy that upkeep demanded and did not get. With `strict_energy` this is what was
     /// burned out of the boundary instead; with the flag off it is a hole, not a debt.
     pub unpaid_energy: f64,
+    /// Масса, созданная делением сверх материнской (цикл 1254).
+    ///
+    /// `born = 2·kept − mother` при доле дочери больше 0.5 положительно, и код проводит это
+    /// как приход, чтобы книги сходились. Счётчик отделяет настоящий приход от арифметики:
+    /// без него «рост» неотличим от печати массы.
+    pub created_mass: f64,
     /// Lowest energy seen, birth included: it opens at the starting stock and only
     /// then tracks steps. A run that never dips below its start has `energy_min`
     /// equal to that start.
@@ -513,6 +519,7 @@ impl Net {
             units: rules.units_at_birth,
             divides: 0,
             unpaid_energy: 0.0,
+            created_mass: 0.0,
             energy_min: f64::INFINITY,
             rules,
             start_mass: 0.0,
@@ -595,6 +602,16 @@ impl Net {
     /// Matter that appeared or vanished outside explicit inflow.
     pub fn mass_residual(&self) -> f64 {
         self.mass_now() - (self.start_mass + self.inflow_mass)
+    }
+
+    /// Масс-баланс, если не считать созданное делением приходом (цикл 1254).
+    ///
+    /// `mass_residual()` закрывает книги по построению: деление добавляет созданное в
+    /// `inflow_mass`. Этот остаток показывает, сколько массы книги держат только благодаря
+    /// этому соглашению. Он равен минус созданному: ровно на эту величину «рост» оплачен
+    /// арифметикой деления, а не приходом.
+    pub fn mass_residual_without_creation(&self) -> f64 {
+        self.mass_residual() - self.created_mass
     }
 
     /// Energy that appeared or vanished outside explicit inflow.
@@ -856,6 +873,7 @@ impl Net {
                 self.units += 1;
                 self.divides += 1;
                 self.inflow_mass += born * MASS[SKIN];
+                self.created_mass += born * MASS[SKIN];
                 rep.divided = true;
             }
         }
@@ -3562,6 +3580,89 @@ mod probes {
         assert!(
             (skin - 1.0).abs() < 1e-4,
             "масса без деления не равна потолку вида 1.00: {skin:.4}"
+        );
+    }
+
+    /// Сколько массы создаёт деление, сколько теряет и закрываются ли книги без соглашения
+    /// (цикл 1254, пункт Q-DIVISION-MASS-BALANCE).
+    ///
+    /// `born = 2·kept − mother` при доле дочери больше 0.5 положительно, и код проводит это
+    /// как приход, поэтому `mass_residual()` держится соглашением. Тест мерит три величины:
+    /// созданное делением, остаток книг и остаток без учёта создания. Отдельно проверяется
+    /// механизм потери: при потолке вида 1.0 деление кладёт в границу 2·kept, следующий шаг
+    /// обрезает это потолком, и разница пропадает. С потолком 8.0 потери быть не должно.
+    #[test]
+    fn division_creation_is_named_and_breakable() {
+        let run = |keep: f64, skin_cap: f64| -> (usize, f64, f64, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = 0.10;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, skin_cap];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = keep;
+            let mut net = Net::new(rules).expect("мир с делением собирается");
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (
+                net.divides,
+                net.created_mass,
+                net.held[SKIN].get(),
+                net.mass_residual(),
+                net.mass_residual_without_creation(),
+            )
+        };
+
+        // Доля 0.5 — единственная, при которой две дочери делят материнскую поровну, поэтому
+        // созданной массы нет. Это контроль на формулу, а не на мир.
+        let (divides_half, created_half, _, res_half, _) = run(0.5, 1.0);
+        println!(
+            "MASSBAL keep 0.5 потолок 1.0: делений {divides_half}, создано {created_half:.6}, остаток {res_half:.3e}"
+        );
+        assert_eq!(created_half, 0.0, "при доле 0.5 масса не создаётся");
+
+        let mut previous = 0.0_f64;
+        for keep in [0.6_f64, 0.8, 0.9] {
+            let (divides, created, mass, res, bare) = run(keep, 1.0);
+            println!(
+                "MASSBAL keep {keep} потолок 1.0: делений {divides}, создано {created:.4}, масса {mass:.4}, остаток {res:.4}, без создания {bare:.4}"
+            );
+            assert!(
+                created > previous,
+                "с ростом доли дочери созданная масса обязана расти: {created:.4} против {previous:.4}"
+            );
+            previous = created;
+            // Без учёта создания остаток ровно на созданное меньше: книги держатся соглашением.
+            assert!(
+                (bare + created - res).abs() < 1e-6,
+                "остаток без создания не равен созданному: {bare:.6} против -{created:.6} + {res:.6}"
+            );
+        }
+
+        // Механизм потери: с потолком вида 8.0 деление не обрезается, и книги закрываются.
+        // Если это так, потеря при потолке 1.0 объясняется обрезкой, а не мистикой.
+        let (_, created_cap, _, res_cap, _) = run(0.9, 8.0);
+        let (_, created_low, _, res_low, _) = run(0.9, 1.0);
+        println!(
+            "MASSBAL keep 0.9: потолок 1.0 даёт остаток {res_low:.4} при созданном {created_low:.4}, потолок 8.0 — остаток {res_cap:.4} при созданном {created_cap:.4}"
+        );
+        assert!(
+            res_cap.abs() < 1e-4,
+            "с потолком 8.0 книги обязаны закрыться: остаток {res_cap:.4}"
+        );
+        assert!(
+            res_low < 0.0,
+            "с потолком 1.0 часть созданной массы обязана пропасть: остаток {res_low:.4}"
         );
     }
 
