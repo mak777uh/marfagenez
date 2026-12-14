@@ -858,6 +858,11 @@ preflight_check elephant_map_slices python3 tools/elephant_map_build.py --check
 preflight_check elephant_map_slices_selftest python3 tools/elephant_map_build.py --selftest
 preflight_check next_step python3 tools/next_step.py --check
 preflight_check next_step_selftest python3 tools/next_step.py --selftest
+# Очередь ходов по импакту цели пересматривается КАЖДЫЙ цикл: запись обязана назвать
+# ход из топа-3 (queue: Q-xx) или override: с причиной. Без этого класса проверки
+# цикл снова мог бы родиться из "что дальше" прошлой находки, минуя очередь.
+preflight_check goal_queue python3 tools/goal_queue.py --check
+preflight_check goal_queue_selftest python3 tools/goal_queue.py --selftest
 preflight_check q_aging python3 checks/q_aging.py
 preflight_check q_aging_selftest python3 checks/q_aging.py --selftest
 preflight_check apply_patch python3 tools/apply_patch.py --selftest
