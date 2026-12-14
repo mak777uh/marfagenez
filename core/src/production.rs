@@ -337,6 +337,14 @@ pub struct ProductionRules {
     /// становится прочнее. Это отличие «навыка» от «следа»: предел может зависеть от истории, а не только
     /// время до него. Требует `memory_rate`; без второго времени `slow` постоянна и ничего не меняется.
     pub plasticity: bool,
+    /// Способность чинить как состояние (цикл 1279, шаг (M,R) Розена).
+    ///
+    /// До этого ремонт был политикой: ставка задавалась правилами. Здесь вводится r — исправность
+    /// ремонтной машинерии. Она тратится уроном и восстанавливается только собой: рост требует r,
+    /// поэтому ноль поглощающий. cap_build — скорость роста, cap_wear — чувствительность к износу.
+    pub repair_tract: bool,
+    pub cap_build: f64,
+    pub cap_wear: f64,
 }
 
 impl ProductionRules {
@@ -374,6 +382,9 @@ impl ProductionRules {
             memory_rate: None,
             slow_start: None,
             plasticity: false,
+            repair_tract: false,
+            cap_build: 0.20,
+            cap_wear: 0.50,
         }
     }
 
@@ -453,6 +464,8 @@ impl ProductionRules {
             self.initial_energy,
             self.skin_supply,
             self.chain_scale,
+            self.cap_build,
+            self.cap_wear,
         ] {
             ok &= x.is_finite() && x >= 0.0;
         }
@@ -544,6 +557,8 @@ pub struct Net {
     pub energy: Amount,
     /// Медленная переменная второго времени: средняя сохранность границы (цикл 1265).
     /// Живёт рядом с массой, меняется с темпом `memory_rate`, если он задан.
+    /// Исправность ремонтной машинерии: 1.0 — цела, 0.0 — чинить нечем (цикл 1279).
+    pub repair_capability: f64,
     pub slow_fullness: f64,
     /// Energy spent over the run, all purposes.
     pub spent_energy: f64,
@@ -643,6 +658,7 @@ impl Net {
             inflow_energy: 0.0,
             // Второе время стартует с текущей сохранности: мир без истории начинается
             // с «сегодняшнего» значения, а не с догадки.
+            repair_capability: 1.0,
             slow_fullness: slow0,
         };
         w.start_mass = w.mass_now();
@@ -992,6 +1008,19 @@ impl Net {
         self.worn_total += worn;
         rep.worn = worn;
 
+        // Способность чинить как состояние (цикл 1279, шаг (M,R) Розена).
+        // Рост требует самой способности, поэтому ноль поглощающий: разрушенную машинерию
+        // нельзя починить тем же ремонтом, который от неё зависит.
+        if self.rules.repair_tract {
+            let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
+            let grow = self.rules.cap_build
+                * (1.0 - self.repair_capability)
+                * surplus
+                * self.repair_capability;
+            let harm = self.rules.cap_wear * worn;
+            self.repair_capability = (self.repair_capability + grow - harm).clamp(0.0, 1.0);
+        }
+
         // 5. Repair: a produced part becomes boundary, or an outside supplier does.
         let deficit = (self.capacity() - self.held[SKIN].get()).max(0.0);
         if self.rules.repair_from_parts {
@@ -1014,6 +1043,11 @@ impl Net {
                 self.rules.repair_rate * self.integrity()
             } else {
                 self.rules.repair_rate
+            };
+            let rate = if self.rules.repair_tract {
+                rate * self.repair_capability
+            } else {
+                rate
             };
             let mut units = rate.min(deficit).min(self.held[PART].get());
             if self.rules.repair_energy_per_unit > 0.0 {
@@ -5299,6 +5333,189 @@ mod probes {
                 crossing, dead_end, window
             );
         }
+    }
+
+    /// Разных пределов по истории нет: механизм даёт бистабильность, а не пластичность (цикл 1279).
+    ///
+    /// Критерий Q-PLASTICITY требовал разных пределов при равных массе и правилах. Измерено обратное:
+    /// при любой стартовой исправности выше порога мир приходит в одну и ту же точку (способность 0.8873,
+    /// масса потолка), а ниже порога — в ноль. Это бистабильность с общим аттрактором, а не зависимость
+    /// предела от истории. Тест закрепляет измеренное, чтобы «пластичность» не была записана без проверки.
+    #[test]
+    fn repair_history_gives_bistability_not_different_limits() {
+        let build = |cap: f64| {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_capability = cap;
+            net
+        };
+        let settle = |net: &mut Net, steps: usize| {
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+        };
+
+        let mut attractor: Option<f64> = None;
+        for cap in [0.887_f64, 0.7, 0.5, 0.3, 0.25, 0.2, 0.15, 0.1] {
+            let mut net = build(cap);
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            settle(&mut net, 3000);
+            println!(
+                "BISTABLE старт {cap:.3}: конец масса {:.4}, способность {:.4}, жив {}",
+                net.held[SKIN].get(),
+                net.repair_capability,
+                net.alive()
+            );
+            assert!(net.alive(), "старт {cap:.3} обязан выжить");
+            match attractor {
+                None => attractor = Some(net.repair_capability),
+                Some(a) => assert!(
+                    (a - net.repair_capability).abs() < 1e-3,
+                    "пределы разошлись по истории: {a:.4} против {:.4}",
+                    net.repair_capability
+                ),
+            }
+        }
+
+        for cap in [0.05_f64, 0.02] {
+            let mut net = build(cap);
+            settle(&mut net, 3000);
+            println!(
+                "BISTABLE старт {cap:.3}: конец масса {:.4}, способность {:.4}, жив {}",
+                net.held[SKIN].get(),
+                net.repair_capability,
+                net.alive()
+            );
+            assert!(!net.alive(), "старт {cap:.3} обязан погибнуть");
+        }
+    }
+
+    /// Урон границе излечим, урон способности чинить — нет (цикл 1279, шаг (M,R) Розена).
+    ///
+    /// Мир с включённой способностью чинить (repair_tract) доводится до рабочей точки, затем два плеча
+    /// терпят урон одинаковой глубины: первому снимают массу границы до 0.2, второму — исправность
+    /// машинерии до 0.1. Первое обязано вернуться на потолок, второе — нет: рост способности требует её
+    /// самой, поэтому ноль поглощающий, а урон границе — нет.
+    #[test]
+    fn harm_to_the_repair_tract_is_absorbing_but_harm_to_the_boundary_is_not() {
+        let build = || {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            Net::new_research(rules).expect("мир собирается")
+        };
+        let settle = |net: &mut Net, steps: usize| {
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+        };
+
+        let mut healthy = build();
+        settle(&mut healthy, 3000);
+        println!(
+            "TRACT здоровое: масса {:.4}, способность {:.4}, жив {}",
+            healthy.held[SKIN].get(),
+            healthy.repair_capability,
+            healthy.alive()
+        );
+        assert!(healthy.alive());
+
+        let mut product = build();
+        settle(&mut product, 800);
+        let cut = (product.held[SKIN].get() - 0.2).max(0.0);
+        product.held[SKIN].take(cut);
+        product.waste.add(cut * MASS[SKIN]);
+        settle(&mut product, 3000);
+        println!(
+            "TRACT урон границе до 0.2: масса {:.4}, способность {:.4}, жив {}",
+            product.held[SKIN].get(),
+            product.repair_capability,
+            product.alive()
+        );
+
+        let mut tract = build();
+        settle(&mut tract, 800);
+        tract.repair_capability = 0.1;
+        settle(&mut tract, 3000);
+        println!(
+            "TRACT урон способности до 0.1: масса {:.4}, способность {:.4}, жив {}",
+            tract.held[SKIN].get(),
+            tract.repair_capability,
+            tract.alive()
+        );
+
+        assert!(
+            product.alive() && product.held[SKIN].get() > 1.9,
+            "урон границе не излечился: {:.4}",
+            product.held[SKIN].get()
+        );
+        assert!(
+            tract.repair_capability < 0.1 + 1e-6 && !tract.alive(),
+            "урон способности не оказался поглощающим: способность {:.4}, масса {:.4}",
+            tract.repair_capability,
+            tract.held[SKIN].get()
+        );
+    }
+
+    /// Способность чинить как состояние: что она делает с пределом (цикл 1279, зонд).
+    #[test]
+    fn repair_tract_probe() {
+        let run = |tract: bool, cap_build: f64, cap_wear: f64, repair_rate: f64, steps: usize| -> (f64, f64) {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = tract;
+            rules.cap_build = cap_build;
+            rules.cap_wear = cap_wear;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.repair_capability)
+        };
+
+        for (cb, cw) in [(0.05_f64, 1.0_f64), (0.20, 0.5), (0.20, 0.2), (0.50, 0.2)] {
+            let (m, r) = run(true, cb, cw, 0.05, 3000);
+            println!("TRACT cap_build {cb:.2} cap_wear {cw:.2}: масса {m:.4}, способность {r:.4}");
+        }
+        let (m_off, r_off) = run(false, 0.2, 0.5, 0.05, 3000);
+        println!("TRACT выключено: масса {m_off:.4}, способность {r_off:.4}");
     }
 
     /// Профиль исследовательского мира отказывает до первого шага (цикл 1273).
