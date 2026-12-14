@@ -5335,6 +5335,74 @@ mod probes {
         }
     }
 
+    /// Граница поглощения по способности чинить: где она стоит и куда ходит (цикл 1280).
+    ///
+    /// Бистабильность из 1279 означает, что у механизма есть порог: ниже него мир гибнет, выше — выходит на
+    /// общий аттрактор. Здесь порог измеряется бисекцией по стартовой способности для сетки параметров и
+    /// проверяется, что он ходит в предсказанную сторону: растёт с износом машинерии (cap_wear), падает с
+    /// темпом её восстановления (cap_build).
+    #[test]
+    fn the_absorbing_boundary_moves_with_the_machinery_parameters() {
+        let survives = |cap_build: f64, cap_wear: f64, cap: f64| -> bool {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.cap_build = cap_build;
+            rules.cap_wear = cap_wear;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_capability = cap;
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            net.alive()
+        };
+
+        let crit = |cap_build: f64, cap_wear: f64| -> f64 {
+            let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+            for _ in 0..24 {
+                let mid = 0.5 * (lo + hi);
+                if survives(cap_build, cap_wear, mid) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            hi
+        };
+
+        let mut by_wear = Vec::new();
+        for wear in [0.2_f64, 0.35, 0.5, 0.75, 1.0] {
+            let c = crit(0.20, wear);
+            println!("PHASE износ {wear:.2}: граница {c:.4}");
+            by_wear.push(c);
+        }
+
+        let mut by_build = Vec::new();
+        for build in [0.10_f64, 0.15, 0.20, 0.30, 0.40] {
+            let c = crit(build, 0.50);
+            println!("PHASE темп восстановления {build:.2}: граница {c:.4}");
+            by_build.push(c);
+        }
+
+        for w in by_wear.windows(2) {
+            assert!(w[1] >= w[0] - 1e-3, "граница не выросла с износом: {:.4} -> {:.4}", w[0], w[1]);
+        }
+        for b in by_build.windows(2) {
+            assert!(b[1] <= b[0] + 1e-3, "граница не упала с темпом восстановления: {:.4} -> {:.4}", b[0], b[1]);
+        }
+    }
+
     /// Разных пределов по истории нет: механизм даёт бистабильность, а не пластичность (цикл 1279).
     ///
     /// Критерий Q-PLASTICITY требовал разных пределов при равных массе и правилах. Измерено обратное:
