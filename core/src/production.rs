@@ -772,7 +772,18 @@ impl Net {
             m += self.held[k].get() * MASS[k];
         }
         m += self.waste.get();
+        m += self.machinery_mass();
         m
+    }
+
+    /// Материал, вложенный в машинерию (цикл 1287).
+    ///
+    /// Детали, ушедшие на восстановление способности чинить, вычитаются из held[PART],
+    /// но физически не исчезают: они лежат в машинерии. До этого mass_now() их не
+    /// учитывал, и баланс массы в мире с cap_rebuild_parts > 0 молча не сходился
+    /// (внешний аудит 14.12 нашёл недостачу 119.4 и 481.5 в двух плечах FINDING-2111).
+    pub fn machinery_mass(&self) -> f64 {
+        self.cap_consumed_part * MASS[PART]
     }
 
     /// Total energy in the world, including what was spent.
@@ -1178,8 +1189,15 @@ impl Net {
                     let cost = born * MASS[SKIN] * price;
                     let paid = self.energy.take(cost);
                     self.spent_energy += paid;
-                    let short_mass = (cost - paid) / price;
-                    let affordable = (born - short_mass).max(0.0);
+                    // Отчёт шага обязан видеть эту трату: без неё сумма по шагам не равна
+                    // общим тратам мира (аудит 14.12: «0.0122 при общих тратах 2»).
+                    rep.energy_spent += paid;
+                    // born — в единицах SKIN, cost — энергия. Недостача энергии переводится
+                    // в единицы SKIN через цену И массу единицы: деление только на цену
+                    // давало МАССУ и смешивало единицы, из-за чего при MASS[SKIN]=4 неоплаченное
+                    // создание занижалось вчетверо (аудит 14.12, P0).
+                    let short_units = (cost - paid) / (price * MASS[SKIN]);
+                    let affordable = (born - short_units).max(0.0);
                     self.held[SKIN] =
                         Amount::new(mother + affordable).expect("оплаченное создание в границах");
                     self.inflow_mass += affordable * MASS[SKIN];
@@ -5410,6 +5428,125 @@ mod probes {
         }
     }
 
+    /// Аудит 14.12 (P0): детали, ушедшие в машинерию, не исчезают из мира (цикл 1287).
+    ///
+    /// До этого mass_now() считал только пулы и отходы, а cap_consumed_part — детали,
+    /// потраченные на восстановление способности чинить, — не считал никто, и баланс массы
+    /// в мире с cap_rebuild_parts > 0 молча не сходился (внешний аудит нашёл недостачу
+    /// 119.4 и 481.5 в двух плечах FINDING-2111). Тест требует двух вещей: книги сходятся
+    /// и материал действительно был вложен (иначе проверка пуста).
+    #[test]
+    fn machinery_mass_is_counted_so_the_books_close() {
+        let mut rules = ProductionRules::research();
+        rules.repair_rate = 0.05;
+        rules.repair_energy_per_unit = 0.5;
+        rules.part_production = true;
+        rules.repair_from_parts = true;
+        rules.part_rate = 0.02;
+        rules.chain_scale = 16.0;
+        rules.repair_tract = true;
+        rules.cap_rebuild_parts = 0.5;
+        rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+        rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+        rules.units_at_birth = 1;
+        rules.divide_above = None;
+        let price = rules.cap_rebuild_parts;
+        let mut net = Net::new_research(rules.clone()).expect("мир собирается");
+        for _ in 0..600 {
+            if !net.step().applied {
+                break;
+            }
+        }
+        for cap0 in [0.9_f64, 0.6, 0.3] {
+            let mut probe = ProductionRules { repair_tract: true, cap_rebuild_parts: price, ..rules.clone() };
+            probe.caps = rules.caps;
+            let mut n = Net::new_research(probe).expect("мир собирается");
+            n.repair_capability = cap0;
+            for _ in 0..600 {
+                if !n.step().applied {
+                    break;
+                }
+            }
+            println!(
+                "MACHMASS цена {price:.2} старт {cap0:.2}: вложено деталей {:.4}, остаток массы {:.3e}",
+                n.cap_consumed_part,
+                n.mass_residual()
+            );
+            assert!(
+                n.mass_residual().abs() < 1e-9,
+                "книги не сошлись при старте {cap0:.2}: {:.3e}",
+                n.mass_residual()
+            );
+        }
+        println!(
+            "MACHMASS деталей в машинерию: {:.4}, масса машинерии {:.4}, остаток {:.3e}",
+            net.cap_consumed_part,
+            net.machinery_mass(),
+            net.mass_residual()
+        );
+        assert!(
+            net.cap_consumed_part > 0.0,
+            "мир не потратил ни одной детали на машинерию — проверка пуста"
+        );
+        assert!(
+            net.verify(1e-9).is_ok(),
+            "книги не сошлись: остаток массы {:.3e} при вложенных деталях {:.4}",
+            net.mass_residual(),
+            net.cap_consumed_part
+        );
+    }
+
+    /// Аудит 14.12 (P0): частичная оплата деления считает единицы, а не массу (цикл 1287).
+    ///
+    /// born — в единицах SKIN, cost — энергия. Прежний код делил недостачу энергии на цену
+    /// и получал МАССУ, вычитая её из единиц: при MASS[SKIN] = 4 неоплаченное создание
+    /// занижалось вчетверо. Здесь оплачено 0.4 из 3.2, поэтому оплаченная масса обязана
+    /// равняться 0.4 (paid/price), а не нулю.
+    #[test]
+    fn partial_creation_payment_counts_units_not_mass() {
+        let mut rules = ProductionRules::base();
+        rules.enabled = true;
+        rules.initial = [0.0, 0.0, 0.0, 0.0, SKIN_FULL];
+        rules.caps = [0.0, 0.0, 0.0, 0.0, SKIN_FULL];
+        rules.divide_above = Some(0.5);
+        rules.divide_keep = 0.9;
+        rules.divide_per_cell = false;
+        rules.units_at_birth = 1;
+        rules.energy_inflow = 0.0;
+        rules.initial_energy = 0.4;
+        rules.maintenance = 0.0;
+        rules.food_inflow = 0.0;
+        rules.uptake_max = 0.0;
+        rules.skin_supply = 0.0;
+        // decay обязан быть строго больше нуля (sane()), поэтому износ не выключен, а ничтожен.
+        rules.decay = 1e-12;
+        rules.pay_creation = true;
+        rules.creation_energy_per_unit = Some(1.0);
+        rules.repair_from_parts = false;
+        rules.part_production = false;
+        let mut net = Net::new(rules).expect("мир собирается");
+        let rep = net.step();
+        // mother 1.0, kept 0.9 -> born = 0.8 единиц; цена = 0.8 * 4 * 1.0 = 3.2; оплачено 0.4.
+        let price = 1.0;
+        let expected = (rep.energy_spent / price).min(0.8 * MASS[SKIN]);
+        println!(
+            "PARTIALPAY потрачено энергии {:.4}, создано массы {:.4}, ожидалось {:.4}, деление {}",
+            rep.energy_spent, net.created_mass, expected, rep.divided
+        );
+        assert!(rep.divided, "деление не состоялось — проверка пуста");
+        assert!(
+            (net.created_mass - expected).abs() < 1e-9,
+            "созданная масса {:.6} не равна оплаченной {:.6} — единицы смешаны",
+            net.created_mass,
+            expected
+        );
+        assert!(
+            (net.created_mass - 0.4).abs() < 1e-9,
+            "за 0.4 энергии должно быть создано 0.4 массы, а не {:.6}",
+            net.created_mass
+        );
+    }
+
     /// PREREG-2130: замыкание петли машинерия → детали → машинерия (цикл 1285).
     ///
     /// Плечи A–D заморожены в docs/PREREG-2130-MACHINERY-GATES-CHAIN.md до прогона:
@@ -5738,6 +5875,7 @@ mod probes {
                 println!(
                     "PAIDMACH избыток цена {parts:.2} старт {cap0:.2}: масса {m:.4}, способность {r:.4}, деталей {spent:.4}"
                 );
+
                 assert!(m > 1.9, "щедрый мир обязан дожить до потолка, а не {m:.4}");
                 ends.push(r);
             }
