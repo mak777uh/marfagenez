@@ -854,6 +854,8 @@ preflight_check log_tags python3 checks/log_tags.py
 preflight_check log_tags_selftest python3 checks/log_tags.py --selftest
 preflight_check elephant_map_coverage python3 checks/elephant_map_coverage.py
 preflight_check elephant_map_coverage_selftest python3 checks/elephant_map_coverage.py --selftest
+preflight_check elephant_map_slices python3 tools/elephant_map_build.py --check
+preflight_check elephant_map_slices_selftest python3 tools/elephant_map_build.py --selftest
 preflight_check q_aging python3 checks/q_aging.py
 preflight_check q_aging_selftest python3 checks/q_aging.py --selftest
 preflight_check apply_patch python3 tools/apply_patch.py --selftest
