@@ -260,7 +260,7 @@ python3 checks/transition3.py
 # alpha сходится к 2mu/sigma^2
 python3 checks/alpha_fit.py
 
-# 668 тестов
+# 669 тестов
 cd core && cargo test --release --tests -- --test-threads=1
 
 # 41 verified

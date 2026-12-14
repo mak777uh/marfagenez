@@ -345,6 +345,9 @@ pub struct ProductionRules {
     pub repair_tract: bool,
     pub cap_build: f64,
     pub cap_wear: f64,
+    /// Деталей на единицу восстановленной способности (цикл 1282). При 0 способность растёт даром,
+    /// как в 1279; при >0 восстановление машинерии конкурирует с ремонтом границы за один пул.
+    pub cap_rebuild_parts: f64,
 }
 
 impl ProductionRules {
@@ -385,6 +388,7 @@ impl ProductionRules {
             repair_tract: false,
             cap_build: 0.20,
             cap_wear: 0.50,
+            cap_rebuild_parts: 0.0,
         }
     }
 
@@ -466,6 +470,7 @@ impl ProductionRules {
             self.chain_scale,
             self.cap_build,
             self.cap_wear,
+            self.cap_rebuild_parts,
         ] {
             ok &= x.is_finite() && x >= 0.0;
         }
@@ -567,6 +572,8 @@ pub struct Net {
     /// Part units produced over the run.
     pub produced_part: f64,
     /// Part units spent by repair over the run.
+    /// Детали, ушедшие на восстановление способности чинить (цикл 1282).
+    pub cap_consumed_part: f64,
     pub repair_consumed_part: f64,
     /// Boundary units supplied from outside over the run.
     pub supplied_skin: f64,
@@ -640,6 +647,7 @@ impl Net {
             spent_energy: 0.0,
             step: 0,
             produced_part: 0.0,
+            cap_consumed_part: 0.0,
             repair_consumed_part: 0.0,
             supplied_skin: 0.0,
             restored_total: 0.0,
@@ -1013,10 +1021,20 @@ impl Net {
         // нельзя починить тем же ремонтом, который от неё зависит.
         if self.rules.repair_tract {
             let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
-            let grow = self.rules.cap_build
+            let wanted = self.rules.cap_build
                 * (1.0 - self.repair_capability)
                 * surplus
                 * self.repair_capability;
+            let grow = if self.rules.cap_rebuild_parts > 0.0 {
+                let affordable = self.held[PART].get() / self.rules.cap_rebuild_parts;
+                wanted.min(affordable)
+            } else {
+                wanted
+            };
+            if grow > 0.0 && self.rules.cap_rebuild_parts > 0.0 {
+                let spent = self.held[PART].take(grow * self.rules.cap_rebuild_parts);
+                self.cap_consumed_part += spent;
+            }
             let harm = self.rules.cap_wear * worn;
             self.repair_capability = (self.repair_capability + grow - harm).clamp(0.0, 1.0);
         }
@@ -5333,6 +5351,78 @@ mod probes {
                 crossing, dead_end, window
             );
         }
+    }
+
+    /// Платная машинерия не делает предел функцией истории: избыток её стирает, дефицит убивает (цикл 1282).
+    ///
+    /// Ожидание было: как только восстановление способности тратит детали, два мира с равной массой и
+    /// правилами разойдутся по остатку машинерии. Измерено иное. При щедрой цепи (part_rate 0.02, chain 16)
+    /// предел один — 0.8873 при любой стартовой способности и любой цене машинерии (0.50 и 2.00), хотя
+    /// потрачено 29.85…120.37 деталей. При скудной цепи (part_rate 0.002…0.014, chain 1) гибнут все: масса
+    /// 0.0000, а различие остаётся только в остаточной способности 0.3909 / 0.1215 / 0.0000 — то есть у мёртвых.
+    /// Тест закрепляет эту структуру: равенство пределов при избытке и различие остатков при гибели.
+    #[test]
+    fn paid_machinery_erases_history_when_abundant_and_kills_when_scarce() {
+        let run = |cap_rebuild_parts: f64, part_rate: f64, chain_scale: f64, cap0: f64| -> (f64, f64, f64) {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = part_rate;
+            rules.chain_scale = chain_scale;
+            rules.repair_tract = true;
+            rules.cap_rebuild_parts = cap_rebuild_parts;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_capability = cap0;
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.repair_capability, net.cap_consumed_part)
+        };
+
+        // 1. Избыток: предел один при любой цене машинерии и любой истории.
+        for parts in [0.50_f64, 2.00] {
+            let mut ends = Vec::new();
+            for cap0 in [0.9_f64, 0.6, 0.3] {
+                let (m, r, spent) = run(parts, 0.02, 16.0, cap0);
+                println!(
+                    "PAIDMACH избыток цена {parts:.2} старт {cap0:.2}: масса {m:.4}, способность {r:.4}, деталей {spent:.4}"
+                );
+                assert!(m > 1.9, "щедрый мир обязан дожить до потолка, а не {m:.4}");
+                ends.push(r);
+            }
+            let spread = ends.iter().cloned().fold(f64::NEG_INFINITY, f64::max)
+                - ends.iter().cloned().fold(f64::INFINITY, f64::min);
+            assert!(spread < 1e-3, "при избытке деталей история сдвинула предел на {spread:.4}");
+        }
+
+        // 2. Дефицит: гибнут все, различие остаётся только в остаточной способности.
+        let mut residues = Vec::new();
+        for cap0 in [0.9_f64, 0.6, 0.3] {
+            let (m, r, spent) = run(2.00, 0.004, 1.0, cap0);
+            println!(
+                "PAIDMACH дефицит старт {cap0:.2}: масса {m:.4}, остаток способности {r:.4}, деталей {spent:.4}"
+            );
+            assert!(m < 1e-6, "скудный мир не должен держать массу: {m:.4}");
+            residues.push(r);
+        }
+        let residue_spread = residues.iter().cloned().fold(f64::NEG_INFINITY, f64::max)
+            - residues.iter().cloned().fold(f64::INFINITY, f64::min);
+        println!("PAIDMACH разброс остатков у мёртвых: {residue_spread:.4}");
+        assert!(
+            residue_spread > 0.10,
+            "остатки у мёртвых не разошлись по истории: разброс {residue_spread:.4}"
+        );
     }
 
     /// Формула границы проверена вне сетки, по которой она подбиралась (цикл 1281, held-out).
