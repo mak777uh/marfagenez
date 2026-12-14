@@ -4968,6 +4968,70 @@ mod probes {
         assert!(!run(0.03, false).2, "мир с caps 2.0 обязан стартовать живым");
     }
 
+    /// Старт линии роста (2089/2090) и её главное сравнение в мире, который на старте жив (цикл 1272).
+    ///
+    /// Тесты \`creation_price_is_what_limits_the_growth\` и \`surplus_world_holds_what_the_deficit_world_burns\`
+    /// стартуют с \`initial[SKIN] = SKIN_FULL\` при \`caps[SKIN] = 8.0\`, то есть с целостью \`0.125\` при
+    /// \`q_min = 0.2\` — мёртвыми до первого шага (FINDING-2101). Здесь сначала это утверждается числом,
+    /// затем сравнение «профицит удерживает больше, чем дефицит» повторяется с порогом \`0.10\` — меняется
+    /// только семантика «жив».
+    #[test]
+    fn the_growth_line_starts_dead_and_its_comparison_survives_alive() {
+        let decay = ProductionRules::base().decay;
+        let run = |repair_rate: f64, q_min: f64| -> (bool, usize, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.q_min = q_min;
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.pay_creation = true;
+            rules.creation_energy_per_unit = Some(0.0);
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(SKIN_FULL);
+            rules.divide_keep = 0.9;
+            let mut net = Net::new(rules).expect("мир линии роста собирается");
+            let alive0 = net.alive();
+            for _ in 0..600 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (alive0, net.units, net.held[SKIN].get(), net.created_mass)
+        };
+
+        // 1. Старт линии роста: мёртв по собственному критерию.
+        let (alive0, units_dead, mass_dead, created_dead) = run(0.10, 0.20);
+        println!(
+            "GROWTHSTART q_min 0.20: жив на старте {alive0}, клеток {units_dead}, масса {mass_dead:.4}, создано {created_dead:.4}"
+        );
+        assert!(!alive0, "старт линии роста обязан быть мёртвым при q_min 0.20");
+
+        // 2. То же сравнение в живом мире: профицит против дефицита.
+        let (alive_d, _, mass_deficit, created_deficit) = run(0.10, 0.10);
+        let (alive_s, _, mass_surplus, created_surplus) = run(0.20, 0.10);
+        println!(
+            "GROWTHALIVE дефицит 0.10: жив {alive_d}, масса {mass_deficit:.4}, создано {created_deficit:.4}; профицит 0.20: жив {alive_s}, масса {mass_surplus:.4}, создано {created_surplus:.4}"
+        );
+        assert!(alive_d && alive_s, "оба мира обязаны стартовать живыми");
+        assert!(
+            mass_surplus > mass_deficit,
+            "в живом мире профицит не удержал больше массы, чем дефицит: {mass_surplus:.4} против {mass_deficit:.4}"
+        );
+        // Бюджет дефицита вдвое ниже бюджета профицита: 0.10/decay против 0.20/decay.
+        println!(
+            "GROWTHBUDGET дефицит {:.2}, профицит {:.2}",
+            0.10 / decay,
+            0.20 / decay
+        );
+    }
+
     /// Стартовые условия линии 1240–1267: целость и `dead()` до первого шага (цикл 1270).
     ///
     /// Правило из FINDING-2100: вывод о жизни требует `alive()` на старте. Плечо 1260 стартует
