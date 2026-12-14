@@ -385,6 +385,23 @@ impl ProductionRules {
         }
     }
 
+    /// The research world: the flags a claim about life must be measured under (цикл 1273).
+    ///
+    /// Профиль делает предусловие свойством постановки, а не памяти автора: создание без
+    /// материального следа запрещено (strict_creation), разрешённое создание оплачено (pay_creation),
+    /// энергия не берётся из ничего (strict_energy), граница не подвозится снаружи (skin_supply = 0).
+    /// Собирать такой мир разрешено только через Net::new_research, который отказывает мёртвому старту.
+    pub fn research() -> Self {
+        Self {
+            enabled: true,
+            skin_supply: 0.0,
+            strict_energy: true,
+            strict_creation: true,
+            pay_creation: true,
+            ..Self::base()
+        }
+    }
+
     /// The network's processes, in execution order: R1, R2, and R3 if it is intact.
     ///
     /// R4 (repair) is not here: its substrate is the boundary itself and its deficit
@@ -570,6 +587,18 @@ pub struct Net {
     inflow_energy: f64,
 }
 
+/// Why a research world was refused before the first step (цикл 1273).
+///
+/// Отказ — результат, а не исключение: он печатается в отчёте и объясняет, почему плечо не
+/// запускалось, вместо того чтобы тихо вернуть None.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ResearchRefusal {
+    /// Setup inconsistent as numbers, or initial mass above the species ceiling.
+    NotSane,
+    /// Boundary starts below q_min: the world is dead by its own predicate before step 0.
+    DeadAtStart { integrity: f64, q_min: f64 },
+}
+
 impl Net {
     /// Build a world. `None` for a setup that is inconsistent as numbers, or whose
     /// network cannot be built without creating matter.
@@ -620,6 +649,20 @@ impl Net {
         w.start_energy = w.energy_now();
         w.energy_min = w.energy.get();
         Some(w)
+    }
+
+    /// Build a research world: refuses a setup that is dead at step 0 (цикл 1273, правило FINDING-2101).
+    ///
+    /// Отказ называет причину, чтобы отчёт печатал её, а не молчаливый None.
+    pub fn new_research(rules: ProductionRules) -> Result<Self, ResearchRefusal> {
+        let net = Self::new(rules).ok_or(ResearchRefusal::NotSane)?;
+        if !net.alive() {
+            return Err(ResearchRefusal::DeadAtStart {
+                integrity: net.integrity(),
+                q_min: net.rules.q_min,
+            });
+        }
+        Ok(net)
     }
 
     /// Is the feature on in this world?
@@ -4966,6 +5009,60 @@ mod probes {
         }
         // Мир обязан стартовать живым, иначе проверка бессмысленна.
         assert!(!run(0.03, false).2, "мир с caps 2.0 обязан стартовать живым");
+    }
+
+
+    /// Профиль исследовательского мира отказывает до первого шага (цикл 1273).
+    ///
+    /// Три отказа и одно разрешение: мёртвый старт (целость ниже q_min), масса сверх ёмкости вида,
+    /// нездоровые числа — и мир, который стартует живым. Правило FINDING-2101 перестаёт быть
+    /// договорённостью автора: его проверяет конструктор.
+    #[test]
+    fn a_research_world_cannot_start_dead() {
+        let build = |caps_skin: f64, skin0: f64, q_min: f64| {
+            let mut rules = ProductionRules::research();
+            rules.q_min = q_min;
+            rules.repair_rate = 0.10;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, caps_skin];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, skin0];
+            rules.units_at_birth = 1;
+            Net::new_research(rules)
+        };
+
+        // Профиль: внешних подвозов нет, создание запрещено или оплачено, энергия строгая.
+        let profile = ProductionRules::research();
+        assert!(profile.enabled && profile.strict_energy && profile.strict_creation && profile.pay_creation);
+        assert_eq!(profile.skin_supply, 0.0);
+
+        // 1. Мёртвый старт: плечо линии 1264–1266 (caps 8.0, SKIN_FULL при q_min 0.2).
+        match build(8.0, SKIN_FULL, 0.20) {
+            Err(ResearchRefusal::DeadAtStart { integrity, q_min }) => {
+                println!("RESEARCH отказ мёртвый старт: целость {integrity:.4} при q_min {q_min:.2}");
+                assert!(integrity <= q_min, "отказ назвал живую целость {integrity:.4}");
+            }
+            other => panic!("мёртвый старт не отвергнут: {other:?}"),
+        }
+
+        // 2. Масса сверх ёмкости вида: старт SKIN_FULL при потолке 0.25.
+        match build(0.25, SKIN_FULL, 0.20) {
+            Err(ResearchRefusal::NotSane) => println!("RESEARCH отказ: масса больше ёмкости вида"),
+            other => panic!("сверх-ёмкостный старт не отвергнут: {other:?}"),
+        }
+
+        // 3. Нездоровые числа: нулевой распад запрещён sane().
+        let mut broken = ProductionRules::research();
+        broken.decay = 0.0;
+        assert_eq!(Net::new_research(broken).unwrap_err(), ResearchRefusal::NotSane);
+        println!("RESEARCH отказ: нездоровые числа");
+
+        // 4. Живой мир собирается и стартует живым.
+        let net = build(2.0, SKIN_FULL, 0.20).expect("живой старт обязан собираться");
+        println!("RESEARCH принято: целость {:.4} жив {}", net.held[SKIN].get() / net.capacity(), net.alive());
+        assert!(net.alive());
     }
 
     /// Старт линии роста (2089/2090) и её главное сравнение в мире, который на старте жив (цикл 1272).
