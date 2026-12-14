@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 200,
+    "gate": 201,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 270,
+  "gate_lines": 272,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "16f2f46abbd0bb13ed8d1a49560e06ecfed1817f435a34614ece6e78ec075747",
-    "run.sh": "206cb94d24ccc68b91ab77fcbc289cb965348c621fcc38897a9259282cf2912a",
+    "checks_listing": "11333a405360f3e51832d0a393422cb3ac1655fd018796b3dc8bb214bad88030",
+    "run.sh": "1ed23306813d663f50309018a8e22fe15bdcb32ade85c95095e791b9a57f8381",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 200,
+  "instruments": 201,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -89,6 +89,7 @@
     "checks/dq9_mde.py": "gate",
     "checks/dq9_stochastic_pilot.py": "gate",
     "checks/dq9a_saturation.py": "gate",
+    "checks/elephant_map_coverage.py": "gate",
     "checks/eliminated_feed.py": "gate",
     "checks/embeddings_fresh.py": "gate",
     "checks/energy_range.py": "legacy",
