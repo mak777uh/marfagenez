@@ -40,8 +40,13 @@ def parse_finding(path: pathlib.Path):
             head = line[2:].strip()
             break
     title = head.split(". ", 1)[1] if ". " in head else head
-    slice_m = re.search(r"^\*\*Срез:\*\*\s*(.+)$", text, re.MULTILINE)
-    date_m = re.search(r"^\*\*Дата:\*\*\s*([0-9.]+)", text, re.MULTILINE)
+    # Срез и дата живут в ОДНОЙ строке с другими полями шапки находки
+    # ("**Срез:** кожа. **Дата:** 14.12.2026. **Агент:** main. ..."). Прежние шаблоны
+    # требовали начала строки и брали остаток целиком, поэтому в карту попадал
+    # весь хвост шапки, а дата не находилась вовсе (аудит 14.12, B1). Теперь срез —
+    # до точки или до следующего поля, дата — ровно ДД.ММ.ГГГГ.
+    slice_m = re.search(r"\*\*Срез:\*\*\s*([^.*\n]+)", text)
+    date_m = re.search(r"\*\*Дата:\*\*\s*(\d{1,2}\.\d{1,2}\.\d{4})", text)
     return {
         "n": num,
         "title": title.strip(),
@@ -141,6 +146,13 @@ def selftest():
         (root / "docs/FINDING-2202.md").write_text(
             "# FINDING-2202. Новая.\n\n**Срез:** желудок. **Дата:** 14.12.2026\n", encoding="utf-8")
         cases.append(("new_finding_red", bool(check(root))))
+        # 6. то, что прежний selftest не проверял: срез и дата разбираются по значениям.
+        #    Без этих кейсов дефект B1 (срез = весь хвост шапки, дата = "—") был зелёным.
+        rows = {f["n"]: f for f in findings(root)}
+        cases.append(("slice_clean", rows.get(2200, {}).get("slice") == "кожа"))
+        cases.append(("date_parsed", rows.get(2200, {}).get("date") == "14.12.2026"))
+        cases.append(("slice_second_word", rows.get(2201, {}).get("slice") == "желудок"
+                      or rows.get(2201, {}).get("slice") == "не размечено"))
 
     bad = [n for n, ok in cases if not ok]
     for n, ok in cases:

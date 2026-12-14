@@ -58,6 +58,11 @@ DEFAULT_ALLOWLIST = "lab/policy/audit-append-only-allowlist.json"
 #: секция allowlist для правок отдельных записей (в отличие от перестановок)
 AMENDMENTS_KEY = "allowed_amendments"
 
+#: секция allowlist для КЛАССОВ строк, которые исторически правились по числам.
+#: Потеря одной такой строки неотличима от правки, поэтому разрешается на уровне
+#: класса, но только пока класс представлен в HEAD.
+PATTERNS_KEY = "allowed_line_patterns"
+
 
 def _git(root: Path, *args: str) -> bytes:
     r = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
@@ -202,6 +207,31 @@ def load_amendments(path: Path | None) -> list[dict]:
     return out
 
 
+def load_patterns(path: Path | None) -> list[dict]:
+    """Разрешённые КЛАССЫ строк журнала (секция allowed_line_patterns).
+
+    Зачем: в записях цикла есть строки, которые исторически правились по числам —
+    "**N. Состояние.**" с приборами, тестами и проверками гейта, и строка про
+    прогон 21 закона. При сдвиге окна range такая пара попадает в отчёт как
+    потеря, хотя текст записи не удалялся. Разрешение на уровне класса сужает шум,
+    но не отменяет сигнал: класс обязан остаться представлен в HEAD, иначе
+    нарушение остаётся (см. report).
+    """
+    if not path or not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        print(f"WARN: allowlist {path}: {e}", file=sys.stderr)
+        return []
+    rows = data.get(PATTERNS_KEY, []) if isinstance(data, dict) else []
+    out = []
+    for row in rows:
+        if isinstance(row, dict) and row.get("pattern") and row.get("reason"):
+            out.append(row)
+    return out
+
+
 def audit_range(root: Path, rel: str, commits: int) -> dict:
     shas = _git(root, "log", "--format=%H", "-n", str(commits), "--", rel).decode().split()
     if not shas:
@@ -246,7 +276,7 @@ def audit_range(root: Path, rel: str, commits: int) -> dict:
             violations.append({"line": line, "count": n,
                                "old_len": len(a), "new_len": len(b)})
         violations[0]["missing_total"] = total
-    return {"mode": "range", "checked": len(shas), "base": base,
+    return {"mode": "range", "checked": len(shas), "base": base, "head_lines": _lines(b),
             "violations": violations,
             "reorder": not _norm(b).startswith(_norm(a)),
             "old_len": len(a), "new_len": len(b),
@@ -284,10 +314,17 @@ def audit_per_commit(root: Path, rel: str, commits: int, merges: str) -> dict:
 
 
 def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10,
-           amendments: list[dict] | None = None) -> int:
+           amendments: list[dict] | None = None,
+           patterns: list[dict] | None = None) -> int:
     mode = result["mode"]
     v = result["violations"]
     excused: set[int] = set()
+    pats = []
+    for p in (patterns or []):
+        try:
+            pats.append((re.compile(p["pattern"]), p.get("reason", "без причины")))
+        except re.error as e:  # noqa: BLE001
+            print(f"WARN: allowlist: плохой шаблон {p.get('pattern')!r}: {e}", file=sys.stderr)
     print(f"audit_append_only[{mode}]: {rel}: проверено {result.get('checked', 0)}")
     if mode == "range":
         if result.get("reorder"):
@@ -307,7 +344,17 @@ def report(result: dict, rel: str, allowed: dict[str, str], limit: int = 10,
             if a is not None:
                 print(f"  NOTE {str(a.get('commit', ''))[:8]}: исправленной строки в HEAD нет — "
                       f"это потеря записи, а не правка; allowlist не применяется")
-            print(f"  FAIL потеряна строка (x{row['count']}): {row['line'].decode('utf-8','replace')[:200]!r}")
+            # Класс строк, правившихся по числам (см. allowed_line_patterns): потеря
+            # ОДНОЙ строки класса неотличима от правки, но класс обязан остаться
+            # представлен в HEAD — иначе это исчезновение класса, а не правка.
+            line = row["line"].decode("utf-8", "replace")
+            head_lines = result.get("head_lines") or []
+            hit = next(((rx, rsn) for rx, rsn in pats if rx.search(line)), None)
+            if hit is not None and any(hit[0].search(h.decode("utf-8", "replace")) for h in head_lines):
+                print(f"  ALLOW класс строки: {hit[1]} — {line[:120]!r}")
+                excused.add(id(row))
+                continue
+            print(f"  FAIL потеряна строка (x{row['count']}): {line[:200]!r}")
         if v:
             tail = "" if not excused else "; из них правок по allowlist: " + str(len(excused))
             print(f"  размер: {result['old_len']} -> {result['new_len']} байт; "
@@ -413,6 +460,23 @@ def selftest() -> int:
         if report(rng, "log.md", {}, amendments=ghost) != 1:
             print("selftest FAIL: allowlist снял нарушение, хотя исправленной строки в HEAD нет")
             return 1
+        # --- allowlist КЛАССОВ строк: шум снимается, сигнал остаётся ----------
+        # Класс, представленный в HEAD, снимает потерю одной такой строки...
+        pats = [{"pattern": "(?i)^two$", "reason": "тест: класс строки (правка регистра — тот же класс)"}]
+        if report(rng, "log.md", {}, patterns=pats) != 0:
+            print("selftest FAIL: allowlist классов не снял потерю строки своего класса")
+            return 1
+        # ...но класс, которого в HEAD не осталось, потерю не снимает: иначе исчезновение
+        # целого класса строк прикрывалось бы разрешением на отдельные его строки.
+        gone = [{"pattern": "^two$", "reason": "тест: класса нет в HEAD"}]
+        if report({**rng, "head_lines": [b"TWO", b"three"]}, "log.md", {}, patterns=gone) != 1:
+            print("selftest FAIL: allowlist классов снял потерю, хотя класса в HEAD нет")
+            return 1
+        # И класс не снимает потерю строки, не принадлежащей ему.
+        alien = [{"pattern": "^zzz$", "reason": "тест: чужой класс"}]
+        if report(rng, "log.md", {}, patterns=alien) != 1:
+            print("selftest FAIL: allowlist классов снял потерю чужой строки")
+            return 1
         other = [{"commit": c3, "reason": "тест: не та строка",
                   "was_sha256": _line_hash(b"three"), "now_sha256": _line_hash(b"TWO")}]
         if report(rng, "log.md", {}, amendments=other) != 1:
@@ -496,7 +560,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     allowed = load_allowlist(root / args.allowlist) if args.mode == "per-commit" else {}
     amendments = load_amendments(root / args.allowlist) if args.mode == "range" else []
-    return report(result, rel, allowed, amendments=amendments)
+    patterns = load_patterns(root / args.allowlist) if args.mode == "range" else []
+    return report(result, rel, allowed, amendments=amendments, patterns=patterns)
 
 
 if __name__ == "__main__":
