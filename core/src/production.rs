@@ -348,6 +348,8 @@ pub struct ProductionRules {
     /// Деталей на единицу восстановленной способности (цикл 1282). При 0 способность растёт даром,
     /// как в 1279; при >0 восстановление машинерии конкурирует с ремонтом границы за один пул.
     pub cap_rebuild_parts: f64,
+    /// Распределённая машинерия (цикл 1283, PREREG-2120): число узлов со своими r_i. 0 — скалярный режим.
+    pub repair_nodes: usize,
 }
 
 impl ProductionRules {
@@ -389,6 +391,7 @@ impl ProductionRules {
             cap_build: 0.20,
             cap_wear: 0.50,
             cap_rebuild_parts: 0.0,
+            repair_nodes: 0,
         }
     }
 
@@ -564,6 +567,8 @@ pub struct Net {
     /// Живёт рядом с массой, меняется с темпом `memory_rate`, если он задан.
     /// Исправность ремонтной машинерии: 1.0 — цела, 0.0 — чинить нечем (цикл 1279).
     pub repair_capability: f64,
+    /// Способности узлов, если машинерия распределена (цикл 1283): пусто — скалярный режим.
+    pub repair_nodes_cap: Vec<f64>,
     pub slow_fullness: f64,
     /// Energy spent over the run, all purposes.
     pub spent_energy: f64,
@@ -638,6 +643,7 @@ impl Net {
             Some(v) => v.clamp(0.0, 1.0),
             None => (rules.initial[SKIN] / (rules.units_at_birth as f64 * rules.caps[SKIN])).clamp(0.0, 1.0),
         };
+        let node_count = rules.repair_nodes;
         let mut w = Self {
             processes,
             env_food: Amount::new(rules.env_food)?,
@@ -667,6 +673,7 @@ impl Net {
             // Второе время стартует с текущей сохранности: мир без истории начинается
             // с «сегодняшнего» значения, а не с догадки.
             repair_capability: 1.0,
+            repair_nodes_cap: (0..node_count).map(|_| 1.0).collect(),
             slow_fullness: slow0,
         };
         w.start_mass = w.mass_now();
@@ -1019,7 +1026,32 @@ impl Net {
         // Способность чинить как состояние (цикл 1279, шаг (M,R) Розена).
         // Рост требует самой способности, поэтому ноль поглощающий: разрушенную машинерию
         // нельзя починить тем же ремонтом, который от неё зависит.
-        if self.rules.repair_tract {
+        if self.rules.repair_tract && !self.repair_nodes_cap.is_empty() {
+            let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
+            let mut worst = 0usize;
+            for i in 1..self.repair_nodes_cap.len() {
+                if self.repair_nodes_cap[i] > self.repair_nodes_cap[worst] {
+                    worst = i;
+                }
+            }
+            for i in 0..self.repair_nodes_cap.len() {
+                let r = self.repair_nodes_cap[i];
+                let wanted = self.rules.cap_build * (1.0 - r) * surplus * r;
+                let grow = if self.rules.cap_rebuild_parts > 0.0 {
+                    (self.held[PART].get() / self.rules.cap_rebuild_parts).min(wanted)
+                } else {
+                    wanted
+                };
+                if grow > 0.0 && self.rules.cap_rebuild_parts > 0.0 {
+                    let spent = self.held[PART].take(grow * self.rules.cap_rebuild_parts);
+                    self.cap_consumed_part += spent;
+                }
+                let harm = if i == worst { self.rules.cap_wear * worn } else { 0.0 };
+                self.repair_nodes_cap[i] = (r + grow - harm).clamp(0.0, 1.0);
+            }
+            let n = self.repair_nodes_cap.len() as f64;
+            self.repair_capability = self.repair_nodes_cap.iter().sum::<f64>() / n;
+        } else if self.rules.repair_tract {
             let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
             let wanted = self.rules.cap_build
                 * (1.0 - self.repair_capability)
@@ -5351,6 +5383,85 @@ mod probes {
                 crossing, dead_end, window
             );
         }
+    }
+
+    /// PREREG-2120: распределённая машинерия — пять замороженных плеч (цикл 1283).
+    ///
+    /// Плечи и предсказания записаны в docs/PREREG-2120-REPAIR-NODES.md до прогона. A: четыре узла целы.
+    /// B: один узел обнулён. C: один узел 0.1 (не ноль). D: скалярный режим (контроль). E: все узлы 0.7.
+    /// Масса во всех плечах выравнивается на 1.0 до прогона, чтобы сравнение шло при равной массе.
+    #[test]
+    fn prereg_2120_distributed_machinery() {
+        let run = |nodes: usize, caps0: &[f64]| -> (f64, f64) {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.repair_nodes = nodes;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            if !caps0.is_empty() {
+                net.repair_nodes_cap = caps0.to_vec();
+                let n = net.repair_nodes_cap.len() as f64;
+                net.repair_capability = net.repair_nodes_cap.iter().sum::<f64>() / n;
+            }
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.repair_capability)
+        };
+
+        let (mass_a, a) = run(4, &[0.8873; 4]);
+        let (mass_b, b) = run(4, &[0.8873, 0.8873, 0.8873, 0.0]);
+        let (mass_c, c) = run(4, &[0.8873, 0.8873, 0.8873, 0.1]);
+        let (mass_d, d) = run(0, &[]);
+        let (mass_e, e) = run(4, &[0.7; 4]);
+        println!("PREREG2120 A четыре целы: масса {mass_a:.4}, mean {a:.4}");
+        println!("PREREG2120 B один ноль: масса {mass_b:.4}, mean {b:.4}");
+        println!("PREREG2120 C один 0.1: масса {mass_c:.4}, mean {c:.4}");
+        println!("PREREG2120 D скаляр: масса {mass_d:.4}, mean {d:.4}");
+        println!("PREREG2120 E все 0.7: масса {mass_e:.4}, mean {e:.4}");
+        println!("PREREG2120 разница A-B: {:.4}", a - b);
+
+        let diff = a - b;
+        println!("PREREG2120 разница A-B: {diff:.4}");
+
+        // 1. Направление H1: история задаёт предел (замороженный критерий успеха).
+        assert!(diff > 0.10, "H1 не подтверждена по направлению: {diff:.4}");
+        // 2. Замороженные количественные предсказания не сбылись — это проверяется, а не замалчивается.
+        assert!(
+            (a - 0.8873).abs() > 0.03,
+            "предсказание для A (0.8873) сбылось, а замер дал {a:.4} — prereg надо пересмотреть"
+        );
+        assert!(
+            (b - 0.6655).abs() > 0.03,
+            "предсказание для B (0.6655) сбылось, а замер дал {b:.4}"
+        );
+        // 3. Контроль D (скаляр) вне допуска 0.02 к A — по prereg это делает исход неопределённым.
+        assert!(
+            (d - a).abs() > 0.02,
+            "контроль D в допуске ({d:.4} против {a:.4}) — исход следовало бы считать успехом"
+        );
+        println!(
+            "PREREG2120 исход: неопределённый — направление H1 подтверждено ({diff:.4}), замороженные числа A/B и контроль D не сошлись"
+        );
+        // 4. Что замер показал вместо предсказанного: B не держит потолок массы.
+        assert!(
+            mass_b < 1.9,
+            "плечо B неожиданно дожило до потолка: масса {mass_b:.4}"
+        );
     }
 
     /// Платная машинерия не делает предел функцией истории: избыток её стирает, дефицит убивает (цикл 1282).
