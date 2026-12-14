@@ -92,17 +92,17 @@ def rules(total_files: int, with_theorems: int,
         # P-067: doc_numbers проверяет эти счётчики (COUNT_CLAIM), а чинить их было
         # нечем — прибор говорил «расхождение», инструмент не знал, чем заменить.
         # Числа берутся из _tree_counts, то есть из того же определения, что у гейта.
-        (re.compile(r"\b(\d{1,4})\s+(тест\w*)"),
+        (re.compile(r"\b(\d{1,4})[ 	]+(тест\w*)"),
          counts["tests"], "тестов в дереве"),
-        (re.compile(r"\b(\d{1,4})\s+(наход\w*)"),
+        (re.compile(r"\b(\d{1,4})[ 	]+(наход\w*)"),
          counts["findings"], "находок в docs/"),
         # «373 FINDING» — та же единица по-английски (NOT-CLAIMED.md так и пишет);
         # doc_numbers ловит её через `finding`, поэтому чинить тоже надо.
-        (re.compile(r"\b(\d{1,4})\s+(FINDING\w*)"),
+        (re.compile(r"\b(\d{1,4})[ 	]+(FINDING\w*)"),
          counts["findings"], "находок в docs/ (англ.)"),
-        (re.compile(r"\b(\d{1,4})\s+(провер\w*)"),
+        (re.compile(r"\b(\d{1,4})[ 	]+(провер\w*)"),
          counts["checks"], "проверок, которые зовёт run.sh"),
-        (re.compile(r"\b(\d{1,4})\s+(фигур\w*)"),
+        (re.compile(r"\b(\d{1,4})[ 	]+(фигур\w*)"),
          counts["figures"], "фигур в docs/figures"),
     ]
 
