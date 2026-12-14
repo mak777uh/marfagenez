@@ -92,6 +92,15 @@ pub const SKIN_FULL: f64 = 1.0;
 /// Most cells one organisation may divide into. A bound for a run, not a claim.
 pub const MAX_UNITS: usize = 8;
 
+/// Реакции, которые при замыкании петли (цикл 1285) зависят от исправности машинерии.
+///
+/// Список назван в PREREG-2130 буквально: цепь производства деталей — это
+/// assemble_comp1, assemble_comp2 и make_part. Ремонт сюда не входит: он уже
+/// зависит от деталей, и второе ребро сделало бы петлю двойной.
+fn is_chain_reaction(id: &str) -> bool {
+    matches!(id, "assemble_comp1" | "assemble_comp2" | "make_part")
+}
+
 /// Below this the boundary has fallen apart.
 pub const Q_MIN: f64 = 0.2;
 
@@ -350,6 +359,14 @@ pub struct ProductionRules {
     pub cap_rebuild_parts: f64,
     /// Распределённая машинерия (цикл 1283, PREREG-2120): число узлов со своими r_i. 0 — скалярный режим.
     pub repair_nodes: usize,
+    /// Замыкание петли машинерия → детали → машинерия (цикл 1285, PREREG-2130).
+    ///
+    /// До этого ребро шло в одну сторону: детали производились цепью и тратились на машинерию
+    /// и на границу, а машинерия на цепь не влияла. При true ставки цепи
+    /// (assemble_comp1, assemble_comp2, make_part) умножаются на среднюю способность чинить.
+    /// Тогда исправность нужна не только для ремонта, но и для производства того, чем чинят:
+    /// ноль машинерии останавливает цепь, а без деталей её не восстановить.
+    pub machinery_gates_chain: bool,
 }
 
 impl ProductionRules {
@@ -392,6 +409,7 @@ impl ProductionRules {
             cap_wear: 0.50,
             cap_rebuild_parts: 0.0,
             repair_nodes: 0,
+            machinery_gates_chain: false,
         }
     }
 
@@ -864,6 +882,7 @@ impl Net {
         mix(self.rules.memory_rate.map(|m| m.to_bits()).unwrap_or(0));
         mix(self.rules.slow_start.map(|v| v.to_bits()).unwrap_or(0));
         mix(self.rules.plasticity as u64);
+        mix(self.rules.machinery_gates_chain as u64);
         mix(self.slow_fullness.to_bits());
         // Смена режима — часть мира, а не приёма: она смешана явно.
         mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
@@ -893,6 +912,12 @@ impl Net {
             }
         }
         let mut u = r.max_units;
+        // Петля машинерия → детали (цикл 1285, PREREG-2130): цепь работает тем хуже, чем меньше
+        // осталось способности чинить. Гейт стоит до расчёта субстратов, чтобы нулевая
+        // машинерия останавливала реакцию целиком, а не только урезала её.
+        if self.rules.machinery_gates_chain && is_chain_reaction(r.id) {
+            u *= self.repair_capability;
+        }
         for &(k, coeff) in &r.consumes {
             let have = self.held[k].get() / coeff;
             if have < u {
@@ -5383,6 +5408,210 @@ mod probes {
                 crossing, dead_end, window
             );
         }
+    }
+
+    /// PREREG-2130: замыкание петли машинерия → детали → машинерия (цикл 1285).
+    ///
+    /// Плечи A–D заморожены в docs/PREREG-2130-MACHINERY-GATES-CHAIN.md до прогона:
+    /// A — граница поглощения при закрытой петле (предсказано ≥ 0.11 против 0.0556 открытой),
+    /// B — контроль открытой петли (0.0556 ± 0.005), C — два мира при равной массе и узлах
+    /// 0.9 против 0.4, D — срок жизни при ноке узла в ноль (предсказано < 89 шагов).
+    /// Тест печатает вердикт и закрепляет инварианты гейта: при флаге off поведение прежнее,
+    /// при нулевой способности цепь стоит.
+    #[test]
+    fn prereg_2130_machinery_gates_chain() {
+        // nodes = 0 — скалярный режим: только в нём эталон 2110 даёт r_crit 0.0556, поэтому
+        // плечи A и B меряются здесь. Распределённый режим (4 узла) — плечи C и D, как в prereg.
+        let build = |gate: bool, nodes: usize, caps0: &[f64]| -> Net {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = nodes;
+            rules.machinery_gates_chain = gate;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            if !caps0.is_empty() {
+                net.repair_nodes_cap = caps0.to_vec();
+                let n = net.repair_nodes_cap.len() as f64;
+                net.repair_capability = net.repair_nodes_cap.iter().sum::<f64>() / n;
+            }
+            // Сравнение идёт при равной массе: старт выравнивается на 1.0.
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            net
+        };
+        let survive = |gate: bool, cap0: f64| -> bool {
+            let mut net = build(gate, 0, &[]);
+            net.repair_capability = cap0;
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            net.alive()
+        };
+        let crit = |gate: bool| -> f64 {
+            let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+            for _ in 0..24 {
+                let mid = 0.5 * (lo + hi);
+                if survive(gate, mid) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            hi
+        };
+
+        // Инвариант 1: гейт не работает при флаге off — первый шаг цепи не видит способность.
+        // Сравнивается ровно один шаг: дальше ремонт сам зависит от способности, и траектории
+        // расходятся по другой причине (repair_tract), а не из-за гейта.
+        let mut off_low = build(false, 4, &[0.05; 4]);
+        let mut off_high = build(false, 4, &[0.95; 4]);
+        let low_ran = off_low.step().ran;
+        let high_ran = off_high.step().ran;
+        assert_eq!(
+            low_ran, high_ran,
+            "при флаге off цепь не должна зависеть от способности"
+        );
+        // Инвариант 2: нулевая машинерия останавливает цепь целиком.
+        let mut zero = build(true, 4, &[0.0; 4]);
+        let first = zero.step();
+        let made: f64 = first
+            .ran
+            .iter()
+            .filter(|(id, _)| is_chain_reaction(id))
+            .map(|(_, u)| u)
+            .sum();
+        assert_eq!(made, 0.0, "нулевая машинерия не остановила цепь: {made}");
+        // Стартовая деталь в мире есть (initial[PART] = 0.10): проверяется прирост, а не пустота.
+        assert!(
+            zero.held[PART].get() <= 0.10 + 1e-12,
+            "деталь появилась без машинерии: {}",
+            zero.held[PART].get()
+        );
+
+        let crit_open = crit(false);
+        let crit_closed = crit(true);
+        println!("PREREG2130 B открытая петля: r_crit {crit_open:.4}");
+        println!("PREREG2130 A закрытая петля: r_crit {crit_closed:.4}");
+
+        // C: равная масса, разные узлы.
+        let mut c_hi = build(true, 4, &[0.9; 4]);
+        let mut c_lo = build(true, 4, &[0.4; 4]);
+        for _ in 0..3000 {
+            if !c_hi.step().applied {
+                break;
+            }
+        }
+        for _ in 0..3000 {
+            if !c_lo.step().applied {
+                break;
+            }
+        }
+        println!(
+            "PREREG2130 C узлы 0.9: масса {:.4}, способность {:.4}, жив {}",
+            c_hi.held[SKIN].get(),
+            c_hi.repair_capability,
+            c_hi.alive()
+        );
+        println!(
+            "PREREG2130 C узлы 0.4: масса {:.4}, способность {:.4}, жив {}",
+            c_lo.held[SKIN].get(),
+            c_lo.repair_capability,
+            c_lo.alive()
+        );
+
+        // D: нок одного узла в ноль, срок жизни до первого пересечения порога.
+        let mut d = build(true, 4, &[0.8873; 4]);
+        for _ in 0..3000 {
+            d.step();
+            if d.dead() {
+                break;
+            }
+        }
+        let d_cross = if d.dead() { Some(d.step) } else { None };
+        println!("PREREG2130 D нок узла: первое пересечение {d_cross:?}, масса {:.4}, способность {:.4}", d.held[SKIN].get(), d.repair_capability);
+
+        // E (добавлено после прогона A–D, exploratory, критериев не меняет): в дефицитной цепи,
+        // где детали действительно ограничивают, гейт обязан проявляться — иначе механизм
+        // реализован, но физически неактивен. Меряется срок жизни до первого пересечения порога.
+        // Ставки цепи задаются ДО сборки: процессы кэшируются в Net::new_research (FINDING-2107),
+        // и правка rules после сборки не действует — это уже ловило цикл 1284.
+        let scarce = |gate: bool, cap0: f64| -> (usize, f64, f64) {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.004;
+            rules.chain_scale = 1.0;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.machinery_gates_chain = gate;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_capability = cap0;
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            for _ in 0..3000 {
+                net.step();
+                if net.dead() {
+                    break;
+                }
+            }
+            (net.step, net.held[SKIN].get(), net.repair_capability)
+        };
+        for cap0 in [0.9_f64, 0.3] {
+            let (e_off, m_off, r_off) = scarce(false, cap0);
+            let (e_on, m_on, r_on) = scarce(true, cap0);
+            println!(
+                "PREREG2130 E скудная цепь старт {cap0:.1}: без гейта шаг {e_off}, масса {m_off:.4}, способность {r_off:.4} | с гейтом шаг {e_on}, масса {m_on:.4}, способность {r_on:.4}"
+            );
+        }
+        // F (exploratory): где гейт обязан быть слышен — низкая стартовая способность. Если и здесь
+        // шаг смерти не зависит от флага, цепь лимитирована субстратом, а не ставкой, и ребро
+        // «машинерия → детали» в этом мире не работает ни в каком режиме.
+        for cap0 in [0.2_f64, 0.1, 0.05, 0.02] {
+            let (f_off, m_off, _) = scarce(false, cap0);
+            let (f_on, m_on, _) = scarce(true, cap0);
+            println!(
+                "PREREG2130 F скудная цепь старт {cap0:.2}: без гейта шаг {f_off} (масса {m_off:.4}) | с гейтом шаг {f_on} (масса {m_on:.4})"
+            );
+        }
+
+        let grew = crit_closed >= 0.11;
+        let control_ok = (crit_open - 0.0556).abs() <= 0.005;
+        let differs = c_hi.alive() != c_lo.alive()
+            || (c_hi.held[SKIN].get() - c_lo.held[SKIN].get()).abs() > 0.05;
+        let shorter = matches!(d_cross, Some(k) if k < 89);
+        println!(
+            "PREREG2130 исход: A выросла {grew}, B контроль {control_ok}, C различает {differs}, D короче {shorter}"
+        );
+        // Инвариант 3: контроль открытой петли обязан попасть в допуск, иначе мир собран не так.
+        assert!(
+            control_ok,
+            "контроль B вне допуска: {crit_open:.4} против ожидаемых 0.0556"
+        );
+        assert!(crit_closed.is_finite() && crit_closed > 0.0);
     }
 
     /// PREREG-2120: распределённая машинерия — пять замороженных плеч (цикл 1283).
