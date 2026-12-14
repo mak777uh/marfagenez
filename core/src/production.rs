@@ -4416,6 +4416,75 @@ mod probes {
         }
     }
 
+    /// Правило клеток в мире, который на старте жив (цикл 1271, правило FINDING-2101).
+    ///
+    /// Тест 1262 стартовал с \`initial[SKIN] = SKIN_FULL = 1.0\` при потолке \`8.0\`, то есть с
+    /// целостью \`0.125\` при \`q_min = 0.2\` — мёртвым до первого шага (FINDING-2101). Здесь та же
+    /// сетка и тот же старт по массе, но порог смерти опущен до \`0.10\`: меняется только
+    /// семантика «жив», поэтому различие чисел относится к ней, а не к стартовой массе.
+    /// Вторая половина теста стартует границу на потолке вида (целость \`1.0\`) — там меняется
+    /// именно масса, и видно, что число клеток следует за ней, а не за бюджетом.
+    #[test]
+    fn the_cell_count_in_a_world_that_starts_alive() {
+        let run = |repair_rate: f64, threshold: f64, q_min: f64, skin0: f64| -> (bool, usize, f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.q_min = q_min;
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.skin_supply = 0.0;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = true;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 8.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, skin0];
+            rules.units_at_birth = 1;
+            rules.divide_above = Some(threshold);
+            rules.divide_keep = 0.5;
+            rules.divide_per_cell = true;
+            let mut net = Net::new(rules).expect("мир с делением собирается");
+            let alive_at_start = net.alive();
+            for _ in 0..800 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            let per = net.held[SKIN].get() / net.units as f64;
+            (alive_at_start, net.units, net.held[SKIN].get(), per)
+        };
+
+        for (rr, budget) in [(0.04, 2.0), (0.06, 3.0), (0.08, 4.0), (0.10, 5.0)] {
+            for threshold in [0.5, 1.0, 2.0] {
+                let (alive0, units, mass, per) = run(rr, threshold, 0.10, SKIN_FULL);
+                assert!(alive0, "мир при бюджете {budget:.2} обязан стартовать живым");
+                let expected = ((budget / threshold).ceil() as usize).min(MAX_UNITS);
+                println!(
+                    "LIVECELL бюджет {budget:.2} порог {threshold:.2}: клеток {units} (ceil {expected}), масса {mass:.4}, на клетку {per:.4}"
+                );
+                assert_eq!(
+                    units, expected,
+                    "в живом мире клеток {units} при бюджете {budget:.2} и пороге {threshold:.2}, правило ceil даёт {expected}"
+                );
+                assert!(
+                    (mass - budget).abs() < 1e-3,
+                    "масса {mass:.4} ушла с бюджета {budget:.2} при пороге {threshold:.2}"
+                );
+            }
+        }
+
+        // Старт на потолке вида: та же сетка, другая стартовая масса.
+        for (rr, budget) in [(0.04, 2.0), (0.10, 5.0)] {
+            for threshold in [0.5, 1.0] {
+                let (alive0, units, mass, per) = run(rr, threshold, 0.20, 8.0);
+                assert!(alive0, "мир со стартом на потолке обязан стартовать живым");
+                println!(
+                    "FULLCELL бюджет {budget:.2} порог {threshold:.2}: клеток {units}, масса {mass:.4}, на клетку {per:.4}"
+                );
+            }
+        }
+    }
+
     /// Умеет ли организация вычитать (цикл 1263, пункт `Q-CELL-DEATH`)?
     ///
     /// Число клеток задаётся ступенькой `ceil(бюджет/порог)`, но ступенька измерена только
