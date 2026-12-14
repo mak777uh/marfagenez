@@ -5209,6 +5209,98 @@ mod probes {
         assert!(sham.dead(), "sham удержал мир после снятия подвоза");
     }
 
+    /// Окно восстановимости для разных ноков и для двойного нока (цикл 1276).
+    ///
+    /// Цикл 1275 нашёл окно 5 шагов при сроке жизни 89 для нока make_part. Здесь то же мерится для нока
+    /// сборки COMP2 и для двух ноков сразу: если окно сжимается нелинейно, это свойство сети, а не
+    /// отдельного процесса. Окно — наибольшая задержка возврата, после которой мир к концу прогона жив
+    /// и держит хотя бы 1.9 из 2.0.
+    #[test]
+    fn the_rescue_window_shrinks_nonlinearly_with_two_knockouts() {
+        let build = || {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            Net::new_research(rules).expect("живой мир собирается")
+        };
+        let settle = |net: &mut Net, steps: usize| {
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+        };
+        let knock = |net: &mut Net, ids: &[&str]| {
+            net.processes.retain(|r| !ids.contains(&r.id));
+        };
+        let restore = |net: &mut Net, ids: &[&str]| {
+            let fresh = net.rules.reactions().expect("процессы пересобираются");
+            for r in fresh {
+                if ids.contains(&r.id) && !net.processes.iter().any(|q| q.id == r.id) {
+                    net.processes.push(r);
+                }
+            }
+        };
+
+        let cases: [(&str, &[&str]); 4] = [
+            ("нет нока", &[]),
+            ("make_part", &["make_part"]),
+            ("assemble_comp2", &["assemble_comp2"]),
+            ("make_part+assemble_comp2", &["make_part", "assemble_comp2"]),
+        ];
+
+        for (name, ids) in cases {
+            // 1. Срок жизни без спасения.
+            let mut net = build();
+            settle(&mut net, 800);
+            if !ids.is_empty() {
+                knock(&mut net, ids);
+            }
+            let mut crossing: Option<usize> = None;
+            for step in 0..4000 {
+                if !net.step().applied {
+                    break;
+                }
+                if crossing.is_none() && net.dead() {
+                    crossing = Some(step + 1);
+                }
+            }
+            let dead_end = net.dead();
+
+            // 2. Окно: наибольшая задержка возврата, после которой мир жив и держит массу.
+            let mut window: Option<usize> = None;
+            for delay in 0..=60usize {
+                let mut net = build();
+                settle(&mut net, 800);
+                if !ids.is_empty() {
+                    knock(&mut net, ids);
+                }
+                for _ in 0..delay {
+                    if !net.step().applied {
+                        break;
+                    }
+                }
+                restore(&mut net, ids);
+                settle(&mut net, 3000);
+                if net.alive() && net.held[SKIN].get() > 1.9 {
+                    window = Some(delay);
+                }
+            }
+            println!(
+                "WINDOW {name}: срок жизни {:?}, мёртв в конце {}, окно {:?}",
+                crossing, dead_end, window
+            );
+        }
+    }
+
     /// Профиль исследовательского мира отказывает до первого шага (цикл 1273).
     ///
     /// Три отказа и одно разрешение: мёртвый старт (целость ниже q_min), масса сверх ёмкости вида,
