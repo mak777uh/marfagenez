@@ -359,6 +359,13 @@ pub struct ProductionRules {
     pub cap_rebuild_parts: f64,
     /// Распределённая машинерия (цикл 1283, PREREG-2120): число узлов со своими r_i. 0 — скалярный режим.
     pub repair_nodes: usize,
+    /// Цена роста машинерии в энергии на единицу способности (цикл 1291, PREREG-2131).
+    ///
+    /// До этого surplus = (energy − maintenance) только считывался: машинерия росла даром и
+    /// выходила на 0.9743 из любого старта, стирая историю. При > 0 рост оплачивается из ТОГО ЖЕ
+    /// потока, из которого платит ремонт границы, поэтому у способности чинить появляется цена,
+    /// которую платит граница. 0.0 — прежнее поведение бит-в-бит.
+    pub cap_energy_per_unit: f64,
     /// Замыкание петли машинерия → детали → машинерия (цикл 1285, PREREG-2130).
     ///
     /// До этого ребро шло в одну сторону: детали производились цепью и тратились на машинерию
@@ -410,6 +417,7 @@ impl ProductionRules {
             cap_rebuild_parts: 0.0,
             repair_nodes: 0,
             machinery_gates_chain: false,
+            cap_energy_per_unit: 0.0,
         }
     }
 
@@ -492,6 +500,7 @@ impl ProductionRules {
             self.cap_build,
             self.cap_wear,
             self.cap_rebuild_parts,
+            self.cap_energy_per_unit,
         ] {
             ok &= x.is_finite() && x >= 0.0;
         }
@@ -597,6 +606,8 @@ pub struct Net {
     /// Part units spent by repair over the run.
     /// Детали, ушедшие на восстановление способности чинить (цикл 1282).
     pub cap_consumed_part: f64,
+    /// Энергия, уплаченная за рост машинерии (цикл 1291). Нужна, чтобы видеть, кто платит.
+    pub growth_energy: f64,
     pub repair_consumed_part: f64,
     /// Boundary units supplied from outside over the run.
     pub supplied_skin: f64,
@@ -672,6 +683,7 @@ impl Net {
             step: 0,
             produced_part: 0.0,
             cap_consumed_part: 0.0,
+            growth_energy: 0.0,
             repair_consumed_part: 0.0,
             supplied_skin: 0.0,
             restored_total: 0.0,
@@ -894,6 +906,7 @@ impl Net {
         mix(self.rules.slow_start.map(|v| v.to_bits()).unwrap_or(0));
         mix(self.rules.plasticity as u64);
         mix(self.rules.machinery_gates_chain as u64);
+        mix(self.rules.cap_energy_per_unit.to_bits());
         mix(self.slow_fullness.to_bits());
         // Смена режима — часть мира, а не приёма: она смешана явно.
         mix(self.rules.repair_drop_at.map(|(a, _)| a as u64).unwrap_or(u64::MAX));
@@ -1063,7 +1076,6 @@ impl Net {
         // Рост требует самой способности, поэтому ноль поглощающий: разрушенную машинерию
         // нельзя починить тем же ремонтом, который от неё зависит.
         if self.rules.repair_tract && !self.repair_nodes_cap.is_empty() {
-            let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
             let mut worst = 0usize;
             for i in 1..self.repair_nodes_cap.len() {
                 if self.repair_nodes_cap[i] > self.repair_nodes_cap[worst] {
@@ -1071,9 +1083,12 @@ impl Net {
                 }
             }
             for i in 0..self.repair_nodes_cap.len() {
+                // Общий поток (цикл 1291, PREREG-2131): бюджет роста считается от ОСТАТКА
+                // энергии, потому что из неё же платит ремонт границы ниже по шагу.
+                let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
                 let r = self.repair_nodes_cap[i];
                 let wanted = self.rules.cap_build * (1.0 - r) * surplus * r;
-                let grow = if self.rules.cap_rebuild_parts > 0.0 {
+                let mut grow = if self.rules.cap_rebuild_parts > 0.0 {
                     (self.held[PART].get() / self.rules.cap_rebuild_parts).min(wanted)
                 } else {
                     wanted
@@ -1082,18 +1097,27 @@ impl Net {
                     let spent = self.held[PART].take(grow * self.rules.cap_rebuild_parts);
                     self.cap_consumed_part += spent;
                 }
+                // Цена роста: энергия, которая иначе досталась бы ремонту границы.
+                if self.rules.cap_energy_per_unit > 0.0 && grow > 0.0 {
+                    let price = self.rules.cap_energy_per_unit * grow;
+                    let paid = self.energy.take(price);
+                    self.spent_energy += paid;
+                    self.growth_energy += paid;
+                    grow *= paid / price;
+                }
                 let harm = if i == worst { self.rules.cap_wear * worn } else { 0.0 };
                 self.repair_nodes_cap[i] = (r + grow - harm).clamp(0.0, 1.0);
             }
             let n = self.repair_nodes_cap.len() as f64;
             self.repair_capability = self.repair_nodes_cap.iter().sum::<f64>() / n;
         } else if self.rules.repair_tract {
+            // Общий поток (цикл 1291, PREREG-2131): бюджет роста — от остатка энергии.
             let surplus = (self.energy.get() - self.rules.maintenance).max(0.0).min(1.0);
             let wanted = self.rules.cap_build
                 * (1.0 - self.repair_capability)
                 * surplus
                 * self.repair_capability;
-            let grow = if self.rules.cap_rebuild_parts > 0.0 {
+            let mut grow = if self.rules.cap_rebuild_parts > 0.0 {
                 let affordable = self.held[PART].get() / self.rules.cap_rebuild_parts;
                 wanted.min(affordable)
             } else {
@@ -1102,6 +1126,13 @@ impl Net {
             if grow > 0.0 && self.rules.cap_rebuild_parts > 0.0 {
                 let spent = self.held[PART].take(grow * self.rules.cap_rebuild_parts);
                 self.cap_consumed_part += spent;
+            }
+            if self.rules.cap_energy_per_unit > 0.0 && grow > 0.0 {
+                let price = self.rules.cap_energy_per_unit * grow;
+                let paid = self.energy.take(price);
+                self.spent_energy += paid;
+                self.growth_energy += paid;
+                grow *= paid / price;
             }
             let harm = self.rules.cap_wear * worn;
             self.repair_capability = (self.repair_capability + grow - harm).clamp(0.0, 1.0);
@@ -5426,6 +5457,166 @@ mod probes {
                 crossing, dead_end, window
             );
         }
+    }
+
+    /// PREREG-2131: цена способности чинить — общий поток (цикл 1291).
+    ///
+    /// Плечи заморожены в docs/PREREG-2131-SHARED-POOL.md до прогона:
+    /// A — полоса энергии, два мира с равной массой и историей узлов 0.9 против 0.3 при цене 0.30;
+    /// B — контроль при цене 0.0 (история не должна различать нигде);
+    /// C — нок узла в ноль при цене 0.30 и energy_inflow 0.6 (необратимость);
+    /// D — граница по цене {0, 0.1, 0.2, 0.3, 0.5, 0.8} при energy_inflow 0.6 (монотонность массы).
+    #[test]
+    fn prereg_2131_shared_pool_gives_capability_a_price() {
+        let build = |price: f64, inflow: f64, caps0: &[f64]| -> Net {
+            let mut rules = ProductionRules {
+                cap_energy_per_unit: price,
+                energy_inflow: inflow,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            if !caps0.is_empty() {
+                net.repair_nodes_cap = caps0.to_vec();
+                net.repair_capability = caps0.iter().sum::<f64>() / caps0.len() as f64;
+            }
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            net
+        };
+        let run = |price: f64, inflow: f64, caps0: &[f64]| -> (f64, f64, f64, bool) {
+            let mut net = build(price, inflow, caps0);
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (
+                net.held[SKIN].get(),
+                net.repair_capability,
+                net.growth_energy,
+                net.alive(),
+            )
+        };
+
+        // Инвариант 1: при цене 0 гейт и плата не работают — мир бит-в-бит прежний.
+        let (m0, r0, g0, _) = run(0.0, 1.0, &[0.9; 4]);
+        println!("PREREG2131 контроль цены 0: масса {m0:.4}, способность {r0:.4}, плата за рост {g0:.4}");
+        assert!(g0.abs() < 1e-12, "при нулевой цене плата за рост не должна начисляться: {g0}");
+
+        // A и B: полоса энергии, две истории, две цены.
+        let mut differ_at = Vec::new();
+        for inflow in [0.2_f64, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0] {
+            let (m_hi, r_hi, g_hi, _) = run(0.30, inflow, &[0.9; 4]);
+            let (m_lo, r_lo, g_lo, _) = run(0.30, inflow, &[0.3; 4]);
+            let (c_hi, c_lo, _, _) = run(0.0, inflow, &[0.9; 4]);
+            let (c_lo2, _, _, _) = run(0.0, inflow, &[0.3; 4]);
+            println!(
+                "PREREG2131 цена 0.30 поток {inflow:.1}: 0.9 -> масса {m_hi:.4} спос {r_hi:.4} плата {g_hi:.4} | 0.3 -> масса {m_lo:.4} спос {r_lo:.4} плата {g_lo:.4}"
+            );
+            println!(
+                "PREREG2131 контроль цена 0 поток {inflow:.1}: 0.9 -> {c_hi:.4} | 0.3 -> {c_lo2:.4}"
+            );
+            let _ = (c_hi, c_lo);
+            if (m_hi - m_lo).abs() > 0.05 || ((r_hi - r_lo).abs() > 0.05 && m_hi > 1e-9 && m_lo > 1e-9) {
+                differ_at.push(inflow);
+            }
+            // Инвариант 2: при нулевой цене истории не различаются (как в FINDING-2111).
+            assert!(
+                (c_hi - c_lo2).abs() < 0.01,
+                "при нулевой цене история различила массы при потоке {inflow}: {c_hi:.4} против {c_lo2:.4}"
+            );
+        }
+
+        // C: нок узла при цене 0.30 — необратимость.
+        let mut net_c = build(0.30, 0.6, &[0.9; 4]);
+        net_c.repair_nodes_cap[3] = 0.0;
+        net_c.repair_capability = net_c.repair_nodes_cap.iter().sum::<f64>() / 4.0;
+        for _ in 0..3000 {
+            if !net_c.step().applied {
+                break;
+            }
+        }
+        println!(
+            "PREREG2131 C нок узла: способность {:.4}, масса {:.4}, плата за рост {:.4}",
+            net_c.repair_capability,
+            net_c.held[SKIN].get(),
+            net_c.growth_energy
+        );
+
+        // D: граница по цене при фиксированном потоке.
+        let mut masses = Vec::new();
+        for price in [0.0_f64, 0.1, 0.2, 0.3, 0.5, 0.8] {
+            let (m, r, g, _) = run(price, 0.6, &[0.9; 4]);
+            println!("PREREG2131 D цена {price:.1}: масса {m:.4}, способность {r:.4}, плата {g:.4}");
+            masses.push(m);
+        }
+        // E (exploratory, добавлено до интерпретации): полоса сразу над maintenance, где
+        // энергии хватает на ремонт, но не на бесплатный рост. Ищем полосу, где цена связывает.
+        for inflow in [0.65_f64, 0.70, 0.75, 0.85, 0.90] {
+            let (m_hi, r_hi, g_hi, a_hi) = run(0.30, inflow, &[0.9; 4]);
+            let (m_lo, r_lo, g_lo, a_lo) = run(0.30, inflow, &[0.3; 4]);
+            let (n_hi, n_hi_r, _, n_hi_a) = run(0.0, inflow, &[0.9; 4]);
+            println!(
+                "PREREG2131 E поток {inflow:.2}: цена 0.30 -> 0.9 масса {m_hi:.4} спос {r_hi:.4} плата {g_hi:.4} жив {a_hi} | 0.3 масса {m_lo:.4} спос {r_lo:.4} плата {g_lo:.4} жив {a_lo} || цена 0 -> {n_hi:.4} спос {n_hi_r:.4} жив {n_hi_a}"
+            );
+        }
+
+        // F (exploratory): где цена становится связывающей. Замороженная цена 0.30 мала:
+        // плата ~18 за 3000 шагов — это ~0.006/шаг против потока 1.0. Поднимаем цену до
+        // величины, при которой рост конкурирует с ремонтом всерьёз.
+        for price in [1.0_f64, 3.0, 10.0, 30.0, 100.0] {
+            let (m_hi, r_hi, g_hi, a_hi) = run(price, 1.0, &[0.9; 4]);
+            let (m_lo, r_lo, g_lo, a_lo) = run(price, 1.0, &[0.3; 4]);
+            println!(
+                "PREREG2131 F цена {price:.1}: 0.9 -> масса {m_hi:.4} спос {r_hi:.4} плата {g_hi:.4} жив {a_hi} | 0.3 -> масса {m_lo:.4} спос {r_lo:.4} плата {g_lo:.4} жив {a_lo}"
+            );
+        }
+
+        // G (exploratory): где именно лежит граница полосы. Скан цены между 30 и 100.
+        for price in [40.0_f64, 50.0, 60.0, 70.0, 80.0] {
+            let (m_hi, r_hi, _, a_hi) = run(price, 1.0, &[0.9; 4]);
+            let (m_lo, r_lo, _, a_lo) = run(price, 1.0, &[0.3; 4]);
+            println!(
+                "PREREG2131 G цена {price:.0}: 0.9 -> масса {m_hi:.4} спос {r_hi:.4} жив {a_hi} | 0.3 -> масса {m_lo:.4} спос {r_lo:.4} жив {a_lo} | разница массы {:.4}",
+                (m_hi - m_lo).abs()
+            );
+        }
+
+        // H (exploratory): точка 100 дала разницу 0.12 после нулей на 40..80 — это надо
+        // проверить сканом вокруг, иначе «полоса» окажется одной точкой бистабильности.
+        for price in [85.0_f64, 90.0, 95.0, 99.0, 100.0, 101.0, 105.0, 110.0, 120.0] {
+            let (m_hi, r_hi, _, a_hi) = run(price, 1.0, &[0.9; 4]);
+            let (m_lo, r_lo, _, a_lo) = run(price, 1.0, &[0.3; 4]);
+            println!(
+                "PREREG2131 H цена {price:.0}: 0.9 -> {m_hi:.4}/{r_hi:.4}/{a_hi} | 0.3 -> {m_lo:.4}/{r_lo:.4}/{a_lo} | разница {:.4}",
+                (m_hi - m_lo).abs()
+            );
+        }
+
+        let monotone = masses.windows(2).all(|w| w[0] + 1e-9 >= w[1]);
+        let a_ok = !differ_at.is_empty();
+        let c_ok = net_c.repair_capability < 0.5;
+        println!(
+            "PREREG2131 исход: A различает в точках {differ_at:?} -> {a_ok}; C необратим -> {c_ok}; D монотонен -> {monotone}"
+        );
+        assert!(monotone, "масса не падает монотонно с ценой роста: {masses:?}");
     }
 
     /// Errata к FINDING-2112 (цикл 1288): урон РОТИРУЕТСЯ, и предел предсказуем очередью урона.
