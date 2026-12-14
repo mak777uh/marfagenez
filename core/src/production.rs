@@ -5091,6 +5091,124 @@ mod probes {
         }
     }
 
+    /// Окно восстановимости и sham против специфического спасения (цикл 1275).
+    ///
+    /// Нок — удаление процесса make_part из кэшированного списка процессов. Флаг part_production после
+    /// сборки список не меняет (проверено первой строкой). Дальше: (1) когда мир теряет целость,
+    /// (2) возврат процесса на разных расстояниях от нока — есть ли окно, (3) sham: тот же нок, но
+    /// масса подвозится снаружи через skin_supply (доступен только при repair_from_parts = false).
+    #[test]
+    fn rescue_window_and_sham_against_specific_repair() {
+        let build = |repair_from_parts: bool| {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = repair_from_parts;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            Net::new_research(rules).expect("живой мир собирается")
+        };
+        let settle = |net: &mut Net, steps: usize| {
+            for _ in 0..steps {
+                if !net.step().applied {
+                    break;
+                }
+            }
+        };
+        let knock_out = |net: &mut Net| {
+            net.processes.retain(|r| r.id != "make_part");
+        };
+        let put_back = |net: &mut Net| {
+            let fresh = net.rules.reactions().expect("процессы пересобираются");
+            for r in fresh {
+                if r.id == "make_part" && !net.processes.iter().any(|q| q.id == "make_part") {
+                    net.processes.push(r);
+                }
+            }
+        };
+
+        // 0. Кэш: флаг после сборки список процессов не меняет.
+        let mut flag_only = build(true);
+        settle(&mut flag_only, 800);
+        flag_only.rules.part_production = false;
+        settle(&mut flag_only, 800);
+        println!(
+            "RESCUE флаг после сборки: масса {:.4} жив {} (нок не состоялся)",
+            flag_only.held[SKIN].get(),
+            flag_only.alive()
+        );
+        assert!(flag_only.alive(), "флаг после сборки не должен ничего ломать");
+
+        // 1. Контроль: настоящий нок, без спасения.
+        let mut broken = build(true);
+        settle(&mut broken, 800);
+        knock_out(&mut broken);
+        let mut crossing: Option<usize> = None;
+        for step in 0..4000 {
+            if !broken.step().applied {
+                break;
+            }
+            if crossing.is_none() && broken.dead() {
+                crossing = Some(step + 1);
+            }
+        }
+        let crossing = crossing.expect("пересечение порога обязано быть названо");
+        println!(
+            "RESCUE контроль: первое пересечение {crossing}, масса в конце {:.4} жив {}",
+            broken.held[SKIN].get(),
+            broken.alive()
+        );
+        assert!(broken.dead(), "без спасения мир обязан погибнуть");
+
+        // 2. Окно восстановимости: возврат процесса на разных расстояниях от нока.
+        let mut healed = 0usize;
+        for delay in [0usize, 5, 10, 20, 40, 60, 80, crossing] {
+            let mut net = build(true);
+            settle(&mut net, 800);
+            knock_out(&mut net);
+            for _ in 0..delay {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            let mass_at = net.held[SKIN].get();
+            put_back(&mut net);
+            settle(&mut net, 3000);
+            let mass_end = net.held[SKIN].get();
+            let ok = net.alive() && mass_end > 1.9;
+            if ok {
+                healed += 1;
+            }
+            println!(
+                "RESCUE возврат через {delay}: масса на возврате {mass_at:.4}, в конце {mass_end:.4} жив {}",
+                net.alive()
+            );
+        }
+        println!("RESCUE окно: восстановилось {healed} точек из 8");
+
+        // 3. Sham: масса подвозится снаружи, процесс остаётся выключенным.
+        let mut sham = build(false);
+        settle(&mut sham, 800);
+        sham.rules.skin_supply = 0.05;
+        settle(&mut sham, 2000);
+        let mass_help = sham.held[SKIN].get();
+        let alive_help = sham.alive();
+        sham.rules.skin_supply = 0.0;
+        settle(&mut sham, 2000);
+        println!(
+            "RESCUE sham: под подвозом {mass_help:.4} жив {alive_help}, после снятия {:.4} жив {}",
+            sham.held[SKIN].get(),
+            sham.alive()
+        );
+        assert!(alive_help, "подвоз обязан удерживать массу, пока он включён");
+        assert!(sham.dead(), "sham удержал мир после снятия подвоза");
+    }
+
     /// Профиль исследовательского мира отказывает до первого шага (цикл 1273).
     ///
     /// Три отказа и одно разрешение: мёртвый старт (целость ниже q_min), масса сверх ёмкости вида,
