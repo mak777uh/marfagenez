@@ -5428,6 +5428,127 @@ mod probes {
         }
     }
 
+    /// Errata к FINDING-2112 (цикл 1288): урон РОТИРУЕТСЯ, и предел предсказуем очередью урона.
+    ///
+    /// Объяснение 2112 («урон идёт в один узел, поэтому остальные насыщаются») неверно: worst
+    /// пересчитывается каждый шаг, и лидер меняется. Проверяются три вещи:
+    ///   1. выборы максимума распределены равномерно (ротация), а не сосредоточены в одном узле;
+    ///   2. контроль аудита: четыре РАВНЫХ узла 0.665475 дают тот же предел, что четыре равных 0.8873 —
+    ///      то есть среднее не задаёт предел, его задаёт наличие нуля;
+    ///   3. модель очереди урона предсказывает и среднее R, и массу S на N = 2, 5, 8 при k = 0 и k = 1.
+    ///
+    /// Модель (внешний аудит): G(x) = x + cap_build*(1−x)*x при насыщенном surplus;
+    /// R = sum(G^j(a), j=0..m−1)/N, S = min(2, repair_rate*R/decay), a = G^m(a) − cap_wear*decay*S.
+    #[test]
+    fn errata_2112_damage_rotates_and_the_queue_model_predicts_the_plateau() {
+        let build = |n: usize, k: usize, caps0: Vec<f64>| -> (f64, f64, Vec<usize>) {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.repair_nodes = n;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            let start = if caps0.is_empty() {
+                let mut v = vec![0.8873_f64; n];
+                for item in v.iter_mut().take(k) {
+                    *item = 0.0;
+                }
+                v
+            } else {
+                caps0
+            };
+            net.repair_nodes_cap = start;
+            net.repair_capability = net.repair_nodes_cap.iter().sum::<f64>() / n as f64;
+            let cut = (net.held[SKIN].get() - 1.0).max(0.0);
+            net.held[SKIN].take(cut);
+            net.waste.add(cut * MASS[SKIN]);
+            let mut hits = vec![0usize; n];
+            for _ in 0..3000 {
+                let mut worst = 0usize;
+                for i in 1..net.repair_nodes_cap.len() {
+                    if net.repair_nodes_cap[i] > net.repair_nodes_cap[worst] {
+                        worst = i;
+                    }
+                }
+                hits[worst] += 1;
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.repair_capability, net.held[SKIN].get(), hits)
+        };
+
+        // 1. Ротация: четыре целых узла получают урон примерно поровну.
+        let (r_a, s_a, hits_a) = build(4, 0, Vec::new());
+        println!("ERRATA2112 A: способность {r_a:.6}, масса {s_a:.4}, выборы максимума {hits_a:?}");
+        let total: usize = hits_a.iter().sum();
+        for (i, h) in hits_a.iter().enumerate() {
+            let share = *h as f64 / total as f64;
+            assert!(
+                (share - 0.25).abs() < 0.05,
+                "урон не ротируется: узел {i} получил {share:.3} ударов при ожидаемых 0.25"
+            );
+        }
+
+        // 2. Контроль аудита: равные 0.665475 дают тот же предел, что равные 0.8873.
+        let (r_equal, s_equal, _) = build(4, 0, vec![0.665475; 4]);
+        println!("ERRATA2112 контроль равных 0.665475: способность {r_equal:.6}, масса {s_equal:.4}");
+        assert!(
+            (r_equal - r_a).abs() < 1e-6,
+            "равные узлы дали другой предел: {r_equal:.6} против {r_a:.6}"
+        );
+
+        // 3. Модель очереди урона.
+        let g = |x: f64| x + 0.20 * (1.0 - x) * x;
+        let predict = |n: usize, k: usize| -> (f64, f64) {
+            let m = n - k;
+            let mut a = 0.8873_f64;
+            for _ in 0..100000 {
+                let mut sum = 0.0;
+                let mut cur = a;
+                for _ in 0..m {
+                    sum += cur;
+                    cur = g(cur);
+                }
+                let r = sum / n as f64;
+                let s = (0.05 * r / 0.02).min(2.0);
+                let mut gm = a;
+                for _ in 0..m {
+                    gm = g(gm);
+                }
+                let updated = (gm - 0.50 * 0.02 * s).clamp(0.0, 1.0);
+                if (updated - a).abs() < 1e-15 {
+                    return (r, s);
+                }
+                a = updated;
+            }
+            (f64::NAN, f64::NAN)
+        };
+        for (n, k) in [(2usize, 0usize), (2, 1), (5, 0), (5, 1), (8, 0), (8, 1)] {
+            let (measured_r, measured_s, _) = build(n, k, Vec::new());
+            let (pred_r, pred_s) = predict(n, k);
+            println!(
+                "ERRATA2112 N={n} k={k}: замер R {measured_r:.6} S {measured_s:.6} | предсказано R {pred_r:.6} S {pred_s:.6}"
+            );
+            assert!(
+                (measured_r - pred_r).abs() < 1e-3,
+                "модель разошлась по R при N={n}, k={k}: {measured_r:.6} против {pred_r:.6}"
+            );
+            assert!(
+                (measured_s - pred_s).abs() < 1e-3,
+                "модель разошлась по S при N={n}, k={k}: {measured_s:.6} против {pred_s:.6}"
+            );
+        }
+    }
+
     /// Аудит 14.12 (P0): детали, ушедшие в машинерию, не исчезают из мира (цикл 1287).
     ///
     /// До этого mass_now() считал только пулы и отходы, а cap_consumed_part — детали,
