@@ -5012,6 +5012,85 @@ mod probes {
     }
 
 
+    /// Неподвижная масса границы и настоящий смысл порога 2096 (цикл 1274).
+    ///
+    /// Тест 2100 печатал две пары чисел, и в его таблицу попала не та строка: ноль ниже порога — это мир
+    /// со связью (self_influence = true), а без связи починка 0.03 даёт устойчивое 1.5000. Здесь правило
+    /// названо и проверено сеткой: неподвижная масса равна min(починка/распад, потолок вида), то есть
+    /// 0.04 = распад·ёмкость — не порог смерти, а порог насыщения. Флаги профиля research проверяются
+    /// отдельно: они исход не двигают.
+    #[test]
+    fn the_stationary_boundary_mass_is_repair_over_decay() {
+        let run = |repair_rate: f64,
+                   feedback: bool,
+                   strict_energy: bool,
+                   strict_creation: bool,
+                   pay_creation: bool,
+                   skin_supply: f64|
+         -> (f64, f64) {
+            let mut rules = ProductionRules::live();
+            rules.repair_rate = repair_rate;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.strict_energy = strict_energy;
+            rules.strict_creation = strict_creation;
+            rules.pay_creation = pay_creation;
+            rules.skin_supply = skin_supply;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.self_influence = feedback;
+            let mut net = Net::new(rules).expect("мир собирается");
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.capacity())
+        };
+
+        let decay = ProductionRules::base().decay;
+
+        // 1. Правило без связи: min(починка/распад, потолок вида).
+        for repair in [0.01_f64, 0.02, 0.03, 0.04, 0.05] {
+            let (mass, cap) = run(repair, false, true, false, false, 0.0);
+            let predicted = (repair / decay).min(cap);
+            println!(
+                "STATIONARY починка {repair:.2}: масса {mass:.4}, предсказано {predicted:.4} (потолок {cap:.2})"
+            );
+            assert!(
+                (mass - predicted).abs() < 2e-3,
+                "масса {mass:.4} не равна min(починка/распад, потолок) = {predicted:.4} при починке {repair:.2}"
+            );
+        }
+
+        // 2. Связь меняет неподвижную точку: та же починка 0.03 даёт ноль.
+        let (with_link, _) = run(0.03, true, true, false, false, 0.0);
+        let (without_link, _) = run(0.03, false, true, false, false, 0.0);
+        println!("LINK починка 0.03: со связью {with_link:.4}, без связи {without_link:.4}");
+        assert!(with_link < 1e-6, "связь не сожгла границу при 0.03: {with_link:.4}");
+
+        // 3. Флаги профиля исход не двигают.
+        for (name, se, sc, pc, sup) in [
+            ("мягкий мир", false, false, false, 0.05),
+            ("strict_energy", true, false, false, 0.05),
+            ("strict_creation", false, true, false, 0.05),
+            ("pay_creation", false, false, true, 0.05),
+            ("профиль research", true, true, true, 0.0),
+        ] {
+            let (mass, _) = run(0.03, false, se, sc, pc, sup);
+            println!("STATIONARY флаги {name}: масса {mass:.4}");
+            assert!(
+                (mass - 1.5).abs() < 2e-3,
+                "флаги {name} сдвинули неподвижную массу: {mass:.4} вместо 1.5000"
+            );
+        }
+    }
+
     /// Профиль исследовательского мира отказывает до первого шага (цикл 1273).
     ///
     /// Три отказа и одно разрешение: мёртвый старт (целость ниже q_min), масса сверх ёмкости вида,
