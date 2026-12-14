@@ -5335,6 +5335,65 @@ mod probes {
         }
     }
 
+    /// Формула границы проверена вне сетки, по которой она подбиралась (цикл 1281, held-out).
+    ///
+    /// FINDING-2109 дал r_crit ≈ 0.023·cap_wear/cap_build на десяти точках. Здесь три точки, которых в той
+    /// сетке не было: (0.25, 0.60), (0.15, 0.30), (0.40, 0.90). Предсказание печатается до замера, и тест
+    /// падает, если замер уходит от него дальше 30% — тогда формула опровергнута, а не уточнена.
+    #[test]
+    fn the_boundary_formula_holds_out_of_sample() {
+        let survives = |cap_build: f64, cap_wear: f64, cap: f64| -> bool {
+            let mut rules = ProductionRules::research();
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.part_production = true;
+            rules.repair_from_parts = true;
+            rules.part_rate = 0.02;
+            rules.chain_scale = 16.0;
+            rules.repair_tract = true;
+            rules.cap_build = cap_build;
+            rules.cap_wear = cap_wear;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_capability = cap;
+            for _ in 0..3000 {
+                if !net.step().applied {
+                    break;
+                }
+            }
+            net.alive()
+        };
+        let crit = |cap_build: f64, cap_wear: f64| -> f64 {
+            let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+            for _ in 0..24 {
+                let mid = 0.5 * (lo + hi);
+                if survives(cap_build, cap_wear, mid) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+            hi
+        };
+
+        for (build, wear) in [(0.25_f64, 0.60_f64), (0.15, 0.30), (0.40, 0.90)] {
+            let predicted = 0.023 * wear / build;
+            let measured = crit(build, wear);
+            let off = (measured - predicted).abs() / predicted;
+            println!(
+                "HELDOUT темп {build:.2} износ {wear:.2}: предсказано {predicted:.4}, измерено {measured:.4}, отклонение {:.1}%",
+                off * 100.0
+            );
+            assert!(
+                off < 0.30,
+                "формула не прошла held-out: {measured:.4} против {predicted:.4} при темпе {build:.2} и износе {wear:.2}"
+            );
+        }
+    }
+
     /// Граница поглощения по способности чинить: где она стоит и куда ходит (цикл 1280).
     ///
     /// Бистабильность из 1279 означает, что у механизма есть порог: ниже него мир гибнет, выше — выходит на
