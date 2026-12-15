@@ -79,10 +79,21 @@ def main() -> int:
     sha = git("rev-parse", "--short", "HEAD").stdout.strip()
 
     text = LOG.read_text(encoding="utf-8")
-    if "PENDING" not in text:
-        print(f"CYCLE_CLOSE_COMMIT: {sha} (маркера PENDING в журнале нет — называть нечего)")
+    # Подставлять только в ПОСЛЕДНЕЙ записи: в истории слово PENDING встречается в чужих
+    # строках (например, «`PENDING` -> `a67675bf`»), и слепая замена портила их — поймано
+    # audit_append_only в цикле 1305.
+    tail = text.rsplit("
+### ", 1)
+    if len(tail) == 2 and "PENDING" in tail[1]:
+        text = tail[0] + "
+### " + tail[1].replace("PENDING", sha)
+        LOG.write_text(text, encoding="utf-8")
+        named = True
     else:
-        LOG.write_text(text.replace("PENDING", sha), encoding="utf-8")
+        named = False
+    if not named:
+        print(f"CYCLE_CLOSE_COMMIT: {sha} (маркера PENDING в последней записи нет — называть нечего)")
+    else:
         git("add", str(LOG.relative_to(ROOT)))
         second = git("commit", "-q", "-m",
                      f"Цикл: журнал называет коммит {sha}{TRAILER}")
