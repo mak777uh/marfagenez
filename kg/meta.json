@@ -1,7 +1,7 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-15T03:32:07+00:00",
+  "built_at": "2026-12-15T03:35:39+00:00",
   "counts": {
     "total": 1405,
     "by_kind": {
@@ -28,8 +28,8 @@
     "edges_by_type": {
       "qualifies": 3,
       "evidenced_by": 47,
-      "tested_in": 39,
       "stated_in": 59,
+      "tested_in": 39,
       "extends": 6,
       "analogous_to": 6,
       "normalizes_to": 1,
@@ -412,6 +412,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "34b24212a4d045fe"
+    "graph": "9df115c8cfe41301"
   }
 }
