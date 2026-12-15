@@ -1664,6 +1664,41 @@
       ]
     },
     {
+      "id": "C-031",
+      "text": "Бюджет одного дохода не создаёт закона смеси для двух величин. При замороженных параметрах (I=1, d=0.5, floor=0.001, rate=1, p=2, starve=1, w_need=0.5) оптимальная доля beta не определена единственным образом: при dr=0.2 плато безразличия [0.500, 0.900], при dr=1 оно сжимается в точку [0.500, 0.500], при dr=5 исчезает и остаётся beta*=0.450. Границы плато выводятся как [d/I, 1 − w_need·dr/I] и совпали с замером до 0.002. В режиме без плато (d=2I, w_need=1) внутренний оптимум есть только при dr/d = 0.05, 0.1, 0.25 (beta* = 0.9, 0.8, 0.5; доля запаса 0.690, 0.714, 0.800), а начиная с dr/d = 1 оптимум перескакивает на противоположный край beta*=1. Динамика при этом сходится к своим равновесиям точно.",
+      "context": {
+        "scope": "новый модуль core/src/exchange.rs, интеграционный тест core/tests/exchange.rs",
+        "parameters": "I 1.0, d 0.5 и 2.0, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5 и 1.0, dr 0.1…10, сетка beta 0.001",
+        "conditions": "предсказания P1-P4 заморожены до прогона (docs/prereg/PREREG-two-quantities.md); P1 провалилось, P2 в замороженном режиме не проверяемо, проба за полосой записана в поправке до замера"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2127",
+          "strength": "cargo test --release --test exchange prereg_two_quantities_law_of_mixture"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2127.md",
+          "locator": "§3, вердикт",
+          "quote": "**Бюджет одного дохода не создаёт закона смеси.** Две величины действительно независимы — динамика",
+          "quote_line": 48,
+          "source": "docs/FINDING-2127.md",
+          "source_sha256": "182968a2ad854bfbade8f30a119fe79fe33ebd8470a34dc1d7b0f9fb72383d96"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2127",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29207,6 +29242,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2127",
+      "text": "Бюджет одного дохода не создаёт закона смеси: две величины дают плато безразличия (измерено [0.500, 0.900] при dr=0.2 и [0.500, 0.500] при dr=1, формула [d/I, 1−w_need·dr/I] совпала до 0.002), а за полосой внутреннего оптимума (dr/d = 0.05, 0.1, 0.25) оптимум перескакивает с края beta=0 на beta=1",
+      "test": "prereg_two_quantities_law_of_mixture",
+      "file": "core/tests/exchange.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2127.md",
+      "relations": [
+        {
+          "target": "C-031",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2127.md",
+          "locator": "§3, вердикт",
+          "quote": "**Бюджет одного дохода не создаёт закона смеси.** Две величины действительно независимы — динамика",
+          "quote_line": 48,
+          "source": "docs/FINDING-2127.md",
+          "source_sha256": "182968a2ad854bfbade8f30a119fe79fe33ebd8470a34dc1d7b0f9fb72383d96",
+          "strength": "предикат исполняется тестом prereg_two_quantities_law_of_mixture"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48898,17 +48967,17 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -48948,7 +49017,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -48958,7 +49027,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -48993,13 +49062,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -49068,13 +49137,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -49143,13 +49212,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -49323,13 +49392,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -49363,13 +49432,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -49403,6 +49472,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -49412,11 +49486,6 @@
       "type": "stated_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -49554,6 +49623,16 @@
     {
       "from": "C-030",
       "to": "EXP-CARGO-2126",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-031",
+      "to": "EXP-CARGO-2127",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-031",
+      "to": "EXP-CARGO-2127",
       "type": "tested_in"
     },
     {
@@ -49598,7 +49677,7 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -49608,12 +49687,7 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -49624,6 +49698,11 @@
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52378,17 +52457,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52494,6 +52573,11 @@
     {
       "from": "EXP-CARGO-2126",
       "to": "C-030",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2127",
+      "to": "C-031",
       "type": "supports"
     },
     {

@@ -92,13 +92,19 @@
    "heldout_note": "две точки износа вне подбора и масштабный закон шага гибели, допуск назван до замера (FINDING-2123, цикл 1303); предикат исполняется тестом prereg_machinery_threshold_holds_out_of_sample"
   },
   "exchange": {
-   "module": "core/src/skin.rs",
-   "claims": [],
-   "runs": [],
+   "module": "core/src/exchange.rs",
+   "claims": [
+    "C-031"
+   ],
+   "runs": [
+    "EXP-CARGO-2127"
+   ],
    "weight": 2,
    "axis": "exchange",
-   "next": "две независимые величины, det != 0",
-   "axis_note": "axis null: по смыслу тоже boundary (обмен через границу), но 1:1 запрещает многие-к-одному — ось занята skin"
+   "next": "уровень 3: held-out вне точки и формальный класс; содержательно — архитектура, где запас ПОКУПАЕТ целость (одна величина производит другую), иначе середина не появляется",
+   "axis_note": "axis null: по смыслу тоже boundary (обмен через границу), но 1:1 запрещает многие-к-одному — ось занята skin",
+   "heldout": "docs/FINDING-2127.md",
+   "heldout_note": "плато выведено как [d/I, 1−w_need·dr/I] и совпало с замером до 0.002; проба за полосой показала перескок края (FINDING-2127, цикл 1312)"
   },
   "heredity": {
    "module": "core/src/closure_division.rs",
