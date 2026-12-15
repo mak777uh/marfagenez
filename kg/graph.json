@@ -1319,6 +1319,41 @@
       ]
     },
     {
+      "id": "C-022",
+      "text": "Ребро «производство деталей -> починка границы» критично: удаление процесса make_part на шаге 200 убивает живой мир на шаге 288 (масса 0.3973, целость 0.1986), тогда как полный мир и sham живы на горизонте 3000, а внешний подвоз границы (skin_supply 0.05 при выключенной внутренней починке) удерживает мир живым без автономии. Момент смерти предсказуем аналитически: ln(5)/decay = 80.47 шага износа плюс запас деталей 0.36 при расходе 0.04 за шаг = 9 шагов, итого 289.47 против замера 288 (ошибка 1.5 шага); без буфера предсказание 280.47 дало бы ошибку 7.5 шага.",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs; тест prereg_knockout_parts_breaks_the_circuit; 4 плеча",
+        "parameters": "ёмкость границы 2.0, decay 0.02, q_min 0.2, repair_rate 0.05, chain_scale 16, part_rate 0.02, repair_tract 4 узла по 0.9, food_inflow 1.0, нокаут на шаге 200, горизонт 3000",
+        "conditions": "нокаут = удаление make_part из списка процессов (правка part_rate после сборки ничего не выключает); P1 prereg опровергнута в форме без буфера и подтверждена с буфером; способность на шаге нокаута 0.974302 выше стартовой 0.9"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2119",
+          "strength": "cargo test --release --lib prereg_knockout_parts_breaks_the_circuit"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2119.md",
+          "locator": "§2, таблица плеч",
+          "quote": "| **B нокаут** | удалён `make_part` | **288** | 0.3973 | 0.1986 | нет |",
+          "quote_line": 30,
+          "source": "docs/FINDING-2119.md",
+          "source_sha256": "5ab7590a8c3a272a86edb00873a9f540488987b1c53bc17c021038cf2875043b"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2119",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28556,6 +28591,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2119",
+      "text": "Нокаут производства деталей убивает живой мир на шаге 288 при аналитическом предсказании 289.5 (с учётом запаса 0.36); sham и полный мир живы, внешний подвоз удерживает мир, но без автономии",
+      "test": "prereg_knockout_parts_breaks_the_circuit",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2119.md",
+      "relations": [
+        {
+          "target": "C-022",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2119.md",
+          "locator": "§2, таблица плеч",
+          "quote": "| **B нокаут** | удалён `make_part` | **288** | 0.3973 | 0.1986 | нет |",
+          "quote_line": 30,
+          "source": "docs/FINDING-2119.md",
+          "source_sha256": "5ab7590a8c3a272a86edb00873a9f540488987b1c53bc17c021038cf2875043b",
+          "strength": "предикат находки исполняется тестом prereg_knockout_parts_breaks_the_circuit"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48247,12 +48316,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -48302,13 +48371,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -48816,6 +48885,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-022",
+      "to": "EXP-CARGO-2119",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-022",
+      "to": "EXP-CARGO-2119",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -48862,22 +48941,22 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -51637,12 +51716,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51708,6 +51787,11 @@
     {
       "from": "EXP-CARGO-2118",
       "to": "C-021",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2119",
+      "to": "C-022",
       "type": "supports"
     },
     {

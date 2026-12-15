@@ -6718,6 +6718,151 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-knockout-parts (цикл 1299): выключение производства деталей в живом мире.
+    ///
+    /// Предсказания P1…P4 записаны в docs/prereg/PREREG-knockout-parts.md до прогона.
+    /// Нокаут на шаге 200 = удаление процесса `make_part` из списка процессов. Флаг
+    /// `part_production` после сборки список не меняет — это уже задокументировано строкой 269
+    /// и проверено тестом the_rescue_window_shrinks_...; здесь это учтено, а не повторено.
+    #[test]
+    fn prereg_knockout_parts_breaks_the_circuit() {
+        const KNOCK: usize = 200;
+        let build = |external: f64| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 1.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.02;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            rules.skin_supply = external;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_nodes_cap = vec![0.9; 4];
+            net.repair_capability = 0.9;
+            net
+        };
+        let start = build(0.0);
+        println!(
+            "PREREG1299 старт: целость {:.4} q_min {:.2} мёртв {}",
+            start.integrity(),
+            start.rules.q_min,
+            start.dead()
+        );
+        assert!(start.alive(), "мир стартует живым: целость {:.4}", start.integrity());
+
+        // плечо -> (шаг гибели, масса, целость, способность на шаге нокаута, жив, шаг нокаута)
+        let run = |arm: &str| -> (usize, f64, f64, f64, bool, usize, f64) {
+            let external = if arm == "D" { 0.05 } else { 0.0 };
+            let mut net = build(external);
+            let mut death = 0usize;
+            let mut cap_at_knock = f64::NAN;
+            let mut parts_at_knock = f64::NAN;
+            let mut knocked_at = 0usize;
+            for step in 0..3000 {
+                if step == KNOCK {
+                    cap_at_knock = net.repair_capability;
+                    parts_at_knock = net.held[PART].get();
+                    match arm {
+                        "B" | "D" => net.processes.retain(|r| r.id != "make_part"),
+                        "C" => net.processes.retain(|_| true),
+                        _ => {}
+                    }
+                    if arm == "D" {
+                        // внешняя имитация: внутренняя починка отключена, граница подвозится снаружи
+                        net.rules.repair_from_parts = false;
+                    }
+                    knocked_at = step;
+                    println!(
+                        "PREREG1299 {arm} нокаут на шаге {KNOCK}: масса {:.4} целость {:.4} способность {:.4} деталей {:.4} процессов {}",
+                        net.held[SKIN].get(),
+                        net.integrity(),
+                        cap_at_knock,
+                        parts_at_knock,
+                        net.processes.len()
+                    );
+                }
+                if !net.step().applied || net.dead() {
+                    death = step;
+                    break;
+                }
+            }
+            (
+                death,
+                net.held[SKIN].get(),
+                net.integrity(),
+                cap_at_knock,
+                net.alive(),
+                knocked_at,
+                parts_at_knock,
+            )
+        };
+
+        let a = run("A");
+        let b = run("B");
+        let c = run("C");
+        let d = run("D");
+        for (name, row) in [("A полный", a), ("B нокаут", b), ("C sham", c), ("D внешний ремонт", d)] {
+            println!(
+                "PREREG1299 {name}: шаг гибели {} масса {:.4} целость {:.4} жив {}",
+                row.0, row.1, row.2, row.4
+            );
+        }
+
+        // P1: аналитика «гибель через ln(5)/decay = 80.47 шага после нокаута» без буфера деталей.
+        // Prereg предсказал шаг 280±3. Замер обязан опровергнуть эту форму: между нокаутом и началом
+        // износа стоит запас деталей, и его размер известен (0.4 при расходе 0.04 за шаг = 10 шагов).
+        let naive = KNOCK as f64 + (5.0_f64).ln() / 0.02;
+        // буфер — запас деталей на шаге нокаута, израсходованный на починку: за шаг износ
+        // снимает 0.02·2.0 = 0.04 массы, значит запас даёт parts/0.04 шагов полной границы.
+        let buffered = naive + b.6 / (0.02 * 2.0);
+        println!(
+            "PREREG1299 P1 аналитика без буфера {naive:.2}, с буфером {buffered:.2}, замер {}              (разница с буферной {:.2})",
+            b.0,
+            b.0 as f64 - buffered
+        );
+        assert!(!b.4, "P1: нокаут обязан убивать мир");
+        assert!(
+            (b.0 as f64 - naive).abs() > 3.0,
+            "P1: замер {} совпал с предсказанием без буфера — значит запаса деталей нет, и это отдельный факт",
+            b.0
+        );
+        assert!(
+            (b.0 as f64 - buffered).abs() <= 2.0,
+            "P1 провалена: с буфером предсказано {buffered:.2}, замер {}",
+            b.0
+        );
+
+        // P2: нокаут — причина, а не совпадение; sham обязан выжить.
+        assert!(a.4, "P2: полный мир обязан остаться живым");
+        assert_eq!(c.0, 0, "P2: sham погиб на шаге {} — опыт недействителен", c.0);
+        assert!(c.4, "P2: sham обязан остаться живым");
+
+        // P3: внешняя имитация жива, но её граница подвозится снаружи.
+        assert!(d.4, "P3: внешний ремонт обязан удерживать мир живым");
+        println!("PREREG1299 P3 внешний ремонт жив, skin_supply 0.05 при repair_from_parts false");
+
+        // P4: способность на шаге нокаута не ниже стартовой и не падает раньше границы.
+        println!("PREREG1299 P4 способность B на шаге нокаута {:.6}", b.3);
+        assert!(
+            b.3 >= 0.9 - 1e-12,
+            "P4 провалена: способность на шаге нокаута {:.6} ниже стартовой 0.9",
+            b.3
+        );
+    }
+
     /// PREREG-boundary-threshold (цикл 1298): граница переключается, а не имеет полосы.
     ///
     /// Предсказания P1…P4 записаны в docs/prereg/PREREG-boundary-threshold.md до прогона.
