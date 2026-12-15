@@ -28526,7 +28526,7 @@
       "text": "Граница переключается, а не держит промежуточную целость: точек с 0 < integrity < 1 ноль, переключение между подачей 0.046 и 0.048 = 1.175*capacity*decay, множитель целости меняет массу на 0.000000",
       "test": "prereg_boundary_threshold_is_sharp_not_a_band",
       "file": "core/src/production.rs",
-      "commit": "PENDING",
+      "commit": "41391102",
       "finding": "docs/FINDING-2118.md",
       "relations": [
         {
@@ -48197,11 +48197,6 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -48209,6 +48204,11 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -48247,8 +48247,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48257,8 +48257,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -48297,7 +48297,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -48307,7 +48307,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -48492,13 +48492,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -48672,13 +48672,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -48712,13 +48712,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -48752,17 +48752,17 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
     {
       "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -48857,7 +48857,7 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -48867,13 +48867,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -48882,8 +48882,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -51602,11 +51602,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -51614,6 +51609,11 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -51637,7 +51637,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51647,7 +51647,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
