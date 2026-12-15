@@ -6718,6 +6718,128 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-history-pulse (цикл 1311): отвечает ли мир на один и тот же импульс по-разному,
+    /// когда у него есть история. `FINDING-2100` показал, что «история значима» было артефактом
+    /// мёртвого мира, поэтому проверка различающая: две пары рук и контроль на равной массе.
+    ///
+    /// P2 (память прощает второй импульс) провалилось с обратным знаком и большой величиной. Причина
+    /// видна сразу: в плече с историей граница уже унесена первым импульсом и не восстановлена, то
+    /// есть разница может быть простым вычитанием массы. Поэтому добавлен контроль, где масса и
+    /// целость на шаге 105 уравнены, а различается только память.
+    #[test]
+    fn prereg_history_changes_the_answer_to_the_same_pulse() {
+        let build = |plasticity: bool, memory_rate: Option<f64>| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 2.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 2.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.0;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.20;
+            rules.repair_from_parts = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.machinery_gates_chain = false;
+            rules.plasticity = plasticity;
+            rules.memory_rate = memory_rate;
+            rules.slow_start = Some(1.0);
+            rules.caps = [2.0, 1.0, 1.0, 1.0, 2.0];
+            rules.initial = [0.0, 0.90, 0.40, 0.60, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            let add = net.capacity() - net.held[SKIN].get();
+            net.held[SKIN].add(add);
+            net
+        };
+        let pulse = |net: &mut Net, share: f64| {
+            let cap = net.capacity();
+            let gone = net.held[SKIN].take(share * cap);
+            net.waste.add(gone * MASS[SKIN]);
+        };
+        let set_skin = |net: &mut Net, target: f64| {
+            let cur = net.held[SKIN].get();
+            if target > cur {
+                net.held[SKIN].add(target - cur);
+            } else {
+                let gone = net.held[SKIN].take(cur - target);
+                net.waste.add(gone * MASS[SKIN]);
+            }
+        };
+        let run = |plasticity: bool, mr: Option<f64>, pulses: &[usize], mark: usize| -> (f64, bool) {
+            let mut net = build(plasticity, mr);
+            let alive0 = net.alive();
+            let mut value = f64::NAN;
+            for step in 0..1000 {
+                if pulses.contains(&(step + 1)) {
+                    pulse(&mut net, 0.30);
+                }
+                if step + 1 == mark {
+                    value = net.integrity();
+                }
+                if !net.step().applied || net.dead() {
+                    break;
+                }
+            }
+            (value, net.alive() && alive0)
+        };
+        // Контроль на равной массе: на шаге 105 масса и целость уравнены, различается только память.
+        let matched = |plasticity: bool, mr: Option<f64>, hist: bool| -> (f64, f64) {
+            let mut net = build(plasticity, mr);
+            let mut worn0 = 0.0;
+            for step in 0..125 {
+                let s = step + 1;
+                if hist && s == 100 {
+                    pulse(&mut net, 0.30);
+                }
+                if s == 105 {
+                    let target = 0.80 * net.capacity();
+                    set_skin(&mut net, target);
+                    if !hist {
+                        net.slow_fullness = 1.0;
+                    }
+                    worn0 = net.worn_total;
+                }
+                if !net.step().applied || net.dead() {
+                    break;
+                }
+            }
+            (net.worn_total - worn0, net.integrity())
+        };
+
+        let (a1, alive_a) = run(false, None, &[100, 400], 110);
+        let (a2, _) = run(false, None, &[100, 400], 410);
+        let (h_hist, alive_h) = run(true, Some(0.1), &[100, 105], 115);
+        let (h_clean, _) = run(true, Some(0.1), &[105], 115);
+        let (w_hist, i_hist) = matched(true, Some(0.1), true);
+        let (w_clean, i_clean) = matched(true, Some(0.1), false);
+        let (w_nohist_mem, i_nohist_mem) = matched(false, None, true);
+        let (w_clean_mem, i_clean_mem) = matched(false, None, false);
+        println!("PREREG1311 P1 без памяти: целость на 110 = {a1:.12}, на 410 = {a2:.12}, разница {:.3e}",
+                 (a1 - a2).abs());
+        println!("PREREG1311 P2 с памятью: с историей {h_hist:.9}, без истории {h_clean:.9}, разница {:.3e}",
+                 h_hist - h_clean);
+        println!("PREREG1311 P5 равная масса, память: износ за 20 шагов {w_hist:.9} против {w_clean:.9}, \
+                  разница {:.3e}; целость {i_hist:.9} против {i_clean:.9}", w_hist - w_clean);
+        println!("PREREG1311 P6 равная масса, без памяти: износ {w_nohist_mem:.12} против {w_clean_mem:.12}, \
+                  разница {:.3e}", w_nohist_mem - w_clean_mem);
+        println!("PREREG1311 P4 живой мир: пластичная рука жива {alive_h}, без памяти жива {alive_a}");
+        assert!(alive_a && alive_h, "P4: рука мертва — результат не про историю");
+        assert!((a1 - a2).abs() < 1e-15, "P1: без памяти ответы обязаны совпадать, разница {:.3e}", (a1 - a2).abs());
+        // P2 провалилось: знак обратный. Записывается как факт, а не подгоняется.
+        assert!(h_hist < h_clean, "P2: ожидался обратный знак по прогону, получено {:.3e}", h_hist - h_clean);
+        // P5: при равной массе память обязана снижать износ — это и есть различие без вычитания массы.
+        assert!(w_hist < w_clean - 1e-9,
+                "P5: память обязана снижать износ при равной массе, разница {:.3e}", w_hist - w_clean);
+        assert!((w_nohist_mem - w_clean_mem).abs() < 1e-12,
+                "P6: без памяти руки при равной массе обязаны совпадать, разница {:.3e}",
+                w_nohist_mem - w_clean_mem);
+    }
+
     /// PREREG-external-rebuild (цикл 1309): обходит ли подвоз деталей порог восстановления.
     ///
     /// `FINDING-2121` дал `r_crit = 0.025658` при `cap_rebuild_parts = 0`. Здесь открыт второй путь

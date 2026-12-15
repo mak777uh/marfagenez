@@ -1629,6 +1629,41 @@
       ]
     },
     {
+      "id": "C-030",
+      "text": "История меняет ответ системы на одно и то же состояние. В мире с пластичностью (медленная переменная slow_fullness входит в износ как decay·(0.5+0.5·slow)) при уравненных массе и целости на шаге 105 рука с историей теряет на износе за 20 шагов 0.695964225 против 0.710494699 у руки без истории — на 2.0 % меньше; целость 0.977017887 против 0.969752651. В мире без памяти те же две руки совпадают бит-в-бит (0.738830231088), а ответ на повторный импульс через 300 шагов совпадает с первым до 0.000e0. Внешняя разница -0.195 в паре с историей принадлежит недостаче массы, а не памяти: это показал контроль с равной массой.",
+      "context": {
+        "scope": "мир production.rs с repair_from_parts и пластичностью, тест prereg_history_changes_the_answer_to_the_same_pulse",
+        "parameters": "memory_rate 0.1, plasticity true/false, импульс 0.30·capacity внешнего уноса, масса на шаге 105 уравнена 0.80·capacity, замер износа за 20 шагов, горизонт 1000",
+        "conditions": "предсказания P1-P4 заморожены до прогона, P5-P6 (контроль на равной массе) записаны и проверены после провала P2, до замера контроля (docs/prereg/PREREG-history-pulse.md)"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2126",
+          "strength": "cargo test --release --lib prereg_history_changes_the_answer_to_the_same_pulse"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2126.md",
+          "locator": "§3, вердикт",
+          "quote": "**История меняет ответ на одно и то же состояние.** При одинаковой массе и одинаковой целости на шаге",
+          "quote_line": 33,
+          "source": "docs/FINDING-2126.md",
+          "source_sha256": "ff53892d27761da17e793486c2e55fa8890d44b65e239ae90307d3055b981011"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2126",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29138,6 +29173,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2126",
+      "text": "История меняет ответ на одно и то же состояние: при равной массе и целости пластичная рука теряет на износе 0.695964225 против 0.710494699 (на 2.0 % меньше), а в мире без памяти те же две руки совпадают бит-в-бит (0.738830231088); внешняя разница -0.195 в паре с историей оказалась недостачей массы, а не памятью",
+      "test": "prereg_history_changes_the_answer_to_the_same_pulse",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2126.md",
+      "relations": [
+        {
+          "target": "C-030",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2126.md",
+          "locator": "§3, вердикт",
+          "quote": "**История меняет ответ на одно и то же состояние.** При одинаковой массе и одинаковой целости на шаге",
+          "quote_line": 33,
+          "source": "docs/FINDING-2126.md",
+          "source_sha256": "ff53892d27761da17e793486c2e55fa8890d44b65e239ae90307d3055b981011",
+          "strength": "предикат исполняется тестом prereg_history_changes_the_answer_to_the_same_pulse"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48884,13 +48953,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -48999,13 +49068,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -49254,13 +49323,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -49294,13 +49363,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -49478,6 +49547,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-030",
+      "to": "EXP-CARGO-2126",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-030",
+      "to": "EXP-CARGO-2126",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -49524,13 +49603,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -52410,6 +52489,11 @@
     {
       "from": "EXP-CARGO-2125",
       "to": "C-029",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2126",
+      "to": "C-030",
       "type": "supports"
     },
     {
