@@ -72,6 +72,7 @@ import Medium.KappaThreshold
 import Medium.Learning
 import Medium.Learning2
 import Medium.MachineryThreshold
+import Medium.WearDamper
 import Medium.Matched
 import Medium.Matter
 import Medium.MomentsLaw

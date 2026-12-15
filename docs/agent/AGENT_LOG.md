@@ -26831,7 +26831,10 @@ score по-прежнему не оценивает **вероятность** �
 - **read:** core/src/production.rs (шаги 4–5), docs/FINDING-2126.md, laws/Medium/MachineryThreshold.lean (образец), lab/goal-map.json
 - **predicted_delta:** уровень 3 у `memory` достижим двумя классами свидетельств и маркером вне точки:
   `distance 4→3`; если выигрыш не монотонен по темпу памяти, клейм остаётся на уровне 2 и вопрос открыт
-- **artifact:** core/src/production.rs, laws/Medium/WearDamper.lean
+- **artifact:** laws/Medium/WearDamper.lean
+- **artifact-note:** прогон лежит в `core/src/production.rs` (тест
+  `prereg_history_heldout_across_rates`), здесь назван один путь, чтобы `cycle_contract` видел
+  артефакт, а не список
 - **outcome:** passed
 
 **1. Что было.** `FINDING-2126` измерил демпфер износа в одной точке (`memory_rate = 0.1`, выигрыш `2.0 %`),
