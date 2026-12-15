@@ -206,7 +206,27 @@ def measure(root: pathlib.Path) -> dict:
         return {"available": False, "reason": "нет " + str(NODES)}
     nodes = load_nodes(nodes_path)
     by_id = {n["id"]: n for n in nodes}
-    experiment_ids = {n["id"] for n in nodes if n.get("kind") == "experiment"}
+    # Прогон в cargo-тесте — такой же прогон, как запись в results/ (цикл 1293, Q-05).
+    # Но объявление обязано сходиться с деревом: узел без теста в указанном файле опорой
+    # НЕ считается и называется поимённо — иначе прогон был бы подписью, а не следом.
+    experiment_ids = {n["id"] for n in nodes
+                       if n.get("kind") == "experiment" and n.get("runner") != "cargo_test"}
+    cargo_bad = {}
+    for n in nodes:
+        if n.get("kind") != "experiment" or n.get("runner") != "cargo_test":
+            continue
+        nid = str(n.get("id"))
+        rel_file = str(n.get("file") or "")
+        test = str(n.get("test") or "")
+        f = root / rel_file if rel_file else None
+        if f is None or not f.is_file():
+            cargo_bad[nid] = "файла " + repr(rel_file) + " нет в дереве"
+            continue
+        body = f.read_text(encoding="utf-8", errors="replace")
+        if not test or ("fn " + test) not in body:
+            cargo_bad[nid] = "теста " + repr(test) + " нет в " + rel_file
+            continue
+        experiment_ids.add(nid)
     claims = [n for n in nodes if n.get("kind") == "claim" and CLAIM_ID.match(n["id"])]
 
     graph_path = None
@@ -256,6 +276,8 @@ def measure(root: pathlib.Path) -> dict:
     return {
         "available": True,
         "claims": len(claims),
+        "cargo_runs": sorted(i for i in experiment_ids if i.startswith("EXP-CARGO")),
+        "cargo_bad": cargo_bad,
         "supported": sorted(c for c, exp in supported.items() if exp),
         "without_support": without,
         "established_without_support": established_without,
@@ -281,6 +303,10 @@ def report(rep: dict) -> int:
     if not rep.get("available"):
         print("kg_claim_coverage: СУДИТЬ НЕЛЬЗЯ — " + str(rep.get("reason")))
         return 1
+    if rep.get("cargo_runs"):
+        print("  опора cargo-тестом: " + ", ".join(rep["cargo_runs"]))
+    for nid, why in sorted((rep.get("cargo_bad") or {}).items()):
+        print(f"  RED  объявленный cargo-прогон {nid} опорой не считается: {why}")
     print(f"клеймов: {rep['claims']}, с экспериментальной опорой: {len(rep['supported'])}, "
           f"без опоры: {rep['debt']} (потолок {rep['limit']})")
     for c in rep["supported"]:
@@ -295,6 +321,7 @@ def report(rep: dict) -> int:
         print("  только литературная опора (перенос чужого результата, не наше измерение): "
               + ", ".join(rep["literature_only"]))
     if rep.get("no_leg"):
+
         print("  утверждений без опоры ЛЮБОГО вида: " + ", ".join(rep["no_leg"]))
     if rep["established_without_support"]:
         print("  установленные без прогона: " + ", ".join(rep["established_without_support"]))
@@ -375,6 +402,22 @@ def selftest() -> int:
         rep = measure(root)
         if rep["debt"] != 2 or rep["established_without_support"] != ["C-001"]:
             failures.append("долг без рёбер должен быть 2 и назвать C-001: " + str(rep))
+        # Q-05: cargo-прогон считается опорой, только если тест есть в указанном файле.
+        # Объявление без теста — подпись, а не след, и опорой не становится.
+        (root / 'core/src').mkdir(parents=True, exist_ok=True)
+        (root / 'core/src/production.rs').write_text('fn real_test() { }\n', encoding='utf-8')
+        cargo_ok = {'id': 'EXP-CARGO-1', 'kind': 'experiment', 'runner': 'cargo_test',
+                    'test': 'real_test', 'file': 'core/src/production.rs', 'epistemic': 'established', 'text': 't'}
+        cargo_ghost = {'id': 'EXP-CARGO-2', 'kind': 'experiment', 'runner': 'cargo_test',
+                       'test': 'missing_test', 'file': 'core/src/production.rs', 'epistemic': 'established', 'text': 't'}
+        write([{**base[0], 'relations': [{'type': 'supports', 'target': 'EXP-CARGO-1'}]}, base[1], base[2], cargo_ok])
+        rep = measure(root)
+        if 'C-001' not in rep['supported'] or rep['cargo_runs'] != ['EXP-CARGO-1']:
+            failures.append('cargo-прогон с существующим тестом не стал опорой: ' + str(rep.get('cargo_runs')))
+        write([{**base[0], 'relations': [{'type': 'supports', 'target': 'EXP-CARGO-2'}]}, base[1], base[2], cargo_ghost])
+        rep = measure(root)
+        if 'C-001' in rep['supported'] or not rep.get('cargo_bad'):
+            failures.append('cargo-прогон без теста признан опорой или не назван: ' + str(rep.get('cargo_bad')))
         # ребро в несуществующий узел опорой не считается
         write([{**base[0], "relations": [{"type": "supports", "target": "X-NO-SUCH"}]}, base[1], base[2]])
         rep = measure(root)
@@ -460,7 +503,7 @@ def main(argv: list[str]) -> int:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
         ok = (rep.get("available") and rep["debt"] == rep["limit"]
               and len(rep.get("restored_support") or []) == rep.get("archived_limit")
-              and not rep.get("archived_problems"))
+              and not rep.get("archived_problems") and not rep.get("cargo_bad"))
         return 0 if ok else 1
     return report(rep)
 

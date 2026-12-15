@@ -180,6 +180,38 @@ def claims():
 ARCHIVED_RUNS = KG / "archived-runs.jsonl"
 
 
+CARGO_TESTS = KG / "cargo-tests.jsonl"
+
+
+def cargo_tests():
+    """Прогоны в cargo-тестах как узлы-эксперименты (цикл 1293, Q-05).
+
+    Почему это отдельный источник, а не results/: линия production меряет мир тестом
+    (cargo test --lib с именем теста), и прогон живёт в core/src/production.rs, а не в
+    results/. Без такого узла клейм линии структурно не мог стать опёртым, и 495
+    находок упирались в 16 клеймов.
+
+    Узел объявляет: test (имя функции), file (где она лежит), commit (коммит, где тест
+    введён), finding (находка, чей предикат он исполняет). Существование теста проверяет
+    checks/kg_claim_coverage.py: объявление без теста опорой не считается — иначе это была
+    бы подпись, а не прогон.
+    """
+    out = []
+    if not CARGO_TESTS.is_file():
+        return out
+    for line in CARGO_TESTS.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        node = json.loads(line)
+        node.setdefault("kind", "experiment")
+        node.setdefault("runner", "cargo_test")
+        node.setdefault("epistemic", "established")
+        node.setdefault("context", {"scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"})
+        out.append(node)
+    return out
+
+
 def archived_runs():
     """Конвенция archived-run (P-206): восстановленная опора прогонов эпохи до
     конвенции results/. Это НЕ машинный след: `trace: none`, вердикт-числа
@@ -915,7 +947,7 @@ def build_nodes():
     """Единый конвейер сборки: regress.py сверяет ровно этот список проходов,
     иначе «корпус -- источник истины» мерил бы другой пайплайн, а не реальную сборку."""
     base = (claims() + formulas() + experiments() + literature() + definitions()
-            + bridges() + archived_runs())
+            + bridges() + archived_runs() + cargo_tests())
     base = apply_lit_refs(base)
     base = apply_node_refs(base)
     base = apply_bridge_links(base)
