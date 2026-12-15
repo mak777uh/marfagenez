@@ -1630,7 +1630,7 @@
     },
     {
       "id": "C-030",
-      "text": "История меняет ответ системы на одно и то же состояние. В мире с пластичностью (медленная переменная slow_fullness входит в износ как decay·(0.5+0.5·slow)) при уравненных массе и целости на шаге 105 рука с историей теряет на износе за 20 шагов 0.695964225 против 0.710494699 у руки без истории — на 2.0 % меньше; целость 0.977017887 против 0.969752651. В мире без памяти те же две руки совпадают бит-в-бит (0.738830231088), а ответ на повторный импульс через 300 шагов совпадает с первым до 0.000e0. Внешняя разница -0.195 в паре с историей принадлежит недостаче массы, а не памяти: это показал контроль с равной массой.",
+      "text": "История меняет ответ системы на одно и то же состояние. В мире с пластичностью (медленная переменная slow_fullness входит в износ как decay·(0.5+0.5·slow)) при уравненных массе и целости на шаге 105 рука с историей теряет на износе за 20 шагов 0.695964225 против 0.710494699 у руки без истории — на 2.0 % меньше; целость 0.977017887 против 0.969752651. В мире без памяти те же две руки совпадают бит-в-бит (0.738830231088), а ответ на повторный импульс через 300 шагов совпадает с первым до 0.000e0. Внешняя разница -0.195 в паре с историей принадлежит недостаче массы, а не памяти: это показал контроль с равной массой. Держится вне точки: при memory_rate 0.05 / 0.1 / 0.2 износ с историей 0.705029320 / 0.695964225 / 0.693435738 — строго убывает по темпу, а без пластичности руки совпадают при всех трёх темпах (0.738830231, разница 0.000e0); формальная сторона — laws/Medium/WearDamper.lean (границы множителя, но не польза).",
       "context": {
         "scope": "мир production.rs с repair_from_parts и пластичностью, тест prereg_history_changes_the_answer_to_the_same_pulse",
         "parameters": "memory_rate 0.1, plasticity true/false, импульс 0.30·capacity внешнего уноса, масса на шаге 105 уравнена 0.80·capacity, замер износа за 20 шагов, горизонт 1000",
@@ -1652,6 +1652,21 @@
           "quote_line": 33,
           "source": "docs/FINDING-2126.md",
           "source_sha256": "ff53892d27761da17e793486c2e55fa8890d44b65e239ae90307d3055b981011"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2128",
+          "strength": "cargo test --release --lib prereg_history_heldout_across_rates — три темпа памяти"
+        },
+        {
+          "kind": "proof",
+          "ref": "laws/Medium/WearDamper.lean",
+          "locator": "theorem factor_monotone",
+          "quote": "theorem factor_monotone (s₁ s₂ : ℝ) (h : s₁ ≤ s₂) : factor s₁ ≤ factor s₂ := by",
+          "quote_line": 50,
+          "source": "laws/Medium/WearDamper.lean",
+          "source_sha256": "9494faa5d8a42ee8d0fe5d73da533bb25d597f734ea3be11a962b474a98834ed",
+          "strength": "четыре теоремы о границах множителя: 1/2 ≤ factor slow ≤ 1, монотонность по сохранности, полный износ при slow = 1. О пользе демпфера теорема не говорит"
         }
       ],
       "kind": "claim",
@@ -1659,6 +1674,11 @@
         {
           "type": "evidenced_by",
           "target": "EXP-CARGO-2126",
+          "note": "объявлено в evidence клейма (run)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2128",
           "note": "объявлено в evidence клейма (run)"
         }
       ]
@@ -29276,6 +29296,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2128",
+      "text": "Демпфер износа держится вне точки: износ с историей убывает по темпу памяти (0.693435738 при 0.2 < 0.695964225 при 0.1 < 0.705029320 при 0.05), точка memory_rate 0.1 воспроизводится бит-в-бит (0.695964225 против 0.710494699), а без пластичности руки совпадают при всех трёх темпах (0.738830231, разница 0.000e0)",
+      "test": "prereg_history_heldout_across_rates",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2128.md",
+      "relations": [
+        {
+          "target": "C-030",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2128.md",
+          "locator": "§2, P2",
+          "quote": "| **P2** | точка `memory_rate = 0.1` воспроизводится | `0.695964225` с историей и `0.710494699` без — совпало до последнего знака | подтверждена |",
+          "quote_line": 25,
+          "source": "docs/FINDING-2128.md",
+          "source_sha256": "611fcac603e7853fda54b24c969b8c990db9c8ca4a1639b7a99f0d8bce6d8fbb",
+          "strength": "предикат исполняется тестом prereg_history_heldout_across_rates"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48967,8 +49021,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48977,8 +49031,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -49017,13 +49071,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -49472,8 +49526,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -49482,8 +49536,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -49622,7 +49676,17 @@
     },
     {
       "from": "C-030",
+      "to": "EXP-CARGO-2128",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-030",
       "to": "EXP-CARGO-2126",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-030",
+      "to": "EXP-CARGO-2128",
       "type": "tested_in"
     },
     {
@@ -49677,13 +49741,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -49692,8 +49756,8 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -49702,8 +49766,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -52457,7 +52521,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52467,7 +52531,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -52578,6 +52642,11 @@
     {
       "from": "EXP-CARGO-2127",
       "to": "C-031",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2128",
+      "to": "C-030",
       "type": "supports"
     },
     {

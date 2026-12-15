@@ -6718,6 +6718,100 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-history-heldout (цикл 1313): демпфер износа вне точки — выигрыш обязан расти с темпом
+    /// памяти, потому что `slow_fullness` после импульса падает тем глубже, чем больше `memory_rate`.
+    #[test]
+    fn prereg_history_heldout_across_rates() {
+        let build = |plasticity: bool, mr: Option<f64>| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 2.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 2.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.0;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.20;
+            rules.repair_from_parts = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.machinery_gates_chain = false;
+            rules.plasticity = plasticity;
+            rules.memory_rate = mr;
+            rules.slow_start = Some(1.0);
+            rules.caps = [2.0, 1.0, 1.0, 1.0, 2.0];
+            rules.initial = [0.0, 0.90, 0.40, 0.60, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            let add = net.capacity() - net.held[SKIN].get();
+            net.held[SKIN].add(add);
+            net
+        };
+        let pulse = |net: &mut Net, share: f64| {
+            let cap = net.capacity();
+            let gone = net.held[SKIN].take(share * cap);
+            net.waste.add(gone * MASS[SKIN]);
+        };
+        let set_skin = |net: &mut Net, target: f64| {
+            let cur = net.held[SKIN].get();
+            if target > cur {
+                net.held[SKIN].add(target - cur);
+            } else {
+                let gone = net.held[SKIN].take(cur - target);
+                net.waste.add(gone * MASS[SKIN]);
+            }
+        };
+        // Контроль на равной массе: различается только память.
+        let matched = |plasticity: bool, mr: Option<f64>, hist: bool| -> f64 {
+            let mut net = build(plasticity, mr);
+            let mut worn0 = 0.0;
+            for step in 0..125 {
+                let s = step + 1;
+                if hist && s == 100 {
+                    pulse(&mut net, 0.30);
+                }
+                if s == 105 {
+                    let target = 0.80 * net.capacity();
+                    set_skin(&mut net, target);
+                    if !hist {
+                        net.slow_fullness = 1.0;
+                    }
+                    worn0 = net.worn_total;
+                }
+                if !net.step().applied || net.dead() {
+                    break;
+                }
+            }
+            net.worn_total - worn0
+        };
+
+        let mut rows = Vec::new();
+        for m in [0.05_f64, 0.1, 0.2] {
+            let hist = matched(true, Some(m), true);
+            let clean = matched(true, Some(m), false);
+            let plain_hist = matched(false, None, true);
+            let plain_clean = matched(false, None, false);
+            println!("PREREG1313 m {m}: износ с историей {hist:.9}, без истории {clean:.9}, \
+                      разница {:.3e}; без пластичности {plain_hist:.9} против {plain_clean:.9} \
+                      (разница {:.3e})", hist - clean, plain_hist - plain_clean);
+            rows.push((m, hist, clean, plain_hist - plain_clean));
+        }
+        // P1: выигрыш растёт с темпом памяти — износ с историей строго убывает по m.
+        assert!(rows[2].1 < rows[1].1 && rows[1].1 < rows[0].1,
+                "P1: износ с историей обязан убывать по темпу памяти, получено {:?}",
+                rows.iter().map(|r| r.1).collect::<Vec<_>>());
+        // P2: точка из FINDING-2126 воспроизводится.
+        assert!((rows[1].1 - 0.695964225).abs() < 1e-6 && (rows[1].2 - 0.710494699).abs() < 1e-6,
+                "P2: точка memory_rate 0.1 не воспроизвелась: {:.9} и {:.9}", rows[1].1, rows[1].2);
+        // P3: без пластичности темп памяти не значит ничего.
+        for (m, _, _, diff) in &rows {
+            assert!(diff.abs() < 1e-12, "P3: без пластичности рука с историей и без неё обязаны совпадать при m {m}, разница {diff:.3e}");
+        }
+    }
+
     /// PREREG-history-pulse (цикл 1311): отвечает ли мир на один и тот же импульс по-разному,
     /// когда у него есть история. `FINDING-2100` показал, что «история значима» было артефактом
     /// мёртвого мира, поэтому проверка различающая: две пары рук и контроль на равной массе.
