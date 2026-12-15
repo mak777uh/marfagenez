@@ -31,13 +31,14 @@
    "next": "Q-22: второй класс инструмента для production (формальный или литературный) — без него маркер held-out не даёт уровня 3"
   },
   "production": {
-   "level": 2,
+   "level": 3,
    "classes": [
+    "formal",
     "numeric"
    ],
    "weight": 3,
    "axis": "production",
-   "next": "T(Delta): когорты, PLAN-v0.1 §10 — и маркер held-out, чтобы уровень 3 перестал быть недостижим"
+   "next": "Q-21: внешний ремонт машинерии против порога — обходит ли подкормка катализ"
   },
   "exchange": {
    "level": 1,
@@ -71,6 +72,6 @@
    "next": "отбор на общем круговороте"
   }
  },
- "distance": 18,
+ "distance": 15,
  "tool_sha256": "1fd14ce6bec5b1b1c77beb3f96bad9b4b211990fa63b810af07f2a599a42af49"
 }

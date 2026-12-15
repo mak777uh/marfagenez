@@ -6718,6 +6718,101 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-machinery-heldout (цикл 1303): порог восстановления вне сетки подбора — по износу.
+    ///
+    /// `C-024` получен при одном `decay = 0.02`. Формула `r_crit = (1 − √(1−4K))/2` с
+    /// `K = cap_wear·decay·S/(узлов·cap_build)` предсказывает линейную зависимость от износа;
+    /// здесь две точки износа, которых в подборе не было, и контроль на точке подбора.
+    #[test]
+    fn prereg_machinery_threshold_holds_out_of_sample() {
+        let build = |r0: f64, decay: f64| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 1.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.decay = decay;
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.02;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            let add = net.capacity() - net.held[SKIN].get();
+            net.held[SKIN].add(add);
+            net.repair_nodes_cap = vec![r0; 4];
+            net.repair_capability = r0;
+            net
+        };
+        let run = |r0: f64, decay: f64| -> (usize, f64, f64, bool) {
+            let mut net = build(r0, decay);
+            let mut death = 0usize;
+            for step in 0..1000 {
+                if !net.step().applied || net.dead() {
+                    death = step;
+                    break;
+                }
+            }
+            (death, net.held[SKIN].get(), net.repair_capability, net.alive())
+        };
+        // K = cap_wear·decay·S/(узлов·cap_build); surplus сокращается.
+        let k = |decay: f64| 0.5 * decay * 2.0 / (4.0 * 0.20);
+        let r_crit = |decay: f64| (1.0 - (1.0_f64 - 4.0 * k(decay)).sqrt()) / 2.0;
+
+        for (decay, predicted) in [(0.01, 0.0126603), (0.02, 0.0256583), (0.04, 0.0527864)] {
+            let formula = r_crit(decay);
+            assert!(
+                (formula - predicted).abs() < 1e-6,
+                "формула при decay {decay}: {formula:.7} против предсказанной {predicted:.7}"
+            );
+            let below = run(0.8 * formula, decay);
+            let above = run(1.25 * formula, decay);
+            println!(
+                "PREREG1303 decay {decay}: r_crit {formula:.7}; ниже ({:.7}) — шаг гибели {} масса {:.4} способность {:.4} жив {}; выше ({:.7}) — шаг {} масса {:.4} способность {:.4} жив {}",
+                0.8 * formula, below.0, below.1, below.2, below.3,
+                1.25 * formula, above.0, above.1, above.2, above.3
+            );
+            assert!(
+                !below.3,
+                "P1/P2/P3: при decay {decay} плечо ниже порога обязано погибнуть"
+            );
+            assert!(
+                above.3,
+                "P1/P2/P3: при decay {decay} плечо выше порога обязано жить"
+            );
+            assert!(
+                (above.2 - 0.9743).abs() < 0.02,
+                "при decay {decay} способность выше порога {:.4} вне [-2%, +2%] от 0.9743",
+                above.2
+            );
+        }
+
+        // P4: шаг гибели масштабируется обратно износу — вдвое меньший decay даёт примерно вдвое
+        // более позднюю смерть, вдвое больший — примерно вдвое более раннюю.
+        let t02 = run(0.8 * r_crit(0.02), 0.02).0;
+        let t01 = run(0.8 * r_crit(0.01), 0.01).0;
+        let t04 = run(0.8 * r_crit(0.04), 0.04).0;
+        println!("PREREG1303 P4: шаги гибели ниже порога t(0.01)={t01} t(0.02)={t02} t(0.04)={t04}");
+        assert!(
+            t01 > t02 && t02 > t04,
+            "P4: шаг гибели обязан убывать с ростом износа, получено {t01} / {t02} / {t04}"
+        );
+        assert!(
+            (t01 as f64 - 2.0 * t02 as f64).abs() < 0.25 * 2.0 * t02 as f64,
+            "P4: t(0.01)={t01} не близко к удвоенному t(0.02)={t02}"
+        );
+    }
+
     /// PREREG-machinery-threshold (цикл 1301): порог восстановления способности чинить.
     ///
     /// P1…P4 записаны в docs/prereg/PREREG-machinery-threshold.md до прогона. Арифметика:

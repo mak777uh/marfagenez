@@ -69,6 +69,7 @@ import Medium.KappaRule
 import Medium.KappaThreshold
 import Medium.Learning
 import Medium.Learning2
+import Medium.MachineryThreshold
 import Medium.Matched
 import Medium.Matter
 import Medium.MomentsLaw

@@ -1459,6 +1459,46 @@
       ]
     },
     {
+      "id": "C-026",
+      "text": "Порог восстановления способности чинить линеен по износу: r_crit = (1 − sqrt(1 − 4K))/2 с K = cap_wear*decay*S/(узлов*cap_build). Замер на двух точках износа вне подбора: при decay 0.01 предсказан 0.0126603 и пара «гибнет/живёт» встала вокруг него (плечо 0.8·r_crit гибнет на шаге 160, 1.25·r_crit живёт с массой 2.0000), при decay 0.04 — 0.0527864 (гибель на шаге 39, жизнь с массой 1.2109); контроль при decay 0.02 воспроизводит 0.0256584 и шаг 79. Шаг гибели ниже порога масштабируется обратно износу: 160/79/39 против предсказанных 158/79/40. Формальная сторона: laws/Medium/MachineryThreshold.lean доказывает тождество K < r(1−r) ⟺ (r−1/2)^2 < 1/4−K и что объявленный r_crit обнуляет избыток.",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs; тест prereg_machinery_threshold_holds_out_of_sample; три точки износа по два плеча",
+        "parameters": "cap_wear 0.5, cap_build 0.20, четыре узла, граница поставлена полной (S = 2.0), decay 0.01/0.02/0.04, горизонт 1000",
+        "conditions": "все предсказания заморожены до прогона (docs/prereg/PREREG-machinery-heldout.md); при decay 0.04 масса выше порога устоялась на 1.2109, а не 2.0 — названо отдельным вопросом"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2123",
+          "strength": "cargo test --release --lib prereg_machinery_threshold_holds_out_of_sample"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2123.md",
+          "locator": "§2, таблица износов",
+          "quote": "# FINDING-2123. Порог восстановления машинерии линеен по износу: три точки, шаг гибели масштабируется обратно износу, и есть формальная сторона",
+          "quote_line": 1,
+          "source": "docs/FINDING-2123.md",
+          "source_sha256": "1295d190e48071bed8384b571391a9929a7fd82f659bd4ed40832717a48e302a"
+        },
+        {
+          "kind": "proof",
+          "ref": "laws/Medium/MachineryThreshold.lean",
+          "strength": "три теоремы, lake build зелёный; ℝ, не f64"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2123",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28832,6 +28872,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2123",
+      "text": "Порог восстановления машинерии линеен по износу: при decay 0.01/0.02/0.04 предсказанные r_crit 0.0126603/0.0256584/0.0527864 подтверждены парой «гибнет/живёт», а шаг гибели 160/79/39 масштабируется обратно износу",
+      "test": "prereg_machinery_threshold_holds_out_of_sample",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2123.md",
+      "relations": [
+        {
+          "target": "C-026",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2123.md",
+          "locator": "§2, таблица износов",
+          "quote": "# FINDING-2123. Порог восстановления машинерии линеен по износу: три точки, шаг гибели масштабируется обратно износу, и есть формальная сторона",
+          "quote_line": 1,
+          "source": "docs/FINDING-2123.md",
+          "source_sha256": "1295d190e48071bed8384b571391a9929a7fd82f659bd4ed40832717a48e302a",
+          "strength": "предикат находки исполняется тестом prereg_machinery_threshold_holds_out_of_sample"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48523,6 +48597,11 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -48530,11 +48609,6 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48578,12 +48652,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -48618,13 +48692,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -48948,13 +49022,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -48988,13 +49062,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -49033,15 +49107,15 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -49129,6 +49203,16 @@
     {
       "from": "C-025",
       "to": "EXP-CARGO-2122",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-026",
+      "to": "EXP-CARGO-2123",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-026",
+      "to": "EXP-CARGO-2123",
       "type": "tested_in"
     },
     {
@@ -49178,12 +49262,17 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -49195,11 +49284,6 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -51953,17 +52037,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52044,6 +52128,11 @@
     {
       "from": "EXP-CARGO-2122",
       "to": "C-025",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2123",
+      "to": "C-026",
       "type": "supports"
     },
     {

@@ -72,7 +72,8 @@
     "C-018",
     "C-022",
     "C-023",
-    "C-024"
+    "C-024",
+    "C-026"
    ],
    "runs": [
     "EXP-CARGO-2115",
@@ -80,9 +81,12 @@
    ],
    "weight": 3,
    "axis": "production",
-   "next": "T(Delta): когорты, PLAN-v0.1 §10 — и маркер held-out, чтобы уровень 3 перестал быть недостижим",
+   "next": "Q-21: внешний ремонт машинерии против порога — обходит ли подкормка катализ",
    "axis_note": "axis null: оси про воспроизводство частей в конфиге нет; self_maintenance/participation заняты",
-   "fixed": "1294: модуль был core/src/closure_dyn.rs (мир замыкания), производство живёт в core/src/production.rs"
+   "fixed": "1294: модуль был core/src/closure_dyn.rs (мир замыкания), производство живёт в core/src/production.rs",
+   "proof": "laws/Medium/MachineryThreshold.lean",
+   "heldout": "docs/FINDING-2123.md",
+   "heldout_note": "две точки износа вне подбора и масштабный закон шага гибели, допуск назван до замера (FINDING-2123, цикл 1303); предикат исполняется тестом prereg_machinery_threshold_holds_out_of_sample"
   },
   "exchange": {
    "module": "core/src/skin.rs",
