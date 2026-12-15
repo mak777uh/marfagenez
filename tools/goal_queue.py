@@ -18,6 +18,12 @@
   но оно не двигает ось;
 - `цена` — 1, 2, 3 цикла.
 
+Score сам по себе ещё не порядок. Сверху стоит **класс** хода: сначала те, что двигают расстояние
+(у хода есть компонента карты с `level < 3`), затем обслуживание. Иначе обслуживание с клаузой `—`
+получает средний вес карты и уровень `1` и легально перебивает движение: цикл 1309 показал ровно это
+(`Q-04` 2.000, `Q-06` 2.000, `Q-10` 0.600 выше `Q-27` 0.500 и `Q-25` 0.150). `--check` поэтому требует
+назвать ход из топа **двигающих**, а обслуживание берётся только с `override:`.
+
 ## Флаги
 
     python3 tools/goal_queue.py            # напечатать ранжированную очередь и топ-3
@@ -78,6 +84,18 @@ def score(row, comps):
     return weight * (3.0 - level) * ready * value / cost
 
 
+def moves_distance(row, comps):
+    """Ход двигает расстояние, только если у него есть компонента карты ниже уровня 3.
+
+    Обслуживание (клауза `—`) и ходы по компонентам, уже стоящим на 3, расстояния не меняют:
+    уровень 3 — потолок карты, и прибавка там невозможна.
+    """
+    key = row['component']
+    if key not in comps:
+        return False
+    return float(comps[key].get('level', 0)) < 3.0
+
+
 def is_closed(row):
     """Ход исполнен и закрыт: он выходит из ранга, но остаётся в таблице как запись.
 
@@ -93,9 +111,15 @@ def ranked(root=ROOT):
     for r in rows:
         r['score'] = round(score(r, comps), 3)
         r['closed'] = is_closed(r)
+        r['moves'] = moves_distance(r, comps)
+        key = r['component']
+        r['delta_units'] = (round(float(comps[key].get('weight', 1)) * (3.0 - float(comps[key].get('level', 0))), 2)
+                            if r['moves'] else 0.0)
     open_rows = [r for r in rows if not r['closed']]
     closed_rows = sorted([r for r in rows if r['closed']], key=lambda r: r['id'])
-    return sorted(open_rows, key=lambda r: (-r['score'], r['id'])) + closed_rows
+    moving = sorted([r for r in open_rows if r['moves']], key=lambda r: (-r['score'], r['id']))
+    upkeep = sorted([r for r in open_rows if not r['moves']], key=lambda r: (-r['score'], r['id']))
+    return moving + upkeep + closed_rows
 
 
 def last_cycle(text):
@@ -114,6 +138,8 @@ def check(root=ROOT):
     open_rows = [r for r in rows if not r['closed']]
     closed_ids = {r['id'] for r in rows if r['closed']}
     top = [r['id'] for r in open_rows[:3]]
+    moving_top = [r['id'] for r in open_rows if r['moves']][:3]
+    lead = moving_top or top
     tail = last_cycle((root / 'docs/agent/AGENT_LOG.md').read_text(encoding='utf-8'))
     # Смотреть только СТРОКИ-ПОЛЯ записи, а не свободный текст: иначе упоминание
     # слова «override» в объяснении (как в цикле 1290) снимало бы проверку, и прибор
@@ -125,13 +151,17 @@ def check(root=ROOT):
         if m:
             named = m.group(1)
             break
-    if named and (named in top or named in closed_ids):
-        print('goal_queue: зелено — цикл взял %s из топа %s' % (named, ', '.join(top)))
+    if named and (named in lead or named in closed_ids):
+        print('goal_queue: зелено — цикл взял %s из топа двигающих %s' % (named, ', '.join(lead)))
         return True
+    if named and named in top:
+        print('GOAL_QUEUE_RED: %s — обслуживание, а открытые ходы %s двигают расстояние: '
+              'возьми один из них или добавь `override: <причина>`' % (named, ', '.join(lead)))
+        return False
     if any('override:' in ln for ln in fields):
-        print('goal_queue: зелено — override с причиной (топ был %s)' % ', '.join(top))
+        print('goal_queue: зелено — override с причиной (топ двигающих был %s)' % ', '.join(lead))
         return True
-    print('GOAL_QUEUE_RED: последний цикл не назвал ход из топа %s — назови `queue: Q-xx` или добавь `override: <причина>`' % ', '.join(top))
+    print('GOAL_QUEUE_RED: последний цикл не назвал ход из топа двигающих %s — назови `queue: Q-xx` или добавь `override: <причина>`' % ', '.join(lead))
     return False
 
 
@@ -154,15 +184,22 @@ def selftest():
         with (root / 'docs/QUEUE.md').open('a', encoding='utf-8') as fh:
             fh.write('| Q-04 | четвёртый | G1 | herd | дизайн | 3 | x | 14.12 |\n')
         rows = ranked(root)
-        # Q-01: 3 * 2 * 0.6 * 1 / 1 = 3.6; Q-02: 2.0 * 2 * 1.0 * 0.5 / 1 = 2.0; Q-03: 1 * 3 * 0.3 / 3 = 0.3
+        # Q-01: 3 * 2 * 0.6 * 1 / 1 = 3.6; Q-02: 2.0 * 2 * 1.0 * 0.5 / 1 = 2.0; Q-03/Q-04: 1 * 3 * 0.3 / 3 = 0.3
         cases.append(('rank_when_artifact_missing', rows[0]['id'] == 'Q-01'))
-        cases.append(('maintenance_weighs_less', rows[1]['id'] == 'Q-02'))
+        # Класс: обслуживание с бо́льшим score (2.0) стоит НИЖЕ двигающих с 0.3.
+        cases.append(('moving_before_maintenance', [r['id'] for r in rows[:3]] == ['Q-01', 'Q-03', 'Q-04']
+                      and rows[3]['id'] == 'Q-02'))
+        cases.append(('maintenance_has_no_delta', rows[3]['moves'] is False and rows[3]['delta_units'] == 0.0))
+        cases.append(('moving_delta_is_weight_times_gap', rows[0]['delta_units'] == 6.0))
         log = root / 'docs/agent/AGENT_LOG.md'
         log.write_text('### Цикл 1 — x\n- queue: Q-01\n', encoding='utf-8')
         cases.append(('top_named_green', bool(check(root))))
-        log.write_text('### Цикл 2 — x\n- queue: Q-04\n', encoding='utf-8')
+        # Обслуживание в топе общего ранга, но не в топе двигающих — красное без override.
+        log.write_text('### Цикл 2 — x\n- queue: Q-02\n', encoding='utf-8')
+        cases.append(('maintenance_named_red', not check(root)))
+        log.write_text('### Цикл 3 — x\n- queue: Q-09\n', encoding='utf-8')
         cases.append(('off_top_red', not check(root)))
-        log.write_text('### Цикл 3 — x\n- override: срочный прибор\n', encoding='utf-8')
+        log.write_text('### Цикл 4 — x\n- override: срочный прибор\n', encoding='utf-8')
         cases.append(('override_green', bool(check(root))))
         # Закрытый ход выходит из ранга, но запись, которая его исполнила, остаётся законной.
         with (root / 'docs/QUEUE.md').open('a', encoding='utf-8') as fh:
@@ -172,9 +209,23 @@ def selftest():
         log.write_text('### Цикл 5 — x\n- queue: Q-05\n', encoding='utf-8')
         cases.append(('closed_named_green', bool(check(root))))
         # Слово «override» в объяснении — не поле записи: проверка обязана остаться красной.
-        log.write_text('### Цикл 4 — x\n\nздесь explained: ни queue, ни поля override нет, только слово override:\n',
+        log.write_text('### Цикл 6 — x\n\nздесь explained: ни queue, ни поля override нет, только слово override:\n',
                        encoding='utf-8')
         cases.append(('override_in_prose_red', not check(root)))
+    # Очередь без двигающих ходов: тогда обслуживание и есть единственный ход, и оно зелено.
+    with tempfile.TemporaryDirectory() as td:
+        root = pathlib.Path(td)
+        (root / 'docs').mkdir()
+        (root / 'lab').mkdir()
+        (root / 'docs/agent').mkdir()
+        (root / 'lab/goal-vector.json').write_text(json.dumps({'components': {
+            'skin': {'weight': 3, 'level': 3}}}), encoding='utf-8')
+        (root / 'docs/QUEUE.md').write_text(
+            '| id | ход | клауза | компонента | готовность | цена | Δ | обновлено |\n'
+            '|---|---|---|---|---|---|---|---|\n'
+            '| Q-02 | мусор | — | — | есть | 1 | снят | 14.12 |\n', encoding='utf-8')
+        (root / 'docs/agent/AGENT_LOG.md').write_text('### Цикл 1 — x\n- queue: Q-02\n', encoding='utf-8')
+        cases.append(('upkeep_only_queue_green', bool(check(root))))
     bad = [n for n, ok in cases if not ok]
     for n, ok in cases:
         print(('ok   ' if ok else 'FAIL ') + n)
@@ -192,9 +243,11 @@ def main(argv=None):
     print('очередь ходов по импакту цели: %d строк' % len(rows))
     for r in rows:
         mark = 'закрыт' if r['closed'] else 'открыт'
-        print('  %-5s %-6s %-7s score %5.3f  %s' % (r['id'], r['component'], mark, r['score'], r['move'][:64]))
-    top3 = [x['id'] for x in rows if not x['closed']][:3]
-    print('ТОП-3: ' + ', '.join(top3))
+        delta = ('-%.0f' % r['delta_units']) if r['moves'] else '  —'
+        print('  %-5s %-10s %-7s score %5.3f Δ %-4s %s' % (r['id'], r['component'], mark, r['score'], delta, r['move'][:56]))
+    open_rows = [x for x in rows if not x['closed']]
+    top3 = [x['id'] for x in open_rows if x['moves']][:3] or [x['id'] for x in open_rows][:3]
+    print('ТОП-3 двигающих: ' + ', '.join(top3))
     return 0
 
 
