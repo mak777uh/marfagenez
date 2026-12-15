@@ -162,7 +162,7 @@ python3 -m unittest discover -s lab/tests -t . 2>&1 | tail -3   # OK (skipped=1)
 | тесты лаборатории | `OK (skipped=1)` | `python3 -m unittest discover -s lab/tests -t .` |
 | очередь | ready 8, submitted 1, integrated 185, cancelled 46, rejected 1 | `lab/cli/main.py status --json` |
 | активных lease | 1 | там же, `leases_active` |
-| дерево | 680 тестов, 500 находок, 4 фигуры, 928 теоремы (132 файла), 279 проверки | `tools/live_numbers.py` |
+| дерево | 680 тестов, 500 находок, 4 фигуры, 928 теоремы (132 файла), 203 проверки | `tools/live_numbers.py` |
 | память WSL | 11 ГиБ, swap 0 (после `.wslconfig`) | `free -g` |
 
 Перезагрузка WSL — штатное событие, а не авария: аренда из прошлой загрузки истекает по
