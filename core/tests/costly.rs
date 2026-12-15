@@ -73,3 +73,75 @@ fn prereg_costly_integrity_has_a_price() {
                 "P4: динамика не сошлась: q {q:.9} против {q_star:.9}, w {w:.9} против {w_star:.9}");
     }
 }
+
+/// Сверка выведенной границы полосы с замером (`Q-33`, `PREREG-band-derivation.md`).
+///
+/// Граница `dr = I/w_need` доказана в `laws/Medium/CostlyIntegrity.lean`; здесь она только сверяется с
+/// тем, что считает прибор. Предсказания заморожены до прогона.
+#[test]
+fn derived_band_matches_measurement() {
+    let step = 0.001;
+    let base = TwoQuantities::default();
+    let kappa = 0.5;
+
+    // P1: насыщение недостижимо — выведенный порог строго выше притока.
+    let threshold = base.decay * (1.0 + 1.0 / kappa);
+    println!(
+        "PREREG1316 P1: выведенный порог насыщения {threshold:.4} против притока {:.4}",
+        base.income
+    );
+    assert!(threshold > base.income, "P1: насыщение достижимо, порог {threshold:.4}");
+
+    let m_top = costly(1.0);
+    let q_top = m_top.stationary(1.0).0;
+    let predicted = kappa / 2.0 * (17.0_f64.sqrt() - 1.0);
+    println!("PREREG1316 P1: q*(beta=1) замер {q_top:.6}, вывод {predicted:.6}");
+    assert!(
+        (q_top - predicted).abs() < 1e-3,
+        "P1: q* {q_top:.6} против вывода {predicted:.6}"
+    );
+
+    for dr in [0.2_f64, 1.0, 5.0, 10.0, 20.0] {
+        let m = costly(dr);
+        let mut b = 0.0_f64;
+        let mut worst = 0.0_f64;
+        while b <= 1.0 + 1e-12 {
+            worst = worst.max(m.stationary(b).0);
+            b += step;
+        }
+        println!("PREREG1316 P1 dr {dr}: max q* {worst:.6}");
+        assert!(worst < 1.0 - 1e-9, "P1: q* дошёл до 1 при dr {dr}: {worst:.6}");
+    }
+
+    // P2: граница полосы — максимальный dr, при котором запас ещё можно удержать выше нужного.
+    let derived = base.income / base.w_need;
+    let mut edge = 0.0_f64;
+    let mut dr = 0.05_f64;
+    while dr <= 10.0 + 1e-12 {
+        let m = costly(dr);
+        if m.stationary(0.0).1 >= base.w_need {
+            edge = dr;
+        }
+        dr += 0.05;
+    }
+    println!("PREREG1316 P2: граница в замере dr {edge:.3}, вывод I/w_need {derived:.3}");
+    assert!(
+        (edge - derived).abs() <= 0.06,
+        "P2: замер {edge:.3} против вывода {derived:.3}"
+    );
+
+    // P3: за границей оптимум уходит в целость.
+    let mut prev = 0.0_f64;
+    for dr in [2.5_f64, 3.0, 4.0, 6.0, 8.0, 10.0, 15.0, 20.0] {
+        let m = costly(dr);
+        let (b, mu) = m.best_beta(step);
+        println!("PREREG1316 P3 dr/d {:.2}: beta* {b:.3}, mu* {mu:.6}", dr / base.decay);
+        assert!(b >= prev - 1e-12, "P3: beta* упал на dr {dr}: {b:.3} после {prev:.3}");
+        prev = b;
+    }
+    assert!(
+        (prev - 1.0).abs() < 1e-9,
+        "P3: при dr/d = 20 оптимум не на краю: {prev:.3}"
+    );
+}
+
