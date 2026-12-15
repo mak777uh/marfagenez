@@ -78,12 +78,24 @@ def score(row, comps):
     return weight * (3.0 - level) * ready * value / cost
 
 
+def is_closed(row):
+    """Ход исполнен и закрыт: он выходит из ранга, но остаётся в таблице как запись.
+
+    Без этого исполненный ход с высоким score навсегда остаётся первым — ровно то, что
+    случилось с Q-01 в цикле 1291: он получил 6.000 уже ПОСЛЕ исполнения.
+    """
+    return 'исполнен' in row['move'].lower() or row.get('readiness') == 'закрыт'
+
+
 def ranked(root=ROOT):
     comps = json.loads((root / 'lab/goal-vector.json').read_text(encoding='utf-8')).get('components', {})
     rows = parse_queue((root / 'docs/QUEUE.md').read_text(encoding='utf-8'))
     for r in rows:
         r['score'] = round(score(r, comps), 3)
-    return sorted(rows, key=lambda r: (-r['score'], r['id']))
+        r['closed'] = is_closed(r)
+    open_rows = [r for r in rows if not r['closed']]
+    closed_rows = sorted([r for r in rows if r['closed']], key=lambda r: r['id'])
+    return sorted(open_rows, key=lambda r: (-r['score'], r['id'])) + closed_rows
 
 
 def last_cycle(text):
@@ -99,7 +111,9 @@ def check(root=ROOT):
     if not rows:
         print('GOAL_QUEUE_RED: очередь пуста')
         return False
-    top = [r['id'] for r in rows[:3]]
+    open_rows = [r for r in rows if not r['closed']]
+    closed_ids = {r['id'] for r in rows if r['closed']}
+    top = [r['id'] for r in open_rows[:3]]
     tail = last_cycle((root / 'docs/agent/AGENT_LOG.md').read_text(encoding='utf-8'))
     # Смотреть только СТРОКИ-ПОЛЯ записи, а не свободный текст: иначе упоминание
     # слова «override» в объяснении (как в цикле 1290) снимало бы проверку, и прибор
@@ -111,7 +125,7 @@ def check(root=ROOT):
         if m:
             named = m.group(1)
             break
-    if named and named in top:
+    if named and (named in top or named in closed_ids):
         print('goal_queue: зелено — цикл взял %s из топа %s' % (named, ', '.join(top)))
         return True
     if any('override:' in ln for ln in fields):
@@ -150,6 +164,13 @@ def selftest():
         cases.append(('off_top_red', not check(root)))
         log.write_text('### Цикл 3 — x\n- override: срочный прибор\n', encoding='utf-8')
         cases.append(('override_green', bool(check(root))))
+        # Закрытый ход выходит из ранга, но запись, которая его исполнила, остаётся законной.
+        with (root / 'docs/QUEUE.md').open('a', encoding='utf-8') as fh:
+            fh.write('| Q-05 | **исполнен:** закрытый ход | G2 | skin | есть | 1 | закрыт | 14.12 |\n')
+        rows2 = ranked(root)
+        cases.append(('closed_leaves_rank', all(r['id'] != 'Q-05' for r in rows2 if not r['closed'])))
+        log.write_text('### Цикл 5 — x\n- queue: Q-05\n', encoding='utf-8')
+        cases.append(('closed_named_green', bool(check(root))))
         # Слово «override» в объяснении — не поле записи: проверка обязана остаться красной.
         log.write_text('### Цикл 4 — x\n\nздесь explained: ни queue, ни поля override нет, только слово override:\n',
                        encoding='utf-8')
@@ -170,8 +191,10 @@ def main(argv=None):
     rows = ranked()
     print('очередь ходов по импакту цели: %d строк' % len(rows))
     for r in rows:
-        print('  %-5s %-6s score %5.3f  %s' % (r['id'], r['component'], r['score'], r['move'][:70]))
-    print('ТОП-3: ' + ', '.join(r['id'] for r in rows[:3]))
+        mark = 'закрыт' if r['closed'] else 'открыт'
+        print('  %-5s %-6s %-7s score %5.3f  %s' % (r['id'], r['component'], mark, r['score'], r['move'][:64]))
+    top3 = [x['id'] for x in rows if not x['closed']][:3]
+    print('ТОП-3: ' + ', '.join(top3))
     return 0
 
 
