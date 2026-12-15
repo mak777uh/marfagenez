@@ -1230,9 +1230,13 @@
           "strength": "cargo test --lib -- the_boundary_formula_holds_out_of_sample"
         },
         {
-          "kind": "result",
-          "ref": "FINDING-2110",
-          "strength": "три held-out точки с отклонениями 1.4% / 10.1% / 12.6%"
+          "kind": "doc",
+          "ref": "docs/FINDING-2110.md",
+          "locator": "§1, таблица held-out, первая строка",
+          "quote": "| `0.25` | `0.60` | `0.0552` | `0.0560` | **`1.4%`** |",
+          "quote_line": 20,
+          "source": "docs/FINDING-2110.md",
+          "source_sha256": "d32852b36b4361767a94647d85c23bd24a07006905efe50294626c5424294e0a"
         }
       ],
       "kind": "claim",
@@ -1241,11 +1245,6 @@
           "type": "evidenced_by",
           "target": "EXP-CARGO-2110",
           "note": "объявлено в evidence клейма (run)"
-        },
-        {
-          "type": "evidenced_by",
-          "target": "EV-FINDING-2110",
-          "note": "объявлено в evidence клейма (result)"
         }
       ]
     },
@@ -28402,12 +28401,12 @@
         {
           "kind": "doc",
           "ref": "docs/FINDING-2110.md",
+          "locator": "§1, таблица held-out",
+          "quote": "| `0.25` | `0.60` | `0.0552` | `0.0560` | **`1.4%`** |",
+          "quote_line": 20,
+          "source": "docs/FINDING-2110.md",
+          "source_sha256": "d32852b36b4361767a94647d85c23bd24a07006905efe50294626c5424294e0a",
           "strength": "предикат находки исполняется тестом the_boundary_formula_holds_out_of_sample"
-        },
-        {
-          "kind": "run",
-          "ref": "303e55f6",
-          "strength": "коммит ввёл тест: git log -S the_boundary_formula_holds_out_of_sample"
         }
       ],
       "kind": "experiment",
@@ -28685,30 +28684,6 @@
           "C-012"
         ],
         "locator": "docs/FINDING-178.md"
-      },
-      "created_at": "2026-11-21",
-      "updated_at": "2026-11-21"
-    },
-    {
-      "id": "EV-FINDING-2110",
-      "kind": "evidence",
-      "text": "находка FINDING-2110",
-      "context": {
-        "scope": "evidence object",
-        "parameters": "FINDING-2110",
-        "conditions": "см. источник"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [],
-      "relations": [],
-      "data": {
-        "ref": "FINDING-2110",
-        "form": "finding",
-        "used_by": [
-          "C-019"
-        ],
-        "locator": "docs/FINDING-2110.md"
       },
       "created_at": "2026-11-21",
       "updated_at": "2026-11-21"
@@ -48084,8 +48059,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -48094,8 +48069,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -48134,7 +48109,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -48144,7 +48119,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -48184,13 +48159,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -48229,13 +48204,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -48304,13 +48279,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -48639,13 +48614,13 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -48679,18 +48654,8 @@
     },
     {
       "from": "C-019",
-      "to": "EV-FINDING-2110",
-      "type": "evidenced_by"
-    },
-    {
-      "from": "C-019",
       "to": "EXP-CARGO-2110",
       "type": "tested_in"
-    },
-    {
-      "from": "C-019",
-      "to": "EV-FINDING-2110",
-      "type": "stated_in"
     },
     {
       "from": "F-001",
@@ -48734,13 +48699,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -48749,7 +48714,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -48759,7 +48724,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51479,8 +51444,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -51489,8 +51454,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -51514,7 +51479,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -51524,7 +51489,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
