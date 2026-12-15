@@ -6,6 +6,7 @@ import Medium.BodySize
 import Medium.BodySizeAlgebra
 import Medium.Boundary
 import Medium.BoundaryAlgebra
+import Medium.BoundaryPrice
 import Medium.Bounded
 import Medium.Bridge
 import Medium.Bridge2
