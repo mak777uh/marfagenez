@@ -1537,6 +1537,16 @@
           "quote_line": 43,
           "source": "docs/FINDING-CW5-DIVISION.md",
           "source_sha256": "40cda6e89bba55b0874caf2f22161b9a484d87ede1492313c39849c1fad145ea"
+        },
+        {
+          "kind": "proof",
+          "ref": "laws/Medium/DivisionArithmetic.lean",
+          "locator": "theorem pair_holds_the_parent_mass",
+          "quote": "theorem pair_holds_the_parent_mass (m : ℝ) : m / 2 + m / 2 = m := by ring",
+          "quote_line": 26,
+          "source": "laws/Medium/DivisionArithmetic.lean",
+          "source_sha256": "31f171e52676acc9b0157fa3b4e83cdbd70d05c26996d59b263553120ced49c2",
+          "strength": "три теоремы об арифметике деления: пара держит массу родителя, доля заполнения наследуется, половина сохраняет порядок. Про часы организации теорема не говорит ничего — это измерение C-027, а не арифметика"
         }
       ],
       "kind": "claim",
@@ -1544,6 +1554,41 @@
         {
           "type": "evidenced_by",
           "target": "EXP-CARGO-CW5-W1",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
+      "id": "C-028",
+      "text": "Правило деления с наследованием повреждения переносится вне замороженной точки. Замороженная рекуррентность q' = (1+k)q - w с k = income/PRICE и w = WEAR предсказала смерть опорного мира на 256 при PRICE = 1000 (замер 258), на 128 при WEAR = 0.010 (замер 130), отсутствие смерти при PRICE = 250, где q* = 0.625 < 1 (замер: горизонт 800 пройден живым), и жизнь ребёнка с наследованной целостью q0 = 0.875199 в 215.7 шага (замер 218). Сдвиг на 2 шага одинаков во всех трёх смертях и принадлежит дискретности первого шага, а не закону.",
+      "context": {
+        "scope": "CW5-носитель, интеграционный тест prereg_w1_holds_out_of_sample; четыре точки вне замороженного режима",
+        "parameters": "WEAR 0.005 и 0.010, PRICE 250/500/1000, income 2.0, rate 0.02, trigger 80, горизонт 800, смерть по q < 1e-9",
+        "conditions": "все предсказания выведены из замороженной рекуррентности и записаны до прогона (docs/prereg/PREREG-cw5-heldout.md)"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2124",
+          "strength": "cargo test --release --test closure_division prereg_w1_holds_out_of_sample"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2124.md",
+          "locator": "§2, P4",
+          "quote": "| **P4** | `PRICE = 1000`, ребёнок с наследованной целостью `q0 = 0.875199` | жизнь `215.7 ± 3` | **218** | подтверждена |",
+          "quote_line": 28,
+          "source": "docs/FINDING-2124.md",
+          "source_sha256": "32d2ee290e1453b3c2e2d0b6f7c83d19ed1f48acda50b086b329732a1350337a"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2124",
           "note": "объявлено в evidence клейма (run)"
         }
       ]
@@ -28990,6 +29035,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2124",
+      "text": "Правило деления CW5 держится вне замороженной точки: при PRICE=1000 смерть на 258 против предсказанных 256, при WEAR=0.010 — 130 против 128, ниже порога цены (PRICE=250) мир жив на горизонте 800, а ребёнок с наследованной целостью проживает по формуле от q0 (218 против 215.7)",
+      "test": "prereg_w1_holds_out_of_sample",
+      "file": "core/tests/closure_division.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2124.md",
+      "relations": [
+        {
+          "target": "C-028",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2124.md",
+          "locator": "§2, P4",
+          "quote": "| **P4** | `PRICE = 1000`, ребёнок с наследованной целостью `q0 = 0.875199` | жизнь `215.7 ± 3` | **218** | подтверждена |",
+          "quote_line": 28,
+          "source": "docs/FINDING-2124.md",
+          "source_sha256": "32d2ee290e1453b3c2e2d0b6f7c83d19ed1f48acda50b086b329732a1350337a",
+          "strength": "предикат исполняется тестом prereg_w1_holds_out_of_sample"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48631,12 +48710,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -48681,11 +48760,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -48693,6 +48767,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -48736,13 +48815,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -48776,13 +48855,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -48851,13 +48930,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -49186,11 +49265,6 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
@@ -49200,6 +49274,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -49307,6 +49386,16 @@
     {
       "from": "C-027",
       "to": "EXP-CARGO-CW5-W1",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-028",
+      "to": "EXP-CARGO-2124",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-028",
+      "to": "EXP-CARGO-2124",
       "type": "tested_in"
     },
     {
@@ -49356,18 +49445,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -49378,6 +49462,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -52096,12 +52185,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -52131,17 +52220,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -52232,6 +52321,11 @@
     {
       "from": "EXP-CARGO-CW5-W1",
       "to": "C-027",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2124",
+      "to": "C-028",
       "type": "supports"
     },
     {

@@ -101,16 +101,20 @@
   "heredity": {
    "module": "core/src/closure_division.rs",
    "claims": [
-    "C-027"
+    "C-027",
+    "C-028"
    ],
    "runs": [
     "EXP-CARGO-CW5-W1"
    ],
    "weight": 2,
    "axis": "heredity",
-   "next": "Q-24: маркер held-out для heredity — предсказать шаг смерти линии при другом M* и другом износе; сейчас у компоненты есть прогон и клейм, но нет проверки вне замороженной точки",
+   "next": "другой TRIGGER: лестница делений и предсказание Δ при M* ≠ 80",
    "axis_note": "axis null: оси про наследственность/деление в конфиге нет — честный SKIP прибора",
-   "fixed": "1294: module был пуст (уровень 0 при существующем core/src/closure_division.rs) — адрес устарел"
+   "fixed": "1294: module был пуст (уровень 0 при существующем core/src/closure_division.rs) — адрес устарел",
+   "proof": "laws/Medium/DivisionArithmetic.lean",
+   "heldout": "docs/FINDING-2124.md",
+   "heldout_note": "четыре точки вне замороженного режима (цена и износ), допуск 3 шага назван до замера (FINDING-2124, цикл 1307); предикат исполняется тестом prereg_w1_holds_out_of_sample"
   },
   "memory": {
    "module": "core/src/memory.rs",

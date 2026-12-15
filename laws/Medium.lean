@@ -40,6 +40,7 @@ import Medium.DensityAlgebra
 import Medium.DepNoSelfLoop
 import Medium.Dimension
 import Medium.Dissolution
+import Medium.DivisionArithmetic
 import Medium.Dq7Chain
 import Medium.Dq7ChainPeclet
 import Medium.Dq7ChainSpectral

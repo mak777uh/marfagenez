@@ -484,3 +484,73 @@ fn children_identical_and_refusal_moves_nothing() {
     }
     assert_eq!(small.state_hash(), before, "a refused division moved the world");
 }
+
+/// PREREG-cw5-heldout (цикл 1307): правило деления вне замороженной точки.
+///
+/// Предсказания выведены из замороженной рекуррентности `q' = (1+k)q - w`,
+/// `k = income/PRICE`, `w = WEAR`, `q* = w/k`, смерть при `q < 1e-9`:
+/// `t = ln(q*/(q*-1))/ln(1+k)` при `q* > 1`, иначе жизнь на горизонте.
+#[test]
+fn prereg_w1_holds_out_of_sample() {
+    fn world_with(wear: f64, price: f64) -> World {
+        let mut s = w_setup();
+        s.integrity_wear = wear;
+        let mut rep = BoundaryRepair::new(RATE, price, 0, 1.0).expect("valid repair");
+        rep.pays_from_flow = true;
+        s.boundary_repair = Some(rep);
+        World::new(s).expect("consistent setup")
+    }
+    fn death_step(wear: f64, price: f64) -> Option<usize> {
+        let mut w = world_with(wear, price);
+        for step in 0..HORIZON {
+            w.step();
+            if w.integrity.get() < 1e-9 {
+                return Some(step + 1);
+            }
+        }
+        None
+    }
+    let predicted = |k: f64, w: f64| -> Option<f64> {
+        let qs = w / k;
+        if qs <= 1.0 { None } else { Some((qs / (qs - 1.0)).ln() / (1.0 + k).ln()) }
+    };
+
+    // P1: PRICE = 1000 -> k = 0.002, q* = 2.5, смерть на 256 +- 3.
+    let p1 = predicted(0.002, 0.005).expect("P1 предсказуема");
+    let d1 = death_step(0.005, 1000.0).expect("P1: опорный мир обязан погибнуть");
+    println!("PREREG1307 P1: предсказано {:.1}, замерено {}", p1, d1);
+    assert!((d1 as f64 - 256.0).abs() <= 3.0, "P1: замер {}, предсказано 256", d1);
+    assert!((d1 as f64 - p1).abs() <= 3.0, "P1: замер {} против формулы {:.1}", d1, p1);
+
+    // P2: WEAR = 0.010 -> q* = 2.5, смерть на 128 +- 3.
+    let p2 = predicted(0.004, 0.010).expect("P2 предсказуема");
+    let d2 = death_step(0.010, 500.0).expect("P2: опорный мир обязан погибнуть");
+    println!("PREREG1307 P2: предсказано {:.1}, замерено {}", p2, d2);
+    assert!((d2 as f64 - 128.0).abs() <= 3.0, "P2: замер {}, предсказано 128", d2);
+
+    // P3: PRICE = 250 -> q* = 0.625 < 1: модель не гибнет на горизонте.
+    assert!(predicted(0.008, 0.005).is_none(), "P3: формула обязана не давать смерти");
+    let d3 = death_step(0.005, 250.0);
+    println!("PREREG1307 P3 (ниже порога цены): смерть {:?}", d3);
+    assert!(d3.is_none(), "P3: ниже порога цены мир обязан выжить на горизонте");
+
+    // P4: наследование по-прежнему невидимо — ребёнок продолжает часы родителя.
+    let mut parent = world_with(0.005, 1000.0);
+    for _ in 0..40 { parent.step(); }
+    let q0 = parent.integrity.get();
+    let mut inherits = DivisionRule::new(1.0).expect("valid rule");
+    inherits.inherits_damage = true;
+    let (mut a, _b) = divide(&parent, &inherits).expect("деление разрешено");
+    assert!((a.integrity.get() - q0).abs() < 1e-15, "P4: ребёнок обязан унаследовать целость бит-в-бит");
+    let mut child_death = None;
+    for step in 0..HORIZON {
+        a.step();
+        if a.integrity.get() < 1e-9 { child_death = Some(step + 1); break; }
+    }
+    let kind = 0.002_f64;
+    let qs = 0.005 / kind;
+    let want = (qs / (qs - q0)).ln() / (1.0 + kind).ln();
+    let got = child_death.expect("P4: ребёнок обязан погибнуть") as f64;
+    println!("PREREG1307 P4: q0 = {:.6}, предсказано {:.1}, замерено {}", q0, want, got);
+    assert!((got - want).abs() <= 3.0, "P4: ребёнок прожил {} против {:.1} — наследование видно", got, want);
+}
