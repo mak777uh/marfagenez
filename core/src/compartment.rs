@@ -326,4 +326,152 @@ mod tests {
         assert!((boundary_repair_energy_cost(5.0, 0.2) - 1.0).abs() < 1e-15);
     }
 
+
+    /// PREREG-cw-heldout: три предсказания вне сетки подбора для линии отсека.
+    ///
+    /// Все прежние числа `C-014` получены на одной сетке (`C0=1, tau=20, D=1, Cmin=0.2`).
+    /// Здесь формула заморожена и проверена на точках, которых в подборе не было, включая
+    /// точку, где она обязана перестать быть достаточной.
+    #[test]
+    fn prereg_compartment_law_holds_out_of_sample() {
+        fn held_out(c0: f64, tau: f64, gamma: f64, d: f64, c_min: f64) -> CompartmentRules {
+            CompartmentRules {
+                c0,
+                tau,
+                gamma,
+                damage_load: d,
+                c_min,
+                q_decay: 0.02,
+                q_min: 0.05,
+                repair_cost: 1.0,
+                repair_scale: 4.0,
+                income: 5.0,
+                maintenance: 1.0,
+            }
+        }
+
+        // ---------- P1: стационарная способность совпадает с формулой точно ----------
+        let p1 = [
+            (1.5, 7.0, 0.03, 0.8, 0.2, 1.284246575342466_f64),
+            (0.9, 30.0, 0.02, 1.3, 0.15, 0.5056179775280899_f64),
+            (2.0, 3.0, 0.05, 2.0, 0.3, 1.5384615384615383_f64),
+        ];
+        for (i, (c0, tau, gamma, d, c_min, predicted)) in p1.iter().enumerate() {
+            let r = held_out(*c0, *tau, *gamma, *d, *c_min);
+            let mut w = Compartment::born(&r, 10.0);
+            w.run(&r, 2000);
+            let formula = stationary_capacity(*c0, *tau, *gamma, *d);
+            println!(
+                "P1[{}]: замер {:.12}, формула {:.12}, разница {:e}, жив {}, шагов {}",
+                i,
+                w.c,
+                formula,
+                (w.c - formula).abs(),
+                w.alive(),
+                w.steps
+            );
+            assert!(w.alive(), "P1[{}]: отсек погиб вне порога", i);
+            assert!(
+                (formula - predicted).abs() < 1e-9,
+                "P1[{}]: формула {:.12} не равна предсказанной {:.12}",
+                i,
+                formula,
+                predicted
+            );
+            assert!(
+                (w.c - predicted).abs() < 1e-9,
+                "P1[{}]: замер {:.12} расходится с предсказанием {:.12}",
+                i,
+                w.c,
+                predicted
+            );
+        }
+
+        // ---------- P2: порог подавления с точностью до тысячной ----------
+        let gamma_star = collapse_gamma(1.2, 0.2, 12.0, 1.0);
+        println!("P2: gamma* = {:.12}", gamma_star);
+        assert!((gamma_star - 0.4166666666666667).abs() < 1e-12);
+
+        let r_low = held_out(1.2, 12.0, gamma_star * (1.0 - 1e-3), 1.0, 0.2);
+        let mut low = Compartment::born(&r_low, 10.0);
+        low.run(&r_low, 2000);
+        println!(
+            "P2 ниже порога: жив {}, способность {:.12}, шагов {}",
+            low.alive(),
+            low.c,
+            low.steps
+        );
+        assert!(low.alive(), "P2: ниже порога отсек обязан жить");
+        assert!(
+            (low.c - 0.20016680567139283).abs() < 1e-6,
+            "P2: способность {:.12} не равна предсказанной 0.2001668",
+            low.c
+        );
+
+        let gamma_high = gamma_star * (1.0 + 1e-3);
+        let r_high = held_out(1.2, 12.0, gamma_high, 1.0, 0.2);
+        let mut high = Compartment::born(&r_high, 10.0);
+        high.run(&r_high, 2000);
+        let high_formula = stationary_capacity(1.2, 12.0, gamma_high, 1.0);
+        println!(
+            "P2 выше порога: смерть {:?} на шаге {}, способность {:.12}, формула {:.12}",
+            high.death, high.steps, high.c, high_formula
+        );
+        assert!(
+            high_formula < 0.2,
+            "P2: выше порога формула обязана дать меньше полу, дала {:.12}",
+            high_formula
+        );
+        assert_eq!(high.death, Some(DeathMode::Collapse), "P2: режим смерти");
+        assert!(
+            (5..=100).contains(&high.steps),
+            "P2: шаг смерти {} вне окна [5, 100]",
+            high.steps
+        );
+
+        // ---------- P3: стационарный порог не достаточен ----------
+        let r_fast = held_out(1.0, 2.0, 0.85, 1.0, 0.2);
+        let mut fast = Compartment::born(&r_fast, 10.0);
+        fast.run(&r_fast, 2000);
+        let fast_formula = stationary_capacity(1.0, 2.0, 0.85, 1.0);
+        println!(
+            "P3 gamma=0.85 (0.425·gamma*): формула {:.12} обещает жизнь, замер — смерть {:?} на шаге {}",
+            fast_formula, fast.death, fast.steps
+        );
+        assert!(
+            fast_formula > 0.2,
+            "P3: стационарная формула обязана обещать жизнь, дала {:.12}",
+            fast_formula
+        );
+        assert_eq!(
+            fast.death,
+            Some(DeathMode::Collapse),
+            "P3: при gamma=0.85 отсек обязан умереть от коллапса, а не выжить"
+        );
+        assert_eq!(fast.steps, 1, "P3: коллапс обязан прийти на первом шаге");
+
+        let r_slow = held_out(1.0, 2.0, 0.79, 1.0, 0.2);
+        let mut slow = Compartment::born(&r_slow, 10.0);
+        slow.run(&r_slow, 2000);
+        println!(
+            "P3 gamma=0.79: жив {}, способность {:.12}, шагов {}",
+            slow.alive(),
+            slow.c,
+            slow.steps
+        );
+        assert!(slow.alive(), "P3: при gamma=0.79 отсек обязан жить");
+        assert!(
+            (slow.c - 0.38759689922480617).abs() < 1e-6,
+            "P3: способность {:.12} не равна предсказанной 0.3875969",
+            slow.c
+        );
+
+        // Второй порог назван формулой, а не подогнан: gamma >= (1 - Cmin/C0)/D.
+        let immediate: f64 = (1.0 - 0.2 / 1.0) / 1.0;
+        println!(
+            "P3: порог немедленного коллапса gamma*D >= 1 - Cmin/C0 = {:.6}; проверено 0.85 и 0.79",
+            immediate
+        );
+        assert!((immediate - 0.8).abs() < 1e-12);
+    }
 }

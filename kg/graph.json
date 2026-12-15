@@ -1424,6 +1424,41 @@
       ]
     },
     {
+      "id": "C-025",
+      "text": "Стационарный порог подавления способности чинить не достаточен в дискретной реализации. Формула C* = C0/(1 + tau*gamma*D) верна вне сетки подбора: на трёх чужих точках замер совпал с ней до 1.4e-15. Порог gamma* = (C0 - Cmin)/(tau*D*Cmin) держится с точностью до тысячной доли: ниже — отсек жив (0.2001668 при gamma*·(1−1e-3)), выше — смерть от коллапса на шаге 13 при стационарном значении 0.1998335 < Cmin. Но когда множитель одного шага a = 1 − 1/tau − gamma*D отрицателен, обрезка c >= 0 даёт второй, более низкий порог немедленного коллапса gamma*D >= 1 − Cmin/C0: при C0 = 1, tau = 2, D = 1, Cmin = 0.2 значение 0.85 (это 0.425·gamma*) убивает отсек на первом шаге, хотя стационарная формула обещает C* = 0.37037, а 0.79 оставляет его живым с 0.3875969. Условие монотонности a > 0 эквивалентно tau > C0/Cmin.",
+      "context": {
+        "scope": "детерминированный отсек core/src/compartment.rs; тест prereg_compartment_law_holds_out_of_sample; P1 — три точки вне сетки, P2 — одна, P3 — две",
+        "parameters": "P1: (C0=1.5,tau=7,gamma=0.03,D=0.8,Cmin=0.2), (0.9,30,0.02,1.3,0.15), (2.0,3,0.05,2.0,0.3); P2: (1.2,12,gamma*,1,0.2) с gamma* = 0.4166667; P3: (1.0,2,0.85 и 0.79,1,0.2); горизонт 2000 шагов",
+        "conditions": "все предсказания выведены аналитически и заморожены до прогона (docs/prereg/PREREG-cw-heldout.md); подбора после прогона не было"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2122",
+          "strength": "cargo test --release --lib prereg_compartment_law_holds_out_of_sample"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2122.md",
+          "locator": "§3, второй порог",
+          "quote": "gamma·D ≥ 1 − Cmin/C0 = 0.8",
+          "quote_line": 50,
+          "source": "docs/FINDING-2122.md",
+          "source_sha256": "25f96b47229a40d7558c79f7a69724a1a3cec19dd7286848e0163c99490ab375"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2122",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28763,6 +28798,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2122",
+      "text": "Закон отсека верен вне сетки подбора (три точки, расхождение до 1.4e-15), но стационарный порог подавления не достаточен: обрезка способности на нуле даёт второй порог gamma*D >= 1 - Cmin/C0 = 0.8, и ниже аналитического порога отсек умирает на первом шаге",
+      "test": "prereg_compartment_law_holds_out_of_sample",
+      "file": "core/src/compartment.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2122.md",
+      "relations": [
+        {
+          "target": "C-025",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2122.md",
+          "locator": "§3, второй порог",
+          "quote": "gamma·D ≥ 1 − Cmin/C0 = 0.8",
+          "quote_line": 50,
+          "source": "docs/FINDING-2122.md",
+          "source_sha256": "25f96b47229a40d7558c79f7a69724a1a3cec19dd7286848e0163c99490ab375",
+          "strength": "предикат находки исполняется тестом prereg_compartment_law_holds_out_of_sample"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48404,8 +48473,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -48414,8 +48483,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -48459,12 +48528,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -48504,17 +48573,17 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -48699,13 +48768,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -48964,15 +49033,15 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -49050,6 +49119,16 @@
     {
       "from": "C-024",
       "to": "EXP-CARGO-2121",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-025",
+      "to": "EXP-CARGO-2122",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-025",
+      "to": "EXP-CARGO-2122",
       "type": "tested_in"
     },
     {
@@ -49094,11 +49173,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -49108,18 +49182,23 @@
       "type": "tested_in"
     },
     {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51839,8 +51918,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -51849,8 +51928,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -51879,12 +51958,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51960,6 +52039,11 @@
     {
       "from": "EXP-CARGO-2121",
       "to": "C-024",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2122",
+      "to": "C-025",
       "type": "supports"
     },
     {

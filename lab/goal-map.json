@@ -49,7 +49,8 @@
     "C-009",
     "C-014",
     "C-015",
-    "C-016"
+    "C-016",
+    "C-025"
    ],
    "runs": [
     "results/experiments/EXP-2026-4108",
@@ -58,9 +59,11 @@
    "proof": "laws/Medium/CompartmentDiscrete.lean",
    "weight": 3,
    "axis": "repair_capacity",
-   "next": "PREREG-CW-CAPACITY:K1-K5 — уровень 3 требует маркера held-out, у линии его нет",
+   "next": "Q-22: второй класс инструмента для production (формальный или литературный) — без него маркер held-out не даёт уровня 3",
    "axis_note": "axis null: по смыслу тоже self_maintenance (починка против распада), ось занята stomach (1:1)",
-   "fixed": "1294: клеймы C-014…C-016 и прогоны EXP-2026-4108, EXP-CWPSTAR названы — уровень 2 стал достижим"
+   "fixed": "1294: клеймы C-014…C-016 и прогоны EXP-2026-4108, EXP-CWPSTAR названы — уровень 2 стал достижим",
+   "heldout": "docs/FINDING-2122.md",
+   "heldout_note": "три точки вне сетки подбора и два порога, допуск назван до замера (FINDING-2122, цикл 1302); предикат исполняется тестом prereg_compartment_law_holds_out_of_sample"
   },
   "production": {
    "module": "core/src/production.rs",
