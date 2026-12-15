@@ -6718,6 +6718,128 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-restore-window (цикл 1300): окно спасения после нокаута деталей.
+    ///
+    /// P1…P4 записаны до прогона в docs/prereg/PREREG-restore-window.md. Прогон опроверг P1 и P3
+    /// и назвал механизм: `make_part` каталитически требует собственный продукт (`needs: [PART]`),
+    /// поэтому `PART = 0` — поглощающее состояние, и окно задаёт не способность чинить, а **запас
+    /// деталей** (0.32 при износе 0.04 = 8 шагов). Проверка этого объяснения — плечи 8 и 10,
+    /// их предсказание записано после провала P1, но до их прогона.
+    #[test]
+    fn prereg_restore_window_after_parts_knockout() {
+        const KNOCK: usize = 200;
+        let build = || -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 1.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.02;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_nodes_cap = vec![0.9; 4];
+            net.repair_capability = 0.9;
+            net
+        };
+        let start = build();
+        assert!(start.alive(), "мир стартует живым: целость {:.4}", start.integrity());
+
+        // delay = 0 — возврата нет; иначе процесс возвращается на шаге KNOCK + delay.
+        let run = |delay: usize| -> (usize, f64, f64, bool, f64) {
+            let mut net = build();
+            let mut death = 0usize;
+            let mut parts_at_restore = f64::NAN;
+            for step in 0..3000 {
+                if step == KNOCK {
+                    net.processes.retain(|r| r.id != "make_part");
+                }
+                if delay > 0 && step == KNOCK + delay {
+                    parts_at_restore = net.held[PART].get();
+                    let fresh = net.rules.reactions().expect("процессы пересобираются");
+                    for r in fresh {
+                        if r.id == "make_part" && !net.processes.iter().any(|q| q.id == "make_part") {
+                            net.processes.push(r);
+                        }
+                    }
+                    println!(
+                        "PREREG1300 возврат через {delay}: масса {:.4} детали {:.4} способность {:.4} процессов {}",
+                        net.held[SKIN].get(),
+                        parts_at_restore,
+                        net.repair_capability,
+                        net.processes.len()
+                    );
+                }
+                if !net.step().applied || net.dead() {
+                    death = step;
+                    break;
+                }
+            }
+            (death, net.held[SKIN].get(), net.integrity(), net.alive(), parts_at_restore)
+        };
+
+        let none = run(0);
+        let twenty = run(20);
+        let thirty = run(30);
+        let eight = run(8);
+        let ten = run(10);
+        for (name, row) in [("без возврата", none), ("+8", eight), ("+10", ten),
+                            ("+20", twenty), ("+30", thirty)] {
+            println!(
+                "PREREG1300 {name}: шаг гибели {} масса {:.4} целость {:.4} жив {}",
+                row.0, row.1, row.2, row.3
+            );
+        }
+
+        // P4: воспроизведение 1299 — гибель на шаге 288 без возврата.
+        assert_eq!(none.0, 288, "P4 провалена: прибор разошёлся с FINDING-2119");
+        assert!(!none.3, "P4: без возврата мир обязан погибнуть");
+
+        // P1 ОПРОВЕРГНУТА: возврат через 20 шагов не спасает, и смерть та же, что без возврата.
+        println!(
+            "PREREG1300 P1 опровергнута: возврат +20 жив {}, шаг гибели {} (без возврата {})",
+            twenty.3, twenty.0, none.0
+        );
+        assert!(!twenty.3, "P1 записана как «спасает»; мир ожил — значит контроль окна неверен");
+        assert_eq!(twenty.0, none.0, "возврат +20 обязан давать ту же смерть, что без возврата");
+
+        // P3 ОПРОВЕРГНУТА: перелома в [22, 24] нет, потому что всё умирает раньше.
+        assert!(!thirty.3, "P3: поздний возврат не должен спасать мир");
+
+        // Объяснение: окно задаёт запас деталей, а не способность. Запас на шаге нокаута 0.32,
+        // износ 0.04 за шаг, значит полная граница держится 8 шагов, и возврат внутри этих
+        // 8 шагов спасает, а на 10-м — уже нет: PART = 0 не восстанавливается, потому что
+        // make_part каталитически требует PART (needs: [PART]).
+        println!(
+            "PREREG1300 окно по запасу деталей: +8 жив {} (детали {:.4}), +10 жив {} (детали {:.4})",
+            eight.3, eight.4, ten.3, ten.4
+        );
+        assert!(eight.3, "окно по запасу провалено: возврат на шаге запаса обязан спасать");
+        assert!(
+            (eight.1 - 2.0).abs() < 1e-6,
+            "после спасения масса {:.4}, ожидалась полная 2.0",
+            eight.1
+        );
+        assert!(!ten.3, "окно шире запаса: возврат после обнуления деталей спас мир");
+        assert!(
+            ten.4 <= 1e-12,
+            "на шаге возврата +10 детали должны быть нулевыми, а не {:.6} — тогда механизм другой",
+            ten.4
+        );
+    }
+
     /// PREREG-knockout-parts (цикл 1299): выключение производства деталей в живом мире.
     ///
     /// Предсказания P1…P4 записаны в docs/prereg/PREREG-knockout-parts.md до прогона.
