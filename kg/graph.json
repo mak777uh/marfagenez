@@ -1594,6 +1594,41 @@
       ]
     },
     {
+      "id": "C-029",
+      "text": "Внешний материал не обходит порог восстановления машинерии. В мире, где способность чинить распределена по четырём узлам, включение сборки машинерии из деталей (cap_rebuild_parts = 0.02, запас деталей 0.20) не меняет ничего: мир с r0 = 0 гибнет на шаге 79 при способности 0.0000, как и без деталей, а граница устойчивой жизни на сетке 1e-3 совпадает точно (0.0280 и 0.0280). Причина в шаге: рост узла равен cap_build·(1−r)·surplus·r, а детали только ограничивают поток сверху, min(parts/цена, wanted). Порог принадлежит петле «рост ∝ способность», а не каналу снабжения.",
+      "context": {
+        "scope": "мир FINDING-2121 (четыре узла, граница полная), тест prereg_external_parts_rebuild_machinery_below_threshold",
+        "parameters": "r0 в {0, 0.025} и скан 0.020…0.034 с шагом 1e-3; cap_build 0.20, cap_wear 0.50, cap_rebuild_parts 0 и 0.02, part_rate 0.02 и 1e-6, горизонт 1000",
+        "conditions": "предсказания P1-P5 заморожены до прогона (docs/prereg/PREREG-external-rebuild.md); P2-P5 провалились, скан добавлен после прогона и выведен из кода шага"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2125",
+          "strength": "cargo test --release --lib prereg_external_parts_rebuild_machinery_below_threshold"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2125.md",
+          "locator": "§2, скан порога",
+          "quote": "Совпадение точное на сетке: детали не сдвигают порог ни на шаг.",
+          "quote_line": 45,
+          "source": "docs/FINDING-2125.md",
+          "source_sha256": "04c341fa095a7b76d6f2549949567f1ac8bd5829dc1c0f78d3e66e36fc26796d"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2125",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29069,6 +29104,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2125",
+      "text": "Подвоз деталей не обходит порог восстановления машинерии: при cap_rebuild_parts = 0.02 мир с r0 = 0 гибнет на том же шаге 79, что и без деталей, способность остаётся 0.0000, а скан на сетке 1e-3 даёт одинаковую границу устойчивой жизни 0.0280 в обоих режимах; рост узла пропорционален своей способности, детали только ограничивают поток сверху",
+      "test": "prereg_external_parts_rebuild_machinery_below_threshold",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2125.md",
+      "relations": [
+        {
+          "target": "C-029",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2125.md",
+          "locator": "§2, скан порога",
+          "quote": "Совпадение точное на сетке: детали не сдвигают порог ни на шаг.",
+          "quote_line": 45,
+          "source": "docs/FINDING-2125.md",
+          "source_sha256": "04c341fa095a7b76d6f2549949567f1ac8bd5829dc1c0f78d3e66e36fc26796d",
+          "strength": "предикат исполняется тестом prereg_external_parts_rebuild_machinery_below_threshold"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48710,8 +48779,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -48720,8 +48789,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -48765,13 +48834,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48815,13 +48884,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -48855,13 +48924,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -49185,13 +49254,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -49225,13 +49294,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -49265,13 +49334,13 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -49399,6 +49468,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-029",
+      "to": "EXP-CARGO-2125",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-029",
+      "to": "EXP-CARGO-2125",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -49445,13 +49524,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -49460,13 +49539,13 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -52185,8 +52264,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -52195,8 +52274,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -52225,12 +52304,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -52326,6 +52405,11 @@
     {
       "from": "EXP-CARGO-2124",
       "to": "C-028",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2125",
+      "to": "C-029",
       "type": "supports"
     },
     {

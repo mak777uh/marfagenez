@@ -6718,6 +6718,93 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-external-rebuild (цикл 1309): обходит ли подвоз деталей порог восстановления.
+    ///
+    /// `FINDING-2121` дал `r_crit = 0.025658` при `cap_rebuild_parts = 0`. Здесь открыт второй путь
+    /// к способности — сборка машинерии из деталей. Предсказания P2–P4 (обход порога) провалились:
+    /// во всех плечах гибель на шаге 79 при способности 0. Причина читается в коде шага 4:
+    /// `wanted = cap_build·(1−r)·surplus·r`, а детали только ограничивают поток сверху
+    /// (`min(parts/price, wanted)`), не делая его независимым. Тест закрепляет измеренный закон
+    /// и скан порога: он обязан быть одинаковым с деталями и без них.
+    #[test]
+    fn prereg_external_parts_rebuild_machinery_below_threshold() {
+        let build = |r0: f64, rebuild: f64, part_rate: f64| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 1.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = part_rate;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = rebuild;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            let add = net.capacity() - net.held[SKIN].get();
+            net.held[SKIN].add(add);
+            net.repair_nodes_cap = vec![r0; 4];
+            net.repair_capability = r0;
+            net
+        };
+        let run = |r0: f64, rebuild: f64, part_rate: f64| -> (usize, f64, f64, f64, bool) {
+            let mut net = build(r0, rebuild, part_rate);
+            let mut death = 0usize;
+            for step in 0..1000 {
+                if !net.step().applied || net.dead() {
+                    death = step;
+                    break;
+                }
+            }
+            (death, net.repair_capability, net.held[SKIN].get(), net.held[PART].get(), net.alive())
+        };
+
+        let p1 = run(0.0, 0.0, 0.02);
+        let p2 = run(0.0, 0.02, 0.02);
+        let p3 = run(0.025, 0.02, 0.02);
+        // `part_rate = 0` не запускаем: реакция `make_part` с нулевым темпом отвергается построителем.
+        let p4 = run(0.0, 0.02, 1e-6);
+        for (name, row) in [("P1 r0=0 rebuild=0", p1), ("P2 r0=0 rebuild=0.02", p2),
+                            ("P3 r0=0.025 rebuild=0.02", p3), ("P4 r0=0 rebuild=0.02 part_rate=1e-6", p4)] {
+            println!("PREREG1309 {name}: шаг гибели {} способность {:.4} масса {:.4} детали {:.4} жив {}",
+                     row.0, row.1, row.2, row.3, row.4);
+        }
+        assert!(!p1.4 && (75..=95).contains(&p1.0), "P1: воспроизведение 2121 нарушено (шаг {})", p1.0);
+        assert!(!p2.4 && !p3.4 && !p4.4, "P2–P4: подвоз деталей не должен спасать мир с r=0");
+        assert_eq!(p1.0, p2.0, "детали не изменили шаг гибели");
+        assert!(p4.3 < p1.3, "без производства деталей запас обязан падать: {:.4} против {:.4}", p4.3, p1.3);
+
+        // Скан порога: с деталями и без них критическое r0 обязано совпадать — иначе порог
+        // принадлежит каналу, а не системе.
+        let crit = |rebuild: f64| -> f64 {
+            let mut low = 0.020_f64;
+            while low < 0.034 {
+                if run(low, rebuild, 0.02).4 {
+                    return low;
+                }
+                low += 0.001;
+            }
+            f64::INFINITY
+        };
+        let c_off = crit(0.0);
+        let c_on = crit(0.02);
+        println!("PREREG1309 скан: порог без деталей {c_off:.4}, с деталями {c_on:.4}");
+        assert!(c_off.is_finite() && c_on.is_finite(), "скан не нашёл порог");
+        assert!((c_off - c_on).abs() < 0.0015, "порог сдвинулся деталями: {c_off:.4} против {c_on:.4}");
+        // Скан даёт границу устойчивой жизни на сетке 1e-3 за 1000 шагов, а 
+        // из 2121 — предельный порог; сравниваем как близкие, но не тождественные величины.
+        assert!((c_off - 0.025658).abs() < 0.004, "порог без деталей {c_off:.4} разошёлся с r_crit 0.025658");
+    }
+
     /// PREREG-machinery-heldout (цикл 1303): порог восстановления вне сетки подбора — по износу.
     ///
     /// `C-024` получен при одном `decay = 0.02`. Формула `r_crit = (1 − √(1−4K))/2` с
