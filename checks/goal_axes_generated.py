@@ -110,12 +110,39 @@ def selftest():
 
 
 
+def write(vp, cp):
+    """Пересчитать значения осей из goal-vector: hand-set значение — ровно тот дефект,
+    который эта проверка ловит. Пишется инструментом, а не рукой."""
+    vec, cfg = jload(vp), jload(cp)
+    axes = cfg.get("goal_axes") or {}
+    changed = 0
+    for cid, c in vec["components"].items():
+        name = c.get("axis")
+        if not name or name not in axes:
+            continue
+        want = round(c["level"] / 3.0, 6)
+        cur = axes[name]
+        got = cur.get("value") if isinstance(cur, dict) else cur
+        if not isinstance(got, (int, float)) or abs(float(got) - want) > 1e-6:
+            if isinstance(cur, dict):
+                cur["value"] = want
+            else:
+                axes[name] = {"value": want}
+            changed += 1
+            print("GOAL_AXES_WRITTEN: %s %s -> %s" % (name, got, want))
+    cp.write_text(json.dumps(cfg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("GOAL_AXES_WRITTEN: %d" % changed)
+    return 0
+
+
 def main():
 
     if "--selftest" in sys.argv:
 
         return selftest()
 
+    if "--write" in sys.argv:
+        return write(ROOT / "lab/goal-vector.json", ROOT / "lab/research-priority.json")
     vp, cp = ROOT / "lab/goal-vector.json", ROOT / "lab/research-priority.json"
 
     if not vp.exists() or not cp.exists():
