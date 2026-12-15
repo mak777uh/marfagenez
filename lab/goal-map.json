@@ -100,11 +100,15 @@
   },
   "heredity": {
    "module": "core/src/closure_division.rs",
-   "claims": [],
-   "runs": [],
+   "claims": [
+    "C-027"
+   ],
+   "runs": [
+    "EXP-CARGO-CW5-W1"
+   ],
    "weight": 2,
    "axis": "heredity",
-   "next": "PREREG-CW-DIVISION-DAMAGE — модуль есть (цикл 1230-е), клейма нет: уровень 2 требует клейма и прогона",
+   "next": "Q-24: маркер held-out для heredity — предсказать шаг смерти линии при другом M* и другом износе; сейчас у компоненты есть прогон и клейм, но нет проверки вне замороженной точки",
    "axis_note": "axis null: оси про наследственность/деление в конфиге нет — честный SKIP прибора",
    "fixed": "1294: module был пуст (уровень 0 при существующем core/src/closure_division.rs) — адрес устарел"
   },

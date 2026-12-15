@@ -1514,6 +1514,41 @@
       ]
     },
     {
+      "id": "C-027",
+      "text": "Наследование повреждения при делении по массе не сбрасывает часы организации: линия с наследованной целостью умирает на том же шаге, что опорный мир без делений (406 = 406 побитово по шагу), а рука со сбросом повреждения покупает 132 шага (538). То есть деление не омолаживает организацию: ребёнок продолжает рекуррентность родителя, а различие рук — единственное, что деление меняет в часах.",
+      "context": {
+        "scope": "CW5-носитель core/src/closure_division.rs; интеграционный тест core/tests/closure_division.rs, W1–W8 поставлены прогоном",
+        "parameters": "триггер массы M*, наследование целости бит-в-бит против сброса в 1.0, горизонт 800, смерть = первый шаг с q < 1e-9",
+        "conditions": "метрика W1 пересмотрена до прогона (docs/REVISION-CW5-W1-METRIC.md): смерть по q < 1e-9, а не по линейной оценке 403; сам прогноз и его номер заморожены в docs/PREREG-CW5-DIVISION.md"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-CW5-W1",
+          "strength": "cargo test --release --test closure_division w1_ (ok, 1 passed)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-CW5-DIVISION.md",
+          "locator": "§ W-ряд, строка W1",
+          "quote": "| **W1** (различитель): часы смерти наследующей линии = опорному миру без делений, побитово по шагу; сброс повреждения ≥ опора+40; Δ ≥ 40 | `q<1e-9`: **406 = 406**, fp: **537 = 537**; сброс **538**; Δ = **132** | pass |",
+          "quote_line": 43,
+          "source": "docs/FINDING-CW5-DIVISION.md",
+          "source_sha256": "40cda6e89bba55b0874caf2f22161b9a484d87ede1492313c39849c1fad145ea"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-CW5-W1",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28921,6 +28956,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-CW5-W1",
+      "text": "Деление по массе с наследуемым повреждением не переводит часы границы: наследующая линия умирает на том же шаге, что опорный мир без делений (406 = 406), а сброс повреждения покупает 132 шага (538)",
+      "test": "w1_inherited_damage_buys_the_line_nothing_reset_buys_steps",
+      "file": "core/tests/closure_division.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-CW5-DIVISION.md",
+      "relations": [
+        {
+          "target": "C-027",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-CW5-DIVISION.md",
+          "locator": "§ W-ряд, строка W1",
+          "quote": "| **W1** (различитель): часы смерти наследующей линии = опорному миру без делений, побитово по шагу; сброс повреждения ≥ опора+40; Δ ≥ 40 | `q<1e-9`: **406 = 406**, fp: **537 = 537**; сброс **538**; Δ = **132** | pass |",
+          "quote_line": 43,
+          "source": "docs/FINDING-CW5-DIVISION.md",
+          "source_sha256": "40cda6e89bba55b0874caf2f22161b9a484d87ede1492313c39849c1fad145ea",
+          "strength": "предикат проверен прогоном cargo test --release --test closure_division w1_"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48567,13 +48636,13 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -48612,6 +48681,11 @@
     },
     {
       "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -48619,11 +48693,6 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -48662,6 +48731,11 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -48669,11 +48743,6 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -48782,13 +48851,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -49037,13 +49106,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -49077,13 +49146,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -49117,7 +49186,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -49127,7 +49196,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -49228,6 +49297,16 @@
     {
       "from": "C-026",
       "to": "EXP-CARGO-2123",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-027",
+      "to": "EXP-CARGO-CW5-W1",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-027",
+      "to": "EXP-CARGO-CW5-W1",
       "type": "tested_in"
     },
     {
@@ -49272,6 +49351,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -49281,9 +49365,9 @@
       "type": "stated_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -49294,11 +49378,6 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -52022,13 +52101,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -52052,17 +52131,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -52148,6 +52227,11 @@
     {
       "from": "EXP-CARGO-2123",
       "to": "C-026",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-CW5-W1",
+      "to": "C-027",
       "type": "supports"
     },
     {

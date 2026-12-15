@@ -80,17 +80,12 @@ def main() -> int:
 
     text = LOG.read_text(encoding="utf-8")
     # Подставлять только в ПОСЛЕДНЕЙ записи: в истории слово PENDING встречается в чужих
-    # строках (например, «`PENDING` -> `a67675bf`»), и слепая замена портила их — поймано
-    # audit_append_only в цикле 1305.
-    tail = text.rsplit("
-### ", 1)
-    if len(tail) == 2 and "PENDING" in tail[1]:
-        text = tail[0] + "
-### " + tail[1].replace("PENDING", sha)
-        LOG.write_text(text, encoding="utf-8")
-        named = True
-    else:
-        named = False
+    # строках, и слепая замена портила их — поймано audit_append_only в цикле 1305.
+    sep = chr(10) + "### "
+    tail = text.rsplit(sep, 1)
+    named = len(tail) == 2 and "PENDING" in tail[1]
+    if named:
+        LOG.write_text(tail[0] + sep + tail[1].replace("PENDING", sha), encoding="utf-8")
     if not named:
         print(f"CYCLE_CLOSE_COMMIT: {sha} (маркера PENDING в последней записи нет — называть нечего)")
     else:
