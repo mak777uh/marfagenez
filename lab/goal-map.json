@@ -4,14 +4,23 @@
   "stomach": {
    "module": "core/src/organism.rs",
    "claims": [
-    "C-001"
+    "C-010",
+    "C-011",
+    "C-012"
    ],
-   "runs": [],
+   "runs": [
+    "AR-FINDING-176",
+    "AR-FINDING-177",
+    "AR-FINDING-178"
+   ],
    "proof": "laws/Medium/Capacity.lean",
+   "heldout": "docs/FINDING-176.md",
+   "heldout_note": "предсказание записано в документе до прогона, held-out по N ∈ {12, 24, 48, 96}; цикл 74",
    "weight": 1,
    "axis": "self_maintenance",
-   "next": "мост FINDING-176..178 -> C-xxx",
-   "axis_note": "ось self_maintenance: вопрос слона — «превращает взятое в поддержание себя» (GOAL.md §1a)"
+   "next": "закон поддержания живёт в организации, а не в поле: перенести границу income − maintenance ≥ dr·rc в production.rs",
+   "axis_note": "ось self_maintenance: вопрос слона — «превращает взятое в поддержание себя» (GOAL.md §1a)",
+   "fixed": "1294: адрес клейма исправлен — C-001 был теневая цена LP-модели, закону поддержания соответствуют C-010…C-012"
   },
   "skin": {
    "module": "core/src/closure_dyn.rs",
@@ -25,25 +34,37 @@
   "repair2": {
    "module": "core/src/compartment.rs",
    "claims": [
-    "C-009"
+    "C-009",
+    "C-014",
+    "C-015",
+    "C-016"
    ],
-   "runs": [],
+   "runs": [
+    "results/experiments/EXP-2026-4108",
+    "results/experiments/EXP-CWPSTAR"
+   ],
    "proof": "laws/Medium/CompartmentDiscrete.lean",
    "weight": 3,
    "axis": "repair_capacity",
-   "next": "PREREG-CW-CAPACITY:K1-K5",
-   "axis_note": "axis null: по смыслу тоже self_maintenance (починка против распада), ось занята stomach (1:1)"
+   "next": "PREREG-CW-CAPACITY:K1-K5 — уровень 3 требует маркера held-out, у линии его нет",
+   "axis_note": "axis null: по смыслу тоже self_maintenance (починка против распада), ось занята stomach (1:1)",
+   "fixed": "1294: клеймы C-014…C-016 и прогоны EXP-2026-4108, EXP-CWPSTAR названы — уровень 2 стал достижим"
   },
   "production": {
-   "module": "core/src/closure_dyn.rs",
+   "module": "core/src/production.rs",
    "claims": [
-    "C-003"
+    "C-017",
+    "C-018"
    ],
-   "runs": [],
+   "runs": [
+    "EXP-CARGO-2115",
+    "EXP-CARGO-2116"
+   ],
    "weight": 3,
    "axis": "production",
-   "next": "T(Delta): когорты, PLAN-v0.1 §10",
-   "axis_note": "axis null: оси про воспроизводство частей в конфиге нет; self_maintenance/participation заняты"
+   "next": "T(Delta): когорты, PLAN-v0.1 §10 — и маркер held-out, чтобы уровень 3 перестал быть недостижим",
+   "axis_note": "axis null: оси про воспроизводство частей в конфиге нет; self_maintenance/participation заняты",
+   "fixed": "1294: модуль был core/src/closure_dyn.rs (мир замыкания), производство живёт в core/src/production.rs"
   },
   "exchange": {
    "module": "core/src/skin.rs",
@@ -55,13 +76,14 @@
    "axis_note": "axis null: по смыслу тоже boundary (обмен через границу), но 1:1 запрещает многие-к-одному — ось занята skin"
   },
   "heredity": {
-   "module": "",
+   "module": "core/src/closure_division.rs",
    "claims": [],
    "runs": [],
    "weight": 2,
    "axis": "heredity",
-   "next": "PREREG-CW-DIVISION-DAMAGE",
-   "axis_note": "axis null: оси про наследственность/деление в конфиге нет — честный SKIP прибора"
+   "next": "PREREG-CW-DIVISION-DAMAGE — модуль есть (цикл 1230-е), клейма нет: уровень 2 требует клейма и прогона",
+   "axis_note": "axis null: оси про наследственность/деление в конфиге нет — честный SKIP прибора",
+   "fixed": "1294: module был пуст (уровень 0 при существующем core/src/closure_division.rs) — адрес устарел"
   },
   "memory": {
    "module": "core/src/memory.rs",

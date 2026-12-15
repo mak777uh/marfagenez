@@ -1238,6 +1238,7 @@ preflight_check materialize_artifacts_selftest python3 tools/materialize_artifac
   # импакта, анти-повтор вопросов, контракт цикла. Все — секунды; rc=3 гейт
   # трактует как PREFLIGHT_SKIP по P-091.
   preflight_check goal_vector python3 tools/goal_vector.py --check
+  preflight_check goal_vector_stall python3 tools/goal_vector.py --check --max-stall 20
   preflight_check goal_vector_selftest python3 tools/goal_vector.py --selftest
   preflight_check goal_axes python3 checks/goal_axes_generated.py
   preflight_check goal_axes_selftest python3 checks/goal_axes_generated.py --selftest

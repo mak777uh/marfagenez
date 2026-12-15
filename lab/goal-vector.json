@@ -2,14 +2,14 @@
  "schema": "goal-vector/1",
  "components": {
   "stomach": {
-   "level": 1,
+   "level": 3,
    "classes": [
     "formal",
     "numeric"
    ],
    "weight": 1,
    "axis": "self_maintenance",
-   "next": "мост FINDING-176..178 -> C-xxx"
+   "next": "закон поддержания живёт в организации, а не в поле: перенести границу income − maintenance ≥ dr·rc в production.rs"
   },
   "skin": {
    "level": 1,
@@ -19,23 +19,23 @@
    "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx"
   },
   "repair2": {
-   "level": 1,
-   "classes": [
-    "formal"
-   ],
-   "weight": 3,
-   "axis": "repair_capacity",
-   "next": "PREREG-CW-CAPACITY:K1-K5"
-  },
-  "production": {
-   "level": 1,
+   "level": 2,
    "classes": [
     "formal",
     "numeric"
    ],
    "weight": 3,
+   "axis": "repair_capacity",
+   "next": "PREREG-CW-CAPACITY:K1-K5 — уровень 3 требует маркера held-out, у линии его нет"
+  },
+  "production": {
+   "level": 2,
+   "classes": [
+    "numeric"
+   ],
+   "weight": 3,
    "axis": "production",
-   "next": "T(Delta): когорты, PLAN-v0.1 §10"
+   "next": "T(Delta): когорты, PLAN-v0.1 §10 — и маркер held-out, чтобы уровень 3 перестал быть недостижим"
   },
   "exchange": {
    "level": 1,
@@ -45,11 +45,11 @@
    "next": "две независимые величины, det != 0"
   },
   "heredity": {
-   "level": 0,
+   "level": 1,
    "classes": [],
    "weight": 2,
    "axis": "heredity",
-   "next": "PREREG-CW-DIVISION-DAMAGE"
+   "next": "PREREG-CW-DIVISION-DAMAGE — модуль есть (цикл 1230-е), клейма нет: уровень 2 требует клейма и прогона"
   },
   "memory": {
    "level": 1,
@@ -69,6 +69,6 @@
    "next": "отбор на общем круговороте"
   }
  },
- "distance": 34,
- "tool_sha256": "9deae8a16f9cff4b8853d72d6968b2821f47a2cb056599f475a2b85dc71f3ebe"
+ "distance": 24,
+ "tool_sha256": "1fd14ce6bec5b1b1c77beb3f96bad9b4b211990fa63b810af07f2a599a42af49"
 }
