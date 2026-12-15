@@ -9,6 +9,9 @@
 //! Инвариант: L-COEX-SHARE-2 — доля линии равна min(200, (capF − сумма потребностей предыдущих) · 200 / потребность); перевёрнутый список едоков даёт другие доли.
 //! Инвариант: L-OUTCOME-WORLD-1 — класса «оба мертвы» нет: исходов два, сожительство или ровно одна линия.
 //! Инвариант: L-BOUNDARY-PRICE-1 — полная граница держится тогда и только тогда, когда min(part_rate, потолок цепи) не меньше capacity·decay; деление удваивает цену шага.
+//! Замер 1298 (FINDING-2118): переключение «гибель ↔ полная граница» лежит при
+//! `1.175·capacity·decay`, а не при самом `capacity·decay` — инвариант необходимый, но не точный,
+//! и промежуточного установившегося состояния в массе границы нет (точек с `0 < integrity < 1` — ноль).
 //!
 //! Every world before this one had repair as something the organism simply *had*:
 //! `closure_dyn` restores parts from substrate at a price, `compartment` lets the
@@ -6713,6 +6716,128 @@ mod probes {
         let live = build(2.0, SKIN_FULL, 0.16).expect("живой мир 2100 собирается");
         println!("START 2100 caps 2.0: целость {:.4} мёртв {}", live.held[SKIN].get() / live.capacity(), live.dead());
         assert!(!live.dead(), "мир 2100 стартует живым");
+    }
+
+    /// PREREG-boundary-threshold (цикл 1298): граница переключается, а не имеет полосы.
+    ///
+    /// Предсказания P1…P4 записаны в docs/prereg/PREREG-boundary-threshold.md до прогона.
+    /// Инвариант шапки: полная граница держится тогда и только тогда, когда
+    /// `min(part_rate·chain_scale, потолок цепи) >= capacity·decay`.
+    #[test]
+    fn prereg_boundary_threshold_is_sharp_not_a_band() {
+        let build = |k: f64, supply: f64| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 1.0,
+                uptake_integrity: k,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = supply / 16.0;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_nodes_cap = vec![0.9; 4];
+            net.repair_capability = 0.9;
+            net
+        };
+        let start = build(0.0, 0.040);
+        println!(
+            "PREREG1298 старт: целость {:.4} q_min {:.2} мёртв {}",
+            start.integrity(),
+            start.rules.q_min,
+            start.dead()
+        );
+        assert!(start.alive(), "мир стартует живым: целость {:.4}", start.integrity());
+
+        let run = |k: f64, supply: f64| -> (f64, f64, bool, usize) {
+            let mut net = build(k, supply);
+            let mut died_at = 0usize;
+            for step in 0..3000 {
+                if !net.step().applied || net.dead() {
+                    died_at = step;
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.integrity(), net.alive(), died_at)
+        };
+
+        let threshold = 2.0 * 0.02;
+        println!("PREREG1298 порог шапки capacity*decay = {threshold:.4}");
+        let mut rows = Vec::new();
+        for i in 0..7 {
+            let supply = 0.036 + 0.002 * i as f64;
+            let (m0, i0, a0, d0) = run(0.0, supply);
+            let (m1, i1, a1, d1) = run(1.0, supply);
+            println!(
+                "PREREG1298 подача {supply:.3}: k=0 масса {m0:.4} целость {i0:.4} жив {a0} шаг {d0}; \
+                 k=1 масса {m1:.4} целость {i1:.4} жив {a1} шаг {d1}; разница массы {:.6}",
+                (m0 - m1)
+            );
+            rows.push((supply, i0, a0, d0, i1, a1, (m0 - m1)));
+        }
+
+        // P1: переключение внутри [0.038, 0.042].
+        let flip = rows
+            .windows(2)
+            .find(|w| w[0].2 != w[1].2)
+            .map(|w| (w[0].0, w[1].0));
+        println!("PREREG1298 P1 переключение между {flip:?} (предсказано внутри [0.038, 0.042])");
+        let (lo, hi) = flip.expect("переключение обязано быть в сетке");
+        // P1 записано как предсказание «не дальше одного шага от capacity*decay». Прогон его
+        // опроверг: переключение выше порога шапки. Это фиксируется как факт, а не как повод
+        // переписать предсказание: тест падает, если опровержение исчезнет.
+        let missed = lo > threshold + 0.004;
+        println!(
+            "PREREG1298 P1 итог: опровергнута = {missed}; порог шапки {threshold:.4}, замер {lo:.3}…{hi:.3}, \
+             отношение {:.3}",
+            (lo + hi) / 2.0 / threshold
+        );
+        assert!(
+            missed,
+            "P1 обязана остаться опровергнутой: переключение {lo:.3}…{hi:.3} при пороге шапки {threshold:.4}"
+        );
+        assert!(
+            hi <= 0.060,
+            "переключение {lo:.3}…{hi:.3} ушло выше двух шагов сетки от порога шапки — пересмотреть инвариант"
+        );
+
+        // P2: промежуточного установившегося состояния нет.
+        let interior = rows
+            .iter()
+            .filter(|r| r.2 && r.1 < 1.0 - 1e-9)
+            .count();
+        println!("PREREG1298 P2 точек с 0 < целость < 1: {interior}");
+        assert_eq!(interior, 0, "P2 провалена: найдено промежуточное состояние");
+
+        // P3: время до гибели растёт с подачей и не превышает 300 шагов.
+        let deaths: Vec<(f64, usize)> = rows.iter().filter(|r| !r.2).map(|r| (r.0, r.3)).collect();
+        let mut grows = true;
+        for w in deaths.windows(2) {
+            if w[1].1 < w[0].1 {
+                grows = false;
+            }
+        }
+        let latest = deaths.iter().map(|d| d.1).max().unwrap_or(0);
+        println!("PREREG1298 P3 гибели {deaths:?}; последняя на шаге {latest}");
+        assert!(grows, "P3 провалена: время до гибели не растёт с подачей");
+        assert!(latest <= 300, "P3 провалена: гибель позже 300 шагов — порог не резкий");
+
+        // P4: множитель не меняет ничего ни в одной точке сетки.
+        let worst = rows.iter().map(|r| r.6.abs()).fold(0.0_f64, f64::max);
+        println!("PREREG1298 P4 наибольшая разница массы между k=0 и k=1: {worst:.6}");
+        assert!(worst < 1e-12, "P4 провалена: множитель изменил массу на {worst:.6}");
     }
 
     /// PREREG-loop-uptake-integrity (цикл 1296): ребро «произведённая граница → обмен».

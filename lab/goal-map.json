@@ -26,14 +26,15 @@
    "module": "core/src/closure_dyn.rs",
    "claims": [
     "C-019",
-    "C-020"
+    "C-020",
+    "C-021"
    ],
    "runs": [
     "EXP-CARGO-2110"
    ],
    "weight": 3,
    "axis": "boundary",
-   "next": "PREREG-CW2-VITALITY: нужен дефицит на самой границе (integrity < 1 в установившемся режиме), иначе петля невидима (FINDING-2117)",
+   "next": "Q-17: петля как контур проверяется нокаутом производства деталей; масса границы полосы не даёт (FINDING-2118), множитель на захвате закрыт (LOOP-MULTIPLIER-CLOSED)",
    "axis_note": "ось boundary: вопрос слона — «где граница и что её держит»",
    "heldout": "docs/FINDING-2110.md",
    "heldout_note": "три точки вне сетки подбора, допуск 30% назван до замера (FINDING-2110, цикл 1281); предикат исполняется тестом the_boundary_formula_holds_out_of_sample",

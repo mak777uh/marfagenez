@@ -1284,6 +1284,41 @@
       ]
     },
     {
+      "id": "C-021",
+      "text": "Динамика массы границы бистабильна, а не имеет полосы: на сетке подачи деталей 0.036...0.048 (шаг 0.002) установившаяся целость равна либо 1.0000, либо мир мёртв — точек с 0 < integrity < 1 ноль. Переключение лежит между 0.046 и 0.048, то есть при 1.175*capacity*decay, тогда как инвариант шапки L-BOUNDARY-PRICE-1 называет capacity*decay: инвариант необходимый, но не точный. Время до гибели растёт с подачей (65, 68, 73, 79, 90, 114 шагов) и не превышает 300, то есть порог резкий. Множитель сохранности на захвате не меняет массу ни в одной точке (наибольшая разница 0.000000).",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs; тест prereg_boundary_threshold_is_sharp_not_a_band; 14 прогонов",
+        "parameters": "ёмкость границы 2.0, decay 0.02, repair_rate 0.05, chain_scale 16, repair_tract 4 узла по 0.9, q_min 0.2, подача 0.036...0.048, food_inflow 1.0, 3000 шагов",
+        "conditions": "P1 prereg опровергнута (порог выше на 17.5%), P2/P3/P4 подтверждены; профиль research, живой старт целость 0.5000"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2118",
+          "strength": "cargo test --release --lib prereg_boundary_threshold_is_sharp_not_a_band"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2118.md",
+          "locator": "§2, таблица сетки подачи",
+          "quote": "**P1 опровергнута.** Переключение лежит между `0.046` и `0.048`, то есть при",
+          "quote_line": 39,
+          "source": "docs/FINDING-2118.md",
+          "source_sha256": "182f0d660a959568db0372ea03822a568aa502ba9845acb1e471016a35d36b5f"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2118",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28487,6 +28522,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2118",
+      "text": "Граница переключается, а не держит промежуточную целость: точек с 0 < integrity < 1 ноль, переключение между подачей 0.046 и 0.048 = 1.175*capacity*decay, множитель целости меняет массу на 0.000000",
+      "test": "prereg_boundary_threshold_is_sharp_not_a_band",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2118.md",
+      "relations": [
+        {
+          "target": "C-021",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2118.md",
+          "locator": "§2, таблица сетки подачи",
+          "quote": "**P1 опровергнута.** Переключение лежит между `0.046` и `0.048`, то есть при",
+          "quote_line": 39,
+          "source": "docs/FINDING-2118.md",
+          "source_sha256": "182f0d660a959568db0372ea03822a568aa502ba9845acb1e471016a35d36b5f",
+          "strength": "предикат находки исполняется тестом prereg_boundary_threshold_is_sharp_not_a_band"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48128,11 +48197,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -48140,6 +48204,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -48178,13 +48247,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48228,17 +48297,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -48348,13 +48417,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -48683,8 +48752,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -48693,8 +48762,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -48734,6 +48803,16 @@
     {
       "from": "C-020",
       "to": "EXP-CARGO-2117",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-021",
+      "to": "EXP-CARGO-2118",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-021",
+      "to": "EXP-CARGO-2118",
       "type": "tested_in"
     },
     {
@@ -48778,6 +48857,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -48787,19 +48871,14 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -51523,11 +51602,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -51535,6 +51609,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -51558,12 +51637,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -51624,6 +51703,11 @@
     {
       "from": "EXP-CARGO-2117",
       "to": "C-020",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2118",
+      "to": "C-021",
       "type": "supports"
     },
     {
