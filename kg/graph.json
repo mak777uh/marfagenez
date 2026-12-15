@@ -1214,6 +1214,42 @@
       ]
     },
     {
+      "id": "C-019",
+      "text": "Граница гибели способности чиниться предсказуема по двум параметрам машинерии: r_crit ~ 0.023*cap_wear/cap_build. Предсказание прошло held-out на трёх точках вне сетки подбора (0.25/0.60, 0.15/0.30, 0.40/0.90) с отклонениями 1.4% / 10.1% / 12.6% при допуске 30%, названном до замера. Постоянная эмпирическая: аналитического вывода нет, перенос на другие запасы, ёмкости и repair_rate не проверялся.",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs; бисекция по r_crit (24 шага), критерий — жив после 3000 шагов",
+        "parameters": "cap_build/cap_wear 0.25/0.60, 0.15/0.30, 0.40/0.90; подбор на десяти точках (FINDING-2109); repair_rate 0.05, ёмкость 2.0, запасы 0.4, профиль research",
+        "conditions": "три точки вне сетки подбора; допуск 30% заявлен до замера; отклонения внутри разброса +-13% из 2109"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2110",
+          "strength": "cargo test --lib -- the_boundary_formula_holds_out_of_sample"
+        },
+        {
+          "kind": "result",
+          "ref": "FINDING-2110",
+          "strength": "три held-out точки с отклонениями 1.4% / 10.1% / 12.6%"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2110",
+          "note": "объявлено в evidence клейма (run)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EV-FINDING-2110",
+          "note": "объявлено в evidence клейма (result)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28349,6 +28385,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2110",
+      "text": "Формула границы r_crit ~ 0.023*cap_wear/cap_build прошла held-out: три точки вне сетки подбора дали отклонения 1.4% / 10.1% / 12.6% при допуске 30%, названном до замера",
+      "test": "the_boundary_formula_holds_out_of_sample",
+      "file": "core/src/production.rs",
+      "commit": "303e55f6",
+      "finding": "docs/FINDING-2110.md",
+      "relations": [
+        {
+          "target": "C-019",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2110.md",
+          "strength": "предикат находки исполняется тестом the_boundary_formula_holds_out_of_sample"
+        },
+        {
+          "kind": "run",
+          "ref": "303e55f6",
+          "strength": "коммит ввёл тест: git log -S the_boundary_formula_holds_out_of_sample"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -28615,6 +28685,30 @@
           "C-012"
         ],
         "locator": "docs/FINDING-178.md"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "EV-FINDING-2110",
+      "kind": "evidence",
+      "text": "находка FINDING-2110",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "FINDING-2110",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "FINDING-2110",
+        "form": "finding",
+        "used_by": [
+          "C-019"
+        ],
+        "locator": "docs/FINDING-2110.md"
       },
       "created_at": "2026-11-21",
       "updated_at": "2026-11-21"
@@ -47995,12 +48089,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -48045,13 +48139,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48095,12 +48189,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -48465,13 +48559,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -48505,13 +48599,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -48579,6 +48673,26 @@
       "type": "tested_in"
     },
     {
+      "from": "C-019",
+      "to": "EXP-CARGO-2110",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-019",
+      "to": "EV-FINDING-2110",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-019",
+      "to": "EXP-CARGO-2110",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-019",
+      "to": "EV-FINDING-2110",
+      "type": "stated_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -48625,12 +48739,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -48640,13 +48754,13 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -51370,12 +51484,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -51405,12 +51519,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -51456,6 +51570,11 @@
     {
       "from": "EXP-CARGO-2116",
       "to": "C-018",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2110",
+      "to": "C-019",
       "type": "supports"
     },
     {

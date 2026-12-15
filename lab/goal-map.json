@@ -24,12 +24,19 @@
   },
   "skin": {
    "module": "core/src/closure_dyn.rs",
-   "claims": [],
-   "runs": [],
+   "claims": [
+    "C-019"
+   ],
+   "runs": [
+    "EXP-CARGO-2110"
+   ],
    "weight": 3,
    "axis": "boundary",
-   "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx",
-   "axis_note": "ось boundary: вопрос слона — «где граница и что её держит»"
+   "next": "PREREG-CW2-VITALITY: второго класса инструмента у кожи нет — нужен формальный или литературный класс, чтобы уровень 3 держался не на одном тесте",
+   "axis_note": "ось boundary: вопрос слона — «где граница и что её держит»",
+   "heldout": "docs/FINDING-2110.md",
+   "heldout_note": "три точки вне сетки подбора, допуск 30% назван до замера (FINDING-2110, цикл 1281); предикат исполняется тестом the_boundary_formula_holds_out_of_sample",
+   "fixed": "1295: claims/runs были пусты, хотя линия 2108-2116 держит закон с held-out; адрес — C-019 и EXP-CARGO-2110"
   },
   "repair2": {
    "module": "core/src/compartment.rs",

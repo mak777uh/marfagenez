@@ -12,11 +12,13 @@
    "next": "закон поддержания живёт в организации, а не в поле: перенести границу income − maintenance ≥ dr·rc в production.rs"
   },
   "skin": {
-   "level": 1,
-   "classes": [],
+   "level": 2,
+   "classes": [
+    "numeric"
+   ],
    "weight": 3,
    "axis": "boundary",
-   "next": "PREREG-CW2-VITALITY + ребро CW2 -> C-xxx"
+   "next": "PREREG-CW2-VITALITY: второго класса инструмента у кожи нет — нужен формальный или литературный класс, чтобы уровень 3 держался не на одном тесте"
   },
   "repair2": {
    "level": 2,
@@ -69,6 +71,6 @@
    "next": "отбор на общем круговороте"
   }
  },
- "distance": 24,
+ "distance": 21,
  "tool_sha256": "1fd14ce6bec5b1b1c77beb3f96bad9b4b211990fa63b810af07f2a599a42af49"
 }
