@@ -1,13 +1,13 @@
 {
  "levels": {
   "stomach": 3,
-  "skin": 2,
-  "repair2": 2,
-  "production": 2,
-  "exchange": 1,
-  "heredity": 1,
-  "memory": 1,
-  "herd": 1
+  "skin": 3,
+  "repair2": 3,
+  "production": 3,
+  "exchange": 2,
+  "heredity": 3,
+  "memory": 3,
+  "herd": 2
  },
  "tool_sha256": "1fd14ce6bec5b1b1c77beb3f96bad9b4b211990fa63b810af07f2a599a42af49"
 }
