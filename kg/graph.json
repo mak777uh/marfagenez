@@ -1477,9 +1477,9 @@
         {
           "kind": "doc",
           "ref": "docs/FINDING-2123.md",
-          "locator": "§2, таблица износов",
-          "quote": "# FINDING-2123. Порог восстановления машинерии линеен по износу: три точки, шаг гибели масштабируется обратно износу, и есть формальная сторона",
-          "quote_line": 1,
+          "locator": "§2, P4",
+          "quote": "**P4 подтверждена:** шаги гибели `160 / 79 / 39` — предсказано `~158 / 79 / ~40`; `t(0.01)` отличается",
+          "quote_line": 31,
           "source": "docs/FINDING-2123.md",
           "source_sha256": "1295d190e48071bed8384b571391a9929a7fd82f659bd4ed40832717a48e302a"
         },
@@ -28876,7 +28876,7 @@
       "text": "Порог восстановления машинерии линеен по износу: при decay 0.01/0.02/0.04 предсказанные r_crit 0.0126603/0.0256584/0.0527864 подтверждены парой «гибнет/живёт», а шаг гибели 160/79/39 масштабируется обратно износу",
       "test": "prereg_machinery_threshold_holds_out_of_sample",
       "file": "core/src/production.rs",
-      "commit": "PENDING",
+      "commit": "209526e4",
       "finding": "docs/FINDING-2123.md",
       "relations": [
         {
@@ -28889,9 +28889,9 @@
         {
           "kind": "doc",
           "ref": "docs/FINDING-2123.md",
-          "locator": "§2, таблица износов",
-          "quote": "# FINDING-2123. Порог восстановления машинерии линеен по износу: три точки, шаг гибели масштабируется обратно износу, и есть формальная сторона",
-          "quote_line": 1,
+          "locator": "§2, P4",
+          "quote": "**P4 подтверждена:** шаги гибели `160 / 79 / 39` — предсказано `~158 / 79 / ~40`; `t(0.01)` отличается",
+          "quote_line": 31,
           "source": "docs/FINDING-2123.md",
           "source_sha256": "1295d190e48071bed8384b571391a9929a7fd82f659bd4ed40832717a48e302a",
           "strength": "предикат находки исполняется тестом prereg_machinery_threshold_holds_out_of_sample"
@@ -48547,11 +48547,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -48559,6 +48554,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -48652,12 +48652,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -48692,13 +48692,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -48767,13 +48767,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -48842,13 +48842,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -49022,13 +49022,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -49062,13 +49062,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -49102,7 +49102,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -49112,7 +49112,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -49262,12 +49262,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -52002,11 +52002,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -52014,6 +52009,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
