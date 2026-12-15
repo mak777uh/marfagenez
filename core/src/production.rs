@@ -345,6 +345,14 @@ pub struct ProductionRules {
     /// `decay_eff = decay · (0.5 + 0.5·slow)`: после тяжёлого периода (малая `slow`) износ падает, и мир
     /// становится прочнее. Это отличие «навыка» от «следа»: предел может зависеть от истории, а не только
     /// время до него. Требует `memory_rate`; без второго времени `slow` постоянна и ничего не меняется.
+    /// Захват пищи умножается на сохранность границы в степени `uptake_integrity` (цикл 1296).
+    ///
+    /// Ноль — прежний мир: обмен не знает, что граница — продукт сети, и берёт `uptake_max`
+    /// независимо от неё. Единица — петля: меньше границы → меньше пищи → меньше материала
+    /// на границу. Это и есть проверяемое ребро «произведённое ограничение поддерживает
+    /// производство», а не ещё один параметр: при нуле мир бит-в-бит прежний.
+    pub uptake_integrity: f64,
+
     pub plasticity: bool,
     /// Способность чинить как состояние (цикл 1279, шаг (M,R) Розена).
     ///
@@ -411,6 +419,7 @@ impl ProductionRules {
             memory_rate: None,
             slow_start: None,
             plasticity: false,
+            uptake_integrity: 0.0,
             repair_tract: false,
             cap_build: 0.20,
             cap_wear: 0.50,
@@ -1049,7 +1058,16 @@ impl Net {
 
         // 2. Uptake across the boundary, bounded by the pool's room.
         let room = (self.rules.caps[FOOD] - self.held[FOOD].get()).max(0.0);
-        let want = self.rules.uptake_max.min(room).min(self.env_food.get());
+        // Ребро «граница → обмен» (цикл 1296): при нулевой степени множитель равен единице,
+        // поэтому мир без петли считается прежним, а не «почти прежним».
+        let gate = if self.rules.uptake_integrity > 0.0 {
+            self.integrity().powf(self.rules.uptake_integrity)
+        } else {
+            1.0
+        };
+        let want = (self.rules.uptake_max * gate)
+            .min(room)
+            .min(self.env_food.get());
         let taken = self.env_food.take(want);
         self.held[FOOD].add(taken);
         rep.taken = taken;
@@ -6696,4 +6714,162 @@ mod probes {
         println!("START 2100 caps 2.0: целость {:.4} мёртв {}", live.held[SKIN].get() / live.capacity(), live.dead());
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
+
+    /// PREREG-loop-uptake-integrity (цикл 1296): ребро «произведённая граница → обмен».
+    ///
+    /// Предсказания P1…P4 записаны в docs/prereg/PREREG-loop-uptake-integrity.md до прогона.
+    /// k = 0 — прежний мир: множитель ровно 1.0.
+    #[test]
+    fn prereg_loop_uptake_gated_by_integrity() {
+        let build = |k: f64, inflow: f64, start: f64, uptake: f64| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: inflow,
+                uptake_integrity: k,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.02;
+            rules.uptake_max = uptake;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, start];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            net.repair_nodes_cap = vec![0.9; 4];
+            net.repair_capability = 0.9;
+            net
+        };
+        // Инвариант цикла 2100: тест о жизни начинается с живого старта.
+        for k in [0.0_f64, 0.5, 1.0] {
+            let net = build(k, 1.2, SKIN_FULL, 2.0);
+            println!(
+                "PREREG1296 старт k={k:.1}: целость {:.4} q_min {:.2} мёртв {}",
+                net.integrity(),
+                net.rules.q_min,
+                net.dead()
+            );
+            assert!(
+                net.alive(),
+                "плечо k={k} стартует живым: целость {:.4} при q_min {:.2}",
+                net.integrity(),
+                net.rules.q_min
+            );
+        }
+        let run = |k: f64, inflow: f64, start: f64| -> (f64, f64, bool, usize) {
+            let mut net = build(k, inflow, start, 2.0);
+            let mut died_at = 0usize;
+            for step in 0..3000 {
+                if !net.step().applied {
+                    died_at = step;
+                    break;
+                }
+                if net.dead() {
+                    died_at = step;
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.integrity(), net.alive(), died_at)
+        };
+
+        // Контроль прибора: при k = 0 множитель равен единице, захват — прежний min(uptake_max, room, pool).
+        let mut plain = build(0.0, 1.2, SKIN_FULL, 2.0);
+        let first = plain.step();
+        let expect = plain.rules.uptake_max.min(1.0 - 0.0).min(1.2);
+        println!(
+            "PREREG1296 контроль k=0: захват {:.6} ожидание {:.6}",
+            first.taken, expect
+        );
+        assert!(
+            (first.taken - expect).abs() < 1e-12,
+            "при k = 0 захват обязан быть прежним: {:.6} против {:.6}",
+            first.taken,
+            expect
+        );
+
+        let mut rows = Vec::new();
+        for inflow in [0.4_f64, 0.8, 1.2, 1.6, 2.0] {
+            let (m0, i0, a0, d0) = run(0.0, inflow, SKIN_FULL);
+            let (mh, ih, ah, dh) = run(0.5, inflow, SKIN_FULL);
+            let (m1, i1, a1, d1) = run(1.0, inflow, SKIN_FULL);
+            println!(
+                "PREREG1296 приток {inflow:.1}: k=0 масса {m0:.4} целость {i0:.4} жив {a0} (шаг {d0}); \
+                 k=.5 масса {mh:.4} целость {ih:.4} жив {ah}; k=1 масса {m1:.4} целость {i1:.4} жив {a1} (шаг {d1})"
+            );
+            rows.push((inflow, (m0, a0), (mh, ah), (m1, a1)));
+        }
+
+        // P1 и P2 записаны как «цена петли» и «монотонность по показателю». В замороженной
+        // полосе оба предсказания проваливаются одинаково: граница насыщена (mass = cap,
+        // integrity = 1.0), множитель равен единице, и петля невидима. Это проверяемый факт,
+        // а не повод переписать предсказание после прогона.
+        let mut saturated = 0usize;
+        let mut p1_violations = Vec::new();
+        let mut p3 = Vec::new();
+        for (inflow, (m0, a0), (mh, ah), (m1, a1)) in &rows {
+            if (*a0 && (*m0 - 2.0).abs() < 1e-9) && (*a1 && (*m1 - 2.0).abs() < 1e-9) {
+                saturated += 1;
+                p1_violations.push((*inflow, *m0, *m1, *mh, *ah));
+            }
+            if *a0 && !*a1 {
+                p3.push(*inflow);
+            }
+        }
+        println!(
+            "PREREG1296 P1/P2 в замороженной полосе: точек с насыщенной границей {saturated} из 5, \
+             цена петли не наблюдается (масса {})",
+            p1_violations.first().map(|x| x.1).unwrap_or(f64::NAN)
+        );
+        assert_eq!(
+            saturated, 5,
+            "в замороженной полосе все пять точек обязаны быть насыщенными, иначе полоса не та"
+        );
+        println!("PREREG1296 P3 порог петли: притоки, где k=0 жив, а k=1 мёртв: {p3:?} (ожидалось непусто)");
+        println!("PREREG1296 P4 не проверена: смертей в полосе нет, размах по стартам не к чему приложить");
+
+        // Разведочный замер (НЕ prereg): где граница перестаёт быть полной и множитель начинает
+        // работать. Числа ниже не подтверждают P1, они показывают, где ставить следующий prereg.
+        for inflow in [0.02_f64, 0.05, 0.08, 0.12, 0.16, 0.20] {
+            let (m0, i0, a0, d0) = run(0.0, inflow, SKIN_FULL);
+            let (m1, i1, a1, d1) = run(1.0, inflow, SKIN_FULL);
+            println!(
+                "EXPLORE1296 приток {inflow:.2}: k=0 масса {m0:.4} целость {i0:.4} жив {a0} шаг {d0}; \
+                 k=1 масса {m1:.4} целость {i1:.4} жив {a1} шаг {d1}; разница массы {:.4}",
+                (m0 - m1)
+            );
+        }
+
+        // Второй разведочный замер (НЕ prereg): пул полон (food_inflow 2.0), а узкое место —
+        // сам обмен (`uptake_max`). Только здесь множитель границы стоит на пути пищи.
+        let run2 = |k: f64, uptake: f64| -> (f64, f64, bool, usize) {
+            let mut net = build(k, 2.0, SKIN_FULL, uptake);
+            let mut died_at = 0usize;
+            for step in 0..3000 {
+                if !net.step().applied || net.dead() {
+                    died_at = step;
+                    break;
+                }
+            }
+            (net.held[SKIN].get(), net.integrity(), net.alive(), died_at)
+        };
+        for uptake in [0.3_f64, 0.6, 1.0] {
+            let (m0, i0, a0, d0) = run2(0.0, uptake);
+            let (m1, i1, a1, d1) = run2(1.0, uptake);
+            let (mh, ih, ah, _) = run2(0.5, uptake);
+            println!(
+                "EXPLORE1296b обмен {uptake:.1}: k=0 масса {m0:.4} целость {i0:.4} жив {a0} шаг {d0}; \
+                 k=.5 масса {mh:.4} целость {ih:.4} жив {ah}; k=1 масса {m1:.4} целость {i1:.4} жив {a1} шаг {d1}"
+            );
+        }
+    }
 }
+
