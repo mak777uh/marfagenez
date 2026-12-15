@@ -1719,6 +1719,41 @@
       ]
     },
     {
+      "id": "C-032",
+      "text": "Связь двух величин не делает оптимум доли единственным, пока целость можно насытить. Покупка целости из запаса (поток min(beta·I, w)) совпадает с дележом дохода бит-в-бит там, где запас не ограничивает: 0 расхождений на 834, 1334 и 1501 точках при dr = 0.2, 1, 5. Обслуживание (запас замедляет распад, d_eff = d/(1 + w/w_half)) расширяет плато безразличия, а не сжимает: ширина 0.400 → 0.809 при dr = 0.2 и 0.000 → 0.207 при dr = 1, потому что насыщение q = 1 становится дешевле. Доля запаса в оптимуме при обслуживании падает с dr/d (наклон -0.037, r = -0.82). Динамика при этом сходится к устойчивым формулам в обеих связях (q = 1, w = 0.5 из двух стартов).",
+      "context": {
+        "scope": "новый модуль core/src/coupling.rs, интеграционный тест core/tests/coupling.rs",
+        "parameters": "I 1.0, d 0.5, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5, w_half 1.0, dr 0.1…10, сетка beta 0.001",
+        "conditions": "P1-P4 заморожены до прогона (docs/prereg/PREREG-production-coupling.md); P2 и P3 провалились с обратным знаком и записаны как провал"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2129",
+          "strength": "cargo test --release --test coupling prereg_production_coupling_removes_plateau"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2129.md",
+          "locator": "§3, вердикт",
+          "quote": "**Ни одна из двух связей не даёт единственного оптимума.** Покупка — связь только сверху: пока запас",
+          "quote_line": 36,
+          "source": "docs/FINDING-2129.md",
+          "source_sha256": "e80a0697a62fbeeaf9a7afe1154f15858425a861cc6f0944eaa235c39fedd297"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2129",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29330,6 +29365,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2129",
+      "text": "Две связи двух величин не дают единственного оптимума: покупка совпадает с дележом в 0 расхождений на 834/1334/1501 точках, а обслуживание расширяет плато безразличия (0.809 против 0.400 при dr=0.2, 0.207 против 0.000 при dr=1), доля запаса при нём падает с dr/d (наклон -0.037, r=-0.82); динамика сходится к q=1, w=0.5 в обеих связях",
+      "test": "prereg_production_coupling_removes_plateau",
+      "file": "core/tests/coupling.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2129.md",
+      "relations": [
+        {
+          "target": "C-032",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2129.md",
+          "locator": "§3, вердикт",
+          "quote": "**Ни одна из двух связей не даёт единственного оптимума.** Покупка — связь только сверху: пока запас",
+          "quote_line": 36,
+          "source": "docs/FINDING-2129.md",
+          "source_sha256": "e80a0697a62fbeeaf9a7afe1154f15858425a861cc6f0944eaa235c39fedd297",
+          "strength": "предикат исполняется тестом prereg_production_coupling_removes_plateau"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48971,8 +49040,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -48981,8 +49050,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -49026,13 +49095,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -49071,8 +49140,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -49081,8 +49150,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -49116,13 +49185,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -49446,13 +49515,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -49486,13 +49555,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -49700,6 +49769,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-032",
+      "to": "EXP-CARGO-2129",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-032",
+      "to": "EXP-CARGO-2129",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -49741,8 +49820,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -49751,8 +49830,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -49761,13 +49840,13 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -52486,8 +52565,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -52496,8 +52575,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -52526,12 +52605,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -52647,6 +52726,11 @@
     {
       "from": "EXP-CARGO-2128",
       "to": "C-030",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2129",
+      "to": "C-032",
       "type": "supports"
     },
     {

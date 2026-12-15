@@ -835,6 +835,7 @@ pub mod form;
 pub mod shape_world;
 pub mod skin;
 pub mod exchange;
+pub mod coupling;
 pub mod organ;
 pub mod compartment;
 pub mod closure;
