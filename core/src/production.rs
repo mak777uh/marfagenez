@@ -6718,6 +6718,125 @@ mod probes {
         assert!(!live.dead(), "мир 2100 стартует живым");
     }
 
+    /// PREREG-machinery-threshold (цикл 1301): порог восстановления способности чинить.
+    ///
+    /// P1…P4 записаны в docs/prereg/PREREG-machinery-threshold.md до прогона. Арифметика:
+    /// `grow = cap_build·(1−r)·surplus·r` пропорционален `r`, износ падает только на худший узел
+    /// (`cap_wear·decay·S`), значит узел держится при `r·(1−r) > cap_wear·decay·S/(cap_build·surplus)`.
+    /// При полной границе (`S = 2.0`) это `r_crit = (1 − sqrt(0.6))/2 = 0.112702`.
+    #[test]
+    fn prereg_machinery_has_a_restoration_threshold() {
+        let build = |r0: f64| -> Net {
+            let mut rules = ProductionRules {
+                food_inflow: 1.0,
+                cap_energy_per_unit: 0.0,
+                energy_inflow: 1.0,
+                ..ProductionRules::research()
+            };
+            rules.repair_rate = 0.05;
+            rules.repair_energy_per_unit = 0.5;
+            rules.chain_scale = 16.0;
+            rules.part_rate = 0.02;
+            rules.repair_tract = true;
+            rules.cap_build = 0.20;
+            rules.cap_wear = 0.50;
+            rules.cap_rebuild_parts = 0.0;
+            rules.repair_nodes = 4;
+            rules.machinery_gates_chain = false;
+            rules.caps = [1.0, 0.4, 0.4, 0.4, 2.0];
+            rules.initial = [0.0, 0.20, 0.05, 0.10, SKIN_FULL];
+            rules.units_at_birth = 1;
+            rules.divide_above = None;
+            let mut net = Net::new_research(rules).expect("мир собирается");
+            // граница ставится полной, чтобы правая часть неравенства была постоянной
+            let add = net.capacity() - net.held[SKIN].get();
+            net.held[SKIN].add(add);
+            net.repair_nodes_cap = vec![r0; 4];
+            net.repair_capability = r0;
+            net
+        };
+        let run = |r0: f64| -> (usize, f64, f64, bool) {
+            let mut net = build(r0);
+            let mut death = 0usize;
+            for step in 0..1000 {
+                if !net.step().applied || net.dead() {
+                    death = step;
+                    break;
+                }
+            }
+            (death, net.held[SKIN].get(), net.repair_capability, net.alive())
+        };
+
+        // Формула prereg: износ падает на ОДИН худший узел, а рост идёт у ВСЕХ четырёх,
+        // поэтому в среднем по узлам износ делится на их число. Prereg этого не учёл и назвал
+        // 0.1127; уточнённая формула — ниже, и она записана после провала P1, но до скана.
+        let r_crit_prereg = (1.0 - (1.0_f64 - 0.4).sqrt()) / 2.0;
+        // r·(1−r) > 4·(harm/узлов)/(cap_build) = 4·0.005/0.2 = 0.1, значит r_crit = (1−√0.9)/2.
+        let r_crit = (1.0 - (1.0_f64 - 4.0 * (0.5 * 0.02 * 2.0 / 4.0) / 0.2).sqrt()) / 2.0;
+        println!(
+            "PREREG1301 порог: prereg {r_crit_prereg:.6} (без деления износа на узлы), \
+             уточнённый {r_crit:.6} (износ 0.02 на один узел из четырёх)"
+        );
+
+        let zero = run(0.0);
+        let below = run(0.025);
+        let above = run(0.030);
+        let low = run(0.10);
+        let just_below = run(0.112);
+        let just_above = run(0.115);
+        let high = run(0.13);
+        for (name, row) in [("r0 = 0", zero), ("r0 = 0.025", below), ("r0 = 0.030", above),
+                            ("r0 = 0.10", low), ("r0 = 0.112", just_below),
+                            ("r0 = 0.115", just_above), ("r0 = 0.13", high)] {
+            println!(
+                "PREREG1301 {name}: шаг гибели {} масса {:.4} способность {:.4} жив {}",
+                row.0, row.1, row.2, row.3
+            );
+        }
+
+        // P4: ноль поглощающий — роста нет вовсе.
+        assert!(!zero.3, "P4: ноль обязан быть поглощающим, мир не может ожить");
+
+        // P2: ниже порога гибель за время износа полной границы до q_min, окно [75, 90].
+        println!("PREREG1301 P2 гибель при 0.025 на шаге {} (аналитика 80.5)", below.0);
+        assert!(
+            (75..=90).contains(&below.0),
+            "P2 провалена: гибель на шаге {} вне окна [75, 90]",
+            below.0
+        );
+
+        // P3: выше порога способность растёт, граница полная, мир жив.
+        assert!(high.3, "P3 провалена: при 0.13 мир обязан выжить");
+        assert!(
+            (high.1 - 2.0).abs() < 1e-6,
+            "P3 провалена: при 0.13 граница {:.4}, ожидалась полная 2.0",
+            high.1
+        );
+        assert!(high.2 > 0.9, "P3 провалена: способность {:.4} ниже 0.9", high.2);
+
+        // P1 ОПРОВЕРГНУТА: порог не 0.1127 — при 0.10, 0.112 и 0.115 мир жив.
+        println!(
+            "PREREG1301 P1 опровергнута: 0.10 жив {}, 0.112 жив {}, 0.115 жив {} — порог ниже",
+            low.3, just_below.3, just_above.3
+        );
+        assert!(
+            low.3 && just_below.3 && just_above.3,
+            "P1 записана как «эти плечи падают»; они выжили — значит объяснение деления износа верно"
+        );
+
+        // Уточнённая формула проверяется двумя соседними плечами: 0.025 падает, 0.030 растёт.
+        println!(
+            "PREREG1301 уточнённый порог {r_crit:.4}: 0.025 жив {} способность {:.4}; 0.030 жив {} способность {:.4}",
+            below.3, below.2, above.3, above.2
+        );
+        assert!(!below.3, "уточнённый порог провален: 0.025 обязан упасть");
+        assert!(above.3, "уточнённый порог провален: 0.030 обязан восстановиться");
+        assert!(
+            r_crit > 0.024 && r_crit <= 0.031,
+            "уточнённая формула {r_crit:.4} не попадает в измеренный интервал (0.025, 0.030]"
+        );
+    }
+
     /// PREREG-restore-window (цикл 1300): окно спасения после нокаута деталей.
     ///
     /// P1…P4 записаны до прогона в docs/prereg/PREREG-restore-window.md. Прогон опроверг P1 и P3

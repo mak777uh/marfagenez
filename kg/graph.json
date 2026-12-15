@@ -1389,6 +1389,41 @@
       ]
     },
     {
+      "id": "C-024",
+      "text": "Восстановление машинерии имеет порог, и порог задаёт не избыток ресурса, а произведение r·(1−r) в росте: износ harm = cap_wear·worn падает на один худший узел, а рост grow = cap_build·(1−r)·surplus·r идёт у всех узлов, поэтому в среднем по узлам износ делится на их число. Отсюда r_crit = (1−√(1−4·(cap_wear·decay·S/узлов)/(cap_build·surplus)))/2 = 0.025658 при S = 2.0 и четырёх узлах. Замер: стартовая способность 0.025 гибнет на шаге 79 так же, как ноль, а 0.030 восстанавливается до 0.9743 при массе 2.0000 и мире, живом до горизонта 1000. Prereg-предсказание r_crit = 0.1127 опровергнуто: плечи 0.10, 0.112, 0.115 выжили.",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs; тест prereg_machinery_has_a_restoration_threshold; плечи r0 = 0/0.025/0.030/0.10/0.112/0.115/0.13",
+        "parameters": "четыре узла ремонта, ёмкость границы 2.0 поставлена полной, decay 0.02, q_min 0.2, surplus пищи и деталей не ограничен, горизонт 1000",
+        "conditions": "P1 prereg опровергнута; поправка «износ на один узел из четырёх» записана после провала P1, но до скана 0.002…0.050, и скан подтвердил её в пределах шага сетки 0.005"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2121",
+          "strength": "cargo test --release --lib prereg_machinery_has_a_restoration_threshold"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2121.md",
+          "locator": "§3, интервал порога",
+          "quote": "**Измеренный интервал — `(0.025, 0.030]`:** `0.025` падает, `0.030` восстанавливается. Формула",
+          "quote_line": 46,
+          "source": "docs/FINDING-2121.md",
+          "source_sha256": "9e12546d5f9a11a88cc8f31ff93061c072f39f8233a30d05a8a2e2ed0f724062"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2121",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -28694,6 +28729,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2121",
+      "text": "У способности чинить есть порог восстановления r_crit = (1-sqrt(0.9))/2 = 0.0257: ниже него машинерия падает в ноль и мир гибнет на 79-м шаге при избытке пищи, энергии и деталей, потому что рост пропорционален тому, что восстанавливают; prereg-порог 0.1127 опровергнут",
+      "test": "prereg_machinery_has_a_restoration_threshold",
+      "file": "core/src/production.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2121.md",
+      "relations": [
+        {
+          "target": "C-024",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2121.md",
+          "locator": "§3, интервал порога",
+          "quote": "**Измеренный интервал — `(0.025, 0.030]`:** `0.025` падает, `0.030` восстанавливается. Формула",
+          "quote_line": 46,
+          "source": "docs/FINDING-2121.md",
+          "source_sha256": "9e12546d5f9a11a88cc8f31ff93061c072f39f8233a30d05a8a2e2ed0f724062",
+          "strength": "предикат находки исполняется тестом prereg_machinery_has_a_restoration_threshold"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -48335,17 +48404,17 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -48385,6 +48454,11 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -48392,11 +48466,6 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -48435,8 +48504,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -48445,8 +48514,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -48480,13 +48549,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -48555,13 +48624,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -48630,13 +48699,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -48810,13 +48879,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -48850,13 +48919,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -48890,11 +48959,6 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -48904,6 +48968,11 @@
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -48971,6 +49040,16 @@
     {
       "from": "C-023",
       "to": "EXP-CARGO-2120",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-024",
+      "to": "EXP-CARGO-2121",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-024",
+      "to": "EXP-CARGO-2121",
       "type": "tested_in"
     },
     {
@@ -49015,8 +49094,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -49025,8 +49104,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -49037,11 +49121,6 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -51760,17 +51839,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -51795,17 +51874,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51876,6 +51955,11 @@
     {
       "from": "EXP-CARGO-2120",
       "to": "C-023",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2121",
+      "to": "C-024",
       "type": "supports"
     },
     {
