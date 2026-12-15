@@ -1,7 +1,7 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-15T08:07:10+00:00",
+  "built_at": "2026-12-15T08:20:48+00:00",
   "counts": {
     "total": 1413,
     "by_kind": {
@@ -412,6 +412,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "bbd0e8102432a46c"
+    "graph": "0966627a90d22627"
   }
 }
