@@ -26,6 +26,8 @@ pub enum Coupling {
     Purchase,
     /// Запас замедляет распад: `d_eff = d / (1 + w/w_half)`.
     Maintenance,
+    /// Потери растут с самой целостью: `loss = d·q·(1 + q/kappa)`, поэтому `q = 1` не бесплатен.
+    Costly,
 }
 
 /// Мир с выбранной связью.
@@ -54,7 +56,7 @@ impl Coupled {
         let i = self.base.income;
         let dr = self.base.drought;
         match self.coupling {
-            Coupling::Split | Coupling::Maintenance => ((1.0 - b) * i / dr).max(0.0),
+            Coupling::Split | Coupling::Maintenance | Coupling::Costly => ((1.0 - b) * i / dr).max(0.0),
             Coupling::Purchase => {
                 let free = (1.0 - b) * i / dr;
                 if free >= b * i {
@@ -71,7 +73,7 @@ impl Coupled {
         let b = beta.clamp(0.0, 1.0);
         let i = self.base.income;
         match self.coupling {
-            Coupling::Split | Coupling::Maintenance => b * i,
+            Coupling::Split | Coupling::Maintenance | Coupling::Costly => b * i,
             Coupling::Purchase => (b * i).min(self.w_star(b)),
         }
     }
@@ -83,6 +85,14 @@ impl Coupled {
             Coupling::Maintenance => self.base.decay / (1.0 + w / self.w_half.max(f64::MIN_POSITIVE)),
             _ => self.base.decay,
         };
+        if self.coupling == Coupling::Costly {
+            // Потери `d·q·(1 + q/kappa)` растут с самой целостью, поэтому насыщение не бесплатно:
+            // `d·(q + q²/kappa) = inflow` даёт `q = kappa/2·(√(1 + 4·inflow/(d·kappa)) − 1)`.
+            let inflow = self.inflow_q(beta);
+            let kappa = self.w_half.max(f64::MIN_POSITIVE);
+            let under = 4.0 * inflow / (self.base.decay * kappa);
+            return (kappa / 2.0 * ((1.0 + under).sqrt() - 1.0)).min(1.0);
+        }
         (self.inflow_q(beta) / d_eff).min(1.0)
     }
 
@@ -119,7 +129,12 @@ impl Coupled {
                 _ => b * base.income,
             };
             w = (w + base.income - base.drought * w - spend).max(0.0);
-            q = (q + spend - d_eff * q).clamp(0.0, 1.0);
+            let loss = if self.coupling == Coupling::Costly {
+                base.decay * q * (1.0 + q / self.w_half.max(f64::MIN_POSITIVE))
+            } else {
+                d_eff * q
+            };
+            q = (q + spend - loss).clamp(0.0, 1.0);
         }
         (q, w)
     }

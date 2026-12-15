@@ -1754,6 +1754,41 @@
       ]
     },
     {
+      "id": "C-033",
+      "text": "Если потери растут с самой целостью (loss = d·q·(1 + q/kappa), kappa = 0.5), у каждой доли появляется цена и плато безразличия исчезает: при dr = 0.2, 1, 5 плато пусто, а опасность в оптимуме 0.0733, 0.2510, 1.0224 строго выше floor = 0.001, тогда как при дележе дохода (C-031), покупке и обслуживании (C-032) плато выживало. Единственного закона при этом нет: оптимум внутри (beta* = 0.900, 0.500, 0.735) но U-образен по засухе, а доля запаса держится 0.398-0.500 лишь до dr/d = 4 и обваливается до 0 и 0.076 при dr/d = 10 и 20, где оптимум уходит на край beta = 1: запас нечем удержать, w* = (1-beta)·I/dr.",
+      "context": {
+        "scope": "core/src/coupling.rs вариант Costly, тест core/tests/costly.rs",
+        "parameters": "I 1.0, d 0.5, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5, kappa 0.5, dr 0.1…10, сетка beta 0.001",
+        "conditions": "P1-P4 заморожены до прогона (docs/prereg/PREREG-costly-integrity.md); P2 и P3 провалились по форме и записаны как провал"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2130",
+          "strength": "cargo test --release --test costly prereg_costly_integrity_has_a_price"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2130.md",
+          "locator": "§3, вердикт",
+          "quote": "**Цена доли появилась, однообразие — нет.** Суперлинейные потери убирают плато: насыщение становится",
+          "quote_line": 43,
+          "source": "docs/FINDING-2130.md",
+          "source_sha256": "34b18b282515be67743082c71b764db0587809e3b11f82e44dadb32e9cdd349d"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2130",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29399,6 +29434,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2130",
+      "text": "Цена доли появилась: суперлинейные потери (d·q·(1+q/kappa)) убирают плато безразличия при dr=0.2, 1, 5 (mu* = 0.0733, 0.2510, 1.0224 строго выше floor), оптимум внутри (0.900, 0.500, 0.735) но U-образен, а доля запаса держится 0.4-0.5 до dr/d=4 и обваливается до нуля при dr/d=20, где оптимум уходит на край",
+      "test": "prereg_costly_integrity_has_a_price",
+      "file": "core/tests/costly.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2130.md",
+      "relations": [
+        {
+          "target": "C-033",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2130.md",
+          "locator": "§3, вердикт",
+          "quote": "**Цена доли появилась, однообразие — нет.** Суперлинейные потери убирают плато: насыщение становится",
+          "quote_line": 43,
+          "source": "docs/FINDING-2130.md",
+          "source_sha256": "34b18b282515be67743082c71b764db0587809e3b11f82e44dadb32e9cdd349d",
+          "strength": "предикат исполняется тестом prereg_costly_integrity_has_a_price"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -49040,12 +49109,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -49090,17 +49159,17 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -49140,12 +49209,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -49260,13 +49329,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -49335,13 +49404,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -49779,6 +49848,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-033",
+      "to": "EXP-CARGO-2130",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-033",
+      "to": "EXP-CARGO-2130",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -49820,12 +49899,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -49835,17 +49914,17 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52565,12 +52644,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -52600,17 +52679,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52731,6 +52810,11 @@
     {
       "from": "EXP-CARGO-2129",
       "to": "C-032",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2130",
+      "to": "C-033",
       "type": "supports"
     },
     {
