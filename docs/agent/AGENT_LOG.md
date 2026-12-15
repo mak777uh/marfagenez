@@ -26634,4 +26634,4 @@ cargo-узел с несуществующим тестом опорой не с
 **4. Чем проверено.** `cargo test --release --test closure_division prereg_w1_holds_out_of_sample -- --nocapture` (ok), `cd laws && lake build` (Built `Medium.DivisionArithmetic`), `claim_evidence_quote` зелено, `kg_evidence_addresses` зелёное, `goal_vector --write` → `distance 8`.
 
 **5. Что это меняет и чего не даёт.** Наследство перестало быть измеренным в одной точке: оно масштабируется вместе с ценой и износом, и организация не омолаживается делением как правило. Не проверен другой `TRIGGER` (лестница делений и предсказание `Δ` там требуют вывода).
-Коммит записи: `PENDING`.
+Коммит записи: `f4a6bd28`.
