@@ -27496,4 +27496,4 @@ CRLF) принадлежат одному семейству: инвариант
 
 **3. Чем проверено.** `python3 checks/plan_status.py` → «зелено — блок плана совпадает с деревом»;
 `python3 checks/cycle_contract.py` → `0 red`; селфтест `plan_status` и `gate_coverage_fresh --selftest` зелёные.
-Коммит записи: PENDING
+Коммит записи: fbf885f4
