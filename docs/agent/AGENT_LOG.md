@@ -27164,3 +27164,7 @@ DynamicPersistence` (энергия не связывает ни в одном �
 `kg/graph.json` были правлены после собственных квитанций — переприняты `tools/apply_patch.py --adopt`
 с причиной. Проверено поимённо: `header_invariant`, `claim_evidence_quote`, `patch_receipts`,
 `kg_graph_fresh`, `kg_evidence_addresses`, `goal_vector --check` — зелёные; полный гейт перезапущен.
+**Коммиты после записи (цикл 1318):** `5f49f0a4` — kg пересобран из корпуса после правки цитат (`kg/migrate.py`
+и `kg/kg.py build`; `kg/regress.py` зелёный: `nodes.jsonl` совпадает с корпусом, статусы не двигались), и
+`docs/agent/AGENT_STATE.md` назвал правку шапки `core/src/constraint_closure.rs` (снятый анкер
+`L-CCN-STATIC-1`), которую требовала секция `agents`.
