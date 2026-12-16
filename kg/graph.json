@@ -1834,6 +1834,51 @@
       ]
     },
     {
+      "id": "C-035",
+      "text": "Среда следующего шага задана составом стада, а не средой заранее: при общем запасе income_i = σ·p_i·s и stock' = stock + inflow·(1−s) − Σ income_i полнота в стационаре равна s* = inflow/(inflow + σ·P), где P = Σ p_i. Замер совпал с выводом до девятого знака при N = 1, 3, 9 (0.384615385, 0.172413793, 0.064935065), а sham без общего запаса не меняет доход бит-в-бит (8.000000000000 при N = 1 и N = 5), тогда как в пуле та же особь получает 3.076923 одна и 0.519481 в стаде из девяти. Порог по составу выведен: P_crit = inflow·(p_f/u_f − 1/σ) = 75, N_crit = 9.375 — маржа +0.019480519 при N = 9 и −0.029411765 при N = 10; три held-out конфигурации вне подбора (2×2 при inflow 2, 3×3 при inflow 5 и 2) переворачиваются на предсказанных 3/4, 3/4 и 1/2.",
+      "context": {
+        "scope": "core/src/shape_world.rs (общий запас Pool), core/tests/participation.rs, laws/Medium/Participation.lean",
+        "parameters": "σ 1.0, μ 0.1, κ 0.05, fixed_cost 0, stock_max 100, stock0 100, inflow 5 и 2, формы 2×2 и 3×3, 400 шагов, энергия особей 1e6 (смертей нет по построению)",
+        "conditions": "P1–P4 заморожены до прогона (docs/prereg/PREREG-participation.md); порог доказан по марже, гибель членов стада отдельным прогоном не измерялась"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2132",
+          "strength": "cargo test --release --test participation participation_probe"
+        },
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/Participation.lean",
+          "locator": "теорема herd_sets_the_condition",
+          "quote": "theorem herd_sets_the_condition (σ p inflow herd₁ herd₂ : ℝ) (hσ : 0 < σ) (hp : 0 < p)",
+          "quote_line": 48,
+          "source": "laws/Medium/Participation.lean",
+          "source_sha256": "6daaeec24a150d0ba60b6c1606e8d2c46cebc7db1150710645c9853f675ba0fd",
+          "strength": "lake build Medium.Participation: четыре теоремы без sorry — неподвижная точка полноты, её границы, строгое понижение дохода ростом стада и порог по марже"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2132.md",
+          "locator": "§4, вердикт",
+          "quote": "**Участие измерено и выведено, класс открыт.**",
+          "quote_line": 50,
+          "source": "docs/FINDING-2132.md",
+          "source_sha256": "d76e92e18989703cf85aac0ac5c180043edd0fb62d134bcec68cc6a8e0daa70c"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2132",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29547,6 +29592,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2132",
+      "text": "Участие измерено: полнота общего запаса равна inflow/(inflow+σ·P) до девятого знака при N = 1, 3, 9 (0.384615385, 0.172413793, 0.064935065); sham без пула не меняет доход бит-в-бит, а в пуле та же особь получает 3.076923 одна и 0.519481 в стаде из девяти; порог по составу P_crit = 75 (N_crit = 9.375) подтверждён переворотом маржи между N = 9 и 10 и тремя held-out конфигурациями вне подбора.",
+      "test": "participation_probe",
+      "file": "core/tests/participation.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2132.md",
+      "relations": [
+        {
+          "target": "C-035",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2132.md",
+          "locator": "§4, вердикт",
+          "quote": "**Участие измерено и выведено, класс открыт.**",
+          "quote_line": 50,
+          "source": "docs/FINDING-2132.md",
+          "source_sha256": "d76e92e18989703cf85aac0ac5c180043edd0fb62d134bcec68cc6a8e0daa70c",
+          "strength": "предикат исполняется тестом participation_probe"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -49188,17 +49267,17 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -49238,6 +49317,11 @@
     },
     {
       "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -49245,11 +49329,6 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -49288,11 +49367,6 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -49300,6 +49374,11 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -49333,13 +49412,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -49408,13 +49487,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -49483,13 +49562,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -49743,8 +49822,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -49753,8 +49832,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -49944,6 +50023,16 @@
     {
       "from": "C-034",
       "to": "EXP-CARGO-2131",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-035",
+      "to": "EXP-CARGO-2132",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-035",
+      "to": "EXP-CARGO-2132",
       "type": "tested_in"
     },
     {
@@ -49988,11 +50077,6 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -50000,6 +50084,16 @@
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -50010,11 +50104,6 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -52733,17 +52822,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -52768,17 +52857,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -52909,6 +52998,11 @@
     {
       "from": "EXP-CARGO-2131",
       "to": "C-034",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2132",
+      "to": "C-035",
       "type": "supports"
     },
     {

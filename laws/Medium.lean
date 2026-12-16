@@ -74,6 +74,7 @@ import Medium.Learning2
 import Medium.MachineryThreshold
 import Medium.WearDamper
 import Medium.CostlyIntegrity
+import Medium.Participation
 import Medium.Matched
 import Medium.Matter
 import Medium.MomentsLaw
