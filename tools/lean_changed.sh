@@ -82,10 +82,10 @@ for m in $MODULES; do
   # путям, поэтому агрегат переигрывается целиком: замер цикла 1317 — 1552 с, и порог
   # 600 с объявлял корректную сборку провалом (rc=124). Порог для агрегата поднят по
   # замеру, а не «чтобы позеленело»: стоимость названа в журнале цикла.
-  local -r ENTRY_TIMEOUT=2700
+  ENTRY_TIMEOUT=2700
+  TO=600
   case "$mod" in
     Medium|Legacy) TO=$ENTRY_TIMEOUT ;;
-    *)             TO=600 ;;
   esac
   ( cd "$LAWS" && timeout "$TO" lake build "$mod" ) >"$out" 2>&1
   rc=$?
