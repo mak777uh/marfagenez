@@ -309,16 +309,16 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **<!-- live:lean_theorems -->948<!-- /live --> теорем, 0 живых `sorry`**.
+`laws/` — две библиотеки, **<!-- live:lean_theorems -->952<!-- /live --> теорем, 0 живых `sorry`**.
 
 Что именно считается (и почему не бывает «просто файлов»): `PROTOCOL.md` §12.
 Файлов у библиотеки два разных числа, и оба названы — на диске и «несут теоремы».
 
 | библиотека | файлов на диске | из них с теоремами | теорем | о чём |
 |---|---|---|---|---|
-| `Medium` | <!-- live:medium_files -->130<!-- /live --> | <!-- live:medium_with_theorems -->128<!-- /live --> | <!-- live:medium_theorems -->913<!-- /live --> | модель клетки, организма, среды |
+| `Medium` | <!-- live:medium_files -->131<!-- /live --> | <!-- live:medium_with_theorems -->129<!-- /live --> | <!-- live:medium_theorems -->917<!-- /live --> | модель клетки, организма, среды |
 | `Legacy` | <!-- live:legacy_files -->10<!-- /live --> | <!-- live:legacy_with_theorems -->9<!-- /live --> | <!-- live:legacy_theorems -->35<!-- /live --> | стена, гонка, наклон, насыщение |
-| *всего* | <!-- live:lean_files -->140<!-- /live --> | <!-- live:lean_with_theorems -->137<!-- /live --> | <!-- live:lean_theorems -->948<!-- /live --> | наши законы |
+| *всего* | <!-- live:lean_files -->141<!-- /live --> | <!-- live:lean_with_theorems -->138<!-- /live --> | <!-- live:lean_theorems -->952<!-- /live --> | наши законы |
 
 `laws/PortProbe` — порт внешней библиотеки (mcdoll/DynamicalSystems): он считается
 отдельно и в живое число не входит — **<!-- live:portprobe_theorems -->96<!-- /live -->
@@ -553,13 +553,13 @@ marfagenez/
 
 | Показатель | Значение |
 |---|---:|
-| Rust `#[test]`-атрибуты | <!-- live:tests -->690<!-- /live --> |
-| Файлы Rust-тестов | <!-- live:test_files -->63<!-- /live --> |
+| Rust `#[test]`-атрибуты | <!-- live:tests -->691<!-- /live --> |
+| Файлы Rust-тестов | <!-- live:test_files -->64<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->29<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->21<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->130<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->913<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->948<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->131<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->917<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->952<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->130<!-- /live --> |
 
 <!-- README:auto:start -->
