@@ -1984,6 +1984,41 @@
       ]
     },
     {
+      "id": "C-039",
+      "text": "Улучшение в наследуемом признаке возможно, но только за движущейся средой. В мире линии (признак g — доля притока в починку; смерть от распада целости d ≥ 1 или голода e ≤ 0; рождение по порогу энергии; приспособленность измеряется вне динамики) живая полоса равна w/(ρI) ≤ g ≤ 1 − m/I, и в неподвижной среде приспособленность насыщается: 13 → 16 за первые 20 поколений и ноль прироста в следующих сорока (ḡ 0.1483 → 0.2241 → 0.2262 → 0.2271; смертей 5035, рождений 6835). При сдвиге среды w 0.100 → 0.144 за 60 поколений признак идёт за краем (ḡ → 0.2781 при крае 0.288) и приспособленность растёт дальше (13 → 19). При сдвиге w +0.005 за поколение популяция вымирает на 16-м поколении, потому что полоса исчезает при w > I(1 − m/I) = 0.15. Контроль без отбора (никто не умирает) даёт обратный знак: приспособленность 13 → 11, ḡ 0.1483 → 0.0749, то есть измеренный рост — работа отбора, а не дрейфа. При mutation = 0 улучшение такое же (13 → 16), значит оно одноразовое, из запаса стартовой вариации, а не накопительное.",
+      "context": {
+        "scope": "core/src/lineage.rs, core/tests/ccn_evolution.rs, core/tests/ccn_calib5.rs",
+        "parameters": "I 0.50, w 0.100, m 0.350, ρ 1.0, wear_shock 0.020, порог рождения 1.20, цена ребёнка 0.40, потолок 2000, мутация 0.020, старт 200 особей g = 0.15 ± 0.15, поколение 20 шагов, горизонт 60 поколений, испытание I 0.20 / w 0.110 / m 0.020 на 400 шагов",
+        "conditions": "PREREG-CCN-005 заморожен до прогона плеч, режим калиброван ccn_calib5 (первый заход дал нулевую смертность и был отвергнут именно поэтому); пространство признаков — интервал, открытая новизна не заявляется"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2136",
+          "strength": "cargo test --release --test ccn_evolution evolution_arms: пять плеч, включая контроль дрейфа"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2136.md",
+          "locator": "§3, отношение A к D",
+          "quote": "**Главное — отношение `A` к `D`.** В неподвижной среде улучшение кончается на двадцатом поколении",
+          "quote_line": 46,
+          "source": "docs/FINDING-2136.md",
+          "source_sha256": "2e2230da18e8a0d12471196025d6a30ddc12bfe57caf9a9c7aab8bbcd56e2177"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2136",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -30049,6 +30084,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2136",
+      "text": "CCN-005: улучшение есть и насыщается в неподвижной среде (13 → 16 за 20 поколений, дальше ноль), продолжается при медленном сдвиге (13 → 19, ḡ → 0.2781 при крае 0.288), обрывается вымиранием при быстром (16-е поколение, порог w > 0.15). Контроль без отбора даёт обратный знак (13 → 11, ḡ → 0.0749), контроль без мутации — то же улучшение (13 → 16), то есть оно одноразовое.",
+      "test": "evolution_arms",
+      "file": "core/tests/ccn_evolution.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2136.md",
+      "relations": [
+        {
+          "target": "C-039",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2136.md",
+          "locator": "§3, отношение A к D",
+          "quote": "**Главное — отношение `A` к `D`.** В неподвижной среде улучшение кончается на двадцатом поколении",
+          "quote_line": 46,
+          "source": "docs/FINDING-2136.md",
+          "source_sha256": "2e2230da18e8a0d12471196025d6a30ddc12bfe57caf9a9c7aab8bbcd56e2177",
+          "strength": "предикат исполняется тестом evolution_arms"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -49870,13 +49939,13 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -49920,11 +49989,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -49932,6 +49996,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -50345,13 +50414,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -50385,13 +50454,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -50425,7 +50494,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -50435,7 +50504,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -50666,6 +50735,16 @@
     {
       "from": "C-038",
       "to": "EXP-CARGO-2135",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-039",
+      "to": "EXP-CARGO-2136",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-039",
+      "to": "EXP-CARGO-2136",
       "type": "tested_in"
     },
     {
@@ -50725,11 +50804,6 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -50737,6 +50811,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -53485,13 +53564,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -53520,17 +53599,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -53681,6 +53760,11 @@
     {
       "from": "EXP-CARGO-2135",
       "to": "C-038",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2136",
+      "to": "C-039",
       "type": "supports"
     },
     {
