@@ -27168,3 +27168,7 @@ DynamicPersistence` (энергия не связывает ни в одном �
 и `kg/kg.py build`; `kg/regress.py` зелёный: `nodes.jsonl` совпадает с корпусом, статусы не двигались), и
 `docs/agent/AGENT_STATE.md` назвал правку шапки `core/src/constraint_closure.rs` (снятый анкер
 `L-CCN-STATIC-1`), которую требовала секция `agents`.
+**Коммиты после записи (цикл 1318, эмбеддинги):** `54a6aeb8` — индекс эмбеддингов пересобран из той же версии
+графа (`tools/build_embeddings.py`), `checks/embeddings_fresh.py` зелёный: 1438 узлов, 384 измерения. Секция `exp`
+после этого зелёная; коммит прошёл с `MAIN_TOUCH_LIT=1`, потому что `kg/embeddings.meta.json` лежит в области `lit`,
+а пересборка индекса — действие `main` по красному прибору, а не работа по литературе.
