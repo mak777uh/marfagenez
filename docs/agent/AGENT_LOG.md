@@ -27427,3 +27427,40 @@ verbatim-carry (все — `BmSpectral` → `GammaAnchor`); `checks/lean_graph.p
 дефекта назван явно: **прибор, который не может пересобраться, не краснеет — он молчит**; лечится не разовой
 чисткой, а тем, что гейт строит артефакт сам и требует совпадения с HEAD.
 Коммит записи: cdba7f5a
+
+### Цикл 1323 — 16.12, CRLF в Lean: namespace терялся, семь связей указывали на несуществующие имена (main) [harness]
+
+- **target:** — (продолжение разморозки Lean-контура, цикл 1322)
+- **queue:** —
+- **outcome:** passed
+- **artifact:** `lab/lean_formula_index.py`, `lab/lean-formula-links.json`
+
+**1. Что было.** После починки правила carry (1322) индекс собрался, но упал уже на реестре:
+`link references Lean declaration absent from pinned source: Medium.organization_iff_organizationB`. Декларация
+в дереве есть — `laws/Medium/Organization.lean:286`, — и это не единичный случай: семь связей `F-035`/`F-010`
+называли имена, которых в индексе нет.
+
+**2. Причина — окончания строк.** `laws/Medium/Organization.lean` записан в **CRLF**, а шаблоны
+`namespace`/`end` в индексаторе завершались на `$`, который в Python совпадает перед `\n`, но не после `\r`.
+Namespace не распознавался, и объявления попадали в индекс **без префикса**: `organization_closed` вместо
+`Medium.COT.organization_closed`. Файл открывает два namespace подряд (`Medium`, затем `COT`), поэтому
+настоящее полное имя содержит оба. CRLF-файлов в дереве четыре: `laws/Medium/Organization.lean` (713 строк),
+`MachineryThreshold.lean`, `RepairAbsorbing.lean`, `laws/Legacy/FFI.lean`; первый и дал весь урожай.
+
+**3. Что сделано.** Шаблоны принимают необязательный `\r` перед концом строки (комментарий в коде называет
+файлы и класс дефекта), ограничение записано в `limitations` индекса: CRLF терпится, но файл не нормализуется —
+смещения остаются точными. Семь адресов реестра исправлены на настоящие имена (`Medium.COT.organization_*`,
+`Medium.COT.raf_*`, `Medium.COT.closed_not_selfmaintaining`, `Medium.COT.union_not_organization`); вердикт
+LINK-REVIEW сохранён, причина правки дописана в `review_note` каждой записи.
+
+**4. Чем проверено.** Разбор дерева после правки: `Medium.COT.organization_iff_organizationB` — 
+`laws/Medium/Organization.lean:286`, `Medium.COT.organization_closed` — `:321`, `Medium.COT.raf_organization` — 
+`:585`, `Medium.COT.union_not_organization` — `:636` (имена с обоими namespace, как в файле). Сверка реестра с
+деревом: несопоставленных адресов **0** (было 7). Полный Lean-контур — `checks/lean_graph.py --ensure-index`
+в гейте цикла.
+
+**5. Что это меняет.** Класс дефекта шире Lean: **прибор, читающий текст регулярками с якорем `$`, молча теряет
+документ с другим окончанием строки** — и виноватым выглядит документ, а не прибор. Оба дефекта цикла (carry и
+CRLF) принадлежат одному семейству: инвариант прибора не совпадал с тем, что репозиторий делает намеренно, а
+проверка свежести отсутствовала, поэтому расхождение не всплывало 14 дней.
+Коммит записи: PENDING

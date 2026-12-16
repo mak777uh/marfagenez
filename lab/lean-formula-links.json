@@ -1335,14 +1335,14 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.organization_iff_organizationB",
+   "declaration": "Medium.COT.organization_iff_organizationB",
    "relation": "formalizes",
    "assumptions": [
     "C : List Mol",
     "N : Net"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:286; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: предикат разрешим: Organization ⇔ булева функция organizationB.",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.organization_iff_organizationB' без префикса; настоящее полное имя Lean 'Medium.COT.organization_iff_organizationB'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:286; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: предикат разрешим: Organization ⇔ булева функция organizationB.",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "На любой конечной сети вердикт «организация» вычислим булевой функцией и совпадает с определением: ни одного расхождения между предикатом и решателем.",
@@ -1365,13 +1365,13 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.organization_closed",
+   "declaration": "Medium.COT.organization_closed",
    "relation": "proves_under_assumptions",
    "assumptions": [
     "C : List Mol"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:321; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: Organization влечёт Closed (первая половина определения).",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.organization_closed' без префикса; настоящее полное имя Lean 'Medium.COT.organization_closed'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:321; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: Organization влечёт Closed (первая половина определения).",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "Любое множество, объявленное организацией, замкнуто: активные реакции не выносят продукт наружу C.",
@@ -1393,13 +1393,13 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.organization_selfmaintaining",
+   "declaration": "Medium.COT.organization_selfmaintaining",
    "relation": "proves_under_assumptions",
    "assumptions": [
     "C : List Mol"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:327; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: Organization влечёт SelfMaintaining (вторая половина определения).",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.organization_selfmaintaining' без префикса; настоящее полное имя Lean 'Medium.COT.organization_selfmaintaining'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:327; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: Organization влечёт SelfMaintaining (вторая половина определения).",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "Любое множество, объявленное организацией, самоподдерживается: каждый расходуемый вид производится внутри C.",
@@ -1421,13 +1421,13 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.raf_organization",
+   "declaration": "Medium.COT.raf_organization",
    "relation": "proves_under_assumptions",
    "assumptions": [
     "C : List Mol"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:585; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: пример: сеть rafNet на [food,a,b] — организация (положительный случай).",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.raf_organization' без префикса; настоящее полное имя Lean 'Medium.COT.raf_organization'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:585; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: пример: сеть rafNet на [food,a,b] — организация (положительный случай).",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "Контрактная сеть rafNet на [food,a,b] объявляется организацией — положительный случай, на котором проверяется решатель.",
@@ -1449,13 +1449,13 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.closed_not_selfmaintaining",
+   "declaration": "Medium.COT.closed_not_selfmaintaining",
    "relation": "proves_under_assumptions",
    "assumptions": [
     "C : List Mol"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:617; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: замкнутость НЕ влечёт самоподдержание (rafNoInflow), свойства разделимы.",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.closed_not_selfmaintaining' без префикса; настоящее полное имя Lean 'Medium.COT.closed_not_selfmaintaining'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:617; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: замкнутость НЕ влечёт самоподдержание (rafNoInflow), свойства разделимы.",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "Замкнутость не влечёт самоподдержание: rafNoInflow на [food,a,b] замкнут и не самоподдерживается.",
@@ -1477,13 +1477,13 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.raf_catalyst_dropped_rejects",
+   "declaration": "Medium.COT.raf_catalyst_dropped_rejects",
    "relation": "proves_under_assumptions",
    "assumptions": [
     "C : List Mol"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:603; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негативный контроль: снятый катализатор разрушает организацию.",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.raf_catalyst_dropped_rejects' без префикса; настоящее полное имя Lean 'Medium.COT.raf_catalyst_dropped_rejects'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:603; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негативный контроль: снятый катализатор разрушает организацию.",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "Снятие катализатора разрушает организацию: rafNoCatalyst на [food,b] организацией не является.",
@@ -1505,13 +1505,13 @@
   },
   {
    "formula_id": "F-035",
-   "declaration": "Medium.union_not_organization",
+   "declaration": "Medium.COT.union_not_organization",
    "relation": "proves_under_assumptions",
    "assumptions": [
     "C : List Mol"
    ],
    "review_status": "main_accepted",
-   "review_note": "Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:636; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: объединение двух организаций не организация — замыкание не монотонно.",
+   "review_note": "[14.12: адрес исправлен — при разборе CRLF-файла индексатор терял namespace и называл объявление 'Medium.union_not_organization' без префикса; настоящее полное имя Lean 'Medium.COT.union_not_organization'] Сверено 2026-12-08 (ORG-KG): декларация есть в laws/Medium/Organization.lean:636; модель совпадает — предикат и его свойства дословно из определения F-035 (Closed ∧ SelfMaintaining). Словарь сверен docs/audit/COT-2026-12-08.md §2. Смысл: негатив: объединение двух организаций не организация — замыкание не монотонно.",
    "file": "laws/Medium/Organization.lean",
    "lab_implication": {
     "prediction": "Замыкание не монотонно: объединение двух организаций организацией не является — unionNet на [a,b] отвергается.",

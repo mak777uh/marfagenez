@@ -42,8 +42,13 @@ DECL_RE = re.compile(
     r"(?P<kind>theorem|lemma|def|abbrev|opaque|structure|inductive|class)[ \t]+"
     r"(?P<name>[A-Za-z_][A-Za-z0-9_'.]*)"
 )
-NAMESPACE_RE = re.compile(r"^[ \t]*namespace[ \t]+([A-Za-z_][A-Za-z0-9_'.]*)[ \t]*$", re.M)
-END_RE = re.compile(r"^[ \t]*end(?:[ \t]+([A-Za-z_][A-Za-z0-9_'.]*))?[ \t]*(?:--.*)?$", re.M)
+# `\r?` не косметика: четыре файла в дереве имеют CRLF (laws/Medium/Organization.lean,
+# MachineryThreshold.lean, RepairAbsorbing.lean, laws/Legacy/FFI.lean). Без него `$` не
+# совпадает после `\r`, namespace терялся, и объявления уезжали в индекс БЕЗ префикса
+# `Medium.` — восемь связей реестра (`Medium.organization_*`, `Medium.IsRAFStrong`, …)
+# выглядели как «декларации нет в индексе» (E003), хотя декларации на месте.
+NAMESPACE_RE = re.compile(r"^[ \t]*namespace[ \t]+([A-Za-z_][A-Za-z0-9_'.]*)[ \t]*\r?$", re.M)
+END_RE = re.compile(r"^[ \t]*end(?:[ \t]+([A-Za-z_][A-Za-z0-9_'.]*))?[ \t]*(?:--[^\r\n]*)?\r?$", re.M)
 IMPORT_RE = re.compile(r"^[ \t]*import[ \t]+([^\n]+)", re.M)
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -112,7 +117,7 @@ def mask_lean_comments_and_strings(source: str) -> str:
 
 def _namespace_for_offset(masked: str, offset: int) -> str:
     stack: list[str] = []
-    for match in re.finditer(r"(?m)^[ \t]*(namespace[ \t]+([A-Za-z_][A-Za-z0-9_'.]*)|end(?:[ \t]+([A-Za-z_][A-Za-z0-9_'.]*))?)[ \t]*(?:--.*)?$", masked[:offset]):
+    for match in re.finditer(r"(?m)^[ \t]*(namespace[ \t]+([A-Za-z_][A-Za-z0-9_'.]*)|end(?:[ \t]+([A-Za-z_][A-Za-z0-9_'.]*))?)[ \t]*(?:--[^\r\n]*)?\r?$", masked[:offset]):
         if match.group(2):
             item = match.group(2)
             current = ".".join(stack)
@@ -433,6 +438,7 @@ def build_index(repo: Path, commit: str, manifest_path: str) -> dict[str, Any]:
             "A formula-to-declaration link is a typed research relation, not equivalence or proof that the graph statement is correct.",
             "Only explicit links in the pinned manifest are emitted; no name-based fuzzy matching is performed.",
             "Two modules may declare the same full name without importing each other; when the source header text is identical such a verbatim carry is indexed once and named in carried_verbatim_in. Divergent texts under one name are an error.",
+            "CRLF sources are tolerated (namespace/end/import patterns accept a trailing carriage return); a CRLF file is not otherwise normalized, so source offsets stay exact.",
             "Private source declarations receive synthetic inventory IDs because their Lean kernel names are compiler-mangled; they cannot be linked or passed to the optional public-declaration exporter.",
         ],
     }
