@@ -26,6 +26,16 @@ except ImportError:  # direct `python lab/lean_formula_index.py` invocation
         pinned_blob, run_git, sha256_bytes, write_immutable,
     )
 
+# Словарь отношений/статусов НЕ дублируется: единственный источник истины —
+# checks/lean_graph.py (он же валидирует реестр связей). Иначе индекс и
+# валидатор расходятся в праве принять один и тот же файл (класс дефекта 14.12:
+# вердикты LINK-REVIEW 08.12 broken/weaker/revoked и relation=derived
+# отвергались индексатором, хотя валидатор их знал).
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+from checks.lean_graph import REVIEW_STATUSES, SECTION_RELATIONS  # noqa: E402
+
 DECL_RE = re.compile(
     r"(?m)^[ \t]*(?P<prefix>(?:(?:@[A-Za-z0-9_'.()\[\] ,]+)[ \t]*\n[ \t]*)*"
     r"(?:(?:private|protected|noncomputable|unsafe|partial|noncomputable|mutual)[ \t]+)*)"
@@ -292,7 +302,7 @@ def read_mapping(raw: bytes, formula_ids: set[str], declaration_names: set[str])
         raise CFError("link manifest must be lean-formula-links/v1 with links array")
     links: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
-    allowed_relations = {"formalizes", "proves_under_assumptions", "implements"}
+    allowed_relations = set(SECTION_RELATIONS["links"])
     for i, link in enumerate(doc["links"]):
         if not isinstance(link, dict):
             raise CFError(f"link manifest links[{i}] must be an object")
@@ -313,7 +323,7 @@ def read_mapping(raw: bytes, formula_ids: set[str], declaration_names: set[str])
         if not isinstance(assumptions, list) or any(not isinstance(x, str) or not x.strip() for x in assumptions):
             raise CFError(f"links[{i}].assumptions must be a list of non-empty strings")
         review_status = link.get("review_status", "unreviewed")
-        if not isinstance(review_status, str) or review_status not in {"unreviewed", "steward_reviewed", "main_accepted"}:
+        if not isinstance(review_status, str) or review_status not in REVIEW_STATUSES:
             raise CFError(f"links[{i}].review_status is invalid")
         review_note = link.get("review_note", "")
         if not isinstance(review_note, str):
@@ -345,12 +355,44 @@ def build_index(repo: Path, commit: str, manifest_path: str) -> dict[str, Any]:
         declarations.extend(parsed)
         imports_by_file[path] = imports
     declarations.sort(key=lambda x: (x["module"], x["line_start"], x["full_name"]))
-    name_counts: dict[str, int] = {}
+    # Инвентарь ведётся по ПОЛНОМУ имени декларации, а Lean видит имена
+    # помодульно: два модуля вправе объявить `Medium.bm_spectrum`, если они не
+    # импортируют друг друга (конвенция репозитория — самодостаточный «carry»
+    # чужого блока verbatim, см. шапку laws/Medium/GammaAnchor.lean).
+    # До 14.12 здесь стоял жёсткий запрет на любое совпадение имён: с 02.12
+    # (появление carry-файлов) пересборка индекса падала, и весь Lean-контур
+    # молча жил на индексе от 02.12. Правило теперь различает два случая:
+    #   * одинаковый текст заголовка (statement_source_sha256) и один kind —
+    #     это verbatim carry: в индексе одна запись, источник назван в
+    #     carried_verbatim_in;
+    #   * разный текст или разный kind — это РАСХОЖДЕНИЕ, а не carry: падаем.
+    name_groups: dict[str, list[dict[str, Any]]] = {}
     for item in declarations:
-        name_counts[item["full_name"]] = name_counts.get(item["full_name"], 0) + 1
-    duplicates = sorted(name for name, count in name_counts.items() if count > 1)
-    if duplicates:
-        raise CFError(f"duplicate source declaration names: {', '.join(duplicates[:10])}")
+        name_groups.setdefault(item["full_name"], []).append(item)
+    duplicate_carries: list[dict[str, Any]] = []
+    kept: list[dict[str, Any]] = []
+    for name in sorted(name_groups):
+        group = sorted(name_groups[name], key=lambda x: (x["module"], x["line_start"]))
+        if len(group) == 1:
+            kept.append(group[0])
+            continue
+        heads = {g["statement_source_sha256"] for g in group}
+        kinds = {g["kind"] for g in group}
+        if len(heads) > 1 or len(kinds) > 1:
+            detail = ", ".join(f"{g['module']}:{g['line_start']}" for g in group)
+            raise CFError(f"conflicting declarations share one name {name}: {detail}")
+        primary = group[0]
+        primary["carried_verbatim_in"] = [g["module"] for g in group[1:]]
+        primary["carry_count"] = len(group)
+        duplicate_carries.append({
+            "full_name": name,
+            "modules": [g["module"] for g in group],
+            "files": [g["file"] for g in group],
+            "statement_source_sha256": primary["statement_source_sha256"],
+            "policy": "verbatim_carry_kept_once",
+        })
+        kept.append(primary)
+    declarations = sorted(kept, key=lambda x: (x["module"], x["line_start"], x["full_name"]))
 
     kg_raw = pinned_blob(repo, commit, "kg/nodes.jsonl")
     formulas, kg_sha, graph_nodes = parse_kg_nodes(kg_raw)
@@ -378,6 +420,7 @@ def build_index(repo: Path, commit: str, manifest_path: str) -> dict[str, Any]:
             for path in lean_paths
         ],
         "declarations": declarations,
+        "duplicate_carries": duplicate_carries,
         "formulas": formulas,
         "graph_nodes": graph_nodes,
         "links": links,
@@ -389,6 +432,7 @@ def build_index(repo: Path, commit: str, manifest_path: str) -> dict[str, Any]:
             "lean_statement_sha256, declaration_dependencies, axioms and build_verdict remain unavailable/not_run.",
             "A formula-to-declaration link is a typed research relation, not equivalence or proof that the graph statement is correct.",
             "Only explicit links in the pinned manifest are emitted; no name-based fuzzy matching is performed.",
+            "Two modules may declare the same full name without importing each other; when the source header text is identical such a verbatim carry is indexed once and named in carried_verbatim_in. Divergent texts under one name are an error.",
             "Private source declarations receive synthetic inventory IDs because their Lean kernel names are compiler-mangled; they cannot be linked or passed to the optional public-declaration exporter.",
         ],
     }

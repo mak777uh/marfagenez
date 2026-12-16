@@ -2521,9 +2521,24 @@ do_leangraph() {
     echo "    FAIL: selftest lean_graph"
     return 1
   fi
+  # Правило «verbatim carry vs расхождение» проверяется на настоящем индексаторе в
+  # одноразовом git-дереве: с 02.12 индексатор запрещал carry, который репозиторий
+  # делает намеренно, и Lean-контур молча жил на индексе двухнедельной давности.
+  if [ ! -f checks/lean_index_carry.py ]; then
+    echo "    FAIL: checks/lean_index_carry.py отсутствует"
+    return 1
+  fi
+  if ! python3 checks/lean_index_carry.py --selftest >/dev/null 2>&1; then
+    echo "    FAIL: selftest правила carry в индексаторе Lean"
+    python3 checks/lean_index_carry.py --selftest 2>&1 | head -3 | sed "s/^/      /"
+    return 1
+  fi
   local out rc=0
   out=$(mktemp)
-  python3 checks/lean_graph.py >"$out" 2>&1 || rc=$?
+  # --ensure-index: индекс Lean строится из приколотого дерева (~1.3 с) и
+  # прибивается к HEAD (E010). Без этого устаревший индекс молчал: с 02.12 по
+  # 16.12 весь Lean-контур оценивался по индексу двухнедельной давности.
+  python3 checks/lean_graph.py --ensure-index >"$out" 2>&1 || rc=$?
   grep -E "^  (ok|errors|warns):" "$out" | sed "s/^/    /"
   if [ "$rc" -ne 0 ]; then
     echo "    FAIL: реестр невалиден"

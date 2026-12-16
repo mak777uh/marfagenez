@@ -27,6 +27,7 @@ Exit 1 on errors (or warnings under --strict), 0 otherwise.
 
 Usage:
     python3 checks/lean_graph.py
+    python3 checks/lean_graph.py --ensure-index     # гейт: пересобрать индекс под HEAD
     python3 checks/lean_graph.py --index <index.json> --json
     python3 checks/lean_graph.py --strict
     python3 checks/lean_graph.py --selftest
@@ -75,6 +76,41 @@ def latest_index() -> Path:
             except (OSError, ValueError):
                 continue
     return candidates[0]
+
+
+def index_for_head(head: str) -> Path | None:
+    """Индекс, приколотый ровно к HEAD, если он уже построен."""
+    for path in INDEX_DIR.glob("index-*.json"):
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("base_commit") == head:
+                return path
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def ensure_index() -> tuple[Path | None, str | None]:
+    """Построить индекс для HEAD, если артефакта под этот коммит ещё нет.
+
+    Зачем: `lab/state/lean-index/` не коммитится, поэтому артефакт живёт только
+    на машине, где его построили. До 14.12 никто не требовал свежести, и весь
+    Lean-контур (реестр 343 связи, 805 деклараций) с 02.12 оценивался по индексу
+    двухнедельной давности — молча. Пересборка стоит ~1.3 с, поэтому гейт её
+    делает сам, а `--commit HEAD` (E010) превращает устаревший индекс в КРАСНОЕ,
+    а не в предупреждение W003.
+    """
+    head = current_head()
+    if not head:
+        return None, "cannot resolve HEAD"
+    existing = index_for_head(head)
+    if existing:
+        return existing, None
+    proc = subprocess.run([sys.executable, str(ROOT / "lab" / "lean_formula_index.py")],
+                          cwd=ROOT, text=True, encoding="utf-8", stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, check=False)
+    if proc.returncode != 0:
+        return None, (proc.stdout or "").strip()[-400:]
+    return index_for_head(head), None
 
 
 def load_formulas(path: Path) -> set[str]:
@@ -239,14 +275,26 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--selftest", action="store_true")
+    parser.add_argument("--ensure-index", action="store_true",
+                        help="построить индекс под HEAD, если его нет (гейт)")
     args = parser.parse_args(argv)
     if args.selftest:
         return selftest()
 
+    expected_commit = args.commit
+    if args.ensure_index and not args.index:
+        built, why = ensure_index()
+        if built is None:
+            print("=== lean_graph ===")
+            print(f"  ERROR E014: индекс под HEAD не построен: {why}")
+            return 1
+        args.index = built
+        if not expected_commit:
+            expected_commit = current_head()
     index_path = args.index or latest_index()
     report = validate(
         load_json(index_path), load_json(args.links), load_formulas(args.nodes),
-        registered_kinds(), args.commit, current_head(), args.strict,
+        registered_kinds(), expected_commit, current_head(), args.strict,
     )
     report["index"] = str(index_path)
     if args.json:
