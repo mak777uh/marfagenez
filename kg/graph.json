@@ -1879,6 +1879,41 @@
       ]
     },
     {
+      "id": "C-036",
+      "text": "Замыкание петли «граница → обмен → производство → граница» в базовом режиме ConstraintClosureNet не установлено, хотя все восемь осей карты стоят на уровне 3. Снятие зависимости моторов (p5, p6, p7) от границы не меняет траекторию ни в одном знаке: при cᶠ_BD ≡ 1.0 (минимум 1.0000 за 2000 шагов) множитель Π cᶠ_needs умножается на единицу, и энергия в обоих прогонах равна 2059.209. Энергия тоже не связывает: минимум 6.81 при старте 5.0 и притоке 2.0 за шаг. Потеря идёт только вперёд по рёбрам needs: выключение единственного производителя катализатора даёт t_loss K = 23, T = 94, R = 94, BD = 145, и ни одно плечо не возвращает повреждение к границе. Критерий живости cᶠ ≥ θ не требует потока: при δ = 0 мир остаётся «жив» все 2000 шагов при нулевых скоростях всех восьми процессов и энергии 0.000, то есть предикат живости допускает замороженный мир так же, как мёртвый мир циклов 1240–1267.",
+      "context": {
+        "scope": "core/src/constraint_dynamics.rs, core/tests/ccn_arms.rs, docs/plans/SPEC-CCN-001.md",
+        "parameters": "старт основы T = K = R = 1.5 при θ = 0.5, горизонт 2000, δ = 0.03 у T/K/R и 0.02 у BD, food_in 1.0, energy_in 2.0, возврат механизма и sham на шаге 20",
+        "conditions": "PREREG-CCN-002 заморожен до прогона v2 (docs/plans/PREREG-CCN-002.md); числа prereg v1 в клейм не идут — конфигурация v1 невалидна по собственному §3 (cᶠ(t=0) = [0,0,0,1,0] и возврат на шаге 300 при гибели к 73)"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2133",
+          "strength": "cargo test --release --test ccn_arms ccn_arms_v2: семь плеч и семь контролей, все ассерты прошли"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2133.md",
+          "locator": "§4, несущая способность рёбер",
+          "quote": "## 4. Главный результат — отрицательный: рёбра петли не несут",
+          "quote_line": 58,
+          "source": "docs/FINDING-2133.md",
+          "source_sha256": "3dee92d4efd50956332f1b07ad9f17ec4ed92160ed64de0bb7809ea0112e2d9b"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2133",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29626,6 +29661,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2133",
+      "text": "CCN-001 в базовом режиме не замыкается: K7 (снята зависимость p5/p6/p7 от BD) совпал с A бит-в-бит (энергия 2059.209), потому что min cᶠ_BD = 1.0000 за 2000 шагов; энергия не связывает (min 6.81 при старте 5.0); выключение p7 даёт t_loss K = 23 и уносит T, R на 94 и BD на 145; возврат механизма на шаге 20 сохраняет жизнь до 2000 против 22 у sham с материалом; при δ = 0 мир «жив» 2000 шагов при нулевых скоростях всех процессов и энергии 0.000.",
+      "test": "ccn_arms_v2",
+      "file": "core/tests/ccn_arms.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2133.md",
+      "relations": [
+        {
+          "target": "C-036",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2133.md",
+          "locator": "§4, несущая способность рёбер",
+          "quote": "## 4. Главный результат — отрицательный: рёбра петли не несут",
+          "quote_line": 58,
+          "source": "docs/FINDING-2133.md",
+          "source_sha256": "3dee92d4efd50956332f1b07ad9f17ec4ed92160ed64de0bb7809ea0112e2d9b",
+          "strength": "предикат исполняется тестом ccn_arms_v2"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -49267,7 +49336,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -49277,7 +49346,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -49367,11 +49436,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -49379,6 +49443,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -49487,13 +49556,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -49822,11 +49891,6 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -49836,6 +49900,11 @@
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -50033,6 +50102,16 @@
     {
       "from": "C-035",
       "to": "EXP-CARGO-2132",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-036",
+      "to": "EXP-CARGO-2133",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-036",
+      "to": "EXP-CARGO-2133",
       "type": "tested_in"
     },
     {
@@ -50077,11 +50156,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -50089,6 +50163,11 @@
       "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -52822,7 +52901,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -52832,7 +52911,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -53003,6 +53082,11 @@
     {
       "from": "EXP-CARGO-2132",
       "to": "C-035",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2133",
+      "to": "C-036",
       "type": "supports"
     },
     {
