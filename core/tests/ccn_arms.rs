@@ -213,6 +213,7 @@ fn ccn_arms_v2() {
     // PREREG-CCN-002 §1: старт основы 1.5 (cᶠ = 1 при θ = 0.5), возврат на шаге 20 внутри 23-шагового окна.
     let a = run(world(1.5), H, |_| {});
     report("CCN1318v2 A", &a);
+    assert!(a.alive_now(), "A: живой мир обязан нести поток");
     let min_bd = a.rows.iter().map(|r| r.cf[C_BD]).fold(1.0_f64, f64::min);
     let min_t = a.rows.iter().map(|r| r.cf[C_T]).fold(1.0_f64, f64::min);
     let min_e = a.rows.iter().map(|r| r.energy).fold(f64::INFINITY, f64::min);
@@ -324,6 +325,11 @@ fn ccn_arms_v2() {
     });
     report("CCN1318v2 K5 (δ=0, p4 off)", &k5);
     assert_eq!(k5.alive_until(), Some(H), "K5: без износа границы выключение p4 не должно убивать");
+    // FINDING-2133 §5: критерий живости обязан требовать потока, иначе δ = 0 даёт «живой труп».
+    assert!(
+        !k5.alive_now(),
+        "K5: мир с нулевыми скоростями всех процессов не имеет права считаться живым"
+    );
 
     let k6 = run(world(1.5), H, |w| {
         w.on[6] = false;

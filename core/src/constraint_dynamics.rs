@@ -224,6 +224,20 @@ impl World {
         alive
     }
 
+    /// Жив ли мир по критерию §3: все `cᶠ ≥ θ` **и** поток не нулевой.
+    ///
+    /// Второе условие — не украшение. Без него мир с `δ = 0` «живёт» весь горизонт при нулевых
+    /// скоростях всех процессов и `E = 0` (FINDING-2133 §5): основа ограничений заморожена, и функция
+    /// остаётся единицей без всякой деятельности. Жизнь — это поддержание против распада, а не
+    /// неподвижность выше порога.
+    pub fn alive_now(&self) -> bool {
+        let last = match self.rows.last() {
+            Some(r) => r,
+            None => return false,
+        };
+        last.cf.iter().all(|c| *c >= self.env.theta) && last.rates.iter().any(|v| *v > 0.0)
+    }
+
     /// Первый шаг, на котором ограничение `j` потеряно (`cᶠ_j < θ`), либо `None`.
     pub fn t_loss(&self, j: usize) -> Option<usize> {
         self.rows.iter().find(|r| r.cf[j] < self.env.theta).map(|r| r.step)

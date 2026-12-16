@@ -1914,6 +1914,41 @@
       ]
     },
     {
+      "id": "C-037",
+      "text": "Ребро «граница → моторы» в ConstraintClosureNet несёт нагрузку тогда и только тогда, когда граница не насыщена: в насыщенном режиме снятие зависимости моторов от границы даёт ровно нулевое расхождение (2059.209 против 2059.209, бит-в-бит), в напряжённом режиме (δ_BD 0.150, vmax(p4) 0.35, cᵐ_BD(0) 0.90, E_in 0.80, cost ×2) — 0.025993224. Обратное ребро «ремонт → граница» существует и быстрое: шок cᵐ_R × 0.5 на шаге 1 даёт Δcᶠ_BD 0.09609 через шаг и 0.23091 через пять. Но переднее ребро скрыто всегда: Δcᶠ_T = Δcᶠ_K = 0.00000, потому что cᵐ ограничений накапливается без потолка (производство не зависит от cᵐ, износ пропорционален δ·cᵐ), все cᶠ садятся на clamp, и рабочим окном остаётся транзиент из семи шагов (cᶠ_BD по шагам 1…10: 0.705, 0.647, 0.596, 0.591, 0.642, 0.741, 0.872, 1.000, 1.000, 1.000). Поэтому шок cᵐ_R −= 0.20 на шаге 100 не виден вовсе (Δcᶠ_BD = 0.000000), а тот же шок в насыщенном мире невидим и на шаге 1 (0.000000000).",
+      "context": {
+        "scope": "core/src/constraint_dynamics.rs, core/tests/ccn_tension.rs, core/tests/ccn_calib.rs, core/tests/ccn_shock_probe.rs",
+        "parameters": "напряжённый режим: δ_BD 0.150, vmax(p4) 0.35, cᵐ_BD(0) 0.90, E_in 0.80, cost ×2.0, старт T = K = R = 1.5, горизонт 400; насыщенный режим: δ_BD 0.020, vmax(p4) 0.50, E_in 2.0, cost ×1",
+        "conditions": "PREREG-CCN-003 заморожен до прогона; режим калиброван тестом ccn_calib (54 комбинации) — первый черновик был невалиден: живая полоса начинается при cᵐ ≥ 0.75, а старт 0.55 давал cᶠ = 0.1; P4 в замороженном виде опровергнут, пост-хок плечо названо пост-хок"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2134",
+          "strength": "cargo test --release --test ccn_tension ccn_tension_arms: шесть предсказаний и пять контролей"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2134.md",
+          "locator": "§3, почему P4 провалился",
+          "quote": "**P3 — первый положительный ответ на вопрос цикла.** В насыщенном режиме снятие ребра давало ровно ноль",
+          "quote_line": 41,
+          "source": "docs/FINDING-2134.md",
+          "source_sha256": "edf12acd673f6e7dfee7eb910906c21c9775e96290c675ea6d57982091fb6a6b"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2134",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -29911,6 +29946,40 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2134",
+      "text": "CCN-003: в напряжённом режиме ребро «граница → моторы» несёт нагрузку (расхождение 0.025993224 против нуля в насыщенном), приток энергии виден (0.068207364 при E_in ×1.1), обратное ребро к границе работает в транзиенте (Δcᶠ_BD 0.23091 за пять шагов после шока cᵐ_R × 0.5 на шаге 1), но переднее ребро скрыто (Δcᶠ_T = Δcᶠ_K = 0.00000) и в стационаре шок невидим (Δcᶠ_BD = 0.000000), потому что cᵐ копится без потолка: cᶠ_BD насыщается к шагу 8.",
+      "test": "ccn_tension_arms",
+      "file": "core/tests/ccn_tension.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2134.md",
+      "relations": [
+        {
+          "target": "C-037",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2134.md",
+          "locator": "§3, почему P4 провалился",
+          "quote": "**P3 — первый положительный ответ на вопрос цикла.** В насыщенном режиме снятие ребра давало ровно ноль",
+          "quote_line": 41,
+          "source": "docs/FINDING-2134.md",
+          "source_sha256": "edf12acd673f6e7dfee7eb910906c21c9775e96290c675ea6d57982091fb6a6b",
+          "strength": "предикат исполняется тестом ccn_tension_arms"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -49832,11 +49901,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -49844,6 +49908,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -49877,13 +49946,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -50207,13 +50276,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -50247,13 +50316,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -50287,13 +50356,13 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -50508,6 +50577,16 @@
     {
       "from": "C-036",
       "to": "EXP-CARGO-2133",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-037",
+      "to": "EXP-CARGO-2134",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-037",
+      "to": "EXP-CARGO-2134",
       "type": "tested_in"
     },
     {
@@ -50552,11 +50631,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -50564,6 +50638,11 @@
       "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -53513,6 +53592,11 @@
     {
       "from": "EXP-CARGO-2133",
       "to": "C-036",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2134",
+      "to": "C-037",
       "type": "supports"
     },
     {
