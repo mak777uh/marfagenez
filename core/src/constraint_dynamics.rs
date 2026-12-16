@@ -85,6 +85,12 @@ pub struct World {
     pub external_base: [f64; 5],
     /// Внешний подвод вещества `(вещество, единиц за шаг)` — sham и контроли.
     pub external_mol: [f64; 6],
+    /// Ёмкость основы ограничения: производство выше неё невозможно (`CCN-004`, `Q-40`).
+    ///
+    /// `f64::INFINITY` — прежнее поведение: накопление без потолка. Конечная ёмкость делает стационар
+    /// `cᵐ* = P·K/(δK + P)` (вывод в `PREREG-CCN-004`), то есть **рабочей точкой**, а не потолком функции:
+    /// без неё все `cᶠ` садятся на `clamp` и петля видна только в транзиенте (`FINDING-2134` §3).
+    pub cap: [f64; 5],
 }
 
 impl World {
@@ -119,6 +125,7 @@ impl World {
             forced_zero: [false; 5],
             external_base: [0.0; 5],
             external_mol: [0.0; 6],
+            cap: [f64::INFINITY; 5],
         }
     }
 
@@ -186,7 +193,7 @@ impl World {
                 self.x[WASTE] += p.loss as f64 * v[i];
             }
         }
-        // основа ограничений: производство B[j,i]·v − δ·cᵐ
+        // основа ограничений: производство B[j,i]·v − δ·cᵐ, ограниченное ёмкостью `cap[j]`
         for j in 0..4 {
             let mut made = 0.0;
             for (i, q) in &self.net.constraints[j].producers {
@@ -194,8 +201,13 @@ impl World {
                     made += *q as f64 * v[*i];
                 }
             }
+            let k = self.cap[j];
+            let room = if k.is_finite() { (1.0 - self.cm[j] / k).clamp(0.0, 1.0) } else { 1.0 };
             let d = self.net.constraints[j].degrade;
-            self.cm[j] = (self.cm[j] + made - d * self.cm[j] + self.external_base[j]).max(0.0);
+            self.cm[j] = (self.cm[j] + made * room - d * self.cm[j] + self.external_base[j]).max(0.0);
+            if k.is_finite() {
+                self.cm[j] = self.cm[j].min(k);
+            }
         }
         self.cm[C_C] = self.x[MOL_BD];
         // энергия
