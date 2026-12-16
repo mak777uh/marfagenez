@@ -1,6 +1,6 @@
 {
   "by_kind": {
-    "gate": 201,
+    "gate": 202,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
@@ -8,11 +8,11 @@
   "gate_lines": 279,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "11333a405360f3e51832d0a393422cb3ac1655fd018796b3dc8bb214bad88030",
-    "run.sh": "fb2f209ce2bca07a1be0ddffe1e17ef8c9b689ea9904db01b44aac5fafb085ab",
+    "checks_listing": "f55a0553de382fab3ba9264733a77b289261f96ced2d67b6e4f99252620906f0",
+    "run.sh": "8dfd419ef72ae41eea93c0697eabaabb9500cd39be90d812f4d858684a07b8a5",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 201,
+  "instruments": 202,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -286,6 +286,7 @@
     "checks/lean_copies_match.py": "gate",
     "checks/lean_ffi_feature.py": "gate",
     "checks/lean_graph.py": "gate",
+    "checks/lean_index_carry.py": "gate",
     "checks/lean_lab_contract.py": "gate",
     "checks/lean_link_review.py": "gate",
     "checks/lean_quote.py": "gate",

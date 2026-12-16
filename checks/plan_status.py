@@ -55,13 +55,32 @@ def wired(root: pathlib.Path, name: str) -> bool:
     return any(("preflight_check" in line and name in line) for line in read(run).splitlines())
 
 
+#: Декларации цепочки DQ7, ради которой закрывались T6/T7 (TailCapComposition +
+#: композиция «ширина гонки × закон хвоста»). Признак сужен до них сознательно:
+#: `proves_under_assumptions` есть и у посторонних связей, и широкий фильтр дал бы
+#: зелёный план за чужой счёт.
+DQ7_CHAIN = {"Medium.quadSurv_width", "Medium.capLinear_iff_cross"}
+
+
 def derived_links(root: pathlib.Path) -> list[dict]:
+    r"""Связи-следствия цепочки DQ7.
+
+    В плане 02.12 приёмка T6/T7 сформулирована как «≥1 запись `derived`». Такого
+    отношения в словаре валидатора не было НИКОГДА (`checks/lean_graph.py`
+    отвечал на него E006), и две записи с ним жили только потому, что валидатор не
+    стоял в гейте. Каноническое имя того же смысла — `proves_under_assumptions`
+    («объявление доказывает запись при названных допущениях»); цикл 1322 перевёл
+    на него обе записи, не меняя их содержания.
+    """
     path = root / "lab/lean-formula-links.json"
     if not path.is_file():
         return []
     doc = json.loads(read(path))
     links = doc if isinstance(doc, list) else doc.get("links", [])
-    return [l for l in links if isinstance(l, dict) and l.get("relation") == "derived"]
+    return [l for l in links
+            if isinstance(l, dict)
+            and l.get("relation") == "proves_under_assumptions"
+            and l.get("declaration") in DQ7_CHAIN]
 
 
 def signals(root: pathlib.Path) -> dict[str, tuple[bool, str]]:
@@ -123,18 +142,18 @@ def signals(root: pathlib.Path) -> dict[str, tuple[bool, str]]:
         re.search(r"not_formalizable[^\n]{0,20}(причин|reason|:", tcc_text, re.IGNORECASE))
     derived = derived_links(root)
     if tcc.is_file() and derived:
-        why_t6 = ("TailCapComposition.lean есть, `derived`-записей в lean-formula-links: "
+        why_t6 = ("TailCapComposition.lean есть, связей-следствий DQ7 в lean-formula-links: "
                   + str(len(derived)))
     elif not_formalizable:
         why_t6 = "TailCapComposition.lean с записью not_formalizable и названной причиной"
     elif tcc.is_file():
-        why_t6 = "TailCapComposition.lean есть, но `derived`-записей в lean-formula-links нет"
+        why_t6 = "TailCapComposition.lean есть, но связей-следствий DQ7 в lean-formula-links нет"
     else:
         why_t6 = "модуля TailCapComposition.lean нет"
     out["T6"] = ((tcc.is_file() and bool(derived)) or not_formalizable, why_t6)
 
     composition = [l for l in derived if isinstance(l.get("assumptions"), list) and l["assumptions"]]
-    out["T7"] = (bool(composition), "есть `derived`-запись с непустыми assumptions")
+    out["T7"] = (bool(composition), "есть связь-следствие цепочки DQ7 с непустыми assumptions")
 
     out["T9"] = (wired(root, "checks/design_queue.py"), "design_queue в гейте")
     out["T11"] = (wired(root, "checks/finding_artifacts.py"), "finding_artifacts в гейте")
