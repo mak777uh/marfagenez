@@ -3046,6 +3046,70 @@
       ]
     },
     {
+      "id": "C-058",
+      "text": "Различие в описании стало причиной различия в воспроизводстве без функции приспособленности. Среда одна на всех: пул вещества с притоком 8.0 за шаг, личного притока нет, тело умершего возвращается в пул. Две породы описания различаются одним скаляром при одинаковой длине (L = 46, значит одинаковая цена): A — насос p_food.vmax = 1.0, B — 0.5. В 20 независимых прогонах смеси A+B 3:3 по 1500 шагов доля A равна 1.000 и фиксация наступает в 20 прогонах из 20, а в нулевом контроле — смеси двух одинаковых описаний — средняя доля 0.500 и фиксация в 3 из 20. Нулевой контроль поймал дефект постановки: до перемешивания порядка организмов доля первого вида была 0.657 при одинаковых описаниях, то есть преимущество давала очередь на рождение, а не сеть. Цена наследия на общем пуле — арифметика: с ценой пул отдаёт детям ровно столько, сколько берёт (разница 0.000e0), без цены отдаёт 0.920000 на рождение из ничего. Два замороженных предсказания опровергнуты по одной причине: пул не связывает (численность 18 при потолке счёта 20 и полном пуле 8700.068; отношение рождений с ценой и без 1.000), поэтому ёмкость из потока не измерена, а книга мира в этом режиме течёт (-1.437e4 за 3000 шагов при pay_base_from_food = true).",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs, core/src/genome.rs",
+        "parameters": "приток 8.0 за шаг на пул, θ = 0.5, cap = 8.0, energy_in = 0.15, cost = 0.05, degrade = 0.10, m_sym = 0.02, e_sym = 0.005, копий описания 3, μ = 0.02, ремонт большинством r = 1, потолок счёта 20, горизонты 600 и 1500 и 3000 шагов, 20 повторностей на плечо",
+        "conditions": "детерминированная динамика, порядок организмов перемешивается каждый шаг; породы различаются только vmax насоса и меткой; функции приспособленности нет"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§1, отбор",
+          "quote": "[S3 отбор] 20 прогонов смеси A+B 3:3 по 1500 шагов: средняя доля A `1.000`, фиксация A в `20` прогонах из `20`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "быстрое описание фиксируется в 20 прогонах из 20"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§1, нулевой контроль",
+          "quote": "[S5 нуль] 20 прогонов смеси A+A2 (описания **одинаковы**, различается только метка): средняя доля A `0.500`, фиксаций A `3` из `20`, доли `[1.0, 0.53, 0.35, 0.0, 0.26, 0.0, 1.0, 0.65, 0.2, 1.0, 0.75, 0.45, 0.9, 0.45, 0.21, 0.85, 0.95, 0.2, 0.0, 0.25]`",
+          "quote_line": 30,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "одинаковые описания стоят около половины"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§1, пойманный дефект",
+          "quote": "[S5 дефект, который нуль поймал] до перемешивания порядка средняя доля A в нулевом контроле была `0.657` при полностью одинаковых описаниях: преимущество давала не сеть, а очередь на рождение",
+          "quote_line": 32,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "нуль нашёл преимущество порядка, а не сети"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§2, цена",
+          "quote": "[S4 без цены] `259` рождений, отдано `238.280`, взято `0.000`: ровно `0.920000` на рождение — масса описания `L·m_sym`, созданная из ничего",
+          "quote_line": 41,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "без цены пул создаёт ровно массу описания за рождение"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§3, провал ёмкости",
+          "quote": "[S1 ёмкость] замороженное предсказание «численность выйдет на `N*` в `[3, 4]`» **опровергнуто**: численность `18` при потолке счёта `20`, пул `8700.068`, рождений `546`, смертей `530`",
+          "quote_line": 45,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "численность упёрлась в потолок счёта, а не в поток"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -15399,6 +15463,42 @@
       "updated_at": "2026-11-20"
     },
     {
+      "id": "X-memory-cost-run-2026-12-17T22-54-55-ea040adad692",
+      "kind": "experiment",
+      "text": "memory-cost run run-2026-12-17T22-54-55-ea040adad692: verdict failed",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"poor\": 0.2, \"start_cell\": 3, \"read_budgets\": [1, 3], \"read_costs\": [0.0, 0.02, 0.05], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.7911}, \"fields\": [\"uniform\", \"pe",
+        "conditions": "commit 859de3f569e8"
+      },
+      "epistemic": "refuted",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/memory-cost/run-2026-12-17T22-54-55-ea040adad692.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-59d5de26d20516d5"
+        }
+      ],
+      "data": {
+        "source": "results/memory-cost/run-2026-12-17T22-54-55-ea040adad692.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "859de3f569e8d2e65337a98876a23a1a9002436f+dirty",
+        "seed": 3,
+        "command": "python3 checks/exp_memory_cost.py",
+        "rng_version": null
+      },
+      "created_at": "2026-12-17T22:54:55.120276+00:00",
+      "updated_at": "2026-11-20"
+    },
+    {
       "id": "X-memory-question-run-2026-11-16T08-32-15",
       "kind": "experiment",
       "text": "memory-question run run-2026-11-16T08-32-15: verdict not applicable",
@@ -15903,6 +16003,42 @@
       "updated_at": "2026-11-20"
     },
     {
+      "id": "X-memory-question-run-2026-12-17T22-55-05-466915862f6b",
+      "kind": "experiment",
+      "text": "memory-question run run-2026-12-17T22-55-05-466915862f6b: verdict not applicable",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"read_budgets\": [0, 1, 2, 3], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.7911}, \"arms\": [\"oracle\", \"sighted\", \"intact\", \"sham\", \"erased\", \"stay\", \"random\"]}",
+        "conditions": "commit 859de3f569e8"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/memory-question/run-2026-12-17T22-55-05-466915862f6b.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-4bcd8c9cfdc2ebe5"
+        }
+      ],
+      "data": {
+        "source": "results/memory-question/run-2026-12-17T22-55-05-466915862f6b.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "859de3f569e8d2e65337a98876a23a1a9002436f+dirty",
+        "seed": 3,
+        "command": "python3 checks/exp_memory_question.py",
+        "rng_version": null
+      },
+      "created_at": "2026-12-17T22:55:05.023277+00:00",
+      "updated_at": "2026-11-20"
+    },
+    {
       "id": "X-memory-sampling-run-2026-11-16T11-11-09",
       "kind": "experiment",
       "text": "memory-sampling run run-2026-11-16T11-11-09: verdict void",
@@ -16404,6 +16540,42 @@
         "rng_version": null
       },
       "created_at": "2026-12-16T20:32:36.170644+00:00",
+      "updated_at": "2026-11-20"
+    },
+    {
+      "id": "X-memory-sampling-run-2026-12-17T22-55-15-aba92e992558",
+      "kind": "experiment",
+      "text": "memory-sampling run run-2026-12-17T22-55-15-aba92e992558: verdict void",
+      "context": {
+        "scope": "recorded run",
+        "parameters": "{\"m_field\": 2.0, \"regrow\": 0.8, \"repair_cost\": 1.5, \"damage_rate\": 0.02, \"steps\": 20000, \"cells\": 24, \"capacity\": 10.0, \"energy0\": 5.0, \"poor\": 0.2, \"start_cell\": 3, \"read_budgets\": [1, 3], \"read_costs\": [0.0, 0.02, 0.05], \"read_periods\": [1, 2, 4, 8], \"points\": {\"P_need=1\": 1.0756, \"P_need=2\": 1.79",
+        "conditions": "commit 859de3f569e8"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "experiment",
+          "ref": "results/memory-sampling/run-2026-12-17T22-55-15-aba92e992558.json",
+          "strength": "strong"
+        }
+      ],
+      "relations": [
+        {
+          "type": "has_data",
+          "target": "DATA-f2c342c901a186e8"
+        }
+      ],
+      "data": {
+        "source": "results/memory-sampling/run-2026-12-17T22-55-15-aba92e992558.json",
+        "license": "repo",
+        "accessed_at": "",
+        "model_commit": "859de3f569e8d2e65337a98876a23a1a9002436f+dirty",
+        "seed": 3,
+        "command": "python3 checks/exp_memory_sampling.py",
+        "rng_version": null
+      },
+      "created_at": "2026-12-17T22:55:15.504543+00:00",
       "updated_at": "2026-11-20"
     },
     {
@@ -31845,6 +32017,55 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2166",
+      "text": "Общий пул: смесь двух описаний (различие — один vmax) в 20 повторностях даёт фиксацию быстрого описания 20 из 20 при средней доле 1.000, нулевой контроль с одинаковыми описаниями — 0.500 и 3 фиксации из 20. Цена наследия на пуле: с ценой разница «отдано − взято» нулевая, без цены 0.920000 на рождение. Ёмкость из потока не получена: численность 18 при потолке счёта 20 и полном пуле; книга мира в этом режиме течёт.",
+      "test": "s3_selection_on_description_without_a_fitness_function",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2165.md",
+      "relations": [
+        {
+          "target": "C-058",
+          "type": "supports"
+        },
+        {
+          "target": "C-057",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§1, отбор",
+          "quote": "[S3 отбор] 20 прогонов смеси A+B 3:3 по 1500 шагов: средняя доля A `1.000`, фиксация A в `20` прогонах из `20`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "20 из 20 против нуля 0.500"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2165.md",
+          "locator": "§3, ёмкость",
+          "quote": "[S1 ёмкость] замороженное предсказание «численность выйдет на `N*` в `[3, 4]`» **опровергнуто**: численность `18` при потолке счёта `20`, пул `8700.068`, рождений `546`, смертей `530`",
+          "quote_line": 45,
+          "source": "docs/FINDING-2165.md",
+          "source_sha256": "04f507d1ebd50f9b4846f6a6ed1850c230838933efae90f7605bbd575b6367e1",
+          "strength": "предсказание ёмкости опровергнуто"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "общий пул вещества, две породы описания, нулевой контроль на повторностях"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -40928,6 +41149,36 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-59d5de26d20516d5",
+      "kind": "evidence",
+      "text": "experiment result data results/memory-cost/run-2026-12-17T22-54-55-ea040adad692.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/memory-cost/run-2026-12-17T22-54-55-ea040adad692.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-e55e7659827eb561"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/memory-cost/run-2026-12-17T22-54-55-ea040adad692.json",
+        "ref": "results/memory-cost/run-2026-12-17T22-54-55-ea040adad692.json",
+        "bytes": 134632,
+        "sha256": "b7aabafde27fe8a1497378025ea7c3aae0f583b96b60c50807755b549b832ee4",
+        "seed": 3,
+        "rng_version": null
+      },
+      "created_at": "2026-12-17T22:54:55.120276+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-9ee99de67341e0d6",
       "kind": "evidence",
       "text": "experiment result data results/memory-question/run-2026-11-16T08-32-15.json",
@@ -41348,6 +41599,36 @@
       "updated_at": "2026-11-27"
     },
     {
+      "id": "DATA-4bcd8c9cfdc2ebe5",
+      "kind": "evidence",
+      "text": "experiment result data results/memory-question/run-2026-12-17T22-55-05-466915862f6b.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/memory-question/run-2026-12-17T22-55-05-466915862f6b.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-4435618e6aa24d48"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/memory-question/run-2026-12-17T22-55-05-466915862f6b.json",
+        "ref": "results/memory-question/run-2026-12-17T22-55-05-466915862f6b.json",
+        "bytes": 34981,
+        "sha256": "7b1ceacf744a9b63c148fbe0d5d33b3a9f63ad1f7655e7e4b02e344b74a56c8b",
+        "seed": 3,
+        "rng_version": null
+      },
+      "created_at": "2026-12-17T22:55:05.023277+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
       "id": "DATA-cd2a6173d9b2bd72",
       "kind": "evidence",
       "text": "experiment result data results/memory-sampling/run-2026-11-16T11-11-09.json",
@@ -41765,6 +42046,36 @@
         "rng_version": null
       },
       "created_at": "2026-12-16T20:32:36.170644+00:00",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "DATA-f2c342c901a186e8",
+      "kind": "evidence",
+      "text": "experiment result data results/memory-sampling/run-2026-12-17T22-55-15-aba92e992558.json",
+      "context": {
+        "scope": "immutable result JSON",
+        "parameters": "results/memory-sampling/run-2026-12-17T22-55-15-aba92e992558.json",
+        "conditions": "sha256-addressed file artifact"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [
+        {
+          "type": "generated_by",
+          "target": "CODE-5c939868bb456913"
+        }
+      ],
+      "data": {
+        "artifact_type": "result_record",
+        "source": "results/memory-sampling/run-2026-12-17T22-55-15-aba92e992558.json",
+        "ref": "results/memory-sampling/run-2026-12-17T22-55-15-aba92e992558.json",
+        "bytes": 243154,
+        "sha256": "c8ea79a9dbae7638d217d7efaac58bd1906251937e32b718a418ef9b0005626a",
+        "seed": 3,
+        "rng_version": null
+      },
+      "created_at": "2026-12-17T22:55:15.504543+00:00",
       "updated_at": "2026-11-27"
     },
     {
@@ -51716,6 +52027,11 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -51723,11 +52039,6 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -51766,13 +52077,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -51811,13 +52122,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -52221,11 +52532,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -52235,6 +52541,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -52692,6 +53003,11 @@
     {
       "from": "C-057",
       "to": "EXP-CARGO-2165",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-058",
+      "to": "EXP-CARGO-2166",
       "type": "tested_in"
     },
     {
@@ -52736,17 +53052,22 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -52758,11 +53079,6 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -54335,6 +54651,11 @@
       "type": "has_data"
     },
     {
+      "from": "X-memory-cost-run-2026-12-17T22-54-55-ea040adad692",
+      "to": "DATA-59d5de26d20516d5",
+      "type": "has_data"
+    },
+    {
       "from": "X-memory-question-run-2026-11-16T08-32-15",
       "to": "DATA-9ee99de67341e0d6",
       "type": "has_data"
@@ -54405,6 +54726,11 @@
       "type": "has_data"
     },
     {
+      "from": "X-memory-question-run-2026-12-17T22-55-05-466915862f6b",
+      "to": "DATA-4bcd8c9cfdc2ebe5",
+      "type": "has_data"
+    },
+    {
       "from": "X-memory-sampling-run-2026-11-16T11-11-09",
       "to": "DATA-cd2a6173d9b2bd72",
       "type": "has_data"
@@ -54472,6 +54798,11 @@
     {
       "from": "X-memory-sampling-run-2026-12-16T20-32-36-a2c5ea14d4bc",
       "to": "DATA-689f5166676d178f",
+      "type": "has_data"
+    },
+    {
+      "from": "X-memory-sampling-run-2026-12-17T22-55-15-aba92e992558",
+      "to": "DATA-f2c342c901a186e8",
       "type": "has_data"
     },
     {
@@ -55546,17 +55877,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -55813,6 +56144,16 @@
       "from": "EXP-CARGO-2165",
       "to": "C-057",
       "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2166",
+      "to": "C-058",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2166",
+      "to": "C-057",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
@@ -56960,6 +57301,11 @@
       "type": "generated_by"
     },
     {
+      "from": "DATA-59d5de26d20516d5",
+      "to": "CODE-e55e7659827eb561",
+      "type": "generated_by"
+    },
+    {
       "from": "DATA-9ee99de67341e0d6",
       "to": "CODE-98c838be18f863d5",
       "type": "generated_by"
@@ -57030,6 +57376,11 @@
       "type": "generated_by"
     },
     {
+      "from": "DATA-4bcd8c9cfdc2ebe5",
+      "to": "CODE-4435618e6aa24d48",
+      "type": "generated_by"
+    },
+    {
       "from": "DATA-cd2a6173d9b2bd72",
       "to": "CODE-52a4d79255554fec",
       "type": "generated_by"
@@ -57096,6 +57447,11 @@
     },
     {
       "from": "DATA-689f5166676d178f",
+      "to": "CODE-5c939868bb456913",
+      "type": "generated_by"
+    },
+    {
+      "from": "DATA-f2c342c901a186e8",
       "to": "CODE-5c939868bb456913",
       "type": "generated_by"
     },
