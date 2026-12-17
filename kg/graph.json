@@ -2736,7 +2736,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§1, дефекты",
           "quote": "[P1 дефекты] Q-62: дефекты массы по процессам = [0.0, 0.0, 0.0, 0.0, 0.0]",
-          "quote_line": 31,
+          "quote_line": 32,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "все пять дефектов нулевые — сеть замкнута по определению"
@@ -2746,7 +2746,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§1, книга",
           "quote": "[P2 книга 2.0] Q-62 food_in 2.0: макс. расхождение книги = 4.547e-13, недоплата основы = 0.000e0, E = 42.292435",
-          "quote_line": 32,
+          "quote_line": 33,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "книга сходится на 4.5e-13 за 600 шагов без вычетов"
@@ -2754,19 +2754,19 @@
         {
           "kind": "doc",
           "ref": "docs/FINDING-2162.md",
-          "locator": "§2, вердикт",
+          "locator": "§2, вердикт: снято предсказание, живое утверждение — сходимость книги",
           "quote": "[P3 вердикт] Q-62 ВЕРДИКТ предсказания (гибель при 2.0 не позже 200-го шага): false",
-          "quote_line": 60,
+          "quote_line": 61,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
-          "strength": "предсказание опровергнуто, и это записано как опровержение"
+          "strength": "снято ровно одно: предсказание «мир гибнет при food_in 2.0 не позже 200-го шага» (измерено: жив 600/600). В силе остаётся измеренное: дефекты нулевые, книга массы сходится без вычетов"
         },
         {
           "kind": "doc",
           "ref": "docs/FINDING-2162.md",
           "locator": "§2, предел насоса",
           "quote": "[P4 предел] Q-62 food_in 1.0: жил 300/300, v = [1.000000, 0.200000, 0.200000, 0.200000, 0.200000], cm_T = 2.000000, x_FOOD = 14.804829",
-          "quote_line": 66,
+          "quote_line": 67,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "предел ставит vmax насоса: скорости одинаковы при притоке 1.0…20.0"
@@ -2776,7 +2776,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§1, контроль",
           "quote": "[P1 контроль Б] Q-62 контроль Б (только дефект p_R +1): расхождение за 300 шагов = -57.239034, дефекты = [0.0, 0.0, 0.0, 1.0, 0.0]",
-          "quote_line": 44,
+          "quote_line": 45,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "контроль ловит расхождение −57.239034 за 300 шагов"
@@ -2822,7 +2822,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§3, спасение работает",
           "quote": "[P6 спасение p_R] P3 снят p_R, на 200-м возвращён: жил 505/600, работа вернулась на шаге Some(204)",
-          "quote_line": 90,
+          "quote_line": 91,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "возврат ребра возвращает работу за 4 шага"
@@ -2832,7 +2832,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§3, ядро",
           "quote": "[P7 спасение p_T] P4 снят p_T, на 200-м возвращён: жил 108/600, работа вернулась на шаге None",
-          "quote_line": 91,
+          "quote_line": 92,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "ядро T↔K не собирается с одной стороны"
@@ -2842,7 +2842,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§3, костыль",
           "quote": "[P8 костыль] P5 основа извне 200..400: работа вернулась на шаге Some(212), живых в окне подачи 189/201, после снятия подачи 9/199",
-          "quote_line": 92,
+          "quote_line": 93,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "внешняя подпитка не равна ремонту"
@@ -2852,7 +2852,7 @@
           "ref": "docs/FINDING-2162.md",
           "locator": "§3, sham",
           "quote": "[P9 sham] Sham: жил 108/600, ожил после «спасения» = false",
-          "quote_line": 93,
+          "quote_line": 94,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
           "strength": "тождественное спасение не оживляет: время само не лечит"
@@ -51528,13 +51528,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -51603,13 +51603,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -51678,13 +51678,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -51938,6 +51938,11 @@
     },
     {
       "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -51945,11 +51950,6 @@
       "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
-    },
-    {
-      "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
     },
     {
       "from": "C-017",
