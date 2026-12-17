@@ -1,0 +1,10 @@
+{
+ "name": "lineage-band-w010-w013",
+ "why": "Объявленная модель для пробы checks/canalization_edge.py: та же среда линии, что в PREREG-LINEAGE-BAND и PREREG-CANALIZATION-EDGE (I = 0.50, m = 0.35, rho = 1.00, wear_shock = 0). Точки — измеренные и выведенные значения признака: 0.20 (нижний край при w = 0.10), 0.2282 (равновесие после 60 поколений, FINDING-2154), 0.26 (нижний край при w = 0.13), 0.30 (верхняя граница 1 - m/I).",
+ "repair_rate": 1.0,
+ "intake": 0.5,
+ "wear_old": 0.10,
+ "wear_new": 0.13,
+ "points": [0.20, 0.2282, 0.26, 0.30],
+ "source": "docs/prereg/PREREG-CANALIZATION-EDGE.md, docs/FINDING-2155.md"
+}
