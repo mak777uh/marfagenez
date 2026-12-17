@@ -2668,31 +2668,31 @@
         {
           "kind": "doc",
           "ref": "docs/FINDING-2161.md",
-          "locator": "§25",
+          "locator": "§26",
           "quote": "[P1 дефект] Greedy: прирост массы за 20 шагов = 39.000000, приток = 20.000000, лишнее = 19.000000",
-          "quote_line": 25,
+          "quote_line": 26,
           "source": "docs/FINDING-2161.md",
-          "source_sha256": "d3827f63ff06f42454b30a9d5d5c2b13d1e8037cc1cde5779c528a821d4ebe49",
-          "strength": "измеренный дефект: 19.0 единиц массы из ничего за 20 шагов при притоке 20.0"
+          "source_sha256": "31382889b91732ddf0e2136df32dae46dad70344cdb8cb34f24f3de62efcab1c",
+          "strength": "измеренный дефект: 19.0 единиц массы из ничего за 20 шагов"
         },
         {
           "kind": "doc",
           "ref": "docs/FINDING-2161.md",
-          "locator": "§47",
+          "locator": "§48",
           "quote": "[P2 книги] Shared: прирост массы за 200 шагов = 200.000000000000, приток = 200.000000000000, расхождение = 4.547e-13",
-          "quote_line": 47,
+          "quote_line": 48,
           "source": "docs/FINDING-2161.md",
-          "source_sha256": "d3827f63ff06f42454b30a9d5d5c2b13d1e8037cc1cde5779c528a821d4ebe49",
+          "source_sha256": "31382889b91732ddf0e2136df32dae46dad70344cdb8cb34f24f3de62efcab1c",
           "strength": "книга сходится на 200 шагах, расхождение 4.5e-13"
         },
         {
           "kind": "doc",
           "ref": "docs/FINDING-2161.md",
-          "locator": "§104",
+          "locator": "§105",
           "quote": "[P5 замыкание] Замыкание 1346: дефекты массы по процессам = [0.0, 0.0, 0.0, 1.0, -1.0]",
-          "quote_line": 104,
+          "quote_line": 105,
           "source": "docs/FINDING-2161.md",
-          "source_sha256": "d3827f63ff06f42454b30a9d5d5c2b13d1e8037cc1cde5779c528a821d4ebe49",
+          "source_sha256": "31382889b91732ddf0e2136df32dae46dad70344cdb8cb34f24f3de62efcab1c",
           "strength": "дефекты книги названы поимённо: p_R +1, p_BD -1"
         },
         {
@@ -2701,12 +2701,24 @@
           "strength": "cargo test shared_pool (5 тестов), зелёный"
         },
         {
-          "kind": "lean",
+          "kind": "proof",
           "ref": "laws/Medium/SharedPool.lean",
-          "strength": "12 теорем, 0 sorry: pool_not_exceeded, sum_pool_not_exceeded, share_complete, sum_order_free, mass_identity"
+          "locator": "теорема pool_not_exceeded",
+          "quote": "theorem pool_not_exceeded {A D : ℝ} (hD : 0 < D) : lam A D * D ≤ A := by",
+          "quote_line": 67,
+          "source": "laws/Medium/SharedPool.lean",
+          "source_sha256": "56bfa5754fed4b774da9e34233f70d088949f666bc8f7b005780cc7ad9970328",
+          "strength": "12 теорем, 0 sorry: запас не превышается, доля не больше спроса, дележ не теряет ресурс, порядок не решает"
         }
       ],
-      "kind": "claim"
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2161",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
     },
     {
       "id": "F-001",
@@ -31253,6 +31265,51 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2161",
+      "text": "Общий пул в движке CCN: прежний режим при конкуренции рождает вещество — за 20 шагов при притоке 20.0 масса выросла на 39.0 (лишнее 19.0), потому что скорости считаются по снимку, а недостачу срезает max(0.0). Режим Rationing::Shared нормирует спрос одним множителем по веществу, энергии и ёмкости основы: книга массы сходится на 4.547e-13 за 200 шагов, дележ пропорционален спросу (2.000000000 при 2:1), книга энергии — до 0.0e0. Живой мир замыкания 1346 под честными книгами жив 600/600, и его книга закрывается ровно на два поимённых дефекта (p_R +1, p_BD -1); тождество проверяется до 1e-9 на каждом шаге.",
+      "test": "greedy_competition_creates_matter",
+      "file": "core/tests/shared_pool.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2161.md",
+      "relations": [
+        {
+          "target": "C-053",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-CLOSURE-FLOW-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2161.md",
+          "locator": "§1, дословный вывод",
+          "quote": "[P1 дефект] Greedy: прирост массы за 20 шагов = 39.000000, приток = 20.000000, лишнее = 19.000000",
+          "quote_line": 26,
+          "source": "docs/FINDING-2161.md",
+          "source_sha256": "31382889b91732ddf0e2136df32dae46dad70344cdb8cb34f24f3de62efcab1c",
+          "strength": "исполняется тестом greedy_competition_creates_matter"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2161.md",
+          "locator": "§2, дословный вывод",
+          "quote": "[P2 книги] Shared: прирост массы за 200 шагов = 200.000000000000, приток = 200.000000000000, расхождение = 4.547e-13",
+          "quote_line": 48,
+          "source": "docs/FINDING-2161.md",
+          "source_sha256": "31382889b91732ddf0e2136df32dae46dad70344cdb8cb34f24f3de62efcab1c",
+          "strength": "исполняется тестом shared_pool_closes_the_books"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/constraint_dynamics.rs, режим Rationing::Shared"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -31343,30 +31400,6 @@
         "form": "experiment_alias",
         "used_by": [
           "C-004"
-        ],
-        "locator": "results/*"
-      },
-      "created_at": "2026-11-21",
-      "updated_at": "2026-11-21"
-    },
-    {
-      "id": "EV-EXP-CARGO-2161",
-      "kind": "evidence",
-      "text": "серия прогонов EXP-CARGO-2161",
-      "context": {
-        "scope": "evidence object",
-        "parameters": "EXP-CARGO-2161",
-        "conditions": "см. источник"
-      },
-      "epistemic": "hypothesis",
-      "provenance": "verified_agent",
-      "evidence": [],
-      "relations": [],
-      "data": {
-        "ref": "EXP-CARGO-2161",
-        "form": "experiment_alias",
-        "used_by": [
-          "C-053"
         ],
         "locator": "results/*"
       },
@@ -51153,13 +51186,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -51198,13 +51231,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -51393,13 +51426,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -51573,13 +51606,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -51613,13 +51646,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -51653,8 +51686,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -51663,8 +51696,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -52043,12 +52076,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -52058,18 +52091,23 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-053",
-      "to": "EV-EXP-CARGO-2161",
-      "type": "stated_in"
+      "to": "EXP-CARGO-2161",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-053",
+      "to": "EXP-CARGO-2161",
+      "type": "tested_in"
     },
     {
       "from": "F-001",
@@ -52113,13 +52151,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -52133,13 +52171,13 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -54928,12 +54966,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -55155,6 +55193,11 @@
       "from": "EXP-CARGO-2160",
       "to": "EXP-CARGO-2159",
       "type": "tested_in"
+    },
+    {
+      "from": "EXP-CARGO-2161",
+      "to": "C-053",
+      "type": "supports"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
