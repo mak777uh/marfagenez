@@ -309,16 +309,16 @@ death     ⟺  energy ≤ 0  ∨  damage ≥ 1
 
 ### Lean 4
 
-`laws/` — две библиотеки, **<!-- live:lean_theorems -->1037<!-- /live --> теорем, 0 живых `sorry`**.
+`laws/` — две библиотеки, **<!-- live:lean_theorems -->1043<!-- /live --> теорем, 0 живых `sorry`**.
 
 Что именно считается (и почему не бывает «просто файлов»): `PROTOCOL.md` §12.
 Файлов у библиотеки два разных числа, и оба названы — на диске и «несут теоремы».
 
 | библиотека | файлов на диске | из них с теоремами | теорем | о чём |
 |---|---|---|---|---|
-| `Medium` | <!-- live:medium_files -->140<!-- /live --> | <!-- live:medium_with_theorems -->138<!-- /live --> | <!-- live:medium_theorems -->1002<!-- /live --> | модель клетки, организма, среды |
+| `Medium` | <!-- live:medium_files -->141<!-- /live --> | <!-- live:medium_with_theorems -->139<!-- /live --> | <!-- live:medium_theorems -->1008<!-- /live --> | модель клетки, организма, среды |
 | `Legacy` | <!-- live:legacy_files -->10<!-- /live --> | <!-- live:legacy_with_theorems -->9<!-- /live --> | <!-- live:legacy_theorems -->35<!-- /live --> | стена, гонка, наклон, насыщение |
-| *всего* | <!-- live:lean_files -->150<!-- /live --> | <!-- live:lean_with_theorems -->147<!-- /live --> | <!-- live:lean_theorems -->1037<!-- /live --> | наши законы |
+| *всего* | <!-- live:lean_files -->151<!-- /live --> | <!-- live:lean_with_theorems -->148<!-- /live --> | <!-- live:lean_theorems -->1043<!-- /live --> | наши законы |
 
 `laws/PortProbe` — порт внешней библиотеки (mcdoll/DynamicalSystems): он считается
 отдельно и в живое число не входит — **<!-- live:portprobe_theorems -->96<!-- /live -->
@@ -557,9 +557,9 @@ marfagenez/
 | Файлы Rust-тестов | <!-- live:test_files -->74<!-- /live --> |
 | Файлы ядра `core/src/*.rs` | <!-- live:src_files -->32<!-- /live --> |
 | Бинарники `core/src/bin` | <!-- live:bin_files -->21<!-- /live --> |
-| Модули Lean `Medium` | <!-- live:medium_files -->140<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->1002<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->1037<!-- /live --> |
+| Модули Lean `Medium` | <!-- live:medium_files -->141<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->1008<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->1043<!-- /live --> |
 | Экспериментальные `checks/exp*.py` | <!-- live:exp_scripts -->130<!-- /live --> |
 
 <!-- README:auto:start -->
