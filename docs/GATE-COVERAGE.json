@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 202,
+    "gate": 203,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 279,
+  "gate_lines": 281,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "f55a0553de382fab3ba9264733a77b289261f96ced2d67b6e4f99252620906f0",
-    "run.sh": "8dfd419ef72ae41eea93c0697eabaabb9500cd39be90d812f4d858684a07b8a5",
+    "checks_listing": "e1daf3441cde73828a7c048bd95454c63580f698cb23acfef2a8c4265a341500",
+    "run.sh": "a0a51d27152a396ebeb5369e7b8608ac2b4c75236843402b8c37bdd1d138d0e5",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 202,
+  "instruments": 203,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -24,6 +24,7 @@
     "checks/anchor_quote_verbatim.py": "gate",
     "checks/artifact_honesty.py": "gate",
     "checks/artifact_name_matches_measured.py": "gate",
+    "checks/assay_closed_form.py": "gate",
     "checks/audit_append_only.py": "gate",
     "checks/ball_measure.py": "legacy",
     "checks/ball_measure2.py": "legacy",

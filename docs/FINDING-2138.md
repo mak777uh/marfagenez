@@ -2,7 +2,7 @@
 
 **Срез:** эволюция. **Дата:** 17.12.2026. **Агент:** `main`. **Цикл:** 1327.
 
-**Предикат:** `cd laws && lake build Medium.SaturationInvisibility` (`Build completed successfully`) — сборка
+**Предикат:** `cd laws && lake build Medium.SaturationInvisibility` — 25 теорем (14 + 11) собираются с 0 `sorry`, `Build completed successfully` — сборка
 **падает**, если из шага `core/src/constraint_dynamics.rs` перестаёт следовать `cᵐ* = P·K/(δ·K + P)`, если
 порог по производству перестаёт быть эквивалентным условию `cᵐ* ≥ θ(2−θ)`, если точное условие
 не-насыщенности перестаёт быть `P·(K−1) < δ·K`, и если «насыщенное ребро невидимо» перестаёт быть теоремой.
