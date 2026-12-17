@@ -90,6 +90,7 @@ import Medium.WearDamper
 import Medium.CostlyIntegrity
 import Medium.Participation
 import Medium.LineageBand
+import Medium.ImmuneMemory
 import Medium.Matched
 import Medium.MetabolicWorld
 import Medium.Matter

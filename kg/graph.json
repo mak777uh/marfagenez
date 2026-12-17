@@ -2406,6 +2406,53 @@
       ]
     },
     {
+      "id": "C-047",
+      "text": "Память негативных контролей монотонна (проверенное не исчезает, долг не растёт, а проверка класса из долга уменьшает его строго; утверждение «все известные классы проверены» опровергается одним свидетелем, поэтому bounded-негатив не равен исключению). Робастность к привычному стрессу не даёт безопасности: точка g = 0.2282 при ρ = 1, I = 0.5 выживает при износе w = 0.10 и гибнет при w = 0.13 (нижний край w/(ρI) = 0.26). Измерено: после 60 поколений при w = 0.10 доля особей ниже нового края 0.8920 — почти вся вариация была нейтральна и стала смертельной; скачок износа стоит 206 смертей из 361 за 63 шага, плавный сдвиг того же конечного износа — 42 (путь считается числом); сжатие нейтрального волокна (0.13 − 0.10)/(ρI) = 0.06. Граница применимости названа прогоном: медиана популяции не равна краю — 318 из 400 живых сидят ниже края (обречённые новорождённые), поэтому «популяция приспособилась» по медиане не читается; старт, уже не соответствующий краю, дороже скачка (255 против 206), а согласованный старт при том же износе стоит 8 смертей.",
+      "context": {
+        "scope": "laws/Medium/ImmuneMemory.lean, core/tests/canalization_edge.rs, checks/canalization_edge.py, docs/prereg/PREREG-CANALIZATION-EDGE.md",
+        "parameters": "I = 0.50, m = 0.35, ρ = 1.00, wear_shock = 0; этап 1: 60 поколений при w = 0.10, старт 60 особей g₀ = 0.25 ± 0.05; этап 2: A — скачок к w = 0.13, B — плавно +0.0005 за шаг",
+        "conditions": "детерминированный износ, отбор внутри мира, испытание вне мира; проба checks/canalization_edge.py без объявленной модели отвечает SKIP rc=3 и измерением не считается"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/ImmuneMemory.lean",
+          "locator": "строка 102, theorem canalization_not_security",
+          "quote": "theorem canalization_not_security {wOld wNew r I g : ℝ}\n    (hlo : robustAt wOld r I g) (hhi : r * g * I < wNew) :\n    robustAt wOld r I g ∧ ¬ robustAt wNew r I g :=\n  ⟨hlo, fun h => absurd h (not_le.mpr hhi)⟩",
+          "quote_line": 102,
+          "source": "laws/Medium/ImmuneMemory.lean",
+          "source_sha256": "651f9b91d124899a58c04e0b4cf804000c776e94dc601506a3a3df9a779ab534",
+          "strength": "memory_mono, debt_not_increasing, debt_strict, exclusion_claim_refutable, robustAt_mono_stress, canalization_not_security, cryptic_release, fiber_width_shrinks + два числовых свидетельства (0.2282 при 0.10/0.13 и сжатие 0.06)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2155.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "P1 после этапа 1: медиана g 0.2282, ниже нового края 0.26 — доля 0.8920 вывод ≥ 0.50 (живых 361)",
+          "quote_line": 20,
+          "source": "docs/FINDING-2155.md",
+          "source_sha256": "9c4f9bd07909213cc831e2e9eea5910fe1056782c7de662596e891037d84fc33",
+          "strength": "прогон по замороженному prereg: 4 предсказания сбылись, 3 опровергнуты с названной причиной",
+          "note": "опровергнуты три предсказания prereg (у выживших g ≥ 0.26; плавный сдвиг ≤ 10 смертей; медиана плавного плеча 0.26 ± 0.03) — утверждение C-047 стоит на теоремах модуля и на измеренных числах, а не на этих трёх обещаниях; снято именно «край совпадает с медианой» и «плавный сдвиг почти бесплатен»"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2155",
+          "strength": "cargo test canalization_edge_arms, зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2155",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -30679,6 +30726,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2155",
+      "text": "Канализация против безопасности (CAMP-IMPROVEMENT, PREREG-CANALIZATION-EDGE): после 60 поколений при w = 0.10 доля особей ниже нового края 0.26 равна 0.8920; скачок износа к 0.13 стоит 206 смертей из 361 за 63 шага (медиана 0.2282, урон 0.0159 за шаг), популяция не вымирает (верхний хвост 0.2992 имеет урон < 0); плавный сдвиг того же конечного износа стоит 42 смерти (путь считается числом, различие 164); медиана после обоих сдвигов остаётся ниже края (0.2417 и 0.2304), потому что 318 из 400 живых — обречённые новорождённые; без сдвига 1 смерть; заведомо пустая полоса (w = 0.20) вымирает; старт ниже края при w = 0.13 стоит 255 смертей, старт на краю — 8.",
+      "test": "canalization_edge_arms",
+      "file": "core/tests/canalization_edge.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2155.md",
+      "relations": [
+        {
+          "target": "C-047",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-IMPROVEMENT-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2155.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "P1 после этапа 1: медиана g 0.2282, ниже нового края 0.26 — доля 0.8920 вывод ≥ 0.50 (живых 361)",
+          "quote_line": 20,
+          "source": "docs/FINDING-2155.md",
+          "source_sha256": "9c4f9bd07909213cc831e2e9eea5910fe1056782c7de662596e891037d84fc33",
+          "strength": "предикат исполняется тестом canalization_edge_arms"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -50500,7 +50582,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -50510,7 +50592,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -50550,6 +50632,11 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -50557,11 +50644,6 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -50605,13 +50687,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -50645,13 +50727,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -51055,6 +51137,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
@@ -51064,11 +51151,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -51386,6 +51468,16 @@
     {
       "from": "C-046",
       "to": "EXP-CARGO-2154",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-047",
+      "to": "EXP-CARGO-2155",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-047",
+      "to": "EXP-CARGO-2155",
       "type": "tested_in"
     },
     {
@@ -51435,12 +51527,17 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -51452,11 +51549,6 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -54205,7 +54297,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -54215,7 +54307,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -54240,17 +54332,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -54431,6 +54523,11 @@
     {
       "from": "EXP-CARGO-2154",
       "to": "C-046",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2155",
+      "to": "C-047",
       "type": "supports"
     },
     {
