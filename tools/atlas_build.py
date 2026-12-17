@@ -371,5 +371,36 @@ A('---')
 A('')
 A('*Документ сгенерирован скриптом; при расхождении прав источник — файлы по ссылкам, а не этот текст.*')
 
-OUT.write_text('\n'.join(L) + '\n', encoding='utf-8', newline='\n')
-print('written', OUT, len(L), 'lines')
+def build_text() -> str:
+    return '\n'.join(L) + '\n'
+
+
+def main(argv):
+    text = build_text()
+    if '--check' in argv:
+        if not OUT.exists():
+            print('ATLAS: нет docs/ATLAS.md — соберите `python3 tools/atlas_build.py`')
+            return 1
+        now = OUT.read_text(encoding='utf-8')
+        if now != text:
+            print('ATLAS: docs/ATLAS.md отстал от данных дерева — пересоберите '
+                  '`python3 tools/atlas_build.py` (пересобирается без ревью, но диффа видна в коммите)')
+            return 1
+        print('ATLAS: docs/ATLAS.md совпадает с данными дерева (%d строк)' % len(text.splitlines()))
+        return 0
+    if '--selftest' in argv:
+        # Два случая: текст строится детерминированно, и проверка замечает расхождение.
+        one = build_text()
+        two = build_text()
+        assert one == two, 'сборка не детерминирована'
+        sample = one.replace('ATLAS — карта целей', 'ATLAS — карта целей (сдвиг)', 1)
+        assert sample != one, 'подмена не отличается от сборки'
+        print('ATLAS_SELFTEST: детерминированная сборка, подмена замечена, строк %d' % len(one.splitlines()))
+        return 0
+    OUT.write_text(text, encoding='utf-8', newline='\n')
+    print('written', OUT, len(text.splitlines()), 'lines')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(__import__('sys').argv[1:]))

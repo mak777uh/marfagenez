@@ -865,6 +865,8 @@ preflight_check elephant_map_coverage python3 checks/elephant_map_coverage.py
 preflight_check elephant_map_coverage_selftest python3 checks/elephant_map_coverage.py --selftest
 preflight_check elephant_map_slices python3 tools/elephant_map_build.py --check
 preflight_check elephant_map_slices_selftest python3 tools/elephant_map_build.py --selftest
+preflight_check atlas_fresh python3 tools/atlas_build.py --check
+preflight_check atlas_fresh_selftest python3 tools/atlas_build.py --selftest
 preflight_check next_step python3 tools/next_step.py --check
 preflight_check next_step_selftest python3 tools/next_step.py --selftest
 # Очередь ходов по импакту цели пересматривается КАЖДЫЙ цикл: запись обязана назвать
