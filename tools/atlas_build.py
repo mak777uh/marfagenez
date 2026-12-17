@@ -8,10 +8,22 @@
 
     python3 tools/atlas_build.py          # перезаписать docs/ATLAS.md
 """
-import glob, io, json, os, pathlib, re
+import glob, io, json, os, pathlib, re, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 OUT = REPO / 'docs/ATLAS.md'
+
+# Живые числа теорем и тестов берутся у приборов гейта, а не вписываются руками:
+# атлас, который ошибается о самом себе, подрывает свою же цель (аудит 17.12, раздел Д).
+if str(REPO / 'checks') not in sys.path:
+    sys.path.insert(0, str(REPO / 'checks'))
+try:
+    from doc_numbers import count_theorems, count_tests  # noqa: E402
+    LIVE_TESTS = count_tests(REPO)
+    LIVE_THEOREMS = count_theorems(REPO)
+except Exception as exc:  # прибор недоступен — атлас не должен врать числом
+    LIVE_TESTS, LIVE_THEOREMS = None, None
+    LIVE_WHY = str(exc)
 
 
 def exists(rel):
@@ -352,8 +364,10 @@ A('')
 A('```bash')
 A('bash run.sh all            # 13 разделов, ~15 минут; ждём «ВСЁ ЗЕЛЁНОЕ»')
 A('bash run.sh preflight      # быстрые приборы и селфтесты')
-A('cd core && cargo test --release   # 722 теста')
-A('cd laws && lake build Medium Legacy  # 1098 теорем, 0 sorry')
+A('cd core && cargo test --release   # %s' % (
+    '%d тестов' % LIVE_TESTS if LIVE_TESTS is not None else 'все тесты (прибор чисел недоступен)'))
+A('cd laws && lake build Medium Legacy  # %s' % (
+    '%d теорем, 0 sorry' % LIVE_THEOREMS if LIVE_THEOREMS is not None else 'все модули, 0 sorry'))
 A('python3 kg/kg.py build && python3 tools/build_embeddings.py  # граф и индекс')
 A('```')
 A('')
