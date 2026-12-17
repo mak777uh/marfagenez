@@ -215,4 +215,59 @@ impl Lineage {
     pub fn population(&self) -> usize {
         self.orgs.len()
     }
+
+    /// Нижний край полосы выживания: `e(w) = w / (repair_rate * intake)`.
+    /// Ниже него починка не покрывает износ, и урон растёт (`LineageBand.wear_band_lower`).
+    pub fn edge(&self, wear: f64) -> f64 {
+        let denom = self.env.repair_rate * self.env.intake;
+        if denom <= 0.0 {
+            return f64::INFINITY;
+        }
+        wear / denom
+    }
+
+    /// Медиана признака по всем живым — то, чем лаборатория мерила до сих пор.
+    pub fn median_g(&self) -> f64 {
+        if self.orgs.is_empty() {
+            return f64::NAN;
+        }
+        let mut v: Vec<f64> = self.orgs.iter().map(|o| o.g).collect();
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        v[v.len() / 2]
+    }
+
+    /// Доля ядра: доля живых, у которых `g >= e(wear)`. Это вопрос «сколько проживёт»,
+    /// а не «как выглядит медиана»: обречённые новорождённые сюда не входят.
+    pub fn viable_share(&self, wear: f64) -> f64 {
+        if self.orgs.is_empty() {
+            return 0.0;
+        }
+        let e = self.edge(wear);
+        let n = self.orgs.iter().filter(|o| o.g + 1e-12 >= e).count();
+        n as f64 / self.orgs.len() as f64
+    }
+
+    /// Медиана признака по ядру. Пустое ядро даёт `NaN`: статистика не выдумывает число.
+    pub fn core_median(&self, wear: f64) -> f64 {
+        if self.orgs.is_empty() {
+            return f64::NAN;
+        }
+        let e = self.edge(wear);
+        let mut v: Vec<f64> = self.orgs.iter().map(|o| o.g).filter(|g| *g + 1e-12 >= e).collect();
+        if v.is_empty() {
+            return f64::NAN;
+        }
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        v[v.len() / 2]
+    }
+
+    /// Испытание по медиане ядра: `ceil(1 / (marginal - repair_rate * intake * g_core))`,
+    /// где `marginal = intake - maint`. Чем выше медиана ядра, тем длиннее испытание.
+    pub fn assay_core(&self, wear: f64, horizon: usize) -> usize {
+        let g = self.core_median(wear);
+        if g.is_nan() {
+            return 0;
+        }
+        Self::assay_steps(g, horizon)
+    }
 }

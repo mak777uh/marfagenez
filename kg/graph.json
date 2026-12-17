@@ -2453,6 +2453,43 @@
       ]
     },
     {
+      "id": "C-048",
+      "text": "Вывод о приспособленности популяции зависит от статистики: медиана популяции — не то же, что ядро линии. Определены `edge(w) = w/(rho·I)`, `share(w)` (доля живых с g >= edge), `med_core(w)` (медиана ядра, NaN при пустом ядре). Измерено при I = 0.50, m = 0.35, rho = 1.00, mutation = 0.02, старт 60 особей g0 = 0.25 +- 0.05: в благоприятном режиме (60 поколений при w = 0.10, край 0.20) живых 361, share = 0.8753, med_pop = 0.2282, med_core = 0.2319, разрыв 0.0037 — меньше шага мутации 0.02, статистики неразличимы; после 60 поколений при w = 0.13 (край 0.26) живых 400, share = 0.2025 (81 из 400), med_pop = 0.2412, med_core = 0.2714, разрыв 0.0302 — в 1.5 шага мутации, статистики расходятся. Знак вывода переворачивается ровно на стрессовом плече: полоса выживания там [0.26, 0.30], медиана популяции 0.2412 вне полосы, медиана ядра 0.2714 внутри. Испытание по ядру 18 против 17 по популяции: цена выбора статистики — один шаг, не два. На пустом ядре (w = 0.16, край 0.32 выше потолка признака 0.2992) share = 0, med_core = NaN, испытание 0: статистика не выдумывает число. Граница чтения: часть сита в комфорте уже есть — 45 из 361 живых (0.1247) сидят ниже края 0.20, то есть обречённые новорождённые — свойство мутации, а не стресса. Прежние выводы благоприятного плеча не переписываются (обе медианы внутри полосы), переписывается чтение стрессового плеча из FINDING-2155: «318 из 400 ниже края» относится к популяции, ядро сидит внутри новой полосы.",
+      "context": {
+        "scope": "core/src/lineage.rs (edge, median_g, viable_share, core_median, assay_core), core/tests/lineage_core_share.rs, docs/prereg/PREREG-CORE-SHARE.md",
+        "parameters": "I = 0.50, m = 0.35, rho = 1.00, wear_shock = 0, mutation = 0.02, 60 особей g0 = 0.25 ± 0.05; этап 1 — 60 поколений при w = 0.10, этап 2 — ещё 60 при w = 0.13; specific — 60 при w = 0.16; испытание вне мира: intake 0.20, wear 0.110, maint 0.020, horizon 200",
+        "conditions": "детерминированный износ (шума нет), статистики не участвуют в отборе, seed 2026_1217; ядро — срез популяции, а не поколенческая цепь (родословная не считалась)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2156.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "[P1/P2 благоприятное] живых 361 share(0.10)=0.8753 med_pop=0.2282 med_core=0.2319 разрыв=0.0037",
+          "quote_line": 20,
+          "source": "docs/FINDING-2156.md",
+          "source_sha256": "9782c3914f507c579a7549ad2842892e40c673ef3f14892ecf16a0dd643f457d",
+          "strength": "прогон по замороженному prereg: 5 предсказаний сбылись, 2 опровергнуты и объяснены арифметикой",
+          "note": "опровергнуты два предсказания prereg (share(0.10) >= 0.90; испытание 19 против 17): измерено 0.8753 и 18 против 17 — утверждение стоит на измеренных числах, а не на этих обещаниях; снято «в комфорте сита нет» и «цена статистики два шага»"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2156",
+          "strength": "cargo test lineage_core_share (5 тестов), зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2156",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -30761,6 +30798,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2156",
+      "text": "Медиана популяции против доли линии (CAMP-IMPROVEMENT, PREREG-CORE-SHARE): в благоприятном режиме (60 поколений при w = 0.10, край 0.20) живых 361, доля ядра 0.8753, медиана популяции 0.2282, медиана ядра 0.2319, разрыв 0.0037 (меньше шага мутации); после 60 поколений при w = 0.13 (край 0.26) живых 400, доля ядра 0.2025 (81 из 400), медиана популяции 0.2412 вне полосы [0.26, 0.30], медиана ядра 0.2714 внутри; разрыв 0.0302; испытание по ядру 18 против 17 по популяции; на пустом ядре (w = 0.16, край 0.32) доля 0, медиана ядра NaN, испытание 0 — статистика не выдумывает число. Тесты файла: p1_benign_core_is_almost_everyone, p3_p4_p5_stress_core_above_edge, p6_assay_moves_with_statistic, p7_specific_does_not_invent_number, silent_benign_is_stable.",
+      "test": "p3_p4_p5_stress_core_above_edge",
+      "file": "core/tests/lineage_core_share.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2156.md",
+      "relations": [
+        {
+          "target": "C-048",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-IMPROVEMENT-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2156.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "[P1/P2 благоприятное] живых 361 share(0.10)=0.8753 med_pop=0.2282 med_core=0.2319 разрыв=0.0037",
+          "quote_line": 20,
+          "source": "docs/FINDING-2156.md",
+          "source_sha256": "9782c3914f507c579a7549ad2842892e40c673ef3f14892ecf16a0dd643f457d",
+          "strength": "предикат исполняется тестами lineage_core_share"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -50582,11 +50654,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -50594,6 +50661,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -50632,12 +50704,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -50682,6 +50754,11 @@
     },
     {
       "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -50689,11 +50766,6 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -51137,7 +51209,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -51147,7 +51219,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -51478,6 +51550,16 @@
     {
       "from": "C-047",
       "to": "EXP-CARGO-2155",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-048",
+      "to": "EXP-CARGO-2156",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-048",
+      "to": "EXP-CARGO-2156",
       "type": "tested_in"
     },
     {
@@ -51522,6 +51604,11 @@
     },
     {
       "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -51531,18 +51618,13 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -54297,11 +54379,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -54309,6 +54386,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -54332,12 +54414,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -54528,6 +54610,11 @@
     {
       "from": "EXP-CARGO-2155",
       "to": "C-047",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2156",
+      "to": "C-048",
       "type": "supports"
     },
     {
