@@ -28268,8 +28268,8 @@ P5 дрейф 0.000e0`; `P4 до снятия cᵐ 0.6976744 поток 0.500000
 - **read:** docs/prereg/PREREG-LINEAGE-BAND.md, laws/Medium/LineageBand.lean, core/src/lineage.rs, docs/FINDING-2136.md
 - **predicted_delta:** карта двигается **3 → 0**: `improvement` 2 → 3 (второй класс + `heldout`-файл)
 - **artifact:** core/tests/lineage_band.rs
-- **outcome:** passed (с тремя опровергнутыми предсказаниями, названными поимённо)
-- **decision:** уровень оси `improvement` 2 → 3; `C-046` заведён; прогон `EXP-CARGO-2154`; **distance = 0** — все десять осей на уровне 3
+- **outcome:** passed
+- **decision:** три предсказания prereg опровергнуты и названы поимённо (см. §3); уровень оси `improvement` 2 → 3; `C-046` заведён; прогон `EXP-CARGO-2154`; **distance = 0** — все десять осей на уровне 3
 - **state:** `docs/agent/AGENT_STATE.md` обновлён в том же коммите (`LineageBand` дополнен)
 
 **1. Что предъявлено.** `core/tests/lineage_band.rs` — один тест, зелёный, дословно:
