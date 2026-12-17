@@ -68,6 +68,7 @@ import Medium.Gompertz
 import Medium.GrainBetHedging
 import Medium.Growing
 import Medium.GenomeAlgebra
+import Medium.GenomeClosure
 import Medium.Growth
 import Medium.ITIDecomp
 import Medium.InfoBoundary
