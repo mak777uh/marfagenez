@@ -33,6 +33,24 @@ pub const C_R: usize = 2;
 pub const C_BD: usize = 3;
 pub const C_C: usize = 4;
 
+/// Как в одном шаге делится общий запас между процессами (`AUDIT-ORG-EVO` §3.2, `T1`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rationing {
+    /// Прежнее поведение, бит-в-бит: все скорости считаются по одному снимку `rates()`,
+    /// каждый процесс берёт, сколько просит, недостачу из пула срезает `max(0.0)`.
+    /// Отсюда два дефекта, которые ловит `core/tests/shared_pool.rs`: **создание вещества
+    /// из конкуренции** и **зависимость исхода от порядка процессов** в описании сети.
+    Greedy,
+    /// Один пул — одна цена: требование каждого процесса масштабируется общим для ресурса
+    /// множителем `λ_m = min(1, x_m / Σ q·d)` (и `λ_E` для энергии), поэтому
+    /// `Σ q_{i,m}·v_i ≤ x_m` выполняется по построению, а не по удаче порядка.
+    ///
+    /// Теорема (доказана в `laws/Medium/SharedPool.lean`, измерена в `core/tests/shared_pool.rs`):
+    /// при `v = allocated()` запас каждого вещества и энергия не превышаются, и исход шага
+    /// не зависит от порядка процессов в описании.
+    Shared,
+}
+
 /// Числа окружения и прогона (prereg §1, §6).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Env {
@@ -50,6 +68,8 @@ pub struct Env {
     /// base growth is capped by `x[FOOD]` and charged to it, wear `d*cm` is returned to `x[WASTE]`,
     /// and then `sum x + sum cm` changes per step by exactly `food_in`.
     pub pay_base_from_food: bool,
+    /// Делёж общего пула в одном шаге (`T1`). `Greedy` — прежние прогоны, `Shared` — честные книги.
+    pub rationing: Rationing,
 }
 
 impl Default for Env {
@@ -60,6 +80,7 @@ impl Default for Env {
             cost: [0.10, 0.20, 0.20, 0.15, 0.30, 0.30, 0.25, 0.05],
             theta: 0.5,
             pay_base_from_food: false,
+            rationing: Rationing::Greedy,
         }
     }
 }
@@ -100,6 +121,12 @@ pub struct World {
     /// `cᵐ* = P·K/(δK + P)` (вывод в `PREREG-CCN-004`), то есть **рабочей точкой**, а не потолком функции:
     /// без неё все `cᶠ` садятся на `clamp` и петля видна только в транзиенте (`FINDING-2134` §3).
     pub cap: [f64; 5],
+    /// Энергия, которую мир не смог заплатить (`T1`): в `Shared` — обязанность поддержания,
+    /// не покрытая притоком. `Greedy` её молча срезает нулём, поэтому в прежних прогонах поле 0.
+    pub energy_deficit: f64,
+    /// Вещество, которое процессы произвели в основу, но пул не смог за него заплатить (`Q-43`):
+    /// раньше эта часть молча отбрасывалась через `gain = paid`.
+    pub base_starved: f64,
 }
 
 impl World {
@@ -135,6 +162,8 @@ impl World {
             external_base: [0.0; 5],
             external_mol: [0.0; 6],
             cap: [f64::INFINITY; 5],
+            energy_deficit: 0.0,
+            base_starved: 0.0,
         }
     }
 
@@ -183,6 +212,14 @@ impl World {
 
     /// Один шаг времени. Возвращает `true`, если мир ещё «жив» по критерию `cᶠ_j ≥ θ`.
     pub fn step(&mut self) -> bool {
+        match self.env.rationing {
+            Rationing::Greedy => self.step_greedy(),
+            Rationing::Shared => self.step_shared(),
+        }
+    }
+
+    /// Прежний шаг (`Rationing::Greedy`): тело цикла 12xx дословно, бит-в-бит.
+    fn step_greedy(&mut self) -> bool {
         let v = self.rates();
         // вещество: S·v, потери уходят в WASTE
         for i in 0..self.net.processes.len().min(8) {
@@ -265,6 +302,241 @@ impl World {
             None => return false,
         };
         last.cf.iter().all(|c| *c >= self.env.theta) && last.rates.iter().any(|v| *v > 0.0)
+    }
+
+    /// Требование процесса до дележа: `d_i = vmax_i·min(1, E/10)·Π needs cᶠ`.
+    ///
+    /// Это то, что процесс хотел бы сделать, если бы был один в мире. Наличный субстрат здесь
+    /// **не** учитывается — его учитывает дележ, иначе запас считался бы дважды.
+    pub fn demands(&self) -> [f64; 8] {
+        let cf = self.cf();
+        let ene = (self.energy / 10.0).clamp(0.0, 1.0);
+        let mut d = [0.0; 8];
+        for i in 0..self.net.processes.len().min(8) {
+            if !self.on[i] {
+                continue;
+            }
+            let p = &self.net.processes[i];
+            let mut f = 1.0_f64;
+            for &j in &p.needs {
+                f *= cf[j];
+            }
+            d[i] = p.vmax * ene * f;
+        }
+        d
+    }
+
+    /// Какой обязательный расход энергии несёт основа ограничений (`Σ maint_j·cᵐ_j`).
+    pub fn maintenance_obligation(&self) -> f64 {
+        let mut sum = 0.0;
+        for j in 0..4 {
+            sum += self.net.constraints[j].maint * self.cm[j];
+        }
+        sum
+    }
+
+    /// Скорости при дележе общего пула (`Rationing::Shared`): пропорциональное нормирование.
+    ///
+    /// ```text
+    /// λ_m = min(1, x_m / Σ_i q_{i,m}·d_i)        множитель вещества m
+    /// λ_E = min(1, max(0, E + E_in − maint) / Σ_i e_i·d_i)
+    /// v_i = d_i · min over inputs of i (λ_m, λ_E)
+    /// ```
+    ///
+    /// Утверждение (оно же теорема `SharedPool.feasible`): для каждого `m`
+    /// `Σ_i q_{i,m}·v_i ≤ x_m`, и `Σ_i e_i·v_i ≤ max(0, E + E_in − maint)`.
+    pub fn allocated(&self) -> [f64; 8] {
+        let d = self.demands();
+        let n = self.net.processes.len().min(8);
+        let mut lam_mol = [1.0_f64; 6];
+        for m in 0..6 {
+            let mut need = 0.0;
+            for i in 0..n {
+                for (mm, q) in &self.net.processes[i].inputs {
+                    if *mm == m {
+                        need += *q as f64 * d[i];
+                    }
+                }
+            }
+            if need > 0.0 {
+                lam_mol[m] = (self.x[m].max(0.0) / need).clamp(0.0, 1.0);
+            }
+        }
+        let mut need_e = 0.0;
+        for i in 0..n {
+            need_e += self.env.cost[i] * d[i];
+        }
+        let avail_e = (self.energy + self.env.energy_in - self.maintenance_obligation()).max(0.0);
+        let lam_e = if need_e > 0.0 {
+            (avail_e / need_e).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        // Ёмкость основы — четвёртый общий ресурс: сколько ещё можно произвести до `cap_j`.
+        // Множитель, а не срез дохода: срез `made·room` брал с процесса полную плату за вещество,
+        // а основы отдавал меньше, то есть уничтожал массу в ёмкости (см. `mass_defect`).
+        let mut lam_cap = [1.0_f64; 5];
+        for j in 0..4 {
+            let k = self.cap[j];
+            if !k.is_finite() {
+                continue;
+            }
+            let room = (k - self.cm[j]).max(0.0);
+            let mut need = 0.0;
+            for (p, q) in &self.net.constraints[j].producers {
+                if self.on[*p] {
+                    need += *q as f64 * d[*p];
+                }
+            }
+            if need > 0.0 {
+                lam_cap[j] = (room / need).clamp(0.0, 1.0);
+            }
+        }
+        let mut v = [0.0; 8];
+        for i in 0..n {
+            let mut lam = lam_e;
+            for (m, _) in &self.net.processes[i].inputs {
+                if lam_mol[*m] < lam {
+                    lam = lam_mol[*m];
+                }
+            }
+            for j in 0..4 {
+                let mut makes = false;
+                for (p, q) in &self.net.constraints[j].producers {
+                    if *p == i && *q != 0 {
+                        makes = true;
+                    }
+                }
+                if makes && lam_cap[j] < lam {
+                    lam = lam_cap[j];
+                }
+            }
+            v[i] = d[i] * lam;
+        }
+        v
+    }
+
+    /// Поимённый дефект массы процесса: `вход − выход − потери − произведённая основа`.
+    ///
+    /// Ноль означает, что процесс ничего не создаёт и не уничтожает. Ненулевой дефект — место,
+    /// где книга мира не может сойтись, и его надо называть числом, а не списывать на округление.
+    pub fn mass_defect(&self, i: usize) -> f64 {
+        let p = &self.net.processes[i];
+        let mut inp = 0.0;
+        for (_, q) in &p.inputs {
+            inp += *q as f64;
+        }
+        let mut out = 0.0;
+        for (_, q) in &p.outputs {
+            out += *q as f64;
+        }
+        let mut base = 0.0;
+        for j in 0..4 {
+            for (p_i, q) in &self.net.constraints[j].producers {
+                if *p_i == i {
+                    base += *q as f64;
+                }
+            }
+        }
+        inp - out - p.loss as f64 - base
+    }
+
+    /// Вся масса мира: вещества (включая отходы) плюс основа ограничений `T, K, R, BD`.
+    ///
+    /// `C` не входит: это функция, а не материал (`SPEC-CCN-001` §3), и складывать её с массой
+    /// значило бы складывать число с веществом.
+    pub fn total_mass(&self) -> f64 {
+        let mut t = 0.0;
+        for m in 0..6 {
+            t += self.x[m];
+        }
+        for j in 0..4 {
+            t += self.cm[j];
+        }
+        t
+    }
+
+    /// Шаг при `Rationing::Shared`: дележ одним множителем, затем исполнение без срезов.
+    ///
+    /// Отличия от `step_greedy`, названные поимённо:
+    /// 1. скорости берутся из `allocated()`, а не из снимка `rates()`;
+    /// 2. пул не может уйти в минус, поэтому `max(0.0)` остаётся только страховкой от
+    ///    округления, а не местом, где рождается вещество;
+    /// 3. недоплата основы (`made − paid`) считается в `base_starved`, а не отбрасывается;
+    /// 4. недоплата поддержания (`maint`) считается в `energy_deficit`, а не прощается.
+    fn step_shared(&mut self) -> bool {
+        let v = self.allocated();
+        // 1. вещество: точная оплата из пула
+        for i in 0..self.net.processes.len().min(8) {
+            if v[i] <= 0.0 {
+                continue;
+            }
+            let p = &self.net.processes[i];
+            for (m, q) in &p.inputs {
+                self.x[*m] = (self.x[*m] - *q as f64 * v[i]).max(0.0);
+            }
+            for (m, q) in &p.outputs {
+                if *q > 0 {
+                    self.x[*m] += *q as f64 * v[i];
+                }
+            }
+            if p.loss > 0 {
+                self.x[WASTE] += p.loss as f64 * v[i];
+            }
+        }
+        // 2. основа ограничений: производство B·v, износ δ·cᵐ, ёмкость `cap`
+        for j in 0..4 {
+            let mut made = 0.0;
+            for (i, q) in &self.net.constraints[j].producers {
+                if self.on[*i] {
+                    made += *q as f64 * v[*i];
+                }
+            }
+            let k = self.cap[j];
+            let d = self.net.constraints[j].degrade;
+            // Ёмкость уже вошла множителем в `allocated()`, поэтому здесь доход полный:
+            // срез `made·room` нужен только плечу `Greedy`, где множителя нет.
+            let mut gain = made;
+            if self.env.pay_base_from_food {
+                let paid = gain.min(self.x[FOOD].max(0.0));
+                self.base_starved += gain - paid;
+                self.x[FOOD] = (self.x[FOOD] - paid).max(0.0);
+                gain = paid;
+            }
+            // Износ основы — вещество, ушедшее в отходы. Это не приписка к отчёту: пока износ
+            // не записан, `ΔM = приток − Σ дефект·v` не может сойтись, и масса тает молча.
+            self.x[WASTE] += d * self.cm[j];
+            self.cm[j] = (self.cm[j] + gain - d * self.cm[j] + self.external_base[j]).max(0.0);
+            if k.is_finite() {
+                self.cm[j] = self.cm[j].min(k);
+            }
+        }
+        self.cm[C_C] = self.x[MOL_BD];
+        // 3. энергия: сначала обязанность поддержания, потом цена процессов (уже нормированная)
+        let mut spend = 0.0;
+        for i in 0..self.net.processes.len().min(8) {
+            spend += self.env.cost[i] * v[i];
+        }
+        let obligation = self.maintenance_obligation();
+        let avail = (self.energy + self.env.energy_in).max(0.0);
+        let paid_maint = obligation.min(avail);
+        self.energy_deficit += (obligation - paid_maint).max(0.0);
+        let left = (avail - paid_maint).max(0.0);
+        let paid_proc = spend.min(left);
+        self.energy_deficit += (spend - paid_proc).max(0.0);
+        self.energy = (left - paid_proc).max(0.0);
+        // 4. окружение
+        self.x[FOOD] += self.env.food_in;
+        for m in 0..6 {
+            if self.external_mol[m] != 0.0 {
+                self.x[m] = (self.x[m] + self.external_mol[m]).max(0.0);
+            }
+        }
+        self.step += 1;
+        let cf = self.cf();
+        let alive = cf.iter().all(|c| *c >= self.env.theta);
+        self.rows.push(Row { step: self.step, cf, rates: v, energy: self.energy, alive });
+        alive
     }
 
     /// Первый шаг, на котором ограничение `j` потеряно (`cᶠ_j < θ`), либо `None`.

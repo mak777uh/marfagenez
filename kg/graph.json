@@ -2655,6 +2655,60 @@
       ]
     },
     {
+      "id": "C-053",
+      "text": "В движке ConstraintClosureNet прежний режим шага (Greedy) рождает вещество при конкуренции за один запас: два процесса, просящие вместе три единицы из пула в одну, оба получают полный оборот, потому что скорости считаются по снимку состояния, а недостачу срезает max(0.0). Измерено: при притоке 20.0 за 20 шагов масса мира выросла на 39.0, то есть 19.0 единиц вещества не оплачены ничем. Порядок процессов причиной не является: перестановка описания не меняет ни массы, ни пулов ни в одном режиме (max(0.0) идемпотентен), поэтому названный аудитом механизм уточнён: дефект даёт снимок скоростей, а не последовательность исполнения. Режим Rationing::Shared нормирует спрос одним для ресурса множителем lambda = min(1, запас/спрос) по веществу, по энергии (за вычетом обязанности поддержания) и по ёмкости основы, и тогда книга сходится: прирост массы равен притоку с расхождением 4.5e-13 за 200 шагов, дележ пропорционален спросу (2.000000000 при спросе 2:1), энергия не уходит в минус и её книга сходится до 0.0e0 на 200 шагах, остаток обязанности поддержания считается, а не прощается. Ёмкость основы перестала срезать доход (made*room уничтожал вещество) и стала четвёртым общим ресурсом. Живой мир замыкания цикла 1346 под честными книгами остаётся живым: 600/600 шагов, все cf = 1.000, недоплата энергии 0, недоплата основы 0.8 за 600 шагов. При этом его книга закрывается только после вычета двух поимённых дефектов: p_R: A + BD -> [R] имеет дефект +1 (BD уходит в основу, но не списывается), p_BD: A -> BD имеет дефект -1 (одна единица A даёт и вещество BD, и основу BD сразу). Тождество проверяется на каждом из 600 шагов до 1e-9: прирост массы = приток - сумма (дефект_i * v_i).",
+      "context": {
+        "scope": "core/src/constraint_dynamics.rs, core/tests/shared_pool.rs, laws/Medium/SharedPool.lean",
+        "parameters": "дефект: два процесса (1 FOOD -> 1 A и 2 FOOD -> 2 B), food_in = 1.0, energy_in = 0.0, все cost = 0, старт x = [0, 0.5, 0.5, 0.5, 1.0, 0]; замыкание 1346: delta = 0.10, cap = 4.0, theta = 0.5, food_in = 2.0, energy_in = 0.15, cost = 0.05, старт cm = 2.0, x_A = 2.0, x_BD = 1.0, горизонт 600",
+        "conditions": "детерминированная динамика без шума; дележ пропорционален (одна цена для ресурса) — это выбранное правило, а не выведенное; сеть с нулевым дефектом у каждого процесса не построена"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2161.md",
+          "locator": "§25",
+          "quote": "[P1 дефект] Greedy: прирост массы за 20 шагов = 39.000000, приток = 20.000000, лишнее = 19.000000",
+          "quote_line": 25,
+          "source": "docs/FINDING-2161.md",
+          "source_sha256": "d3827f63ff06f42454b30a9d5d5c2b13d1e8037cc1cde5779c528a821d4ebe49",
+          "strength": "измеренный дефект: 19.0 единиц массы из ничего за 20 шагов при притоке 20.0"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2161.md",
+          "locator": "§47",
+          "quote": "[P2 книги] Shared: прирост массы за 200 шагов = 200.000000000000, приток = 200.000000000000, расхождение = 4.547e-13",
+          "quote_line": 47,
+          "source": "docs/FINDING-2161.md",
+          "source_sha256": "d3827f63ff06f42454b30a9d5d5c2b13d1e8037cc1cde5779c528a821d4ebe49",
+          "strength": "книга сходится на 200 шагах, расхождение 4.5e-13"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2161.md",
+          "locator": "§104",
+          "quote": "[P5 замыкание] Замыкание 1346: дефекты массы по процессам = [0.0, 0.0, 0.0, 1.0, -1.0]",
+          "quote_line": 104,
+          "source": "docs/FINDING-2161.md",
+          "source_sha256": "d3827f63ff06f42454b30a9d5d5c2b13d1e8037cc1cde5779c528a821d4ebe49",
+          "strength": "дефекты книги названы поимённо: p_R +1, p_BD -1"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2161",
+          "strength": "cargo test shared_pool (5 тестов), зелёный"
+        },
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/SharedPool.lean",
+          "strength": "12 теорем, 0 sorry: pool_not_exceeded, sum_pool_not_exceeded, share_complete, sum_order_free, mass_identity"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -31296,6 +31350,30 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "EV-EXP-CARGO-2161",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-CARGO-2161",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-CARGO-2161",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-CARGO-2161",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-053"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-EXP-CLOSURE-MEASURE",
       "kind": "evidence",
       "text": "серия прогонов EXP-CLOSURE-MEASURE",
@@ -51025,12 +51103,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -51070,8 +51148,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -51080,8 +51158,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -51120,17 +51198,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -51495,13 +51573,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -51535,13 +51613,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -51575,6 +51653,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -51584,11 +51667,6 @@
       "type": "stated_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -51987,6 +52065,11 @@
       "from": "C-052",
       "to": "EXP-CARGO-2159",
       "type": "tested_in"
+    },
+    {
+      "from": "C-053",
+      "to": "EV-EXP-CARGO-2161",
+      "type": "stated_in"
     },
     {
       "from": "F-001",
@@ -52030,6 +52113,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -52039,14 +52127,9 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -52055,8 +52138,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -54810,12 +54893,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -54840,7 +54923,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -54850,7 +54933,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
