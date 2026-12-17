@@ -2267,6 +2267,47 @@
       ]
     },
     {
+      "id": "C-044",
+      "text": "Замыкание петли держится в рабочей точке, а не только в теореме: при производстве P = 0.5 (задано по построению), износе δ = 0.30 и ёмкости K = 1.20 стационар основы равен cᵐ* = P·K/(δK+P) = 0.6976744 с точностью до седьмого знака, функциональность cᶠ* = 0.3953488, поток Σv = 0.5 > 0, дрейф массы в стационаре 0.0. Снятие ребра производителя роняет основу и поток до нуля за 50 шагов — петля не самоподдерживается без ребра. Контроли: silent (P = 0) даёт ноль, specific (δ = 0) садится на ёмкость K, sham без ребра даёт ноль, то есть падение относится к ребру.",
+      "context": {
+        "scope": "core/tests/closure_flow.rs, laws/Medium/ClosureFixedPoint.lean, laws/Medium/LivingDescription.lean",
+        "parameters": "P = 0.5, δ = 0.30, K = 1.20, θ = 0.5, горизонт 400, среднее по последним 40 шагам",
+        "conditions": "мир минимальный: один моторный процесс без входов и потребностей, одна основа; энергия насыщена; масса мира не сохраняется (Q-43 открыт)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/ClosureFixedPoint.lean",
+          "strength": "step_fixed: неподвижная точка шага cᵐ* = P·K/(δ·K + P); cstar_eq_cap_of_no_decay (δ = 0 ⇒ стационар равен ёмкости); nonsaturation_iff — вывод prereg P1/P2"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2152.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "P1 cᵐ* замер 0.6976744 вывод 0.6976744 | P2 cᶠ* замер 0.3953488 вывод 0.3953488 | P3 поток Σv 0.5000000 | P5 дрейф 0.000e0",
+          "quote_line": 16,
+          "source": "docs/FINDING-2152.md",
+          "source_sha256": "7177c46170711e9bc3733d4b38127514544ea654ebd987cd045b65757fdbaaf4",
+          "strength": "прогон по замороженному prereg: P1–P5 сбылись в семь знаков"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2152",
+          "strength": "cargo test closure_flow_arms, зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2152",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -30434,6 +30475,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2152",
+      "text": "Замыкание в динамике (CAMP-CLOSURE-FLOW, PREREG-CLOSURE-FLOW): при P = 0.5 по построению, δ = 0.30, K = 1.20, θ = 0.5 стационар основы совпал с выведенным cᵐ* = P·K/(δK+P) в семь знаков (0.6976744), функциональность — 0.3953488, поток Σv = 0.5 > 0, дрейф массы 0.0. Снятие ребра производителя уронило основу и поток до нуля за 50 шагов. Контроли: silent (P=0) — ноль, specific (δ=0) — садится на ёмкость 1.2, sham (без ребра) — ноль.",
+      "test": "closure_flow_arms",
+      "file": "core/tests/closure_flow.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2152.md",
+      "relations": [
+        {
+          "target": "C-044",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-CLOSURE-FLOW-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2152.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "P1 cᵐ* замер 0.6976744 вывод 0.6976744 | P2 cᶠ* замер 0.3953488 вывод 0.3953488 | P3 поток Σv 0.5000000 | P5 дрейф 0.000e0",
+          "quote_line": 16,
+          "source": "docs/FINDING-2152.md",
+          "source_sha256": "7177c46170711e9bc3733d4b38127514544ea654ebd987cd045b65757fdbaaf4",
+          "strength": "предикат исполняется тестом closure_flow_arms"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -50255,7 +50331,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -50265,7 +50341,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -50305,7 +50381,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -50315,7 +50391,7 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -50355,17 +50431,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -50730,13 +50806,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -50770,13 +50846,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -50810,6 +50886,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
@@ -50819,11 +50900,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -51111,6 +51187,16 @@
     {
       "from": "C-043",
       "to": "EXP-CARGO-2143",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-044",
+      "to": "EXP-CARGO-2152",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-044",
+      "to": "EXP-CARGO-2152",
       "type": "tested_in"
     },
     {
@@ -51155,6 +51241,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -51164,13 +51255,8 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -51180,7 +51266,7 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -53930,7 +54016,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -53940,7 +54026,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -53965,7 +54051,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -53975,7 +54061,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -54141,6 +54227,11 @@
     {
       "from": "EXP-CARGO-2143",
       "to": "C-043",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2152",
+      "to": "C-044",
       "type": "supports"
     },
     {
