@@ -27851,6 +27851,7 @@ u·(inflow + herd) ⟺ herd < σ·inflow·(p/u − 1/σ)`. В пакете `σ` 
   а у `Q-51` его нет; цикл даёт предпосылку, не уровень
 - **artifact:** laws/Medium/GenomeAlgebra.lean
 - **outcome:** not_applicable
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же коммите (Q-50, Q-51)
 
 **1. Что доказано.** `laws/Medium/GenomeAlgebra.lean` — 14 теорем без `sorry`, `lake build Medium`
 зелёный, аксиомы только `propext`/`Classical.choice`/`Quot.sound`. `Genome ::= seed | addRxn | duplicate |
