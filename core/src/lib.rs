@@ -844,6 +844,7 @@ pub mod closure_division;
 pub mod constraint_closure;
 pub mod constraint_dynamics;
 pub mod lineage;
+pub mod space;
 pub mod trace;
 pub mod sha256;
 pub mod projection;

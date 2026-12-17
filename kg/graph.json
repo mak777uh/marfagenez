@@ -2546,6 +2546,43 @@
       ]
     },
     {
+      "id": "C-050",
+      "text": "Рост пространства признаков не даёт новизны: при векторном признаке (k каналов, годность — конъюнкция g_i ≥ w_i/(ρI) по всем каналам) и покоординатной мутации ядро пусто уже при k = 2. Измерено при I = 0.50, m = 0.05, ρ = 1.00, mutation = 0.02, старт Σg = 0.25, 120 поколений: k = 1 даёт долю годных 0.9750 (медиана суммы долей 0.2487, запас канала +0.0244), а k = 2, 3, 4, 5 и 10 (дешёвые каналы w = 0.02) дают годных РОВНО 0.0000 при 400 живых: популяция держится рождениями, а не годностью (k = 2: 1495 рождений при 1155 смертях; медианы суммы долей 0.3420 / 0.4066 / 0.4803 / 0.5042 / 0.2536, запас по каналу отрицателен от −0.0151 до −0.0514). Событие роста пространства убивает мир целиком даже при дешёвом канале: add_channel(0.02) после 40 поколений даёт 0 живых, как и add_channel(0.10). Причина названа: мутация покоординатна, шаг 0.02 против порога канала 0.20, а избыток энергии (I(1 − Σg) − m ≈ 0.28 за шаг при пороге рождения 1.20) позволяет размножаться до смерти от урона — r-отбор снимает давление с признака. Следствие: новое умение должно наследоваться как одно описание (D-Q13, F-036), а не как независимые координаты. Побочно: «популяция жива» и «линия годна» расходятся до предела — 400 живых при нуле годных, устойчиво.",
+      "context": {
+        "scope": "core/src/space.rs, core/tests/growing_space.rs, docs/prereg/PREREG-MULTICHANNEL.md",
+        "parameters": "I = 0.50, m = 0.05, ρ = 1.00, mutation = 0.02, wear_shock = 0, старт 60 особей с Σg = 0.25 (равномерно по каналам), max_population = 400, 120 поколений, сид 2026_1217; плечи k = 1, 2, 3, 4, 5 при w = 0.10, k = 10 при w = 0.02, sham 0.10 + 0.10 против 0.20",
+        "conditions": "детерминированный износ (шума нет); годность — конъюнкция по каналам; мутация покоординатна и независима; числа — срез на 120-м поколении, не равновесие"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2158.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "k=2 w=0.10:  живых 400 медиана суммы 0.3420 медиана канала 0.1698 запас -0.0151 годных 0.0000 смертей 1155 рождений 1495",
+          "quote_line": 22,
+          "source": "docs/FINDING-2158.md",
+          "source_sha256": "b3d3f81bed108da83593c0bcf215d51c96579f11d6b7421f7038f4f0c234416e",
+          "strength": "прогон по замороженному prereg: 4 предсказания сбылись, 6 опровергнуты с названным механизмом",
+          "note": "опровергнуты шесть предсказаний prereg (аддитивность каналов, сжатие k = 4, вымирание k = 5, выживание дешёвых каналов и дешёвого роста): утверждение стоит на измеренных числах и на механизме из §2, а не на этих обещаниях; снято «сложность упирается в бюджет» в пользу «она упирается в оператор наследственности»"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2158",
+          "strength": "cargo test growing_space (10 тестов), зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2158",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -30985,6 +31022,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2158",
+      "text": "Многоканальный мир (CAMP-IMPROVEMENT, PREREG-MULTICHANNEL): k каналов износа при I = 0.50, m = 0.05, ρ = 1.00, mutation = 0.02, старт Σg = 0.25. k = 1: годных 0.9750, медиана суммы 0.2487, запас +0.0244. k = 2, 3, 4, 5 (w = 0.10) и k = 10 (w = 0.02): годных 0.0000 при 400 живых, медианы суммы 0.3420 / 0.4066 / 0.4803 / 0.5042 / 0.2536, запас по каналу −0.0151 / −0.0330 / −0.0427 / −0.0514 / −0.0084; k = 2 даёт 1495 рождений при 1155 смертях. Рост пространства убивает мир: add_channel(0.02) и add_channel(0.10) после 40 поколений дают 0 живых. Sham равной суммы: два канала по 0.10 дают 0.3420 против 0.3604 у одного 0.20 (разница 0.0183). Silent 200 поколений: 0.2487.",
+      "test": "p2_two_channels_are_not_additive",
+      "file": "core/tests/growing_space.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2158.md",
+      "relations": [
+        {
+          "target": "C-050",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-IMPROVEMENT-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2158.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "k=2 w=0.10:  живых 400 медиана суммы 0.3420 медиана канала 0.1698 запас -0.0151 годных 0.0000 смертей 1155 рождений 1495",
+          "quote_line": 22,
+          "source": "docs/FINDING-2158.md",
+          "source_sha256": "b3d3f81bed108da83593c0bcf215d51c96579f11d6b7421f7038f4f0c234416e",
+          "strength": "предикат исполняется тестами growing_space (10 тестов)"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -50806,11 +50878,6 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -50818,6 +50885,11 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -50861,12 +50933,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -50906,11 +50978,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -50918,6 +50985,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -50951,13 +51023,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -51101,13 +51173,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -51281,13 +51353,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -51321,13 +51393,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -51361,11 +51433,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -51375,6 +51442,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -51732,6 +51804,16 @@
     {
       "from": "C-049",
       "to": "EXP-CARGO-2157",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-050",
+      "to": "EXP-CARGO-2158",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-050",
+      "to": "EXP-CARGO-2158",
       "type": "tested_in"
     },
     {
@@ -51776,11 +51858,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
@@ -51790,18 +51867,23 @@
       "type": "stated_in"
     },
     {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -54551,11 +54633,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -54563,6 +54640,11 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -54591,12 +54673,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -54792,6 +54874,11 @@
     {
       "from": "EXP-CARGO-2157",
       "to": "C-049",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2158",
+      "to": "C-050",
       "type": "supports"
     },
     {
