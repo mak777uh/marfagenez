@@ -69,6 +69,7 @@ import Medium.GrainBetHedging
 import Medium.Growing
 import Medium.GenomeAlgebra
 import Medium.GenomeClosure
+import Medium.SelfReference
 import Medium.Growth
 import Medium.ITIDecomp
 import Medium.InfoBoundary
