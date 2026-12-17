@@ -41,6 +41,8 @@
   "C-040|docs/FINDING-2139.md",
   "C-041|docs/FINDING-2140.md",
   "C-041|laws/Medium/Invasion.lean",
+  "C-042|docs/FINDING-2141.md",
+  "C-042|laws/Medium/Aliveness.lean",
   "DEF-01|docs/ELEPHANT-MAP.md",
   "DEF-02|docs/ELEPHANT-MAP.md",
   "DEF-03|docs/ELEPHANT-MAP.md",

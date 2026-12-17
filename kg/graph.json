@@ -2157,6 +2157,51 @@
       ]
     },
     {
+      "id": "C-042",
+      "text": "Производную величину нельзя судить тем же порогом, что основания: из `cᶠ = clamp((cᵐ − θ)/(1 − θ), 0, 1)` следует, что в точке «ровно живое основание» (`cᵐ = θ(2 − θ)`) функциональность равна `θ`, а произведение `cᶠ · cᶠ = θ²` строго меньше `θ` при `0 < θ < 1`. Значит предикат «все `cᶠ ≥ θ`, включая производную `C = cᶠ_BD · cᶠ_T`», объявляет мёртвым мир, все основания которого живы — это строгое сужение живого множества, а не мера осторожности. Числовой свидетель цикла 1320: `(7/10)² = 49/100 < 1/2`. Обратная сторона: базовый предикат не влечёт поток, поэтому `alive ⇒ Σ v > 0` — отдельное требование (`Q-41`).",
+      "context": {
+        "scope": "laws/Medium/Aliveness.lean, laws/Medium/ClosureFixedPoint.lean (cfun, functional_alive_iff), laws/Medium/WitnessFlux.lean",
+        "parameters": "θ = 0.5 (как в core/src/constraint_dynamics.rs), свидетель 7/10",
+        "conditions": "θ ∈ (0,1); теорема о статическом сужении предиката, транзиент и скорости в неё не входят"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/Aliveness.lean",
+          "strength": "lake build Medium.Aliveness: четыре теоремы без sorry — exists_square_below_theta (для любого θ ∈ (0,1) есть живое a с a² < θ), witness_seven_tenths, cfun_at_threshold, derived_kills_alive_world",
+          "locator": "теоремы exists_square_below_theta, cfun_at_threshold, derived_kills_alive_world",
+          "quote": "theorem derived_kills_alive_world {th : ℝ} (h0 : 0 < th) (h1 : th < 1) :",
+          "quote_line": 67,
+          "source": "laws/Medium/Aliveness.lean",
+          "source_sha256": "c9f73adad66d0a9a2e320fde179cbeeec919f6bee7f9f3989f79f0aea62a8359"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2141.md",
+          "locator": "§1, дефект критерия цикла 1320",
+          "quote": "Цикл 1320 нашёл третий дефект критерия живости подряд: предикат «все `cᶠ ≥ θ`, включая производную величину",
+          "quote_line": 16,
+          "source": "docs/FINDING-2141.md",
+          "source_sha256": "53e743de0fc0a0679212eb47790ddc517871e2d6026da1895597b47c848ed44f"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2135",
+          "strength": "cargo test --release --test ccn_capped capped_accumulation_arms: рабочая точка cᶠ = [0.7779, 0.7554, 0.7779, 0.6329] при живых основаниях, и C = 0.4923 < 0.5 — то самое сужение, которое теперь доказано для всех θ"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2135",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -50077,8 +50122,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -50087,8 +50132,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -50127,8 +50172,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -50137,8 +50182,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -50222,13 +50267,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -50297,13 +50342,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -50552,13 +50597,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -50592,13 +50637,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -50632,6 +50677,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -50641,11 +50691,6 @@
       "type": "stated_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -50903,6 +50948,16 @@
     {
       "from": "C-041",
       "to": "EXP-CARGO-2132",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-042",
+      "to": "EXP-CARGO-2135",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-042",
+      "to": "EXP-CARGO-2135",
       "type": "tested_in"
     },
     {
@@ -50962,8 +51017,8 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -50972,8 +51027,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -53722,8 +53777,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -53732,8 +53787,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -53757,7 +53812,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -53767,7 +53822,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {

@@ -21,6 +21,7 @@ import Medium.AdderNoise
 import Medium.Child
 import Medium.Choice
 import Medium.Circle
+import Medium.Aliveness
 import Medium.ClosureFixedPoint
 import Medium.ClosureGraph
 import Medium.Invasion
