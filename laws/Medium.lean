@@ -73,6 +73,7 @@ import Medium.RepairEconomy
 import Medium.SelfDescriptionFixedPoint
 import Medium.SelfReference
 import Medium.Growth
+import Medium.HeredityCeiling
 import Medium.ITIDecomp
 import Medium.InfoBoundary
 import Medium.Insurance

@@ -207,9 +207,9 @@ Medium/
 
 | Показатель | Значение |
 |---|---:|
-| Модули `Medium` | <!-- live:medium_files -->146<!-- /live --> |
-| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->1050<!-- /live --> |
-| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->1085<!-- /live --> |
+| Модули `Medium` | <!-- live:medium_files -->147<!-- /live --> |
+| Теоремы/леммы `Medium` | <!-- live:medium_theorems -->1063<!-- /live --> |
+| Теоремы/леммы `Medium + Legacy` | <!-- live:lean_theorems -->1098<!-- /live --> |
 
 Обновить из дерева: `python3 tools/live_numbers.py --write`.
 Проверить: `python3 tools/live_numbers.py --check`.

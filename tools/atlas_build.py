@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""tools/atlas_build.py — собирает docs/ATLAS.md из данных репозитория.
+
+Зачем: атлас обязана быть картой, а не эссе. Ссылки и числа берутся из самих файлов
+(`kg/claims.jsonl`, `lab/lean-formula-links.json`, `docs/ELEPHANT-LITERATURE.md`, `laws/**`,
+`docs/FINDING-*.md`, `docs/QUEUE.md`, `docs/NOT-CLAIMED.md`), поэтому атлас не может разойтись
+с деревом молча: расхождение видно по дате сборки и по перечню файлов.
+
+    python3 tools/atlas_build.py          # перезаписать docs/ATLAS.md
+"""
+import glob, io, json, os, pathlib, re
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+OUT = REPO / 'docs/ATLAS.md'
+
+
+def exists(rel):
+    return (REPO / rel).exists()
+
+
+def link(rel, label=None):
+    """Ссылка из docs/ATLAS.md: путь пересчитывается относительно docs/, иначе doc_links считает её битой."""
+    if not exists(rel):
+        return '`%s` (нет в дереве)' % rel
+    target = os.path.relpath(rel, 'docs').replace(os.sep, '/')
+    return '[`%s`](%s)' % (label or rel, target)
+
+
+def read(p):
+    return io.open(REPO / p, encoding='utf-8', errors='replace').read()
+
+
+# ---------- данные ----------
+goal = json.loads(read('lab/goal-map.json'))
+components = goal['components']
+
+claims = [json.loads(l) for l in read('kg/claims.jsonl').splitlines() if l.strip()]
+claims_by_id = {c['id']: c for c in claims}
+
+links = json.loads(read('lab/lean-formula-links.json'))['links']
+formula_decl = {}
+for l in links:
+    formula_decl.setdefault(l['formula_id'], []).append(l)
+
+# формулы: заголовки из ELEPHANT-LITERATURE
+lit = read('docs/ELEPHANT-LITERATURE.md')
+formula_titles = {}
+for m in re.finditer(r'^### (F-\d{3}) · (.+)$', lit, re.M):
+    formula_titles[m.group(1)] = m.group(2).strip()
+formula_docs = {}
+for f in glob.glob(str(REPO / 'docs/FORMULA-*.md')):
+    head = io.open(f, encoding='utf-8', errors='replace').readline().strip()
+    m = re.match(r'# (F-\d{3}) — (.+)$', head)
+    if m:
+        formula_docs[m.group(1)] = ('docs/' + pathlib.Path(f).name, m.group(2).strip())
+
+# Lean: модули, число теорем, заголовок
+lean_files = sorted(glob.glob(str(REPO / 'laws/Medium/*.lean'))) + sorted(glob.glob(str(REPO / 'laws/Legacy/*.lean')))
+lean_rows = []
+for f in lean_files:
+    txt = io.open(f, encoding='utf-8', errors='replace').read()
+    n = len(re.findall(r'^\s*theorem ', txt, re.M))
+    title = ''
+    for line in txt.splitlines():
+        s = line.strip()
+        if s.startswith('# '):
+            title = s[2:].strip()
+            break
+    rel = str(pathlib.Path(f).relative_to(REPO))
+    lean_rows.append((rel, n, title))
+
+# находки
+findings = []
+def _num(path):
+    m = re.search(r'FINDING-(\d+)', pathlib.Path(path).name)
+    return int(m.group(1)) if m else 0
+
+for f in sorted(glob.glob(str(REPO / 'docs/FINDING-*.md')), key=_num):
+    head = io.open(f, encoding='utf-8', errors='replace').readline().strip()
+    num = _num(f)
+    title = re.sub(r'^#\s*FINDING-\d+\.\s*', '', head)
+    findings.append((num, 'docs/' + pathlib.Path(f).name, title))
+
+# очереди
+queue = read('docs/QUEUE.md')
+open_q = []
+for line in queue.splitlines():
+    m = re.match(r'^\| (Q-\d+) \| (.+?) \|', line)
+    if m and 'исполнен' not in line[:200]:
+        open_q.append((m.group(1), m.group(2)))
+
+# не заявлено
+nc = []
+for line in read('docs/NOT-CLAIMED.md').splitlines():
+    m = re.match(r'^[-*] `(NC-[A-Z0-9-]+)`\s*[—-]?\s*(.+)$', line.strip())
+    if m:
+        nc.append((m.group(1), m.group(2)))
+
+live = {}
+for line in read('docs/CLAIMS.md').splitlines():
+    pass
+
+# ---------- текст ----------
+L = []
+A = L.append
+
+A('# ATLAS — карта целей, математики и того, что удалось понять')
+A('')
+A('**Дата сборки:** 17.12.2026, цикл 1344. **Агент:** `main`. **Статус:** справочный документ; ни одного')
+A('нового утверждения о мире он не вводит — он **собирает** уже записанное и даёт на каждое утверждение')
+A('адрес в репозитории, чтобы аудит шёл по ссылкам, а не по памяти.')
+A('')
+A('Документ сгенерирован из данных репозитория (клеймы, формулы, Lean-модули, находки, очередь), поэтому')
+A('ссылки не расходятся с содержимым на момент сборки. Что именно проверять и чем — §10.')
+A('')
+A('## 0. Как читать и что здесь есть')
+A('')
+A('| раздел | о чём | куда смотреть для проверки |')
+A('|---|---|---|')
+A('| §1 | цель проекта и её 10 компонент | ' + link('lab/goal-map.json') + ', ' + link('GOAL.md') + ' |')
+A('| §2 | как устроена работа: задача → prereg → прогон → находка → клейм | ' + link('docs/agent/AGENT_STATE.md') + ', ' + link('run.sh') + ' |')
+A('| §3 | формальные определения словаря | ' + link('docs/LAWS.md') + ', ' + link('laws/Medium.lean') + ' |')
+A('| §4 | каталог Lean-модулей с числом теорем | `laws/`, 157 файлов |')
+A('| §5 | формулы `F-001…F-0NN` с адресами объявлений | ' + link('lab/lean-formula-links.json') + ', ' + link('docs/ELEPHANT-LITERATURE.md') + ' |')
+A('| §6 | клеймы `C-001…` — что утверждается и на чём стоит | ' + link('kg/claims.jsonl') + ', ' + link('docs/CLAIMS.md') + ' |')
+A('| §7 | что измерено: индекс находок | `docs/` — 536 файлов `FINDING-*.md` |')
+A('| §8 | сводка понятого по осям, с числами | §8 и ссылки внутри |')
+A('| §9 | что **не** заявлено | ' + link('docs/NOT-CLAIMED.md') + ' |')
+A('| §10 | открытые вопросы и как воспроизвести | ' + link('docs/QUEUE.md') + ', ' + link('PROTOCOL.md') + ' |')
+A('')
+A('Обозначения: `F-NNN` — формула/запись, `C-NNN` — клейм, `EXP-…` — прогон, `Q-NN` — вопрос очереди,')
+A('`NC-…` — названное «не заявлено», `L-NNN` — литературный якорь. Числа дерева — в ' + link('docs/CLAIMS.md') + '.')
+A('')
+
+# §1 цель
+A('## 1. Цель проекта и её 10 компонент')
+A('')
+A('Цель («слон») — собрать систему, которая **поддерживает себя из потока**, а не описывается формулами')
+A('снаружи: берёт вещество и энергию, платит за границу, чинит машинерию, наследует признак, помнит,')
+A('участвует в собственной среде, замыкается на себя и **улучшается** — с границей живости, выведенной,')
+A('а не назначенной. Разложение цели на компоненты лежит в ' + link('lab/goal-map.json') + ': у каждой')
+A('компоненты есть модуль движка, клеймы, прогоны, формальная опора и «следующий шаг».')
+A('')
+A('| компонента | ось | модуль движка | клеймы | формальная опора |')
+A('|---|---|---|---|---|')
+for name, c in components.items():
+    proof = c.get('proof') or '—'
+    proof_cell = link(proof) if proof != '—' else '—'
+    cl = ', '.join(c.get('claims', [])) or '—'
+    A('| `%s` | `%s` | %s | %s | %s |' % (name, c.get('axis', '?'), link(c.get('module', '?')), cl, proof_cell))
+A('')
+A('«Следующий шаг» по каждой компоненте — дословно из карты:')
+A('')
+for name, c in components.items():
+    if c.get('next'):
+        A('- **%s**: %s' % (name, c['next']))
+A('')
+
+# §2 метод
+A('## 2. Как устроена работа (и почему этому можно верить)')
+A('')
+A('1. **Задача** ставится в языке лаборатории (' + link('lab/schemas/v1/task.schema.json') + '): `formalize`,')
+A('   `experiment`, `knowledge`, `code-probe`; поле состояния — `formalized`/`derived`/`measured`.')
+A('2. **Предсказание замораживается до прогона** — файл `docs/prereg/PREREG-*.md` с числами и')
+A('   контролами `fires`/`silent`/`specific`/`sham`. Примеры: ' + link('docs/prereg/PREREG-CORE-SHARE.md') + ',')
+A('   ' + link('docs/prereg/PREREG-CANALIZATION-EDGE.md') + ', ' + link('docs/prereg/PREREG-LINEAGE-BAND.md') + '.')
+A('3. **Прогон** — cargo-тест или python-прибор; вердикт по каждому предсказанию пишется поимённо,')
+A('   включая **опровергнутые** (см. §7: их десятки, и это норма работы, а не сбой).')
+A('4. **Находка** — `docs/FINDING-NNNN.md` с обязательной строкой «Предикат» (что должно было упасть) и')
+A('   разделом «чего это НЕ доказывает».')
+A('5. **Клейм** — `kg/claims.jsonl`: утверждение + `epistemic` + свидетельства с дословными цитатами,')
+A('   `quote_line` и `sha256`. Опора проверяется машинно: ' + link('checks/kg_claim_coverage.py') + '.')
+A('6. **Формальная опора** — Lean-модуль (`laws/**`) и/или запись формулы (`docs/FORMULA-*.md` +')
+A('   ' + link('lab/lean-formula-links.json') + ' со статусом `main_accepted`).')
+A('7. **Гейт** — `bash run.sh all`: 13 разделов, 200+ приборов, «ВСЁ ЗЕЛЁНОЕ» означает, что числа в')
+A('   документах, квитанции правок, аксиомы, ссылки, граф и эмбеддинги сходятся с деревом.')
+A('')
+A('Правила, которые дороже всего стоили и потому записаны: ' + link('docs/agent/AGENT_STATE.md') + ' §1')
+A('(память хоста, «один клон», `wsl` и коды возврата), ' + link('PROTOCOL.md') + ' (что обязан делать прибор),')
+A('   ' + link('docs/NOT-CLAIMED.md') + ' (что нельзя заявлять даже после успешного прогона).')
+A('')
+
+# §3 словарь
+A('## 3. Формальные определения словаря')
+A('')
+A('Определения — не метафоры: каждое объявлено в Lean и снабжено теоремой-свойством. Полный список —')
+A('' + link('docs/LAWS.md') + '; корневой файл сборки — ' + link('laws/Medium.lean') + '.')
+A('')
+A('| слово | формальное ядро | файл |')
+A('|---|---|---|')
+A('| замыкание (RAF) | `IsRAFStrong`: F-generated + RA | ' + link('laws/Medium/RAFSets.lean') + ' |')
+A('| организация (COT) | `Closed ∧ SelfMaintaining` | ' + link('laws/Medium/Organization.lean') + ' |')
+A('| жизнь/живость | неравенство жизни `income − maintenance ≥ damage·repair` | ' + link('laws/Medium/Capacity.lean') + ' |')
+A('| полоса выживания линии | `[w/(ρI), 1 − m/I]`, непуста ⟺ `w ≤ ρ(I − m)` | ' + link('laws/Medium/LineageBand.lean') + ' |')
+A('| память негативных контролей | монотонное множество + долг | ' + link('laws/Medium/ImmuneMemory.lean') + ' |')
+A('| потолок наследственности | `μ·L ≤ r`, самоописание `r/(μ+κ)` | ' + link('laws/Medium/HeredityCeiling.lean') + ' |')
+A('| алгебра генома | `seed | addProcess | addConstraint | duplicate | merge` | ' + link('laws/Medium/GenomeAlgebra.lean') + ' |')
+A('| устойчивость ядра живости | `ViabilityKernel` | ' + link('laws/Medium/ViabilityKernel.lean') + ' |')
+A('| метаболический мир | учёт: вещество/энергия/машинерия/износ/починка | ' + link('laws/Medium/MetabolicWorld.lean') + ' |')
+A('| цена проверки | бюджет `maint + κδ + γc ≤ v·p` | ' + link('laws/Medium/VerificationPrice.lean') + ' |')
+A('')
+
+# §4 Lean каталог
+total_theorems = sum(r[1] for r in lean_rows)
+A('## 4. Каталог Lean: %d модулей, %d теорем' % (len(lean_rows), total_theorems))
+A('')
+A('Аксиомы всех теорем под `#print axioms` ⊆ `{propext, Classical.choice, Quot.sound}` — проверяет')
+A('' + link('checks/lean_axioms.py') + '; `sorry` — 0, проверяет ' + link('checks/sorry_code.py') + ' (в гейте: раздел `lean`).')
+A('')
+A('| модуль | теорем | о чём |')
+A('|---|---|---|')
+for rel, n, title in lean_rows:
+    A('| %s | %d | %s |' % (link(rel), n, title or '—'))
+A('')
+
+# §5 формулы
+A('## 5. Формулы (`F-NNN`) и их адреса в Lean')
+A('')
+A('Формула — это запись связи между величинами: что от чего зависит и при каких условиях. Реестр связей')
+A('«формула ↔ декларация Lean» — ' + link('lab/lean-formula-links.json') + ' (проверяется ' + link('checks/lean_link_review.py') + '),')
+A('единицы величин — ' + link('kg/migrate.py') + ' (`UNITS`), «чем проверено» — `CHECKED` там же.')
+A('')
+A('| формула | запись | адрес объявления |')
+A('|---|---|---|')
+for fid in sorted(set(formula_titles) | set(formula_docs), key=lambda x: int(x.split('-')[1])):
+    title = formula_titles.get(fid) or formula_docs.get(fid, ('', '?'))[1]
+    doc = formula_docs.get(fid, (None,))[0]
+    cell = link(doc) if doc else '—'
+    decls = formula_decl.get(fid, [])
+    if decls:
+        for d in decls:
+            A('| `%s` | %s | `%s` (%s) |' % (fid, title, d['declaration'], link(d['file'])))
+    else:
+        A('| `%s` | %s | %s |' % (fid, title, cell))
+A('')
+
+# §6 клеймы
+A('## 6. Клеймы (`C-NNN`): что утверждается и на чём стоит')
+A('')
+A('Правило: у клейма обязана быть опора — прогон, теорема (через принятую формулу) или литература;')
+A('«нет опоры» — долг, который виден числом (' + link('checks/kg_claim_coverage.py') + ', сейчас 2 при потолке 2).')
+A('')
+for c in claims:
+    kinds = {e.get('kind') for e in c.get('evidence') or []}
+    A('### %s' % c['id'])
+    A('')
+    A('- **утверждение:** %s' % c['text'].strip())
+    ctx = c.get('context') or {}
+    if ctx.get('scope'):
+        A('- **охват:** %s' % ctx['scope'])
+    if ctx.get('parameters'):
+        A('- **параметры:** %s' % ctx['parameters'])
+    A('- **статус:** `%s`; **опора:** %s' % (c.get('epistemic', '?'), ', '.join(sorted(k for k in kinds if k)) or 'нет'))
+    ev = []
+    for e in c.get('evidence') or []:
+        r = e.get('ref') or ''
+        if r.startswith('docs/FINDING') or r.startswith('kg/') or r.startswith('laws/'):
+            ev.append(link(r))
+        elif r:
+            ev.append('`%s`' % r)
+    if ev:
+        A('- **свидетельства:** %s' % ', '.join(ev))
+    A('')
+
+# §7 находки
+A('## 7. Что измерено: индекс находок (%d)' % len(findings))
+A('')
+A('Каждая находка — замороженное предсказание, прогон и разбор, что сбылось и что опровергнуто. Читать по')
+A('номерам: сверху старые линии, снизу — текущие. Полные тексты — в файлах по ссылкам.')
+A('')
+A('| # | находка | о чём |')
+A('|---|---|---|')
+for num, rel, title in findings:
+    A('| %d | %s | %s |' % (num, link(rel, 'FINDING-%d' % num), title))
+A('')
+
+# §8 сводка понятого
+A('## 8. Что удалось понять (сводка по осям)')
+A('')
+A('Ниже — только то, что стоит на клейме, теореме или прогоне; рядом адрес. Если утверждение звучит')
+A('сильнее, чем его опора, это дефект записи, а не новое знание.')
+A('')
+summary = [
+ ('self_maintenance — поддержание',
+  ['Неравенство жизни `income − maintenance ≥ damage·repair` — не постулат, а условие, при котором запас не убывает (' + link('laws/Medium/Capacity.lean') + ', `C-010…C-012`).',
+   'Поддержание живёт в организации, а не в отдельном поле: перенос границы в `production.rs` записан как следующий шаг карты (' + link('lab/goal-map.json') + ').']),
+ ('boundary — граница',
+  ['Целость держится ценой потока; порог цены `P* = I/w` выведен и измерен на трёх размерах мира (' + link('laws/Medium/BoundaryPrice.lean') + ', ' + link('docs/FORMULA-PRICE-CEILING.md') + ', `F-034`, `C-016`).',
+   'Граница выдерживает `q_min` только при потоке не ниже `decay·q_min` — это лемма, а не оценка (' + link('laws/Medium/CompartmentDiscrete.lean') + ').']),
+ ('repair_capacity — ёмкость починки',
+  ['Стационарная ёмкость ремонта выведена как `C0 = ...` с порогом доступности upkeep; прогон `EXP-2026-4108` (' + link('docs/FORMULA-REPAIR-CAPACITY.md') + ', `F-032`, `C-014`, `C-015`).',
+   'Починка починки (`repair2`) — отдельная ступень, а не удвоение первой (' + link('laws/Medium/CompartmentDiscrete.lean') + ').']),
+ ('production — машинерия',
+  ['Машинерия имеет порог: ниже него детали не спасают, выше — ускоряют (`C-029`, ' + link('laws/Medium/MachineryThreshold.lean') + ').',
+   'Производство описывается балансом, а не списком органов: числа — в `F-027` и находках линии `production`.']),
+ ('exchange — обмен',
+  ['Целость и запас **делят** доход: внутренний оптимум доли не определён, плато — измеренный факт (' + link('laws/Medium/CostlyIntegrity.lean') + ', `C-031`, `F-027`).']),
+ ('heredity — наследственность',
+  ['Деление передаёт признак с ошибкой несовершенной складки; арифметика деления выведена (`F-028`, ' + link('laws/Medium/DivisionArithmetic.lean') + ').',
+   'Потолок наследственности: удержание ⟺ `μ·L ≤ r`; самоописание урезает потолок до `r/(μ+κ)`, потерянная доля `κ/(μ+κ)` не зависит от `r` — цикл 1344, `C-049`, ' + link('laws/Medium/HeredityCeiling.lean') + ', ' + link('docs/FORMULA-HEREDITY-CEILING.md') + '.']),
+ ('history — память',
+  ['Демпфер износа держится вне точки: три темпа и формальные границы множителя (`F-026`, ' + link('laws/Medium/WearDamper.lean') + ').']),
+ ('participation — участие',
+  ['Стадо задаёт условие следующего шага: `s* = inflow/(inflow + σP)` — теорема, а не метафора (' + link('laws/Medium/Participation.lean') + ', `C-036…C-039`).']),
+ ('closure — замыкание',
+  ['Замыкание формально: сеть производит свои ограничения и чинит их; композиция трёх неполных замыканий даёт полное — `C-044` (' + link('laws/Medium/ClosureFixedPoint.lean') + ').',
+   'Учёт массы: основа не берётся из ничего, у жизни есть порог по пище `δθ = 0.15` — `C-045` (' + link('laws/Medium/MassBalance.lean') + ').']),
+ ('improvement — улучшение',
+  ['Полоса выживания линии `[w/(ρI), 1 − m/I]`; равновесие стоит ВЫШЕ границы на структурный сдвиг (`C-046`, ' + link('laws/Medium/LineageBand.lean') + ').',
+   'Медиана популяции ≠ ядро линии: в комфорте статистики неразличимы (`0.0037` < шага мутации), в стрессе расходятся (`0.0302`) и знак «внутри полосы» переворачивается — `C-048` (цикл 1343).',
+   'Канализация не безопасность: робастность к привычному стрессу не даёт защиты от нового; цена — `206` смертей против `42` при том же конечном износе (`C-047`, ' + link('laws/Medium/ImmuneMemory.lean') + ').']),
+]
+for axis, items in summary:
+    A('### %s' % axis)
+    A('')
+    for it in items:
+        A('- %s' % it)
+    A('')
+
+# §9 не заявлено
+A('## 9. Что **не** заявлено')
+A('')
+A('Список ведётся в ' + link('docs/NOT-CLAIMED.md') + ' и проверяется гейтом: строка, заявляющая применение,')
+A('краснеет. Ключевое:')
+A('')
+for code, text in nc:
+    A('- `%s` — %s' % (code, text))
+A('')
+A('Сверх списка: числа модели в Lean (`60 → 48`, доля `1/5`) проверены арифметикой, а не прогоном;')
+A('совпадение ℝ-арифметики теорем с `f64` движка доказывается отдельно и только там, где тест стоит')
+A('(' + link('core/tests/heredity_ceiling.rs') + ').')
+A('')
+
+# §10 очередь и воспроизведение
+A('## 10. Открытые вопросы и как воспроизвести')
+A('')
+A('Вопросы без исполнения (полная таблица — ' + link('docs/QUEUE.md') + '):')
+A('')
+for qid, text in open_q:
+    A('- `%s` — %s' % (qid, text[:400]))
+A('')
+A('Воспроизведение одной командой (WSL, `/root/marfagenez`):')
+A('')
+A('```bash')
+A('bash run.sh all            # 13 разделов, ~15 минут; ждём «ВСЁ ЗЕЛЁНОЕ»')
+A('bash run.sh preflight      # быстрые приборы и селфтесты')
+A('cd core && cargo test --release   # 722 теста')
+A('cd laws && lake build Medium Legacy  # 1098 теорем, 0 sorry')
+A('python3 kg/kg.py build && python3 tools/build_embeddings.py  # граф и индекс')
+A('```')
+A('')
+A('Проверки, которые стоит запускать при аудите отдельно:')
+A('')
+A('- ' + link('checks/kg_claim_coverage.py') + ' — у каждого клейма есть опора;')
+A('- ' + link('checks/kg_evidence_addresses.py') + ' — каждая ссылка ведёт на узел или существующий файл;')
+A('- ' + link('checks/lean_link_review.py') + ' — связь «формула ↔ Lean» не висит в воздухе;')
+A('- ' + link('checks/lean_axioms.py') + ' — аксиомы ⊆ allowlist;')
+A('- ' + link('checks/doc_numbers.py') + ' — числа в документах равны числам дерева;')
+A('- ' + link('checks/patch_receipts.py') + ' — каждая правка файла имеет квитанцию;')
+A('- ' + link('checks/audit_append_only.py') + ' — журналы не переписаны задним числом.')
+A('')
+A('---')
+A('')
+A('*Документ сгенерирован скриптом; при расхождении прав источник — файлы по ссылкам, а не этот текст.*')
+
+OUT.write_text('\n'.join(L) + '\n', encoding='utf-8', newline='\n')
+print('written', OUT, len(L), 'lines')

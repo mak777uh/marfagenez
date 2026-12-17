@@ -2490,6 +2490,62 @@
       ]
     },
     {
+      "id": "C-049",
+      "text": "Починка описания держит сложность, самоописание — урезает потолок. Определены errFlux μ L = μ·L, maintainable μ r L (μ·L ≤ r), ceiling μ r = r/μ; доказана эквивалентность maintainable μ r L ↔ L ≤ r/μ (μ > 0), то есть условие роста сложности μ·L < repair_G. Без починки удерживается только пустое описание (r = 0 ⇒ L = 0); при μ = 0 потолка нет; рост на один символ возможен ровно тогда, когда запас r − μ·L не меньше цены символа μ; потолок монотонно растёт с мощностью починки и падает с долей ошибок. Если описание обязано кодировать и свою починку (цена κ на символ), поток ошибок становится (μ + κ)·L, удержание равносильно L ≤ r/(μ + κ), потолок строго ниже обычного при κ > 0, а потерянная доля потолка равна κ/(μ + κ) и НЕ зависит от мощности починки r. Quasispecies-якорь: доля верных копий exp(−μ·L) держится выше σ⁻¹ ровно тогда, когда μ·L < ln σ. Числа модели: при μ = 0.02, κ = 0.005, r = 1.2 потолок 60, потолок самоописания 48, потерянная доля 1/5; описание длины 50 удерживается без самоописания и не удерживается с ним.",
+      "context": {
+        "scope": "laws/Medium/HeredityCeiling.lean, docs/FORMULA-HEREDITY-CEILING.md, docs/FINDING-2157.md",
+        "parameters": "μ — доля ошибочных символов на поколение; L — длина описания; r — мощность починки (снятых ошибок за поколение); κ — цена содержания починки на символ; σ — фактор превосходства мастер-последовательности",
+        "conditions": "величины вещественные (ℝ-арифметика Lean); числа модели проверены norm_num, движок в этой записи не участвовал; κ в движке не параметризован, поэтому различающего прогона нет; числа записи сверены в f64 тестом core/tests/heredity_ceiling.rs — это сверка арифметики, а не эксперимент"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "formula",
+          "ref": "F-036",
+          "strength": "запись формулы docs/FORMULA-HEREDITY-CEILING.md, связь derived в lab/lean-formula-links.json (main_accepted)"
+        },
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/HeredityCeiling.lean",
+          "locator": "строка 129, theorem self_share_lost",
+          "quote": "theorem self_share_lost {μ κ r : ℝ} (hμ : 0 < μ) (hκ : 0 < κ) (hr : 0 < r) :\n    (ceiling μ r - selfCeiling μ κ r) / ceiling μ r = κ / (μ + κ) := by\n  have h1 : μ ≠ 0 := ne_of_gt hμ\n  have h2 : μ + κ ≠ 0 := ne_of_gt (by linarith : (0:ℝ) < μ + κ)\n  have h3 : r ≠ 0 := ne_of_gt hr",
+          "quote_line": 129,
+          "source": "laws/Medium/HeredityCeiling.lean",
+          "source_sha256": "340384b5e1396e84dddd284b3a438142f659abe529d0b9c9f4dcdb29e559f82b",
+          "strength": "13 теорем, 0 sorry, аксиомы ⊆ allowlist: maintainable_iff_le_ceiling, no_repair_only_empty, error_free_unbounded, ceiling_mono_repair, ceiling_antitone_error, growable_iff_slack, self_maintainable_iff, self_ceiling_lt, self_share_lost, faithful_gt_inv_iff + три числовых свидетельства (60/48, доля 1/5, длина 50)"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2157.md",
+          "locator": "§1, выведенные эквивалентности",
+          "quote": "maintainable μ r L  ⟺  L ≤ r/μ            maintainable_iff_le_ceiling (μ > 0)",
+          "quote_line": 18,
+          "source": "docs/FINDING-2157.md",
+          "source_sha256": "3772b2058ddabda867bc4835684a33ddc75be0f8466e857a81f578bf4ea1c3cd",
+          "strength": "формализация Q-58: условие роста сложности и штраф самоописания выведены, не заявлены"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2157",
+          "strength": "cargo test heredity_ceiling (5 тестов): f64-арифметика совпадает с ℝ-теоремой на числах записи"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "F-036",
+          "note": "объявлено в evidence клейма (formula)"
+        },
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2157",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -4288,6 +4344,66 @@
       },
       "created_at": "2026-11-20",
       "updated_at": "2026-11-21"
+    },
+    {
+      "id": "F-036",
+      "kind": "formula",
+      "text": "Потолок наследственности: починка описания держит сложность, самоописание урезает",
+      "context": {
+        "scope": "formula record from ELEPHANT-LITERATURE",
+        "parameters": "see body",
+        "conditions": "see body"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FORMULA-HEREDITY-CEILING.md",
+          "strength": "strong"
+        }
+      ],
+      "relations": [],
+      "math": {
+        "latex": "errFlux μ L        = μ * L                       поток ошибок на описание длины L\nmaintainable μ r L := errFlux μ L <= r           починка мощности r покрывает поток\nceiling μ r        = r / μ                       сколько символов починка удерживает\n\nmaintainable μ r L  <=>  L <= r/μ                 (μ > 0)  условие роста сложности: μ·L < repair_G\nr = 0               <=>  L = 0                   без починки удерживается только пустое описание\nμ = 0               =>   ∀ L, maintainable       потолка нет\nmaintainable μ r (L+1) <=> μ <= r - μ·L          рост на символ требует запаса не меньше цены\n\nselfFlux μ κ L      = (μ + κ) * L                символ платит и за свою починку\nselfMaintainable μ κ r L <=> L <= r/(μ + κ)      потолок самоописания\nκ > 0               =>   r/(μ + κ) < r/μ         строго ниже\n(ceiling - selfCeiling)/ceiling = κ/(μ + κ)      потерянная доля не зависит от r\nσ⁻¹ < exp(-μ·L)     <=>  μ·L < ln σ              quasispecies-якорь",
+        "structure": "",
+        "units": {
+          "μ": "1/поколение (доля ошибочных символов)",
+          "L": "символ, шт",
+          "r": "ошибок/поколение",
+          "κ": "1/поколение (цена содержания починки на символ)",
+          "σ": "1 (фактор превосходства мастер-последовательности)",
+          "μ·L": "ошибок/поколение",
+          "r/μ": "символ, шт",
+          "r/(μ+κ)": "символ, шт",
+          "κ/(μ+κ)": "1",
+          "exp(−μ·L)": "1 (доля верных копий)",
+          "maintainable": "предикат (Prop)",
+          "selfMaintainable": "предикат (Prop)",
+          "ceiling": "символ, шт",
+          "selfCeiling": "символ, шт",
+          "errFlux": "ошибок/поколение",
+          "selfFlux": "ошибок/поколение",
+          "faithful": "1 (доля верных копий)"
+        },
+        "checked": {
+          "kind": "doc",
+          "ref": "docs/FORMULA-HEREDITY-CEILING.md"
+        }
+      },
+      "created_at": "2026-11-20",
+      "updated_at": "2026-11-21",
+      "lines": [
+        "closure",
+        "granica"
+      ],
+      "data": {
+        "lines_provenance": {
+          "method": "declared in formula record",
+          "source": "docs/ELEPHANT-LITERATURE.md",
+          "checked_by": null
+        }
+      }
     },
     {
       "id": "X-EXP-2026-4110-bundle",
@@ -30833,6 +30949,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2157",
+      "text": "Сверка арифметики F-036 в f64 (CAMP-IMPROVEMENT, Q-58): потолок r/μ = 60.000000000000, потолок самоописания r/(μ+κ) = 48.000000000000, потерянная доля 0.200000000000 и она же при r = 3.6; длина 50 удерживается без самоописания (поток 1.0 ≤ 1.2) и не удерживается с ним (поток 1.25 > 1.2); на потолке 60 удержание есть, на 61 нет; запас при L = 59 равен 0.02 = цене символа (роста нет), при L = 58 — 0.04; без починки удерживается только пустое описание; доля верных копий 0.606531 при μ·L = 0.5 (выше σ⁻¹) против 0.449329 при 0.8 (ниже).",
+      "test": "ceilings_match_theorem",
+      "file": "core/tests/heredity_ceiling.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2157.md",
+      "relations": [
+        {
+          "target": "C-049",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-IMPROVEMENT-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2157.md",
+          "locator": "§4, дословный вывод сверки",
+          "quote": "(`μ = 0.02`, `κ = 0.005`, `r = 1.2`). Дословно: `ceiling=60.000000000000 self_ceiling=48.000000000000",
+          "source": "docs/FINDING-2157.md",
+          "source_sha256": "3772b2058ddabda867bc4835684a33ddc75be0f8466e857a81f578bf4ea1c3cd",
+          "strength": "предикат исполняется тестами heredity_ceiling (5 тестов, зелёные)",
+          "quote_line": 57
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -50659,13 +50810,13 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -50709,13 +50860,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -50754,17 +50905,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -50799,13 +50950,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -50874,13 +51025,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -50949,13 +51100,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -51129,13 +51280,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -51169,13 +51320,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -51209,13 +51360,13 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -51560,6 +51711,26 @@
     {
       "from": "C-048",
       "to": "EXP-CARGO-2156",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-049",
+      "to": "F-036",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-049",
+      "to": "EXP-CARGO-2157",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-049",
+      "to": "F-036",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-049",
+      "to": "EXP-CARGO-2157",
       "type": "tested_in"
     },
     {
@@ -51604,6 +51775,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -51613,24 +51789,19 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -54384,13 +54555,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -54419,12 +54590,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -54615,6 +54786,11 @@
     {
       "from": "EXP-CARGO-2156",
       "to": "C-048",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2157",
+      "to": "C-049",
       "type": "supports"
     },
     {

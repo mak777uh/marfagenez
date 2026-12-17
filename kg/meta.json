@@ -1,13 +1,13 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-17T15:45:44+00:00",
+  "built_at": "2026-12-17T17:19:14+00:00",
   "counts": {
-    "total": 1472,
+    "total": 1475,
     "by_kind": {
-      "claim": 176,
-      "formula": 35,
-      "experiment": 532,
+      "claim": 177,
+      "formula": 36,
+      "experiment": 533,
       "definition": 11,
       "gap": 3,
       "correspondence": 2,
@@ -15,27 +15,27 @@
       "evidence": 708
     },
     "by_epistemic": {
-      "established": 374,
+      "established": 377,
       "hypothesis": 991,
       "refuted": 78,
       "bounded": 29
     },
     "by_provenance": {
-      "verified_agent": 1336,
+      "verified_agent": 1339,
       "extracted": 136
     },
-    "edges": 1219,
+    "edges": 1224,
     "edges_by_type": {
       "qualifies": 3,
-      "evidenced_by": 77,
-      "tested_in": 69,
-      "stated_in": 59,
+      "evidenced_by": 79,
+      "tested_in": 70,
+      "stated_in": 60,
       "extends": 6,
       "analogous_to": 6,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
-      "supports": 37,
+      "supports": 38,
       "derived_from": 26,
       "has_data": 501,
       "bridges": 6,
@@ -43,14 +43,14 @@
       "generated_by": 422
     },
     "by_epistemic_statements": {
-      "established": 27,
+      "established": 29,
       "hypothesis": 166,
       "refuted": 1,
       "bounded": 28
     },
     "by_epistemic_runs": {
       "hypothesis": 112,
-      "established": 343,
+      "established": 344,
       "refuted": 77
     }
   },
@@ -120,7 +120,7 @@
     {
       "id": "granica",
       "label": "Граница",
-      "nodes": 16,
+      "nodes": 17,
       "hubs": [
         "C-001",
         "C-002",
@@ -412,6 +412,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "fcba3b18d8178c1e"
+    "graph": "3ace6bcd064e150c"
   }
 }

@@ -1,0 +1,1442 @@
+# ATLAS — карта целей, математики и того, что удалось понять
+
+**Дата сборки:** 17.12.2026, цикл 1344. **Агент:** `main`. **Статус:** справочный документ; ни одного
+нового утверждения о мире он не вводит — он **собирает** уже записанное и даёт на каждое утверждение
+адрес в репозитории, чтобы аудит шёл по ссылкам, а не по памяти.
+
+Документ сгенерирован из данных репозитория (клеймы, формулы, Lean-модули, находки, очередь), поэтому
+ссылки не расходятся с содержимым на момент сборки. Что именно проверять и чем — §10.
+
+## 0. Как читать и что здесь есть
+
+| раздел | о чём | куда смотреть для проверки |
+|---|---|---|
+| §1 | цель проекта и её 10 компонент | [`lab/goal-map.json`](../lab/goal-map.json), [`GOAL.md`](../GOAL.md) |
+| §2 | как устроена работа: задача → prereg → прогон → находка → клейм | [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md), [`run.sh`](../run.sh) |
+| §3 | формальные определения словаря | [`docs/LAWS.md`](LAWS.md), [`laws/Medium.lean`](../laws/Medium.lean) |
+| §4 | каталог Lean-модулей с числом теорем | `laws/`, 157 файлов |
+| §5 | формулы `F-001…F-0NN` с адресами объявлений | [`lab/lean-formula-links.json`](../lab/lean-formula-links.json), [`docs/ELEPHANT-LITERATURE.md`](ELEPHANT-LITERATURE.md) |
+| §6 | клеймы `C-001…` — что утверждается и на чём стоит | [`kg/claims.jsonl`](../kg/claims.jsonl), [`docs/CLAIMS.md`](CLAIMS.md) |
+| §7 | что измерено: индекс находок | `docs/` — 536 файлов `FINDING-*.md` |
+| §8 | сводка понятого по осям, с числами | §8 и ссылки внутри |
+| §9 | что **не** заявлено | [`docs/NOT-CLAIMED.md`](NOT-CLAIMED.md) |
+| §10 | открытые вопросы и как воспроизвести | [`docs/QUEUE.md`](QUEUE.md), [`PROTOCOL.md`](../PROTOCOL.md) |
+
+Обозначения: `F-NNN` — формула/запись, `C-NNN` — клейм, `EXP-…` — прогон, `Q-NN` — вопрос очереди,
+`NC-…` — названное «не заявлено», `L-NNN` — литературный якорь. Числа дерева — в [`docs/CLAIMS.md`](CLAIMS.md).
+
+## 1. Цель проекта и её 10 компонент
+
+Цель («слон») — собрать систему, которая **поддерживает себя из потока**, а не описывается формулами
+снаружи: берёт вещество и энергию, платит за границу, чинит машинерию, наследует признак, помнит,
+участвует в собственной среде, замыкается на себя и **улучшается** — с границей живости, выведенной,
+а не назначенной. Разложение цели на компоненты лежит в [`lab/goal-map.json`](../lab/goal-map.json): у каждой
+компоненты есть модуль движка, клеймы, прогоны, формальная опора и «следующий шаг».
+
+| компонента | ось | модуль движка | клеймы | формальная опора |
+|---|---|---|---|---|
+| `stomach` | `self_maintenance` | [`core/src/organism.rs`](../core/src/organism.rs) | C-010, C-011, C-012 | [`laws/Medium/Capacity.lean`](../laws/Medium/Capacity.lean) |
+| `skin` | `boundary` | [`core/src/closure_dyn.rs`](../core/src/closure_dyn.rs) | C-019, C-020, C-021, C-022, C-023, C-024, C-029 | [`laws/Medium/BoundaryPrice.lean`](../laws/Medium/BoundaryPrice.lean) |
+| `repair2` | `repair_capacity` | [`core/src/compartment.rs`](../core/src/compartment.rs) | C-009, C-014, C-015, C-016, C-025 | [`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean) |
+| `production` | `production` | [`core/src/production.rs`](../core/src/production.rs) | C-017, C-018, C-022, C-023, C-024, C-026, C-029 | [`laws/Medium/MachineryThreshold.lean`](../laws/Medium/MachineryThreshold.lean) |
+| `exchange` | `exchange` | [`core/src/exchange.rs`](../core/src/exchange.rs) | C-031, C-032, C-033, C-034 | [`laws/Medium/CostlyIntegrity.lean`](../laws/Medium/CostlyIntegrity.lean) |
+| `heredity` | `heredity` | [`core/src/closure_division.rs`](../core/src/closure_division.rs) | C-027, C-028 | [`laws/Medium/DivisionArithmetic.lean`](../laws/Medium/DivisionArithmetic.lean) |
+| `memory` | `history` | [`core/src/memory.rs`](../core/src/memory.rs) | C-030 | [`laws/Medium/WearDamper.lean`](../laws/Medium/WearDamper.lean) |
+| `herd` | `participation` | [`core/src/shape_world.rs`](../core/src/shape_world.rs) | C-008, C-035 | [`laws/Medium/Participation.lean`](../laws/Medium/Participation.lean) |
+| `closure` | `closure` | [`core/src/constraint_dynamics.rs`](../core/src/constraint_dynamics.rs) | C-036, C-037, C-038, C-044, C-045 | — |
+| `improvement` | `improvement` | [`core/src/lineage.rs`](../core/src/lineage.rs) | C-039, C-046, C-047 | — |
+
+«Следующий шаг» по каждой компоненте — дословно из карты:
+
+- **stomach**: закон поддержания живёт в организации, а не в поле: перенести границу income − maintenance ≥ dr·rc в production.rs
+- **skin**: второй путь при r0 ВЫШЕ порога: ускоряют ли детали уже живую машинерию (ниже порога не спасают — C-029); затем формальный класс для C-029
+- **repair2**: Q-22: второй класс инструмента для production (формальный или литературный) — без него маркер held-out не даёт уровня 3
+- **production**: Q-21: внешний ремонт машинерии против порога — обходит ли подкормка катализ
+- **exchange**: уровень 3 достигнут: цена доли, порог насыщения и граница полосы выведены. Дальше — held-out вне kappa = 0.5 (Q-34): сдвигается ли полоса вместе с полунасыщением потерь, или dr = I/w_need есть свойство модели при любом kappa
+- **heredity**: другой TRIGGER: лестница делений и предсказание Δ при M* ≠ 80
+- **memory**: польза демпфера для жизни мира (Q-29): импульсы разной частоты против одной и той же суммы — снижает ли демпфер смертность, а не только износ
+- **herd**: уровень 3 достигнут: среда следующего шага задана составом стада и порог по составу выведен. Дальше — участие как изменение ПРАВИЛ, а не запаса: меняет ли стадо поведение особи (внутреннюю модель среды), а не только её доход
+- **closure**: Q-46 (формальный класс улучшения: полоса w/(ρI) ≤ g ≤ 1 − m/I и порог вымирания) — уровень оси improvement 2 → 3; затем Q-57 (иммунная память ≠ канализация) и Q-58 (порог ошибок с починкой описания)
+- **improvement**: Q-45 (растущее пространство признаков) и Q-58 (порог ошибок с починкой описания); остаток защиты — проба checks/canalization_edge.py ждёт объявленной модели lab/canalization-model.json
+
+## 2. Как устроена работа (и почему этому можно верить)
+
+1. **Задача** ставится в языке лаборатории ([`lab/schemas/v1/task.schema.json`](../lab/schemas/v1/task.schema.json)): `formalize`,
+   `experiment`, `knowledge`, `code-probe`; поле состояния — `formalized`/`derived`/`measured`.
+2. **Предсказание замораживается до прогона** — файл `docs/prereg/PREREG-*.md` с числами и
+   контролами `fires`/`silent`/`specific`/`sham`. Примеры: [`docs/prereg/PREREG-CORE-SHARE.md`](prereg/PREREG-CORE-SHARE.md),
+   [`docs/prereg/PREREG-CANALIZATION-EDGE.md`](prereg/PREREG-CANALIZATION-EDGE.md), [`docs/prereg/PREREG-LINEAGE-BAND.md`](prereg/PREREG-LINEAGE-BAND.md).
+3. **Прогон** — cargo-тест или python-прибор; вердикт по каждому предсказанию пишется поимённо,
+   включая **опровергнутые** (см. §7: их десятки, и это норма работы, а не сбой).
+4. **Находка** — `docs/FINDING-NNNN.md` с обязательной строкой «Предикат» (что должно было упасть) и
+   разделом «чего это НЕ доказывает».
+5. **Клейм** — `kg/claims.jsonl`: утверждение + `epistemic` + свидетельства с дословными цитатами,
+   `quote_line` и `sha256`. Опора проверяется машинно: [`checks/kg_claim_coverage.py`](../checks/kg_claim_coverage.py).
+6. **Формальная опора** — Lean-модуль (`laws/**`) и/или запись формулы (`docs/FORMULA-*.md` +
+   [`lab/lean-formula-links.json`](../lab/lean-formula-links.json) со статусом `main_accepted`).
+7. **Гейт** — `bash run.sh all`: 13 разделов, 200+ приборов, «ВСЁ ЗЕЛЁНОЕ» означает, что числа в
+   документах, квитанции правок, аксиомы, ссылки, граф и эмбеддинги сходятся с деревом.
+
+Правила, которые дороже всего стоили и потому записаны: [`docs/agent/AGENT_STATE.md`](agent/AGENT_STATE.md) §1
+(память хоста, «один клон», `wsl` и коды возврата), [`PROTOCOL.md`](../PROTOCOL.md) (что обязан делать прибор),
+   [`docs/NOT-CLAIMED.md`](NOT-CLAIMED.md) (что нельзя заявлять даже после успешного прогона).
+
+## 3. Формальные определения словаря
+
+Определения — не метафоры: каждое объявлено в Lean и снабжено теоремой-свойством. Полный список —
+[`docs/LAWS.md`](LAWS.md); корневой файл сборки — [`laws/Medium.lean`](../laws/Medium.lean).
+
+| слово | формальное ядро | файл |
+|---|---|---|
+| замыкание (RAF) | `IsRAFStrong`: F-generated + RA | [`laws/Medium/RAFSets.lean`](../laws/Medium/RAFSets.lean) |
+| организация (COT) | `Closed ∧ SelfMaintaining` | [`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean) |
+| жизнь/живость | неравенство жизни `income − maintenance ≥ damage·repair` | [`laws/Medium/Capacity.lean`](../laws/Medium/Capacity.lean) |
+| полоса выживания линии | `[w/(ρI), 1 − m/I]`, непуста ⟺ `w ≤ ρ(I − m)` | [`laws/Medium/LineageBand.lean`](../laws/Medium/LineageBand.lean) |
+| память негативных контролей | монотонное множество + долг | [`laws/Medium/ImmuneMemory.lean`](../laws/Medium/ImmuneMemory.lean) |
+| потолок наследственности | `μ·L ≤ r`, самоописание `r/(μ+κ)` | [`laws/Medium/HeredityCeiling.lean`](../laws/Medium/HeredityCeiling.lean) |
+| алгебра генома | `seed | addProcess | addConstraint | duplicate | merge` | [`laws/Medium/GenomeAlgebra.lean`](../laws/Medium/GenomeAlgebra.lean) |
+| устойчивость ядра живости | `ViabilityKernel` | [`laws/Medium/ViabilityKernel.lean`](../laws/Medium/ViabilityKernel.lean) |
+| метаболический мир | учёт: вещество/энергия/машинерия/износ/починка | [`laws/Medium/MetabolicWorld.lean`](../laws/Medium/MetabolicWorld.lean) |
+| цена проверки | бюджет `maint + κδ + γc ≤ v·p` | [`laws/Medium/VerificationPrice.lean`](../laws/Medium/VerificationPrice.lean) |
+
+## 4. Каталог Lean: 157 модулей, 1100 теорем
+
+Аксиомы всех теорем под `#print axioms` ⊆ `{propext, Classical.choice, Quot.sound}` — проверяет
+[`checks/lean_axioms.py`](../checks/lean_axioms.py); `sorry` — 0, проверяет [`checks/sorry_code.py`](../checks/sorry_code.py) (в гейте: раздел `lean`).
+
+| модуль | теорем | о чём |
+|---|---|---|
+| [`laws/Medium/AdderNoise.lean`](../laws/Medium/AdderNoise.lean) | 4 | — |
+| [`laws/Medium/Aliveness.lean`](../laws/Medium/Aliveness.lean) | 4 | Aliveness: предикат живости не имеет права судить производную величину |
+| [`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean) | 19 | Цепь рождения–смерти `F-013`: стационарное распределение и CDF-медиана |
+| [`laws/Medium/BmSimplicity.lean`](../laws/Medium/BmSimplicity.lean) | 7 | — |
+| [`laws/Medium/BmSpectral.lean`](../laws/Medium/BmSpectral.lean) | 10 | — |
+| [`laws/Medium/BmSpectrum.lean`](../laws/Medium/BmSpectrum.lean) | 10 | — |
+| [`laws/Medium/BodySize.lean`](../laws/Medium/BodySize.lean) | 4 | — |
+| [`laws/Medium/BodySizeAlgebra.lean`](../laws/Medium/BodySizeAlgebra.lean) | 8 | Алгебра закона размера тела: чего не было в `BodySize.lean` |
+| [`laws/Medium/Boundary.lean`](../laws/Medium/Boundary.lean) | 3 | — |
+| [`laws/Medium/BoundaryAlgebra.lean`](../laws/Medium/BoundaryAlgebra.lean) | 7 | Алгебра закона границы: то, чего не было в `Boundary.lean` |
+| [`laws/Medium/BoundaryPrice.lean`](../laws/Medium/BoundaryPrice.lean) | 4 | Цена границы: инвариант стационарности и его сторона |
+| [`laws/Medium/Bounded.lean`](../laws/Medium/Bounded.lean) | 2 | — |
+| [`laws/Medium/Bridge.lean`](../laws/Medium/Bridge.lean) | 3 | — |
+| [`laws/Medium/Bridge2.lean`](../laws/Medium/Bridge2.lean) | 4 | — |
+| [`laws/Medium/Budget.lean`](../laws/Medium/Budget.lean) | 5 | — |
+| [`laws/Medium/CapScale.lean`](../laws/Medium/CapScale.lean) | 11 | — |
+| [`laws/Medium/Capacity.lean`](../laws/Medium/Capacity.lean) | 51 | Carrying capacity: how many organisms a cell can hold |
+| [`laws/Medium/CapacityLaw.lean`](../laws/Medium/CapacityLaw.lean) | 10 | — |
+| [`laws/Medium/ChannelExponents.lean`](../laws/Medium/ChannelExponents.lean) | 4 | — |
+| [`laws/Medium/ChaoBranch.lean`](../laws/Medium/ChaoBranch.lean) | 1 | — |
+| [`laws/Medium/ChaoLine.lean`](../laws/Medium/ChaoLine.lean) | 5 | — |
+| [`laws/Medium/Child.lean`](../laws/Medium/Child.lean) | 4 | — |
+| [`laws/Medium/Choice.lean`](../laws/Medium/Choice.lean) | 0 | — |
+| [`laws/Medium/Circle.lean`](../laws/Medium/Circle.lean) | 4 | — |
+| [`laws/Medium/ClosureFixedPoint.lean`](../laws/Medium/ClosureFixedPoint.lean) | 14 | ClosureFixedPoint: замыкание как неподвижная точка — выведено из шага CCN |
+| [`laws/Medium/ClosureGraph.lean`](../laws/Medium/ClosureGraph.lean) | 3 | Замыкание как свойство графа: условие степеней НЕ достаточно |
+| [`laws/Medium/ClosureTwoLevel.lean`](../laws/Medium/ClosureTwoLevel.lean) | 5 | Итерации «катализатор уже есть» не заменяют второй уровень |
+| [`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean) | 9 | Discrete compartment contract |
+| [`laws/Medium/Compression.lean`](../laws/Medium/Compression.lean) | 3 | — |
+| [`laws/Medium/Convergence.lean`](../laws/Medium/Convergence.lean) | 7 | The field: convergence to equilibrium |
+| [`laws/Medium/Corrected.lean`](../laws/Medium/Corrected.lean) | 4 | — |
+| [`laws/Medium/CostSplit.lean`](../laws/Medium/CostSplit.lean) | 6 | Цена роста против цены удержания: размерностное различение |
+| [`laws/Medium/CostlyIntegrity.lean`](../laws/Medium/CostlyIntegrity.lean) | 5 | Цена доли и граница полосы: формальная сторона обмена |
+| [`laws/Medium/Crowding.lean`](../laws/Medium/Crowding.lean) | 8 | The crowding law: how many organisms survive on one cell |
+| [`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean) | 10 | Накопленный риск и моменты времени жизни (F-001) |
+| [`laws/Medium/Cwlin.lean`](../laws/Medium/Cwlin.lean) | 6 | Замыкание как LP: строгий сертификат исключает самоподдержание |
+| [`laws/Medium/CycleBoundary.lean`](../laws/Medium/CycleBoundary.lean) | 10 | Спектральная граница поддержания: `Π a = Π d`, а не знак определителя |
+| [`laws/Medium/DamagePlateau.lean`](../laws/Medium/DamagePlateau.lean) | 13 | — |
+| [`laws/Medium/DamageRoot.lean`](../laws/Medium/DamageRoot.lean) | 3 | — |
+| [`laws/Medium/DeathLaw.lean`](../laws/Medium/DeathLaw.lean) | 13 | — |
+| [`laws/Medium/Density.lean`](../laws/Medium/Density.lean) | 3 | — |
+| [`laws/Medium/DensityAlgebra.lean`](../laws/Medium/DensityAlgebra.lean) | 8 | Алгебра закона плотности: предел, монотонность, аддитивность |
+| [`laws/Medium/DepNoSelfLoop.lean`](../laws/Medium/DepNoSelfLoop.lean) | 5 | Условие зависимостей БЕЗ ПЕТЕЛЬ: что именно оно проверяет |
+| [`laws/Medium/Dimension.lean`](../laws/Medium/Dimension.lean) | 5 | — |
+| [`laws/Medium/Dissolution.lean`](../laws/Medium/Dissolution.lean) | 7 | Растворение границы: условие удержания и асимметрия восстановления |
+| [`laws/Medium/DivisionArithmetic.lean`](../laws/Medium/DivisionArithmetic.lean) | 3 | Арифметика деления: пара держит массу родителя, доля заполнения наследуется |
+| [`laws/Medium/Dq7Chain.lean`](../laws/Medium/Dq7Chain.lean) | 16 | Dq7Chain — цепочка DQ7I→N в Lean: ширина гонки, мониторинг, показатель хвоста |
+| [`laws/Medium/Dq7ChainPeclet.lean`](../laws/Medium/Dq7ChainPeclet.lean) | 7 | Dq7ChainPeclet — цель независимого движка D-Q7 и правило исключения `NOT-MEASURED` |
+| [`laws/Medium/Dq7ChainSpectral.lean`](../laws/Medium/Dq7ChainSpectral.lean) | 20 | Dq7ChainSpectral — спектральная цепочка D-Q7 одним утверждением |
+| [`laws/Medium/DriftAtlas.lean`](../laws/Medium/DriftAtlas.lean) | 9 | — |
+| [`laws/Medium/DriftInvariant.lean`](../laws/Medium/DriftInvariant.lean) | 5 | — |
+| [`laws/Medium/DriftKernel.lean`](../laws/Medium/DriftKernel.lean) | 20 | — |
+| [`laws/Medium/DriftRace.lean`](../laws/Medium/DriftRace.lean) | 21 | DriftRace — диффузионная гонка дрейфа (D-Q7i) |
+| [`laws/Medium/Duality.lean`](../laws/Medium/Duality.lean) | 5 | Двойственность LP: инвариант относится к СОСТОЯНИЮ, а не к потокам |
+| [`laws/Medium/EdgeWidth.lean`](../laws/Medium/EdgeWidth.lean) | 7 | Ширина края выживания: координаты и модели измерений D-Q7f/g/h |
+| [`laws/Medium/Effort.lean`](../laws/Medium/Effort.lean) | 0 | — |
+| [`laws/Medium/EigenThreshold.lean`](../laws/Medium/EigenThreshold.lean) | 4 | Порог ошибок Эйгена: точная граница и малошумная форма |
+| [`laws/Medium/ExtremeScale.lean`](../laws/Medium/ExtremeScale.lean) | 2 | — |
+| [`laws/Medium/Feed.lean`](../laws/Medium/Feed.lean) | 8 | The other order of operations: regrow, then take |
+| [`laws/Medium/Feedback.lean`](../laws/Medium/Feedback.lean) | 3 | — |
+| [`laws/Medium/Field.lean`](../laws/Medium/Field.lean) | 10 | The field: how taking from a cell changes it |
+| [`laws/Medium/Filling.lean`](../laws/Medium/Filling.lean) | 3 | — |
+| [`laws/Medium/FoldPeriodic.lean`](../laws/Medium/FoldPeriodic.lean) | 3 | `%` on `ℝ` is zero — and the fold as it was written does nothing |
+| [`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean) | 6 | Порог платёжеспособности формы (F-004) |
+| [`laws/Medium/GammaAnchor.lean`](../laws/Medium/GammaAnchor.lean) | 14 | — |
+| [`laws/Medium/GenomeAlgebra.lean`](../laws/Medium/GenomeAlgebra.lean) | 14 | GenomeAlgebra: конструктивный геном — алгебра описаний, а не сдвиг числа |
+| [`laws/Medium/GenomeClosure.lean`](../laws/Medium/GenomeClosure.lean) | 9 | GenomeClosure: переписывание генома сохраняет организацию (`T-EM1`) |
+| [`laws/Medium/Gompertz.lean`](../laws/Medium/Gompertz.lean) | 6 | Гомпертц и Макегам: время удвоения опасности и постоянная разность |
+| [`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean) | 9 | Зерно среды задаёт тип bet-hedging: структурное различие |
+| [`laws/Medium/Growing.lean`](../laws/Medium/Growing.lean) | 3 | — |
+| [`laws/Medium/Growth.lean`](../laws/Medium/Growth.lean) | 5 | — |
+| [`laws/Medium/HeredityCeiling.lean`](../laws/Medium/HeredityCeiling.lean) | 13 | HeredityCeiling: починка описания поднимает потолок сложности, самоописание — опускает |
+| [`laws/Medium/ITIDecomp.lean`](../laws/Medium/ITIDecomp.lean) | 5 | ITI-разложение: условная информация не аддитивна |
+| [`laws/Medium/ImmuneMemory.lean`](../laws/Medium/ImmuneMemory.lean) | 8 | ImmuneMemory: память негативных контролей монотонна, а робастность не равна безопасности |
+| [`laws/Medium/InfoBoundary.lean`](../laws/Medium/InfoBoundary.lean) | 4 | Граница удержания информации: точное решение и занижённая классика |
+| [`laws/Medium/Insurance.lean`](../laws/Medium/Insurance.lean) | 10 | Цена страховки `F-016`: вогнутость `log` и знак премии |
+| [`laws/Medium/Invasion.lean`](../laws/Medium/Invasion.lean) | 4 | Invasion: порог вторжения из участия — и поправка коэффициента `σ` |
+| [`laws/Medium/KappaRule.lean`](../laws/Medium/KappaRule.lean) | 6 | Правило κ: распределение энергии и предел при PAL → 1 |
+| [`laws/Medium/KappaThreshold.lean`](../laws/Medium/KappaThreshold.lean) | 9 | — |
+| [`laws/Medium/Learning.lean`](../laws/Medium/Learning.lean) | 1 | — |
+| [`laws/Medium/Learning2.lean`](../laws/Medium/Learning2.lean) | 3 | — |
+| [`laws/Medium/LineageBand.lean`](../laws/Medium/LineageBand.lean) | 10 | LineageBand: полоса выживания наследуемого признака — алгебра, не подбор |
+| [`laws/Medium/LivingDescription.lean`](../laws/Medium/LivingDescription.lean) | 8 | LivingDescription: свидетель существования — сеть, где `Organization` и `SelfReferential` держатся вместе |
+| [`laws/Medium/MachineryThreshold.lean`](../laws/Medium/MachineryThreshold.lean) | 3 | Порог восстановления машинерии: замкнутая форма и её условие |
+| [`laws/Medium/MassBalance.lean`](../laws/Medium/MassBalance.lean) | 10 | MassBalance: основа не берётся из ничего — и у жизни есть порог по пище |
+| [`laws/Medium/Matched.lean`](../laws/Medium/Matched.lean) | 3 | — |
+| [`laws/Medium/Matter.lean`](../laws/Medium/Matter.lean) | 4 | — |
+| [`laws/Medium/MetabolicWorld.lean`](../laws/Medium/MetabolicWorld.lean) | 10 | MetabolicWorld: учёт как экземпляр, событийное время, оракул вне границы |
+| [`laws/Medium/MomentsLaw.lean`](../laws/Medium/MomentsLaw.lean) | 3 | — |
+| [`laws/Medium/MonitorGap.lean`](../laws/Medium/MonitorGap.lean) | 15 | MonitorGap — мониторинг против формы (D-Q7k) |
+| [`laws/Medium/Noise.lean`](../laws/Medium/Noise.lean) | 4 | — |
+| [`laws/Medium/Novelty.lean`](../laws/Medium/Novelty.lean) | 3 | — |
+| [`laws/Medium/NoveltyEntropy.lean`](../laws/Medium/NoveltyEntropy.lean) | 3 | — |
+| [`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean) | 47 | Организация как предикат: `Closed ∧ SelfMaintaining` (chemical organization theory) |
+| [`laws/Medium/OrganizationBridge.lean`](../laws/Medium/OrganizationBridge.lean) | 8 | Мост «организация ≠ жизнь»: замкнутость и самоподдержание не покупают шаг |
+| [`laws/Medium/Others.lean`](../laws/Medium/Others.lean) | 2 | — |
+| [`laws/Medium/Participation.lean`](../laws/Medium/Participation.lean) | 4 | Участие: стадо задаёт условие следующего шага |
+| [`laws/Medium/Period.lean`](../laws/Medium/Period.lean) | 4 | — |
+| [`laws/Medium/PeriodAlgebra.lean`](../laws/Medium/PeriodAlgebra.lean) | 9 | Алгебра закона периода: чего не было в `Period.lean` |
+| [`laws/Medium/PriceIdentity.lean`](../laws/Medium/PriceIdentity.lean) | 4 | — |
+| [`laws/Medium/Probability.lean`](../laws/Medium/Probability.lean) | 3 | — |
+| [`laws/Medium/Project.lean`](../laws/Medium/Project.lean) | 4 | — |
+| [`laws/Medium/RAFSets.lean`](../laws/Medium/RAFSets.lean) | 43 | RAF-множества: замыкание из пищи и монотонность |
+| [`laws/Medium/Radial.lean`](../laws/Medium/Radial.lean) | 3 | — |
+| [`laws/Medium/Regimes.lean`](../laws/Medium/Regimes.lean) | 3 | — |
+| [`laws/Medium/RepairAbsorbing.lean`](../laws/Medium/RepairAbsorbing.lean) | 6 | Замыкание ремонта: внутреннее восстановление необратимо, внешнее rescue — нет |
+| [`laws/Medium/RepairCapacity.lean`](../laws/Medium/RepairCapacity.lean) | 5 | — |
+| [`laws/Medium/RepairEconomy.lean`](../laws/Medium/RepairEconomy.lean) | 6 | RepairEconomy: починка описания платится проверенным извлечением (`Q-50` × `T-EM3`) |
+| [`laws/Medium/RepairRecords.lean`](../laws/Medium/RepairRecords.lean) | 4 | — |
+| [`laws/Medium/Responding.lean`](../laws/Medium/Responding.lean) | 3 | — |
+| [`laws/Medium/Reweight.lean`](../laws/Medium/Reweight.lean) | 5 | — |
+| [`laws/Medium/Rotation.lean`](../laws/Medium/Rotation.lean) | 4 | — |
+| [`laws/Medium/SafePressure.lean`](../laws/Medium/SafePressure.lean) | 8 | — |
+| [`laws/Medium/SaturationInvisibility.lean`](../laws/Medium/SaturationInvisibility.lean) | 11 | SaturationInvisibility: ребро видно только в дефиците |
+| [`laws/Medium/SecondQuantity.lean`](../laws/Medium/SecondQuantity.lean) | 2 | — |
+| [`laws/Medium/Selection2.lean`](../laws/Medium/Selection2.lean) | 3 | — |
+| [`laws/Medium/SelfDescriptionFixedPoint.lean`](../laws/Medium/SelfDescriptionFixedPoint.lean) | 5 | SelfDescriptionFixedPoint: самоописание как одна формулировка, а не четыре соседних модуля |
+| [`laws/Medium/SelfReference.lean`](../laws/Medium/SelfReference.lean) | 11 | SelfReference: описание как ограничение внутри сети, которую оно кодирует (`T-EM3`) |
+| [`laws/Medium/Settled.lean`](../laws/Medium/Settled.lean) | 6 | The settled level of a cell |
+| [`laws/Medium/Shape.lean`](../laws/Medium/Shape.lean) | 4 | — |
+| [`laws/Medium/ShockShape.lean`](../laws/Medium/ShockShape.lean) | 24 | ShockShape — форма закона удара в режиме вымирания (D-Q7j) |
+| [`laws/Medium/SizerAdder.lean`](../laws/Medium/SizerAdder.lean) | 7 | — |
+| [`laws/Medium/Stationary.lean`](../laws/Medium/Stationary.lean) | 4 | — |
+| [`laws/Medium/StrengthenedIdentities.lean`](../laws/Medium/StrengthenedIdentities.lean) | 5 | — |
+| [`laws/Medium/Structure.lean`](../laws/Medium/Structure.lean) | 3 | — |
+| [`laws/Medium/Support.lean`](../laws/Medium/Support.lean) | 4 | — |
+| [`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean) | 8 | Ядро выживания `F-024`: оператор шага, убывание цепочки, инвариантность предела |
+| [`laws/Medium/Symmetry.lean`](../laws/Medium/Symmetry.lean) | 1 | — |
+| [`laws/Medium/TailCapComposition.lean`](../laws/Medium/TailCapComposition.lean) | 9 | — |
+| [`laws/Medium/TailLaw.lean`](../laws/Medium/TailLaw.lean) | 12 | — |
+| [`laws/Medium/Teaching.lean`](../laws/Medium/Teaching.lean) | 1 | — |
+| [`laws/Medium/Threshold.lean`](../laws/Medium/Threshold.lean) | 3 | — |
+| [`laws/Medium/Threshold3.lean`](../laws/Medium/Threshold3.lean) | 2 | — |
+| [`laws/Medium/ThresholdAlgebra.lean`](../laws/Medium/ThresholdAlgebra.lean) | 7 | Алгебра закона порога: связь порога с выживанием |
+| [`laws/Medium/Timescale.lean`](../laws/Medium/Timescale.lean) | 4 | — |
+| [`laws/Medium/TwoAxes.lean`](../laws/Medium/TwoAxes.lean) | 4 | — |
+| [`laws/Medium/TwoD.lean`](../laws/Medium/TwoD.lean) | 3 | — |
+| [`laws/Medium/TwoDeaths.lean`](../laws/Medium/TwoDeaths.lean) | 3 | — |
+| [`laws/Medium/VerificationPrice.lean`](../laws/Medium/VerificationPrice.lean) | 9 | VerificationPrice: цена проверки — сколько проверок за такт организм может себе позволить (`Q-59`) |
+| [`laws/Medium/Viability.lean`](../laws/Medium/Viability.lean) | 16 | Окна, горизонты и пороги жизнеспособности: законы D-Q7..D-Q14 |
+| [`laws/Medium/ViabilityGraph.lean`](../laws/Medium/ViabilityGraph.lean) | 5 | Внутреннее ограничение выживания из графа процессов |
+| [`laws/Medium/ViabilityKernel.lean`](../laws/Medium/ViabilityKernel.lean) | 6 | Ядро жизнеспособности: направление включений и пример, где K ≠ Viab(K) |
+| [`laws/Medium/Walls.lean`](../laws/Medium/Walls.lean) | 3 | — |
+| [`laws/Medium/WearDamper.lean`](../laws/Medium/WearDamper.lean) | 5 | Демпфер износа: границы множителя памяти |
+| [`laws/Medium/WideFormsThree.lean`](../laws/Medium/WideFormsThree.lean) | 7 | — |
+| [`laws/Medium/WideFormsTwo.lean`](../laws/Medium/WideFormsTwo.lean) | 7 | — |
+| [`laws/Medium/WitnessFlux.lean`](../laws/Medium/WitnessFlux.lean) | 4 | Свидетель потока из доказательства §3: арифметика проверена в Lean |
+| [`laws/Legacy/Convergence2.lean`](../laws/Legacy/Convergence2.lean) | 3 | — |
+| [`laws/Legacy/Equiv.lean`](../laws/Legacy/Equiv.lean) | 2 | Эквивалентность: `FFI.saturation` и `Saturation.spread` |
+| [`laws/Legacy/FFI.lean`](../laws/Legacy/FFI.lean) | 0 | FFI: законы, вызываемые из Rust |
+| [`laws/Legacy/InsuranceBounds.lean`](../laws/Legacy/InsuranceBounds.lean) | 4 | — |
+| [`laws/Legacy/Race.lean`](../laws/Legacy/Race.lean) | 4 | Закон гонки |
+| [`laws/Legacy/Reaction.lean`](../laws/Legacy/Reaction.lean) | 5 | Закон реакции |
+| [`laws/Legacy/SaddleNode.lean`](../laws/Legacy/SaddleNode.lean) | 4 | Нормальная форма saddle-node: `ẋ = r + x²` |
+| [`laws/Legacy/Saturation.lean`](../laws/Legacy/Saturation.lean) | 6 | Закон насыщения — с оговоркой |
+| [`laws/Legacy/Tilt.lean`](../laws/Legacy/Tilt.lean) | 3 | Закон наклона |
+| [`laws/Legacy/Time.lean`](../laws/Legacy/Time.lean) | 4 | Закон времени |
+
+## 5. Формулы (`F-NNN`) и их адреса в Lean
+
+Формула — это запись связи между величинами: что от чего зависит и при каких условиях. Реестр связей
+«формула ↔ декларация Lean» — [`lab/lean-formula-links.json`](../lab/lean-formula-links.json) (проверяется [`checks/lean_link_review.py`](../checks/lean_link_review.py)),
+единицы величин — [`kg/migrate.py`](../kg/migrate.py) (`UNITS`), «чем проверено» — `CHECKED` там же.
+
+| формула | запись | адрес объявления |
+|---|---|---|
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.survival_pos` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.survival_le_one` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.cumHazard_mono` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.survival_antitone` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.hazard_one_time` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.survival_at_hazard_one` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.median_time` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.mean_lifetime` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.hazard_one_time_eq_mean` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-001` | Кумулятивная опасность и жизнь | `Medium.median_lt_hazard_one` ([`laws/Medium/CumulativeHazard.lean`](../laws/Medium/CumulativeHazard.lean)) |
+| `F-002` | Порог доли удержания | [`docs/FORMULA-ROUND2-F-002.md`](FORMULA-ROUND2-F-002.md) |
+| `F-003` | Самоограничение повреждения (корневой закон) | — |
+| `F-004` | Цена поддержания и замыкание | `Medium.form_quadratic_factor` ([`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean)) |
+| `F-004` | Цена поддержания и замыкание | `Medium.formThreshold_pos` ([`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean)) |
+| `F-004` | Цена поддержания и замыкание | `Medium.formThreshold_root` ([`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean)) |
+| `F-004` | Цена поддержания и замыкание | `Medium.formAlive_iff_threshold` ([`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean)) |
+| `F-004` | Цена поддержания и замыкание | `Medium.formAlive_of_threshold_le` ([`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean)) |
+| `F-004` | Цена поддержания и замыкание | `Medium.not_formAlive_of_lt_threshold` ([`laws/Medium/FormEconomy.lean`](../laws/Medium/FormEconomy.lean)) |
+| `F-005` | Доля ресурса в поддержание (правило κ) | `Medium.kappa_split_complete` ([`laws/Medium/KappaRule.lean`](../laws/Medium/KappaRule.lean)) |
+| `F-005` | Доля ресурса в поддержание (правило κ) | `Medium.kappa_at_one` ([`laws/Medium/KappaRule.lean`](../laws/Medium/KappaRule.lean)) |
+| `F-005` | Доля ресурса в поддержание (правило κ) | `Medium.remainder_at_one_is_zero` ([`laws/Medium/KappaRule.lean`](../laws/Medium/KappaRule.lean)) |
+| `F-005` | Доля ресурса в поддержание (правило κ) | `Medium.kappa_between_zero_and_one` ([`laws/Medium/KappaRule.lean`](../laws/Medium/KappaRule.lean)) |
+| `F-005` | Доля ресурса в поддержание (правило κ) | `Medium.remainder_positive_of_active` ([`laws/Medium/KappaRule.lean`](../laws/Medium/KappaRule.lean)) |
+| `F-006` | Складка Chao и её универсальный масштаб | [`docs/FORMULA-ROUND2-F-006.md`](FORMULA-ROUND2-F-006.md) |
+| `F-007` | Порог ошибок | `Medium.info_boundary_log` ([`laws/Medium/InfoBoundary.lean`](../laws/Medium/InfoBoundary.lean)) |
+| `F-007` | Порог ошибок | `Medium.info_boundary_positive_iff` ([`laws/Medium/InfoBoundary.lean`](../laws/Medium/InfoBoundary.lean)) |
+| `F-007` | Порог ошибок | `Medium.exact_boundary_less_than_classic` ([`laws/Medium/InfoBoundary.lean`](../laws/Medium/InfoBoundary.lean)) |
+| `F-008` | Viability kernel | [`docs/FORMULA-ROUND2-F-008.md`](FORMULA-ROUND2-F-008.md) |
+| `F-009` | Замыкание ограничений (структурное) | `Medium.selfloop_fails_strong` ([`laws/Medium/DepNoSelfLoop.lean`](../laws/Medium/DepNoSelfLoop.lean)) |
+| `F-009` | Замыкание ограничений (структурное) | `Medium.selfloop_passes_weak_but_not_strong` ([`laws/Medium/DepNoSelfLoop.lean`](../laws/Medium/DepNoSelfLoop.lean)) |
+| `F-009` | Замыкание ограничений (структурное) | `Medium.strong_implies_weak` ([`laws/Medium/DepNoSelfLoop.lean`](../laws/Medium/DepNoSelfLoop.lean)) |
+| `F-009` | Замыкание ограничений (структурное) | `Medium.two_loops_no_selfloops` ([`laws/Medium/DepNoSelfLoop.lean`](../laws/Medium/DepNoSelfLoop.lean)) |
+| `F-010` | RAF | `Medium.closure_includes_food` ([`laws/Medium/RAFSets.lean`](../laws/Medium/RAFSets.lean)) |
+| `F-010` | RAF | `Medium.IsRAFStrong` ([`laws/Medium/RAFSets.lean`](../laws/Medium/RAFSets.lean)) |
+| `F-011` | Ниша и её изменение | [`docs/FORMULA-ROUND2-F-011.md`](FORMULA-ROUND2-F-011.md) |
+| `F-012` | Многоуровневый отбор (Прайс) | `Medium.price_identity_unnormalised` ([`laws/Medium/PriceIdentity.lean`](../laws/Medium/PriceIdentity.lean)) |
+| `F-012` | Многоуровневый отбор (Прайс) | `Medium.selection_identity` ([`laws/Medium/PriceIdentity.lean`](../laws/Medium/PriceIdentity.lean)) |
+| `F-012` | Многоуровневый отбор (Прайс) | `Medium.transmission_identity` ([`laws/Medium/PriceIdentity.lean`](../laws/Medium/PriceIdentity.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.geom_partial_sum` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.geom_median_threshold` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.geom_median_rho` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.geom_median_width_le_one` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.geom_median_from_rho_boundary` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.geom_median_rho_boundary` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.p_star_from_rho` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.p_star_mono` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-013` | Цепь рождения–смерти и «честная вероятность» как медиана | `Medium.p_star_lt_half` ([`laws/Medium/BirthDeath.lean`](../laws/Medium/BirthDeath.lean)) |
+| `F-014` | Порог полосы без возвращающей силы | — |
+| `F-015` | Sizer / adder / timer | — |
+| `F-016` | Цена страховки (Тулджапурак) | `Medium.insurance_second_order_fails` ([`laws/Medium/Insurance.lean`](../laws/Medium/Insurance.lean)) |
+| `F-016` | Цена страховки (Тулджапурак) | `Medium.log_one_add_ge_sub_sq_div_two` ([`laws/Legacy/InsuranceBounds.lean`](../laws/Legacy/InsuranceBounds.lean)) |
+| `F-016` | Цена страховки (Тулджапурак) | `Medium.insurance_error_bound` ([`laws/Legacy/InsuranceBounds.lean`](../laws/Legacy/InsuranceBounds.lean)) |
+| `F-016` | Цена страховки (Тулджапурак) | `Medium.log_one_add_le_sub_sq_div_two_of_nonpos` ([`laws/Legacy/InsuranceBounds.lean`](../laws/Legacy/InsuranceBounds.lean)) |
+| `F-017` | Порог ошибок Эйгена | `Medium.eigen_boundary_q` ([`laws/Medium/EigenThreshold.lean`](../laws/Medium/EigenThreshold.lean)) |
+| `F-017` | Порог ошибок Эйгена | `Medium.muCritical` ([`laws/Medium/EigenThreshold.lean`](../laws/Medium/EigenThreshold.lean)) |
+| `F-017` | Порог ошибок Эйгена | `Medium.mu_exact_less_than_approx` ([`laws/Medium/EigenThreshold.lean`](../laws/Medium/EigenThreshold.lean)) |
+| `F-018` | Показатель и порядок нелинейности | `Medium.twoLinearChannels_refute_count_law` ([`laws/Medium/ChannelExponents.lean`](../laws/Medium/ChannelExponents.lean)) |
+| `F-018` | Показатель и порядок нелинейности | `Medium.twoQuadraticChannels_refute_count_law` ([`laws/Medium/ChannelExponents.lean`](../laws/Medium/ChannelExponents.lean)) |
+| `F-019` | Критерий равновесия Chao (подтверждён локатором) | — |
+| `F-020` | Надёжность: Гомпертц, Макегам и плато из избыточности | `Medium.gompertz_ratio` ([`laws/Medium/Gompertz.lean`](../laws/Medium/Gompertz.lean)) |
+| `F-020` | Надёжность: Гомпертц, Макегам и плато из избыточности | `Medium.doubling_time` ([`laws/Medium/Gompertz.lean`](../laws/Medium/Gompertz.lean)) |
+| `F-020` | Надёжность: Гомпертц, Макегам и плато из избыточности | `Medium.doubling_time_independent_of_R` ([`laws/Medium/Gompertz.lean`](../laws/Medium/Gompertz.lean)) |
+| `F-020` | Надёжность: Гомпертц, Макегам и плато из избыточности | `Medium.makeham_minus_gompertz` ([`laws/Medium/Gompertz.lean`](../laws/Medium/Gompertz.lean)) |
+| `F-020` | Надёжность: Гомпертц, Макегам и плато из избыточности | `Medium.makeham_doubling_slower` ([`laws/Medium/Gompertz.lean`](../laws/Medium/Gompertz.lean)) |
+| `F-021` | Правило κ и приоритет поддержания | [`docs/FORMULA-ROUND2-F-021.md`](FORMULA-ROUND2-F-021.md) |
+| `F-022` | Замыкание как свойство графа | `Medium.two_loops_has_inout` ([`laws/Medium/ClosureGraph.lean`](../laws/Medium/ClosureGraph.lean)) |
+| `F-022` | Замыкание как свойство графа | `Medium.two_loops_not_reachable` ([`laws/Medium/ClosureGraph.lean`](../laws/Medium/ClosureGraph.lean)) |
+| `F-022` | Замыкание как свойство графа | `Medium.closure_condition_not_sufficient` ([`laws/Medium/ClosureGraph.lean`](../laws/Medium/ClosureGraph.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.holds_iff` ([`laws/Medium/Dissolution.lean`](../laws/Medium/Dissolution.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.dissolution_when_cost_rises` ([`laws/Medium/Dissolution.lean`](../laws/Medium/Dissolution.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.dissolution_independent_of_damage` ([`laws/Medium/Dissolution.lean`](../laws/Medium/Dissolution.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.asymmetry_is_irreversible` ([`laws/Medium/Dissolution.lean`](../laws/Medium/Dissolution.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.moiety_conservation` ([`laws/Medium/Duality.lean`](../laws/Medium/Duality.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.wv_not_conserved` ([`laws/Medium/Duality.lean`](../laws/Medium/Duality.lean)) |
+| `F-023` | Двойственная задача и смысл цены | `Medium.shadow_prices_shift_by_w` ([`laws/Medium/Duality.lean`](../laws/Medium/Duality.lean)) |
+| `F-024` | Ядро выживания и его граница | `Medium.kernel_step_subset` ([`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean)) |
+| `F-024` | Ядро выживания и его граница | `Medium.kernel_antitone` ([`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean)) |
+| `F-024` | Ядро выживания и его граница | `Medium.kernel_fixed_is_invariant` ([`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean)) |
+| `F-024` | Ядро выживания и его граница | `Medium.kernel_fixed_is_invariant_iff` ([`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean)) |
+| `F-024` | Ядро выживания и его граница | `Medium.kernel_sInf_invariant` ([`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean)) |
+| `F-024` | Ядро выживания и его граница | `Medium.kernel_iter_fixed_point` ([`laws/Medium/SurvivalKernel.lean`](../laws/Medium/SurvivalKernel.lean)) |
+| `F-025` | ITI: разложение временной информации | `Medium.decomposition_is_tautology` ([`laws/Medium/ITIDecomp.lean`](../laws/Medium/ITIDecomp.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.logGrowth` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.arithMean` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.logGrowth_negative` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.geom_mean_decreases` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.arithmetic_mean_flat` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.grain_difference_structural` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.loss_at_sigma_two` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-026` | Зерно среды задаёт тип bet-hedging | `Medium.loss_is_e_squared` ([`laws/Medium/GrainBetHedging.lean`](../laws/Medium/GrainBetHedging.lean)) |
+| `F-027` | Цена роста против цены удержания | `Medium.dimensions_differ` ([`laws/Medium/CostSplit.lean`](../laws/Medium/CostSplit.lean)) |
+| `F-027` | Цена роста против цены удержания | `Medium.cannot_add_sum_varies` ([`laws/Medium/CostSplit.lean`](../laws/Medium/CostSplit.lean)) |
+| `F-027` | Цена роста против цены удержания | `Medium.cost_split_differs` ([`laws/Medium/CostSplit.lean`](../laws/Medium/CostSplit.lean)) |
+| `F-028` | Adder, sizer и линии родства | [`docs/FORMULA-ROUND2-F-028.md`](FORMULA-ROUND2-F-028.md) |
+| `F-029` | Нормальные формы и размытие перехода | `Medium.saddleNode_zero` ([`laws/Legacy/SaddleNode.lean`](../laws/Legacy/SaddleNode.lean)) |
+| `F-029` | Нормальные формы и размытие перехода | `Medium.saddleNode_no_root_pos` ([`laws/Legacy/SaddleNode.lean`](../laws/Legacy/SaddleNode.lean)) |
+| `F-029` | Нормальные формы и размытие перехода | `Medium.saddleNode_two_roots_neg` ([`laws/Legacy/SaddleNode.lean`](../laws/Legacy/SaddleNode.lean)) |
+| `F-029` | Нормальные формы и размытие перехода | `Medium.saddleNode_root_regimes` ([`laws/Legacy/SaddleNode.lean`](../laws/Legacy/SaddleNode.lean)) |
+| `F-030` | Метрики открытости (если понадобятся) | [`docs/FORMULA-ROUND2-F-030.md`](FORMULA-ROUND2-F-030.md) |
+| `F-031` | Внутреннее ограничение выживания из графа | `Medium.SelfSupporting` ([`laws/Medium/ViabilityGraph.lean`](../laws/Medium/ViabilityGraph.lean)) |
+| `F-031` | Внутреннее ограничение выживания из графа | `Medium.waste_not_in_closure` ([`laws/Medium/ViabilityGraph.lean`](../laws/Medium/ViabilityGraph.lean)) |
+| `F-031` | Внутреннее ограничение выживания из графа | `Medium.closure_excludes_sinks` ([`laws/Medium/ViabilityGraph.lean`](../laws/Medium/ViabilityGraph.lean)) |
+| `F-032` | Стационарная ёмкость ремонта: порог и доступность upkeep | `Medium.CompartmentDiscrete.repair_capacity_floor_iff` ([`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean)) |
+| `F-032` | Стационарная ёмкость ремонта: порог и доступность upkeep | `Medium.CompartmentDiscrete.stationary_capacity_meets_floor_iff` ([`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean)) |
+| `F-032` | Стационарная ёмкость ремонта: порог и доступность upkeep | `Medium.collapse_threshold` ([`laws/Medium/RepairCapacity.lean`](../laws/Medium/RepairCapacity.lean)) |
+| `F-033` | Квадратичный закон хвоста вымирания и его CAP-скейлинг | `Medium.quadSurv_width` ([`laws/Medium/Dq7Chain.lean`](../laws/Medium/Dq7Chain.lean)) |
+| `F-033` | Квадратичный закон хвоста вымирания и его CAP-скейлинг | `Medium.capLinear_iff_cross` ([`laws/Medium/TailCapComposition.lean`](../laws/Medium/TailCapComposition.lean)) |
+| `F-034` | Порог цены замыкания: сколько может стоить единица целости | `Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff` ([`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.organization_iff_organizationB` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.organization_closed` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.organization_selfmaintaining` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.raf_organization` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.closed_not_selfmaintaining` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.raf_catalyst_dropped_rejects` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-035` | Организация как предикат: `Closed ∧ SelfMaintaining` | `Medium.COT.union_not_organization` ([`laws/Medium/Organization.lean`](../laws/Medium/Organization.lean)) |
+| `F-036` | Потолок наследственности: починка описания держит сложность, самоописание урезает | `Medium.Heredity.maintainable_iff_le_ceiling` ([`laws/Medium/HeredityCeiling.lean`](../laws/Medium/HeredityCeiling.lean)) |
+
+## 6. Клеймы (`C-NNN`): что утверждается и на чём стоит
+
+Правило: у клейма обязана быть опора — прогон, теорема (через принятую формулу) или литература;
+«нет опоры» — долг, который виден числом ([`checks/kg_claim_coverage.py`](../checks/kg_claim_coverage.py), сейчас 2 при потолке 2).
+
+### C-001
+
+- **утверждение:** Цена удержания целости — теневая цена ограничения: она равна нулю ровно тогда, когда ограничение не отнимает ресурс у лучшего использования.
+- **охват:** бюджетная LP-модель с тремя назначениями
+- **параметры:** income 1.0, q_min 0.5, d 0.05
+- **статус:** `established`; **опора:** experiment, formula, result
+- **свидетельства:** `EXP-SHADOW-PRICE`, `FINDING-317`, `F-023`
+
+### C-002
+
+- **утверждение:** Цена удержания кусочно-постоянна и ломается в точке, где перестаёт связывать ёмкость лучшего использования.
+- **охват:** тот же бюджет плюс ёмкость починки
+- **параметры:** I 1.0, store floor 0.1, repair cap 0.5, weights (2,5,1)
+- **статус:** `established`; **опора:** experiment, result
+- **свидетельства:** `EXP-PRICE-KINKS`, `FINDING-318`, `FINDING-320`
+
+### C-003
+
+- **утверждение:** Мера замыкания (доля вершин в наибольшей сильно связной компоненте) различает цепочку, частичный цикл и замкнутый цикл: 0.25 / 0.75 / 1.0.
+- **охват:** граф из четырёх частей, рёбра вручную
+- **параметры:** n = 4
+- **статус:** `established`; **опора:** experiment, formula, result
+- **свидетельства:** `EXP-CLOSURE-MEASURE`, `FINDING-319`, `F-022`
+
+### C-004
+
+- **утверждение:** Порог равновесия при симметричном делении у Chao: Πλ ≤ 1/6.
+- **охват:** модель нагрузки повреждений Chao 2010
+- **параметры:** Π — минимальное время деления, λ — темп накопления повреждения
+- **статус:** `established`; **опора:** experiment, formula, literature
+- **свидетельства:** `EXP-2026-4204`, `L-051`, `F-019`
+
+### C-005
+
+- **утверждение:** Корневая расходимость D* ~ (1-h)^(-1/2) у нашего порога — универсальный масштаб у полюса параметра, а не собственный результат; это не обязательно складка (см. F-029).
+- **охват:** наш закон плато и модель Chao
+- **параметры:** λ, μ0, δ
+- **статус:** `hypothesis`; **опора:** literature, result
+- **свидетельства:** `FINDING-316`, `L-023`
+
+### C-006
+
+- **утверждение:** Полоса допуска — проекция ядра выживания на ось доли дохода, а её ширина — расстояние между границами выживания.
+- **охват:** модель (q, w) с катастрофой
+- **параметры:** не измерялись
+- **статус:** `hypothesis`; **опора:** experiment, formula, literature
+- **свидетельства:** `EXP-2026-4202`, `L-065`, `L-066`, `F-024`
+
+### C-007
+
+- **утверждение:** Показатель расходимости равен 1/(m+1), где m — число каналов удаления.
+- **охват:** общая гипотеза о каналах
+- **параметры:** m
+- **статус:** `refuted`; **опора:** formula, literature
+- **свидетельства:** `F-018`, `L-081`
+
+### C-008
+
+- **утверждение:** Вина за потерю размера в линии морфологии — отсутствие механизма наследственности формы (эффект матрицы), а не ошибка отбора.
+- **охват:** линия наследственности 247-256
+- **параметры:** p_grow 0.27
+- **статус:** `bounded`; **опора:** experiment, literature, result
+- **свидетельства:** `EXP-2026-4203`, `L-076`, `FINDING-247`
+
+### C-009
+
+- **утверждение:** В модели F-032 коллапс от подавления способности и голод от непосильного upkeep способности — различные границы: Cmin может оставаться непересечённым, но cR*C*>E уже означает стационарную недоступность. Это не тождественно существующей оплате boundary repair done в Compartment.
+- **охват:** preconfirmatory graph cell for Q-021 and EXP-2026-4108 v2; коллапс способности и голод upkeep — различные границы
+- **параметры:** H=(0.5,1), S=(0.5,2), C=(2,2), C-cheap=(2,1); standalone RK4; q=1, q_decay=0, repair_scale=0; no energy reservoir
+- **статус:** `hypothesis`; **опора:** doc, formula
+- **свидетельства:** `F-032`, `docs/FORMULA-REPAIR-CAPACITY.md`
+
+### C-010
+
+- **утверждение:** Закон поддержания не зависит от размера мира: sustains() ⇔ income − maintenance ≥ damage_rate·repair_cost; граница income = 1.8211 (1.7911 + 0.02·1.5) и весь переход — включая времена жизни ниже границы (42 и 124 до шага) — одинаковы для N ∈ {12, 24, 48, 96}.
+- **охват:** held-out тест закона поддержания FINDING-149 на четырёх размерах мира
+- **параметры:** maintenance 1.7911, dr 0.02, rc 1.5, regrow 0.99, T 20000, N {12,24,48,96}, плечи sighted/stay
+- **статус:** `established`; **опора:** archived_run, result
+- **свидетельства:** `FINDING-176`, `FINDING-176`, `AR-FINDING-176`
+
+### C-011
+
+- **утверждение:** Полная граница выживания edge = max(s/dr, min(K·s, capacity + s)), где s = income − maintenance и K = min{k : fl_sum_k(dr) ≥ 1.0}, подтверждена held-out: две конфигурации ёмкости переключаются в предсказанных разных краях (0.4 против 0.3333).
+- **охват:** held-out тест полной границы (FINDING-149) на двух ветвях
+- **параметры:** dr 0.3, K 4, s 0.1 (income 1.8911), capacity {1.0, 0.2}, T 20000, плечо stay
+- **статус:** `established`; **опора:** archived_run, result
+- **свидетельства:** `FINDING-177`, `FINDING-177`, `AR-FINDING-177`
+
+### C-012
+
+- **утверждение:** На поле с пиками закон поддержания применяется к реализованному избытку: poor ≥ (maintenance + dr·rc)/regrow; граница по номинальному избытку опровергнута (переключение на 1.8395/1.8496, а не 1.8211/1.8311).
+- **охват:** исправленный закон поддержания на бедной клетке решётки
+- **параметры:** regrow 0.99, nominal income 3.0, rc {1.5, 2.0}, poor-сетка, T 20000
+- **статус:** `established`; **опора:** archived_run, result
+- **свидетельства:** `FINDING-178`, `AR-FINDING-178`
+
+### C-013
+
+- **утверждение:** У постоянного расхода есть резкий порог вымирания: 11 — живой (24/24), 12 — мёртвый (0/24); порог объясняется долей достижимого запаса (f* = f0/14.679) и задаётся достижимой формой, а не средой.
+- **охват:** линия FINDING-219..229: порог вымирания по постоянному расходу
+- **параметры:** f0 {11, 12}, 24 плеча на точку, пик g(s) = 14.679, f = stock/stock_max
+- **статус:** `established`; **опора:** archived_run, result
+- **свидетельства:** `FINDING-226`, `FINDING-229`, `AR-FINDING-226`, `AR-FINDING-229`
+
+### C-014
+
+- **утверждение:** Ремонтная способность падает ниже пола ровно на пороге подавления: C* = C0/(1 + tau*gamma*d) <= Cmin <=> gamma* <= gamma, где gamma* = (C0 - Cmin)/(tau*d*Cmin); на самом пороге C* равен полу (равенство включено), и gamma* > 0 при 0 < Cmin < C0.
+- **охват:** стационарная алгебра ремонтной способности (модель I-018), формализована в laws/Medium/RepairCapacity.lean
+- **параметры:** плечи EXP-2026-4108: C0 = 1, tau = 10, d = 0.1, Cmin = 0.5 -> gamma* = 1.0; прогон 0.99 / 1.00 / 1.01
+- **статус:** `established`; **опора:** doc, experiment, formula, result
+- **свидетельства:** `F-032`, `EXP-2026-4108`, `EXP-2026-4108`, `docs/FORMULA-REPAIR-CAPACITY.md`
+
+### C-015
+
+- **утверждение:** Минимальная ремонтная способность выводится из износа границы, а не постулируется: C_min,derived = decay*q_min/repair_scale, и условие «износ при q_min покрыт» (decay*q_min <= repair_scale*C) эквивалентно C_min,derived <= C — эквивалентность, а не односторонняя оценка; вышедшая на пол способность стоит на нём, не проваливаясь.
+- **охват:** дискретный контракт Compartment (laws/Medium/CompartmentDiscrete.lean); соответствие текущему ядру — model-scoped, не доказано
+- **параметры:** decay, q_min, repair_scale > 0; плечо bd-g1.00 прогона EXP-2026-4108: пол Cmin = 0.5, стационар сел на него точно (C* = 0.5)
+- **статус:** `established`; **опора:** doc, experiment, formula, result
+- **свидетельства:** `F-032`, `EXP-2026-4108`, `EXP-2026-4108`, `docs/FORMULA-REPAIR-CAPACITY.md`
+
+### C-016
+
+- **утверждение:** Порог цены замыкания — отношение потока к износу, P* = I/w: ниже порога запас не тает, на пороге дрейф нулевой (ровно 0.0), выше порога мир умирает на шаге t = S/(P*w - I) от пустого запаса, а не от износа границы (q на смерти не ниже 0.9993 в плечах с запасом).
+- **охват:** детерминированный мир CW2 core/src/closure_dyn.rs, три размера из base_setup(); форма неравенства — Medium.CompartmentDiscrete.boundary_repair_price_ceiling_iff; соответствие R-арифметики теоремы и f64-арифметики движка не доказано
+- **параметры:** I = 2.0 / 2.0 / 3.0; w = 0.005 / 0.004 / 0.005; P* = 400 / 500 / 600; S = 40 и 0; горизонт 1200 шагов; 18 замороженных плеч + 2 незамороженные точки кривой
+- **статус:** `bounded`; **опора:** doc, experiment, formula, result
+- **свидетельства:** `F-034`, `EXP-CWPSTAR`, `EXP-CWPSTAR`, `EXP-CWPSTAR`, `docs/FORMULA-PRICE-CEILING.md`
+
+### C-017
+
+- **утверждение:** При ротации удара по максимуму предел распределённой машинерии предсказуем очередью урона: R = sum(G^j(a), j=0..m-1)/N, S = min(2, repair_rate*R/decay), a = G^m(a) - cap_wear*decay*S при G(x) = x + cap_build*(1-x)*x; совпадение с симуляцией до шестого знака на N = 2, 5, 8 при k = 0 и k = 1. Предел задаёт наличие нуля, а не средняя способность: равные узлы 0.665475 дают 0.974302, как и 0.8873.
+- **охват:** детерминированный мир core/src/production.rs, repair_tract с 4 узлами, насыщенный surplus
+- **параметры:** repair_rate 0.05, cap_build 0.20, cap_wear 0.50, decay 0.02, caps [1.0,0.4,0.4,0.4,2.0], 3000 шагов
+- **статус:** `bounded`; **опора:** run
+- **свидетельства:** `EXP-CARGO-2115`
+
+### C-018
+
+- **утверждение:** Цена роста машинерии из общего с ремонтом границы потока платится, но исход не меняет: при цене 0.30 полоса энергии не различает историю ни в одной из 7 точек (оба мира дают массу 2.0000 и способность 0.9743). Различие появляется только выше цены 95 и нерегулярно: 99 — оба мертвы, 100 — оба живы, 120 — гибнет лучший старт 0.9, а худший 0.3 выживает.
+- **охват:** тот же мир; energy_inflow 0.2…2.0, cap_energy_per_unit 0…120, repair_nodes 4, cap_rebuild_parts 0
+- **параметры:** energy_inflow 0.2/0.4/0.6/0.8/1.0/1.5/2.0 и 0.65/0.70/0.75/0.85/0.90; цена 0/0.1/0.2/0.3/0.5/0.8 и 1/3/10/30/40/50/60/70/80/85/90/95/99/100/101/105/110/120; 3000 шагов
+- **статус:** `bounded`; **опора:** run
+- **свидетельства:** `EXP-CARGO-2116`
+
+### C-019
+
+- **утверждение:** Граница гибели способности чиниться предсказуема по двум параметрам машинерии: r_crit ~ 0.023*cap_wear/cap_build. Предсказание прошло held-out на трёх точках вне сетки подбора (0.25/0.60, 0.15/0.30, 0.40/0.90) с отклонениями 1.4% / 10.1% / 12.6% при допуске 30%, названном до замера. Постоянная эмпирическая: аналитического вывода нет, перенос на другие запасы, ёмкости и repair_rate не проверялся.
+- **охват:** детерминированный мир core/src/production.rs; бисекция по r_crit (24 шага), критерий — жив после 3000 шагов
+- **параметры:** cap_build/cap_wear 0.25/0.60, 0.15/0.30, 0.40/0.90; подбор на десяти точках (FINDING-2109); repair_rate 0.05, ёмкость 2.0, запасы 0.4, профиль research
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2110`, [`docs/FINDING-2110.md`](FINDING-2110.md)
+
+### C-020
+
+- **утверждение:** Множитель сохранности границы на захвате пищи не меняет исход, пока граница насыщена: при k = 0, 0.5, 1 и притоке 0.02...2.0 разница массы ровно 0.0000 во всех 36 прогонах, включая режимы гибели. Причина арифметическая: установившаяся масса равна ёмкости, integrity = 1.0, значит 1^k = 1; там же, где мир гибнет, узкое место — пул, а не обмен. Следствие: замыкание петли требует дефицита на самой границе, а не множителя при избытке.
+- **охват:** детерминированный мир core/src/production.rs, правило uptake_integrity; тест prereg_loop_uptake_gated_by_integrity
+- **параметры:** caps [1.0,0.4,0.4,0.4,2.0], repair_tract 4 узла по 0.9, chain_scale 16, part_rate 0.02, repair_rate 0.05, decay 0.02, q_min 0.2, 3000 шагов; приток 0.02...2.0, uptake_max 0.3/0.6/1.0/2.0
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2117`, [`docs/FINDING-2117.md`](FINDING-2117.md)
+
+### C-021
+
+- **утверждение:** Динамика массы границы бистабильна, а не имеет полосы: на сетке подачи деталей 0.036...0.048 (шаг 0.002) установившаяся целость равна либо 1.0000, либо мир мёртв — точек с 0 < integrity < 1 ноль. Переключение лежит между 0.046 и 0.048, то есть при 1.175*capacity*decay, тогда как инвариант шапки L-BOUNDARY-PRICE-1 называет capacity*decay: инвариант необходимый, но не точный. Время до гибели растёт с подачей (65, 68, 73, 79, 90, 114 шагов) и не превышает 300, то есть порог резкий. Множитель сохранности на захвате не меняет массу ни в одной точке (наибольшая разница 0.000000).
+- **охват:** детерминированный мир core/src/production.rs; тест prereg_boundary_threshold_is_sharp_not_a_band; 14 прогонов
+- **параметры:** ёмкость границы 2.0, decay 0.02, repair_rate 0.05, chain_scale 16, repair_tract 4 узла по 0.9, q_min 0.2, подача 0.036...0.048, food_inflow 1.0, 3000 шагов
+- **статус:** `bounded`; **опора:** doc, proof, run
+- **свидетельства:** `EXP-CARGO-2118`, [`docs/FINDING-2118.md`](FINDING-2118.md), [`laws/Medium/BoundaryPrice.lean`](../laws/Medium/BoundaryPrice.lean)
+
+### C-022
+
+- **утверждение:** Ребро «производство деталей -> починка границы» критично: удаление процесса make_part на шаге 200 убивает живой мир на шаге 288 (масса 0.3973, целость 0.1986), тогда как полный мир и sham живы на горизонте 3000, а внешний подвоз границы (skin_supply 0.05 при выключенной внутренней починке) удерживает мир живым без автономии. Момент смерти предсказуем аналитически: ln(5)/decay = 80.47 шага износа плюс запас деталей 0.36 при расходе 0.04 за шаг = 9 шагов, итого 289.47 против замера 288 (ошибка 1.5 шага); без буфера предсказание 280.47 дало бы ошибку 7.5 шага.
+- **охват:** детерминированный мир core/src/production.rs; тест prereg_knockout_parts_breaks_the_circuit; 4 плеча
+- **параметры:** ёмкость границы 2.0, decay 0.02, q_min 0.2, repair_rate 0.05, chain_scale 16, part_rate 0.02, repair_tract 4 узла по 0.9, food_inflow 1.0, нокаут на шаге 200, горизонт 3000
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2119`, [`docs/FINDING-2119.md`](FINDING-2119.md)
+
+### C-023
+
+- **утверждение:** Восстановление после нокаута производства деталей односторонне на уровне катализа: make_part объявлен с needs: [PART], поэтому PART = 0 — поглощающее состояние, и возврат ребра не возвращает производство. Окно спасения задаёт запас деталей, а не способность чинить: 0.32 деталей при износе 0.04 за шаг дают 8 шагов; замер — возврат на +8 спасает мир (детали 0.04, масса возвращается к 2.0000), на +10 гибнет на шаге 288 (детали 0.0000), как и без возврата. Критерий prereg («repair_rate·cap > decay·S», окно 22…24 шага) опровергнут: на шаге +30 способность даже выросла до 0.9814, и это не спасает.
+- **охват:** детерминированный мир core/src/production.rs; тест prereg_restore_window_after_parts_knockout; плечи 0/8/10/20/30
+- **параметры:** ёмкость границы 2.0, decay 0.02, q_min 0.2, repair_rate 0.05, chain_scale 16, part_rate 0.02, repair_tract 4 узла по 0.9, нокаут make_part на шаге 200, горизонт 3000
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2120`, [`docs/FINDING-2120.md`](FINDING-2120.md)
+
+### C-024
+
+- **утверждение:** Восстановление машинерии имеет порог, и порог задаёт не избыток ресурса, а произведение r·(1−r) в росте: износ harm = cap_wear·worn падает на один худший узел, а рост grow = cap_build·(1−r)·surplus·r идёт у всех узлов, поэтому в среднем по узлам износ делится на их число. Отсюда r_crit = (1−√(1−4·(cap_wear·decay·S/узлов)/(cap_build·surplus)))/2 = 0.025658 при S = 2.0 и четырёх узлах. Замер: стартовая способность 0.025 гибнет на шаге 79 так же, как ноль, а 0.030 восстанавливается до 0.9743 при массе 2.0000 и мире, живом до горизонта 1000. Prereg-предсказание r_crit = 0.1127 опровергнуто: плечи 0.10, 0.112, 0.115 выжили.
+- **охват:** детерминированный мир core/src/production.rs; тест prereg_machinery_has_a_restoration_threshold; плечи r0 = 0/0.025/0.030/0.10/0.112/0.115/0.13
+- **параметры:** четыре узла ремонта, ёмкость границы 2.0 поставлена полной, decay 0.02, q_min 0.2, surplus пищи и деталей не ограничен, горизонт 1000
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2121`, [`docs/FINDING-2121.md`](FINDING-2121.md)
+
+### C-025
+
+- **утверждение:** Стационарный порог подавления способности чинить не достаточен в дискретной реализации. Формула C* = C0/(1 + tau*gamma*D) верна вне сетки подбора: на трёх чужих точках замер совпал с ней до 1.4e-15. Порог gamma* = (C0 - Cmin)/(tau*D*Cmin) держится с точностью до тысячной доли: ниже — отсек жив (0.2001668 при gamma*·(1−1e-3)), выше — смерть от коллапса на шаге 13 при стационарном значении 0.1998335 < Cmin. Но когда множитель одного шага a = 1 − 1/tau − gamma*D отрицателен, обрезка c >= 0 даёт второй, более низкий порог немедленного коллапса gamma*D >= 1 − Cmin/C0: при C0 = 1, tau = 2, D = 1, Cmin = 0.2 значение 0.85 (это 0.425·gamma*) убивает отсек на первом шаге, хотя стационарная формула обещает C* = 0.37037, а 0.79 оставляет его живым с 0.3875969. Условие монотонности a > 0 эквивалентно tau > C0/Cmin.
+- **охват:** детерминированный отсек core/src/compartment.rs; тест prereg_compartment_law_holds_out_of_sample; P1 — три точки вне сетки, P2 — одна, P3 — две
+- **параметры:** P1: (C0=1.5,tau=7,gamma=0.03,D=0.8,Cmin=0.2), (0.9,30,0.02,1.3,0.15), (2.0,3,0.05,2.0,0.3); P2: (1.2,12,gamma*,1,0.2) с gamma* = 0.4166667; P3: (1.0,2,0.85 и 0.79,1,0.2); горизонт 2000 шагов
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2122`, [`docs/FINDING-2122.md`](FINDING-2122.md)
+
+### C-026
+
+- **утверждение:** Порог восстановления способности чинить линеен по износу: r_crit = (1 − sqrt(1 − 4K))/2 с K = cap_wear*decay*S/(узлов*cap_build). Замер на двух точках износа вне подбора: при decay 0.01 предсказан 0.0126603 и пара «гибнет/живёт» встала вокруг него (плечо 0.8·r_crit гибнет на шаге 160, 1.25·r_crit живёт с массой 2.0000), при decay 0.04 — 0.0527864 (гибель на шаге 39, жизнь с массой 1.2109); контроль при decay 0.02 воспроизводит 0.0256584 и шаг 79. Шаг гибели ниже порога масштабируется обратно износу: 160/79/39 против предсказанных 158/79/40. Формальная сторона: laws/Medium/MachineryThreshold.lean доказывает тождество K < r(1−r) ⟺ (r−1/2)^2 < 1/4−K и что объявленный r_crit обнуляет избыток.
+- **охват:** детерминированный мир core/src/production.rs; тест prereg_machinery_threshold_holds_out_of_sample; три точки износа по два плеча
+- **параметры:** cap_wear 0.5, cap_build 0.20, четыре узла, граница поставлена полной (S = 2.0), decay 0.01/0.02/0.04, горизонт 1000
+- **статус:** `bounded`; **опора:** doc, proof, run
+- **свидетельства:** `EXP-CARGO-2123`, [`docs/FINDING-2123.md`](FINDING-2123.md), [`laws/Medium/MachineryThreshold.lean`](../laws/Medium/MachineryThreshold.lean)
+
+### C-027
+
+- **утверждение:** Наследование повреждения при делении по массе не сбрасывает часы организации: линия с наследованной целостью умирает на том же шаге, что опорный мир без делений (406 = 406 побитово по шагу), а рука со сбросом повреждения покупает 132 шага (538). То есть деление не омолаживает организацию: ребёнок продолжает рекуррентность родителя, а различие рук — единственное, что деление меняет в часах.
+- **охват:** CW5-носитель core/src/closure_division.rs; интеграционный тест core/tests/closure_division.rs, W1–W8 поставлены прогоном
+- **параметры:** триггер массы M*, наследование целости бит-в-бит против сброса в 1.0, горизонт 800, смерть = первый шаг с q < 1e-9
+- **статус:** `bounded`; **опора:** doc, proof, run
+- **свидетельства:** `EXP-CARGO-CW5-W1`, [`docs/FINDING-CW5-DIVISION.md`](FINDING-CW5-DIVISION.md), [`laws/Medium/DivisionArithmetic.lean`](../laws/Medium/DivisionArithmetic.lean)
+
+### C-028
+
+- **утверждение:** Правило деления с наследованием повреждения переносится вне замороженной точки. Замороженная рекуррентность q' = (1+k)q - w с k = income/PRICE и w = WEAR предсказала смерть опорного мира на 256 при PRICE = 1000 (замер 258), на 128 при WEAR = 0.010 (замер 130), отсутствие смерти при PRICE = 250, где q* = 0.625 < 1 (замер: горизонт 800 пройден живым), и жизнь ребёнка с наследованной целостью q0 = 0.875199 в 215.7 шага (замер 218). Сдвиг на 2 шага одинаков во всех трёх смертях и принадлежит дискретности первого шага, а не закону.
+- **охват:** CW5-носитель, интеграционный тест prereg_w1_holds_out_of_sample; четыре точки вне замороженного режима
+- **параметры:** WEAR 0.005 и 0.010, PRICE 250/500/1000, income 2.0, rate 0.02, trigger 80, горизонт 800, смерть по q < 1e-9
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2124`, [`docs/FINDING-2124.md`](FINDING-2124.md)
+
+### C-029
+
+- **утверждение:** Внешний материал не обходит порог восстановления машинерии. В мире, где способность чинить распределена по четырём узлам, включение сборки машинерии из деталей (cap_rebuild_parts = 0.02, запас деталей 0.20) не меняет ничего: мир с r0 = 0 гибнет на шаге 79 при способности 0.0000, как и без деталей, а граница устойчивой жизни на сетке 1e-3 совпадает точно (0.0280 и 0.0280). Причина в шаге: рост узла равен cap_build·(1−r)·surplus·r, а детали только ограничивают поток сверху, min(parts/цена, wanted). Порог принадлежит петле «рост ∝ способность», а не каналу снабжения.
+- **охват:** мир FINDING-2121 (четыре узла, граница полная), тест prereg_external_parts_rebuild_machinery_below_threshold
+- **параметры:** r0 в {0, 0.025} и скан 0.020…0.034 с шагом 1e-3; cap_build 0.20, cap_wear 0.50, cap_rebuild_parts 0 и 0.02, part_rate 0.02 и 1e-6, горизонт 1000
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2125`, [`docs/FINDING-2125.md`](FINDING-2125.md)
+
+### C-030
+
+- **утверждение:** История меняет ответ системы на одно и то же состояние. В мире с пластичностью (медленная переменная slow_fullness входит в износ как decay·(0.5+0.5·slow)) при уравненных массе и целости на шаге 105 рука с историей теряет на износе за 20 шагов 0.695964225 против 0.710494699 у руки без истории — на 2.0 % меньше; целость 0.977017887 против 0.969752651. В мире без памяти те же две руки совпадают бит-в-бит (0.738830231088), а ответ на повторный импульс через 300 шагов совпадает с первым до 0.000e0. Внешняя разница -0.195 в паре с историей принадлежит недостаче массы, а не памяти: это показал контроль с равной массой. Держится вне точки: при memory_rate 0.05 / 0.1 / 0.2 износ с историей 0.705029320 / 0.695964225 / 0.693435738 — строго убывает по темпу, а без пластичности руки совпадают при всех трёх темпах (0.738830231, разница 0.000e0); формальная сторона — laws/Medium/WearDamper.lean (границы множителя, но не польза).
+- **охват:** мир production.rs с repair_from_parts и пластичностью, тест prereg_history_changes_the_answer_to_the_same_pulse
+- **параметры:** memory_rate 0.1, plasticity true/false, импульс 0.30·capacity внешнего уноса, масса на шаге 105 уравнена 0.80·capacity, замер износа за 20 шагов, горизонт 1000
+- **статус:** `bounded`; **опора:** doc, proof, run
+- **свидетельства:** `EXP-CARGO-2126`, [`docs/FINDING-2126.md`](FINDING-2126.md), `EXP-CARGO-2128`, [`laws/Medium/WearDamper.lean`](../laws/Medium/WearDamper.lean)
+
+### C-031
+
+- **утверждение:** Бюджет одного дохода не создаёт закона смеси для двух величин. При замороженных параметрах (I=1, d=0.5, floor=0.001, rate=1, p=2, starve=1, w_need=0.5) оптимальная доля beta не определена единственным образом: при dr=0.2 плато безразличия [0.500, 0.900], при dr=1 оно сжимается в точку [0.500, 0.500], при dr=5 исчезает и остаётся beta*=0.450. Границы плато выводятся как [d/I, 1 − w_need·dr/I] и совпали с замером до 0.002. В режиме без плато (d=2I, w_need=1) внутренний оптимум есть только при dr/d = 0.05, 0.1, 0.25 (beta* = 0.9, 0.8, 0.5; доля запаса 0.690, 0.714, 0.800), а начиная с dr/d = 1 оптимум перескакивает на противоположный край beta*=1. Динамика при этом сходится к своим равновесиям точно.
+- **охват:** новый модуль core/src/exchange.rs, интеграционный тест core/tests/exchange.rs
+- **параметры:** I 1.0, d 0.5 и 2.0, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5 и 1.0, dr 0.1…10, сетка beta 0.001
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2127`, [`docs/FINDING-2127.md`](FINDING-2127.md)
+
+### C-032
+
+- **утверждение:** Связь двух величин не делает оптимум доли единственным, пока целость можно насытить. Покупка целости из запаса (поток min(beta·I, w)) совпадает с дележом дохода бит-в-бит там, где запас не ограничивает: 0 расхождений на 834, 1334 и 1501 точках при dr = 0.2, 1, 5. Обслуживание (запас замедляет распад, d_eff = d/(1 + w/w_half)) расширяет плато безразличия, а не сжимает: ширина 0.400 → 0.809 при dr = 0.2 и 0.000 → 0.207 при dr = 1, потому что насыщение q = 1 становится дешевле. Доля запаса в оптимуме при обслуживании падает с dr/d (наклон -0.037, r = -0.82). Динамика при этом сходится к устойчивым формулам в обеих связях (q = 1, w = 0.5 из двух стартов).
+- **охват:** новый модуль core/src/coupling.rs, интеграционный тест core/tests/coupling.rs
+- **параметры:** I 1.0, d 0.5, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5, w_half 1.0, dr 0.1…10, сетка beta 0.001
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2129`, [`docs/FINDING-2129.md`](FINDING-2129.md)
+
+### C-033
+
+- **утверждение:** Если потери растут с самой целостью (loss = d·q·(1 + q/kappa), kappa = 0.5), у каждой доли появляется цена и плато безразличия исчезает: при dr = 0.2, 1, 5 плато пусто, а опасность в оптимуме 0.0733, 0.2510, 1.0224 строго выше floor = 0.001, тогда как при дележе дохода (C-031), покупке и обслуживании (C-032) плато выживало. Единственного закона при этом нет: оптимум внутри (beta* = 0.900, 0.500, 0.735) но U-образен по засухе, а доля запаса держится 0.398-0.500 лишь до dr/d = 4 и обваливается до 0 и 0.076 при dr/d = 10 и 20, где оптимум уходит на край beta = 1: запас нечем удержать, w* = (1-beta)·I/dr.
+- **охват:** core/src/coupling.rs вариант Costly, тест core/tests/costly.rs
+- **параметры:** I 1.0, d 0.5, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5, kappa 0.5, dr 0.1…10, сетка beta 0.001
+- **статус:** `bounded`; **опора:** doc, run
+- **свидетельства:** `EXP-CARGO-2130`, [`docs/FINDING-2130.md`](FINDING-2130.md)
+
+### C-034
+
+- **утверждение:** Граница полосы обмена выводится, а не подбирается: если потери растут с целостью (loss = d·q·(1 + q/kappa)), то запас в нужном объёме недостижим ни при какой доле ровно тогда, когда w_need·dr ≥ I, то есть за пределами dr = I/w_need. При I = 1, d = 0.5, w_need = 0.5, kappa = 0.5 это dr = 2 (dr/d = 4). Замер садится на вывод с точностью шага сетки: граница 1.950 против 2.000, q*(beta=1) = 0.780776 = kappa/2·(sqrt(17) − 1) до шестого знака, а за границей оптимум уходит в целость монотонно (beta* = 0.420, 0.500, 0.632, 0.816, 0.938, 1.000 на dr/d = 5, 6, 8, 12, 16, 20). Насыщение q = 1 требует притока d·(1 + 1/kappa) = 1.5 > I = 1, поэтому потолок q* = 0.780776 недостижим задаром.
+- **охват:** laws/Medium/CostlyIntegrity.lean (формальный класс) + core/tests/costly.rs, мир core/src/coupling.rs вариант Costly
+- **параметры:** I 1.0, d 0.5, floor 0.001, rate 1.0, p 2.0, starve 1.0, w_need 0.5, kappa 0.5, dr 0.05…40, сетка beta 0.001
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2131`, [`laws/Medium/CostlyIntegrity.lean`](../laws/Medium/CostlyIntegrity.lean), [`docs/FINDING-2131.md`](FINDING-2131.md)
+
+### C-035
+
+- **утверждение:** Среда следующего шага задана составом стада, а не средой заранее: при общем запасе income_i = σ·p_i·s и stock' = stock + inflow·(1−s) − Σ income_i полнота в стационаре равна s* = inflow/(inflow + σ·P), где P = Σ p_i. Замер совпал с выводом до девятого знака при N = 1, 3, 9 (0.384615385, 0.172413793, 0.064935065), а sham без общего запаса не меняет доход бит-в-бит (8.000000000000 при N = 1 и N = 5), тогда как в пуле та же особь получает 3.076923 одна и 0.519481 в стаде из девяти. Порог по составу выведен: P_crit = inflow·(p_f/u_f − 1/σ) = 75, N_crit = 9.375 — маржа +0.019480519 при N = 9 и −0.029411765 при N = 10; три held-out конфигурации вне подбора (2×2 при inflow 2, 3×3 при inflow 5 и 2) переворачиваются на предсказанных 3/4, 3/4 и 1/2.
+- **охват:** core/src/shape_world.rs (общий запас Pool), core/tests/participation.rs, laws/Medium/Participation.lean
+- **параметры:** σ 1.0, μ 0.1, κ 0.05, fixed_cost 0, stock_max 100, stock0 100, inflow 5 и 2, формы 2×2 и 3×3, 400 шагов, энергия особей 1e6 (смертей нет по построению)
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2132`, [`laws/Medium/Participation.lean`](../laws/Medium/Participation.lean), [`docs/FINDING-2132.md`](FINDING-2132.md)
+
+### C-036
+
+- **утверждение:** Замыкание петли «граница → обмен → производство → граница» в базовом режиме ConstraintClosureNet не установлено, хотя все восемь осей карты стоят на уровне 3. Снятие зависимости моторов (p5, p6, p7) от границы не меняет траекторию ни в одном знаке: при cᶠ_BD ≡ 1.0 (минимум 1.0000 за 2000 шагов) множитель Π cᶠ_needs умножается на единицу, и энергия в обоих прогонах равна 2059.209. Энергия тоже не связывает: минимум 6.81 при старте 5.0 и притоке 2.0 за шаг. Потеря идёт только вперёд по рёбрам needs: выключение единственного производителя катализатора даёт t_loss K = 23, T = 94, R = 94, BD = 145, и ни одно плечо не возвращает повреждение к границе. Критерий живости cᶠ ≥ θ не требует потока: при δ = 0 мир остаётся «жив» все 2000 шагов при нулевых скоростях всех восьми процессов и энергии 0.000, то есть предикат живости допускает замороженный мир так же, как мёртвый мир циклов 1240–1267.
+- **охват:** core/src/constraint_dynamics.rs, core/tests/ccn_arms.rs, docs/plans/SPEC-CCN-001.md
+- **параметры:** старт основы T = K = R = 1.5 при θ = 0.5, горизонт 2000, δ = 0.03 у T/K/R и 0.02 у BD, food_in 1.0, energy_in 2.0, возврат механизма и sham на шаге 20
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2133`, [`docs/FINDING-2133.md`](FINDING-2133.md), [`laws/Medium/SaturationInvisibility.lean`](../laws/Medium/SaturationInvisibility.lean)
+
+### C-037
+
+- **утверждение:** Ребро «граница → моторы» в ConstraintClosureNet несёт нагрузку тогда и только тогда, когда граница не насыщена: в насыщенном режиме снятие зависимости моторов от границы даёт ровно нулевое расхождение (2059.209 против 2059.209, бит-в-бит), в напряжённом режиме (δ_BD 0.150, vmax(p4) 0.35, cᵐ_BD(0) 0.90, E_in 0.80, cost ×2) — 0.025993224. Обратное ребро «ремонт → граница» существует и быстрое: шок cᵐ_R × 0.5 на шаге 1 даёт Δcᶠ_BD 0.09609 через шаг и 0.23091 через пять. Но переднее ребро скрыто всегда: Δcᶠ_T = Δcᶠ_K = 0.00000, потому что cᵐ ограничений накапливается без потолка (производство не зависит от cᵐ, износ пропорционален δ·cᵐ), все cᶠ садятся на clamp, и рабочим окном остаётся транзиент из семи шагов (cᶠ_BD по шагам 1…10: 0.705, 0.647, 0.596, 0.591, 0.642, 0.741, 0.872, 1.000, 1.000, 1.000). Поэтому шок cᵐ_R −= 0.20 на шаге 100 не виден вовсе (Δcᶠ_BD = 0.000000), а тот же шок в насыщенном мире невидим и на шаге 1 (0.000000000).
+- **охват:** core/src/constraint_dynamics.rs, core/tests/ccn_tension.rs, core/tests/ccn_calib.rs, core/tests/ccn_shock_probe.rs
+- **параметры:** напряжённый режим: δ_BD 0.150, vmax(p4) 0.35, cᵐ_BD(0) 0.90, E_in 0.80, cost ×2.0, старт T = K = R = 1.5, горизонт 400; насыщенный режим: δ_BD 0.020, vmax(p4) 0.50, E_in 2.0, cost ×1
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2134`, [`docs/FINDING-2134.md`](FINDING-2134.md), [`laws/Medium/SaturationInvisibility.lean`](../laws/Medium/SaturationInvisibility.lean)
+
+### C-038
+
+- **утверждение:** Ёмкость основы замыкает петлю в стационаре. При cᵐ(t+1) = cᵐ + P·(1 − cᵐ/K) − δ·cᵐ неподвижная точка равна cᵐ* = P·K/(δ·K + P) и совпадает с замером точно (cᵐ_BD 0.816446 против вывода 0.816446, |Δ|/вывод 0.000000), живость требует P ≥ 0.75·δ·K/(K − 0.75) — порог проверен тремя точками вокруг него (0.26134 ≥ 0.16031 жив; 0.26158 < 0.26719 мёртв; 0.22675 < 0.28688 мёртв), а не-насыщенность требует K < 1. С ёмкостью повреждение передаётся в обе стороны в стационаре: шок cᵐ_R × 0.5 на шаге 100 даёт Δcᶠ_BD 0.010092, Δcᶠ_T 0.000396 и Δcᶠ_K 0.000133, тогда как без ёмкости (K = ∞) тот же шок даёт ровно 0.000000000. Предикат живости, включающий производную величину C = BD·T, делает такой мир мёртвым по построению (C = 0.4923 при живых основаниях 0.62…0.78).
+- **охват:** core/src/constraint_dynamics.rs (поле cap), core/tests/ccn_capped.rs, core/tests/ccn_calib4.rs
+- **параметры:** K = 0.95, δ_BD 0.045, δ_T = δ_K = δ_R 0.010, vmax(p4) 0.80, vmax(p5,p6,p7) = 0.60/0.60/0.50, E_in 0.80, cost ×2.0, старт на ёмкости, горизонт 300
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2135`, [`docs/FINDING-2135.md`](FINDING-2135.md), [`laws/Medium/ClosureFixedPoint.lean`](../laws/Medium/ClosureFixedPoint.lean)
+
+### C-039
+
+- **утверждение:** Улучшение в наследуемом признаке возможно, но только за движущейся средой. В мире линии (признак g — доля притока в починку; смерть от распада целости d ≥ 1 или голода e ≤ 0; рождение по порогу энергии; приспособленность измеряется вне динамики) живая полоса равна w/(ρI) ≤ g ≤ 1 − m/I, и в неподвижной среде приспособленность насыщается: 13 → 16 за первые 20 поколений и ноль прироста в следующих сорока (ḡ 0.1483 → 0.2241 → 0.2262 → 0.2271; смертей 5035, рождений 6835). При сдвиге среды w 0.100 → 0.144 за 60 поколений признак идёт за краем (ḡ → 0.2781 при крае 0.288) и приспособленность растёт дальше (13 → 19). При сдвиге w +0.005 за поколение популяция вымирает на 16-м поколении, потому что полоса исчезает при w > I(1 − m/I) = 0.15. Контроль без смертей даёт обратный знак: приспособленность 13 → 11, ḡ 0.1483 → 0.0749. Это не дрейф: рождение остаётся по порогу энергии, а в рост идёт доля (1 − g), поэтому в контроле работает направленный отбор по плодовитости против большого g (поправка цикла 1326, theorems growth_monotone_in_g / wear_band_lower в laws/Medium/LineageBand.lean). При mutation = 0 улучшение такое же (13 → 16), значит оно одноразовое, из запаса стартовой вариации, а не накопительное.
+- **охват:** core/src/lineage.rs, core/tests/ccn_evolution.rs, core/tests/ccn_calib5.rs
+- **параметры:** I 0.50, w 0.100, m 0.350, ρ 1.0, wear_shock 0.020, порог рождения 1.20, цена ребёнка 0.40, потолок 2000, мутация 0.020, старт 200 особей g = 0.15 ± 0.15, поколение 20 шагов, горизонт 60 поколений, испытание I 0.20 / w 0.110 / m 0.020 на 400 шагов
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2136`, [`docs/FINDING-2136.md`](FINDING-2136.md), [`laws/Medium/LineageBand.lean`](../laws/Medium/LineageBand.lean), [`docs/FINDING-2137.md`](FINDING-2137.md)
+
+### C-040
+
+- **утверждение:** Время жизни в испытании `Lineage::assay_steps` имеет закрытую форму. Износ в испытании детерминирован (`wear_shock = 0`), поэтому урон за шаг равен `Δ(g) = 0.110 − 0.20·g`, и смерть наступает на шаге `assay(g) = ⌈1/Δ(g)⌉`; при `g < 0.9` голод не наступает, значит вся смерть идёт по целости. Формула воспроизводит пять записанных наблюдений `FINDING-2136` без подгонки: `ḡ 0.1483 → 13`, `0.2241 → 16`, `0.2262 → 16`, `0.2271 → 16`, `0.2781 → 19`. Следствие: плато `16` в плече `A` — не потолок мутации, а значение формы при равновесном `ḡ ≈ 0.224`; насыщение происходит в признаке (отбор по плодовитости против большого `g` при смерти от целости ниже края `w/(ρI)`), а `assay` лишь показывает его. Оптимум самой формы (`g → 0.9`, `assay → 200`) лежит вне живого множества, поэтому `assay` — измерение, а не приспособленность мира.
+- **охват:** core/src/lineage.rs (assay_steps, Env intake 0.20 / wear 0.110 / maint 0.020 / repair_rate 1.00), core/tests/ccn_evolution.rs (плечи A, B, C, D, E)
+- **параметры:** I_a = 0.20, w_a = 0.110, m_a = 0.020, ρ = 1.00, wear_shock = 0, горизонт 200
+- **статус:** `bounded`; **опора:** artifact, doc, run
+- **свидетельства:** `EXP-CARGO-2136`, [`docs/FINDING-2139.md`](FINDING-2139.md), `checks/assay_closed_form.py`
+
+### C-041
+
+- **утверждение:** Порог вторжения следует из участия и несёт множитель `σ`. При полноте `s* = inflow/(inflow + herd)`, где `herd = σ·P`, маржа мутанта `σ·p·s* − u` положительна тогда и только тогда, когда `herd < σ·inflow·(p/u − 1/σ)`; в этой точке маржа равна нулю, то есть граница вторжения совпадает с порогом `Participation.herd_threshold`. Больший признак при том же стаде даёт строго больший доход, а при большем стаде маржа строго ниже. Внешняя формула без множителя `σ` совпадает с выведенной только при `σ = 1` (случай замера: `P_crit = 75` при `inflow 5, p/u 16`); при `σ = 0.5` выведенная граница равна `37.5` против `75` у формулы без `σ`.
+- **охват:** laws/Medium/Participation.lean (fullness, herd_sets_the_condition, herd_threshold), laws/Medium/Invasion.lean
+- **параметры:** σ = 1, inflow = 5, p/u = 16 (замер); предсказание при σ = 0.5: herd_crit = 37.5
+- **статус:** `established`; **опора:** doc, lean, run
+- **свидетельства:** [`laws/Medium/Invasion.lean`](../laws/Medium/Invasion.lean), [`docs/FINDING-2140.md`](FINDING-2140.md), `EXP-CARGO-2132`, `EXP-CARGO-2142`, [`docs/FINDING-2142.md`](FINDING-2142.md)
+
+### C-042
+
+- **утверждение:** Производную величину нельзя судить тем же порогом, что основания: из `cᶠ = clamp((cᵐ − θ)/(1 − θ), 0, 1)` следует, что в точке «ровно живое основание» (`cᵐ = θ(2 − θ)`) функциональность равна `θ`, а произведение `cᶠ · cᶠ = θ²` строго меньше `θ` при `0 < θ < 1`. Значит предикат «все `cᶠ ≥ θ`, включая производную `C = cᶠ_BD · cᶠ_T`», объявляет мёртвым мир, все основания которого живы — это строгое сужение живого множества, а не мера осторожности. Числовой свидетель цикла 1320: `(7/10)² = 49/100 < 1/2`. Обратная сторона: базовый предикат не влечёт поток, поэтому `alive ⇒ Σ v > 0` — отдельное требование (`Q-41`).
+- **охват:** laws/Medium/Aliveness.lean, laws/Medium/ClosureFixedPoint.lean (cfun, functional_alive_iff), laws/Medium/WitnessFlux.lean
+- **параметры:** θ = 0.5 (как в core/src/constraint_dynamics.rs), свидетель 7/10
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** [`laws/Medium/Aliveness.lean`](../laws/Medium/Aliveness.lean), [`docs/FINDING-2141.md`](FINDING-2141.md), `EXP-CARGO-2135`
+
+### C-043
+
+- **утверждение:** Полоса `w/(ρI) ≤ g ≤ 1 − m/I` — условие жизни **особи**, а не порог популяции. Прогон: при `ρ = 0.50` полоса пуста, и ни один из 19 проверенных признаков не выживает без рождений (теорема держится), но популяция с рождениями не вымирает — `N = 2000`, `ḡ = 0.163687` (ниже нижнего края `0.40`), смертей `138188`, рождений `139988`. Механизм измерен: новорождённый входит с `d = 0` и успевает родить прежде, чем накопит урон до `1`, поэтому число поддерживается **оборотом** особей, а не долгой жизнью каждой. Прежнее предсказание (`PREREG-LINEAGE-RHO`) об вымирании популяции при пустой полосе **опровергнуто**; в непустой полосе середина живёт (`ρ = 0.68 / 0.70 / 1.00`), а точка ниже нижнего края умирает — то есть теорема верна на своём уровне.
+- **охват:** core/tests/lineage_rho_individual.rs, laws/Medium/LineageBand.lean, docs/prereg/PREREG-LINEAGE-RHO-2.md
+- **параметры:** I = 0.5, m = 0.35, w = 0.10, wear_shock = 0, mutation = 0.02 (популяция) / 0 (особь), горизонт 60–100 поколений по 20 шагов
+- **статус:** `bounded`; **опора:** doc, lean, run
+- **свидетельства:** `EXP-CARGO-2143`, [`docs/FINDING-2143.md`](FINDING-2143.md), [`laws/Medium/LineageBand.lean`](../laws/Medium/LineageBand.lean)
+
+### C-044
+
+- **утверждение:** Замыкание петли держится в рабочей точке, а не только в теореме: при производстве P = 0.5 (задано по построению), износе δ = 0.30 и ёмкости K = 1.20 стационар основы равен cᵐ* = P·K/(δK+P) = 0.6976744 с точностью до седьмого знака, функциональность cᶠ* = 0.3953488, поток Σv = 0.5 > 0, дрейф массы в стационаре 0.0. Снятие ребра производителя роняет основу и поток до нуля за 50 шагов — петля не самоподдерживается без ребра. Контроли: silent (P = 0) даёт ноль, specific (δ = 0) садится на ёмкость K, sham без ребра даёт ноль, то есть падение относится к ребру.
+- **охват:** core/tests/closure_flow.rs, laws/Medium/ClosureFixedPoint.lean, laws/Medium/LivingDescription.lean
+- **параметры:** P = 0.5, δ = 0.30, K = 1.20, θ = 0.5, горизонт 400, среднее по последним 40 шагам
+- **статус:** `established`; **опора:** doc, lean, run
+- **свидетельства:** [`laws/Medium/ClosureFixedPoint.lean`](../laws/Medium/ClosureFixedPoint.lean), [`docs/FINDING-2152.md`](FINDING-2152.md), `EXP-CARGO-2152`
+
+### C-045
+
+- **утверждение:** Учёт массы в CCN замыкается, если прирост основы ограничен наличным веществом и списывается с него, а износ возвращается в отходы: суммарная масса (вещество + отходы + основа) за шаг меняется ровно на внешний подвод пищи (замер 1.4e-14; теорема mass_step_paid). При этом рабочая точка не смещается: при изобилии пищи стационар прежний cᵐ* = P·K/(δK+P) = 0.6976744, а без оплаты в том же мире масса растёт с 5.0 до 105.2 за 400 шагов при неизменном запасе вещества — «вещество из ничего». У жизни появляется порог по пище: при δ = 0.30 и θ = 0.5 нужно food_in ≥ δ·θ = 0.15; ниже порога стационар равен food_in/δ (при 0.10 это 0.3333333, и мир мёртв, cᶠ = 0).
+- **охват:** core/src/constraint_dynamics.rs (Env.pay_base_from_food), core/tests/mass_balance.rs, laws/Medium/MassBalance.lean
+- **параметры:** δ = 0.30, K = 1.20, θ = 0.5, P = 0.5 (задано по построению), горизонт 400, среднее по последним 40 шагам
+- **статус:** `established`; **опора:** doc, lean, run
+- **свидетельства:** [`laws/Medium/MassBalance.lean`](../laws/Medium/MassBalance.lean), [`docs/FINDING-2153.md`](FINDING-2153.md), `EXP-CARGO-2153`
+
+### C-046
+
+- **утверждение:** У линии (наследуемый признак g, приток I, износ w, поддержание m, починка ρ·g·I) есть полоса выживания: энергия не убывает при g ≤ 1 − m/I, урон не растёт при g ≥ w/(ρI), полоса непуста ровно при w ≤ ρ(I − m), иначе вымирание неизбежно (теоремы wear_band_lower, energy_band_upper, band_nonempty_iff, band_empty_iff_extinction). Наибольший запас энергии среди выживающих у g* = w/(ρI) (gstar_is_argmax), но равновесие популяции стоит ВЫШЕ границы: при I = 0.5, w = 0.10, m = 0.35 за 60 поколений медиана g = 0.2282 (сдвиг +0.0282), max g = 0.2992 при границе 0.30; сдвиг не растёт с мутацией (0.0265 / 0.0269 / 0.0282 / 0.0231 при mutation 0 / 0.01 / 0.02 / 0.04), то есть он структурный, а не мутационный груз. При пустой полосе (w = 0.18 > ρ(I − m) = 0.15) популяция вымирает за 33 шага. Испытание (rate = w_a − ρ_a·I_a·g) при g=0.20 даёт 15 шагов, при 0.25 — 17, то есть выносливость растёт с g, а отбор ведёт g вниз: цель отбора и метрика «лучше» указывают в разные стороны.
+- **охват:** core/tests/lineage_band.rs, laws/Medium/LineageBand.lean, docs/prereg/PREREG-LINEAGE-BAND.md
+- **параметры:** отбор: I = 0.50, w = 0.10, m = 0.35, ρ = 1.00, wear_shock = 0, mutation = 0.02, 60 поколений; испытание: I = 0.20, w = 0.110, m = 0.020, горизонт 40
+- **статус:** `established`; **опора:** doc, lean, run
+- **свидетельства:** [`laws/Medium/LineageBand.lean`](../laws/Medium/LineageBand.lean), [`docs/FINDING-2154.md`](FINDING-2154.md), `EXP-CARGO-2154`
+
+### C-047
+
+- **утверждение:** Память негативных контролей монотонна (проверенное не исчезает, долг не растёт, а проверка класса из долга уменьшает его строго; утверждение «все известные классы проверены» опровергается одним свидетелем, поэтому bounded-негатив не равен исключению). Робастность к привычному стрессу не даёт безопасности: точка g = 0.2282 при ρ = 1, I = 0.5 выживает при износе w = 0.10 и гибнет при w = 0.13 (нижний край w/(ρI) = 0.26). Измерено: после 60 поколений при w = 0.10 доля особей ниже нового края 0.8920 — почти вся вариация была нейтральна и стала смертельной; скачок износа стоит 206 смертей из 361 за 63 шага, плавный сдвиг того же конечного износа — 42 (путь считается числом); сжатие нейтрального волокна (0.13 − 0.10)/(ρI) = 0.06. Граница применимости названа прогоном: медиана популяции не равна краю — 318 из 400 живых сидят ниже края (обречённые новорождённые), поэтому «популяция приспособилась» по медиане не читается; старт, уже не соответствующий краю, дороже скачка (255 против 206), а согласованный старт при том же износе стоит 8 смертей.
+- **охват:** laws/Medium/ImmuneMemory.lean, core/tests/canalization_edge.rs, checks/canalization_edge.py, docs/prereg/PREREG-CANALIZATION-EDGE.md
+- **параметры:** I = 0.50, m = 0.35, ρ = 1.00, wear_shock = 0; этап 1: 60 поколений при w = 0.10, старт 60 особей g₀ = 0.25 ± 0.05; этап 2: A — скачок к w = 0.13, B — плавно +0.0005 за шаг
+- **статус:** `established`; **опора:** doc, lean, run
+- **свидетельства:** [`laws/Medium/ImmuneMemory.lean`](../laws/Medium/ImmuneMemory.lean), [`docs/FINDING-2155.md`](FINDING-2155.md), `EXP-CARGO-2155`
+
+### C-048
+
+- **утверждение:** Вывод о приспособленности популяции зависит от статистики: медиана популяции — не то же, что ядро линии. Определены `edge(w) = w/(rho·I)`, `share(w)` (доля живых с g >= edge), `med_core(w)` (медиана ядра, NaN при пустом ядре). Измерено при I = 0.50, m = 0.35, rho = 1.00, mutation = 0.02, старт 60 особей g0 = 0.25 +- 0.05: в благоприятном режиме (60 поколений при w = 0.10, край 0.20) живых 361, share = 0.8753, med_pop = 0.2282, med_core = 0.2319, разрыв 0.0037 — меньше шага мутации 0.02, статистики неразличимы; после 60 поколений при w = 0.13 (край 0.26) живых 400, share = 0.2025 (81 из 400), med_pop = 0.2412, med_core = 0.2714, разрыв 0.0302 — в 1.5 шага мутации, статистики расходятся. Знак вывода переворачивается ровно на стрессовом плече: полоса выживания там [0.26, 0.30], медиана популяции 0.2412 вне полосы, медиана ядра 0.2714 внутри. Испытание по ядру 18 против 17 по популяции: цена выбора статистики — один шаг, не два. На пустом ядре (w = 0.16, край 0.32 выше потолка признака 0.2992) share = 0, med_core = NaN, испытание 0: статистика не выдумывает число. Граница чтения: часть сита в комфорте уже есть — 45 из 361 живых (0.1247) сидят ниже края 0.20, то есть обречённые новорождённые — свойство мутации, а не стресса. Прежние выводы благоприятного плеча не переписываются (обе медианы внутри полосы), переписывается чтение стрессового плеча из FINDING-2155: «318 из 400 ниже края» относится к популяции, ядро сидит внутри новой полосы.
+- **охват:** core/src/lineage.rs (edge, median_g, viable_share, core_median, assay_core), core/tests/lineage_core_share.rs, docs/prereg/PREREG-CORE-SHARE.md
+- **параметры:** I = 0.50, m = 0.35, rho = 1.00, wear_shock = 0, mutation = 0.02, 60 особей g0 = 0.25 ± 0.05; этап 1 — 60 поколений при w = 0.10, этап 2 — ещё 60 при w = 0.13; specific — 60 при w = 0.16; испытание вне мира: intake 0.20, wear 0.110, maint 0.020, horizon 200
+- **статус:** `established`; **опора:** doc, run
+- **свидетельства:** [`docs/FINDING-2156.md`](FINDING-2156.md), `EXP-CARGO-2156`
+
+### C-049
+
+- **утверждение:** Починка описания держит сложность, самоописание — урезает потолок. Определены errFlux μ L = μ·L, maintainable μ r L (μ·L ≤ r), ceiling μ r = r/μ; доказана эквивалентность maintainable μ r L ↔ L ≤ r/μ (μ > 0), то есть условие роста сложности μ·L < repair_G. Без починки удерживается только пустое описание (r = 0 ⇒ L = 0); при μ = 0 потолка нет; рост на один символ возможен ровно тогда, когда запас r − μ·L не меньше цены символа μ; потолок монотонно растёт с мощностью починки и падает с долей ошибок. Если описание обязано кодировать и свою починку (цена κ на символ), поток ошибок становится (μ + κ)·L, удержание равносильно L ≤ r/(μ + κ), потолок строго ниже обычного при κ > 0, а потерянная доля потолка равна κ/(μ + κ) и НЕ зависит от мощности починки r. Quasispecies-якорь: доля верных копий exp(−μ·L) держится выше σ⁻¹ ровно тогда, когда μ·L < ln σ. Числа модели: при μ = 0.02, κ = 0.005, r = 1.2 потолок 60, потолок самоописания 48, потерянная доля 1/5; описание длины 50 удерживается без самоописания и не удерживается с ним.
+- **охват:** laws/Medium/HeredityCeiling.lean, docs/FORMULA-HEREDITY-CEILING.md, docs/FINDING-2157.md
+- **параметры:** μ — доля ошибочных символов на поколение; L — длина описания; r — мощность починки (снятых ошибок за поколение); κ — цена содержания починки на символ; σ — фактор превосходства мастер-последовательности
+- **статус:** `established`; **опора:** doc, formula, lean, run
+- **свидетельства:** `F-036`, [`laws/Medium/HeredityCeiling.lean`](../laws/Medium/HeredityCeiling.lean), [`docs/FINDING-2157.md`](FINDING-2157.md), `EXP-CARGO-2157`
+
+## 7. Что измерено: индекс находок (536)
+
+Каждая находка — замороженное предсказание, прогон и разбор, что сбылось и что опровергнуто. Читать по
+номерам: сверху старые линии, снизу — текущие. Полные тексты — в файлах по ссылкам.
+
+| # | находка | о чём |
+|---|---|---|
+| 0 | [`FINDING-0`](FINDING-the-surplus-is-gated-by-the-tank.md) | # The surplus is gated by the energy ceiling, and the gate is derivable |
+| 0 | [`FINDING-0`](FINDING-COT-PRICE-EXPORT.md) | # FINDING-COT-PRICE-EXPORT — можно ли записать цену в структуру, и что это доказывает |
+| 0 | [`FINDING-0`](FINDING-kmax-does-not-depend-on-r.md) | # `k_max` не зависит от `r` — и предсказание EXP-20 было неверным |
+| 0 | [`FINDING-0`](FINDING-field-law.md) | # Находка: зрение выравнивает поле — 7 теорем |
+| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V2.md) | # FINDING-S3-FORMULAS-V2 — точный порог ремонтной способности и два режима смерти |
+| 0 | [`FINDING-0`](FINDING-correct-equilibrium.md) | # Находка: правильная формула равновесия — аномалия решена |
+| 0 | [`FINDING-0`](FINDING-the-surplus-was-a-field-built-at-the-wrong-level.md) | # FINDING: the surplus above the bound was a field built at the wrong level |
+| 0 | [`FINDING-0`](FINDING-CW2-BOUNDARY-THRESHOLD.md) | # Цена границы: порог ровно там, где заморожено, а смерть выше порога — мгновенная |
+| 0 | [`FINDING-0`](FINDING-brake-knee.md) | # Находка: тормоз имеет плато, потом обрыв |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4112.md) | # FINDING — EXP-2026-4112 (D-Q7r-PIPE): governed reproduction D-Q7r, третья сетка h=1.5625e-5 при gb={0.4,0.8} |
+| 0 | [`FINDING-0`](FINDING-empty-is-not-rich.md) | # FINDING: an empty cell is not a richer cell |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4110.md) | # FINDING — EXP-2026-4110 (D-Q7s): третья сетка h=1.5625e-5 при gb=0.2 |
+| 0 | [`FINDING-0`](FINDING-tilt-formalized.md) | # Находка: `Std` кончается на делении рациональных |
+| 0 | [`FINDING-0`](FINDING-k-max-is-a-count.md) | # Ёмкость клетки: `k_max` — это число, а не запас |
+| 0 | [`FINDING-0`](FINDING-a-rich-cell-feeds-one.md) | # FINDING: a rich cell feeds one organism, and the reason is the feeding rule |
+| 0 | [`FINDING-0`](FINDING-checkerboard-freeze.md) | # Sighted organisms freeze into a checkerboard, and that is why it holds the most |
+| 0 | [`FINDING-0`](FINDING-two-equilibria.md) | # A cell has two equilibria, and the second seat rotates |
+| 0 | [`FINDING-0`](FINDING-crowding-two-vs-ten.md) | # FINDING: crowding is 2, and `k_max = 10` was never a count |
+| 0 | [`FINDING-0`](FINDING-PROD-NET-2.md) | # FINDING-PROD-NET-2 — смерть от платы за целость: порог `d·q_min` подтверждён, катализатор больше не вымывается |
+| 0 | [`FINDING-0`](FINDING-CW2-VITALITY.md) | # FINDING-CW2-VITALITY |
+| 0 | [`FINDING-0`](FINDING-two-death-mechanisms.md) | # Находка: смерти разбросаны — два механизма |
+| 0 | [`FINDING-0`](FINDING-memory-sees-for-free.md) | # FINDING: `memory` sees its neighbours for free, and that is the whole of its movement |
+| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V3-R1-VERIFY.md) | # S3-formulas-v3-r1 (v7): проверка раунда формализации 24 записей без прогона |
+| 0 | [`FINDING-0`](FINDING-CW2-ARMS.md) | # FINDING-CW2-ARMS — плечо C (разомкнутая цепь) и мир починки без переплаты |
+| 0 | [`FINDING-0`](FINDING-capacity-is-a-cliff.md) | > **SUPERSEDED 2026-11-12.** The formula in this note was swept only along `maintenance`, which exercises the numerator. Sweeping `income` (EXP-52) shows the divisor was wrong and the predicted capacity is a ceiling, not a reached value. See `docs/FINDING-the-capacity-law-measured-the-wrong-ceiling.md`. The measurements below are real; the interpretation is not. |
+| 0 | [`FINDING-0`](FINDING-CW2-REPAIRFLOOR.md) | # FINDING-CW2-REPAIRFLOOR |
+| 0 | [`FINDING-0`](FINDING-sample-bias.md) | # Находка: выборочный `sd` смещён при малом `n` |
+| 0 | [`FINDING-0`](FINDING-capacity-proved.md) | # Находка: ёмкость — 7 теорем, формула доказана |
+| 0 | [`FINDING-0`](FINDING-two-capacities.md) | # FINDING — две ёмкости, и почему их нельзя путать |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4116.md) | # FINDING — EXP-2026-4116 (DQ7U): порядок Ричардсона для c_eig и предел на мелкой сетке |
+| 0 | [`FINDING-0`](FINDING-the-77-was-a-default.md) | # FINDING: the 77 was a default value |
+| 0 | [`FINDING-0`](FINDING-the-field-was-never-uniform.md) | # FINDING: the field was never uniform — 0.88 is `M·r`, the starved fixed point |
+| 0 | [`FINDING-0`](FINDING-the-cap-is-applied-after-the-spend.md) | # The cap is applied after the spend, so the spend is free when the organism is rich |
+| 0 | [`FINDING-0`](FINDING-excess-dies-fast.md) | # Находка: все лишние гибнут на шаге 10 — и поле выше равновесия |
+| 0 | [`FINDING-0`](FINDING-tilt-holds.md) | # Находка: формула наклона держится в новом коде |
+| 0 | [`FINDING-0`](FINDING-saturation-proved.md) | # Находка: закон насыщения доказан |
+| 0 | [`FINDING-0`](FINDING-capacity-is-47.md) | # The capacity is 47, and food is not what limits it |
+| 0 | [`FINDING-0`](FINDING-deaths-not-on-poor.md) | # Находка: потери не от бедных клеток — организмы уходят раньше |
+| 0 | [`FINDING-0`](FINDING-transition-wrong.md) | # Находка: формула насыщения неверна в начале |
+| 0 | [`FINDING-0`](FINDING-crowding-law.md) | # FINDING: сколько организмов кормит одна клетка |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4114.md) | # FINDING — EXP-2026-4114 (DQ7L-PIPE v2): держится ли ε_res-замыкание при смене размера ящика L? |
+| 0 | [`FINDING-0`](FINDING-field-above-equilibrium.md) | # Находка: поле стабилизируется — правильная метрика подтвердила |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4119.md) | # FINDING — EXP-2026-4119: законы сохранения и минимальные сечения на трёх сетях closure-world |
+| 0 | [`FINDING-0`](FINDING-standing-is-not-free.md) | # FINDING — в однородном поле движение окупается |
+| 0 | [`FINDING-0`](FINDING-two-dead-crowding-laws.md) | # FINDING: два кандидата на закон тесноты умерли, третий выжил |
+| 0 | [`FINDING-0`](FINDING-capacity-exact.md) | # Находка: формула ёмкости подтверждена точно на двух значениях |
+| 0 | [`FINDING-0`](FINDING-income-is-the-readout-not-the-field.md) | # FINDING: доход 0.30 — это не закон поля, а насыщение счётчика энергии |
+| 0 | [`FINDING-0`](FINDING-two-regimes.md) | # Находка: два режима — почему формула работает |
+| 0 | [`FINDING-0`](FINDING-MATH-TC-CAP-dense.md) | # MATH-TC / DQ-CAP20: провал закона на CAP=200 — граница применимости (переходный режим), не дефект формы и не шум |
+| 0 | [`FINDING-0`](FINDING-no-push-limit.md) | # Находка: `spread = B/√3` — это предел без толчка |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4122.md) | # `FINDING-EXP-2026-4122`: формула ремонта точна при независимом ρ и ломается, когда ρ конкурирует за ту же пропускную способность |
+| 0 | [`FINDING-0`](FINDING-percent-on-real-is-zero.md) | # FINDING: `%` on `ℝ` is zero, and the "fold" never folded anything |
+| 0 | [`FINDING-0`](FINDING-static-count-is-a-ceiling.md) | # The static count is a ceiling, not a forecast |
+| 0 | [`FINDING-0`](FINDING-overcrowding.md) | # Находка: ёмкость — жёсткий предел при перенаселении |
+| 0 | [`FINDING-0`](FINDING-capacity-law.md) | # FINDING: ёмкость клетки — закон найден |
+| 0 | [`FINDING-0`](FINDING-common-reaction.md) | # Находка: общая реакция сдвигает, но стена сужает |
+| 0 | [`FINDING-0`](FINDING-CW2-DC02-DISCRIMINATORS.md) | # На минимальном мире CW2 самоподдержание держится не балансом, а взаимным восстановлением: три различителя DC-02 дали названные числа |
+| 0 | [`FINDING-0`](FINDING-reaction-law.md) | # Находка: закон реакции — почему любая реакция уводит от закона |
+| 0 | [`FINDING-0`](FINDING-checkerboard-is-the-rule.md) | # The sighted rule freezes into a checkerboard, and that is a property of the rule |
+| 0 | [`FINDING-0`](FINDING-noise-creates-not-preserves.md) | # Находка: шум создаёт различие, но не сохраняет его |
+| 0 | [`FINDING-0`](FINDING-transient-is-one-step.md) | # FINDING: транзиент — один шаг, а не десять |
+| 0 | [`FINDING-0`](FINDING-two-orders-of-the-step.md) | # FINDING: два порядка в шаге клетки — take-then-regrow vs regrow-then-take |
+| 0 | [`FINDING-0`](FINDING-optimum-answer.md) | # Находка: оптимальное время ответа — это время заполнения |
+| 0 | [`FINDING-0`](FINDING-trace-inconsistent.md) | # Находка: `direction` в трассировке снят до шага, поле — после |
+| 0 | [`FINDING-0`](FINDING-saturation.md) | # Находка: нет оптимума — есть насыщение |
+| 0 | [`FINDING-0`](FINDING-ffi.md) | # Находка: Rust вызывает Lean |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4113.md) | # FINDING — EXP-2026-4113 (DQ7T): робастность Aitken-экстраполяции c_R на 4-й сетке h=7.8125e-6 |
+| 0 | [`FINDING-0`](FINDING-memory-hurts.md) | # Находка: память вредит, если ресурс кончается |
+| 0 | [`FINDING-0`](FINDING-answering-room.md) | # Находка: отвечающая комната — и почему ограниченный ответ держит |
+| 0 | [`FINDING-0`](FINDING-memory-without-action.md) | # Находка: память без действия ничего не стоит |
+| 0 | [`FINDING-0`](FINDING-the-default-level-was-a-condition-nobody-wrote.md) | # The default level was a condition nobody wrote |
+| 0 | [`FINDING-0`](FINDING-equiv.md) | # Находка: эквивалентность `FFI.saturation` и `Saturation.spread` доказана |
+| 0 | [`FINDING-0`](FINDING-CW2-ARM-A.md) | # FINDING-CW2-ARM-A — плечо A: внешнее содержание отменяет порог полностью |
+| 0 | [`FINDING-0`](FINDING-observe-vs-act.md) | # Находка: наблюдение безвредно, вред от воздействия |
+| 0 | [`FINDING-0`](FINDING-CW4-KNOCKOUT.md) | # FINDING-CW4-KNOCKOUT — прогноз против движка: точка нокаута и цена спасения |
+| 0 | [`FINDING-0`](FINDING-self-maintenance.md) | # Находка: у самоподдержания есть цена |
+| 0 | [`FINDING-0`](FINDING-the-sighted-organism-eats-its-own-cell.md) | # FINDING: the sighted organism moves because it eats its own cell |
+| 0 | [`FINDING-0`](FINDING-third-threshold-failed.md) | # Находка: третий порог не подтвердился в реальном прогоне |
+| 0 | [`FINDING-0`](FINDING-field-stable.md) | # Находка: поле стабилизируется, организмы движутся |
+| 0 | [`FINDING-0`](FINDING-alternating-field-collapses.md) | # FINDING: `alternating` — не перемежающееся поле. Оно выравнивается за 6 шагов |
+| 0 | [`FINDING-0`](FINDING-reading-is-not-eating.md) | # FINDING — reading is not eating (EXP-30) |
+| 0 | [`FINDING-0`](FINDING-the-late-deaths-are-queued-starvation.md) | # The late deaths are starvation in a queue, and the queue is longer than any stretch |
+| 0 | [`FINDING-0`](FINDING-frozen-ceiling.md) | # Находка: 9.37 — это потолок, а не равновесие |
+| 0 | [`FINDING-0`](FINDING-CHANNEL-INTEGRITY.md) | # FINDING-CHANNEL-INTEGRITY — канал не портит длинную ASCII-строку: порча приходит из генерации |
+| 0 | [`FINDING-0`](FINDING-memory-weak.md) | # Находка: память бесполезна, если организм видит только свою клетку |
+| 0 | [`FINDING-0`](FINDING-the-loss-is-a-line-not-a-constant.md) | # The loss is a line in the share taken, not a constant |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4102.md) | # FINDING-EXP-2026-4102. Показатель скорости на градуированном исходе |
+| 0 | [`FINDING-0`](FINDING-random-plateau-failed.md) | # Эксперимент EXP-06: провал контроля |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4108.md) | # FINDING — EXP-2026-4108 v2: две границы F-032 подтверждены раздельно (коллапс способности vs голод от upkeep способности) |
+| 0 | [`FINDING-0`](FINDING-readout-is-one-step-ahead.md) | # FINDING: the readout is one step ahead of the energy it explains |
+| 0 | [`FINDING-0`](FINDING-wide-room.md) | # Находка: широкая комната — не широкая жизнь |
+| 0 | [`FINDING-0`](FINDING-field-segregates.md) | # Поле не рушится — оно расслаивается |
+| 0 | [`FINDING-0`](FINDING-narrow-period.md) | # Находка: узкий период не оставляет следа — если дать время |
+| 0 | [`FINDING-0`](FINDING-movement-pays-only-when-cheap.md) | # FINDING — движение окупается только когда оно дёшево |
+| 0 | [`FINDING-0`](FINDING-repair-limit.md) | # Находка: ограничение ремонта вредит — и почему три раза не получалось |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4123.md) | # FINDING-EXP-2026-4123 — D3: внутренний ремонт необратим, внешний rescue возвращает, но контроль `t_cross = 1283` не воспроизводится |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4121.md) | # `FINDING-EXP-2026-4121`: пара (замкнутость, самоподдержание) с рациональным сертификатом различает сети, а F-022 — нет |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4106.md) | # FINDING-EXP-2026-4106. Стирание износа: фактический исход `passed` |
+| 0 | [`FINDING-0`](FINDING-boundary.md) | # Находка: принцип, который нельзя нарушить незаметно |
+| 0 | [`FINDING-0`](FINDING-the-corrected-law-predicts-the-measured-capacity.md) | # FINDING: the corrected equilibrium predicts the measured capacity exactly |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4103.md) | # FINDING-EXP-2026-4103. Численная проверка полюса death-reset |
+| 0 | [`FINDING-0`](FINDING-standing-is-a-third.md) | # FINDING: standing still is 1/3, and EXP-41 was a sample of 24 |
+| 0 | [`FINDING-0`](FINDING-p-is-artifact.md) | # Находка: `p = 0.2` — артефакт подгонки, не физическая величина |
+| 0 | [`FINDING-0`](FINDING-the-latecomer-walks-a-full-field.md) | # The latecomer walks a full field |
+| 0 | [`FINDING-0`](FINDING-self-measuring.md) | # Находка: ребёнок, который смотрит на себя |
+| 0 | [`FINDING-0`](FINDING-one-per-cell-was-a-strategy.md) | # FINDING: «одна клетка — один организм» — это следствие стратегии, не закон поля |
+| 0 | [`FINDING-0`](FINDING-time-formalized.md) | # Находка: время до стены — формализовано |
+| 0 | [`FINDING-0`](FINDING-alpha-converges.md) | # Находка: `α = 2μ/σ²` верна в непрерывном пределе |
+| 0 | [`FINDING-0`](FINDING-COT-BRIDGE.md) | # FINDING-COT-BRIDGE |
+| 0 | [`FINDING-0`](FINDING-standing-is-the-policy-branch.md) | # FINDING: standing still is the policy's own branch, not the density |
+| 0 | [`FINDING-0`](FINDING-crowding-is-two.md) | # FINDING: почему скученность 2, а не 10 |
+| 0 | [`FINDING-0`](FINDING-need-is-maintenance-not-cost.md) | # FINDING: `need` — что именно должен забрать организм, чтобы остаться живым |
+| 0 | [`FINDING-0`](FINDING-two-branches-of-cell-level.md) | # FINDING: две ветви уровня клетки, и почему `0.88` — не `cStar` |
+| 0 | [`FINDING-0`](FINDING-behavior-fixed.md) | # Находка: поведение после исправления трассировки |
+| 0 | [`FINDING-0`](FINDING-convergence.md) | # Находка: сходимость к равновесию — 7 теорем, и одна ложная гипотеза |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4107.md) | # FINDING-EXP-2026-4107. Детерминированный B pilot: все предрегистрированные проверки выполнены |
+| 0 | [`FINDING-0`](FINDING-above-the-ceiling.md) | # Above the ceiling: the energy buffer pays for the second organism |
+| 0 | [`FINDING-0`](FINDING-POLICY-SELECT.md) | # FINDING-POLICY-SELECT. `sustains` механизмом не стал и стать не может; отбор политики по энергии есть, но в частоту не накапливается |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4109.md) | # FINDING — EXP-2026-4109 v1 (D-Q5 closeout): скорость не измеряется отдельно от дозы; двухосевой порог не поддержан этой постановкой |
+| 0 | [`FINDING-0`](FINDING-third-threshold.md) | # Находка: третий порог — устойчивость `k < 1 − r` |
+| 0 | [`FINDING-0`](FINDING-S3-FORMULAS-V3-R1.md) | # S3-formulas-v3-r1: формализация 24 записей без прогона |
+| 0 | [`FINDING-0`](FINDING-ask-lean.md) | # Находка: программа спрашивает Lean |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4120.md) | # FINDING — EXP-2026-4120 (CWVIA): ядро жизнеспособности редуцированной модели (E,q) |
+| 0 | [`FINDING-0`](FINDING-pairs-not-queues.md) | # FINDING — на общей клетке платится ремонт, а не очередь |
+| 0 | [`FINDING-0`](FINDING-damping-threshold.md) | # Находка: порог, а не склон |
+| 0 | [`FINDING-0`](FINDING-the-capacity-law-measured-the-wrong-ceiling.md) | # The capacity law was measuring the wrong ceiling |
+| 0 | [`FINDING-0`](FINDING-transition-is-not-at-income.md) | # FINDING: точка перехода — не `poor = income`, а `poor·(1+r) = income` |
+| 0 | [`FINDING-0`](FINDING-the-surplus-has-a-price.md) | # The surplus above the bound is bought with movement, and it has a price |
+| 0 | [`FINDING-0`](FINDING-sighted-depletes.md) | # Находка: зрение выравнивает поле, а не истощает его |
+| 0 | [`FINDING-0`](FINDING-time-to-narrow.md) | # Находка: комната тратится быстрее, чем `B/μ` — и шум входит во время |
+| 0 | [`FINDING-0`](FINDING-the-capacity-is-a-line-not-a-number.md) | > **WITHDRAWN IN ITS CENTRAL CLAIM, 2026-11-12.** The table below is real data |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4115.md) | # FINDING — EXP-2026-4115 (DQ7X): независимая проверка c_eig методом Чебышёв-коллокации |
+| 0 | [`FINDING-0`](FINDING-CW5-DIVISION.md) | # FINDING-CW5-DIVISION — деление по массе с наследуемым повреждением: деление не переводит часы границы |
+| 0 | [`FINDING-0`](FINDING-cycle.md) | # Находка: среда работает |
+| 0 | [`FINDING-0`](FINDING-the-sitter-threshold-is-the-movers-and-the-offset-is-the-window.md) | # FINDING: the sitter's threshold is the mover's, and the offset is the window |
+| 0 | [`FINDING-0`](FINDING-hole-closed.md) | # Находка: дыра закрыта — `set_position` теперь приватный |
+| 0 | [`FINDING-0`](FINDING-ffi-works.md) | # Находка: мост работает — и что было не так |
+| 0 | [`FINDING-0`](FINDING-CLAIMS-WAVE.md) | # FINDING-CLAIMS-WAVE — мост «прогон → утверждение» для законов цены замыкания |
+| 0 | [`FINDING-0`](FINDING-capacity-is-about-48.md) | # The capacity of the field is about 48, not 80 |
+| 0 | [`FINDING-0`](FINDING-oscillation-costs.md) | # Находка: колебание дороже пути |
+| 0 | [`FINDING-0`](FINDING-crossing-does-not-scale.md) | # FINDING — точка безразличия не масштабируется с доходом |
+| 0 | [`FINDING-0`](FINDING-verus.md) | # Находка: Verus доказал реальный Rust-код |
+| 0 | [`FINDING-0`](FINDING-two-orders-two-equilibria.md) | # FINDING: два порядка операций — два равновесия |
+| 0 | [`FINDING-0`](FINDING-DQ7-CHAIN.md) | # FINDING — D-Q7: спектральная цепочка в Lean одним утверждением |
+| 0 | [`FINDING-0`](FINDING-capacity.md) | # Находка: ёмкость среды — число клеток, а не формула |
+| 0 | [`FINDING-0`](FINDING-the-nominal-levels-are-ceilings.md) | # The nominal levels are ceilings, not the levels organisms meet |
+| 0 | [`FINDING-0`](FINDING-the-move-cost-is-charged-but-the-population-has-two-regimes.md) | # The move cost is charged, and the population has two regimes, not one |
+| 0 | [`FINDING-0`](FINDING-remember-is-choice.md) | # Находка: `remember` — не память, а однократный выбор |
+| 0 | [`FINDING-0`](FINDING-growing-room.md) | # Находка: растущая комната — три неверных предсказания |
+| 0 | [`FINDING-0`](FINDING-formula-confirmed.md) | # Находка: формула ёмкости подтверждена решающим тестом |
+| 0 | [`FINDING-0`](FINDING-action-helps.md) | # Находка: действие помогает — и пять провалов до этого |
+| 0 | [`FINDING-0`](FINDING-EXP-2026-4117.md) | # FINDING — EXP-2026-4117 (DQ7V): пол решателя floor(Pe, N) для коллокации DQ7 |
+| 0 | [`FINDING-0`](FINDING-capacity-is-seating.md) | # FINDING: ёмкость задаётся посадкой, а не полем |
+| 0 | [`FINDING-0`](FINDING-PROD-NET.md) | # FINDING-PROD-NET — организация есть, мир гибнет; граница как продукт на этой сети не держится |
+| 0 | [`FINDING-0`](FINDING-verus-41.md) | # Находка: 41 verified — все 16 функций доказаны |
+| 0 | [`FINDING-0`](FINDING-blind-memory-never-rests.md) | # FINDING: a blind `memory` organism never stands still |
+| 0 | [`FINDING-0`](FINDING-the-field-argument-did-not-reach-the-binary.md) | # The field argument did not reach the binary |
+| 0 | [`FINDING-0`](FINDING-the-late-deaths-are-latecomers.md) | # The late deaths are latecomers, not a queue |
+| 0 | [`FINDING-0`](FINDING-measuring-medium.md) | # Находка: измеряющая среда — три способа испортить |
+| 0 | [`FINDING-0`](FINDING-capacity-is-the-number-of-feeding-cells.md) | # Ёмкость поля — это число клеток, которые могут кормить |
+| 0 | [`FINDING-0`](FINDING-DQ7-SYNTHESIS.md) | # FINDING — EXP-2026-4111: синтез D-Q7, кросс-gb замыкание ε_res |
+| 0 | [`FINDING-0`](FINDING-capacity-formula.md) | # Находка: ёмкость среды — точная формула |
+| 0 | [`FINDING-0`](FINDING-motion-doubles.md) | # Находка: движение удваивает ёмкость среды |
+| 0 | [`FINDING-0`](FINDING-gradient-is-transient.md) | # FINDING: a gradient is transient, and any take makes one |
+| 0 | [`FINDING-0`](FINDING-RNG-INSTRUMENT.md) | # RNG instrument battery: LCG v1 vs xoshiro256++ v1 |
+| 0 | [`FINDING-0`](FINDING-CLAIM-PSTAR.md) | # FINDING-CLAIM-PSTAR — порог цены замыкания `P* = I/w`: прогноз, прогон, вердикт |
+| 0 | [`FINDING-0`](FINDING-the-death-threshold-is-the-movers.md) | # FINDING: the death threshold is `income − damage·repair`, and it is the mover's |
+| 0 | [`FINDING-0`](FINDING-the-capacity-finding-was-reading-its-own-input.md) | # FINDING: the capacity finding was reading its own input |
+| 0 | [`FINDING-0`](FINDING-the-tank-explanation-is-wrong.md) | # FINDING: the tank explanation is wrong, and the surplus decays |
+| 80 | [`FINDING-80`](FINDING-80-was-real-and-the-gradient-is-where-sighting-loses.md) | # FINDING: 80 was real, and the gradient is where sighting loses |
+| 84 | [`FINDING-84`](FINDING-084-the-trace-cannot-place-an-organism.md) | # FINDING-084 — `trace` cannot place an organism, so three arms in a row were one arm |
+| 85 | [`FINDING-85`](FINDING-085-a-fed-on-cell-settles-below-its-ceiling.md) | # FINDING-085 — a fed-on cell settles at `M − income·(1−r)/r`, not at `M` |
+| 86 | [`FINDING-86`](FINDING-086-the-field-cannot-go-below-zero.md) | # FINDING-086 — the field cannot go below zero, so a starved cell sits at `M·r` |
+| 87 | [`FINDING-87`](FINDING-087-crowding-is-the-survival-count.md) | # FINDING-087 — crowding 2 is `kSatCount`, and the default layout is random |
+| 88 | [`FINDING-88`](FINDING-088-the-surplus-is-a-rotation.md) | # FINDING-088 — the surplus above the bound is a rotation, and it costs nothing to keep |
+| 94 | [`FINDING-94`](FINDING-094-settled-level-law.md) | M = 2.0, r = 0.8, t = 0.6, need = 0.6 |
+| 140 | [`FINDING-140`](FINDING-140-the-step-order-was-wrong.md) | # FINDING-140 — порядок шага был записан наоборот |
+| 141 | [`FINDING-141`](FINDING-141-the-crowding-law.md) | # FINDING-141: the crowding law, and why the old capacity law was half of it |
+| 142 | [`FINDING-142`](FINDING-142-the-look-order-decides-whether-memory-works.md) | # FINDING-142 — порядок «смотреть / есть» решает, выживет ли память |
+| 143 | [`FINDING-143`](FINDING-143.md) | Поддержание себя — вопрос только внутри окна цены |
+| 144 | [`FINDING-144`](FINDING-144.md) | Нижняя граница окна по `rho` — это `World::sustains()` |
+| 145 | [`FINDING-145`](FINDING-145.md) | Обе границы «окна» по `rho` — арифметика организации починки |
+| 146 | [`FINDING-146`](FINDING-146.md) | Стратегии починки различаются, и различие имеет число |
+| 147 | [`FINDING-147`](FINDING-147.md) | Полоса различия стратегий — это `dr·ceil(1/dr)`, арифметика кадентности |
+| 148 | [`FINDING-148`](FINDING-148.md) | Граница — край дискретной динамики, а не неравенство; условие кадентности 145 неверно при `rc >= capacity + surplus` |
+| 149 | [`FINDING-149`](FINDING-149.md) | Край ёмкости `capacity + surplus` существует, но на грубой сетке ёмкостей край не он |
+| 150 | [`FINDING-150`](FINDING-150.md) | Часы урона `K` выводятся: `ceil(1/dr)` верна почти всюду и неверна в нескольких ulp вокруг `1/n` |
+| 151 | [`FINDING-151`](FINDING-151.md) | Граница жизни переживает конкуренцию, но её вход — доля организма, а не средняя доля клетки |
+| 152 | [`FINDING-152`](FINDING-152.md) | Доля мёртвого организма освобождается: смерть слабого спасает сильных — но только у `Proportional` и только в полосе `rc` |
+| 153 | [`FINDING-153`](FINDING-153.md) | Рождаемость — переключатель, а не найденное свойство: у модели появилось второе плечо, но по умолчанию оно выключено |
+| 154 | [`FINDING-154`](FINDING-154.md) | Хеш динамики не был версионирован, и потому сравнивать его было нельзя |
+| 155 | [`FINDING-155`](FINDING-155.md) | Среда не задаёт вопрос о памяти: идеальное знание поля не стоит ничего |
+| 156 | [`FINDING-156`](FINDING-156.md) | Цена чтения и пики: вопрос о памяти всё ещё не появляется, но уже по другим причинам |
+| 157 | [`FINDING-157`](FINDING-157.md) | Память научилась не смотреть: trade-off есть в направлении, но его величина ниже `mde` |
+| 158 | [`FINDING-158`](FINDING-158.md) | Единица повторности — среда, а не сид |
+| 159 | [`FINDING-159`](FINDING-159.md) | Память окупается в 13 % объявленного семейства сред — и в среднем хуже |
+| 160 | [`FINDING-160`](FINDING-160.md) | Хвосты несимметричны: выигрыш стоит 4 шага, проигрыш — 10 000 |
+| 161 | [`FINDING-161`](FINDING-161.md) | Катастрофа памяти — это остановка, а не плохая память |
+| 162 | [`FINDING-162`](FINDING-162.md) | Правило выхода убирает катастрофу, убирая память |
+| 163 | [`FINDING-163`](FINDING-163.md) | Поле с движущимся пиком: память в 770 раз хуже зрения |
+| 164 | [`FINDING-164`](FINDING-164.md) | Модель перехода не спасает память: не хватает не правила, а невидимости |
+| 165 | [`FINDING-165`](FINDING-165.md) | Последняя клетка таблицы заполнена: память проигрывает и там |
+| 166 | [`FINDING-166`](FINDING-166.md) | Мера «богатства среды» насыщается: у карты одна рабочая ось |
+| 167 | [`FINDING-167`](FINDING-167.md) | Чувствительность карты к инструменту: доля пар разрешает чуть больше, кодировка решает остальное |
+| 168 | [`FINDING-168`](FINDING-168.md) | Кольцо против линии: вывод переносится, числа — нет |
+| 169 | [`FINDING-169`](FINDING-169.md) | Наша отрицательность — не про память, а про мир, где никто не двигается |
+| 170 | [`FINDING-170`](FINDING-170.md) | E4 выполнен: петля **замкнута** через чтение метки — и тянет не туда |
+| 171 | [`FINDING-171`](FINDING-171.md) | Регион как блок: тяга к своему следу — это генератор колебаний |
+| 172 | [`FINDING-172`](FINDING-172.md) | Порча региона создаёт силу — но откликаться на неё нечем |
+| 173 | [`FINDING-173`](FINDING-173.md) | Среда заставила двигаться — и оказалось, что двигаться нельзя |
+| 174 | [`FINDING-174`](FINDING-174.md) | Регион, который кормит и которого не видно: цена есть, политики нет |
+| 175 | [`FINDING-175`](FINDING-175.md) | Политика ухода за регионом построена и проигрывает везде |
+| 176 | [`FINDING-176`](FINDING-176.md) | Закон поддержания не зависит от размера мира: N ∈ {12, 24, 48, 96} |
+| 177 | [`FINDING-177`](FINDING-177.md) | Полная граница подтверждена: два разных края в одном тесте |
+| 178 | [`FINDING-178`](FINDING-178.md) | Закон применяется к реализованному избытку: `poor ≥ (maintenance + dr·rc)/regrow` |
+| 179 | [`FINDING-179`](FINDING-179.md) | «Жизнь» Конуэя посчитана: детектор работает, наш прибор молчит |
+| 180 | [`FINDING-180`](FINDING-180.md) | Поле без игрока: структура появилась — но не движется |
+| 181 | [`FINDING-181`](FINDING-181.md) | Цена как испытание: у структуры есть край, и он очень узкий |
+| 182 | [`FINDING-182`](FINDING-182.md) | Резерв на месте не помогает: платить надо не там, где живёшь |
+| 183 | [`FINDING-183`](FINDING-183.md) | Поиск движения: детектор исправлен дважды, но положительный контроль не сработал |
+| 184 | [`FINDING-184`](FINDING-184.md) | Положительный контроль не получился с четырёх попыток: нужен эталон, а не подбор |
+| 185 | [`FINDING-185`](FINDING-185.md) | Положительный контроль пройден: скорость предсказана и измерена с ошибкой 0.4 % |
+| 186 | [`FINDING-186`](FINDING-186.md) | На линии: фронт контроль проходит, импульс Баркли не идёт — и причина та же, дискретизация |
+| 187 | [`FINDING-187`](FINDING-187.md) | Движение найдено: фронт Баркли едет, и скорость зависит от `eps` |
+| 188 | [`FINDING-188`](FINDING-188.md) | Движение — это резерв: фронт переживает цену, которая убивала пятно |
+| 189 | [`FINDING-189`](FINDING-189.md) | Скорость зависит от того, что **впереди**: к богатому быстрее, чем к бедному |
+| 190 | [`FINDING-190`](FINDING-190.md) | Импульс не получен и на четвёртой попытке: рефрактерный хвост гаснет сам |
+| 191 | [`FINDING-191`](FINDING-191.md) | То, что я называл фронтом, — не уединённый импульс: среда за ним не возвращается в покой |
+| 192 | [`FINDING-192`](FINDING-192.md) | Неподвижные точки посчитаны: среда восстанавливается за 750 единиц времени, а я смотрел 120 |
+| 193 | [`FINDING-193`](FINDING-193.md) | Ловушка: возбудимость требует большого `ε`, а при большом `ε` видно только затухание |
+| 194 | [`FINDING-194`](FINDING-194.md) | Условие возбудимости выведено и проверено, но оно же закрывает ловушку |
+| 195 | [`FINDING-195`](FINDING-195.md) | Две формы в одном мире: механизм есть, и он побитово невидим для прежних прогонов |
+| 196 | [`FINDING-196`](FINDING-196.md) | Переделка политик изменила поведение, и закреплённый хеш этого не увидел |
+| 197 | [`FINDING-197`](FINDING-197.md) | Гейт иногда краснеет от того, что сам пересобирает прибор |
+| 198 | [`FINDING-198`](FINDING-198.md) | Владение: клетка помнит хозяина, и его можно потерять |
+| 199 | [`FINDING-199`](FINDING-199.md) | Владение стоит и ничего не приносит: цена кусается, дохода нет |
+| 200 | [`FINDING-200`](FINDING-200.md) | Притязание с зубами: доля чужака решает, кто выживет |
+| 201 | [`FINDING-201`](FINDING-201.md) | Вопрос «возвращается ли забота» этим прибором не ставится: возвращение смешано с сытостью |
+| 202 | [`FINDING-202`](FINDING-202.md) | Отбор работает, но сходиться не к чему: репертуар без ниш |
+| 203 | [`FINDING-203`](FINDING-203.md) | Ниша, которая убивает: бедная клетка ниже содержания — не ниша, а смерть |
+| 204 | [`FINDING-204`](FINDING-204.md) | Нишевая среда выбирает: смесь в градиенте не похожа ни на один ровный мир |
+| 205 | [`FINDING-205`](FINDING-205.md) | Острова выбирают **память**, а не зрение |
+| 206 | [`FINDING-206`](FINDING-206.md) | Ансамбль: память растёт с **расстоянием между островами**, а не с пунктирностью |
+| 207 | [`FINDING-207`](FINDING-207.md) | Не монотонно: пик около периода 12, и только крайние значения различимы |
+| 208 | [`FINDING-208`](FINDING-208.md) | Окно восприятия: `k = 1` — ровно прежнее правило, и это по построению |
+| 209 | [`FINDING-209`](FINDING-209.md) | Окно не обгоняет память — во всяком случае, не доказано |
+| 210 | [`FINDING-210`](FINDING-210.md) | Когда взгляд платный, память выигрывает decisively |
+| 211 | [`FINDING-211`](FINDING-211.md) | Пересечение цены: поиск окупается, пока шесть взглядов стоят меньше ~37 % запаса |
+| 212 | [`FINDING-212`](FINDING-212.md) | Доля 37 % держится для узкого окна и перестаёт значить что-либо, когда взгляд неоплатим |
+| 213 | [`FINDING-213`](FINDING-213.md) | Доля 37 % — не закон: в богатом мире порог падает, а не растёт |
+| 214 | [`FINDING-214`](FINDING-214.md) | Формы нет: порог существует, но его положение не разрешается этим прибором |
+| 215 | [`FINDING-215`](FINDING-215.md) | Форма с частями: геометрия и экономия, и ошибка, пойматая тестом |
+| 216 | [`FINDING-216`](FINDING-216.md) | Мутация формы: рост храповиком, и почему размер не может регулировать мутация |
+| 217 | [`FINDING-217`](FINDING-217.md) | Отбор по форме работает: предел компактных подтверждён, но отбор заканчивается |
+| 218 | [`FINDING-218`](FINDING-218.md) | Общий ресурс: конкуренция появилась, и победила **одна клетка** |
+| 219 | [`FINDING-219`](FINDING-219.md) | Фиксированный расход даёт **интервал** размеров: структура имеет минимум и максимум |
+| 220 | [`FINDING-220`](FINDING-220.md) | Проверка интервала: мир не оседает — он колеблется и растёт |
+| 221 | [`FINDING-221`](FINDING-221.md) | Нейтральная точка мутации `p_grow ≈ 0.27`, и переход обрывистый |
+| 222 | [`FINDING-222`](FINDING-222.md) | Почему интервал так и не появился: **платёжеспособность ≠ приспособленность** |
+| 223 | [`FINDING-223`](FINDING-223.md) | Цена рождения, пропорциональная размеру: рост замедляется, но не исчезает |
+| 224 | [`FINDING-224`](FINDING-224.md) | Интервал **наблюдается** — в медиане, а не в среднем |
+| 225 | [`FINDING-225`](FINDING-225.md) | Медиана не следует за интервалом: 224-я была прочитана слишком щедро |
+| 226 | [`FINDING-226`](FINDING-226.md) | Порог вымирания по постоянному расходу: между 11 и 12, но предсказание числа было неверным |
+| 227 | [`FINDING-227`](FINDING-227.md) | Порог 11/12 объяснён наблюдаемым запасом, и все три предсказания подтвердились |
+| 228 | [`FINDING-228`](FINDING-228.md) | Порог **не** масштабируется со стартовым запасом: он исчезает вместе с первой формой |
+| 229 | [`FINDING-229`](FINDING-229.md) | Открытая проверка закрыта: порог задаёт **достижимая форма**, а не среда |
+| 230 | [`FINDING-230`](FINDING-230.md) | Синтез не склеился: видимость среды **не** отбирает зрение |
+| 231 | [`FINDING-231`](FINDING-231.md) | «Окно + память» реализовано — и предсказание 230-й **опровергнуто** |
+| 232 | [`FINDING-232`](FINDING-232.md) | Окно бесполезно не из-за цены: оно не помогает и при почти бесплатном взгляде |
+| 233 | [`FINDING-233`](FINDING-233.md) | Окно не меняет ничего — теперь это утверждение с интервалами |
+| 234 | [`FINDING-234`](FINDING-234.md) | Пункт B3 плана не выполнен: скрытые факторы не попали в контракт прогонов |
+| 235 | [`FINDING-235`](FINDING-235.md) | Критерий B4 выполнен — но он слабее, чем вопрос, на который отвечает |
+| 236 | [`FINDING-236`](FINDING-236.md) | Пункт D-3 (CI) упирается в права токена, а не в код |
+| 237 | [`FINDING-237`](FINDING-237.md) | Медиана внутри интервала **всегда** — цена рождения за размер ни при чём |
+| 238 | [`FINDING-238`](FINDING-238.md) | В непрерывной мере `x = n/p` все три предсказания подтвердились |
+| 239 | [`FINDING-239`](FINDING-239.md) | Старт не решает — но **клетка не переживает первый шаг вообще** |
+| 240 | [`FINDING-240`](FINDING-240.md) | Моё объяснение в 239-й было неверным: доля запаса `0.76` к старту не относится |
+| 241 | [`FINDING-241`](FINDING-241.md) | `0.760` измерена напрямую и верна; а моя поправка 240-й заявляет больше, чем различает прогон |
+| 242 | [`FINDING-242`](FINDING-242.md) | Коридор сужен до `(6.5, 6.7)` — и **обе** формулы из него исключены |
+| 243 | [`FINDING-243`](FINDING-243.md) | Граница клетки = **6.655**: доля запаса **чередуется**, и это объясняет обе неудачи |
+| 244 | [`FINDING-244`](FINDING-244.md) | Формула чередования обобщается на три размера запаса |
+| 245 | [`FINDING-245`](FINDING-245.md) | Спрос складывается между формами: `f₁ = 1 − Σd/S` — точно |
+| 246 | [`FINDING-246`](FINDING-246.md) | Порог по числу форм выведен и подтверждён: `k ≤ 9` живёт, `k = 10` гибнет |
+| 247 | [`FINDING-247`](FINDING-247.md) | Наследование организации **есть** — но линия не держит форму: она расходится |
+| 248 | [`FINDING-248`](FINDING-248.md) | Возвращающая сила **работает**, но не удерживает хвосты: P2 и P4 опровергнуты |
+| 249 | [`FINDING-249`](FINDING-249.md) | Пол работает; сила от расстояния — **нет**, и вот почему |
+| 250 | [`FINDING-250`](FINDING-250.md) | Честная вероятность роста — **0.36**, а не 0.6; и честность не даёт устойчивости |
+| 251 | [`FINDING-251`](FINDING-251.md) | Сила, привязанная к честной точке, **работает** — но постоянный сдвиг лучше; хвосты не закрывает ничто |
+| 252 | [`FINDING-252`](FINDING-252.md) | Полоса по `x` не ограничивает размер: **`x` — безразмерное отношение** |
+| 253 | [`FINDING-253`](FINDING-253.md) | Регулировать **число клеток** — правильный уровень; хвост закрывается впервые |
+| 254 | [`FINDING-254`](FINDING-254.md) | Честная вероятность **падает с размером**: 0.36 для четырёх клеток, ≈0.27 для десяти |
+| 255 | [`FINDING-255`](FINDING-255.md) | **Две разные честные вероятности:** 0.27 для числа клеток, 0.36 для отношения |
+| 256 | [`FINDING-256`](FINDING-256.md) | Регулятор размера **держит три цели**: 4, 10, 16 — впервые за линию |
+| 257 | [`FINDING-257`](FINDING-257.md) | Порог полосы: держит **до δ = 0.25 включительно**, дальше съезжает по одной клетке |
+| 258 | [`FINDING-258`](FINDING-258.md) | Кожа: цена удержания целостности и **логарифмический** закон жизни без починки |
+| 259 | [`FINDING-259`](FINDING-259.md) | Интенсивность самоподдержания **выбирается ценой**: 1.3 порога, а не максимум |
+| 260 | [`FINDING-260`](FINDING-260.md) | Свободная кожа: **нужда остаётся, цена исчезает**; и мир поддерживающих **застывает** |
+| 261 | [`FINDING-261`](FINDING-261.md) | Общий запас: предсказание **опровергнуто в обратную сторону**, и обмен через границу появился |
+| 262 | [`FINDING-262`](FINDING-262.md) | Журнал по шагам: **сходимость к нужде с двух сторон**; три моих предсказания неверны |
+| 263 | [`FINDING-263`](FINDING-263.md) | Точка сходимости измерена: **1.40–1.43 нужды**, и это запас, а не сама нужда |
+| 264 | [`FINDING-264`](FINDING-264.md) | Надбавка 40 % — **не запас против шума**; и слишком узкая мутация убивает линию |
+| 265 | [`FINDING-265`](FINDING-265.md) | Цена сдвигает надбавку — но только пока популяция жива; и в модели есть **потолок дохода** |
+| 266 | [`FINDING-266`](FINDING-266.md) | «Просить по нужде» вознаграждает просьбу; «пул платит за починку» — обрушивает популяцию |
+| 267 | [`FINDING-267`](FINDING-267.md) | Что отличает поддержание от постоянства: **зависимость от потока** |
+| 268 | [`FINDING-268`](FINDING-268.md) | Замкнутый круговорот **возможен**: форма живёт на собственном распаде |
+| 269 | [`FINDING-269`](FINDING-269.md) | Популяция на замкнутом круговороте: **мёртвые кормят живых** |
+| 270 | [`FINDING-270`](FINDING-270.md) | Плательщики **выигрывают полностью**: умереть — значит подарить своё вещество другим |
+| 271 | [`FINDING-271`](FINDING-271.md) | Карман делает форму **самодостаточной** — и уничтожает сообщество |
+| 272 | [`FINDING-272`](FINDING-272.md) | Смешанный возврат: переход **плавный**, «резкости» нет |
+| 273 | [`FINDING-273`](FINDING-273.md) | В этом учёте **нет тесного режима**: вещество либо в избытке, либо смертельно |
+| 274 | [`FINDING-274`](FINDING-274.md) | Потолок на **вещество** делает карман преимуществом: население от 450 до 5000 |
+| 275 | [`FINDING-275`](FINDING-275.md) | Личный запас стоит чего-то, только если вмещает **один шаг починки** |
+| 276 | [`FINDING-276`](FINDING-276.md) | Порог личного запаса **следует за нуждой**: `u_min` при трёх разных `q_min` |
+| 277 | [`FINDING-277`](FINDING-277.md) | Переход **раньше** полного шага: между 0.8 и 0.9 нужды, а не на самой нужде |
+| 278 | [`FINDING-278`](FINDING-278.md) | Множитель порога **плывёт**: 0.80 → 0.90 → 0.95, постоянной нет |
+| 279 | [`FINDING-279`](FINDING-279.md) | Порядок: **оболочка важнее содержимого** — первая организация в проекте |
+| 280 | [`FINDING-280`](FINDING-280.md) | Порядок переворачивается, но связь **всё равно наносит урон** |
+| 281 | [`FINDING-281`](FINDING-281.md) | Связь **не работала вовсе**; после исправления она даёт закон цены границы |
+| 282 | [`FINDING-282`](FINDING-282.md) | Глубина: закон умножения **не подтвердился**, и я не выдаю его за результат |
+| 283 | [`FINDING-283`](FINDING-283.md) | Глубина: **предел есть даже при полной починке** — 8 держится, 16 нет |
+| 284 | [`FINDING-284`](FINDING-284.md) | Предел глубины **следует за распадом**: медленнее распад — глубже организация |
+| 285 | [`FINDING-285`](FINDING-285.md) | Механизм предела глубины **не тот, что я назвал**: часть на полной починке равна 1, а гейт всё равно ≈0.5 |
+| 286 | [`FINDING-286`](FINDING-286.md) | Механизм предела глубины — **цена**, а не недостача: `income − maintenance ≥ n · d · cost` |
+| 287 | [`FINDING-287`](FINDING-287.md) | Цена глубины — **сумма всех починок**, а не `n·d`: уточнение границы |
+| 288 | [`FINDING-288`](FINDING-288.md) | Цена растёт с ценой частей, но **вдвое дешевле полной починки**: целое держат не идеальным |
+| 289 | [`FINDING-289`](FINDING-289.md) | Взаимное лицензирование **рушится совместно**: разделение в этой форме нежизнеспособно |
+| 290 | [`FINDING-290`](FINDING-290.md) | Разделение возможно — но только если часть **производит больше, чем тратит** |
+| 291 | [`FINDING-291`](FINDING-291.md) | Поддержка **не помогает** ровно тогда, когда нужна: у порога поддерживающая часть сама на минимуме |
+| 292 | [`FINDING-292`](FINDING-292.md) | Цена разделения — **равновесие**, а не постоянная: голодающая часть просит меньше |
+| 293 | [`FINDING-293`](FINDING-293.md) | Настоящая запись: плечи разделения проведены через контракт, и два совпадения хэшей — результат |
+| 294 | [`FINDING-294`](FINDING-294.md) | Угасание работает: средняя жизнь при постоянном `q` равна `1/μ(q)` — 64-кратная разница вместо «жив/мёртв» |
+| 295 | [`FINDING-295`](FINDING-295.md) | Ступеньки на месте старого порога **нет**: 147 → 165 вместо «мертва → жива» |
+| 296 | [`FINDING-296`](FINDING-296.md) | Избыток покупает жизнь — до целости, а дальше упирается в неё же; и у угасания есть поглощающее состояние |
+| 297 | [`FINDING-297`](FINDING-297.md) | Прошлое: две формы с одинаковой целостью **не равны**, и жизнь считается квадратным уравнением |
+| 298 | [`FINDING-298`](FINDING-298.md) | Молодость даёт преимущество — но умеренное: 58 % против 42 % |
+| 299 | [`FINDING-299`](FINDING-299.md) | Наследование не приводит к вытеснению: даже при 0.95 доля **0.765** |
+| 300 | [`FINDING-300`](FINDING-300.md) | Вытеснения не наступает и при накоплении: пик при `inherit = 1.0`, дальше преимущество **слабеет** |
+| 301 | [`FINDING-301`](FINDING-301.md) | Смертельный вход: вытеснения всё равно нет, но картина **немонотонна** и я её не объясняю |
+| 302 | [`FINDING-302`](FINDING-302.md) | Предсказание не сработало: ряд **остался** немонотонным, а B при смертельном входе — «вертушка» |
+| 303 | [`FINDING-303`](FINDING-303.md) | Доли **не устойчивы к размеру популяции**: 0.790 при 200 формах и 0.990 при 2000 |
+| 304 | [`FINDING-304`](FINDING-304.md) | При большой популяции преимущество **почти вытесняет**: 0.997 против 0.790 — «вытеснения нет» было эффектом малого N |
+| 305 | [`FINDING-305`](FINDING-305.md) | Вытеснение требует **сильного** преимущества: слабое даёт фиксированные 0.54 при любом размере |
+| 306 | [`FINDING-306`](FINDING-306.md) | Порог найден и он **ровно при `inherit = 1`**: ниже повреждение сходится, на нём — нет |
+| 307 | [`FINDING-307`](FINDING-307.md) | Закон `h < 1` проверен прямо: **плато 2.05** против **линейного роста до 181.9** |
+| 308 | [`FINDING-308`](FINDING-308.md) | Плато расходится как **`1/√(1−h)`**, а не `1/(1−h)` — и точная формула найдена и проверена |
+| 309 | [`FINDING-309`](FINDING-309.md) | Решающая проверка: корневой закон точен в пределах **1 %**, а `1/(1−h)` завышает в **6.8 раза** |
+| 310 | [`FINDING-310`](FINDING-310.md) | Сбережение **не выгодно**: тратить всё лучше при любой частоте засух |
+| 311 | [`FINDING-311`](FINDING-311.md) | При смертельной засухе оптимум **внутри**: 0.75, а не 1.0 — впервые появился выбор |
+| 312 | [`FINDING-312`](FINDING-312.md) | Оптимум — **плато, а не пик**: разброс 3 %, и «тратить всё» отстаёт на 2 % |
+| 313 | [`FINDING-313`](FINDING-313.md) | Оптимум **не определяется**: вершина переезжает от выборки к выборке, а плато **сужается** при большем числе сидов |
+| 314 | [`FINDING-314`](FINDING-314.md) | Полоса создаётся **катастрофой**, а не метрикой: без неё выбор острый (86 %), с ней — плоский (10 %) |
+| 315 | [`FINDING-315`](FINDING-315.md) | Две опасности дают **сдвигающуюся смесь**, но оптимум не всегда внутри |
+| 316 | [`FINDING-316`](FINDING-316.md) | Последний кандидат на новизну **снят**: `√` у порога — универсальный масштаб складки |
+| 317 | [`FINDING-317`](FINDING-317.md) | Цена кожи — **теневая цена**, и она равна нулю ровно тогда, когда не мешает лучшему использованию |
+| 318 | [`FINDING-318`](FINDING-318.md) | Цена удержания **ломается**: 1 до излома, 3 после — и излом там, где перестаёт связывать ёмкость починки |
+| 319 | [`FINDING-319`](FINDING-319.md) | Мера замыкания различает структуры: 0.25 у цепочки, 0.75 у частичного цикла, 1.0 у замкнутого |
+| 320 | [`FINDING-320`](FINDING-320-price-rule-vs-derivative.md) | # FINDING-320 — цена до излома равна нулю, а не единице |
+| 321 | [`FINDING-321`](FINDING-321-exam-verdict.md) | # FINDING-321 — экзамен теперь умеет сказать «недействителен» |
+| 322 | [`FINDING-322`](FINDING-322-judge-marginals.md) | # FINDING-322 — смещение маргиналов судьи: не «невозможно», а «монетка при 0.15» |
+| 323 | [`FINDING-323`](FINDING-323-graph-navigation.md) | # FINDING-323 — граф стал проходимым: свидетельство перестало быть строкой |
+| 324 | [`FINDING-324`](FINDING-324-inheritance-audit.md) | # FINDING-324 — наследство политики: код был прав, документация врала |
+| 325 | [`FINDING-325`](FINDING-325-rho-window.md) | # FINDING-325 — окно жизни меряется против избытка, а не против дохода |
+| 326 | [`FINDING-326`](FINDING-326-off-positions.md) | # FINDING-326 — «выключенное положение» проверено трассами, а не обещанием |
+| 327 | [`FINDING-327`](FINDING-327-order-protocol.md) | # FINDING-327 — преимущество по индексу принадлежит порядку, а не организму |
+| 328 | [`FINDING-328`](FINDING-328-room-isotropy.md) | # FINDING-328 — комната изотропна по отражению, и это проверено |
+| 329 | [`FINDING-329`](FINDING-329-cap-erasure.md) | # FINDING-329 — цена на потолке стирается из состояния, но не из мира |
+| 330 | [`FINDING-330`](FINDING-330-doc-absences.md) | # FINDING-330 — утверждения об отсутствии перечислены, а не находятся случайно |
+| 331 | [`FINDING-331`](FINDING-331-journal-parsing.md) | # FINDING-331 — пустой список проходил все правила: проверка, которая не могла провалиться |
+| 332 | [`FINDING-332`](FINDING-332-absences-audit.md) | # FINDING-332 — 33 «утверждения об отсутствии»: пять о коде, двадцать восемь об измерении |
+| 333 | [`FINDING-333`](FINDING-333-phase-diagram.md) | # FINDING-333 — фазовая карта «повреждение × цена починки» |
+| 334 | [`FINDING-334`](FINDING-334-damage-recovery.md) | # FINDING-334 — сколько повреждения можно починить: линия, а не область |
+| 335 | [`FINDING-335`](FINDING-335-order-identity.md) | # FINDING-335 — порядок обхода меняет не число выживших, а их имена |
+| 336 | [`FINDING-336`](FINDING-336-provenance-by-label.md) | # FINDING-336 — метка «читал полный текст» сама делала узел свидетельством |
+| 337 | [`FINDING-337`](FINDING-337.md) | Граф `kg/` был не пуст, а невидим: 12 рёбер против 84 |
+| 338 | [`FINDING-338`](FINDING-338.md) | Полоса — плато выигрыша, а не проекция ядра выживания |
+| 339 | [`FINDING-339`](FINDING-339.md) | Нейтральная точка мутации не зависит от длины прогона — F-014 к ней неприменима |
+| 340 | [`FINDING-340`](FINDING-340.md) | κ-схема и абсолютная поддержка неразличимы, пока κ выводится из данных |
+| 341 | [`FINDING-341`](FINDING-341.md) | # FINDING-341 — ремонт падает с повреждением только в фокусных методах |
+| 342 | [`FINDING-342`](FINDING-342.md) | # FINDING-342: излом цены, скачок состояния и необратимость — три разные подписи |
+| 343 | [`FINDING-343`](FINDING-343.md) | # FINDING-343: «плато» F-002 — не плато, а снимок на конечном горизонте |
+| 344 | [`FINDING-344`](FINDING-344.md) | # FINDING-344: три «неверифицированных» числа Reznik подтверждены по сырому Dataset S1 |
+| 345 | [`FINDING-345`](FINDING-345.md) | # FINDING-345: одна экспонента `exp(−D/D_cap)` не описывает три набора данных о репарации |
+| 346 | [`FINDING-346`](FINDING-346.md) | # FINDING-346: v3 — параметр насыщения относится к эндпоинту, а не к системе |
+| 347 | [`FINDING-347`](FINDING-347.md) | # FINDING-347: показатель `ε^(2/3)` подтверждён для прямого перехода и нарушен для обратного |
+| 348 | [`FINDING-348`](FINDING-348.md) | # FINDING-348: κ ≈ 1/PAL = 0,57–0,59 — совпадение по числу, а не по слову |
+| 349 | [`FINDING-349`](FINDING-349.md) | # FINDING-349: `κ = 1/PAL` — тождество, а содержимое в том, что κ не константа |
+| 350 | [`FINDING-350`](FINDING-350.md) | # FINDING-350: `κ = 1/PAL` в диапазоне 0,29–0,58 — одно число в модели описывает только покой |
+| 351 | [`FINDING-351`](FINDING-351.md) | # FINDING-351: Аудит v3 recruitment-формулы — числа подтверждены, граница R(0)=C0 требует оговорки |
+| 352 | [`FINDING-352`](FINDING-352.md) | # FINDING-352: Двухосевая запись (L/L*)+(v/v*)²≤1 штрафует снижение нагрузки: квадрат по скорости не различает знак |
+| 353 | [`FINDING-353`](FINDING-353.md) | # FINDING-353: v3 воспроизводит оба набора одной парой параметров — впервые за три версии |
+| 354 | [`FINDING-354`](FINDING-354.md) | # FINDING-354: запись «единицы добавлены» разошлась с кодом — исправлено |
+| 355 | [`FINDING-355`](FINDING-355.md) | # FINDING-355: FORMULA-GENERAL — две чужие локаторы, фантомная ссылка B13-06 и окно-зависимость w |
+| 356 | [`FINDING-356`](FINDING-356.md) | # FINDING-356: основание для v3 статистически не значимо — «инверсия» может быть шумом |
+| 357 | [`FINDING-357`](FINDING-357.md) | # FINDING-357: Широкая область `docs/FINDING-*.md` проходит `take` без предупреждения |
+| 450 | [`FINDING-450`](FINDING-450.md) | # FINDING-450: RD-модель не объясняет замедление RIF — эндпоинт опять решает |
+| 451 | [`FINDING-451`](FINDING-451.md) | # FINDING-451: два «якорных» числа переключателя не имеют атома в карте |
+| 452 | [`FINDING-452`](FINDING-452.md) | # FINDING-452: у C-002 появилась пара по величине — но только частичная |
+| 453 | [`FINDING-453`](FINDING-453.md) | # FINDING-453: цитата в узле `L-073` обрезана на полуслове |
+| 454 | [`FINDING-454`](FINDING-454.md) | # FINDING-454: показатель 2/3 в складке — это скорость свипа, а не несовершенство |
+| 455 | [`FINDING-455`](FINDING-455.md) | # FINDING-455: 20 узлов помечены `extracted`, но источника у них нет |
+| 456 | [`FINDING-456`](FINDING-456.md) | # FINDING-456: схема не умеет связывать формулу с литературным узлом |
+| 457 | [`FINDING-457`](FINDING-457-repair-wear-hidden-memory.md) | Ремонтный износ — скрытая память: при равном состоянии история укорачивает жизнь на ~44 шага |
+| 458 | [`FINDING-458`](FINDING-458-raf-weak-predicate-passes-what-instrument-rejects.md) | # FINDING-458 — слабый предикат RAF пропускает сеть, которую прибор отвергает |
+| 1925 | [`FINDING-1925`](FINDING-1925-is-one-draw.md) | # FINDING: 1.925 — это один бросок, а не второй закон |
+| 2026 | [`FINDING-2026`](FINDING-2026-11-12-rationed-take.md) | # FINDING 2026-11-12 — the rationed take is 0.65, not 0.75 |
+| 2027 | [`FINDING-2027`](FINDING-2027.md) | # FINDING-2027 — граница выживания в три режима (поправка к FINDING-143) |
+| 2028 | [`FINDING-2028`](FINDING-2028.md) | Запись L-060: sha256 сходится, а документ под ним — другая статья |
+| 2029 | [`FINDING-2029`](FINDING-2029.md) | §3 первоисточника судит: `supp(R0)` — участники реакций набора, а не замыкание еды |
+| 2030 | [`FINDING-2030`](FINDING-2030.md) | Текст 2018 года лежал на диске с 5 декабря: CP определена, и наш контрпример — граница её области |
+| 2031 | [`FINDING-2031`](FINDING-2031.md) | CP измерена: контрпример выжил, но ни одна из наших сетей не попадает в область теоремы |
+| 2032 | [`FINDING-2032`](FINDING-2032.md) | Теорема проверена на своей сети RN: держится на четырёх из пяти, ломается только на реакции без катализа |
+| 2033 | [`FINDING-2033`](FINDING-2033.md) | Самоподдержание переписано по определению: на вердикты теоремы это не влияет, а предикат был другим |
+| 2034 | [`FINDING-2034`](FINDING-2034.md) | Пример самих авторов лежит на границе теоремы, а область этой границы была названа неверно |
+| 2035 | [`FINDING-2035`](FINDING-2035.md) | `RN` в теореме строится из `R'`, а не из всей сети: три цикла мы мерили разницу прочтений, а не область теоремы |
+| 2036 | [`FINDING-2036`](FINDING-2036.md) | Самоподдержание стало конструкцией: свидетель из доказательства §3 совпадает с решателем на 341 наборе |
+| 2037 | [`FINDING-2037`](FINDING-2037.md) | Объединение держит RAF и теряет замкнутость — но на нашем материале это видно только в фикстуре |
+| 2038 | [`FINDING-2038`](FINDING-2038.md) | Ингибирование даёт неединственность замкнутых множеств, но не свободу исхода |
+| 2039 | [`FINDING-2039`](FINDING-2039.md) | `min_slack` — масштаб свидетеля; терминал — не аттрактор; ноль в случайном классе — про мощность |
+| 2040 | [`FINDING-2040`](FINDING-2040.md) | Свобода исхода не гибнет от добавки, но дешевеет с каждой, и добавка умеет её создавать |
+| 2041 | [`FINDING-2041`](FINDING-2041.md) | Свободу исхода убивают только СРАБОТАВШИЕ добавки; половина добавок немая, и вся разница плеч — от этого |
+| 2042 | [`FINDING-2042`](FINDING-2042.md) | Баланс закрыт, «немота» не свойство потолка, но сама метрика от потолка зависит |
+| 2043 | [`FINDING-2043`](FINDING-2043.md) | Потолок счётчика стабилизируется на `K = 3` — кроме одной клетки; размер фазового пространства долю не объясняет |
+| 2044 | [`FINDING-2044`](FINDING-2044.md) | Число аттракторов — функция потолка; устойчива только МЕТКА исхода |
+| 2045 | [`FINDING-2045`](FINDING-2045.md) | Метка работает и на трёх линиях (100 % устойчива), а скелет симметричен: 46.9 % побед — шум |
+| 2046 | [`FINDING-2046`](FINDING-2046.md) | У трёхлинейного скелета нет стороны; класс «одна линия» появляется только с `k ≥ 2` |
+| 2047 | [`FINDING-2047`](FINDING-2047.md) | Доля сетей с одной уцелевшей линией насыщается: ~10.6 % на трёх линиях против ~40 % на двух |
+| 2048 | [`FINDING-2048`](FINDING-2048.md) | Число линий — параметр устойчивости: полный коллапс падает 36.4 → 9.2 → 0.4 %, а «насыщение» на трёх линиях отозвано |
+| 2049 | [`FINDING-2049`](FINDING-2049.md) | След, а не жизнь: «класс сосуществования» — разовый запуск, и это видно в обоих формализмах |
+| 2050 | [`FINDING-2050`](FINDING-2050.md) | Полоса одиночных на трёх линиях 15–19 % без различимого роста после `k = 8`, на четырёх — плавный рост до полки 3.2–3.6 % |
+| 2051 | [`FINDING-2051`](FINDING-2051.md) | След в классе: 10–15 % терминалов несут молекулу, которую уже ничто не производит |
+| 2052 | [`FINDING-2052`](FINDING-2052.md) | Под меткой работы класс сосуществования почти пуст: «частично» 492 → 5, «все живы» 0.7 → 0.1 % |
+| 2053 | [`FINDING-2053`](FINDING-2053.md) | Пары линий равномерны под обеими метками, но «все три живы» присутствие завышает на 13–24 % |
+| 2054 | [`FINDING-2054`](FINDING-2054.md) | Счётная граница Левина не держится: одна добавка добавляет до трёх классов, и решает не «свой ингибитор», а живой |
+| 2055 | [`FINDING-2055`](FINDING-2055.md) | Средний сдвиг от одной добавки не растёт с числом линий (+1.1 при двух и при семи), растёт только хвост — до числа линий |
+| 2056 | [`FINDING-2056`](FINDING-2056.md) | Без добавок обход добавляет РОВНО один класс при любом числе линий — и поправка к 2055 |
+| 2057 | [`FINDING-2057`](FINDING-2057.md) | Запас и работа — взаимоисключающие состояния одного мира; сток даёт работу, но не сожительство |
+| 2058 | [`FINDING-2058`](FINDING-2058.md) | Поправка к 2057: от потолка продукта устояло, «скорость не решает» и «запас ни разу не совпал» — нет |
+| 2059 | [`FINDING-2059`](FINDING-2059.md) | Сожительство не даётся ни порядком, ни стартом: победителя решает гонка за пищу, и линия всегда одна |
+| 2060 | [`FINDING-2060`](FINDING-2060.md) | Сожительство достигается порогом запрета, а не параметрами: граница между 0.9 и 1.0 |
+| 2061 | [`FINDING-2061`](FINDING-2061.md) | Долю сожительства задаёт потолок пищи, и задаёт арифметикой: b = 50·min(4, capF − 2) |
+| 2062 | [`FINDING-2062`](FINDING-2062.md) | Классов исхода в мире два, а не три: коллапс не определён, потому что никто не умирает |
+| 2063 | [`FINDING-2063`](FINDING-2063.md) | Код назвал законы: 5 анкеров в шапке и прибор, который не принимает пустой список |
+| 2064 | [`FINDING-2064`](FINDING-2064.md) | Доказательство прогона стало данными: журнал, который сверяется с реестром |
+| 2065 | [`FINDING-2065`](FINDING-2065.md) | Предикат у находки стал правилом с потолком, который ходит только вниз |
+| 2066 | [`FINDING-2066`](FINDING-2066.md) | Предикат, который проверял длину: пять дыр, найденных sceptic-ом, и что вместо них |
+| 2067 | [`FINDING-2067`](FINDING-2067.md) | Три линии: остаток потолка делится по потребностям, а очередь едоков решает, кому он достанется |
+| 2068 | [`FINDING-2068`](FINDING-2068.md) | Перепрогон законов перестал повторяться: кэш по sha256 входов, 10 минут → 0.1 секунды |
+| 2069 | [`FINDING-2069`](FINDING-2069.md) | Движок цикла не даёт: на записанной точке урон равен нулю все 200 шагов, а не ходит по кругу |
+| 2070 | [`FINDING-2070`](FINDING-2070.md) | Мера запаса, инвариантная к инертной молекуле, оказалась вырожденной: у замкнутого RAF она равна нулю |
+| 2071 | [`FINDING-2071`](FINDING-2071.md) | Мера жёсткости связи `eps_rel`: инвариантна, и на семействе связей равна `(1−θ)/(1+θ)` |
+| 2072 | [`FINDING-2072`](FINDING-2072.md) | Стенд построен, а формула не перенеслась: на кольце мера вырождается |
+| 2073 | [`FINDING-2073`](FINDING-2073.md) | Внутренний плательщик держит границу при `part_rate ≥ decay`, но роста нет: потолок вида его запрещает |
+| 2074 | [`FINDING-2074`](FINDING-2074.md) | Деление удваивает цену шага, а цепь платит 0.020 части: второй клетки в этом мире не бывает, и деление смертельно |
+| 2075 | [`FINDING-2075`](FINDING-2075.md) | Цена клетки делится на масштаб цепи: порог ставки равен `units · decay / scale`, и двухклеточная граница наконец оплачивается |
+| 2076 | [`FINDING-2076`](FINDING-2076.md) | Потолок цепи задаёт ставка промежуточной реакции, а не потолки пулов: восемь раз по пулу не сдвинули ничего, вдвое по ставке сдвинули ровно вдвое |
+| 2077 | [`FINDING-2077`](FINDING-2077.md) | Край формулы — не цепь, а починка за шаг: полная граница возможна не больше `repair_rate/decay = 2.5` клеток, и это число не двигается масштабом цепи |
+| 2078 | [`FINDING-2078`](FINDING-2078.md) | Починка задаёт предел роста линейно: полных клеток ровно `repair_rate/decay` (1 / 2 / 5 при 0.02 / 0.05 / 0.10), а пул части — стена, которая обрывает, а не подрезает |
+| 2079 | [`FINDING-2079`](FINDING-2079.md) | Вилка роста сходится как минимум трёх стен: 27 клеток сетки, каждая стена по очереди связывает |
+| 2080 | [`FINDING-2080`](FINDING-2080.md) | Энергия не входит в вилку роста, потому что в этом мире недостача поддержания не считается долгом |
+| 2081 | [`FINDING-2081`](FINDING-2081.md) | Поддержание как долг ставит энергию четвёртой стеной вилки: бюджеты 9.08 / 4.76 / 2.44 клетки проверены, 8 клеток с долгом садятся на 4.5 |
+| 2082 | [`FINDING-2082`](FINDING-2082.md) | Долг не двигает три стены, пока энергия свободна: сетки 1245 и 1246 перепрогнаны с включённым upkeep, сдвиг 0 из 27 |
+| 2083 | [`FINDING-2083`](FINDING-2083.md) | Масштаб цепи не делает вилку немонотонной: цена цепи за часть постоянна при широкой цепи, предел держит энергия 2 клетки |
+| 2084 | [`FINDING-2084`](FINDING-2084.md) | Пределы вилки делятся на decay: девять клеток из девяти на трёх значениях износа, вдвое меньший decay удваивает предел до потолка вида |
+| 2085 | [`FINDING-2085`](FINDING-2085.md) | Вилка ограничивает массу, а не число клеток: деление уводит клетки к потолку вида при любом бюджете |
+| 2086 | [`FINDING-2086`](FINDING-2086.md) | Деление при доле дочери больше 0.5 печатает массу: 61.75 за 600 шагов при потолке 8.0, а при потолке 1.0 часть её обрезается |
+| 2087 | [`FINDING-2087`](FINDING-2087.md) | Запрет печати массы делает вилку пределом массы: 5.00 при любой доле дочери, а названное созданное доходит до 29.29 |
+| 2088 | [`FINDING-2088`](FINDING-2088.md) | Оплата создания: 18.92 оплаченного против 15.49 отказанного, а запас энергии созданное уменьшает |
+| 2089 | [`FINDING-2089`](FINDING-2089.md) | Цена создания двигает произведённое, но не удержанное: 61.75 → 0, а масса одна и та же 5.00 |
+| 2090 | [`FINDING-2090`](FINDING-2090.md) | Потолок вида обходится делением: масса 10.00 при потолке 8.00, и цена создания этого не меняет |
+| 2091 | [`FINDING-2091`](FINDING-2091.md) | Вторая редакция 2090: потолок вида не обходится, а ошибочной была моя проверка — сравнивал массу с потолком одной клетки |
+| 2092 | [`FINDING-2092`](FINDING-2092.md) | Потолок вида может быть стеной: при caps[SKIN] 0.25 масса 2.00 при бюджете 10.00, и потолок связывает в 4 точках из 6 |
+| 2093 | [`FINDING-2093`](FINDING-2093.md) | Критерий деления сравнивает сумму, а не клетку: при пороге 1.0 организация доходит до восьми клеток с долей 0.625, и «клетка» в законе читается двояко |
+| 2094 | [`FINDING-2094`](FINDING-2094.md) | Число клеток равно ceil(бюджет/порог), а масса остаётся бюджетом: двенадцать точек из двенадцати, и предсказание 1261 (floor) опровергнуто |
+| 2095 | [`FINDING-2095`](FINDING-2095.md) | Организация умеет только прибавлять: при падении бюджета вдвое клеток осталось 2 вместо 1, а доля на клетку села ровно на половину порога |
+| 2096 | [`FINDING-2096`](FINDING-2096.md) | Своё состояние превращает бюджет в порог: при `repair = decay·capacity` масса прыгает с 0.0003 на 8.0000, промежуточных состояний нет |
+| 2097 | [`FINDING-2097`](FINDING-2097.md) | Второе время делает историю значимой: одни правила, старт 1.00 → 8.0000, старт 0.50 → 5.6458 |
+| 2098 | [`FINDING-2098`](FINDING-2098.md) | Опыт сдвигает рабочую точку, а не предел: лучшее прошлое даёт +15% массы в переходе и ни грамма в пределе |
+| 2099 | [`FINDING-2099`](FINDING-2099.md) | Закалка поднимает предел (3.4950 против 2.5000) по закрытой формуле, но прошлое предел не выбирает |
+| 2100 | [`FINDING-2100`](FINDING-2100.md) | Линия о памяти и опыте стартовала ниже собственного порога смерти: в живом мире различие прошлых исчезает, а порог из 2096 остаётся |
+| 2101 | [`FINDING-2101`](FINDING-2101.md) | Живой старт по всей линии 1240–1267: плечо 1260 стартует живым, плечи 1261–1266 — мёртвыми, а «полная граница при малом потолке» не собирается вовсе |
+| 2102 | [`FINDING-2102`](FINDING-2102.md) | Правило клеток в живом мире: `ceil(бюджет/порог)` выполняется 12 точек из 12 при старте линии и рассыпается при старте на потолке вида — число клеток следует за стартовой массой, а не за бюджетом |
+| 2103 | [`FINDING-2103`](FINDING-2103.md) | Линия роста тоже стартовала мёртвой, но её главный вывод выживает в живом мире: профицит 10.00 против дефицита 5.00 — ровно два бюджета |
+| 2104 | [`FINDING-2104`](FINDING-2104.md) | Профиль исследовательского мира: конструктор отказывает мёртвому старту, массе сверх ёмкости и нездоровым числам — три отказа и одно разрешение |
+| 2105 | [`FINDING-2105`](FINDING-2105.md) | Порог 2096 — не порог смерти, а порог насыщения: неподвижная масса равна min(починка/распад, потолок вида), пять точек из пяти; в таблицу 2100 попала чужая строка |
+| 2106 | [`FINDING-2106`](FINDING-2106.md) | Нок процесса производства деталей убивает мир за 89 шагов, но вернуть процесс можно только в первые 5: sham удерживает массу, пока подвоз включён, и падает сразу после снятия |
+| 2107 | [`FINDING-2107`](FINDING-2107.md) | Окно восстановимости задаёт процесс, ближайший к ремонту: 8 шагов при ноке деталей, 16 при ноке сборки COMP2, и 8 при двух ноках сразу — глубокий нок маскируется |
+| 2108 | [`FINDING-2108`](FINDING-2108.md) | Способность чинить как состояние: урон границе излечим, урон машинерии — поглощающий, но разных пределов по истории нет — механизм даёт бистабильность |
+| 2109 | [`FINDING-2109`](FINDING-2109.md) | У бистабильности есть измеренная граница: способность ниже 0.02–0.12 гибельна, и граница почти масштабируется как 0.023·cap_wear/cap_build |
+| 2110 | [`FINDING-2110`](FINDING-2110.md) | Формула границы прошла held-out: три точки вне сетки подбора дали отклонения 1.4% / 10.1% / 12.6% |
+| 2111 | [`FINDING-2111`](FINDING-2111.md) | Материальная машинерия не сделала предел функцией истории: при избытке деталей история стирается (0.8873 у всех), при дефиците мир гибнет (0.0000), и различие остаётся только у мёртвых (0.3888 / 0.1235 / 0.0000) |
+| 2112 | [`FINDING-2112`](FINDING-2112.md) | PREREG-2120 исполнен: распределённая машинерия даёт предел по истории (0.9743 против 0.7265), но замороженные числа и контроль не сошлись — исход «неопределённый» |
+| 2113 | [`FINDING-2113`](FINDING-2113.md) | PREREG-2130 исполнен: ребро «машинерия → детали» реализовано и физически слышно, но петлю не замыкает — порог не вырос (0.0545 против 0.0556), исход не зависит от истории, нок не короче |
+| 2114 | [`FINDING-2114`](FINDING-2114.md) | Учёт массы и энергии исправлен: детали, вложенные в машинерию, больше не исчезают, а отчёт шага видит плату за создание |
+| 2115 | [`FINDING-2115`](FINDING-2115.md) | Errata к 2112: урон ротируется, предел задаёт наличие нуля, а не среднее; модель очереди урона предсказывает R и S на шести точках |
+| 2116 | [`FINDING-2116`](FINDING-2116.md) | PREREG-2131 исполнен: цена способности чинить платится, но зависимость не создаёт — замороженные плечи провалили H1, а различие исходов появляется только в окрестности потери устойчивости и там нерегулярно |
+| 2117 | [`FINDING-2117`](FINDING-2117.md) | Ребро «граница → обмен» в насыщенном мире невидимо: 36 прогонов дали разницу массы ровно 0.0000 |
+| 2118 | [`FINDING-2118`](FINDING-2118.md) | Полосы нет: граница переключается, а не держит промежуточную целость — и порог на 17.5% выше инварианта шапки |
+| 2119 | [`FINDING-2119`](FINDING-2119.md) | Нокаут производства деталей убивает живой мир на шаге 288 при аналитическом предсказании 289.5: ребро критично, sham и внешний подвоз дают контроли |
+| 2120 | [`FINDING-2120`](FINDING-2120.md) | Окно спасения после нокаута деталей — восемь шагов, и задаёт его запас деталей, а не способность чинить |
+| 2121 | [`FINDING-2121`](FINDING-2121.md) | У способности чинить есть порог восстановления: `r_crit ≈ 0.0257`, и ниже него машинерия падает в ноль, а мир гибнет на 79-м шаге |
+| 2122 | [`FINDING-2122`](FINDING-2122.md) | Закон отсека верен вне сетки подбора, но стационарный порог не достаточен: обрезка на нуле даёт второй порог `gamma·D ≥ 1 − Cmin/C0`, и он ниже первого |
+| 2123 | [`FINDING-2123`](FINDING-2123.md) | Порог восстановления машинерии линеен по износу: три точки, шаг гибели масштабируется обратно износу, и есть формальная сторона |
+| 2124 | [`FINDING-2124`](FINDING-2124.md) | Правило деления держится вне замороженной точки: цена и износ сдвигают смерть по формуле, а наследование остаётся невидимым |
+| 2125 | [`FINDING-2125`](FINDING-2125.md) | Подвоз деталей не обходит порог восстановления машинерии: порог принадлежит петле, а не каналу снабжения |
+| 2126 | [`FINDING-2126`](FINDING-2126.md) | История меняет ответ на одно и то же состояние: память снижает износ на 2.0 % при равной массе, а без памяти ответы совпадают бит-в-бит |
+| 2127 | [`FINDING-2127`](FINDING-2127.md) | Бюджет одного дохода не даёт закона смеси: две величины дают плато безразличия, а за ним оптимум перескакивает с края на край |
+| 2128 | [`FINDING-2128`](FINDING-2128.md) | Демпфер износа держится вне точки: выигрыш растёт с темпом памяти, а формальная сторона говорит только о границах множителя |
+| 2129 | [`FINDING-2129`](FINDING-2129.md) | Две связи не дают единственного оптимума: покупка ничего не меняет, обслуживание делает безразличие шире |
+| 2130 | [`FINDING-2130`](FINDING-2130.md) | Цена доли появилась: суперлинейные потери убирают плато безразличия, но оптимум не однообразен — U-форма и обвал края при сильной засухе |
+| 2131 | [`FINDING-2131`](FINDING-2131.md) | Граница полосы выведена: `dr = I/w_need`, цена доли — теорема, а не настройка |
+| 2132 | [`FINDING-2132`](FINDING-2132.md) | Стадо задаёт условие своего следующего шага: полнота `s* = inflow/(inflow + σ·P)` и порог по составу |
+| 2133 | [`FINDING-2133`](FINDING-2133.md) | Замыкания нет: восемь осей на уровне 3 при неработающих рёбрах петли |
+| 2134 | [`FINDING-2134`](FINDING-2134.md) | Ребро границы впервые несёт нагрузку — но только 7 шагов: `cᵐ` копится без потолка |
+| 2135 | [`FINDING-2135`](FINDING-2135.md) | Потолок накопления замыкает петлю: рабочая точка, выведенный порог жизни и передача повреждения в обе стороны |
+| 2136 | [`FINDING-2136`](FINDING-2136.md) | Улучшение есть, но только за движущейся средой: насыщение в неподвижной и вымирание при быстром сдвиге |
+| 2137 | [`FINDING-2137`](FINDING-2137.md) | Полоса и порог вымирания выведены из уравнений — и контроль C оказался отбором, а не дрейфом |
+| 2138 | [`FINDING-2138`](FINDING-2138.md) | Замыкание — неподвижная точка шага, а ребро видно только в дефиците |
+| 2139 | [`FINDING-2139`](FINDING-2139.md) | Испытание имеет закрытую форму, и плато `16` — это её значение, а не потолок мутации |
+| 2140 | [`FINDING-2140`](FINDING-2140.md) | Порог вторжения выведен из участия — и несёт множитель `σ`, потерянный во внешнем разборе |
+| 2141 | [`FINDING-2141`](FINDING-2141.md) | Предикат живости не имеет права судить производную величину — это теорема, а не мнение |
+| 2142 | [`FINDING-2142`](FINDING-2142.md) | Множитель `σ` в пороге вторжения подтверждён прогоном, формула без `σ` опровергнута |
+| 2143 | [`FINDING-2143`](FINDING-2143.md) | Полоса живости — порог **особи**, а не популяции: предсказание прогона опровергнуто, и это измерено |
+| 2144 | [`FINDING-2144`](FINDING-2144.md) | Учёт метаболического мира: событийное время, оракул вне границы, конечность жизни без дохода |
+| 2145 | [`FINDING-2145`](FINDING-2145.md) | Конструктивный геном: синтаксис неограничен, а формы на фиксированном алфавите — нет (64) |
+| 2146 | [`FINDING-2146`](FINDING-2146.md) | Переписывание генома сохраняет организацию: `T-EM1` смыкает алгебру описаний и предикат жизни |
+| 2147 | [`FINDING-2147`](FINDING-2147.md) | Самоописание: описание живёт в сети, которую кодирует, и держится неравенством «починка ≥ износ» |
+| 2148 | [`FINDING-2148`](FINDING-2148.md) | Починку описания платит только проверенное извлечение: `maint + κ·δ ≤ income` — эквивалентность |
+| 2149 | [`FINDING-2149`](FINDING-2149.md) | Цена проверки: сколько проверок за такт организм может себе позволить — число, а не принцип |
+| 2150 | [`FINDING-2150`](FINDING-2150.md) | Неподвижная точка самоописания собрана: организм ⟺ бюджет оплачен |
+| 2151 | [`FINDING-2151`](FINDING-2151.md) | Свидетель существования: сеть, где организация и самоописание держатся вместе |
+| 2152 | [`FINDING-2152`](FINDING-2152.md) | Замыкание держится в динамике: стационар, поток и падение при снятии ребра — измерено |
+| 2153 | [`FINDING-2153`](FINDING-2153.md) | Масса при производстве основы: основа не берётся из ничего, и у жизни есть порог по пище |
+| 2154 | [`FINDING-2154`](FINDING-2154.md) | Полоса выживания измерена: три предсказания провалились, четыре сбылись, и это результат |
+| 2155 | [`FINDING-2155`](FINDING-2155.md) | Канализация не безопасность: износ пути измерен, но три предсказания провалились |
+| 2156 | [`FINDING-2156`](FINDING-2156.md) | Медиана популяции против доли линии: знак вывода зависит от статистики |
+| 2157 | [`FINDING-2157`](FINDING-2157.md) | Починка описания поднимает потолок сложности, а самоописание — опускает |
+
+## 8. Что удалось понять (сводка по осям)
+
+Ниже — только то, что стоит на клейме, теореме или прогоне; рядом адрес. Если утверждение звучит
+сильнее, чем его опора, это дефект записи, а не новое знание.
+
+### self_maintenance — поддержание
+
+- Неравенство жизни `income − maintenance ≥ damage·repair` — не постулат, а условие, при котором запас не убывает ([`laws/Medium/Capacity.lean`](../laws/Medium/Capacity.lean), `C-010…C-012`).
+- Поддержание живёт в организации, а не в отдельном поле: перенос границы в `production.rs` записан как следующий шаг карты ([`lab/goal-map.json`](../lab/goal-map.json)).
+
+### boundary — граница
+
+- Целость держится ценой потока; порог цены `P* = I/w` выведен и измерен на трёх размерах мира ([`laws/Medium/BoundaryPrice.lean`](../laws/Medium/BoundaryPrice.lean), [`docs/FORMULA-PRICE-CEILING.md`](FORMULA-PRICE-CEILING.md), `F-034`, `C-016`).
+- Граница выдерживает `q_min` только при потоке не ниже `decay·q_min` — это лемма, а не оценка ([`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean)).
+
+### repair_capacity — ёмкость починки
+
+- Стационарная ёмкость ремонта выведена как `C0 = ...` с порогом доступности upkeep; прогон `EXP-2026-4108` ([`docs/FORMULA-REPAIR-CAPACITY.md`](FORMULA-REPAIR-CAPACITY.md), `F-032`, `C-014`, `C-015`).
+- Починка починки (`repair2`) — отдельная ступень, а не удвоение первой ([`laws/Medium/CompartmentDiscrete.lean`](../laws/Medium/CompartmentDiscrete.lean)).
+
+### production — машинерия
+
+- Машинерия имеет порог: ниже него детали не спасают, выше — ускоряют (`C-029`, [`laws/Medium/MachineryThreshold.lean`](../laws/Medium/MachineryThreshold.lean)).
+- Производство описывается балансом, а не списком органов: числа — в `F-027` и находках линии `production`.
+
+### exchange — обмен
+
+- Целость и запас **делят** доход: внутренний оптимум доли не определён, плато — измеренный факт ([`laws/Medium/CostlyIntegrity.lean`](../laws/Medium/CostlyIntegrity.lean), `C-031`, `F-027`).
+
+### heredity — наследственность
+
+- Деление передаёт признак с ошибкой несовершенной складки; арифметика деления выведена (`F-028`, [`laws/Medium/DivisionArithmetic.lean`](../laws/Medium/DivisionArithmetic.lean)).
+- Потолок наследственности: удержание ⟺ `μ·L ≤ r`; самоописание урезает потолок до `r/(μ+κ)`, потерянная доля `κ/(μ+κ)` не зависит от `r` — цикл 1344, `C-049`, [`laws/Medium/HeredityCeiling.lean`](../laws/Medium/HeredityCeiling.lean), [`docs/FORMULA-HEREDITY-CEILING.md`](FORMULA-HEREDITY-CEILING.md).
+
+### history — память
+
+- Демпфер износа держится вне точки: три темпа и формальные границы множителя (`F-026`, [`laws/Medium/WearDamper.lean`](../laws/Medium/WearDamper.lean)).
+
+### participation — участие
+
+- Стадо задаёт условие следующего шага: `s* = inflow/(inflow + σP)` — теорема, а не метафора ([`laws/Medium/Participation.lean`](../laws/Medium/Participation.lean), `C-036…C-039`).
+
+### closure — замыкание
+
+- Замыкание формально: сеть производит свои ограничения и чинит их; композиция трёх неполных замыканий даёт полное — `C-044` ([`laws/Medium/ClosureFixedPoint.lean`](../laws/Medium/ClosureFixedPoint.lean)).
+- Учёт массы: основа не берётся из ничего, у жизни есть порог по пище `δθ = 0.15` — `C-045` ([`laws/Medium/MassBalance.lean`](../laws/Medium/MassBalance.lean)).
+
+### improvement — улучшение
+
+- Полоса выживания линии `[w/(ρI), 1 − m/I]`; равновесие стоит ВЫШЕ границы на структурный сдвиг (`C-046`, [`laws/Medium/LineageBand.lean`](../laws/Medium/LineageBand.lean)).
+- Медиана популяции ≠ ядро линии: в комфорте статистики неразличимы (`0.0037` < шага мутации), в стрессе расходятся (`0.0302`) и знак «внутри полосы» переворачивается — `C-048` (цикл 1343).
+- Канализация не безопасность: робастность к привычному стрессу не даёт защиты от нового; цена — `206` смертей против `42` при том же конечном износе (`C-047`, [`laws/Medium/ImmuneMemory.lean`](../laws/Medium/ImmuneMemory.lean)).
+
+## 9. Что **не** заявлено
+
+Список ведётся в [`docs/NOT-CLAIMED.md`](NOT-CLAIMED.md) и проверяется гейтом: строка, заявляющая применение,
+краснеет. Ключевое:
+
+
+Сверх списка: числа модели в Lean (`60 → 48`, доля `1/5`) проверены арифметикой, а не прогоном;
+совпадение ℝ-арифметики теорем с `f64` движка доказывается отдельно и только там, где тест стоит
+([`core/tests/heredity_ceiling.rs`](../core/tests/heredity_ceiling.rs)).
+
+## 10. Открытые вопросы и как воспроизвести
+
+Вопросы без исполнения (полная таблица — [`docs/QUEUE.md`](QUEUE.md)):
+
+- `Q-04` — контур здоровья: `AGENT_STATE` ≤ 250, TTL `METRICS`, `--science` с rc
+- `Q-06` — гигиена: `control.db`, `lab/lab.db`, `core/tests/_dbg3.rs`, `q-queue.json`
+- `Q-18` — смена носителя: полоса частичной целости в **машинерии** (`repair_nodes_cap`), а не в массе границы
+- `Q-10` — append-only: унаследованный долг вместо вечных пар в allowlist
+- `Q-26` — второй путь при `r0` **выше** порога: ускоряют ли детали уже живую машинерию и сдвигает ли их цена порог
+- `Q-34` — held-out вне `κ = 0.5`: сдвигается ли полоса `dr/d ≲ 4` с полунасыщением потерь
+- `Q-31` — польза демпфера: снижает ли память **смертность**, а не только износ — импульсы разной частоты при одной сумме уноса против одной большой
+- `Q-29` — польза памяти: даёт ли демпфер выигрыш в жизни мира, а не только в износе — импульсы разной частоты против одной и той же суммы
+- `Q-07` — hosted CI: fast/full-лейны
+- `Q-37` — резервный производитель катализатора: sham «механизм против материала» перестаёт быть тавтологией
+- `Q-45` — растущее пространство признаков: открытая новизна, где «лучше» не имеет потолка, потому что признак меняет саму задачу
+- `Q-48` — размеры отклика CCN на шок: завести матрицы `B`, `A`, `vmax` в Lean и вывести `Δcᶠ` через якобиан `J = diag(1 − δ − P/K) + B·diag(vmax·φ)·Aᵀ·diag(f′)`; предсказание — ранжирование `Δcᶠ_BD > Δcᶠ_T > Δcᶠ_K` и порядок величины из `λ = 1 − δ − P/K = 0.6799`
+- `Q-49` — различающий прогон стоячей вариации (`D₀`): сдвинуть `w` так, чтобы `g_min(t) > 0.30` (максимум стартового носителя `[0.15, 0.30]`), и сравнить плечи `mutation = 0` и `mutation = 0.020`
+- `Q-50` — **спецификация и модуль есть (1331):** `docs/plans/SPEC-METABOLIC-001.md` + `laws/Medium/MetabolicWorld.lean` (10 теорем: событийное время, оракул вне границы, конечность жизни без дохода); остаток — экземпляр-прогон на потоке. Абстрактный метаболический мир: учёт CCN как экземпляр, событийное время (нет событий — нет тактов — нет износа), оракул в TCB, который платит доход только за проверенное и
+- `Q-51` — **первый срез есть (1332):** `laws/Medium/GenomeAlgebra.lean` — `Genome ::= seed
+- `Q-53` — литературные якоря эволюционной математики (критическая скорость среды, adaptive dynamics, геометрический фитнес, error threshold) — полные тексты в `papers/` и перевод в наши символы; пока в пакетах стоит «проверено: аннотация» без артефактов
+- `Q-55` — популяционный порог вымирания через оборот: при пустой полосе число держится рождениями, значит `N = 0` наступает при другом условии — вывести баланс «рождение успевает до `d ≥ 1`» и порог по `ρ`, `w`, цене ребёнка
+- `Q-56` — нейро-обвязка как экземпляр метаболического мира: замороженная база = физика/TCB, периферия (адаптеры/эксперты/роутинг) = организмы с `cᵐ/cᶠ/δ/repair`, backprop внутри — эволюция снаружи, LLM как архитектор, консолидация адаптеров в базу по Болдуину; оракул — downstream на held-out потоке
+- `Q-57` — иммунная память ≠ канализация: **(1) и (2) формально (1342):** `laws/Medium/ImmuneMemory.lean` — `memory_mono`, `debt_not_increasing`, `debt_strict`, `exclusion_claim_refutable` (bounded-негатив опровергается одним свидетелем); **(3) и (4) формально и измерено:** `canalization_not_security`, `cryptic_release`, `fiber_width_shrinks` + `core/tests/canalization_edge.rs` по замороженному `PREREG-CANAL
+
+Воспроизведение одной командой (WSL, `/root/marfagenez`):
+
+```bash
+bash run.sh all            # 13 разделов, ~15 минут; ждём «ВСЁ ЗЕЛЁНОЕ»
+bash run.sh preflight      # быстрые приборы и селфтесты
+cd core && cargo test --release   # 722 теста
+cd laws && lake build Medium Legacy  # 1098 теорем, 0 sorry
+python3 kg/kg.py build && python3 tools/build_embeddings.py  # граф и индекс
+```
+
+Проверки, которые стоит запускать при аудите отдельно:
+
+- [`checks/kg_claim_coverage.py`](../checks/kg_claim_coverage.py) — у каждого клейма есть опора;
+- [`checks/kg_evidence_addresses.py`](../checks/kg_evidence_addresses.py) — каждая ссылка ведёт на узел или существующий файл;
+- [`checks/lean_link_review.py`](../checks/lean_link_review.py) — связь «формула ↔ Lean» не висит в воздухе;
+- [`checks/lean_axioms.py`](../checks/lean_axioms.py) — аксиомы ⊆ allowlist;
+- [`checks/doc_numbers.py`](../checks/doc_numbers.py) — числа в документах равны числам дерева;
+- [`checks/patch_receipts.py`](../checks/patch_receipts.py) — каждая правка файла имеет квитанцию;
+- [`checks/audit_append_only.py`](../checks/audit_append_only.py) — журналы не переписаны задним числом.
+
+---
+
+*Документ сгенерирован скриптом; при расхождении прав источник — файлы по ссылкам, а не этот текст.*
