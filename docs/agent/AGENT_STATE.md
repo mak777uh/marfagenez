@@ -50,6 +50,14 @@ AGENT_STATE.md не переписываются никогда — иначе c
 
 ## §2 Статус задачи
 
+### §2.0 Короткое состояние (цикл 1337, 2026-12-17)
+- **Самоописание собрано в одну точку, цикл 1337 (17.12):** `Medium.SelfDescriptionFixedPoint` (5 теорем).
+  `SelfOrganism` (геном + материал + `cᵐ` + `δ` + компонент + число проверок) с предикатами
+  `IsOrganization`, `IsSelfDescribing`, `RepairCovers`, `SolventAt`; `organism_iff_solvent` — организм с
+  оплаченной починкой ⟺ `maint + κ·δ + γ·c ≤ v·p`; `repair_forced_interval` — `δ ≤ ρ ≤ (income − maint −
+  γ·c)/κ` (скорость починки вынуждена); `no_organism_without_solvency` — при пустом бюджете организма нет.
+  Остаток `Q-51` назван точно: **существование** сети, где `Organization` и `SelfReferential` держатся
+  одновременно. Числа: 1057 теорем в 153 файлах, `sorry` 0.
 ### §2.0 Короткое состояние (цикл 1336, 2026-12-17)
 - **Цена проверки введена, цикл 1336 (17.12):** `Medium.VerificationPrice` (9 теорем, `Q-59`).
   `netIncome c v p γ = v·p − c·γ`; бюджет жизни `maint + κ·δ + γ·c ≤ v·p` (`checks_affordable_iff`,

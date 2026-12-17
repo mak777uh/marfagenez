@@ -70,6 +70,7 @@ import Medium.Growing
 import Medium.GenomeAlgebra
 import Medium.GenomeClosure
 import Medium.RepairEconomy
+import Medium.SelfDescriptionFixedPoint
 import Medium.SelfReference
 import Medium.Growth
 import Medium.ITIDecomp
