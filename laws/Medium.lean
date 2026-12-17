@@ -26,6 +26,7 @@ import Medium.ClosureFixedPoint
 import Medium.ClosureGraph
 import Medium.Invasion
 import Medium.ClosureTwoLevel
+import Medium.Reproduction
 import Medium.SaturationInvisibility
 import Medium.CompartmentDiscrete
 import Medium.Compression

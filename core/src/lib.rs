@@ -843,6 +843,7 @@ pub mod closure_dyn;
 pub mod closure_division;
 pub mod constraint_closure;
 pub mod constraint_dynamics;
+pub mod genome;
 pub mod lineage;
 pub mod space;
 pub mod trace;

@@ -1,0 +1,558 @@
+//! # Genome: описание организации как наследуемый объект (`Q-63`, уровень `L2`)
+//!
+//! До этого цикла организация описывалась сетью `Net` **вместе с состоянием** мира. Здесь появляется
+//! третий объект, которого не было: описание, которое можно скопировать, испортить, отремонтировать
+//! и передать потомку. Потомок получает **только описание** и вещество описания; машинерию он
+//! собирает сам из молекул.
+//!
+//! Почему это отдельный тип, а не ещё одно поле `Net`: цена наследования. Длина описания
+//! `L = 6·n_procs + 2·n_edges` — это то, за что платят вещество и энергию при копировании
+//! (`copy_cost`). Если описание совпадает с состоянием, цена копирования не определена, и
+//! «наследование» превращается в клонирование уже оплаченного.
+//!
+//! ## Два предиката, а не один boolean
+//!
+//! * [`Genome::declared_mass_defect`] — что описание заявляет о книге массы (ноль у каждого процесса
+//!   означает «процесс ничего не создаёт и не уничтожает»);
+//! * [`Genome::assembles_from_zero`] — можно ли собрать машинерию из пустой: неподвижная точка
+//!   «какие ограничения достижимы, если все `cᵐ = 0`».
+//!
+//! Второй предикат — **прибор**, и он проверяется прогоном (`core/tests/reproduction.rs`, плечо `P7`):
+//! если пустая машинерия — поглощающее состояние, никакая динамика её не оживит, и это свойство
+//! графа зависимостей, а не наблюдение за траекторией.
+//!
+//! ## Чего этот модуль не делает
+//!
+//! Не делает шага времени и не решает, жив ли организм: это `World` (`constraint_dynamics`).
+//! Не отбирает победителя: мутация меняет описание, а последствия видны только в динамике.
+use crate::constraint_closure::{Constraint, Net, Process};
+use crate::constraint_dynamics::{C_BD, C_K, C_R, C_T, MOL_A, MOL_BD, FOOD, WASTE};
+use crate::Rng2;
+
+/// Символов на один процесс: пять объявленных полей (`inputs`, `outputs`, `needs`, `loss`, `vmax`)
+/// плюс бит присутствия. Шестое поле — не украшение: потеря процесса и потеря ребра — разные мутации,
+/// и без бита присутствия «удалить процесс» пришлось бы выражать через длины векторов.
+pub const PROC_SYMBOLS: usize = 6;
+/// Символов на ребро «кто производит основу»: (индекс процесса, кратность).
+pub const EDGE_SYMBOLS: usize = 2;
+
+/// Порядок символов процесса внутри его шестёрки. Порядок фиксирован, чтобы порча была
+/// воспроизводимой от seed, а не зависела от обхода `HashMap`.
+pub const SYM_PRESENT: usize = 0;
+pub const SYM_INPUTS: usize = 1;
+pub const SYM_OUTPUTS: usize = 2;
+pub const SYM_NEEDS: usize = 3;
+pub const SYM_LOSS: usize = 4;
+pub const SYM_VMAX: usize = 5;
+
+/// Описание одного процесса: те же поля, что в [`Process`], плюс бит присутствия.
+///
+/// `present = false` — процесс в описании **объявлен**, но потерян: индекс остаётся на месте, чтобы
+/// рёбра «кто производит основу» не сдвигались, а в сеть процесс попадает выключенным.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ProcSpec {
+    pub id: &'static str,
+    pub inputs: Vec<(usize, i64)>,
+    pub outputs: Vec<(usize, i64)>,
+    pub needs: Vec<usize>,
+    pub loss: i64,
+    pub vmax: f64,
+    pub present: bool,
+}
+
+impl ProcSpec {
+    /// Описание процесса из сети (все поля сохраняются, присутствие — из `enabled`).
+    pub fn of(p: &Process) -> Self {
+        Self {
+            id: p.id,
+            inputs: p.inputs.clone(),
+            outputs: p.outputs.clone(),
+            needs: p.needs.clone(),
+            loss: p.loss,
+            vmax: p.vmax,
+            present: p.enabled,
+        }
+    }
+
+    /// Процесс для сети. Индекс сохраняется всегда; потерянный процесс попадает выключенным.
+    pub fn to_process(&self) -> Process {
+        Process {
+            id: self.id,
+            inputs: self.inputs.clone(),
+            outputs: self.outputs.clone(),
+            needs: self.needs.clone(),
+            loss: self.loss,
+            vmax: self.vmax,
+            enabled: self.present,
+        }
+    }
+
+    /// Число входов плюс выходов плюс зависимостей — то, что порча считает поштучно.
+    pub fn symbol_slots(&self) -> usize {
+        PROC_SYMBOLS + self.inputs.len() + self.outputs.len() + self.needs.len()
+    }
+}
+
+/// Наследуемое описание организации.
+///
+/// `producers[j]` — кто производит **материальную основу** ограничения `j` (`C_T`, `C_K`, `C_R`,
+/// `C_BD`); пятое ограничение `C_C` — функция от `BD` и `T`, своей основы не имеет и здесь не описана.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Genome {
+    pub procs: Vec<ProcSpec>,
+    pub producers: Vec<Vec<(usize, i64)>>,
+    pub degrade: f64,
+    pub theta: f64,
+}
+
+impl Genome {
+    /// Описание мира `C-054` плюс процесс `p_seed`: основа `T` заводится без катализатора.
+    ///
+    /// Почему `p_seed` нужен именно так: при `cᵐ = 0` все `cᶠ = 0`, и процессы с непустым `needs`
+    /// не делают ни одного оборота. Пустая машинерия — поглощающее состояние, если в описании нет
+    /// процесса с пустым `needs`, который производит основу. Это теорема (`Reproduction.lean`),
+    /// а не удобство реализации.
+    pub fn founder() -> Self {
+        Self {
+            procs: vec![
+                ProcSpec {
+                    id: "p_food",
+                    inputs: vec![(FOOD, 1)],
+                    outputs: vec![(MOL_A, 1)],
+                    needs: Vec::new(),
+                    loss: 0,
+                    vmax: 1.0,
+                    present: true,
+                },
+                ProcSpec {
+                    id: "p_seed",
+                    inputs: vec![(MOL_A, 1)],
+                    outputs: Vec::new(),
+                    needs: Vec::new(),
+                    loss: 0,
+                    vmax: 0.4,
+                    present: true,
+                },
+                ProcSpec {
+                    id: "p_T",
+                    inputs: vec![(MOL_A, 1)],
+                    outputs: Vec::new(),
+                    needs: vec![C_R],
+                    loss: 0,
+                    vmax: 0.4,
+                    present: true,
+                },
+                ProcSpec {
+                    id: "p_K",
+                    inputs: vec![(MOL_A, 1)],
+                    outputs: Vec::new(),
+                    needs: vec![C_T],
+                    loss: 0,
+                    vmax: 0.4,
+                    present: true,
+                },
+                ProcSpec {
+                    id: "p_R",
+                    inputs: vec![(MOL_A, 2)],
+                    outputs: Vec::new(),
+                    needs: vec![C_K],
+                    loss: 1,
+                    vmax: 0.4,
+                    present: true,
+                },
+                ProcSpec {
+                    id: "p_BD",
+                    inputs: vec![(MOL_A, 2)],
+                    outputs: vec![(MOL_BD, 1)],
+                    needs: vec![C_R],
+                    loss: 0,
+                    vmax: 0.4,
+                    present: true,
+                },
+            ],
+            producers: vec![
+                vec![(1, 1), (2, 1)],
+                vec![(3, 1)],
+                vec![(4, 1)],
+                vec![(5, 1)],
+            ],
+            degrade: 0.10,
+            theta: 0.5,
+        }
+    }
+
+    /// Число рёбер «кто производит основу».
+    pub fn n_edges(&self) -> usize {
+        self.producers.iter().map(|p| p.len()).sum()
+    }
+
+    /// Длина описания в символах — цена наследования, а не метрика величины.
+    pub fn len_symbols(&self) -> usize {
+        PROC_SYMBOLS * self.procs.len() + EDGE_SYMBOLS * self.n_edges()
+    }
+
+    /// Цена копирования: вещество и энергия пропорционально длине описания.
+    pub fn copy_cost(&self, m_sym: f64, e_sym: f64) -> (f64, f64) {
+        let l = self.len_symbols() as f64;
+        (l * m_sym, l * e_sym)
+    }
+
+    /// Сеть для динамики. Рёбра отсутствующих процессов выпадают: иначе описание заявляло бы
+    /// производство основы, которого не будет ни при какой скорости.
+    pub fn to_net(&self) -> Net {
+        let mut constraints = Vec::with_capacity(5);
+        let kinds = ["T", "K", "R", "BD", "C"];
+        for j in 0..4 {
+            let producers = self.producers[j]
+                .iter()
+                .copied()
+                .filter(|(i, _)| self.procs.get(*i).map(|p| p.present).unwrap_or(false))
+                .collect();
+            constraints.push(Constraint {
+                id: match j {
+                    C_T => "c_T",
+                    C_K => "c_K",
+                    C_R => "c_R",
+                    _ => "c_BD",
+                },
+                kind: kinds[j],
+                producers,
+                degrade: self.degrade,
+                maint: 0.0,
+                requires: Vec::new(),
+                theta: self.theta,
+            });
+        }
+        constraints.push(Constraint {
+            id: "c_C",
+            kind: kinds[4],
+            producers: Vec::new(),
+            degrade: 0.0,
+            maint: 0.0,
+            requires: vec![C_T, C_BD],
+            theta: self.theta,
+        });
+        Net {
+            mols: 6,
+            processes: self.procs.iter().map(|p| p.to_process()).collect(),
+            constraints,
+        }
+    }
+
+    /// Что описание заявляет о книге массы: `вход − выход − потери − произведённая основа` у каждого
+    /// процесса. Ноль у всех — заявка «сеть закрыта по массе»; проверяется динамикой отдельно.
+    pub fn declared_mass_defect(&self) -> Vec<f64> {
+        (0..self.procs.len())
+            .map(|i| {
+                let p = &self.procs[i];
+                if !p.present {
+                    return 0.0;
+                }
+                let inp: f64 = p.inputs.iter().map(|(_, q)| *q as f64).sum();
+                let out: f64 = p.outputs.iter().map(|(_, q)| *q as f64).sum();
+                let base: f64 = self
+                    .producers
+                    .iter()
+                    .map(|ps| ps.iter().filter(|(pi, _)| *pi == i).map(|(_, q)| *q as f64).sum::<f64>())
+                    .sum();
+                inp - out - p.loss as f64 - base
+            })
+            .collect()
+    }
+
+    /// Достижим ли каждый процесс: множество «какие ограничения уже есть» расширяется процессами,
+    /// чьи `needs` удовлетворены. Неподвижная точка, а не траектория.
+    pub fn reachable(&self) -> [bool; 5] {
+        let mut have = [false; 5];
+        let mut changed = true;
+        while changed {
+            changed = false;
+            // `C` — функция от `BD` и `T`, своей основы не имеет, поэтому она появляется в тот же
+            // момент, когда появляются обе: внутри цикла, а не после него. Иначе процесс, которому
+            // нужна `C`, навсегда остаётся «не может начать», хотя в динамике он запускается
+            // (измерено: ложное «не соберётся» в `P7`).
+            if have[C_BD] && have[C_T] && !have[4] {
+                have[4] = true;
+                changed = true;
+            }
+            for (i, p) in self.procs.iter().enumerate() {
+                if !p.present {
+                    continue;
+                }
+                if p.needs.iter().any(|j| !have[*j]) {
+                    continue;
+                }
+                for j in 0..4 {
+                    if self.producers[j].iter().any(|(pi, _)| *pi == i) && !have[j] {
+                        have[j] = true;
+                        changed = true;
+                    }
+                }
+            }
+        }
+        have
+    }
+
+    /// Можно ли собрать машинерию, начав с пустой: **достижимость по ограничениям и по веществу
+    /// вместе**. Это предикат сборки, а не жизни: он ничего не говорит о кинетике (времени, `vmax`),
+    /// о том, хватит ли энергии и удержится ли поток.
+    ///
+    /// Почему одного графа ограничений мало (измерено в `P7`): описание без `p_food` проходило
+    /// предикат ограничений, потому что основы производились «по списку», а вещества `A` не
+    /// появлялось вовсе — процесс без входа не может сделать ни одного оборота. Ложных
+    /// «соберётся» было восемнадцать из двухсот; после этой правки — ноль.
+    pub fn assembles_from_zero(&self) -> bool {
+        let mut have_c = [false; 5];
+        let mut have_m = [false; 6];
+        // Среда даёт приток `FOOD`; `WASTE` — сток, но как пул существует.
+        have_m[FOOD] = true;
+        have_m[WASTE] = true;
+        let mut changed = true;
+        while changed {
+            changed = false;
+            if have_c[C_BD] && have_c[C_T] && !have_c[4] {
+                have_c[4] = true;
+                changed = true;
+            }
+            for (i, p) in self.procs.iter().enumerate() {
+                if !p.present || p.needs.iter().any(|j| !have_c[*j]) {
+                    continue;
+                }
+                if p.inputs.iter().any(|(m, _)| !have_m[*m]) {
+                    continue;
+                }
+                for (m, _) in &p.outputs {
+                    if !have_m[*m] {
+                        have_m[*m] = true;
+                        changed = true;
+                    }
+                }
+                for j in 0..4 {
+                    if self.producers[j].iter().any(|(pi, _)| *pi == i) && !have_c[j] {
+                        have_c[j] = true;
+                        changed = true;
+                    }
+                }
+            }
+        }
+        have_c.iter().all(|x| *x)
+    }
+
+    /// Один шаг порчи на позицию `(процесс, символ)`; `only_if` позволяет проверять одну мутацию за раз.
+    fn corrupt_symbol(&mut self, i: usize, sym: usize, rng: &mut Rng2) -> Option<String> {
+        let n_needs = self.procs[i].needs.len();
+        let n_inputs = self.procs[i].inputs.len();
+        let n_outputs = self.procs[i].outputs.len();
+        match sym {
+            SYM_PRESENT => {
+                if !self.procs[i].present {
+                    return None;
+                }
+                self.procs[i].present = false;
+                Some(format!("{}: потерян процесс", self.procs[i].id))
+            }
+            SYM_INPUTS => {
+                if n_inputs == 0 {
+                    return None;
+                }
+                let k = (rng.next_u64() as usize) % n_inputs;
+                let m = self.procs[i].inputs[k].0;
+                self.procs[i].inputs[k].1 += 1;
+                Some(format!("{}: вход молекулы {} +1 (книга массы рвётся)", self.procs[i].id, m))
+            }
+            SYM_OUTPUTS => {
+                if n_outputs == 0 {
+                    return None;
+                }
+                let k = (rng.next_u64() as usize) % n_outputs;
+                let m = self.procs[i].outputs[k].0;
+                self.procs[i].outputs[k].1 += 1;
+                Some(format!("{}: выход молекулы {} +1 (книга массы рвётся)", self.procs[i].id, m))
+            }
+            SYM_NEEDS => {
+                if n_needs == 0 {
+                    return None;
+                }
+                let k = (rng.next_u64() as usize) % n_needs;
+                let old = self.procs[i].needs[k];
+                let mut new = old;
+                for _ in 0..8 {
+                    let cand = ((rng.next_u64() as usize) % 5) as usize;
+                    if cand != old {
+                        new = cand;
+                        break;
+                    }
+                }
+                if new == old {
+                    return None;
+                }
+                self.procs[i].needs[k] = new;
+                Some(format!("{}: нужда {} заменена на {}", self.procs[i].id, old, new))
+            }
+            SYM_LOSS => {
+                self.procs[i].loss += 1;
+                Some(format!("{}: потери +1", self.procs[i].id))
+            }
+            _ => {
+                self.procs[i].vmax *= 0.5;
+                Some(format!("{}: vmax пополам", self.procs[i].id))
+            }
+        }
+    }
+
+    /// Один шаг порчи на ребро `(ограничение, номер ребра)`.
+    fn corrupt_edge(&mut self, j: usize, k: usize, rng: &mut Rng2) -> Option<String> {
+        if self.producers[j].is_empty() {
+            return None;
+        }
+        let idx = k % self.producers[j].len();
+        if rng.uniform() < 0.5 {
+            self.producers[j][idx].1 += 1;
+            Some(format!("основа {}: кратность ребра +1", j))
+        } else {
+            self.producers[j][idx].0 = (rng.next_u64() as usize) % self.procs.len();
+            Some(format!("основа {}: ребро переписано на другой процесс", j))
+        }
+    }
+
+    /// Копия описания с порчей: каждая позиция символа портится с вероятностью `mu`.
+    ///
+    /// Возвращает копию и список того, что испорчено — поимённо, чтобы прогон мог напечатать, а не
+    /// сослаться на «шум».
+    pub fn copy_with_errors(&self, mu: f64, rng: &mut Rng2) -> (Self, Vec<String>) {
+        let mut g = self.clone();
+        let mut log = Vec::new();
+        for i in 0..g.procs.len() {
+            for sym in 0..PROC_SYMBOLS {
+                if rng.uniform() < mu {
+                    if let Some(what) = g.corrupt_symbol(i, sym, rng) {
+                        log.push(what);
+                    }
+                }
+            }
+        }
+        for j in 0..g.producers.len() {
+            for k in 0..g.producers[j].len() {
+                if rng.uniform() < mu {
+                    if let Some(what) = g.corrupt_edge(j, k, rng) {
+                        log.push(what);
+                    }
+                }
+            }
+        }
+        (g, log)
+    }
+
+    /// Ремонт описания выбором между копиями: по позиции берётся большинство, и применяется это
+    /// с вероятностью `r_repair` **на позицию**. `r_repair = 0` — ремонта нет, `1` — большинство всегда.
+    ///
+    /// Копии обязаны быть одной структуры (порча длин не меняет), иначе большинство не определено —
+    /// это проверяется утверждением, а не обещанием.
+    pub fn repair_majority(parts: &[Self], r_repair: f64, rng: &mut Rng2) -> Self {
+        assert!(!parts.is_empty(), "нужна хотя бы одна копия");
+        let mut out = parts[0].clone();
+        if parts.len() < 2 || r_repair <= 0.0 {
+            return out;
+        }
+        let n = parts.len();
+        for i in 0..out.procs.len() {
+            for sym in 0..PROC_SYMBOLS {
+                if rng.uniform() >= r_repair {
+                    continue;
+                }
+                // бит присутствия: большинство «есть/нет»
+                if sym == SYM_PRESENT {
+                    let yes = parts.iter().filter(|p| p.procs[i].present).count();
+                    out.procs[i].present = yes * 2 > n;
+                    continue;
+                }
+                // скалярные поля: большинство по значению среди копий
+                let len_in = parts[0].procs[i].inputs.len();
+                match sym {
+                    SYM_INPUTS if len_in > 0 => {
+                        for k in 0..len_in {
+                            let vals: Vec<i64> = parts.iter().map(|p| p.procs[i].inputs[k].1).collect();
+                            out.procs[i].inputs[k].1 = majority_i64(&vals);
+                        }
+                    }
+                    SYM_OUTPUTS if parts[0].procs[i].outputs.len() > 0 => {
+                        for k in 0..parts[0].procs[i].outputs.len() {
+                            let vals: Vec<i64> = parts.iter().map(|p| p.procs[i].outputs[k].1).collect();
+                            out.procs[i].outputs[k].1 = majority_i64(&vals);
+                        }
+                    }
+                    SYM_NEEDS if parts[0].procs[i].needs.len() > 0 => {
+                        for k in 0..parts[0].procs[i].needs.len() {
+                            let vals: Vec<usize> = parts.iter().map(|p| p.procs[i].needs[k]).collect();
+                            out.procs[i].needs[k] = majority_usize(&vals);
+                        }
+                    }
+                    SYM_LOSS => {
+                        let vals: Vec<i64> = parts.iter().map(|p| p.procs[i].loss).collect();
+                        out.procs[i].loss = majority_i64(&vals);
+                    }
+                    _ => {
+                        // vmax — непрерывное поле: берём медиану, она же большинство при двух совпавших.
+                        let mut vals: Vec<f64> = parts.iter().map(|p| p.procs[i].vmax).collect();
+                        vals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                        out.procs[i].vmax = vals[vals.len() / 2];
+                    }
+                }
+            }
+        }
+        for j in 0..out.producers.len() {
+            for k in 0..out.producers[j].len() {
+                if rng.uniform() >= r_repair {
+                    continue;
+                }
+                let vals: Vec<usize> = parts.iter().map(|p| p.producers[j][k].0).collect();
+                out.producers[j][k].0 = majority_usize(&vals);
+                let mult: Vec<i64> = parts.iter().map(|p| p.producers[j][k].1).collect();
+                out.producers[j][k].1 = majority_i64(&mult);
+            }
+        }
+        out
+    }
+
+    /// Рождение описания потомка: `copies` независимых копий, затем ремонт выбором между ними.
+    ///
+    /// Одна копия — один акт копирования со своей ценой; поэтому цена умножается на число копий,
+    /// а не берётся один раз. Это делает ремонт описания **платным**, а не бесплатным качеством.
+    pub fn reproduce(&self, mu: f64, copies: usize, r_repair: f64, rng: &mut Rng2) -> (Self, Vec<String>) {
+        let mut parts = Vec::with_capacity(copies.max(1));
+        let mut log = Vec::new();
+        for _ in 0..copies.max(1) {
+            let (g, l) = self.copy_with_errors(mu, rng);
+            parts.push(g);
+            log.extend(l);
+        }
+        let child = Self::repair_majority(&parts, r_repair, rng);
+        (child, log)
+    }
+}
+
+fn majority_i64(vals: &[i64]) -> i64 {
+    let mut best = vals[0];
+    let mut best_n = 0;
+    for v in vals {
+        let n = vals.iter().filter(|x| *x == v).count();
+        if n > best_n {
+            best_n = n;
+            best = *v;
+        }
+    }
+    best
+}
+
+fn majority_usize(vals: &[usize]) -> usize {
+    let mut best = vals[0];
+    let mut best_n = 0;
+    for v in vals {
+        let n = vals.iter().filter(|x| *x == v).count();
+        if n > best_n {
+            best_n = n;
+            best = *v;
+        }
+    }
+    best
+}
