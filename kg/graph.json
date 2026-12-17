@@ -2119,7 +2119,7 @@
         "parameters": "σ = 1, inflow = 5, p/u = 16 (замер); предсказание при σ = 0.5: herd_crit = 37.5",
         "conditions": "среда в стационаре (s*), p и u постоянны, мутации признака нет; вторжение — условие входа, а не вытеснение"
       },
-      "epistemic": "bounded",
+      "epistemic": "established",
       "provenance": "verified_agent",
       "evidence": [
         {
@@ -2145,6 +2145,20 @@
           "kind": "run",
           "ref": "EXP-CARGO-2132",
           "strength": "cargo test --release --test ccn_participation: замер порога по составу — маржа +0.019480519 при N = 9 и отрицательная при N = 10, то есть граница лежит рядом с выведенной (при σ = 1)"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2142",
+          "strength": "cargo test --release --test invasion_sigma (PREREG-INVASION-SIGMA, заморожен до прогона): σ = 0.5, выведенный N_crit 8.75 подтверждён (маржа N8 +0.040540541, N9 −0.012195122), формула без σ (N_crit 17.5) опровергнута (маржа N17 −0.226027397); P1 — закон полноты 9 знаков"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2142.md",
+          "locator": "§1, замер",
+          "quote": "P3: формула без σ дала бы N_crit 17.500000; маржа N17 -0.226027397",
+          "quote_line": 20,
+          "source": "docs/FINDING-2142.md",
+          "source_sha256": "e6eabfdeb01654510caa02653aff549524f572ef9d6869cabf67b9f6c19f1f3a"
         }
       ],
       "kind": "claim",
@@ -2200,6 +2214,44 @@
           "note": "объявлено в evidence клейма (run)"
         }
       ]
+    },
+    {
+      "id": "C-043",
+      "text": "Полоса `w/(ρI) ≤ g ≤ 1 − m/I` — условие жизни **особи**, а не порог популяции. Прогон: при `ρ = 0.50` полоса пуста, и ни один из 19 проверенных признаков не выживает без рождений (теорема держится), но популяция с рождениями не вымирает — `N = 2000`, `ḡ = 0.163687` (ниже нижнего края `0.40`), смертей `138188`, рождений `139988`. Механизм измерен: новорождённый входит с `d = 0` и успевает родить прежде, чем накопит урон до `1`, поэтому число поддерживается **оборотом** особей, а не долгой жизнью каждой. Прежнее предсказание (`PREREG-LINEAGE-RHO`) об вымирании популяции при пустой полосе **опровергнуто**; в непустой полосе середина живёт (`ρ = 0.68 / 0.70 / 1.00`), а точка ниже нижнего края умирает — то есть теорема верна на своём уровне.",
+      "context": {
+        "scope": "core/tests/lineage_rho_individual.rs, laws/Medium/LineageBand.lean, docs/prereg/PREREG-LINEAGE-RHO-2.md",
+        "parameters": "I = 0.5, m = 0.35, w = 0.10, wear_shock = 0, mutation = 0.02 (популяция) / 0 (особь), горизонт 60–100 поколений по 20 шагов",
+        "conditions": "детерминированный износ; уровень особи — при `birth_threshold = 1e9` (рождений нет); популяционный уровень — при обычных правилах; популяционный порог как формула не выведен (Q-55)"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2143",
+          "strength": "cargo test --release --test lineage_rho_individual: individual_band (A1–A5) и population_conveyor (B1–B2), предсказания заморожены в PREREG-LINEAGE-RHO-2 до прогона"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2143.md",
+          "locator": "§2, разделение уровней замером",
+          "quote": "`N = 2000`, `ḡ = 0.163687`, смертей `138188`, рождений `139988`.",
+          "quote_line": 44,
+          "source": "docs/FINDING-2143.md",
+          "source_sha256": "2cdb5c384288e4248fe0d7e629ddbb870b8bb442cdd9ab8a689ceb2719926401"
+        },
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/LineageBand.lean",
+          "strength": "lake build Medium.LineageBand: полоса и её края доказаны для шага особи — это формальная половина утверждения",
+          "locator": "теоремы wear_band_lower, energy_band_upper, band_nonempty_iff",
+          "quote": "theorem wear_band_lower {w rho I g : ℝ} (hrho : 0 < rho) (hI : 0 < I)",
+          "quote_line": 49,
+          "source": "laws/Medium/LineageBand.lean",
+          "source_sha256": "923c1d06c0799668c53f9ba2b5f3d116d3d749e317fe65b7c9749d85874dd521"
+        }
+      ],
+      "kind": "claim"
     },
     {
       "id": "F-001",
@@ -30398,6 +30450,54 @@
       "updated_at": "2026-11-21"
     },
     {
+      "id": "EV-EXP-CARGO-2142",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-CARGO-2142",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-CARGO-2142",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-CARGO-2142",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-041"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
+      "id": "EV-EXP-CARGO-2143",
+      "kind": "evidence",
+      "text": "серия прогонов EXP-CARGO-2143",
+      "context": {
+        "scope": "evidence object",
+        "parameters": "EXP-CARGO-2143",
+        "conditions": "см. источник"
+      },
+      "epistemic": "hypothesis",
+      "provenance": "verified_agent",
+      "evidence": [],
+      "relations": [],
+      "data": {
+        "ref": "EXP-CARGO-2143",
+        "form": "experiment_alias",
+        "used_by": [
+          "C-043"
+        ],
+        "locator": "results/*"
+      },
+      "created_at": "2026-11-21",
+      "updated_at": "2026-11-21"
+    },
+    {
       "id": "EV-EXP-CLOSURE-MEASURE",
       "kind": "evidence",
       "text": "серия прогонов EXP-CLOSURE-MEASURE",
@@ -50122,11 +50222,6 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -50134,6 +50229,11 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -50172,6 +50272,11 @@
     },
     {
       "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -50179,11 +50284,6 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -50222,7 +50322,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -50232,7 +50332,7 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -50267,13 +50367,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -50597,13 +50697,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -50637,13 +50737,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -50682,15 +50782,15 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -50951,6 +51051,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-041",
+      "to": "EV-EXP-CARGO-2142",
+      "type": "stated_in"
+    },
+    {
       "from": "C-042",
       "to": "EXP-CARGO-2135",
       "type": "evidenced_by"
@@ -50959,6 +51064,11 @@
       "from": "C-042",
       "to": "EXP-CARGO-2135",
       "type": "tested_in"
+    },
+    {
+      "from": "C-043",
+      "to": "EV-EXP-CARGO-2143",
+      "type": "stated_in"
     },
     {
       "from": "F-001",
@@ -51002,7 +51112,7 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -51012,8 +51122,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -51024,11 +51139,6 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -53777,11 +53887,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -53789,6 +53894,11 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -53812,17 +53922,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
