@@ -106,7 +106,11 @@ def check_entry(e, root, claims, vec, ledger):
 
         red.append("CYCLE_RED: %d signature %s not in ledger" % (e["n"], sig))
 
-    elif any(r["status"] in {"answered", "eliminated"} for r in hits) and "override" not in f:
+    # Вопрос, заданный В ЭТОМ ЖЕ цикле и закрытый им, — не повторный вопрос: ledger несёт
+    # метку `asked_cycle` (номер цикла, который его задал), и въезд разрешён без override.
+    # Без метки поведение прежнее: закрытый вопрос в новом цикле красный.
+    elif (any(r["status"] in {"answered", "eliminated"} for r in hits) and "override" not in f
+          and not any(r.get("asked_cycle") == e["n"] for r in hits)):
 
         red.append("CYCLE_RED: %d re-asks closed question %s" % (e["n"], sig))
 
@@ -171,6 +175,13 @@ def selftest():
         bad1 = json.loads(json.dumps(good)); bad1["f"]["signature"] = "bbb"
 
         cases.append(("closed_question_red", bool(check_entry(bad1, root, claims, vec, ledger))))
+        same = ledger + [{"signature": "ccc", "status": "answered", "asked_cycle": 1}]
+        ok_cc = json.loads(json.dumps(good)); ok_cc["f"]["signature"] = "ccc"
+        cases.append(("same_cycle_ask_and_answer_green",
+                      not check_entry(ok_cc, root, claims, vec, same)))
+        other = ledger + [{"signature": "ccc", "status": "answered", "asked_cycle": 2}]
+        cases.append(("closed_in_another_cycle_red",
+                      bool(check_entry(ok_cc, root, claims, vec, other))))
 
         bad2 = json.loads(json.dumps(good)); bad2["f"]["artifact"] = "none"
 

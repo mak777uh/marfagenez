@@ -2759,7 +2759,8 @@
           "quote_line": 61,
           "source": "docs/FINDING-2162.md",
           "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
-          "strength": "снято ровно одно: предсказание «мир гибнет при food_in 2.0 не позже 200-го шага» (измерено: жив 600/600). В силе остаётся измеренное: дефекты нулевые, книга массы сходится без вычетов"
+          "strength": "измерено: при food_in 2.0 мир жив 600/600, книга сходится на 4.547e-13; причина провала предсказания измерена — предел ставит p_food.vmax = 1.0",
+          "note": "снято ровно одно: предсказание «мир гибнет при food_in 2.0 не позже 200-го шага» (измерено: жив 600/600). В силе остаётся: дефекты всех пяти процессов нулевые и книга массы сходится без вычетов — это и есть утверждение C-054"
         },
         {
           "kind": "doc",
@@ -2868,6 +2869,72 @@
         {
           "type": "evidenced_by",
           "target": "EXP-CARGO-2163",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
+      "id": "C-056",
+      "text": "Организация восстанавливает повреждённые условия собственного восстановления и не восстанавливает отсутствующие. На сети p_food: FOOD→A, p_T: A→[T] needs K, p_K: A→[K] needs T, p_R: A+BD→[R] loss 1 needs T,K, p_BD: 2A→BD needs R (дефект книги 0): повреждение одной части восстанавливается на любой глубине за 1–2 шага, включая полное обнуление основы; совместное повреждение ядра T и K ниже порога theta = 0.5 — поглощающее состояние (пять уровней 0.00…0.40 мертвы, три уровня 1.00/1.20/1.60 живы), то есть бассейн притяжения есть дополнение к {cᶠ_T < theta и cᶠ_K < theta}. Различение измерено одним вмешательством: временная подача основы T извне (0.20 за шаг, шаги 1..200) при ПОВРЕЖДЁННОМ ТЕЛЕ (основы T и K обнулены, процессы целы) заводит цикл, и после снятия подачи мир жив 400/400, все основы вернулись к 2.0; при СНЯТОЙ ЧАСТИ (p_T выключен) та же подача держит работу (200/200 шагов), а после снятия мир гаснет (9/400, все cᶠ = 0). Уточнение C-055: «костыль» относится к отсутствующей части; повреждённое тело восстанавливается полностью, то есть ремонт второго порядка реален, но ограничен поглощающим множеством ядра. Прибор проверен протоколом plant-and-recover: внедрённое повреждение видно (cᶠ_T = 0 при cm_T = 0.40), восстановление видно (шаг 2), sham-повреждение того же размера не видно вовсе.",
+      "context": {
+        "scope": "core/tests/second_order_repair.rs, core/src/constraint_dynamics.rs",
+        "parameters": "delta = 0.10, cap = 4.0, theta = 0.5, food_in = 2.0, energy_in = 0.15, cost = 0.05, равновесная основа 2.0, повреждение на шаге 100, внешняя основа C_T = 0.20 на шагах 1..200, горизонт 600",
+        "conditions": "детерминированная динамика без шума; 'тело' — обнуление основ при целых процессах; 'часть' — выключенный процесс; одно и то же вмешательство в обоих плечах"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§3, тело",
+          "quote": "[P5A тело]  повреждено тело (процессы целы): работа вернулась на Some(8), после снятия подачи живых 400/400, cm = [2.0, 2.0, 2.0, 2.0, 3.98]",
+          "quote_line": 59,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "повреждённое тело восстанавливается само: 400/400 после снятия помощи"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§3, часть",
+          "quote": "[P5B часть] снята часть (p_T выключен): работа вернулась на Some(1), живых в окне подачи 200/200, после снятия 9/400, cf = [0.0, 0.0, 0.0, 0.0, 0.0]",
+          "quote_line": 60,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "снятая часть не восстанавливается: 9/400 после снятия помощи"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§2, ядро",
+          "quote": "[P3 ядро] итог: поглощающих уровней 5, восстанавливающихся 3",
+          "quote_line": 46,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "ядро ниже порога — поглощающее состояние: 5 мертвы, 3 живы"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§4, plant",
+          "quote": "[P4 plant] внедрено cm_T = 0.40: cᶠ = [0.0, 1.0, 1.0, 1.0, 0.0]",
+          "quote_line": 81,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "прибор видит внедрённое повреждение; sham не видит"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2164",
+          "strength": "cargo test second_order_repair (5 тестов), зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2164",
           "note": "объявлено в evidence клейма (run)"
         }
       ]
@@ -31562,6 +31629,61 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2164",
+      "text": "Восстановление второго порядка: одна часть восстанавливается на любой глубине (1–2 шага), совместное повреждение ядра T и K ниже порога — поглощающее состояние (5 уровней мертвы, 3 выше порога живы). Различение: при повреждённом теле (основы обнулены, процессы целы) временная подача одной основы заводит цикл, и организация восстанавливается сама (400/400 после снятия подачи); при снятой части (p_T выключен) та же подача держит работу (200/200), но после снятия — 9/400. Плюс plant-and-recover: внедрённое повреждение видно (cᶠ_T = 0), восстановление видно (шаг 2), sham-повреждение не видно.",
+      "test": "help_repairs_damaged_state_but_not_a_missing_part",
+      "file": "core/tests/second_order_repair.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2163.md",
+      "relations": [
+        {
+          "target": "C-056",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-CLOSURE-FLOW-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§3, тело",
+          "quote": "[P5A тело]  повреждено тело (процессы целы): работа вернулась на Some(8), после снятия подачи живых 400/400, cm = [2.0, 2.0, 2.0, 2.0, 3.98]",
+          "quote_line": 59,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "исполняется тестом help_repairs_damaged_state_but_not_a_missing_part"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§3, часть",
+          "quote": "[P5B часть] снята часть (p_T выключен): работа вернулась на Some(1), живых в окне подачи 200/200, после снятия 9/400, cf = [0.0, 0.0, 0.0, 0.0, 0.0]",
+          "quote_line": 60,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "исполняется тем же тестом, второе плечо"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2163.md",
+          "locator": "§2, ядро",
+          "quote": "[P3 ядро] итог: поглощающих уровней 5, восстанавливающихся 3",
+          "quote_line": 46,
+          "source": "docs/FINDING-2163.md",
+          "source_sha256": "24e5f1e2a8fc5e99b7318ad3f6e8f3755736b22c230617802091ea08d6a72af7",
+          "strength": "исполняется тестом core_collapse_is_absorbing"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир CCN, damage/help плечи на одной сети"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -51438,13 +51560,13 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -51528,13 +51650,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -51858,13 +51980,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -51898,13 +52020,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -51938,8 +52060,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -51948,8 +52070,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -52328,18 +52450,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -52347,11 +52474,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -52368,12 +52490,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -52383,12 +52505,22 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-056",
+      "to": "EXP-CARGO-2164",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-056",
+      "to": "EXP-CARGO-2164",
       "type": "tested_in"
     },
     {
@@ -52453,13 +52585,13 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -55248,12 +55380,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -55500,6 +55632,11 @@
       "from": "EXP-CARGO-2163",
       "to": "EXP-CARGO-2162",
       "type": "tested_in"
+    },
+    {
+      "from": "EXP-CARGO-2164",
+      "to": "C-056",
+      "type": "supports"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
