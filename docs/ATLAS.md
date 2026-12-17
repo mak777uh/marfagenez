@@ -17,7 +17,7 @@
 | §4 | каталог Lean-модулей с числом теорем | `laws/`, 157 файлов |
 | §5 | формулы `F-001…F-0NN` с адресами объявлений | [`lab/lean-formula-links.json`](../lab/lean-formula-links.json), [`docs/ELEPHANT-LITERATURE.md`](ELEPHANT-LITERATURE.md) |
 | §6 | клеймы `C-001…` — что утверждается и на чём стоит | [`kg/claims.jsonl`](../kg/claims.jsonl), [`docs/CLAIMS.md`](CLAIMS.md) |
-| §7 | что измерено: индекс находок | `docs/` — 536 файлов `FINDING-*.md` |
+| §7 | что измерено: индекс находок | `docs/`, все файлы `FINDING-*.md` — перечень ниже |
 | §8 | сводка понятого по осям, с числами | §8 и ссылки внутри |
 | §9 | что **не** заявлено | [`docs/NOT-CLAIMED.md`](NOT-CLAIMED.md) |
 | §10 | открытые вопросы и как воспроизвести | [`docs/QUEUE.md`](QUEUE.md), [`PROTOCOL.md`](../PROTOCOL.md) |
@@ -99,7 +99,7 @@
 | метаболический мир | учёт: вещество/энергия/машинерия/износ/починка | [`laws/Medium/MetabolicWorld.lean`](../laws/Medium/MetabolicWorld.lean) |
 | цена проверки | бюджет `maint + κδ + γc ≤ v·p` | [`laws/Medium/VerificationPrice.lean`](../laws/Medium/VerificationPrice.lean) |
 
-## 4. Каталог Lean: 157 модулей, 1100 теорем
+## 4. Каталог Lean: модулей — 157, теорем — 1098
 
 Аксиомы всех теорем под `#print axioms` ⊆ `{propext, Classical.choice, Quot.sound}` — проверяет
 [`checks/lean_axioms.py`](../checks/lean_axioms.py); `sorry` — 0, проверяет [`checks/sorry_code.py`](../checks/sorry_code.py) (в гейте: раздел `lean`).
@@ -216,11 +216,11 @@
 | [`laws/Medium/RepairEconomy.lean`](../laws/Medium/RepairEconomy.lean) | 6 | RepairEconomy: починка описания платится проверенным извлечением (`Q-50` × `T-EM3`) |
 | [`laws/Medium/RepairRecords.lean`](../laws/Medium/RepairRecords.lean) | 4 | — |
 | [`laws/Medium/Responding.lean`](../laws/Medium/Responding.lean) | 3 | — |
-| [`laws/Medium/Reweight.lean`](../laws/Medium/Reweight.lean) | 5 | — |
+| [`laws/Medium/Reweight.lean`](../laws/Medium/Reweight.lean) | 4 | — |
 | [`laws/Medium/Rotation.lean`](../laws/Medium/Rotation.lean) | 4 | — |
 | [`laws/Medium/SafePressure.lean`](../laws/Medium/SafePressure.lean) | 8 | — |
 | [`laws/Medium/SaturationInvisibility.lean`](../laws/Medium/SaturationInvisibility.lean) | 11 | SaturationInvisibility: ребро видно только в дефиците |
-| [`laws/Medium/SecondQuantity.lean`](../laws/Medium/SecondQuantity.lean) | 2 | — |
+| [`laws/Medium/SecondQuantity.lean`](../laws/Medium/SecondQuantity.lean) | 1 | — |
 | [`laws/Medium/Selection2.lean`](../laws/Medium/Selection2.lean) | 3 | — |
 | [`laws/Medium/SelfDescriptionFixedPoint.lean`](../laws/Medium/SelfDescriptionFixedPoint.lean) | 5 | SelfDescriptionFixedPoint: самоописание как одна формулировка, а не четыре соседних модуля |
 | [`laws/Medium/SelfReference.lean`](../laws/Medium/SelfReference.lean) | 11 | SelfReference: описание как ограничение внутри сети, которую оно кодирует (`T-EM3`) |
@@ -1410,7 +1410,7 @@
 - `Q-45` — растущее пространство признаков: открытая новизна, где «лучше» не имеет потолка, потому что признак меняет саму задачу
 - `Q-48` — размеры отклика CCN на шок: завести матрицы `B`, `A`, `vmax` в Lean и вывести `Δcᶠ` через якобиан `J = diag(1 − δ − P/K) + B·diag(vmax·φ)·Aᵀ·diag(f′)`; предсказание — ранжирование `Δcᶠ_BD > Δcᶠ_T > Δcᶠ_K` и порядок величины из `λ = 1 − δ − P/K = 0.6799`
 - `Q-49` — различающий прогон стоячей вариации (`D₀`): сдвинуть `w` так, чтобы `g_min(t) > 0.30` (максимум стартового носителя `[0.15, 0.30]`), и сравнить плечи `mutation = 0` и `mutation = 0.020`
-- `Q-50` — **спецификация и модуль есть (1331):** `docs/plans/SPEC-METABOLIC-001.md` + `laws/Medium/MetabolicWorld.lean` (10 теорем: событийное время, оракул вне границы, конечность жизни без дохода); остаток — экземпляр-прогон на потоке. Абстрактный метаболический мир: учёт CCN как экземпляр, событийное время (нет событий — нет тактов — нет износа), оракул в TCB, который платит доход только за проверенное и
+- `Q-50` — **спецификация и модуль есть (1331):** `docs/plans/SPEC-METABOLIC-001.md` + `laws/Medium/MetabolicWorld.lean` (несколько теорем: событийное время, оракул вне границы, конечность жизни без дохода); остаток — экземпляр-прогон на потоке. Абстрактный метаболический мир: учёт CCN как экземпляр, событийное время (нет событий — нет тактов — нет износа), оракул в TCB, который платит доход только за проверенное и
 - `Q-51` — **первый срез есть (1332):** `laws/Medium/GenomeAlgebra.lean` — `Genome ::= seed
 - `Q-53` — литературные якоря эволюционной математики (критическая скорость среды, adaptive dynamics, геометрический фитнес, error threshold) — полные тексты в `papers/` и перевод в наши символы; пока в пакетах стоит «проверено: аннотация» без артефактов
 - `Q-55` — популяционный порог вымирания через оборот: при пустой полосе число держится рождениями, значит `N = 0` наступает при другом условии — вывести баланс «рождение успевает до `d ≥ 1`» и порог по `ρ`, `w`, цене ребёнка

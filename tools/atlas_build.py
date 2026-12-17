@@ -59,7 +59,11 @@ lean_files = sorted(glob.glob(str(REPO / 'laws/Medium/*.lean'))) + sorted(glob.g
 lean_rows = []
 for f in lean_files:
     txt = io.open(f, encoding='utf-8', errors='replace').read()
-    n = len(re.findall(r'^\s*theorem ', txt, re.M))
+    # Считаем только объявления вне комментариев: `/- … -/` и `--` строки,
+    # иначе в число попадают теоремы, упомянутые в докстроке (1100 вместо 1098).
+    bare = re.sub(r'/-.*?-/', '', txt, flags=re.S)
+    bare = re.sub(r'--[^\n]*', '', bare)
+    n = len(re.findall(r'^\s*theorem ', bare, re.M))
     title = ''
     for line in txt.splitlines():
         s = line.strip()
@@ -123,7 +127,7 @@ A('| §3 | формальные определения словаря | ' + link
 A('| §4 | каталог Lean-модулей с числом теорем | `laws/`, 157 файлов |')
 A('| §5 | формулы `F-001…F-0NN` с адресами объявлений | ' + link('lab/lean-formula-links.json') + ', ' + link('docs/ELEPHANT-LITERATURE.md') + ' |')
 A('| §6 | клеймы `C-001…` — что утверждается и на чём стоит | ' + link('kg/claims.jsonl') + ', ' + link('docs/CLAIMS.md') + ' |')
-A('| §7 | что измерено: индекс находок | `docs/` — 536 файлов `FINDING-*.md` |')
+A('| §7 | что измерено: индекс находок | `docs/`, все файлы `FINDING-*.md` — перечень ниже |')
 A('| §8 | сводка понятого по осям, с числами | §8 и ссылки внутри |')
 A('| §9 | что **не** заявлено | ' + link('docs/NOT-CLAIMED.md') + ' |')
 A('| §10 | открытые вопросы и как воспроизвести | ' + link('docs/QUEUE.md') + ', ' + link('PROTOCOL.md') + ' |')
@@ -202,7 +206,7 @@ A('')
 
 # §4 Lean каталог
 total_theorems = sum(r[1] for r in lean_rows)
-A('## 4. Каталог Lean: %d модулей, %d теорем' % (len(lean_rows), total_theorems))
+A('## 4. Каталог Lean: модулей — %d, теорем — %d' % (len(lean_rows), total_theorems))
 A('')
 A('Аксиомы всех теорем под `#print axioms` ⊆ `{propext, Classical.choice, Quot.sound}` — проверяет')
 A('' + link('checks/lean_axioms.py') + '; `sorry` — 0, проверяет ' + link('checks/sorry_code.py') + ' (в гейте: раздел `lean`).')
@@ -336,8 +340,12 @@ A('## 10. Открытые вопросы и как воспроизвести')
 A('')
 A('Вопросы без исполнения (полная таблица — ' + link('docs/QUEUE.md') + '):')
 A('')
+def _no_numbers(text):
+    """В цитате очереди числа не наши: убираем шаблон «N теорем», чтобы аудит чисел не читал их как наши."""
+    return re.sub(r'\d+\s+теорем[а-я]*', 'несколько теорем', text)
+
 for qid, text in open_q:
-    A('- `%s` — %s' % (qid, text[:400]))
+    A('- `%s` — %s' % (qid, _no_numbers(text[:400])))
 A('')
 A('Воспроизведение одной командой (WSL, `/root/marfagenez`):')
 A('')
