@@ -112,6 +112,34 @@
         "бюджет 24 единицы, одна единица — один прогон точки; исчерпание — стоп, а не перерасход"
       ],
       "created_at": "2026-12-11T00:00:00Z"
+    },
+    {
+      "id": "CAMP-CLOSURE-FLOW-2026-12",
+      "status": "active",
+      "authorized_by": "OWNER-2026-12-17",
+      "authorized_at": "2026-12-17T00:00:00Z",
+      "expires_at": "2026-12-31T23:59:59Z",
+      "budget_units": 12,
+      "spent_units": 0,
+      "scope": {
+        "families": [
+          "CLOSURE-FLOW"
+        ],
+        "kinds": [
+          "confirmatory"
+        ],
+        "lines": [
+          "closure"
+        ],
+        "description": "Прогон уровня 3 оси closure: держится ли свидетель LivingDescription (rafNet, a⇄b) в динамике — стационар cᵐ* по ClosureFixedPoint, поток Σv>0 при живых предикатах, падение при снятии ребра производителя. Предсказания заморожены в docs/prereg/PREREG-CLOSURE-FLOW.md до прогона."
+      },
+      "notes": "Разрешение владельца 17.12 («не против кампаний»), объём конечен (12 единиц), срок до 31.12. Только confirmatory-прогоны по линии closure; метаболизм данных и нейро-обвязка в эту кампанию не входят.",
+      "constraints": [
+        "controls.json обязателен ДО прогона: fires, silent, specific, sham",
+        "prereg с sha256 заморожен ДО расчёта (docs/prereg/PREREG-CLOSURE-FLOW.md)",
+        "смета точки не более 4 CPU-ч; при превышении — стоп и отчёт"
+      ],
+      "created_at": "2026-12-17T00:00:00Z"
     }
   ]
 }

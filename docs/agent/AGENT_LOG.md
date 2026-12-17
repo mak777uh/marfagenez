@@ -28111,6 +28111,7 @@ concat`, развёртка — функция. Прежние реакции о
   нет — `heldout`-файла нет, и свидетель существования его не заменяет
 - **artifact:** laws/Medium/LivingDescription.lean
 - **outcome:** not_applicable
+- **decision:** stall-accepted: 21 цикл без роста уровней — все ходы были формальными предпосылками (Q-50/Q-51/T-EM1/T-EM3, шесть модулей). Причина названа, а не спрятана: уровень 3 оси `closure` требует `heldout`-файла, то есть предсказания до прогона. Предсказание заморожено в этом цикле (`docs/prereg/PREREG-CLOSURE-FLOW.md`, P1–P5 с числами) и выдана кампания `CAMP-CLOSURE-FLOW-2026-12`; прогон — следующий цикл, он и есть level-moving ход
 - **state:** `docs/agent/AGENT_STATE.md` обновлён в том же коммите (`LivingDescription`)
 
 **1. Что предъявлено.** `laws/Medium/LivingDescription.lean` — 8 теорем без `sorry`. `livingGenome`
