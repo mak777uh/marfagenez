@@ -2721,6 +2721,158 @@
       ]
     },
     {
+      "id": "C-054",
+      "text": "Существует сеть, у которой дефект массы равен нулю у каждого процесса, и её книга закрывается без вычетов: p_food: FOOD -> A (1:1), p_T: A -> [T] needs K, p_K: A -> [K] needs T, p_R: A + BD -> [R] with loss 1 needs T,K (дефект 2-0-1-1 = 0), p_BD: 2A -> BD needs R (дефект 2-1-0-1 = 0). Измерено при delta = 0.10, cap = 4.0, theta = 0.5, energy_in = 0.15, cost = 0.05, режим Rationing::Shared и оплате основы веществом: дефекты всех пяти процессов нулевые, макс. расхождение книги 4.547e-13 (food_in 2.0) и 5.911e-13 (food_in 2.4) за 600 шагов, недоплата основы нулевая, мир жив 600/600 при cf = [1,1,1,1,1]. Замороженное до прогона предсказание Q-62 (гибель при food_in 2.0 не позже 200-го шага) ОПРОВЕРГНУТО: мир жив все 600 шагов. Причина измерена: предел ставит насос, а не приток — при food_in 1.0, 2.0, 5.0 и 20.0 скорости совпадают (v = [1.0, 0.2, 0.2, 0.2, 0.2], cm_T = 2.0), а излишек пищи копится в пуле (x_FOOD = 14.8 / 314.8 / 1214.8 / 5714.8 за 300 шагов). Контроль: на той же сети с возвращёнными дефектами (+1 у p_R, -1 у p_BD) при равных скоростях дефекты гасятся и книга сходится (0.0), а при одном дефекте p_R расхождение -57.239034 за 300 шагов.",
+      "context": {
+        "scope": "core/tests/closure_closed_book.rs, core/src/constraint_dynamics.rs, laws/Medium/SharedPool.lean",
+        "parameters": "delta = 0.10, cap = 4.0, theta = 0.5, energy_in = 0.15, cost = 0.05, vmax p_food = 1.0, vmax остальных 0.40, food_in = 1.0/2.0/2.4/5.0/20.0, старт cm = 2.0, x_A = 2.0, x_BD = 1.0, горизонт 600",
+        "conditions": "детерминированная динамика без шума; дележ пропорционален (одна цена для ресурса); книга замкнута для ОПЛАЧЕННОЙ основы (pay_base_from_food = false): основа строится из вещества, которое процесс уже взял"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§1, дефекты",
+          "quote": "[P1 дефекты] Q-62: дефекты массы по процессам = [0.0, 0.0, 0.0, 0.0, 0.0]",
+          "quote_line": 31,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "все пять дефектов нулевые — сеть замкнута по определению"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§1, книга",
+          "quote": "[P2 книга 2.0] Q-62 food_in 2.0: макс. расхождение книги = 4.547e-13, недоплата основы = 0.000e0, E = 42.292435",
+          "quote_line": 32,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "книга сходится на 4.5e-13 за 600 шагов без вычетов"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§2, вердикт",
+          "quote": "[P3 вердикт] Q-62 ВЕРДИКТ предсказания (гибель при 2.0 не позже 200-го шага): false",
+          "quote_line": 60,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "предсказание опровергнуто, и это записано как опровержение"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§2, предел насоса",
+          "quote": "[P4 предел] Q-62 food_in 1.0: жил 300/300, v = [1.000000, 0.200000, 0.200000, 0.200000, 0.200000], cm_T = 2.000000, x_FOOD = 14.804829",
+          "quote_line": 66,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "предел ставит vmax насоса: скорости одинаковы при притоке 1.0…20.0"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§1, контроль",
+          "quote": "[P1 контроль Б] Q-62 контроль Б (только дефект p_R +1): расхождение за 300 шагов = -57.239034, дефекты = [0.0, 0.0, 0.0, 1.0, 0.0]",
+          "quote_line": 44,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "контроль ловит расхождение −57.239034 за 300 шагов"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2162",
+          "strength": "cargo test closure_closed_book (5 тестов), зелёный"
+        },
+        {
+          "kind": "proof",
+          "ref": "laws/Medium/SharedPool.lean",
+          "locator": "теорема mass_identity",
+          "quote": "theorem mass_identity (inflow defect v Δ : ℝ) (h : Δ = inflow - defect * v) :",
+          "quote_line": 121,
+          "source": "laws/Medium/SharedPool.lean",
+          "source_sha256": "56bfa5754fed4b774da9e34233f70d088949f666bc8f7b005780cc7ad9970328",
+          "strength": "тождество ΔM = приток − Σ дефект·v; при нулевых дефектах даёт ΔM = приток без вычетов"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2162",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
+      "id": "C-055",
+      "text": "Спасение извне отличает ядро организации от производимых частей. На одной сети (дефект книги 0) процесс снимается на 100-м шаге и возвращается на 200-м. Абляция p_R без спасения: мир жил 109/600, cf = [1.0, 1.0, 0.0, 0.0, 0.0] (T и K живы, R, BD, C нет). Возврат p_R на 200-м: работа вернулась на 204-м шаге, мир жил 505/600 и к концу горизонта cf = [1,1,1,1,1] — ребро не коррелирует с жизнью, а возвращает её. Возврат p_T на 200-м НЕ оживляет мир: жил 108/600, возврата не произошло (None), потому что p_T требует работающего K, а K к этому времени погас: цикл T↔K не заводится с одной стороны. Отсюда измеренное определение: ядро организации — это множество частей, абляция которых не спасается возвратом той же части, а части, производимые остатком мира, спасаются. Подача основы T извне (0.20 за шаг, шаги 200..400) возвращает работу на 212-м шаге (189/201 шагов в окне подачи), но после снятия подачи мир гаснет (9/199): внешняя подпитка — костыль, а не ремонт. Sham-контроль (тождественное спасение того же флага) мир не оживляет: жил 108/600, ожил = false.",
+      "context": {
+        "scope": "core/tests/closure_rescue.rs, core/src/constraint_dynamics.rs",
+        "parameters": "delta = 0.10, cap = 4.0, theta = 0.5, food_in = 2.0, energy_in = 0.15, cost = 0.05, абляция на шаге 100, спасение на 200, внешняя основа C_T = 0.20 на шагах 200..400, горизонт 600",
+        "conditions": "детерминированная динамика без шума; 'спасение' — возврат флага процесса или внешняя подача основы; одна сеть, один нож, разные плечи"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, спасение работает",
+          "quote": "[P6 спасение p_R] P3 снят p_R, на 200-м возвращён: жил 505/600, работа вернулась на шаге Some(204)",
+          "quote_line": 90,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "возврат ребра возвращает работу за 4 шага"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, ядро",
+          "quote": "[P7 спасение p_T] P4 снят p_T, на 200-м возвращён: жил 108/600, работа вернулась на шаге None",
+          "quote_line": 91,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "ядро T↔K не собирается с одной стороны"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, костыль",
+          "quote": "[P8 костыль] P5 основа извне 200..400: работа вернулась на шаге Some(212), живых в окне подачи 189/201, после снятия подачи 9/199",
+          "quote_line": 92,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "внешняя подпитка не равна ремонту"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, sham",
+          "quote": "[P9 sham] Sham: жил 108/600, ожил после «спасения» = false",
+          "quote_line": 93,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "тождественное спасение не оживляет: время само не лечит"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2163",
+          "strength": "cargo test closure_rescue (6 тестов), зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2163",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -31310,6 +31462,106 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2162",
+      "text": "Сеть с нулевым дефектом книги: y каждого процесса дефект 0, книга массы сходится на 4.547e-13 (food_in 2.0) и 5.911e-13 (food_in 2.4) за 600 шагов без вычетов; мир жив 600/600, cᶠ = [1,1,1,1,1]. Замороженное предсказание Q-62 опровергнуто: при food_in 2.0 мир жив 600 шагов, а не гибнет к 200-му; причина измерена — предел ставит p_food.vmax = 1.0, поэтому при притоке 1.0/2.0/5.0/20.0 скорости совпадают (v = [1.0, 0.2, 0.2, 0.2, 0.2]), а излишек пищи копится в пуле.",
+      "test": "book_closes_without_subtracting_any_defect",
+      "file": "core/tests/closure_closed_book.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2162.md",
+      "relations": [
+        {
+          "target": "C-054",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-CLOSURE-FLOW-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§1, дословный вывод",
+          "quote": "[P1 дефекты] Q-62: дефекты массы по процессам = [0.0, 0.0, 0.0, 0.0, 0.0]",
+          "quote_line": 31,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "исполняется тестом every_process_has_zero_mass_defect"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§2, дословный вывод",
+          "quote": "[P2 книга 2.0] Q-62 food_in 2.0: макс. расхождение книги = 4.547e-13, недоплата основы = 0.000e0, E = 42.292435",
+          "quote_line": 32,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "исполняется тестом book_closes_without_subtracting_any_defect"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/constraint_dynamics.rs, режим Rationing::Shared, сеть с нулевым дефектом"
+      },
+      "data": {}
+    },
+    {
+      "id": "EXP-CARGO-2163",
+      "text": "Спасение извне отличает ядро организации от производимых частей. Абляция p_R без спасения: жил 109/600, cf = [1,1,0,0,0]. Возврат p_R на 200-м: работа вернулась на 204-м шаге, жил 505/600. Возврат p_T на 200-м: работа НЕ вернулась (None), жил 108/600 — цикл T↔K не заводится с одной стороны. Подача основы T извне 200..400: работа вернулась на 212-м, живых 189/201 в окне подачи и 9/199 после снятия — костыль, а не ремонт. Sham (тождественное спасение) мир не оживляет.",
+      "test": "process_rescue_restores",
+      "file": "core/tests/closure_rescue.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2162.md",
+      "relations": [
+        {
+          "target": "C-055",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-CLOSURE-FLOW-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, дословный вывод",
+          "quote": "[P6 спасение p_R] P3 снят p_R, на 200-м возвращён: жил 505/600, работа вернулась на шаге Some(204)",
+          "quote_line": 76,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "исполняется тестом process_rescue_restores"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, ядро",
+          "quote": "[P7 спасение p_T] P4 снят p_T, на 200-м возвращён: жил 108/600, работа вернулась на шаге None",
+          "quote_line": 77,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "исполняется тестом cycle_rescue_fails"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2162.md",
+          "locator": "§3, костыль",
+          "quote": "[P8 костыль] P5 основа извне 200..400: работа вернулась на шаге Some(212), живых в окне подачи 189/201, после снятия подачи 9/199",
+          "quote_line": 78,
+          "source": "docs/FINDING-2162.md",
+          "source_sha256": "6223657f983b390df34ceb5a384ddc330c956a9bc74bfb2dd1bdcf1cb13c7f16",
+          "strength": "исполняется тестом external_base_is_a_crutch"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир CCN, плечи абляции и спасения на одной сети"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -51131,17 +51383,17 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -51231,8 +51483,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -51241,8 +51493,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -51276,13 +51528,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -51426,13 +51678,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -51686,11 +51938,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -51700,6 +51947,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -52107,6 +52359,36 @@
     {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-054",
+      "to": "EXP-CARGO-2162",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-054",
+      "to": "EXP-CARGO-2163",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-054",
+      "to": "EXP-CARGO-2162",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-055",
+      "to": "EXP-CARGO-2163",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-055",
+      "to": "EXP-CARGO-2163",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-055",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -52151,8 +52433,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -52161,8 +52443,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -54926,17 +55208,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -55198,6 +55480,26 @@
       "from": "EXP-CARGO-2161",
       "to": "C-053",
       "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2162",
+      "to": "C-054",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
+      "type": "tested_in"
+    },
+    {
+      "from": "EXP-CARGO-2163",
+      "to": "C-055",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
+      "type": "tested_in"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
