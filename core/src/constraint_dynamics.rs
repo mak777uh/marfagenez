@@ -42,6 +42,14 @@ pub struct Env {
     pub cost: [f64; 8],
     /// Порог функциональности `θ` (общий для всех ограничений).
     pub theta: f64,
+    /// Pay the constraint base out of the material pool (`Q-43`, `PREREG-MASS-BALANCE`).
+    ///
+    /// `false` (default) keeps the accounting every published run used: the base grows out of
+    /// nothing and wear disappears into nothing, so `sum x + sum cm` looks conserved in a steady
+    /// state only because creation and destruction happen to be equal. `true` books both flows:
+    /// base growth is capped by `x[FOOD]` and charged to it, wear `d*cm` is returned to `x[WASTE]`,
+    /// and then `sum x + sum cm` changes per step by exactly `food_in`.
+    pub pay_base_from_food: bool,
 }
 
 impl Default for Env {
@@ -51,6 +59,7 @@ impl Default for Env {
             energy_in: 2.0,
             cost: [0.10, 0.20, 0.20, 0.15, 0.30, 0.30, 0.25, 0.05],
             theta: 0.5,
+            pay_base_from_food: false,
         }
     }
 }
@@ -204,7 +213,15 @@ impl World {
             let k = self.cap[j];
             let room = if k.is_finite() { (1.0 - self.cm[j] / k).clamp(0.0, 1.0) } else { 1.0 };
             let d = self.net.constraints[j].degrade;
-            self.cm[j] = (self.cm[j] + made * room - d * self.cm[j] + self.external_base[j]).max(0.0);
+            let mut gain = made * room;
+            if self.env.pay_base_from_food {
+                // Q-43: the base is made of material, so growth is charged to the pool and capped by it.
+                let paid = gain.min(self.x[FOOD].max(0.0));
+                self.x[FOOD] = (self.x[FOOD] - paid).max(0.0);
+                self.x[WASTE] += d * self.cm[j];
+                gain = paid;
+            }
+            self.cm[j] = (self.cm[j] + gain - d * self.cm[j] + self.external_base[j]).max(0.0);
             if k.is_finite() {
                 self.cm[j] = self.cm[j].min(k);
             }

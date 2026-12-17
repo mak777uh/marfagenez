@@ -2313,6 +2313,52 @@
       ]
     },
     {
+      "id": "C-045",
+      "text": "Учёт массы в CCN замыкается, если прирост основы ограничен наличным веществом и списывается с него, а износ возвращается в отходы: суммарная масса (вещество + отходы + основа) за шаг меняется ровно на внешний подвод пищи (замер 1.4e-14; теорема mass_step_paid). При этом рабочая точка не смещается: при изобилии пищи стационар прежний cᵐ* = P·K/(δK+P) = 0.6976744, а без оплаты в том же мире масса растёт с 5.0 до 105.2 за 400 шагов при неизменном запасе вещества — «вещество из ничего». У жизни появляется порог по пище: при δ = 0.30 и θ = 0.5 нужно food_in ≥ δ·θ = 0.15; ниже порога стационар равен food_in/δ (при 0.10 это 0.3333333, и мир мёртв, cᶠ = 0).",
+      "context": {
+        "scope": "core/src/constraint_dynamics.rs (Env.pay_base_from_food), core/tests/mass_balance.rs, laws/Medium/MassBalance.lean",
+        "parameters": "δ = 0.30, K = 1.20, θ = 0.5, P = 0.5 (задано по построению), горизонт 400, среднее по последним 40 шагам",
+        "conditions": "мир PREREG-CLOSURE-FLOW: одна основа, один поток пищи; оплата включена опцией, по умолчанию выключена, поэтому опубликованные прогоны не меняются; внешняя подпитка основы в баланс не входит"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/MassBalance.lean",
+          "locator": "строка 61, theorem mass_step_paid",
+          "quote": "theorem mass_step_paid (K d P f w fin c : ℝ) :\n    massTotal (stepPaid K d P f c) (f - min (P * roomMass K c) f + fin) (w + d * c)\n      = massTotal c f w + fin := by",
+          "quote_line": 61,
+          "source": "laws/Medium/MassBalance.lean",
+          "source_sha256": "6e3058b962e44f1858044949d84dab3ab6d932156454ca282045a37f094423a8",
+          "strength": "mass_step_paid (масса за шаг = масса + f_in), free_creates (вещество из ничего), paid_fixed_of_abundant (стационар прежний), starve_decreases, food_threshold, threshold_pair"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2153.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "P1 первый шаг: выкл. ΔM 0.3916667 вкл. ΔM 0.2500000 разница 0.1416667 вывод 0.1416667",
+          "quote_line": 18,
+          "source": "docs/FINDING-2153.md",
+          "source_sha256": "14ec0eb064ceca50b2ee2d8cdd18c49e6f42c506491a151a75adffc22620d1d6",
+          "strength": "прогон по замороженному prereg: P1–P6 сбылись"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2153",
+          "strength": "cargo test mass_balance_arms, зелёный"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2153",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -30515,6 +30561,41 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2153",
+      "text": "Учёт массы (CAMP-CLOSURE-FLOW, PREREG-MASS-BALANCE): разница прироста массы на первом шаге между выключенной и включённой оплатой основы равна 0.1416667 (вывод 0.5·0.5833333 − 0.15); при оплате масса за шаг меняется ровно на внешний подвод (1.4e-14); стационар при изобилии пищи не смещается (0.6976744 в обоих плечах); при food_in = 0.10 стационар 0.3333333 и мир мёртв (cᶠ = 0); при food_in = δ·θ = 0.15 стационар равен порогу 0.5; расход вещества на основу 0 без оплаты против 0.2093023 с оплатой; sham (оплата выключена) даёт рост массы 5.0 → 105.2.",
+      "test": "mass_balance_arms",
+      "file": "core/tests/mass_balance.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2153.md",
+      "relations": [
+        {
+          "target": "C-045",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-CLOSURE-FLOW-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2153.md",
+          "locator": "§1, дословный вывод прогона",
+          "quote": "P1 первый шаг: выкл. ΔM 0.3916667 вкл. ΔM 0.2500000 разница 0.1416667 вывод 0.1416667",
+          "quote_line": 18,
+          "source": "docs/FINDING-2153.md",
+          "source_sha256": "14ec0eb064ceca50b2ee2d8cdd18c49e6f42c506491a151a75adffc22620d1d6",
+          "strength": "предикат исполняется тестом mass_balance_arms"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "детерминированный мир core/src/production.rs, прогон cargo test --lib"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -50341,13 +50422,13 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -50386,17 +50467,17 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -50436,13 +50517,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -50481,13 +50562,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -50556,13 +50637,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -50891,8 +50972,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -50901,8 +50982,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -51202,6 +51283,16 @@
     {
       "from": "C-044",
       "to": "EXP-CARGO-2152",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-045",
+      "to": "EXP-CARGO-2153",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-045",
+      "to": "EXP-CARGO-2153",
       "type": "tested_in"
     },
     {
@@ -51246,22 +51337,17 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -51272,6 +51358,11 @@
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -54026,13 +54117,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -54056,17 +54147,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -54237,6 +54328,11 @@
     {
       "from": "EXP-CARGO-2152",
       "to": "C-044",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2153",
+      "to": "C-045",
       "type": "supports"
     },
     {
