@@ -21,8 +21,10 @@ import Medium.AdderNoise
 import Medium.Child
 import Medium.Choice
 import Medium.Circle
+import Medium.ClosureFixedPoint
 import Medium.ClosureGraph
 import Medium.ClosureTwoLevel
+import Medium.SaturationInvisibility
 import Medium.CompartmentDiscrete
 import Medium.Compression
 import Medium.Convergence

@@ -85,6 +85,7 @@
   "closure": {
    "level": 2,
    "classes": [
+    "formal",
     "numeric"
    ],
    "weight": 3,

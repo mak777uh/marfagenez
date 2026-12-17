@@ -779,6 +779,11 @@ run_preflight() {
   section "Preflight: дешёвые проверки до тяжёлого гейта"
   preflight_check log_check python3 checks/log_check.py --no-test-count
   preflight_check doc_numbers python3 checks/doc_numbers.py
+  # FINDING-2139: у испытания (assay) есть закрытая форма ⌈1/(wear − repair·intake·g)⌉.
+  # Константы берутся из core/src/lineage.rs, пять замеров FINDING-2136 обязаны сойтись:
+  # плато 16 — значение формы при ḡ = 0.2241, а не потолок мутации.
+  preflight_check assay_closed_form python3 checks/assay_closed_form.py
+  preflight_check assay_closed_form_selftest python3 checks/assay_closed_form.py --selftest
   preflight_check anchor_quotes python3 literature/anchors/check_anchors.py
   preflight_check campaign_schema python3 checks/campaign_schema.py
   preflight_check campaign_schema_selftest python3 checks/campaign_schema.py --selftest
