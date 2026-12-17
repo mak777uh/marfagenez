@@ -784,6 +784,10 @@ run_preflight() {
   # плато 16 — значение формы при ḡ = 0.2241, а не потолок мутации.
   preflight_check assay_closed_form python3 checks/assay_closed_form.py
   preflight_check assay_closed_form_selftest python3 checks/assay_closed_form.py --selftest
+  # Q-57 (cycle 1342): edge test "canalization vs security". The gate runs only the selftest:
+  # without a declared model (lab/canalization-model.json) the probe must answer SKIP rc=3, and
+  # turning that into a red would mean demanding a measurement where no model exists yet.
+  preflight_check canalization_edge_selftest python3 checks/canalization_edge.py --selftest
   preflight_check anchor_quotes python3 literature/anchors/check_anchors.py
   preflight_check campaign_schema python3 checks/campaign_schema.py
   preflight_check campaign_schema_selftest python3 checks/campaign_schema.py --selftest

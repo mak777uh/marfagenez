@@ -1,18 +1,18 @@
 {
   "by_kind": {
-    "gate": 203,
+    "gate": 204,
     "imported": 19,
     "legacy": 167,
     "orphan": 0
   },
-  "gate_lines": 281,
+  "gate_lines": 282,
   "inputs_sha256": {
     "checks/LEGACY.txt": "f24a0016421e604058c139e9b03ce05bce3494b5b51ce9252bf0ca6f7d481d39",
-    "checks_listing": "e1daf3441cde73828a7c048bd95454c63580f698cb23acfef2a8c4265a341500",
-    "run.sh": "a0a51d27152a396ebeb5369e7b8608ac2b4c75236843402b8c37bdd1d138d0e5",
+    "checks_listing": "acc1a8139529d3d8139fa20ed0153412015150aaea1797b3e757d7528b853c63",
+    "run.sh": "7647cd17155998d78e20689ed733f52350ce8321b6c16abb3b984dda195cdbca",
     "tools/gate_coverage.py": "17663b78262ade8745e447e83b2b4f7c51d4d8cd98323b002b6582136356676c"
   },
-  "instruments": 203,
+  "instruments": 204,
   "schema": "gate-coverage/v1",
   "units": {
     "checks/accepted_tools_wired.py": "gate",
@@ -45,6 +45,7 @@
     "checks/bundle_integrity.py": "gate",
     "checks/bypass_flags.py": "gate",
     "checks/campaign_schema.py": "gate",
+    "checks/canalization_edge.py": "gate",
     "checks/candidates_quarantine.py": "gate",
     "checks/cap_dbg.py": "legacy",
     "checks/cap_probe.py": "legacy",
