@@ -23,6 +23,7 @@ import Medium.Choice
 import Medium.Circle
 import Medium.ClosureFixedPoint
 import Medium.ClosureGraph
+import Medium.Invasion
 import Medium.ClosureTwoLevel
 import Medium.SaturationInvisibility
 import Medium.CompartmentDiscrete

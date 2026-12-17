@@ -2112,6 +2112,51 @@
       ]
     },
     {
+      "id": "C-041",
+      "text": "Порог вторжения следует из участия и несёт множитель `σ`. При полноте `s* = inflow/(inflow + herd)`, где `herd = σ·P`, маржа мутанта `σ·p·s* − u` положительна тогда и только тогда, когда `herd < σ·inflow·(p/u − 1/σ)`; в этой точке маржа равна нулю, то есть граница вторжения совпадает с порогом `Participation.herd_threshold`. Больший признак при том же стаде даёт строго больший доход, а при большем стаде маржа строго ниже. Внешняя формула без множителя `σ` совпадает с выведенной только при `σ = 1` (случай замера: `P_crit = 75` при `inflow 5, p/u 16`); при `σ = 0.5` выведенная граница равна `37.5` против `75` у формулы без `σ`.",
+      "context": {
+        "scope": "laws/Medium/Participation.lean (fullness, herd_sets_the_condition, herd_threshold), laws/Medium/Invasion.lean",
+        "parameters": "σ = 1, inflow = 5, p/u = 16 (замер); предсказание при σ = 0.5: herd_crit = 37.5",
+        "conditions": "среда в стационаре (s*), p и u постоянны, мутации признака нет; вторжение — условие входа, а не вытеснение"
+      },
+      "epistemic": "bounded",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "lean",
+          "ref": "laws/Medium/Invasion.lean",
+          "strength": "lake build Medium.Invasion: пять теорем без sorry — margin, invasion_iff (порог с множителем σ), threshold_is_boundary (совпадение с Participation.herd_threshold), invasion_monotone_in_p, cheaper_entry_needs_smaller_herd",
+          "locator": "теоремы invasion_iff, threshold_is_boundary",
+          "quote": "theorem invasion_iff {σ p u inflow herd : ℝ} (hσ : 0 < σ) (hp : 0 < p) (hu : 0 < u)",
+          "quote_line": 41,
+          "source": "laws/Medium/Invasion.lean",
+          "source_sha256": "60cd1cf8c6c63d633b8b993ecd37247ca931fbedbf6a3bbf55c704ce2cefa8ee"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2140.md",
+          "locator": "§3, поправка множителя σ",
+          "quote": "⟺ herd < σ·inflow·(p/u − 1/σ)`. В пакете стояло `herd < inflow·(p/u − 1/σ)` — без `σ`. При `σ = 1`",
+          "quote_line": 36,
+          "source": "docs/FINDING-2140.md",
+          "source_sha256": "13d842b836282ac8cf407a4ef2d365d44a02345e2c145e6fc678407183c1531a"
+        },
+        {
+          "kind": "run",
+          "ref": "EXP-CARGO-2132",
+          "strength": "cargo test --release --test ccn_participation: замер порога по составу — маржа +0.019480519 при N = 9 и отрицательная при N = 10, то есть граница лежит рядом с выведенной (при σ = 1)"
+        }
+      ],
+      "kind": "claim",
+      "relations": [
+        {
+          "type": "evidenced_by",
+          "target": "EXP-CARGO-2132",
+          "note": "объявлено в evidence клейма (run)"
+        }
+      ]
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -50032,17 +50077,17 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -50087,12 +50132,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -50132,17 +50177,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -50252,13 +50297,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -50327,13 +50372,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -50587,13 +50632,13 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -50851,6 +50896,16 @@
       "type": "tested_in"
     },
     {
+      "from": "C-041",
+      "to": "EXP-CARGO-2132",
+      "type": "evidenced_by"
+    },
+    {
+      "from": "C-041",
+      "to": "EXP-CARGO-2132",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -50892,6 +50947,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -50901,23 +50961,18 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -53667,17 +53722,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -53707,12 +53762,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {

@@ -39,6 +39,8 @@
   "C-039|laws/Medium/LineageBand.lean",
   "C-040|checks/assay_closed_form.py",
   "C-040|docs/FINDING-2139.md",
+  "C-041|docs/FINDING-2140.md",
+  "C-041|laws/Medium/Invasion.lean",
   "DEF-01|docs/ELEPHANT-MAP.md",
   "DEF-02|docs/ELEPHANT-MAP.md",
   "DEF-03|docs/ELEPHANT-MAP.md",
