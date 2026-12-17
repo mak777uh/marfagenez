@@ -81,6 +81,7 @@ import Medium.CostlyIntegrity
 import Medium.Participation
 import Medium.LineageBand
 import Medium.Matched
+import Medium.MetabolicWorld
 import Medium.Matter
 import Medium.MomentsLaw
 import Medium.MonitorGap
