@@ -80,6 +80,7 @@ import Medium.KappaThreshold
 import Medium.Learning
 import Medium.Learning2
 import Medium.MachineryThreshold
+import Medium.VerificationPrice
 import Medium.WearDamper
 import Medium.CostlyIntegrity
 import Medium.Participation
