@@ -146,7 +146,8 @@ UNITS = {
               "κ/(μ+κ)": "1", "exp(−μ·L)": "1 (доля верных копий)",
               "maintainable": "предикат (Prop)", "selfMaintainable": "предикат (Prop)",
               "ceiling": "символ, шт", "selfCeiling": "символ, шт", "errFlux": "ошибок/поколение",
-              "selfFlux": "ошибок/поколение", "faithful": "1 (доля верных копий)"},
+              "selfFlux": "ошибок/поколение", "faithful": "1 (доля верных копий)",
+              "repair_G": "ошибок/поколение (мощность починки самого описания)"},
 }
 CHECKED = {
     # F-034: doc-check по docs/FORMULA-PRICE-CEILING.md; прогон — EXP-CWPSTAR.

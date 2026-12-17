@@ -1,7 +1,7 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-17T17:19:14+00:00",
+  "built_at": "2026-12-17T18:49:12+00:00",
   "counts": {
     "total": 1475,
     "by_kind": {
@@ -186,7 +186,7 @@
     {
       "id": "porog",
       "label": "Порог и критичность",
-      "nodes": 25,
+      "nodes": 26,
       "hubs": [
         "C-002",
         "C-004",
@@ -412,6 +412,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "3ace6bcd064e150c"
+    "graph": "558a1746af55ba11"
   }
 }
