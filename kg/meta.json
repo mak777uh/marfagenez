@@ -1,13 +1,13 @@
 {
   "schema": "kg/2",
   "human_confirmed": [],
-  "built_at": "2026-12-18T04:25:38+00:00",
+  "built_at": "2026-12-18T04:44:27+00:00",
   "counts": {
-    "total": 1528,
+    "total": 1530,
     "by_kind": {
-      "claim": 200,
+      "claim": 201,
       "formula": 36,
-      "experiment": 560,
+      "experiment": 561,
       "definition": 11,
       "gap": 3,
       "correspondence": 2,
@@ -15,27 +15,27 @@
       "evidence": 711
     },
     "by_epistemic": {
-      "established": 424,
+      "established": 426,
       "hypothesis": 996,
       "refuted": 79,
       "bounded": 29
     },
     "by_provenance": {
-      "verified_agent": 1392,
+      "verified_agent": 1394,
       "extracted": 136
     },
-    "edges": 1320,
+    "edges": 1323,
     "edges_by_type": {
       "qualifies": 9,
       "evidenced_by": 87,
-      "tested_in": 104,
+      "tested_in": 105,
       "stated_in": 60,
-      "extends": 21,
+      "extends": 22,
       "analogous_to": 6,
       "normalizes_to": 1,
       "refutes": 1,
       "refuted_by": 1,
-      "supports": 62,
+      "supports": 63,
       "derived_from": 26,
       "has_data": 504,
       "bridges": 6,
@@ -44,14 +44,14 @@
       "generated_by": 425
     },
     "by_epistemic_statements": {
-      "established": 52,
+      "established": 53,
       "hypothesis": 166,
       "refuted": 1,
       "bounded": 28
     },
     "by_epistemic_runs": {
       "hypothesis": 114,
-      "established": 368,
+      "established": 369,
       "refuted": 78
     }
   },
@@ -413,6 +413,6 @@
     "check"
   ],
   "hashes": {
-    "graph": "ff5bbe7c78f92fdf"
+    "graph": "a5f6c27a6fbeb6f5"
   }
 }

@@ -3886,6 +3886,50 @@
       "kind": "claim"
     },
     {
+      "id": "C-073",
+      "text": "Пока пауза между делениями является таймером, рождение не может реагировать на работу, какую бы переменную в него ни поставить. Измерено при порче needs 0.02, износе 0.4, паузе 40 и пяти seed’ах: замена клапана «запас вещества x[FOOD] ≥ масса + 4» на «произведённый избыток surplus = Σ(base_made − maint) ≥ масса + 4» даёт точно те же траектории, что контроль — среднее число зависимостей 3.223, доля без зависимостей 0.000, рождения 180, 180, 181, 176, 173 (среднее 178.0), организмы 9, 8, 7, 9, 9, дефект описаний 0.000000000; плечо без порчи даёт организмы 9, 9, 9, 9, 9 и рождения 160. Отсюда: оба клапана не связывают (C-072), темп задаёт таймер, и проверка «рождение по работе» требует снять паузу как темп, оставив её только защитой от мгновенного деления. Это тот же урок, что нулевой результат на несвязывающем ресурсе в Q-82: сравнивались два выражения, которые никогда не различаются.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_proc = 0, mu_edge = 0, mu_needs = 0.02 и 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 40, запас вещества 4.0, запас энергии 2.0, горизонт 3000, пять seed’ов на режим, флаг birth_by_flow",
+        "conditions": "замена переменной клапана рождения при неизменной паузе 40 шагов"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2180.md",
+          "locator": "§2, плечо по избытку с порчей",
+          "quote": "[F2 плечо по избытку с порчей] организмы `9, 8, 7, 9, 9`, рождения `180, 180, 181, 176, 173` (среднее `178.0`), среднее число зависимостей `3.223`, доля без зависимостей `0.000` — **точно как в контроле** (`C-072`, плечо `A`), хотя клапан рождения другой",
+          "quote_line": 18,
+          "source": "docs/FINDING-2180.md",
+          "source_sha256": "1c46ef1756f11dfb228df5577e9f069dcc5d1fab398753872107240d977bb146",
+          "strength": "траектория совпала с контролем"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2180.md",
+          "locator": "§2, плечо по избытку без порчи",
+          "quote": "[F1 плечо по избытку без порчи] организмы `9, 9, 9, 9, 9`, рождения `160` в каждой повторности, среднее число зависимостей `4.000` — критерий совместим с жизнью",
+          "quote_line": 16,
+          "source": "docs/FINDING-2180.md",
+          "source_sha256": "1c46ef1756f11dfb228df5577e9f069dcc5d1fab398753872107240d977bb146",
+          "strength": "критерий совместим с жизнью"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2180.md",
+          "locator": "§2, книга массы",
+          "quote": "[F4 книга] дефект описаний `0.000000000` во всех десяти плечах, книга сходится",
+          "quote_line": 22,
+          "source": "docs/FINDING-2180.md",
+          "source_sha256": "1c46ef1756f11dfb228df5577e9f069dcc5d1fab398753872107240d977bb146",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -33709,6 +33753,65 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2182",
+      "text": "Рождение по произведённому избытку вместо запаса вещества при паузе 40: с порчей needs 0.02 — организмы 9, 8, 7, 9, 9, рождения 180, 180, 181, 176, 173, среднее число зависимостей 3.223, доля без зависимостей 0.000; без порчи — организмы 9, 9, 9, 9, 9 и рождения 160. Траектории совпадают с контролем, потому что оба клапана не связывают: темп задаёт пауза.",
+      "test": "n7_birth_by_flow",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2180.md",
+      "relations": [
+        {
+          "target": "C-073",
+          "type": "supports"
+        },
+        {
+          "target": "C-072",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2180.md",
+          "locator": "§2, плечо по избытку с порчей",
+          "quote": "[F2 плечо по избытку с порчей] организмы `9, 8, 7, 9, 9`, рождения `180, 180, 181, 176, 173` (среднее `178.0`), среднее число зависимостей `3.223`, доля без зависимостей `0.000` — **точно как в контроле** (`C-072`, плечо `A`), хотя клапан рождения другой",
+          "quote_line": 18,
+          "source": "docs/FINDING-2180.md",
+          "source_sha256": "1c46ef1756f11dfb228df5577e9f069dcc5d1fab398753872107240d977bb146",
+          "strength": "структура не сдвинулась"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2180.md",
+          "locator": "§2, плечо по избытку без порчи",
+          "quote": "[F1 плечо по избытку без порчи] организмы `9, 9, 9, 9, 9`, рождения `160` в каждой повторности, среднее число зависимостей `4.000` — критерий совместим с жизнью",
+          "quote_line": 16,
+          "source": "docs/FINDING-2180.md",
+          "source_sha256": "1c46ef1756f11dfb228df5577e9f069dcc5d1fab398753872107240d977bb146",
+          "strength": "жизнь сохранена"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2180.md",
+          "locator": "§2, книга массы",
+          "quote": "[F4 книга] дефект описаний `0.000000000` во всех десяти плечах, книга сходится",
+          "quote_line": 22,
+          "source": "docs/FINDING-2180.md",
+          "source_sha256": "1c46ef1756f11dfb228df5577e9f069dcc5d1fab398753872107240d977bb146",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "замена переменной клапана рождения, три режима, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -53670,13 +53773,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -53725,12 +53828,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -53765,13 +53868,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -53915,13 +54018,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -54095,13 +54198,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -54135,13 +54238,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -54175,12 +54278,12 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -54605,12 +54708,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -54620,12 +54723,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -54710,12 +54813,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
@@ -54726,6 +54829,11 @@
     {
       "from": "C-072",
       "to": "EXP-CARGO-2181",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-073",
+      "to": "EXP-CARGO-2182",
       "type": "tested_in"
     },
     {
@@ -54775,23 +54883,23 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -57595,12 +57703,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -58072,6 +58180,16 @@
       "from": "EXP-CARGO-2181",
       "to": "C-069",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2182",
+      "to": "C-073",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2182",
+      "to": "C-072",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
