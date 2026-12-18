@@ -4072,6 +4072,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-077",
+      "text": "Передача ребёнку половины собранной основы cᵐ при каждом делении несовместима с жизнью при J_low: организмы 1, 1, 1, 1, 1 без порчи и 1, 0, 1, 1, 1 с порчей при рождениях 51 и 48, 40, 50, 50, 51, потому что родитель лишается собственной опоры. При этом среднее число зависимостей в плече с порчей падает до 2.400 против 3.606 в контроле и 4.000 на старте — впервые за двенадцать циклов структура сдвигается вдвое, — но отбор не заявляется: доля организмов без зависимостей 0.000 во всех пяти seed’ах, а популяция из одного организма даёт ту же цифру и при полном отсутствии выбора. Книга мира при передаче сходится: дефект описаний 0.000000000 и невязка 2.487e-11, то есть передача основы действительно перенос, а не создание. Направление названо: цена потомства впервые зависит от организации, и передачу надо делать посильной — отдавать долю основы только сверх порога поддержания.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02 и 0, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, передача 0.5 собранной основы cᵐ, горизонт 3000, пять seed’ов на режим",
+        "conditions": "носитель — описание плюс половина собранной основы родителя, переносом"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, машинерия без порчи",
+          "quote": "[J1 машинерия без порчи] организмы `1, 1, 1, 1, 1`, рождения `51` в каждой повторности, среднее число зависимостей `4.000` — предсказание «плечо живо» опровергнуто: популяция падает до одного организма",
+          "quote_line": 17,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "популяция падает до одного организма"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, машинерия с порчей",
+          "quote": "[J2 машинерия с порчей] организмы `1, 0, 1, 1, 1`, рождения `48, 40, 50, 50, 51` (среднее `47.8`), число зависимостей `4.000, 0.000, 3.000, 2.000, 3.000` (среднее `2.400`)",
+          "quote_line": 19,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "структура сдвигается вдвое"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, доля",
+          "quote": "[J2б доля] доля организмов без зависимостей `0.000` во всех пяти seed’ах: доля считается по популяции из одного организма, и утверждение «вариант закрепился» здесь было бы пустым",
+          "quote_line": 21,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "доля варианта нулевая, отбор не заявлен"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, книга",
+          "quote": "[J3 книга] дефект описаний `0.000000000`, невязка книги `2.487e-11` — передача основы действительно перенос: масса не создаётся и не исчезает",
+          "quote_line": 23,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "передача — перенос"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -34143,6 +34197,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2186",
+      "text": "Наследование половины собранной основы cᵐ при делении: организмы 1, 1, 1, 1, 1 (без порчи) и 1, 0, 1, 1, 1 (с порчей), рождения 51 и 48, 40, 50, 50, 51, среднее число зависимостей 2.400 против 3.606 в контроле, доля без зависимостей 0.000. Дефект описаний 0.000000000, невязка книги 2.487e-11 — передача консервативна.",
+      "test": "n11_inherit_machinery",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2184.md",
+      "relations": [
+        {
+          "target": "C-077",
+          "type": "supports"
+        },
+        {
+          "target": "C-075",
+          "type": "extends"
+        },
+        {
+          "target": "C-076",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, машинерия без порчи",
+          "quote": "[J1 машинерия без порчи] организмы `1, 1, 1, 1, 1`, рождения `51` в каждой повторности, среднее число зависимостей `4.000` — предсказание «плечо живо» опровергнуто: популяция падает до одного организма",
+          "quote_line": 17,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "линия не выдерживает"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, машинерия с порчей",
+          "quote": "[J2 машинерия с порчей] организмы `1, 0, 1, 1, 1`, рождения `48, 40, 50, 50, 51` (среднее `47.8`), число зависимостей `4.000, 0.000, 3.000, 2.000, 3.000` (среднее `2.400`)",
+          "quote_line": 19,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "структура сдвигается"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2184.md",
+          "locator": "§2, книга",
+          "quote": "[J3 книга] дефект описаний `0.000000000`, невязка книги `2.487e-11` — передача основы действительно перенос: масса не создаётся и не исчезает",
+          "quote_line": 23,
+          "source": "docs/FINDING-2184.md",
+          "source_sha256": "347315cbe8f5af43130dbce70c6714646f252b09cfcc5c488cf21d5ef549cefc",
+          "strength": "книга сходится"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "носитель-машинерия, три режима, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -54054,8 +54171,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -54064,8 +54181,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -54104,11 +54221,6 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -54116,6 +54228,11 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -54159,12 +54276,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -54199,13 +54316,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -54529,13 +54646,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -54569,13 +54686,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -54999,18 +55116,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -55018,11 +55140,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -55039,12 +55156,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -55054,12 +55171,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -55144,12 +55261,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
@@ -55180,6 +55297,11 @@
     {
       "from": "C-076",
       "to": "EXP-CARGO-2185",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-077",
+      "to": "EXP-CARGO-2186",
       "type": "tested_in"
     },
     {
@@ -55229,17 +55351,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -55251,6 +55368,11 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -58014,8 +58136,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -58024,8 +58146,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -58049,17 +58171,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -58581,6 +58703,21 @@
       "from": "EXP-CARGO-2185",
       "to": "C-068",
       "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2186",
+      "to": "C-077",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2186",
+      "to": "C-075",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2186",
+      "to": "C-076",
+      "type": "qualifies"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
