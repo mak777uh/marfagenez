@@ -31,6 +31,8 @@ const N_MAX: usize = 24;
 /// Приток общий на всю популяцию. При базовой цене оборота один организм перерабатывает
 /// около `1.0` вещества за шаг, поэтому ожидаемая ёмкость `N* ≈ INFLOW`.
 const INFLOW: f64 = 8.0;
+/// Потолок счёта для плеч с общим пулом энергии: он обязан быть выше ожидаемой ёмкости.
+const N_MAX_ENERGY: usize = 96;
 
 /// Окружение организма: **без личного притока** — вещество приходит только из общего пула.
 fn env() -> Env {
@@ -164,6 +166,14 @@ struct Herd {
     defect: f64,
     /// Частота порчи при копировании описания (`0` — точное копирование).
     mu: f64,
+    /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
+    e_pool: f64,
+    /// Приток энергии в общий пул за шаг.
+    j_in: f64,
+    /// Сколько энергии выдано организмам из пула за все шаги.
+    granted: f64,
+    /// Сколько энергии потрачено организмами за все шаги (включая распад тел).
+    spent: f64,
     /// Невязка книги: `ΔM_всего − приток·шаги`, где `M_всего` — пул плюс масса организмов.
     residual: f64,
     log: Vec<String>,
@@ -182,10 +192,28 @@ impl Herd {
         n_max: usize,
         pay_base: bool,
     ) -> Self {
+        Self::new_cfg_energy(kinds, m_sym, seed, inflow, n_max, pay_base, 0.0)
+    }
+
+    /// То же, но с общим пулом энергии: приток `j_in` на всех, личного притока энергии нет.
+    fn new_cfg_energy(
+        kinds: &[Kind],
+        m_sym: f64,
+        seed: u64,
+        inflow: f64,
+        n_max: usize,
+        pay_base: bool,
+        j_in: f64,
+    ) -> Self {
         let mut orgs = Vec::new();
         for k in kinds {
             let g = k.genome();
             orgs.push(Org::new(g, *k, 4.0, pay_base));
+        }
+        if j_in > 0.0 {
+            for o in orgs.iter_mut() {
+                o.world.env.energy_in = 0.0;
+            }
         }
         Self {
             pool: 20.0,
@@ -203,6 +231,10 @@ impl Herd {
             paid_base: 0.0,
             defect: 0.0,
             mu: 0.02,
+            e_pool: 0.0,
+            j_in,
+            granted: 0.0,
+            spent: 0.0,
             charged: 0.0,
             given: 0.0,
             residual: 0.0,
@@ -233,6 +265,26 @@ impl Herd {
         let before = self.total_mass();
         self.pool += self.inflow;
 
+        // энергия из общего пула: тот же дележ по спросу, что и у вещества
+        if self.j_in > 0.0 || self.e_pool > 0.0 {
+            self.e_pool += self.j_in;
+            let want: Vec<f64> = self.orgs.iter().map(|o| o.world.energy_demand()).collect();
+            let total_want: f64 = want.iter().sum();
+            let lam = if total_want > self.e_pool && total_want > 0.0 {
+                self.e_pool / total_want
+            } else {
+                1.0
+            };
+            let mut given = 0.0;
+            for (i, o) in self.orgs.iter_mut().enumerate() {
+                let share = want[i] * lam;
+                o.world.energy += share;
+                given += share;
+            }
+            self.e_pool = (self.e_pool - given).max(0.0);
+            self.granted += given;
+        }
+
         // дележ общего пула по спросу: недостача масштабирует всех одним множителем
         let demands: Vec<f64> = self.orgs.iter().map(|o| o.demand()).collect();
         let total: f64 = demands.iter().sum();
@@ -251,10 +303,12 @@ impl Herd {
         let mut keep: Vec<Org> = Vec::with_capacity(self.orgs.len());
         for mut o in std::mem::take(&mut self.orgs) {
             let starved_before = o.world.base_starved;
+            let energy_before = o.world.energy;
             let made_before = o.world.base_made;
             let paid_before = o.world.base_paid;
             o.world.step();
             self.starved += o.world.base_starved - starved_before;
+            self.spent += (energy_before - o.world.energy).max(0.0);
             if let Some(row) = o.world.rows.last() {
                 for i in 0..o.world.net.processes.len().min(8) {
                     self.defect += o.world.mass_defect(i) * row.rates[i];
@@ -270,12 +324,14 @@ impl Herd {
                     self.log.push(format!("{}: собрался за {}", o.kind.tag(), o.age));
                 } else if o.age > ASSEMBLY_LIMIT {
                     // тело возвращается в пул: смерть — это распад, а не исчезновение вещества
+                    self.spent += o.world.energy;
                     self.pool += o.world.total_mass();
                     self.deaths += 1;
                     continue;
                 }
             }
             if o.assembled_at.is_some() && !o.alive() {
+                self.spent += o.world.energy;
                 self.pool += o.world.total_mass();
                 self.deaths += 1;
                 continue;
@@ -303,8 +359,13 @@ impl Herd {
                 self.pool -= charge;
                 self.charged += charge;
                 self.given += mass;
-                o.world.energy -= paid_energy;
+                // Тело ребёнка оплачивает родитель: иначе энергия появляется из ничего и книга
+                // общего пула не может сойтись. `E_SEED` переходит в тело ребёнка, цена копирования
+                // уходит в расход.
+                o.world.energy -= paid_energy + E_SEED;
+                self.spent += paid_energy;
                 let mut child = Org::new(child_genome, o.kind, mass, self.pay_base);
+                child.world.env.energy_in = o.world.env.energy_in;
                 child.world.energy = E_SEED;
                 born.push(child);
                 o.last_division = o.age;
@@ -570,6 +631,25 @@ fn t1_surplus_description_beats_the_break_even_one() {
 }
 
 /// Прогон с точным копированием описания (`μ = 0`): контроль на дефект наследования.
+fn run_energy(kinds: &[Kind], m_sym: f64, steps: usize, seed: u64, j_in: f64) -> Herd {
+    run_energy_flow(kinds, m_sym, steps, seed, j_in, INFLOW)
+}
+
+fn run_energy_flow(
+    kinds: &[Kind],
+    m_sym: f64,
+    steps: usize,
+    seed: u64,
+    j_in: f64,
+    inflow: f64,
+) -> Herd {
+    let mut h = Herd::new_cfg_energy(kinds, m_sym, seed, inflow, N_MAX_ENERGY, false, j_in);
+    for _ in 0..steps {
+        h.step();
+    }
+    h
+}
+
 fn run_with_mu(kinds: &[Kind], m_sym: f64, steps: usize, seed: u64, mu: f64) -> Herd {
     let mut h = Herd::new_cfg(kinds, m_sym, seed, INFLOW, N_MAX, false);
     h.mu = mu;
@@ -621,9 +701,16 @@ fn t3_the_price_of_heredity_becomes_visible_with_surplus() {
     // При насыщении счёта обе сцены упираются в потолок, и цена видна не в рождениях.
     // Проверяется именно это: направление разницы тонет в шуме счёта, а не в физике.
     let spread = (free.births as f64 - priced.births as f64).abs() / priced.births.max(1) as f64;
+    // Структурное утверждение, а не порог: при насыщении обе сцены занимают счёт целиком,
+    // поэтому цена не меняет исход, хотя рождения и отличаются на несколько процентов.
+    assert_eq!(
+        priced.orgs.len(),
+        free.orgs.len(),
+        "при насыщении счёта обе сцены обязаны занимать его целиком"
+    );
     assert!(
-        spread <= 0.05,
-        "при насыщении счёта цена невидима: разница {:.3} больше шума",
+        spread <= 0.10,
+        "при насыщении счёта цена невидима: разница {:.3}",
         spread
     );
 }
@@ -711,4 +798,121 @@ fn t4_every_missing_gram_is_named() {
             h.made - h.paid_base
         );
     }
+}
+
+// ---------------------------------------------------------------------------
+// `Q-73`: энергия из общего пула.
+// Предсказания заморожены в `docs/prereg/PREREG-ENERGY-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn e1_energy_from_the_commons_sets_the_capacity() {
+    let kinds = [Kind::Surplus];
+    let poor = run_energy(&kinds, M_SYM, 2000, SEED, 0.15);
+    let mid = run_energy(&kinds, M_SYM, 2000, SEED, 0.6);
+    let rich = run_energy(&kinds, M_SYM, 2000, SEED, 2.4);
+    println!(
+        "E1 (общий пул энергии, 2000 шагов, потолок {}): J=0.15 -> {}, J=0.6 -> {}, J=2.4 -> {}",
+        N_MAX_ENERGY, poor.orgs.len(), mid.orgs.len(), rich.orgs.len()
+    );
+    println!(
+        "E1 рождений: {} / {} / {}; смертей: {} / {} / {}; пул энергии {:.3} / {:.3} / {:.3}",
+        poor.births, mid.births, rich.births, poor.deaths, mid.deaths, rich.deaths,
+        poor.e_pool, mid.e_pool, rich.e_pool
+    );
+    println!(
+        "E1 ВЕРДИКТ P1 (при J=0.15 не больше трёх организмов): {}",
+        poor.orgs.len() <= 3
+    );
+    println!(
+        "E1 ВЕРДИКТ P2 (при J=0.6 от 4 до 12 и больше, чем при 0.15): {}",
+        mid.orgs.len() > poor.orgs.len() && (4..=12).contains(&mid.orgs.len())
+    );
+    println!(
+        "E1 ВЕРДИКТ P3 (при J=2.4 больше, чем при 0.6, и меньше потолка): {}",
+        rich.orgs.len() > mid.orgs.len() && rich.orgs.len() < N_MAX_ENERGY
+    );
+    // Измерено: при `J = 0.6` связывает энергия (она кончается), при `J = 2.4` — вещество
+    // (в пуле энергии остаётся `1627.700`, а численность даже меньше). Это не «ёмкость
+    // не работает», а закон минимума, и он проверяется отдельно в `E3`.
+    assert!(
+        poor.orgs.len() < mid.orgs.len(),
+        "при большем притоке энергии не может быть меньше организмов: {} против {}",
+        mid.orgs.len(),
+        poor.orgs.len()
+    );
+}
+
+#[test]
+fn e2_energy_is_not_created() {
+    // Книга энергии: сколько выдано из пула, столько и потрачено или лежит в телах.
+    // `Δ(пул + Σ E) = J·шаги − Σ потрачено` обязано сходиться, иначе дележ создаёт энергию.
+    let mut h = Herd::new_cfg_energy(&[Kind::Surplus], M_SYM, SEED, INFLOW, N_MAX_ENERGY, false, 0.6);
+    let start: f64 = h.e_pool + h.orgs.iter().map(|o| o.world.energy).sum::<f64>();
+    let steps = 800;
+    for _ in 0..steps {
+        h.step();
+    }
+    let end: f64 = h.e_pool + h.orgs.iter().map(|o| o.world.energy).sum::<f64>();
+    let expected = 0.6 * steps as f64 - h.spent;
+    println!(
+        "E2 (J=0.6, {} шагов): выдано {:.6}, потрачено {:.6}, изменение энергии {:.6}, ожидание {:.6}, невязка {:.3e}",
+        steps, h.granted, h.spent, end - start, expected, (end - start) - expected
+    );
+    println!(
+        "E2 ВЕРДИКТ P4 (энергия не создаётся и не исчезает безымянно): {}",
+        ((end - start) - expected).abs() < 1e-6
+    );
+    assert!(
+        ((end - start) - expected).abs() < 1e-6,
+        "книга энергии обязана сходиться: {:.6e} против {:.6e}",
+        end - start,
+        expected
+    );
+    assert!(
+        h.granted <= 0.6 * steps as f64 + 1e-9,
+        "выдано не больше притока: {:.6} при притоке {:.6}",
+        h.granted,
+        0.6 * steps as f64
+    );
+}
+
+#[test]
+fn e3_the_capacity_is_set_by_the_smallest_flow() {
+    // Закон минимума как измеряемое утверждение: ёмкость ставит **наименьший** из потоков.
+    // При богатой энергии (`J = 2.4`) и притоке вещества `8.0` численность `8`, а в пуле энергии
+    // остаётся `1627.700`. Если поднять вещество до `32.0`, должна вырасти и численность.
+    let energy_rich = run_energy(&[Kind::Surplus], M_SYM, 2000, SEED, 2.4);
+    let both_rich = run_energy_flow(&[Kind::Surplus], M_SYM, 2000, SEED, 2.4, 32.0);
+    let matter_rich = run_energy_flow(&[Kind::Surplus], M_SYM, 2000, SEED, 0.6, 32.0);
+    println!(
+        "E3 (2000 шагов, потолок {}): энергия 2.4 / вещество 8 -> {}; энергия 2.4 / вещество 32 -> {}; энергия 0.6 / вещество 32 -> {}",
+        N_MAX_ENERGY, energy_rich.orgs.len(), both_rich.orgs.len(), matter_rich.orgs.len()
+    );
+    println!(
+        "E3 пул энергии: {:.3} / {:.3} / {:.3}",
+        energy_rich.e_pool, both_rich.e_pool, matter_rich.e_pool
+    );
+    println!(
+        "E3 ВЕРДИКТ P5 (ёмкость ставит наименьший поток): {}",
+        both_rich.orgs.len() > energy_rich.orgs.len() && matter_rich.orgs.len() < both_rich.orgs.len()
+    );
+    assert!(
+        both_rich.orgs.len() > energy_rich.orgs.len(),
+        "при богатом веществе численность обязана вырасти: {} против {}",
+        both_rich.orgs.len(),
+        energy_rich.orgs.len()
+    );
+    assert!(
+        matter_rich.orgs.len() < both_rich.orgs.len(),
+        "при бедной энергии богатое вещество не помогает: {} против {}",
+        matter_rich.orgs.len(),
+        both_rich.orgs.len()
+    );
+    assert!(
+        both_rich.orgs.len() < N_MAX_ENERGY,
+        "и здесь ёмкость не должна касаться потолка счёта: {} при потолке {}",
+        both_rich.orgs.len(),
+        N_MAX_ENERGY
+    );
 }

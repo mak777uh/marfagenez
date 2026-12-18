@@ -349,6 +349,20 @@ impl World {
         sum
     }
 
+    /// Сколько энергии организм хочет за шаг: цена полного оборота плюс обязательное содержание.
+    ///
+    /// Это спрос, а не расход: дележ потом даёт множитель, и расход считается уже по факту.
+    /// Величина нужна общему пулу энергии, чтобы делить её так же, как вещество.
+    pub fn energy_demand(&self) -> f64 {
+        let mut want = 0.0;
+        for i in 0..self.net.processes.len().min(8) {
+            if self.on[i] {
+                want += self.env.cost[i] * self.net.processes[i].vmax;
+            }
+        }
+        want + self.maintenance_obligation()
+    }
+
     /// Скорости при дележе общего пула (`Rationing::Shared`): пропорциональное нормирование.
     ///
     /// ```text

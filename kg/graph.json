@@ -3228,6 +3228,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-061",
+      "text": "Ёмкость ставит наименьший поток, и это впервые измерено ниже потолка счёта. Когда энергия приходит из общего пула (приток J на всех, тот же дележ по спросу, что и у вещества), численность за 2000 шагов равна 2 при J = 0.15, 9 при J = 0.6 и 8 при J = 2.4, причём в последнем случае в пуле энергии остаётся 1627.700 невыбранной: при богатой энергии ограничением стало вещество, а не энергия. Отсюда закон минимума: при J = 2.4 и притоке вещества 8.0 численность 8, при том же J и притоке вещества 32.0 — 68, а при бедной энергии 0.6 и том же богатом веществе 32.0 — 11. То есть ёмкость растёт, когда поднимается наименьший поток, и не растёт, когда поднимается не он. Книга энергии при этом сходится: при J = 0.6 за 800 шагов выдано 480.000000, потрачено 467.599401, изменение энергии 12.400599 совпадает с ожиданием до 1.465e-12. Это стало возможно после одного исправления: тело ребёнка оплачивает родитель, а энергия умершего тела записывается как потраченная. Исправление сместило числа плеч с рождениями (дефект описаний 2.525839e2 → 2.486170e2, рождения при насыщении 356 против 352 → 331 против 350), но структура выводов C-060 сохранилась.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs, core/src/constraint_dynamics.rs",
+        "parameters": "общий пул энергии: J = 0.15/0.6/2.4, приток вещества 8.0/32.0, θ = 0.5, cap = 8.0, cost = 0.05, degrade = 0.10, m_sym = 0.02, e_sym = 0.005, копий 3, μ = 0.02, r = 1, потолок счёта 96, капитал рождения 4.0, горизонты 2000 и 800",
+        "conditions": "энергия делится тем же множителем по спросу, что и вещество; личного притока энергии нет; тело ребёнка оплачивает родитель; функции приспособленности нет"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2168.md",
+          "locator": "§2, свип энергии",
+          "quote": "[S1 энергия] при общем пуле энергии и горизонте `2000` шагов численность `2` при `J = 0.15`, `9` при `J = 0.6` и `8` при `J = 2.4`; пул энергии в последнем случае остаётся `1627.700`",
+          "quote_line": 21,
+          "source": "docs/FINDING-2168.md",
+          "source_sha256": "57f801e6c28d2c15a9ce7b87da7ca464965295f91aecdd45ad4697933792f398",
+          "strength": "ёмкость отвечает на приток энергии"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2168.md",
+          "locator": "§3, закон минимума",
+          "quote": "[S2 минимум] при богатой энергии (`J = 2.4`) численность `8` при притоке вещества `8.0`, `68` при притоке `32.0` и `11` при бедной энергии (`J = 0.6`) и том же богатом веществе `32.0`",
+          "quote_line": 37,
+          "source": "docs/FINDING-2168.md",
+          "source_sha256": "57f801e6c28d2c15a9ce7b87da7ca464965295f91aecdd45ad4697933792f398",
+          "strength": "ёмкость ставит наименьший поток"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2168.md",
+          "locator": "§4, книга энергии",
+          "quote": "[E книга энергии] при `J = 0.6` за `800` шагов выдано `480.000000`, потрачено `467.599401`, изменение энергии `12.400599` совпадает с ожиданием `12.400599` до `1.465e-12`",
+          "quote_line": 46,
+          "source": "docs/FINDING-2168.md",
+          "source_sha256": "57f801e6c28d2c15a9ce7b87da7ca464965295f91aecdd45ad4697933792f398",
+          "strength": "энергия не создаётся"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2168.md",
+          "locator": "§5, ревизия",
+          "quote": "[E ревизия чисел] после исправления правила оплаты тела ребёнка числа `C-060` сместились, но структура выводов сохранилась: невязка книги по-прежнему равна дефекту описаний, а при точном копировании равна `4.320e-12`",
+          "quote_line": 67,
+          "source": "docs/FINDING-2168.md",
+          "source_sha256": "57f801e6c28d2c15a9ce7b87da7ca464965295f91aecdd45ad4697933792f398",
+          "strength": "числа прошлого цикла перемерены"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -32282,6 +32336,59 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2169",
+      "text": "Энергия из общего пула: численность 2 / 9 / 8 при J = 0.15 / 0.6 / 2.4; при J = 2.4 пул энергии 1627.700 невыбран; закон минимума подтверждён (8 -> 68 при росте вещества, 11 при бедной энергии и богатом веществе); книга энергии сходится до 1.465e-12.",
+      "test": "e3_the_capacity_is_set_by_the_smallest_flow",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2168.md",
+      "relations": [
+        {
+          "target": "C-061",
+          "type": "supports"
+        },
+        {
+          "target": "C-060",
+          "type": "supersedes"
+        },
+        {
+          "target": "C-059",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2168.md",
+          "locator": "§3, закон минимума",
+          "quote": "[S2 минимум] при богатой энергии (`J = 2.4`) численность `8` при притоке вещества `8.0`, `68` при притоке `32.0` и `11` при бедной энергии (`J = 0.6`) и том же богатом веществе `32.0`",
+          "quote_line": 37,
+          "source": "docs/FINDING-2168.md",
+          "source_sha256": "57f801e6c28d2c15a9ce7b87da7ca464965295f91aecdd45ad4697933792f398",
+          "strength": "ёмкость ставит наименьший поток"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2168.md",
+          "locator": "§4, книга энергии",
+          "quote": "[E книга энергии] при `J = 0.6` за `800` шагов выдано `480.000000`, потрачено `467.599401`, изменение энергии `12.400599` совпадает с ожиданием `12.400599` до `1.465e-12`",
+          "quote_line": 46,
+          "source": "docs/FINDING-2168.md",
+          "source_sha256": "57f801e6c28d2c15a9ce7b87da7ca464965295f91aecdd45ad4697933792f398",
+          "strength": "энергия не создаётся"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "общий пул энергии и вещества, свип двух потоков"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -52198,12 +52305,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -52243,17 +52350,17 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
     },
     {
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -52293,8 +52400,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -52303,8 +52410,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -52413,13 +52520,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -52488,13 +52595,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -52748,11 +52855,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -52760,6 +52862,11 @@
       "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
+    },
+    {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -53237,6 +53344,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-061",
+      "to": "EXP-CARGO-2169",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -53278,8 +53390,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -53288,8 +53400,13 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -53299,11 +53416,6 @@
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -56073,12 +56185,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -56103,17 +56215,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -56398,6 +56510,21 @@
     },
     {
       "from": "EXP-CARGO-2168",
+      "to": "C-059",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2169",
+      "to": "C-061",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2169",
+      "to": "C-060",
+      "type": "supersedes"
+    },
+    {
+      "from": "EXP-CARGO-2169",
       "to": "C-059",
       "type": "extends"
     },
