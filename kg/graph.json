@@ -4126,6 +4126,50 @@
       "kind": "claim"
     },
     {
+      "id": "C-078",
+      "text": "Посильная передача машинерии совместима с жизнью, но не является носителем различия: при передаче только избытка основы сверх порога (give_j = max(0, cᵐ_j − 1.0) · 0.5) организмы 12, 12, 12, 12, 12 и рождения 108 без порчи, а с порчей needs 0.02 — организмы 12, 18, 6, 10, 8 и рождения 107, 151, 132, 133, 132 (среднее 131.0) при среднем числе зависимостей 3.989 против 4.000 на старте и 3.606 в контроле без передачи. Доля организмов без зависимостей 0.000 во всех пяти seed’ах, дефект описаний 0.000000000, книга сходится. Отсюда: сдвиг до 2.400 в C-077 давала рана родителя, а не наследство, и причина видна из устройства модели — основа cᵐ не кодирует конструкцию, она уравнивается притоком и ёмкостью, а различие живёт только в описании. Наследование общего достояния носителем отбора быть не может, пока машинерия не станет специфичной: ребёнок должен получать основу только тех ограничений, которые требуют его собственные процессы, а стоимость поддержания основы должна зависеть от их числа.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02 и 0, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, передача избытка основы над порогом 1.0 с долей 0.5, горизонт 3000, пять seed’ов на режим",
+        "conditions": "носитель — описание плюс избыток собранной основы сверх порога поддержания"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2185.md",
+          "locator": "§2, плечо без порчи",
+          "quote": "[K1 плечо без порчи] организмы `12, 12, 12, 12, 12`, рождения `108` в каждой повторности, среднее число зависимостей `4.000` — передача посильна, предсказание «плечо живо» подтверждено",
+          "quote_line": 15,
+          "source": "docs/FINDING-2185.md",
+          "source_sha256": "ab751b059b430849e9e6959f7fbb7dd78e566ca9213ea4b30a9c8118cc93e421",
+          "strength": "передача посильна"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2185.md",
+          "locator": "§2, плечо с порчей",
+          "quote": "[K2 плечо с порчей] организмы `12, 18, 6, 10, 8`, рождения `107, 151, 132, 133, 132` (среднее `131.0`), число зависимостей `4.000, 3.944, 4.000, 4.000, 4.000` (среднее `3.989`) — структура осталась на старте, предсказание «ниже `3.5`» опровергнуто",
+          "quote_line": 17,
+          "source": "docs/FINDING-2185.md",
+          "source_sha256": "ab751b059b430849e9e6959f7fbb7dd78e566ca9213ea4b30a9c8118cc93e421",
+          "strength": "структура не сдвинулась"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2185.md",
+          "locator": "§2, книга",
+          "quote": "[K3 книга] дефект описаний `0.000000000`, невязка книги на порядки меньше массы: передача — перенос",
+          "quote_line": 21,
+          "source": "docs/FINDING-2185.md",
+          "source_sha256": "ab751b059b430849e9e6959f7fbb7dd78e566ca9213ea4b30a9c8118cc93e421",
+          "strength": "книга сходится"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -34260,6 +34304,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2187",
+      "text": "Посильная передача машинерии (избыток основы сверх порога 1.0, доля 0.5): организмы 12, 12, 12, 12, 12 и рождения 108 без порчи; организмы 12, 18, 6, 10, 8 и рождения 107, 151, 132, 133, 132 с порчей 0.02 при среднем числе зависимостей 3.989 против 4.000 на старте и 3.606 в контроле. Доля без зависимостей 0.000. Дефект описаний 0.000000000, книга сходится.",
+      "test": "n12_affordable_machinery",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2185.md",
+      "relations": [
+        {
+          "target": "C-078",
+          "type": "supports"
+        },
+        {
+          "target": "C-077",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-076",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2185.md",
+          "locator": "§2, плечо без порчи",
+          "quote": "[K1 плечо без порчи] организмы `12, 12, 12, 12, 12`, рождения `108` в каждой повторности, среднее число зависимостей `4.000` — передача посильна, предсказание «плечо живо» подтверждено",
+          "quote_line": 15,
+          "source": "docs/FINDING-2185.md",
+          "source_sha256": "ab751b059b430849e9e6959f7fbb7dd78e566ca9213ea4b30a9c8118cc93e421",
+          "strength": "жизнь сохранена"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2185.md",
+          "locator": "§2, плечо с порчей",
+          "quote": "[K2 плечо с порчей] организмы `12, 18, 6, 10, 8`, рождения `107, 151, 132, 133, 132` (среднее `131.0`), число зависимостей `4.000, 3.944, 4.000, 4.000, 4.000` (среднее `3.989`) — структура осталась на старте, предсказание «ниже `3.5`» опровергнуто",
+          "quote_line": 17,
+          "source": "docs/FINDING-2185.md",
+          "source_sha256": "ab751b059b430849e9e6959f7fbb7dd78e566ca9213ea4b30a9c8118cc93e421",
+          "strength": "структура не сдвинулась"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2185.md",
+          "locator": "§2, книга",
+          "quote": "[K3 книга] дефект описаний `0.000000000`, невязка книги на порядки меньше массы: передача — перенос",
+          "quote_line": 21,
+          "source": "docs/FINDING-2185.md",
+          "source_sha256": "ab751b059b430849e9e6959f7fbb7dd78e566ca9213ea4b30a9c8118cc93e421",
+          "strength": "книга сходится"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "посильная передача основы, три режима, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -54171,6 +54278,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -54178,11 +54290,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -54221,13 +54328,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -54316,13 +54423,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -54466,13 +54573,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -54646,13 +54753,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -54686,13 +54793,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -55116,12 +55223,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -55131,12 +55238,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -55305,6 +55412,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-078",
+      "to": "EXP-CARGO-2187",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -55361,13 +55473,13 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -58136,6 +58248,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -58143,11 +58260,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -58171,12 +58283,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -58718,6 +58830,21 @@
       "from": "EXP-CARGO-2186",
       "to": "C-076",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2187",
+      "to": "C-078",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2187",
+      "to": "C-077",
+      "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2187",
+      "to": "C-076",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

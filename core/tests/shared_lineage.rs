@@ -269,6 +269,10 @@ struct Herd {
     birth_by_energy: bool,
     /// Передавать ли ребёнку половину собранной основы `cᵐ` (`Q-89`).
     inherit_machinery: bool,
+    /// Порог основы, ниже которого передача не идёт (`Q-90`).
+    machinery_floor: f64,
+    /// Доля избытка основы, передаваемая ребёнку (`Q-90`).
+    machinery_frac: f64,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -358,6 +362,8 @@ impl Herd {
             birth_by_flow: false,
             birth_by_energy: false,
             inherit_machinery: false,
+            machinery_floor: 0.0,
+            machinery_frac: 0.5,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -573,7 +579,9 @@ impl Herd {
                     // `Q-89`: ребёнок получает половину собранной основы родителя — переносом,
                     // чтобы книга мира сходилась.
                     for j in 0..5 {
-                        let give = o.world.cm[j] * 0.5;
+                        // `Q-90`: отдаётся только избыток сверх порога поддержания.
+                        let give =
+                            (o.world.cm[j] - self.machinery_floor).max(0.0) * self.machinery_frac;
                         o.world.cm[j] -= give;
                         child.world.cm[j] += give;
                     }
@@ -3215,6 +3223,116 @@ fn n11_inherit_machinery() {
     assert!(
         residuals.iter().all(|r| *r < 1e-6),
         "передача основы — перенос, книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-90`: посильная передача машинерии — только избыток сверх порога поддержания.
+// Предсказания заморожены в `docs/prereg/PREREG-AFFORDABLE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_affordable(seed: u64, inherit: bool, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.birth_by_energy = true;
+    h.structure_energy = true;
+    h.normalise_energy = true;
+    h.cooldown = 1;
+    h.inherit_machinery = inherit;
+    h.machinery_floor = 1.0;
+    h.machinery_frac = 0.5;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n12_affordable_machinery() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut b_share = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    for k in 0..5u64 {
+        let a = run_affordable(SEED + k, false, 0.02);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        defects.push(a.defect.abs());
+        residuals.push(a.residual.abs());
+
+        let b = run_affordable(SEED + k, true, 0.0);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        b_share.push(no_needs_share(&b));
+        defects.push(b.defect.abs());
+        residuals.push(b.residual.abs());
+
+        let c = run_affordable(SEED + k, true, 0.02);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+        residuals.push(c.residual.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N12 плечо A (описание, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        a_pop, a_births, ab, mean(&a_needs)
+    );
+    println!(
+        "N12 плечо B (посильная передача, без порчи): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}, без нужд {:?}",
+        b_pop, b_births, bb, mean(&b_needs), b_share
+    );
+    println!(
+        "N12 плечо C (посильная передача, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N12 ВЕРДИКТ K1 (плечо B живо: организмов не меньше 3 и рождений не меньше 50% от A): {}",
+        b_pop.iter().all(|p| *p >= 3) && ab > 0.0 && bb >= 0.5 * ab
+    );
+    println!(
+        "N12 ВЕРДИКТ K2 (в C доля без зависимостей выше 0 хотя бы в одном seed’е и среднее ниже 3.5): {}",
+        c_share.iter().any(|s| *s > 0.0) && mean(&c_needs) < 3.5
+    );
+    println!(
+        "N12 ВЕРДИКТ K3 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "посильная передача не должна рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "посильная передача — перенос, книга обязана сойтись: {:?}",
         residuals
     );
 }

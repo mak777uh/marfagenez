@@ -1,15 +1,15 @@
 # kg/INDEX.md — карта графа (генерируется)
 
-узлов: **1538**, рёбер: **1339**
+узлов: **1540**, рёбер: **1343**
 
 | kind | сколько |
 |---|---|
 | archived_run | 5 |
-| claim | 205 |
+| claim | 206 |
 | correspondence | 2 |
 | definition | 11 |
 | evidence | 711 |
-| experiment | 565 |
+| experiment | 566 |
 | formula | 36 |
 | gap | 3 |
 
