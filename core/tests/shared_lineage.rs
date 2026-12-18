@@ -121,6 +121,8 @@ struct Org {
     last_division: usize,
     /// Накопленный произведённый избыток: `Σ (base_made − maint)` за жизнь (`Q-85`).
     surplus: f64,
+    /// Накопленный энергетический избыток: `Σ (доля из пула − расход)` (`Q-87`).
+    e_surplus: f64,
 }
 
 impl Org {
@@ -141,6 +143,7 @@ impl Org {
             assembled_at: None,
             last_division: 0,
             surplus: 0.0,
+            e_surplus: 0.0,
         }
     }
 
@@ -262,6 +265,8 @@ struct Herd {
     birth_energy: usize,
     /// Требовать ли для рождения произведённый избыток вместо запаса вещества (`Q-85`).
     birth_by_flow: bool,
+    /// Требовать ли для рождения энергетический избыток (`Q-87`).
+    birth_by_energy: bool,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -349,6 +354,7 @@ impl Herd {
             birth_food: 0,
             birth_energy: 0,
             birth_by_flow: false,
+            birth_by_energy: false,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -415,6 +421,8 @@ impl Herd {
             for (i, o) in self.orgs.iter_mut().enumerate() {
                 let share = want[i] * lam;
                 o.world.energy += share;
+                // `Q-87`: доля из общего пула энергии — приход для счёта избытка.
+                o.e_surplus += share;
                 given += share;
             }
             self.e_pool = (self.e_pool - given).max(0.0);
@@ -464,6 +472,8 @@ impl Herd {
             o.world.step();
             self.starved += o.world.base_starved - starved_before;
             self.spent += (energy_before - o.world.energy).max(0.0);
+            // `Q-87`: расход за шаг вычитается из энергетического избытка.
+            o.e_surplus -= (energy_before - o.world.energy).max(0.0);
             if let Some(row) = o.world.rows.last() {
                 for i in 0..o.world.net.processes.len().min(8) {
                     self.defect += o.world.mass_defect(i) * row.rates[i];
@@ -497,17 +507,25 @@ impl Herd {
             let paid_energy = o.genome.len_symbols() as f64 * self.e_sym;
             let mass = description_mass(&o.genome);
             // `Q-85`: право на потомство даёт произведённый избыток, а не накопленный запас.
-            let food_ok = if self.birth_by_flow {
+            let food_ok = if self.birth_by_energy {
+                true
+            } else if self.birth_by_flow {
                 o.surplus >= mass + RESERVE * self.reserve_food
             } else {
                 o.world.x[FOOD] >= mass + RESERVE * self.reserve_food
+            };
+            let energy_ok = if self.birth_by_energy {
+                // `Q-87`: потомство оплачено дефицитным ресурсом — энергией.
+                o.e_surplus >= paid_energy + ENERGY_RESERVE * self.reserve_energy
+            } else {
+                o.world.energy >= paid_energy + ENERGY_RESERVE * self.reserve_energy
             };
             let born_now = o.assembled_at.is_some()
                 && pop_at_start + born.len() < self.n_max
                 && o.age - o.last_division >= self.cooldown
                 && self.pool >= charge * self.charge_scale
                 && food_ok
-                && o.world.energy >= paid_energy + ENERGY_RESERVE * self.reserve_energy;
+                && energy_ok;
             if !born_now && o.assembled_at.is_some() {
                 // `Q-84`: какой клапан отказал первым. Порядок тот же, что в условии выше.
                 if pop_at_start + born.len() >= self.n_max {
@@ -521,6 +539,7 @@ impl Herd {
                 } else {
                     self.birth_energy += 1;
                 }
+                let _ = energy_ok;
             }
             if born_now {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
@@ -542,6 +561,9 @@ impl Herd {
                 self.spent += paid_energy;
                 if self.birth_by_flow {
                     o.surplus -= mass + RESERVE * self.reserve_food;
+                }
+                if self.birth_by_energy {
+                    o.e_surplus -= paid_energy + ENERGY_RESERVE * self.reserve_energy;
                 }
                 let mut child = Org::new(child_genome, o.kind, mass, self.pay_base);
                 child.world.env.energy_in = o.world.env.energy_in;
@@ -2864,4 +2886,139 @@ fn n8b_work_birth_trace() {
         run_work_trace(SEED + k, false, COOLDOWN, 0.02);
         run_work_trace(SEED + k, true, 1, 0.02);
     }
+}
+
+// ---------------------------------------------------------------------------
+// `Q-87`: рождение, оплаченное энергией — единственным дефицитным ресурсом.
+// Предсказания заморожены в `docs/prereg/PREREG-ENERGY-BIRTH-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_energy_birth(seed: u64, by_energy: bool, mu_needs: f64, structured_demand: bool) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    if by_energy {
+        h.birth_by_energy = true;
+        h.cooldown = 1;
+    }
+    if structured_demand {
+        h.structure_energy = true;
+        h.normalise_energy = true;
+    }
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n9_birth_paid_in_energy() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut b_share = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    for k in 0..5u64 {
+        let a = run_energy_birth(SEED + k, false, 0.02, false);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        defects.push(a.defect.abs());
+
+        let b = run_energy_birth(SEED + k, true, 0.0, false);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        b_share.push(no_needs_share(&b));
+        defects.push(b.defect.abs());
+
+        let c = run_energy_birth(SEED + k, true, 0.02, false);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N9 плечо A (пауза 40, запас вещества, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        a_pop, a_births, ab, mean(&a_needs)
+    );
+    println!(
+        "N9 плечо B (пауза 1, энергия, без порчи): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        b_pop, b_births, bb, mean(&b_needs)
+    );
+    println!(
+        "N9 плечо C (пауза 1, энергия, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N9 ВЕРДИКТ H1 (плечо B живо: организмов не меньше 3 и рождений не меньше 50% от A): {}",
+        b_pop.iter().all(|p| *p >= 3) && ab > 0.0 && bb >= 0.5 * ab
+    );
+    println!(
+        "N9 ВЕРДИКТ H2 (в C доля без зависимостей выше 0.5 и выше, чем в B): {}",
+        mean(&c_share) > 0.5 && mean(&c_share) > mean(&b_share)
+    );
+    println!(
+        "N9 ВЕРДИКТ H3 (в C среднее число зависимостей ниже 2): {}",
+        mean(&c_needs) < 2.0
+    );
+    println!(
+        "N9 ВЕРДИКТ H4 (дефект нулевой во всех плечах): {}",
+        defects.iter().all(|d| *d < 1e-9)
+    );
+
+    // дополнительное плечо (не предрегистрировано): та же оплата энергией, но спрос на энергию
+    // структурно-зависимый — проверка названной причины, если H2 не выполнится
+    let mut d_pop = Vec::new();
+    let mut d_births = Vec::new();
+    let mut d_needs = Vec::new();
+    let mut d_share = Vec::new();
+    for k in 0..5u64 {
+        let d = run_energy_birth(SEED + k, true, 0.02, true);
+        d_pop.push(d.orgs.len());
+        d_births.push(d.births);
+        d_needs.push(mean_needs(&d));
+        d_share.push(no_needs_share(&d));
+        defects.push(d.defect.abs());
+    }
+    println!(
+        "N9 плечо D (разведочное: энергия + структурный спрос): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3})",
+        d_pop,
+        d_births,
+        mean(&d_births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+        d_needs,
+        mean(&d_needs),
+        d_share,
+        mean(&d_share)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "рождение по энергии не должно рвать книгу масс: {:?}",
+        defects
+    );
+    assert!(
+        bb > 0.0,
+        "плечо по энергии обязано хотя бы рождать, иначе опыт пуст"
+    );
 }
