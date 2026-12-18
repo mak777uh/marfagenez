@@ -4018,6 +4018,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-076",
+      "text": "Структура в этой архитектуре не отбирается: за 12000 шагов в согласованном режиме (цена потомства в энергии, спрос на энергию с множителем Π cᶠ) среднее число зависимостей на конце горизонта составляет 4.000, 4.000, 3.667, 3.500, 3.750 (среднее 3.783), то есть выше, чем на 3000 шагах (3.606), а доля организмов без зависимостей равна 0.000 во всех пяти seed’ах. При этом вариант достижим и возникает: во втором прогоне на шаге 11000 трасса даёт среднее 1.364 и долю без зависимостей 0.364 при 11 организмах, а к шагу 12000 всё возвращается к 3.667 и 0.000. Популяция при этом жива (организмы 2, 11, 9, 4, 8), дефект описаний 0.000000000. Отсюда: падение 4.000 → 3.606 на коротком горизонте было дрейфом, а не отбором; вместе с C-068, C-069, C-070, C-071, C-073, C-074 и C-075 это закрывает L3 окончательно и отрицательно — ни одно правило дележа и ни один критерий рождения не дают конструкции преимущества, а вариант без зависимостей появляется и теряется. Следующая работа не может быть политикой: нужен другой носитель наследственности.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, горизонт 12000, пять seed’ов, трасса по 1000",
+        "conditions": "тот же режим, что в C-075, изменён только горизонт"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, тренд",
+          "quote": "[I1 тренд] на `12000` шагах среднее число зависимостей `4.000, 4.000, 3.667, 3.500, 3.750` (среднее `3.783`) — выше, чем было на `3000` (`3.606`); предсказание «ниже `3.0`» опровергнуто",
+          "quote_line": 15,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "тренда нет за 12000 шагов"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, вариант достижим",
+          "quote": "[I2б но вариант достижим] в seed второго прогона на шаге `11000` трасса показывает среднее число зависимостей `1.364` и долю без зависимостей `0.364` при `11` организмах, а на шаге `12000` — снова `3.667` и `0.000`",
+          "quote_line": 19,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "вариант появился и исчез"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, жизнь",
+          "quote": "[I3 жизнь] популяция жива в четырёх seed’ах из пяти: организмы `2, 11, 9, 4, 8`",
+          "quote_line": 21,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "популяция жива"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, книга массы",
+          "quote": "[I4 книга] дефект описаний `0.000000000`, книга сходится",
+          "quote_line": 23,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -34026,6 +34080,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2185",
+      "text": "Согласованный режим на горизонте 12000 шагов, пять seed’ов: среднее число зависимостей на конце 4.000, 4.000, 3.667, 3.500, 3.750 (среднее 3.783), доля без зависимостей 0.000; во втором прогоне на шаге 11000 доля без зависимостей 0.364, к 12000 снова 0.000. Популяции живы. Дефект описаний 0.000000000. Структура не отбирается — дрейф.",
+      "test": "n10_horizon_twelve_thousand",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2183.md",
+      "relations": [
+        {
+          "target": "C-076",
+          "type": "supports"
+        },
+        {
+          "target": "C-075",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-068",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, тренд",
+          "quote": "[I1 тренд] на `12000` шагах среднее число зависимостей `4.000, 4.000, 3.667, 3.500, 3.750` (среднее `3.783`) — выше, чем было на `3000` (`3.606`); предсказание «ниже `3.0`» опровергнуто",
+          "quote_line": 15,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "тренда нет"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, вариант достижим",
+          "quote": "[I2б но вариант достижим] в seed второго прогона на шаге `11000` трасса показывает среднее число зависимостей `1.364` и долю без зависимостей `0.364` при `11` организмах, а на шаге `12000` — снова `3.667` и `0.000`",
+          "quote_line": 19,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "вариант появляется и теряется"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2183.md",
+          "locator": "§2, книга массы",
+          "quote": "[I4 книга] дефект описаний `0.000000000`, книга сходится",
+          "quote_line": 23,
+          "source": "docs/FINDING-2183.md",
+          "source_sha256": "610fec6121a919049a60de3e09e9a99352ac0910498583708b16c415b021a1cf",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "долгий горизонт в согласованном режиме, трасса по тысяче шагов"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -53937,8 +54054,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -53947,8 +54064,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -53987,11 +54104,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -53999,6 +54111,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -54037,6 +54154,11 @@
     },
     {
       "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -54044,11 +54166,6 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -54412,13 +54529,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -54452,13 +54569,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -55061,6 +55178,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-076",
+      "to": "EXP-CARGO-2185",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -55102,6 +55224,11 @@
     },
     {
       "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
+      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -55109,16 +55236,6 @@
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
-    },
-    {
-      "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -55129,6 +55246,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -57892,8 +58014,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -57902,8 +58024,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -57927,17 +58049,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -58444,6 +58566,21 @@
       "from": "EXP-CARGO-2184",
       "to": "C-071",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2185",
+      "to": "C-076",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2185",
+      "to": "C-075",
+      "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2185",
+      "to": "C-068",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

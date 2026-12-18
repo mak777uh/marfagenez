@@ -3022,3 +3022,79 @@ fn n9_birth_paid_in_energy() {
         "плечо по энергии обязано хотя бы рождать, иначе опыт пуст"
     );
 }
+
+// ---------------------------------------------------------------------------
+// `Q-88`: продолжается ли падение структуры в согласованном режиме (`C-075`).
+// Предсказания заморожены в `docs/prereg/PREREG-HORIZON-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_horizon(seed: u64, steps: usize, trace_every: usize) -> (Herd, Vec<(usize, f64, f64, usize)>) {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = 0.02;
+    h.birth_by_energy = true;
+    h.structure_energy = true;
+    h.normalise_energy = true;
+    h.cooldown = 1;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    let mut trace = Vec::new();
+    for i in 0..steps {
+        h.step();
+        if trace_every > 0 && (i + 1) % trace_every == 0 {
+            trace.push((i + 1, mean_needs(&h), no_needs_share(&h), h.orgs.len()));
+        }
+    }
+    (h, trace)
+}
+
+#[test]
+fn n10_horizon_twelve_thousand() {
+    let mut end_needs = Vec::new();
+    let mut end_share = Vec::new();
+    let mut end_pop = Vec::new();
+    let mut defects = Vec::new();
+    for k in 0..5u64 {
+        let (h, trace) = run_horizon(SEED + k, 12000, 1000);
+        println!("N10 seed {}: трасса (шаг, нужд, без нужд, организмов) {:?}", k, trace);
+        end_needs.push(mean_needs(&h));
+        end_share.push(no_needs_share(&h));
+        end_pop.push(h.orgs.len());
+        defects.push(h.defect.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    println!(
+        "N10 на 12000 шагах: нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), организмов {:?}",
+        end_needs, mean(&end_needs), end_share, mean(&end_share), end_pop
+    );
+    let alive = end_pop.iter().filter(|p| **p >= 3).count();
+    let nonzero = end_share.iter().filter(|s| **s > 0.0).count();
+    println!(
+        "N10 ВЕРДИКТ I1 (среднее число зависимостей ниже 3.0): {}",
+        mean(&end_needs) < 3.0
+    );
+    println!(
+        "N10 ВЕРДИКТ I2 (доля без зависимостей выше 0 хотя бы в трёх seed’ах): {}",
+        nonzero >= 3
+    );
+    println!(
+        "N10 ВЕРДИКТ I3 (жива в четырёх seed’ах из пяти): {}",
+        alive >= 4
+    );
+    println!(
+        "N10 ВЕРДИКТ I4 (дефект нулевой): {}",
+        defects.iter().all(|d| *d < 1e-9)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "долгий горизонт не должен рвать книгу масс: {:?}",
+        defects
+    );
+}
