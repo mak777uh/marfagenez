@@ -2722,3 +2722,146 @@ fn n7_birth_by_flow() {
         defects
     );
 }
+
+// ---------------------------------------------------------------------------
+// `Q-86`: темп рождения задаёт работа, а не таймер (пауза 1 шаг + избыток).
+// Предсказания заморожены в `docs/prereg/PREREG-WORK-BIRTH-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_work_birth(seed: u64, by_flow: bool, cooldown: usize, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.birth_by_flow = by_flow;
+    h.cooldown = cooldown;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n8_birth_work_paced() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut b_share = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    for k in 0..5u64 {
+        let a = run_work_birth(SEED + k, false, COOLDOWN, 0.02);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        defects.push(a.defect.abs());
+
+        let b = run_work_birth(SEED + k, true, 1, 0.0);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        b_share.push(no_needs_share(&b));
+        defects.push(b.defect.abs());
+
+        let c = run_work_birth(SEED + k, true, 1, 0.02);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N8 плечо A (пауза 40, запас вещества, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        a_pop, a_births, ab, mean(&a_needs)
+    );
+    println!(
+        "N8 плечо B (пауза 1, избыток, без порчи): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}, без нужд {:?}",
+        b_pop, b_births, bb, mean(&b_needs), b_share
+    );
+    println!(
+        "N8 плечо C (пауза 1, избыток, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N8 ВЕРДИКТ G1 (плечо B живо: организмов не меньше 3 и рождений не меньше 50% от A): {}",
+        b_pop.iter().all(|p| *p >= 3) && ab > 0.0 && bb >= 0.5 * ab
+    );
+    println!(
+        "N8 ВЕРДИКТ G2 (в C доля без зависимостей выше 0.5 и выше, чем в B): {}",
+        mean(&c_share) > 0.5 && mean(&c_share) > mean(&b_share)
+    );
+    println!(
+        "N8 ВЕРДИКТ G3 (в C среднее число зависимостей ниже 2): {}",
+        mean(&c_needs) < 2.0
+    );
+    println!(
+        "N8 ВЕРДИКТ G4 (дефект нулевой во всех плечах): {}",
+        defects.iter().all(|d| *d < 1e-9)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "рождение по работе не должно рвать книгу масс: {:?}",
+        defects
+    );
+    assert!(
+        bb > 0.0,
+        "плечо по работе обязано хотя бы рождать, иначе опыт пуст"
+    );
+}
+
+/// Траектория численности и причины смерти при рождении по работе (`Q-86`).
+fn run_work_trace(seed: u64, by_flow: bool, cooldown: usize, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.birth_by_flow = by_flow;
+    h.cooldown = cooldown;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    let mut trace = Vec::new();
+    for i in 0..3000 {
+        h.step();
+        if i + 1 == 50 || i + 1 == 100 || i + 1 == 250 || i + 1 == 500 || i + 1 == 1000 || i + 1 == 3000 {
+            trace.push((i + 1, h.orgs.len(), h.births, h.deaths, h.pool.round()));
+        }
+    }
+    println!("N8b seed {}: шаги {:?}", seed, trace);
+    println!(
+        "N8b seed {}: рождений {}, смертей {}, пул {:.1}, starved {:.1}, base_made {:.1}",
+        seed, h.births, h.deaths, h.pool, h.starved, h.made
+    );
+    h
+}
+
+#[test]
+fn n8b_work_birth_trace() {
+    for k in 0..2u64 {
+        run_work_trace(SEED + k, false, COOLDOWN, 0.02);
+        run_work_trace(SEED + k, true, 1, 0.02);
+    }
+}

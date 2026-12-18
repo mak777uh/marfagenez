@@ -3930,6 +3930,50 @@
       "kind": "claim"
     },
     {
+      "id": "C-074",
+      "text": "Рождение, оплаченное произведённой массой, слепо к дефицитному ресурсу и потому ведёт к перелёту и общему коллапсу. Измерено при износе 0.4, паузе 1 шаг, рождении по избытку surplus = Σ(base_made − maint) и пяти seed’ах: организмы 0, 0, 0, 0, 0 и рождения 26 в каждой повторности; трасса численности 50 → 1, 100 → 2, 250 → 18, 500 → 0 при общем пуле вещества 370 → 4024 → 24024, starved = 0.0 и base_made = 1092.5. То есть вещество не кончилось (двадцать четыре тысячи единиц в пуле), а кончилась энергия: она делится на всех, и восемнадцать организмов на тот же приток не оставляют никому достаточно, чтобы держать основу ограничений выше порога. Отсюда: цена потомства должна быть выражена в дефицитном ресурсе (энергии), иначе воспроизводство либо не реагирует на работу (C-073), либо разрушает себя. Утверждение «рождение по работе проверено» снимается: проверено рождение по работе в свободной валюте.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_proc = 0, mu_edge = 0, mu_needs = 0.02 и 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, запас вещества 4.0, запас энергии 2.0, горизонт 3000, пять seed’ов на режим",
+        "conditions": "пауза 1 шаг и рождение по произведённой массе вместо запаса вещества"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2181.md",
+          "locator": "§2, плечо по работе",
+          "quote": "[G1 плечо по работе] пауза `1` шаг, рождение по избытку, порчи нет: организмов `0, 0, 0, 0, 0`, рождений `26` в каждой повторности — предсказание «плечо живо» опровергнуто",
+          "quote_line": 16,
+          "source": "docs/FINDING-2181.md",
+          "source_sha256": "657594b604cb437e358aa7f0986ace6e1bbd9e1cf64b049956a0565ffa5ef8da",
+          "strength": "плечо вымерло целиком"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2181.md",
+          "locator": "§2, трасса перелёта",
+          "quote": "[G3 трасса перелёта] численность по шагам: `50 → 1`, `100 → 2`, `250 → 18`, `500 → 0`; рождений `26`, смертей `27`; пул вещества за это время `370 → 4024 → 24024`; `starved = 0.0`, `base_made = 1092.5`",
+          "quote_line": 20,
+          "source": "docs/FINDING-2181.md",
+          "source_sha256": "657594b604cb437e358aa7f0986ace6e1bbd9e1cf64b049956a0565ffa5ef8da",
+          "strength": "перелёт и коллапс при пустом дефиците вещества"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2181.md",
+          "locator": "§2, книга массы",
+          "quote": "[G4 книга] дефект описаний `0.000000000` во всех десяти плечах, книга сходится",
+          "quote_line": 22,
+          "source": "docs/FINDING-2181.md",
+          "source_sha256": "657594b604cb437e358aa7f0986ace6e1bbd9e1cf64b049956a0565ffa5ef8da",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -33812,6 +33856,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2183",
+      "text": "Рождение по произведённой массе при паузе 1 шаг: организмы 0, 0, 0, 0, 0 и рождения 26 в каждой из пяти повторностей; трасса 50 → 1, 100 → 2, 250 → 18, 500 → 0 при пуле вещества 370 → 4024 → 24024, starved 0.0. Перелёт и коллапс: плата за потомство выражена в недефицитном ресурсе, а дефицитна энергия. Дефект описаний 0.000000000.",
+      "test": "n8_birth_work_paced",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2181.md",
+      "relations": [
+        {
+          "target": "C-074",
+          "type": "supports"
+        },
+        {
+          "target": "C-073",
+          "type": "extends"
+        },
+        {
+          "target": "C-069",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2181.md",
+          "locator": "§2, плечо по работе",
+          "quote": "[G1 плечо по работе] пауза `1` шаг, рождение по избытку, порчи нет: организмов `0, 0, 0, 0, 0`, рождений `26` в каждой повторности — предсказание «плечо живо» опровергнуто",
+          "quote_line": 16,
+          "source": "docs/FINDING-2181.md",
+          "source_sha256": "657594b604cb437e358aa7f0986ace6e1bbd9e1cf64b049956a0565ffa5ef8da",
+          "strength": "вымирание в пяти повторностях"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2181.md",
+          "locator": "§2, трасса перелёта",
+          "quote": "[G3 трасса перелёта] численность по шагам: `50 → 1`, `100 → 2`, `250 → 18`, `500 → 0`; рождений `26`, смертей `27`; пул вещества за это время `370 → 4024 → 24024`; `starved = 0.0`, `base_made = 1092.5`",
+          "quote_line": 20,
+          "source": "docs/FINDING-2181.md",
+          "source_sha256": "657594b604cb437e358aa7f0986ace6e1bbd9e1cf64b049956a0565ffa5ef8da",
+          "strength": "перелёт и коллапс"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2181.md",
+          "locator": "§2, книга массы",
+          "quote": "[G4 книга] дефект описаний `0.000000000` во всех десяти плечах, книга сходится",
+          "quote_line": 22,
+          "source": "docs/FINDING-2181.md",
+          "source_sha256": "657594b604cb437e358aa7f0986ace6e1bbd9e1cf64b049956a0565ffa5ef8da",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "рождение по работе, три режима и трасса, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -53723,8 +53830,8 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -53733,8 +53840,8 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -53823,11 +53930,6 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -53835,6 +53937,11 @@
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
+    },
+    {
+      "from": "C-003",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -53868,13 +53975,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -53943,13 +54050,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -54198,13 +54305,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -54238,13 +54345,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -54278,11 +54385,6 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -54292,6 +54394,11 @@
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -54668,12 +54775,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -54683,12 +54790,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -54813,12 +54920,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
@@ -54834,6 +54941,11 @@
     {
       "from": "C-073",
       "to": "EXP-CARGO-2182",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-074",
+      "to": "EXP-CARGO-2183",
       "type": "tested_in"
     },
     {
@@ -54878,11 +54990,6 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -54890,6 +54997,11 @@
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
+    },
+    {
+      "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -57668,8 +57780,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -57678,8 +57790,8 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -58190,6 +58302,21 @@
       "from": "EXP-CARGO-2182",
       "to": "C-072",
       "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2183",
+      "to": "C-074",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2183",
+      "to": "C-073",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2183",
+      "to": "C-069",
+      "type": "qualifies"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
