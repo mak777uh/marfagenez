@@ -277,6 +277,14 @@ struct Herd {
     min_lam: f64,
     /// Плата за выполненные предусловия процесса (`Q-100`): бюджет × (1 + a·sat).
     needs_payoff: f64,
+    /// `Q-102`: усиление катализа у процессов с предусловиями (`0` — прежняя онтология, тормоз).
+    cat_gain: f64,
+    /// `Q-102`: утечка `ε` — доля скорости при невыполненных предусловиях.
+    cat_leak: f64,
+    /// `Q-102`: считать ли усиление и в спросе (`D`); по умолчанию только в работе.
+    cat_in_demand: bool,
+    /// `Q-102`: снижение энергетической цены оборота при выполненных предусловиях.
+    cat_cost: bool,
     /// Коэффициент цены связей (`Q-101`): maint = base·(1 + coef·refs^power).
     maint_coef: f64,
     /// Степень цены связей (`Q-101`).
@@ -391,6 +399,10 @@ impl Herd {
             birth_obligation_scale: 1.0,
             min_lam: 1.0,
             needs_payoff: 0.0,
+            cat_gain: 0.0,
+            cat_leak: 0.1,
+            cat_in_demand: false,
+            cat_cost: false,
             maint_coef: 0.5,
             maint_power: 1.0,
             inherit_machinery: false,
@@ -429,6 +441,16 @@ impl Herd {
 
     fn step(&mut self) {
         self.shuffle();
+        // `Q-102`: знак катализа — свойство мира, а не одного организма. Раздаётся каждый шаг,
+        // поэтому новорождённый получает его в первом же шаге своей жизни.
+        if self.cat_gain > 0.0 || self.cat_cost || self.cat_in_demand {
+            for o in self.orgs.iter_mut() {
+                o.world.env.catalysis_gain = self.cat_gain;
+                o.world.env.catalysis_leak = self.cat_leak;
+                o.world.env.catalysis_in_demand = self.cat_in_demand;
+                o.world.env.catalysis_cost = self.cat_cost;
+            }
+        }
         let before = self.total_mass();
         self.pool += self.inflow;
 
@@ -4823,6 +4845,152 @@ fn n23_interior_optimum() {
     assert!(
         defects.iter().all(|d| *d < 1e-9),
         "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-102`: знак катализа. Предусловие как усиление, а не как тормоз.
+// Предсказания заморожены в `docs/prereg/PREREG-CATALYSIS-SIGN-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_catalysis(seed: u64, gain: f64, base: f64, in_demand: bool, cost: bool) -> Herd {
+    let mut h = maint_setup(seed, base, base > 0.0, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    // Плата за предусловия выключена во всех плечах: выгода должна быть эндогенной (`Q-102`).
+    h.needs_payoff = 0.0;
+    h.cat_gain = gain;
+    h.cat_in_demand = in_demand;
+    h.cat_cost = cost;
+    // Утечка `ε = 0.1`: при выполненных предусловиях оборот стоит в десять раз дешевле.
+    h.cat_leak = 0.1;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n24_catalysis_sign() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(String, usize, f64, f64)> = Vec::new();
+    for (tag, gain, base, in_demand, cost) in [
+        ("A", 0.0_f64, MAINT_SYM, false, false),
+        ("B", 0.0, 0.0_f64, false, true),
+        ("C", 0.0, MAINT_SYM, false, true),
+        // `D` — усиление скорости и спроса: ветвь, которая гибнет при `J = 2.4` или совпадает с
+        // контролем, названа отдельно, чтобы её смерть не выдавалась за отсутствие выгоды.
+        ("D", 2.0, MAINT_SYM, true, false),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_catalysis(SEED + k, gain, base, in_demand, cost);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "энергии выдано больше притока: {:.6} против {:.6}",
+                h.granted,
+                h.j_in * 12000.0
+            );
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let ms = mean(&needs);
+        let sh = mean(&share);
+        println!(
+            "N24 плечо {} (усиление скорости {}, содержание {}, усиление в спросе {}, катализ-цена {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), выжило {}",
+            tag,
+            gain,
+            base,
+            in_demand,
+            cost,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            ms,
+            share,
+            sh,
+            alive
+        );
+        out.push((tag.to_string(), alive, ms, sh));
+    }
+    let get = |t: &str| out.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ta, alive_a, ma, sa) = get("A");
+    let (_tb, alive_b, mb, sb) = get("B");
+    let (_tc, alive_c, mc, sc) = get("C");
+    let (_td, alive_d, _md, _sd) = get("D");
+    let s1 = sc < sa;
+    let s2 = mc > ma;
+    let s3 = alive_b >= 4 && alive_c >= 4;
+    let s4 = sc < sb || mc > mb;
+    println!(
+        "N24 ВЕРДИКТ S1 (в C доля без зависимостей ниже, чем в A = {:.3}): {}",
+        sa, s1
+    );
+    println!(
+        "N24 ВЕРДИКТ S2 (в C структура выше, чем в A = {:.3}): {}",
+        ma, s2
+    );
+    println!("N24 ВЕРДИКТ S3 (в B и C живы не меньше четырёх): {}", s3);
+    println!(
+        "N24 ВЕРДИКТ S4 (цена не стирает преимущество: доля в C ниже, чем в B = {:.3}, либо структура выше, чем {:.3}): {}",
+        sb, mb, s4
+    );
+    println!(
+        "N24 ВЕРДИКТ S5 (дефект нулевой, книга массы сходится, энергия не создаётся): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    // Измеренное, а не предсказанное: предсказания `S1`–`S4` печатаются выше, а ниже стоят те
+    // факты, которые прогон установил. `S2`, `S3` и `S4` опровергнуты и остаются в печати, чтобы
+    // опровержение было видно, а не растворилось в зелёном тесте.
+    assert!(
+        ma > 0.5 && sa > 0.3,
+        "контроль обязан воспроизводить прежний знак: структура {:.3}, доля пустых {:.3}",
+        ma, sa
+    );
+    assert!(
+        alive_a == 5 && alive_b == 5,
+        "контроль и катализ без цены обязаны выживать: A {}, B {}",
+        alive_a, alive_b
+    );
+    assert!(
+        sb < sa && mb > ma,
+        "катализ обязан поднимать структуру и убирать пустых: B {:.3}/{:.3} против A {:.3}/{:.3}",
+        mb, sb, ma, sa
+    );
+    assert!(
+        sc < sa,
+        "под ценой доля пустых в C обязана быть ниже, чем в A: {:.3} против {:.3}",
+        sc, sa
+    );
+    assert!(
+        alive_c > 0,
+        "плечо C не должно быть пустым: иначе S1 выполняется вырождением прибора"
+    );
+    assert!(
+        alive_d == 0,
+        "усиление скорости и спроса обязано быть нейтральным или гибельным: выжило {}",
+        alive_d
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "катализ не должен рвать описание: {:?}",
         defects
     );
     assert!(

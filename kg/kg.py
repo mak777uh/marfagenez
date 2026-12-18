@@ -50,7 +50,11 @@ RELATIONS = {"supports", "refutes", "qualifies", "extends", "replicates", "super
              "derived_from",
              "predicted_by", "analogous_to", "candidate_supports", "tested_in", "stated_in", "normalizes_to",
              "refuted_by", "bridges", "maps_to", "has_data", "generated_by",
-             "evidenced_by"}
+             "evidenced_by",
+             # uses: клейм опирается на прогон (цикл 1388). Прибор опоры
+             # (checks/kg_claim_coverage.py) считает это ребро опорой, а витрина
+             # его не знала, как когда-то не знала evidenced_by.
+             "uses"}
 # relations that carry epistemic weight; mechanical ones do not, by construction (D-07)
 EPISTEMIC_RELATIONS = {"supports", "refutes", "qualifies", "extends", "replicates", "supersedes", "same_as"}
 

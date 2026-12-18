@@ -5350,6 +5350,273 @@
       "kind": "claim"
     },
     {
+      "id": "C-109",
+      "text": "Плата за предусловия в Q-100 есть преимущество в дележе, а не оплата произведённого: множитель 1 + a·needs_sat применяется к спросу всего организма (want[i]), тогда как предрегистрация PREREG-PAYOFF-001 обещала бюджет процесса, а needs_sat делит на все процессы и не проверяет present. Поэтому формулировка «организация стала предметом отбора» снята; удержание структуры 3.753 и 3.959 против 0.732 остаётся измеренным явлением, но объясняется правилом распределения энергии.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0.02, плата за предусловия 0.5 и 2.0, горизонт 12000, пять seed’ов на плечо (прогон 1385)",
+        "conditions": "сверка предрегистрации PREREG-PAYOFF-001 с кодом плеча n22_needs_payoff"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-105",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-101",
+          "type": "supports"
+        },
+        {
+          "target": "EXP-CARGO-2197",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§2, расхождение предрегистрации и кода",
+          "quote": "[`PREREG-PAYOFF-001` обещал бюджет процесса, код умножает спрос организма] обещанное",
+          "quote_line": 18,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "strength": "множитель на want[i], а не на бюджет процесса"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§2, снятая формулировка",
+          "quote": "[`C-105` в записи 1385 назван отбором организации, но это удержание при экзогенной плате] структура",
+          "quote_line": 25,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "strength": "снята интерпретация, числа остаются",
+          "note": "снята формулировка «организация стала предметом отбора»; живут замеры 3.753, 3.959 и 0.732 и вывод о правиле распределения энергии"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-110",
+      "text": "Конструктивной вариации в линии нет: copy_with_rates только снимает запись needs или переписывает её номер на случайный, новых записей не добавляет, present не восстанавливает, vmax только уменьшается. Поэтому структура 3.959 из 4.000 есть удержание стартового набора из четырёх записей, а не возникший максимум, и рост алфавита (дупликация и дивергенция процессов и ограничений) обязателен для L4.",
+      "context": {
+        "scope": "core/src/genome.rs",
+        "parameters": "PROC_SYMBOLS, producers, mu_proc, mu_edge, mu_needs",
+        "conditions": "чтение copy_with_rates и сверка с наблюдаемым максимумом структуры"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-103",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-105",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2198",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§3, почему 3.959 есть удержание",
+          "quote": "[копирование только удаляет и переписывает `needs`, новых не добавляет] `copy_with_rates` в `genome.rs`",
+          "quote_line": 33,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "strength": "нет добавления записей и восстановления present"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§3, следствие для L4",
+          "quote": "[`L4` требует роста алфавита, а не роста значений] открытая эволюция по определению `GOAL.md` — появление",
+          "quote_line": 40,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "strength": "открытая эволюция требует новой топологии"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-111",
+      "text": "Уровень D: в онтологии medium-core знак катализа перевёрнут — rates умножает скорость на Π cᶠ_j при cᶠ ∈ [0,1], energy_demand считает Σ cost_i·vmax_i + maintenance и на needs не смотрит, у p_food и p_seed список needs пуст. Значит предельная выгода зависимости отрицательна по знаку при любых параметрах, C-101 есть теорема, а C-066…C-105 — один инвариант, измеренный много раз; проверяемое следствие — смена знака при перевороте катализа (Q-102).",
+      "context": {
+        "scope": "core/src/constraint_dynamics.rs, core/src/genome.rs",
+        "parameters": "rates: p.vmax·substrate.min(1)·ene·f, f = Π cᶠ_j; energy_demand: Σ cost_i·vmax_i + maintenance",
+        "conditions": "чтение rates, demands, energy_demand и founder-описания"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-101",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-100",
+          "type": "supports"
+        },
+        {
+          "target": "EXP-CARGO-2196",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§4, знак катализа",
+          "quote": "[знак катализа в онтологии перевёрнут: зависимость только тормозит] в `rates` скорость равна",
+          "quote_line": 47,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "strength": "f = Π cᶠ_j ≤ 1 и слепота energy_demand к needs"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2196.md",
+          "locator": "§4, статус отрицательной серии",
+          "quote": "[`C-066`…`C-105` — один инвариант, измеренный много раз] это меняет статус всей отрицательной серии: не",
+          "quote_line": 56,
+          "source": "docs/FINDING-2196.md",
+          "source_sha256": "33409796d85e865340ea7b3b8599370a8600352eb46ebd1cee6350c46a7da0ee",
+          "strength": "сорок замеров одного свойства онтологии"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-112",
+      "text": "Знак катализа перевёрнут: если выполненные предусловия снижают энергетическую цену оборота (ε = 0.1), организация удерживается без всякой платы. Без цены структура 2.315 против 1.288 без катализа, доля организмов без зависимостей 0.037 против 0.245, рождения 1708.2 против 1194.0, выживание 5/5 в обоих плечах. Под ценой 0.02 доля без зависимостей 0.082 против 0.546 в контроле. Это первый случай в линии, когда структура держится эндогенно, а не за экзогенную плату.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена cost_i·(ε + (1 − ε)(1 − Π cᶠ)) при ε = 0.1, содержание 0 и 0.02, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "плечи B и C против контроля A и прежних плеч n22"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-111",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-101",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-105",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2197.md",
+          "locator": "§4, главный результат",
+          "quote": "[плечо B без всякой платы: катализ-цена поднимает структуру и убирает пустых] организмы `35, 38, 40, 42,",
+          "quote_line": 45,
+          "source": "docs/FINDING-2197.md",
+          "source_sha256": "6b56fdc42ffbe753e856c8095f306b99832ae7476dd83b1b9fa5196ffb9d1e34",
+          "strength": "структура 2.315 против 1.288, доля пустых 0.037 против 0.245"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2197.md",
+          "locator": "§4, цена под катализом",
+          "quote": "[C-101 перестаёт быть приговором: при усилении в цене цена уже не вычищает зависимости] при содержании",
+          "quote_line": 54,
+          "source": "docs/FINDING-2197.md",
+          "source_sha256": "6b56fdc42ffbe753e856c8095f306b99832ae7476dd83b1b9fa5196ffb9d1e34",
+          "strength": "доля пустых под ценой 0.082 против 0.546"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-113",
+      "text": "Усиление скорости при дележе общего пула нейтрально или гибельно, и это измерено с двух сторон: множитель в rates даёт те же числа, что контроль без усиления (16, 17, 17, 16, 17; структура 0.732; доля пустых 0.546), а множитель в rates и в спросе убивает линию (0/5, рождений 0). Причина названа: v_i = d_i·λ, поэтому усиление спроса поднимает знаменатель дележа. Усиливать надо цену работы (cost_i), а не её скорость.",
+      "context": {
+        "scope": "core/src/constraint_dynamics.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена cost_i·(ε + (1 − ε)(1 − Π cᶠ)) при ε = 0.1, содержание 0 и 0.02, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "плечо D против контроля, Rationing::Shared"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-112",
+          "type": "supports"
+        },
+        {
+          "target": "C-111",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2197.md",
+          "locator": "§6, нейтральность механизма",
+          "quote": "[плечо D: усиление скорости и спроса убивает линию — дележ гасит сам себя] `0/5`, рождений `0` во всех",
+          "quote_line": 69,
+          "source": "docs/FINDING-2197.md",
+          "source_sha256": "6b56fdc42ffbe753e856c8095f306b99832ae7476dd83b1b9fa5196ffb9d1e34",
+          "strength": "0/5 выживших, рождений 0"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2197.md",
+          "locator": "§5, непосильность цены",
+          "quote": "[плечо C: цена 0.02 при катализе — выжили двое из пяти, рождений в четыре с половиной раза меньше]",
+          "quote_line": 59,
+          "source": "docs/FINDING-2197.md",
+          "source_sha256": "6b56fdc42ffbe753e856c8095f306b99832ae7476dd83b1b9fa5196ffb9d1e34",
+          "strength": "2/5 и 377.6 рождений"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-114",
+      "text": "Под ценой содержания 0.02 усиление в цене оборота пока не оплачивается: выжили 2 seed’а из пяти (организмы 15, 13, 0, 0, 0), рождения 377.6 против 1708.2 без цены, структура 0.707 против 0.732 в контроле. То есть выгода реальна, но меньше цены содержания при J = 2.4 и ε = 0.1; следующий шаг — лестница цены и утечки, а не новый механизм.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена cost_i·(ε + (1 − ε)(1 − Π cᶠ)) при ε = 0.1, содержание 0 и 0.02, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "плечо C против B (та же физика, разная цена)"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-112",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2197.md",
+          "locator": "§5, непосильность цены",
+          "quote": "[плечо C: цена 0.02 при катализе — выжили двое из пяти, рождений в четыре с половиной раза меньше]",
+          "quote_line": 59,
+          "source": "docs/FINDING-2197.md",
+          "source_sha256": "6b56fdc42ffbe753e856c8095f306b99832ae7476dd83b1b9fa5196ffb9d1e34",
+          "strength": "2/5 выживших, рождения 377.6 против 1708.2"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -36236,6 +36503,49 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2199",
+      "kind": "experiment",
+      "text": "Катализ как снижение цены оборота (ε = 0.1) при cooldown = 50 и J = 2.4: без цены структура 2.315 (доля без зависимостей 0.037, рождения 1708.2, 5/5), с ценой 0.02 — 0.707 и 0.082 при 2/5; контроль 0.732 и 0.546 при 5/5; усиление скорости и спроса — 0/5.",
+      "test": "n24_catalysis_sign",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2197.md",
+      "relations": [
+        {
+          "target": "C-112",
+          "type": "supports"
+        },
+        {
+          "target": "C-113",
+          "type": "supports"
+        },
+        {
+          "target": "C-114",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2197.md",
+          "locator": "§4",
+          "quote": "[плечо B без всякой платы: катализ-цена поднимает структуру и убирает пустых] организмы `35, 38, 40, 42,",
+          "quote_line": 45,
+          "source": "docs/FINDING-2197.md",
+          "source_sha256": "6b56fdc42ffbe753e856c8095f306b99832ae7476dd83b1b9fa5196ffb9d1e34",
+          "strength": "структура 2.315"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "знак катализа: четыре плеча по пять seed’ов"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -56147,17 +56457,17 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -56247,8 +56557,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -56257,8 +56567,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -56442,13 +56752,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -56622,13 +56932,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -56662,13 +56972,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -56707,12 +57017,12 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -57132,12 +57442,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -57147,12 +57457,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -57586,6 +57896,96 @@
       "type": "tested_in"
     },
     {
+      "from": "C-109",
+      "to": "C-105",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-109",
+      "to": "C-101",
+      "type": "supports"
+    },
+    {
+      "from": "C-109",
+      "to": "EXP-CARGO-2197",
+      "type": "uses"
+    },
+    {
+      "from": "C-110",
+      "to": "C-103",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-110",
+      "to": "C-105",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-110",
+      "to": "EXP-CARGO-2198",
+      "type": "uses"
+    },
+    {
+      "from": "C-111",
+      "to": "C-101",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-111",
+      "to": "C-100",
+      "type": "supports"
+    },
+    {
+      "from": "C-111",
+      "to": "EXP-CARGO-2196",
+      "type": "uses"
+    },
+    {
+      "from": "C-112",
+      "to": "C-111",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-112",
+      "to": "C-101",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-112",
+      "to": "C-105",
+      "type": "extends"
+    },
+    {
+      "from": "C-112",
+      "to": "EXP-CARGO-2199",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-113",
+      "to": "C-112",
+      "type": "supports"
+    },
+    {
+      "from": "C-113",
+      "to": "C-111",
+      "type": "extends"
+    },
+    {
+      "from": "C-113",
+      "to": "EXP-CARGO-2199",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-114",
+      "to": "C-112",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-114",
+      "to": "EXP-CARGO-2199",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -57627,8 +58027,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -57637,8 +58037,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -60417,17 +60817,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -61234,6 +61634,21 @@
       "from": "EXP-CARGO-2198",
       "to": "C-103",
       "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2199",
+      "to": "C-112",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2199",
+      "to": "C-113",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2199",
+      "to": "C-114",
+      "type": "supports"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

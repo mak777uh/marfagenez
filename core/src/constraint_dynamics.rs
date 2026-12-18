@@ -70,6 +70,27 @@ pub struct Env {
     pub pay_base_from_food: bool,
     /// Делёж общего пула в одном шаге (`T1`). `Greedy` — прежние прогоны, `Shared` — честные книги.
     pub rationing: Rationing,
+    /// `Q-102`: катализ как **усиление**, а не разрешение. У процесса с непустым `needs` скорость
+    /// умножается на `(1 + gain)·(leak + (1 − leak)·Π cᶠ_j)`: при выполненных предусловиях она выше
+    /// некатализируемой в `(1 + gain)` раз, при невыполненных остаётся доля `leak`.
+    /// `0.0` (по умолчанию) сохраняет прежнюю онтологию **точно**: `v_i = vmax_i·…·Π cᶠ_j`.
+    pub catalysis_gain: f64,
+    /// Утечка `ε` катализа: доля скорости, остающаяся при полностью невыполненных предусловиях.
+    pub catalysis_leak: f64,
+    /// `Q-102`: катализ как **снижение энергетической цены оборота** (`cost_i`).
+
+    /// Выполненное предусловие делает оборот дешевле: `cost_i·(ε + (1 − ε)·(1 − Π cᶠ_j))`.
+    /// При `Π cᶠ = 1` цена равна `ε` от прежней, при `Π cᶠ = 0` — прежней. Это единственная форма
+    /// усиления, которая при `Rationing::Shared` не гасится собственным спросом: `v_i = d_i·λ_E`,
+    /// и дешевле оборот — больше оборотов из того же притока. `false` по умолчанию.
+    pub catalysis_cost: bool,
+    /// Считать ли катализ и в **спросе** (`demands`), а не только в скорости (`rates`).
+    ///
+    /// `false` (по умолчанию) — усиление меняет только работу; спрос остаётся прежним, и
+    /// организм получает ту же долю пула за большее число оборотов. `true` — усиление попадает
+    /// и в требование, то есть дележ делит пул между «большими» спросами (плечо `D`, оно гибнет
+    /// при `J = 2.4`: спрос вырастает втрое до сборки основы).
+    pub catalysis_in_demand: bool,
 }
 
 impl Default for Env {
@@ -81,6 +102,10 @@ impl Default for Env {
             theta: 0.5,
             pay_base_from_food: false,
             rationing: Rationing::Greedy,
+            catalysis_gain: 0.0,
+            catalysis_leak: 0.1,
+            catalysis_cost: false,
+            catalysis_in_demand: false,
         }
     }
 }
@@ -204,6 +229,45 @@ impl World {
     }
 
     /// Скорости процессов по §4 спеки: линейная форма `f_j(c) = c`.
+    /// `Q-102`: множитель предусловий для процесса `i`.
+    ///
+    /// При `catalysis_gain = 0.0` это ровно `Π cᶠ_j` — прежний знак, где предусловие только
+    /// ограничивает скорость. При `gain > 0` предусловие **усиливает**: выполненное даёт
+    /// `(1 + gain)`, невыполненное оставляет утечку `leak`. У процесса без `needs` множитель `1`.
+    pub fn needs_factor(&self, i: usize, cf: &[f64; 5]) -> f64 {
+        let p = &self.net.processes[i];
+        if p.needs.is_empty() {
+            return 1.0;
+        }
+        let mut prod = 1.0_f64;
+        for &j in &p.needs {
+            prod *= cf[j];
+        }
+        if self.env.catalysis_gain > 0.0 {
+            let leak = self.env.catalysis_leak.clamp(0.0, 1.0);
+            (1.0 + self.env.catalysis_gain) * (leak + (1.0 - leak) * prod)
+        } else {
+            prod
+        }
+    }
+
+    /// `Q-102`: множитель энергетической цены оборота процесса `i`.
+    ///
+    /// `1.0`, если катализ-цена выключена или у процесса нет предусловий. Иначе выполненное
+    /// предусловие делает оборот дешевле, вплоть до `ε` при `Π cᶠ = 1`.
+    pub fn needs_cost_factor(&self, i: usize, cf: &[f64; 5]) -> f64 {
+        let p = &self.net.processes[i];
+        if !self.env.catalysis_cost || p.needs.is_empty() {
+            return 1.0;
+        }
+        let mut prod = 1.0_f64;
+        for &j in &p.needs {
+            prod *= cf[j];
+        }
+        let leak = self.env.catalysis_leak.clamp(0.0, 1.0);
+        leak + (1.0 - leak) * (1.0 - prod)
+    }
+
     pub fn rates(&self) -> [f64; 8] {
         let cf = self.cf();
         let ene = (self.energy / 10.0).clamp(0.0, 1.0);
@@ -213,10 +277,8 @@ impl World {
                 continue;
             }
             let p = &self.net.processes[i];
-            let mut f = 1.0_f64;
-            for &j in &p.needs {
-                f *= cf[j];
-            }
+            // `Q-102`: знак предусловия задаётся онтологией, а не плечом эксперимента.
+            let f = self.needs_factor(i, &cf);
             v[i] = p.vmax * self.substrate(i).min(1.0) * ene * f;
         }
         v
@@ -279,9 +341,10 @@ impl World {
         }
         self.cm[C_C] = self.x[MOL_BD];
         // энергия
+        let cf_spend = self.cf();
         let mut spend = 0.0;
         for i in 0..self.net.processes.len().min(8) {
-            spend += self.env.cost[i] * v[i];
+            spend += self.env.cost[i] * v[i] * self.needs_cost_factor(i, &cf_spend);
         }
         for j in 0..4 {
             spend += self.net.constraints[j].maint * self.cm[j];
@@ -331,10 +394,18 @@ impl World {
                 continue;
             }
             let p = &self.net.processes[i];
-            let mut f = 1.0_f64;
-            for &j in &p.needs {
-                f *= cf[j];
-            }
+            // `Q-102`: усиление попадает в спрос только явным флагом. По умолчанию спрос
+            // считается прежним знаком `Π cᶠ_j` — иначе выгода оплачивается из того же пула,
+            // который сам же и вырос, и линия погибает (`D`).
+            let f = if self.env.catalysis_in_demand {
+                self.needs_factor(i, &cf)
+            } else {
+                let mut plain = 1.0_f64;
+                for &j in &p.needs {
+                    plain *= cf[j];
+                }
+                plain
+            };
             d[i] = p.vmax * ene * f;
         }
         d
@@ -354,10 +425,12 @@ impl World {
     /// Это спрос, а не расход: дележ потом даёт множитель, и расход считается уже по факту.
     /// Величина нужна общему пулу энергии, чтобы делить её так же, как вещество.
     pub fn energy_demand(&self) -> f64 {
+        let cf = self.cf();
         let mut want = 0.0;
         for i in 0..self.net.processes.len().min(8) {
             if self.on[i] {
-                want += self.env.cost[i] * self.net.processes[i].vmax;
+                // `Q-102`: цена оборота падает, когда предусловия выполнены.
+                want += self.env.cost[i] * self.net.processes[i].vmax * self.needs_cost_factor(i, &cf);
             }
         }
         want + self.maintenance_obligation()
@@ -390,9 +463,10 @@ impl World {
                 lam_mol[m] = (self.x[m].max(0.0) / need).clamp(0.0, 1.0);
             }
         }
+        let cf_alloc = self.cf();
         let mut need_e = 0.0;
         for i in 0..n {
-            need_e += self.env.cost[i] * d[i];
+            need_e += self.env.cost[i] * d[i] * self.needs_cost_factor(i, &cf_alloc);
         }
         let avail_e = (self.energy + self.env.energy_in - self.maintenance_obligation()).max(0.0);
         let lam_e = if need_e > 0.0 {
@@ -543,9 +617,10 @@ impl World {
         }
         self.cm[C_C] = self.x[MOL_BD];
         // 3. энергия: сначала обязанность поддержания, потом цена процессов (уже нормированная)
+        let cf_spend = self.cf();
         let mut spend = 0.0;
         for i in 0..self.net.processes.len().min(8) {
-            spend += self.env.cost[i] * v[i];
+            spend += self.env.cost[i] * v[i] * self.needs_cost_factor(i, &cf_spend);
         }
         let obligation = self.maintenance_obligation();
         let avail = (self.energy + self.env.energy_in).max(0.0);
