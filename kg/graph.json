@@ -3562,6 +3562,70 @@
       "kind": "claim"
     },
     {
+      "id": "C-067",
+      "text": "Перенос рёбер нейтрален: при выключенной порче процессов структура блуждает, а не отбирается. Износ основы 0.4, mu_proc = 0, mu_edge = 0.02, 3000 шагов: пять seed’ов дают доли организмов с двумя записями у основы T 0.000, 0.700, 0.000, 0.440, 0.140 (средняя 0.257 ± 0.274), а при износе 0.1 — 0.430, 0.000, 0.000, 0.100, 0.670 (средняя 0.239 ± 0.265). Различие средних 0.018 меньше разбросов, поэтому режимы неразличимы, а один прогон давал ложную картину: 0.000 при 0.4 против 0.429 при 0.1. Численность при износе 0.4 с переносом 7 организмов и 166 рождений, без переноса 9 и 160; по пяти повторностям 7, 10, 9, 9, 7 против 9, то есть преимущества нет. Зато книга в этом режиме точная: дефект описаний 0.000000000 в обоих плечах, невязка 1.432e-11 с переносом и −1.933e-11 без него — перенос ребра между ограничениями не создаёт и не уничтожает массу ни на грамм. Отсюда ответ на Q-79: в этой архитектуре структурной эволюции нет даже в чистом измерении, и это ответ мира, а не отсутствие прибора.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, износ основы 0.4 и 0.1, mu_proc = 0, mu_edge = 0.02 и 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, m_sym = 0.02, e_sym = 0.005, потолок счёта 96, горизонт 3000, пять seed’ов на режим",
+        "conditions": "допустимая перестройка — перенос ребра между ограничениями; функции приспособленности нет"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§2, дефект",
+          "quote": "[E2 дефект нулевой] без порчи процессов дефект описаний равен `0.000000000` в обоих плечах, а невязка книги `1.432e-11` с переносом и `−1.933e-11` без него",
+          "quote_line": 16,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "дефект ровно нулевой"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§3, доля",
+          "quote": "[E1 доля без повторностей] при износе `0.4` доля организмов с двумя записями у основы `T` равна `0.000`, без переноса `0.000`, а при износе `0.1` — `0.429`",
+          "quote_line": 24,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "один прогон даёт ложную картину"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§3, повторности",
+          "quote": "[E4 повторности] пять seed'ов при износе `0.4` дают доли `0.000, 0.700, 0.000, 0.440, 0.140` (средняя `0.257 ± 0.274`), при износе `0.1` — `0.430, 0.000, 0.000, 0.100, 0.670` (средняя `0.239 ± 0.265`)",
+          "quote_line": 29,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "различие режимов тонет в разбросе"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§4, численность",
+          "quote": "[E3 численность] при износе `0.4` с переносом `7` организмов и `166` рождений, без переноса `9` и `160`; различие `0.222`, то есть перенос скорее стоит, чем даёт",
+          "quote_line": 36,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "перенос не даёт преимущества"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§5, ответ",
+          "quote": "[E5 ответ] при выключенной порче процессов структура не закрепляется: средняя доля варианта `0.257` при разбросе `±0.274`, и различие двух режимов `0.018` меньше разброса",
+          "quote_line": 44,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "структурной эволюции нет"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -32948,6 +33012,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2175",
+      "text": "Чистое измерение структуры: дефект описаний 0.000000000 в обоих плечах и невязка ~1e-11; доли варианта при износе 0.4 — 0.257 ± 0.274, при 0.1 — 0.239 ± 0.265, различие 0.018 меньше разбросов; численность 7 против 9 без преимущества. Структурной эволюции нет.",
+      "test": "e6_share_needs_replicates",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2174.md",
+      "relations": [
+        {
+          "target": "C-067",
+          "type": "supports"
+        },
+        {
+          "target": "C-066",
+          "type": "extends"
+        },
+        {
+          "target": "C-065",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§2, дефект",
+          "quote": "[E2 дефект нулевой] без порчи процессов дефект описаний равен `0.000000000` в обоих плечах, а невязка книги `1.432e-11` с переносом и `−1.933e-11` без него",
+          "quote_line": 16,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "дефект ровно нулевой"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§3, повторности",
+          "quote": "[E4 повторности] пять seed'ов при износе `0.4` дают доли `0.000, 0.700, 0.000, 0.440, 0.140` (средняя `0.257 ± 0.274`), при износе `0.1` — `0.430, 0.000, 0.000, 0.100, 0.670` (средняя `0.239 ± 0.265`)",
+          "quote_line": 29,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "различие тонет в разбросе"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2174.md",
+          "locator": "§5, ответ",
+          "quote": "[E5 ответ] при выключенной порче процессов структура не закрепляется: средняя доля варианта `0.257` при разбросе `±0.274`, и различие двух режимов `0.018` меньше разброса",
+          "quote_line": 44,
+          "source": "docs/FINDING-2174.md",
+          "source_sha256": "7bff05252561f8c8dad9fd243e364e597e0649e32f413feeb425737ff38c29ad",
+          "strength": "структурной эволюции нет"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "структура при выключенной порче процессов, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -52859,13 +52986,13 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -52959,17 +53086,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -53079,13 +53206,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -53334,13 +53461,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -53374,13 +53501,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -53414,12 +53541,12 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -53804,12 +53931,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -53819,12 +53946,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -53933,6 +54060,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-067",
+      "to": "EXP-CARGO-2175",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -53974,17 +54106,17 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -56764,13 +56896,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -57164,6 +57296,21 @@
     },
     {
       "from": "EXP-CARGO-2174",
+      "to": "C-065",
+      "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2175",
+      "to": "C-067",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2175",
+      "to": "C-066",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2175",
       "to": "C-065",
       "type": "qualifies"
     },

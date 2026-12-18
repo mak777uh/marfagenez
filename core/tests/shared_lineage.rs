@@ -1720,3 +1720,139 @@ fn s1_sources_of_the_population_gain() {
         both.orgs.len()
     );
 }
+
+// ---------------------------------------------------------------------------
+// `Q-79`: отбор по структуре при выключенной порче процессов.
+// Предсказания заморожены в `docs/prereg/PREREG-STRUCTURE2-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+/// Линия без порчи процессов: вся изменчивость — структурная (перенос рёбер).
+fn run_pure_structure(degrade: f64, mu_edge: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = mu_edge;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = degrade;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn e5_structure_without_proc_damage() {
+    let edges = run_pure_structure(0.4, 0.02);
+    let stat = run_pure_structure(0.4, 0.0);
+    let null = run_pure_structure(0.1, 0.02);
+    let diff = (edges.orgs.len() as f64 - stat.orgs.len() as f64).abs()
+        / stat.orgs.len().max(1) as f64;
+    for (name, h) in [("перенос 0.02", &edges), ("без переноса", &stat), ("пустой контроль 0.1", &null)] {
+        println!(
+            "E5 ({}): организмов {}, рождений {}, доля двух записей у T {:.3}, дефект {:.9}, невязка {:.3e}",
+            name, h.orgs.len(), h.births, two_entries_share(h), h.defect, h.residual
+        );
+    }
+    println!(
+        "E5 ВЕРДИКТ E1 (при износе 0.4 доля выше 0.5, при 0.1 ниже 0.2): {}",
+        two_entries_share(&edges) > 0.5 && two_entries_share(&null) < 0.2
+    );
+    println!(
+        "E5 ВЕРДИКТ E2 (дефект ровно нулевой, книга сходится): {}",
+        edges.defect.abs() < 1e-9 && stat.defect.abs() < 1e-9 && edges.residual.abs() < 1e-6
+    );
+    println!(
+        "E5 ВЕРДИКТ E3 (различие численности не больше 20%): {} при {:.3}",
+        diff <= 0.2,
+        diff
+    );
+    assert!(
+        edges.defect.abs() < 1e-9 && stat.defect.abs() < 1e-9,
+        "дефект обязан быть нулевым без порчи процессов: {:.3e} и {:.3e}",
+        edges.defect,
+        stat.defect
+    );
+    assert!(
+        edges.residual.abs() < 1e-6 && stat.residual.abs() < 1e-6,
+        "книга обязана сходиться без дефекта: {:.3e} и {:.3e}",
+        edges.residual,
+        stat.residual
+    );
+    assert!(
+        edges.orgs.len() < N_MAX_ENERGY && stat.orgs.len() < N_MAX_ENERGY && null.orgs.len() < N_MAX_ENERGY,
+        "ёмкость обязана стоять ниже счёта"
+    );
+}
+
+#[test]
+fn e6_share_needs_replicates() {
+    // Ревизия 2. Предсказание `E1` опровергнуто, но в популяции из семи-девяти организмов доля
+    // «0.000» и «0.429» сами по себе ничего не говорят: это может быть дрейф. Поэтому мерится
+    // распределение по пяти seed'ам в каждом режиме, и вывод делается по разбросу, а не по одному
+    // прогону.
+    let mut tight = Vec::new();
+    let mut loose = Vec::new();
+    let mut tight_n = Vec::new();
+    let mut loose_n = Vec::new();
+    for k in 0..5u64 {
+        let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, SEED + k, 8.0, N_MAX_ENERGY, false, J_LOW);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.02;
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        for _ in 0..3000 {
+            h.step();
+        }
+        tight.push(two_entries_share(&h));
+        tight_n.push(h.orgs.len());
+
+        let mut h2 = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, SEED + k, 8.0, N_MAX_ENERGY, false, J_LOW);
+        h2.copies = 1;
+        h2.r_repair = 0.0;
+        h2.admissible = true;
+        h2.mu_proc = 0.0;
+        h2.mu_edge = 0.02;
+        for o in h2.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.1;
+            }
+        }
+        for _ in 0..3000 {
+            h2.step();
+        }
+        loose.push(two_entries_share(&h2));
+        loose_n.push(h2.orgs.len());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let spread = |v: &Vec<f64>| {
+        let m = mean(v);
+        let var = v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / v.len() as f64;
+        var.sqrt()
+    };
+    println!(
+        "E6 (5 seed'ов, 3000 шагов, перенос 0.02): износ 0.4 — доли {:?}, средняя {:.3} ± {:.3}, организмов {:?}",
+        tight.iter().map(|x| (x * 100.0).round() / 100.0).collect::<Vec<f64>>(),
+        mean(&tight), spread(&tight), tight_n
+    );
+    println!(
+        "E6: износ 0.1 — доли {:?}, средняя {:.3} ± {:.3}, организмов {:?}",
+        loose.iter().map(|x| (x * 100.0).round() / 100.0).collect::<Vec<f64>>(),
+        mean(&loose), spread(&loose), loose_n
+    );
+    println!(
+        "E6 ВЕРДИКТ E4 (различие режимов тонет в разбросе по seed'ам): {}",
+        (mean(&tight) - mean(&loose)).abs() <= spread(&tight) + spread(&loose)
+    );
+    assert_eq!(tight.len(), 5, "пять повторностей в каждом режиме");
+}
