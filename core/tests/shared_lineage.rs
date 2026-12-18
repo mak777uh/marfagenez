@@ -208,6 +208,12 @@ struct Herd {
     mu_needs: f64,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
     throughput_ration: bool,
+    /// Приводить ли сумму спроса к насосной: менять только распределение, не величину (`Q-82`).
+    normalise_ration: bool,
+    /// Сколько шагов дележ энергии был связывающим (`λ_E < 1`).
+    energy_bound_steps: usize,
+    /// Сколько шагов дележ вещества был связывающим (`λ < 1`).
+    food_bound_steps: usize,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -280,6 +286,9 @@ impl Herd {
             mu_edge: 0.02,
             mu_needs: 0.0,
             throughput_ration: false,
+            normalise_ration: false,
+            energy_bound_steps: 0,
+            food_bound_steps: 0,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -324,6 +333,9 @@ impl Herd {
             } else {
                 1.0
             };
+            if lam < 1.0 {
+                self.energy_bound_steps += 1;
+            }
             let mut given = 0.0;
             for (i, o) in self.orgs.iter_mut().enumerate() {
                 let share = want[i] * lam;
@@ -336,12 +348,27 @@ impl Herd {
 
         // дележ общего пула по спросу: недостача масштабирует всех одним множителем
         let demands: Vec<f64> = if self.throughput_ration {
-            self.orgs.iter().map(|o| o.throughput()).collect()
+            let thru: Vec<f64> = self.orgs.iter().map(|o| o.throughput()).collect();
+            if self.normalise_ration {
+                // `Q-82`: сумма спроса приводится к насосной, поэтому меняется только распределение.
+                let pump: f64 = self.orgs.iter().map(|o| o.demand()).sum();
+                let total_thru: f64 = thru.iter().sum();
+                if total_thru > 0.0 {
+                    thru.iter().map(|d| d * pump / total_thru).collect()
+                } else {
+                    thru
+                }
+            } else {
+                thru
+            }
         } else {
             self.orgs.iter().map(|o| o.demand()).collect()
         };
         let total: f64 = demands.iter().sum();
         let lambda = if total > self.pool && total > 0.0 { self.pool / total } else { 1.0 };
+        if lambda < 1.0 {
+            self.food_bound_steps += 1;
+        }
         let mut taken = 0.0;
         for (i, o) in self.orgs.iter_mut().enumerate() {
             let share = demands[i] * lambda;
@@ -2077,4 +2104,153 @@ fn n2_rationing_by_throughput() {
         td,
         td_l
     );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-82`: нормированный дележ — величина выдачи отдельно от распределения.
+// Предсказания заморожены в `docs/prereg/PREREG-NORMALISED-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_needs_norm(seed: u64, by_throughput: bool, normalise: bool, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.throughput_ration = by_throughput;
+    h.normalise_ration = normalise;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n3_normalised_rationing() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut a_share = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    for k in 0..5u64 {
+        let a = run_needs_norm(SEED + k, false, false, 0.02);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        a_share.push(no_needs_share(&a));
+        defects.push(a.defect.abs());
+
+        let b = run_needs_norm(SEED + k, true, true, 0.0);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        defects.push(b.defect.abs());
+
+        let c = run_needs_norm(SEED + k, true, true, 0.02);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N3 плечо A (по насосу, порча 0.02, износ 0.4): организмов {:?}, рождений {:?} (среднее {:.2}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        a_pop, a_births, ab, a_needs, mean(&a_needs), a_share
+    );
+    println!(
+        "N3 плечо B (нормировка, без порчи, износ 0.4): организмов {:?}, рождений {:?} (среднее {:.2}), нужд среднее {:.3}",
+        b_pop, b_births, bb, mean(&b_needs)
+    );
+    println!(
+        "N3 плечо C (нормировка, порча 0.02, износ 0.4): организмов {:?}, рождений {:?} (среднее {:.2}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N3 ВЕРДИКТ S1 (нормировка сохраняет кормление: рождения B в пределах ±20% от A): {}",
+        ab > 0.0 && (bb - ab).abs() <= 0.2 * ab
+    );
+    println!(
+        "N3 ВЕРДИКТ S2 (в C доля без зависимостей выше 0.5 и среднее ниже 2): {}",
+        mean(&c_share) > 0.5 && mean(&c_needs) < 2.0
+    );
+    println!(
+        "N3 ВЕРДИКТ S3 (в C рождений не меньше, чем в A): {}",
+        cb >= ab
+    );
+    println!(
+        "N3 ВЕРДИКТ S4 (дефект нулевой во всех плечах): {}",
+        defects.iter().all(|d| *d < 1e-9)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "нормировка дележа не должна рвать книгу масс: {:?}",
+        defects
+    );
+}
+
+/// Диагностика `Q-82`: чем `throughput()` отличается от `demand()` и связывают ли `needs`.
+fn diag_needs(tag: &str, h: &Herd) {
+    if h.orgs.is_empty() {
+        println!("D {}: популяция пуста", tag);
+        return;
+    }
+    for (i, o) in h.orgs.iter().enumerate().take(3) {
+        let cf = o.world.cf();
+        let d = o.world.demands();
+        println!(
+            "D {} organism {}: нужд {}, cf {:?}, vmax {:.4}, demands[0] {:.4}, отношение {:.4}",
+            tag,
+            i,
+            needs_count(&o.genome),
+            cf,
+            o.world.net.processes[0].vmax,
+            d[0],
+            d[0] / o.world.net.processes[0].vmax.max(1e-12)
+        );
+    }
+}
+
+#[test]
+fn n4_do_needs_bind() {
+    for k in 0..2u64 {
+        let a = run_needs_norm(SEED + k, false, false, 0.02);
+        println!(
+            "D A seed {}: шагов со связывающим дележом энергии {}, вещества {}",
+            k, a.energy_bound_steps, a.food_bound_steps
+        );
+        diag_needs("A", &a);
+        let b = run_needs_norm(SEED + k, true, true, 0.02);
+        println!(
+            "D C seed {}: шагов со связывающим дележом энергии {}, вещества {}",
+            k, b.energy_bound_steps, b.food_bound_steps
+        );
+        diag_needs("C", &b);
+        assert_eq!(
+            a.food_bound_steps, 0,
+            "вещество не должно связывать в этой обстановке: иначе вывод FINDING-2177 относится к другому режиму"
+        );
+        assert_eq!(b.food_bound_steps, 0, "то же в плече с нормировкой");
+        assert!(
+            a.energy_bound_steps > 0,
+            "энергия обязана связывать: иначе дележ энергии не является предметом вопроса"
+        );
+    }
 }
