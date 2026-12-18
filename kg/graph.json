@@ -3778,6 +3778,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-071",
+      "text": "Дележ связывающего ресурса по структуре не делает структуру выбираемой: при спросе на энергию вида Σ cost·vmax·Π cᶠ с нормировкой суммы к прежней доля организмов без зависимостей остаётся 0.000 в пяти повторностях из пяти, а среднее число зависимостей не падает, а растёт — 3.759 против 3.223 в контроле при разбросе того же порядка. Это не артефакт вымирания и не артефакт несвязывающего ресурса: популяция жива (10, 10, 10, 10, 10 организмов и 178 рождений в контрольном плече без порчи), энергия связывает 2599, 2655, 2660, 2596, 2660 шагов из 3000, дефект описаний 0.000000000 во всех плечах. Вместе с C-068, C-069 и C-070 это означает, что все четыре канала дележа — вещество по vmax, вещество по f_j, нормированное вещество и структурная энергия — исчерпаны как объяснение невидимости структуры. Остаётся рождение: кто, когда и при каком условии получает потомство.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_proc = 0, mu_edge = 0, mu_needs = 0.02 и 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, m_sym = 0.02, e_sym = 0.005, потолок счёта 96, горизонт 3000, пять seed’ов на режим, флаги structure_energy, normalise_energy",
+        "conditions": "единственное изменение — множитель Π cᶠ в спросе на энергию при сохранённой сумме спроса"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, структурный с порчей",
+          "quote": "[T3 структурный с порчей] структурный спрос с нормировкой, порча `0.02`: организмов `8, 9, 12, 10, 8`, рождений `170, 176, 169, 176, 174` (среднее `173.00`), число зависимостей `3.625, 3.556, 3.917, 3.700, 4.000` (среднее `3.759`), доля без зависимостей `0.000`",
+          "quote_line": 23,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "доля без зависимостей 0.000"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, связывание",
+          "quote": "[Т4 связывание] энергия связывает `2599, 2655, 2660, 2596, 2660` шагов из `3000` в плече `C`: ресурс действительно дефицитен, дележ действительно работает",
+          "quote_line": 25,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "энергия действительно связывает"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, структурный без порчи",
+          "quote": "[T2 структурный без порчи] структурный спрос с нормировкой, порчи нет: организмов `10, 10, 10, 10, 10`, рождений `178` в каждой повторности, среднее число зависимостей `4.000` — прибор не сломан, кормление сохранено (`E1` подтверждено)",
+          "quote_line": 21,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "прибор не сломан"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, книга массы",
+          "quote": "[T5 книга] дефект описаний `0.000000000` во всех плечах, книга сходится",
+          "quote_line": 27,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -33475,6 +33529,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2180",
+      "text": "Структурный спрос на энергию (Σ cost·vmax·Π cᶠ + maint, сумма приведена к прежней) при порче needs 0.02 и износе 0.4: организмы 8, 9, 12, 10, 8, рождения 170, 176, 169, 176, 174, среднее число зависимостей 3.759 против 3.223 в контроле, доля без зависимостей 0.000, энергия связывает 2599–2660 шагов из 3000, дефект описаний 0.000000000. Политики дележа исчерпаны как объяснение невидимости структуры.",
+      "test": "n5_energy_rationing_by_structure",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2178.md",
+      "relations": [
+        {
+          "target": "C-071",
+          "type": "supports"
+        },
+        {
+          "target": "C-070",
+          "type": "extends"
+        },
+        {
+          "target": "C-068",
+          "type": "supersedes"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, структурный с порчей",
+          "quote": "[T3 структурный с порчей] структурный спрос с нормировкой, порча `0.02`: организмов `8, 9, 12, 10, 8`, рождений `170, 176, 169, 176, 174` (среднее `173.00`), число зависимостей `3.625, 3.556, 3.917, 3.700, 4.000` (среднее `3.759`), доля без зависимостей `0.000`",
+          "quote_line": 23,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "структура не сдвинулась"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, связывание",
+          "quote": "[Т4 связывание] энергия связывает `2599, 2655, 2660, 2596, 2660` шагов из `3000` в плече `C`: ресурс действительно дефицитен, дележ действительно работает",
+          "quote_line": 25,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "ресурс дефицитен"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2178.md",
+          "locator": "§2, книга массы",
+          "quote": "[T5 книга] дефект описаний `0.000000000` во всех плечах, книга сходится",
+          "quote_line": 27,
+          "source": "docs/FINDING-2178.md",
+          "source_sha256": "7ebe445efbb51e22ddeb3b2bca0e7036ead6e2f506d3a43979ca53fc12cf6d10",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "структурный дележ энергии, три режима, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -53386,17 +53503,17 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -53436,6 +53553,11 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -53443,11 +53565,6 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -53606,13 +53723,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -53941,11 +54058,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -53953,6 +54065,11 @@
       "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
+    },
+    {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -54476,12 +54593,17 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-071",
+      "to": "EXP-CARGO-2180",
       "type": "tested_in"
     },
     {
@@ -54541,6 +54663,11 @@
     },
     {
       "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -54548,11 +54675,6 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -57316,17 +57438,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -57351,17 +57473,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -57798,6 +57920,21 @@
       "from": "EXP-CARGO-2179",
       "to": "EXP-CARGO-2178",
       "type": "tested_in"
+    },
+    {
+      "from": "EXP-CARGO-2180",
+      "to": "C-071",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2180",
+      "to": "C-070",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2180",
+      "to": "C-068",
+      "type": "supersedes"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

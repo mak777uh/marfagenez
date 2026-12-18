@@ -159,6 +159,27 @@ impl Org {
         self.world.demands()[0]
     }
 
+    /// Спрос на энергию с учётом структуры: `Σ cost_i·vmax_i·Π cᶠ + содержание основы` (`Q-83`).
+    ///
+    /// Отличие от `energy_demand()` мира одно: у каждого процесса появляется множитель `Π cᶠ`, то есть
+    /// конструкция влияет на долю в единственном дефицитном ресурсе.
+    fn structured_energy_demand(&self) -> f64 {
+        let cf = self.world.cf();
+        let mut want = 0.0;
+        for i in 0..self.world.net.processes.len().min(8) {
+            if !self.world.on[i] {
+                continue;
+            }
+            let p = &self.world.net.processes[i];
+            let mut f = 1.0_f64;
+            for &j in &p.needs {
+                f *= cf[j];
+            }
+            want += self.world.env.cost[i] * p.vmax * f;
+        }
+        want + self.world.maintenance_obligation()
+    }
+
     fn alive(&self) -> bool {
         self.world.alive_now()
     }
@@ -214,6 +235,10 @@ struct Herd {
     energy_bound_steps: usize,
     /// Сколько шагов дележ вещества был связывающим (`λ < 1`).
     food_bound_steps: usize,
+    /// Делать ли спрос на энергию структурно-зависимым (`Q-83`).
+    structure_energy: bool,
+    /// Приводить ли сумму структурного спроса на энергию к прежней (`Q-83`).
+    normalise_energy: bool,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -289,6 +314,8 @@ impl Herd {
             normalise_ration: false,
             energy_bound_steps: 0,
             food_bound_steps: 0,
+            structure_energy: false,
+            normalise_energy: false,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -326,7 +353,22 @@ impl Herd {
         // энергия из общего пула: тот же дележ по спросу, что и у вещества
         if self.j_in > 0.0 || self.e_pool > 0.0 {
             self.e_pool += self.j_in;
-            let want: Vec<f64> = self.orgs.iter().map(|o| o.world.energy_demand()).collect();
+            let want: Vec<f64> = if self.structure_energy {
+                let thru: Vec<f64> = self.orgs.iter().map(|o| o.structured_energy_demand()).collect();
+                if self.normalise_energy {
+                    let base: f64 = self.orgs.iter().map(|o| o.world.energy_demand()).sum();
+                    let total_thru: f64 = thru.iter().sum();
+                    if total_thru > 0.0 {
+                        thru.iter().map(|d| d * base / total_thru).collect()
+                    } else {
+                        thru
+                    }
+                } else {
+                    thru
+                }
+            } else {
+                self.orgs.iter().map(|o| o.world.energy_demand()).collect()
+            };
             let total_want: f64 = want.iter().sum();
             let lam = if total_want > self.e_pool && total_want > 0.0 {
                 self.e_pool / total_want
@@ -2253,4 +2295,106 @@ fn n4_do_needs_bind() {
             "энергия обязана связывать: иначе дележ энергии не является предметом вопроса"
         );
     }
+}
+
+// ---------------------------------------------------------------------------
+// `Q-83`: дележ связывающего ресурса (энергии) по структуре.
+// Предсказания заморожены в `docs/prereg/PREREG-ENERGY-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_energy_struct(seed: u64, structured: bool, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.structure_energy = structured;
+    h.normalise_energy = structured;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n5_energy_rationing_by_structure() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut a_share = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    let mut c_bound = Vec::new();
+    for k in 0..5u64 {
+        let a = run_energy_struct(SEED + k, false, 0.02);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        a_share.push(no_needs_share(&a));
+        defects.push(a.defect.abs());
+
+        let b = run_energy_struct(SEED + k, true, 0.0);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        defects.push(b.defect.abs());
+
+        let c = run_energy_struct(SEED + k, true, 0.02);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+        c_bound.push(c.energy_bound_steps);
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N5 плечо A (спрос без структуры, порча 0.02, износ 0.4): организмов {:?}, рождений {:?} (среднее {:.2}), нужд среднее {:.3}, без нужд {:?}",
+        a_pop, a_births, ab, mean(&a_needs), a_share
+    );
+    println!(
+        "N5 плечо B (структурный спрос с нормировкой, без порчи): организмов {:?}, рождений {:?} (среднее {:.2}), нужд среднее {:.3}",
+        b_pop, b_births, bb, mean(&b_needs)
+    );
+    println!(
+        "N5 плечо C (структурный спрос с нормировкой, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.2}), нужд {:?} (среднее {:.3}), без нужд {:?}, связывающих шагов энергии {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share, c_bound
+    );
+    println!(
+        "N5 ВЕРДИКТ E1 (рождения B не меньше 80% от A): {}",
+        ab > 0.0 && bb >= 0.8 * ab
+    );
+    println!(
+        "N5 ВЕРДИКТ E2 (в C доля без зависимостей выше 0.5 и среднее ниже 2): {}",
+        mean(&c_share) > 0.5 && mean(&c_needs) < 2.0
+    );
+    println!(
+        "N5 ВЕРДИКТ E3 (в C рождений не меньше, чем в A): {}",
+        cb >= ab
+    );
+    println!(
+        "N5 ВЕРДИКТ E4 (дефект нулевой во всех плечах): {}",
+        defects.iter().all(|d| *d < 1e-9)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "структурный дележ энергии не должен рвать книгу масс: {:?}",
+        defects
+    );
 }
