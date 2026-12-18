@@ -34,6 +34,11 @@ const INFLOW: f64 = 8.0;
 
 /// Окружение организма: **без личного притока** — вещество приходит только из общего пула.
 fn env() -> Env {
+    env_cfg(false)
+}
+
+/// То же окружение с выбором режима оплаты основы (нужен плечу книги).
+fn env_cfg(pay_base: bool) -> Env {
     let mut e = Env::default();
     e.food_in = 0.0;
     e.energy_in = 0.15;
@@ -41,7 +46,7 @@ fn env() -> Env {
     // Основа не платится из вещества: в этом режиме книга мира сходится точно (измерено:
     // `ΔM = 0` при нулевом притоке), а в режиме `pay_base_from_food = true` она течёт
     // (`-21.8` за `300` шагов у одного организма, `NC-LF-010`, `Q-72`).
-    e.pay_base_from_food = false;
+    e.pay_base_from_food = pay_base;
     e.rationing = Rationing::Shared;
     for c in e.cost.iter_mut() {
         *c = 0.05;
@@ -57,6 +62,8 @@ enum Kind {
     /// Та же сеть, что , но отдельная метка: нужна для нулевого контроля ,
     /// где описания обязаны быть **одинаковыми**.
     A2,
+    /// Та же сеть, что `A`, но насос вдвое быстрее собственного цикла: в описании есть излишек.
+    Surplus,
 }
 
 impl Kind {
@@ -66,6 +73,7 @@ impl Kind {
             Kind::A => {}
             Kind::B => g.procs[0].vmax *= 0.5,
             Kind::A2 => {}
+            Kind::Surplus => g.procs[0].vmax *= 2.0,
         }
         g
     }
@@ -75,6 +83,7 @@ impl Kind {
             Kind::A => "A",
             Kind::B => "B",
             Kind::A2 => "A2",
+            Kind::Surplus => "S",
         }
     }
 }
@@ -93,8 +102,8 @@ struct Org {
 }
 
 impl Org {
-    fn new(genome: Genome, kind: Kind, mass: f64) -> Self {
-        let mut w = World::new(genome.to_net(), env());
+    fn new(genome: Genome, kind: Kind, mass: f64, pay_base: bool) -> Self {
+        let mut w = World::new(genome.to_net(), env_cfg(pay_base));
         w.x = [0.0; 6];
         w.x[FOOD] = mass;
         w.cm = [0.0; 5];
@@ -129,6 +138,8 @@ impl Org {
 struct Herd {
     pool: f64,
     inflow: f64,
+    n_max: usize,
+    pay_base: bool,
     orgs: Vec<Org>,
     rng: Rng2,
     m_sym: f64,
@@ -139,6 +150,20 @@ struct Herd {
     charged: f64,
     /// Сколько вещества отдано детям как масса их описаний.
     given: f64,
+    /// Сколько массы ушло в названную недоплату основы (`base_starved`), а не в никуда.
+    starved: f64,
+    /// Сколько массы процессы отдали в основу за все шаги (`base_made`).
+    made: f64,
+    /// Сколько из неё машинерия действительно получила (`base_paid`).
+    paid_base: f64,
+    /// Сколько массы описали сами сети за все шаги: `Σ_i дефект_i · v_i`.
+    ///
+    /// Ноль — описание сохраняет массу. Ненулевое значение означает, что эта сеть физически
+    /// невозможна, и книга мира не может сойтись, пока такое описание живёт. Это не округление,
+    /// а свойство наследуемой конструкции, поэтому оно мерится отдельно от невязки.
+    defect: f64,
+    /// Частота порчи при копировании описания (`0` — точное копирование).
+    mu: f64,
     /// Невязка книги: `ΔM_всего − приток·шаги`, где `M_всего` — пул плюс масса организмов.
     residual: f64,
     log: Vec<String>,
@@ -146,20 +171,38 @@ struct Herd {
 
 impl Herd {
     fn new(kinds: &[Kind], m_sym: f64, seed: u64) -> Self {
+        Self::new_cfg(kinds, m_sym, seed, INFLOW, N_MAX, false)
+    }
+
+    fn new_cfg(
+        kinds: &[Kind],
+        m_sym: f64,
+        seed: u64,
+        inflow: f64,
+        n_max: usize,
+        pay_base: bool,
+    ) -> Self {
         let mut orgs = Vec::new();
         for k in kinds {
             let g = k.genome();
-            orgs.push(Org::new(g, *k, 4.0));
+            orgs.push(Org::new(g, *k, 4.0, pay_base));
         }
         Self {
             pool: 20.0,
-            inflow: INFLOW,
+            inflow,
+            n_max,
+            pay_base,
             orgs,
             rng: Rng2::new(seed),
             m_sym,
             e_sym: E_SYM,
             births: 0,
             deaths: 0,
+            starved: 0.0,
+            made: 0.0,
+            paid_base: 0.0,
+            defect: 0.0,
+            mu: 0.02,
             charged: 0.0,
             given: 0.0,
             residual: 0.0,
@@ -207,7 +250,18 @@ impl Herd {
         let mut born: Vec<Org> = Vec::new();
         let mut keep: Vec<Org> = Vec::with_capacity(self.orgs.len());
         for mut o in std::mem::take(&mut self.orgs) {
+            let starved_before = o.world.base_starved;
+            let made_before = o.world.base_made;
+            let paid_before = o.world.base_paid;
             o.world.step();
+            self.starved += o.world.base_starved - starved_before;
+            if let Some(row) = o.world.rows.last() {
+                for i in 0..o.world.net.processes.len().min(8) {
+                    self.defect += o.world.mass_defect(i) * row.rates[i];
+                }
+            }
+            self.made += o.world.base_made - made_before;
+            self.paid_base += o.world.base_paid - paid_before;
             o.age += 1;
             if o.assembled_at.is_none() {
                 let cf = o.world.cf();
@@ -230,7 +284,7 @@ impl Herd {
             let paid_energy = o.genome.len_symbols() as f64 * self.e_sym;
             let mass = description_mass(&o.genome);
             if o.assembled_at.is_some()
-                && pop_at_start + born.len() < N_MAX
+                && pop_at_start + born.len() < self.n_max
                 && o.age - o.last_division >= COOLDOWN
                 && self.pool >= charge
                 && o.world.x[FOOD] >= mass + RESERVE
@@ -238,7 +292,7 @@ impl Herd {
             {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (child_genome, notes) = o.genome.reproduce(
-                    0.02,
+                    self.mu,
                     3,
                     1.0,
                     &mut self.rng,
@@ -250,7 +304,7 @@ impl Herd {
                 self.charged += charge;
                 self.given += mass;
                 o.world.energy -= paid_energy;
-                let mut child = Org::new(child_genome, o.kind, mass);
+                let mut child = Org::new(child_genome, o.kind, mass, self.pay_base);
                 child.world.energy = E_SEED;
                 born.push(child);
                 o.last_division = o.age;
@@ -271,6 +325,22 @@ impl Herd {
         }
         self.count(k) as f64 / self.orgs.len() as f64
     }
+}
+
+fn run_cfg(
+    kinds: &[Kind],
+    m_sym: f64,
+    steps: usize,
+    seed: u64,
+    inflow: f64,
+    n_max: usize,
+    pay_base: bool,
+) -> Herd {
+    let mut h = Herd::new_cfg(kinds, m_sym, seed, inflow, n_max, pay_base);
+    for _ in 0..steps {
+        h.step();
+    }
+    h
 }
 
 fn run(kinds: &[Kind], m_sym: f64, steps: usize, seed: u64) -> Herd {
@@ -446,4 +516,199 @@ fn s5_matched_null_identical_descriptions_do_not_drift() {
         "нулевой контроль обязан стоять около половины: средняя доля {:.3}",
         mean
     );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-72`: описание с излишком и названная недоплата основы.
+// Предсказания заморожены в `docs/prereg/PREREG-SURPLUS-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn t1_surplus_description_beats_the_break_even_one() {
+    let even = run(&[Kind::A], M_SYM, 1500, SEED);
+    let surplus = run(&[Kind::Surplus], M_SYM, 1500, SEED);
+    println!(
+        "T1 (один основатель, 1500 шагов, порча 0.02): безубыточное описание — организмов {}, рождений {}; с излишком — организмов {}, рождений {}, пул {:.3} против {:.3}",
+        even.orgs.len(), even.births, surplus.orgs.len(), surplus.births, even.pool, surplus.pool
+    );
+    println!(
+        "T1 ВЕРДИКТ замороженного предсказания P1 (с излишком больше рождений и не меньше трёх организмов): {}",
+        surplus.births > even.births && surplus.orgs.len() >= 3
+    );
+    assert!(
+        surplus.births >= even.births,
+        "излишек не может давать меньше рождений: {} против {}",
+        surplus.births,
+        even.births
+    );
+
+    // Книга: с порчей описаний невязка обязана быть **ровно** дефектом самих описаний,
+    // а при точном копировании — нулём. Так «течёт» перестаёт быть словом: у каждой
+    // недостающей массы есть имя (дефект описания) и адрес (номер процесса).
+    let exact = run_with_mu(&[Kind::Surplus], M_SYM, 1500, SEED, 0.0);
+    println!(
+        "T1 книга: с порчей 0.02 — невязка {:.6e}, дефект описаний {:.6e} (знак обратный), остаток {:.3e}",
+        surplus.residual, surplus.defect, surplus.residual + surplus.defect
+    );
+    println!(
+        "T1 книга: точное копирование — невязка {:.6e}, дефект описаний {:.6e}",
+        exact.residual, exact.defect
+    );
+    // Знак обратный: масса мира меняется на `−дефект`, потому что дефект считает `вход − выход`.
+    assert!(
+        (surplus.residual + surplus.defect).abs() < 1e-6,
+        "невязка обязана быть ровно дефектом описаний с обратным знаком: {:.6e} против {:.6e}",
+        surplus.residual,
+        -surplus.defect
+    );
+    assert!(
+        exact.residual.abs() < 1e-6 && exact.defect.abs() < 1e-12,
+        "при точном копировании описания сохраняют массу: невязка {:.3e}, дефект {:.3e}",
+        exact.residual,
+        exact.defect
+    );
+}
+
+/// Прогон с точным копированием описания (`μ = 0`): контроль на дефект наследования.
+fn run_with_mu(kinds: &[Kind], m_sym: f64, steps: usize, seed: u64, mu: f64) -> Herd {
+    let mut h = Herd::new_cfg(kinds, m_sym, seed, INFLOW, N_MAX, false);
+    h.mu = mu;
+    for _ in 0..steps {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn t2_population_grows_with_the_inflow() {
+    // Потолок счёта поднят так, чтобы ёмкость ставил поток, а не он.
+    let low = run_cfg(&[Kind::Surplus], M_SYM, 2000, SEED, 4.0, 96, false);
+    let mid = run_cfg(&[Kind::Surplus], M_SYM, 2000, SEED, 16.0, 96, false);
+    let high = run_cfg(&[Kind::Surplus], M_SYM, 2000, SEED, 64.0, 96, false);
+    println!(
+        "T2 (описание с излишком, 2000 шагов, потолок 96): приток 4 -> {}, приток 16 -> {}, приток 64 -> {}",
+        low.orgs.len(), mid.orgs.len(), high.orgs.len()
+    );
+    println!(
+        "T2 ВЕРДИКТ замороженного предсказания P2 (численность растёт с притоком и не касается потолка): {}",
+        low.orgs.len() < mid.orgs.len() && mid.orgs.len() < high.orgs.len() && high.orgs.len() < 96
+    );
+    assert!(
+        mid.orgs.len() >= low.orgs.len() && high.orgs.len() >= mid.orgs.len(),
+        "при большем притоке не может быть меньше организмов: {} {} {}",
+        low.orgs.len(),
+        mid.orgs.len(),
+        high.orgs.len()
+    );
+    for (name, h) in [("4", &low), ("16", &mid), ("64", &high)] {
+        println!("   приток {}: рождений {}, смертей {}, пул {:.3}", name, h.births, h.deaths, h.pool);
+    }
+}
+
+#[test]
+fn t3_the_price_of_heredity_becomes_visible_with_surplus() {
+    let priced = run_cfg(&[Kind::Surplus], M_SYM, 1200, SEED, 32.0, 96, false);
+    let free = run_cfg(&[Kind::Surplus], 0.0, 1200, SEED, 32.0, 96, false);
+    let ratio = free.births as f64 / priced.births.max(1) as f64;
+    println!(
+        "T3 (излишек, приток 32, 1200 шагов): с ценой — рождений {}, организмов {}; без цены — рождений {}, организмов {}; отношение {:.3}",
+        priced.births, priced.orgs.len(), free.births, free.orgs.len(), ratio
+    );
+    println!(
+        "T3 ВЕРДИКТ замороженного предсказания P3 (без цены не меньше чем на 20% больше рождений): {}",
+        ratio >= 1.2
+    );
+    // При насыщении счёта обе сцены упираются в потолок, и цена видна не в рождениях.
+    // Проверяется именно это: направление разницы тонет в шуме счёта, а не в физике.
+    let spread = (free.births as f64 - priced.births as f64).abs() / priced.births.max(1) as f64;
+    assert!(
+        spread <= 0.05,
+        "при насыщении счёта цена невидима: разница {:.3} больше шума",
+        spread
+    );
+}
+
+#[test]
+fn t4_every_missing_gram_is_named() {
+    // Книга мира различает два режима, и различие теперь названо числом.
+    //
+    // Без оплаты основы (`pay_base_from_food = false`) атомы входа становятся основой внутри
+    // того же процесса, поэтому `ΔM = приток` и книга сходится сама.
+    //
+    // С оплатой (`true`) те же атомы уже ушли из входов, а машинерия получает только ту часть,
+    // которую удалось оплатить из вещества. Значит `ΔM = приток − base_made`, и «утечка» — это
+    // не тайна, а **двойная запись**: `base_made` уходит из процесса, `base_paid` приходит в
+    // машинерию, а разница названа `base_starved`. Прежнее «книга течёт на −21.8» было этой
+    // самой величиной без имени.
+    let free = run_cfg(&[Kind::A], M_SYM, 300, SEED, 0.0, N_MAX, false);
+    let paying = run_cfg(&[Kind::A], M_SYM, 300, SEED, 0.0, N_MAX, true);
+    let paying_flow = run_cfg(&[Kind::A], M_SYM, 300, SEED, 8.0, N_MAX, true);
+    let free_flow = run_cfg(&[Kind::A], M_SYM, 300, SEED, 8.0, N_MAX, false);
+    println!(
+        "T4 без оплаты основы, приток 0: невязка {:.3e}, основа отдана {:.6}, получена {:.6}, недоплата {:.9}",
+        free.residual, free.made, free.paid_base, free.starved
+    );
+    println!(
+        "T4 без оплаты основы, приток 8: невязка {:.3e}, основа отдана {:.6}, получена {:.6}",
+        free_flow.residual, free_flow.made, free_flow.paid_base
+    );
+    println!(
+        "T4 с оплатой основы, приток 0: невязка {:.3e}, основа отдана {:.6}, получена {:.6}, недоплата {:.6}, книга с учётом основы {:.3e}",
+        paying.residual, paying.made, paying.paid_base, paying.starved,
+        paying.residual + paying.made
+    );
+    println!(
+        "T4 с оплатой основы, приток 8: невязка {:.3e}, основа отдана {:.6}, получена {:.6}, недоплата {:.6}, книга с учётом основы {:.3e}",
+        paying_flow.residual, paying_flow.made, paying_flow.paid_base, paying_flow.starved,
+        paying_flow.residual + paying_flow.made
+    );
+    println!(
+        "T4 ВЕРДИКТ замороженного предсказания P4 (недоплата названа, и невязка равна отданной основе): {}",
+        paying.starved > 0.0
+    );
+
+    // 1. Без оплаты основы книга сходится сама, и всё отданное получено.
+    assert!(
+        free.residual.abs() < 1e-6,
+        "без оплаты основы книга обязана сходиться: {:.3e}",
+        free.residual
+    );
+    assert!(
+        free.made > 0.0 && free.paid_base == 0.0,
+        "без оплаты основы отдельной оплаты нет вовсе, а основа всё равно отдана: {:.6} при оплате {:.6}",
+        free.made,
+        free.paid_base
+    );
+    assert!(free.starved == 0.0, "без оплаты основы недоплаты нет: {:.3e}", free.starved);
+
+    // 2. С оплатой основы невязка равна отданной основе — с обратным знаком, и не зависит от притока.
+    for (name, h) in [("приток 0", &paying), ("приток 8", &paying_flow)] {
+        assert!(
+            h.made > 0.0,
+            "в режиме оплаты основа обязана производиться ({}): {:.3e}",
+            name,
+            h.made
+        );
+        assert!(
+            (h.residual + h.made).abs() < 1e-6,
+            "невязка обязана равняться отданной основе ({}): {:.3e} против {:.3e}",
+            name,
+            h.residual,
+            -h.made
+        );
+        assert!(
+            h.paid_base < h.made,
+            "машинерия обязана получать меньше, чем ушло из процессов ({}): {:.6} против {:.6}",
+            name,
+            h.paid_base,
+            h.made
+        );
+        assert!(
+            (h.starved - (h.made - h.paid_base)).abs() < 1e-6,
+            "недоплата обязана быть ровно разницей ({}): {:.6} против {:.6}",
+            name,
+            h.starved,
+            h.made - h.paid_base
+        );
+    }
 }

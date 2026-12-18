@@ -133231,3 +133231,14 @@
 {"commit": "4db24aa2", "label": "division_spectrum.py", "rc": 0, "seconds": 0.0, "section": "exp", "ts": "2026-12-17T23:54:26Z"}
 {"commit": "4db24aa2", "label": "artifact_name_matches_measured.py", "rc": 0, "seconds": 0.0, "section": "exp", "ts": "2026-12-17T23:54:26Z"}
 {"commit": "4db24aa2", "label": "commutator_map.py", "rc": 0, "seconds": 9.0, "section": "exp", "ts": "2026-12-17T23:54:35Z"}
+{"commit": "5db6ba7b", "label": "log_check", "rc": 0, "seconds": 2.0, "section": "preflight", "ts": "2026-12-18T00:11:10Z"}
+{"commit": "5db6ba7b", "label": "doc_numbers", "rc": 1, "seconds": 2.0, "section": "preflight", "ts": "2026-12-18T00:11:12Z"}
+{"commit": "5db6ba7b", "label": "assay_closed_form", "rc": 0, "seconds": 0.0, "section": "preflight", "ts": "2026-12-18T00:11:12Z"}
+{"commit": "5db6ba7b", "label": "assay_closed_form_selftest", "rc": 0, "seconds": 0.0, "section": "preflight", "ts": "2026-12-18T00:11:12Z"}
+{"commit": "5db6ba7b", "label": "canalization_edge_selftest", "rc": 0, "seconds": 0.0, "section": "preflight", "ts": "2026-12-18T00:11:12Z"}
+{"commit": "5db6ba7b", "label": "anchor_quotes", "rc": 0, "seconds": 1.0, "section": "preflight", "ts": "2026-12-18T00:11:13Z"}
+{"commit": "5db6ba7b", "label": "campaign_schema", "rc": 0, "seconds": 0.0, "section": "preflight", "ts": "2026-12-18T00:11:14Z"}
+{"commit": "5db6ba7b", "label": "campaign_schema_selftest", "rc": 0, "seconds": 0.0, "section": "preflight", "ts": "2026-12-18T00:11:14Z"}
+{"commit": "5db6ba7b", "label": "budget_analytic_selftest", "rc": 0, "seconds": 0.0, "section": "preflight", "ts": "2026-12-18T00:11:14Z"}
+{"commit": "5db6ba7b", "label": "parallel_grid_selftest", "rc": 0, "seconds": 2.0, "section": "preflight", "ts": "2026-12-18T00:11:16Z"}
+{"commit": "5db6ba7b", "label": "orphan_submissions_selftest", "rc": 0, "seconds": 1.0, "section": "preflight", "ts": "2026-12-18T00:11:17Z"}

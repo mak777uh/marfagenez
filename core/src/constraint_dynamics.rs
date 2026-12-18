@@ -127,6 +127,16 @@ pub struct World {
     /// Вещество, которое процессы произвели в основу, но пул не смог за него заплатить (`Q-43`):
     /// раньше эта часть молча отбрасывалась через `gain = paid`.
     pub base_starved: f64,
+    /// Сколько массы процессы отдали в основу ограничений за все шаги.
+    ///
+    /// Это не отчётная величина, а необходимый член книги: при `pay_base_from_food = false`
+    /// основа собирается из входов процессов (`ΔM = 0`), а при `true` те же атомы уже ушли из
+    /// входов, поэтому `ΔM = −base_made`. Без этого числа «утечка» неотличима от «так устроено».
+    pub base_made: f64,
+    /// Сколько массы машинерия **получила** в счёт основы (`≤ base_made`).
+    ///
+    /// Разница `base_made − base_paid` — ровно `base_starved`: недоплата, названная поимённо.
+    pub base_paid: f64,
 }
 
 impl World {
@@ -164,6 +174,8 @@ impl World {
             cap: [f64::INFINITY; 5],
             energy_deficit: 0.0,
             base_starved: 0.0,
+            base_made: 0.0,
+            base_paid: 0.0,
         }
     }
 
@@ -251,11 +263,13 @@ impl World {
             let room = if k.is_finite() { (1.0 - self.cm[j] / k).clamp(0.0, 1.0) } else { 1.0 };
             let d = self.net.constraints[j].degrade;
             let mut gain = made * room;
+            self.base_made += gain;
             if self.env.pay_base_from_food {
                 // Q-43: the base is made of material, so growth is charged to the pool and capped by it.
                 let paid = gain.min(self.x[FOOD].max(0.0));
                 self.x[FOOD] = (self.x[FOOD] - paid).max(0.0);
                 self.x[WASTE] += d * self.cm[j];
+                self.base_paid += paid;
                 gain = paid;
             }
             self.cm[j] = (self.cm[j] + gain - d * self.cm[j] + self.external_base[j]).max(0.0);
@@ -497,9 +511,11 @@ impl World {
             // Ёмкость уже вошла множителем в `allocated()`, поэтому здесь доход полный:
             // срез `made·room` нужен только плечу `Greedy`, где множителя нет.
             let mut gain = made;
+            self.base_made += gain;
             if self.env.pay_base_from_food {
                 let paid = gain.min(self.x[FOOD].max(0.0));
                 self.base_starved += gain - paid;
+                self.base_paid += paid;
                 self.x[FOOD] = (self.x[FOOD] - paid).max(0.0);
                 gain = paid;
             }
