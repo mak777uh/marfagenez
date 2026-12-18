@@ -4170,6 +4170,94 @@
       "kind": "claim"
     },
     {
+      "id": "C-079",
+      "text": "Стоимости поддержания основы в обвязке нет вовсе: maint_base_j = 0.0 для всех четырёх ограничений, поэтому структурный множитель содержания умножается на ноль и опыт не может ничего изменить. Измерено прямым совпадением: плечо со структурным содержанием maint_j = maint_base_j · (1 + 0.5·refs_j) и плечо с содержанием как в модели дают одинаковые траектории до последней цифры — организмы 10, 7, 14, 11, 10, рождения 179, 122, 139, 197, 133 (среднее 154.0), среднее число зависимостей 3.606. Отсюда: структура не оплачивается нигде — ни в цене копии (зависимости не входят в len_symbols), ни в содержании (maint = 0), ни в рождении (темп задаёт пауза, C-072). Эти три нуля объясняют все прежние отрицательные результаты одной причиной, а не набором частных.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02 и 0, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, горизонт 3000, пять seed’ов на режим",
+        "conditions": "содержание основы умножается на структурный множитель, база содержания равна нулю"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§2, база содержания",
+          "quote": "[C-079 база] `maint_base_j = 0.0` для всех четырёх ограничений (`core/src/genome.rs`, строки `233` и `243`): структурный множитель умножался на ноль",
+          "quote_line": 17,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "база содержания равна нулю"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§2, равенство",
+          "quote": "[C-079 равенство] плечо со структурным содержанием и плечо с содержанием как в модели дали **одинаковые траектории до последней цифры**: организмы `10, 7, 14, 11, 10`, рождения `179, 122, 139, 197, 133` (среднее `154.0`), среднее число зависимостей `3.606` — совпадение с контролем полное",
+          "quote_line": 19,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "траектории совпали до последней цифры"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-080",
+      "text": "Структурная цена содержания при J_low работает как порог существования, а не как преимущество. При содержании maint_base = 0.02 и множителе (1 + 0.5·refs_j): организмы 0, 0, 0, 0, 0 и рождения 23, 23, 14, 14, 14 (среднее 17.6) — вымирание во всех пяти повторностях; без структурного множителя те же 0.02 дают организмы 4, 4, 4, 4, 4 и рождения 129; контроль с нулевым содержанием даёт 10, 7, 14, 11, 10 и 154.0. Разведочно при 0.005 со структурой выжили два seed’а из пяти (организмы 13 и 23) без сдвига структуры (число зависимостей 3.846 и 3.957), при 0.01 — вымирание во всех. Причина количественная: 0.02 · (1 + 0.5·4) = 0.06 на ограничение, четыре ограничения — 0.24 энергии за шаг на организм против притока 0.6 в шаг на всю популяцию. Отсюда условие носителя уточняется: цена должна не только различать конструкции, но и быть посильной при данном притоке, иначе отбор подменяется вымиранием. Дефект описаний 0.000000000, книга сходится.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02 и 0, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, maint_base 0, 0.005, 0.01, 0.02 со структурным множителем и без, горизонт 3000, пять seed’ов",
+        "conditions": "содержание основы получает ненулевую базу и структурный множитель"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, содержание со структурой",
+          "quote": "[содержание 0.02 со структурой] организмы `0, 0, 0, 0, 0`, рождения `23, 23, 14, 14, 14` (среднее `17.6`) — вымирание во всех пяти повторностях",
+          "quote_line": 32,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "вымирание во всех повторностях"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, содержание без структуры",
+          "quote": "[содержание 0.02 без структуры] организмы `4, 4, 4, 4, 4`, рождения `129` — жизнь сохраняется, но популяция вчетверо меньше",
+          "quote_line": 30,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "жизнь при той же цене"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, разведочное 0.005",
+          "quote": "[разведочно 0.005 со структурой] организмы `0, 13, 0, 0, 23`, рождения `26, 132, 26, 26, 137`; где популяция выжила, число зависимостей `3.846` и `3.957` — сдвига нет",
+          "quote_line": 34,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "выжили два seed’а без сдвига"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, контроль",
+          "quote": "[содержание 0] контроль: организмы `10, 7, 14, 11, 10`, рождения `154.0`, среднее число зависимостей `3.606`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "контроль с нулевым содержанием"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -34367,6 +34455,118 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2188",
+      "text": "Структурное содержание основы maint_j = maint_base_j·(1+0.5·refs_j) при maint_base = 0: траектории совпадают с контролем до последней цифры (организмы 10, 7, 14, 11, 10, рождения 154.0, число зависимостей 3.606), потому что база содержания в обвязке равна нулю.",
+      "test": "n13_specific_base",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2186.md",
+      "relations": [
+        {
+          "target": "C-079",
+          "type": "supports"
+        },
+        {
+          "target": "C-078",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§2, база содержания",
+          "quote": "[C-079 база] `maint_base_j = 0.0` для всех четырёх ограничений (`core/src/genome.rs`, строки `233` и `243`): структурный множитель умножался на ноль",
+          "quote_line": 17,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "база равна нулю"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§2, равенство",
+          "quote": "[C-079 равенство] плечо со структурным содержанием и плечо с содержанием как в модели дали **одинаковые траектории до последней цифры**: организмы `10, 7, 14, 11, 10`, рождения `179, 122, 139, 197, 133` (среднее `154.0`), среднее число зависимостей `3.606` — совпадение с контролем полное",
+          "quote_line": 19,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "совпадение с контролем"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "структурное содержание при нулевой базе"
+      },
+      "data": {}
+    },
+    {
+      "id": "EXP-CARGO-2189",
+      "text": "Структурное содержание с ненулевой базой: 0.02 со структурой — организмы 0, 0, 0, 0, 0 и рождения 17.6 (вымирание); 0.02 без структуры — организмы 4, 4, 4, 4, 4 и рождения 129; 0.005 со структурой — выжили 2 из 5 seed’ов без сдвига структуры; 0.01 — вымирание. Цена структуры при J_low непосильна: 0.24 энергии за шаг против притока 0.6 на популяцию.",
+      "test": "n14_maintenance_base",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2186.md",
+      "relations": [
+        {
+          "target": "C-080",
+          "type": "supports"
+        },
+        {
+          "target": "C-079",
+          "type": "extends"
+        },
+        {
+          "target": "C-070",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, содержание со структурой",
+          "quote": "[содержание 0.02 со структурой] организмы `0, 0, 0, 0, 0`, рождения `23, 23, 14, 14, 14` (среднее `17.6`) — вымирание во всех пяти повторностях",
+          "quote_line": 32,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "вымирание"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, содержание без структуры",
+          "quote": "[содержание 0.02 без структуры] организмы `4, 4, 4, 4, 4`, рождения `129` — жизнь сохраняется, но популяция вчетверо меньше",
+          "quote_line": 30,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "жизнь"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2186.md",
+          "locator": "§3, контроль",
+          "quote": "[содержание 0] контроль: организмы `10, 7, 14, 11, 10`, рождения `154.0`, среднее число зависимостей `3.606`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2186.md",
+          "source_sha256": "ff5c93d145f6c23ce2ceb2acd7af04e591450242dbfbc73be9972b67bb033205",
+          "strength": "контроль"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "содержание основы с ненулевой базой, пять режимов"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -54278,13 +54478,13 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -54383,12 +54583,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -54573,13 +54773,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -54838,15 +55038,15 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -55223,12 +55423,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -55238,12 +55438,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -55368,12 +55568,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
@@ -55414,6 +55614,26 @@
     {
       "from": "C-078",
       "to": "EXP-CARGO-2187",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-079",
+      "to": "EXP-CARGO-2189",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-079",
+      "to": "EXP-CARGO-2188",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2189",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
@@ -55463,12 +55683,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -58248,13 +58468,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -58845,6 +59065,41 @@
       "from": "EXP-CARGO-2187",
       "to": "C-076",
       "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2188",
+      "to": "C-079",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2188",
+      "to": "C-078",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2188",
+      "to": "EXP-CARGO-2189",
+      "type": "tested_in"
+    },
+    {
+      "from": "EXP-CARGO-2189",
+      "to": "C-080",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2189",
+      "to": "C-079",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2189",
+      "to": "C-070",
+      "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2189",
+      "to": "EXP-CARGO-2188",
+      "type": "tested_in"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

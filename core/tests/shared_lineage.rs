@@ -273,6 +273,10 @@ struct Herd {
     machinery_floor: f64,
     /// Доля избытка основы, передаваемая ребёнку (`Q-90`).
     machinery_frac: f64,
+    /// Считать ли содержание основы зависящим от структуры (`Q-91`).
+    structure_maint: bool,
+    /// База содержания основы по ограничениям, из описания при старте (`Q-91`).
+    maint_base: [f64; 4],
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -322,6 +326,13 @@ impl Herd {
                 o.world.env.energy_in = 0.0;
             }
         }
+        // `Q-91`: база содержания основы — из описания при старте, до любых правок опыта.
+        let mut maint_base = [0.0_f64; 4];
+        if let Some(o) = orgs.first() {
+            for j in 0..4 {
+                maint_base[j] = o.world.net.constraints[j].maint;
+            }
+        }
         Self {
             pool: 20.0,
             inflow,
@@ -364,6 +375,8 @@ impl Herd {
             inherit_machinery: false,
             machinery_floor: 0.0,
             machinery_frac: 0.5,
+            structure_maint: false,
+            maint_base,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -575,6 +588,17 @@ impl Herd {
                     o.e_surplus -= paid_energy + ENERGY_RESERVE * self.reserve_energy;
                 }
                 let mut child = Org::new(child_genome, o.kind, mass, self.pay_base);
+                if self.structure_maint {
+                    // `Q-91`: содержание ограничения растёт с числом ссылающихся на него зависимостей.
+                    for j in 0..4 {
+                        let mut refs = 0usize;
+                        for p in &child.genome.procs {
+                            refs += p.needs.iter().filter(|n| **n == j).count();
+                        }
+                        child.world.net.constraints[j].maint =
+                            self.maint_base[j] * (1.0 + 0.5 * refs as f64);
+                    }
+                }
                 if self.inherit_machinery {
                     // `Q-89`: ребёнок получает половину собранной основы родителя — переносом,
                     // чтобы книга мира сходилась.
@@ -3333,6 +3357,275 @@ fn n12_affordable_machinery() {
     assert!(
         residuals.iter().all(|r| *r < 1e-6),
         "посильная передача — перенос, книга обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-91`: специфичная основа — содержание зависит от структуры.
+// Предсказания заморожены в `docs/prereg/PREREG-SPECIFIC-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_specific(seed: u64, specific: bool, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.birth_by_energy = true;
+    h.structure_energy = true;
+    h.normalise_energy = true;
+    h.cooldown = 1;
+    h.structure_maint = specific;
+    if specific {
+        // стартовые организмы тоже получают структурное содержание
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                h.orgs[i].world.net.constraints[j].maint =
+                    h.maint_base[j] * (1.0 + 0.5 * refs as f64);
+            }
+        }
+    }
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n13_specific_base() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut b_share = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    for k in 0..5u64 {
+        let a = run_specific(SEED + k, false, 0.02);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        defects.push(a.defect.abs());
+        residuals.push(a.residual.abs());
+
+        let b = run_specific(SEED + k, true, 0.0);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        b_share.push(no_needs_share(&b));
+        defects.push(b.defect.abs());
+        residuals.push(b.residual.abs());
+
+        let c = run_specific(SEED + k, true, 0.02);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+        residuals.push(c.residual.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N13 плечо A (содержание как в модели, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        a_pop, a_births, ab, mean(&a_needs)
+    );
+    println!(
+        "N13 плечо B (структурное содержание, без порчи): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}, без нужд {:?}",
+        b_pop, b_births, bb, mean(&b_needs), b_share
+    );
+    println!(
+        "N13 плечо C (структурное содержание, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N13 ВЕРДИКТ L1 (плечо B живо: организмов не меньше 3 и рождений не меньше 50% от A): {}",
+        b_pop.iter().all(|p| *p >= 3) && ab > 0.0 && bb >= 0.5 * ab
+    );
+    println!(
+        "N13 ВЕРДИКТ L2 (в C среднее ниже 3.5 и доля без зависимостей выше 0 хотя бы в одном seed’е): {}",
+        mean(&c_needs) < 3.5 && c_share.iter().any(|s| *s > 0.0)
+    );
+    println!(
+        "N13 ВЕРДИКТ L3 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "структурное содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-92`: содержание основы с ненулевой базой — стоимость структуры становится выразимой.
+// Предсказания заморожены в `docs/prereg/PREREG-MAINT-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+const MAINT_SYM: f64 = 0.02;
+
+fn run_maint(seed: u64, base: f64, structural: bool, mu_needs: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = mu_needs;
+    h.birth_by_energy = true;
+    h.structure_energy = true;
+    h.normalise_energy = true;
+    h.cooldown = 1;
+    h.structure_maint = structural;
+    h.maint_base = [base; 4];
+    if base > 0.0 || structural {
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = if structural { 1.0 + 0.5 * refs as f64 } else { 1.0 };
+                h.orgs[i].world.net.constraints[j].maint = base * f;
+            }
+        }
+    }
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n14_maintenance_base() {
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    for k in 0..5u64 {
+        let a = run_maint(SEED + k, 0.0, false, 0.02);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        defects.push(a.defect.abs());
+        residuals.push(a.residual.abs());
+
+        let b = run_maint(SEED + k, MAINT_SYM, false, 0.0);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        defects.push(b.defect.abs());
+        residuals.push(b.residual.abs());
+
+        let c = run_maint(SEED + k, MAINT_SYM, true, 0.02);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+        residuals.push(c.residual.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N14 плечо A (содержание 0, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        a_pop, a_births, ab, mean(&a_needs)
+    );
+    println!(
+        "N14 плечо B (содержание 0.02 без структуры, без порчи): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        b_pop, b_births, bb, mean(&b_needs)
+    );
+    println!(
+        "N14 плечо C (содержание 0.02 со структурой, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N14 ВЕРДИКТ M1 (плечо B живо: организмов не меньше 3 и рождений не меньше 50% от A): {}",
+        b_pop.iter().all(|p| *p >= 3) && ab > 0.0 && bb >= 0.5 * ab
+    );
+    println!(
+        "N14 ВЕРДИКТ M2 (в C среднее ниже 3.5 и доля без зависимостей выше 0 хотя бы в одном seed’е): {}",
+        mean(&c_needs) < 3.5 && c_share.iter().any(|s| *s > 0.0)
+    );
+    println!(
+        "N14 ВЕРДИКТ M3 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    // разведочные плечи (не предрегистрированы): при какой цене содержания структура посильна
+    for (tag, base) in [("D", 0.005_f64), ("E", 0.01_f64)] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_maint(SEED + k, base, true, 0.02);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        println!(
+            "N14 плечо {} (разведочное: содержание {} со структурой): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+            tag,
+            base,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            share
+        );
+    }
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
         residuals
     );
 }
