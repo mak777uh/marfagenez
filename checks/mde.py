@@ -17,6 +17,23 @@
 
 При σ = 0.2: 6280 плеч для 1 %, 252 для 5 %, 63 для 10 %.
 
+## Парный дизайн — другой счёт, а не та же формула
+
+Когда оба плеча идут на ОДНИХ И ТЕХ ЖЕ сидах, единица сравнения — разность
+внутри пары `D_i = Y_{B,i} − Y_{A,i}`, и её разброс σ_D измеряется пилотом:
+
+    n_pairs = (z_{α/2} + z_β)²·σ_D² / Δ²
+
+Множителя 2 нет: пара уже есть сравнение. При независимых плечах σ_D² = 2σ²,
+и формула сводится к прежней — поэтому `--paired` не заменяет, а дополняет:
+путать счёт нельзя, и `--selftest` проверяет тождество числом.
+
+Годится она только если парность настоящая: те же сиды и одинаковый порядок
+расходования случайных потоков в обоих плечах. Если правка мира сдвигает
+розыгрыши, разность внутри пары перестаёт быть разностью одного и того же
+шума, и σ_D может превысить σ√2 — тогда парность стоит дороже, чем экономит.
+Это свойство мира, которое измеряют, а не допущение формулы.
+
 ## Запуск
 
     python3 checks/mde.py             # таблица 3 σ × 3 Δ
@@ -37,7 +54,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from result import arms_needed, set_mde  # noqa: E402
+from result import arms_needed, arms_needed_paired, set_mde, set_mde_paired  # noqa: E402
 
 SIGMAS = (0.05, 0.20, 0.50)
 EFFECTS = (0.01, 0.05, 0.10)
@@ -101,7 +118,48 @@ def selftest() -> int:
     bad += not ok
     print(f"  {'OK  ' if ok else 'FAIL'} Δ = 0 отвергается, а не делится на ноль")
 
-    total = len(SIGMAS) * len(EFFECTS) + 3
+    # Парный дизайн: при независимых плечах σ_D² = 2σ², и счёт совпадает
+    # с прежним — тождество, а не совпадение.
+    pair_cases = 0
+    for sigma in SIGMAS:
+        for effect in EFFECTS:
+            got = arms_needed_paired(sigma * 2.0 ** 0.5, effect)
+            want = arms_needed(sigma, effect)
+            ok = got == want
+            bad += not ok
+            pair_cases += 1
+            print(
+                f"  {'OK  ' if ok else 'FAIL'} парный σ_D=σ√2={sigma * 2.0 ** 0.5:.4f} "
+                f"Δ={effect:.2f} -> {got} (независимый {want})"
+            )
+
+    # При идеальной парности (σ_D = σ) нужно вдвое меньше пар: множителя 2 нет.
+    ok = arms_needed_paired(0.20, 0.05) * 2 == arms_needed(0.20, 0.05)
+    bad += not ok
+    pair_cases += 1
+    print(f"  {'OK  ' if ok else 'FAIL'} σ_D=σ ⇒ ровно вдвое меньше (126 против 252)")
+
+    # Поле отчёта называет дизайн: парный счёт нельзя принять за независимый.
+    paired_result: dict = {}
+    set_mde_paired(paired_result, 0.20, 0.05)
+    mde = paired_result.get("mde") or {}
+    ok = mde.get("design") == "paired" and mde.get("arms_needed") == 126
+    bad += not ok
+    pair_cases += 1
+    print(f"  {'OK  ' if ok else 'FAIL'} set_mde_paired(σ_D=0.20, Δ=0.05) -> "
+          f"{mde.get('design')}/{mde.get('arms_needed')} (ожидалось paired/126)")
+
+    # Нулевой разброс разностей — не вопрос: отказ, а не деление на ноль.
+    try:
+        arms_needed_paired(0.0, 0.05)
+        ok = False
+    except ValueError:
+        ok = True
+    bad += not ok
+    pair_cases += 1
+    print(f"  {'OK  ' if ok else 'FAIL'} σ_D = 0 отвергается, а не даёт ноль плеч")
+
+    total = len(SIGMAS) * len(EFFECTS) + 3 + pair_cases
     print()
     print(f"selftest: {total - bad}/{total}")
     return 1 if bad else 0
@@ -112,12 +170,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--sigma", type=float)
     parser.add_argument("--effect", type=float)
+    parser.add_argument(
+        "--paired",
+        action="store_true",
+        help="σ — это σ_D, разброс ПАРНЫХ разностей (те же сиды в обоих плечах)",
+    )
     args = parser.parse_args(argv)
 
     if args.selftest:
         return selftest()
     if args.sigma is not None and args.effect is not None:
-        print(arms_needed(args.sigma, args.effect))
+        if args.paired:
+            print(arms_needed_paired(args.sigma, args.effect))
+        else:
+            print(arms_needed(args.sigma, args.effect))
         return 0
     table()
     return 0

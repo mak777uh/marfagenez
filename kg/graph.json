@@ -6017,6 +6017,121 @@
       "kind": "claim"
     },
     {
+      "id": "C-125",
+      "text": "Цена гейта была не измерена, а оценена снизу: до цикла 1393 леджер знал только разделы `preflight`, `exp`, `models`, тогда как в гейте тринадцать секций, и строки `[секция n: Xс]` умирали вместе с выводом прогона. С 1393 `record_section_status` пишет `gate_section` для каждой секции, поэтому цена гейта стала замером, а не нижней границей. Правило M0 сохранено: запись не меняет rc секции.",
+      "context": {
+        "scope": "run.sh",
+        "parameters": "13 секций гейта (`all`), леджер lab/perf-ledger.jsonl",
+        "conditions": "каждый прогон гейта, любая машина"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2202.md",
+          "locator": "§2, слепота прибора",
+          "quote": "[В отчёте о цене стояло 48 записей и 2026-12-02T23:31:31Z, а в леджере 149 094: отчёт был, прибора не было]",
+          "quote_line": 51,
+          "source": "docs/FINDING-2202.md",
+          "source_sha256": "b0548f4f3361cca2e8832947b60962899f7af8d80fd4bb30631dfb433663174a",
+          "strength": "48 записей против 149 094; 4 раздела против 13 секций"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-126",
+      "text": "У парного дизайна свой счёт плеч, и он вдвое меньше независимого: `n_pairs = (z_{alpha/2}+z_{beta})^2*sigma_D^2/Delta^2` без множителя 2, потому что единица сравнения — разность внутри пары. Тождество проверено числом: при `sigma_D = sigma*sqrt(2)` обе формулы дают одно и то же (393/16/4, 6280/252/63, 39245/1570/393), при `sigma_D = sigma` парный счёт равен половине независимого (126 против 252 при sigma 0.20 и Delta 5 %). Годится только при настоящей парности: `sigma_D > sigma*sqrt(2)` означает, что розыгрыши сдвинулись, и тогда честен независимый дизайн.",
+      "context": {
+        "scope": "checks/result.py, checks/mde.py",
+        "parameters": "alpha = 0.05 двусторонний, мощность 0.8, sigma 0.05/0.20/0.50, Delta 1/5/10 %",
+        "conditions": "те же сиды в обоих плечах, одинаковый порядок расходования случайных потоков"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-124",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2202.md",
+          "locator": "§3, парный счёт",
+          "quote": "[Парный дизайн при том же эффекте требует вдвое меньше плеч: 126 пар против 252 независимых при σ_D = σ]",
+          "quote_line": 69,
+          "source": "docs/FINDING-2202.md",
+          "source_sha256": "b0548f4f3361cca2e8832947b60962899f7af8d80fd4bb30631dfb433663174a",
+          "strength": "126 против 252 при σ = 0.20, Δ = 5 %; тождество на девяти клетках"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-127",
+      "text": "Вымирание в `Herd` поглощающе, и это проверено запуском, а не соглашением: из пустой популяции ни один организм не появляется за 500 шагов полного притока, вещество и энергия идут в пул линейно (24.000 -> 4024.000 и 0.000 -> 1200.000), а проскок вымершего хвоста совпадает с обычным циклом бит-в-бит по всем наблюдаемым полям. Цена пустого шага измерена: 22 нс, то есть вымершая траектория 12000 шагов стоит 266 мкс — проскок не является рычагом времени, его ценность в том, что вымерший seed становится завершённым исходом, а не отсутствующим наблюдением.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, cooldown 50, потолок 96, горизонт 12000, пять seed'ов на плечо; мир без притока для гарантированной смерти, затем приток 8.0 и J 2.4",
+        "conditions": "плечо n30_absorbing_extinction, 500 шагов после вымирания"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-124",
+          "type": "supports"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2202.md",
+          "locator": "§4, поглощение и цена хвоста",
+          "quote": "[Вымирание поглощающе: из пустой популяции ни один организм не появляется за 500 шагов полного притока]",
+          "quote_line": 99,
+          "source": "docs/FINDING-2202.md",
+          "source_sha256": "b0548f4f3361cca2e8832947b60962899f7af8d80fd4bb30631dfb433663174a",
+          "strength": "369 мкс против 103 мкс на 12000 шагов; 22 нс на пустой шаг"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-128",
+      "text": "Диагноз аудита о цене гейта воспроизведён независимым пересчётом леджера на этом дереве: суммарно 70.56 ч, из них preflight 57.62 ч и наука (`exp`) 12.76 ч, то есть 18.1 %; верхние пять проверок дают 45.79 ч (64.9 %), и первая из них — `closed_raf_organization` с 22.10 ч при 0 красных за 390 прогонов, плюс её selftest 5.26 ч. Медиана preflight на коммит 376 с, p90 1043 с. Значит «наука дешевле перепроверки известного» — измеренное свойство контура, а не впечатление; приоритет оптимизации задаётся этой таблицей.",
+      "context": {
+        "scope": "lab/perf-ledger.jsonl",
+        "parameters": "149094 записи, 434 коммита, окно 2026-12-02 ... 2026-12-18",
+        "conditions": "пересчёт на дереве 19.12.2026, битых строк 0"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-125",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2202.md",
+          "locator": "§2, таблица верхних строк",
+          "quote": "| `preflight/closed_raf_organization` | 22.10 | 390 | 204 с | **0** |",
+          "quote_line": 39,
+          "source": "docs/FINDING-2202.md",
+          "source_sha256": "b0548f4f3361cca2e8832947b60962899f7af8d80fd4bb30631dfb433663174a",
+          "strength": "22.10 ч при 0 красных за 390 прогонов; 45.79 ч из 70.56 ч"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -57021,17 +57136,17 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -57071,13 +57186,13 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -57121,13 +57236,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -57166,13 +57281,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -57241,13 +57356,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -57316,13 +57431,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -57581,13 +57696,13 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -58725,6 +58840,21 @@
       "type": "tested_in"
     },
     {
+      "from": "C-126",
+      "to": "C-124",
+      "type": "extends"
+    },
+    {
+      "from": "C-127",
+      "to": "C-124",
+      "type": "supports"
+    },
+    {
+      "from": "C-128",
+      "to": "C-125",
+      "type": "extends"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -58766,13 +58896,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -58781,13 +58911,13 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -61556,17 +61686,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -61591,12 +61721,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {

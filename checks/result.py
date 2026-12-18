@@ -343,6 +343,53 @@ def arms_needed(
     return math.ceil(2.0 * (z_alpha + z_power) ** 2 * sigma**2 / effect**2)
 
 
+def arms_needed_paired(
+    sigma_diff: float,
+    effect: float,
+    power: float = 0.8,
+    alpha: float = 0.05,
+) -> int:
+    """How many PAIRS (seed pairs) are needed to detect `effect` (paired design).
+
+    When both arms run on the SAME seeds, the unit of comparison is the
+    difference inside a pair, `D_i = Y_{B,i} - Y_{A,i}`, not two independent
+    means. The arithmetic is then
+
+        n_pairs = (z_{alpha/2} + z_beta)^2 * sigma_D^2 / Delta^2
+
+    * `sigma_diff` -- the spread of the paired differences **sigma_D**,
+      measured on a pilot, not derived from sigma.
+    * `effect` -- Delta, the smallest mean difference worth calling a result.
+
+    No factor 2: a pair is already the comparison. With independent arms
+    sigma_D^2 = 2*sigma^2 and this reduces exactly to `arms_needed` -- which is
+    why the two functions must not be interchanged silently (`checks/mde.py`
+    checks the identity).
+
+    **The formula holds only if the pairing is real.** Seeds must be the same
+    and the random streams must be consumed in the same order in both arms;
+    when a change in the world moves draws, the difference inside a pair stops
+    being a difference of the same noise and sigma_D can exceed sigma*sqrt(2),
+    so pairing then costs more than it saves. That is a property of the world
+    to measure, not an assumption of this formula: the pilot measures
+    sigma_D, and a value above sigma*sqrt(2) is the signal that the pairing is
+    broken and the independent design is the honest one.
+
+    Returns the number of pairs, rounded up. Raises `ValueError` for a
+    non-positive or non-finite `sigma_diff` / `effect`, or probabilities
+    outside `(0, 1)`.
+    """
+    for name, value in (("sigma_diff", sigma_diff), ("effect", effect)):
+        if not math.isfinite(value) or value <= 0.0:
+            raise ValueError(f"{name} must be finite and positive, got {value!r}")
+    for name, value in (("alpha", alpha), ("power", power)):
+        if not 0.0 < value < 1.0:
+            raise ValueError(f"{name} must be in (0, 1), got {value!r}")
+    z_alpha = _z(1.0 - alpha / 2.0)
+    z_power = _z(power)
+    return math.ceil((z_alpha + z_power) ** 2 * sigma_diff**2 / effect**2)
+
+
 def set_mde(
     result: dict[str, Any],
     sigma: float,
@@ -444,6 +491,40 @@ def set_held_out(result: dict[str, Any], entries: list[dict[str, Any]]) -> None:
                 "outside the design window"
             )
     result["held_out"] = entries
+
+
+def set_mde_paired(
+    result: dict[str, Any],
+    sigma_diff: float,
+    effect: float,
+    power: float = 0.8,
+    alpha: float = 0.05,
+) -> int:
+    """Records the MDE of a PAIRED design (`mde` with `design: paired`).
+
+    The field keeps the name `mde` so readers of old records keep finding it,
+    and says `design: paired` so a paired count is never mistaken for the
+    independent count of `set_mde`. Both numbers are honest; only one of them
+    belongs to a given run. See `arms_needed_paired` for when the formula
+    holds and how a broken pairing announces itself (sigma_D > sigma*sqrt(2)).
+    """
+    n = arms_needed_paired(sigma_diff, effect, power=power, alpha=alpha)
+    result["mde"] = {
+        "design": "paired",
+        "sigma_paired_diff": sigma_diff,
+        "effect": effect,
+        "alpha": alpha,
+        "power": power,
+        "arms_needed": n,
+        "formula": "n = (z_{alpha/2}+z_{power})^2*sigma_diff^2/effect^2",
+        "rule": (
+            "same seeds in both arms: the unit is the paired difference, so "
+            "the independent-design factor 2 does not apply; a measured "
+            "sigma_diff above sigma*sqrt(2) means the pairing is broken and "
+            "the independent design is the honest one"
+        ),
+    }
+    return n
 
 
 def set_mde_environments(

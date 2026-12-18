@@ -760,6 +760,50 @@ impl Herd {
         self.residual += (after - before) - self.inflow;
     }
 
+    /// Точный проскок пустой популяции: возвращает число шагов, которые он покрыл.
+    ///
+    /// Пустая популяция — **поглощающее** состояние: `step()` в нём не может никого
+    /// породить, потому что рождает только живой организм, а очередь рождений пуста.
+    /// Значит траектория вымершего seed'а после смерти полностью задана, и её хвост
+    /// считается один раз, а не 12 000 раз (`EXPERIMENT-EFFICIENCY-001`, волна 2).
+    ///
+    /// Проскок обязан быть **бит-в-бит** тем же, что обычный цикл, а не приближением:
+    /// пустой `step()` делает ровно четыре вещи, и здесь они повторены в том же
+    /// порядке и теми же выражениями —
+    ///
+    /// * `pool += inflow`;
+    /// * `e_pool += j_in`, а `min_lam` не понижается (пустой спрос даёт `λ = 1`);
+    /// * `steps += 1`;
+    /// * `residual += (after - before) - inflow`, где `before`/`after` — та же
+    ///   `total_mass()`, поэтому остаток накапливается теми же округлениями, а не
+    ///   заменяется на «ноль по построению».
+    ///
+    /// Эквивалентность проверяется тестом `n30_absorbing_extinction`, и падение этого
+    /// теста — красное: проскок перестал быть точным.
+    fn skip_empty(&mut self, steps: usize) -> usize {
+        if steps == 0 || !self.orgs.is_empty() {
+            return 0;
+        }
+        let mut done = 0usize;
+        while done < steps {
+            let before = self.total_mass();
+            self.pool += self.inflow;
+            if self.j_in > 0.0 || self.e_pool > 0.0 {
+                self.e_pool += self.j_in;
+                // Пустой `want`: `total_want = 0`, поэтому доля дележа равна `1.0`.
+                let lam = 1.0_f64;
+                if lam < self.min_lam {
+                    self.min_lam = lam;
+                }
+            }
+            self.steps += 1;
+            let after = self.total_mass();
+            self.residual += (after - before) - self.inflow;
+            done += 1;
+        }
+        done
+    }
+
     fn share_of(&self, k: Kind) -> f64 {
         if self.orgs.is_empty() {
             return 0.0;
@@ -5487,5 +5531,196 @@ fn n28_deficit_instrument() {
         residuals.iter().all(|r| *r < 1e-6),
         "книга мира обязана сойтись: {:?}",
         residuals
+    );
+}
+
+/// Горизонт с точным проскоком вымершей популяции.
+///
+/// Замена `for _ in 0..n { h.step() }` там, где траектория может умереть: живая часть
+/// считается по шагам, вымершая — проскоком (`Herd::skip_empty`). Результат обязан
+/// совпадать с обычным циклом бит-в-бит, иначе это уже другая модель, а не та же
+/// дешевле.
+fn run_steps(h: &mut Herd, steps: usize) {
+    let mut left = steps;
+    while left > 0 {
+        if h.orgs.is_empty() {
+            let done = h.skip_empty(left);
+            if done == 0 {
+                break;
+            }
+            left -= done;
+        } else {
+            h.step();
+            left -= 1;
+        }
+    }
+}
+
+/// Все наблюдаемые величины траектории в одной строке: сравнение проскока с обычным
+/// циклом идёт по ним, а не по одной численности. `{:?}` для `f64` печатает
+/// кратчайшее представление, которое читается обратно, поэтому равенство строк —
+/// это равенство битов.
+fn herd_fingerprint(h: &Herd) -> String {
+    format!(
+        "steps={} orgs={} births={} deaths={} unassembled={} after={} after_win={:?} \
+         deficit={:?} residual={:?} defect={:?} charged={:?} given={:?} spent={:?} \
+         granted={:?} pool={:?} e_pool={:?} org_steps={} pop_max={} peak_win={} \
+         min_lam={:?} energy_bound={} food_bound={} valves={:?} log={}",
+        h.steps,
+        h.orgs.len(),
+        h.births,
+        h.deaths,
+        h.deaths_unassembled,
+        h.deaths_after,
+        h.deaths_after_win,
+        h.deficit,
+        h.residual,
+        h.defect,
+        h.charged,
+        h.given,
+        h.spent,
+        h.granted,
+        h.pool,
+        h.e_pool,
+        h.org_steps,
+        h.pop_max,
+        h.peak_win,
+        h.min_lam,
+        h.energy_bound_steps,
+        h.food_bound_steps,
+        [h.birth_cap, h.birth_cooldown, h.birth_pool, h.birth_food, h.birth_energy],
+        h.log.len(),
+    )
+}
+
+fn absorbing_setup(seed: u64) -> Herd {
+    // Мир без притока: ни вещества, ни энергии. Смерть гарантирована, поэтому тест
+    // поглощения не может оказаться пустым (вымерло — не «просто не дожило»).
+    let mut h = maint_setup(seed, 0.0, false, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.inflow = 0.0;
+    h.j_in = 0.0;
+    h
+}
+
+/// `EXPERIMENT-EFFICIENCY-001` (волна 2): вымирание поглощающе, и проскок вымершей
+/// траектории равен обычному циклу бит-в-бит.
+///
+/// Зачем это нужно науке, а не только времени: пока поглощение не проверено, пустая
+/// численность — это «нет наблюдения» или «наблюдение нуля»? Различие решает, можно ли
+/// считать вымерший seed завершённым исходом (`K10`, `C-124`: вымирание — результат, а
+/// не отсутствующее наблюдение). Здесь оно доказывается запуском: из пустой популяции
+/// организм не появляется ни на одном из `500` шагов с полным притоком, при этом пул
+/// растёт линейно, а книга массы сходится теми же округлениями.
+#[test]
+fn n30_absorbing_extinction() {
+    // (1) Плечо без притока: смерть обязана случиться, иначе тест ничего не проверяет.
+    let mut plain = absorbing_setup(SEED);
+    let t_plain = std::time::Instant::now();
+    for _ in 0..12000 {
+        plain.step();
+    }
+    let plain_us = t_plain.elapsed().as_micros();
+    let mut fast = absorbing_setup(SEED);
+    let t_fast = std::time::Instant::now();
+    run_steps(&mut fast, 12000);
+    let fast_us = t_fast.elapsed().as_micros();
+    println!(
+        "N30 цена хвоста: обычный цикл {} мкс, с проскоком {} мкс (пустых шагов {}, живых {})",
+        plain_us,
+        fast_us,
+        plain.steps.saturating_sub(plain.deaths.max(1)),
+        plain.deaths
+    );
+
+    let dead_pop = plain.orgs.len();
+    let deaths = plain.deaths;
+    println!(
+        "N30 вымирание: организмов {}, смертей {}, шагов {}, дефект {:?}, остаток {:?}",
+        dead_pop, deaths, plain.steps, plain.defect, plain.residual
+    );
+    assert!(
+        plain.orgs.is_empty() && deaths > 0,
+        "мир без притока обязан вымереть, иначе тест поглощения пуст: организмов {}, смертей {}",
+        dead_pop,
+        deaths
+    );
+    assert_eq!(
+        herd_fingerprint(&plain),
+        herd_fingerprint(&fast),
+        "проскок вымершей траектории обязан совпасть с обычным циклом бит-в-бит"
+    );
+
+    // (2) Приток возвращён: пустая популяция остаётся пустой, пул растёт линейно.
+    let births_before = plain.births;
+    for h in [&mut plain, &mut fast] {
+        h.inflow = 8.0;
+        h.j_in = J_AFFORD;
+    }
+    let (pool0, e_pool0) = (plain.pool, plain.e_pool);
+    let steps_before = plain.steps;
+    for _ in 0..500 {
+        plain.step();
+    }
+    run_steps(&mut fast, 500);
+
+    println!(
+        "N30 поглощение: организмов {}, рождений {}, пул {:.3} -> {:.3}, энергия {:.3} -> {:.3}, шагов {}",
+        plain.orgs.len(),
+        plain.births,
+        pool0,
+        plain.pool,
+        e_pool0,
+        plain.e_pool,
+        plain.steps
+    );
+    println!(
+        "N30 ВЕРДИКТ A1 (из пустой популяции не появляется организм): {}",
+        plain.orgs.is_empty() && plain.births == births_before
+    );
+    println!(
+        "N30 ВЕРДИКТ A2 (приток идёт в пул линейно): {}",
+        (plain.pool - (pool0 + 8.0 * 500.0)).abs() < 1e-6
+            && (plain.e_pool - (e_pool0 + J_AFFORD * 500.0)).abs() < 1e-6
+    );
+    println!(
+        "N30 ВЕРДИКТ A3 (проскок равен обычному циклу бит-в-бит): {}",
+        herd_fingerprint(&plain) == herd_fingerprint(&fast)
+    );
+    println!(
+        "N30 ВЕРДИКТ A4 (дефект нулевой, книга массы сходится): {}",
+        plain.defect.abs() < 1e-9 && plain.residual.abs() < 1e-6
+    );
+
+    assert!(
+        plain.orgs.is_empty() && plain.births == births_before,
+        "из пустой популяции организм не появляется: организмов {}, рождений {} против {}",
+        plain.orgs.len(),
+        plain.births,
+        births_before
+    );
+    assert_eq!(plain.steps, steps_before + 500, "проскок обязан досчитать шаги");
+    assert!(
+        (plain.pool - (pool0 + 8.0 * 500.0)).abs() < 1e-6,
+        "вещество идёт в пул линейно: ожидалось {:.6}, измерено {:.6}",
+        pool0 + 8.0 * 500.0,
+        plain.pool
+    );
+    assert!(
+        (plain.e_pool - (e_pool0 + J_AFFORD * 500.0)).abs() < 1e-6,
+        "энергия идёт в пул линейно: ожидалось {:.6}, измерено {:.6}",
+        e_pool0 + J_AFFORD * 500.0,
+        plain.e_pool
+    );
+    assert_eq!(
+        herd_fingerprint(&plain),
+        herd_fingerprint(&fast),
+        "проскок обязан остаться точным и при живом притоке"
+    );
+    assert!(
+        plain.defect.abs() < 1e-9 && plain.residual.abs() < 1e-6,
+        "проскок не имеет права рвать книги: дефект {:?}, остаток {:?}",
+        plain.defect,
+        plain.residual
     );
 }

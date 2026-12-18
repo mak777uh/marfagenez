@@ -24,6 +24,15 @@ preflight», «44 run_timed» жили отдельно от прибора. З�
 * `--check` краснеет, когда отчёт отстал от леджера (новые записи, другой
   sha256), и говорит, на сколько записей отстал. Другая машина — тоже красное:
   отчёт машинно-специфичен, и это сказано в самом отчёте.
+* `--check --lag N --ttl-hours H` — тот же прибор с допуском, для гейта.
+  Без допуска (`--lag 0`, по умолчанию) любая новая запись красна, и это
+  правильно для ручной проверки: леджер растёт на каждой записи, поэтому в
+  гейте строгий режим краснел бы всегда и превратился бы в шум, который
+  отключают. Допуск говорит: отчёт обязан быть не старше `N` записей и не
+  старше `H` часов; внутри допуска sha и текст не сверяются (леджер вырос —
+  отчёт от этого не перестал быть верным), за его пределами — сверяются как
+  раньше. **Допуск — это срок годности прибора, а не ослабление молчания:**
+  отчёт, отставший сильнее, по-прежнему красный и называет отставание числом.
 
 ## Команды
 
@@ -41,6 +50,7 @@ import pathlib
 import re
 import sys
 import tempfile
+import time
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -244,7 +254,20 @@ def parse_meta(text: str) -> dict | None:
     return obj if isinstance(obj, dict) else None
 
 
-def check(report: pathlib.Path, ledger: pathlib.Path) -> list[str]:
+def check(
+    report: pathlib.Path,
+    ledger: pathlib.Path,
+    lag: int = 0,
+    ttl_hours: float | None = None,
+) -> list[str]:
+    """What is wrong with `report` relative to `ledger`.
+
+    `lag` — how many new ledger records the report may be behind (0 = strict,
+    the manual-check default). `ttl_hours` — how old the report file may be.
+    Within the tolerance the fingerprint sha is not compared: the ledger grew,
+    the report did not become wrong. Beyond it the strict comparison returns,
+    because a stale instrument must go red, not go quiet.
+    """
     if not report.exists():
         return [f"нет файла {_rel(report)}: сгенерируйте python3 tools/perf_baseline.py --write"]
     text, meta = build(ledger)
@@ -255,19 +278,41 @@ def check(report: pathlib.Path, ledger: pathlib.Path) -> list[str]:
 
     problems: list[str] = []
     old = parse_meta(current)
+    within_tolerance = False
     if old is None:
         problems.append("в отчёте нет блока <!-- perf-baseline: ... --> — файл не от генератора")
     else:
-        if old.get("records") != meta["records"]:
+        old_records = old.get("records")
+        diff = (meta["records"] - old_records
+                if isinstance(old_records, int) else None)
+        if diff is None or diff < 0:
             problems.append(
-                f"отчёт отстал от леджера: записей в отчёте {old.get('records')}, "
-                f"в леджере {meta['records']}")
-        if old.get("ledger_sha256") != meta["ledger_sha256"]:
-            problems.append("леджер изменился с момента генерации (sha256 не совпадает) — нужен --write")
+                f"отпечаток отчёта не согласуется с леджером: записей в отчёте "
+                f"{old_records}, в леджере {meta['records']} — нужен --write")
+        elif diff > lag:
+            problems.append(
+                f"отчёт отстал от леджера: записей в отчёте {old_records}, "
+                f"в леджере {meta['records']} (допуск {lag})")
+        else:
+            within_tolerance = diff > 0
+        if not within_tolerance:
+            if old.get("ledger_sha256") != meta["ledger_sha256"]:
+                problems.append("леджер изменился с момента генерации (sha256 не совпадает) — нужен --write")
+            if current != text:
+                problems.append("текст отчёта расходится с генерируемым — нужен --write")
         if old.get("hardware_sha256") != meta["hardware_sha256"]:
             problems.append("железо другое, чем в отчёте: строка «Железо» устарела — --write на этой машине")
-    if current != text:
-        problems.append("текст отчёта расходится с генерируемым — нужен --write")
+
+    if ttl_hours is not None:
+        try:
+            age_h = (time.time() - report.stat().st_mtime) / 3600.0
+        except OSError as exc:
+            problems.append(f"не прочитать время {_rel(report)}: {exc}")
+        else:
+            if age_h > float(ttl_hours):
+                problems.append(
+                    f"отчёт старше допуска: {age_h:.1f} ч при сроке годности "
+                    f"{float(ttl_hours):.1f} ч — нужен --write")
     return problems
 
 
@@ -327,6 +372,33 @@ def selftest() -> int:
         stray = tmpdir / "stray.md"
         stray.write_text("# BASELINE\n\nнаписано рукой\n", encoding="utf-8")
         case("отчёт без отпечатка красно", any("не от генератора" in p for p in check(stray, ledger)))
+
+        # 8. Допуск отставания: срок годности прибора, а не молчание.
+        #    Свежий отчёт с допуском 2 проходит; три новые записи — уже красное.
+        text4, _meta4 = build(ledger)
+        report.write_text(text4, encoding="utf-8")
+        case("в пределах допуска 2 отчёт не красен", check(report, ledger, lag=2) == [])
+        for extra in ("a.py", "b.py", "c.py"):
+            perf_ledger.append(ledger, perf_ledger.make_record(
+                "exp", extra, 1.0, 0, commit="abc123", ts="2026-12-03T00:00:00Z"))
+        probs_lag = check(report, ledger, lag=2)
+        case("за допуском отставание снова красное", probs_lag != [])
+        case("за допуском отставание названо числом и допуском",
+             any("допуск" in p for p in probs_lag))
+        case("строгий режим по-прежнему ловит одну запись",
+             check(report, ledger) != [])
+
+        # 9. Срок годности: отчёт старше допуска красный даже без новых записей.
+        text5, _meta5 = build(ledger)
+        report.write_text(text5, encoding="utf-8")
+        case("свежий отчёт проходит срок годности", check(report, ledger, ttl_hours=24) == [])
+        old_stamp = time.time() - 30 * 3600
+        os.utime(report, (old_stamp, old_stamp))
+        probs_ttl = check(report, ledger, ttl_hours=24)
+        case("отчёт старше срока годности красно", probs_ttl != [])
+        case("старость названа часами", any("старше" in p for p in probs_ttl))
+        os.utime(report, None)
+        case("после --write отчёт снова в сроке", check(report, ledger, ttl_hours=24) == [])
     finally:
         for p in sorted(tmpdir.rglob("*"), reverse=True):
             try:
@@ -347,6 +419,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--write", action="store_true", help="перезаписать отчёт")
     ap.add_argument("--check", action="store_true", help="rc=1, если отчёт отстал от леджера")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument(
+        "--lag", type=int, default=0,
+        help="сколько новых записей леджера отчёт может отставать (0 = строго)",
+    )
+    ap.add_argument(
+        "--ttl-hours", type=float, default=None,
+        help="срок годности отчёта в часах (по умолчанию не проверяется)",
+    )
     ap.add_argument("--ledger", help="путь к леджеру (по умолчанию lab/perf-ledger.jsonl)")
     ap.add_argument("--out", help="путь к отчёту (по умолчанию docs/performance/BASELINE.md)")
     a = ap.parse_args(argv)
@@ -366,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.check:
-        problems = check(report, ledger)
+        problems = check(report, ledger, lag=max(0, a.lag), ttl_hours=a.ttl_hours)
         if not problems:
             _text, meta = build(ledger)
             state = (f"записей {meta['records']}" if meta["records"]

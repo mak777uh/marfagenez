@@ -857,6 +857,15 @@ preflight_check slack_margin_selftest python3 tools/slack_margin.py --selftest
 preflight_check ra_readings python3 checks/ra_readings.py
 preflight_check ra_readings_selftest python3 checks/ra_readings.py --selftest
 preflight_check gen_status_fresh python3 tools/gen_status.py --check
+# Волна 0 (`EXPERIMENT-EFFICIENCY-001`, аудит "импакт на единицу времени"): у
+# прибора времени появился срок годности. `docs/performance/BASELINE.md` к 19.12
+# описывал 2 декабря: в его отпечатке 48 записей при latest_ts
+# 2026-12-02T23:31:31Z, а в леджере 149094 - разрыв 16 суток. Отчёт был, а
+# прибора не было. Без допуска строгий `--check` краснел бы на каждой новой
+# записи леджера, то есть всегда, и его бы отключили; допуск (`--lag`,
+# `--ttl-hours`) - это срок годности, а не ослабление: отставший сильнее отчёт
+# по-прежнему краснеет и называет отставание числом.
+preflight_check perf_baseline_fresh python3 tools/perf_baseline.py --check --lag 5000 --ttl-hours 48
 preflight_check gate_sections python3 tools/gate_sections.py
 preflight_check gate_sections_selftest python3 tools/gate_sections.py --selftest
 preflight_check log_tags python3 checks/log_tags.py
@@ -1429,6 +1438,12 @@ drop_pin() {
 record_section_status() {
   local name="$1" started="$2" rc="$3" finished
   finished=$(date +%s)
+  # Волна 0 (`EXPERIMENT-EFFICIENCY-001`): длительность КАЖДОЙ секции - в леджер.
+  # До этого леджер видел только `preflight` и `exp`, то есть нижнюю границу
+  # цены гейта: секции `lean`/`test`/`build`/`verus` печатали `[секция n: Xс]`,
+  # и это число умирало вместе с выводом прогона. Здесь оно становится
+  # измерением. Правило M0 сохраняется: запись не меняет rc секции.
+  perf_ledger_add gate_section "$name" "$((finished-started))" "$rc"
   printf '%s\n' "$rc" >"$GATE_LOG_DIR/$name.rc.tmp.$$" &&
     mv -f "$GATE_LOG_DIR/$name.rc.tmp.$$" "$GATE_LOG_DIR/$name.rc"
   printf '%s\n' "$((finished-started))" >"$GATE_LOG_DIR/$name.dur.tmp.$$" &&
