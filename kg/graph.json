@@ -4774,6 +4774,114 @@
       "kind": "claim"
     },
     {
+      "id": "C-094",
+      "text": "Гейт по обязательству вырожден при нулевой цене: порог рождения равен paid + резерв + k·обязательство, а обязательство при нулевом содержании равно нулю, поэтому плечи k = 0 и k = 100 совпали до последней цифры (организмы 0, 50, 0, 45, 45; рождения 118, 2125, 470, 1830, 1892; min λ 0.195, 0.167, 0.190, 0.167, 0.167). Разведочный скан подтверждает: при содержании 0 все k от 0 до 20 дают одни и те же числа. Предсказание D1 было неопровержимым по построению — это ошибка замысла опыта, а не результат.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, гейт по обязательству k = 0, 1, 2, 5, 10, 20, 100 и 250, пропорциональная оплата выключена, горизонт 12000 (скан 4000), пять seed’ов (скан два)",
+        "conditions": "сравнение плеч k = 0 и k = 100 при нулевом содержании"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-084",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§3, совпадение",
+          "quote": "[плечи A и B совпали до последней цифры] содержание `0`, `k = 0` и `k = 100`: организмы `0, 50, 0, 45, 45`;",
+          "quote_line": 26,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "плечи совпали"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§3, скан",
+          "quote": "[разведочный скан подтверждает] при содержании `0` все `k` от `0` до `20` дают одни и те же числа (`47`",
+          "quote_line": 29,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "скан подтверждает вырождение"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-095",
+      "text": "При цене гейт по обязательству убивает линию, не гася перелёт: при k = 100 и содержании 0.02 организмы 0, 0, 0, 0, 0 и рождения 0 во всех пяти seed’ах, при k = 250 то же. Порог 1.23 + 100·0.096 ≈ 10.8 недостижим, потому что избыток счёта того же порядка, что цена копии (1.23), то есть в десять раз меньше порога: гейт запрещает всякое размножение, и линия кончается на основателе. min λ = 1.000 в этих плечах означает лишь отсутствие деления, а не отсутствие перелёта.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, гейт по обязательству k = 0, 1, 2, 5, 10, 20, 100 и 250, пропорциональная оплата выключена, горизонт 12000 (скан 4000), пять seed’ов (скан два)",
+        "conditions": "k = 100 и k = 250 при содержании 0.02, пять seed’ов"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§4, k = 100",
+          "quote": "[`k = 100`] содержание `0.02`, `k = 100`: организмы `0, 0, 0, 0, 0`; рождения `0` во всех пяти seed’ах;",
+          "quote_line": 38,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "рождения ноль"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§4, k = 250",
+          "quote": "[`k = 250`] то же: организмы `0, 0, 0, 0, 0`, рождения `0`, `min λ` `1.000`",
+          "quote_line": 45,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "то же"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-096",
+      "text": "В достижимом диапазоне k перелёт всё равно не гасится: при цене 0.02 и k от 0 до 20 наименьшая доля дележа держится на 0.159–0.180 при всех k, организмы нулевые во всех плечах, кроме k = 20 (один seed дал 2 организма и 435 рождений), а рождения шумят от 59 до 435 без монотонной связи с k. Значит право на рождение меняет, кто делится, а не как часто идёт деление; темп задаёт пауза (C-072), и гасить перелёт нужно ею.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, гейт по обязательству k = 0, 1, 2, 5, 10, 20, 100 и 250, пропорциональная оплата выключена, горизонт 12000 (скан 4000), пять seed’ов (скан два)",
+        "conditions": "разведочный скан k = 0, 1, 2, 5, 10, 20 при содержании 0.02, 4000 шагов, два seed’а"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-072",
+          "type": "supports"
+        },
+        {
+          "target": "C-093",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§5, скан",
+          "quote": "[скан при цене `0.02`, `k` от `0` до `20`, `4000` шагов, два seed’а] `min λ` держится на `0.159–0.180` при",
+          "quote_line": 49,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "перелёт не гасится"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -35345,6 +35453,73 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2194",
+      "text": "Гейт по обязательству (k обязательств перед делением): при нулевой цене вырожден (плечи k = 0 и k = 100 совпали: 0, 50, 0, 45, 45 и рождения 1287.0); при цене 0.02 и k = 100 или 250 рождений ноль во всех пяти seed’ах (порог ≈ 10.8 недостижим при избытке порядка 1.23); в достижимом диапазоне k от 0 до 20 доля дележа всё равно падает до 0.159–0.180. Перелёт задаёт пауза, а не право на рождение.",
+      "test": "n19_damp_overshoot",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2191.md",
+      "relations": [
+        {
+          "target": "C-094",
+          "type": "supports"
+        },
+        {
+          "target": "C-095",
+          "type": "supports"
+        },
+        {
+          "target": "C-096",
+          "type": "supports"
+        },
+        {
+          "target": "C-093",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§3, совпадение",
+          "quote": "[плечи A и B совпали до последней цифры] содержание `0`, `k = 0` и `k = 100`: организмы `0, 50, 0, 45, 45`;",
+          "quote_line": 26,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "гейт вырожден"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§4, k = 100",
+          "quote": "[`k = 100`] содержание `0.02`, `k = 100`: организмы `0, 0, 0, 0, 0`; рождения `0` во всех пяти seed’ах;",
+          "quote_line": 38,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "гейт убивает линию"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2191.md",
+          "locator": "§5, скан",
+          "quote": "[скан при цене `0.02`, `k` от `0` до `20`, `4000` шагов, два seed’а] `min λ` держится на `0.159–0.180` при",
+          "quote_line": 49,
+          "source": "docs/FINDING-2191.md",
+          "source_sha256": "f66563671edac28df8138230507f1f84d70fb37b633aa1973b493155b5012cda",
+          "strength": "перелёт не гасится"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "гейт по обязательству: четыре плеча по пять seed’ов и разведочный скан"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -55256,11 +55431,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -55268,6 +55438,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -55306,11 +55481,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -55318,6 +55488,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -55356,11 +55531,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -55368,6 +55538,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -55401,13 +55576,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -55551,13 +55726,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -55811,8 +55986,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -55821,8 +55996,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -56201,12 +56376,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -56216,12 +56391,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -56241,12 +56416,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -56256,12 +56431,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -56346,12 +56521,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
@@ -56520,6 +56695,36 @@
       "type": "tested_in"
     },
     {
+      "from": "C-094",
+      "to": "C-084",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-094",
+      "to": "EXP-CARGO-2194",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-095",
+      "to": "EXP-CARGO-2194",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-096",
+      "to": "C-072",
+      "type": "supports"
+    },
+    {
+      "from": "C-096",
+      "to": "C-093",
+      "type": "extends"
+    },
+    {
+      "from": "C-096",
+      "to": "EXP-CARGO-2194",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -56561,11 +56766,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -56575,9 +56775,9 @@
       "type": "stated_in"
     },
     {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -56588,6 +56788,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -59351,11 +59556,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
@@ -59363,6 +59563,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -59386,17 +59591,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -60068,6 +60273,26 @@
       "from": "EXP-CARGO-2193",
       "to": "C-090",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2194",
+      "to": "C-094",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2194",
+      "to": "C-095",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2194",
+      "to": "C-096",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2194",
+      "to": "C-093",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

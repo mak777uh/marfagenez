@@ -271,6 +271,10 @@ struct Herd {
     birth_pays_obligation: bool,
     /// Платить содержание пропорционально доле притока, а не первым делом (`Q-96`).
     proportional_maint: bool,
+    /// Сколько обязательств содержания требует рождение сверх цены копии (`Q-97`).
+    birth_obligation_scale: f64,
+    /// Наименьшая доля дележа за прогон (`Q-97`).
+    min_lam: f64,
     /// Передавать ли ребёнку половину собранной основы `cᵐ` (`Q-89`).
     inherit_machinery: bool,
     /// Порог основы, ниже которого передача не идёт (`Q-90`).
@@ -378,6 +382,8 @@ impl Herd {
             birth_by_energy: false,
             birth_pays_obligation: false,
             proportional_maint: false,
+            birth_obligation_scale: 1.0,
+            min_lam: 1.0,
             inherit_machinery: false,
             machinery_floor: 0.0,
             machinery_frac: 0.5,
@@ -445,6 +451,9 @@ impl Herd {
             };
             if lam < 1.0 {
                 self.energy_bound_steps += 1;
+            }
+            if lam < self.min_lam {
+                self.min_lam = lam;
             }
             let mut given = 0.0;
             for (i, o) in self.orgs.iter_mut().enumerate() {
@@ -565,7 +574,7 @@ impl Herd {
             // `Q-94`: право на потомство требует ещё и обязательства поддержания одного организма.
             // Это гейт, а не плата: книги массы и энергии не меняются.
             let obligation_gate = if self.birth_pays_obligation {
-                o.world.maintenance_obligation()
+                self.birth_obligation_scale * o.world.maintenance_obligation()
             } else {
                 0.0
             };
@@ -4252,4 +4261,138 @@ fn n18_proportional_maint() {
         "книга мира обязана сойтись: {:?}",
         residuals
     );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-97`: погасить перелёт — рождение требует `k` обязательств содержания (`C-093`).
+// Предсказания заморожены в `docs/prereg/PREREG-DAMP-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_damp(seed: u64, base: f64, k: f64) -> Herd {
+    let mut h = maint_setup(seed, base, base > 0.0, 0.02, J_AFFORD);
+    if k > 0.0 {
+        h.birth_pays_obligation = true;
+        h.birth_obligation_scale = k;
+    }
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n19_damp_overshoot() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut means: Vec<(String, f64, f64, usize)> = Vec::new();
+    for (tag, base, k) in [
+        ("A", 0.0_f64, 0.0_f64),
+        ("B", 0.0, 100.0),
+        ("C", MAINT_SYM, 100.0),
+        ("D", MAINT_SYM, 250.0),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut min_lams = Vec::new();
+        for kk in 0..5u64 {
+            let h = run_damp(SEED + kk, base, k);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            min_lams.push(h.min_lam);
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        println!(
+            "N19 плечо {} (содержание {}, k = {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), min λ {:?} (минимум {:.3}), выжило {}",
+            tag,
+            base,
+            k,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            min_lams,
+            min_lams.iter().cloned().fold(1.0_f64, f64::min),
+            alive
+        );
+        means.push((tag.to_string(), mean(&needs), min_lams.iter().cloned().fold(1.0, f64::min), alive));
+    }
+    let get = |t: &str| means.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ta, _ma, minlam_b, alive_b) = get("B");
+    let (tc, mc, _minc, alive_c) = get("C");
+    let (td, md, _mind, alive_d) = get("D");
+    let (_t0, _m0, _min0, alive_a) = get("A");
+    println!(
+        "N19 ВЕРДИКТ D1 (в B живы все пять и min λ не ниже 0.9): {}",
+        alive_b == 5 && minlam_b >= 0.9
+    );
+    println!(
+        "N19 ВЕРДИКТ D2 (в C живы не меньше трёх и среднее ниже 4.000): {}",
+        alive_c >= 3 && mc < 4.0
+    );
+    println!(
+        "N19 ВЕРДИКТ D3 (в D живы все пять и среднее не выше, чем в C): {}",
+        alive_d == 5 && md <= mc
+    );
+    println!("N19 ВЕРДИКТ D4 (в A живы три seed’а из пяти): {}", alive_a == 3);
+    println!(
+        "N19 ВЕРДИКТ D5 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = (tc, td);
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// Разведочный скан (не предрегистрирован): при каком `k` порог рождения достижим.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n19_scan() {
+    for base in [0.0_f64, MAINT_SYM] {
+        for k in [0.0_f64, 1.0, 2.0, 5.0, 10.0, 20.0] {
+            let mut pops = Vec::new();
+            let mut births = Vec::new();
+            let mut lam = Vec::new();
+            let mut gate = Vec::new();
+            for kk in 0..2u64 {
+                let mut h = maint_setup(SEED + kk, base, base > 0.0, 0.02, J_AFFORD);
+                if k > 0.0 {
+                    h.birth_pays_obligation = true;
+                    h.birth_obligation_scale = k;
+                }
+                // порог и наличный избыток в начале: видно, достижим ли он
+                let o = &h.orgs[0];
+                let oblig = o.world.maintenance_obligation();
+                let paid = o.genome.len_symbols() as f64 * h.e_sym;
+                gate.push(paid + 1.0 * h.reserve_energy + k * oblig);
+                for _ in 0..4000 {
+                    h.step();
+                }
+                pops.push(h.orgs.len());
+                births.push(h.births);
+                lam.push(h.min_lam);
+            }
+            println!(
+                "N19 СКАН (содержание {}, k = {}): порог рождения {:?}, организмов {:?}, рождений {:?}, min λ {:?}",
+                base, k, gate, pops, births, lam
+            );
+        }
+    }
 }
