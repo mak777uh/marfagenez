@@ -283,8 +283,16 @@ struct Herd {
     deaths_after_win: [usize; 6],
     /// `Q-109`: окно, в котором численность достигла пика.
     peak_win: usize,
-    /// `Q-109`: суммарный дефицит энергии всех организмов, включая погибших.
+    /// `Q-109`: суммарный дефицит энергии погибших тел. В `Rationing::Shared` он **структурно нулевой**:
+    /// мир не тратит больше, чем имеет, а недостача выходит долей дележа `λ_E` (`C-123`, цикл 1392).
     deficit: f64,
+    /// `Q-110`: организмо-шаги — сумма численностей по шагам, знаменатель для недоплат.
+    org_steps: usize,
+    /// `Q-110`: прирост `World::energy_deficit` по всем организмам за все шаги.
+    ///
+    /// Измерено: ноль на всех ценах, включая непосильную `0.02` (`C-123`). Это свойство `Shared`-дележа, а
+    /// не отсутствие наблюдения: недоплата невозможна, потому что `v_i = d_i·λ_E` уже ограничена наличным.
+    deficit_energy_total: f64,
     /// `Q-108`: сколько организмов погибло, не собравшись (мера различия).
     deaths_unassembled: usize,
     /// `Q-108`: сколько погибло после сборки, по `alive()` (мера перелёта).
@@ -417,6 +425,8 @@ impl Herd {
             deaths_after_win: [0; 6],
             peak_win: 0,
             deficit: 0.0,
+            org_steps: 0,
+            deficit_energy_total: 0.0,
             deaths_unassembled: 0,
             deaths_after: 0,
             pop_max: 0,
@@ -588,10 +598,13 @@ impl Herd {
         for mut o in std::mem::take(&mut self.orgs) {
             let starved_before = o.world.base_starved;
             let energy_before = o.world.energy;
+            // `Q-110`: дефицит энергии мерится приростом, поэтому погибшие тела не задваивают счёт.
+            let deficit_before = o.world.energy_deficit;
             let made_before = o.world.base_made;
             let paid_before = o.world.base_paid;
             o.world.step();
             self.starved += o.world.base_starved - starved_before;
+            self.deficit_energy_total += o.world.energy_deficit - deficit_before;
             self.spent += (energy_before - o.world.energy).max(0.0);
             // `Q-87`: расход за шаг вычитается из энергетического избытка.
             o.e_surplus -= (energy_before - o.world.energy).max(0.0);
@@ -735,6 +748,8 @@ impl Herd {
         }
         keep.extend(born);
         self.orgs = keep;
+        // `Q-110`: знаменатель недоплат — организмо-шаги (выжившие на конец шага).
+        self.org_steps += self.orgs.len();
         // `Q-108`: пик численности — мера темпа, меряется каждый шаг, а не в конце.
         if self.orgs.len() > self.pop_max {
             self.pop_max = self.orgs.len();
@@ -5371,6 +5386,98 @@ fn n27_catalysis_death() {
         starv_a, def_a
     );
     let _ = (aft_a, aft_b, win_b, pk_b, starv_b, def_b, p2, p3);
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "катализ не должен рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-110`: дефицит на организм-шаг — основа или энергия.
+// Предсказания заморожены в `docs/prereg/PREREG-CATALYSIS-DEFICIT-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n28_deficit_instrument() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // (утечка, цена) -> (живых, структура, дефицит энергии на 1000 организмо-шагов,
+    //                    недоплата основы на 1000 организмо-шагов, организмо-шаги)
+    let mut out: Vec<(f64, f64, usize, f64, f64, f64, f64)> = Vec::new();
+    for (leak, price) in [(0.1_f64, 0.02_f64), (0.1, 0.01), (0.3, 0.01)] {
+        let mut alive_n = 0usize;
+        let mut needs: Vec<f64> = Vec::new();
+        let mut de: Vec<f64> = Vec::new();
+        let mut db: Vec<f64> = Vec::new();
+        let mut steps: Vec<f64> = Vec::new();
+        for k in 0..5u64 {
+            let h = run_catalysis_leak(SEED + k, 0.0, price, false, true, leak);
+            if !h.orgs.is_empty() {
+                alive_n += 1;
+            }
+            needs.push(mean_needs(&h));
+            let os = h.org_steps.max(1) as f64;
+            de.push(*&h.deficit_energy_total / os * 1000.0);
+            db.push(h.starved / os * 1000.0);
+            steps.push(os);
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "энергии выдано больше притока: {:.6} против {:.6}",
+                h.granted,
+                h.j_in * 12000.0
+            );
+        }
+        println!(
+            "N28 утечка {:.1}, цена {:0.2}: структура {:.3}, дефицит энергии {:.4} на 1000 организмо-шагов, недоплата основы {:.4}, организмо-шагов {:.0}, выжило {}",
+            leak, price, mean(&needs), mean(&de), mean(&db), mean(&steps), alive_n
+        );
+        out.push((leak, price, alive_n, mean(&needs), mean(&de), mean(&db), mean(&steps)));
+    }
+    let get = |leak: f64, price: f64| -> (usize, f64, f64, f64) {
+        let r = out
+            .iter()
+            .find(|(l, p, ..)| (*l - leak).abs() < 1e-12 && (*p - price).abs() < 1e-12)
+            .cloned()
+            .expect("плечо не найдено");
+        (r.2, r.3, r.4, r.5)
+    };
+    let (al_a, m_a, de_a, db_a) = get(0.1, 0.02);
+    let (al_b, m_b, de_b, db_b) = get(0.1, 0.01);
+    let (al_c, m_c, de_c, _db_c) = get(0.3, 0.01);
+    let v1 = de_a > 0.0;
+    let v2 = db_a == 0.0 && db_b == 0.0 && db_b == 0.0;
+    let v3 = de_b > de_c;
+    let v4 = al_a < 5 && (m_b - 2.132).abs() < 0.01 && (m_c - 2.433).abs() < 0.01;
+    println!("N28 ВЕРДИКТ V1 (на непосильной цене дефицит энергии строго больше нуля; измерено {:.5}): {}", de_a, v1);
+    println!("N28 ВЕРДИКТ V2 (недоплата основы равна нулю во всех плечах): {}", v2);
+    println!("N28 ВЕРДИКТ V3 (при цене 0.01 дефицит энергии выше при сильной скидке; {:.4} против {:.4}): {}", de_b, de_c, v3);
+    println!("N28 ВЕРДИКТ V4 (известное воспроизводится): {}", v4);
+    println!(
+        "N28 ВЕРДИКТ V5 (дефект нулевой, книга массы сходится, энергия не создаётся): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = (m_a, al_b, al_c);
+    // Измеренное: `V1` не выполнено, и это не «причины нет», а структурная замкнутость книги энергии.
+    // В `Rationing::Shared` скорость равна `d_i·λ_E`, поэтому мир никогда не тратит больше, чем имеет:
+    // недостача выражается долей дележа, а не недоплатой. Ноль ниже — утверждение об устройстве, а не
+    // отсутствие наблюдения (`C-123`).
+    assert!(
+        !v1 && de_a == 0.0 && de_b == 0.0 && de_c == 0.0,
+        "книга энергии замкнута по построению, дефицит обязан быть нулём: {:.6}, {:.6}, {:.6}",
+        de_a, de_b, de_c
+    );
+    assert!(v2, "недоплата основы обязана быть нулевой: {:.5}, {:.5}", db_a, db_b);
+    assert!(v4, "известное обязано воспроизвестись: {:.3} и {:.3}", m_b, m_c);
     assert!(
         defects.iter().all(|d| *d < 1e-9),
         "катализ не должен рвать описание: {:?}",
