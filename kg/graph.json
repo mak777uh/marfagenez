@@ -3282,6 +3282,50 @@
       "kind": "claim"
     },
     {
+      "id": "C-062",
+      "text": "Цена наследия видна там, где ёмкость ставит поток, и её величина измерена двумя способами. При общем пуле энергии J = 0.6 и притоке вещества 8.0 (потолок счёта 96, горизонт 2000 шагов) с ценой описания держится 9 организмов и 206 рождений, без цены — 11 организмов и 203 рождения: отношение численностей 1.222 при пороге 1.2. Рождения почти равны (206 против 203), то есть сдвиг даёт цена капитала рождения, а не множитель темпа. Второй способ строже: невязка книги без цены равна ровно массе снятых описаний — 0.920000 на рождение (186.760 на 203 рождения) до 1.032e-11, а остальная часть невязки есть уже названный дефект описаний от порчи (−347.790132); с ценой невязка 5.789e1 равна дефекту −57.885001 до 1.697e-11. Отбор по описанию при связанном потоке держится: десять прогонов смеси A (насос 1.0) и B (насос 0.5) 3:3 дают долю A 1.000 при нулевом контроле A+A2 0.446, то есть прошлые 20/20 из C-058 не были свойством насыщения счёта. Но различие между A и B — один скаляр, поэтому отбор по структуре сети этим не измерен.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "общий пул энергии J = 0.6, приток вещества 8.0, θ = 0.5, cap = 8.0, cost = 0.05, degrade = 0.10, m_sym = 0.02 и 0.0, e_sym = 0.005, копий 3, μ = 0.02, r = 1, потолок счёта 96, капитал рождения 4.0, горизонт 2000, 10 повторностей",
+        "conditions": "энергия делится по спросу из общего пула, тело ребёнка оплачивает родитель, функции приспособленности нет"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2169.md",
+          "locator": "§2, цена",
+          "quote": "[P1 цена] при `J = 0.6` и притоке вещества `8.0` с ценой — организмов `9`, рождений `206`; без цены — организмов `11`, рождений `203`; отношение численностей `1.222`",
+          "quote_line": 16,
+          "source": "docs/FINDING-2169.md",
+          "source_sha256": "3fd5ef2748b7febc7047c7aaad1adf249cecf15d5693bc00808ae9d7bd0c19e6",
+          "strength": "цена сдвигает равновесие на 1.222"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2169.md",
+          "locator": "§3, цена как масса",
+          "quote": "[P2 цена как масса] с ценой невязка книги `5.789e1` равна дефекту описаний `−57.885001` до `1.697e-11`; без цены невязка `534.550132` при дефекте `−347.790132`, и остаток равен ровно `0.920000` на рождение (`186.760` на `203` рождения) до `1.032e-11`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2169.md",
+          "source_sha256": "3fd5ef2748b7febc7047c7aaad1adf249cecf15d5693bc00808ae9d7bd0c19e6",
+          "strength": "цена равна массе описания"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2169.md",
+          "locator": "§4, отбор",
+          "quote": "[P3 отбор] десять прогонов смеси `A` (насос `1.0`) и `B` (насос `0.5`) в пропорции `3:3` при `J = 0.6` дают среднюю долю `A` `1.000` при нулевом контроле `A + A2` `0.446`",
+          "quote_line": 36,
+          "source": "docs/FINDING-2169.md",
+          "source_sha256": "3fd5ef2748b7febc7047c7aaad1adf249cecf15d5693bc00808ae9d7bd0c19e6",
+          "strength": "отбор держится при связанном потоке"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -32389,6 +32433,65 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2170",
+      "text": "Цена наследия ниже ёмкости: 9 организмов и 206 рождений с ценой против 11 и 203 без цены (отношение 1.222); без цены невязка книги равна 0.920000 на рождение до 1.032e-11, остальное — дефект описаний −347.790132; с ценой невязка равна дефекту −57.885001 до 1.697e-11; отбор по описанию при связанном потоке 10/10 при нуле 0.446.",
+      "test": "p1_the_price_of_heredity_below_capacity",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2169.md",
+      "relations": [
+        {
+          "target": "C-062",
+          "type": "supports"
+        },
+        {
+          "target": "C-061",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2169.md",
+          "locator": "§2, цена",
+          "quote": "[P1 цена] при `J = 0.6` и притоке вещества `8.0` с ценой — организмов `9`, рождений `206`; без цены — организмов `11`, рождений `203`; отношение численностей `1.222`",
+          "quote_line": 16,
+          "source": "docs/FINDING-2169.md",
+          "source_sha256": "3fd5ef2748b7febc7047c7aaad1adf249cecf15d5693bc00808ae9d7bd0c19e6",
+          "strength": "цена сдвигает равновесие"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2169.md",
+          "locator": "§3, цена как масса",
+          "quote": "[P2 цена как масса] с ценой невязка книги `5.789e1` равна дефекту описаний `−57.885001` до `1.697e-11`; без цены невязка `534.550132` при дефекте `−347.790132`, и остаток равен ровно `0.920000` на рождение (`186.760` на `203` рождения) до `1.032e-11`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2169.md",
+          "source_sha256": "3fd5ef2748b7febc7047c7aaad1adf249cecf15d5693bc00808ae9d7bd0c19e6",
+          "strength": "цена равна массе описания"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2169.md",
+          "locator": "§4, отбор",
+          "quote": "[P3 отбор] десять прогонов смеси `A` (насос `1.0`) и `B` (насос `0.5`) в пропорции `3:3` при `J = 0.6` дают среднюю долю `A` `1.000` при нулевом контроле `A + A2` `0.446`",
+          "quote_line": 36,
+          "source": "docs/FINDING-2169.md",
+          "source_sha256": "3fd5ef2748b7febc7047c7aaad1adf249cecf15d5693bc00808ae9d7bd0c19e6",
+          "strength": "отбор держится при связанном потоке"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "цена наследия и отбор при связанном потоке"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -52300,17 +52403,17 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -52350,6 +52453,11 @@
     },
     {
       "from": "C-002",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
@@ -52357,11 +52465,6 @@
       "from": "C-002",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -52400,17 +52503,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -52520,13 +52623,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -52855,6 +52958,11 @@
     },
     {
       "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -52864,11 +52972,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -53245,18 +53348,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -53264,11 +53372,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -53285,12 +53388,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -53300,12 +53403,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -53346,6 +53449,11 @@
     {
       "from": "C-061",
       "to": "EXP-CARGO-2169",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-062",
+      "to": "EXP-CARGO-2170",
       "type": "tested_in"
     },
     {
@@ -53390,6 +53498,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -53399,8 +53512,8 @@
       "type": "tested_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -53412,11 +53525,6 @@
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -56180,17 +56288,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -56215,17 +56323,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -56526,6 +56634,16 @@
     {
       "from": "EXP-CARGO-2169",
       "to": "C-059",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2170",
+      "to": "C-062",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2170",
+      "to": "C-061",
       "type": "extends"
     },
     {

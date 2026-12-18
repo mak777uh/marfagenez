@@ -916,3 +916,122 @@ fn e3_the_capacity_is_set_by_the_smallest_flow() {
         N_MAX_ENERGY
     );
 }
+
+// ---------------------------------------------------------------------------
+// `Q-74`: цена наследия ниже ёмкости и отбор при связанном потоке.
+// Предсказания заморожены в `docs/prereg/PREREG-PRICE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+/// Приток энергии, при котором ёмкость по измерению `C-061` около `9` организмов.
+const J_LOW: f64 = 0.6;
+
+#[test]
+fn p1_the_price_of_heredity_below_capacity() {
+    let priced = run_energy_flow(&[Kind::Surplus], M_SYM, 2000, SEED, J_LOW, 8.0);
+    let free = run_energy_flow(&[Kind::Surplus], 0.0, 2000, SEED, J_LOW, 8.0);
+    let ratio = free.orgs.len() as f64 / priced.orgs.len().max(1) as f64;
+    println!(
+        "P1 (J = {}, вещество 8.0, 2000 шагов): с ценой — организмов {}, рождений {}; без цены — организмов {}, рождений {}; отношение {:.3}",
+        J_LOW, priced.orgs.len(), priced.births, free.orgs.len(), free.births, ratio
+    );
+    println!(
+        "P1 ВЕРДИКТ (без цены не меньше чем на 20% больше организмов): {}",
+        free.orgs.len() as f64 >= 1.2 * priced.orgs.len() as f64
+    );
+    println!(
+        "P1 пул энергии: с ценой {:.3}, без цены {:.3}; выдано {:.3} / {:.3}",
+        priced.e_pool, free.e_pool, priced.granted, free.granted
+    );
+    println!(
+        "P1 ВЕРДИКТ P4 (энергия не запасена): {}",
+        priced.e_pool < 0.1 * priced.granted && free.e_pool < 0.1 * free.granted
+    );
+    assert!(
+        priced.orgs.len() < N_MAX_ENERGY && free.orgs.len() < N_MAX_ENERGY,
+        "ёмкость обязана стоять ниже счёта: {} и {} при потолке {}",
+        priced.orgs.len(),
+        free.orgs.len(),
+        N_MAX_ENERGY
+    );
+    assert!(
+        priced.e_pool < 0.1 * priced.granted && free.e_pool < 0.1 * free.granted,
+        "энергия не должна запасаться: {:.3} из {:.3}",
+        priced.e_pool,
+        priced.granted
+    );
+}
+
+#[test]
+fn p2_the_price_is_exactly_the_mass_of_the_description() {
+    // Цена — это масса описания, а не множитель темпа: без цены вещество появляется из ничего,
+    // и его количество обязано быть ровно `0.920000` на рождение.
+    let priced = run_energy_flow(&[Kind::Surplus], M_SYM, 2000, SEED, J_LOW, 8.0);
+    let free = run_energy_flow(&[Kind::Surplus], 0.0, 2000, SEED, J_LOW, 8.0);
+    let unit = description_mass(&Kind::Surplus.genome());
+    // Дефект описаний от порчи уже назван (`C-060`): книга отличается от притока ровно на него.
+    // Поэтому проверяется полное равенство: `невязка + дефект = масса описаний рождённых`.
+    let priced_rest = priced.residual + priced.defect;
+    let free_rest = free.residual + free.defect - unit * free.births as f64;
+    println!(
+        "P2: с ценой — невязка {:.3e}, дефект {:.6}, остаток {:.3e}, рождений {}",
+        priced.residual, priced.defect, priced_rest, priced.births
+    );
+    println!(
+        "P2: без цены — невязка {:.6}, дефект {:.6}, на рождение {:.6} (ожидание {:.6}), остаток {:.3e}, рождений {}",
+        free.residual, free.defect, free.residual / free.births.max(1) as f64, unit, free_rest, free.births
+    );
+    println!(
+        "P2 ВЕРДИКТ (с ценой книга сходится, без цены создаётся ровно масса описаний): {}",
+        priced_rest.abs() < 1e-6 && free_rest.abs() < 1e-6
+    );
+    assert!(
+        priced_rest.abs() < 1e-6,
+        "с ценой книга обязана сходиться с учётом дефекта описаний: {:.3e}",
+        priced_rest
+    );
+    assert!(
+        free_rest.abs() < 1e-6,
+        "без цены создаётся ровно масса описаний: {:.3e}",
+        free_rest
+    );
+}
+
+#[test]
+fn p3_selection_when_the_flow_binds() {
+    // То же отборное плечо, что `S3`, но на связанном потоке: смесь `A` (насос 1.0) и `B` (0.5)
+    // при `J = 0.6`, где ёмкость около девяти организмов, а не потолок счёта.
+    let start = [Kind::A, Kind::A, Kind::A, Kind::B, Kind::B, Kind::B];
+    let null = [Kind::A, Kind::A, Kind::A, Kind::A2, Kind::A2, Kind::A2];
+    let mut shares = Vec::new();
+    let mut nulls = Vec::new();
+    for k in 0..10u64 {
+        let h = run_energy_flow(&start, M_SYM, 2000, SEED + k, J_LOW, 8.0);
+        let n = h.orgs.len();
+        if n > 0 {
+            shares.push(h.count(Kind::A) as f64 / n as f64);
+        }
+        let hn = run_energy_flow(&null, M_SYM, 2000, SEED + k, J_LOW, 8.0);
+        let nn = hn.orgs.len();
+        if nn > 0 {
+            nulls.push(hn.count(Kind::A) as f64 / nn as f64);
+        }
+    }
+    let mean = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+    let null_mean = nulls.iter().sum::<f64>() / nulls.len().max(1) as f64;
+    println!(
+        "P3 (J = {}, 10 прогонов смеси A+B 3:3): средняя доля A {:.3}; нулевой контроль A+A2 {:.3}; доли {:?}",
+        J_LOW, mean, null_mean,
+        shares.iter().map(|x| (x * 100.0).round() / 100.0).collect::<Vec<f64>>()
+    );
+    println!(
+        "P3 ВЕРДИКТ (доля A выше 0.75, нуль около 0.5): {}",
+        mean > 0.75 && (null_mean - 0.5).abs() <= 0.2
+    );
+    assert!(!shares.is_empty(), "прогоны не должны вымирать все");
+    assert!(
+        mean > null_mean,
+        "описание обязано давать преимущество над нулём: {:.3} против {:.3}",
+        mean,
+        null_mean
+    );
+}
