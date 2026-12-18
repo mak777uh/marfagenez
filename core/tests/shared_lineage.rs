@@ -275,6 +275,8 @@ struct Herd {
     birth_obligation_scale: f64,
     /// Наименьшая доля дележа за прогон (`Q-97`).
     min_lam: f64,
+    /// Плата за выполненные предусловия процесса (`Q-100`): бюджет × (1 + a·sat).
+    needs_payoff: f64,
     /// Передавать ли ребёнку половину собранной основы `cᵐ` (`Q-89`).
     inherit_machinery: bool,
     /// Порог основы, ниже которого передача не идёт (`Q-90`).
@@ -384,6 +386,7 @@ impl Herd {
             proportional_maint: false,
             birth_obligation_scale: 1.0,
             min_lam: 1.0,
+            needs_payoff: 0.0,
             inherit_machinery: false,
             machinery_floor: 0.0,
             machinery_frac: 0.5,
@@ -427,7 +430,7 @@ impl Herd {
         let mut lam_used = 1.0;
         if self.j_in > 0.0 || self.e_pool > 0.0 {
             self.e_pool += self.j_in;
-            let want: Vec<f64> = if self.structure_energy {
+            let mut want: Vec<f64> = if self.structure_energy {
                 let thru: Vec<f64> = self.orgs.iter().map(|o| o.structured_energy_demand()).collect();
                 if self.normalise_energy {
                     let base: f64 = self.orgs.iter().map(|o| o.world.energy_demand()).sum();
@@ -443,6 +446,11 @@ impl Herd {
             } else {
                 self.orgs.iter().map(|o| o.world.energy_demand()).collect()
             };
+            if self.needs_payoff > 0.0 {
+                for i in 0..self.orgs.len() {
+                    want[i] *= 1.0 + self.needs_payoff * needs_sat(&self.orgs[i]);
+                }
+            }
             let total_want: f64 = want.iter().sum();
             let lam = if total_want > self.e_pool && total_want > 0.0 {
                 self.e_pool / total_want
@@ -4499,6 +4507,30 @@ fn run_live_price(seed: u64, base: f64) -> Herd {
     h
 }
 
+
+/// Доля выполненных предусловий: у процесса без `needs` платы нет (иначе пустая конструкция
+/// получала бы плату даром). `Q-100`.
+fn needs_sat(o: &Org) -> f64 {
+    if o.genome.procs.is_empty() {
+        return 0.0;
+    }
+    let cf = o.world.cf();
+    let mut sum = 0.0;
+    for p in &o.genome.procs {
+        if p.needs.is_empty() {
+            continue;
+        }
+        let mut prod = 1.0;
+        for j in &p.needs {
+            if *j < cf.len() {
+                prod *= cf[*j];
+            }
+        }
+        sum += prod;
+    }
+    sum / o.genome.procs.len() as f64
+}
+
 #[test]
 fn n21_price_in_live_regime() {
     let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
@@ -4555,6 +4587,102 @@ fn n21_price_in_live_regime() {
         defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
     );
     let _ = alive_a;
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-100`: плата за выполненные предусловия — удерживает ли она структуру под ценой.
+// Предсказания заморожены в `docs/prereg/PREREG-PAYOFF-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_payoff(seed: u64, base: f64, payoff: f64) -> Herd {
+    let mut h = maint_setup(seed, base, base > 0.0, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.needs_payoff = payoff;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n22_needs_payoff() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(String, usize, f64, f64)> = Vec::new();
+    for (tag, base, payoff) in [
+        ("A", 0.0_f64, 0.0_f64),
+        ("D", MAINT_SYM, 0.0),
+        ("B", MAINT_SYM, 0.5),
+        ("C", MAINT_SYM, 2.0),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_payoff(SEED + k, base, payoff);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let ms = mean(&needs);
+        let sh = mean(&share);
+        println!(
+            "N22 плечо {} (содержание {}, плата {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), выжило {}",
+            tag,
+            base,
+            payoff,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            ms,
+            share,
+            sh,
+            alive
+        );
+        out.push((tag.to_string(), alive, ms, sh));
+    }
+    let get = |t: &str| out.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ta, _alive_a, _ma, _sa) = get("A");
+    let (_td, _alive_d, md, sd) = get("D");
+    let (_tb, alive_b, mb, sb) = get("B");
+    let (_tc, alive_c, mc, sc) = get("C");
+    println!(
+        "N22 ВЕРДИКТ M1 (в B среднее не ниже 1.0, в C — не ниже 1.5): {}",
+        mb >= 1.0 && mc >= 1.5
+    );
+    println!(
+        "N22 ВЕРДИКТ M2 (доля без нужд в B и в C ниже, чем в D = {:.3}): {}",
+        sd,
+        sb < sd && sc < sd
+    );
+    println!(
+        "N22 ВЕРДИКТ M3 (в B живы не меньше четырёх, в C — не меньше трёх): {}",
+        alive_b >= 4 && alive_c >= 3
+    );
+    println!("N22 ВЕРДИКТ M4 (в C среднее не ниже, чем в B): {}", mc >= mb);
+    println!(
+        "N22 ВЕРДИКТ M5 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = md;
     assert!(
         defects.iter().all(|d| *d < 1e-9),
         "содержание не должно рвать описание: {:?}",
