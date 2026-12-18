@@ -277,6 +277,12 @@ struct Herd {
     min_lam: f64,
     /// Плата за выполненные предусловия процесса (`Q-100`): бюджет × (1 + a·sat).
     needs_payoff: f64,
+    /// `Q-108`: сколько организмов погибло, не собравшись (мера различия).
+    deaths_unassembled: usize,
+    /// `Q-108`: сколько погибло после сборки, по `alive()` (мера перелёта).
+    deaths_after: usize,
+    /// `Q-108`: пик численности за прогон (мера темпа).
+    pop_max: usize,
     /// `Q-102`: усиление катализа у процессов с предусловиями (`0` — прежняя онтология, тормоз).
     cat_gain: f64,
     /// `Q-102`: утечка `ε` — доля скорости при невыполненных предусловиях.
@@ -399,6 +405,9 @@ impl Herd {
             birth_obligation_scale: 1.0,
             min_lam: 1.0,
             needs_payoff: 0.0,
+            deaths_unassembled: 0,
+            deaths_after: 0,
+            pop_max: 0,
             cat_gain: 0.0,
             cat_leak: 0.1,
             cat_in_demand: false,
@@ -591,6 +600,8 @@ impl Herd {
                     self.spent += o.world.energy;
                     self.pool += o.world.total_mass();
                     self.deaths += 1;
+                    // `Q-108`: различие отдельно от перелёта.
+                    self.deaths_unassembled += 1;
                     continue;
                 }
             }
@@ -598,6 +609,8 @@ impl Herd {
                 self.spent += o.world.energy;
                 self.pool += o.world.total_mass();
                 self.deaths += 1;
+                // `Q-108`: гибель после сборки — отдельно от распада до сборки.
+                self.deaths_after += 1;
                 continue;
             }
             let charge = o.genome.len_symbols() as f64 * self.m_sym;
@@ -702,6 +715,10 @@ impl Herd {
         }
         keep.extend(born);
         self.orgs = keep;
+        // `Q-108`: пик численности — мера темпа, меряется каждый шаг, а не в конце.
+        if self.orgs.len() > self.pop_max {
+            self.pop_max = self.orgs.len();
+        }
 
         let after = self.total_mass();
         self.residual += (after - before) - self.inflow;
@@ -5101,6 +5118,123 @@ fn n25_catalysis_price() {
         au3 > a3,
         "утечка 0.3 обязана переживать цену 0.02 лучше 0.1: {} против {}",
         au3, a3
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "катализ не должен рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-108`: темп или различие — почему сильная выгода под ценой живёт хуже слабой.
+// Предсказания заморожены в `docs/prereg/PREREG-CATALYSIS-TEMPO-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n26_catalysis_tempo() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // (утечка, цена) -> (живых, структура, доля пустых, пик, конец, до сборки, после сборки, связанных шагов, min_lam)
+    let mut out: Vec<(f64, f64, usize, f64, f64, f64, f64, f64, f64, f64)> = Vec::new();
+    for (leak, price) in [(0.1_f64, 0.0_f64), (0.1, 0.01), (0.3, 0.01)] {
+        let mut pops = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        let mut peaks = Vec::new();
+        let mut unasm = Vec::new();
+        let mut after = Vec::new();
+        let mut bound = Vec::new();
+        let mut lam_min = 1.0_f64;
+        for k in 0..5u64 {
+            let h = run_catalysis_leak(SEED + k, 0.0, price, false, true, leak);
+            pops.push(h.orgs.len());
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            peaks.push(h.pop_max);
+            unasm.push(h.deaths_unassembled as f64);
+            after.push(h.deaths_after as f64);
+            bound.push(h.energy_bound_steps as f64);
+            if h.min_lam < lam_min {
+                lam_min = h.min_lam;
+            }
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "энергии выдано больше притока: {:.6} против {:.6}",
+                h.granted,
+                h.j_in * 12000.0
+            );
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let deaths_unassembled = mean(&unasm);
+        let deaths_after = mean(&after);
+        let total_deaths = deaths_unassembled + deaths_after;
+        let share_unassembled = if total_deaths > 0.0 {
+            deaths_unassembled / total_deaths
+        } else {
+            0.0
+        };
+        println!(
+            "N26 утечка {:.1}, цена {:0.2}: организмов {:?}, структура {:.3}, без нужд {:.3}, пик {:.1} (конец {:.1}), погибло до сборки {:.1} и после {:.1} (доля до сборки {:.3}, всего {:.1}), связанных шагов {:.0}, min_lam {:.3}, выжило {}",
+            leak, price, pops, mean(&needs), mean(&share), mean(&peaks.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            mean(&pops.iter().map(|x| *x as f64).collect::<Vec<f64>>()), deaths_unassembled, deaths_after,
+            share_unassembled, total_deaths, mean(&bound), lam_min, alive
+        );
+        out.push((leak, price, alive, mean(&needs), mean(&share),
+                  mean(&peaks.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+                  share_unassembled, total_deaths, mean(&bound), lam_min));
+    }
+    let pick = |leak: f64, price: f64| -> (usize, f64, f64, f64, f64, f64, f64, f64) {
+        let r = out
+            .iter()
+            .find(|(l, p, ..)| (*l - leak).abs() < 1e-12 && (*p - price).abs() < 1e-12)
+            .cloned()
+            .expect("плечо не найдено");
+        (r.2, r.3, r.4, r.5, r.6, r.7, r.8, r.9)
+    };
+    let (_aa, ma, _sa, pka, _ua, _ta, ba, lla) = pick(0.1, 0.0);
+    let (ab, mb, sb, pkb, ub, tb, bb, llb) = pick(0.1, 0.01);
+    let (ac, mc, sc, pkc, uc, tc, bc, llc) = pick(0.3, 0.01);
+    let p1 = bb > bc && (llb - llc).abs() >= 0.0 && llb <= llc;
+    let p2 = ub > uc;
+    let p3 = pkb > pkc;
+    let p4 = ab == 5 && ac == 5 && mc > mb;
+    println!("N26 ВЕРДИКТ P1 (сильная скидка связывает энергию чаще и глубже): {}", p1);
+    println!("N26 ВЕРДИКТ P2 (доля погибших до сборки выше при сильной скидке): {}", p2);
+    println!("N26 ВЕРДИКТ P3 (пик численности выше при сильной скидке): {}", p3);
+    println!("N26 ВЕРДИКТ P4 (при цене 0.01 живы оба, структура выше у слабой скидки): {}", p4);
+    println!(
+        "N26 ВЕРДИКТ P5 (дефект нулевой, книга массы сходится, энергия не создаётся): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = (ma, ba, lla, sc, bc, llc);
+    // Измеренное, а не предсказанное: `P1` и `P2` опровергнуты и остаются в печати, чтобы
+    // опровержение не растворилось в зелёном тесте.
+    assert!(p3, "пик численности обязан быть выше при сильной скидке: {:.1} против {:.1}", pkb, pkc);
+    assert!(p4, "известное обязано воспроизвестись: B {:.3} при {} живых, C {:.3} при {}", mb, ab, mc, ac);
+    assert!(
+        !p1,
+        "связывание энергии не различает утечки так, как предсказано: {:.0} против {:.0} шагов",
+        bb, bc
+    );
+    assert!(
+        !p2,
+        "доля гибели до сборки не выше при сильной скидке: {:.3} против {:.3}",
+        ub, uc
+    );
+    assert!(
+        tb > tc,
+        "при сильной скидке смертей больше: {:.0} против {:.0}",
+        tb, tc
     );
     assert!(
         defects.iter().all(|d| *d < 1e-9),

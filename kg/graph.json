@@ -5743,6 +5743,122 @@
       "kind": "claim"
     },
     {
+      "id": "C-118",
+      "text": "Различие между сильной и слабой скидкой локализовано после сборки: при цене 0.01 сильная скидка (ε = 0.1) теряет 712.2 собранных организма на пять seed’ов против 423.4, всего смертей 885.6 против 623.6, при почти равных пиках численности (73.8 против 72.2) и почти равном конце (19.8 против 18.6). То есть сильная скидка не перелетает выше — она чаще гибнет, уже собравшись.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена при утечке 0.1 и 0.3, содержание 0 и 0.01, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "три плеча по пять seed’ов: утечки 0.1 и 0.3 при цене 0.01, контроль без цены"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-116",
+          "type": "extends"
+        },
+        {
+          "target": "EXP-CARGO-2201",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2199.md",
+          "locator": "§4, локализация",
+          "quote": "[доля гибели после сборки несёт всё различие: 712.2 против 423.4 при почти равных пиках]",
+          "quote_line": 33,
+          "source": "docs/FINDING-2199.md",
+          "source_sha256": "ed1a8eea7da03309524e73b4d39805f35c432d9d8eef5a28417ac364e4577e03",
+          "strength": "712.2 против 423.4 собранных, 885.6 против 623.6 всего"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-119",
+      "text": "Связывание энергии не различает утечки: при цене 0.01 сильная скидка связывает 11164 шага из 12000 при min_lam 0.185, слабая — 11240 при 0.184, то есть больше 93% шагов в обоих плечах. Предсказанный прокси темпа («сильная скидка чаще связывает энергию») опровергнут: различие надо искать не в связывании, а в смертности собранных (C-118).",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена при утечке 0.1 и 0.3, содержание 0 и 0.01, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "сравнение energy_bound_steps и min_lam двух плеч"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-118",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-089",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2201",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2199.md",
+          "locator": "§5, прокси темпа",
+          "quote": "[связывание энергии почти постоянно в обоих плечах: 11164 против 11240 шагов из 12000]",
+          "quote_line": 45,
+          "source": "docs/FINDING-2199.md",
+          "source_sha256": "ed1a8eea7da03309524e73b4d39805f35c432d9d8eef5a28417ac364e4577e03",
+          "strength": "11164 и 11240 шагов, min_lam 0.185 и 0.184"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-120",
+      "text": "Доля гибели до сборки выше у слабой скидки: 0.321 против 0.196, то есть сильная скидка не убивает несобранных сильнее, и предсказание «сильная скидка слишком резко отделяет собранных от несобранных» в измеренной форме неверно. Отдельно измерено: без цены контроль ε = 0.1 упирается в потолок счёта (пик 96.0 при n_max = 96, конец 38.2), поэтому пик нельзя сравнивать между плечами с ценой и без.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена при утечке 0.1 и 0.3, содержание 0 и 0.01, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "доля deaths_unassembled от всех смертей, три плеча"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-118",
+          "type": "supports"
+        },
+        {
+          "target": "EXP-CARGO-2201",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2199.md",
+          "locator": "§6, различие опровергнуто",
+          "quote": "[доля гибели до сборки выше у слабой скидки: 0.321 против 0.196] сильная скидка не убивает несобранных",
+          "quote_line": 56,
+          "source": "docs/FINDING-2199.md",
+          "source_sha256": "ed1a8eea7da03309524e73b4d39805f35c432d9d8eef5a28417ac364e4577e03",
+          "strength": "0.321 против 0.196"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2199.md",
+          "locator": "§5, контроль",
+          "quote": "[без цены линия упирается в потолок: пик 96.0 при `n_max = 96`] в контрольном плече `ε = 0.1` без цены пик",
+          "quote_line": 50,
+          "source": "docs/FINDING-2199.md",
+          "source_sha256": "ed1a8eea7da03309524e73b4d39805f35c432d9d8eef5a28417ac364e4577e03",
+          "strength": "пик 96.0 при потолке 96"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -36715,6 +36831,49 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2201",
+      "kind": "experiment",
+      "text": "Темп против различия: при цене 0.01 сильная скидка теряет 712.2 собранных и 173.4 несобранных, слабая — 423.4 и 200.2; связывание энергии 11164 и 11240 шагов из 12000; пики 73.8 и 72.2; структура 2.132 против 2.433. Контроль без цены упирается в потолок 96.",
+      "test": "n26_catalysis_tempo",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2199.md",
+      "relations": [
+        {
+          "target": "C-118",
+          "type": "supports"
+        },
+        {
+          "target": "C-119",
+          "type": "supports"
+        },
+        {
+          "target": "C-120",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2199.md",
+          "locator": "§4",
+          "quote": "[доля гибели после сборки несёт всё различие: 712.2 против 423.4 при почти равных пиках]",
+          "quote_line": 33,
+          "source": "docs/FINDING-2199.md",
+          "source_sha256": "ed1a8eea7da03309524e73b4d39805f35c432d9d8eef5a28417ac364e4577e03",
+          "strength": "712.2 против 423.4"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "три плеча по пять seed’ов с новыми приборами гибели и пика"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -56681,12 +56840,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -56726,8 +56885,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -56736,8 +56895,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -56846,13 +57005,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -56921,13 +57080,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -57101,13 +57260,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -57141,13 +57300,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -57181,11 +57340,6 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -57195,6 +57349,11 @@
       "type": "stated_in"
     },
     {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -57571,12 +57730,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -57586,12 +57745,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -58205,6 +58364,56 @@
       "type": "tested_in"
     },
     {
+      "from": "C-118",
+      "to": "C-116",
+      "type": "extends"
+    },
+    {
+      "from": "C-118",
+      "to": "EXP-CARGO-2201",
+      "type": "uses"
+    },
+    {
+      "from": "C-118",
+      "to": "EXP-CARGO-2201",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-119",
+      "to": "C-118",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-119",
+      "to": "C-089",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-119",
+      "to": "EXP-CARGO-2201",
+      "type": "uses"
+    },
+    {
+      "from": "C-119",
+      "to": "EXP-CARGO-2201",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-120",
+      "to": "C-118",
+      "type": "supports"
+    },
+    {
+      "from": "C-120",
+      "to": "EXP-CARGO-2201",
+      "type": "uses"
+    },
+    {
+      "from": "C-120",
+      "to": "EXP-CARGO-2201",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -58246,8 +58455,8 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
@@ -58256,8 +58465,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -58266,12 +58475,12 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -61076,12 +61285,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -61882,6 +62091,21 @@
     {
       "from": "EXP-CARGO-2200",
       "to": "C-117",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2201",
+      "to": "C-118",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2201",
+      "to": "C-119",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2201",
+      "to": "C-120",
       "type": "supports"
     },
     {
