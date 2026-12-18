@@ -239,6 +239,24 @@ struct Herd {
     structure_energy: bool,
     /// Приводить ли сумму структурного спроса на энергию к прежней (`Q-83`).
     normalise_energy: bool,
+    /// Порог паузы между делениями (`Q-84`, по умолчанию `COOLDOWN`).
+    cooldown: usize,
+    /// Множитель запаса вещества при рождении (`Q-84`, по умолчанию `1.0`).
+    reserve_food: f64,
+    /// Множитель запаса энергии при рождении (`Q-84`, по умолчанию `1.0`).
+    reserve_energy: f64,
+    /// Множитель цены копии в общем пуле (`Q-84`, по умолчанию `1.0`).
+    charge_scale: f64,
+    /// Сколько раз клапан `cap` отказал в рождении (`Q-84`).
+    birth_cap: usize,
+    /// Сколько раз клапан `cooldown` отказал в рождении (`Q-84`).
+    birth_cooldown: usize,
+    /// Сколько раз клапан `pool` отказал в рождении (`Q-84`).
+    birth_pool: usize,
+    /// Сколько раз клапан `food` отказал в рождении (`Q-84`).
+    birth_food: usize,
+    /// Сколько раз клапан `energy` отказал в рождении (`Q-84`).
+    birth_energy: usize,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -316,6 +334,15 @@ impl Herd {
             food_bound_steps: 0,
             structure_energy: false,
             normalise_energy: false,
+            cooldown: COOLDOWN,
+            reserve_food: 1.0,
+            reserve_energy: 1.0,
+            charge_scale: 1.0,
+            birth_cap: 0,
+            birth_cooldown: 0,
+            birth_pool: 0,
+            birth_food: 0,
+            birth_energy: 0,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -461,13 +488,27 @@ impl Herd {
             let charge = o.genome.len_symbols() as f64 * self.m_sym;
             let paid_energy = o.genome.len_symbols() as f64 * self.e_sym;
             let mass = description_mass(&o.genome);
-            if o.assembled_at.is_some()
+            let born_now = o.assembled_at.is_some()
                 && pop_at_start + born.len() < self.n_max
-                && o.age - o.last_division >= COOLDOWN
-                && self.pool >= charge
-                && o.world.x[FOOD] >= mass + RESERVE
-                && o.world.energy >= paid_energy + ENERGY_RESERVE
-            {
+                && o.age - o.last_division >= self.cooldown
+                && self.pool >= charge * self.charge_scale
+                && o.world.x[FOOD] >= mass + RESERVE * self.reserve_food
+                && o.world.energy >= paid_energy + ENERGY_RESERVE * self.reserve_energy;
+            if !born_now && o.assembled_at.is_some() {
+                // `Q-84`: какой клапан отказал первым. Порядок тот же, что в условии выше.
+                if pop_at_start + born.len() >= self.n_max {
+                    self.birth_cap += 1;
+                } else if o.age - o.last_division < self.cooldown {
+                    self.birth_cooldown += 1;
+                } else if self.pool < charge * self.charge_scale {
+                    self.birth_pool += 1;
+                } else if o.world.x[FOOD] < mass + RESERVE * self.reserve_food {
+                    self.birth_food += 1;
+                } else {
+                    self.birth_energy += 1;
+                }
+            }
+            if born_now {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (child_genome, notes) = if self.admissible {
                     o.genome.copy_with_rates(self.mu_proc, self.mu_edge, self.mu_needs, &mut self.rng)
@@ -2396,5 +2437,170 @@ fn n5_energy_rationing_by_structure() {
         defects.iter().all(|d| *d < 1e-9),
         "структурный дележ энергии не должен рвать книгу масс: {:?}",
         defects
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-84`: какой клапан рождения держит структуру невидимой.
+// Предсказания заморожены в `docs/prereg/PREREG-BIRTH-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_birth(seed: u64, relax: Option<&str>) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = 0.02;
+    match relax {
+        Some("cooldown") => h.cooldown = COOLDOWN / 4,
+        Some("food") => h.reserve_food = 0.25,
+        Some("energy") => h.reserve_energy = 0.25,
+        Some("pool") => h.charge_scale = 0.25,
+        Some("cap") => h.n_max = h.n_max * 4,
+        _ => {}
+    }
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+fn birth_counts(h: &Herd) -> [usize; 5] {
+    [h.birth_cap, h.birth_cooldown, h.birth_pool, h.birth_food, h.birth_energy]
+}
+
+const KNOBS: [&str; 5] = ["cap", "cooldown", "pool", "food", "energy"];
+
+#[test]
+fn n6_birth_clauses() {
+    // стадия 1: счёт клапанов в контроле
+    let mut per_seed: Vec<[usize; 5]> = Vec::new();
+    for k in 0..5u64 {
+        let h = run_birth(SEED + k, None);
+        per_seed.push(birth_counts(&h));
+        println!(
+            "N6 стадия 1 seed {}: cap {}, cooldown {}, pool {}, food {}, energy {}, организмов {}, рождений {}",
+            k,
+            h.birth_cap,
+            h.birth_cooldown,
+            h.birth_pool,
+            h.birth_food,
+            h.birth_energy,
+            h.orgs.len(),
+            h.births
+        );
+    }
+    let mut totals = [0usize; 5];
+    for s in &per_seed {
+        for i in 0..5 {
+            totals[i] += s[i];
+        }
+    }
+    let mut dom = 0usize;
+    for i in 1..5 {
+        if totals[i] > totals[dom] {
+            dom = i;
+        }
+    }
+    let same_all = per_seed.iter().all(|x| {
+        let mut b = 0usize;
+        for i in 1..5 {
+            if x[i] > x[b] {
+                b = i;
+            }
+        }
+        b == dom
+    });
+    let sum_others: usize = totals
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != dom)
+        .map(|(_, v)| *v)
+        .sum();
+    println!(
+        "N6 стадия 1 итог: {:?} по клапанам {:?}, доминирующий «{}» ({})",
+        totals, KNOBS, KNOBS[dom], dom
+    );
+    println!(
+        "N6 ВЕРДИКТ B1 (доминирующий клапан один и тот же во всех пяти повторностях): {}",
+        same_all
+    );
+    println!(
+        "N6 ВЕРДИКТ B2 (доминирующий клапан чаще всех остальных вместе): {}",
+        totals[dom] > sum_others
+    );
+
+    // стадия 2: расслабить каждый клапан вчетверо; предрегистрированный вердикт — для доминирующего
+    let base: Vec<Herd> = (0..5u64).map(|k| run_birth(SEED + k, None)).collect();
+    let base_needs: Vec<f64> = base.iter().map(mean_needs).collect();
+    let base_share: Vec<f64> = base.iter().map(no_needs_share).collect();
+    let base_births: Vec<usize> = base.iter().map(|h| h.births).collect();
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    for knob in KNOBS {
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        let mut births = Vec::new();
+        let mut defect = Vec::new();
+        let mut pops = Vec::new();
+        for k in 0..5u64 {
+            let h = run_birth(SEED + k, Some(knob));
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            births.push(h.births);
+            defect.push(h.defect.abs());
+            pops.push(h.orgs.len());
+        }
+        println!(
+            "N6 стадия 2 клапан «{}» расслаблен вчетверо: нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), рождений {:?} (среднее {:.1}), организмов {:?}, дефект {:.9}",
+            knob,
+            needs,
+            mean(&needs),
+            share,
+            mean(&share),
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            pops,
+            defect.iter().cloned().fold(0.0_f64, f64::max)
+        );
+        if KNOBS[dom] == knob {
+            println!(
+                "N6 ВЕРДИКТ B3 (доминирующий клапан расслаблен: доля без зависимостей выше 0.5 и выше контроля): {}",
+                mean(&share) > 0.5 && mean(&share) > mean(&base_share)
+            );
+            println!(
+                "N6 ВЕРДИКТ B4 (рождений не меньше контроля и дефект нулевой): {}",
+                mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>())
+                    >= mean(&base_births.iter().map(|x| *x as f64).collect::<Vec<f64>>())
+                    && defect.iter().all(|d| *d < 1e-9)
+            );
+        }
+    }
+    println!(
+        "N6 контроль: нужд {:?}, без нужд {:?}, рождений {:?}",
+        base_needs, base_share, base_births
+    );
+    assert!(
+        totals.iter().sum::<usize>() > 0,
+        "счётчики клапанов обязаны что-то считать: иначе диагноз пуст"
+    );
+    // `FINDING-2179`: в этой обстановке рождение не зависит ни от пула, ни от запасов, ни от потолка —
+    // эти клапаны не срабатывают ни разу. Если это изменится, вывод о рождении относится к другому режиму.
+    assert_eq!(
+        totals[0] + totals[2] + totals[3] + totals[4],
+        0,
+        "клапаны cap/pool/food/energy не должны срабатывать: {:?}",
+        totals
+    );
+    assert!(
+        totals[1] > 0,
+        "пауза между делениями — единственный работающий клапан в этой обстановке: {:?}",
+        totals
     );
 }

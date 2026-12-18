@@ -3832,6 +3832,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-072",
+      "text": "Рождение в этой модели задаётся таймером, а не экономикой организма: из шести клапанов рождения срабатывает только пауза между делениями, а cap, pool, food и energy не срабатывают ни разу. Измерено при порче needs 0.02, износе 0.4 и пяти seed’ах: счёт отказов в контроле даёт cap 0, pool 0, food 0, energy 0 против cooldown 7424 на пять прогонов, а расслабление каждого из четырёх экономических клапанов вчетверо даёт точно те же траектории — среднее число зависимостей 3.223, доля без зависимостей 0.000, рождений 178.0, организмы 9, 8, 7, 9, 9, дефект описаний 0.000000000. Единственный работающий клапан структуру не различает: он считает шаги, а не работу. Расслабление паузы с 40 до 10 шагов даёт рождения 37, 209, 37, 37, 37 и популяции 0, 8, 0, 0, 0, то есть пауза — условие выживания, а не настройка. Отсюда: структура невидима не из-за политики дележа и не из-за «неправильного» критерия рождения, а потому что рождение не зависит от произведённого потока вовсе — экономика определяет, кто выживет, но не кто оставит потомство. Счётчик отказов как мера узкого места опровергнут: он считает время пребывания в ожидании, поэтому «доминирующий клапан» получается по построению.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_proc = 0, mu_edge = 0, mu_needs = 0.02, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 40, запас вещества 4.0, запас энергии 2.0, горизонт 3000, пять seed’ов на режим",
+        "conditions": "поочерёдное расслабление вчетверо одного клапана рождения при прочих равных"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§3, расслабление",
+          "quote": "[B2 расслабление] расслабление каждого клапана вчетверо при прочих равных, пять seed’ов на плечо: `cap`, `pool`, `food` и `energy` дают **точно те же** траектории, что контроль — среднее число зависимостей `3.223`, доля без зависимостей `0.000`, рождений `178.0`, организмы `9, 8, 7, 9, 9`, дефект `0.000000000`",
+          "quote_line": 26,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "четыре клапана не связывают"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§3, пауза",
+          "quote": "[B3 пауза] единственный работающий клапан — пауза: расслабление с `40` до `10` шагов даёт рождения `37, 209, 37, 37, 37` (среднее `71.4`) и популяции `0, 8, 0, 0, 0` — четыре популяции из пяти вымирают",
+          "quote_line": 32,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "пауза — условие выживания"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§2, счёт",
+          "quote": "[B1 счёт] в контроле (порча `needs` `0.02`, износ `0.4`, пять seed’ов) отказы распределились так: `cap 0`, `cooldown 1353, 1414, 1690, 1356`, `pool 0`, `food 0`, `energy 0`; сумма по клапанам `[0, 7424, 0, 0, 0]`",
+          "quote_line": 16,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "счётчик измеряет время пребывания"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§3, книга массы",
+          "quote": "[B4 книга] дефект описаний `0.000000000` во всех девяти плечах, книга сходится",
+          "quote_line": 37,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -33592,6 +33646,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2181",
+      "text": "Диагностика клапанов рождения и расслабление каждого вчетверо: cap, pool, food, energy дают те же траектории, что контроль (3.223, 0.000, 178.0 рождений, организмы 9, 8, 7, 9, 9), пауза даёт рождения 37, 209, 37, 37, 37 и популяции 0, 8, 0, 0, 0. Счёт отказов: cap 0, pool 0, food 0, energy 0, cooldown 7424. Рождение задаётся таймером, а не экономикой; дефект описаний 0.000000000 во всех плечах.",
+      "test": "n6_birth_clauses",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2179.md",
+      "relations": [
+        {
+          "target": "C-072",
+          "type": "supports"
+        },
+        {
+          "target": "C-071",
+          "type": "extends"
+        },
+        {
+          "target": "C-069",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§3, расслабление",
+          "quote": "[B2 расслабление] расслабление каждого клапана вчетверо при прочих равных, пять seed’ов на плечо: `cap`, `pool`, `food` и `energy` дают **точно те же** траектории, что контроль — среднее число зависимостей `3.223`, доля без зависимостей `0.000`, рождений `178.0`, организмы `9, 8, 7, 9, 9`, дефект `0.000000000`",
+          "quote_line": 26,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "экономические клапаны не связывают"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§3, пауза",
+          "quote": "[B3 пауза] единственный работающий клапан — пауза: расслабление с `40` до `10` шагов даёт рождения `37, 209, 37, 37, 37` (среднее `71.4`) и популяции `0, 8, 0, 0, 0` — четыре популяции из пяти вымирают",
+          "quote_line": 32,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "пауза держит популяцию живой"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2179.md",
+          "locator": "§3, книга массы",
+          "quote": "[B4 книга] дефект описаний `0.000000000` во всех девяти плечах, книга сходится",
+          "quote_line": 37,
+          "source": "docs/FINDING-2179.md",
+          "source_sha256": "935d436c3c33c9dbc55525ba088f8c24b57d65fab40e4338c208adc7940c69da",
+          "strength": "книга точная"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "клапаны рождения, две стадии, пять seed’ов на плечо"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -53503,11 +53620,6 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -53515,6 +53627,11 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -53558,13 +53675,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -53603,17 +53720,17 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -54058,12 +54175,12 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -54448,12 +54565,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -54463,12 +54580,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -54607,6 +54724,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-072",
+      "to": "EXP-CARGO-2181",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -54648,11 +54770,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -54662,19 +54779,24 @@
       "type": "tested_in"
     },
     {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
+    },
+    {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -57438,11 +57560,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -57450,6 +57567,11 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -57478,12 +57600,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -57935,6 +58057,21 @@
       "from": "EXP-CARGO-2180",
       "to": "C-068",
       "type": "supersedes"
+    },
+    {
+      "from": "EXP-CARGO-2181",
+      "to": "C-072",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2181",
+      "to": "C-071",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2181",
+      "to": "C-069",
+      "type": "qualifies"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
