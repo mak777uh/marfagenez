@@ -69,6 +69,10 @@ enum Kind {
     /// Те же шесть процессов, те же пять рёбер и та же длина `46`, но основа `T` имеет **одного**
     /// производителя, а удвоение уходит на `K`. Различие — только в распределении рёбер.
     Bottle,
+    /// Та же длина `46`, но основа `T` объявлена **дважды от одного процесса**: `p_seed` делает
+    /// две единицы основы за оборот. Это тот же класс, что порча рёбер, но посажен вручную —
+    /// нужен, чтобы проверить механизм, а не ждать, пока он возникнет.
+    Double,
 }
 
 impl Kind {
@@ -84,6 +88,10 @@ impl Kind {
                 g.producers[0] = vec![(1, 1)];
                 g.producers[1] = vec![(3, 1), (2, 1)];
             }
+            Kind::Double => {
+                // T <- {p_seed ×2}; число рёбер то же, кратность удвоена
+                g.producers[0] = vec![(1, 2)];
+            }
         }
         g
     }
@@ -95,6 +103,7 @@ impl Kind {
             Kind::A2 => "A2",
             Kind::Surplus => "S",
             Kind::Bottle => "Bt",
+            Kind::Double => "Dbl",
         }
     }
 }
@@ -175,6 +184,10 @@ struct Herd {
     defect: f64,
     /// Частота порчи при копировании описания (`0` — точное копирование).
     mu: f64,
+    /// Сколько копий описания делается при рождении.
+    copies: usize,
+    /// Вероятность ремонта позиции большинством копий (`1` — всегда, `0` — никогда).
+    r_repair: f64,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -240,6 +253,8 @@ impl Herd {
             paid_base: 0.0,
             defect: 0.0,
             mu: 0.02,
+            copies: 3,
+            r_repair: 1.0,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -356,12 +371,8 @@ impl Herd {
                 && o.world.energy >= paid_energy + ENERGY_RESERVE
             {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
-                let (child_genome, notes) = o.genome.reproduce(
-                    self.mu,
-                    3,
-                    1.0,
-                    &mut self.rng,
-                );
+                let (child_genome, notes) =
+                    o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng);
                 for n in &notes {
                     self.log.push(format!("{}: порча — {}", o.kind.tag(), n));
                 }
@@ -1208,5 +1219,250 @@ fn k5_structure_becomes_visible_when_production_binds() {
     assert!(
         out[0] + out[1] > 0,
         "хотя бы одна порода обязана выживать при высоком износе"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-76`: наследуемая перестройка рёбер при связанном производстве.
+// Предсказания заморожены в `docs/prereg/PREREG-REWIRE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+/// Суммарная кратность рёбер, ведущих к основе `T`: `Σ q` по `producers[0]`.
+fn edge_weight_t(g: &Genome) -> i64 {
+    g.producers[0].iter().map(|(_, q)| *q).sum()
+}
+
+/// Прогон линии от `Bottle` с заданным износом основы; возвращает стадо.
+fn run_rewire(degrade: f64, steps: usize, seed: u64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = degrade;
+        }
+    }
+    for _ in 0..steps {
+        h.step();
+    }
+    h
+}
+
+fn double_share(h: &Herd) -> f64 {
+    if h.orgs.is_empty() {
+        return 0.0;
+    }
+    let n = h.orgs.iter().filter(|o| edge_weight_t(&o.genome) >= 2).count();
+    n as f64 / h.orgs.len() as f64
+}
+
+fn mean_weight(h: &Herd) -> f64 {
+    if h.orgs.is_empty() {
+        return 0.0;
+    }
+    let s: i64 = h.orgs.iter().map(|o| edge_weight_t(&o.genome)).sum();
+    s as f64 / h.orgs.len() as f64
+}
+
+#[test]
+fn r1_the_heritable_rewiring_spreads_where_it_is_needed() {
+    let tight = run_rewire(0.4, 3000, SEED);
+    let loose = run_rewire(0.1, 3000, SEED);
+    println!(
+        "R1 (старт Bottle, 3000 шагов): износ 0.4 — организмов {}, доля двойного производителя {:.3}, средняя кратность {:.3}; износ 0.1 — организмов {}, доля {:.3}, средняя кратность {:.3}",
+        tight.orgs.len(), double_share(&tight), mean_weight(&tight),
+        loose.orgs.len(), double_share(&loose), mean_weight(&loose)
+    );
+    println!(
+        "R1 ВЕРДИКТ (при износе 0.4 доля выше 0.5, при 0.1 ниже 0.2): {}",
+        double_share(&tight) > 0.5 && double_share(&loose) < 0.2
+    );
+    println!(
+        "R1 ВЕРДИКТ R4 (численность ниже потолка в обеих сценах): {}",
+        tight.orgs.len() < N_MAX_ENERGY && loose.orgs.len() < N_MAX_ENERGY
+    );
+    assert!(
+        tight.orgs.len() < N_MAX_ENERGY && loose.orgs.len() < N_MAX_ENERGY,
+        "ёмкость обязана стоять ниже счёта: {} и {}",
+        tight.orgs.len(),
+        loose.orgs.len()
+    );
+}
+
+#[test]
+fn r2_the_weight_grows_rather_than_jumps() {
+    let early = run_rewire(0.4, 200, SEED);
+    let late = run_rewire(0.4, 3000, SEED);
+    let early_loose = run_rewire(0.1, 200, SEED);
+    let late_loose = run_rewire(0.1, 3000, SEED);
+    let grow = mean_weight(&late) / mean_weight(&early).max(1e-9);
+    let grow_loose = mean_weight(&late_loose) / mean_weight(&early_loose).max(1e-9);
+    println!(
+        "R2 (износ 0.4): средняя кратность {} на шаге 200 -> {} на шаге 3000, рост {:.3}; при износе 0.1: {} -> {}, рост {:.3}",
+        mean_weight(&early), mean_weight(&late), grow,
+        mean_weight(&early_loose), mean_weight(&late_loose), grow_loose
+    );
+    println!(
+        "R2 ВЕРДИКТ (при 0.4 рост, при 0.1 не больше 10%): {}",
+        mean_weight(&late) > mean_weight(&early) && grow_loose <= 1.1
+    );
+    assert!(
+        mean_weight(&late) >= mean_weight(&early),
+        "кратность не может уменьшаться при связанном производстве: {} против {}",
+        mean_weight(&late),
+        mean_weight(&early)
+    );
+}
+
+#[test]
+fn r3_the_book_closes_with_named_defect() {
+    let tight = run_rewire(0.4, 3000, SEED);
+    let loose = run_rewire(0.1, 3000, SEED);
+    println!(
+        "R3: износ 0.4 — невязка {:.6}, дефект описаний {:.6}, остаток {:.3e}; износ 0.1 — невязка {:.6}, дефект {:.6}, остаток {:.3e}",
+        tight.residual, tight.defect, tight.residual + tight.defect,
+        loose.residual, loose.defect, loose.residual + loose.defect
+    );
+    println!(
+        "R3 ВЕРДИКТ (книга сходится с учётом дефекта): {}",
+        (tight.residual + tight.defect).abs() < 1e-6 && (loose.residual + loose.defect).abs() < 1e-6
+    );
+    assert!(
+        (tight.residual + tight.defect).abs() < 1e-6,
+        "книга обязана сходиться при износе 0.4: {:.3e}",
+        tight.residual + tight.defect
+    );
+    assert!(
+        (loose.residual + loose.defect).abs() < 1e-6,
+        "книга обязана сходиться при износе 0.1: {:.3e}",
+        loose.residual + loose.defect
+    );
+}
+
+/// Прогон линии от `Bottle` с заданным износом, числом копий и вероятностью ремонта.
+fn run_rewire_repair(degrade: f64, steps: usize, seed: u64, copies: usize, r_repair: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = copies;
+    h.r_repair = r_repair;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = degrade;
+        }
+    }
+    for _ in 0..steps {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn r4_variation_of_edges_requires_repair_below_one() {
+    // Ревизия 2: при трёх копиях и ремонте большинством одна испорченная копия всегда перебивается
+    // двумя целыми, поэтому вариация рёбер практически нулевая, и отбору не на чем работать.
+    // Здесь ремонт снят (`r = 0`, одна копия) — и тогда структура может меняться по наследству.
+    let tight = run_rewire_repair(0.4, 3000, SEED, 1, 0.0);
+    let loose = run_rewire_repair(0.1, 3000, SEED, 1, 0.0);
+    println!(
+        "R4 (одна копия, ремонт снят, 3000 шагов): износ 0.4 — организмов {}, доля двойного производителя {:.3}, средняя кратность {:.3}; износ 0.1 — организмов {}, доля {:.3}, средняя кратность {:.3}",
+        tight.orgs.len(), double_share(&tight), mean_weight(&tight),
+        loose.orgs.len(), double_share(&loose), mean_weight(&loose)
+    );
+    println!(
+        "R4 ВЕРДИКТ P7 (при износе 0.4 доля выше, чем при 0.1, и выше стартовой): {}",
+        double_share(&tight) > double_share(&loose) && double_share(&tight) > 0.0
+    );
+    println!(
+        "R4 ВЕРДИКТ R3 (книга сходится с учётом дефекта): {}",
+        (tight.residual + tight.defect).abs() < 1e-6 && (loose.residual + loose.defect).abs() < 1e-6
+    );
+    assert!(
+        (tight.residual + tight.defect).abs() < 1e-6,
+        "книга обязана сходиться при износе 0.4: {:.3e}",
+        tight.residual + tight.defect
+    );
+}
+
+#[test]
+fn r5_a_planted_double_producer_is_rejected_by_the_dynamics() {
+    // Механизм, а не корреляция: та же длина `46`, то же число рёбер `5`, тот же насос. Различие —
+    // основа `T` объявлена дважды от одного процесса. Если такая сеть физически недопустима
+    // (объявленная основа не оплачена входами, дефект массы `−1` за оборот), динамика обязана
+    // отдать ей меньше, чем разделению.
+    let mut out = Vec::new();
+    for kind in [Kind::A, Kind::Double] {
+        let mut h = Herd::new_cfg_energy(&[kind], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        for _ in 0..2000 {
+            h.step();
+        }
+        let d = kind.genome().producers[0].clone();
+        println!(
+            "R5 (δ = 0.4, 2000 шагов): {} (основа T {:?}, длина {}) — организмов {}, рождений {}, дефект описаний {:.6}",
+            kind.tag(), d, kind.genome().len_symbols(), h.orgs.len(), h.births, h.defect
+        );
+        out.push((h.orgs.len(), h.births));
+    }
+    println!(
+        "R5 ВЕРДИКТ P8 (посаженный двойной производитель отвергается динамикой): {}",
+        out[1].0 < out[0].0
+    );
+    // Кратность ребра в цену описания не входит: `n_edges` считает записи, а не величины, поэтому
+    // `Double` даже **короче** (`44` против `46`). Значит его проигрыш — не про цену наследования,
+    // а про физику: объявленная основа не оплачена входами.
+    assert!(
+        Kind::Double.genome().len_symbols() <= Kind::A.genome().len_symbols(),
+        "кратность ребра не должна удорожать описание: {} против {}",
+        Kind::Double.genome().len_symbols(),
+        Kind::A.genome().len_symbols()
+    );
+    assert!(
+        out[1].0 <= out[0].0,
+        "двойная основа не может быть выгоднее оплаченной: {} против {}",
+        out[1].0,
+        out[0].0
+    );
+}
+
+#[test]
+fn r0_variation_exists_but_does_not_fix() {
+    // Прежде чем утверждать «отбор не работает», надо показать, что **вариация есть**: иначе
+    // отрицательный результат говорит о нулевой порче, а не о отборе. Плечо считает, сколько раз
+    // порча рёбер записалась в журнал и какой максимальной кратности достигли описания за прогон.
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    let mut max_weight = 0i64;
+    for _ in 0..3000 {
+        h.step();
+        for o in &h.orgs {
+            let w = edge_weight_t(&o.genome);
+            if w > max_weight {
+                max_weight = w;
+            }
+        }
+    }
+    let edge_notes = h
+        .log
+        .iter()
+        .filter(|s| s.contains("кратность") || s.contains("ребро переписано"))
+        .count();
+    println!(
+        "R0 (одна копия, ремонт снят, износ 0.4, 3000 шагов): рождений {}, смертей {}, организмов {}, заметок о рёбрах {}, максимальная кратность за прогон {}, доля двойного в конце {:.3}",
+        h.births, h.deaths, h.orgs.len(), edge_notes, max_weight, double_share(&h)
+    );
+    println!(
+        "R0 ВЕРДИКТ (вариация есть, но не закрепляется): {}",
+        edge_notes > 0 && max_weight >= 2 && double_share(&h) == 0.0
+    );
+    assert!(
+        edge_notes > 0,
+        "порча рёбер обязана записываться в журнал, иначе плечо меряет нулевую вариацию"
     );
 }

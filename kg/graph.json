@@ -3380,6 +3380,70 @@
       "kind": "claim"
     },
     {
+      "id": "C-064",
+      "text": "Наследуемая перестройка рёбер существует, но в этой архитектуре не закрепляется, и причина физическая, а не ценовая. Старт — Bottle (основа T от одного производителя), метрика — суммарная кратность рёбер к основе T. Вариация есть: при одной копии и снятом ремонте за 3000 шагов записано 20 порч рёбер, максимальная кратность достигала 2, рождений 268, смертей 257. Закрепления нет: при износе 0.4 живых 8 при доле двойного производителя 0.000 и средней кратности 1.000, при износе 0.1 живых 11 при тех же 0.000 и 1.000; и с тремя копиями при полном ремонте, и с одной копией без ремонта (12 организмов при 0.4, 14 при 0.1). Причина проверена посадкой варианта: двойная основа от одного процесса даёт 0 организмов и 0 рождений при длине описания 44, тогда как разделение даёт 13 организмов и 157 рождений при длине 46 — то есть недопустимая сеть даже дешевле в копировании, но не собирается, а дефект её описания отрицателен (−54.591777 за прогон). Отсюда же дефект модели цены: n_edges считает записи, а не кратности, поэтому удвоенная кратность ребра не оплачивается описанием. Книга мира при этом сходится: при износе 0.4 невязка 181.605939 равна дефекту −181.605939 до 2.913e-11.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs, core/src/genome.rs",
+        "parameters": "старт Bottle, износ основы 0.4 и 0.1, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, cost = 0.05, m_sym = 0.02, e_sym = 0.005, копий 3 и 1, ремонт 1.0 и 0.0, μ = 0.02, потолок счёта 96, горизонты 3000 и 2000",
+        "conditions": "порча рёбер через Genome::corrupt_edge (кратность +1 или переписывание на другой процесс); функции приспособленности нет"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§2, вариация",
+          "quote": "[R0 вариация] при одной копии, снятом ремонте и износе `0.4` за `3000` шагов записано `20` порч рёбер, максимальная кратность достигала `2`, рождений `268`, смертей `257`, а доля двойного производителя в конце `0.000`",
+          "quote_line": 19,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "вариация измерена до вывода"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§3, нет закрепления",
+          "quote": "[R1 нет закрепления] при износе `0.4` через `3000` шагов живых `8` при доле двойного производителя `0.000` и средней кратности `1.000`; при износе `0.1` живых `11` при тех же `0.000` и `1.000`",
+          "quote_line": 25,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "закрепления нет в обоих режимах"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§3, ремонт",
+          "quote": "[R4 ремонт] при одной копии и снятом ремонте износ `0.4` даёт `12` организмов, износ `0.1` — `14`, доля двойного производителя `0.000` в обоих случаях",
+          "quote_line": 32,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "ремонт не виноват"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§4, посаженный вариант",
+          "quote": "[R5 посаженный вариант] при износе `0.4` разделение даёт `13` организмов и `157` рождений при длине описания `46`, а посаженный двойной производитель — `0` организмов и `0` рождений при длине `44`",
+          "quote_line": 39,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "механизм подтверждён посадкой"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§5, книга",
+          "quote": "[R3 книга] при износе `0.4` невязка `181.605939` равна дефекту описаний `−181.605939` до `2.913e-11`; при износе `0.1` невязка `26.093201` равна дефекту `−26.093201` до `2.916e-11`",
+          "quote_line": 51,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "книга сходится с дефектом"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -32609,6 +32673,55 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2172",
+      "text": "Наследуемая перестройка рёбер: вариация есть (20 порч, максимальная кратность 2, 268 рождений), закрепления нет (доля 0.000 и кратность 1.000 при износе 0.4 и 0.1, и с ремонтом, и без); посаженный двойной производитель даёт 0 организмов при длине 44 против 13 организмов при длине 46; книга сходится с дефектом до 2.913e-11.",
+      "test": "r0_variation_exists_but_does_not_fix",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2171.md",
+      "relations": [
+        {
+          "target": "C-064",
+          "type": "supports"
+        },
+        {
+          "target": "C-063",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§2, вариация",
+          "quote": "[R0 вариация] при одной копии, снятом ремонте и износе `0.4` за `3000` шагов записано `20` порч рёбер, максимальная кратность достигала `2`, рождений `268`, смертей `257`, а доля двойного производителя в конце `0.000`",
+          "quote_line": 19,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "вариация есть"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2171.md",
+          "locator": "§4, посаженный вариант",
+          "quote": "[R5 посаженный вариант] при износе `0.4` разделение даёт `13` организмов и `157` рождений при длине описания `46`, а посаженный двойной производитель — `0` организмов и `0` рождений при длине `44`",
+          "quote_line": 39,
+          "source": "docs/FINDING-2171.md",
+          "source_sha256": "c82fbe9f266f53d223e4469a7e662320e06319075d44959396c1bb035f4fe668",
+          "strength": "механизм подтверждён"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "наследуемая перестройка рёбер и её закрепление"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -52525,13 +52638,13 @@
     },
     {
       "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -52570,13 +52683,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -52620,8 +52733,8 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -52630,8 +52743,8 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -52665,13 +52778,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -52815,13 +52928,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -52995,13 +53108,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -53035,13 +53148,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -53075,6 +53188,11 @@
     },
     {
       "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -53084,11 +53202,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -53505,12 +53618,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -53520,12 +53633,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -53579,6 +53692,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-064",
+      "to": "EXP-CARGO-2172",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -53620,8 +53738,8 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -53630,18 +53748,18 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
       "to": "EV-EXP-PRICE-KINKS",
       "type": "stated_in"
+    },
+    {
+      "from": "F-023",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -56415,13 +56533,13 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
-      "type": "tested_in"
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -56445,12 +56563,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -56781,6 +56899,16 @@
     {
       "from": "EXP-CARGO-2171",
       "to": "C-061",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2172",
+      "to": "C-064",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2172",
+      "to": "C-063",
       "type": "extends"
     },
     {
