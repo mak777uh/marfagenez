@@ -267,6 +267,8 @@ struct Herd {
     birth_by_flow: bool,
     /// Требовать ли для рождения энергетический избыток (`Q-87`).
     birth_by_energy: bool,
+    /// Требовать ли для рождения оплату обязательства ещё одного организма (`Q-94`).
+    birth_pays_obligation: bool,
     /// Передавать ли ребёнку половину собранной основы `cᵐ` (`Q-89`).
     inherit_machinery: bool,
     /// Порог основы, ниже которого передача не идёт (`Q-90`).
@@ -372,6 +374,7 @@ impl Herd {
             birth_energy: 0,
             birth_by_flow: false,
             birth_by_energy: false,
+            birth_pays_obligation: false,
             inherit_machinery: false,
             machinery_floor: 0.0,
             machinery_frac: 0.5,
@@ -536,9 +539,16 @@ impl Herd {
             } else {
                 o.world.x[FOOD] >= mass + RESERVE * self.reserve_food
             };
+            // `Q-94`: право на потомство требует ещё и обязательства поддержания одного организма.
+            // Это гейт, а не плата: книги массы и энергии не меняются.
+            let obligation_gate = if self.birth_pays_obligation {
+                o.world.maintenance_obligation()
+            } else {
+                0.0
+            };
             let energy_ok = if self.birth_by_energy {
                 // `Q-87`: потомство оплачено дефицитным ресурсом — энергией.
-                o.e_surplus >= paid_energy + ENERGY_RESERVE * self.reserve_energy
+                o.e_surplus >= paid_energy + ENERGY_RESERVE * self.reserve_energy + obligation_gate
             } else {
                 o.world.energy >= paid_energy + ENERGY_RESERVE * self.reserve_energy
             };
@@ -3792,4 +3802,194 @@ fn n15_affordable_maint() {
         "книга мира обязана сойтись: {:?}",
         residuals
     );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-94`: рождение, оплатившее обязательство одного организма (`N*` не перелетается).
+// Предсказания заморожены в `docs/prereg/PREREG-PAYOBLIG-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_payoblig(seed: u64, base: f64, structural: bool, mu_needs: f64, pays: bool) -> Herd {
+    let mut h = maint_setup(seed, base, structural, mu_needs, J_AFFORD);
+    h.birth_pays_obligation = pays;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n16_birth_pays_obligation() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // (метка, содержание, структурный множитель, порча, правило оплаты)
+    for (tag, base, structural, mu, pays) in [
+        ("A", 0.0_f64, false, 0.02_f64, false),
+        ("B", MAINT_SYM, true, 0.0, true),
+        ("C", MAINT_SYM, true, 0.02, true),
+        ("D", MAINT_SYM, true, 0.02, false),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        let mut obligations = Vec::new();
+        for k in 0..5u64 {
+            let h = run_payoblig(SEED + k, base, structural, mu, pays);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            obligations.push(if h.orgs.is_empty() {
+                0.0
+            } else {
+                h.orgs.iter().map(|o| o.world.maintenance_obligation()).sum::<f64>()
+                    / h.orgs.len() as f64
+            });
+        }
+        println!(
+            "N16 плечо {} (содержание {}, структурный множитель {}, порча needs {}, правило оплаты {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}, обязательство на организм {:.6}",
+            tag,
+            base,
+            structural,
+            mu,
+            pays,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            share,
+            mean(&obligations)
+        );
+    }
+    // разведочно: почему гейт не спасает — приход масштабируется дележом, а содержание списывается целиком
+    for (tag, base, structural, mu, pays) in [
+        ("A", 0.0_f64, false, 0.02_f64, false),
+        ("B", MAINT_SYM, true, 0.0, true),
+        ("D", MAINT_SYM, true, 0.02, false),
+    ] {
+        let mut h = maint_setup(SEED, MAINT_SYM, true, mu, J_AFFORD);
+        h.maint_base = [base; 4];
+        if base > 0.0 {
+            for i in 0..h.orgs.len() {
+                for j in 0..4 {
+                    let mut refs = 0usize;
+                    for p in &h.orgs[i].genome.procs {
+                        refs += p.needs.iter().filter(|n| **n == j).count();
+                    }
+                    let f = if structural { 1.0 + 0.5 * refs as f64 } else { 1.0 };
+                    h.orgs[i].world.net.constraints[j].maint = base * f;
+                }
+            }
+        }
+        h.birth_pays_obligation = pays;
+        for _ in 0..200 {
+            h.step();
+        }
+        let n = h.orgs.len();
+        let obligation: f64 = h.orgs.iter().map(|o| o.world.maintenance_obligation()).sum();
+        let demand: f64 = h.orgs.iter().map(|o| o.world.energy_demand()).sum();
+        let energy: f64 = h.orgs.iter().map(|o| o.world.energy).sum();
+        let deficit: f64 = h.orgs.iter().map(|o| o.world.energy_deficit).sum();
+        let cm0: f64 = if n > 0 {
+            h.orgs.iter().map(|o| o.world.cm[0]).sum::<f64>() / n as f64
+        } else {
+            0.0
+        };
+        let cfmin: f64 = if n > 0 {
+            h.orgs
+                .iter()
+                .map(|o| o.world.cf().iter().cloned().fold(f64::INFINITY, f64::min))
+                .fold(f64::INFINITY, f64::min)
+        } else {
+            0.0
+        };
+        let alive = h.orgs.iter().filter(|o| o.alive()).count();
+        println!(
+            "N16 РАЗВЕДКА {} после 200 шагов: организмов {}, живых {}, обязательство {:.6}, спрос энергии {:.6}, энергия тел {:.6}, недоплата {:.6}, шагов при связанном притоке {}, приток за шаг {}, cᵐ[0] среднее {:.6}, минимум заполнения {:.6}",
+            tag,
+            n,
+            alive,
+            obligation,
+            demand,
+            energy,
+            deficit,
+            h.energy_bound_steps,
+            J_AFFORD,
+            cm0,
+            cfmin
+        );
+    }
+    println!(
+        "N16 ВЕРДИКТ P4 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// Разведочная трасса (не предрегистрирована): где именно гибнет линия при цене.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n16_trace() {
+    for (tag, base, pays) in [("B", MAINT_SYM, true), ("A", 0.0_f64, false)] {
+        let mut h = maint_setup(SEED, base, true, 0.0, J_AFFORD);
+        h.birth_pays_obligation = pays;
+        let mut prev_bound = 0usize;
+        let mut prev_births = 0usize;
+        let mut prev_deaths = 0usize;
+        for block in 0..8 {
+            for _ in 0..500 {
+                h.step();
+            }
+            let n = h.orgs.len();
+            let assembled = h.orgs.iter().filter(|o| o.assembled_at.is_some()).count();
+            let alive = h.orgs.iter().filter(|o| o.alive()).count();
+            let obligation: f64 = h.orgs.iter().map(|o| o.world.maintenance_obligation()).sum();
+            let energy: f64 = h.orgs.iter().map(|o| o.world.energy).sum();
+            let cm: f64 = h
+                .orgs
+                .iter()
+                .map(|o| (0..4).map(|j| o.world.cm[j]).sum::<f64>())
+                .sum();
+            let food: f64 = h.orgs.iter().map(|o| o.world.x[FOOD]).sum();
+            println!(
+                "N16 ТРАССА {} шаг {}: организмов {}, собрано {}, живых {}, рождений +{} (всего {}), смертей +{} (всего {}), связанных шагов +{}, пул {:.3}, энергия тел {:.3}, обязательство {:.6}, основа {:.3}, пища {:.3}",
+                tag,
+                (block + 1) * 500,
+                n,
+                assembled,
+                alive,
+                h.births - prev_births,
+                h.births,
+                h.deaths - prev_deaths,
+                h.deaths,
+                h.energy_bound_steps - prev_bound,
+                h.pool,
+                energy,
+                obligation,
+                cm,
+                food
+            );
+            prev_bound = h.energy_bound_steps;
+            prev_births = h.births;
+            prev_deaths = h.deaths;
+        }
+    }
 }
