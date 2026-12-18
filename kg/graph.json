@@ -5006,6 +5006,120 @@
       "kind": "claim"
     },
     {
+      "id": "C-100",
+      "text": "В живом режиме (cooldown = 50) цена содержания работает рычагом: при выживании 5/5 во всех трёх плечах среднее число зависимостей равно 1.288 без цены, 0.732 при 0.02·(1+0.5·refs_j) и 0.280 при 0.04·(1+0.5·refs_j), а число организмов падает 33.8 → 16.6 → 9.6 при рождениях 1194.0 → 1199.8 → 782.6. Это первая проверка ценовой оси за линию Q-88–Q-99, где все замороженные предсказания выполнены; цена не налог и не приговор, а рычаг, и отклик монотонен по её величине.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0, 0.02 и 0.04 с структурным множителем, гейт по обязательству и пропорциональная оплата выключены, горизонт 12000, пять seed’ов на режим",
+        "conditions": "cooldown = 50, три значения содержания, пять seed’ов на плечо"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-097",
+          "type": "extends"
+        },
+        {
+          "target": "C-081",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§3, без цены",
+          "quote": "[без цены] организмы `27, 33, 29, 52, 28` (среднее `33.8`); рождения `1194.0`; нужды `1.296, 1.576, 1.414,",
+          "quote_line": 26,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "среднее 1.288"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§3, цена 0.02",
+          "quote": "[цена `0.02`] организмы `16, 17, 17, 16, 17` (среднее `16.6`); рождения `1199.8`; нужды `1.188, 0.706,",
+          "quote_line": 29,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "среднее 0.732"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§3, цена 0.04",
+          "quote": "[цена `0.04`] организмы `12, 10, 4, 12, 10` (среднее `9.6`); рождения `782.6`; нужды `0.0, 0.0, 0.0, 0.0,",
+          "quote_line": 32,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "среднее 0.280"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-101",
+      "text": "Цена отбирает отсутствие зависимостей, а не организацию: доля организмов без единой зависимости растёт с 0.111, 0.091, 0.414, 0.0, 0.607 (среднее 0.245) без цены до 0.438, 0.353, 0.588, 1.0, 0.353 (среднее 0.546) при 0.02 и до 1.0, 1.0, 1.0, 1.0, 0.0 (среднее 0.800) при 0.04, где в четырёх seed’ах из пяти вся популяция не имеет зависимостей. Причина в онтологии: needs есть только предусловие процесса (d_i = vmax·min(1, E/10)·Π cᶠ), то есть каждая зависимость сужает работу процесса и ничего не даёт взамен. Пока у зависимости нет платы, отбор по цене обязан её удалять.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0, 0.02 и 0.04 с структурным множителем, гейт по обязательству и пропорциональная оплата выключены, горизонт 12000, пять seed’ов на режим",
+        "conditions": "доля организмов без зависимостей в трёх плечах"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-100",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§4, доля",
+          "quote": "[доля организмов без зависимостей] без цены `0.111, 0.091, 0.414, 0.0, 0.607` (среднее `0.245`); при `0.02`",
+          "quote_line": 40,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "растёт до 0.800"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-102",
+      "text": "Эрозия и отбор различимы по доле организмов без зависимостей: структура падает и без цены (1.288 против 4.000 на старте) при том же ремонте описания, равном нулю, но доля нулевых там 0.245, а цена поднимает её до 0.546 и 0.800. Порча описания одинакова во всех трёх плечах, поэтому различие нельзя отнести к ней: доля нулевых зависит от цены, а эрозия от неё не зависит. Это и есть измеряемый различитель эрозии и отбора в этой онтологии.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0, 0.02 и 0.04 с структурным множителем, гейт по обязательству и пропорциональная оплата выключены, горизонт 12000, пять seed’ов на режим",
+        "conditions": "сравнение доли нулевых при одинаковой порче и разной цене"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-082",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§5, эрозия",
+          "quote": "[структура падает и без цены] в контроле среднее `1.288` против `4.000` на старте — это эрозия описания без",
+          "quote_line": 53,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "эрозия отделена от отбора"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -35701,6 +35815,73 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2196",
+      "text": "Цена в живом режиме (cooldown = 50, J = 2.4): все пять seed’ов живы во всех трёх плечах; среднее число зависимостей 1.288 (без цены), 0.732 (0.02) и 0.280 (0.04); число организмов 33.8, 16.6, 9.6; рождения 1194.0, 1199.8, 782.6; доля организмов без зависимостей 0.245, 0.546, 0.800. Цена работает рычагом, и отбирает она отсутствие зависимостей.",
+      "test": "n21_price_in_live_regime",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2193.md",
+      "relations": [
+        {
+          "target": "C-100",
+          "type": "supports"
+        },
+        {
+          "target": "C-101",
+          "type": "supports"
+        },
+        {
+          "target": "C-102",
+          "type": "supports"
+        },
+        {
+          "target": "C-097",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§3, без цены",
+          "quote": "[без цены] организмы `27, 33, 29, 52, 28` (среднее `33.8`); рождения `1194.0`; нужды `1.296, 1.576, 1.414,",
+          "quote_line": 26,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "контроль"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§3, цена 0.04",
+          "quote": "[цена `0.04`] организмы `12, 10, 4, 12, 10` (среднее `9.6`); рождения `782.6`; нужды `0.0, 0.0, 0.0, 0.0,",
+          "quote_line": 32,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "жёсткая цена"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2193.md",
+          "locator": "§4, доля",
+          "quote": "[доля организмов без зависимостей] без цены `0.111, 0.091, 0.414, 0.0, 0.607` (среднее `0.245`); при `0.02`",
+          "quote_line": 40,
+          "source": "docs/FINDING-2193.md",
+          "source_sha256": "ceacf14b80f0f79ea26208ac70cda654f1c42fef3f5baad55a208a33149a6ce6",
+          "strength": "отбор отсутствия"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "цена содержания в живом режиме: три плеча по пять seed’ов, горизонт 12000"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -55612,6 +55793,11 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -55619,11 +55805,6 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -55667,12 +55848,12 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -55717,13 +55898,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -55757,13 +55938,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -55832,13 +56013,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -55907,13 +56088,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -56167,12 +56348,12 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -56941,6 +57122,41 @@
       "type": "tested_in"
     },
     {
+      "from": "C-100",
+      "to": "C-097",
+      "type": "extends"
+    },
+    {
+      "from": "C-100",
+      "to": "C-081",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-100",
+      "to": "EXP-CARGO-2196",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-101",
+      "to": "C-100",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-101",
+      "to": "EXP-CARGO-2196",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-102",
+      "to": "C-082",
+      "type": "extends"
+    },
+    {
+      "from": "C-102",
+      "to": "EXP-CARGO-2196",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -56987,13 +57203,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -57002,12 +57218,12 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -59772,6 +59988,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -59779,11 +60000,6 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -59812,12 +60028,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -60529,6 +60745,26 @@
       "from": "EXP-CARGO-2195",
       "to": "C-093",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2196",
+      "to": "C-100",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2196",
+      "to": "C-101",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2196",
+      "to": "C-102",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2196",
+      "to": "C-097",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

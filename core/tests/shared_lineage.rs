@@ -4481,3 +4481,88 @@ fn n20_pause_damps() {
         residuals
     );
 }
+
+
+// ---------------------------------------------------------------------------
+// `Q-99`: цена содержания в живом режиме (`cooldown = 50`, `C-097`).
+// Предсказания заморожены в `docs/prereg/PREREG-LIVE-PRICE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+const LIVE_PAUSE: usize = 50;
+
+fn run_live_price(seed: u64, base: f64) -> Herd {
+    let mut h = maint_setup(seed, base, base > 0.0, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n21_price_in_live_regime() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(String, usize, f64, f64)> = Vec::new();
+    for (tag, base) in [("A", 0.0_f64), ("B", MAINT_SYM), ("C", 2.0 * MAINT_SYM)] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        let mut min_lams = Vec::new();
+        for k in 0..5u64 {
+            let h = run_live_price(SEED + k, base);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            min_lams.push(h.min_lam);
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let m = mean(&needs);
+        println!(
+            "N21 плечо {} (содержание {}, cooldown {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}, min λ (минимум {:.3}), выжило {}",
+            tag,
+            base,
+            LIVE_PAUSE,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            m,
+            share,
+            min_lams.iter().cloned().fold(1.0_f64, f64::min),
+            alive
+        );
+        let share_any = share.iter().any(|x| *x > 0.0);
+        out.push((tag.to_string(), alive, m, if share_any { 1.0 } else { 0.0 }));
+    }
+    let get = |t: &str| out.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ta, alive_a, ma, _) = get("A");
+    let (_tb, alive_b, mb, _sb) = get("B");
+    let (_tc, alive_c, mc, _sc) = get("C");
+    println!("N21 ВЕРДИКТ L1 (в B живы не меньше четырёх seed’ов): {}", alive_b >= 4);
+    println!(
+        "N21 ВЕРДИКТ L2 (среднее в B ниже, чем в A, а в C не выше, чем в B): {}",
+        mb < ma && mc <= mb
+    );
+    println!("N21 ВЕРДИКТ L3 (в C живы не меньше трёх seed’ов): {}", alive_c >= 3);
+    println!(
+        "N21 ВЕРДИКТ L4 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = alive_a;
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
