@@ -5859,6 +5859,92 @@
       "kind": "claim"
     },
     {
+      "id": "C-121",
+      "text": "Смертность собранных при катализе равномерна, а не кучна: при цене 0.01 смерти после сборки по шести окнам дают 554, 525, 636, 676, 604, 566 при утечке 0.1 и 445, 312, 340, 315, 343, 362 при 0.3 (максимум не выше 1.5 минимума), доля смертей в окне пика и следующем за ним равна 0.303, а окно пика равно первому в обоих плечах. Значит гипотеза перелёта для этой пары опровергнута: сильная скидка повышает смертность ровно, без всплеска.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена при утечке 0.1 и 0.3, содержание 0.01, горизонт 12000, шесть окон по 2000 шагов, пять seed’ов на плечо",
+        "conditions": "два плеча по пять seed’ов, смерти после сборки по окнам времени"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-118",
+          "type": "extends"
+        },
+        {
+          "target": "C-089",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2202",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2200.md",
+          "locator": "§3, равномерность",
+          "quote": "[смерти после сборки по шести окнам почти равны: 554 против 676 при среднем 593] при `ε = 0.1` окна дают",
+          "quote_line": 31,
+          "source": "docs/FINDING-2200.md",
+          "source_sha256": "a67f9920386545667a66b1160cb1b167200df6d35b15737d8f8f5fa1540b3836",
+          "strength": "554, 525, 636, 676, 604, 566"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2200.md",
+          "locator": "§3, пик",
+          "quote": "[пик численности приходится на первое окно, а не на поздний обвал] среднее окно пика равно `0` в обоих",
+          "quote_line": 36,
+          "source": "docs/FINDING-2200.md",
+          "source_sha256": "a67f9920386545667a66b1160cb1b167200df6d35b15737d8f8f5fa1540b3836",
+          "strength": "окно пика 0 в обоих плечах"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-122",
+      "text": "Приборы основы и энергии в этом режиме слепы: starved/births и deficit/births равны 0.000 в обоих плечах, потому что base_starved не растёт (вещество не связывает), а energy_deficit накапливался только в момент гибели тела. Поэтому предсказания P2 и P3 недействительны, а не опровергнуты, и вопрос «основа или энергия» требует отдельного прибора «дефицит на организм-шаг» (Q-110).",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена при утечке 0.1 и 0.3, содержание 0.01, горизонт 12000, шесть окон по 2000 шагов, пять seed’ов на плечо",
+        "conditions": "starved и deficit, нормированные на рождение, два плеча"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-121",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-081",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2202",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2200.md",
+          "locator": "§5, приборная слепота",
+          "quote": "[приборы основы и энергии вернули ноль в обоих плечах: starved/рождение 0.000, deficit/рождение 0.000]",
+          "quote_line": 50,
+          "source": "docs/FINDING-2200.md",
+          "source_sha256": "a67f9920386545667a66b1160cb1b167200df6d35b15737d8f8f5fa1540b3836",
+          "strength": "нули в обоих плечах, P2 и P3 недействительны"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -36874,6 +36960,45 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2202",
+      "kind": "experiment",
+      "text": "Причина гибели собранных: при цене 0.01 смерти после сборки по окнам 554, 525, 636, 676, 604, 566 (утечка 0.1) и 445, 312, 340, 315, 343, 362 (0.3); доля у пика 0.303; окно пика 0; структура 2.132 против 2.433; приборы основы и энергии дают ноль.",
+      "test": "n27_catalysis_death",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2200.md",
+      "relations": [
+        {
+          "target": "C-121",
+          "type": "supports"
+        },
+        {
+          "target": "C-122",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2200.md",
+          "locator": "§3",
+          "quote": "[смерти после сборки по шести окнам почти равны: 554 против 676 при среднем 593] при `ε = 0.1` окна дают",
+          "quote_line": 31,
+          "source": "docs/FINDING-2200.md",
+          "source_sha256": "a67f9920386545667a66b1160cb1b167200df6d35b15737d8f8f5fa1540b3836",
+          "strength": "равномерность смертей"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "два плеча по пять seed’ов, смерти по окнам времени"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -56785,7 +56910,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -56795,7 +56920,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -56835,11 +56960,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -56847,6 +56967,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -56885,17 +57010,17 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
     {
       "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
@@ -56930,13 +57055,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -57080,13 +57205,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -57340,17 +57465,17 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
     },
     {
       "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -57875,12 +58000,12 @@
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2178",
+      "to": "EXP-CARGO-2179",
       "type": "tested_in"
     },
     {
       "from": "C-070",
-      "to": "EXP-CARGO-2179",
+      "to": "EXP-CARGO-2178",
       "type": "tested_in"
     },
     {
@@ -57925,22 +58050,22 @@
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2188",
+      "to": "EXP-CARGO-2189",
       "type": "tested_in"
     },
     {
       "from": "C-079",
-      "to": "EXP-CARGO-2189",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-080",
       "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
       "from": "C-080",
       "to": "EXP-CARGO-2189",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-080",
+      "to": "EXP-CARGO-2188",
       "type": "tested_in"
     },
     {
@@ -58414,6 +58539,46 @@
       "type": "tested_in"
     },
     {
+      "from": "C-121",
+      "to": "C-118",
+      "type": "extends"
+    },
+    {
+      "from": "C-121",
+      "to": "C-089",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-121",
+      "to": "EXP-CARGO-2202",
+      "type": "uses"
+    },
+    {
+      "from": "C-121",
+      "to": "EXP-CARGO-2202",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-122",
+      "to": "C-121",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-122",
+      "to": "C-081",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-122",
+      "to": "EXP-CARGO-2202",
+      "type": "uses"
+    },
+    {
+      "from": "C-122",
+      "to": "EXP-CARGO-2202",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -58455,6 +58620,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
     },
@@ -58462,16 +58632,6 @@
       "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
-    },
-    {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -58482,6 +58642,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -61245,7 +61410,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -61255,7 +61420,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -61280,17 +61445,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -62106,6 +62271,16 @@
     {
       "from": "EXP-CARGO-2201",
       "to": "C-120",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2202",
+      "to": "C-121",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2202",
+      "to": "C-122",
       "type": "supports"
     },
     {

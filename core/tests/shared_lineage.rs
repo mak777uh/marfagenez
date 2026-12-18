@@ -277,6 +277,14 @@ struct Herd {
     min_lam: f64,
     /// Плата за выполненные предусловия процесса (`Q-100`): бюджет × (1 + a·sat).
     needs_payoff: f64,
+    /// `Q-109`: номер окна времени (шесть окон по `2000` шагов) — для кучности смертей.
+    steps: usize,
+    /// `Q-109`: смерти после сборки по окнам времени.
+    deaths_after_win: [usize; 6],
+    /// `Q-109`: окно, в котором численность достигла пика.
+    peak_win: usize,
+    /// `Q-109`: суммарный дефицит энергии всех организмов, включая погибших.
+    deficit: f64,
     /// `Q-108`: сколько организмов погибло, не собравшись (мера различия).
     deaths_unassembled: usize,
     /// `Q-108`: сколько погибло после сборки, по `alive()` (мера перелёта).
@@ -405,6 +413,10 @@ impl Herd {
             birth_obligation_scale: 1.0,
             min_lam: 1.0,
             needs_payoff: 0.0,
+            steps: 0,
+            deaths_after_win: [0; 6],
+            peak_win: 0,
+            deficit: 0.0,
             deaths_unassembled: 0,
             deaths_after: 0,
             pop_max: 0,
@@ -449,6 +461,9 @@ impl Herd {
     }
 
     fn step(&mut self) {
+        // `Q-109`: окно времени — для кучности смертей. Шесть окон по `2000` шагов.
+        let win = (self.steps / 2000).min(5);
+        self.steps += 1;
         self.shuffle();
         // `Q-102`: знак катализа — свойство мира, а не одного организма. Раздаётся каждый шаг,
         // поэтому новорождённый получает его в первом же шаге своей жизни.
@@ -602,6 +617,8 @@ impl Herd {
                     self.deaths += 1;
                     // `Q-108`: различие отдельно от перелёта.
                     self.deaths_unassembled += 1;
+                    // `Q-109`: дефицит энергии копится и у погибших, иначе он исчезает вместе с телом.
+                    self.deficit += o.world.energy_deficit;
                     continue;
                 }
             }
@@ -611,6 +628,9 @@ impl Herd {
                 self.deaths += 1;
                 // `Q-108`: гибель после сборки — отдельно от распада до сборки.
                 self.deaths_after += 1;
+                // `Q-109`: кучность по окнам и дефицит энергии погибшего.
+                self.deaths_after_win[win] += 1;
+                self.deficit += o.world.energy_deficit;
                 continue;
             }
             let charge = o.genome.len_symbols() as f64 * self.m_sym;
@@ -718,6 +738,7 @@ impl Herd {
         // `Q-108`: пик численности — мера темпа, меряется каждый шаг, а не в конце.
         if self.orgs.len() > self.pop_max {
             self.pop_max = self.orgs.len();
+            self.peak_win = win;
         }
 
         let after = self.total_mass();
@@ -5236,6 +5257,120 @@ fn n26_catalysis_tempo() {
         "при сильной скидке смертей больше: {:.0} против {:.0}",
         tb, tc
     );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "катализ не должен рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-109`: чем платит сильная скидка — перелёт, основа или энергия.
+// Предсказания заморожены в `docs/prereg/PREREG-CATALYSIS-DEATH-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n27_catalysis_death() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // (утечка) -> (живых, структура, смерти после сборки, окна смертей, окно пика, starved/рождение, deficit/рождение)
+    let mut out: Vec<(f64, usize, f64, f64, [usize; 6], usize, f64, f64)> = Vec::new();
+    for leak in [0.1_f64, 0.3] {
+        let mut alive_n = 0usize;
+        let mut needs: Vec<f64> = Vec::new();
+        let mut after: Vec<f64> = Vec::new();
+        let mut wins = [0usize; 6];
+        let mut peaks: Vec<usize> = Vec::new();
+        let mut starved_per: Vec<f64> = Vec::new();
+        let mut deficit_per: Vec<f64> = Vec::new();
+        for k in 0..5u64 {
+            let h = run_catalysis_leak(SEED + k, 0.0, 0.01, false, true, leak);
+            if !h.orgs.is_empty() {
+                alive_n += 1;
+            }
+            needs.push(mean_needs(&h));
+            after.push(h.deaths_after as f64);
+            for w in 0..6 {
+                wins[w] += h.deaths_after_win[w];
+            }
+            peaks.push(h.peak_win);
+            let births = h.births.max(1) as f64;
+            starved_per.push(h.starved / births);
+            deficit_per.push(h.deficit / births);
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "энергии выдано больше притока: {:.6} против {:.6}",
+                h.granted,
+                h.j_in * 12000.0
+            );
+        }
+        let peak_win = mean(&peaks.iter().map(|x| *x as f64).collect::<Vec<f64>>()).round() as usize;
+        println!(
+            "N27 утечка {:.1}: структура {:.3}, смертей после сборки {:.1}, по окнам {:?}, окно пика {}, starved/рождение {:.3}, deficit/рождение {:.3}, выжило {}",
+            leak, mean(&needs), mean(&after), wins, peak_win, mean(&starved_per), mean(&deficit_per), alive_n
+        );
+        out.push((leak, alive_n, mean(&needs), mean(&after), wins, peak_win,
+                  mean(&starved_per), mean(&deficit_per)));
+    }
+    let get = |leak: f64| -> (usize, f64, f64, [usize; 6], usize, f64, f64) {
+        let r = out.iter().find(|(l, ..)| (*l - leak).abs() < 1e-12).cloned().expect("плечо не найдено");
+        (r.1, r.2, r.3, r.4, r.5, r.6, r.7)
+    };
+    let (al_a, m_a, aft_a, win_a, pk_a, starv_a, def_a) = get(0.1);
+    let (al_b, m_b, aft_b, win_b, pk_b, starv_b, def_b) = get(0.3);
+    let next_win = (pk_a + 1).min(5);
+    let total_a: usize = win_a.iter().sum();
+    let share_peak = if total_a > 0 {
+        (win_a[pk_a] + win_a[next_win]) as f64 / total_a as f64
+    } else {
+        0.0
+    };
+    let p1 = share_peak >= 0.6;
+    let p2 = starv_a > starv_b;
+    let p3 = def_a > def_b;
+    let p4 = al_a == 5 && al_b == 5 && m_b > m_a;
+    println!(
+        "N27 ВЕРДИКТ P1 (не меньше 60% смертей после сборки кучны у пика; измерено {:.3}, окно пика {}): {}",
+        share_peak, pk_a, p1
+    );
+    println!("N27 ВЕРДИКТ P2 (starved/рождение выше при сильной скидке): {}", p2);
+    println!("N27 ВЕРДИКТ P3 (deficit/рождение выше при сильной скидке): {}", p3);
+    println!("N27 ВЕРДИКТ P4 (оба живы, структура выше у слабой скидки): {}", p4);
+    println!(
+        "N27 ВЕРДИКТ P5 (дефект нулевой, книга массы сходится, энергия не создаётся): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    // Измеренное, а не предсказанное: `P1` опровергнуто (смерти равномерны), а приборы основы и
+    // энергии вернули ноль — это не «нет причины», а слепой прибор, и он назван (`Q-110`).
+    let lo = *win_a.iter().min().unwrap() as f64;
+    let hi = *win_a.iter().max().unwrap() as f64;
+    assert!(
+        !p1 && share_peak < 0.6,
+        "смерти не кучны у пика: доля {:.3} при окне пика {}",
+        share_peak, pk_a
+    );
+    assert!(
+        hi <= 1.5 * lo,
+        "смерти по окнам почти равномерны: {:?}",
+        win_a
+    );
+    assert!(pk_a == 0, "пик достигается в первом окне, а не в позднем обвале: {}", pk_a);
+    assert!(p4, "известное обязано воспроизвестись: структура {:.3} против {:.3}", m_a, m_b);
+    assert!(
+        starv_a == 0.0 && def_a == 0.0,
+        "приборы основы и энергии обязаны быть названы слепыми: starved/рождение {:.3}, deficit/рождение {:.3}",
+        starv_a, def_a
+    );
+    let _ = (aft_a, aft_b, win_b, pk_b, starv_b, def_b, p2, p3);
     assert!(
         defects.iter().all(|d| *d < 1e-9),
         "катализ не должен рвать описание: {:?}",
