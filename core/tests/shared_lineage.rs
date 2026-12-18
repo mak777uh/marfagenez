@@ -191,6 +191,10 @@ struct Herd {
     /// Разрешена ли **допустимая** перестройка: перенос ребра между ограничениями при неизменной
     /// сумме кратностей. Пока флаг снят, порча идёт прежним путём.
     admissible: bool,
+    /// Частота порчи символов процессов при допустимой перестройке.
+    mu_proc: f64,
+    /// Частота переноса рёбер при допустимой перестройке.
+    mu_edge: f64,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -259,6 +263,8 @@ impl Herd {
             copies: 3,
             r_repair: 1.0,
             admissible: false,
+            mu_proc: 0.02,
+            mu_edge: 0.02,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -376,7 +382,7 @@ impl Herd {
             {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (child_genome, notes) = if self.admissible {
-                    o.genome.copy_with_admissible_errors(self.mu, &mut self.rng)
+                    o.genome.copy_with_two_rates(self.mu_proc, self.mu_edge, &mut self.rng)
                 } else {
                     o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng)
                 };
@@ -1630,4 +1636,87 @@ fn d4_which_layout_actually_spreads() {
         layouts.len() > 1
     );
     assert!(!tight.orgs.is_empty(), "линия не должна вымирать при износе 0.4");
+}
+
+// ---------------------------------------------------------------------------
+// `Q-78`: чей вклад в численность — порча процессов или перенос рёбер.
+// Предсказания заморожены в `docs/prereg/PREREG-SOURCES-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+/// Доля живых организмов с ненулевым поимённым дефектом массы.
+fn defective_share(h: &Herd) -> f64 {
+    if h.orgs.is_empty() {
+        return 0.0;
+    }
+    let n = h
+        .orgs
+        .iter()
+        .filter(|o| (0..o.world.net.processes.len().min(8)).any(|i| o.world.mass_defect(i).abs() > 1e-12))
+        .count();
+    n as f64 / h.orgs.len() as f64
+}
+
+fn run_sources(mu_proc: f64, mu_edge: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = mu_proc;
+    h.mu_edge = mu_edge;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn s1_sources_of_the_population_gain() {
+    let edges = run_sources(0.0, 0.02);
+    let procs = run_sources(0.02, 0.0);
+    let both = run_sources(0.02, 0.02);
+    for (name, h) in [("только рёбра", &edges), ("только процессы", &procs), ("оба", &both)] {
+        println!(
+            "S1 ({}): организмов {}, рождений {}, смертей {}, дефектных описаний {:.3}, дефект {:.6}, остаток книги {:.3e}",
+            name, h.orgs.len(), h.births, h.deaths, defective_share(h), h.defect,
+            h.residual + h.defect
+        );
+    }
+    println!(
+        "S1 ВЕРДИКТ S1 (только рёбра: от 6 до 11 организмов): {}",
+        (6..=11).contains(&edges.orgs.len())
+    );
+    println!(
+        "S1 ВЕРДИКТ S2 (порча процессов даёт больше, чем перенос рёбер): {}",
+        procs.orgs.len() > edges.orgs.len()
+    );
+    println!(
+        "S1 ВЕРДИКТ S3 (книга сходится в трёх плечах): {}",
+        (edges.residual + edges.defect).abs() < 1e-6
+            && (procs.residual + procs.defect).abs() < 1e-6
+            && (both.residual + both.defect).abs() < 1e-6
+    );
+    println!(
+        "S1 ВЕРДИКТ S4 (в плече процессов доля дефектных описаний выше 0.5): {}",
+        defective_share(&procs) > 0.5
+    );
+    for (name, h) in [("только рёбра", &edges), ("только процессы", &procs), ("оба", &both)] {
+        assert!(
+            (h.residual + h.defect).abs() < 1e-6,
+            "книга обязана сходиться ({}): {:.3e}",
+            name,
+            h.residual + h.defect
+        );
+    }
+    assert!(
+        edges.orgs.len() < N_MAX_ENERGY && procs.orgs.len() < N_MAX_ENERGY && both.orgs.len() < N_MAX_ENERGY,
+        "ёмкость обязана стоять ниже счёта: {} {} {}",
+        edges.orgs.len(),
+        procs.orgs.len(),
+        both.orgs.len()
+    );
 }

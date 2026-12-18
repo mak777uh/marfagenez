@@ -435,11 +435,24 @@ impl Genome {
     /// меньше, у другого больше, а сумма кратностей сохраняется. Поэтому объявленная основа остаётся
     /// оплаченной, дефект массы не меняется, и такая перестройка физически допустима.
     pub fn copy_with_admissible_errors(&self, mu: f64, rng: &mut Rng2) -> (Self, Vec<String>) {
+        self.copy_with_two_rates(mu, mu, rng)
+    }
+
+    /// То же, но частоты разделены: `mu_proc` — порча символов процессов, `mu_edge` — перенос рёбер.
+    ///
+    /// Разделение нужно, чтобы назвать источник изменения численности: пока обе частоты равны,
+    /// рост нельзя приписать ни структуре, ни физиологии (`NC-LF-020`).
+    pub fn copy_with_two_rates(
+        &self,
+        mu_proc: f64,
+        mu_edge: f64,
+        rng: &mut Rng2,
+    ) -> (Self, Vec<String>) {
         let mut g = self.clone();
         let mut log = Vec::new();
         for i in 0..g.procs.len() {
             for sym in 0..PROC_SYMBOLS {
-                if rng.uniform() < mu {
+                if rng.uniform() < mu_proc {
                     if let Some(what) = g.corrupt_symbol(i, sym, rng) {
                         log.push(what);
                     }
@@ -450,7 +463,7 @@ impl Genome {
         for j in 0..n_con {
             let mut k = 0;
             while k < g.producers[j].len() {
-                if rng.uniform() < mu {
+                if rng.uniform() < mu_edge {
                     let target = (rng.next_u64() as usize) % n_con;
                     if target != j {
                         let entry = g.producers[j].remove(k);
