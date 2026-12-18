@@ -3490,7 +3490,19 @@ fn n13_specific_base() {
 const MAINT_SYM: f64 = 0.02;
 
 fn run_maint(seed: u64, base: f64, structural: bool, mu_needs: f64) -> Herd {
-    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    run_maint_j(seed, base, structural, mu_needs, J_LOW)
+}
+
+fn run_maint_j(seed: u64, base: f64, structural: bool, mu_needs: f64, j: f64) -> Herd {
+    let mut h = maint_setup(seed, base, structural, mu_needs, j);
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+fn maint_setup(seed: u64, base: f64, structural: bool, mu_needs: f64, j: f64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, j);
     h.copies = 1;
     h.r_repair = 0.0;
     h.admissible = true;
@@ -3519,9 +3531,6 @@ fn run_maint(seed: u64, base: f64, structural: bool, mu_needs: f64) -> Herd {
         for j in 0..4 {
             o.world.net.constraints[j].degrade = 0.4;
         }
-    }
-    for _ in 0..3000 {
-        h.step();
     }
     h
 }
@@ -3610,6 +3619,161 @@ fn n14_maintenance_base() {
             "N14 плечо {} (разведочное: содержание {} со структурой): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
             tag,
             base,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            share
+        );
+    }
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-93`: посильная структурная цена при поднятом притоке (`J = 2.4`).
+// Предсказания заморожены в `docs/prereg/PREREG-AFFORD-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+const J_AFFORD: f64 = 2.4;
+
+/// Измеренное обязательство поддержания, недоплата, число ссылок и основа ограничений.
+fn maint_diag(h: &Herd) -> (f64, f64, Vec<usize>, Vec<f64>) {
+    if h.orgs.is_empty() {
+        return (0.0, 0.0, vec![], vec![]);
+    }
+    let o = &h.orgs[0];
+    let mut refs = vec![0usize; 4];
+    for p in &o.genome.procs {
+        for n in &p.needs {
+            if *n < 4 {
+                refs[*n] += 1;
+            }
+        }
+    }
+    let cm: Vec<f64> = (0..4).map(|j| o.world.cm[j]).collect();
+    (
+        o.world.maintenance_obligation(),
+        o.world.energy_deficit,
+        refs,
+        cm,
+    )
+}
+
+#[test]
+fn n15_affordable_maint() {
+    for (tag, base, structural, mu, j) in [
+        ("A", 0.0_f64, false, 0.02_f64, J_AFFORD),
+        ("C", MAINT_SYM, true, 0.02, J_AFFORD),
+        ("C_low", MAINT_SYM, true, 0.02, J_LOW),
+    ] {
+        let mut probe = maint_setup(SEED, base, structural, mu, j);
+        for _ in 0..200 {
+            probe.step();
+        }
+        let d = maint_diag(&probe);
+        println!(
+            "N15 ЦЕНА {} (содержание {}, структурный множитель {}, J = {}) после 200 шагов: организмов {}, обязательство {:.6} за шаг, недоплата {:.6}, refs {:?}, cᵐ {:?}",
+            tag, base, structural, j, probe.orgs.len(), d.0, d.1, d.2, d.3
+        );
+    }
+    let mut a_pop = Vec::new();
+    let mut a_births = Vec::new();
+    let mut a_needs = Vec::new();
+    let mut b_pop = Vec::new();
+    let mut b_births = Vec::new();
+    let mut b_needs = Vec::new();
+    let mut c_pop = Vec::new();
+    let mut c_births = Vec::new();
+    let mut c_needs = Vec::new();
+    let mut c_share = Vec::new();
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    for k in 0..5u64 {
+        let a = run_maint_j(SEED + k, 0.0, false, 0.02, J_AFFORD);
+        a_pop.push(a.orgs.len());
+        a_births.push(a.births);
+        a_needs.push(mean_needs(&a));
+        defects.push(a.defect.abs());
+        residuals.push(a.residual.abs());
+
+        let b = run_maint_j(SEED + k, MAINT_SYM, false, 0.0, J_AFFORD);
+        b_pop.push(b.orgs.len());
+        b_births.push(b.births);
+        b_needs.push(mean_needs(&b));
+        defects.push(b.defect.abs());
+        residuals.push(b.residual.abs());
+
+        let c = run_maint_j(SEED + k, MAINT_SYM, true, 0.02, J_AFFORD);
+        c_pop.push(c.orgs.len());
+        c_births.push(c.births);
+        c_needs.push(mean_needs(&c));
+        c_share.push(no_needs_share(&c));
+        defects.push(c.defect.abs());
+        residuals.push(c.residual.abs());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let ab = mean(&a_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let bb = mean(&b_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    let cb = mean(&c_births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+    println!(
+        "N15 плечо A (J = 2.4, содержание 0, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        a_pop, a_births, ab, mean(&a_needs)
+    );
+    println!(
+        "N15 плечо B (J = 2.4, содержание 0.02 без структуры, без порчи): организмов {:?}, рождений {:?} (среднее {:.1}), нужд среднее {:.3}",
+        b_pop, b_births, bb, mean(&b_needs)
+    );
+    println!(
+        "N15 плечо C (J = 2.4, содержание 0.02 со структурой, порча 0.02): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+        c_pop, c_births, cb, c_needs, mean(&c_needs), c_share
+    );
+    println!(
+        "N15 ВЕРДИКТ A1 (цена посильна: в C организмов не меньше 3 во всех повторностях): {}",
+        c_pop.iter().all(|p| *p >= 3)
+    );
+    println!(
+        "N15 ВЕРДИКТ A2 (цена различает: в C среднее ниже 3.5 и доля без зависимостей выше 0 хотя бы в одном seed’е): {}",
+        mean(&c_needs) < 3.5 && c_share.iter().any(|s| *s > 0.0)
+    );
+    println!(
+        "N15 ВЕРДИКТ A3 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    // разведочные плечи (не предрегистрированы): цена или порча без ремонта
+    for (tag, base, structural, mu) in [
+        ("D", 0.0_f64, false, 0.0_f64),
+        ("E", MAINT_SYM, true, 0.0_f64),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_maint_j(SEED + k, base, structural, mu, J_AFFORD);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        println!(
+            "N15 плечо {} (разведочное: содержание {}, структурный множитель {}, порча needs {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+            tag,
+            base,
+            structural,
+            mu,
             pops,
             births,
             mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
