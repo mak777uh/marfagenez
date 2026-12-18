@@ -150,6 +150,15 @@ impl Org {
         self.world.net.processes[0].vmax
     }
 
+    /// Пропускная способность: `vmax·min(1, E/10)·Π cᶠ` — то, что организм способен переработать,
+    /// с учётом собственных зависимостей (`Q-81`).
+    ///
+    /// Отличие от `demand()` принципиальное: там мощность насоса, здесь `demands()[0]` мира, где
+    /// учитываются `needs`. Именно поэтому дележ по этой величине делает структуру видимой.
+    fn throughput(&self) -> f64 {
+        self.world.demands()[0]
+    }
+
     fn alive(&self) -> bool {
         self.world.alive_now()
     }
@@ -197,6 +206,8 @@ struct Herd {
     mu_edge: f64,
     /// Частота порчи зависимостей (`needs`).
     mu_needs: f64,
+    /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
+    throughput_ration: bool,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -268,6 +279,7 @@ impl Herd {
             mu_proc: 0.02,
             mu_edge: 0.02,
             mu_needs: 0.0,
+            throughput_ration: false,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -323,7 +335,11 @@ impl Herd {
         }
 
         // дележ общего пула по спросу: недостача масштабирует всех одним множителем
-        let demands: Vec<f64> = self.orgs.iter().map(|o| o.demand()).collect();
+        let demands: Vec<f64> = if self.throughput_ration {
+            self.orgs.iter().map(|o| o.throughput()).collect()
+        } else {
+            self.orgs.iter().map(|o| o.demand()).collect()
+        };
         let total: f64 = demands.iter().sum();
         let lambda = if total > self.pool && total > 0.0 { self.pool / total } else { 1.0 };
         let mut taken = 0.0;
@@ -1961,5 +1977,104 @@ fn n1_selection_removes_dependencies() {
         tight.iter().all(|x| x.3.abs() < 1e-6),
         "книга обязана сходиться: {:?}",
         tight.iter().map(|x| x.3).collect::<Vec<f64>>()
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-81`: дележ по пропускной способности вместо мощности насоса.
+// Предсказания заморожены в `docs/prereg/PREREG-THROUGHPUT-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_needs_ration(degrade: f64, seed: u64, by_throughput: bool) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = 0.02;
+    h.throughput_ration = by_throughput;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = degrade;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n2_rationing_by_throughput() {
+    let mut pump_tight = Vec::new();
+    let mut thru_tight = Vec::new();
+    let mut thru_loose = Vec::new();
+    let mut pump_pop = Vec::new();
+    let mut thru_pop = Vec::new();
+    let mut loose_pop = Vec::new();
+    let mut loose_births = Vec::new();
+    for k in 0..5u64 {
+        let a = run_needs_ration(0.4, SEED + k, false);
+        pump_tight.push((mean_needs(&a), no_needs_share(&a), a.defect, a.residual));
+        pump_pop.push(a.orgs.len());
+        let b = run_needs_ration(0.4, SEED + k, true);
+        thru_tight.push((mean_needs(&b), no_needs_share(&b), b.defect, b.residual));
+        thru_pop.push(b.orgs.len());
+        let c = run_needs_ration(0.1, SEED + k, true);
+        thru_loose.push((mean_needs(&c), no_needs_share(&c), c.defect, c.residual));
+        loose_pop.push(c.orgs.len());
+        loose_births.push(c.births);
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let pt: Vec<f64> = pump_tight.iter().map(|x| x.0).collect();
+    let tt: Vec<f64> = thru_tight.iter().map(|x| x.0).collect();
+    let tl: Vec<f64> = thru_loose.iter().map(|x| x.0).collect();
+    let ps: Vec<f64> = pump_tight.iter().map(|x| x.1).collect();
+    let ts: Vec<f64> = thru_tight.iter().map(|x| x.1).collect();
+    let tls: Vec<f64> = thru_loose.iter().map(|x| x.1).collect();
+    let pd: Vec<f64> = pump_tight.iter().map(|x| x.2.abs()).collect();
+    let td: Vec<f64> = thru_tight.iter().map(|x| x.2.abs()).collect();
+    let td_l: Vec<f64> = thru_loose.iter().map(|x| x.2.abs()).collect();
+    println!(
+        "N2 (дележ по пропускной способности, 3000 шагов, старт 4 записи, износ 0.4): по насосу — нужд {:?}, среднее {:.3}, без нужд {:.3}, организмов {:?}",
+        pt, mean(&pt), mean(&ps), pump_pop
+    );
+    println!(
+        "N2: по пропускной способности, износ 0.4 — нужд {:?}, среднее {:.3}, без нужд {:.3}, организмов {:?}",
+        tt, mean(&tt), mean(&ts), thru_pop
+    );
+    println!(
+        "N2: по пропускной способности, износ 0.1 — нужд {:?}, среднее {:.3}, без нужд {:.3}, организмов {:?}, рождений {:?}",
+        tl, mean(&tl), mean(&tls), loose_pop, loose_births
+    );
+    println!(
+        "N2: плечо износа 0.4 умерло целиком — организмов {:?}, нужд по пустой популяции {:?}",
+        thru_pop, tt
+    );
+    println!(
+        "N2 ВЕРДИКТ P1 (при дележе по пропускной способности и износе 0.4 доля без зависимостей выше 0.5): {}",
+        mean(&ts) > 0.5
+    );
+    println!(
+        "N2 ВЕРДИКТ P2 (среднее число зависимостей там же ниже 2): {}",
+        mean(&tt) < 2.0
+    );
+    println!(
+        "N2 ВЕРДИКТ P3 (при дележе по насосу воспроизводится 1362 — среднее около 3.2, доля 0.000): {}",
+        (mean(&pt) - 3.2).abs() < 0.4 && mean(&ps) < 1e-9
+    );
+    println!(
+        "N2 ВЕРДИКТ P4 (дефект нулевой во всех плечах, книга сходится): {}",
+        pd.iter().all(|d| *d < 1e-9)
+            && td.iter().all(|d| *d < 1e-9)
+            && td_l.iter().all(|d| *d < 1e-9)
+    );
+    assert!(
+        td.iter().all(|d| *d < 1e-9) && td_l.iter().all(|d| *d < 1e-9) && pd.iter().all(|d| *d < 1e-9),
+        "смена правила дележа не должна рвать книгу масс: {:?} {:?} {:?}",
+        pd,
+        td,
+        td_l
     );
 }

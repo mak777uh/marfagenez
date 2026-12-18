@@ -3670,6 +3670,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-069",
+      "text": "Правило дележа общего пула — не свободный параметр модели, а условие существования: оно одновременно задаёт ландшафт отбора и порог выживания. Замена делителя с мощности насоса (vmax) на пропускную способность (demands()[0] = vmax·min(1, E/10)·Π cᶠ) при неизменном пуле уменьшает выдачу каждому, и воспроизводство прекращается: при износе 0.4 организмов 0, 0, 0, 0, 0 в пяти повторностях (вымирание), при износе 0.1 — организмов 1, 1, 1, 1, 1 и рождений 0, 0, 0, 0, 0 за 3000 шагов при среднем числе зависимостей ровно 4.000 (старт 4, изменения нет). Контроль на том же seed’е воспроизводит 1362 точно: дележ по насосу даёт среднее 3.223 и организмов 9, 8, 7, 9, 9. Дефект описаний 0.000000000 во всех плечах: смена правила дележа учёт массы не трогает. Отсюда: предсказание «при дележе по пропускной способности структура станет видимой» опровергнуто, механизм C-068 в чистом виде не проверен (опыт менял распределение и величину одновременно), а корректная постановка требует нормировки выдачи.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ основы 0.4 и 0.1, mu_proc = 0, mu_edge = 0, mu_needs = 0.02, копий 1, ремонт 0, J = 0.6, вещество 8.0, θ = 0.5, cap = 8.0, m_sym = 0.02, e_sym = 0.005, потолок счёта 96, горизонт 3000, пять seed’ов на режим, флаг throughput_ration",
+        "conditions": "единственное изменение — делитель спроса: vmax насоса против vmax·min(1, E/10)·Π cᶠ"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, контроль",
+          "quote": "[D1 контроль] дележ по насосу, износ `0.4`: среднее число зависимостей `3.223`, организмов `9, 8, 7, 9, 9` — плечо `1362` воспроизведено точно (`P3` подтверждено)",
+          "quote_line": 21,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "плечо 1362 воспроизведено точно"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, износ 0.4",
+          "quote": "[D2 износ 0.4] дележ по пропускной способности, износ `0.4`: организмов `0, 0, 0, 0, 0` — популяция вымирает во всех пяти повторностях; мерить долю варианта не на чем",
+          "quote_line": 23,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "популяция вымирает во всех пяти повторностях"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, износ 0.1",
+          "quote": "[D3 износ 0.1] дележ по пропускной способности, износ `0.1`: организмов `1, 1, 1, 1, 1`, рождений `0, 0, 0, 0, 0` за `3000` шагов, среднее число зависимостей ровно `4.000` при старте `4`",
+          "quote_line": 25,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "ни одного рождения за 3000 шагов"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, книга массы",
+          "quote": "[D4 книга] дефект описаний `0.000000000` во всех плечах, книга сходится: смена правила дележа учёт массы не трогает (`P4` подтверждено)",
+          "quote_line": 32,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "смена правила дележа книгу не рвёт"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -33182,6 +33236,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2177",
+      "text": "Дележ общего пула по пропускной способности вместо мощности насоса: при износе 0.4 пять повторностей дают 0 организмов (вымирание), при износе 0.1 — 1 организм и 0 рождений за 3000 шагов, среднее число зависимостей ровно 4.000 при старте 4. Контроль по насосу на тех же seed’ах даёт 3.223 и 9, 8, 7, 9, 9 организмов. Дефект описаний 0.000000000 во всех плечах. Правило дележа — условие существования, а не настройка видимости структуры.",
+      "test": "n2_rationing_by_throughput",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2176.md",
+      "relations": [
+        {
+          "target": "C-069",
+          "type": "supports"
+        },
+        {
+          "target": "C-068",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-062",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, контроль",
+          "quote": "[D1 контроль] дележ по насосу, износ `0.4`: среднее число зависимостей `3.223`, организмов `9, 8, 7, 9, 9` — плечо `1362` воспроизведено точно (`P3` подтверждено)",
+          "quote_line": 21,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "контроль воспроизведён"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, износ 0.4",
+          "quote": "[D2 износ 0.4] дележ по пропускной способности, износ `0.4`: организмов `0, 0, 0, 0, 0` — популяция вымирает во всех пяти повторностях; мерить долю варианта не на чем",
+          "quote_line": 23,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "вымирание в пяти повторностях"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2176.md",
+          "locator": "§2, износ 0.1",
+          "quote": "[D3 износ 0.1] дележ по пропускной способности, износ `0.1`: организмов `1, 1, 1, 1, 1`, рождений `0, 0, 0, 0, 0` за `3000` шагов, среднее число зависимостей ровно `4.000` при старте `4`",
+          "quote_line": 25,
+          "source": "docs/FINDING-2176.md",
+          "source_sha256": "083642994c67d42d6efb5c88c178f79ae56ff47c60537e26ad050a5aca8adc55",
+          "strength": "рождений нет"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "смена правила дележа, три режима, пять повторностей"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -53093,11 +53210,6 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -53105,6 +53217,11 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -53238,13 +53355,13 @@
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
@@ -53313,13 +53430,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -53388,13 +53505,13 @@
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
@@ -53568,13 +53685,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -53608,13 +53725,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -53648,7 +53765,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
+      "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
     {
@@ -53658,7 +53775,7 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
+      "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
     {
@@ -54038,18 +54155,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -54057,11 +54179,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -54078,12 +54195,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -54093,12 +54210,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -54174,6 +54291,11 @@
     {
       "from": "C-068",
       "to": "EXP-CARGO-2176",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-069",
+      "to": "EXP-CARGO-2177",
       "type": "tested_in"
     },
     {
@@ -57008,11 +57130,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -57020,6 +57137,11 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -57440,6 +57562,21 @@
       "from": "EXP-CARGO-2176",
       "to": "C-062",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2177",
+      "to": "C-069",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2177",
+      "to": "C-068",
+      "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2177",
+      "to": "C-062",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
