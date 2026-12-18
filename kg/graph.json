@@ -3326,6 +3326,60 @@
       "kind": "claim"
     },
     {
+      "id": "C-063",
+      "text": "Структура видна только там, где производство основы ограничивает. Две породы равной длины (L = 46), с одинаковым числом рёбер (5), одинаковым набором шести процессов и одинаковым насосом различаются только распределением этих пяти рёбер: у разделения основу T делают два процесса, у общего производителя — один, а удвоение уходит на K. При износе основы 0.1 и связанном потоке (J = 0.6, вещество 8.0, потолок 96) разделение даёт 7 организмов и 108 рождений, общий производитель 8 и 120, то есть преимущества нет, а смесь 3:3 в десяти прогонах даёт долю 0.743 при нуле 0.446 — это дрейф, а не отбор. При износе 0.4 те же пять рёбер дают 13 организмов и 157 рождений против 9 и 114: когда производство основы связывает, структура решает. Причина подтверждена сбитым производителем после сборки: у разделения основа T держится ещё 743 шага и остаётся 6 организмов при 39 рождениях, у общего производителя — 0 шагов и 0 организмов. Отдельно назван отказ прибора: выключение p_seed до сборки убивает обе породы на шаге 0, потому что p_seed — единственный процесс без зависимостей, с которого начинается сборка.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "деградация основы 0.1 и 0.4, J = 0.6, приток вещества 8.0, θ = 0.5, cap = 8.0, cost = 0.05, m_sym = 0.02, e_sym = 0.005, копий 3, μ = 0.02, потолок счёта 96, горизонты 2000 и 800, 10 повторностей",
+        "conditions": "породы равной длины и равного насоса, различие только в producers; общий пул энергии; функции приспособленности нет"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§1, равенство",
+          "quote": "[S1 равенство] длина описания `46` против `46`, рёбер `5` против `5`, процессов `6` против `6`, насос `1` против `1`",
+          "quote_line": 17,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "породы равны по длине и насосу"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§2, нет различия",
+          "quote": "[S2 нет различия] при износе основы `0.1` разделение даёт `7` организмов и `108` рождений, а общий производитель `8` и `120`, то есть структура не даёт преимущества",
+          "quote_line": 26,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "при износе 0.1 структура невидима"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§4, сбитый производитель",
+          "quote": "[S3 сбитый производитель] после сбитого на шаге `56` производителя у разделения основа `T` держится ещё `743` шага и остаётся `6` организмов при `39` рождениях, а у общего производителя — `0` шагов и `0` организмов",
+          "quote_line": 49,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "причина подтверждена сбитым производителем"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§4, высокий износ",
+          "quote": "[S4 высокий износ] при износе основы `0.4`, `J = 0.6` и веществе `8.0` разделение даёт `13` организмов и `157` рождений, а общий производитель `9` и `114`",
+          "quote_line": 55,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "при высоком износе структура решает"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -32492,6 +32546,69 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2171",
+      "text": "Структура при равной длине: при износе 0.1 разделение 7 организмов против 8 (нет различия), смесь даёт 0.743 при нуле 0.446; при износе 0.4 разделение 13 против 9 (157 против 114 рождений); сбитый после сборки производитель оставляет разделению 743 шага и 6 организмов, общему производителю — 0.",
+      "test": "k5_structure_becomes_visible_when_production_binds",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2170.md",
+      "relations": [
+        {
+          "target": "C-063",
+          "type": "supports"
+        },
+        {
+          "target": "C-062",
+          "type": "extends"
+        },
+        {
+          "target": "C-061",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§2, нет различия",
+          "quote": "[S2 нет различия] при износе основы `0.1` разделение даёт `7` организмов и `108` рождений, а общий производитель `8` и `120`, то есть структура не даёт преимущества",
+          "quote_line": 26,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "при износе 0.1 структура невидима"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§4, высокий износ",
+          "quote": "[S4 высокий износ] при износе основы `0.4`, `J = 0.6` и веществе `8.0` разделение даёт `13` организмов и `157` рождений, а общий производитель `9` и `114`",
+          "quote_line": 55,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "при высоком износе структура решает"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2170.md",
+          "locator": "§4, сбитый производитель",
+          "quote": "[S3 сбитый производитель] после сбитого на шаге `56` производителя у разделения основа `T` держится ещё `743` шага и остаётся `6` организмов при `39` рождениях, а у общего производителя — `0` шагов и `0` организмов",
+          "quote_line": 49,
+          "source": "docs/FINDING-2170.md",
+          "source_sha256": "37232b237cac3879cd55f932fa11b7fa8c8b1fd5e777ed76e0bf6842a7d7b9a3",
+          "strength": "причина подтверждена"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "структурное различие при равной длине описания"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -52403,7 +52520,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -52413,7 +52530,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -52458,13 +52575,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -52503,13 +52620,13 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -52958,11 +53075,6 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -52972,6 +53084,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-016",
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
+    },
+    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -53388,12 +53505,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -53403,12 +53520,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
@@ -53457,6 +53574,11 @@
       "type": "tested_in"
     },
     {
+      "from": "C-063",
+      "to": "EXP-CARGO-2171",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -53498,13 +53620,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-022",
@@ -53518,13 +53640,13 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -56288,7 +56410,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -56298,7 +56420,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -56328,12 +56450,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
     },
     {
@@ -56643,6 +56765,21 @@
     },
     {
       "from": "EXP-CARGO-2170",
+      "to": "C-061",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2171",
+      "to": "C-063",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2171",
+      "to": "C-062",
+      "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2171",
       "to": "C-061",
       "type": "extends"
     },

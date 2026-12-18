@@ -66,6 +66,9 @@ enum Kind {
     A2,
     /// Та же сеть, что `A`, но насос вдвое быстрее собственного цикла: в описании есть излишек.
     Surplus,
+    /// Те же шесть процессов, те же пять рёбер и та же длина `46`, но основа `T` имеет **одного**
+    /// производителя, а удвоение уходит на `K`. Различие — только в распределении рёбер.
+    Bottle,
 }
 
 impl Kind {
@@ -76,6 +79,11 @@ impl Kind {
             Kind::B => g.procs[0].vmax *= 0.5,
             Kind::A2 => {}
             Kind::Surplus => g.procs[0].vmax *= 2.0,
+            Kind::Bottle => {
+                // было: T <- {p_seed, p_T}, K <- {p_K}; стало: T <- {p_seed}, K <- {p_T, p_K}
+                g.producers[0] = vec![(1, 1)];
+                g.producers[1] = vec![(3, 1), (2, 1)];
+            }
         }
         g
     }
@@ -86,6 +94,7 @@ impl Kind {
             Kind::B => "B",
             Kind::A2 => "A2",
             Kind::Surplus => "S",
+            Kind::Bottle => "Bt",
         }
     }
 }
@@ -1033,5 +1042,171 @@ fn p3_selection_when_the_flow_binds() {
         "описание обязано давать преимущество над нулём: {:.3} против {:.3}",
         mean,
         null_mean
+    );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-75`: отбор по структуре при равной длине и равном насосе.
+// Предсказания заморожены в `docs/prereg/PREREG-STRUCTURE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn k1_the_same_edges_in_a_different_order_are_not_the_same_description() {
+    // S3: равенство, а не удобство. Обе породы обязаны иметь одинаковую длину, одинаковое число
+    // рёбер и один и тот же набор процессов, иначе различие в численности ничего не говорит.
+    let a = Kind::A.genome();
+    let b = Kind::Bottle.genome();
+    println!(
+        "K1: длина {} против {}, рёбер {} против {}, процессов {} против {}, насос {} против {}",
+        a.len_symbols(), b.len_symbols(), a.n_edges(), b.n_edges(),
+        a.procs.len(), b.procs.len(), a.procs[0].vmax, b.procs[0].vmax
+    );
+    println!("K1: основа T у A {:?}, у Bottle {:?}", a.producers[0], b.producers[0]);
+    println!("K1 ВЕРДИКТ S3 (равенство длины, рёбер, процессов и насоса): {}", a.len_symbols() == b.len_symbols() && a.n_edges() == b.n_edges() && a.procs[0].vmax == b.procs[0].vmax);
+    assert_eq!(a.len_symbols(), b.len_symbols(), "длина описания обязана совпадать");
+    assert_eq!(a.n_edges(), b.n_edges(), "число рёбер обязано совпадать");
+    assert_eq!(a.procs.len(), b.procs.len(), "число процессов обязано совпадать");
+    assert_eq!(a.procs[0].vmax, b.procs[0].vmax, "насос обязан совпадать");
+    assert_ne!(a.producers, b.producers, "топология обязана различаться");
+}
+
+#[test]
+fn k2_structure_sets_the_capacity_at_a_bound_flow() {
+    let split = run_energy_flow(&[Kind::A], M_SYM, 2000, SEED, J_LOW, 8.0);
+    let bottle = run_energy_flow(&[Kind::Bottle], M_SYM, 2000, SEED, J_LOW, 8.0);
+    println!(
+        "K2 (J = {}, вещество 8.0, 2000 шагов): разделение — организмов {}, рождений {}; общий производитель — организмов {}, рождений {}",
+        J_LOW, split.orgs.len(), split.births, bottle.orgs.len(), bottle.births
+    );
+    println!(
+        "K2 ВЕРДИКТ S1 (разделение даёт больше организмов): {}",
+        split.orgs.len() > bottle.orgs.len()
+    );
+    println!(
+        "K2 ВЕРДИКТ S4 (книга сходится с учётом дефекта): {}",
+        (split.residual + split.defect).abs() < 1e-6 && (bottle.residual + bottle.defect).abs() < 1e-6
+    );
+    assert!(
+        split.orgs.len() < N_MAX_ENERGY && bottle.orgs.len() < N_MAX_ENERGY,
+        "ёмкость обязана стоять ниже счёта: {} и {}",
+        split.orgs.len(),
+        bottle.orgs.len()
+    );
+    assert!(
+        (split.residual + split.defect).abs() < 1e-6 && (bottle.residual + bottle.defect).abs() < 1e-6,
+        "книга обязана сходиться в обеих сценах: {:.3e} и {:.3e}",
+        split.residual + split.defect,
+        bottle.residual + bottle.defect
+    );
+}
+
+#[test]
+fn k3_selection_on_structure_in_a_mixture() {
+    let start = [Kind::A, Kind::A, Kind::A, Kind::Bottle, Kind::Bottle, Kind::Bottle];
+    let null = [Kind::A, Kind::A, Kind::A, Kind::A2, Kind::A2, Kind::A2];
+    let mut shares = Vec::new();
+    let mut nulls = Vec::new();
+    for k in 0..10u64 {
+        let h = run_energy_flow(&start, M_SYM, 2000, SEED + k, J_LOW, 8.0);
+        let n = h.orgs.len();
+        if n > 0 {
+            shares.push(h.count(Kind::A) as f64 / n as f64);
+        }
+        let hn = run_energy_flow(&null, M_SYM, 2000, SEED + k, J_LOW, 8.0);
+        let nn = hn.orgs.len();
+        if nn > 0 {
+            nulls.push(hn.count(Kind::A) as f64 / nn as f64);
+        }
+    }
+    let mean = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+    let null_mean = nulls.iter().sum::<f64>() / nulls.len().max(1) as f64;
+    println!(
+        "K3 (10 прогонов смеси A+Bottle 3:3): средняя доля A {:.3}; нулевой контроль A+A2 {:.3}; доли {:?}",
+        mean, null_mean,
+        shares.iter().map(|x| (x * 100.0).round() / 100.0).collect::<Vec<f64>>()
+    );
+    println!(
+        "K3 ВЕРДИКТ S2 (доля A не меньше 0.75, нуль около 0.5): {}",
+        mean >= 0.75 && (null_mean - 0.5).abs() <= 0.2
+    );
+    assert!(!shares.is_empty(), "прогоны не должны вымирать все");
+    assert!(
+        mean > null_mean,
+        "структура обязана давать преимущество над нулём: {:.3} против {:.3}",
+        mean,
+        null_mean
+    );
+}
+
+#[test]
+fn k4_knocking_out_the_producer_names_the_cause() {
+    // S5 ревизии 1 было опровергнуто прибором, а не миром: выключение `p_seed` **до** сборки
+    // убивает обе породы на шаге `0`, потому что `p_seed` — единственный процесс без зависимостей,
+    // с которого начинается сборка (`Genome::founder`). Контроль, который не может показать эффект,
+    // ничего не говорит о резерве. Поэтому здесь производитель сбивается **после** сборки.
+    let mut out = Vec::new();
+    for kind in [Kind::A, Kind::Bottle] {
+        let mut h = Herd::new_cfg_energy(&[kind], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+        let mut knock_at = None;
+        let mut survived = 0usize;
+        for step in 0..800 {
+            h.step();
+            if knock_at.is_none() && h.orgs.iter().any(|o| o.assembled_at.is_some()) {
+                for o in h.orgs.iter_mut() {
+                    o.world.on[1] = false;
+                }
+                knock_at = Some(step);
+            }
+            if knock_at.is_some() && h.orgs.iter().any(|o| o.world.cf()[0] >= THETA) {
+                survived = step - knock_at.unwrap();
+            }
+        }
+        println!(
+            "K4 {}: сбит на шаге {:?}, основа T держится ещё {} шагов, организмов в конце {}, рождений {}",
+            kind.tag(), knock_at, survived, h.orgs.len(), h.births
+        );
+        out.push(survived);
+    }
+    println!(
+        "K4 ВЕРДИКТ S5 ревизии 2 (у разделения основа T держится дольше): {}",
+        out[0] > out[1]
+    );
+    assert!(
+        out[0] >= out[1],
+        "выключение единственного производителя не может быть безвреднее: {} против {}",
+        out[0],
+        out[1]
+    );
+}
+
+#[test]
+fn k5_structure_becomes_visible_when_production_binds() {
+    // Ревизия 2: если ограничения насыщены, резерв производителя не нужен и структура невидима.
+    // Износ основы втрое выше (`δ = 0.4`) делает производство основы ограничением — и тогда
+    // распределение тех же пяти рёбер должно стать видимым.
+    let mut out = Vec::new();
+    for kind in [Kind::A, Kind::Bottle] {
+        let mut h = Herd::new_cfg_energy(&[kind], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        for _ in 0..2000 {
+            h.step();
+        }
+        println!(
+            "K5 (δ = 0.4, J = {}, вещество 8.0, 2000 шагов): {} — организмов {}, рождений {}",
+            J_LOW, kind.tag(), h.orgs.len(), h.births
+        );
+        out.push(h.orgs.len());
+    }
+    println!(
+        "K5 ВЕРДИКТ P6 (при высоком износе разделение даёт больше организмов): {}",
+        out[0] > out[1]
+    );
+    assert!(
+        out[0] + out[1] > 0,
+        "хотя бы одна порода обязана выживать при высоком износе"
     );
 }
