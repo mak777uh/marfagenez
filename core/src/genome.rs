@@ -448,6 +448,21 @@ impl Genome {
         mu_edge: f64,
         rng: &mut Rng2,
     ) -> (Self, Vec<String>) {
+        self.copy_with_rates(mu_proc, mu_edge, 0.0, rng)
+    }
+
+    /// То же, но с третьей частотой: порча **зависимостей** (`needs`).
+    ///
+    /// Зависимость — это замыкание в чистом виде: процесс работает, только если налицо основа, которую
+    /// он сам не производит (`f_j = Π cᶠ` по `needs`). Снятие зависимости повышает темп, поэтому порча
+    /// `needs` даёт направленную вариацию, в отличие от перераспределения рёбер (`C-067`).
+    pub fn copy_with_rates(
+        &self,
+        mu_proc: f64,
+        mu_edge: f64,
+        mu_needs: f64,
+        rng: &mut Rng2,
+    ) -> (Self, Vec<String>) {
         let mut g = self.clone();
         let mut log = Vec::new();
         for i in 0..g.procs.len() {
@@ -457,6 +472,27 @@ impl Genome {
                         log.push(what);
                     }
                 }
+            }
+        }
+        for i in 0..g.procs.len() {
+            let mut k = 0;
+            while k < g.procs[i].needs.len() {
+                if rng.uniform() < mu_needs {
+                    let n_con = g.producers.len();
+                    if rng.uniform() < 0.5 {
+                        let was = g.procs[i].needs.remove(k);
+                        log.push(format!("{}: зависимость {} снята", g.procs[i].id, was));
+                        continue;
+                    } else {
+                        let was = g.procs[i].needs[k];
+                        g.procs[i].needs[k] = (rng.next_u64() as usize) % n_con.max(1);
+                        log.push(format!(
+                            "{}: зависимость {} переписана на {}",
+                            g.procs[i].id, was, g.procs[i].needs[k]
+                        ));
+                    }
+                }
+                k += 1;
             }
         }
         let n_con = g.producers.len();

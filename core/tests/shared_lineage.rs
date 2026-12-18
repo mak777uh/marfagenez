@@ -195,6 +195,8 @@ struct Herd {
     mu_proc: f64,
     /// Частота переноса рёбер при допустимой перестройке.
     mu_edge: f64,
+    /// Частота порчи зависимостей (`needs`).
+    mu_needs: f64,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -265,6 +267,7 @@ impl Herd {
             admissible: false,
             mu_proc: 0.02,
             mu_edge: 0.02,
+            mu_needs: 0.0,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -382,7 +385,7 @@ impl Herd {
             {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
                 let (child_genome, notes) = if self.admissible {
-                    o.genome.copy_with_two_rates(self.mu_proc, self.mu_edge, &mut self.rng)
+                    o.genome.copy_with_rates(self.mu_proc, self.mu_edge, self.mu_needs, &mut self.rng)
                 } else {
                     o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng)
                 };
@@ -1855,4 +1858,108 @@ fn e6_share_needs_replicates() {
         (mean(&tight) - mean(&loose)).abs() <= spread(&tight) + spread(&loose)
     );
     assert_eq!(tight.len(), 5, "пять повторностей в каждом режиме");
+}
+
+// ---------------------------------------------------------------------------
+// `Q-80` (кандидат «зависимости»): отбор против организации.
+// Предсказания заморожены в `docs/prereg/PREREG-NEEDS-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+/// Сколько записей `needs` в описании — мера замыкания, а не величины.
+fn needs_count(g: &Genome) -> usize {
+    g.procs.iter().map(|p| p.needs.len()).sum()
+}
+
+fn mean_needs(h: &Herd) -> f64 {
+    if h.orgs.is_empty() {
+        return 0.0;
+    }
+    let s: usize = h.orgs.iter().map(|o| needs_count(&o.genome)).sum();
+    s as f64 / h.orgs.len() as f64
+}
+
+fn no_needs_share(h: &Herd) -> f64 {
+    if h.orgs.is_empty() {
+        return 0.0;
+    }
+    let n = h.orgs.iter().filter(|o| needs_count(&o.genome) == 0).count();
+    n as f64 / h.orgs.len() as f64
+}
+
+fn run_needs(degrade: f64, seed: u64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[Kind::Bottle], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    h.mu_proc = 0.0;
+    h.mu_edge = 0.0;
+    h.mu_needs = 0.02;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = degrade;
+        }
+    }
+    for _ in 0..3000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n1_selection_removes_dependencies() {
+    let mut tight = Vec::new();
+    let mut loose = Vec::new();
+    let mut tight_pop = Vec::new();
+    let mut loose_pop = Vec::new();
+    for k in 0..5u64 {
+        let a = run_needs(0.4, SEED + k);
+        tight.push((mean_needs(&a), no_needs_share(&a), a.defect, a.residual));
+        tight_pop.push(a.orgs.len());
+        let b = run_needs(0.1, SEED + k);
+        loose.push((mean_needs(&b), no_needs_share(&b), b.defect, b.residual));
+        loose_pop.push(b.orgs.len());
+    }
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let t_needs: Vec<f64> = tight.iter().map(|x| x.0).collect();
+    let l_needs: Vec<f64> = loose.iter().map(|x| x.0).collect();
+    let t_share: Vec<f64> = tight.iter().map(|x| x.1).collect();
+    let l_share: Vec<f64> = loose.iter().map(|x| x.1).collect();
+    let t_defect: Vec<f64> = tight.iter().map(|x| x.2.abs()).collect();
+    let l_defect: Vec<f64> = loose.iter().map(|x| x.2.abs()).collect();
+    println!(
+        "N1 (порча зависимостей 0.02, 3000 шагов, старт 4 записи): износ 0.4 — нужд {:?}, среднее {:.3}, без нужд {:.3}, организмов {:?}",
+        t_needs, mean(&t_needs), mean(&t_share), tight_pop
+    );
+    println!(
+        "N1: износ 0.1 — нужд {:?}, среднее {:.3}, без нужд {:.3}, организмов {:?}",
+        l_needs, mean(&l_needs), mean(&l_share), loose_pop
+    );
+    println!(
+        "N1 ВЕРДИКТ N1 (при 0.4 среднее ниже 2, при 0.1 не меньше 3): {}",
+        mean(&t_needs) < 2.0 && mean(&l_needs) >= 3.0
+    );
+    println!(
+        "N1 ВЕРДИКТ N2 (при 0.4 доля без зависимостей выше 0.5): {}",
+        mean(&t_share) > 0.5
+    );
+    println!(
+        "N1 ВЕРДИКТ N3 (дефект нулевой, книга сходится): {}",
+        t_defect.iter().all(|d| *d < 1e-9) && l_defect.iter().all(|d| *d < 1e-9)
+            && tight.iter().all(|x| x.3.abs() < 1e-6)
+    );
+    println!(
+        "N1 ВЕРДИКТ N4 (при 0.4 организмов больше, чем при 0.1): {}",
+        mean(&tight_pop.iter().map(|x| *x as f64).collect::<Vec<f64>>())
+            > mean(&loose_pop.iter().map(|x| *x as f64).collect::<Vec<f64>>())
+    );
+    assert!(
+        t_defect.iter().all(|d| *d < 1e-9),
+        "порча зависимостей не должна рвать книгу: {:?}",
+        t_defect
+    );
+    assert!(
+        tight.iter().all(|x| x.3.abs() < 1e-6),
+        "книга обязана сходиться: {:?}",
+        tight.iter().map(|x| x.3).collect::<Vec<f64>>()
+    );
 }
