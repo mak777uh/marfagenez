@@ -4861,6 +4861,10 @@ fn n23_interior_optimum() {
 // ---------------------------------------------------------------------------
 
 fn run_catalysis(seed: u64, gain: f64, base: f64, in_demand: bool, cost: bool) -> Herd {
+    run_catalysis_leak(seed, gain, base, in_demand, cost, 0.1)
+}
+
+fn run_catalysis_leak(seed: u64, gain: f64, base: f64, in_demand: bool, cost: bool, leak: f64) -> Herd {
     let mut h = maint_setup(seed, base, base > 0.0, 0.02, J_AFFORD);
     h.cooldown = LIVE_PAUSE;
     // Плата за предусловия выключена во всех плечах: выгода должна быть эндогенной (`Q-102`).
@@ -4868,8 +4872,8 @@ fn run_catalysis(seed: u64, gain: f64, base: f64, in_demand: bool, cost: bool) -
     h.cat_gain = gain;
     h.cat_in_demand = in_demand;
     h.cat_cost = cost;
-    // Утечка `ε = 0.1`: при выполненных предусловиях оборот стоит в десять раз дешевле.
-    h.cat_leak = 0.1;
+    // Утечка `ε`: при выполненных предусловиях оборот стоит `ε` от прежней цены.
+    h.cat_leak = leak;
     for _ in 0..12000 {
         h.step();
     }
@@ -4987,6 +4991,116 @@ fn n24_catalysis_sign() {
         alive_d == 0,
         "усиление скорости и спроса обязано быть нейтральным или гибельным: выжило {}",
         alive_d
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "катализ не должен рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-107`: лестница цены и утечки под катализом.
+// Предсказания заморожены в `docs/prereg/PREREG-CATALYSIS-PRICE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n25_catalysis_price() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // (утечка, цена) -> (живых, средняя структура, доля без зависимостей, рождения, организмы, доли, нужды)
+    let mut out: Vec<(f64, f64, usize, f64, f64, f64, Vec<usize>, Vec<f64>, Vec<f64>)> = Vec::new();
+    for leak in [0.1_f64, 0.3] {
+        for price in [0.0_f64, 0.005, 0.01, 0.02] {
+            let mut pops = Vec::new();
+            let mut births = Vec::new();
+            let mut needs = Vec::new();
+            let mut share = Vec::new();
+            let mut lams = Vec::new();
+            let mut bound = Vec::new();
+            for k in 0..5u64 {
+                let h = run_catalysis_leak(SEED + k, 0.0, price, false, true, leak);
+                pops.push(h.orgs.len());
+                births.push(h.births);
+                needs.push(mean_needs(&h));
+                share.push(no_needs_share(&h));
+                // Диагностика темпа: доля шагов, где дележ энергии был связывающим, и наименьшая доля.
+                // Не заморожена предрегистрацией — служит только названной гипотезе .
+                lams.push(h.min_lam);
+                bound.push(h.energy_bound_steps);
+                defects.push(h.defect.abs());
+                residuals.push(h.residual.abs());
+                assert!(
+                    h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                    "энергии выдано больше притока: {:.6} против {:.6}",
+                    h.granted,
+                    h.j_in * 12000.0
+                );
+            }
+            let alive = pops.iter().filter(|p| **p > 0).count();
+            let ms = mean(&needs);
+            let sh = mean(&share);
+            let bs = mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+            let lam_min = lams.iter().cloned().fold(1.0_f64, f64::min);
+            let bound_steps = mean(&bound.iter().map(|x| *x as f64).collect::<Vec<f64>>());
+            println!(
+                "N25 утечка {:.1}, цена {:0.3}: организмов {:?}, рождений {:.1}, нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), выжило {}, min_lam {:.3}, связанных шагов {:.0}",
+                leak, price, pops, bs, needs, ms, share, sh, alive, lam_min, bound_steps
+            );
+            out.push((leak, price, alive, ms, sh, bs, pops, share, needs));
+        }
+    }
+    let pick = |leak: f64, price: f64| -> (usize, f64, f64, f64, Vec<usize>, Vec<f64>) {
+        let r = out
+            .iter()
+            .find(|(l, p, ..)| (*l - leak).abs() < 1e-12 && (*p - price).abs() < 1e-12)
+            .cloned()
+            .expect("плечо не найдено");
+        (r.2, r.3, r.4, r.5, r.6, r.7)
+    };
+    let (_a0, m0, s0, b0, _p0, _x0) = pick(0.1, 0.0);
+    let (a1, m1, s1, b1, p1, x1) = pick(0.1, 0.005);
+    let (a2, m2, s2, b2, p2, x2) = pick(0.1, 0.01);
+    let (a3, m3, s3, b3, p3, x3) = pick(0.1, 0.02);
+    let (_au0, mu0, su0, bu0, _pu0, _xu0) = pick(0.3, 0.0);
+    let (_au1, mu1, su1, bu1, _pu1, _xu1) = pick(0.3, 0.005);
+    let (_au2, mu2, su2, bu2, _pu2, _xu2) = pick(0.3, 0.01);
+    let (au3, mu3, su3, bu3, _pu3, _xu3) = pick(0.3, 0.02);
+    let p1_pred = (a1 == 5 && s1 < 0.2) || (a2 == 5 && s2 < 0.2);
+    let p2_pred = a3 < 5;
+    let p3_pred = mu1 < m1 || mu2 < m2 || (m1 - mu1) >= 0.3 || (m2 - mu2) >= 0.3;
+    let p4_pred = s0 <= s1 && s1 <= s2;
+    println!("N25 ВЕРДИКТ P1 (есть цена, где живы 5/5 и доля пустых ниже 0.2): {}", p1_pred);
+    println!("N25 ВЕРДИКТ P2 (цена 0.02 при утечке 0.1 даёт меньше пяти живых): {}", p2_pred);
+    println!("N25 ВЕРДИКТ P3 (утечка 0.3 опускает структуру против 0.1): {}", p3_pred);
+    println!("N25 ВЕРДИКТ P4 (доля пустых не убывает с ценой при утечке 0.1): {}", p4_pred);
+    println!(
+        "N25 ВЕРДИКТ P5 (дефект нулевой, книга массы сходится, энергия не создаётся): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = (b0, b1, b2, b3, bu0, bu1, bu2, bu3, su0, su1, su2, su3);
+    let _ = (p1, p2, p3, x1, x2, x3, m0, m3);
+    // Измеренное, а не предсказанное. Предсказания `P1`–`P4` напечатаны выше: `P3` опровергнуто, и
+    // остаётся в печати, чтобы опровержение не растворилось в зелёном тесте.
+    assert!(p1_pred, "посильность обязана найтись: 0.005 дала {} живых и долю {:.3}", a1, s1);
+    assert!(p2_pred, "цена 0.02 при утечке 0.1 обязана быть границей: живых {}", a3);
+    assert!(p4_pred, "доля пустых обязана не убывать с ценой: {:.3} -> {:.3} -> {:.3}", s0, s1, s2);
+    assert!(
+        (0.1_f64 - 0.3).abs() > 0.0 && mu2 > m2,
+        "утечка 0.3 обязана держать структуру выше 0.1 при цене 0.01: {:.3} против {:.3}",
+        mu2, m2
+    );
+    assert!(
+        au3 > a3,
+        "утечка 0.3 обязана переживать цену 0.02 лучше 0.1: {} против {}",
+        au3, a3
     );
     assert!(
         defects.iter().all(|d| *d < 1e-9),

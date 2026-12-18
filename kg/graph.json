@@ -5617,6 +5617,132 @@
       "kind": "claim"
     },
     {
+      "id": "C-115",
+      "text": "Посильность цены под катализом существует и она близка: при утечке 0.1 цены 0.005 и 0.01 держат пять seed’ов из пяти при структуре 1.947 и 2.132 и доле организмов без зависимостей 0.132 и 0.167, тогда как цена 0.02 даёт 2 живых из пяти. То есть выгода C-112 не только эндогенна, но и оплачиваема: цена вчетверо меньше прежней непосильной сосуществует с полной структурой.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена cost_i·(ε + (1 − ε)(1 − Π cᶠ)) при утечке 0.1 и 0.3, содержание 0 / 0.005 / 0.01 / 0.02, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "лестница цены при двух утечках, восемь плеч по пять seed’ов"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-112",
+          "type": "extends"
+        },
+        {
+          "target": "C-114",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2200",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2198.md",
+          "locator": "§4, посильность найдена",
+          "quote": "[`P1` выполнен: при утечке 0.1 цена 0.005 и 0.01 держат пять seed’ов из пяти]",
+          "quote_line": 49,
+          "source": "docs/FINDING-2198.md",
+          "source_sha256": "bee69502a320d8473c6cb16d81876a7178f25e0cde44af3b61dde27317c97097",
+          "strength": "структура 1.947 и 2.132, доля пустых 0.132 и 0.167"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2198.md",
+          "locator": "§4, граница",
+          "quote": "[`P2` подтверждён: цена 0.02 при утечке 0.1 есть граница] `2/5` живых, рождения `377.6` против `1708.2` без",
+          "quote_line": 55,
+          "source": "docs/FINDING-2198.md",
+          "source_sha256": "bee69502a320d8473c6cb16d81876a7178f25e0cde44af3b61dde27317c97097",
+          "strength": "2/5 живых, рождения 377.6"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-116",
+      "text": "Сильная выгода не лучше слабой под ценой: при утечке 0.3 (оборот дороже, чем при 0.1) структура выше на той же цене 0.01 — 2.433 против 2.132, а цену 0.02 переживают 4 seed’а против 2, с 848.0 рождений против 377.6 и 8025 связанных шагов против 4188. Значит «чем дешевле оборот, тем лучше» в этом режиме неверно; предсказание P3 было противоположным и опровергнуто.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена cost_i·(ε + (1 − ε)(1 − Π cᶠ)) при утечке 0.1 и 0.3, содержание 0 / 0.005 / 0.01 / 0.02, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "сравнение утечек 0.1 и 0.3 при одинаковой цене"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-112",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2200",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2198.md",
+          "locator": "§5, опровержение",
+          "quote": "[`P3` опровергнуто с обратным знаком: утечка 0.3 держит структуру выше и переживает цену лучше]",
+          "quote_line": 60,
+          "source": "docs/FINDING-2198.md",
+          "source_sha256": "bee69502a320d8473c6cb16d81876a7178f25e0cde44af3b61dde27317c97097",
+          "strength": "2.433 против 2.132 и 4 против 2 живых"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2198.md",
+          "locator": "§3, все восемь плеч",
+          "quote": "[утечка 0.3, цена 0.02: цена пережита четырьмя seed'ами, а при 0.1 — двумя] организмы `16, 18, 14, 0, 18`;",
+          "quote_line": 39,
+          "source": "docs/FINDING-2198.md",
+          "source_sha256": "bee69502a320d8473c6cb16d81876a7178f25e0cde44af3b61dde27317c97097",
+          "strength": "848.0 рождений против 377.6"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-117",
+      "text": "Доля организмов без зависимостей при утечке 0.1 растёт с ценой монотонно (0.037 → 0.132 → 0.167), а печатаемое на цене 0.02 значение 0.082 есть артефакт смертности: три seed’а пусты и дают ноль по построению. Поэтому вывод о сохранении организации на последней ступени ограничен живыми плечами, и прибор доли не интерпретируется на вымершей популяции.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, needs_payoff = 0, катализ-цена cost_i·(ε + (1 − ε)(1 − Π cᶠ)) при утечке 0.1 и 0.3, содержание 0 / 0.005 / 0.01 / 0.02, горизонт 12000, пять seed’ов на плечо",
+        "conditions": "P4 на четырёх ценах при утечке 0.1"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-115",
+          "type": "qualifies"
+        },
+        {
+          "target": "EXP-CARGO-2200",
+          "type": "uses"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2198.md",
+          "locator": "§6, слепота прибора",
+          "quote": "[`P4` выполнен, но на цене 0.02 прибор вырожден: три seed'а вымерли]",
+          "quote_line": 70,
+          "source": "docs/FINDING-2198.md",
+          "source_sha256": "bee69502a320d8473c6cb16d81876a7178f25e0cde44af3b61dde27317c97097",
+          "strength": "0.037 → 0.132 → 0.167, а 0.082 есть артефакт"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -36546,6 +36672,49 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2200",
+      "kind": "experiment",
+      "text": "Лестница цены и утечки под катализом: при утечке 0.1 цена 0.005 даёт структуру 1.947 и долю пустых 0.132 (5/5), 0.01 — 2.132 и 0.167 (5/5), 0.02 — 0.707 и 2/5; при утечке 0.3 — 2.097, 2.433 (5/5) и 0.546 при 4/5. Знак влияния утечки обратен предсказанию.",
+      "test": "n25_catalysis_price",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2198.md",
+      "relations": [
+        {
+          "target": "C-115",
+          "type": "supports"
+        },
+        {
+          "target": "C-116",
+          "type": "supports"
+        },
+        {
+          "target": "C-117",
+          "type": "supports"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2198.md",
+          "locator": "§3",
+          "quote": "[утечка 0.3, цена 0.01: структура выше, рождений меньше] организмы `17, 18, 19, 19, 20`; рождения `641.2`;",
+          "quote_line": 35,
+          "source": "docs/FINDING-2198.md",
+          "source_sha256": "bee69502a320d8473c6cb16d81876a7178f25e0cde44af3b61dde27317c97097",
+          "strength": "2.433"
+        }
+      ],
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "лестница цены и утечки: восемь плеч по пять seed’ов"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -56457,7 +56626,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -56467,7 +56636,7 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -56507,8 +56676,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -56517,8 +56686,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -56557,12 +56726,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -57012,8 +57181,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -57022,8 +57191,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -57402,18 +57571,23 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
       "to": "EXP-CARGO-2160",
       "type": "evidenced_by"
+    },
+    {
+      "from": "C-052",
+      "to": "EXP-CARGO-2160",
+      "type": "tested_in"
     },
     {
       "from": "C-052",
@@ -57421,11 +57595,6 @@
       "type": "tested_in"
     },
     {
-      "from": "C-052",
-      "to": "EXP-CARGO-2160",
-      "type": "tested_in"
-    },
-    {
       "from": "C-053",
       "to": "EXP-CARGO-2161",
       "type": "evidenced_by"
@@ -57442,12 +57611,12 @@
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-054",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -57457,12 +57626,12 @@
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2163",
+      "to": "EXP-CARGO-2162",
       "type": "tested_in"
     },
     {
       "from": "C-055",
-      "to": "EXP-CARGO-2162",
+      "to": "EXP-CARGO-2163",
       "type": "tested_in"
     },
     {
@@ -57986,6 +58155,56 @@
       "type": "tested_in"
     },
     {
+      "from": "C-115",
+      "to": "C-112",
+      "type": "extends"
+    },
+    {
+      "from": "C-115",
+      "to": "C-114",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-115",
+      "to": "EXP-CARGO-2200",
+      "type": "uses"
+    },
+    {
+      "from": "C-115",
+      "to": "EXP-CARGO-2200",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-116",
+      "to": "C-112",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-116",
+      "to": "EXP-CARGO-2200",
+      "type": "uses"
+    },
+    {
+      "from": "C-116",
+      "to": "EXP-CARGO-2200",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-117",
+      "to": "C-115",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-117",
+      "to": "EXP-CARGO-2200",
+      "type": "uses"
+    },
+    {
+      "from": "C-117",
+      "to": "EXP-CARGO-2200",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -58027,12 +58246,12 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -58042,8 +58261,8 @@
     },
     {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -58052,8 +58271,8 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -60817,7 +61036,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -60827,7 +61046,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
@@ -60852,7 +61071,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -60862,7 +61081,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -61648,6 +61867,21 @@
     {
       "from": "EXP-CARGO-2199",
       "to": "C-114",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2200",
+      "to": "C-115",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2200",
+      "to": "C-116",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2200",
+      "to": "C-117",
       "type": "supports"
     },
     {
