@@ -613,7 +613,7 @@
           "ref": "docs/FORMULA-REPAIR-CAPACITY.md",
           "strength": "preregistered task v2; no confirmatory result yet",
           "locator": "шапка формулы, статус применимости",
-          "quote": "**Статус:** `derived / model-scoped` — стационарная алгебра непрерывной модели формализована Lean.",
+          "quote": "**Статус:** `derived / model-scoped` — стационарная алгебра непрерывной модели формализована Lean. Это не доказательство соответствия текущему Rust ledger: он оплачивает фактически восстановленную целостность границы, а не отдельное upkeep ремонтной мощности. Эмпирическая часть `I-018` не подтверждена этим выводом.",
           "quote_line": 4,
           "quote_kind": "verbatim",
           "source": "docs/FORMULA-REPAIR-CAPACITY.md",
@@ -1818,7 +1818,7 @@
           "kind": "doc",
           "ref": "docs/FINDING-2131.md",
           "locator": "§4, вердикт",
-          "quote": "**Граница полосы выведена, а не подобрана.**",
+          "quote": "**Граница полосы выведена, а не подобрана.** `dr = I/w_need` — это точка, где нужный запас перестаёт",
           "quote_line": 53,
           "source": "docs/FINDING-2131.md",
           "source_sha256": "e692e96ee2ae3e398feed9ceb6e401e8d8ce00d598dabf84ff61afc3a772c2bf"
@@ -1863,7 +1863,7 @@
           "kind": "doc",
           "ref": "docs/FINDING-2132.md",
           "locator": "§4, вердикт",
-          "quote": "**Участие измерено и выведено, класс открыт.**",
+          "quote": "**Участие измерено и выведено, класс открыт.** Среда следующего шага в этом мире не задана заранее: она",
           "quote_line": 50,
           "source": "docs/FINDING-2132.md",
           "source_sha256": "d76e92e18989703cf85aac0ac5c180043edd0fb62d134bcec68cc6a8e0daa70c"
@@ -5976,7 +5976,7 @@
           "quote": "[дефицит энергии равен нулю и на цене 0.02, где выжили двое из пяти: 0.0000 на 1000 организмо-шагов]",
           "quote_line": 26,
           "source": "docs/FINDING-2201.md",
-          "source_sha256": "60435b2fe5a8a360ae2cc310ee1e74e4123fd63422a5ca338b8dc7998c7e8fba",
+          "source_sha256": "97ff90686ad1b57f316c8d7e374335d395b62f30de38f7913421ba0be7ceae66",
           "strength": "0.0000 при 86076 организмо-шагах и 2/5 живых"
         }
       ],
@@ -6010,7 +6010,7 @@
           "quote": "[численности различаются втрое: 86076 организмо-шагов против 250999] любая недоплата в этих плечах должна",
           "quote_line": 49,
           "source": "docs/FINDING-2201.md",
-          "source_sha256": "60435b2fe5a8a360ae2cc310ee1e74e4123fd63422a5ca338b8dc7998c7e8fba",
+          "source_sha256": "97ff90686ad1b57f316c8d7e374335d395b62f30de38f7913421ba0be7ceae66",
           "strength": "86076 против 250999 и 241871"
         }
       ],
@@ -57021,17 +57021,17 @@
     },
     {
       "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -57121,11 +57121,6 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -57133,6 +57128,11 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -57241,13 +57241,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -57576,6 +57576,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-run-pstar",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-bundle",
       "type": "tested_in"
     },
@@ -57585,11 +57590,6 @@
       "type": "stated_in"
     },
     {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-run-pstar",
-      "type": "tested_in"
-    },
-    {
       "from": "C-017",
       "to": "EXP-CARGO-2115",
       "type": "evidenced_by"
@@ -57966,12 +57966,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -57981,12 +57981,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -58766,11 +58766,6 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -58778,6 +58773,11 @@
       "from": "F-022",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
+    },
+    {
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -61556,17 +61556,17 @@
     },
     {
       "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
