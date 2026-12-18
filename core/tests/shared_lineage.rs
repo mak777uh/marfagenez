@@ -3993,3 +3993,153 @@ fn n16_trace() {
         }
     }
 }
+
+
+// ---------------------------------------------------------------------------
+// `Q-95`: передача основы потомству при оплачиваемой цене — сборка как узкое место.
+// Предсказания заморожены в `docs/prereg/PREREG-INHERIT-PRICE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_inherit(seed: u64, base: f64, structural: bool, mu_needs: f64, inherit: bool) -> Herd {
+    let mut h = maint_setup(seed, base, structural, mu_needs, J_AFFORD);
+    h.inherit_machinery = inherit;
+    h.machinery_floor = 1.0;
+    h.machinery_frac = 0.5;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n17_inherit_under_price() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    for (tag, base, structural, mu, inherit) in [
+        ("A", MAINT_SYM, true, 0.02_f64, false),
+        ("B", MAINT_SYM, true, 0.0, true),
+        ("C", MAINT_SYM, true, 0.02, true),
+        ("D", 0.0_f64, false, 0.02, false),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        let mut obligation = Vec::new();
+        for k in 0..5u64 {
+            let h = run_inherit(SEED + k, base, structural, mu, inherit);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            obligation.push(if h.orgs.is_empty() {
+                0.0
+            } else {
+                h.orgs.iter().map(|o| o.world.maintenance_obligation()).sum::<f64>()
+                    / h.orgs.len() as f64
+            });
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        println!(
+            "N17 плечо {} (содержание {}, структурный множитель {}, порча needs {}, передача основы {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}, обязательство на организм {:.6}",
+            tag,
+            base,
+            structural,
+            mu,
+            inherit,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            share,
+            mean(&obligation)
+        );
+        if tag == "B" {
+            println!(
+                "N17 ВЕРДИКТ N1 (в B все пять seed’ов живы и организмов не меньше 3): {}",
+                pops.iter().all(|p| *p >= 3)
+            );
+            println!(
+                "N17 ВЕРДИКТ N2 (в B среднее число зависимостей ровно 4.000): {}",
+                (mean(&needs) - 4.0).abs() < 1e-12
+            );
+        }
+        if tag == "C" {
+            println!(
+                "N17 ВЕРДИКТ N3 (в C живы не меньше трёх seed’ов и среднее ниже 4.000): {}",
+                pops.iter().filter(|p| **p > 0).count() >= 3 && mean(&needs) < 4.0
+            );
+        }
+        if tag == "A" {
+            println!(
+                "N17 ВЕРДИКТ N5 (в A погибли все пять seed’ов): {}",
+                pops.iter().all(|p| *p == 0)
+            );
+        }
+    }
+    println!(
+        "N17 ВЕРДИКТ N4 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// Разведочная трасса (не предрегистрирована): связывание притока и гибель при цене.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn n17_trace() {
+    for (tag, base, inherit, mu) in [
+        ("B", MAINT_SYM, true, 0.0_f64),
+        ("D", 0.0_f64, false, 0.02),
+    ] {
+        let mut h = maint_setup(SEED, base, base > 0.0, mu, J_AFFORD);
+        h.inherit_machinery = inherit;
+        h.machinery_floor = 1.0;
+        h.machinery_frac = 0.5;
+        let mut prev_bound = 0usize;
+        let mut prev_deaths = 0usize;
+        for block in 0..10 {
+            for _ in 0..100 {
+                h.step();
+            }
+            let n = h.orgs.len();
+            let demand: f64 = h.orgs.iter().map(|o| o.world.energy_demand()).sum();
+            let obligation: f64 = h.orgs.iter().map(|o| o.world.maintenance_obligation()).sum();
+            let lam = if demand > 0.0 {
+                (J_AFFORD / demand).min(1.0)
+            } else {
+                1.0
+            };
+            println!(
+                "N17 ТРАССА {} шаг {}: организмов {}, рождений {}, смертей +{}, связанных шагов +{}, спрос {:.3}, обязательство {:.3}, λ = {:.3}, потеря производства от цены {:.3} за шаг",
+                tag,
+                (block + 1) * 100,
+                n,
+                h.births,
+                h.deaths - prev_deaths,
+                h.energy_bound_steps - prev_bound,
+                demand,
+                obligation,
+                lam,
+                (1.0 - lam) * obligation
+            );
+            prev_bound = h.energy_bound_steps;
+            prev_deaths = h.deaths;
+        }
+    }
+}
