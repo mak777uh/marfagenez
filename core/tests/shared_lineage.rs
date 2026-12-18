@@ -269,6 +269,8 @@ struct Herd {
     birth_by_energy: bool,
     /// Требовать ли для рождения оплату обязательства ещё одного организма (`Q-94`).
     birth_pays_obligation: bool,
+    /// Платить содержание пропорционально доле притока, а не первым делом (`Q-96`).
+    proportional_maint: bool,
     /// Передавать ли ребёнку половину собранной основы `cᵐ` (`Q-89`).
     inherit_machinery: bool,
     /// Порог основы, ниже которого передача не идёт (`Q-90`).
@@ -375,6 +377,7 @@ impl Herd {
             birth_by_flow: false,
             birth_by_energy: false,
             birth_pays_obligation: false,
+            proportional_maint: false,
             inherit_machinery: false,
             machinery_floor: 0.0,
             machinery_frac: 0.5,
@@ -415,6 +418,7 @@ impl Herd {
         self.pool += self.inflow;
 
         // энергия из общего пула: тот же дележ по спросу, что и у вещества
+        let mut lam_used = 1.0;
         if self.j_in > 0.0 || self.e_pool > 0.0 {
             self.e_pool += self.j_in;
             let want: Vec<f64> = if self.structure_energy {
@@ -452,6 +456,25 @@ impl Herd {
             }
             self.e_pool = (self.e_pool - given).max(0.0);
             self.granted += given;
+            lam_used = lam;
+        }
+
+        // `Q-96`: содержание оплачивается той же долей, что и производство. Иначе при `λ < 1`
+        // приход масштабируется, а обязательство списывается целиком (`C-090`).
+        if self.proportional_maint {
+            let base = self.maint_base;
+            let structural = self.structure_maint;
+            for o in self.orgs.iter_mut() {
+                let (genome, world) = (&o.genome, &mut o.world);
+                for j in 0..4 {
+                    let mut refs = 0usize;
+                    for p in &genome.procs {
+                        refs += p.needs.iter().filter(|n| **n == j).count();
+                    }
+                    let f = if structural { 1.0 + 0.5 * refs as f64 } else { 1.0 };
+                    world.net.constraints[j].maint = base[j] * f * lam_used;
+                }
+            }
         }
 
         // дележ общего пула по спросу: недостача масштабирует всех одним множителем
@@ -4142,4 +4165,91 @@ fn n17_trace() {
             prev_deaths = h.deaths;
         }
     }
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-96`: содержание оплачивается той же долей `λ`, что и приход (`C-090`).
+// Предсказания заморожены в `docs/prereg/PREREG-PROPORTIONAL-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_prop(seed: u64, base: f64, mu_needs: f64, prop: bool) -> Herd {
+    let mut h = maint_setup(seed, base, base > 0.0, mu_needs, J_AFFORD);
+    h.proportional_maint = prop;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n18_proportional_maint() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    for (tag, base, prop) in [
+        ("A", 0.0_f64, false),
+        ("B", MAINT_SYM, true),
+        ("C", 2.0 * MAINT_SYM, true),
+    ] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_prop(SEED + k, base, 0.02, prop);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        println!(
+            "N18 плечо {} (содержание {}, пропорциональная оплата {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?}",
+            tag,
+            base,
+            prop,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            share
+        );
+        if tag == "A" {
+            println!(
+                "N18 ВЕРДИКТ R3 (в A живы три seed’а из пяти): {}",
+                pops.iter().filter(|p| **p > 0).count() == 3
+            );
+        }
+        if tag == "B" || tag == "C" {
+            println!(
+                "N18 ВЕРДИКТ R1{} (в {} живы не меньше трёх seed’ов): {}",
+                tag,
+                tag,
+                pops.iter().filter(|p| **p > 0).count() >= 3
+            );
+            println!(
+                "N18 ВЕРДИКТ R2{} (в {} среднее ниже 4.000): {}",
+                tag,
+                tag,
+                mean(&needs) < 4.0
+            );
+        }
+    }
+    println!(
+        "N18 ВЕРДИКТ R4 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
 }

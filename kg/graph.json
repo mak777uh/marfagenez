@@ -4646,6 +4646,134 @@
       "kind": "claim"
     },
     {
+      "id": "C-091",
+      "text": "Пропорциональная оплата содержания снимает канал C-090 и не делает цену посильной: рождения выросли втрое-впятеро (252.4 при содержании 0.02 и 356.2 при 0.04 против 70.8 при непропорциональной оплате), но выжило по одному seed’у из пяти в обоих ценовых плечах, тогда как контроль без цены даёт три из пяти (организмы 50, 45, 45; рождения 1287.0). Значит канал непропорционального списания существовал и был снят, но он не был причиной гибели линии.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, пропорциональная оплата содержания включена и выключена, передача основы выключена, горизонт 12000, пять seed’ов на режим",
+        "conditions": "J = 2.4, три плеча: контроль, цена 0.02 и цена 0.04 с пропорциональной оплатой"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-090",
+          "type": "qualifies"
+        },
+        {
+          "target": "C-088",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§3, цена 0.02",
+          "quote": "[цена `0.02`, оплата пропорционально] организмы `16, 0, 0, 0, 0`; рождения `685, 253, 107, 105, 112`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "выжил один seed"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§3, цена 0.04",
+          "quote": "[цена `0.04`, оплата пропорционально] организмы `0, 0, 0, 0, 67`; рождения `86, 95, 109, 74, 1417`",
+          "quote_line": 31,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "выжил один seed"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§3, контроль",
+          "quote": "[контроль без цены] организмы `0, 50, 0, 45, 45`; рождения `118, 2125, 470, 1830, 1892` (среднее `1287.0`);",
+          "quote_line": 25,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "три seed’а из пяти"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-092",
+      "text": "Единственные выжившие ценовые линии дают среднее число зависимостей 2.875 (содержание 0.02, 16 организмов) и 2.8955 (содержание 0.04, 67 организмов) — ниже 4.000, но это по одной повторности и при порче 0.02 без ремонта описания, поэтому падение согласуется с эрозией (C-082), а не доказывает отбор. Средние по ценовым плечам (0.575 и 0.579) считать нельзя: четыре погибших seed’а вносят нули по определению.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, пропорциональная оплата содержания включена и выключена, передача основы выключена, горизонт 12000, пять seed’ов на режим",
+        "conditions": "разбор выживших и погибших повторностей отдельно"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§3, цена 0.02",
+          "quote": "[цена `0.02`, оплата пропорционально] организмы `16, 0, 0, 0, 0`; рождения `685, 253, 107, 105, 112`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "2.875 в выжившем seed’е"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§4, оговорка",
+          "quote": "[средние по мёртвым не читаются] среднее число зависимостей в ценовых плечах (`0.575` и `0.579`) считается по четырём погибшим seed’ам, где",
+          "quote_line": 39,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "средние по мёртвым не читаются"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-093",
+      "text": "Исход определяется перелётом и обвалом, а не ценой: в контроле и в обоих ценовых плечах линия входит в перелёт с λ около 0.2–0.28 и обваливается, а выживание остаётся редким исходом (3/5 без цены, 1/5 при 0.02, 1/5 при 0.04). Удвоение цены не упорядочивает выживание: при 0.04 выживший seed дал 1417 рождений против 685 при 0.02, поэтому различие между 0.02 и 0.04 неотличимо от шума перелёта. Пока перелёт не погашен правилом рождения, ценовую ось измерять нельзя.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, пауза 1 шаг, birth_by_energy и structure_energy включены, пропорциональная оплата содержания включена и выключена, передача основы выключена, горизонт 12000, пять seed’ов на режим",
+        "conditions": "сравнение трёх плеч по выживанию и по числу рождений"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-089",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§5, обвал",
+          "quote": "[обвал общий для всех плеч] в контроле и в ценовых плечах линия входит в перелёт с `λ` около `0.2–0.28` и",
+          "quote_line": 46,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "обвал общий"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§5, порядок",
+          "quote": "[цена не упорядочивает выживание] при удвоенной цене выжило не меньше seed’ов, а выживший дал больше",
+          "quote_line": 50,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "цена не упорядочивает"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -35160,6 +35288,63 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2193",
+      "text": "Пропорциональная оплата содержания при J = 2.4: рождения 252.4 (содержание 0.02) и 356.2 (0.04) против 70.8 при непропорциональной оплате, но выжило по одному seed’у из пяти (16 и 67 организмов), тогда как контроль без цены даёт 3/5 (50, 45, 45; рождения 1287.0). Выжившие линии держат среднее число зависимостей 2.875 и 2.8955 — ниже 4.000, но по одной повторности и при порче без ремонта, то есть согласуется с эрозией.",
+      "test": "n18_proportional_maint",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2190.md",
+      "relations": [
+        {
+          "target": "C-091",
+          "type": "supports"
+        },
+        {
+          "target": "C-092",
+          "type": "supports"
+        },
+        {
+          "target": "C-093",
+          "type": "supports"
+        },
+        {
+          "target": "C-090",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§3, цена 0.02",
+          "quote": "[цена `0.02`, оплата пропорционально] организмы `16, 0, 0, 0, 0`; рождения `685, 253, 107, 105, 112`",
+          "quote_line": 28,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "рождения выросли"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2190.md",
+          "locator": "§5, обвал",
+          "quote": "[обвал общий для всех плеч] в контроле и в ценовых плечах линия входит в перелёт с `λ` около `0.2–0.28` и",
+          "quote_line": 46,
+          "source": "docs/FINDING-2190.md",
+          "source_sha256": "4c56f24cc383bf060e5b6ac30c1230845b1ca8d8e81b84c22bf40eb490fbbbd9",
+          "strength": "обвал доминирует"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "пропорциональная оплата содержания: три плеча по пять seed’ов, горизонт 12000"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -55076,12 +55261,12 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -55121,13 +55306,13 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -55171,6 +55356,11 @@
     },
     {
       "from": "C-003",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-003",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -55178,11 +55368,6 @@
       "from": "C-003",
       "to": "EV-EXP-CLOSURE-MEASURE",
       "type": "stated_in"
-    },
-    {
-      "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
     },
     {
       "from": "C-003",
@@ -55291,13 +55476,13 @@
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
@@ -55366,13 +55551,13 @@
     },
     {
       "from": "C-008",
-      "to": "X-EXP-2026-4203-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4203",
+      "type": "stated_in"
     },
     {
       "from": "C-008",
-      "to": "EV-EXP-2026-4203",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4203-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-008",
@@ -55626,6 +55811,11 @@
     },
     {
       "from": "C-016",
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-016",
       "to": "X-EXP-CWPSTAR-run-pstar",
       "type": "tested_in"
     },
@@ -55633,11 +55823,6 @@
       "from": "C-016",
       "to": "EV-EXP-CWPSTAR",
       "type": "stated_in"
-    },
-    {
-      "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
     },
     {
       "from": "C-017",
@@ -56305,6 +56490,36 @@
       "type": "tested_in"
     },
     {
+      "from": "C-091",
+      "to": "C-090",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-091",
+      "to": "C-088",
+      "type": "extends"
+    },
+    {
+      "from": "C-091",
+      "to": "EXP-CARGO-2193",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-092",
+      "to": "EXP-CARGO-2193",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-093",
+      "to": "C-089",
+      "type": "extends"
+    },
+    {
+      "from": "C-093",
+      "to": "EXP-CARGO-2193",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -56346,6 +56561,11 @@
     },
     {
       "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
+    },
+    {
+      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
@@ -56355,19 +56575,14 @@
       "type": "stated_in"
     },
     {
-      "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
-    },
-    {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -59141,12 +59356,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
     {
@@ -59171,12 +59386,12 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -59832,6 +60047,26 @@
     {
       "from": "EXP-CARGO-2192",
       "to": "C-085",
+      "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2193",
+      "to": "C-091",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2193",
+      "to": "C-092",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2193",
+      "to": "C-093",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2193",
+      "to": "C-090",
       "type": "qualifies"
     },
     {
