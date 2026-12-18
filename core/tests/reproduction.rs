@@ -328,13 +328,27 @@ fn descriptor_length_and_copy_price_are_arithmetic() {
         m,
         e
     );
-    assert_eq!(l, 6 * g.procs.len() + 2 * g.n_edges());
+    assert_eq!(l, 6 * g.procs.len() + 2 * g.total_multiplicity() as usize);
     assert_eq!(l, 46);
     assert!((m - 0.92).abs() < 1e-12);
     assert!((e - 0.23).abs() < 1e-12);
     let mut g2 = g.clone();
     g2.producers[0].push((2, 1));
     assert!(g2.len_symbols() > l);
+    // Кратность тоже оплачивается: объявленная дважды основа дороже, даже если записей столько же.
+    let mut g3 = g.clone();
+    g3.producers[0][0].1 += 1;
+    println!(
+        "цена кратности: записей {} против {}, символов {} против {}",
+        g.n_edges(), g3.n_edges(), l, g3.len_symbols()
+    );
+    assert_eq!(g.n_edges(), g3.n_edges(), "число записей не изменилось");
+    assert!(
+        g3.len_symbols() > l,
+        "удвоенная кратность обязана удорожать описание: {} против {}",
+        g3.len_symbols(),
+        l
+    );
     let (m2, _) = g2.copy_cost(M_SYM, E_SYM);
     assert!(m2 > m, "цена обязана расти с длиной описания");
 }

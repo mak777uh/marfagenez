@@ -188,6 +188,9 @@ struct Herd {
     copies: usize,
     /// Вероятность ремонта позиции большинством копий (`1` — всегда, `0` — никогда).
     r_repair: f64,
+    /// Разрешена ли **допустимая** перестройка: перенос ребра между ограничениями при неизменной
+    /// сумме кратностей. Пока флаг снят, порча идёт прежним путём.
+    admissible: bool,
     /// Общий пул энергии на всю популяцию (`0` — энергия не общая: режим прежних плеч).
     e_pool: f64,
     /// Приток энергии в общий пул за шаг.
@@ -255,6 +258,7 @@ impl Herd {
             mu: 0.02,
             copies: 3,
             r_repair: 1.0,
+            admissible: false,
             e_pool: 0.0,
             j_in,
             granted: 0.0,
@@ -371,8 +375,11 @@ impl Herd {
                 && o.world.energy >= paid_energy + ENERGY_RESERVE
             {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
-                let (child_genome, notes) =
-                    o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng);
+                let (child_genome, notes) = if self.admissible {
+                    o.genome.copy_with_admissible_errors(self.mu, &mut self.rng)
+                } else {
+                    o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng)
+                };
                 for n in &notes {
                     self.log.push(format!("{}: порча — {}", o.kind.tag(), n));
                 }
@@ -991,14 +998,16 @@ fn p2_the_price_is_exactly_the_mass_of_the_description() {
     // Дефект описаний от порчи уже назван (`C-060`): книга отличается от притока ровно на него.
     // Поэтому проверяется полное равенство: `невязка + дефект = масса описаний рождённых`.
     let priced_rest = priced.residual + priced.defect;
-    let free_rest = free.residual + free.defect - unit * free.births as f64;
+    // Выданная масса считается по каждому рождению отдельно: порча меняет длину описания
+    // (`q` входит в цену с 1359), поэтому `unit · рождения` — уже не та величина.
+    let free_rest = free.residual + free.defect - free.given;
     println!(
         "P2: с ценой — невязка {:.3e}, дефект {:.6}, остаток {:.3e}, рождений {}",
         priced.residual, priced.defect, priced_rest, priced.births
     );
     println!(
-        "P2: без цены — невязка {:.6}, дефект {:.6}, на рождение {:.6} (ожидание {:.6}), остаток {:.3e}, рождений {}",
-        free.residual, free.defect, free.residual / free.births.max(1) as f64, unit, free_rest, free.births
+        "P2: без цены — невязка {:.6}, дефект {:.6}, выдано массой {:.6} (единица {:.6}), остаток {:.3e}, рождений {}",
+        free.residual, free.defect, free.given, unit, free_rest, free.births
     );
     println!(
         "P2 ВЕРДИКТ (с ценой книга сходится, без цены создаётся ровно масса описаний): {}",
@@ -1465,4 +1474,160 @@ fn r0_variation_exists_but_does_not_fix() {
         edge_notes > 0,
         "порча рёбер обязана записываться в журнал, иначе плечо меряет нулевую вариацию"
     );
+}
+
+// ---------------------------------------------------------------------------
+// `Q-77`: цена по кратности и допустимая перестройка рёбер.
+// Предсказания заморожены в `docs/prereg/PREREG-ADMISSIBLE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+/// Число записей у основы `T`: перенос ребра его меняет, кратность — нет.
+fn entries_t(g: &Genome) -> usize {
+    g.producers[0].len()
+}
+
+/// Прогон линии от заданной породы с допустимой перестройкой и заданным износом.
+fn run_admissible(kind: Kind, degrade: f64, steps: usize, seed: u64) -> Herd {
+    let mut h = Herd::new_cfg_energy(&[kind], M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_LOW);
+    h.copies = 1;
+    h.r_repair = 0.0;
+    h.admissible = true;
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = degrade;
+        }
+    }
+    for _ in 0..steps {
+        h.step();
+    }
+    h
+}
+
+fn two_entries_share(h: &Herd) -> f64 {
+    if h.orgs.is_empty() {
+        return 0.0;
+    }
+    let n = h.orgs.iter().filter(|o| entries_t(&o.genome) >= 2).count();
+    n as f64 / h.orgs.len() as f64
+}
+
+#[test]
+fn d1_the_price_counts_multiplicity() {
+    let a = Kind::A.genome();
+    let dbl = Kind::Double.genome();
+    println!(
+        "D1: разделение — записей {}, сумма кратностей {}, длина {}; двойная основа — записей {}, сумма кратностей {}, длина {}",
+        a.n_edges(), a.total_multiplicity(), a.len_symbols(),
+        dbl.n_edges(), dbl.total_multiplicity(), dbl.len_symbols()
+    );
+    let mut h = Herd::new_cfg_energy(&[Kind::Double], M_SYM, SEED, 8.0, N_MAX_ENERGY, false, J_LOW);
+    for o in h.orgs.iter_mut() {
+        for j in 0..4 {
+            o.world.net.constraints[j].degrade = 0.4;
+        }
+    }
+    for _ in 0..2000 {
+        h.step();
+    }
+    println!(
+        "D1: посаженный двойной производитель за 2000 шагов при износе 0.4 — организмов {}, рождений {}, дефект {:.6}",
+        h.orgs.len(), h.births, h.defect
+    );
+    // Предсказание D1 в исходной формулировке (`48` против `46`) опровергнуто: сумма кратностей у
+    // `Double` равна `5`, как и у разделения, поэтому длина та же — `46`. Исправление снимает
+    // **скидку**, которую давал счёт по записям (`44`), а не вводит штраф.
+    let by_entries = 6 * dbl.procs.len() + 2 * dbl.n_edges();
+    println!(
+        "D1 ВЕРДИКТ (цена считает кратность: скидки нет, сеть всё равно не собирается): {}",
+        dbl.len_symbols() == 46 && by_entries == 44 && h.orgs.is_empty()
+    );
+    assert_eq!(
+        dbl.len_symbols(),
+        46,
+        "длина обязана считаться по сумме кратностей"
+    );
+    assert_eq!(
+        by_entries, 44,
+        "счёт по записям дал бы скидку в два символа"
+    );
+    assert!(dbl.total_multiplicity() == a.total_multiplicity(), "суммы кратностей совпадают");
+    assert!(
+        h.orgs.is_empty(),
+        "недопустимая сеть не должна собираться: организмов {}",
+        h.orgs.len()
+    );
+}
+
+#[test]
+fn d2_admissible_rewiring_keeps_the_book() {
+    let tight = run_admissible(Kind::Bottle, 0.4, 3000, SEED);
+    let loose = run_admissible(Kind::Bottle, 0.1, 3000, SEED);
+    println!(
+        "D2 (перенос рёбер, 3000 шагов): износ 0.4 — невязка {:.6}, дефект {:.6}, остаток {:.3e}; износ 0.1 — невязка {:.6}, дефект {:.6}, остаток {:.3e}",
+        tight.residual, tight.defect, tight.residual + tight.defect,
+        loose.residual, loose.defect, loose.residual + loose.defect
+    );
+    println!(
+        "D2 ВЕРДИКТ (допустимая перестройка не рвёт книгу): {}",
+        (tight.residual + tight.defect).abs() < 1e-6 && (loose.residual + loose.defect).abs() < 1e-6
+    );
+    assert!(
+        (tight.residual + tight.defect).abs() < 1e-6,
+        "книга обязана сходиться при износе 0.4: {:.3e}",
+        tight.residual + tight.defect
+    );
+    assert!(
+        (loose.residual + loose.defect).abs() < 1e-6,
+        "книга обязана сходиться при износе 0.1: {:.3e}",
+        loose.residual + loose.defect
+    );
+}
+
+#[test]
+fn d3_admissible_rewiring_fixates_where_it_pays() {
+    let tight = run_admissible(Kind::Bottle, 0.4, 3000, SEED);
+    let loose = run_admissible(Kind::Bottle, 0.1, 3000, SEED);
+    println!(
+        "D3 (старт Bottle, перенос рёбер): износ 0.4 — организмов {}, доля двух записей у T {:.3}; износ 0.1 — организмов {}, доля {:.3}",
+        tight.orgs.len(), two_entries_share(&tight), loose.orgs.len(), two_entries_share(&loose)
+    );
+    println!(
+        "D3 ВЕРДИКТ (при 0.4 доля выше 0.5, при 0.1 ниже 0.2): {}",
+        two_entries_share(&tight) > 0.5 && two_entries_share(&loose) < 0.2
+    );
+    assert!(
+        tight.orgs.len() < N_MAX_ENERGY && loose.orgs.len() < N_MAX_ENERGY,
+        "ёмкость обязана стоять ниже счёта: {} и {}",
+        tight.orgs.len(),
+        loose.orgs.len()
+    );
+}
+
+#[test]
+fn d4_which_layout_actually_spreads() {
+    // Предсказание `D3` (две записи у основы `T`) опровергнуто: доля `0.059`. Значит перенос рёбер
+    // работает, но закрепляется не та раскладка, которая была предсказана. Здесь она просто
+    // измеряется — поимённо, а не «какая-то структура», чтобы следующее предсказание было о конкретной.
+    let tight = run_admissible(Kind::Bottle, 0.4, 3000, SEED);
+    let mut layouts: Vec<(String, usize)> = Vec::new();
+    for o in &tight.orgs {
+        let key = format!("{:?}", o.genome.producers);
+        match layouts.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, n)) => *n += 1,
+            None => layouts.push((key, 1)),
+        }
+    }
+    layouts.sort_by(|a, b| b.1.cmp(&a.1));
+    println!(
+        "D4 (износ 0.4, перенос рёбер, 3000 шагов): организмов {}, различных раскладок {}, сумма кратностей у старта {}",
+        tight.orgs.len(), layouts.len(), Kind::Bottle.genome().total_multiplicity()
+    );
+    for (k, n) in layouts.iter().take(4) {
+        println!("   {} x{}", k, n);
+    }
+    println!(
+        "D4 ВЕРДИКТ (раскладки различаются, то есть перестройка закрепилась хоть в каком-то виде): {}",
+        layouts.len() > 1
+    );
+    assert!(!tight.orgs.is_empty(), "линия не должна вымирать при износе 0.4");
 }

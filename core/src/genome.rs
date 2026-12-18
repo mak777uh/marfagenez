@@ -181,14 +181,26 @@ impl Genome {
         }
     }
 
-    /// Число рёбер «кто производит основу».
+    /// Число рёбер «кто производит основу» — **записей**, а не величин.
     pub fn n_edges(&self) -> usize {
         self.producers.iter().map(|p| p.len()).sum()
     }
 
+    /// Сумма кратностей рёбер: сколько единиц основы объявлено производиться.
+    ///
+    /// Именно она входит в цену описания. Пока считались только записи, объявление двойной основы
+    /// от одного процесса стоило **дешевле** (`C-064`: `44` против `46`), то есть недопустимая сеть
+    /// была ещё и выгоднее. Здесь цена считается по объявленному количеству, а не по числу строк.
+    pub fn total_multiplicity(&self) -> i64 {
+        self.producers
+            .iter()
+            .map(|p| p.iter().map(|(_, q)| *q).sum::<i64>())
+            .sum()
+    }
+
     /// Длина описания в символах — цена наследования, а не метрика величины.
     pub fn len_symbols(&self) -> usize {
-        PROC_SYMBOLS * self.procs.len() + EDGE_SYMBOLS * self.n_edges()
+        PROC_SYMBOLS * self.procs.len() + EDGE_SYMBOLS * self.total_multiplicity() as usize
     }
 
     /// Цена копирования: вещество и энергия пропорционально длине описания.
@@ -413,6 +425,48 @@ impl Genome {
             self.producers[j][idx].0 = (rng.next_u64() as usize) % self.procs.len();
             Some(format!("основа {}: ребро переписано на другой процесс", j))
         }
+    }
+
+    /// Копия с **допустимой** перестройкой: запись ребра переносится между ограничениями.
+    ///
+    /// Отличие от [`Genome::copy_with_errors`] названо поимённо: там кратность растёт (`q + 1`) или
+    /// процесс-производитель переписывается на другой, но распределение по ограничениям остаётся
+    /// тем же числом записей. Здесь ребро **переносится**: у одного ограничения записей становится
+    /// меньше, у другого больше, а сумма кратностей сохраняется. Поэтому объявленная основа остаётся
+    /// оплаченной, дефект массы не меняется, и такая перестройка физически допустима.
+    pub fn copy_with_admissible_errors(&self, mu: f64, rng: &mut Rng2) -> (Self, Vec<String>) {
+        let mut g = self.clone();
+        let mut log = Vec::new();
+        for i in 0..g.procs.len() {
+            for sym in 0..PROC_SYMBOLS {
+                if rng.uniform() < mu {
+                    if let Some(what) = g.corrupt_symbol(i, sym, rng) {
+                        log.push(what);
+                    }
+                }
+            }
+        }
+        let n_con = g.producers.len();
+        for j in 0..n_con {
+            let mut k = 0;
+            while k < g.producers[j].len() {
+                if rng.uniform() < mu {
+                    let target = (rng.next_u64() as usize) % n_con;
+                    if target != j {
+                        let entry = g.producers[j].remove(k);
+                        let at = (rng.next_u64() as usize) % (g.producers[target].len() + 1);
+                        g.producers[target].insert(at, entry);
+                        log.push(format!(
+                            "ребро перенесено: основа {} -> {} (сумма кратностей сохранена)",
+                            j, target
+                        ));
+                        continue;
+                    }
+                }
+                k += 1;
+            }
+        }
+        (g, log)
     }
 
     /// Копия описания с порчей: каждая позиция символа портится с вероятностью `mu`.
