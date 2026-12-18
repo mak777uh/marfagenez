@@ -5252,6 +5252,104 @@
       "kind": "claim"
     },
     {
+      "id": "C-106",
+      "text": "Внутренний оптимум структуры не достигается при мультипликативной плате: квадратичная цена связей (coef 0.5 и power 2) не сдвигает среднее число зависимостей вниз — 3.943 против 3.959 при линейной, а при coef 2.0 и power 2 оно даже выше (3.983 против 3.943); доля организмов без зависимостей равна 0.000 во всех трёх плечах, выживание 5/5. Причина названа: бюджет процесса умножается на (1 + a·sat), sat падает произведением по всем предусловиям, поэтому снятие одной зависимости даёт скачок бюджета больше любого испытанного прироста цены.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0.02, цена связей base·(1 + coef·refs^power) при coef 0.5 и 2.0 и power 1 и 2, плата за предусловия 2.0, горизонт 12000, пять seed’ов на режим",
+        "conditions": "три комбинации coef и power при неизменной плате"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-103",
+          "type": "extends"
+        },
+        {
+          "target": "C-101",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2195.md",
+          "locator": "§3, coef 0.5 power 2",
+          "quote": "[`coef = 0.5`, `power = 2`] организмы `20, 20, 12, 19, 12` (среднее `16.6`); рождения `759.4`; нужды `3.950,",
+          "quote_line": 29,
+          "source": "docs/FINDING-2195.md",
+          "source_sha256": "ea77c86ffab26c7d428626e237a3a15d1494113dec54a821e6de867b17dbafb8",
+          "strength": "среднее 3.943"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2195.md",
+          "locator": "§3, coef 2 power 2",
+          "quote": "[`coef = 2.0`, `power = 2`] организмы `13, 12, 12, 13, 12` (среднее `12.4`); рождения `607.6`; нужды `4.0,",
+          "quote_line": 32,
+          "source": "docs/FINDING-2195.md",
+          "source_sha256": "ea77c86ffab26c7d428626e237a3a15d1494113dec54a821e6de867b17dbafb8",
+          "strength": "среднее 3.983"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-107",
+      "text": "Односторонность отбора в этой онтологии имеет две стороны и обе измерены: при мультипликативной плате за предусловия отбор идёт к максимуму зависимостей (3.959–3.983 из 4.000 при цене 0.02), а без платы — к нулю (0.732 при той же цене, доля пустых 0.546). В обоих случаях оптимум лежит на границе, и середина требует сублинейной платы за предусловия, а не более жёсткой цены связей.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0.02, цена связей base·(1 + coef·refs^power) при coef 0.5 и 2.0 и power 1 и 2, плата за предусловия 2.0, горизонт 12000, пять seed’ов на режим",
+        "conditions": "сводка: цена без платы, цена с мультипликативной платой при двух ценах связей"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-105",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2195.md",
+          "locator": "§4, односторонность",
+          "quote": "[`coef = 0.5`, `power = 1` (прошлый опыт)] организмы `19, 21, 18, 21, 18` (среднее `19.4`); рождения `913.6`;",
+          "quote_line": 26,
+          "source": "docs/FINDING-2195.md",
+          "source_sha256": "ea77c86ffab26c7d428626e237a3a15d1494113dec54a821e6de867b17dbafb8",
+          "strength": "обе стороны названы"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-108",
+      "text": "Удорожание связей переносит издержки на популяцию, а не на конструкцию: при почти неизменной структуре (3.959, 3.943, 3.983) число организмов падает 19.4 → 16.6 → 12.4, а рождения 913.6 → 759.4 → 607.6. То есть цена связей не укорачивает построение, а съедает численность: линия платит населением.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, cooldown 50, содержание 0.02, цена связей base·(1 + coef·refs^power) при coef 0.5 и 2.0 и power 1 и 2, плата за предусловия 2.0, горизонт 12000, пять seed’ов на режим",
+        "conditions": "сравнение численности и рождений при трёх ценах связей"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2195.md",
+          "locator": "§5, численность",
+          "quote": "[численность и рождения падают при постоянной структуре] `19.4` организма и `913.6` рождений при",
+          "quote_line": 48,
+          "source": "docs/FINDING-2195.md",
+          "source_sha256": "ea77c86ffab26c7d428626e237a3a15d1494113dec54a821e6de867b17dbafb8",
+          "strength": "издержки на популяции"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -36081,6 +36179,63 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2198",
+      "text": "Нелинейная цена связей при плате 2.0 и cooldown = 50: среднее число зависимостей 3.959 (power 1), 3.943 (power 2, coef 0.5) и 3.983 (power 2, coef 2.0); доля организмов без зависимостей 0.000 во всех плечах; выживание 5/5. Внутреннего оптимума нет: издержки уходят в численность — организмы 19.4, 16.6, 12.4 и рождения 913.6, 759.4, 607.6.",
+      "test": "n23_interior_optimum",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2195.md",
+      "relations": [
+        {
+          "target": "C-106",
+          "type": "supports"
+        },
+        {
+          "target": "C-107",
+          "type": "supports"
+        },
+        {
+          "target": "C-108",
+          "type": "supports"
+        },
+        {
+          "target": "C-103",
+          "type": "extends"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2195.md",
+          "locator": "§3, coef 0.5 power 2",
+          "quote": "[`coef = 0.5`, `power = 2`] организмы `20, 20, 12, 19, 12` (среднее `16.6`); рождения `759.4`; нужды `3.950,",
+          "quote_line": 29,
+          "source": "docs/FINDING-2195.md",
+          "source_sha256": "ea77c86ffab26c7d428626e237a3a15d1494113dec54a821e6de867b17dbafb8",
+          "strength": "нет сдвига"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2195.md",
+          "locator": "§5, численность",
+          "quote": "[численность и рождения падают при постоянной структуре] `19.4` организма и `913.6` рождений при",
+          "quote_line": 48,
+          "source": "docs/FINDING-2195.md",
+          "source_sha256": "ea77c86ffab26c7d428626e237a3a15d1494113dec54a821e6de867b17dbafb8",
+          "strength": "издержки на популяции"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "внутренний оптимум при нелинейной цене связей: три плеча по пять seed’ов"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -55992,6 +56147,11 @@
     },
     {
       "from": "C-001",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -55999,11 +56159,6 @@
       "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
-    },
-    {
-      "from": "C-001",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "C-001",
@@ -56042,11 +56197,6 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
-    },
-    {
-      "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
@@ -56054,6 +56204,11 @@
       "from": "C-002",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "C-002",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -56097,12 +56252,12 @@
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
       "type": "tested_in"
     },
     {
@@ -56137,13 +56292,13 @@
     },
     {
       "from": "C-004",
-      "to": "EV-EXP-2026-4204",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4204-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-004",
-      "to": "X-EXP-2026-4204-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4204",
+      "type": "stated_in"
     },
     {
       "from": "C-004",
@@ -56467,13 +56622,13 @@
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
@@ -56507,13 +56662,13 @@
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-016",
@@ -56937,12 +57092,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -56952,12 +57107,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
@@ -57401,6 +57556,36 @@
       "type": "tested_in"
     },
     {
+      "from": "C-106",
+      "to": "C-103",
+      "type": "extends"
+    },
+    {
+      "from": "C-106",
+      "to": "C-101",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-106",
+      "to": "EXP-CARGO-2198",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-107",
+      "to": "C-105",
+      "type": "extends"
+    },
+    {
+      "from": "C-107",
+      "to": "EXP-CARGO-2198",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-108",
+      "to": "EXP-CARGO-2198",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -57447,18 +57632,13 @@
     },
     {
       "from": "F-022",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
-      "type": "tested_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
-      "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "from": "F-022",
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-01-14",
+      "type": "tested_in"
     },
     {
       "from": "F-023",
@@ -57469,6 +57649,11 @@
       "from": "F-023",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
       "type": "tested_in"
+    },
+    {
+      "from": "F-023",
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-025",
@@ -60232,6 +60417,11 @@
     },
     {
       "from": "CORR-02",
+      "to": "EV-EXP-SHADOW-PRICE",
+      "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -60239,11 +60429,6 @@
       "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
       "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
-      "to": "EV-EXP-SHADOW-PRICE",
-      "type": "stated_in"
     },
     {
       "from": "CORR-02",
@@ -60267,17 +60452,17 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
       "from": "CORR-02",
       "to": "X-EXP-PRICE-KINKS-2026-11-20T11-02-03",
+      "type": "tested_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -61029,6 +61214,26 @@
       "from": "EXP-CARGO-2197",
       "to": "C-101",
       "type": "qualifies"
+    },
+    {
+      "from": "EXP-CARGO-2198",
+      "to": "C-106",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2198",
+      "to": "C-107",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2198",
+      "to": "C-108",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2198",
+      "to": "C-103",
+      "type": "extends"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",

@@ -277,6 +277,10 @@ struct Herd {
     min_lam: f64,
     /// Плата за выполненные предусловия процесса (`Q-100`): бюджет × (1 + a·sat).
     needs_payoff: f64,
+    /// Коэффициент цены связей (`Q-101`): maint = base·(1 + coef·refs^power).
+    maint_coef: f64,
+    /// Степень цены связей (`Q-101`).
+    maint_power: f64,
     /// Передавать ли ребёнку половину собранной основы `cᵐ` (`Q-89`).
     inherit_machinery: bool,
     /// Порог основы, ниже которого передача не идёт (`Q-90`).
@@ -387,6 +391,8 @@ impl Herd {
             birth_obligation_scale: 1.0,
             min_lam: 1.0,
             needs_payoff: 0.0,
+            maint_coef: 0.5,
+            maint_power: 1.0,
             inherit_machinery: false,
             machinery_floor: 0.0,
             machinery_frac: 0.5,
@@ -488,7 +494,11 @@ impl Herd {
                     for p in &genome.procs {
                         refs += p.needs.iter().filter(|n| **n == j).count();
                     }
-                    let f = if structural { 1.0 + 0.5 * refs as f64 } else { 1.0 };
+                    let f = if structural {
+                        1.0 + self.maint_coef * (refs as f64).powf(self.maint_power)
+                    } else {
+                        1.0
+                    };
                     world.net.constraints[j].maint = base[j] * f * lam_used;
                 }
             }
@@ -645,8 +655,8 @@ impl Herd {
                         for p in &child.genome.procs {
                             refs += p.needs.iter().filter(|n| **n == j).count();
                         }
-                        child.world.net.constraints[j].maint =
-                            self.maint_base[j] * (1.0 + 0.5 * refs as f64);
+                        child.world.net.constraints[j].maint = self.maint_base[j]
+                            * (1.0 + self.maint_coef * (refs as f64).powf(self.maint_power));
                     }
                 }
                 if self.inherit_machinery {
@@ -4683,6 +4693,111 @@ fn n22_needs_payoff() {
         defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
     );
     let _ = md;
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+
+// ---------------------------------------------------------------------------
+// `Q-101`: внутренний оптимум структуры при нелинейной цене связей.
+// Предсказания заморожены в `docs/prereg/PREREG-INTERIOR-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_interior(seed: u64, coef: f64, power: f64) -> Herd {
+    let mut h = maint_setup(seed, MAINT_SYM, true, 0.02, J_AFFORD);
+    h.cooldown = LIVE_PAUSE;
+    h.needs_payoff = 2.0;
+    h.maint_coef = coef;
+    h.maint_power = power;
+    // начальные организмы: цена связей по той же формуле, что и у детей
+    for i in 0..h.orgs.len() {
+        for j in 0..4 {
+            let mut refs = 0usize;
+            for p in &h.orgs[i].genome.procs {
+                refs += p.needs.iter().filter(|n| **n == j).count();
+            }
+            let f = 1.0 + coef * (refs as f64).powf(power);
+            h.orgs[i].world.net.constraints[j].maint = MAINT_SYM * f;
+        }
+    }
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n23_interior_optimum() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(String, usize, f64, f64)> = Vec::new();
+    for (tag, coef, power) in [("A", 0.5_f64, 1.0_f64), ("B", 0.5, 2.0), ("C", 2.0, 2.0)] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut share = Vec::new();
+        for k in 0..5u64 {
+            let h = run_interior(SEED + k, coef, power);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            share.push(no_needs_share(&h));
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let ms = mean(&needs);
+        let sh = mean(&share);
+        println!(
+            "N23 плечо {} (coef {}, power {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), без нужд {:?} (среднее {:.3}), выжило {}",
+            tag,
+            coef,
+            power,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            ms,
+            share,
+            sh,
+            alive
+        );
+        out.push((tag.to_string(), alive, ms, sh));
+    }
+    let get = |t: &str| out.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ta, _alive_a, ma, _sa) = get("A");
+    let (_tb, alive_b, mb, sb) = get("B");
+    let (_tc, alive_c, mc, sc) = get("C");
+    println!(
+        "N23 ВЕРДИКТ W1 (в B среднее строго между 0.5 и 3.5): {}",
+        mb > 0.5 && mb < 3.5
+    );
+    println!(
+        "N23 ВЕРДИКТ W2 (в C среднее ниже, чем в B, и выше нуля): {}",
+        mc < mb && mc > 0.0
+    );
+    println!(
+        "N23 ВЕРДИКТ W3 (в B и C живы не меньше трёх): {}",
+        alive_b >= 3 && alive_c >= 3
+    );
+    println!(
+        "N23 ВЕРДИКТ W4 (в B доля пустых строго между 0 и 1): {}",
+        sb > 0.0 && sb < 1.0
+    );
+    println!(
+        "N23 ВЕРДИКТ W5 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    let _ = (ma, sc);
     assert!(
         defects.iter().all(|d| *d < 1e-9),
         "содержание не должно рвать описание: {:?}",
