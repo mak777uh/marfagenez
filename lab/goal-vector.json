@@ -107,7 +107,7 @@
    "classes": [],
    "weight": 3,
    "axis": "reproduction",
-   "next": "Q-98 (погасить перелёт паузой: cooldown 50 и 200 при J = 2.4)"
+   "next": "Q-99 (цена содержания в живом режиме cooldown = 50)"
   }
  },
  "distance": 3,

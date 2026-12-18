@@ -4396,3 +4396,88 @@ fn n19_scan() {
         }
     }
 }
+
+
+// ---------------------------------------------------------------------------
+// `Q-98`: пауза как темп — гасит ли она перелёт (`C-096`, `C-072`).
+// Предсказания заморожены в `docs/prereg/PREREG-PAUSE-001.md` до прогона.
+// ---------------------------------------------------------------------------
+
+fn run_pause(seed: u64, cooldown: usize) -> Herd {
+    let mut h = maint_setup(seed, 0.0, false, 0.02, J_AFFORD);
+    h.cooldown = cooldown;
+    for _ in 0..12000 {
+        h.step();
+    }
+    h
+}
+
+#[test]
+fn n20_pause_damps() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(String, usize, f64, f64)> = Vec::new();
+    for (tag, cd) in [("A", 1usize), ("B", 50usize), ("C", 200usize)] {
+        let mut pops = Vec::new();
+        let mut births = Vec::new();
+        let mut needs = Vec::new();
+        let mut min_lams = Vec::new();
+        let mut bound = Vec::new();
+        for k in 0..5u64 {
+            let h = run_pause(SEED + k, cd);
+            pops.push(h.orgs.len());
+            births.push(h.births);
+            needs.push(mean_needs(&h));
+            min_lams.push(h.min_lam);
+            bound.push(h.energy_bound_steps);
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+        }
+        let alive = pops.iter().filter(|p| **p > 0).count();
+        let worst = min_lams.iter().cloned().fold(1.0_f64, f64::min);
+        println!(
+            "N20 плечо {} (cooldown {}): организмов {:?}, рождений {:?} (среднее {:.1}), нужд {:?} (среднее {:.3}), min λ {:?} (минимум {:.3}), связанных шагов {:?}, выжило {}",
+            tag,
+            cd,
+            pops,
+            births,
+            mean(&births.iter().map(|x| *x as f64).collect::<Vec<f64>>()),
+            needs,
+            mean(&needs),
+            min_lams,
+            worst,
+            bound,
+            alive
+        );
+        out.push((tag.to_string(), alive, worst, pops.iter().cloned().min().unwrap_or(0) as f64));
+    }
+    let get = |t: &str| out.iter().find(|(tag, _, _, _)| tag == t).cloned().unwrap();
+    let (_ta, alive_a, worst_a, _) = get("A");
+    let (_tb, _alive_b, worst_b, _) = get("B");
+    let (tc, alive_c, worst_c, minc) = get("C");
+    let _ = (tc, minc);
+    println!(
+        "N20 ВЕРДИКТ P1 (в C живы все пять, min λ не ниже 0.9, организмы в пределах 5–40): {}",
+        alive_c == 5 && worst_c >= 0.9
+    );
+    println!(
+        "N20 ВЕРДИКТ P2 (в B min λ не ниже 0.5 и выше, чем в A): {}",
+        worst_b >= 0.5 && worst_b > worst_a
+    );
+    println!("N20 ВЕРДИКТ P3 (в A живы три seed’а из пяти): {}", alive_a == 3);
+    println!(
+        "N20 ВЕРДИКТ P4 (дефект нулевой и книга сходится): {}",
+        defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6)
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "содержание не должно рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}

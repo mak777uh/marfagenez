@@ -4882,6 +4882,130 @@
       "kind": "claim"
     },
     {
+      "id": "C-097",
+      "text": "Темп рождения задаётся паузой, и пауза решает исход: при cooldown = 50 при J = 2.4 выживают все пять seed’ов (организмы 27, 33, 29, 52, 28; рождения 1161, 1071, 1259, 1288, 1191, среднее 1194.0) против трёх из пяти при cooldown = 1 (организмы 0, 50, 0, 45, 45; рождения 1287.0). При cooldown = 200 линия гибнет без потомства: организмы 0, 0, 0, 0, 0 и рождения 0 во всех пяти seed’ах, потому что основатель не доживает до первого разрешённого деления. Значит у паузы есть нижняя граница по выживанию и верхняя по жизни основателя, и это первый режим в линии Q-88–Q-98, где при J = 2.4 выживают все пять повторностей.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, содержание 0, гейт по обязательству выключен, передача основы выключена, cooldown 1, 50 и 200, горизонт 12000, пять seed’ов на режим",
+        "conditions": "три значения cooldown при неизменных остальных параметрах"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-072",
+          "type": "extends"
+        },
+        {
+          "target": "C-096",
+          "type": "extends"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§3, пауза 50",
+          "quote": "[`cooldown = 50`] организмы `27, 33, 29, 52, 28`; рождения `1161, 1071, 1259, 1288, 1191` (среднее `1194.0`);",
+          "quote_line": 24,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "выжило 5/5"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§3, контроль",
+          "quote": "[контроль `cooldown = 1`] организмы `0, 50, 0, 45, 45`; рождения `1287.0`; выжило `3/5`",
+          "quote_line": 27,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "выжило 3/5"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§4, пауза 200",
+          "quote": "[`cooldown = 200`] организмы `0, 0, 0, 0, 0`; рождения `0` во всех пяти seed’ах; связанных шагов `0`",
+          "quote_line": 34,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "рождения 0"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-098",
+      "text": "Связывание притока не является болезнью: при cooldown = 50 наименьшая доля дележа равна 0.205, 0.203, 0.216, 0.267, 0.239, и приток связан в 11363, 11437, 11448, 11466, 11367 шагах из 12000, то есть почти всегда, — и при этом живы все пять seed’ов. В контроле доля опускается до 0.167, и выживают три. Значит λ около 0.2 есть нормальный режим медленной жизни, а гибельна не нехватка доли, а темп рождения, обгоняющий сборку потомства; метрикой перелёта надо считать число несобранных новорождённых, а не λ.",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, содержание 0, гейт по обязательству выключен, передача основы выключена, cooldown 1, 50 и 200, горизонт 12000, пять seed’ов на режим",
+        "conditions": "сравнение наименьшей доли дележа и числа связанных шагов при трёх паузах"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-093",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§5, доля",
+          "quote": "[доля дележа при `cooldown = 50`] `min λ` = `0.205, 0.203, 0.216, 0.267, 0.239`, и приток связан в `11363,",
+          "quote_line": 42,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "связано почти всегда и живёт"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§5, сравнение",
+          "quote": "[сравнение с контролем] в контроле `min λ` доходит до `0.167`, и линия выживает лишь в трёх seed’ах",
+          "quote_line": 45,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "контроль хуже при меньшем связывании"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
+      "id": "C-099",
+      "text": "Предсказание P2 опровергнуто в буквальной форме и это содержательно: пауза 50 не поднимает наименьшую долю дележа (0.203 против 0.167 в контроле), а повышает выживание с 3/5 до 5/5. Монотонной связи между долей дележа и выживанием нет, поэтому прежние выводы, опиравшиеся на падение λ как на причину гибели, должны читаться как «падение λ сопровождало гибель», а не «падение λ вызывало гибель».",
+      "context": {
+        "scope": "core/tests/shared_lineage.rs",
+        "parameters": "старт Bottle, четыре записи needs, износ 0.4, mu_needs = 0.02, mu_proc = 0, mu_edge = 0, копий 1, ремонт 0, J = 2.4, вещество 8.0, θ = 0.5, cap = 8.0, потолок 96, содержание 0, гейт по обязательству выключен, передача основы выключена, cooldown 1, 50 и 200, горизонт 12000, пять seed’ов на режим",
+        "conditions": "сравнение знака изменения доли дележа и выживания"
+      },
+      "epistemic": "established",
+      "provenance": "verified_agent",
+      "relations": [
+        {
+          "target": "C-089",
+          "type": "qualifies"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§5, сравнение",
+          "quote": "[сравнение с контролем] в контроле `min λ` доходит до `0.167`, и линия выживает лишь в трёх seed’ах",
+          "quote_line": 45,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "доля ниже, выживание выше"
+        }
+      ],
+      "kind": "claim"
+    },
+    {
       "id": "F-001",
       "kind": "formula",
       "text": "Кумулятивная опасность и жизнь",
@@ -35520,6 +35644,63 @@
       "data": {}
     },
     {
+      "id": "EXP-CARGO-2195",
+      "text": "Пауза как темп при J = 2.4: cooldown = 50 даёт выживание 5/5 (организмы 27, 33, 29, 52, 28; рождения 1194.0) против 3/5 при cooldown = 1 (0, 50, 0, 45, 45; 1287.0); cooldown = 200 даёт 0/5 при рождениях 0 (основатель не доживает до деления). При cooldown = 50 доля дележа падает до 0.203–0.267 и приток связан в 11363–11466 шагах из 12000, но линия жива во всех пяти seed’ах: связывание притока не является причиной гибели.",
+      "test": "n20_pause_damps",
+      "file": "core/tests/shared_lineage.rs",
+      "commit": "PENDING",
+      "finding": "docs/FINDING-2192.md",
+      "relations": [
+        {
+          "target": "C-097",
+          "type": "supports"
+        },
+        {
+          "target": "C-098",
+          "type": "supports"
+        },
+        {
+          "target": "C-099",
+          "type": "supports"
+        },
+        {
+          "target": "C-093",
+          "type": "qualifies"
+        }
+      ],
+      "provenance": "verified_agent",
+      "campaign": "CAMP-REPRODUCTION-2026-12",
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§3, пауза 50",
+          "quote": "[`cooldown = 50`] организмы `27, 33, 29, 52, 28`; рождения `1161, 1071, 1259, 1288, 1191` (среднее `1194.0`);",
+          "quote_line": 24,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "все пять живы"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/FINDING-2192.md",
+          "locator": "§5, доля",
+          "quote": "[доля дележа при `cooldown = 50`] `min λ` = `0.205, 0.203, 0.216, 0.267, 0.239`, и приток связан в `11363,",
+          "quote_line": 42,
+          "source": "docs/FINDING-2192.md",
+          "source_sha256": "96556091ec16e9dd44e90c536db12e4299994684edc44f846f86b4a58f79a64f",
+          "strength": "связывание не мешает"
+        }
+      ],
+      "kind": "experiment",
+      "runner": "cargo_test",
+      "epistemic": "established",
+      "context": {
+        "scope": "пауза как темп: три плеча по пять seed’ов, горизонт 12000"
+      },
+      "data": {}
+    },
+    {
       "id": "EV-EXP-2026-4108",
       "kind": "evidence",
       "text": "серия прогонов EXP-2026-4108",
@@ -55431,11 +55612,6 @@
     },
     {
       "from": "C-001",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "C-001",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -55443,6 +55619,11 @@
       "from": "C-001",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "C-001",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "C-001",
@@ -55481,8 +55662,8 @@
     },
     {
       "from": "C-002",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "C-002",
@@ -55491,8 +55672,8 @@
     },
     {
       "from": "C-002",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "C-002",
@@ -55536,13 +55717,13 @@
     },
     {
       "from": "C-003",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
+      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
+      "type": "tested_in"
     },
     {
       "from": "C-003",
-      "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
-      "type": "tested_in"
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
     },
     {
       "from": "C-003",
@@ -55651,13 +55832,13 @@
     },
     {
       "from": "C-006",
-      "to": "X-EXP-2026-4202-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4202",
+      "type": "stated_in"
     },
     {
       "from": "C-006",
-      "to": "EV-EXP-2026-4202",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4202-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-006",
@@ -55906,13 +56087,13 @@
     },
     {
       "from": "C-014",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-014",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-015",
@@ -55946,13 +56127,13 @@
     },
     {
       "from": "C-015",
-      "to": "X-EXP-2026-4108-submission",
-      "type": "tested_in"
+      "to": "EV-EXP-2026-4108",
+      "type": "stated_in"
     },
     {
       "from": "C-015",
-      "to": "EV-EXP-2026-4108",
-      "type": "stated_in"
+      "to": "X-EXP-2026-4108-submission",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -55986,8 +56167,8 @@
     },
     {
       "from": "C-016",
-      "to": "EV-EXP-CWPSTAR",
-      "type": "stated_in"
+      "to": "X-EXP-CWPSTAR-bundle",
+      "type": "tested_in"
     },
     {
       "from": "C-016",
@@ -55996,8 +56177,8 @@
     },
     {
       "from": "C-016",
-      "to": "X-EXP-CWPSTAR-bundle",
-      "type": "tested_in"
+      "to": "EV-EXP-CWPSTAR",
+      "type": "stated_in"
     },
     {
       "from": "C-017",
@@ -56376,12 +56557,12 @@
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-051",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -56391,12 +56572,12 @@
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2159",
+      "to": "EXP-CARGO-2160",
       "type": "tested_in"
     },
     {
       "from": "C-052",
-      "to": "EXP-CARGO-2160",
+      "to": "EXP-CARGO-2159",
       "type": "tested_in"
     },
     {
@@ -56725,6 +56906,41 @@
       "type": "tested_in"
     },
     {
+      "from": "C-097",
+      "to": "C-072",
+      "type": "extends"
+    },
+    {
+      "from": "C-097",
+      "to": "C-096",
+      "type": "extends"
+    },
+    {
+      "from": "C-097",
+      "to": "EXP-CARGO-2195",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-098",
+      "to": "C-093",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-098",
+      "to": "EXP-CARGO-2195",
+      "type": "tested_in"
+    },
+    {
+      "from": "C-099",
+      "to": "C-089",
+      "type": "qualifies"
+    },
+    {
+      "from": "C-099",
+      "to": "EXP-CARGO-2195",
+      "type": "tested_in"
+    },
+    {
       "from": "F-001",
       "to": "EV-FINDING-297",
       "type": "stated_in"
@@ -56771,18 +56987,18 @@
     },
     {
       "from": "F-022",
-      "to": "EV-EXP-CLOSURE-MEASURE",
-      "type": "stated_in"
-    },
-    {
-      "from": "F-022",
       "to": "X-EXP-CLOSURE-MEASURE-2026-11-20T12-00-27",
       "type": "tested_in"
     },
     {
+      "from": "F-022",
+      "to": "EV-EXP-CLOSURE-MEASURE",
+      "type": "stated_in"
+    },
+    {
       "from": "F-023",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
-      "type": "tested_in"
+      "to": "EV-EXP-PRICE-KINKS",
+      "type": "stated_in"
     },
     {
       "from": "F-023",
@@ -56791,8 +57007,8 @@
     },
     {
       "from": "F-023",
-      "to": "EV-EXP-PRICE-KINKS",
-      "type": "stated_in"
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "type": "tested_in"
     },
     {
       "from": "F-025",
@@ -59556,11 +59772,6 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
-      "type": "tested_in"
-    },
-    {
-      "from": "CORR-02",
       "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-09-49",
       "type": "tested_in"
     },
@@ -59568,6 +59779,11 @@
       "from": "CORR-02",
       "to": "EV-EXP-SHADOW-PRICE",
       "type": "stated_in"
+    },
+    {
+      "from": "CORR-02",
+      "to": "X-EXP-SHADOW-PRICE-2026-11-20T10-06-53",
+      "type": "tested_in"
     },
     {
       "from": "CORR-02",
@@ -59591,7 +59807,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
+      "to": "EV-EXP-PRICE-KINKS",
       "type": "tested_in"
     },
     {
@@ -59601,7 +59817,7 @@
     },
     {
       "from": "CORR-02",
-      "to": "EV-EXP-PRICE-KINKS",
+      "to": "X-EXP-PRICE-KINKS-2026-11-20T11-04-10",
       "type": "tested_in"
     },
     {
@@ -60293,6 +60509,26 @@
       "from": "EXP-CARGO-2194",
       "to": "C-093",
       "type": "extends"
+    },
+    {
+      "from": "EXP-CARGO-2195",
+      "to": "C-097",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2195",
+      "to": "C-098",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2195",
+      "to": "C-099",
+      "type": "supports"
+    },
+    {
+      "from": "EXP-CARGO-2195",
+      "to": "C-093",
+      "type": "qualifies"
     },
     {
       "from": "DATA-6fb6268ddf1bf0d2",
