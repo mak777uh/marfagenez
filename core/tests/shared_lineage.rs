@@ -312,6 +312,9 @@ struct Herd {
     /// `Q-133` rev1 sham: сигнал гейта = e_surplus соседа по циклическому сдвигу на 1
     /// (паттерн Q-103/Q-122: распределение сохранено, связь «свой избыток → своя экспрессия» разорвана).
     selfpay_sham: bool,
+    /// `Q-133` rev1.2: сигнал гейта — world.energy (true) вместо e_surplus (false).
+    /// В миксере e_surplus вырожден (≡0, probe n48), world.energy жив (p25 6.614).
+    selfpay_use_energy: bool,
     /// `Q-133` rev1: тег породы каждого рождения (для M2 births focal/A).
     birth_log: Vec<&'static str>,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
@@ -525,6 +528,7 @@ impl Herd {
             growth_disp_sham: false,
             selfpay_theta: None,
             selfpay_sham: false,
+            selfpay_use_energy: false,
             birth_log: Vec::new(),
             throughput_ration: false,
             normalise_ration: false,
@@ -839,8 +843,13 @@ impl Herd {
         let mut keep: Vec<Org> = Vec::with_capacity(self.orgs.len());
         // `Q-133` rev1: снимок e_surplus на начало цикла организмов (после начисления доли
         // текущего шага, до списания расхода) — сигнал гейта для own и sham плечей.
-        let esurplus_snap: Vec<f64> = self.orgs.iter().map(|o| o.e_surplus).collect();
         let n_orgs_snap = self.orgs.len();
+        // `Q-133` rev1.2: сигнал гейта выбирается флагом (e_surplus или world.energy).
+        let signal_snap: Vec<f64> = if self.selfpay_use_energy {
+            self.orgs.iter().map(|o| o.world.energy).collect()
+        } else {
+            self.orgs.iter().map(|o| o.e_surplus).collect()
+        };
         for (oi, mut o) in std::mem::take(&mut self.orgs).into_iter().enumerate() {
             let starved_before = o.world.base_starved;
             let energy_before = o.world.energy;
@@ -864,9 +873,9 @@ impl Herd {
                     if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
                         if idx < 8 {
                             let signal = if self.selfpay_sham {
-                                esurplus_snap[(oi + 1) % n_orgs_snap]
+                                signal_snap[(oi + 1) % n_orgs_snap]
                             } else {
-                                esurplus_snap[oi]
+                                signal_snap[oi]
                             };
                             o.world.on[idx] = signal > theta;
                         }
@@ -8831,4 +8840,223 @@ fn n50_selfpay_exploratory() {
     println!("N50 FROZEN: M1(GsA) >= 0.4 поддерживает предсказание; <= 0.25 фальсификатор; M2 ror >= 2; M3 sham в [0.5, 2.0]x GA");
     // Санность прибора: база GA обязана быть низкой (иначе режим не воспроизвёл disadvantage probe n49).
     assert!(med(&m1_ga) < 0.5, "N50: база GA неожиданно высока — режим не тот");
+}
+
+/// Диагностика n50d (Q-133): раннее окно 0–3000 шагов, плечи GA vs GsA, seed SEED+9600+0.
+/// n50 показал M1=0 во всех плечах — надо понять: гейт не работает ИЛИ окно M1 слепо
+/// (G вымирает рано, до окна 11001–12000). Печать каждые 100 шагов: n_G, n_A,
+/// живые gated, gate open/closed среди живых gated, средний e_surplus gated.
+/// Read-only диагностика прибора, не прогон гипотезы.
+#[test]
+fn n50d_gate_early_diagnostic() {
+    fn maint_kinds(kinds: &[Kind], seed: u64) -> Herd {
+        let mut h = Herd::new_cfg_energy(kinds, M_SYM, seed, 8.0, N_MAX_ENERGY, false, J_AFFORD);
+        h.copies = 1;
+        h.r_repair = 0.0;
+        h.admissible = true;
+        h.mu_proc = 0.0;
+        h.mu_edge = 0.0;
+        h.mu_needs = 0.02;
+        h.birth_by_energy = true;
+        h.structure_energy = true;
+        h.normalise_energy = true;
+        h.cooldown = 1;
+        h.structure_maint = true;
+        h.maint_base = [0.02; 4];
+        for i in 0..h.orgs.len() {
+            for j in 0..4 {
+                let mut refs = 0usize;
+                for p in &h.orgs[i].genome.procs {
+                    refs += p.needs.iter().filter(|n| **n == j).count();
+                }
+                let f = 1.0 + 0.5 * refs as f64;
+                h.orgs[i].world.net.constraints[j].maint = 0.02 * f;
+            }
+        }
+        for o in h.orgs.iter_mut() {
+            for j in 0..4 {
+                o.world.net.constraints[j].degrade = 0.4;
+            }
+        }
+        h
+    }
+    let founders = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let gated_all_g = [true, true, true, false, false, false];
+    let gated_none = [false, false, false, false, false, false];
+    for (name, gated, theta) in [
+        ("GA", gated_none, None),
+        ("GsA", gated_all_g, Some(8.0)),
+    ] {
+        let mut h = maint_kinds(&founders, SEED + 9600);
+        h.mu_grow = 0.0;
+        h.cooldown = LIVE_PAUSE;
+        h.selfpay_theta = theta;
+        h.selfpay_sham = false;
+        for (i, o) in h.orgs.iter_mut().enumerate() {
+            o.selfpay_gated = gated[i];
+        }
+        for step in 1..=3000usize {
+            h.step();
+            if step % 100 == 0 {
+                let mut n_g = 0usize;
+                let mut n_a = 0usize;
+                let mut n_gated = 0usize;
+                let mut g_open = 0usize;
+                let mut g_closed = 0usize;
+                let mut esum = 0.0f64;
+                for o in h.orgs.iter() {
+                    if o.kind == Kind::G {
+                        n_g += 1;
+                    } else if o.kind == Kind::A {
+                        n_a += 1;
+                    }
+                    if o.selfpay_gated {
+                        n_gated += 1;
+                        esum += o.e_surplus;
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                            if idx < 8 {
+                                if o.world.on[idx] {
+                                    g_open += 1;
+                                } else {
+                                    g_closed += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                println!(
+                    "N50D {} step {}: nG {} nA {} gated {} open {} closed {} mean_esurplus_gated {:.3}",
+                    name,
+                    step,
+                    n_g,
+                    n_a,
+                    n_gated,
+                    g_open,
+                    g_closed,
+                    if n_gated > 0 { esum / n_gated as f64 } else { 0.0 }
+                );
+            }
+        }
+        println!("N50D {} done: births {} deaths {} pop {}", name, h.births, h.deaths, h.orgs.len());
+    }
+}
+
+/// Exploratory n53 (Q-133, PREREG-SELFPAY-001-rev1.2): demand-side гейт на world.energy в МИКСЕРЕ.
+/// Плечи GA/GsA/SA/GsG; метрика s6/C-141 (final share + fixations), 20 прогонов SEED+9800+k,
+/// 1500 шагов, дефолтный run(). θ_e=6.6 заморожен от probe n48 (p25 world.energy(G)=6.614) ДО прогона.
+/// Пороги rev1 не менялись: M1 ≥ 0.4 поддерживает, ≤ 0.25 фальсификатор; sham ≈ always-on.
+/// Void-diagnostic: медиана gate_closed вне [0.05, 0.95] → гейт не связывает → void, rev1.3 ДО confirmatory.
+/// Книги: миксер-инвариант per-seed |defect + residual| < 1e-6 (FINDING-2218 §3, как s6c/C-141).
+#[test]
+fn n53_selfpay_mixer_exploratory() {
+    fn mix_arm(
+        name: &str,
+        founders: &[Kind],
+        gated: &[bool],
+        theta: Option<f64>,
+        sham: bool,
+        focal_gated_only: bool,
+        steps: usize,
+        seed0: u64,
+    ) -> (f64, usize, f64, f64) {
+        let mut shares: Vec<f64> = Vec::new();
+        let mut fixed = 0usize;
+        let mut gc_all: Vec<f64> = Vec::new();
+        let mut focal_steps = 0usize;
+        let mut total_steps = 0usize;
+        for k in 0..20u64 {
+            let seed = seed0 + k;
+            let mut h = Herd::new(founders, M_SYM, seed);
+            h.selfpay_theta = theta;
+            h.selfpay_sham = sham;
+            h.selfpay_use_energy = true;
+            for (i, o) in h.orgs.iter_mut().enumerate() {
+                o.selfpay_gated = gated[i];
+            }
+            let mut gc_sum = 0.0f64;
+            let mut gc_n = 0usize;
+            for step in 1..=steps {
+                h.step();
+                for o in h.orgs.iter() {
+                    total_steps += 1;
+                    let is_focal = if focal_gated_only {
+                        o.kind == Kind::G && o.selfpay_gated
+                    } else {
+                        o.kind == Kind::G
+                    };
+                    if is_focal {
+                        focal_steps += 1;
+                    }
+                    if o.selfpay_gated && step % 50 == 0 {
+                        if let Some(idx) = o.genome.procs.iter().position(|p| p.id == "p_g1") {
+                            if idx < 8 {
+                                gc_sum += if o.world.on[idx] { 0.0 } else { 1.0 };
+                                gc_n += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            let nx = h.orgs.iter().filter(|o| {
+                if focal_gated_only {
+                    o.kind == Kind::G && o.selfpay_gated
+                } else {
+                    o.kind == Kind::G
+                }
+            }).count();
+            let ny = h.orgs.len() - nx;
+            if nx + ny > 0 {
+                shares.push(nx as f64 / (nx + ny) as f64);
+                if ny == 0 && nx > 0 {
+                    fixed += 1;
+                }
+            }
+            gc_all.push(if gc_n > 0 { gc_sum / gc_n as f64 } else { 0.0 });
+            // миксер-инвариант книг per-seed
+            assert!(
+                (h.defect + h.residual).abs() < 1e-6,
+                "N53 {}: миксер-инвариант книг нарушен (defect {} residual {})",
+                name,
+                h.defect,
+                h.residual
+            );
+        }
+        let mean_share = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+        let mean_gc = gc_all.iter().sum::<f64>() / gc_all.len().max(1) as f64;
+        let focal_frac = focal_steps as f64 / total_steps.max(1) as f64;
+        println!(
+            "N53 {}: mean final share {:.4} fixations {}/20 gate_closed med {:.3} focal org-steps frac {:.4}",
+            name,
+            mean_share,
+            fixed,
+            mean_gc,
+            focal_frac
+        );
+        (mean_share, fixed, mean_gc, focal_frac)
+    }
+    let founders_mix = [Kind::G, Kind::G, Kind::G, Kind::A, Kind::A, Kind::A];
+    let gated_all_g = [true, true, true, false, false, false];
+    let gated_none = [false, false, false, false, false, false];
+    let founders_gsg = [Kind::G, Kind::G, Kind::G, Kind::G, Kind::G, Kind::G];
+    let gated_half = [true, true, true, false, false, false];
+    let seed0 = SEED + 9800;
+    let (s_ga, f_ga, gc_ga, ff_ga) = mix_arm("GA", &founders_mix, &gated_none, None, false, false, 1500, seed0);
+    let (s_gsa, f_gsa, gc_gsa, ff_gsa) = mix_arm("GsA", &founders_mix, &gated_all_g, Some(6.6), false, false, 1500, seed0);
+    let (s_sa, f_sa, gc_sa, ff_sa) = mix_arm("SA", &founders_mix, &gated_all_g, Some(6.6), true, false, 1500, seed0);
+    let (s_gsg, f_gsg, gc_gsg, ff_gsg) = mix_arm("GsG", &founders_gsg, &gated_half, Some(6.6), false, true, 1500, seed0);
+    println!(
+        "N53 SUMMARY: GA share {:.4} (база C-141 0.000) | GsA share {:.4} fix {}/20 | SA share {:.4} | GsG(gated) share {:.4}",
+        s_ga, s_gsa, f_gsa, s_sa, s_gsg
+    );
+    println!(
+        "N53 SUMMARY gate_closed: GA {:.3} GsA {:.3} SA {:.3} GsG {:.3} (void если вне [0.05,0.95])",
+        gc_ga, gc_gsa, gc_sa, gc_gsg
+    );
+    println!(
+        "N53 SUMMARY focal org-steps frac: GA {:.4} GsA {:.4} SA {:.4} GsG {:.4}",
+        ff_ga, ff_gsa, ff_sa, ff_gsg
+    );
+    println!("N53 FROZEN: M1(GsA) >= 0.4 поддерживает; <= 0.25 фальсификатор; sham SA в [0.5,2.0]x GA; книги |defect+residual|<1e-6 per-seed");
+    // Санность: база GA обязана реплицировать disadvantage (иначе режим/метрика не те).
+    assert!(s_ga < 0.25, "N53: база GA не реплицирует disadvantage C-141 — прибор не тот");
 }
