@@ -30839,3 +30839,19 @@ founder-карте производителей; опционально — miss
 Цикл 1404 records addendum: коммит 659df2b4 (регенерация docs/performance/BASELINE.md после роста леджера сверх допуска 5000; perf_baseline_fresh RED в подтверждающем preflight) — этот коммит.
 Цикл 1404 records addendum 2: пачка из 6 amendments allowlist для перепакованных фрагментов записей ~1393 (audit_append_only, окно range по версиям журнала); коммиты records-цепочки названы: b6490829 (records), 659df2b4 (perf baseline), 83d7530b (журнал), 83d7530b (allowlist batch — этот коммит).
 Цикл 1405 открыт (Q-104 held-out живого окна, рычаг цены по сетке cooldown x J): предрегистрация PREREG-PRICE-WINDOW-001 заморожена до кода и прогона; коммит записи: 3b4dbcc3 (prereg + AGENT_STATE, правка индекса опорной точки: 13-я вместо 15-й); патч харнесса (n38_price_window) и прогон — следующие коммиты цикла.
+
+Цикл 1405: коммиты цикла — 3b4dbcc3 (prereg), 32dfb5a1 (журнал), ed559429 (патч харнесса); результаты (FINDING-2214, клейм C-137, прогон EXP-CARGO-2212, закрытие Q-104, контракт цикла) — коммит, названный следующей строкой журнала.
+
+### Цикл 1405 — 19.12, held-out живого окна: «цена — рычаг» не переносится на всё окно, знак переворачивается при cooldown=80 (main) [science]
+- **claim:** C-137
+- **clause:** G8
+- **override:** цикл продолжает линию `C-100` по замороженной предрегистрации `PREREG-PRICE-WINDOW-001`; топ прибора (`G2`, `G7`, `G6`) выше потому, что у `G8` вес 0
+- **target:** reproduction
+- **signature:** 1405k01 (`QL-price-window` — перенос знака цены с fit на held-out по сетке cooldown × J)
+- **queue:** Q-104 (held-out живого окна — исполнен в этом же цикле)
+- **read:** docs/prereg/PREREG-PRICE-WINDOW-001.md, docs/FINDING-2193.md, C-100
+- **predicted_delta:** reproduction 0 -> 0
+- **artifact:** core/tests/shared_lineage.rs, docs/FINDING-2214.md, docs/prereg/PREREG-PRICE-WINDOW-001.md, kg/claims.jsonl, kg/cargo-tests.jsonl
+- **outcome:** failed
+- **decision:** `P1a`/`P1c`/`P4` подтверждены (опора (50, 2.4) байт-в-байт как n21: A 1.288 / B 0.732 / C 0.280, 5/5; дефект <1e-9 и книга <1e-6 во всех 450 прогонах; сетка 30 точек, 15 fit / 15 held-out, порядок как заморожено); `P1b` не подтверждён — 10 точек с плечом живости <3/5 названы и исключены по правилу prereg; `P2` опровергнут — fit-точки 9 (40, 2.7; C 0.300 > B 0.233), 27 (80, 2.1; B 1.700 > A 1.215), 29 (80, 2.7; B 1.699 > A 1.281); `P3` опровергнут — held-out точка 28 (80, 2.4; B 1.950 > A 1.345): знак «цена снижает структуру» НЕ переносится на всё окно, `C-100` локален к точке и области cooldown 30-70; окно описывается кусками, механизм переворота при cooldown=80 не измерен
+- **state:** `docs/agent/AGENT_STATE.md` обновлён в том же коммите
