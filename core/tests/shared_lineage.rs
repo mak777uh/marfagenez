@@ -288,6 +288,8 @@ struct Herd {
     /// `PREREG-RATE-KNOCKOUT-001` (E2): индексы процессов, у которых rate_scale обнулён.
     rate_zero: Vec<usize>,
     demand_zero: Vec<usize>,
+    /// `PREREG-DEATH-AUTOPSY-001`: (age, cf(), energy, any rate > 0) в момент КАЖДОЙ смерти.
+    autopsy: Vec<(usize, [f64; 5], f64, bool)>,
     /// Считать ли organismo-шаги живых с `cf_j < θ` (прибор валидности E2).
     count_cf_below: bool,
     /// `PREREG-RATE-KNOCKOUT-001`: organismo-шаги живых с `cf_j < θ` по каждому j.
@@ -446,6 +448,7 @@ impl Herd {
             product_sham: false,
             rate_zero: Vec::new(),
             demand_zero: Vec::new(),
+            autopsy: Vec::new(),
             count_cf_below: false,
             cf_below: [0; 4],
             steps: 0,
@@ -703,6 +706,13 @@ impl Herd {
                     o.assembled_at = Some(o.age);
                     self.log.push(format!("{}: собрался за {}", o.kind.tag(), o.age));
                 } else if o.age > ASSEMBLY_LIMIT {
+                    // `PREREG-DEATH-AUTOPSY-001`: снапшот состояния в момент доборочной смерти
+                    self.autopsy.push((
+                        o.age,
+                        o.world.cf(),
+                        o.world.energy,
+                        o.world.rates().iter().any(|v| *v > 0.0),
+                    ));
                     // тело возвращается в пул: смерть — это распад, а не исчезновение вещества
                     self.spent += o.world.energy;
                     self.pool += o.world.total_mass();
@@ -715,6 +725,13 @@ impl Herd {
                 }
             }
             if o.assembled_at.is_some() && !o.alive() {
+                // `PREREG-DEATH-AUTOPSY-001`: снапшот и для post-сборочной смерти
+                self.autopsy.push((
+                    o.age,
+                    o.world.cf(),
+                    o.world.energy,
+                    o.world.rates().iter().any(|v| *v > 0.0),
+                ));
                 self.spent += o.world.energy;
                 self.pool += o.world.total_mass();
                 self.deaths += 1;
@@ -6332,4 +6349,110 @@ fn n34_diag_demands() {
         .map(|(id, _)| id.as_str())
         .collect();
     println!("N34-DIAG ненулевые demands на шаге 2000: {:?}", nonzero);
+}
+
+
+/// `PREREG-DEATH-AUTOPSY-001`: вскрытие доборочной смерти — какой cf блокирует сборку.
+/// Те же плечи, что в n34; гейт — P1 контроль и P2 книги; P3/P4/P5 — результат.
+#[test]
+fn n35_death_autopsy() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let arms: [(&str, &[&str], &[&str]); 4] = [
+        ("A", &[], &[]),
+        ("B", &["p_K"], &[]),
+        ("C", &[], &["p_K"]),
+        ("D", &[], &["p_food", "p_seed"]),
+    ];
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    let mut out: Vec<(f64, usize, usize, usize, Vec<(usize, [f64; 5], f64, bool)>)> = Vec::new();
+    for (tag, rate_ids, demand_ids) in arms {
+        let mut needs = Vec::new();
+        let mut alive = 0usize;
+        let mut unassembled = 0usize;
+        let mut after = 0usize;
+        let mut autopsy: Vec<(usize, [f64; 5], f64, bool)> = Vec::new();
+        for k in 0..5u64 {
+            let h = run_demand_knockout(SEED + k, rate_ids, demand_ids);
+            needs.push(mean_needs(&h));
+            if !h.orgs.is_empty() {
+                alive += 1;
+            }
+            unassembled += h.deaths_unassembled;
+            after += h.deaths_after;
+            autopsy.extend(h.autopsy.iter().cloned());
+            defects.push(h.defect.abs());
+            residuals.push(h.residual.abs());
+            assert!(
+                h.granted <= h.j_in * 12000.0 * (1.0 + 1e-9) + 1e-6,
+                "плечо {}: энергии выдано больше притока",
+                tag
+            );
+        }
+        let m = mean(&needs);
+        println!(
+            "N35 плечо {}: нужд {:.3}, выжило {}/5, deaths_unassembled {}, deaths_after {}, автопсий {}",
+            tag, m, alive, unassembled, after, autopsy.len()
+        );
+        for (age, cf, energy, any_rate) in autopsy.iter().take(8) {
+            let below: Vec<usize> = (0..5).filter(|&j| cf[j] < 0.5).collect();
+            println!(
+                "N35   автопсия age={} cf={:?} below_theta={:?} energy={:.3} any_rate={}",
+                age, cf, below, energy, any_rate
+            );
+        }
+        out.push((m, alive, unassembled, after, autopsy));
+    }
+    let (m_a, alive_a, un_a, _, aut_a) = &out[0];
+    let p1 = *alive_a == 5 && (*m_a - 2.132).abs() < 0.01;
+    let p2 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    // P3: у КАЖДОЙ доборочной смерти в B/C/D есть below-theta cf
+    let p3 = out.iter().skip(1).all(|(_, _, un, _, aut)| {
+        *un == 0 || aut.iter().filter(|(age, _, _, _)| *age > 200).all(|(_, cf, _, _)| {
+            cf.iter().take(5).any(|c| *c < 0.5)
+        })
+    });
+    // P4: в B/C below-theta включает C_K (индекс 1); в D включает C_T (индекс 0)
+    let below_set = |aut: &Vec<(usize, [f64; 5], f64, bool)>| -> Vec<usize> {
+        let mut set = vec![false; 5];
+        for (_, cf, _, _) in aut.iter().filter(|(age, _, _, _)| *age > 200) {
+            for j in 0..5 {
+                if cf[j] < 0.5 {
+                    set[j] = true;
+                }
+            }
+        }
+        (0..5).filter(|&j| set[j]).collect()
+    };
+    let below_b = below_set(&out[1].4);
+    let below_c = below_set(&out[2].4);
+    let below_d = below_set(&out[3].4);
+    let p4 = below_b.contains(&1) && below_c.contains(&1) && below_d.contains(&0);
+    // P5: энергия в момент доборочной смерти
+    let energy_bc = out[1]
+        .4
+        .iter()
+        .chain(out[2].4.iter())
+        .filter(|(age, _, _, _)| *age > 200)
+        .map(|(_, _, e, _)| *e)
+        .collect::<Vec<_>>();
+    let p5_energy_positive_bc = !energy_bc.is_empty() && energy_bc.iter().all(|e| *e > 0.0);
+    let energy_d = out[3]
+        .4
+        .iter()
+        .filter(|(age, _, _, _)| *age > 200)
+        .map(|(_, _, e, _)| *e)
+        .collect::<Vec<_>>();
+    println!("N35 ВЕРДИКТ P1 (контроль 2.132, 5/5): {} (структура {:.3}, выжило {})", p1, m_a, alive_a);
+    println!("N35 ВЕРДИКТ P2 (книги): {}", p2);
+    println!("N35 РЕЗУЛЬТАТ P3 (у каждой доборочной смерти есть below-theta cf): {}", p3);
+    println!("N35 РЕЗУЛЬТАТ P4: below-theta B {:?}, C {:?}, D {:?} (ожидалось: C_K=1 в B/C, C_T=0 в D): {}", below_b, below_c, below_d, p4);
+    println!(
+        "N35 РЕЗУЛЬТАТ P5: energy при доборочной смерти B/C {:?} (все > 0: {}), D {:?}",
+        energy_bc, p5_energy_positive_bc, energy_d
+    );
+    println!("N35 справочно: доборочных смертей в контроле A: {} (автопсий {})", un_a, aut_a.len());
+    assert!(p1, "контроль обязан воспроизвестись: {:.3}, выжило {}", m_a, alive_a);
+    assert!(p2, "книги обязаны сойтись");
+    let _ = (p3, p4, p5_energy_positive_bc);
 }
