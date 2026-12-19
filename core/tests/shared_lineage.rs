@@ -119,6 +119,8 @@ struct Org {
     age: usize,
     assembled_at: Option<usize>,
     last_division: usize,
+    /// Глубина линии: ребёнок = родитель + 1 (`PREREG-NOVELTY-001-rev1` R3, горизонт H=50).
+    generation: usize,
     /// Накопленный произведённый избыток: `Σ (base_made − maint)` за жизнь (`Q-85`).
     surplus: f64,
     /// Накопленный энергетический избыток: `Σ (доля из пула − расход)` (`Q-87`).
@@ -145,6 +147,7 @@ impl Org {
             age: 0,
             assembled_at: None,
             last_division: 0,
+            generation: 0,
             surplus: 0.0,
             e_surplus: 0.0,
             last_made: 0.0,
@@ -239,6 +242,10 @@ struct Herd {
     mu_needs: f64,
     /// Частота операторов роста алфавита (`Q-106`, PREREG-ALPHABET-001-rev1; `0` — рост выключен).
     mu_grow: f64,
+    /// Sham плечо `PREREG-NOVELTY-001-rev1` R1: при рождении унаследованные процессы `p_g*`
+    /// получают заново брошенный фенотип из тех же распределений G1 (наследование фенотипа
+    /// новизны разрушено, распределение ростов сохранено).
+    sham_grow: bool,
     /// Делить ли общий пул по пропускной способности (`f_j`) вместо мощности насоса (`Q-81`).
     throughput_ration: bool,
     /// Приводить ли сумму спроса к насосной: менять только распределение, не величину (`Q-82`).
@@ -444,6 +451,7 @@ impl Herd {
             mu_edge: 0.02,
             mu_needs: 0.0,
             mu_grow: 0.0,
+            sham_grow: false,
             throughput_ration: false,
             normalise_ration: false,
             energy_bound_steps: 0,
@@ -879,7 +887,7 @@ impl Herd {
             }
             if born_now {
                 // ребёнок того же описания, что у родителя, с порчей и ремонтом
-                let (child_genome, notes) = if self.admissible {
+                let (mut child_genome, notes) = if self.admissible {
                     o.genome.copy_with_growth(self.mu_proc, self.mu_edge, self.mu_needs, self.mu_grow, &mut self.rng)
                 } else {
                     o.genome.reproduce(self.mu, self.copies, self.r_repair, &mut self.rng)
@@ -905,7 +913,40 @@ impl Herd {
                 if self.birth_by_energy {
                     o.e_surplus -= paid_energy + ENERGY_RESERVE * self.reserve_energy;
                 }
+                if self.sham_grow {
+                    // `PREREG-NOVELTY-001-rev1` R1: id процесса — метка (ссылки по индексу),
+                    // поэтому sham пере-брасывает ФЕНОТИП унаследованных p_g* из тех же
+                    // замороженных распределений G1, а не перемешивает метки.
+                    let base: Vec<usize> = (0..child_genome.procs.len())
+                        .filter(|&i| {
+                            child_genome.procs[i].present
+                                && !child_genome.procs[i].id.starts_with("p_g")
+                        })
+                        .collect();
+                    let grown: Vec<usize> = (0..child_genome.procs.len())
+                        .filter(|&i| child_genome.procs[i].id.starts_with("p_g"))
+                        .collect();
+                    for &gi in &grown {
+                        if base.is_empty() {
+                            break;
+                        }
+                        let t = base[(self.rng.next_u64() as usize) % base.len()];
+                        let u = 0.5 + self.rng.uniform() * 1.5;
+                        child_genome.procs[gi].vmax = child_genome.procs[t].vmax * u;
+                        let mut needs = Vec::new();
+                        for n in &child_genome.procs[t].needs {
+                            if self.rng.uniform() < 0.5 {
+                                needs.push(*n);
+                            }
+                        }
+                        if self.rng.uniform() < 0.5 {
+                            needs.push((self.rng.next_u64() as usize) % 5);
+                        }
+                        child_genome.procs[gi].needs = needs;
+                    }
+                }
                 let mut child = Org::new(child_genome, o.kind, mass, self.pay_base);
+                child.generation = o.generation + 1;
                 if self.structure_maint {
                     // `Q-91`: содержание ограничения растёт с числом ссылающихся на него зависимостей.
                     for j in 0..4 {
@@ -7397,6 +7438,188 @@ fn n39_alphabet_growth() {
         "N39 ВЕРДИКТ P4 (в плече B есть строки «рост:» ({}), в плече A их нет ({})): {}",
         b_logs,
         a_logs,
+        p4
+    );
+    assert!(
+        defects.iter().all(|d| *d < 1e-9),
+        "рост не должен рвать описание: {:?}",
+        defects
+    );
+    assert!(
+        residuals.iter().all(|r| *r < 1e-6),
+        "книга мира обязана сойтись: {:?}",
+        residuals
+    );
+}
+
+/// `Q-128` / PREREG-NOVELTY-001-rev1: отбор выросшей новизны. Инструмент — harness роста
+/// как в n39 (полные 12000 шагов, выборка max alpha каждые 100 шагов), плюс горизонт
+/// поколений: доля живых с alpha > 11 на первом шаге, где max generation >= 50
+/// (если горизонт не достигнут за 12000 шагов — доля на шаге 12000, reached=false).
+/// Возвращает (Herd, max_alpha, шаг горизонта, доля на горизонте, достигнут ли горизонт).
+fn run_n40(seed: u64, mu_grow: f64, sham: bool) -> (Herd, usize, usize, f64, bool) {
+    let mut h = maint_setup(seed, 0.02, true, 0.02, J_AFFORD);
+    h.mu_grow = mu_grow;
+    h.sham_grow = sham;
+    h.cooldown = LIVE_PAUSE;
+    let mut max_alpha = 0usize;
+    let mut horizon_step = 0usize;
+    let mut share = 0.0f64;
+    let mut reached = false;
+    for step in 1..=12000usize {
+        h.step();
+        if step % 100 == 0 {
+            let mut alpha = 0usize;
+            for o in &h.orgs {
+                let present = o.genome.procs.iter().filter(|p| p.present).count();
+                let cons = o.world.net.constraints.len();
+                alpha = alpha.max(present + cons);
+            }
+            max_alpha = max_alpha.max(alpha);
+        }
+        if !reached {
+            let max_gen = h.orgs.iter().map(|o| o.generation).max().unwrap_or(0);
+            if max_gen >= 50 {
+                reached = true;
+                horizon_step = step;
+                let mut grown = 0usize;
+                for o in &h.orgs {
+                    let present = o.genome.procs.iter().filter(|p| p.present).count();
+                    let cons = o.world.net.constraints.len();
+                    if present + cons > 11 {
+                        grown += 1;
+                    }
+                }
+                share = if h.orgs.is_empty() {
+                    0.0
+                } else {
+                    grown as f64 / h.orgs.len() as f64
+                };
+            }
+        }
+    }
+    if !reached {
+        horizon_step = 12000;
+        let mut grown = 0usize;
+        for o in &h.orgs {
+            let present = o.genome.procs.iter().filter(|p| p.present).count();
+            let cons = o.world.net.constraints.len();
+            if present + cons > 11 {
+                grown += 1;
+            }
+        }
+        share = if h.orgs.is_empty() {
+            0.0
+        } else {
+            grown as f64 / h.orgs.len() as f64
+        };
+    }
+    (h, max_alpha, horizon_step, share, reached)
+}
+
+#[test]
+fn n40_novelty_selection() {
+    let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
+    let mut defects = Vec::new();
+    let mut residuals = Vec::new();
+    // Плечо A: mu_grow = 0, контроль (P1 — байт-в-байт историческое плечо A прогона n39).
+    let hist_needs = ["1.188", "0.706", "1.059", "0.000", "0.706"];
+    let hist_orgs = [16usize, 17, 17, 16, 17];
+    let mut a_needs = Vec::new();
+    let mut a_orgs = Vec::new();
+    let mut a_max = Vec::new();
+    let mut a_logs = 0usize;
+    for k in 0..5u64 {
+        let (h, max_alpha, _hs, _share, _reached) = run_n40(SEED + k, 0.0, false);
+        a_needs.push(mean_needs(&h));
+        a_orgs.push(h.orgs.len());
+        a_max.push(max_alpha);
+        a_logs += h.log.iter().filter(|l| l.contains("рост:")).count();
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    // Плечо B: mu_grow = 0.02, рост наследуется.
+    let mut b_share = Vec::new();
+    let mut b_reached = Vec::new();
+    let mut b_step = Vec::new();
+    for k in 0..5u64 {
+        let (h, _ma, hs, share, reached) = run_n40(SEED + k, 0.02, false);
+        b_share.push(share);
+        b_reached.push(reached);
+        b_step.push(hs);
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    // Плечо S: mu_grow = 0.02 + sham (фенотип новизны не наследуется).
+    let mut s_share = Vec::new();
+    let mut s_reached = Vec::new();
+    let mut s_step = Vec::new();
+    for k in 0..5u64 {
+        let (h, _ma, hs, share, reached) = run_n40(SEED + k, 0.02, true);
+        s_share.push(share);
+        s_reached.push(reached);
+        s_step.push(hs);
+        defects.push(h.defect.abs());
+        residuals.push(h.residual.abs());
+    }
+    println!(
+        "N40 плечо A: нужды {:?} (среднее {:.3}), организмы {:?}, max alpha {:?}, строк роста {}",
+        a_needs.iter().map(|m| format!("{:.3}", m)).collect::<Vec<String>>(),
+        mean(&a_needs),
+        a_orgs,
+        a_max,
+        a_logs
+    );
+    println!(
+        "N40 плечо B: доля alpha>11 на горизонте {:?} (шаги {:?}, достигнут {:?}), среднее {:.3}",
+        b_share.iter().map(|s| format!("{:.3}", s)).collect::<Vec<String>>(),
+        b_step,
+        b_reached,
+        mean(&b_share)
+    );
+    println!(
+        "N40 плечо S (sham): доля alpha>11 на горизонте {:?} (шаги {:?}, достигнут {:?}), среднее {:.3}",
+        s_share.iter().map(|s| format!("{:.3}", s)).collect::<Vec<String>>(),
+        s_step,
+        s_reached,
+        mean(&s_share)
+    );
+    // P1: контроль байт-в-байт (историка n39 плечо A, округление {:.3}).
+    let p1_needs = a_needs
+        .iter()
+        .map(|m| format!("{:.3}", m))
+        .collect::<Vec<String>>()
+        == hist_needs.iter().map(|s| s.to_string()).collect::<Vec<String>>();
+    let p1_orgs = a_orgs == hist_orgs.to_vec();
+    let p1_alpha = a_max.iter().all(|&m| m == 11);
+    let p1_logs = a_logs == 0;
+    let p1 = p1_needs && p1_orgs && p1_alpha && p1_logs;
+    println!(
+        "N40 ВЕРДИКТ P1 (плечо A воспроизводит историку n39: нужды {}, организмы {}, max alpha ровно 11 {}, строк роста 0 {}): {}",
+        p1_needs, p1_orgs, p1_alpha, p1_logs, p1
+    );
+    // P2: в плече B доля >= 0.5 в >= 3/5 seed'ов; провал — доля < 0.2 во всех 5.
+    let b_ok = b_share.iter().filter(|&&s| s >= 0.5).count();
+    let b_fail = b_share.iter().all(|&s| s < 0.2);
+    let p2 = b_ok >= 3;
+    println!(
+        "N40 ВЕРДИКТ P2 (доля >= 0.5 в {}/5 seed'ов плеча B, нужно >= 3; провал < 0.2 во всех: {}): {}",
+        b_ok, b_fail, p2
+    );
+    // P3: средняя доля sham S <= средней доли B - 0.2; провал — S >= B - 0.1.
+    let mb = mean(&b_share);
+    let ms = mean(&s_share);
+    let p3 = ms <= mb - 0.2;
+    let p3_fail = ms >= mb - 0.1;
+    println!(
+        "N40 ВЕРДИКТ P3 (среднее S {:.3} <= B {:.3} - 0.2; провал S >= B - 0.1: {}): {}",
+        ms, mb, p3_fail, p3
+    );
+    // P4: книги целы во всех 15 прогонах.
+    let p4 = defects.iter().all(|d| *d < 1e-9) && residuals.iter().all(|r| *r < 1e-6);
+    println!(
+        "N40 ВЕРДИКТ P4 (дефект < 1e-9 и книга < 1e-6 во всех {} прогонах): {}",
+        defects.len(),
         p4
     );
     assert!(
