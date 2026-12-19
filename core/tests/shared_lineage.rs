@@ -8314,3 +8314,76 @@ fn n46_endogrowth_exploratory() {
         }
     }
 }
+
+
+/// `Q-131` rev2 CONFIRMATORY (PREREG-ENDOGROWTH-001-rev2, заморожен ДО этого прогона):
+/// свежие seed'ы SEED+7000+k (exploratory SEED+6000+k НЕ переиспользуются).
+/// M1/M5 и изоляция — assert'ы прибора (падают красным при поломке инструмента);
+/// M2/M3/M6 — печать для FINDING: вердикт клейма живёт в docs, а не в зелёном тесте
+/// (честный null не должен ломать сборку).
+#[test]
+fn n47_endogrowth_confirmatory() {
+    let arms = [("A", 0.02f64), ("B", 0.0), ("C", 0.02), ("D", 0.0), ("S", 0.0)];
+    let mut b_alphas: Vec<usize> = Vec::new();
+    let mut b_births: Vec<usize> = Vec::new();
+    let mut d_births: Vec<usize> = Vec::new();
+    for (arm, mu_grow) in arms {
+        let mut endo_logs = 0usize;
+        let mut growth_logs = 0usize;
+        let mut max_alphas = Vec::new();
+        let mut finals = Vec::new();
+        let mut births_v = Vec::new();
+        let mut defect_max = 0.0f64;
+        for k in 0..5u64 {
+            let (h, max_alpha, final_alpha) = run_grow_endo(SEED + 7000 + k, mu_grow, arm);
+            let e = h.log.iter().filter(|l| l.contains("рост: ENDO")).count();
+            let gr = h.log.iter().filter(|l| l.contains("рост:")).count();
+            endo_logs += e;
+            growth_logs += gr;
+            max_alphas.push(max_alpha);
+            finals.push(final_alpha);
+            births_v.push(h.births);
+            defect_max = defect_max.max(h.defect);
+            println!(
+                "N47 arm {} seed+{}: max_alpha {} final {} ENDO {} growth {} births {} defect {:.2e}",
+                arm, k, max_alpha, final_alpha, e, gr, h.births, h.defect
+            );
+        }
+        println!(
+            "N47 ARM {}: max_alpha {:?} final {:?} births {:?} ENDO_total {} growth_total {} defect_max {:.2e}",
+            arm, max_alphas, finals, births_v, endo_logs, growth_logs, defect_max
+        );
+        // M5: книги целы во всех плечах (инвариант режима maint_setup).
+        assert!(defect_max < 1e-9, "M5: книги обязаны быть целы (defect < 1e-9)");
+        if arm == "D" {
+            // M1: негативный контроль чист (C-110).
+            assert_eq!(growth_logs, 0, "M1: плечо D обязано быть чистым (0 событий роста)");
+            assert!(max_alphas.iter().all(|&a| a <= 11), "M1: плечо D alpha <= 11");
+            d_births = births_v.clone();
+        }
+        if arm == "A" {
+            assert_eq!(endo_logs, 0, "изоляция прибора: в плече A эндогенный путь выключен");
+        }
+        if arm == "B" {
+            b_alphas = max_alphas.clone();
+            b_births = births_v.clone();
+        }
+    }
+    // M2 (ПЕРВИЧНЫЙ, rev2): доля seed'ов плеча B с max alpha >= 12. Порог заморожен: >= 4/5.
+    let m2 = b_alphas.iter().filter(|&&a| a >= 12).count();
+    println!(
+        "N47 M2: плечо B max_alpha >= 12 в {}/5 seed'ов (замороженный порог rev2: >= 4/5); alphas {:?}",
+        m2, b_alphas
+    );
+    // M6 (честная цена, rev2): births-ratio B/D по парам одинаковых seed'ов.
+    let mut ratios = Vec::new();
+    for k in 0..5usize {
+        if d_births[k] > 0 {
+            ratios.push(b_births[k] as f64 / d_births[k] as f64);
+        }
+    }
+    println!(
+        "N47 M6: births B {:?} vs D {:?} -> ratio B/D по seed'ам {:?}",
+        b_births, d_births, ratios
+    );
+}
